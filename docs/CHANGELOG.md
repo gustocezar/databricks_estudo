@@ -17,6 +17,63 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/11/2026
 
+### Detector de cenário: cada bloco com um caminho só por código, escolhido pelo acesso (P43)
+- **O que mudou:**
+  - **`governanca/cenario.py` (novo).** Descreve 13 blocos em três níveis: N0 (só código), N1 (plataforma) e N2 (apps).
+    Cada bloco lista os caminhos do mais completo para o mais simples, e há 20 capacidades.
+    - **`detectar`:** testa as capacidades só com leitura e escolhe, por bloco, o primeiro caminho que cabe. Diz o que
+      falta para o completo e a quem pedir, e grava `CENARIO.md` e `cenario.json` sem usuário, e-mail nem host.
+    - **Vagas de app:** conta as vagas uma vez para todos os blocos, sem contar o app já instalado.
+    - **Opções:** `--nivel-max` simula um nível mais baixo do que o acesso permite (N0: tudo em código), e `--sem-app`
+      registra a decisão do dono de não usar app num bloco.
+    - **`testar`:** 30 testes sem rede, agora também no CI.
+  - **Etapa 0.** O guia 06, o spec (versão 2.1), o passo a passo e o modelo de tarefas rodam o detector na T0.2, com a
+    saída em `specs/<nome>/CENARIO.md`. O Passo 0 do playbook aponta para ele.
+  - **Prática P43 e lição L108.**
+- **Por quê:** pedido do dono. Ele quer um cenário sem app e sem privilégio elevado, em que a implementação dê as
+  opções, escolha a mais adequada no momento e diga o que falta para a mais completa.
+- **Onde:**
+  - `governanca/cenario.py`, `governanca/cenario/` (este workspace) e `governanca/cenario/simulacao_n0/` (simulação só
+    por código);
+  - `.github/workflows/ci.yml`;
+  - `docs/06_GUIA_BASE_BRUTA.md`, `specs/aplicar-base-bruta/` (SPEC, PASSO_A_PASSO e `modelos/TAREFAS.md`) e
+    `docs/02_PLAYBOOK.md`;
+  - no workspace, nada mudou: o detector só lê.
+- **Conferência:**
+  - **`cenario.py testar`:** 30 de 30, entre eles:
+    - os acessos de exemplo N0, N1 e N2;
+    - uma vaga e nenhum app; os dois apps instalados; nenhuma vaga;
+    - a decisão do dono e a simulação do N0 com acesso N2;
+    - a limpeza de e-mail e host.
+  - **`detectar` neste workspace** (destino `pos_venda`, base `landing.pagamentos_pendentes_one_table`, limite de 3
+    apps, `--sem-app avaliacao_genie`): nível **N2**, com 12 capacidades provadas por leitura e 8 prováveis.
+    - Provadas:
+      - a leitura da base e o warehouse;
+      - os privilégios de dono do catálogo (criar tabela, função e materialized view; conceder);
+      - o `information_schema` e a linhagem;
+      - as tabelas de sistema que sustentação (5), FinOps (9) e conformidade (6) citam;
+      - 1 de 3 service principals com o dono no papel de usuário.
+    - Prováveis: jobs, serverless, pipelines, painéis, Genie, tags governadas, vaga de app (2 de 3 em uso) e Lakebase.
+    - A qualidade e a prontidão reconhecem os apps instalados (`dqx-studio`, `genie-ontology-readiness`). A avaliação
+      da Genie fica no scanner, pela decisão já tomada no AGENTS.md.
+  - **Simulação do N0** (`--nivel-max N0`): 12 de 13 blocos cabem. O FinOps não tem caminho sem `system.billing`.
+    Tags simples, modelo sem linhagem, sustentação pela API de jobs e conformidade só pelo `information_schema` ainda
+    não estão prontos no repositório.
+  - **Destino num schema** (`pos_venda.gold`): CREATE TABLE, CREATE FUNCTION e CREATE MATERIALIZED VIEW lidos do
+    schema. Sem `--base`, `ler_base` sai "não testado" e o nível cai para "abaixo do N0", como esperado.
+  - **Dois defeitos do primeiro run, corrigidos e cobertos por teste:**
+    - a mesma última vaga de app dada a três blocos (L108);
+    - a nota de vaga aparecendo em blocos sem app.
+  - **Saída:** sem e-mail, usuário nem host (varredura L70); `docs/validar_docs.py`: "documentação ok".
+  - **Não conferido:**
+    - o N0 com uma identidade sem privilégio de verdade: aqui o dono é admin e dono do catálogo;
+    - as capacidades prováveis, que só se provam criando o objeto (gates G5, G6 e G8);
+    - as contagens no documento do framework no Claude Docs e nas 2 apresentações, que ainda dizem 42 práticas e 107
+      lições.
+- **Docs atualizadas:** framework (P43, mapa de gatilhos, diagrama e 43 práticas) · lições (L108) · playbook (Passo 0) ·
+  guia 06 (etapa 0) · spec 2.1, passo a passo e TAREFAS · AGENTS.md (onde está cada resposta e fonte × gerado) ·
+  README · docs/README (situação) · governanca/README · inventário
+
 ### Pendências da revisão: trilha A num run real, "mês anterior" da FinOps e contagens
 - **O que mudou:**
   - **trilha A:** conferida num run real do notebook 40 implantado. Foi um run avulso, sem mudar o job agendado.

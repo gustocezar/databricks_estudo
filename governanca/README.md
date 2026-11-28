@@ -77,6 +77,7 @@ NAO_CADASTRADA quitadas antes de 24/12). Os painéis usam o grão produto x cana
 | `aplicar_sql.py`, `sql_util.py` | executa SQL no warehouse e detecta a cota esgotada |
 | `aplicar_descricoes.py` | COMMENT nas colunas (lote por tabela; por coluna quando o tipo de objeto exige) |
 | `aplicar_rely.py` | `RELY` nas 14 PKs da gold: prova unicidade, mede o plano antes e depois (`rely/`), recria as 15 FKs sem `RELY` |
+| `cenario.py` | detector de cenário (P43), só leitura: testa o acesso e escolhe, por bloco, o caminho N0 (só código), N1 (plataforma) ou N2 (apps), com o que falta e a quem pedir; `testar` roda sem rede. O deste workspace está em [cenario/](cenario/CENARIO.md), e a simulação só por código, em [cenario/simulacao_n0/](cenario/simulacao_n0/CENARIO.md) |
 
 ## Regras seguidas
 

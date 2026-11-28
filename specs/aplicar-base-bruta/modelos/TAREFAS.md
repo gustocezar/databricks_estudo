@@ -13,15 +13,17 @@
 - [ ] **T0.1** Confirmar perfil e usuário.
   - Verificação: `databricks current-user me --profile <perfil>` retorna o seu usuário.
   - Saída: FICHA § Ambiente. Resultado:
-- [ ] **T0.2** Anotar os grants da base e do destino.
-  - Verificação: `SHOW GRANTS ON CATALOG …` e `SHOW GRANTS ON SCHEMA …` gravados na ficha, mais a consulta do dono
-    (FICHA § Consultas do perfil): `SHOW GRANTS` não lista o dono, e o dono pode conceder (L93).
-  - Saída: FICHA § Permissões. Resultado:
+- [ ] **T0.2** Detectar o cenário e anotar os grants da base e do destino.
+  - Verificação: `python3 governanca/cenario.py detectar … --saida specs/<nome>` gravou `CENARIO.md`, com o nível que
+    cabe e o caminho de cada bloco (P43). Os grants (`SHOW GRANTS ON CATALOG …`, `SHOW GRANTS ON SCHEMA …` e a
+    consulta do dono, FICHA § Consultas do perfil) estão na ficha: `SHOW GRANTS` não lista o dono, e o dono pode
+    conceder (L93).
+  - Saída: `CENARIO.md` e FICHA § Permissões. Resultado:
 - [ ] **T0.3 · G1** Decidir catálogo, schemas de destino e pasta do código; nunca o schema da base (R1).
   - Verificação: decisão D-001 registrada.
   - Saída: DECISOES. Resultado:
-- [ ] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8.
-  - Verificação: decisão D-002 com os grants que a justificam.
+- [ ] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8 e o caminho dos outros blocos.
+  - Verificação: decisão D-002 com o caminho que o `CENARIO.md` escolheu para cada bloco, ou o motivo para outro.
   - Saída: DECISOES. Resultado:
 
 ## E1 · Ficha da base

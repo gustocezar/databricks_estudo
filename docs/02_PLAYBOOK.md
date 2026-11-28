@@ -29,6 +29,8 @@ Este playbook transforma o que foi feito no pos_venda num **framework reaproveit
 ## Passo 0 · Perfil da base
 
 Responda para cada base (tabela, sistema de origem ou domínio). As respostas escolhem os módulos e os parâmetros.
+As perguntas de acesso (pode conceder no catálogo, há vaga de app, lê as tabelas de sistema) o detector de cenário
+responde sozinho, só com leitura: `python3 governanca/cenario.py detectar` (P43).
 
 | Pergunta | Respostas possíveis | O que muda no desenho |
 |---|---|---|

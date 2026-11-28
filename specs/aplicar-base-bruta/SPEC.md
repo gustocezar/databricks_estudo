@@ -1,6 +1,6 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2 · 26/11/2026 (a versão 1 era de 24/11). Este é o **contrato** que um agente de código (o Copilot no VS
+> Versão 2.1 · 28/11/2026: a etapa 0 roda o detector de cenário (P43). A versão 2 é de 26/11, e a 1, de 24/11. Este é o **contrato** que um agente de código (o Copilot no VS
 > Code, ou outro) executa.
 > Para entender o porquê de cada passo, leia o [guia 06](../../docs/06_GUIA_BASE_BRUTA.md). Para executar, siga
 > [TAREFAS.md](modelos/TAREFAS.md) na pasta da sua base. Os comandos de cada tarefa, em ordem e com o que esperar, estão
@@ -57,6 +57,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | Saída | Onde |
 |---|---|
 | ficha, mapeamento, decisões e progresso | `specs/<nome>/` (cópia de [modelos/](modelos/)) |
+| cenário: o caminho de cada bloco e o que falta para o completo | `specs/<nome>/CENARIO.md` e `cenario.json`, gravados por `governanca/cenario.py detectar` (T0.2) |
 | código da base (geradores, notebooks, bundles, checagens) | a pasta do código novo |
 | objetos no Databricks | só no catálogo e nos schemas de destino |
 | CHANGELOG e lições novas | `specs/<nome>/DECISOES.md` (e o CHANGELOG do projeto novo, se houver) |
@@ -80,7 +81,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 
 | Etapa | Pronto quando | Prática |
 |---|---|---|
-| **E0 · Acesso** | perfil e usuário confirmados; grants da base e do destino anotados na ficha; destino e trilha do DQX decididos (G1, G2) | P01, P02, P38 |
+| **E0 · Acesso** | perfil e usuário confirmados; `CENARIO.md` gravado pelo detector, com o caminho de cada bloco; grants da base e do destino anotados na ficha; destino e trilha do DQX decididos (G1, G2) | P01, P02, P38, P43 |
 | **E1 · Ficha** | as perguntas da ficha respondidas com números do perfil (contagens, nulos, duplicatas, domínios); perfil pronto (A a E) escolhido (G3) | Passo 0 |
 | **E2 · Mapeamento** | todo conceito do modelo com coluna, derivação ou "não se aplica"; questionário do negócio respondido; regras de erro e aviso no catálogo, com nome estável, versão, vigência e dono, e `gerar_catalogo.py validar` ok (G4) | P05, P09, P41 |
 | **E3 · Medalhão** | cenários de regra 100%; aptos + quarentena = bronze na janela; fato = silver na foto do dia; job SUCCESS com agenda pausada (G5, G6) | P05 a P10, P20 |
@@ -107,6 +108,9 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | **G9** | ligar agendas ou fazer commit e push |
 
 ## 8 · Regra de escolha da trilha do DQX (G2)
+
+O detector (T0.2) aplica esta regra e a dos outros blocos (P43). A decisão continua sua: registre em D-002 o caminho que
+ele escolheu, ou o motivo para escolher outro.
 
 - **Trilha B:** só se você puder conceder ao service principal do app `USE CATALOG` e `CREATE SCHEMA` no catálogo
   (dono ou `MANAGE`), e houver vaga de app, Lakebase e service principal.

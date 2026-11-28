@@ -1,0 +1,283 @@
+{
+  "data": "2026-11-28",
+  "destino": "pos_venda",
+  "base": "pos_venda.landing.pagamentos_pendentes_one_table",
+  "warehouse": "5f010b8396e591fb",
+  "apps": [
+    "dqx-studio",
+    "genie-ontology-readiness"
+  ],
+  "vagas_app": 1,
+  "nivel_max": "N0",
+  "sem_app": [],
+  "nivel": "N2",
+  "proximo": null,
+  "falta_para_o_proximo": [],
+  "capacidades": {
+    "ler_base": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "SELECT … LIMIT 0 respondeu"
+    },
+    "criar_tabela": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "CREATE SCHEMA no catálogo pos_venda: sim (quem cria o schema é dono dele)"
+    },
+    "criar_funcao": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "CREATE SCHEMA no catálogo pos_venda: sim (quem cria o schema é dono dele)"
+    },
+    "criar_mv": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "CREATE SCHEMA no catálogo pos_venda: sim (quem cria o schema é dono dele)"
+    },
+    "jobs": {
+      "nivel": "N0",
+      "estado": "provavel",
+      "evidencia": "a API de jobs respondeu; criar job é o padrão para todo usuário"
+    },
+    "serverless": {
+      "nivel": "N0",
+      "estado": "provavel",
+      "evidencia": "padrão da documentação: todo usuário usa o serverless dos jobs, salvo restrição do admin"
+    },
+    "pipelines": {
+      "nivel": "N0",
+      "estado": "provavel",
+      "evidencia": "a API de pipelines respondeu"
+    },
+    "warehouse": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "warehouse 5f010b8396e591fb usado nas consultas"
+    },
+    "databricks_sql": {
+      "nivel": "N0",
+      "estado": "provavel",
+      "evidencia": "a API de painéis respondeu"
+    },
+    "genie": {
+      "nivel": "N0",
+      "estado": "provavel",
+      "evidencia": "a API da Genie respondeu"
+    },
+    "information_schema": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "SELECT … LIMIT 0 respondeu"
+    },
+    "linhagem": {
+      "nivel": "N1",
+      "estado": "sim",
+      "evidencia": "SELECT … LIMIT 0 respondeu"
+    },
+    "sistema_sustentacao": {
+      "nivel": "N1",
+      "estado": "sim",
+      "evidencia": "5 tabelas lidas por sustentacao/ responderam"
+    },
+    "sistema_finops": {
+      "nivel": "N1",
+      "estado": "sim",
+      "evidencia": "9 tabelas lidas por finops/ responderam"
+    },
+    "sistema_conformidade": {
+      "nivel": "N1",
+      "estado": "sim",
+      "evidencia": "6 tabelas lidas por conformidade/ responderam"
+    },
+    "tags_governadas": {
+      "nivel": "N1",
+      "estado": "provavel",
+      "evidencia": "16 tags governadas do workspace; admin do workspace cria por padrão"
+    },
+    "service_principal": {
+      "nivel": "N1",
+      "estado": "sim",
+      "evidencia": "1 de 3 service principals com você no papel de usuário"
+    },
+    "conceder_catalogo": {
+      "nivel": "N2",
+      "estado": "sim",
+      "evidencia": "dono do catálogo"
+    },
+    "app_vaga": {
+      "nivel": "N2",
+      "estado": "provavel",
+      "evidencia": "2 de 3 apps em uso"
+    },
+    "lakebase": {
+      "nivel": "N2",
+      "estado": "provavel",
+      "evidencia": "1 projeto(s) Lakebase visíveis; criar projeto é o padrão para todo usuário"
+    }
+  },
+  "blocos": {
+    "medalhao": {
+      "bloco": "Medalhão e barreira (E3)",
+      "escolhido": "Pipeline Lakeflow com AUTO CDC e job diário",
+      "nivel": "N0",
+      "modelo": "carga_diaria/",
+      "completo": "Pipeline Lakeflow com AUTO CDC e job diário",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [
+        "pipelines",
+        "jobs",
+        "serverless"
+      ],
+      "nota": ""
+    },
+    "regras": {
+      "bloco": "Funções de regra e catálogo de regras (P20, P41)",
+      "escolhido": "Funções de regra e catálogo com vigência",
+      "nivel": "N0",
+      "modelo": "regras/",
+      "completo": "Funções de regra e catálogo com vigência",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [],
+      "nota": ""
+    },
+    "qualidade": {
+      "bloco": "Qualidade (E4, P38)",
+      "escolhido": "Trilha A · DQX como código",
+      "nivel": "N0",
+      "modelo": "dqx_codigo/",
+      "completo": "Trilha B · DQX Studio como app",
+      "nivel_completo": "N2",
+      "falta": [],
+      "confirmar": [
+        "jobs",
+        "serverless"
+      ],
+      "nota": "limitado ao N0; o acesso permite Trilha B · DQX Studio como app, no N2"
+    },
+    "semantica": {
+      "bloco": "Governança e semântica (E5)",
+      "escolhido": "Metric views e tags simples",
+      "nivel": "N0",
+      "modelo": "a adaptar: aplicar_semantica.py sem as tags governadas",
+      "completo": "Metric views, tags governadas, Pages e Wikis",
+      "nivel_completo": "N1",
+      "falta": [],
+      "confirmar": [],
+      "nota": "limitado ao N0; o acesso permite Metric views, tags governadas, Pages e Wikis, no N1"
+    },
+    "modelo_dados": {
+      "bloco": "Modelo de dados e Wiki (P42)",
+      "escolhido": "Modelo ER e chaves, sem linhagem",
+      "nivel": "N0",
+      "modelo": "a adaptar: modelo_dados.py sem system.access.table_lineage",
+      "completo": "Modelo ER, chaves e linhagem do Unity Catalog",
+      "nivel_completo": "N1",
+      "falta": [],
+      "confirmar": [],
+      "nota": "limitado ao N0; o acesso permite Modelo ER, chaves e linhagem do Unity Catalog, no N1"
+    },
+    "genie": {
+      "bloco": "Genie (E6, P21)",
+      "escolhido": "Espaço Genie com perguntas de avaliação",
+      "nivel": "N0",
+      "modelo": "governanca/genie.py",
+      "completo": "Espaço Genie com perguntas de avaliação",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [
+        "genie",
+        "databricks_sql"
+      ],
+      "nota": ""
+    },
+    "avaliacao_genie": {
+      "bloco": "Avaliação da Genie (P24, P26)",
+      "escolhido": "genie-agent-scanner, sem app",
+      "nivel": "N0",
+      "modelo": "governanca/genie/scanner/",
+      "completo": "Genie Workbench como app",
+      "nivel_completo": "N2",
+      "falta": [],
+      "confirmar": [
+        "genie"
+      ],
+      "nota": "limitado ao N0; o acesso permite Genie Workbench como app, no N2"
+    },
+    "prontidao": {
+      "bloco": "Prontidão da ontologia (P25)",
+      "escolhido": "Conformidade como substituto parcial",
+      "nivel": "N0",
+      "modelo": "conformidade/",
+      "completo": "App genie-ontology-readiness, com histórico no Lakebase",
+      "nivel_completo": "N2",
+      "falta": [],
+      "confirmar": [
+        "jobs"
+      ],
+      "nota": "limitado ao N0; o acesso permite App genie-ontology-readiness, com histórico no Lakebase, no N2"
+    },
+    "paineis": {
+      "bloco": "Painéis e alertas (E6, E8)",
+      "escolhido": "Painéis AI/BI e alertas SQL",
+      "nivel": "N0",
+      "modelo": "paineis_financeiros/",
+      "completo": "Painéis AI/BI e alertas SQL",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [
+        "databricks_sql"
+      ],
+      "nota": ""
+    },
+    "sustentacao": {
+      "bloco": "Sustentação (E8, P40)",
+      "escolhido": "API de jobs (runs/list)",
+      "nivel": "N0",
+      "modelo": "a construir: tempos pela API de jobs",
+      "completo": "Tabelas de sistema de jobs e pipelines",
+      "nivel_completo": "N1",
+      "falta": [],
+      "confirmar": [
+        "jobs"
+      ],
+      "nota": "limitado ao N0; o acesso permite Tabelas de sistema de jobs e pipelines, no N1"
+    },
+    "finops": {
+      "bloco": "Custo e uso (E7, P30)",
+      "escolhido": null,
+      "nivel": null,
+      "modelo": null,
+      "completo": "Custo no padrão FOCUS pelas tabelas de sistema",
+      "nivel_completo": "N1",
+      "falta": [],
+      "confirmar": [],
+      "nota": "limitado ao N0; o acesso permite Custo no padrão FOCUS pelas tabelas de sistema, no N1"
+    },
+    "conformidade": {
+      "bloco": "Conformidade (E7, P35)",
+      "escolhido": "Parcial: só o information_schema",
+      "nivel": "N0",
+      "modelo": "a adaptar: conformidade sem as regras que leem system.access e system.query",
+      "completo": "Completa: tabelas de sistema e sonda diária",
+      "nivel_completo": "N1",
+      "falta": [],
+      "confirmar": [],
+      "nota": "limitado ao N0; o acesso permite Completa: tabelas de sistema e sonda diária, no N1"
+    },
+    "execucao": {
+      "bloco": "Identidade dos jobs",
+      "escolhido": "Jobs como o seu usuário",
+      "nivel": "N0",
+      "modelo": "carga_diaria/",
+      "completo": "Jobs como service principal",
+      "nivel_completo": "N1",
+      "falta": [],
+      "confirmar": [
+        "jobs"
+      ],
+      "nota": "limitado ao N0; o acesso permite Jobs como service principal, no N1"
+    }
+  }
+}

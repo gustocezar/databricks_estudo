@@ -94,6 +94,21 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   agenda pausada passa `--var` explícito e confere o valor resolvido com `bundle validate -o json`. Desde 28/11, o
   `validar_docs.py` reprova variável `*_status` com padrão diferente de `PAUSED` e `pause_status` fixo nos recursos.
   (`carga_diaria/databricks.yml`, `conformidade/databricks.yml`, `sustentacao/databricks.yml`, `docs/validar_docs.py`)
+- **L108** Em 28/11, ao desenhar o cenário sem privilégio elevado, aprendemos três coisas sobre apps e acesso.
+  - **A suposição era que criar app pede admin. Não pede:** pela documentação, qualquer usuário do workspace cria app.
+    O que trava é o que o app precisa para funcionar:
+    - privilégio no catálogo para o service principal do app, que só o dono do catálogo ou quem tem `MANAGE` concede;
+    - uma vaga de app;
+    - um Lakebase;
+    - no DQX Studio, um service principal para o job, que só o admin cria.
+  - **As vagas se disputam.** A primeira versão do detector testava cada bloco sozinho e dava a mesma última vaga a
+    três blocos.
+  - **Ser admin esconde o que falta para quem não é.** Aqui o dono é admin e dono do catálogo, então o caminho só por
+    código nunca tinha sido testado, fora a trilha A do DQX e o scanner da Genie.
+
+  → Pergunte "o que o app precisa?", não "posso criar app?". Conte as vagas uma vez, para todos os blocos, sem contar
+  os apps já instalados. Prove o caminho só por código com `--nivel-max N0` ou com uma identidade sem privilégio.
+  (`governanca/cenario.py`, P43)
 
 ## Custo e FinOps
 

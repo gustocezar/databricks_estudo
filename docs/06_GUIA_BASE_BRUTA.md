@@ -66,7 +66,38 @@ O que cada skill rendeu aqui está em [05 · Skills e ganhos](05_SKILLS_E_GANHOS
 
 ## Etapa 0 · Acesso e permissões
 
-Descubra o que você pode fazer antes de desenhar. A resposta decide, entre outras coisas, a trilha da qualidade.
+Descubra o que você pode fazer antes de desenhar. A resposta decide o caminho de cada bloco, a trilha da qualidade
+entre eles.
+
+**Detector de cenário (P43).** Ele testa, só com leitura, as capacidades que cada bloco precisa:
+- `SELECT … LIMIT 0` na base e nas tabelas de sistema;
+- privilégios e dono no catálogo de destino;
+- jobs, pipelines, painéis, Genie, apps, Lakebase e tags governadas;
+- o papel de usuário num service principal.
+
+Para cada bloco, ele escolhe o caminho mais completo que cabe e diz o que falta para o completo e a quem pedir:
+
+```bash
+python3 governanca/cenario.py detectar --perfil <perfil> --destino <cat>[.<schema>] --base <cat.schema.tabela> \
+  --limite-apps <N> --saida specs/<nome>
+```
+
+| Nível | Precisa | Entrega |
+|---|---|---|
+| **N0 · só código** | `SELECT` na base e um schema seu | medalhão, regras e barreira, DQX trilha A, metric views, painéis, alertas, modelo de dados, Genie (se ligada) |
+| **N1 · plataforma** | o N0 mais tabelas de sistema, tags governadas e um service principal para os jobs | FinOps, sustentação e conformidade completas, linhagem, tags governadas |
+| **N2 · apps** | o N1 mais uma vaga de app, um Lakebase e o privilégio de conceder no catálogo | DQX Studio, prontidão da ontologia e Genie Workbench |
+
+**Comece em código e suba depois.** Com `--nivel-max N0`, o detector escolhe o caminho só por código mesmo que o seu
+acesso permita mais. Subir de nível não refaz nada: as regras nascem no catálogo de regras, e os schemas e os nomes das
+regras são os mesmos nos três níveis. Com `--sem-app <bloco>`, você registra a decisão de não usar app num bloco.
+
+**Criar app não pede admin (L108).** O que trava é o que o app precisa:
+- privilégio no catálogo para o service principal do app;
+- uma vaga de app e um Lakebase;
+- no DQX Studio, um service principal para o job, que só o admin cria.
+
+As perguntas abaixo são o que o detector testa. Use os comandos para conferir um item à mão:
 
 ```bash
 databricks auth profiles                                   # escolha o perfil do workspace da base
@@ -86,8 +117,10 @@ databricks experimental aitools tools query --profile <perfil> "SELECT catalog_o
 | Posso criar app e service principal, e **conceder** `USE CATALOG` e `CREATE SCHEMA` no catálogo (dono ou `MANAGE`)? | **use a trilha A** (DQX como código) |
 | Tem serverless? | declare um `job_cluster` com DBR 15.4 ou mais novo nos bundles |
 
-**Critério de saída:** perfil escolhido, catálogo e schemas de destino definidos, e a lista do que você pode e não
-pode fazer.
+**Critério de saída:**
+- perfil escolhido;
+- catálogo e schemas de destino definidos;
+- `specs/<nome>/CENARIO.md` gravado pelo detector, com o caminho de cada bloco e o que falta para o completo.
 
 ---
 
@@ -350,7 +383,8 @@ reconferência voltou a 29/29 e 21/21.
 | tem dado pessoal real | máscara ou ABAC antes de abrir a Genie; ontologia sem identificadores (P15, P17) |
 | roda num workspace pago | agendas ligadas, grupos como donos, warehouses separados, budget policies (P31) |
 | não permite criar catálogo | schemas seus num catálogo existente; catálogo como parâmetro em todos os geradores |
-| não permite instalar app | trilha A do DQX |
+| não permite instalar app | trilha A do DQX; o detector escolhe o caminho sem app de cada bloco (P43) |
+| deve começar tudo em código, com acesso para mais | `cenario.py detectar --nivel-max N0`; suba bloco a bloco quando quiser, sem refazer (P43) |
 | tem volume muito maior | janela de 7 dias com todas as linhas; particione ou faça cluster por data na bronze e na fato |
 
 ## Armadilhas que valem para qualquer base

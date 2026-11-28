@@ -1,9 +1,9 @@
 # Framework · práticas aplicadas no pos_venda, de onde vieram e por quê
 
-> Documento incremental. Última atualização: **26/11/2026**. Cada prática tem um código (`P##`) que não muda.
+> Documento incremental. Última atualização: **28/11/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **42 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **43 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -32,6 +32,7 @@ Os outros documentos complementam este:
               Conformidade e observabilidade (P35–P37), sobre o workspace inteiro
          Reaplicação em outra base (P38–P39): DQX em duas trilhas e guia para agente
        Sustentação em produção (P40): tempo de execução, linha de base, desvio, SLA e volume
+    Cenário por nível de acesso (P43): só código, plataforma ou apps, escolhido por um detector
 ```
 
 ---
@@ -73,6 +74,7 @@ Os outros documentos complementam este:
 | Observabilidade herdada (jobs, alertas, visões) que ninguém revisou | P36 |
 | Views sobre tabelas de sistema ou sobre schemas de outro time | P37 |
 | Sem permissão para conceder privilégio no catálogo a um app, ou sem vaga de app | P38 |
+| Sem privilégio elevado no workspace, ou começar tudo em código e subir para app depois | P43, P38 |
 | Aplicar o framework a outra base com um agente de código (Copilot, Claude Code, Codex) | P39, P38 |
 | Job diário com consumidor em hora marcada, ou "por que a carga demorou hoje?" | P40, P28 |
 | Regra de qualidade que muda com o tempo, ou o negócio precisa dizer o que é dado certo e triar as falhas | P41, P09, P20 |
@@ -507,7 +509,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 107 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 108 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 
@@ -870,6 +872,66 @@ Os outros documentos complementam este:
     115 chaves únicas, entre elas as 15 PKs do Unity Catalog e a fato de 34 milhões de linhas. Com as 2 tabelas da própria
     rotina, o modelo tem 157 entidades, 127 chaves (117 testadas por dia) e 157 de 157 Wikis.
   - **Chave lógica nos dados:** as 115 chaves testadas (15 PKs do Unity Catalog e 100 lógicas) são únicas, depois de corrigir a PK da ponte (L100), a dimensão `bi.produto` (L101) e o grão de 3 chaves lógicas; as 10 tabelas de eventos e janelas que repetem por desenho (duplicata da origem é aviso) estão marcadas como não únicas.
+
+---
+
+## Cenário por nível de acesso
+
+### P43 · Cada bloco com um caminho só por código, escolhido por um detector de acesso
+- **Origem:**
+  - o pedido do dono (28/11): um cenário sem instalar app e sem privilégio elevado no workspace, com a implementação
+    dando as opções, escolhendo a mais adequada naquele momento e dizendo o que falta para a mais completa;
+  - a documentação da Databricks sobre quem pode o quê:
+    [apps](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/permissions),
+    [tabelas de sistema](https://docs.databricks.com/aws/en/admin/system-tables/),
+    [tags governadas](https://docs.databricks.com/aws/en/admin/governed-tags/manage-permissions),
+    [pipelines serverless](https://docs.databricks.com/aws/en/ldp/serverless),
+    [jobs serverless](https://docs.databricks.com/aws/en/jobs/run-serverless-jobs) e
+    [metric views](https://docs.databricks.com/aws/en/uc-semantics/metric-views/create);
+  - P38 (DQX em duas trilhas) e P26 (réguas externas sem instalar app), que já faziam isso em dois blocos; lição L108.
+- **Como aplicamos:**
+  - **Três níveis, um em cima do outro.**
+    - **N0, só código:** `SELECT` na base e um schema seu.
+    - **N1, plataforma:** o N0 mais as tabelas de sistema, as tags governadas e um service principal para os jobs.
+    - **N2, apps:** o N1 mais uma vaga de app, um Lakebase e o privilégio de conceder no catálogo.
+  - **Caminhos por bloco.** [`governanca/cenario.py`](../governanca/cenario.py) descreve 13 blocos (medalhão, regras,
+    qualidade, semântica, modelo de dados, Genie, avaliação, prontidão, painéis, sustentação, FinOps, conformidade e a
+    identidade dos jobs). Cada bloco lista os caminhos do mais completo para o mais simples, com os requisitos e o modelo
+    no repositório. Caminho que ainda não existe aparece como "a construir" ou "a adaptar".
+  - **Detector.** `cenario.py detectar` testa 20 capacidades só com leitura:
+    - consultas com `LIMIT 0` na base e nas tabelas de sistema que o código de cada bloco cita;
+    - privilégios e dono no `information_schema` do catálogo de destino;
+    - jobs, pipelines, painéis, Genie, apps, Lakebase e tags governadas pelo CLI;
+    - o papel `servicePrincipal.user` lido nas regras de acesso de cada service principal.
+  - **Escolha.** Por bloco, vale o primeiro caminho que cabe. O detector diz o que falta para o caminho completo e a quem
+    pedir, e grava `CENARIO.md` e `cenario.json` (sem usuário, e-mail nem host, L70).
+    - **Vagas de app:** um app já instalado não ocupa vaga; os outros disputam as vagas livres na ordem dos blocos
+      (L108).
+    - **`--nivel-max N0`:** simula tudo em código mesmo com mais acesso, para subir depois.
+    - **`--sem-app`:** registra a decisão do dono de não usar app num bloco.
+  - **Na etapa 0.** O [guia 06](06_GUIA_BASE_BRUTA.md) e o [spec](../specs/aplicar-base-bruta/SPEC.md) rodam o detector
+    na tarefa T0.2, e a saída vai para `specs/<nome>/CENARIO.md`. O CI roda os testes sem rede (`cenario.py testar`).
+- **Por quê:**
+  - Criar app não pede admin. O que trava é o que o app precisa: privilégio no catálogo para o service principal dele,
+    uma vaga e um Lakebase (L108). As tabelas de sistema e as tags governadas também dependem do admin.
+  - Sem um caminho só por código, o bloco simplesmente não existe para quem não tem esse acesso. Sem um detector, cada
+    pessoa descobre o que falta errando no meio da implantação.
+  - Subir de nível não refaz nada: as regras nascem no catálogo de regras, e os schemas e os nomes das regras são os
+    mesmos nos três níveis.
+- **Reaplique quando:** o framework vai para um workspace em que você não é admin; quando o time quer começar tudo em
+  código e instalar apps depois; ou a cada acesso novo, para ver o que dá para subir.
+- **Prova (28/11/2026):**
+  - `cenario.py testar`: 30 testes sem rede, entre eles os acessos de exemplo N0, N1 e N2, a disputa de vagas, a decisão
+    do dono, a simulação do N0 e a limpeza de e-mail e host.
+  - **Neste workspace** ([`governanca/cenario/CENARIO.md`](../governanca/cenario/CENARIO.md)): nível N2, com 12
+    capacidades provadas por leitura e 8 prováveis (só se provam criando). A Genie Workbench ficou no scanner, por
+    decisão do dono (`--sem-app avaliacao_genie`).
+  - **Simulação do N0** ([`governanca/cenario/simulacao_n0/CENARIO.md`](../governanca/cenario/simulacao_n0/CENARIO.md)):
+    12 dos 13 blocos cabem. O FinOps não tem caminho sem `system.billing`.
+    - Quatro blocos caem num caminho que ainda não está pronto no repositório: tags simples, modelo sem linhagem,
+      sustentação pela API de jobs e conformidade só pelo `information_schema`.
+    - A prontidão fica com a conformidade, que cobre só parte dela.
+  - **Não provado:** o N0 com uma identidade sem privilégio de verdade. Aqui o dono é admin e dono do catálogo.
 
 ---
 

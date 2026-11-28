@@ -1,6 +1,6 @@
 # Passo a passo de implementação · comandos em ordem
 
-> Versão 2 · 26/11/2026. Complemento do [SPEC](SPEC.md): o SPEC diz **o que** precisa estar pronto, as
+> Versão 2.1 · 28/11/2026 (a etapa 0 roda o detector de cenário, P43). Complemento do [SPEC](SPEC.md): o SPEC diz **o que** precisa estar pronto, as
 > [TAREFAS](modelos/TAREFAS.md) dizem **como conferir**, e este arquivo diz **qual comando rodar, em que ordem e o que
 > esperar**. O porquê de cada passo está no [guia 06](../../docs/06_GUIA_BASE_BRUTA.md).
 
@@ -34,9 +34,9 @@ Esperado: perfil válido; `.venv` com `databricks-sdk` e `behave`. Os scripts qu
 | Passo | Comando | Esperado |
 |---|---|---|
 | T0.1 | `databricks current-user me --profile <perfil>` | o seu usuário |
-| T0.2 | `SHOW GRANTS ON CATALOG <cat>` e `SHOW GRANTS ON SCHEMA <schema>`, mais a consulta do dono (FICHA § Consultas do perfil) | grants anotados; `sou_dono_catalogo` e `sou_dono_schema` (L93) |
+| T0.2 | `python3 governanca/cenario.py detectar --perfil <perfil> --destino <cat> --base <base> --limite-apps <N> --saida specs/<nome>` (só leitura, cerca de 1,5 min); para conferir à mão: `SHOW GRANTS ON CATALOG <cat>`, `SHOW GRANTS ON SCHEMA <schema>` e a consulta do dono (FICHA § Consultas do perfil) | `specs/<nome>/CENARIO.md` com o nível que cabe, o caminho de cada bloco e o que falta para o completo; `sou_dono_catalogo` e `sou_dono_schema` (L93) |
 | T0.3 ⛔ G1 | — (decisão) | D-001: catálogo, schemas e pasta |
-| T0.4 ⛔ G2 | — (decisão, SPEC § 8) | D-002: trilha A ou B |
+| T0.4 ⛔ G2 | — (decisão, SPEC § 8; parta do `CENARIO.md`) | D-002: trilha A ou B, e o caminho dos outros blocos |
 
 ## E1 · Ficha da base
 
