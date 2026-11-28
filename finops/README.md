@@ -113,7 +113,8 @@ Lakebase acompanhem o workspace, rode `ativos` antes.
 ```bash
 cd pos_venda
 python3 finops/gerar_finops.py ativos     # nomes de painéis, espaços Genie, projetos Lakebase e alertas SQL (ativos.json)
-python3 finops/gerar_finops.py aplicar    # schema e visões; só recria a visão cuja definição mudou
+python3 finops/gerar_finops.py aplicar    # schema e visões; só recria a visão cuja definição mudou, com tags e Wiki
+python3 finops/gerar_finops.py aplicar squad_custo_mensal   # só as visões nomeadas, sem recriar a metric view (L31)
 python3 finops/gerar_finops.py conferir   # cada visão responde + os totais batem com o faturamento (conferencia.json)
 ```
 

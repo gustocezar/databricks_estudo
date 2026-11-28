@@ -794,7 +794,8 @@ AS WITH m AS (
     sum(custo_lista_usd) AS custo_lista_usd, sum(custo_lista_brl) AS custo_lista_brl
   FROM pos_venda.finops.custo_por_projeto_diario WHERE tipo_time = 'squad' GROUP BY ALL),
 a AS (
-  SELECT m.*, lag(custo_lista_usd) OVER (PARTITION BY projeto, funcionalidade ORDER BY mes) AS custo_mes_anterior_usd FROM m)
+  SELECT m.*, p.custo_lista_usd AS custo_mes_anterior_usd FROM m
+  LEFT JOIN m p ON p.projeto = m.projeto AND p.funcionalidade = m.funcionalidade AND p.mes = add_months(m.mes, -1))
 SELECT mes, projeto, time, funcionalidade, custo_lista_usd, custo_lista_brl,
   round(100 * custo_lista_usd / nullif(sum(custo_lista_usd) OVER (PARTITION BY mes, projeto), 0), 2) AS pct_do_projeto,
   custo_mes_anterior_usd, round(100 * (custo_lista_usd - custo_mes_anterior_usd) / nullif(custo_mes_anterior_usd, 0), 1) AS variacao_mensal_pct

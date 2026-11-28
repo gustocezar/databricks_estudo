@@ -17,6 +17,37 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/11/2026
 
+### Pendências da revisão: trilha A num run real, "mês anterior" da FinOps e contagens
+- **O que mudou:**
+  - **trilha A:** conferida num run real do notebook 40 implantado. Foi um run avulso, sem mudar o job agendado.
+  - **FinOps:** a visão `squad_custo_mensal` passou a comparar com o mês de calendário anterior
+    (`add_months(mes, -1)`), no lugar de `lag()`, que pulava o mês sem custo (mesma classe da L104).
+  - **`gerar_finops.py aplicar`:** recria a visão que mudou por `garantir_view`, que devolve descrições, tags e Wiki.
+    Aceita nomes de visões; com nomes, só recria a metric view quando ela é nomeada (L31).
+  - **contagens:** o documento do framework no Claude Docs e as 2 apresentações passaram a 107 lições.
+- **Por quê:** pedido do dono ("fazer as pendências apontadas"), depois da revisão independente.
+- **Onde:**
+  - `finops/gerar_finops.py`, `finops/finops.sql` e `finops/README.md`; lição L104;
+  - no workspace: a visão `pos_venda.finops.squad_custo_mensal` (recriada) e o run avulso `pos_venda_ensaio_trilha_dqx`;
+  - no Claude: o documento "Framework pós-venda: o que aplicamos e por quê" e as apresentações "Framework pós-venda:
+    apresentação" e "Pós-venda: entrega final".
+- **Conferência:**
+  - **trilha A:** run avulso 423664914951244, duas tarefas no notebook 40 implantado.
+    - `trilha_dqx=A`: SUCCESS em 16 s, saída `{"app": null, "trilha": "A"}`.
+    - `trilha_dqx=C`: falhou como esperado, com `ValueError: trilha_dqx deve ser A ou B, veio 'C'`.
+  - **FinOps:** comparei as 16 linhas antes e depois. 13 são iguais e 3 mudaram, as 3 em que `lag()` comparava com um
+    mês mais antigo, que agora ficam vazias:
+    - `pos_venda`, Jobs, 11/2026: era +530.215%;
+    - `dbx-community-rj`, Apps, 09/2026: era −82,4%;
+    - `dbx-agentic-psp`, Genie, 11/2026: o mês anterior era 0.
+  - **governança da visão:** a Wiki voltou e as 9 descrições de coluna continuam. Um segundo `aplicar
+    squad_custo_mensal` dá "igual", e um nome desconhecido sai com erro.
+  - **varredura:** não há outro `lag(` nem `lead(` no código do repositório.
+  - `docs/validar_docs.py` → "documentação ok".
+  - **Não conferido:** o `conferir` da FinOps, que regravaria `conferencia.json` (resultado de 23/11). A visão mudou só
+    numa coluna de comparação, e o total de custo não depende dela.
+- **Docs atualizadas:** lição L104; README da FinOps; Situação.
+
 ### Análise independente (Codex): 5 achados conferidos e corrigidos
 - **O que mudou:** a análise independente de 26/11 (outra IA, num clone local, commit `16438c9`) trouxe 5 achados com
   critério de correção. Conferi cada um no código e no dado antes de aplicar (L41, L71), e os 5 procedem.

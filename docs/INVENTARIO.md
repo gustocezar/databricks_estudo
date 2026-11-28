@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 28/11/2026 12:25. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 28/11/2026 17:18. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -118,7 +118,7 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | STOPPED |
+| dqx-studio | ACTIVE |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)

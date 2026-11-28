@@ -365,9 +365,13 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   busca a data menos 30 dias de calendário.
   - Com a série completa, os dois coincidem, e a paridade de 21 indicadores passou.
   - Sem a foto de 10/12, em 25/12 o AI/BI comparava com 24/11 (31 dias antes) e o Power BI com 25/11.
-  → Comparação "N dias antes" se faz pela data de calendário (`LEFT JOIN ... ON a.data = m.data - INTERVAL 30 DAYS`). Sem
-  foto naquela data, a comparação fica vazia nas duas ferramentas. Paridade se testa também numa série com buraco.
-  (`paineis_financeiros/gerar_paineis.py`)
+  - O "mês anterior" da FinOps (`squad_custo_mensal`) tinha o mesmo defeito: `lag()` pegava a última linha e pulava o mês
+    sem custo. Em 3 das 16 linhas a comparação era com um mês mais antigo; o job do `pos_venda` mostrava +530.215% em
+    novembro.
+  → Comparação "N dias antes" ou "mês anterior" se faz pela data de calendário (`LEFT JOIN ... ON a.data = m.data -
+  INTERVAL 30 DAYS`, ou `p.mes = add_months(m.mes, -1)`). Sem dado naquela data, a comparação fica vazia nas duas
+  ferramentas. Paridade se testa também numa série com buraco. (`paineis_financeiros/gerar_paineis.py`,
+  `finops/gerar_finops.py`)
 
 ## Avaliação por IA
 

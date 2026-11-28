@@ -19,7 +19,8 @@ Não altera nada em `finops.observability` (decisão do dono): só lê o câmbio
 Uso:
     python3 finops/gerar_finops.py ativos     # atualiza ativos.json (nomes de painéis, espaços Genie, Lakebase, alertas)
     python3 finops/gerar_finops.py gerar      # escreve finops/finops.sql
-    python3 finops/gerar_finops.py aplicar    # cria o schema e as visões (só recria a que mudou)
+    python3 finops/gerar_finops.py aplicar    # cria o schema e as visões (só recria a que mudou, com tags e Wiki)
+    python3 finops/gerar_finops.py aplicar squad_custo_mensal   # só as visões nomeadas (sem recriar a metric view)
     python3 finops/gerar_finops.py conferir   # cada visão responde + totais batem com o faturamento
 """
 import json
@@ -31,7 +32,9 @@ import sys
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 sys.path.insert(0, str(RAIZ / "governanca"))
+sys.path.insert(0, str(RAIZ / "carga_diaria"))
 from sql_util import CotaEsgotada, executar  # noqa: E402
+import views_preservadas as vp  # noqa: E402
 
 S = "pos_venda.finops"
 PERFIL = "dbx-workshop"
@@ -716,6 +719,8 @@ SELECT w.warehouse_id, w.warehouse_name AS warehouse, w.warehouse_type AS tipo_w
 FROM w LEFT JOIN c ON c.warehouse_id = w.warehouse_id"""))
 
     # ---------------------------------------------------------------------------------------------- squad
+    # mês anterior = o mês de calendário anterior. Antes era lag(), que pegava a última linha e pulava o mês em que a
+    # funcionalidade não teve custo (L104)
     V.append(("squad_custo_mensal", "Time de squad: custo mensal de cada projeto por funcionalidade, participação no projeto e variação sobre o mês anterior.",
               cols("mes", "projeto", "time", "funcionalidade", "custo_lista_usd", "custo_lista_brl", "pct_do_projeto", "custo_mes_anterior_usd", "variacao_mensal_pct"),
               f"""WITH m AS (
@@ -723,7 +728,8 @@ FROM w LEFT JOIN c ON c.warehouse_id = w.warehouse_id"""))
     sum(custo_lista_usd) AS custo_lista_usd, sum(custo_lista_brl) AS custo_lista_brl
   FROM {S}.custo_por_projeto_diario WHERE tipo_time = 'squad' GROUP BY ALL),
 a AS (
-  SELECT m.*, lag(custo_lista_usd) OVER (PARTITION BY projeto, funcionalidade ORDER BY mes) AS custo_mes_anterior_usd FROM m)
+  SELECT m.*, p.custo_lista_usd AS custo_mes_anterior_usd FROM m
+  LEFT JOIN m p ON p.projeto = m.projeto AND p.funcionalidade = m.funcionalidade AND p.mes = add_months(m.mes, -1))
 SELECT mes, projeto, time, funcionalidade, custo_lista_usd, custo_lista_brl,
   round(100 * custo_lista_usd / nullif(sum(custo_lista_usd) OVER (PARTITION BY mes, projeto), 0), 2) AS pct_do_projeto,
   custo_mes_anterior_usd, round(100 * (custo_lista_usd - custo_mes_anterior_usd) / nullif(custo_mes_anterior_usd, 0), 1) AS variacao_mensal_pct
@@ -958,20 +964,29 @@ def cmd_gerar():
     return V
 
 
-def cmd_aplicar():
+def cmd_aplicar(nomes=()):
+    """Sem nomes: o schema, todas as visões e a metric view. Com nomes: só essas.
+
+    A visão que mudou é recriada por garantir_view, que devolve descrições, tags e Wiki (CREATE OR REPLACE VIEW apaga
+    tags e Wiki). A metric view é recriada sempre, e isso apaga as tags e a Wiki dela (L31): por isso, com nomes, ela só
+    entra quando é nomeada.
+    """
     V = cmd_gerar()
+    desconhecidas = sorted(set(nomes) - {v[0] for v in V} - {"mv_finops_custo"})
+    if desconhecidas:
+        sys.exit(f"visões desconhecidas: {desconhecidas}")
     sql(f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.4): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'")
-    atuais = {r["table_name"]: norm(r["view_definition"]) for r in
-              sql("SELECT table_name, view_definition FROM pos_venda.information_schema.views WHERE table_schema = 'finops'")}
+    api = vp.api_cli(PERFIL)
     for nome, comentario, colunas, consulta in V:
-        if atuais.get(nome) == norm(consulta):
-            sql(f"COMMENT ON TABLE {S}.{nome} IS '{q(comentario)}'")     # mantém a descrição em dia sem recriar
-            print(f"igual     {nome}")
+        if nomes and nome not in nomes:
             continue
-        sql(ddl(nome, comentario, colunas, consulta))
-        print(f"{'recriada' if nome in atuais else 'criada  '}  {nome}")
-    sql(MV)
-    print("aplicada  mv_finops_custo")
+        acao = vp.garantir_view(f"{S}.{nome}", comentario, consulta, sql, api, ddl=ddl(nome, comentario, colunas, consulta))
+        if acao == "igual":
+            sql(f"COMMENT ON TABLE {S}.{nome} IS '{q(comentario)}'")     # mantém a descrição em dia sem recriar
+        print(f"{acao:9} {nome}")
+    if not nomes or "mv_finops_custo" in nomes:
+        sql(MV)
+        print("aplicada  mv_finops_custo (recriar apaga tags e Wiki: rode governanca/aplicar_semantica.py depois, L31)")
 
 
 def cmd_conferir():
@@ -1029,7 +1044,7 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
 if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else "gerar"
     try:
-        {"ativos": cmd_ativos, "gerar": cmd_gerar, "aplicar": cmd_aplicar}.get(acao, lambda: None)()
+        {"ativos": cmd_ativos, "gerar": cmd_gerar, "aplicar": lambda: cmd_aplicar(sys.argv[2:])}.get(acao, lambda: None)()
         if acao == "conferir":
             sys.exit(1 if cmd_conferir() else 0)
         if acao not in ("ativos", "gerar", "aplicar", "conferir"):
