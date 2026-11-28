@@ -1,7 +1,7 @@
 # AGENTS.md · como uma LLM ou um agente deve ler e mudar este repositório
 
 > Para qualquer LLM ou agente de código (Claude Code, Codex, Cursor e outros). Pessoas: comecem pelo
-> [README](README.md). Última atualização: **24/11/2026**.
+> [README](README.md). Última atualização: **28/11/2026**.
 
 **O que é:** o domínio pós-venda de seguro de vida (parcelas pendentes de pagamento), construído de ponta a ponta no
 **Databricks Free Edition** com dados sintéticos. Tudo é código: scripts Python geram SQL, notebooks, painéis,
@@ -63,7 +63,8 @@ Não reabra estas decisões sem pedido do dono do projeto.
 - **Agendas ligadas desde 24/11, a pedido do dono.** A carga diária roda às 05:00, o DQX Studio avalia às 06:30 e o
   alerta de sustentação dispara às 06:20 (meta de término às 06:15). A sonda da conformidade roda às 06:45 (desde
   26/11). O medalhão da primeira versão continua pausado. Pausar de novo também é decisão do dono
-  (`carga_schedule_status`, `registro_studio.py pausar`, `alerta_status`, `sonda_status`).
+  (`carga_schedule_status`, `registro_studio.py pausar`, `alerta_status`, `sonda_status`). Os bundles nascem pausados
+  (R7); as agendas ligadas e a trilha B deste workspace ficam no bloco `variables` do target `dev` (L106).
 - **Regra de qualidade vale pela data do dado (P41).** Mudou a regra, nasce uma versão nova no catálogo, com vigência,
   motivo, origem e aprovação do dono. Nunca reescreva nem apague uma versão aprovada: o dado antigo continua sendo
   julgado por ela. Versão de ensaio é fictícia e fica só em `regras/catalogo/ensaio/`.
@@ -123,8 +124,10 @@ Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são
 - **Databricks CLI com o perfil `dbx-workshop`** (`--profile dbx-workshop`). O SQL passa por `governanca/sql_util.py`,
   que reconhece a cota esgotada (L01).
 - **Bundles:** `databricks bundle deploy -t dev --profile dbx-workshop` na pasta do bundle. O deploy segue o
-  `.gitignore` (L74). Desde 24/11, o padrão da carga e do alerta de sustentação é "ligado" (`UNPAUSED`); para pausar,
-  use `--var="carga_schedule_status=PAUSED"` ou `--var="alerta_status=PAUSED"`.
+  `.gitignore` (L74). O padrão dos bundles é a agenda pausada (R7). Neste workspace, o target `dev` liga a carga, o
+  alerta de sustentação e a sonda, e escolhe a trilha B do DQX (L105, L106). Para pausar, use
+  `--var="carga_schedule_status=PAUSED"`, `--var="alerta_status=PAUSED"` ou `--var="sonda_status=PAUSED"`; confira o
+  valor resolvido com `bundle validate -o json`.
 - **CI:** `.github/workflows/ci.yml` roda a varredura (L70), compila os scripts, lê os YAML e confere os links em todo
   push. Com os segredos `DATABRICKS_HOST` e `DATABRICKS_TOKEN`, também valida os bundles e roda os cenários BDD; o
   deploy é manual (`workflow_dispatch`).

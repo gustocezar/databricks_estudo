@@ -39,12 +39,13 @@ DS = {
             "         MEASURE(`Saldo acima de 60 dias`) AS saldo_60, MEASURE(`Saldo em cobrança externa`) AS saldo_externo,\n",
             "         MEASURE(`Multa e juros em aberto`) AS encargos, MEASURE(`Clientes com pendência`) AS clientes\n",
             "  FROM mv_carteira_em_aberto GROUP BY ALL\n",
-            ")\n",
-            "SELECT d.*, saldo_60 / saldo AS pct_60, saldo / pendencias AS ticket,\n",
-            "       lag(saldo, 30) OVER (ORDER BY data) AS saldo_30d, lag(saldo_60 / saldo, 30) OVER (ORDER BY data) AS pct_60_30d,\n",
-            "       lag(pendencias, 30) OVER (ORDER BY data) AS pendencias_30d, lag(saldo / pendencias, 30) OVER (ORDER BY data) AS ticket_30d,\n",
-            "       lag(encargos, 30) OVER (ORDER BY data) AS encargos_30d\n",
-            "FROM d ORDER BY data"]},
+            "),\n",
+            "m AS (SELECT d.*, saldo_60 / saldo AS pct_60, saldo / pendencias AS ticket FROM d)\n",
+            # 30 dias antes = a mesma data de calendário, como no DAX do Power BI. Com lag(…, 30), uma foto faltando fazia o
+            # cartão comparar com 31 dias antes; sem foto na data, a comparação fica vazia nas duas ferramentas (L104)
+            "SELECT m.*, a.saldo AS saldo_30d, a.pct_60 AS pct_60_30d, a.pendencias AS pendencias_30d, a.ticket AS ticket_30d,\n",
+            "       a.encargos AS encargos_30d\n",
+            "FROM m LEFT JOIN m a ON a.data = m.data - INTERVAL 30 DAYS ORDER BY m.data"]},
     "ds_carteira_atual": {
         "displayName": "Carteira na foto mais recente, por produto, canal, faixa, status, motivo e forma",
         "queryLines": [

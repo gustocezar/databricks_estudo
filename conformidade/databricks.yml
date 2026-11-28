@@ -12,7 +12,7 @@ bundle:
 variables:
   sonda_status:
     description: "Agenda da sonda (06:45, depois da carga das 05:00 e do Studio das 06:30). PAUSED = desligada."
-    default: UNPAUSED   # ligada desde 26/11/2026, a pedido do dono, junto com as outras agendas (P02)
+    default: PAUSED     # agenda nasce pausada (R7, P02); a deste workspace é ligada no target dev, abaixo (L106)
 
 resources:
   jobs:
@@ -49,3 +49,7 @@ targets:
     default: true
     workspace:
       host: https://dbc-15c48c79-7aa2.cloud.databricks.com
+    # escolhas do dono para ESTE workspace (desde 24/11/2026). Num workspace novo, apague este bloco ou passe --var, e
+    # confira o valor resolvido com `databricks bundle validate -o json` antes do primeiro deploy (R7, L106)
+    variables:
+      sonda_status: UNPAUSED   # ligada desde 26/11/2026; para pausar: --var="sonda_status=PAUSED"

@@ -5,7 +5,8 @@
 # MAGIC A foto de cada dia vem da `silver.pendencia_hist` (SCD2): vale a versão da pendência vigente naquele dia.
 # MAGIC Dias de atraso, multa, juros, faixa e tentativas são recalculados **as-of** o dia da foto; faixa, multa, juros e
 # MAGIC total vêm das funções `pos_venda.regras.*` (as mesmas testadas pelo portão `05_portao_regras`).
-# MAGIC Idempotente: apaga e regrava só os dias do intervalo. A tabela é agrupada (liquid clustering) por `data_referencia_sk`.
+# MAGIC Idempotente: troca só as fotos do intervalo, numa transação só (`INSERT INTO ... REPLACE WHERE`). Se a gravação falhar,
+# MAGIC as fotos antigas continuam para quem lê (L102). A tabela é agrupada (liquid clustering) por `data_referencia_sk`.
 
 # COMMAND ----------
 
@@ -40,14 +41,15 @@ CLUSTER BY (data_referencia_sk)
 COMMENT 'Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.'
 """)
 
-spark.sql(f"DELETE FROM {FACT} WHERE data_referencia_sk BETWEEN {INI_SK} AND {FIM_SK}")
 REGRAS = f"{CAT}.regras"   # faixa, multa, juros e total vêm das funções de regra (contrato: pos_venda/regras/features)
 
 def dsk(c):
     return f"CAST(date_format({c}, 'yyyyMMdd') AS INT)"
 
+# troca atômica do intervalo: o DELETE seguido de INSERT eram duas transações, e uma falha entre as duas deixava o
+# intervalo sem foto (L102). REPLACE WHERE também recusa linha fora do intervalo.
 spark.sql(f"""
-INSERT INTO {FACT}
+INSERT INTO {FACT} REPLACE WHERE data_referencia_sk BETWEEN {INI_SK} AND {FIM_SK}
 WITH v AS (
   SELECT h.*,
          greatest(h.__START_AT, DATE'{INI}') AS _d_ini,

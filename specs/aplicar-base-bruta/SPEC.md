@@ -72,7 +72,8 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 - **R5.** Não edite os módulos do pos_venda: copie para a pasta do código novo e troque os parâmetros (catálogo, tabelas,
   colunas, domínios).
 - **R6.** Repositório público: nunca grave token, senha, e-mail ou caminho local. Varra antes de cada commit (L70).
-- **R7.** Agendas nascem pausadas (P02). Ligar é a aprovação G9.
+- **R7.** Agendas nascem pausadas (P02). Ligar é a aprovação G9. Antes do primeiro deploy, confira o valor resolvido com
+  `bundle validate -o json`: o target `dev` copiado do pos_venda liga as agendas daquele workspace (L106).
 - **R8.** Se a cota ou a permissão acabar, pare e registre; não tente contornar (L01).
 
 ## 6 · Critérios de aceite por etapa

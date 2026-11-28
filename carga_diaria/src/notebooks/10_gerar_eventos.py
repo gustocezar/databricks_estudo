@@ -23,6 +23,8 @@ BRONZE = f"{CAT}.bronze.pagamentos_pendentes_eventos"
 SEED = 20261118
 INICIO_SIM = "2026-05-19"      # primeiro dia da simulacao (6 meses antes de 2026-11-18)
 P_PAGO = 0.65                  # chance de a pendencia ser paga um dia (os 35% restantes seguem em aberto)
+DIAS_MAX_EVENTO = 90           # ultimo evento possivel de uma parcela, em dias apos o vencimento: n3 = 61 + floor(u * 30) <= 90;
+                               # a baixa vem ate o dia 59. Mudou n1, n2, n3 ou dias_ate_baixa, mude aqui (L103)
 COLS = ['pendencia_id', 'data_extracao', 'sistema_origem', 'numero_apolice', 'numero_parcela', 'competencia', 'data_vencimento', 'data_geracao_cobranca', 'dias_atraso', 'faixa_atraso', 'valor_parcela', 'valor_multa', 'valor_juros', 'valor_total_pendente', 'status_cobranca', 'motivo_pendencia', 'tentativas_cobranca', 'data_ultima_tentativa', 'canal_ultimo_contato', 'parcela_afetada_por_endosso', 'ramo', 'status_apolice', 'produto_codigo', 'produto_nome', 'categoria_produto', 'canal_venda', 'data_emissao', 'data_inicio_vigencia', 'data_fim_vigencia_atual', 'dia_vencimento', 'periodicidade_pagamento', 'meses_periodicidade', 'forma_pagamento', 'valor_premio_periodico', 'capital_segurado_principal', 'capital_segurado_total', 'cobertura_principal_codigo', 'cobertura_principal_nome', 'possui_ipta', 'possui_ifpd', 'possui_doencas_graves', 'possui_dit', 'possui_assistencia_funeral', 'qtd_coberturas', 'qtd_endossos', 'numero_ultimo_endosso', 'tipo_ultimo_endosso', 'data_ultimo_endosso', 'qtd_beneficiarios', 'parentesco_beneficiario_principal', 'ponto_venda_codigo', 'ponto_venda_nome', 'ponto_venda_tipo', 'ponto_venda_cidade', 'ponto_venda_uf', 'ponto_venda_regional', 'corretor_id', 'corretor_nome', 'corretor_tipo_pessoa', 'corretor_documento', 'corretor_registro_susep', 'corretor_regional', 'corretor_comissao_pct', 'corretor_status', 'corretor_data_credenciamento', 'cliente_id', 'cliente_nome', 'cliente_cpf', 'cliente_data_nascimento', 'cliente_idade', 'cliente_sexo', 'cliente_estado_civil', 'cliente_email', 'cliente_celular', 'cliente_telefone_fixo', 'cliente_rg', 'cliente_rg_orgao_emissor', 'cliente_rg_uf_emissor', 'cliente_rg_data_emissao', 'cliente_logradouro', 'cliente_numero', 'cliente_complemento', 'cliente_bairro', 'cliente_cep', 'cliente_cidade', 'cliente_uf', 'cliente_endereco_completo', 'cliente_renda_faixa', 'cliente_profissao', 'cliente_fumante', 'cliente_data_cadastro']
 
 def U(salt, *cols):
@@ -251,14 +253,16 @@ tabela_existe = spark.catalog.tableExists(BRONZE)
 guarda = f"AND data_evento NOT IN (SELECT DISTINCT data_extracao FROM {BRONZE} WHERE data_extracao IS NOT NULL)" if tabela_existe else ""
 
 SQL_EVENTOS = f"""
-WITH ap AS (
+WITH ap AS (   -- parcelas que podem ter evento no intervalo: da que venceu até DIAS_MAX_EVENTO antes de INI até a de FIM - 1
   SELECT a.*,
          CASE WHEN months_between(date_sub(DATE'{FIM}', 1), a.data_primeira_parcela) < 0 THEN -1
-              ELSE CAST(floor(months_between(date_sub(DATE'{FIM}', 1), a.data_primeira_parcela)) AS INT) DIV a.meses_periodicidade END AS j_max
+              ELSE CAST(floor(months_between(date_sub(DATE'{FIM}', 1), a.data_primeira_parcela)) AS INT) DIV a.meses_periodicidade END AS j_max,
+         greatest(0, CAST(floor(months_between(date_sub(DATE'{INI}', {DIAS_MAX_EVENTO} + 1), a.data_primeira_parcela)) AS INT)
+                     DIV a.meses_periodicidade - 1) AS j_min
   FROM {FONTE} a
 ),
-dues AS (
-  SELECT ap.*, explode(sequence(greatest(0, j_max - 7), j_max)) AS j FROM ap WHERE j_max >= 0
+dues AS (     -- antes: j_max - 7 a j_max, contado do fim; um lote de mais de 8 parcelas perdia as primeiras (L103)
+  SELECT ap.*, explode(sequence(least(j_min, j_max), j_max)) AS j FROM ap WHERE j_max >= 0
 ),
 base AS (
   SELECT d.*, j + 1 AS numero_parcela, add_months(data_primeira_parcela, j * meses_periodicidade) AS data_vencimento FROM dues d

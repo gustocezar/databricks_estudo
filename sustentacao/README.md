@@ -90,13 +90,14 @@ python3 sustentacao/gerar_sustentacao.py gerar      # sustentacao.sql, o JSON do
 python3 sustentacao/gerar_sustentacao.py testar     # roda cada visão e cada conjunto do painel sem criar nada
 python3 sustentacao/gerar_sustentacao.py aplicar    # cria o schema e as visões (só recria a que mudou)
 python3 sustentacao/gerar_sustentacao.py conferir   # checagens -> conferencia.json
-cd sustentacao && databricks bundle deploy -t dev --profile dbx-workshop    # painel + alerta pausado
+cd sustentacao && databricks bundle deploy -t dev --profile dbx-workshop    # painel + alerta (o target dev liga o alerta, L106)
 ```
 
-Para ligar o alerta junto com a agenda da carga:
+O bundle nasce com o alerta pausado (R7). Neste workspace, o target `dev` liga o alerta junto com a agenda da carga.
+Para pausar:
 
 ```bash
-databricks bundle deploy -t dev --var="alerta_status=UNPAUSED" --profile dbx-workshop
+databricks bundle deploy -t dev --var="alerta_status=PAUSED" --profile dbx-workshop
 ```
 
 **`conferir` verifica:**

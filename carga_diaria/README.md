@@ -63,7 +63,7 @@ databricks bundle deploy -t dev --profile dbx-workshop            # sempre que m
 # uma vez: schemas e cadastro de apólices
 databricks bundle run carga_setup -t dev --profile dbx-workshop
 
-# backfill dos 6 meses (ou qualquer intervalo)
+# backfill dos 6 meses (ou qualquer intervalo: as parcelas candidatas vão de 90 dias antes do início até o fim, L103)
 databricks bundle run carga_diaria -t dev --profile dbx-workshop --params data_inicio=2026-05-19,data_fim=2026-11-18
 
 # um dia específico (sob demanda); sem --params usa o dia da execução
@@ -71,16 +71,27 @@ databricks bundle run carga_diaria -t dev --profile dbx-workshop --params data_i
 ```
 
 Repetir o mesmo dia não duplica nada: o bronze ignora dias já carregados, o Auto CDC absorve eventos repetidos e a fato
-apaga e regrava só os dias do intervalo.
+troca só as fotos do intervalo, numa transação só (`INSERT INTO ... REPLACE WHERE`). Se a gravação falhar no meio, as
+fotos antigas continuam para quem lê (L102). Os dois ensaios em [`ensaios/`](ensaios/) provam isso no warehouse:
+`fato_atomica.py` (falha simulada numa tabela temporária) e `janela_parcelas.py` (lote de 9 meses = soma de lotes curtos;
+carga do dia igual à de antes).
 
 ## Ligar e desligar a agenda diária (05:00, America/Sao_Paulo)
 
-A agenda começa **PAUSED** (desligada): a carga só roda quando você manda.
+O bundle nasce com a agenda **PAUSED** e a trilha A do DQX, sem o app (R7, P02). Neste workspace, o bloco `variables`
+do target `dev` liga a agenda e escolhe a trilha B, por decisão do dono de 24/11. Por isso `bundle deploy -t dev` sem
+`--var` mantém a carga ligada (L106).
 
 ```bash
-databricks bundle deploy -t dev --profile dbx-workshop --var="carga_schedule_status=UNPAUSED"   # liga
-databricks bundle deploy -t dev --profile dbx-workshop                                          # desliga (volta ao padrão PAUSED)
+databricks bundle deploy -t dev --profile dbx-workshop                                        # escolhas do target dev: ligada, trilha B
+databricks bundle deploy -t dev --profile dbx-workshop --var="carga_schedule_status=PAUSED"   # desliga
+# antes do deploy, confira o valor resolvido
+databricks bundle validate -t dev --profile dbx-workshop -o json | jq -r '.resources.jobs.carga_diaria.schedule.pause_status'
 ```
+
+**Num workspace novo,** troque o host do target `dev` e apague o bloco `variables` dele: a agenda nasce pausada e a
+trilha é a A. Na trilha A, a última tarefa (`ligar_dqx_studio`) só registra que não há app e termina com sucesso. Na
+trilha B, ela liga o app e falha com a instrução do que fazer se o app não existir (L105).
 
 ## Regenerar os notebooks e o SQL
 

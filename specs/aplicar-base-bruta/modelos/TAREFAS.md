@@ -77,7 +77,8 @@
 - [ ] **T3.5** Gold com star schema e fato snapshot diária (P05, P07). Chave órfã ganha membro explícito (L87).
   - Verificação: fato = silver na foto do dia; saldo nunca somado entre dias.
   - Saída: objetos. Resultado:
-- [ ] **T3.6 · G6** Fazer o deploy do bundle do job diário (portão → bronze → silver → gold), com a agenda pausada (R7).
+- [ ] **T3.6 · G6** Fazer o deploy do bundle do job diário (portão → bronze → silver → gold), com a agenda pausada (R7)
+  conferida no `bundle validate -o json` e a trilha A até o Studio existir (L105, L106).
   - Verificação: run SUCCESS e portão com 100% dos cenários.
   - Saída: job. Resultado:
 

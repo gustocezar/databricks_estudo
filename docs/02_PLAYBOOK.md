@@ -351,9 +351,9 @@ Ordem para recriar tudo do zero num workspace (perfil `dbx-workshop`). Cada pass
 |---|---|---|---|
 | 1 | Dados sintéticos | rodar o notebook `01_gerar_one_table.py` (serverless) | 500.000 linhas na one-table |
 | 2 | (opcional, legado) medalhão | `cd medalhao && databricks bundle deploy -t dev` e `bundle run medalhao_sql` | schemas `*_sql` e `*_ldp` |
-| 3 | Carga diária: gerar e implantar | `cd carga_diaria && python3 gerar_carga.py && databricks bundle deploy -t dev` | validate OK, job PAUSED |
+| 3 | Carga diária: gerar e implantar | `cd carga_diaria && python3 gerar_carga.py && databricks bundle deploy -t dev --var="carga_schedule_status=PAUSED" --var="trilha_dqx=A"` (sem o Studio até o passo 5, L105) | validate OK; `pause_status` PAUSED no `bundle validate -o json` (L106) |
 | 4 | Setup e backfill | `databricks bundle run carga_setup -t dev` e `bundle run carga_diaria -t dev --params data_inicio=2026-05-19,data_fim=2026-11-18` | silver e fato preenchidas |
-| 5 | DQX Studio | instalar pelo bundle oficial com o patch do warehouse ([dqx_studio/README.md](../dqx_studio/README.md)) | app RUNNING, setup `ready` |
+| 5 | DQX Studio | instalar pelo bundle oficial com o patch do warehouse ([dqx_studio/README.md](../dqx_studio/README.md)); depois `cd carga_diaria && databricks bundle deploy -t dev --var="carga_schedule_status=PAUSED"` (trilha B do target) | app RUNNING, setup `ready`; a tarefa `ligar_dqx_studio` liga o app |
 | 6 | Ciclos com incidentes e histórico | `cd dqx_studio/regras && python3 definir_regras.py && python3 -u rodar_ciclos.py 2 3 4 5` e depois `rodar_ciclos.py 1 2 3 4 5 --replay`; o catálogo de exemplos: carga de 26/12 a 09/01 e `rodar_ciclos.py 6 7 8 --replay` e `--dims` | 40 execuções completas no histórico (8 semanas) |
 | 7 | Registro de Regras | `python3 registro_studio.py aplicar && python3 registro_studio.py executar` (depois do passo 18: uma regra chama `pos_venda.regras`) | 70 modelos, 12 tabelas, execuções SUCCESS com nota |
 | 8 | Painel de qualidade | `cd dqx_studio/painel && python3 aplicar_e_testar.py && python3 gerar_painel.py && databricks bundle deploy -t dev` | "RESULTADO: tudo certo" |
@@ -366,10 +366,10 @@ Ordem para recriar tudo do zero num workspace (perfil `dbx-workshop`). Cada pass
 | 14b | Opção Power BI (opcional) | `cd paineis_financeiros/powerbi && ../../regras/.venv/bin/python gerar_powerbi.py visoes && python3 gerar_powerbi.py && ../../regras/.venv/bin/python gerar_powerbi.py referencia` | schema `bi` com 8 visões; 102 arquivos válidos; paridade 21/21 |
 | 15 | Avaliação independente (opcional) | `governanca/genie/avaliacao_boas_praticas/extrair.py` e `rodar.py` | relatórios + triagem |
 | 16 | Agendar o Studio (nasce pausado) | `cd dqx_studio/regras && python3 registro_studio.py agendar` | 12 tabelas agendadas para 06:30, pausadas |
-| 17 | Ligar as agendas (quando decidir) | `databricks bundle deploy -t dev --var="carga_schedule_status=UNPAUSED"` e `python3 registro_studio.py ligar` | job UNPAUSED e 12 agendamentos ativos |
+| 17 | Ligar as agendas (quando decidir) | `databricks bundle deploy -t dev` sem `--var` na carga, na sustentação e na conformidade (valem as escolhas do target `dev`, L106) e `python3 registro_studio.py ligar` | jobs e alerta UNPAUSED e 12 agendamentos ativos |
 | 18 | Regras de negócio (BDD) | `cd regras && .venv/bin/python funcoes.py && .venv/bin/behave && .venv/bin/python paridade.py` (antes do passo 3 numa reconstrução: o job depende das funções) | 5 funções, 36/36 cenários, paridade 100% |
 | 19 | Prontidão com histórico (opcional) | `cd governanca/ontologia_readiness && python3 implantar_app.py && python3 avaliar.py rodar base` | `history_ready`, nota gravada |
-| 20 | Sustentação | `python3 sustentacao/gerar_sustentacao.py testar && python3 sustentacao/gerar_sustentacao.py aplicar && python3 sustentacao/gerar_sustentacao.py conferir`; depois `cd sustentacao && databricks bundle deploy -t dev` | conferência ok; painel publicado; alerta pausado |
+| 20 | Sustentação | `python3 sustentacao/gerar_sustentacao.py testar && python3 sustentacao/gerar_sustentacao.py aplicar && python3 sustentacao/gerar_sustentacao.py conferir`; depois `cd sustentacao && databricks bundle deploy -t dev --var="alerta_status=PAUSED"` (sem `--var`, o target liga o alerta) | conferência ok; painel publicado; alerta pausado |
 
 Todos os comandos `databricks` levam `--profile dbx-workshop`.
 

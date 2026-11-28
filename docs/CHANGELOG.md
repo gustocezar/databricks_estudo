@@ -15,6 +15,67 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 28/11/2026
+
+### Análise independente (Codex): 5 achados conferidos e corrigidos
+- **O que mudou:** a análise independente de 26/11 (outra IA, num clone local, commit `16438c9`) trouxe 5 achados com
+  critério de correção. Conferi cada um no código e no dado antes de aplicar (L41, L71), e os 5 procedem.
+  | # | Achado | Correção |
+  |---|---|---|
+  | 1 | a fato apagava (`DELETE`) e regravava (`INSERT`) o intervalo em duas transações; a carga das 05:00 regravava todo dia uma foto que já existia | `INSERT INTO ... REPLACE WHERE`, uma transação só (L102) |
+  | 2 | o gerador de eventos contava 8 parcelas para trás a partir da data final; um lote de mais de ~7 meses perdia as primeiras | janela de candidatas do início menos 90 dias (`DIAS_MAX_EVENTO`) até o fim (L103) |
+  | 3 | o cartão "30 dias antes" do AI/BI usava `lag(…, 30)`, que conta fotos; o DAX usa a data de calendário | junção pela data menos 30 dias; sem foto na data, a comparação fica vazia (L104) |
+  | 4 | a tarefa `ligar_dqx_studio` exigia o app, e a carga terminava com erro na trilha A e no roteiro de reconstrução | variável `trilha_dqx` (padrão A); na trilha A a tarefa só registra (L105) |
+  | 5 | a documentação prometia agenda pausada, mas o bundle nascia ligado desde 24/11 | bundles da carga, da sonda e da sustentação nascem `PAUSED`; a agenda ligada e a trilha B deste workspace ficam no bloco `variables` do target `dev`; `validar_docs.py` reprova padrão ligado (L106) |
+  - A lição de método é a L107: os 5 defeitos estavam em caminhos que os testes do projeto não exercitavam.
+- **Por quê:** pedido do dono ("corrija os 5"). Os achados 1 e 3 juntos podiam tirar a foto de um dia e distorcer por
+  30 dias a comparação do painel. Os achados 2, 4 e 5 quebravam a reconstrução e a aplicação em outro workspace.
+- **Onde:**
+  - `carga_diaria/gerar_carga.py` e os notebooks gerados 10, 30 e 40;
+  - `carga_diaria/databricks.yml` e `resources/carga_diaria.job.yml`; `conformidade/databricks.yml`;
+    `sustentacao/databricks.yml`;
+  - `paineis_financeiros/gerar_paineis.py` e os 2 `.lvdash.json`;
+  - ensaios novos em `carga_diaria/ensaios/` (`fato_atomica.py`, `janela_parcelas.py`);
+  - `docs/validar_docs.py` (checagem nova de agenda);
+  - no workspace: o job `pos_venda_carga_diaria` e os 2 painéis financeiros, implantados e republicados.
+- **Conferência:**
+  - **achado 1:** `python3 carga_diaria/ensaios/fato_atomica.py` → "ensaio ok". Numa tabela temporária, apagada no fim:
+    - com `DELETE` + `INSERT` e uma falha simulada, as fotos 2 e 3 somem;
+    - com `REPLACE WHERE`, as fotos antigas continuam;
+    - sem falha, só o intervalo é trocado;
+    - linha fora do intervalo não grava nada.
+  - **gold antes da mudança:** 236 dias de 19/05/2026 a 09/01/2027, sem lacuna; as fotos de 25 a 28/11 têm `_carga_ts`
+    da manhã do próprio dia.
+  - **achado 2:** `python3 carga_diaria/ensaios/janela_parcelas.py` → "ensaio ok", com o SQL do notebook e sem gravar:
+    - o lote de 19/05/2026 a 21/02/2027 dá exatamente a soma de 5 lotes de até 61 dias (780.189 NOVA, 813.576
+      ATUALIZACAO, 469.142 BAIXA);
+    - a janela antiga perdia 82.268 NOVA, 89.520 ATUALIZACAO e 53.657 BAIXA;
+    - a carga de um dia é idêntica à de antes em 5 datas.
+  - **achado 3:** a consulta nova e a antiga dão as mesmas 236 linhas na série completa. Com a foto de 10/12 tirada só na
+    consulta, em 25/12 a antiga compara com 24/11 e a nova com 25/11; em 09/01 a antiga mostra 09/12 e a nova fica vazia.
+    Os 2 painéis publicados em 28/11 têm `INTERVAL 30 DAYS` e não têm `lag(saldo, 30)`.
+  - **achados 4 e 5:** o `bundle validate` dos 3 bundles resolve os mesmos valores de antes neste workspace (carga,
+    sonda e alerta `UNPAUSED`; trilha B). Com `--var="carga_schedule_status=PAUSED" --var="trilha_dqx=A"` resolve
+    `PAUSED` e `A`. O job implantado continua `UNPAUSED` às 05:00, com `trilha_dqx = B`.
+  - `docs/validar_docs.py` → "documentação ok", com a checagem "toda agenda nasce pausada" (5 variáveis, 5
+    `pause_status` por variável). Com o `databricks.yml` antigo da carga, a checagem reprova.
+  - **job inteiro com o código novo:** a pedido do dono, rodei de novo a carga de 28/11 às 15:15, por cima da carga das
+    05:00, que tinha usado o código antigo. As 7 tarefas terminaram em SUCCESS, em cerca de 17 min.
+    - **fato:** a carga das 05:00 fez `DELETE` de 225.456 linhas (versão 38) e só regravou 6 s depois (versão 40), com um
+      `OPTIMIZE` no meio. A carga nova fez uma única versão (43): `WRITE` com o predicado do dia, em modo `Overwrite`.
+    - **conteúdo:** ficou idêntico, comparando as versões 42 e 44 da fato.
+      - A tabela toda, sem `_carga_ts`, tem as mesmas 34.026.469 linhas e a mesma soma de hash.
+      - Os outros 235 dias são iguais mesmo com `_carga_ts`.
+      - Só o `_carga_ts` de 28/11 mudou.
+    - **bronze:** a guarda de dias já carregados manteve os mesmos 8.748 eventos de 28/11, com o mesmo hash.
+    - **trilha B:** a tarefa do Studio ligou o app (`STOPPED` → `ACTIVE`).
+  - **Não conferido:** a trilha A num job real (só pelo código e pelo `validate`).
+- **Docs atualizadas:**
+  - lições L102 a L107; framework P02 e P38;
+  - playbook, no roteiro de reconstrução (passos 3, 5, 17 e 20);
+  - spec (R7, T3.6 em TAREFAS, passo a passo T3.3, T3.4, T4B e T8.3);
+  - READMEs da carga e da sustentação, manual de sustentação, AGENTS.md, Situação e inventário.
+
 ## 26/11/2026
 
 ### Spec versão 2 e passo a passo de implementação

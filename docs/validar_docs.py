@@ -119,6 +119,25 @@ def main():
     check("modelo de dados gerado", (md / "README.md").exists() and len(list(md.glob("*.md"))) >= 10,
           f"{len(list(md.glob('*.md')))} documentos em docs/modelo_dados")
 
+    # agendas nascem pausadas (R7, L106): o padrão de toda variável *_status de bundle é PAUSED, e nenhum recurso fixa
+    # pause_status; a agenda ligada de um workspace fica no bloco variables do target dele
+    ruins, n_var, n_pause = [], 0, 0
+    for y in sorted(RAIZ.rglob("*.yml")):
+        if any(x in y.parts for x in FORA + (".databricks",)):
+            continue
+        t = y.read_text(encoding="utf-8")
+        if y.name == "databricks.yml":
+            for nome, padrao in re.findall(r"^  (\w+_status):\n(?:    (?!default:).*\n)*?    default: (\S+)", t, re.M):
+                n_var += 1
+                if padrao != "PAUSED":
+                    ruins.append(f"{y.relative_to(RAIZ)}: {nome} = {padrao}")
+        for v in re.findall(r"^\s*pause_status:\s*(\S+)", t, re.M):
+            n_pause += 1
+            if not v.startswith("${var."):
+                ruins.append(f"{y.relative_to(RAIZ)}: pause_status fixo {v}")
+    check("toda agenda nasce pausada no bundle (R7, L106)", not ruins and n_var > 0,
+          "; ".join(ruins[:4]) if ruins else f"{n_var} variáveis *_status, {n_pause} pause_status por variável")
+
     print(f"\n{'documentação ok' if not falhas else str(len(falhas)) + ' checagem(ns) falharam'}")
     sys.exit(1 if falhas else 0)
 

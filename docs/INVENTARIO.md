@@ -1,12 +1,14 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 26/11/2026 17:51. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 28/11/2026 12:25. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
 | Pasta | Script | Para quê |
 |---|---|---|
 | `.` | `01_gerar_one_table.py` | pos_venda · 01 · One Table — pagamentos pendentes (seguro de vida) |
+| `carga_diaria/ensaios` | `fato_atomica.py` | Ensaio da troca atômica do intervalo na fato histórica (achado 1 da análise independente de 26/11, L102). |
+| `carga_diaria/ensaios` | `janela_parcelas.py` | Ensaio da janela de parcelas do gerador de eventos (achado 2 da análise independente de 26/11, L103). |
 | `carga_diaria` | `gerar_carga.py` | Gera os notebooks e o SQL do pipeline de CARGA DIARIA do dominio pos_venda. |
 | `carga_diaria` | `janela_avaliacao.py` | Janela de avaliacao do DQX Studio (dominio pos_venda). |
 | `carga_diaria` | `views_preservadas.py` | Cria ou atualiza views do Unity Catalog sem perder a governança. |
@@ -117,7 +119,7 @@
 | App | Estado |
 |---|---|
 | dqx-studio | STOPPED |
-| genie-ontology-readiness | ACTIVE |
+| genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 

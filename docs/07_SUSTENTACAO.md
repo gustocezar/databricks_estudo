@@ -266,7 +266,8 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
 5. `aplicar` e `conferir` do módulo. Registrar no [CHANGELOG](CHANGELOG.md) com a conferência.
 6. Commit e push com aprovação, depois da varredura de token, e-mail e caminho local (L70).
 
-**Ligar as agendas** (decisão do dono, G9):
+**Ligar as agendas** (decisão do dono, G9). Neste workspace, o target `dev` já liga as três, e `bundle deploy -t dev` sem
+`--var` as mantém ligadas (L106). Num workspace novo, com o bloco `variables` do target apagado, ligue com:
 - carga: `cd carga_diaria && databricks bundle deploy -t dev --var="carga_schedule_status=UNPAUSED"`;
 - Studio: `cd dqx_studio/regras && python3 registro_studio.py ligar`;
 - alerta de sustentação: `cd sustentacao && databricks bundle deploy -t dev --var="alerta_status=UNPAUSED"`.

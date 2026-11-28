@@ -105,13 +105,16 @@ Os outros documentos complementam este:
   princípios 1 e 3 do playbook; lição L06.
 - **Como aplicamos:** bundles `carga_diaria`, `paineis_financeiros` e `dqx_studio/painel`; geradores (`gerar_carga.py`,
   `gerar_ontologia_sql.py`, `gerar_paineis.py`, `gerar_powerbi.py`) seguem o ciclo *gerar → aplicar → conferir*; toda
-  agenda nasce `PAUSED` (variável `carga_schedule_status`).
+  agenda nasce `PAUSED` no bundle (variáveis `*_status`). A escolha de um workspace fica no bloco `variables` do target,
+  e o `docs/validar_docs.py` reprova bundle com agenda ligada por padrão (L106).
 - **Por quê:** rodar de novo não duplica nem quebra; o projeto pode ser reconstruído do zero; uma agenda ligada por engano
   gasta a cota.
 - **Reaplique quando:** sempre.
 - **Prova:** `databricks bundle validate -t dev` sem erro; o mesmo dia carregado duas vezes não duplica linhas (fase 3).
   As agendas ficaram pausadas até 24/11, quando o dono pediu para ligar: carga às 05:00 com timeout de 33 min (2 × p95,
-  P40), Studio às 06:30 e alerta de sustentação às 06:20.
+  P40), Studio às 06:30 e alerta de sustentação às 06:20. Ligar mudando o padrão do bundle fez a documentação prometer
+  uma agenda pausada que nascia ligada; desde 28/11, o padrão volta a ser `PAUSED` e a agenda ligada fica no target
+  `dev` (L106).
 
 ### P03 · Versionar no Git e varrer antes de publicar
 - **Origem:** prática do projeto (L70, L74).
@@ -504,7 +507,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 101 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 107 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 
@@ -686,6 +689,8 @@ Os outros documentos complementam este:
     - um notebook que separa válidos e quarentena e grava as métricas por regra;
     - um bundle com o job sob demanda.
   - **Escolha:** o [guia 06](06_GUIA_BASE_BRUTA.md) escolhe a trilha na etapa 0, pelas permissões.
+  - **Carga compartilhada:** a variável `trilha_dqx` do bundle da carga diz se a última tarefa liga o Studio (B) ou só
+    registra que não há app (A). O padrão é A, que roda em qualquer workspace; o target `dev` do pos_venda usa B (L105).
 - **Por quê:** o app pede privilégios no catálogo que nem todo time pode conceder. Sem uma trilha alternativa, a
   segunda linha de defesa da qualidade simplesmente não existe.
 - **Reaplique quando:**

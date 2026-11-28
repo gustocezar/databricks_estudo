@@ -121,6 +121,8 @@ BRONZE = f"{CAT}.bronze.pagamentos_pendentes_eventos"
 SEED = 20261118
 INICIO_SIM = "2026-05-19"      # primeiro dia da simulacao (6 meses antes de 2026-11-18)
 P_PAGO = 0.65                  # chance de a pendencia ser paga um dia (os 35% restantes seguem em aberto)
+DIAS_MAX_EVENTO = 90           # ultimo evento possivel de uma parcela, em dias apos o vencimento: n3 = 61 + floor(u * 30) <= 90;
+                               # a baixa vem ate o dia 59. Mudou n1, n2, n3 ou dias_ate_baixa, mude aqui (L103)
 COLS = @@COLS@@
 
 def U(salt, *cols):
@@ -349,14 +351,16 @@ tabela_existe = spark.catalog.tableExists(BRONZE)
 guarda = f"AND data_evento NOT IN (SELECT DISTINCT data_extracao FROM {BRONZE} WHERE data_extracao IS NOT NULL)" if tabela_existe else ""
 
 SQL_EVENTOS = f"""
-WITH ap AS (
+WITH ap AS (   -- parcelas que podem ter evento no intervalo: da que venceu até DIAS_MAX_EVENTO antes de INI até a de FIM - 1
   SELECT a.*,
          CASE WHEN months_between(date_sub(DATE'{FIM}', 1), a.data_primeira_parcela) < 0 THEN -1
-              ELSE CAST(floor(months_between(date_sub(DATE'{FIM}', 1), a.data_primeira_parcela)) AS INT) DIV a.meses_periodicidade END AS j_max
+              ELSE CAST(floor(months_between(date_sub(DATE'{FIM}', 1), a.data_primeira_parcela)) AS INT) DIV a.meses_periodicidade END AS j_max,
+         greatest(0, CAST(floor(months_between(date_sub(DATE'{INI}', {DIAS_MAX_EVENTO} + 1), a.data_primeira_parcela)) AS INT)
+                     DIV a.meses_periodicidade - 1) AS j_min
   FROM {FONTE} a
 ),
-dues AS (
-  SELECT ap.*, explode(sequence(greatest(0, j_max - 7), j_max)) AS j FROM ap WHERE j_max >= 0
+dues AS (     -- antes: j_max - 7 a j_max, contado do fim; um lote de mais de 8 parcelas perdia as primeiras (L103)
+  SELECT ap.*, explode(sequence(least(j_min, j_max), j_max)) AS j FROM ap WHERE j_max >= 0
 ),
 base AS (
   SELECT d.*, j + 1 AS numero_parcela, add_months(data_primeira_parcela, j * meses_periodicidade) AS data_vencimento FROM dues d
@@ -601,7 +605,8 @@ NB_FATO = r'''# Databricks notebook source
 # MAGIC A foto de cada dia vem da `silver.pendencia_hist` (SCD2): vale a versão da pendência vigente naquele dia.
 # MAGIC Dias de atraso, multa, juros, faixa e tentativas são recalculados **as-of** o dia da foto; faixa, multa, juros e
 # MAGIC total vêm das funções `pos_venda.regras.*` (as mesmas testadas pelo portão `05_portao_regras`).
-# MAGIC Idempotente: apaga e regrava só os dias do intervalo. A tabela é agrupada (liquid clustering) por `data_referencia_sk`.
+# MAGIC Idempotente: troca só as fotos do intervalo, numa transação só (`INSERT INTO ... REPLACE WHERE`). Se a gravação falhar,
+# MAGIC as fotos antigas continuam para quem lê (L102). A tabela é agrupada (liquid clustering) por `data_referencia_sk`.
 
 # COMMAND ----------
 
@@ -636,14 +641,15 @@ CLUSTER BY (data_referencia_sk)
 COMMENT 'Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.'
 """)
 
-spark.sql(f"DELETE FROM {FACT} WHERE data_referencia_sk BETWEEN {INI_SK} AND {FIM_SK}")
 REGRAS = f"{CAT}.regras"   # faixa, multa, juros e total vêm das funções de regra (contrato: pos_venda/regras/features)
 
 def dsk(c):
     return f"CAST(date_format({c}, 'yyyyMMdd') AS INT)"
 
+# troca atômica do intervalo: o DELETE seguido de INSERT eram duas transações, e uma falha entre as duas deixava o
+# intervalo sem foto (L102). REPLACE WHERE também recusa linha fora do intervalo.
 spark.sql(f"""
-INSERT INTO {FACT}
+INSERT INTO {FACT} REPLACE WHERE data_referencia_sk BETWEEN {INI_SK} AND {FIM_SK}
 WITH v AS (
   SELECT h.*,
          greatest(h.__START_AT, DATE'{INI}') AS _d_ini,
@@ -962,21 +968,38 @@ NB_STUDIO = r'''# Databricks notebook source
 # MAGIC dentro do app, e no Free Edition o app para sozinho 24 h depois de iniciado. Esta tarefa liga o `dqx-studio` se ele
 # MAGIC estiver parado, para a avaliação das 06:30 acontecer. Os agendamentos são ligados e pausados com
 # MAGIC `python3 dqx_studio/regras/registro_studio.py ligar|pausar`, junto com a agenda deste job.
+# MAGIC
+# MAGIC **Trilha (P38, L105):** o parâmetro `trilha_dqx` vem da variável do bundle. Na trilha A (DQX como código, sem o app), a
+# MAGIC tarefa só registra que não há app e termina com sucesso. Na trilha B, o app precisa existir: sem ele, a tarefa falha
+# MAGIC com a instrução do que fazer.
 
 # COMMAND ----------
 
 import json
 from databricks.sdk import WorkspaceClient
+from databricks.sdk.errors import NotFound
 
+dbutils.widgets.text("trilha_dqx", "B")
+TRILHA = dbutils.widgets.get("trilha_dqx").strip().upper()
 APP = "dqx-studio"
+if TRILHA == "A":
+    print("trilha A (DQX como código): sem o app dqx-studio, nada a ligar")
+    dbutils.notebook.exit(json.dumps({"app": None, "trilha": "A"}))
+if TRILHA != "B":
+    raise ValueError(f"trilha_dqx deve ser A ou B, veio {TRILHA!r}")
+
 w = WorkspaceClient()
-app = w.apps.get(APP)
+try:
+    app = w.apps.get(APP)
+except NotFound:
+    raise RuntimeError(f"trilha B, mas o app {APP} não existe neste workspace: instale o DQX Studio (passo 5 do roteiro de "
+                       "reconstrução) ou faça o deploy da carga com --var=\"trilha_dqx=A\"") from None
 antes = app.compute_status.state.value if app.compute_status and app.compute_status.state else "DESCONHECIDO"
 if antes not in ("ACTIVE", "STARTING"):
     app = w.apps.start(APP).result()          # espera o app ficar ativo
 depois = app.compute_status.state.value if app.compute_status and app.compute_status.state else "DESCONHECIDO"
 print(f"{APP}: {antes} -> {depois}")
-dbutils.notebook.exit(json.dumps({"app": APP, "antes": antes, "depois": depois}))
+dbutils.notebook.exit(json.dumps({"app": APP, "trilha": "B", "antes": antes, "depois": depois}))
 '''
 
 

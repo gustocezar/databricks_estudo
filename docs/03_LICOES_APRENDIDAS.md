@@ -1,7 +1,7 @@
 # Lições aprendidas · pos_venda
 
 > Documento incremental. Cada lição tem um código (`L##`) que não muda, para ser citada no playbook, no CHANGELOG e em
-> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **24/11/2026**.
+> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **28/11/2026**.
 
 Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra está aplicada.
 
@@ -84,6 +84,17 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   confira o status de novo antes de reimplantar; o start refaz a última implantação.
   (`governanca/ontologia_readiness/RESULTADO.md`)
 
+
+- **L106** Em 24/11, ligar as agendas mudou o padrão das variáveis `*_status` dos bundles para `UNPAUSED`.
+  - O README da carga, o roteiro de reconstrução e o passo a passo para outra base continuaram prometendo agenda
+    pausada e diziam que um deploy sem `--var` desligava a carga.
+  - Num workspace novo, o primeiro deploy ligaria a carga das 05:00 e gastaria a cota. A análise independente de 26/11
+    achou isso; o `validar_docs.py` não pegava.
+  → O bundle nasce pausado (R7), e a escolha de um workspace fica no bloco `variables` do target dele. Passo que promete
+  agenda pausada passa `--var` explícito e confere o valor resolvido com `bundle validate -o json`. Desde 28/11, o
+  `validar_docs.py` reprova variável `*_status` com padrão diferente de `PAUSED` e `pause_status` fixo nos recursos.
+  (`carga_diaria/databricks.yml`, `conformidade/databricks.yml`, `sustentacao/databricks.yml`, `docs/validar_docs.py`)
+
 ## Custo e FinOps
 
 - **L76** O framework FinOps que já existia (`finops.observability`) quebrou em 19 de 28 visões: a base
@@ -130,6 +141,25 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Catalog repetir.
   (`governanca/aplicar_rely.py`, `carga_diaria/gerar_carga.py`)
 
+
+- **L102** A fato histórica apagava as fotos do intervalo (`DELETE`) e as regravava (`INSERT`) em duas transações.
+  - Como a gold já tinha fotos até 09/01/2027, a carga das 05:00 apagava e regravava todo dia uma foto que existia (25 a
+    28/11, pelo `_carga_ts`).
+  - Uma falha no `INSERT`, por exemplo por cota esgotada (L01), deixava o dia sem foto para painel, Genie e Power BI até
+    o reprocessamento.
+  → Troca de intervalo numa tabela Delta se faz numa transação só: `INSERT INTO ... REPLACE WHERE <intervalo>`. Quem lê
+  vê a versão antiga até a nova entrar, e linha fora do intervalo faz a gravação falhar sem gravar nada.
+  (`carga_diaria/gerar_carga.py`, ensaio em `carga_diaria/ensaios/fato_atomica.py`)
+- **L103** O gerador de eventos escolhia as parcelas candidatas contando 8 parcelas para trás a partir da data final do
+  intervalo, e só depois filtrava pela data do evento.
+  - Por dia, funcionava. Num lote de mais de ~7 meses, as primeiras parcelas mensais saíam da janela.
+  - De 19/05/2026 a 21/02/2027 num lote só, faltariam 82.268 eventos NOVA, 89.520 ATUALIZACAO e 53.657 BAIXA (cerca de
+    11%). Os dados carregados não foram afetados: o maior lote foi de 6 meses.
+  → A janela de candidatas vem do intervalo inteiro: do início menos o prazo do último evento possível
+  (`DIAS_MAX_EVENTO`, 90 dias) até o fim. Para provar, compare o lote longo com a soma de lotes curtos, e a carga de um
+  dia com a de antes.
+  (`carga_diaria/gerar_carga.py`, ensaio em `carga_diaria/ensaios/janela_parcelas.py`)
+
 ## Qualidade e DQX Studio
 
 - **L12** O dry run com amostra lê as primeiras N linhas, não uma amostra aleatória → avalie janelas com todas as linhas.
@@ -171,6 +201,15 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   uma regra no tempo, não troque o nome (ele é o motivo estável, P09): use `filter` pela data do dado e a versão no
   `user_metadata`. Antes de confiar, rode o modo `ensaio`, que não grava nada, e compare com SQL.
   (`regras/catalogo/gerar_catalogo.py ensaio`, `dqx_codigo/aplicar_dqx.py`)
+
+
+- **L105** A última tarefa da carga diária (`ligar_dqx_studio`) chamava `apps.get("dqx-studio")` sem condição.
+  - Num workspace sem o Studio (a trilha A, P38), e no roteiro de reconstrução, que faz o backfill antes de instalar o
+    app, a carga publicava os dados e terminava com erro.
+  → Tarefa que depende de uma peça opcional recebe a escolha por variável do bundle (`trilha_dqx`). O padrão é o que
+  roda em qualquer workspace (A); sem a peça, a tarefa registra e termina com sucesso. Com a peça escolhida e ausente,
+  a tarefa falha com a instrução do que fazer.
+  (`carga_diaria/databricks.yml`, `carga_diaria/gerar_carga.py`)
 
 ## Governança e metadados
 
@@ -321,6 +360,15 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   (L87), e a chave se testa como única.
   (`paineis_financeiros/powerbi/gerar_powerbi.py`)
 
+
+- **L104** O cartão "30 dias antes" do AI/BI usava `lag(saldo, 30)`, que conta 30 fotos para trás. O DAX do Power BI
+  busca a data menos 30 dias de calendário.
+  - Com a série completa, os dois coincidem, e a paridade de 21 indicadores passou.
+  - Sem a foto de 10/12, em 25/12 o AI/BI comparava com 24/11 (31 dias antes) e o Power BI com 25/11.
+  → Comparação "N dias antes" se faz pela data de calendário (`LEFT JOIN ... ON a.data = m.data - INTERVAL 30 DAYS`). Sem
+  foto naquela data, a comparação fica vazia nas duas ferramentas. Paridade se testa também numa série com buraco.
+  (`paineis_financeiros/gerar_paineis.py`)
+
 ## Avaliação por IA
 
 - **L46** Ferramentas de avaliação contam pilar sem dados como zero, e um app só enxerga o que o service principal dele
@@ -359,3 +407,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Nenhum leitor percebeu → número que se repete em vários documentos se confere por script (`docs/validar_docs.py`,
   no CI): o script conta práticas, lições e fases, e confere as referências `P##` e `L##`, os gatilhos, os links e a
   conferência de cada entrada do CHANGELOG.
+- **L107** A análise independente de 26/11, feita por outra IA (Codex) num clone do repositório, achou 5 defeitos que a
+  validação do projeto não pegava (L102 a L106).
+  - Todos estavam em caminhos que os testes do projeto não exercitavam: lote longo, falha no meio da gravação, foto
+    faltando, workspace sem o app e o primeiro deploy em outro workspace.
+  - Cada achado trazia o trecho do código, um critério de correção verificável e, em dois casos, um script que
+    reproduzia o defeito.
+  → Peça revisão independente com critério de correção verificável. Antes de aplicar, reproduza cada achado no código
+  e no dado (L41, L71), e transforme o critério em ensaio que fica no repositório.
+  (`carga_diaria/ensaios/`, CHANGELOG de 28/11)

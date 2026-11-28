@@ -69,8 +69,8 @@ Esperado: cenários 100% (no pos_venda, 36 de 36); paridade sem divergência.
 
 | Passo | Comando | Esperado |
 |---|---|---|
-| T3.3 ⛔ G5 | `cd <pasta>/carga_diaria && python3 gerar_carga.py && databricks bundle deploy -t dev --profile <perfil>` e depois `databricks bundle run carga_setup -t dev --profile <perfil>` | schemas e bronze criados; agenda **pausada** (R7) |
-| T3.4 a T3.6 ⛔ G6 | `databricks bundle run carga_diaria -t dev --profile <perfil> --params data_inicio=<d1>,data_fim=<d2>` | run SUCCESS; portão 100%; aptos + quarentena = bronze; fato = silver na foto |
+| T3.3 ⛔ G5 | troque o host do target `dev` e apague o bloco `variables` dele (as escolhas do workspace do pos_venda, L106); `cd <pasta>/carga_diaria && python3 gerar_carga.py && databricks bundle deploy -t dev --profile <perfil> --var="carga_schedule_status=PAUSED" --var="trilha_dqx=A"` e depois `databricks bundle run carga_setup -t dev --profile <perfil>` | `databricks bundle validate -t dev --profile <perfil> -o json \| jq -r '.resources.jobs.carga_diaria.schedule.pause_status'` = `PAUSED` (R7); schemas e bronze criados. Trilha A até o Studio existir, mesmo na trilha B (L105) |
+| T3.4 a T3.6 ⛔ G6 | `databricks bundle run carga_diaria -t dev --profile <perfil> --params data_inicio=<d1>,data_fim=<d2>` (qualquer intervalo, L103) | run SUCCESS; portão 100%; aptos + quarentena = bronze; fato = silver na foto |
 | T3.7 | `python3 <pasta>/governanca/aplicar_rely.py verificar` e, se der 100%, `aplicar` e `conferir` | toda PK única e sem nulo; "PK com RELY: N/N" (L100) |
 
 ## E4 · Qualidade: siga só a trilha escolhida em T0.4
@@ -93,7 +93,7 @@ cd <pasta>/dqx_codigo && databricks bundle validate -t dev --profile <perfil>
 
 | Passo | Comando | Esperado |
 |---|---|---|
-| T4B.1 e T4B.2 ⛔ G8 | os passos de [dqx_studio/README.md](../../dqx_studio/README.md) | app RUNNING e "Application startup complete" (L85) |
+| T4B.1 e T4B.2 ⛔ G8 | os passos de [dqx_studio/README.md](../../dqx_studio/README.md); depois `cd <pasta>/carga_diaria && databricks bundle deploy -t dev --profile <perfil> --var="carga_schedule_status=PAUSED" --var="trilha_dqx=B"` | app RUNNING e "Application startup complete" (L85); a tarefa `ligar_dqx_studio` passa a ligar o app (L105) |
 | T4B.3 | `python3 registro_studio.py planejar` e depois `aplicar` | tabelas no menu do Studio |
 | T4B.4 ⛔ G6 | `python3 registro_studio.py executar` | todas as execuções SUCCESS; reprovados = quarentena |
 
@@ -148,7 +148,7 @@ Recriou uma view? Rode `aplicar_semantica.py` de novo: `CREATE OR REPLACE VIEW` 
 |---|---|---|
 | T8.1 | `python3 sustentacao/gerar_sustentacao.py testar` | passa sem criar objeto |
 | T8.2 ⛔ G5 | `python3 sustentacao/gerar_sustentacao.py aplicar` e depois `conferir` | execuções = tabelas de sistema; toda coluna descrita |
-| T8.3 ⛔ G6 | `cd sustentacao && databricks bundle deploy -t dev --profile <perfil>` | painel publicado; alerta **pausado**; até 4 disparos por dia |
+| T8.3 ⛔ G6 | `cd sustentacao && databricks bundle deploy -t dev --profile <perfil> --var="alerta_status=PAUSED"` | painel publicado; alerta **pausado** (R7, L106); até 4 disparos por dia |
 | T8.4 | — (manual a partir de `docs/07_SUSTENTACAO.md`) | runbook por tarefa |
 
 ## Fechamento · agendas, commit e push (T7.4 ⛔ G9)

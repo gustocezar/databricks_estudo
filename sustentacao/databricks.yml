@@ -10,7 +10,7 @@ variables:
     default: 5f010b8396e591fb
   alerta_status:
     description: "Agenda do alerta (06:20, 1 disparo por dia). PAUSED = desligado; UNPAUSED = ligado, junto com a agenda da carga."
-    default: UNPAUSED   # ligado desde 24/11/2026, junto com a agenda da carga
+    default: PAUSED     # agenda nasce pausada (R7, P02); a deste workspace é ligada no target dev, abaixo (L106)
 
 include:
   - resources/*.yml
@@ -20,3 +20,7 @@ targets:
     default: true
     workspace:
       host: https://dbc-15c48c79-7aa2.cloud.databricks.com
+    # escolhas do dono para ESTE workspace (desde 24/11/2026). Num workspace novo, apague este bloco ou passe --var, e
+    # confira o valor resolvido com `databricks bundle validate -o json` antes do primeiro deploy (R7, L106)
+    variables:
+      alerta_status: UNPAUSED   # ligado junto com a agenda da carga; para pausar: --var="alerta_status=PAUSED"

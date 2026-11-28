@@ -5,7 +5,10 @@ bundle:
 variables:
   carga_schedule_status:
     description: "Agenda diaria da carga (05:00). PAUSED = desligada (so sob demanda), UNPAUSED = ligada."
-    default: UNPAUSED   # ligada desde 24/11/2026, a pedido do dono (P02); para pausar: --var="carga_schedule_status=PAUSED"
+    default: PAUSED     # agenda nasce pausada (R7, P02); a deste workspace é ligada no target dev, abaixo (L106)
+  trilha_dqx:
+    description: "Trilha de qualidade (P38): A = DQX como código, sem o app (a tarefa ligar_dqx_studio só registra); B = DQX Studio como app (a tarefa liga o app)."
+    default: A          # funciona em qualquer workspace; a trilha B exige o app dqx-studio instalado (L105)
 
 include:
   - resources/*.yml
@@ -15,3 +18,8 @@ targets:
     default: true
     workspace:
       host: https://dbc-15c48c79-7aa2.cloud.databricks.com
+    # escolhas do dono para ESTE workspace (desde 24/11/2026). Num workspace novo, apague este bloco ou passe --var, e
+    # confira o valor resolvido com `databricks bundle validate -o json` antes do primeiro deploy (R7, L106)
+    variables:
+      carga_schedule_status: UNPAUSED   # para pausar: --var="carga_schedule_status=PAUSED"
+      trilha_dqx: B                     # o DQX Studio está instalado aqui
