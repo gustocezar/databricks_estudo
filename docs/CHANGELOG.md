@@ -17,6 +17,74 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/11/2026
 
+### N0 provado com um service principal sem privilégio e os 4 caminhos que faltavam (P43, L109, L110)
+- **O que mudou:**
+  - **Detector pela REST.** O `cenario.py` passou a usar só a API REST: pelo CLI na máquina e pelo SDK dentro de um job.
+    - Lê privilégio também pelas permissões efetivas do Unity Catalog.
+    - Ganhou `provar`, que cria e apaga tabela, função, metric view, job, pipeline e painel de teste.
+    - Ganhou `reescrever`, que refaz o `CENARIO.md` a partir do `cenario.json`.
+    - Os requisitos dos caminhos ficaram mais estritos: quem grava pede schema próprio, e quem usa app pede quem conceda
+      o acesso do app aos dados.
+  - **`governanca/cenario_prova.py` (novo).** Cria um service principal de teste sem grants e roda o detector num job
+    com `run_as`, sem segredo. Depois `conceder` dá só o que o N0 pede, e `limpar` apaga tudo.
+  - **Caminhos N0:**
+    - **modelo de dados:** `--linhagem api|sistema|auto`, com nova tentativa quando a taxa é limitada e `comparar_linhagem`.
+      A linhagem passou a contar só tabelas que existem: o modelo listava a tabela apagada `gold._tmp_paridade_fato_antes`;
+    - **sustentação:** `--nivel N0`, `coletar_api` (tabelas `api_*` com as colunas e o vocabulário de `system.lakeflow`)
+      e `comparar`;
+    - **conformidade:** `--nivel N0`, a ação `recursos` (jobs e warehouses pela API, em `recursos.json`) e o
+      `--schema`;
+    - **semântica:** `--nivel N0`, sem tags governadas, domínio nem Pages, e `--simular`.
+  - **Testes:** `cenario.py testar` passou de 30 para 38, entre eles a checagem de que o SQL N0 da conformidade e da
+    sustentação não lê tabela de sistema nem a FinOps.
+- **Por quê:** pedido do dono ("provar o N0 com um service principal de teste sem grants" e "construir ou adaptar os 4
+  caminhos que faltam no N0").
+- **Onde:**
+  - `governanca/cenario.py`, `governanca/cenario_prova.py` e `governanca/cenario/` (o workspace, a simulação e
+    `prova_n0/`);
+  - `governanca/modelo_dados.py` e `docs/modelo_dados/`;
+  - `sustentacao/gerar_sustentacao.py` e `sustentacao_n0.sql`;
+  - `conformidade/gerar_conformidade.py`, `conformidade_n0.sql` e `recursos.json`;
+  - `governanca/aplicar_semantica.py`.
+  - **No workspace:** o service principal `pos-venda-cenario-n0-teste`, o job `pos_venda_cenario_prova`, a pasta
+    `/Workspace/Shared/pos_venda_cenario_prova` e os schemas de teste `pos_venda.cenario_n0`, `workspace.conformidade_n0`
+    e `workspace.sustentacao_n0`, todos criados e apagados nesta prova. Ficou na lixeira do service principal o painel
+    de teste do `provar`.
+- **Conferência:**
+  - **`cenario.py testar`:** 38 de 38.
+  - **Prova com o service principal, sem grants:** abaixo do N0.
+    - Cria e apaga job e painel, roda em serverless e lê o `system.information_schema`.
+    - Não lê a base, não cria tabela nem pipeline (falta `USE CATALOG`) e não lê nenhuma das 20 tabelas de sistema.
+  - **Prova só com `SELECT` na base e um schema próprio:** nível **N0**, com 12 de 13 blocos.
+    - Criou a tabela a partir da base, a função (deu 2), a metric view, o job, o pipeline e o painel.
+    - A Genie ficou "provável". Para o N1, faltam as tabelas de sistema, as tags governadas e o service principal.
+  - **Limpeza:** 0 service principal, 0 job, a pasta e os 3 schemas de teste inexistentes depois do `limpar`.
+  - **Sustentação** (`comparar`, N0 contra N1): iguais execução por execução em execuções de job (256), tarefas (352),
+    updates de pipeline (18), linha de base (23) e SLA (30). A duração do update difere em até 4,6 s.
+  - **Conformidade** (N0 contra N1, linha a linha):
+    - 25 de 28 regras iguais;
+    - USO02 e OTM01 "sem dados" por desenho;
+    - USO03 igual depois da sonda: 164 de 186 views respondem.
+  - **Linhagem:** na comparação completa, 200 ligações na tabela de sistema e 194 na API, todas as 194 nas duas e
+    nenhuma só na API. As 6 a mais envolvem 5 tabelas apagadas (nenhuma está no `information_schema`), que o filtro de
+    tabelas existentes tira. A segunda comparação, já com o filtro, parou no limite de taxa: uma tabela ficou sem
+    resposta depois de 7 tentativas. A paridade com o filtro sai da conta, não de um segundo run completo.
+  - **Semântica** (`--simular`):
+    - plano N1 de 1.636 tags, 157 Wikis e 18 Pages;
+    - plano N0 de 1.556 tags (80 de domínio ficam de fora) e 157 Wikis, sem Pages;
+    - 1.391 das tags N0 usam chave governada neste workspace.
+  - **Sem regressão no N1:** `conformidade.sql`, `sustentacao.sql`, o painel e o bundle da sustentação gerados
+    idênticos, byte a byte, aos de antes.
+  - **Saídas:** sem e-mail, host nem identificador (varredura L70); `docs/validar_docs.py`: "documentação ok".
+  - **Não conferido:**
+    - a semântica N0 e a Genie aplicadas por uma identidade sem privilégio;
+    - a coleta da sustentação rodando como job agendado;
+    - um segundo run completo de `comparar_linhagem` com o filtro: a API limitou a taxa;
+    - as Wikis do workspace, que ainda mostram a tabela apagada na linhagem até a próxima `aplicar_semantica.py`.
+- **Docs atualizadas:** framework (P43, 110 lições) · lições (L109, L110) · guia 06 (etapa 0) · AGENTS.md (fonte ×
+  gerado, onde está cada resposta) · READMEs da conformidade, da sustentação e da governança · docs/README (situação) ·
+  modelo de dados · inventário
+
 ### Detector de cenário: cada bloco com um caminho só por código, escolhido pelo acesso (P43)
 - **O que mudou:**
   - **`governanca/cenario.py` (novo).** Descreve 13 blocos em três níveis: N0 (só código), N1 (plataforma) e N2 (apps).

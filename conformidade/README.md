@@ -167,6 +167,30 @@ Em 26/11/2026, as 9 checagens passaram (10.209 verificações, 268 ativos).
 3. revise as regras em `REGRAS`;
 4. ajuste os padrões de nome de dado pessoal (`PII` e `NAO_PII`).
 
+## Sem tabela de sistema (N0, P43)
+
+Para quem não tem grant nas tabelas de sistema, `--nivel N0` gera a mesma conformidade só com o
+`system.information_schema` e a API REST:
+
+```bash
+python3 conformidade/gerar_conformidade.py recursos --nivel N0                        # jobs e warehouses pela API -> recursos.json
+python3 conformidade/gerar_conformidade.py aplicar --nivel N0 --schema <cat>.<schema>
+python3 conformidade/gerar_conformidade.py registrar --nivel N0 --schema <cat>.<schema>   # sonda das views (USO03)
+```
+
+- **Jobs e warehouses** vêm de `recursos.json`, como os alertas vêm de `alertas.json`. O arquivo guarda só as tags
+  `project` e `team`, e o nome do job sem o prefixo `[dev …]`.
+- **USO02 (leitura) e OTM01 (Predictive Optimization)** ficam "sem dados": só a tabela de sistema responde.
+- **USO01** usa a última alteração do `information_schema`.
+- **A avaliação da observabilidade herdada** (`acoes_observabilidade`) não existe no N0, porque lê a FinOps e
+  `system.query`.
+- **O SQL de referência** fica em `conformidade_n0.sql`.
+
+Conferido em 28/11, num schema de teste, contra o N1 deste workspace:
+- 25 das 28 regras têm as mesmas verificações, linha a linha;
+- a sonda deu 164 de 186 views respondendo, como no N1;
+- a versão N1 gerada continuou idêntica (L110).
+
 ## Limites
 
 - **`alterado_em`** é a última alteração no `information_schema`: definição, dados ou metadados. Por isso o frescor

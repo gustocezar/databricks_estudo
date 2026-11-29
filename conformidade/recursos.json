@@ -1,0 +1,154 @@
+{
+ "gerado_em": "2026-11-28",
+ "jobs": [
+  {
+   "id": "636849513758665",
+   "nome": "[Observabilidade] Aplica Views — System Tables (multi-regiao)",
+   "tags": {
+    "project": "observabilidade-framework",
+    "team": "engenharia-dados"
+   },
+   "descricao": true,
+   "timeout_s": 0,
+   "pausado": null
+  },
+  {
+   "id": "913089831819157",
+   "nome": "[Observabilidade] Auto-Triagem de Falhas de Job",
+   "tags": {
+    "project": "observabilidade-framework",
+    "team": "engenharia-dados"
+   },
+   "descricao": true,
+   "timeout_s": 0,
+   "pausado": false
+  },
+  {
+   "id": "1093103527587938",
+   "nome": "[Observabilidade] Deteccao de Anomalias — Audit e Seguranca",
+   "tags": {
+    "project": "observabilidade-framework",
+    "team": "engenharia-dados"
+   },
+   "descricao": true,
+   "timeout_s": 0,
+   "pausado": false
+  },
+  {
+   "id": "915151064020709",
+   "nome": "[Observabilidade] Materializacao Diaria — System Tables",
+   "tags": {
+    "project": "observabilidade-framework",
+    "team": "engenharia-dados"
+   },
+   "descricao": true,
+   "timeout_s": 0,
+   "pausado": false
+  },
+  {
+   "id": "167189011203277",
+   "nome": "[Observabilidade] Relatorio Executivo Semanal",
+   "tags": {
+    "project": "observabilidade-framework",
+    "team": "engenharia-dados"
+   },
+   "descricao": true,
+   "timeout_s": 0,
+   "pausado": false
+  },
+  {
+   "id": "316828174679371",
+   "nome": "[Observabilidade] Rightsizing Semanal — Clusters",
+   "tags": {
+    "project": "observabilidade-framework",
+    "team": "engenharia-dados"
+   },
+   "descricao": true,
+   "timeout_s": 0,
+   "pausado": false
+  },
+  {
+   "id": "1119911073122045",
+   "nome": "dqx-studio-task-runner",
+   "tags": {},
+   "descricao": false,
+   "timeout_s": 14400,
+   "pausado": null
+  },
+  {
+   "id": "288828593679314",
+   "nome": "pos_venda_carga_diaria",
+   "tags": {
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "descricao": true,
+   "timeout_s": 1980,
+   "pausado": false
+  },
+  {
+   "id": "539329578539712",
+   "nome": "pos_venda_carga_setup",
+   "tags": {
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "descricao": true,
+   "timeout_s": 1800,
+   "pausado": null
+  },
+  {
+   "id": "358374474314446",
+   "nome": "pos_venda_conformidade_sonda",
+   "tags": {
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "descricao": true,
+   "timeout_s": 2400,
+   "pausado": false
+  },
+  {
+   "id": "697712606677848",
+   "nome": "pos_venda_dqx_codigo",
+   "tags": {
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "descricao": true,
+   "timeout_s": 3600,
+   "pausado": null
+  },
+  {
+   "id": "827822094941996",
+   "nome": "pos_venda_medalhao_lakeflow_job",
+   "tags": {
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "descricao": true,
+   "timeout_s": 3600,
+   "pausado": true
+  },
+  {
+   "id": "446390966394300",
+   "nome": "pos_venda_medalhao_sql",
+   "tags": {
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "descricao": true,
+   "timeout_s": 1800,
+   "pausado": true
+  }
+ ],
+ "warehouses": [
+  {
+   "id": "5f010b8396e591fb",
+   "nome": "Serverless Starter Warehouse",
+   "tipo": "PRO",
+   "auto_stop_min": 10,
+   "tags": {}
+  }
+ ]
+}

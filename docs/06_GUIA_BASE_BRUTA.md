@@ -84,9 +84,13 @@ python3 governanca/cenario.py detectar --perfil <perfil> --destino <cat>[.<schem
 
 | Nível | Precisa | Entrega |
 |---|---|---|
-| **N0 · só código** | `SELECT` na base e um schema seu | medalhão, regras e barreira, DQX trilha A, metric views, painéis, alertas, modelo de dados, Genie (se ligada) |
+| **N0 · só código** | `SELECT` na base e um schema seu | medalhão, regras e barreira, DQX trilha A, metric views e tags simples, painéis, alertas, modelo de dados com a linhagem pela API, sustentação pela API de jobs, conformidade só com o `information_schema`, Genie (se ligada); a FinOps fica de fora |
 | **N1 · plataforma** | o N0 mais tabelas de sistema, tags governadas e um service principal para os jobs | FinOps, sustentação e conformidade completas, linhagem, tags governadas |
 | **N2 · apps** | o N1 mais uma vaga de app, um Lakebase e o privilégio de conceder no catálogo | DQX Studio, prontidão da ontologia e Genie Workbench |
+
+Cada bloco que depende de tabela de sistema tem o caminho N0 no próprio gerador: `--nivel N0` na conformidade, na
+sustentação e na semântica, e `--linhagem api` no modelo de dados. Em 28/11, um service principal de teste, só com
+`SELECT` na base e um schema próprio, chegou ao N0 (`governanca/cenario/prova_n0/`).
 
 **Comece em código e suba depois.** Com `--nivel-max N0`, o detector escolhe o caminho só por código mesmo que o seu
 acesso permita mais. Subir de nível não refaz nada: as regras nascem no catálogo de regras, e os schemas e os nomes das

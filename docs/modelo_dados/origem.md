@@ -53,4 +53,4 @@ erDiagram
 | Entidade | Vem de | Alimenta |
 |---|---|---|
 | `fonte.apolices` | `landing.pagamentos_pendentes_one_table` | `bronze.pagamentos_pendentes_eventos` |
-| `landing.pagamentos_pendentes_one_table` | `landing._stg_apolices` | `bronze_ldp.pagamentos_pendentes`, `bronze_sql.pagamentos_pendentes`, `fonte.apolices` |
+| `landing.pagamentos_pendentes_one_table` | — | `bronze_ldp.pagamentos_pendentes`, `bronze_sql.pagamentos_pendentes`, `fonte.apolices` |

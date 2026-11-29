@@ -1156,9 +1156,7 @@
   ]
  },
  "dq.janela_avaliacao": {
-  "alimenta": [
-   "dq._teste_preservacao_v"
-  ],
+  "alimenta": [],
   "base": "dq",
   "chave": [
    "origem"
@@ -2801,7 +2799,6 @@
   "alimenta": [
    "dq.v_fato_snapshot_7d",
    "dq.v_fato_snapshot_janela",
-   "gold._tmp_paridade_fato_antes",
    "gold.dq_fato_orfas_diarias",
    "ontologia.posicao_carteira",
    "sustentacao.volume_diario",
@@ -4243,9 +4240,7 @@
    }
   ],
   "tipo": "MANAGED",
-  "vem_de": [
-   "landing._stg_apolices"
-  ]
+  "vem_de": []
  },
  "ontologia.apolice": {
   "alimenta": [],
@@ -4519,8 +4514,7 @@
  },
  "ontologia.pagamento": {
   "alimenta": [
-   "ontologia.mv_recuperacao",
-   "ontologia.mv_teste_padroes"
+   "ontologia.mv_recuperacao"
   ],
   "base": "ontologia",
   "chave": [
@@ -4655,8 +4649,7 @@
  },
  "ontologia.posicao_carteira": {
   "alimenta": [
-   "ontologia.mv_carteira_em_aberto",
-   "ontologia.mv_teste_padroes"
+   "ontologia.mv_carteira_em_aberto"
   ],
   "base": "ontologia",
   "chave": [

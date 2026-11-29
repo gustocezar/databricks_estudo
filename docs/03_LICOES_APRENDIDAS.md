@@ -109,6 +109,37 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   → Pergunte "o que o app precisa?", não "posso criar app?". Conte as vagas uma vez, para todos os blocos, sem contar
   os apps já instalados. Prove o caminho só por código com `--nivel-max N0` ou com uma identidade sem privilégio.
   (`governanca/cenario.py`, P43)
+- **L109** A prova de 28/11 rodou o detector com um service principal de teste, num job com `run_as`, sem ninguém criar
+  segredo dele. Ela achou o que a leitura como dono não mostrava:
+  - **Grants invisíveis:** quem não é dono não enxerga os próprios grants no `information_schema`. Com `CREATE MATERIALIZED
+    VIEW` concedido, o detector dizia "não". As permissões efetivas da API do Unity Catalog mostram o grant.
+  - **Requisitos frouxos:** caminhos de app saíam escolhidos para uma identidade sem acesso a dados, e Genie, painéis
+    e sustentação, para quem não pode criar tabela.
+  - **Papel de usuário:** criar o job com `run_as` no service principal pediu o papel `servicePrincipal.user`. O de
+    gerente, que vem com a criação, não basta.
+  - **Mensagens cortadas:** a primeira linha do erro cortava o motivo.
+
+  → Prove o caminho de quem não é admin com uma identidade sem privilégio de verdade, e com o que ela cria e apaga.
+  Leia privilégio pela API de permissões efetivas, não só pelo `information_schema`. Todo caminho que grava pede um
+  schema próprio, e todo caminho de app pede quem conceda o acesso do app aos dados. (`governanca/cenario_prova.py`,
+  `governanca/cenario.py`, P43)
+- **L110** Trocar uma tabela de sistema pela API REST, no caminho N0, mostrou que as duas fontes não são iguais por
+  padrão:
+  - **Vocabulário:** a API diz `DISABLED`, `ONE_TIME` e `USER_CANCELED`. A tabela de sistema diz `SKIPPED`, `ONETIME` e
+    `USER_CANCELLED`.
+  - **Cobertura:** a API lista tarefa que nunca começou; a tabela de sistema não lista. A tabela de sistema guarda a
+    linhagem de tabelas já apagadas; a API não. Por isso o modelo de dados listava a tabela apagada
+    `gold._tmp_paridade_fato_antes` como destino da fato.
+  - **Campos que faltam:** a lista de jobs da API não traz a descrição, e a PLT02 reprovou os 13 jobs. O update de
+    pipeline não traz o fim, que vem do evento `COMPLETED`, de 2 a 5 s antes do fim na tabela de sistema.
+  - **Ritmo:** a API de linhagem limitou a taxa com 8 chamadas em paralelo ("Rate limit exceeded"). Com 3 em
+    paralelo e espera crescente, a segunda comparação ainda parou numa tabela depois de 7 tentativas.
+
+  → Antes de trocar a fonte, compare as duas execução por execução, com tolerância declarada só onde a diferença é
+  conhecida. Traduza o vocabulário para o da tabela de sistema, para as visões não mudarem. Filtre a linhagem às
+  tabelas que existem. Repita as chamadas com espera crescente e, se a API não responder, pare sem gravar modelo pela
+  metade. (`sustentacao/gerar_sustentacao.py comparar`,
+  `governanca/modelo_dados.py comparar_linhagem`, `conformidade/gerar_conformidade.py --nivel N0`)
 
 ## Custo e FinOps
 

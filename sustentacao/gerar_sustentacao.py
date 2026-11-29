@@ -21,6 +21,18 @@ Uso:
     python3 sustentacao/gerar_sustentacao.py testar     # roda cada visão e cada conjunto do painel sem criar nada (só leitura)
     python3 sustentacao/gerar_sustentacao.py aplicar    # cria o schema e as visões (só recria a que mudou)
     python3 sustentacao/gerar_sustentacao.py conferir   # cada visão responde + contagens batem -> conferencia.json
+
+Nível de acesso (P43):
+    --nivel N1 (padrão)  lê system.lakeflow (jobs, job_run_timeline, job_task_run_timeline, pipelines,
+                         pipeline_update_timeline) e a atribuição da FinOps (pos_venda.finops.config_atribuicao);
+    --nivel N0           sem tabela de sistema nem FinOps: a ação coletar_api lê jobs, execuções, tarefas e updates de
+                         pipeline pela API REST e grava as tabelas api_* no schema, com as mesmas colunas que as visões
+                         leem; a atribuição vem de ATRIBUICAO_N0. As outras visões ficam iguais. A API de jobs guarda 60
+                         dias de execuções: rode coletar_api pelo menos uma vez por semana (P43).
+    --schema <cat.schema> onde gravar (padrão pos_venda.sustentacao). No N0, gerar escreve sustentacao_n0.sql e não
+                         mexe no painel nem no bundle.
+    python3 sustentacao/gerar_sustentacao.py coletar_api --nivel N0 --schema <cat.schema>
+    python3 sustentacao/gerar_sustentacao.py comparar --schema <cat.schema do N0>   # N0 = N1, execução por execução
 """
 import datetime
 import json
@@ -33,8 +45,25 @@ RAIZ = AQUI.parent
 sys.path.insert(0, str(RAIZ / "governanca"))
 from sql_util import CotaEsgotada, executar  # noqa: E402
 
-S = "pos_venda.sustentacao"
-ESQ = "sustentacao"
+def _opcao(nome, padrao):
+    """Opção de linha de comando lida antes das constantes, porque o schema entra nelas."""
+    if nome in sys.argv:
+        i = sys.argv.index(nome)
+        valor = sys.argv[i + 1]
+        del sys.argv[i:i + 2]
+        return valor
+    return padrao
+
+
+NIVEL = _opcao("--nivel", "N1")          # N1: system.lakeflow e FinOps; N0: API REST (P43)
+S = _opcao("--schema", "pos_venda.sustentacao")
+if NIVEL not in ("N0", "N1") or not re.fullmatch(r"[A-Za-z0-9_]+\.[A-Za-z0-9_]+", S):
+    sys.exit("--nivel deve ser N0 ou N1, e --schema, catalogo.schema")
+CAT_S, ESQ = S.split(".")
+# N0: a atribuição de jobs e pipelines ao projeto, sem a FinOps (cópia das regras do pos_venda em finops/gerar_finops.py)
+ATRIBUICAO_N0 = [("job", "pos_venda%", 20), ("job", "dqx-studio%", 21), ("job", "%ligar_dqx_studio%", 22),
+                 ("job", "grant-lakebase-sp", 23), ("pipeline", "pos_venda%", 30)]
+DIAS_API = 60                            # a API de jobs guarda 60 dias de execuções
 PERFIL = "dbx-workshop"
 PROJETO = "pos_venda"          # jobs e pipelines do projeto, pela atribuição da FinOps (pos_venda.finops.config_atribuicao)
 FUSO = "America/Sao_Paulo"     # horário de Brasília: agenda da carga, meta do SLA e colunas *_local
@@ -256,6 +285,26 @@ def cols(*nomes, extra=None):
 
 # ------------------------------------------------------------------------------------------------ visões
 def visoes():
+    V = _visoes()
+    if NIVEL == "N1":
+        return V
+    troca = [("system.lakeflow.", f"{S}.api_"), ("pos_venda.finops.config_atribuicao", f"{S}.config_atribuicao_n0"),
+             ("(system.lakeflow)", "(API REST, tabelas api_* do N0)")]
+    novo = []
+    for nome, comentario, colunas, consulta in V:
+        for a, b in troca:
+            comentario, consulta = comentario.replace(a, b), consulta.replace(a, b)
+            colunas = [(c, d.replace(a, b)) for c, d in colunas]
+        novo.append((nome, comentario, colunas, consulta))
+    regras = ",\n    ".join(f"('{t}', '{p}', '{PROJETO}', {o})" for t, p, o in ATRIBUICAO_N0)
+    return [("config_atribuicao_n0", "Atribuição de jobs e pipelines ao projeto no nível N0, sem a FinOps (ATRIBUICAO_N0 em gerar_sustentacao.py).",
+             cols("tipo_recurso", "padrao", "projeto", "ordem",
+                  extra={"tipo_recurso": "job ou pipeline.", "padrao": "Padrão do nome (LIKE).", "ordem": "Prioridade: a regra de menor ordem vence.",
+                         "projeto": "Projeto dono do job ou do pipeline (no N0, pela lista ATRIBUICAO_N0, sem a FinOps)."}),
+             f"SELECT * FROM VALUES\n    {regras}\n  AS t(tipo_recurso, padrao, projeto, ordem)")] + novo
+
+
+def _visoes():
     V = []
     V.append(("config_sustentacao", "Parâmetros da sustentação: fuso, tamanho da linha de base, critério de desvio, janela do alerta e calendário do SLA.",
               cols("fuso", "n_base", "minimo_base", "fator_mediana", "fator_timeout", "janela_alerta_h", "min_excesso_alerta_s", "dias_sla", "projeto",
@@ -831,6 +880,11 @@ resources:
 def cmd_gerar():
     V = visoes()
     partes = [ESQUEMA] + [ddl(*v) for v in V]
+    if NIVEL == "N0":
+        partes = [ESQUEMA] + [ddl_api(n, c) for n, c in API_TABELAS] + [ddl(*v) for v in V]
+        (AQUI / "sustentacao_n0.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
+        print(f"sustentacao/sustentacao_n0.sql (N0, {S}): schema + {len(API_TABELAS)} tabelas api_* + {len(V)} visões")
+        return V
     (AQUI / "sustentacao.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
     p = painel()
     erros = conferir_painel(p)
@@ -889,10 +943,13 @@ def cmd_testar():
 def cmd_aplicar():
     V = cmd_gerar()
     sql(ESQUEMA)
+    if NIVEL == "N0":
+        for n, c in API_TABELAS:          # as visões leem as tabelas api_*: criadas vazias se coletar_api não rodou
+            sql(ddl_api(n, c).replace("CREATE OR REPLACE TABLE", "CREATE TABLE IF NOT EXISTS"))
     atuais = {r["table_name"]: norm(r["view_definition"]) for r in
-              sql(f"SELECT table_name, view_definition FROM pos_venda.information_schema.views WHERE table_schema = '{ESQ}'")}
+              sql(f"SELECT table_name, view_definition FROM {CAT_S}.information_schema.views WHERE table_schema = '{ESQ}'")}
     coment = {}
-    for r in sql(f"SELECT table_name, column_name, comment FROM pos_venda.information_schema.columns WHERE table_schema = '{ESQ}'"):
+    for r in sql(f"SELECT table_name, column_name, comment FROM {CAT_S}.information_schema.columns WHERE table_schema = '{ESQ}'"):
         coment.setdefault(r["table_name"], {})[r["column_name"]] = r["comment"] or ""
     for nome, comentario, colunas, consulta in V:
         if atuais.get(nome) == norm(consulta) and coment.get(nome) == {c: d for c, d in colunas}:
@@ -901,6 +958,203 @@ def cmd_aplicar():
             continue
         sql(ddl(nome, comentario, colunas, consulta))
         print(f"{'recriada' if nome in atuais else 'criada  '}  {nome}")
+
+
+# ------------------------------------------------------------------------------------------------ N0: coleta pela API
+# as colunas que as visões leem das tabelas de sistema, com os mesmos nomes e tipos (P43)
+API_TABELAS = [
+    ("jobs", "job_id STRING, name STRING, trigger STRUCT<schedule: STRUCT<quartz_cron_expression: STRING, timezone_id: STRING>, "
+             "paused: BOOLEAN>, paused BOOLEAN, timeout_seconds BIGINT, change_time TIMESTAMP, delete_time TIMESTAMP"),
+    ("job_run_timeline", "job_id STRING, run_id STRING, period_start_time TIMESTAMP, period_end_time TIMESTAMP, trigger_type STRING, "
+                         "result_state STRING, termination_code STRING, job_parameters MAP<STRING, MAP<STRING, STRING>>, "
+                         "queue_duration_seconds BIGINT, setup_duration_seconds BIGINT, execution_duration_seconds BIGINT"),
+    ("job_task_run_timeline", "job_id STRING, job_run_id STRING, run_id STRING, task_key STRING, period_start_time TIMESTAMP, "
+                              "period_end_time TIMESTAMP, result_state STRING, termination_code STRING, setup_duration_seconds BIGINT, "
+                              "execution_duration_seconds BIGINT, cleanup_duration_seconds BIGINT"),
+    ("pipelines", "pipeline_id STRING, name STRING, change_time TIMESTAMP"),
+    ("pipeline_update_timeline", "pipeline_id STRING, update_id STRING, period_start_time TIMESTAMP, period_end_time TIMESTAMP, "
+                                 "result_state STRING, update_type STRING, trigger_type STRING, "
+                                 "trigger_details STRUCT<job_task: STRUCT<job_task_run_id: STRING>>, full_refresh_selection ARRAY<STRING>"),
+]
+# vocabulário da API -> vocabulário das tabelas de sistema
+RESULTADO_RUN = {"SUCCESS": "SUCCEEDED", "FAILED": "ERROR", "TIMEDOUT": "TIMED_OUT", "CANCELED": "CANCELLED", "EXCLUDED": "SKIPPED",
+                 "INTERNAL_ERROR": "ERROR"}
+RESULTADO_TAREFA = {"SUCCESS": "SUCCEEDED", "FAILED": "FAILED", "TIMEDOUT": "TIMED_OUT", "CANCELED": "CANCELLED", "EXCLUDED": "SKIPPED",
+                    "DISABLED": "SKIPPED", "INTERNAL_ERROR": "ERROR"}
+CODIGO = {"USER_CANCELED": "USER_CANCELLED"}
+GATILHO = {"PERIODIC": "CRON", "ONE_TIME": "ONETIME"}
+
+
+def ddl_api(nome, colunas):
+    return (f"CREATE OR REPLACE TABLE {S}.api_{nome} ({colunas})\nCOMMENT 'Nível N0 (P43): cópia, pela API REST, das colunas de "
+            f"system.lakeflow.{nome} que as visões da sustentação leem. Gravada por gerar_sustentacao.py coletar_api.'")
+
+
+def api(metodo, caminho, corpo=None):
+    import subprocess
+    args = ["databricks", "api", metodo, caminho, "--profile", PERFIL] + (["--json", json.dumps(corpo)] if corpo else [])
+    out = subprocess.run(args, capture_output=True, text=True)
+    if out.returncode != 0:
+        raise RuntimeError(f"{caminho.split('?')[0]}: {out.stderr.strip()[:200]}")
+    return json.loads(out.stdout or "{}")
+
+
+def paginar(caminho, chave):
+    itens, token = [], None
+    while True:
+        d = api("get", caminho + (f"&page_token={token}" if token else ""))
+        itens += d.get(chave, [])
+        token = d.get("next_page_token")
+        if not token:
+            return itens
+
+
+def sem_dev(nome):
+    return re.sub(r"^\[dev [^\]]+\]\s*", "", nome or "")
+
+
+def do_projeto(nome, tipo):
+    import fnmatch
+    return any(t == tipo and fnmatch.fnmatchcase(sem_dev(nome), p.replace("%", "*")) for t, p, _ in ATRIBUICAO_N0)
+
+
+def ts(ms):
+    return f"timestamp_millis({int(ms)})" if ms else "CAST(NULL AS TIMESTAMP)"
+
+
+def s_(v):
+    return "CAST(NULL AS STRING)" if v is None else f"'{q(str(v))}'"
+
+
+def n_(v):
+    return "CAST(NULL AS BIGINT)" if v is None else str(int(v))
+
+
+def seg(ms):
+    return None if ms is None else round(ms / 1000)
+
+
+def cmd_coletar_api():
+    """N0: lê pela API REST o que as visões leem de system.lakeflow e grava as tabelas api_* (troca o conteúdo inteiro)."""
+    if NIVEL != "N0":
+        sys.exit("coletar_api é do nível N0: use --nivel N0 --schema <cat.schema>")
+    import time
+    desde = int((time.time() - DIAS_API * 86400) * 1000)
+    linhas = {n: [] for n, _ in API_TABELAS}
+    tarefas_pipeline = {}                 # pipeline_id -> [(job_id, task_key)]
+    runs_tarefa = []                      # (job_id, task_key, task_run_id, início, fim)
+    jobs = [api("get", f"/api/2.2/jobs/get?job_id={j['job_id']}") for j in paginar("/api/2.2/jobs/list?limit=100", "jobs")]
+    jobs = [j for j in jobs if do_projeto(j["settings"].get("name"), "job")]
+    for j in jobs:
+        s = j["settings"]
+        ag = s.get("schedule") or {}
+        jid = str(j["job_id"])
+        trig = (f"named_struct('schedule', named_struct('quartz_cron_expression', {s_(ag.get('quartz_cron_expression'))}, "
+                f"'timezone_id', {s_(ag.get('timezone_id'))}), 'paused', {str(ag.get('pause_status') == 'PAUSED').lower()})"
+                if ag else "CAST(NULL AS STRUCT<schedule: STRUCT<quartz_cron_expression: STRING, timezone_id: STRING>, paused: BOOLEAN>)")
+        linhas["jobs"].append(f"({s_(jid)}, {s_(s.get('name'))}, {trig}, {str(ag.get('pause_status') == 'PAUSED').lower() if ag else 'NULL'}, "
+                              f"{n_(s.get('timeout_seconds'))}, {ts(j.get('created_time'))}, CAST(NULL AS TIMESTAMP))")
+        for t in s.get("tasks", []):
+            if t.get("pipeline_task"):
+                tarefas_pipeline.setdefault(t["pipeline_task"]["pipeline_id"], []).append((jid, t["task_key"]))
+        for r in paginar(f"/api/2.2/jobs/runs/list?job_id={jid}&expand_tasks=true&limit=25&start_time_from={desde}", "runs"):
+            st = r.get("state") or {}
+            cod = ((r.get("status") or {}).get("termination_details") or {}).get("code")
+            fim = r.get("end_time") or None
+            params = "map(" + ", ".join(f"{s_(p['name'])}, map('value', {s_(p.get('value', p.get('default')))}, 'default', {s_(p.get('default'))})"
+                                        for p in r.get("job_parameters", [])) + ")" if r.get("job_parameters") else \
+                "CAST(NULL AS MAP<STRING, MAP<STRING, STRING>>)"
+            linhas["job_run_timeline"].append(
+                f"({s_(jid)}, {s_(r['run_id'])}, {ts(r.get('start_time'))}, {ts(fim)}, {s_(GATILHO.get(r.get('trigger'), r.get('trigger')))}, "
+                f"{s_(RESULTADO_RUN.get(st.get('result_state'), st.get('result_state')) if fim else None)}, {s_(CODIGO.get(cod, cod) if fim else None)}, "
+                f"{params}, {n_(seg(r.get('queue_duration')))}, {n_(seg(r.get('setup_duration')))}, {n_(seg(r.get('execution_duration')))})")
+            for t in r.get("tasks", []):
+                # para achar a tarefa que disparou cada update de pipeline (a que cobre o início do update)
+                runs_tarefa.append((jid, t["task_key"], t["run_id"], t.get("start_time") or 0, t.get("end_time") or 2 ** 62))
+                if not t.get("start_time"):
+                    continue              # tarefa que nunca começou (cancelada antes) não aparece na tabela de sistema
+                tst = t.get("state") or {}
+                tcod = ((t.get("status") or {}).get("termination_details") or {}).get("code")
+                tfim = t.get("end_time") or None
+                linhas["job_task_run_timeline"].append(
+                    f"({s_(jid)}, {s_(r['run_id'])}, {s_(t['run_id'])}, {s_(t['task_key'])}, {ts(t.get('start_time'))}, {ts(tfim)}, "
+                    f"{s_(RESULTADO_TAREFA.get(tst.get('result_state'), tst.get('result_state')) if tfim else None)}, "
+                    f"{s_(CODIGO.get(tcod, tcod) if tfim else None)}, {n_(seg(t.get('setup_duration')))}, "
+                    f"{n_(seg(t.get('execution_duration')))}, {n_(seg(t.get('cleanup_duration')))})")
+    for p in paginar("/api/2.0/pipelines?max_results=100", "statuses"):
+        if not do_projeto(p.get("name"), "pipeline"):
+            continue
+        pid = p["pipeline_id"]
+        linhas["pipelines"].append(f"({s_(pid)}, {s_(p.get('name'))}, CAST(NULL AS TIMESTAMP))")
+        ups = [u for u in paginar(f"/api/2.0/pipelines/{pid}/updates?max_results=100", "updates") if u.get("creation_time", 0) >= desde]
+        fim_de, token = {}, None
+        while ups:                        # o fim de cada update vem do evento update_progress terminal
+            d = api("get", f"/api/2.0/pipelines/{pid}/events?max_results=250" + (f"&page_token={token}" if token else ""))
+            for e in d.get("events", []):
+                up = (e.get("details") or {}).get("update_progress") or {}
+                uid = (e.get("origin") or {}).get("update_id")
+                if e.get("event_type") == "update_progress" and up.get("state") in ("COMPLETED", "FAILED", "CANCELED") and uid not in fim_de:
+                    fim_de[uid] = e["timestamp"]
+            token = d.get("next_page_token")
+            ultimo = (d.get("events") or [{}])[-1].get("timestamp", "")
+            if not token or ultimo[:10] < datetime.datetime.fromtimestamp(desde / 1000, datetime.timezone.utc).strftime("%Y-%m-%d"):
+                break
+        donos = tarefas_pipeline.get(pid, [])
+        for u in ups:
+            ini = u["creation_time"]
+            fim = fim_de.get(u["update_id"])
+            fim_ms = int(datetime.datetime.fromisoformat(fim.replace("Z", "+00:00")).timestamp() * 1000) if fim else None
+            tr = next((rid for jid, tk, rid, a, b in runs_tarefa if (jid, tk) in donos and a <= ini <= b), None) \
+                if u.get("cause") == "JOB_TASK" else None
+            estado = u.get("state") if u.get("state") in ("COMPLETED", "FAILED", "CANCELED") else None
+            selecao = ", ".join(s_(x) for x in (u.get("full_refresh_selection") or []))
+            linhas["pipeline_update_timeline"].append(
+                f"({s_(pid)}, {s_(u['update_id'])}, {ts(ini)}, {ts(fim_ms)}, {s_(estado)}, "
+                f"{s_('FULL_REFRESH' if u.get('full_refresh') else 'REFRESH')}, {s_(u.get('cause'))}, "
+                f"named_struct('job_task', named_struct('job_task_run_id', {s_(tr)})), "
+                f"{'array(' + selecao + ')' if selecao else 'CAST(array() AS ARRAY<STRING>)'})")
+    sql(ESQUEMA)
+    for nome, colunas in API_TABELAS:
+        sql(ddl_api(nome, colunas))
+        ls = linhas[nome]
+        for i in range(0, len(ls), 200):
+            sql(f"INSERT INTO {S}.api_{nome} VALUES\n" + ",\n".join(ls[i:i + 200]))
+        print(f"api_{nome:26} {len(ls)} linhas")
+
+
+def cmd_comparar():
+    """Paridade do N0 (API) com o N1 (system.lakeflow), execução por execução, no que as duas fontes cobrem. Os campos
+    têm de ser iguais; a duração aceita até TOLERANCIA_S, porque o fim do update de pipeline vem do evento COMPLETED, e a
+    tabela de sistema fecha o período alguns segundos depois (28/11: 2 a 4 s nos 18 updates)."""
+    n0, n1 = S, "pos_venda.sustentacao"
+    if n0 == n1:
+        sys.exit("passe --schema com o schema do N0")
+    casos = [   # visão, chave, campos iguais, campos de duração
+        ("execucoes_job", "job_run_id", "job, resultado, sucesso, da_agenda, data_inicio_param, data_fim_param", ["duracao_s"]),
+        ("execucoes_tarefa", "task_run_id", "job, tarefa, resultado, sucesso, tentativa, tentativas", ["duracao_s"]),
+        ("atualizacoes_pipeline", "update_id", "pipeline, resultado, sucesso, job_run_id, refresh_completo", ["duracao_s"]),
+        ("linha_base", "concat_ws('|', tipo, job, coalesce(tarefa, ''))", "execucoes_base", ["mediana_s", "p95_s"]),
+        ("sla_diario", "concat_ws('|', job, CAST(dia AS STRING))", "situacao", []),
+    ]
+    falhas = 0
+    for visao, chave, campos, duracoes in casos:
+        dif = ", ".join(f"max(abs(coalesce(a.{d}, 0) - coalesce(b.{d}, 0)))" for d in duracoes) or "0"
+        r = sql(f"""WITH a AS (SELECT {chave} AS k, {campos}{''.join(', ' + d for d in duracoes)} FROM {n1}.{visao}),
+b AS (SELECT {chave} AS k, {campos}{''.join(', ' + d for d in duracoes)} FROM {n0}.{visao}),
+comuns AS (SELECT k FROM a INTERSECT SELECT k FROM b)
+SELECT (SELECT count(*) FROM a) AS n1, (SELECT count(*) FROM b) AS n0, (SELECT count(*) FROM comuns) AS comuns,
+  (SELECT count(*) FROM (SELECT k, {campos} FROM a WHERE k IN (SELECT k FROM comuns)
+                         EXCEPT ALL SELECT k, {campos} FROM b WHERE k IN (SELECT k FROM comuns))) AS diferentes,
+  {f"(SELECT greatest({dif}, 0) FROM a JOIN b ON a.k = b.k)" if duracoes else "0"} AS maior_dif_s""")[0]
+        maior = float(r["maior_dif_s"] or 0)
+        ok = r["diferentes"] == "0" and r["comuns"] != "0" and r["n1"] == r["n0"] == r["comuns"] and maior <= TOLERANCIA_S
+        falhas += not ok
+        print(f"{'ok   ' if ok else 'FALHA'} {visao:22} N1 {r['n1']:>5} · N0 {r['n0']:>5} · em comum {r['comuns']:>5} · "
+              f"campos diferentes {r['diferentes']} · maior diferença de duração {maior:.1f} s")
+    return falhas
+
+
+TOLERANCIA_S = 5
 
 
 def cmd_conferir():
@@ -1017,6 +1271,10 @@ if __name__ == "__main__":
             cmd_aplicar()
         elif acao == "conferir":
             sys.exit(1 if cmd_conferir() else 0)
+        elif acao == "coletar_api":
+            cmd_coletar_api()
+        elif acao == "comparar":
+            sys.exit(1 if cmd_comparar() else 0)
         else:
             sys.exit(__doc__)
     except CotaEsgotada as e:

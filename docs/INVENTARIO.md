@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 28/11/2026 19:44. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 28/11/2026 20:48. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -29,6 +29,7 @@
 | `governanca` | `aplicar_sql.py` | Executa uma lista de comandos SQL (arquivo .json com lista de strings) no warehouse do projeto. |
 | `governanca` | `auditar_metadados.py` | Audita os metadados do catálogo pos_venda no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo, |
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |
+| `governanca` | `cenario_prova.py` | Prova do N0 (P43): roda o detector de cenário com a identidade de um service principal de teste, sem admin. |
 | `governanca` | `descricoes_colunas.py` | Descrições de coluna do domínio Pós-venda (uma por nome de coluna, com exceções por tabela). |
 | `governanca/genie/avaliacao_boas_praticas` | `extrair.py` | Gera space_config e data_context no formato do genie-best-practices-agent, sem Spark (SDK + warehouse). |
 | `governanca/genie/avaliacao_boas_praticas` | `rodar.py` | Uso: rodar.py <repo> <base> <endpoint> <espaco>:<bench 0/1> [...] |

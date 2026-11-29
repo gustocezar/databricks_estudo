@@ -238,4 +238,4 @@ erDiagram
 | `gold.dq_barrados_por_motivo_dia` | `silver.pendencia_evento_quarentena` | `dq.v_painel_barrados` |
 | `gold.dq_fato_orfas_diarias` | `gold.dim_forma_pagamento`, `gold.fact_pagamento_pendente_snapshot` | `dq.v_painel_diario` |
 | `gold.dq_qualidade_diaria` | `bronze.pagamentos_pendentes_eventos`, `silver.pendencia_evento`, `silver.pendencia_evento_quarentena` | `bi.calendario`, `dq.v_painel_diario`, `ontologia.mv_qualidade_dados` |
-| `gold.fact_pagamento_pendente_snapshot` | `silver.pendencia_hist` | `dq.v_fato_snapshot_7d`, `dq.v_fato_snapshot_janela`, `gold._tmp_paridade_fato_antes`, `gold.dq_fato_orfas_diarias`, `ontologia.posicao_carteira`, `sustentacao.volume_diario`, `sustentacao.volume_execucao` |
+| `gold.fact_pagamento_pendente_snapshot` | `silver.pendencia_hist` | `dq.v_fato_snapshot_7d`, `dq.v_fato_snapshot_janela`, `gold.dq_fato_orfas_diarias`, `ontologia.posicao_carteira`, `sustentacao.volume_diario`, `sustentacao.volume_execucao` |

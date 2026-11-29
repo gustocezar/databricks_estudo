@@ -199,7 +199,7 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
-| `dq.janela_avaliacao` | `bronze.pagamentos_pendentes_eventos` | `dq._teste_preservacao_v` |
+| `dq.janela_avaliacao` | `bronze.pagamentos_pendentes_eventos` | — |
 | `dq.v_bronze_eventos_7d` | `bronze.pagamentos_pendentes_eventos` | — |
 | `dq.v_bronze_eventos_janela` | `bronze.pagamentos_pendentes_eventos` | — |
 | `dq.v_fato_snapshot_7d` | `gold.fact_pagamento_pendente_snapshot` | — |

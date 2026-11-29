@@ -3,6 +3,12 @@
   python3 governanca/modelo_dados.py gerar     # lê colunas, PK/FK e linhagem; escreve docs/modelo_dados/*.md e modelo_dados.json
   python3 governanca/modelo_dados.py conferir  # toda tabela numa base, toda FK do UC no modelo, chaves e linhagem conferidas
   python3 governanca/modelo_dados.py aplicar   # publica as chaves em pos_venda.conformidade.chaves_declaradas (lida pelo job diário)
+  python3 governanca/modelo_dados.py comparar_linhagem   # a linhagem da tabela de sistema = a da API, tabela por tabela
+
+  --linhagem sistema|api|auto (padrão auto, em gerar e conferir): de onde vem a linhagem.
+    sistema: system.access.table_lineage (N1: o admin concede a tabela de sistema);
+    api:     a API de linhagem do Unity Catalog, uma chamada por tabela (N0: basta enxergar a tabela; P43);
+    auto:    a tabela de sistema e, se ela for negada, a API.
 
 Fontes:
   - PK e FK declaradas no Unity Catalog (information_schema): o star schema da gold e a PK do catálogo de regras;
@@ -15,9 +21,12 @@ A saída também alimenta as Wikis (aplicar_semantica.py: seções "Chave e rela
 from __future__ import annotations
 
 import collections
+import concurrent.futures
+import datetime
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -229,11 +238,86 @@ JOIN {CAT}.information_schema.key_column_usage k ON k.constraint_name = rc.const
 JOIN {CAT}.information_schema.key_column_usage pk ON pk.constraint_name = rc.unique_constraint_name
   AND pk.constraint_schema = rc.unique_constraint_schema AND pk.ordinal_position = k.position_in_unique_constraint""")
     ont = linhas(f"SELECT sujeito, predicado, objeto, cardinalidade, chave, descricao FROM {CAT}.ontologia.relacoes")
-    lin = linhas(f"""SELECT DISTINCT source_table_schema ss, source_table_name st, target_table_schema ts, target_table_name tt
+    lin = ler_linhagem(tabelas)
+    return tabelas, colunas, pks, fks, ont, lin
+
+
+PERFIL = "dbx-workshop"
+LINHAGEM = "auto"     # sistema | api | auto (veja o topo); --linhagem muda
+SQL_LINHAGEM = f"""SELECT DISTINCT source_table_schema ss, source_table_name st, target_table_schema ts, target_table_name tt
 FROM system.access.table_lineage
 WHERE source_table_catalog = '{CAT}' AND target_table_catalog = '{CAT}' AND event_date >= current_date() - 90
-  AND source_table_name IS NOT NULL AND target_table_name IS NOT NULL""")
-    return tabelas, colunas, pks, fks, ont, lin
+  AND source_table_name IS NOT NULL AND target_table_name IS NOT NULL"""
+
+
+def linhagem_api(tabelas):
+    """Linhagem pela API do Unity Catalog (lineage-tracking): as origens de cada tabela, no mesmo catálogo e nos
+    últimos 90 dias, como na tabela de sistema. Não pede grant de tabela de sistema: basta enxergar a tabela (N0)."""
+    corte = (datetime.date.today() - datetime.timedelta(days=90)).isoformat()
+
+    def origens(t):
+        import time
+        corpo = json.dumps({"table_name": f"{CAT}.{t['s']}.{t['t']}", "include_entity_lineage": False})
+        for tentativa in range(7):      # a API limita a taxa (28/11: "Rate limit exceeded" com 8 chamadas em paralelo)
+            try:
+                out = subprocess.run(["databricks", "api", "get", "/api/2.0/lineage-tracking/table-lineage", "--json", corpo,
+                                      "--profile", PERFIL], capture_output=True, text=True, timeout=120)
+            except subprocess.TimeoutExpired:
+                time.sleep(5 * 2 ** tentativa)
+                continue
+            if out.returncode == 0:
+                break
+            if "Rate limit" not in out.stderr and "429" not in out.stderr:
+                raise SystemExit(f"API de linhagem falhou em {t['s']}.{t['t']}: {out.stderr.strip()[:200]}")
+            time.sleep(5 * 2 ** tentativa)
+        else:
+            raise SystemExit(f"API de linhagem sem resposta em {t['s']}.{t['t']} depois de 7 tentativas")
+        ups = (json.loads(out.stdout or "{}").get("upstreams") or [])
+        return [{"ss": i["schema_name"], "st": i["name"], "ts": t["s"], "tt": t["t"]} for i in (u.get("tableInfo") for u in ups)
+                if i and i.get("catalog_name") == CAT and i.get("name") and str(i.get("lineage_timestamp", ""))[:10] >= corte]
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+        achadas = [x for xs in ex.map(origens, tabelas) for x in xs]
+    return [dict(r) for r in {tuple(sorted(x.items())) for x in achadas}]
+
+
+def so_existentes(lin, tabelas):
+    """Só as ligações entre tabelas que existem hoje. A tabela de sistema guarda a linhagem de tabelas já apagadas (testes,
+    temporárias); a API não as devolve. Sem o filtro, o modelo listava tabela apagada como destino (P43, 28/11)."""
+    existe = {(t["s"], t["t"]) for t in tabelas}
+    return [r for r in lin if (r["ss"], r["st"]) in existe and (r["ts"], r["tt"]) in existe]
+
+
+def ler_linhagem(tabelas):
+    return so_existentes(_ler_linhagem(tabelas), tabelas)
+
+
+def _ler_linhagem(tabelas):
+    if LINHAGEM in ("sistema", "auto"):
+        estado, erro, ls = executar(SQL_LINHAGEM)
+        if estado == "SUCCEEDED":
+            print(f"linhagem: system.access.table_lineage ({len(ls)} ligações)")
+            return ls
+        if LINHAGEM == "sistema" or "INSUFFICIENT_PERMISSIONS" not in erro and "PERMISSION" not in erro.upper():
+            raise SystemExit(f"system.access.table_lineage -> {estado}: {erro[:300]}")
+        print("linhagem: sem acesso a system.access.table_lineage; usando a API de linhagem (N0, P43)")
+    ls = linhagem_api(tabelas)
+    print(f"linhagem: API do Unity Catalog ({len(ls)} ligações, {len(tabelas)} tabelas consultadas)")
+    return ls
+
+
+def cmd_comparar_linhagem():
+    """Paridade das duas fontes de linhagem: o caminho N0 (API) tem de dar o mesmo que o N1 (tabela de sistema)."""
+    tabelas = linhas(f"SELECT table_schema s, table_name t FROM {CAT}.information_schema.tables WHERE table_schema <> 'information_schema'")
+    chave = lambda r: (r["ss"], r["st"], r["ts"], r["tt"])  # noqa: E731
+    bruto = linhas(SQL_LINHAGEM)
+    sis = {chave(r) for r in so_existentes(bruto, tabelas)}
+    api = {chave(r) for r in so_existentes(linhagem_api(tabelas), tabelas)}
+    print(f"tabela de sistema: {len(bruto)} ligações, {len(sis)} entre tabelas que existem · API: {len(api)} · nas duas: {len(sis & api)}")
+    for nome, dif in (("só na tabela de sistema", sis - api), ("só na API", api - sis)):
+        print(f"{nome}: {len(dif)}" + "".join(f"\n  {a}.{b} -> {c}.{d}" for a, b, c, d in sorted(dif)[:15]))
+    if sis != api:
+        sys.exit(1)
 
 
 def base_de(schema):
@@ -394,7 +478,7 @@ def doc_indice(modelo, rel, lin):
             arestas[(a, b)] += 1
     g = ["```mermaid", "flowchart LR"] + [f"  {a} -->|{n}| {b}" for (a, b), n in sorted(arestas.items())] + ["```"]
     out = ["# Modelo de dados do pos_venda", "",
-           "> Gerado por `governanca/modelo_dados.py` (Unity Catalog: colunas, PK, FK e `system.access.table_lineage`). Não edite.",
+           "> Gerado por `governanca/modelo_dados.py` (Unity Catalog: colunas, PK, FK e linhagem entre as tabelas que existem, pela tabela de sistema ou pela API). Não edite.",
            "> Cada base tem o seu modelo de entidade e relacionamento, a lista de entidades com chave e a linhagem.", "",
            "## Bases", "", "| Base | Schemas | Papel | Entidades | Com chave | Relacionamentos |", "|---|---|---|---|---|---|"]
     for b, (ss, papel, _) in BASES.items():
@@ -493,4 +577,12 @@ def repr_txt(s):
 
 
 if __name__ == "__main__":
-    {"gerar": cmd_gerar, "conferir": cmd_conferir, "aplicar": cmd_aplicar}[sys.argv[1] if len(sys.argv) > 1 else "gerar"]()
+    args = sys.argv[1:]
+    if "--linhagem" in args:
+        i = args.index("--linhagem")
+        LINHAGEM = args[i + 1]
+        if LINHAGEM not in ("sistema", "api", "auto"):
+            raise SystemExit("--linhagem deve ser sistema, api ou auto")
+        del args[i:i + 2]
+    {"gerar": cmd_gerar, "conferir": cmd_conferir, "aplicar": cmd_aplicar,
+     "comparar_linhagem": cmd_comparar_linhagem}[args[0] if args else "gerar"]()

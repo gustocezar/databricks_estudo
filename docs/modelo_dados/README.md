@@ -1,6 +1,6 @@
 # Modelo de dados do pos_venda
 
-> Gerado por `governanca/modelo_dados.py` (Unity Catalog: colunas, PK, FK e `system.access.table_lineage`). Não edite.
+> Gerado por `governanca/modelo_dados.py` (Unity Catalog: colunas, PK, FK e linhagem entre as tabelas que existem, pela tabela de sistema ou pela API). Não edite.
 > Cada base tem o seu modelo de entidade e relacionamento, a lista de entidades com chave e a linhagem.
 
 ## Bases

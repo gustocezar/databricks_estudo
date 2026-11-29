@@ -229,9 +229,9 @@ erDiagram
 | `ontologia.mv_qualidade_dados` | `gold.dq_qualidade_diaria` | `bi.qualidade_diaria` |
 | `ontologia.mv_recuperacao` | `ontologia.pagamento` | `bi.recuperacao_diaria` |
 | `ontologia.mv_safra_recuperacao` | `ontologia.pendencia` | `bi.safras` |
-| `ontologia.pagamento` | `silver.pendencia_evento` | `ontologia.mv_recuperacao`, `ontologia.mv_teste_padroes` |
+| `ontologia.pagamento` | `silver.pendencia_evento` | `ontologia.mv_recuperacao` |
 | `ontologia.pendencia` | `silver.pendencia_atual` | `ontologia.mv_safra_recuperacao` |
 | `ontologia.ponto_venda` | `gold.dim_ponto_venda` | — |
-| `ontologia.posicao_carteira` | `gold.dim_apolice`, `gold.dim_data`, `gold.dim_faixa_atraso`, `gold.dim_forma_pagamento`, `gold.dim_motivo_pendencia`, `gold.dim_periodicidade`, `gold.dim_ponto_venda`, `gold.dim_produto`, `gold.dim_status_cobranca`, `gold.fact_pagamento_pendente_snapshot` | `ontologia.mv_carteira_em_aberto`, `ontologia.mv_teste_padroes` |
+| `ontologia.posicao_carteira` | `gold.dim_apolice`, `gold.dim_data`, `gold.dim_faixa_atraso`, `gold.dim_forma_pagamento`, `gold.dim_motivo_pendencia`, `gold.dim_periodicidade`, `gold.dim_ponto_venda`, `gold.dim_produto`, `gold.dim_status_cobranca`, `gold.fact_pagamento_pendente_snapshot` | `ontologia.mv_carteira_em_aberto` |
 | `ontologia.produto` | `gold.dim_produto` | — |
 | `ontologia.relacoes` | gerada no código: governanca/gerar_ontologia_sql.py (conceitos de governanca/ontologia.py) | — |

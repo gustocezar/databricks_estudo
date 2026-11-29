@@ -24,6 +24,16 @@ Uso:
     python3 conformidade/gerar_conformidade.py aplicar     # cria schema, tabelas e visões (só recria o que mudou)
     python3 conformidade/gerar_conformidade.py registrar   # sonda as views do workspace e grava o histórico do dia
     python3 conformidade/gerar_conformidade.py conferir    # cada visão responde + contagens batem -> conferencia.json
+
+Nível de acesso (P43):
+    --nivel N1 (padrão)  tabelas de sistema (system.lakeflow, system.compute, system.access, system.storage, system.query);
+    --nivel N0           só o system.information_schema e a API REST, para quem não tem grant de tabela de sistema:
+                         jobs e warehouses vêm de recursos.json (ação recursos, pela API, como os alertas);
+                         USO02 (leitura) e OTM01 (Predictive Optimization) ficam "sem dados", porque só a tabela de
+                         sistema responde; USO01 usa a última alteração do information_schema; a avaliação da
+                         observabilidade herdada (acoes_observabilidade) não existe no N0.
+    --schema <cat.schema> onde gravar (padrão pos_venda.conformidade); o N0 grava conformidade/conformidade_n0.sql.
+    python3 conformidade/gerar_conformidade.py recursos --nivel N0   # atualiza recursos.json (jobs e warehouses, pela API)
 """
 import concurrent.futures as cf
 import datetime
@@ -38,7 +48,20 @@ RAIZ = AQUI.parent
 sys.path.insert(0, str(RAIZ / "governanca"))
 from sql_util import CotaEsgotada, executar  # noqa: E402
 
-S = "pos_venda.conformidade"
+def _opcao(nome, padrao):
+    """Opção de linha de comando lida antes das constantes, porque o schema entra nelas."""
+    if nome in sys.argv:
+        i = sys.argv.index(nome)
+        valor = sys.argv[i + 1]
+        del sys.argv[i:i + 2]
+        return valor
+    return padrao
+
+
+NIVEL = _opcao("--nivel", "N1")          # N1: tabelas de sistema; N0: só information_schema e API REST (P43)
+S = _opcao("--schema", "pos_venda.conformidade")
+if NIVEL not in ("N0", "N1") or not re.fullmatch(r"[A-Za-z0-9_]+\.[A-Za-z0-9_]+", S):
+    sys.exit("--nivel deve ser N0 ou N1, e --schema, catalogo.schema")
 PERFIL = "dbx-workshop"
 DOMINIO = "pos_venda"                     # catálogo do domínio: recebe as regras de tags, LGPD e estrutura
 EXCLUIDOS = ("system", "samples", "__databricks_internal")
@@ -324,6 +347,12 @@ def alertas():
     return json.loads(arq.read_text(encoding="utf-8"))["alertas"] if arq.exists() else []
 
 
+def recursos_api():
+    """Jobs e warehouses gravados por cmd_recursos (N0): o que a identidade enxerga pela API, sem tabela de sistema."""
+    arq = AQUI / "recursos.json"
+    return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {"jobs": [], "warehouses": []}
+
+
 def disparos_por_dia(cron):
     """Disparos por dia de uma agenda Quartz (seg min hora dia mês dia-da-semana): minutos × horas."""
     def conta(campo, total):
@@ -343,6 +372,49 @@ def disparos_por_dia(cron):
         return n
     campos = cron.split()
     return conta(campos[1], 60) * conta(campos[2], 24)
+
+
+# leitura, escrita e otimização: só as tabelas de sistema respondem. No N0 as CTEs ficam vazias, com o mesmo formato, e as
+# regras que dependem delas (USO02, OTM01) saem de achados, ficando "sem dados" (P37, P43).
+CTES_SISTEMA = f"""lin AS (
+  SELECT source_table_catalog AS cat, source_table_schema AS sch, source_table_name AS tab,
+         max(event_time) AS ultima_leitura, count(*) AS leituras
+  FROM system.access.table_lineage
+  WHERE event_date >= current_date() - {JANELA} AND source_table_name IS NOT NULL
+  GROUP BY ALL),
+esc AS (
+  SELECT target_table_catalog AS cat, target_table_schema AS sch, target_table_name AS tab, max(event_time) AS ultima_escrita
+  FROM system.access.table_lineage
+  WHERE event_date >= current_date() - 90 AND target_table_name IS NOT NULL
+  GROUP BY ALL),
+po AS (
+  SELECT catalog_name, schema_name, table_name, max(start_time) AS ultima_otimizacao, count(*) AS otimizacoes
+  FROM system.storage.predictive_optimization_operations_history
+  WHERE start_time >= current_date() - {JANELA} AND operation_status = 'SUCCESSFUL'
+  GROUP BY ALL"""
+CTES_N0 = """lin AS (SELECT CAST(NULL AS STRING) AS cat, CAST(NULL AS STRING) AS sch, CAST(NULL AS STRING) AS tab,
+                CAST(NULL AS TIMESTAMP) AS ultima_leitura, CAST(0 AS BIGINT) AS leituras WHERE false),
+esc AS (SELECT CAST(NULL AS STRING) AS cat, CAST(NULL AS STRING) AS sch, CAST(NULL AS STRING) AS tab,
+               CAST(NULL AS TIMESTAMP) AS ultima_escrita WHERE false),
+po AS (SELECT CAST(NULL AS STRING) AS catalog_name, CAST(NULL AS STRING) AS schema_name, CAST(NULL AS STRING) AS table_name,
+              CAST(NULL AS TIMESTAMP) AS ultima_otimizacao, CAST(0 AS BIGINT) AS otimizacoes WHERE false"""
+SO_SISTEMA = ("USO02", "OTM01")     # regras que só a tabela de sistema responde
+
+
+def recursos_n0():
+    """recursos no N0: jobs e warehouses de recursos.json (API REST), no mesmo formato das tabelas de sistema."""
+    r = recursos_api()
+    mapa = lambda d: ("map(" + ", ".join(f"'{q(k)}', '{q(v)}'" for k, v in d.items()) + ")") if d else \
+        "map_from_arrays(CAST(array() AS ARRAY<STRING>), CAST(array() AS ARRAY<STRING>))"  # noqa: E731
+    partes = [f"""SELECT 'job', '{j['id']}', '{q(j['nome'])}', {mapa(j['tags'])}, {f"'{q(j['tags']['project'])}'" if 'project' in j['tags'] else 'NULL'},
+  {f"'{q(j['tags']['team'])}'" if 'team' in j['tags'] else 'NULL'}, {str(j['descricao']).lower()}, {j['timeout_s'] if j['timeout_s'] is not None else 'NULL'},
+  {'NULL' if j['pausado'] is None else str(j['pausado']).lower()}, CAST(NULL AS INT), CAST(NULL AS INT), 'job', CAST(NULL AS TIMESTAMP)""" for j in r["jobs"]]
+    partes += [f"""SELECT 'warehouse', '{w['id']}', '{q(w['nome'])}', {mapa(w['tags'])}, {f"'{q(w['tags']['project'])}'" if 'project' in w['tags'] else 'NULL'},
+  {f"'{q(w['tags']['team'])}'" if 'team' in w['tags'] else 'NULL'}, NULL, NULL, NULL, {w['auto_stop_min']}, NULL, '{w['tipo']}', CAST(NULL AS TIMESTAMP)"""
+               for w in r["warehouses"]]
+    vazio = ("SELECT 'job', 'nenhum', 'nenhum', map_from_arrays(CAST(array() AS ARRAY<STRING>), CAST(array() AS ARRAY<STRING>)), "
+             "NULL, NULL, false, NULL, NULL, NULL, NULL, 'job', CAST(NULL AS TIMESTAMP) WHERE false")
+    return "\nUNION ALL\n".join(partes) if partes else vazio
 
 
 def visoes():
@@ -399,22 +471,7 @@ pk AS (
          bool_or(constraint_type = 'PRIMARY KEY') AS tem_pk, count_if(constraint_type = 'FOREIGN KEY') AS fks
   FROM system.information_schema.table_constraints
   GROUP BY ALL),
-lin AS (
-  SELECT source_table_catalog AS cat, source_table_schema AS sch, source_table_name AS tab,
-         max(event_time) AS ultima_leitura, count(*) AS leituras
-  FROM system.access.table_lineage
-  WHERE event_date >= current_date() - {JANELA} AND source_table_name IS NOT NULL
-  GROUP BY ALL),
-esc AS (
-  SELECT target_table_catalog AS cat, target_table_schema AS sch, target_table_name AS tab, max(event_time) AS ultima_escrita
-  FROM system.access.table_lineage
-  WHERE event_date >= current_date() - 90 AND target_table_name IS NOT NULL
-  GROUP BY ALL),
-po AS (
-  SELECT catalog_name, schema_name, table_name, max(start_time) AS ultima_otimizacao, count(*) AS otimizacoes
-  FROM system.storage.predictive_optimization_operations_history
-  WHERE start_time >= current_date() - {JANELA} AND operation_status = 'SUCCESSFUL'
-  GROUP BY ALL)
+{CTES_SISTEMA if NIVEL == "N1" else CTES_N0})
 SELECT t.table_catalog, t.table_schema, t.table_name, t.table_type,
   CASE WHEN {INTERNO.format(n="t.table_name")} THEN 'interno'
        WHEN t.table_catalog = '{DOMINIO}' THEN coalesce(cam.papel, 'não classificado') ELSE 'fora do domínio' END,
@@ -464,10 +521,11 @@ LEFT JOIN t ON col.table_schema = t.table_schema AND col.table_name = t.table_na
 LEFT JOIN cam ON col.table_schema = cam.esquema
 LEFT JOIN ct ON col.table_schema = ct.schema_name AND col.table_name = ct.table_name AND col.column_name = ct.column_name"""))
 
-    V.append(("recursos", "Jobs e warehouses ativos do workspace (versão mais recente em system.lakeflow.jobs e system.compute.warehouses) com tags, descrição, timeout, agenda e auto-stop. Regras internalizadas do bundle observabilidade-framework.",
+    V.append(("recursos", ("Jobs e warehouses ativos do workspace (versão mais recente em system.lakeflow.jobs e system.compute.warehouses)" if NIVEL == "N1"
+                            else "Jobs e warehouses que a identidade enxerga pela API REST (recursos.json, nível N0)") + " com tags, descrição, timeout, agenda e auto-stop. Regras internalizadas do bundle observabilidade-framework.",
               cols("tipo_recurso", "recurso_id", "nome", "tags", "projeto", "time", "tem_descricao", "timeout_segundos", "pausado",
                    "auto_stop_minutos", "disparos_dia", "tipo", "alterado_em"),
-              """WITH j AS (
+              (recursos_n0() if NIVEL == "N0" else """WITH j AS (
   SELECT * FROM (
     SELECT job_id, name, tags, description, timeout_seconds, paused, change_time, delete_time,
            row_number() OVER (PARTITION BY workspace_id, job_id ORDER BY change_time DESC) AS rn
@@ -485,7 +543,7 @@ FROM j
 UNION ALL
 SELECT 'warehouse', warehouse_id, warehouse_name, tags, try_element_at(tags, 'project'), try_element_at(tags, 'team'),
   NULL, NULL, NULL, auto_stop_minutes, NULL, warehouse_type, change_time
-FROM w""" + "".join(
+FROM w""") + "".join(
         f"""
 UNION ALL
 SELECT 'alerta', '{a['id']}', '{q(a['nome'])}', NULL, NULL, NULL, {str(bool(a['descricao'])).lower()}, NULL, {str(a['pausado']).lower()}, NULL,
@@ -633,7 +691,9 @@ base AS (
   FROM r WHERE tipo_recurso = 'alerta')
 SELECT b.regra_id, g.dimensao, g.regra, g.severidade, b.objeto, b.catalogo, b.esquema, b.ativo, b.coluna, b.papel,
   b.conforme, b.detalhe, g.como_corrigir
-FROM base b JOIN {S}.config_regras g ON b.regra_id = g.regra_id"""))
+FROM base b JOIN {S}.config_regras g ON b.regra_id = g.regra_id""" + (
+        f"\nWHERE b.regra_id NOT IN ({lista_sql(SO_SISTEMA)})   -- N0: só a tabela de sistema responde; ficam 'sem dados' (P43)"
+        if NIVEL == "N0" else "")))
 
     V.append(("pendencias", "Só as verificações que não atendem: a lista de correções, com severidade e como corrigir.",
               cols("regra_id", "severidade", "dimensao", "regra", "objeto", "catalogo", "esquema", "ativo", "coluna", "papel", "detalhe", "como_corrigir"),
@@ -668,6 +728,8 @@ GROUP BY ALL"""))
 FROM {S}.achados
 GROUP BY ALL"""))
 
+    if NIVEL == "N0":
+        return V          # a avaliação da observabilidade herdada lê pos_venda.finops e system.query (N1)
     acoes_sql = ",\n    ".join("(" + ", ".join(f"'{q(x)}'" for x in a) + ")" for a in ACOES)
     V.append(("acoes_observabilidade", "Avaliação das ações de observabilidade que já rodam no workspace (bundle observabilidade-framework e finops.observability): o que fazem, o que se encontrou, veredito e onde ficaram no framework, com execuções, falhas e custo dos últimos 30 dias e a última sonda das views.",
               cols("acao", "tipo", "o_que_faz", "achado", "veredito", "motivo", "no_framework", "execucoes_30d", "falhas_30d",
@@ -813,11 +875,39 @@ def cmd_alertas():
     print(f"alertas.json: {len(lista)} alertas SQL; disparos por dia: {', '.join(str(a['disparos_dia']) for a in lista)}")
 
 
+def cmd_recursos():
+    """N0: jobs e warehouses pela API REST (o que a identidade enxerga), gravados em recursos.json. Sem o usuário no nome."""
+    def api(caminho):
+        r = subprocess.run(["databricks", "api", "get", caminho, "--profile", PERFIL], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"{caminho}: {r.stderr.strip()[:200]}")
+        return json.loads(r.stdout or "{}")
+    jobs, token = [], ""
+    while True:
+        d = api("/api/2.2/jobs/list?limit=100" + (f"&page_token={token}" if token else ""))
+        for j in d.get("jobs", []):
+            s = api(f"/api/2.2/jobs/get?job_id={j['job_id']}").get("settings", {})   # a lista não traz a descrição
+            ag = s.get("schedule") or s.get("trigger")
+            jobs.append({"id": str(j["job_id"]), "nome": re.sub(r"^\[dev [^\]]+\]\s*", "", s.get("name", "")),
+                         "tags": {k: v for k, v in (s.get("tags") or {}).items() if k in ("project", "team")}, "descricao": bool((s.get("description") or "").strip()),
+                         "timeout_s": s.get("timeout_seconds"), "pausado": (ag.get("pause_status") == "PAUSED") if ag else None})
+        token = d.get("next_page_token")
+        if not token:
+            break
+    whs = [{"id": w["id"], "nome": w["name"], "tipo": w.get("warehouse_type", ""), "auto_stop_min": w.get("auto_stop_mins") or 0,
+            "tags": {t["key"]: t["value"] for t in (w.get("tags") or {}).get("custom_tags", []) if t["key"] in ("project", "team")}}
+           for w in api("/api/2.0/sql/warehouses").get("warehouses", [])]
+    (AQUI / "recursos.json").write_text(json.dumps({"gerado_em": datetime.date.today().isoformat(), "jobs": sorted(jobs, key=lambda x: x["nome"]),
+                                                     "warehouses": whs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"recursos.json: {len(jobs)} jobs e {len(whs)} warehouses (API REST, N0)")
+
+
 def cmd_gerar():
     V = visoes()
     partes = [ESQUEMA] + [ddl_tabela(*t) for t in TABELAS] + [ddl(*v) for v in V] + [MV]
-    (AQUI / "conformidade.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
-    print(f"conformidade/conformidade.sql: schema + {len(TABELAS)} tabelas + {len(V)} visões + 1 metric view, {len(REGRAS)} regras")
+    arq = "conformidade.sql" if NIVEL == "N1" else "conformidade_n0.sql"
+    (AQUI / arq).write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
+    print(f"conformidade/{arq} ({NIVEL}, {S}): schema + {len(TABELAS)} tabelas + {len(V)} visões + 1 metric view, {len(REGRAS)} regras")
     return V
 
 
@@ -828,9 +918,9 @@ def cmd_aplicar():
         sql(ddl_tabela(*t))
         print(f"tabela    {t[0]}")
     atuais = {r["table_name"]: norm(r["view_definition"]) for r in
-              sql("SELECT table_name, view_definition FROM pos_venda.information_schema.views WHERE table_schema = 'conformidade'")}
+              sql(f"SELECT table_name, view_definition FROM {S.split('.')[0]}.information_schema.views WHERE table_schema = '{S.split('.')[1]}'")}
     coment = {}
-    for r in sql("SELECT table_name, column_name, comment FROM pos_venda.information_schema.columns WHERE table_schema = 'conformidade'"):
+    for r in sql(f"SELECT table_name, column_name, comment FROM {S.split('.')[0]}.information_schema.columns WHERE table_schema = '{S.split('.')[1]}'"):
         coment.setdefault(r["table_name"], {})[r["column_name"]] = r["comment"] or ""
     for nome, comentario, colunas, consulta in V:
         if atuais.get(nome) == norm(consulta) and coment.get(nome) == {c: d for c, d in colunas}:
@@ -942,10 +1032,11 @@ def cmd_conferir():
 if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else "gerar"
     try:
-        {"politicas": cmd_politicas, "alertas": cmd_alertas, "gerar": cmd_gerar, "aplicar": cmd_aplicar, "registrar": cmd_registrar}.get(acao, lambda: None)()
+        {"politicas": cmd_politicas, "alertas": cmd_alertas, "recursos": cmd_recursos, "gerar": cmd_gerar, "aplicar": cmd_aplicar,
+         "registrar": cmd_registrar}.get(acao, lambda: None)()
         if acao == "conferir":
             sys.exit(1 if cmd_conferir() else 0)
-        if acao not in ("politicas", "alertas", "gerar", "aplicar", "registrar", "conferir"):
+        if acao not in ("politicas", "alertas", "recursos", "gerar", "aplicar", "registrar", "conferir"):
             sys.exit(__doc__)
     except CotaEsgotada as e:
         sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")

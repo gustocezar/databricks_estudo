@@ -509,7 +509,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 108 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 110 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 
@@ -897,12 +897,32 @@ Os outros documentos complementam este:
   - **Caminhos por bloco.** [`governanca/cenario.py`](../governanca/cenario.py) descreve 13 blocos (medalhão, regras,
     qualidade, semântica, modelo de dados, Genie, avaliação, prontidão, painéis, sustentação, FinOps, conformidade e a
     identidade dos jobs). Cada bloco lista os caminhos do mais completo para o mais simples, com os requisitos e o modelo
-    no repositório. Caminho que ainda não existe aparece como "a construir" ou "a adaptar".
-  - **Detector.** `cenario.py detectar` testa 20 capacidades só com leitura:
+    no repositório. Todo caminho que grava pede um schema próprio; todo caminho de app pede quem conceda ao app o acesso
+    aos dados (L109).
+  - **Detector.** `cenario.py detectar` testa 20 capacidades só com leitura, pela API REST:
     - consultas com `LIMIT 0` na base e nas tabelas de sistema que o código de cada bloco cita;
-    - privilégios e dono no `information_schema` do catálogo de destino;
-    - jobs, pipelines, painéis, Genie, apps, Lakebase e tags governadas pelo CLI;
+    - privilégios e dono no `information_schema` do catálogo de destino, completados pelas permissões efetivas da API do
+      Unity Catalog, porque quem não é dono não vê os próprios grants no `information_schema` (L109);
+    - jobs, pipelines, painéis, Genie, apps, Lakebase e tags governadas;
     - o papel `servicePrincipal.user` lido nas regras de acesso de cada service principal.
+  - **Prova criando.** `cenario.py provar` faz o mesmo e ainda cria e apaga uma tabela (a partir da base), uma função,
+    uma metric view, um job, um pipeline e um painel. O que era "provável" passa a "sim" ou "não".
+  - **Prova com outra identidade.** [`governanca/cenario_prova.py`](../governanca/cenario_prova.py) cria um service
+    principal de teste sem grants e roda o detector num job com `run_as`. Assim ninguém cria nem guarda segredo dele.
+    No fim, `limpar` revoga os grants e apaga o schema de teste, o job, a pasta e o service principal.
+  - **Os caminhos N0 dos blocos que dependiam de tabela de sistema:**
+    - **Modelo de dados:** `modelo_dados.py --linhagem api` lê a linhagem pela API do Unity Catalog, uma chamada por
+      tabela, com nova tentativa quando a taxa é limitada. O padrão `auto` cai para a API quando a tabela de sistema é
+      negada. As duas fontes só contam as tabelas que existem (L110).
+    - **Sustentação:** `gerar_sustentacao.py coletar_api --nivel N0` lê jobs, execuções, tarefas e updates de pipeline
+      pela API e grava tabelas `api_*` com as colunas e o vocabulário de `system.lakeflow`. As visões base leem delas, e
+      as outras ficam iguais. A atribuição ao projeto vem de `ATRIBUICAO_N0`, sem a FinOps.
+    - **Conformidade:** `gerar_conformidade.py --nivel N0` usa só o `system.information_schema`. Jobs e warehouses vêm
+      de `recursos.json`, pela API, como os alertas. USO02 (leitura) e OTM01 (Predictive Optimization) ficam "sem
+      dados": só a tabela de sistema responde.
+    - **Semântica:** `aplicar_semantica.py --nivel N0` não cria tags governadas, domínio nem Pages; aplica as chaves como
+      tags e publica as Wikis. `--simular` mostra o plano sem gravar.
+    - **FinOps:** sem `system.billing` não há caminho. O bloco fica de fora do N0.
   - **Escolha.** Por bloco, vale o primeiro caminho que cabe. O detector diz o que falta para o caminho completo e a quem
     pedir, e grava `CENARIO.md` e `cenario.json` (sem usuário, e-mail nem host, L70).
     - **Vagas de app:** um app já instalado não ocupa vaga; os outros disputam as vagas livres na ordem dos blocos
@@ -921,17 +941,32 @@ Os outros documentos complementam este:
 - **Reaplique quando:** o framework vai para um workspace em que você não é admin; quando o time quer começar tudo em
   código e instalar apps depois; ou a cada acesso novo, para ver o que dá para subir.
 - **Prova (28/11/2026):**
-  - `cenario.py testar`: 30 testes sem rede, entre eles os acessos de exemplo N0, N1 e N2, a disputa de vagas, a decisão
-    do dono, a simulação do N0 e a limpeza de e-mail e host.
+  - **`cenario.py testar`:** 38 testes sem rede, entre eles:
+    - os acessos de exemplo N0, N1 e N2, a disputa de vagas, a decisão do dono e a simulação do N0;
+    - o que a prova com o service principal mostrou;
+    - o SQL N0 da conformidade e da sustentação sem nenhuma tabela de sistema nem a FinOps.
   - **Neste workspace** ([`governanca/cenario/CENARIO.md`](../governanca/cenario/CENARIO.md)): nível N2, com 12
     capacidades provadas por leitura e 8 prováveis (só se provam criando). A Genie Workbench ficou no scanner, por
     decisão do dono (`--sem-app avaliacao_genie`).
-  - **Simulação do N0** ([`governanca/cenario/simulacao_n0/CENARIO.md`](../governanca/cenario/simulacao_n0/CENARIO.md)):
-    12 dos 13 blocos cabem. O FinOps não tem caminho sem `system.billing`.
-    - Quatro blocos caem num caminho que ainda não está pronto no repositório: tags simples, modelo sem linhagem,
-      sustentação pela API de jobs e conformidade só pelo `information_schema`.
-    - A prontidão fica com a conformidade, que cobre só parte dela.
-  - **Não provado:** o N0 com uma identidade sem privilégio de verdade. Aqui o dono é admin e dono do catálogo.
+  - **Prova do N0 com um service principal de teste** ([`prova_n0/`](../governanca/cenario/prova_n0/com_grants_n0/CENARIO.md)):
+    - **sem grants:** abaixo do N0. Ele já cria job e painel, roda em serverless e lê o `system.information_schema`, mas
+      não lê a base, não cria tabela nem pipeline e não lê nenhuma das 20 tabelas de sistema;
+    - **só com `SELECT` na base e um schema próprio:** nível N0, com 10 das 11 capacidades do N0 provadas criando e
+      apagando (a Genie ficou "provável"), e 12 dos 13 blocos com caminho;
+    - **depois:** service principal, job, pasta, grants e schema de teste apagados; nada ficou no workspace.
+  - **Paridade dos caminhos N0 com o N1, neste workspace:**
+    - **sustentação** (`comparar`): execuções de job (256), tarefas (352), updates de pipeline (18), linha de base (23) e
+      SLA (30) iguais, execução por execução. O fim do update de pipeline difere em até 4,6 s, porque vem do evento
+      `COMPLETED`;
+    - **conformidade:** 25 das 28 regras com as mesmas verificações, linha a linha. USO02 e OTM01 ficam "sem dados" por
+      desenho, e a USO03 depende da sonda das views (164 de 186 respondem, como no N1);
+    - **linhagem:** a comparação completa deu 194 ligações nas duas fontes e nenhuma só na API. As 6 que só a tabela de
+      sistema tinha são de tabelas apagadas (nenhuma das 5 existe), e o filtro de tabelas existentes as tira. A segunda
+      comparação, já com o filtro, parou no limite de taxa da API, sem resposta numa tabela depois de 7 tentativas;
+    - **semântica:** simulada, não aplicada. Das 1.556 tags do plano N0, 1.391 usam chave governada neste workspace (as
+      `class.*` e `system.certification_status` existem em todo workspace). Para quem não é admin, atribuir pede `ASSIGN`.
+    - em todos, a versão N1 gerada é idêntica, byte a byte, à de antes.
+  - **Não provado:** a semântica N0 e a Genie aplicadas por uma identidade sem privilégio.
 
 ---
 

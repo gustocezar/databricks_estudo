@@ -14,15 +14,15 @@
 | Medalhão e barreira (E3) | Pipeline Lakeflow com AUTO CDC e job diário | N0 | [`carga_diaria/`](../../../carga_diaria) | nada | `pipelines`, `jobs`, `serverless` |
 | Funções de regra e catálogo de regras (P20, P41) | Funções de regra e catálogo com vigência | N0 | [`regras/`](../../../regras) | nada | — |
 | Qualidade (E4, P38) | Trilha A · DQX como código (limitado ao N0; o acesso permite Trilha B · DQX Studio como app, no N2) | N0 | [`dqx_codigo/`](../../../dqx_codigo) | nada | `jobs`, `serverless` |
-| Governança e semântica (E5) | Metric views e tags simples (limitado ao N0; o acesso permite Metric views, tags governadas, Pages e Wikis, no N1) | N0 | a adaptar: aplicar_semantica.py sem as tags governadas | nada | — |
-| Modelo de dados e Wiki (P42) | Modelo ER e chaves, sem linhagem (limitado ao N0; o acesso permite Modelo ER, chaves e linhagem do Unity Catalog, no N1) | N0 | a adaptar: modelo_dados.py sem system.access.table_lineage | nada | — |
+| Governança e semântica (E5) | Metric views e tags simples, sem domínio nem Pages (limitado ao N0; o acesso permite Metric views, tags governadas, Pages e Wikis, no N1) | N0 | [`governanca/aplicar_semantica.py`](../../aplicar_semantica.py) `--nivel N0` | nada | — |
+| Modelo de dados e Wiki (P42) | Modelo ER, chaves e linhagem pela API do Unity Catalog (limitado ao N0; o acesso permite Modelo ER, chaves e linhagem do Unity Catalog, no N1) | N0 | [`governanca/modelo_dados.py`](../../modelo_dados.py) `--linhagem api` | nada | — |
 | Genie (E6, P21) | Espaço Genie com perguntas de avaliação | N0 | [`governanca/genie.py`](../../genie.py) | nada | `genie`, `databricks_sql` |
 | Avaliação da Genie (P24, P26) | genie-agent-scanner, sem app (limitado ao N0; o acesso permite Genie Workbench como app, no N2) | N0 | [`governanca/genie/scanner/`](../../genie/scanner) | nada | `genie` |
 | Prontidão da ontologia (P25) | Conformidade como substituto parcial (limitado ao N0; o acesso permite App genie-ontology-readiness, com histórico no Lakebase, no N2) | N0 | [`conformidade/`](../../../conformidade) | nada | `jobs` |
 | Painéis e alertas (E6, E8) | Painéis AI/BI e alertas SQL | N0 | [`paineis_financeiros/`](../../../paineis_financeiros) | nada | `databricks_sql` |
-| Sustentação (E8, P40) | API de jobs (runs/list) (limitado ao N0; o acesso permite Tabelas de sistema de jobs e pipelines, no N1) | N0 | a construir: tempos pela API de jobs | nada | `jobs` |
+| Sustentação (E8, P40) | Tempos pela API de jobs e de pipelines (limitado ao N0; o acesso permite Tabelas de sistema de jobs e pipelines, no N1) | N0 | [`sustentacao/gerar_sustentacao.py`](../../../sustentacao/gerar_sustentacao.py) `--nivel N0` | nada | `jobs` |
 | Custo e uso (E7, P30) | **nenhum cabe** (limitado ao N0; o acesso permite Custo no padrão FOCUS pelas tabelas de sistema, no N1) | — | — | nada | — |
-| Conformidade (E7, P35) | Parcial: só o information_schema (limitado ao N0; o acesso permite Completa: tabelas de sistema e sonda diária, no N1) | N0 | a adaptar: conformidade sem as regras que leem system.access e system.query | nada | — |
+| Conformidade (E7, P35) | Sem tabela de sistema: information_schema e API REST (USO02 e OTM01 sem dados) (limitado ao N0; o acesso permite Completa: tabelas de sistema e sonda diária, no N1) | N0 | [`conformidade/gerar_conformidade.py`](../../../conformidade/gerar_conformidade.py) `--nivel N0` | nada | — |
 | Identidade dos jobs | Jobs como o seu usuário (limitado ao N0; o acesso permite Jobs como service principal, no N1) | N0 | [`carga_diaria/`](../../../carga_diaria) | nada | `jobs` |
 
 ## Capacidades

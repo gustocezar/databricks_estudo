@@ -1,5 +1,6 @@
 {
   "data": "2026-11-28",
+  "identidade": null,
   "destino": "pos_venda",
   "base": "pos_venda.landing.pagamentos_pendentes_one_table",
   "warehouse": "5f010b8396e591fb",
@@ -12,6 +13,7 @@
   "sem_app": [
     "avaliacao_genie"
   ],
+  "prova": null,
   "nivel": "N2",
   "proximo": null,
   "falta_para_o_proximo": [],

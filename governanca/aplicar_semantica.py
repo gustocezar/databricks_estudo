@@ -3,6 +3,10 @@
 
   python3 aplicar_semantica.py            governed tags, domínio + subdomínios, tags, certificação, Pages e Wikis
   python3 aplicar_semantica.py --so-tags  só as tags (schemas, tabelas, colunas e certificação)
+  python3 aplicar_semantica.py --nivel N0 sem privilégio de plataforma (P43): não cria tags governadas, domínio nem Pages;
+                                          as chaves entram como tags simples (basta APPLY TAG ou ser dono), e as Wikis
+                                          seguem; o glossário fica em ontologia.glossario
+  python3 aplicar_semantica.py --simular  não grava nada: mostra o plano (tags, Wikis) e quais chaves são governadas aqui
 
 Usa só APIs REST de metadados (sem warehouse). Idempotente: procura antes de criar e atualiza o que já existe.
 Lê a lista de tabelas/colunas de auditoria_metadados.json (rode auditar_metadados.py antes).
@@ -26,6 +30,8 @@ CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
 PRINCIPAIS = ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"]
 LEGADO = ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"]   # medalhão antigo: só dado pessoal
 _TOKEN = [None]
+N0 = "--nivel" in sys.argv and sys.argv[sys.argv.index("--nivel") + 1] == "N0"      # P43
+SIMULAR = "--simular" in sys.argv
 
 
 def token(renovar=False):
@@ -300,7 +306,7 @@ def wiki_auto(t, modelo):
                 exemplo=f"SELECT * FROM {t['nome']}{ordem} LIMIT 20", pages=[], tipo=None)
 
 
-def aplicar_wikis(audit):
+def aplicar_wikis(audit, simular=False):
     pii = {t["nome"]: [c["nome"] for c in t["colunas"] if c["nome"] in O.CLASSIFICACAO]
            for s in audit["schemas"] for t in s["tabelas"]}
     arq = AQUI / "modelo_dados.json"
@@ -319,6 +325,8 @@ def aplicar_wikis(audit):
         st, r = api("PATCH", f"/api/2.0/knowledge/tables/{nome}/page", corpo, {"update_mask": "body,description,state"})
         return nome, "publicada" if st == 200 else f"erro {st} {json.dumps(r)[:200]}"
 
+    if simular:
+        return [(n, "a publicar") for n in alvos]
     with cf.ThreadPoolExecutor(6) as ex:
         return list(ex.map(lambda kv: um(*kv), alvos.items()))
 
@@ -329,7 +337,11 @@ def main():
     sub_tag = {k: f"{O.DOMINIO['tag_key']}/{v['nome']}" for k, v in O.SUB.items()}
     relatorio = {}
 
-    if "--so-tags" not in sys.argv:
+    dominio_por_sub = {}
+    if N0:
+        print("== N0 (P43): sem tags governadas, domínio e Pages; as chaves entram como tags simples; o glossário fica em "
+              "ontologia.glossario")
+    if "--so-tags" not in sys.argv and not N0 and not SIMULAR:
         uid = int(json.loads(subprocess.check_output(["databricks", "current-user", "me", "--profile", PERFIL, "-o", "json"]))["id"])
         print("== governed tags do domínio")
         print("  ", O.DOMINIO["tag_key"], garantir_tag_policy(O.DOMINIO["tag_key"], O.DOMINIO["description"][:250]))
@@ -345,12 +357,32 @@ def main():
             print("  ", sub_tag[k], acao, sd["name"])
         relatorio["subdominios"] = dominio_por_sub
 
-    print("== governed tags de dado pessoal (LGPD) e de domínio/responsável (chaves padrão)")
-    valores = {**O.VALORES_DADO_PESSOAL, **O.VALORES_DOMINIO_PADRAO}
-    for chave, descricao in {**O.TAG_DADO_PESSOAL, **O.TAG_DOMINIO_PADRAO}.items():
-        print("  ", chave, garantir_tag_policy(chave, descricao[:250]), "|", garantir_valores_tag(chave, valores[chave]))
+    if not N0 and not SIMULAR:
+        print("== governed tags de dado pessoal (LGPD) e de domínio/responsável (chaves padrão)")
+        valores = {**O.VALORES_DADO_PESSOAL, **O.VALORES_DOMINIO_PADRAO}
+        for chave, descricao in {**O.TAG_DADO_PESSOAL, **O.TAG_DOMINIO_PADRAO}.items():
+            print("  ", chave, garantir_tag_policy(chave, descricao[:250]), "|", garantir_valores_tag(chave, valores[chave]))
     print("== tags (domínio nos schemas, camada, subdomínio, tipo, entidade, certificação, classificação LGPD, dado pessoal)")
     plano = plano_de_tags(audit, sub_tag)
+    if N0:   # as tags do domínio e dos subdomínios só existem como tags governadas ligadas ao domínio do Discover
+        so_dominio = {O.DOMINIO["tag_key"], *sub_tag.values()}
+        fora = [x for x in plano if x[2] in so_dominio]
+        plano = [x for x in plano if x[2] not in so_dominio]
+        print(f"   N0: {len(fora)} tags de domínio e subdomínio ficam de fora (pedem o domínio do Discover)")
+    if SIMULAR:
+        st, r = api("GET", "/api/2.1/tag-policies")
+        governadas = {x["tag_key"] for x in (r or {}).get("tag_policies", [])} if st == 200 else set()
+        por_chave = {}
+        for _, _, chave, _ in plano:
+            por_chave[chave] = por_chave.get(chave, 0) + 1
+        gov = sum(n for k, n in por_chave.items() if k in governadas or k.startswith(("class.", "system.")))
+        print(f"   simulação: {len(plano)} tags em {len(por_chave)} chaves; {gov} usam chave governada neste workspace "
+              f"(no N0, atribuir pede ASSIGN na tag) e {len(plano) - gov} são tags simples")
+        for k, n in sorted(por_chave.items(), key=lambda kv: -kv[1]):
+            print(f"     {n:>5}  {k}{'  (governada aqui)' if k in governadas or k.startswith(('class.', 'system.')) else ''}")
+        w = aplicar_wikis(audit, simular=True)
+        print(f"   simulação: {len(w)} Wikis a publicar; Pages: {'nenhuma (N0)' if N0 else len(O.PAGES)}")
+        sys.exit(0)
     with cf.ThreadPoolExecutor(12) as ex:
         resultados = list(ex.map(lambda t: (t, aplicar_tag(*t)), plano))
     resumo = {}
@@ -364,11 +396,12 @@ def main():
         print("   ERRO", t, r)
     relatorio["tags"] = {f"{a}|{b}": n for (a, b), n in resumo.items()}
 
-    if "--so-tags" not in sys.argv:
+    if "--so-tags" not in sys.argv and not N0:
         print("== Pages")
         relatorio["pages"] = aplicar_pages(dominio_por_sub)
         for t, r in relatorio["pages"]:
             print(f"   {r:<11} {t}")
+    if "--so-tags" not in sys.argv:
         print("== Wikis")
         relatorio["wikis"] = aplicar_wikis(audit)
         ok = sum(1 for _, r in relatorio["wikis"] if r == "publicada")

@@ -1,0 +1,320 @@
+{
+  "data": "2026-11-28",
+  "identidade": "service principal de teste, sem admin, rodando como job (run com_grants_n0, 0.4 min)",
+  "destino": "pos_venda.cenario_n0",
+  "base": "pos_venda.landing.pagamentos_pendentes_one_table",
+  "warehouse": "5f010b8396e591fb",
+  "apps": [
+    "dqx-studio",
+    "genie-ontology-readiness"
+  ],
+  "vagas_app": 1,
+  "nivel_max": "N2",
+  "sem_app": [],
+  "prova": {
+    "criar_tabela": [
+      "sim",
+      "criou pos_venda.cenario_n0._cenario_prova a partir da base"
+    ],
+    "_metric_view": [
+      "sim",
+      "metric view criada e consultada (10 linhas)"
+    ],
+    "criar_funcao": [
+      "sim",
+      "criou e chamou pos_venda.cenario_n0._cenario_prova_f (deu 2)"
+    ],
+    "jobs": [
+      "sim",
+      "criou e apagou um job vazio"
+    ],
+    "pipelines": [
+      "sim",
+      "criou e apagou um pipeline serverless, sem rodar"
+    ],
+    "databricks_sql": [
+      "sim",
+      "criou um painel AI/BI e o mandou para a lixeira"
+    ]
+  },
+  "nivel": "N0",
+  "proximo": "N1",
+  "falta_para_o_proximo": [
+    "linhagem",
+    "sistema_sustentacao",
+    "sistema_finops",
+    "sistema_conformidade",
+    "tags_governadas",
+    "service_principal"
+  ],
+  "capacidades": {
+    "ler_base": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "SELECT … LIMIT 0 respondeu"
+    },
+    "criar_tabela": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "criou pos_venda.cenario_n0._cenario_prova a partir da base"
+    },
+    "criar_funcao": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "criou e chamou pos_venda.cenario_n0._cenario_prova_f (deu 2)"
+    },
+    "criar_mv": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "CREATE MATERIALIZED VIEW no schema pos_venda.cenario_n0: sim; USE CATALOG/USE SCHEMA: sim"
+    },
+    "jobs": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "criou e apagou um job vazio"
+    },
+    "serverless": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "este job rodou em computação serverless com a identidade testada"
+    },
+    "pipelines": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "criou e apagou um pipeline serverless, sem rodar"
+    },
+    "warehouse": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "warehouse 5f010b8396e591fb usado nas consultas"
+    },
+    "databricks_sql": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "criou um painel AI/BI e o mandou para a lixeira"
+    },
+    "genie": {
+      "nivel": "N0",
+      "estado": "provavel",
+      "evidencia": "a API da Genie respondeu"
+    },
+    "information_schema": {
+      "nivel": "N0",
+      "estado": "sim",
+      "evidencia": "SELECT … LIMIT 0 respondeu"
+    },
+    "linhagem": {
+      "nivel": "N1",
+      "estado": "nao",
+      "evidencia": "[INSUFFICIENT_PERMISSIONS] Insufficient privileges: Principal 'pos-venda-cenario-n0-teste' does not have USE SCHEMA on Schema 'system.access'. SQLSTATE: 42501"
+    },
+    "sistema_sustentacao": {
+      "nivel": "N1",
+      "estado": "nao",
+      "evidencia": "sem acesso a 5 de 5: system.lakeflow.job_run_timeline, system.lakeflow.job_task_run_timeline, system.lakeflow.jobs, system.lakeflow.pipeline_update_timeline, system.lakeflow.pipelines"
+    },
+    "sistema_finops": {
+      "nivel": "N1",
+      "estado": "nao",
+      "evidencia": "sem acesso a 9 de 9: system.access.audit, system.access.workspaces_latest, system.billing.list_prices, system.billing.usage, system.compute.warehouses, system.lakeflow.job_run_timeline, system.lakeflow.jobs, system.lakeflow.pipelines, syst…"
+    },
+    "sistema_conformidade": {
+      "nivel": "N1",
+      "estado": "nao",
+      "evidencia": "sem acesso a 6 de 6: system.access.table_lineage, system.compute.node_timeline, system.compute.warehouses, system.lakeflow.jobs, system.query.history, system.storage.predictive_optimization_operations_history"
+    },
+    "tags_governadas": {
+      "nivel": "N1",
+      "estado": "nao_testado",
+      "evidencia": "16 tags governadas do workspace; ASSIGN só se prova atribuindo: peça a quem gerencia a tag"
+    },
+    "service_principal": {
+      "nivel": "N1",
+      "estado": "nao",
+      "evidencia": "nenhum service principal com você no papel de usuário"
+    },
+    "conceder_catalogo": {
+      "nivel": "N2",
+      "estado": "nao",
+      "evidencia": "MANAGE no catálogo pos_venda: não"
+    },
+    "app_vaga": {
+      "nivel": "N2",
+      "estado": "provavel",
+      "evidencia": "2 de 3 apps visíveis"
+    },
+    "lakebase": {
+      "nivel": "N2",
+      "estado": "provavel",
+      "evidencia": "1 projeto(s) Lakebase visíveis; criar projeto é o padrão para todo usuário"
+    }
+  },
+  "blocos": {
+    "medalhao": {
+      "bloco": "Medalhão e barreira (E3)",
+      "escolhido": "Pipeline Lakeflow com AUTO CDC e job diário",
+      "nivel": "N0",
+      "modelo": "carga_diaria/",
+      "completo": "Pipeline Lakeflow com AUTO CDC e job diário",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [],
+      "nota": ""
+    },
+    "regras": {
+      "bloco": "Funções de regra e catálogo de regras (P20, P41)",
+      "escolhido": "Funções de regra e catálogo com vigência",
+      "nivel": "N0",
+      "modelo": "regras/",
+      "completo": "Funções de regra e catálogo com vigência",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [],
+      "nota": ""
+    },
+    "qualidade": {
+      "bloco": "Qualidade (E4, P38)",
+      "escolhido": "Trilha A · DQX como código",
+      "nivel": "N0",
+      "modelo": "dqx_codigo/",
+      "completo": "Trilha B · DQX Studio como app",
+      "nivel_completo": "N2",
+      "falta": [
+        "conceder_catalogo",
+        "service_principal"
+      ],
+      "confirmar": [],
+      "nota": ""
+    },
+    "semantica": {
+      "bloco": "Governança e semântica (E5)",
+      "escolhido": "Metric views e tags simples, sem domínio nem Pages",
+      "nivel": "N0",
+      "modelo": "governanca/aplicar_semantica.py --nivel N0",
+      "completo": "Metric views, tags governadas, Pages e Wikis",
+      "nivel_completo": "N1",
+      "falta": [
+        "tags_governadas"
+      ],
+      "confirmar": [],
+      "nota": ""
+    },
+    "modelo_dados": {
+      "bloco": "Modelo de dados e Wiki (P42)",
+      "escolhido": "Modelo ER, chaves e linhagem pela API do Unity Catalog",
+      "nivel": "N0",
+      "modelo": "governanca/modelo_dados.py --linhagem api",
+      "completo": "Modelo ER, chaves e linhagem do Unity Catalog",
+      "nivel_completo": "N1",
+      "falta": [
+        "linhagem"
+      ],
+      "confirmar": [],
+      "nota": ""
+    },
+    "genie": {
+      "bloco": "Genie (E6, P21)",
+      "escolhido": "Espaço Genie com perguntas de avaliação",
+      "nivel": "N0",
+      "modelo": "governanca/genie.py",
+      "completo": "Espaço Genie com perguntas de avaliação",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [
+        "genie"
+      ],
+      "nota": ""
+    },
+    "avaliacao_genie": {
+      "bloco": "Avaliação da Genie (P24, P26)",
+      "escolhido": "genie-agent-scanner, sem app",
+      "nivel": "N0",
+      "modelo": "governanca/genie/scanner/",
+      "completo": "Genie Workbench como app",
+      "nivel_completo": "N2",
+      "falta": [
+        "conceder_catalogo"
+      ],
+      "confirmar": [
+        "genie"
+      ],
+      "nota": ""
+    },
+    "prontidao": {
+      "bloco": "Prontidão da ontologia (P25)",
+      "escolhido": "Conformidade como substituto parcial",
+      "nivel": "N0",
+      "modelo": "conformidade/",
+      "completo": "App genie-ontology-readiness, com histórico no Lakebase",
+      "nivel_completo": "N2",
+      "falta": [
+        "conceder_catalogo"
+      ],
+      "confirmar": [],
+      "nota": ""
+    },
+    "paineis": {
+      "bloco": "Painéis e alertas (E6, E8)",
+      "escolhido": "Painéis AI/BI e alertas SQL",
+      "nivel": "N0",
+      "modelo": "paineis_financeiros/",
+      "completo": "Painéis AI/BI e alertas SQL",
+      "nivel_completo": "N0",
+      "falta": [],
+      "confirmar": [],
+      "nota": ""
+    },
+    "sustentacao": {
+      "bloco": "Sustentação (E8, P40)",
+      "escolhido": "Tempos pela API de jobs e de pipelines",
+      "nivel": "N0",
+      "modelo": "sustentacao/gerar_sustentacao.py --nivel N0",
+      "completo": "Tabelas de sistema de jobs e pipelines",
+      "nivel_completo": "N1",
+      "falta": [
+        "sistema_sustentacao"
+      ],
+      "confirmar": [],
+      "nota": ""
+    },
+    "finops": {
+      "bloco": "Custo e uso (E7, P30)",
+      "escolhido": null,
+      "nivel": null,
+      "modelo": null,
+      "completo": "Custo no padrão FOCUS pelas tabelas de sistema",
+      "nivel_completo": "N1",
+      "falta": [
+        "sistema_finops"
+      ],
+      "confirmar": [],
+      "nota": ""
+    },
+    "conformidade": {
+      "bloco": "Conformidade (E7, P35)",
+      "escolhido": "Sem tabela de sistema: information_schema e API REST (USO02 e OTM01 sem dados)",
+      "nivel": "N0",
+      "modelo": "conformidade/gerar_conformidade.py --nivel N0",
+      "completo": "Completa: tabelas de sistema e sonda diária",
+      "nivel_completo": "N1",
+      "falta": [
+        "sistema_conformidade"
+      ],
+      "confirmar": [],
+      "nota": ""
+    },
+    "execucao": {
+      "bloco": "Identidade dos jobs",
+      "escolhido": "Jobs como o seu usuário",
+      "nivel": "N0",
+      "modelo": "carga_diaria/",
+      "completo": "Jobs como service principal",
+      "nivel_completo": "N1",
+      "falta": [
+        "service_principal"
+      ],
+      "confirmar": [],
+      "nota": ""
+    }
+  }
+}

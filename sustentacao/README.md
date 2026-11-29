@@ -174,6 +174,28 @@ O deploy criou o painel, publicado, e o alerta, pausado: `PAUSED`, às 06:20, Am
 schema entrou como "apoio" sem pendência nova. As 14 visões só aparecem em EST04 (dono pessoa), como todo ativo do
 Free Edition.
 
+## Sem tabela de sistema (N0, P43)
+
+Para quem não tem grant em `system.lakeflow` nem a FinOps, `--nivel N0` mede os mesmos tempos pela API REST:
+
+```bash
+python3 sustentacao/gerar_sustentacao.py coletar_api --nivel N0 --schema <cat>.<schema>   # jobs, execuções, tarefas e updates
+python3 sustentacao/gerar_sustentacao.py aplicar --nivel N0 --schema <cat>.<schema>
+python3 sustentacao/gerar_sustentacao.py comparar --schema <cat>.<schema>   # onde houver N1: N0 = N1, execução por execução
+```
+
+- **Coleta:** `coletar_api` grava as tabelas `api_*`, com as colunas e o vocabulário de `system.lakeflow`. As visões
+  base leem delas, e as outras ficam iguais.
+- **Atribuição:** vem de `ATRIBUICAO_N0`, sem a FinOps.
+- **Histórico:** a API de jobs guarda 60 dias. Rode `coletar_api` pelo menos uma vez por semana, por exemplo como
+  tarefa no fim da carga.
+- **Fim do update de pipeline:** vem do evento `COMPLETED`, de 2 a 5 s antes do fim na tabela de sistema (L110).
+
+Conferido em 28/11, contra o N1 deste workspace:
+- execuções de job (256), tarefas (352), updates de pipeline (18), linha de base (23) e SLA (30) iguais, execução por
+  execução, com no máximo 4,6 s de diferença na duração do update;
+- a versão N1 gerada (SQL, painel e bundle) continuou idêntica.
+
 ## Limites
 
 - **A agenda é a de hoje.** `system.lakeflow.jobs` guarda a configuração mais recente. Um dia antigo sem execução

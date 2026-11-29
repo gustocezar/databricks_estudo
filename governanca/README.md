@@ -76,7 +76,10 @@ NAO_CADASTRADA quitadas antes de 24/12). Os painéis usam o grão produto x cana
 | `gerar_ontologia_sql.py` | gera `ontologia.sql` (leitura) e `ontologia_sql.json` (execução) |
 | `aplicar_sql.py`, `sql_util.py` | executa SQL no warehouse e detecta a cota esgotada |
 | `aplicar_descricoes.py` | COMMENT nas colunas (lote por tabela; por coluna quando o tipo de objeto exige) |
+| `modelo_dados.py --linhagem api` | o modelo de dados com a linhagem pela API do Unity Catalog, sem tabela de sistema (N0, P43); `comparar_linhagem` confere a paridade com `system.access.table_lineage` |
+| `aplicar_semantica.py --nivel N0` | a semântica sem tags governadas, domínio nem Pages (N0, P43); `--simular` mostra o plano e quais chaves são governadas no workspace |
 | `aplicar_rely.py` | `RELY` nas 14 PKs da gold: prova unicidade, mede o plano antes e depois (`rely/`), recria as 15 FKs sem `RELY` |
+| `cenario_prova.py` | prova do N0 (P43): cria um service principal de teste sem grants, roda o detector num job com `run_as` (sem segredo), dá só o que o N0 pede e limpa tudo no fim; resultado em [cenario/prova_n0/](cenario/prova_n0/com_grants_n0/CENARIO.md) |
 | `cenario.py` | detector de cenário (P43), só leitura: testa o acesso e escolhe, por bloco, o caminho N0 (só código), N1 (plataforma) ou N2 (apps), com o que falta e a quem pedir; `testar` roda sem rede. O deste workspace está em [cenario/](cenario/CENARIO.md), e a simulação só por código, em [cenario/simulacao_n0/](cenario/simulacao_n0/CENARIO.md) |
 
 ## Regras seguidas

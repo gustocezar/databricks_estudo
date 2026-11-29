@@ -8,6 +8,9 @@
       # testa cada capacidade no workspace e escolhe, por bloco, o caminho mais completo que cabe;
       # --nivel-max N0 simula tudo em código mesmo com mais acesso (para subir depois, sem refazer);
       # --sem-app registra a decisão do dono de não usar app num bloco
+  python3 governanca/cenario.py provar --perfil <perfil> --destino <cat>.<schema> [as mesmas opções]
+      # detectar + cria e apaga objetos de teste (tabela, função, metric view, job, pipeline e painel) no schema de
+      # destino: o que era "provável" passa a "sim" ou "não". Escreve: só com aprovação (gates G5 e G6 do spec)
 
 Três níveis, um em cima do outro:
   N0 · só código:  SELECT na base e um schema seu; tudo por notebooks, jobs, pipelines, SQL e painéis.
@@ -16,9 +19,13 @@ Três níveis, um em cima do outro:
 Cada bloco lista os caminhos do mais completo para o mais simples. O detector escolhe o primeiro que cabe, diz o que
 falta para o completo e a quem pedir. Rodado de novo depois de um acesso novo, mostra o que dá para subir.
 
-O detector não cria, não concede e não grava nada no workspace: consulta com `LIMIT 0`, lê o information_schema e
-lista recursos pelo CLI. Criar app, job ou pipeline só se prova criando: essas capacidades saem como "provável".
-A saída (`--saida`) não leva usuário, e-mail nem host: o repositório é público (L70).
+O `detectar` não cria, não concede e não grava nada no workspace: consulta com `LIMIT 0`, lê o information_schema e
+lista recursos pela API REST. Criar job, pipeline ou painel só se prova criando (`provar`); sem isso, essas capacidades
+saem como "provável". A saída (`--saida`) não leva usuário, e-mail, host nem identificador: o repositório é público (L70).
+
+Transporte: na sua máquina, a REST vai pelo Databricks CLI (`TransporteCLI`, com o perfil). Dentro do workspace, vai
+pelo SDK (`TransporteSDK`), com a identidade que roda o job: é assim que `governanca/cenario_prova.py` avalia um service
+principal de teste sem criar nem guardar segredo dele.
 """
 from __future__ import annotations
 
@@ -34,8 +41,6 @@ import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
-sys.path.insert(0, str(AQUI))
-import sql_util  # noqa: E402
 
 NIVEIS = ["N0", "N1", "N2"]
 NOME_NIVEL = {"N0": "só código", "N1": "plataforma", "N2": "apps"}
@@ -88,37 +93,38 @@ BLOCOS = {
     ]),
     "semantica": ("Governança e semântica (E5)", [
         ("Metric views, tags governadas, Pages e Wikis", ["criar_tabela", "warehouse", "tags_governadas"], "governanca/aplicar_semantica.py"),
-        ("Metric views e tags simples", ["criar_tabela", "warehouse"], "a adaptar: aplicar_semantica.py sem as tags governadas"),
+        ("Metric views e tags simples, sem domínio nem Pages", ["criar_tabela", "warehouse"], "governanca/aplicar_semantica.py --nivel N0"),
     ]),
     "modelo_dados": ("Modelo de dados e Wiki (P42)", [
         ("Modelo ER, chaves e linhagem do Unity Catalog", ["information_schema", "linhagem", "criar_tabela"], "governanca/modelo_dados.py"),
-        ("Modelo ER e chaves, sem linhagem", ["information_schema", "criar_tabela"], "a adaptar: modelo_dados.py sem system.access.table_lineage"),
+        ("Modelo ER, chaves e linhagem pela API do Unity Catalog", ["information_schema", "criar_tabela"], "governanca/modelo_dados.py --linhagem api"),
     ]),
     "genie": ("Genie (E6, P21)", [
-        ("Espaço Genie com perguntas de avaliação", ["genie", "warehouse", "databricks_sql"], "governanca/genie.py"),
-        ("Sem Genie: metric views e painéis", ["databricks_sql", "warehouse"], "paineis_financeiros/"),
+        ("Espaço Genie com perguntas de avaliação", ["genie", "warehouse", "databricks_sql", "criar_tabela"], "governanca/genie.py"),
+        ("Sem Genie: metric views e painéis", ["databricks_sql", "warehouse", "criar_tabela"], "paineis_financeiros/"),
     ]),
     "avaliacao_genie": ("Avaliação da Genie (P24, P26)", [
-        ("Genie Workbench como app", ["app_vaga", "genie"], "a construir: adiado para não ocupar a última vaga de app"),
+        ("Genie Workbench como app", ["app_vaga", "genie", "conceder_catalogo"], "a construir: adiado para não ocupar a última vaga de app"),
         ("genie-agent-scanner, sem app", ["genie"], "governanca/genie/scanner/"),
     ]),
     "prontidao": ("Prontidão da ontologia (P25)", [
-        ("App genie-ontology-readiness, com histórico no Lakebase", ["app_vaga", "lakebase", "warehouse"], "governanca/ontologia_readiness/"),
+        ("App genie-ontology-readiness, com histórico no Lakebase", ["app_vaga", "lakebase", "warehouse", "conceder_catalogo"], "governanca/ontologia_readiness/"),
         ("Conformidade como substituto parcial", ["criar_tabela", "information_schema", "jobs"], "conformidade/"),
     ]),
     "paineis": ("Painéis e alertas (E6, E8)", [
-        ("Painéis AI/BI e alertas SQL", ["databricks_sql", "warehouse"], "paineis_financeiros/"),
+        ("Painéis AI/BI e alertas SQL", ["databricks_sql", "warehouse", "criar_tabela"], "paineis_financeiros/"),
     ]),
     "sustentacao": ("Sustentação (E8, P40)", [
         ("Tabelas de sistema de jobs e pipelines", ["sistema_sustentacao", "criar_tabela", "databricks_sql", "warehouse"], "sustentacao/"),
-        ("API de jobs (runs/list)", ["jobs"], "a construir: tempos pela API de jobs"),
+        ("Tempos pela API de jobs e de pipelines", ["jobs", "criar_tabela"], "sustentacao/gerar_sustentacao.py --nivel N0"),
     ]),
     "finops": ("Custo e uso (E7, P30)", [
         ("Custo no padrão FOCUS pelas tabelas de sistema", ["sistema_finops", "criar_tabela", "warehouse"], "finops/"),
     ]),
     "conformidade": ("Conformidade (E7, P35)", [
         ("Completa: tabelas de sistema e sonda diária", ["sistema_conformidade", "information_schema", "criar_tabela", "jobs"], "conformidade/"),
-        ("Parcial: só o information_schema", ["information_schema", "criar_tabela"], "a adaptar: conformidade sem as regras que leem system.access e system.query"),
+        ("Sem tabela de sistema: information_schema e API REST (USO02 e OTM01 sem dados)", ["information_schema", "criar_tabela"],
+         "conformidade/gerar_conformidade.py --nivel N0"),
     ]),
     "execucao": ("Identidade dos jobs", [
         ("Jobs como service principal", ["service_principal", "jobs"], "dqx_studio/"),
@@ -130,7 +136,9 @@ BLOCOS = {
 SISTEMA = {"sistema_sustentacao": "sustentacao", "sistema_finops": "finops", "sistema_conformidade": "conformidade"}
 
 # bloco com caminho de app -> como reconhecer o app já instalado (pelo nome). App instalado não ocupa vaga nova; os
-# outros disputam as vagas livres na ordem de BLOCOS (a qualidade primeiro).
+# outros disputam as vagas livres na ordem de BLOCOS (a qualidade primeiro). Todo caminho de app pede conceder_catalogo:
+# o app roda como service principal próprio, e alguém precisa dar a ele acesso aos dados (L108). Um app instalado por
+# outra pessoa só dispensa a vaga; quem vai usar pede CAN_USE ao dono do app.
 APPS = {"qualidade": r"dqx", "avaliacao_genie": r"workbench", "prontidao": r"readiness"}
 
 
@@ -202,54 +210,108 @@ def tabelas_de(pasta):
 # ---------------------------------------------------------------------------------------------------- sondas (só leitura)
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 HOST = re.compile(r"https://[\w.-]+\.(cloud\.databricks\.com|azuredatabricks\.net|gcp\.databricks\.com|databricksapps\.com)\S*")
+UUID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
 
 
-def limpar(s):
-    """Tira usuário, e-mail e host da evidência: a saída vai para o repositório público (L70)."""
-    return HOST.sub("<workspace>", EMAIL.sub("<usuário>", str(s))).strip()
+def limpar(s, limite=240):
+    """Tira e-mail, host e identificadores (UUID) da evidência, junta as linhas e corta o rodapé de configuração do SDK:
+    a saída vai para o repositório público (L70)."""
+    s = " ".join(str(s).split()).split(" Config: ")[0]
+    s = UUID.sub("<id>", HOST.sub("<workspace>", EMAIL.sub("<usuário>", s))).strip()
+    return s if len(s) <= limite else s[:limite - 1] + "…"
 
 
-def cli(perfil, *args):
-    out = subprocess.run(["databricks", *args, "--profile", perfil, "-o", "json"], capture_output=True, text=True)
-    if out.returncode != 0:
-        return False, limpar((out.stderr or out.stdout).strip().splitlines()[0] if (out.stderr or out.stdout).strip() else "falhou")
-    try:
-        return True, json.loads(out.stdout or "null")
-    except json.JSONDecodeError:
-        return True, out.stdout
+class CotaEsgotada(Exception):
+    pass
 
 
-def sql(consulta):
-    estado, erro, linhas = sql_util.executar(consulta)
-    return estado == "SUCCEEDED", limpar(erro.splitlines()[0] if erro else ""), linhas
+class TransporteCLI:
+    """REST pelo Databricks CLI, com o perfil de quem roda na própria máquina."""
+
+    def __init__(self, perfil):
+        self.perfil = perfil
+
+    def chamar(self, metodo, caminho, corpo=None):
+        args = ["databricks", "api", metodo.lower(), caminho, "--profile", self.perfil]
+        if corpo is not None:
+            args += ["--json", json.dumps(corpo)]
+        out = subprocess.run(args, capture_output=True, text=True)
+        if out.returncode != 0:
+            return False, limpar(out.stderr or out.stdout or "falhou")
+        try:
+            return True, json.loads(out.stdout or "null")
+        except json.JSONDecodeError:
+            return True, out.stdout
+
+
+class TransporteSDK:
+    """REST pelo SDK, dentro do workspace (job ou notebook), com a identidade que roda o job: assim um service principal
+    de teste é avaliado sem ninguém criar nem guardar segredo dele."""
+
+    def __init__(self):
+        from databricks.sdk import WorkspaceClient
+        self.w = WorkspaceClient()
+
+    def chamar(self, metodo, caminho, corpo=None):
+        try:
+            return True, self.w.api_client.do(metodo, caminho, body=corpo)
+        except Exception as e:  # noqa: BLE001 - a sonda registra o erro como evidência
+            return False, limpar(str(e) or type(e).__name__)
+
+
+def sql(T, warehouse, consulta, espera=300):
+    """Statement Execution API pelo transporte. Devolve (ok, erro, linhas como dicts)."""
+    import time
+    ok, r = T.chamar("POST", "/api/2.0/sql/statements",
+                     {"warehouse_id": warehouse, "statement": consulta, "wait_timeout": "30s", "on_wait_timeout": "CONTINUE"})
+    if not ok:
+        if "free daily limit" in r or "could not be processed by the warehouse" in r:
+            raise CotaEsgotada(r[:200])
+        return False, r, []
+    t0 = time.time()
+    while (r.get("status") or {}).get("state") in ("PENDING", "RUNNING") and time.time() - t0 < espera:
+        time.sleep(2)
+        ok, r2 = T.chamar("GET", f"/api/2.0/sql/statements/{r['statement_id']}")
+        r = r2 if ok else r
+    st = r.get("status") or {}
+    erro = limpar((st.get("error") or {}).get("message") or "")
+    if "free daily limit" in erro:
+        raise CotaEsgotada(erro[:200])
+    cols = [c["name"] for c in ((r.get("manifest") or {}).get("schema") or {}).get("columns", [])]
+    linhas = [dict(zip(cols, x)) for x in ((r.get("result") or {}).get("data_array") or [])]
+    return st.get("state") == "SUCCEEDED", erro, linhas
 
 
 def ident(nome):
     if not re.fullmatch(r"[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){0,2}", nome or ""):
-        sys.exit(f"nome inválido: {nome!r} (use catalogo, catalogo.schema ou catalogo.schema.tabela)")
+        raise ValueError(f"nome inválido: {nome!r} (use catalogo, catalogo.schema ou catalogo.schema.tabela)")
     return ".".join(f"`{p}`" for p in nome.split("."))
 
 
-def detectar(perfil, destino, base=None, warehouse=None, limite_apps=None):
+def tabelas_sistema():
+    """{capacidade: tabelas de sistema} lidas do código do repositório; o job da prova recebe isso pronto."""
+    return {c: tabelas_de(p) for c, p in SISTEMA.items()}
+
+
+def detectar(T, destino, base=None, warehouse=None, limite_apps=None, tabelas=None, conta=None):
+    """Testa as capacidades só com leitura. T: transporte (CLI ou SDK). Devolve (caps, evid, meta)."""
     caps, evid = {}, {}
+    tabelas = tabelas or tabelas_sistema()
 
     def marca(c, estado, texto):
         caps[c], evid[c] = estado, limpar(texto)
 
-    ok, me = cli(perfil, "current-user", "me")
+    ok, me = T.chamar("GET", "/api/2.0/preview/scim/v2/Me")
     if not ok:
-        sys.exit(f"o perfil {perfil} não respondeu: {me}")
+        raise RuntimeError(f"a identidade não respondeu: {me}")
     usuario = me.get("userName", "")
     admin = "admins" in [g.get("display") for g in me.get("groups", [])]
 
-    # warehouse: o informado, ou o primeiro que você enxerga (serverless primeiro)
-    ok, whs = cli(perfil, "warehouses", "list")
-    whs = whs if ok and isinstance(whs, list) else []
+    # warehouse: o informado, ou o primeiro que a identidade enxerga (serverless primeiro)
+    ok, r = T.chamar("GET", "/api/2.0/sql/warehouses")
+    whs = (r or {}).get("warehouses", []) if ok else []
     if not warehouse and whs:
         warehouse = sorted(whs, key=lambda w: not w.get("enable_serverless_compute"))[0]["id"]
-    if not warehouse:
-        sys.exit("nenhum SQL warehouse visível: sem ele não há como testar as capacidades de SQL (peça CAN USE num warehouse)")
-    sql_util.PERFIL, sql_util.WAREHOUSE = perfil, warehouse
 
     # consultas de SQL em paralelo: cada uma só analisa (LIMIT 0) ou lê o information_schema
     cat, _, sch = destino.partition(".")
@@ -271,12 +333,13 @@ UNION ALL SELECT 'dono_schema', CAST(schema_owner = current_user() OR is_account
     }
     if base:
         consultas["ler_base"] = f"SELECT * FROM {ident(base)} LIMIT 0"
-    por_tabela = {t: f"SELECT 1 FROM {t} LIMIT 0" for p in SISTEMA.values() for t in tabelas_de(p)}
-    try:
+    por_tabela = {t: f"SELECT 1 FROM {t} LIMIT 0" for ts in tabelas.values() for t in ts}
+    todas = {**consultas, **por_tabela}
+    if warehouse:
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-            res = dict(zip(list(consultas) + list(por_tabela), ex.map(sql, list(consultas.values()) + list(por_tabela.values()))))
-    except sql_util.CotaEsgotada as e:
-        sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")
+            res = dict(zip(todas, ex.map(lambda s: sql(T, warehouse, s), todas.values())))
+    else:
+        res = {k: (False, "nenhum SQL warehouse visível para esta identidade", []) for k in todas}
 
     ok_priv, erro_priv, linhas = res["_priv"]
     priv = {"catalogo": set(), "schema": set()}
@@ -287,6 +350,18 @@ UNION ALL SELECT 'dono_schema', CAST(schema_owner = current_user() OR is_account
         dono_cat |= ln["onde"] == "dono_catalogo" and ln["p"] == "true"
         dono_sch |= ln["onde"] == "dono_schema" and ln["p"] == "true"
     schema_existe = bool(sch) and any(ln["onde"] == "dono_schema" for ln in linhas)
+    # quem não é dono não vê os próprios grants no information_schema (prova de 28/11): as permissões efetivas da API
+    # do Unity Catalog, filtradas pela identidade, completam a leitura, com o que vem herdado do catálogo
+    import urllib.parse
+    for tipo, nome, alvo in (("catalog", cat, "catalogo"), ("schema", destino, "schema")):
+        if tipo == "schema" and not sch:
+            continue
+        ok_e, r_e = T.chamar("GET", f"/api/2.1/unity-catalog/effective-permissions/{tipo}/{urllib.parse.quote(nome)}"
+                                    f"?principal={urllib.parse.quote(usuario)}")
+        if ok_e:
+            schema_existe |= tipo == "schema"
+            for pa in (r_e or {}).get("privilege_assignments", []):
+                priv[alvo] |= {pv["privilege"].replace("_", " ") for pv in pa.get("privileges", [])}
     admin_ms = res["_admin_metastore"][0] and any(v == "true" for ln in res["_admin_metastore"][2] for v in ln.values())
     tudo = dono_cat or admin_ms
     pc = priv["catalogo"]
@@ -310,7 +385,7 @@ UNION ALL SELECT 'dono_schema', CAST(schema_owner = current_user() OR is_account
                       + ("; dono" if dono_sch or dono_cat else ""))
         else:
             cria = tudo or (usa and ("CREATE SCHEMA" in pc or "ALL PRIVILEGES" in pc))
-            texto = (f"schema {destino} não existe; " if sch else "") + \
+            texto = (f"schema {destino} não existe ou não é visível; " if sch else "") + \
                 f"CREATE SCHEMA no catálogo {cat}: {'sim' if cria else 'não'} (quem cria o schema é dono dele)"
             for c in ("criar_tabela", "criar_funcao", "criar_mv"):
                 marca(c, "sim" if cria else "nao", texto)
@@ -325,58 +400,57 @@ UNION ALL SELECT 'dono_schema', CAST(schema_owner = current_user() OR is_account
             marca(c, "sim" if ok else "nao", "SELECT … LIMIT 0 respondeu" if ok else erro)
     if not base:
         marca("ler_base", "nao_testado", "base não informada: passe --base <cat.schema.tabela>")
-    for c, pasta in SISTEMA.items():
-        tabs = tabelas_de(pasta)
+    for c, tabs in tabelas.items():
         neg = [t for t in tabs if not res[t][0]]
         marca(c, "nao" if neg else "sim",
-              f"sem acesso a {', '.join(neg)}" if neg else f"{len(tabs)} tabelas lidas por {pasta}/ responderam")
-    marca("warehouse", "sim" if ok_priv else "nao", f"warehouse {warehouse} usado nas consultas")
+              f"sem acesso a {len(neg)} de {len(tabs)}: {', '.join(neg)}" if neg else f"{len(tabs)} tabelas lidas por {SISTEMA[c]}/ responderam")
+    marca("warehouse", "sim" if any(v[0] for v in res.values()) else "nao",
+          f"warehouse {warehouse} usado nas consultas" if warehouse else "nenhum SQL warehouse visível")
 
-    # recursos pelo CLI: listar prova o acesso à API; criar só se prova criando (provável)
-    ok, _ = cli(perfil, "jobs", "list", "--limit", "1")
-    marca("jobs", "provavel" if ok else "nao", "a API de jobs respondeu; criar job é o padrão para todo usuário" if ok else _)
+    # recursos pela API: listar prova o acesso; criar só se prova criando (provável; veja provar)
+    ok, r = T.chamar("GET", "/api/2.2/jobs/list?limit=1")
+    marca("jobs", "provavel" if ok else "nao", "a API de jobs respondeu; criar job é o padrão para todo usuário" if ok else r)
     marca("serverless", "provavel" if ok else "nao_testado",
           "padrão da documentação: todo usuário usa o serverless dos jobs, salvo restrição do admin")
-    ok, r = cli(perfil, "pipelines", "list-pipelines", "--max-results", "1")
+    ok, r = T.chamar("GET", "/api/2.0/pipelines?max_results=1")
     marca("pipelines", "provavel" if ok else "nao", "a API de pipelines respondeu" if ok else r)
-    ok, r = cli(perfil, "lakeview", "list", "--page-size", "1")
+    ok, r = T.chamar("GET", "/api/2.0/lakeview/dashboards?page_size=1")
     marca("databricks_sql", "provavel" if ok else "nao", "a API de painéis respondeu" if ok else r)
-    ok, r = cli(perfil, "genie", "list-spaces", "--page-size", "1")
+    ok, r = T.chamar("GET", "/api/2.0/genie/spaces?page_size=1")
     marca("genie", "provavel" if ok else "nao", "a API da Genie respondeu" if ok else r)
 
-    ok, apps = cli(perfil, "apps", "list")
+    ok, r = T.chamar("GET", "/api/2.0/apps")
     nomes_apps, vagas = [], None
     if not ok:
-        marca("app_vaga", "nao", f"apps indisponíveis: {apps}")
+        marca("app_vaga", "nao", f"apps indisponíveis: {r}")
     else:
-        nomes_apps = sorted(x.get("name", "") for x in apps or [])
+        nomes_apps = sorted(x.get("name", "") for x in (r or {}).get("apps", []))
         n = len(nomes_apps)
         if limite_apps is None:
-            marca("app_vaga", "provavel", f"{n} apps em uso; limite não informado (--limite-apps; Free Edition: 3)")
+            marca("app_vaga", "provavel", f"{n} apps visíveis; limite não informado (--limite-apps; Free Edition: 3)")
         else:
             vagas = limite_apps - n
-            marca("app_vaga", "provavel" if vagas > 0 else "nao", f"{n} de {limite_apps} apps em uso")
-    ok, projetos = cli(perfil, "postgres", "list-projects")
+            marca("app_vaga", "provavel" if vagas > 0 else "nao", f"{n} de {limite_apps} apps visíveis")
+    ok, r = T.chamar("GET", "/api/2.0/postgres/projects")
     marca("lakebase", "provavel" if ok else "nao",
-          f"{len(projetos or [])} projeto(s) Lakebase visíveis; criar projeto é o padrão para todo usuário" if ok else projetos)
+          f"{len((r or {}).get('projects', []))} projeto(s) Lakebase visíveis; criar projeto é o padrão para todo usuário" if ok else r)
 
-    ok, tags = cli(perfil, "tag-policies", "list-tag-policies")
-    proprias = [t for t in (tags or []) if not str(t.get("tag_key", "")).startswith(("class.", "system."))] if ok else []
+    ok, r = T.chamar("GET", "/api/2.1/tag-policies")
     if not ok:
-        marca("tags_governadas", "nao", f"a API de tags governadas não respondeu: {tags}")
+        marca("tags_governadas", "nao", f"a API de tags governadas não respondeu: {r}")
     else:
+        proprias = [t for t in (r or {}).get("tag_policies", []) if not str(t.get("tag_key", "")).startswith(("class.", "system."))]
         marca("tags_governadas", "provavel" if admin else "nao_testado",
               f"{len(proprias)} tags governadas do workspace; "
               + ("admin do workspace cria por padrão" if admin else "ASSIGN só se prova atribuindo: peça a quem gerencia a tag"))
 
-    ok, sps = cli(perfil, "service-principals", "list")
-    sps = sps if ok and isinstance(sps, list) else []
-    conta = conta_id(perfil)
+    ok, r = T.chamar("GET", "/api/2.0/preview/scim/v2/ServicePrincipals")
+    sps = (r or {}).get("Resources", []) if ok else []
     com_papel = 0
     if conta:
         for s in sps:
-            ok_r, rs = cli(perfil, "api", "get", "/api/2.0/preview/accounts/access-control/rule-sets?name="
-                           f"accounts/{conta}/servicePrincipals/{s.get('applicationId')}/ruleSets/default&etag=")
+            ok_r, rs = T.chamar("GET", "/api/2.0/preview/accounts/access-control/rule-sets?name="
+                                f"accounts/{conta}/servicePrincipals/{s.get('applicationId')}/ruleSets/default&etag=")
             if ok_r and any(g.get("role") == "roles/servicePrincipal.user" and f"users/{usuario}" in g.get("principals", [])
                             for g in (rs or {}).get("grant_rules", [])):
                 com_papel += 1
@@ -386,16 +460,67 @@ UNION ALL SELECT 'dono_schema', CAST(schema_owner = current_user() OR is_account
         marca("service_principal", "provavel", "você é admin do workspace: cria o service principal e se dá o papel")
     else:
         marca("service_principal", "nao" if conta else "nao_testado",
-              "nenhum service principal com você no papel de usuário" if conta else "sem account_id no perfil: papel não lido")
+              "nenhum service principal com você no papel de usuário" if conta else
+              "sem account_id: papel não lido (peça ao admin um service principal com você no papel de usuário)")
 
     return caps, evid, {"warehouse": warehouse, "apps": nomes_apps, "vagas_app": vagas}
 
 
+def provar(T, destino, base=None, warehouse=None):
+    """Prova criando: cria e apaga objetos de teste (prefixo _cenario_prova) no schema de destino e no workspace.
+    Escreve: rode só com aprovação (gates G5 e G6 do spec). Devolve {capacidade: (estado, evidência)}."""
+    cat, _, sch = destino.partition(".")
+    if not sch:
+        raise ValueError("provar precisa de --destino catalogo.schema (um schema seu)")
+    d = ident(destino)
+    out = {}
+
+    def q(s):
+        if not warehouse:
+            return False, "nenhum SQL warehouse visível", []
+        return sql(T, warehouse, s)
+
+    origem = f"SELECT * FROM {ident(base)} LIMIT 10" if base else "SELECT 1 AS x"
+    ok, e, _ = q(f"CREATE OR REPLACE TABLE {d}._cenario_prova AS {origem}")
+    out["criar_tabela"] = ("sim", f"criou {destino}._cenario_prova" + (" a partir da base" if base else "")) if ok else ("nao", e)
+    if ok:
+        mv = (f"CREATE OR REPLACE VIEW {d}._cenario_prova_mv WITH METRICS LANGUAGE YAML AS $$\nversion: 1.1\n"
+              f"source: {destino}._cenario_prova\nmeasures:\n  - name: linhas\n    expr: COUNT(1)\n$$")
+        ok2, e2, _ = q(mv)
+        ok3, e3, ln = q(f"SELECT MEASURE(linhas) AS n FROM {d}._cenario_prova_mv") if ok2 else (False, e2, [])
+        out["_metric_view"] = ("sim", f"metric view criada e consultada ({ln[0]['n'] if ln else '?'} linhas)") if ok3 else ("nao", e3)
+        q(f"DROP VIEW IF EXISTS {d}._cenario_prova_mv")
+        q(f"DROP TABLE IF EXISTS {d}._cenario_prova")
+    ok, e, _ = q(f"CREATE OR REPLACE FUNCTION {d}._cenario_prova_f(x INT) RETURNS INT RETURN x + 1")
+    ok2, e2, ln = q(f"SELECT {d}._cenario_prova_f(1) AS y") if ok else (False, e, [])
+    out["criar_funcao"] = ("sim", f"criou e chamou {destino}._cenario_prova_f (deu {ln[0]['y'] if ln else '?'})") if ok2 else ("nao", e2)
+    q(f"DROP FUNCTION IF EXISTS {d}._cenario_prova_f")
+
+    ok, r = T.chamar("POST", "/api/2.2/jobs/create", {"name": "_cenario_prova_job"})
+    if ok:
+        T.chamar("POST", "/api/2.2/jobs/delete", {"job_id": r["job_id"]})
+    out["jobs"] = ("sim", "criou e apagou um job vazio") if ok else ("nao", r)
+    # o pipeline pede uma biblioteca; o caminho não existe e não precisa existir, porque o pipeline nunca roda
+    ok, r = T.chamar("POST", "/api/2.0/pipelines", {"name": "_cenario_prova_pipeline", "serverless": True, "catalog": cat,
+                                                   "schema": sch, "development": True,
+                                                   "libraries": [{"notebook": {"path": "/Workspace/Shared/_cenario_prova_inexistente"}}]})
+    if ok:
+        T.chamar("DELETE", f"/api/2.0/pipelines/{r['pipeline_id']}")
+    out["pipelines"] = ("sim", "criou e apagou um pipeline serverless, sem rodar") if ok else ("nao", r)
+    painel = {"display_name": "_cenario_prova_painel", "warehouse_id": warehouse,
+              "serialized_dashboard": json.dumps({"pages": [{"name": "p", "displayName": "p", "pageType": "PAGE_TYPE_CANVAS"}]})}
+    ok, r = T.chamar("POST", "/api/2.0/lakeview/dashboards", painel)
+    if ok:
+        T.chamar("DELETE", f"/api/2.0/lakeview/dashboards/{r['dashboard_id']}")
+    out["databricks_sql"] = ("sim", "criou um painel AI/BI e o mandou para a lixeira") if ok else ("nao", r)
+    return {c: (est, limpar(ev)) for c, (est, ev) in out.items()}
+
+
 def conta_id(perfil):
-    ok, d = cli(perfil, "auth", "describe")
+    out = subprocess.run(["databricks", "auth", "describe", "--profile", perfil, "-o", "json"], capture_output=True, text=True)
     try:
-        return d["details"]["configuration"]["account_id"]["value"] if ok else None
-    except (KeyError, TypeError):
+        return json.loads(out.stdout)["details"]["configuration"]["account_id"]["value"]
+    except (KeyError, TypeError, json.JSONDecodeError):
         return None
 
 
@@ -426,7 +551,8 @@ def markdown(caps, evid, meta, nivel, proximo, falta, blocos, pasta):
     for b in blocos.values():
         modelo = b["modelo"] or "—"
         if modelo != "—" and not modelo.startswith(("a construir", "a adaptar")):
-            modelo = f"[`{modelo}`]({rel(pasta, modelo)})"
+            caminho, _, opcoes = modelo.partition(" ")
+            modelo = f"[`{caminho}`]({rel(pasta, caminho)})" + (f" `{opcoes}`" if opcoes else "")
         falta_b = ", ".join(f"`{c}`" for c in b["falta"]) or "nada"
         if b["falta"]:
             falta_b = f"{falta_b} ({b['completo']}, {b['nivel_completo']})"
@@ -435,6 +561,12 @@ def markdown(caps, evid, meta, nivel, proximo, falta, blocos, pasta):
             escolhido += f" ({b['nota']})"
         lin.append(f"| {b['bloco']} | {escolhido} | {b['nivel'] or '—'} | {modelo} | {falta_b} | "
                    f"{', '.join(f'`{c}`' for c in b['confirmar']) or '—'} |")
+    if meta.get("prova"):
+        lin += ["", "## Prova criando (`provar`)", "",
+                "Objetos de teste criados e apagados na hora, com a mesma identidade:", "",
+                "| Prova | Resultado | Evidência |", "|---|---|---|"]
+        for c, (est, ev) in meta["prova"].items():
+            lin.append(f"| `{c.lstrip('_')}` | {ROTULO.get(est, est)} | {ev} |")
     lin += ["", "## Capacidades", "", "| Capacidade | Nível | Estado | Como foi testado | Se faltar, peça a |", "|---|---|---|---|---|"]
     for c, (n, oque, quem) in CAPACIDADES.items():
         lin.append(f"| `{c}`: {oque} | {n} | {ROTULO[caps.get(c, 'nao_testado')]} | {evid.get(c, '—')} | {quem} |")
@@ -451,10 +583,17 @@ def markdown(caps, evid, meta, nivel, proximo, falta, blocos, pasta):
     return "\n".join(lin)
 
 
-def cmd_detectar(a):
-    caps, evid, meta = detectar(a.perfil, a.destino, a.base, a.warehouse, a.limite_apps)
-    meta.update({"destino": a.destino, "base": a.base, "nivel_max": a.nivel_max, "sem_app": sorted(a.sem_app or [])})
-    nivel, proximo, falta, blocos = escolher(caps, meta["apps"], meta["vagas_app"], a.nivel_max, meta["sem_app"])
+def aplicar_prova(caps, evid, prova):
+    """Junta o resultado do provar às capacidades: o que foi criado de verdade passa a "sim" (ou "não")."""
+    for c, (est, ev) in prova.items():
+        if c in CAPACIDADES:
+            caps[c], evid[c] = est, ev
+
+
+def relatar(caps, evid, meta, saida=None, nivel_max="N2", sem_app=()):
+    """Escolhe, imprime e, com saida, grava CENARIO.md e cenario.json."""
+    meta.update({"nivel_max": nivel_max, "sem_app": sorted(sem_app or [])})
+    nivel, proximo, falta, blocos = escolher(caps, meta.get("apps", []), meta.get("vagas_app"), nivel_max, meta["sem_app"])
     print(f"\nnível que cabe inteiro: {nivel}" + (f" · para o {proximo}, falta: {', '.join(falta)}" if proximo else ""))
     print(f"\n{'capacidade':<22}{'nível':<6}{'estado':<13}evidência")
     for c in CAPACIDADES:
@@ -463,18 +602,68 @@ def cmd_detectar(a):
     for bid, b in blocos.items():
         print(f"{bid:<17}{b['nivel'] or '—':<6}{b['escolhido'] or 'NENHUM CABE'}"
               + (f" ({b['nota']})" if b["nota"] else "") + (f" · falta: {', '.join(b['falta'])}" if b["falta"] else ""))
-    if a.saida:
-        pasta = (RAIZ / a.saida) if not os.path.isabs(a.saida) else pathlib.Path(a.saida)
+    if saida:
+        pasta = (RAIZ / saida) if not os.path.isabs(saida) else pathlib.Path(saida)
         pasta.mkdir(parents=True, exist_ok=True)
         (pasta / "CENARIO.md").write_text(markdown(caps, evid, meta, nivel, proximo, falta, blocos, pasta), encoding="utf-8")
         (pasta / "cenario.json").write_text(json.dumps({
             "data": datetime.date.today().isoformat(),
-            **{k: meta[k] for k in ("destino", "base", "warehouse", "apps", "vagas_app", "nivel_max", "sem_app")},
+            **{k: meta.get(k) for k in ("identidade", "destino", "base", "warehouse", "apps", "vagas_app", "nivel_max", "sem_app", "prova")},
             "nivel": nivel, "proximo": proximo, "falta_para_o_proximo": falta,
             "capacidades": {c: {"nivel": CAPACIDADES[c][0], "estado": caps.get(c, "nao_testado"), "evidencia": evid.get(c, "")}
                             for c in CAPACIDADES},
             "blocos": blocos}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"\ngravado: {pasta.relative_to(RAIZ) if pasta.is_relative_to(RAIZ) else pasta}/CENARIO.md e cenario.json")
+    return nivel
+
+
+def cmd_detectar(a, provando=False):
+    T = TransporteCLI(a.perfil)
+    try:
+        caps, evid, meta = detectar(T, a.destino, a.base, a.warehouse, a.limite_apps, conta=conta_id(a.perfil))
+        if provando:
+            meta["prova"] = provar(T, a.destino, a.base, meta["warehouse"])
+            aplicar_prova(caps, evid, meta["prova"])
+    except CotaEsgotada as e:
+        sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")
+    except (ValueError, RuntimeError) as e:
+        sys.exit(str(e))
+    meta.update({"destino": a.destino, "base": a.base})
+    relatar(caps, evid, meta, a.saida, a.nivel_max, a.sem_app)
+
+
+def sql_dos_caminhos_n0():
+    """Gera, sem rede, o SQL do N0 da conformidade e da sustentação (os geradores em modo N0)."""
+    import importlib
+    out = []
+    for nome, mod in (("conformidade", "conformidade.gerar_conformidade"), ("sustentacao", "sustentacao.gerar_sustentacao")):
+        sys.path.insert(0, str(RAIZ))
+        sys.path.insert(0, str(RAIZ / nome))
+        m = importlib.import_module(mod)
+        nivel = m.NIVEL
+        m.NIVEL = "N0"
+        try:
+            partes = [v[3] for v in m.visoes()]
+            if nome == "sustentacao":
+                partes += [m.ddl_api(n, c) for n, c in m.API_TABELAS]
+        finally:
+            m.NIVEL = nivel
+        out.append((nome, "\n".join(partes)))
+    return out
+
+
+def cmd_reescrever(a):
+    """Refaz CENARIO.md e cenario.json a partir do cenario.json gravado, sem sondar de novo (ex.: depois de mudar os
+    blocos ou os caminhos). As capacidades e as evidências ficam as da sondagem original."""
+    pasta = RAIZ / a.pasta
+    d = json.loads((pasta / "cenario.json").read_text(encoding="utf-8"))
+    caps = {c: v["estado"] for c, v in d["capacidades"].items()}
+    evid = {c: v["evidencia"] for c, v in d["capacidades"].items()}
+    meta = {k: d.get(k) for k in ("identidade", "destino", "base", "warehouse", "apps", "vagas_app", "prova")}
+    meta["apps"] = meta["apps"] or []
+    if meta.get("prova"):
+        meta["prova"] = {c: tuple(v) for c, v in meta["prova"].items()}
+    relatar(caps, evid, meta, a.pasta, d.get("nivel_max") or "N2", d.get("sem_app") or [])
 
 
 # ---------------------------------------------------------------------------------------------------- testes sem rede
@@ -490,13 +679,20 @@ def cmd_testar(_=None):
     check("todo requisito é uma capacidade", usados <= set(CAPACIDADES), str(usados - set(CAPACIDADES)))
     check("toda capacidade é usada por algum bloco", set(CAPACIDADES) <= usados, str(set(CAPACIDADES) - usados))
     ausentes = [m for _, cs in BLOCOS.values() for _, _, m in cs
-                if not m.startswith(("a construir", "a adaptar")) and not (RAIZ / m).exists()]
+                if not m.startswith(("a construir", "a adaptar")) and not (RAIZ / m.split(" ")[0]).exists()]
     check("todo modelo citado existe no repositório", not ausentes, str(ausentes))
     fora = [b for b, (_, cs) in BLOCOS.items()
             if any(NIVEIS.index(nivel_de(cs[i][1])) < NIVEIS.index(nivel_de(cs[i + 1][1])) for i in range(len(cs) - 1))]
     check("caminhos do mais completo para o mais simples", not fora, str(fora))
     for c, pasta in SISTEMA.items():
         check(f"{c}: tabelas de sistema achadas em {pasta}/", bool(tabelas_de(pasta)))
+
+    for nome, sql_n0 in sql_dos_caminhos_n0():
+        achadas = sorted(set(re.findall(r"\bsystem\.(?!information_schema\.)[a-z_]+\.[a-z_]+|\bpos_venda\.finops\.[a-z_]+",
+                                        re.sub(r"'(?:[^']|'')*'", "''", sql_n0))))
+        check(f"N0 de {nome}: sem tabela de sistema nem FinOps (fora dos comentários)", not achadas, str(achadas))
+    for arq, opcao in (("governanca/modelo_dados.py", "--linhagem"), ("governanca/aplicar_semantica.py", "--nivel")):
+        check(f"{arq} aceita {opcao}", opcao in (RAIZ / arq).read_text(encoding="utf-8"))
 
     def acesso(*niveis, **extra):
         caps = {c: ("sim" if v[0] in niveis else "nao") for c, v in CAPACIDADES.items()}
@@ -517,8 +713,8 @@ def cmd_testar(_=None):
     check("N0: nível N0", nivel == "N0" and proximo == "N1", nivel)
     check("N0: medalhão completo sem app nem admin", bl["medalhao"]["escolhido"] == bl["medalhao"]["completo"])
     check("N0: qualidade na trilha A", bl["qualidade"]["escolhido"].startswith("Trilha A"))
-    check("N0: tags simples", bl["semantica"]["escolhido"] == "Metric views e tags simples", bl["semantica"]["escolhido"])
-    check("N0: sustentação pela API de jobs", bl["sustentacao"]["escolhido"].startswith("API de jobs"))
+    check("N0: tags simples", bl["semantica"]["escolhido"].startswith("Metric views e tags simples"), bl["semantica"]["escolhido"])
+    check("N0: sustentação pela API de jobs", bl["sustentacao"]["escolhido"].startswith("Tempos pela API de jobs"))
     check("N0: sem FinOps, com o que falta", bl["finops"]["escolhido"] is None and bl["finops"]["falta"] == ["sistema_finops"],
           str(bl["finops"]))
     check("N0: jobs com o seu usuário", bl["execucao"]["escolhido"] == "Jobs como o seu usuário")
@@ -555,12 +751,30 @@ def cmd_testar(_=None):
     sem_app = [b for b, (_, cs) in BLOCOS.items() if not any("app_vaga" in c[1] for c in cs) and bl[b]["nota"]]
     check("bloco sem caminho de app não ganha nota de vaga", not sem_app, str(sem_app))
 
+    # o que a primeira prova com o service principal sem grants mostrou (28/11)
+    sem_dados = {c: "nao" for c in CAPACIDADES} | {"jobs": "sim", "serverless": "sim", "warehouse": "sim", "databricks_sql": "sim",
+                                                  "genie": "provavel", "information_schema": "sim", "app_vaga": "provavel",
+                                                  "lakebase": "provavel"}
+    _, _, _, bl = escolher(sem_dados, apps=["dqx-studio", "genie-ontology-readiness"], vagas=1)
+    errados = [b for b in ("genie", "paineis", "sustentacao", "avaliacao_genie", "prontidao", "qualidade")
+               if bl[b]["escolhido"] and "app_vaga" not in bl[b]["falta"] and b != "avaliacao_genie"]
+    check("sem schema próprio: Genie, painéis e sustentação não cabem", not errados, str(errados))
+    check("sem conceder no catálogo: nenhum caminho de app, nem com o app instalado",
+          not any(b["escolhido"] and b["nivel"] == "N2" for b in bl.values()), str({k: b["escolhido"] for k, b in bl.items()}))
+    check("sem schema próprio, a avaliação da Genie ainda cabe pelo scanner",
+          bl["avaliacao_genie"]["escolhido"].startswith("genie-agent-scanner"), bl["avaliacao_genie"]["escolhido"])
+
     nivel, _, _, bl = escolher({c: "nao" for c in CAPACIDADES} | {"ler_base": "sim"})
     check("só leitura: medalhão não cabe e diz o que falta", bl["medalhao"]["escolhido"] is None
           and "criar_tabela" in bl["medalhao"]["falta"] and nivel == "abaixo do N0")
 
-    check("a saída tira e-mail e host", "@" not in limpar("User a.b@empresa.com.br at https://dbc-1.cloud.databricks.com/x")
-          and "databricks.com" not in limpar("https://dbc-1.cloud.databricks.com/x"))
+    check("a saída tira e-mail, host e identificador", "@" not in limpar("User a.b@empresa.com.br at https://dbc-1.cloud.databricks.com/x")
+          and "databricks.com" not in limpar("https://dbc-1.cloud.databricks.com/x")
+          and limpar("principal 0a1b2c3d-1111-2222-3333-444455556666 sem acesso") == "principal <id> sem acesso")
+
+    caps, evid = {"jobs": "provavel", "pipelines": "provavel"}, {}
+    aplicar_prova(caps, evid, {"jobs": ("sim", "criou"), "pipelines": ("nao", "negado"), "_metric_view": ("sim", "ok")})
+    check("provar troca provável por sim ou não e ignora prova interna", caps == {"jobs": "sim", "pipelines": "nao"}, str(caps))
 
     print(f"\n{'todos os testes passaram' if not falhas else f'{len(falhas)} falha(s)'}")
     sys.exit(1 if falhas else 0)
@@ -581,5 +795,11 @@ if __name__ == "__main__":
                    help="simula um nível mais baixo do que o acesso permite (N0: tudo em código, para subir depois)")
     d.add_argument("--sem-app", action="append", choices=sorted(APPS),
                    help="bloco em que o dono decidiu não usar app (repita para mais de um)")
+    pr = sub.add_parser("provar", parents=[], help="detectar + criar e apagar objetos de teste no schema de destino (escreve)")
+    for acao in d._actions[1:]:
+        pr._add_action(acao)
+    rs = sub.add_parser("reescrever", help="refaz CENARIO.md a partir do cenario.json gravado, sem sondar")
+    rs.add_argument("pasta", help="pasta com o cenario.json (ex.: governanca/cenario)")
     a = ap.parse_args()
-    {"testar": cmd_testar, "detectar": cmd_detectar}[a.cmd](a)
+    {"testar": cmd_testar, "detectar": cmd_detectar, "provar": lambda x: cmd_detectar(x, provando=True),
+     "reescrever": cmd_reescrever}[a.cmd](a)
