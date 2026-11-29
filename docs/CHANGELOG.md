@@ -15,6 +15,52 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 29/11/2026
+
+### Fato de baixas nas 2 apresentações e no documento do framework
+- **O que mudou:**
+  - **Apresentação "Framework pós-venda: apresentação"**, versão 40:
+    - **dados:** a linha da P05 ganhou o Kimball (transaction fact, type 2 e 7), as duas fatos e as 2 dimensões
+      versionadas; a da P08 passou a 17 PKs; as notas explicam as duas fatos e o tipo 7;
+    - **modelo:** 160 entidades, 126 relacionamentos, 130 com chave e Wiki em 160 de 160, também nas notas;
+    - **governança:** 2.120 de 2.120 colunas principais e `dado_pessoal` em 539 colunas (as 7 a mais são os
+      atributos de perfil de `dim_cliente_versao`); **resultados:** 2.120 de 2.120;
+    - **o que é:** 112 lições e 69 fontes conferidas de 22 a 28/11; **operação:** 112 lições;
+    - **fontes:** a linha do Kimball com as 6 páginas (as 4 da P05 entraram), e a data passou a "de 22 a 28/11".
+  - **Apresentação "Pós-venda: entrega final"**, versões 31 e 32 (a 32 só passou "Qualidade e Genie" a 2.120 colunas
+    descritas):
+    - **slide novo da fato de baixas** (6º, depois da evolução da carteira): R$ 47,3 mi em 384 mil baixas, o valor pago
+      por mês de maio de 2026 a janeiro de 2027 e 3 números: 760 mudanças de apólice guardadas como versão, 10.497 fotos
+      com o status do dia diferente do de hoje e 0 diferença para os eventos de baixa da silver;
+    - **fluxo de dados:** a gold passou de "34 mi linhas na fato diária" a "34 mi fotos e 384 mil baixas", também nas
+      notas;
+    - **sustentação:** uma linha da fato de baixas (0,41 min, 1 execução, em 29/11), e "gold: fato" passou a "gold: fato
+      da foto";
+    - **fechamento:** 112 lições, no número e nas notas; **governança:** Wiki em 160 de 160 nas notas; **regras:** as
+      funções são usadas "pelas duas fatos", nas notas.
+  - **Claude Docs**, documento "Framework pós-venda: o que aplicamos e por quê", revisão 80:
+    - **Dados:** a abertura ganhou a frase do fluxo, e a linha da P05 ganhou as 4 fontes do Kimball, as duas fatos, as
+      versões e o tipo 7;
+    - **P08:** 17 PKs e as FKs das duas fatos (17 e 13);
+    - **P29:** 112 lições;
+    - **fontes:** uma linha do Kimball com as 4 páginas da P05.
+- **Por quê:** pedido do dono, depois da fato de baixas e do SCD2.
+- **Onde:** os 3 artefatos no Claude.
+- **Conferência:**
+  - **contagens do deck do framework:** 69 links distintos na seção Fontes de `docs/04_FRAMEWORK.md`; 2.120 colunas e
+    `dado_pessoal` em 387 principais e 152 legadas, da auditoria de 28/11 (Situação); 160, 126 e 130 do
+    `modelo_dados.py gerar` de 29/11. A releitura dos outros 13 slides não achou "110 lições", "157", "1.977" nem "532";
+  - **números do slide novo:** consultas de 29/11 na `gold.fact_baixa`: 384.241 baixas e R$ 47.321.709,37 até 09/01/2027,
+    a mesma foto dos outros slides. Os 9 meses somam R$ 47,33 mi por causa do arredondamento;
+  - **10.497:** só as fotos com os dois status preenchidos e diferentes. Contando os status nulos (incidente I30), seriam
+    21.911 em `ontologia.posicao_carteira`;
+  - **760:** versões além da primeira em `dim_apolice_versao` (161.503 − 160.743);
+  - **documento:** a releitura da revisão 80 mostra a linha da P05 com os 5 links e o item novo das fontes com os 4;
+  - **não conferido:** o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados.
+- **Docs atualizadas:** nenhuma no repositório, fora este CHANGELOG
+
+---
+
 ## 28/11/2026
 
 ### Fato das baixas e SCD2 (tipo 7) em apólice e cliente
