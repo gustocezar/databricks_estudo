@@ -733,7 +733,8 @@ Os outros documentos complementam este:
 - **Prova:**
   - os links do guia resolvem;
   - o guia cobre os 12 módulos e as duas trilhas de qualidade;
-  - o spec tem 41 tarefas (com a etapa E8, de sustentação), cada uma com verificação, e 9 gates de aprovação.
+  - o spec tem 47 tarefas (com a etapa E8, de sustentação, e as duas trilhas da qualidade), cada uma com verificação, e 9 gates
+    de aprovação.
   - Ainda não foi testado com o Copilot numa base real (24/11).
 
 ---

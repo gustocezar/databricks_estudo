@@ -17,6 +17,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/11/2026
 
+### Contagens no Claude Docs e nas apresentações: 43 práticas, 110 lições e 47 tarefas
+- **O que mudou:**
+  - **Claude Docs**, documento "Framework pós-venda: o que aplicamos e por quê", revisão 69:
+    - a abertura passou de 42 a 43 práticas;
+    - a P29 passou a 110 lições;
+    - a P39 passou a "etapas 0 a 8" e 47 tarefas (dizia 0 a 7 e 37).
+  - **Apresentação "Framework pós-venda: apresentação"**, versão 37:
+    - a capa e a descrição da seção passaram a 43 práticas;
+    - o slide "O que é" passou a 43 práticas e 110 lições;
+    - o slide de operação passou a 110 lições;
+    - os slides de reaplicação passaram a 47 tarefas.
+  - **Apresentação "Pós-venda: entrega final"**, versão 30: o fechamento passou a 43 práticas e 110 lições, nos números e
+    nas notas; o slide de reaplicação passou a 47 tarefas.
+  - **Framework:** a prova da P39 dizia 41 tarefas; o modelo tem 47 desde o spec 2 (26/11).
+- **Por quê:** pedido do dono, depois da P43 e das lições L108 a L110.
+- **Onde:** os 3 artefatos no Claude e `docs/04_FRAMEWORK.md`.
+- **Conferência:**
+  - releitura das versões publicadas: nenhum "42 práticas", "107 lições" nem "37 tarefas" sobrou nos arquivos alterados;
+  - as contagens batem com `docs/validar_docs.py` (43 práticas, 110 lições, 31 fases);
+  - as tarefas, com `specs/aplicar-base-bruta/modelos/TAREFAS.md` (47 tarefas, de T0.1 a T8.4);
+  - **não feito:** o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas,
+    com essa legenda, e o mapa de gatilhos não tem as linhas delas. O deck do framework não tem slide da P43.
+- **Docs atualizadas:** framework (prova da P39)
+
 ### N0 provado com um service principal sem privilégio e os 4 caminhos que faltavam (P43, L109, L110)
 - **O que mudou:**
   - **Detector pela REST.** O `cenario.py` passou a usar só a API REST: pelo CLI na máquina e pelo SDK dentro de um job.
