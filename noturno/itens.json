@@ -29,6 +29,20 @@
    "notas": []
   },
   {
+   "id": "N14",
+   "titulo": "Inventariar os históricos do workspace que o código não recria e propor a exportação",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Liste as tabelas de histórico: conformidade diária, teste das chaves (chaves_unicas), DQX Studio (main.dqx_studio), notas de prontidão e triagem das regras. Para cada uma: linhas, tamanho, se tem coluna com tag dado_pessoal e se o código a recria. Proponha exportar para o repositório só agregados e metadados, nunca coluna com dado_pessoal nem linha de exemplo.",
+   "conferir": "a tabela do inventário no relatório e um item B para a exportação semanal",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
    "id": "CF-DOC02",
    "titulo": "Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres",
    "origem": "pos_venda.conformidade.pendencias",
@@ -258,13 +272,15 @@
    "origem": "noturno/fontes/mudancas.json",
    "classe": "C",
    "prioridade": 2,
-   "estado": "aberto",
+   "estado": "aguardando_gatilho",
    "como": "Atualize o plugin no Claude Code quando o relatório recomendar; o loop só tria o que mudou nas skills usadas.",
    "conferir": "o plugin na versão recomendada",
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
-   "notas": []
+   "notas": [
+    "2026-11-29: o marketplace oficial (anthropics/claude-plugins-official) ainda fixa a 0.2.28 (c1964266); atualizar quando ele subir a versão, pela tela de plugins do app"
+   ]
   },
   {
    "id": "C03",
@@ -303,20 +319,6 @@
    "estado": "aguardando_dono",
    "como": "Precisa de uma base real e da sua aprovação nos 9 pontos do spec.",
    "conferir": "o spec executado e os ajustes anotados",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "C11",
-   "titulo": "Atualizar a Databricks CLI de v1.13.0 para v1.28.0",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Atualize pelo instalador que você usa; depois rode python3 noturno/noturno.py checar --bundles.",
-   "conferir": "checar --bundles sem falha na CLI nova",
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
@@ -708,6 +710,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática de pessoa (N12)"
+   ]
+  },
+  {
+   "id": "C11",
+   "titulo": "Atualizar a Databricks CLI de v1.13.0 para v1.28.0",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Atualize pelo instalador que você usa; depois rode python3 noturno/noturno.py checar --bundles.",
+   "conferir": "checar --bundles sem falha na CLI nova",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: CLI atualizada pelo dono em 29/11: v1.28.0 oficial com checksum conferido; preflight, cota e os 7 bundles testados; v1.13.0 guardada em ~/.local/bin"
    ]
   }
  ]

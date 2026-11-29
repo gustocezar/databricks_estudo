@@ -109,6 +109,8 @@ fixada do DQX exige o teste da trilha A e a paridade antes.
 - **De manhã:** o relatório em [noites/](noites/), o [BACKLOG.md](BACKLOG.md) e a notificação no app.
 - **Decisões:** os itens C do relatório vêm em ordem de impacto. Basta responder numa sessão; o loop não decide por você.
 - **Pausar:** desligue a tarefa agendada "Loop noturno pos_venda" na lista de tarefas agendadas do app.
+- **Recriar a tarefa:** os campos e o prompt estão em [TAREFA_AGENDADA.md](TAREFA_AGENDADA.md), com o que fica fora do
+  repositório e como recuperar cada coisa.
 - **Mudar a janela, o teto ou a autonomia:** as constantes no topo do [noturno.py](noturno.py) e as regras do
   [PROMPT.md](PROMPT.md). Só o dono muda; o loop não pode.
 - **Limites conhecidos:**

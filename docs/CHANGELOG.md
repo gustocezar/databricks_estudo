@@ -17,6 +17,45 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 29/11/2026
 
+### Nada se perde: arquivo da sessão, clone limpo, tarefa agendada no repositório e CLI v1.28.0
+- **O que mudou:**
+  - **Área temporária da sessão** (evidências das conferências, scripts de teste do SCD2 e das paridades, prévias dos
+    decks): copiada para `~/Projects/databricks_estudo_arquivo/area_temporaria_2026-11-29/`, fora do repositório. Ela
+    sumiria no próximo reinício do Mac.
+  - **Clone limpo:**
+    - o app tinha copiado para dentro do clone duas cópias antigas do repositório, sem Git, e elas travavam o
+      preflight;
+    - os 19 arquivos que só existiam nelas, e que o Git ignora, foram para os lugares certos: 6 resultados dos
+      cenários e da paridade em `regras/resultados/`, o `model.bim` da auditoria e 12 esquemas do Power BI;
+    - as duas cópias foram para `~/Projects/databricks_estudo_arquivo/copias_da_sessao_2026-11-29/`.
+  - **[TAREFA_AGENDADA.md](../noturno/TAREFA_AGENDADA.md):** os campos e o prompt da tarefa, que só existiam na
+    configuração do app, e onde fica cada coisa fora do repositório.
+  - **Prompt da tarefa no app**, atualizado:
+    - segue sem o warehouse quando só a cota bloqueia (`pode_sem_warehouse`);
+    - espera o CI de 30 em 30 segundos.
+    
+    Antes ele mandava parar a cada `ok: false` e ganharia do roteiro.
+  - **Databricks CLI:** da v1.13.0 para a v1.28.0, pelo `databricks_cli_1.28.0_darwin_arm64.zip` oficial. A v1.13.0
+    ficou em `~/.local/bin/databricks.v1.13.0` para voltar atrás.
+  - **Backlog:**
+    - C11 feito;
+    - o item do plugin espera o marketplace oficial do Claude, que ainda fixa a 0.2.28;
+    - N14 novo: inventariar os históricos do workspace que o código não recria.
+- **Por quê:** pedido do dono, com a lista do que fazer para não perder os dados.
+- **Onde:** `noturno/` (`TAREFA_AGENDADA.md`, `README.md`, backlog), a tarefa `loop-noturno-pos-venda` no app,
+  `~/.local/bin` e `~/Projects/databricks_estudo_arquivo/`.
+- **Conferência:**
+  - **área temporária:** 3.247 arquivos, com nomes e tamanhos iguais na origem e no arquivo. `backfill.log`, os
+    `antes` e `depois` da fato e das metric views, o `conferir_modelo.log` e o `testar_scd2.py` são iguais byte a byte;
+  - **cópias:** 553 e 387 arquivos antes e depois de mover; `git status` vazio no clone;
+  - **arquivos ignorados:** os 19 estão no clone, e `git check-ignore` confirma que o Git os ignora;
+  - **CLI:**
+    - o SHA256 do zip bate com o `SHA256SUMS` do release, e o perfil `dbx-workshop` continua válido;
+    - o `sql_util` reconhece a cota esgotada (testado com o warehouse sem cota);
+    - o preflight lê o job da carga e a última execução (SUCCESS);
+    - os 7 bundles validam, e a carga, o alerta e a sonda continuam UNPAUSED (o medalhão, PAUSED).
+- **Docs atualizadas:** noturno/README.md · inventário
+
 ### Loop noturno, primeira rodada: fontes triadas, aceleradores avaliados e o loop segue sem cota
 - **O que mudou:**
   - **Relatório** em [noites/2026-11-29.md](../noturno/noites/2026-11-29.md): 12 itens fechados (8 feitos e 4
