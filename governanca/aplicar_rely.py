@@ -1,23 +1,24 @@
-"""RELY nas 14 chaves primárias da gold, com prova de unicidade e medição antes/depois.
+"""RELY nas 17 chaves primárias da gold, com prova de unicidade e medição antes/depois.
 
 Por quê: com `RELY` o otimizador confia que a chave é única e pode eliminar um LEFT JOIN com a dimensão quando a consulta
 não usa nenhuma coluna dela (a visão `ontologia.posicao_carteira` junta 9 dimensões; uma pergunta só sobre o saldo por
 dia não precisa de nenhuma). O Databricks não valida chaves: declarar RELY numa chave que não é única daria resultado
 errado, por isso `verificar` roda antes e `aplicar` recusa se houver duplicata ou nulo.
 
-Só as chaves PRIMÁRIAS ganham RELY. As 15 chaves estrangeiras da fato continuam sem RELY: a de forma de pagamento tem
-órfãs de propósito (NAO_CADASTRADA), e RELY numa estrangeira deixaria o otimizador trocar o LEFT JOIN por INNER JOIN.
+Só as chaves PRIMÁRIAS ganham RELY. As chaves estrangeiras das duas fatos (17 na snapshot, 13 na das baixas) continuam
+sem RELY: a de forma de pagamento tem órfãs de propósito (NAO_CADASTRADA), as das versões ficam nulas na chave natural
+nula, e RELY numa estrangeira deixaria o otimizador trocar o LEFT JOIN por INNER JOIN.
 
 Não existe "ALTER CONSTRAINT ... RELY": a chave é removida e declarada de novo. Remover a chave de uma dimensão exige
 CASCADE, que apaga as chaves estrangeiras da fato que apontam para ela; `aplicar` as recria no fim, iguais às de antes
 (mesmos nomes, sem RELY). O script é idempotente: rodar de novo pula o que já está certo e recria o que faltar.
 
 Uso:
-    python3 aplicar_rely.py verificar          # unicidade e nulos das 14 chaves (só leitura)
+    python3 aplicar_rely.py verificar          # unicidade e nulos das 17 chaves (só leitura)
     python3 aplicar_rely.py medir antes        # plano (junções e dimensões lidas), tempo e resultado das consultas
     python3 aplicar_rely.py aplicar            # RELY nas PKs + recria as FKs
     python3 aplicar_rely.py medir depois
-    python3 aplicar_rely.py conferir           # 14 PK com RELY, 15 FK sem RELY
+    python3 aplicar_rely.py conferir           # 17 PK com RELY, 17 + 13 FK sem RELY
 """
 import json
 import pathlib
@@ -41,6 +42,8 @@ PKS = {
     "dim_motivo_pendencia": ["motivo_pendencia_sk"], "dim_periodicidade": ["periodicidade_sk"],
     "dim_ponto_venda": ["ponto_venda_sk"], "dim_produto": ["produto_sk"], "dim_status_cobranca": ["status_cobranca_sk"],
     FATO: ["data_referencia_sk", "pendencia_id"],
+    # versões (SCD2) e fato das baixas, 28/11/2026: nascem com PK RELY nos notebooks 20 e 35
+    "dim_apolice_versao": ["apolice_versao_sk"], "dim_cliente_versao": ["cliente_versao_sk"], "fact_baixa": ["pendencia_id"],
 }
 # chaves estrangeiras da fato (coluna, dimensão, coluna da dimensão): as mesmas de 30_fato_snapshot, SEM RELY
 FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("apolice_sk", "dim_apolice", "apolice_sk"), ("produto_sk", "dim_produto", "produto_sk"),
@@ -49,7 +52,18 @@ FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("apolice_sk", "dim_apolice"
        ("status_cobranca_sk", "dim_status_cobranca", "status_cobranca_sk"), ("motivo_pendencia_sk", "dim_motivo_pendencia", "motivo_pendencia_sk"),
        ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_referencia_sk", "dim_data", "data_sk"),
        ("data_vencimento_sk", "dim_data", "data_sk"), ("data_emissao_apolice_sk", "dim_data", "data_sk"),
-       ("data_entrada_pendencia_sk", "dim_data", "data_sk"), ("data_ultima_tentativa_sk", "dim_data", "data_sk")]
+       ("data_entrada_pendencia_sk", "dim_data", "data_sk"), ("data_ultima_tentativa_sk", "dim_data", "data_sk"),
+       ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk")]
+# chaves estrangeiras da fato das baixas: as mesmas de 35_fato_baixa, SEM RELY
+FKS_BAIXA = [("cliente_sk", "dim_cliente", "cliente_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk"),
+             ("apolice_sk", "dim_apolice", "apolice_sk"), ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"),
+             ("produto_sk", "dim_produto", "produto_sk"), ("corretor_sk", "dim_corretor", "corretor_sk"),
+             ("ponto_venda_sk", "dim_ponto_venda", "ponto_venda_sk"), ("periodicidade_sk", "dim_periodicidade", "periodicidade_sk"),
+             ("forma_pagamento_sk", "dim_forma_pagamento", "forma_pagamento_sk"), ("motivo_pendencia_sk", "dim_motivo_pendencia", "motivo_pendencia_sk"),
+             ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_baixa_sk", "dim_data", "data_sk"),
+             ("data_vencimento_sk", "dim_data", "data_sk")]
+# (fato, prefixo do nome da FK, lista)
+FATOS = [(FATO, "fk_fact_", FKS), ("fact_baixa", "fk_baixa_", FKS_BAIXA)]
 
 # consultas medidas: perguntas típicas da Genie e dos painéis, e a fonte do Power BI
 CONSULTAS = {
@@ -97,7 +111,7 @@ def verificar():
         ok = n == d and z == 0
         problemas += not ok
         print(f"{'OK ' if ok else 'ERRO'} {t:36} linhas={n:>9}  distintas={d:>9}  nulos={z}")
-    print("chaves únicas e sem nulo:", "14/14" if not problemas else f"{14 - problemas}/14")
+    print("chaves únicas e sem nulo:", f"{len(PKS) - problemas}/{len(PKS)}")
     return problemas
 
 
@@ -144,20 +158,26 @@ def aplicar():
         sql(f"ALTER TABLE {GOLD}.{t} ADD CONSTRAINT pk_{t} PRIMARY KEY ({', '.join(cols)}) RELY")
         print(f"RELY aplicado  {t}")
     existentes = fks_existentes()
-    for col, dim, dcol in FKS:
-        nome = f"fk_fact_{col}"
-        if nome not in existentes:
-            sql(f"ALTER TABLE {GOLD}.{FATO} ADD CONSTRAINT {nome} FOREIGN KEY ({col}) REFERENCES {GOLD}.{dim}({dcol})")
-            print(f"FK recriada    {nome} (sem RELY)")
+    for fato, prefixo, fks in FATOS:
+        for col, dim, dcol in fks:
+            nome = f"{prefixo}{col}"
+            if nome not in existentes:
+                sql(f"ALTER TABLE {GOLD}.{fato} ADD CONSTRAINT {nome} FOREIGN KEY ({col}) REFERENCES {GOLD}.{dim}({dcol})")
+                print(f"FK recriada    {nome} (sem RELY)")
 
 
 def conferir():
     com_rely = sum(estado_pk(t)[1] for t in PKS)
-    txt = sql(f"SHOW CREATE TABLE {GOLD}.{FATO}")[0]["createtab_stmt"]
-    fks = re.findall(r"CONSTRAINT `(fk_fact_[a-z_]+)` FOREIGN KEY \([^)]*\) REFERENCES [^)]*\)( RELY)?", txt)
-    fk_rely = [n for n, r in fks if r]
-    print(f"PK com RELY: {com_rely}/14 · FK na fato: {len(fks)}/15 · FK com RELY: {len(fk_rely)} {fk_rely or ''}")
-    return 0 if com_rely == 14 and len(fks) == 15 and not fk_rely else 1
+    ok = com_rely == len(PKS)
+    partes = [f"PK com RELY: {com_rely}/{len(PKS)}"]
+    for fato, prefixo, esperadas in FATOS:
+        txt = sql(f"SHOW CREATE TABLE {GOLD}.{fato}")[0]["createtab_stmt"]
+        fks = re.findall(rf"CONSTRAINT `({prefixo}[a-z_]+)` FOREIGN KEY \([^)]*\) REFERENCES [^)]*\)( RELY)?", txt)
+        fk_rely = [n for n, r in fks if r]
+        partes.append(f"FK em {fato}: {len(fks)}/{len(esperadas)}, com RELY: {len(fk_rely)} {fk_rely or ''}".rstrip())
+        ok = ok and len(fks) == len(esperadas) and not fk_rely
+    print(" · ".join(partes))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

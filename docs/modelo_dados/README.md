@@ -10,7 +10,7 @@
 | [origem](origem.md) | landing, fonte | principal | 2 | 2 | 1 |
 | [bronze](bronze.md) | bronze | principal | 1 | 1 | 1 |
 | [silver](silver.md) | silver | principal | 4 | 4 | 4 |
-| [gold](gold.md) | gold | principal | 17 | 17 | 18 |
+| [gold](gold.md) | gold | principal | 20 | 20 | 36 |
 | [ontologia](ontologia.md) | ontologia | principal | 17 | 13 | 8 |
 | [regras](regras.md) | regras | principal | 6 | 6 | 5 |
 | [dq](dq.md) | dq | principal | 16 | 12 | 7 |
@@ -38,13 +38,13 @@ flowchart LR
   finops -->|2| sustentacao
   gold -->|4| bi
   gold -->|5| dq
-  gold -->|18| ontologia
+  gold -->|25| ontologia
   gold -->|2| sustentacao
   ontologia -->|4| bi
   origem -->|1| bronze
   origem -->|2| legado
   silver -->|6| dq
-  silver -->|10| gold
+  silver -->|13| gold
   silver -->|3| ontologia
   silver -->|1| regras
 ```

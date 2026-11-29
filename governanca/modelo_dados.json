@@ -2290,11 +2290,98 @@
     "frase": "apolice_sk aponta para a dimensão",
     "para": "gold.dim_apolice",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "apolice_sk aponta para a dimensão",
+    "para": "gold.dim_apolice",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
+    "de": "gold.dim_apolice_versao",
+    "frase": "cada versão (SCD2) é de uma apólice; a atual bate com a dim_apolice",
+    "para": "gold.dim_apolice",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
   "vem_de": [
    "silver.pendencia_atual"
+  ]
+ },
+ "gold.dim_apolice_versao": {
+  "alimenta": [
+   "gold.fact_baixa",
+   "gold.fact_pagamento_pendente_snapshot",
+   "ontologia.posicao_carteira"
+  ],
+  "base": "gold",
+  "chave": [
+   "apolice_versao_sk"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 27,
+  "comentario": "Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_versao_sk"
+    ],
+    "colunas_para": [
+     "apolice_versao_sk"
+    ],
+    "de": "gold.fact_pagamento_pendente_snapshot",
+    "frase": "apolice_versao_sk aponta para a dimensão",
+    "para": "gold.dim_apolice_versao",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_versao_sk"
+    ],
+    "colunas_para": [
+     "apolice_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "apolice_versao_sk aponta para a dimensão",
+    "para": "gold.dim_apolice_versao",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
+    "de": "gold.dim_apolice_versao",
+    "frase": "cada versão (SCD2) é de uma apólice; a atual bate com a dim_apolice",
+    "para": "gold.dim_apolice",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "silver.pendencia_evento"
   ]
  },
  "gold.dim_cliente": {
@@ -2323,11 +2410,97 @@
     "frase": "cliente_sk aponta para a dimensão",
     "para": "gold.dim_cliente",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.dim_cliente_versao",
+    "frase": "cada versão (SCD2) é do perfil de um cliente",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
   "vem_de": [
    "silver.pendencia_atual"
+  ]
+ },
+ "gold.dim_cliente_versao": {
+  "alimenta": [
+   "gold.fact_baixa",
+   "gold.fact_pagamento_pendente_snapshot"
+  ],
+  "base": "gold",
+  "chave": [
+   "cliente_versao_sk"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 14,
+  "comentario": "Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_versao_sk"
+    ],
+    "colunas_para": [
+     "cliente_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "cliente_versao_sk aponta para a dimensão",
+    "para": "gold.dim_cliente_versao",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_versao_sk"
+    ],
+    "colunas_para": [
+     "cliente_versao_sk"
+    ],
+    "de": "gold.fact_pagamento_pendente_snapshot",
+    "frase": "cliente_versao_sk aponta para a dimensão",
+    "para": "gold.dim_cliente_versao",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.dim_cliente_versao",
+    "frase": "cada versão (SCD2) é do perfil de um cliente",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "silver.pendencia_evento"
   ]
  },
  "gold.dim_cobertura": {
@@ -2370,6 +2543,19 @@
      "corretor_sk"
     ],
     "de": "gold.fact_pagamento_pendente_snapshot",
+    "frase": "corretor_sk aponta para a dimensão",
+    "para": "gold.dim_corretor",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "corretor_sk"
+    ],
+    "colunas_para": [
+     "corretor_sk"
+    ],
+    "de": "gold.fact_baixa",
     "frase": "corretor_sk aponta para a dimensão",
     "para": "gold.dim_corretor",
     "tipo": "FK no Unity Catalog"
@@ -2460,6 +2646,32 @@
     "tipo": "FK no Unity Catalog"
    },
    {
+    "card": "N:1",
+    "colunas_de": [
+     "data_baixa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "data_baixa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "data_vencimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
     "card": "1:1",
     "colunas_de": [
      "dia_sk"
@@ -2478,6 +2690,7 @@
  },
  "gold.dim_faixa_atraso": {
   "alimenta": [
+   "ontologia.pagamento",
    "ontologia.posicao_carteira"
   ],
   "base": "gold",
@@ -2502,6 +2715,19 @@
     "frase": "faixa_atraso_sk aponta para a dimensão",
     "para": "gold.dim_faixa_atraso",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "faixa_atraso_sk aponta para a dimensão",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "FK no Unity Catalog"
    }
   ],
   "tipo": "MANAGED",
@@ -2511,6 +2737,7 @@
   "alimenta": [
    "bi.forma_pagamento",
    "gold.dq_fato_orfas_diarias",
+   "ontologia.pagamento",
    "ontologia.posicao_carteira"
   ],
   "base": "gold",
@@ -2535,6 +2762,19 @@
     "frase": "forma_pagamento_sk aponta para a dimensão",
     "para": "gold.dim_forma_pagamento",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "forma_pagamento_sk"
+    ],
+    "colunas_para": [
+     "forma_pagamento_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "forma_pagamento_sk aponta para a dimensão",
+    "para": "gold.dim_forma_pagamento",
+    "tipo": "FK no Unity Catalog"
    }
   ],
   "tipo": "MANAGED",
@@ -2542,6 +2782,7 @@
  },
  "gold.dim_motivo_pendencia": {
   "alimenta": [
+   "ontologia.pagamento",
    "ontologia.posicao_carteira"
   ],
   "base": "gold",
@@ -2563,6 +2804,19 @@
      "motivo_pendencia_sk"
     ],
     "de": "gold.fact_pagamento_pendente_snapshot",
+    "frase": "motivo_pendencia_sk aponta para a dimensão",
+    "para": "gold.dim_motivo_pendencia",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "motivo_pendencia_sk"
+    ],
+    "colunas_para": [
+     "motivo_pendencia_sk"
+    ],
+    "de": "gold.fact_baixa",
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold.dim_motivo_pendencia",
     "tipo": "FK no Unity Catalog"
@@ -2593,6 +2847,19 @@
     "colunas_para": [
      "periodicidade_sk"
     ],
+    "de": "gold.fact_baixa",
+    "frase": "periodicidade_sk aponta para a dimensão",
+    "para": "gold.dim_periodicidade",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "periodicidade_sk"
+    ],
+    "colunas_para": [
+     "periodicidade_sk"
+    ],
     "de": "gold.fact_pagamento_pendente_snapshot",
     "frase": "periodicidade_sk aponta para a dimensão",
     "para": "gold.dim_periodicidade",
@@ -2605,6 +2872,7 @@
  "gold.dim_ponto_venda": {
   "alimenta": [
    "bi.canal_venda",
+   "ontologia.pagamento",
    "ontologia.ponto_venda",
    "ontologia.posicao_carteira"
   ],
@@ -2630,6 +2898,19 @@
     "frase": "ponto_venda_sk aponta para a dimensão",
     "para": "gold.dim_ponto_venda",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "ponto_venda_sk aponta para a dimensão",
+    "para": "gold.dim_ponto_venda",
+    "tipo": "FK no Unity Catalog"
    }
   ],
   "tipo": "MANAGED",
@@ -2640,6 +2921,7 @@
  "gold.dim_produto": {
   "alimenta": [
    "bi.produto",
+   "ontologia.pagamento",
    "ontologia.posicao_carteira",
    "ontologia.produto"
   ],
@@ -2653,6 +2935,19 @@
   "comentario": "Dimensao produto de seguro de vida.",
   "gerada_por": null,
   "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold.dim_produto",
+    "tipo": "FK no Unity Catalog"
+   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -2795,6 +3090,210 @@
    "silver.pendencia_evento_quarentena"
   ]
  },
+ "gold.fact_baixa": {
+  "alimenta": [
+   "ontologia.pagamento"
+  ],
+  "base": "gold",
+  "chave": [
+   "pendencia_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 23,
+  "comentario": "Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "periodicidade_sk"
+    ],
+    "colunas_para": [
+     "periodicidade_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "periodicidade_sk aponta para a dimensão",
+    "para": "gold.dim_periodicidade",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_versao_sk"
+    ],
+    "colunas_para": [
+     "apolice_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "apolice_versao_sk aponta para a dimensão",
+    "para": "gold.dim_apolice_versao",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "apolice_sk aponta para a dimensão",
+    "para": "gold.dim_apolice",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_baixa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "data_baixa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "data_vencimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "corretor_sk"
+    ],
+    "colunas_para": [
+     "corretor_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "corretor_sk aponta para a dimensão",
+    "para": "gold.dim_corretor",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "ponto_venda_sk aponta para a dimensão",
+    "para": "gold.dim_ponto_venda",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_versao_sk"
+    ],
+    "colunas_para": [
+     "cliente_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "cliente_versao_sk aponta para a dimensão",
+    "para": "gold.dim_cliente_versao",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold.dim_produto",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "faixa_atraso_sk aponta para a dimensão",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "motivo_pendencia_sk"
+    ],
+    "colunas_para": [
+     "motivo_pendencia_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "motivo_pendencia_sk aponta para a dimensão",
+    "para": "gold.dim_motivo_pendencia",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "forma_pagamento_sk"
+    ],
+    "colunas_para": [
+     "forma_pagamento_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "forma_pagamento_sk aponta para a dimensão",
+    "para": "gold.dim_forma_pagamento",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "0..1:1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "a baixa é de uma pendência da silver; nem toda pendência é paga",
+    "para": "silver.pendencia_atual",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "gold.dim_apolice_versao",
+   "gold.dim_cliente_versao",
+   "silver.pendencia_evento"
+  ]
+ },
  "gold.fact_pagamento_pendente_snapshot": {
   "alimenta": [
    "dq.v_fato_snapshot_7d",
@@ -2811,23 +3310,10 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 28,
+  "colunas": 30,
   "comentario": "Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.",
   "gerada_por": null,
   "relacoes": [
-   {
-    "card": "N:1",
-    "colunas_de": [
-     "ponto_venda_sk"
-    ],
-    "colunas_para": [
-     "ponto_venda_sk"
-    ],
-    "de": "gold.fact_pagamento_pendente_snapshot",
-    "frase": "ponto_venda_sk aponta para a dimensão",
-    "para": "gold.dim_ponto_venda",
-    "tipo": "FK no Unity Catalog"
-   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -2852,6 +3338,19 @@
     "de": "gold.fact_pagamento_pendente_snapshot",
     "frase": "forma_pagamento_sk aponta para a dimensão",
     "para": "gold.dim_forma_pagamento",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold.fact_pagamento_pendente_snapshot",
+    "frase": "ponto_venda_sk aponta para a dimensão",
+    "para": "gold.dim_ponto_venda",
     "tipo": "FK no Unity Catalog"
    },
    {
@@ -2935,6 +3434,19 @@
    {
     "card": "N:1",
     "colunas_de": [
+     "apolice_versao_sk"
+    ],
+    "colunas_para": [
+     "apolice_versao_sk"
+    ],
+    "de": "gold.fact_pagamento_pendente_snapshot",
+    "frase": "apolice_versao_sk aponta para a dimensão",
+    "para": "gold.dim_apolice_versao",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
      "faixa_atraso_sk"
     ],
     "colunas_para": [
@@ -2987,14 +3499,14 @@
    {
     "card": "N:1",
     "colunas_de": [
-     "produto_sk"
+     "cliente_versao_sk"
     ],
     "colunas_para": [
-     "produto_sk"
+     "cliente_versao_sk"
     ],
     "de": "gold.fact_pagamento_pendente_snapshot",
-    "frase": "produto_sk aponta para a dimensão",
-    "para": "gold.dim_produto",
+    "frase": "cliente_versao_sk aponta para a dimensão",
+    "para": "gold.dim_cliente_versao",
     "tipo": "FK no Unity Catalog"
    },
    {
@@ -3008,6 +3520,19 @@
     "de": "gold.fact_pagamento_pendente_snapshot",
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold.dim_motivo_pendencia",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_pagamento_pendente_snapshot",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold.dim_produto",
     "tipo": "FK no Unity Catalog"
    },
    {
@@ -3041,6 +3566,8 @@
   ],
   "tipo": "MANAGED",
   "vem_de": [
+   "gold.dim_apolice_versao",
+   "gold.dim_cliente_versao",
    "silver.pendencia_hist"
   ]
  },
@@ -3454,19 +3981,6 @@
    {
     "card": "N:1",
     "colunas_de": [
-     "ponto_venda_sk"
-    ],
-    "colunas_para": [
-     "ponto_venda_sk"
-    ],
-    "de": "gold_ldp.fact_pagamento_pendente",
-    "frase": "ponto_venda_sk aponta para a dimensão",
-    "para": "gold_ldp.dim_ponto_venda",
-    "tipo": "lógico (espelho da gold)"
-   },
-   {
-    "card": "N:1",
-    "colunas_de": [
      "apolice_sk"
     ],
     "colunas_para": [
@@ -3488,6 +4002,19 @@
     "de": "gold_ldp.fact_pagamento_pendente",
     "frase": "forma_pagamento_sk aponta para a dimensão",
     "para": "gold_ldp.dim_forma_pagamento",
+    "tipo": "lógico (espelho da gold)"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold_ldp.fact_pagamento_pendente",
+    "frase": "ponto_venda_sk aponta para a dimensão",
+    "para": "gold_ldp.dim_ponto_venda",
     "tipo": "lógico (espelho da gold)"
    },
    {
@@ -3597,19 +4124,6 @@
    {
     "card": "N:1",
     "colunas_de": [
-     "produto_sk"
-    ],
-    "colunas_para": [
-     "produto_sk"
-    ],
-    "de": "gold_ldp.fact_pagamento_pendente",
-    "frase": "produto_sk aponta para a dimensão",
-    "para": "gold_ldp.dim_produto",
-    "tipo": "lógico (espelho da gold)"
-   },
-   {
-    "card": "N:1",
-    "colunas_de": [
      "motivo_pendencia_sk"
     ],
     "colunas_para": [
@@ -3618,6 +4132,19 @@
     "de": "gold_ldp.fact_pagamento_pendente",
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold_ldp.dim_motivo_pendencia",
+    "tipo": "lógico (espelho da gold)"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold_ldp.fact_pagamento_pendente",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold_ldp.dim_produto",
     "tipo": "lógico (espelho da gold)"
    }
   ],
@@ -4036,19 +4563,6 @@
    {
     "card": "N:1",
     "colunas_de": [
-     "ponto_venda_sk"
-    ],
-    "colunas_para": [
-     "ponto_venda_sk"
-    ],
-    "de": "gold_sql.fact_pagamento_pendente",
-    "frase": "ponto_venda_sk aponta para a dimensão",
-    "para": "gold_sql.dim_ponto_venda",
-    "tipo": "lógico (espelho da gold)"
-   },
-   {
-    "card": "N:1",
-    "colunas_de": [
      "apolice_sk"
     ],
     "colunas_para": [
@@ -4070,6 +4584,19 @@
     "de": "gold_sql.fact_pagamento_pendente",
     "frase": "forma_pagamento_sk aponta para a dimensão",
     "para": "gold_sql.dim_forma_pagamento",
+    "tipo": "lógico (espelho da gold)"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold_sql.fact_pagamento_pendente",
+    "frase": "ponto_venda_sk aponta para a dimensão",
+    "para": "gold_sql.dim_ponto_venda",
     "tipo": "lógico (espelho da gold)"
    },
    {
@@ -4179,19 +4706,6 @@
    {
     "card": "N:1",
     "colunas_de": [
-     "produto_sk"
-    ],
-    "colunas_para": [
-     "produto_sk"
-    ],
-    "de": "gold_sql.fact_pagamento_pendente",
-    "frase": "produto_sk aponta para a dimensão",
-    "para": "gold_sql.dim_produto",
-    "tipo": "lógico (espelho da gold)"
-   },
-   {
-    "card": "N:1",
-    "colunas_de": [
      "motivo_pendencia_sk"
     ],
     "colunas_para": [
@@ -4200,6 +4714,19 @@
     "de": "gold_sql.fact_pagamento_pendente",
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold_sql.dim_motivo_pendencia",
+    "tipo": "lógico (espelho da gold)"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold_sql.fact_pagamento_pendente",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold_sql.dim_produto",
     "tipo": "lógico (espelho da gold)"
    }
   ],
@@ -4452,7 +4979,7 @@
   "chave": [],
   "chave_nota": null,
   "chave_origem": null,
-  "colunas": 38,
+  "colunas": 39,
   "comentario": "Carteira de pendências em aberto por dia (foto diária). O saldo é SEMIADITIVO: filtre UMA data de referência (ou a foto mais recente / fim de mês) ou agrupe por data; nunca some saldos de dias diferentes.",
   "gerada_por": null,
   "relacoes": [],
@@ -4523,7 +5050,7 @@
   "chave_nota": null,
   "chave_origem": "lógica",
   "colunas": 16,
-  "comentario": "Entidade Pagamento (baixa): 1 linha por pendência paga, eventos BAIXA deduplicados. Base do valor recuperado.",
+  "comentario": "Entidade Pagamento (baixa): 1 linha por pendência paga, da fato gold.fact_baixa com as dimensões conformadas. Base do valor recuperado.",
   "gerada_por": null,
   "relacoes": [
    {
@@ -4555,6 +5082,12 @@
   ],
   "tipo": "VIEW",
   "vem_de": [
+   "gold.dim_faixa_atraso",
+   "gold.dim_forma_pagamento",
+   "gold.dim_motivo_pendencia",
+   "gold.dim_ponto_venda",
+   "gold.dim_produto",
+   "gold.fact_baixa",
    "silver.pendencia_evento"
   ]
  },
@@ -4658,7 +5191,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "lógica",
-  "colunas": 29,
+  "colunas": 30,
   "comentario": "Posição diária da carteira em aberto (fato snapshot com rótulos legíveis). SALDO É SEMIADITIVO: some só dentro de um mesmo dia.",
   "gerada_por": null,
   "relacoes": [
@@ -4705,6 +5238,7 @@
   "tipo": "VIEW",
   "vem_de": [
    "gold.dim_apolice",
+   "gold.dim_apolice_versao",
    "gold.dim_data",
    "gold.dim_faixa_atraso",
    "gold.dim_forma_pagamento",
@@ -5161,6 +5695,19 @@
     "tipo": "lógico"
    },
    {
+    "card": "0..1:1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "a baixa é de uma pendência da silver; nem toda pendência é paga",
+    "para": "silver.pendencia_atual",
+    "tipo": "lógico"
+   },
+   {
     "card": "1:1",
     "colunas_de": [
      "pendencia_id"
@@ -5182,7 +5729,10 @@
  "silver.pendencia_evento": {
   "alimenta": [
    "dq.v_silver_eventos_aptos_janela",
+   "gold.dim_apolice_versao",
+   "gold.dim_cliente_versao",
    "gold.dq_qualidade_diaria",
+   "gold.fact_baixa",
    "ontologia.evento_cobranca",
    "ontologia.pagamento",
    "silver.pendencia_atual",

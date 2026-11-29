@@ -5,8 +5,10 @@ Fluxo (1 execucao = 1 dia, ou um intervalo de dias no backfill):
   10_gerar_eventos (notebook)   simula o sistema de origem: grava no BRONZE os eventos do dia
                                 (pendencias novas, mudancas de status, baixas/pagamentos)
   silver Lakeflow (pipeline)    padroniza os eventos e mantem 3 tabelas: eventos, historica (SCD2) e atual (SCD1)
-  20_gold_dims (notebook)       atualiza as dimensoes do star schema (com PK)
-  30_fato_snapshot (notebook)   acrescenta a foto do dia na fato historica (PK = pendencia_id + data_referencia)
+  20_gold_dims (notebook)       atualiza as dimensoes do star schema (com PK), inclusive as versoes (SCD2) de apolice e cliente
+  30_fato_snapshot (notebook)   acrescenta a foto do dia na fato historica (PK = pendencia_id + data_referencia), com a chave
+                                atual e a chave da versao vigente no dia de apolice e cliente (Kimball tipo 7)
+  35_fato_baixa (notebook)      regrava a fato transacional das baixas (PK = pendencia_id), com as mesmas chaves
 
 Uso: python3 gerar_carga.py   (le as colunas da one-table no Unity Catalog via CLI)
 """
@@ -442,14 +444,16 @@ def dim(nome, pk, comentario, sql):
     DIMS.append((nome, pk, comentario, sql.strip("\n")))
 
 
+FAIXA_ETARIA = ("CASE WHEN cliente_idade < 30 THEN '18-29' WHEN cliente_idade < 40 THEN '30-39' WHEN cliente_idade < 50 THEN '40-49'\n"
+                "       WHEN cliente_idade < 60 THEN '50-59' ELSE '60+' END")
+
 dim("dim_cliente", "cliente_sk", "Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id).", f"""
 SELECT
   xxhash64(cliente_id) AS cliente_sk,
   cliente_id, cliente_nome, cliente_cpf, NOT dq_cpf_invalido AS cliente_cpf_valido,
   cliente_rg, cliente_rg_orgao_emissor, cliente_rg_uf_emissor, cliente_rg_data_emissao,
   cliente_data_nascimento, cliente_idade,
-  CASE WHEN cliente_idade < 30 THEN '18-29' WHEN cliente_idade < 40 THEN '30-39' WHEN cliente_idade < 50 THEN '40-49'
-       WHEN cliente_idade < 60 THEN '50-59' ELSE '60+' END AS cliente_faixa_etaria,
+  {FAIXA_ETARIA} AS cliente_faixa_etaria,
   cliente_sexo, cliente_estado_civil, cliente_profissao, cliente_renda_faixa, cliente_fumante,
   cliente_email, cliente_celular, cliente_telefone_fixo,
   cliente_logradouro, cliente_numero, cliente_complemento, cliente_bairro, cliente_cidade, cliente_uf, cliente_cep,
@@ -563,6 +567,55 @@ SELECT CAST(date_format(d, 'yyyyMMdd') AS INT) AS data_sk, d AS data, year(d) AS
   weekofyear(d) AS semana_ano, dayofweek(d) IN (1, 7) AS fim_de_semana, d = last_day(d) AS ultimo_dia_mes
 FROM (SELECT explode(sequence(DATE'2015-01-01', DATE'2030-12-31', INTERVAL 1 DAY)) AS d)""")
 
+# ---- dimensoes versionadas (SCD2, Kimball tipo 7): a dim_apolice e a dim_cliente continuam com o estado atual (SCD1), e
+# estas guardam cada versao com a vigencia. A versao nasce no dia em que algum atributo muda; o dia vale pelo ultimo evento
+# apto daquele dia (menor pendencia_id, o mesmo criterio das dimensoes atuais). A fato grava as duas chaves: a atual
+# (apolice_sk) e a da versao vigente no dia (apolice_versao_sk). Atributos iguais em dias seguidos formam uma versao so.
+ATRIB_APOLICE = ["status_apolice", "data_emissao", "data_inicio_vigencia", "data_fim_vigencia_atual", "dia_vencimento",
+                 "capital_segurado_principal", "capital_segurado_total", "valor_premio_periodico", "possui_ipta", "possui_ifpd",
+                 "possui_doencas_graves", "possui_dit", "possui_assistencia_funeral", "qtd_coberturas", "qtd_endossos",
+                 "numero_ultimo_endosso", "tipo_ultimo_endosso", "data_ultimo_endosso", "qtd_beneficiarios",
+                 "parentesco_beneficiario_principal"]
+# cliente: so o perfil que muda no tempo, sem identificador pessoal (nome, CPF, RG e contato ficam na dim_cliente atual)
+ATRIB_CLIENTE = {"cliente_faixa_etaria": FAIXA_ETARIA, "cliente_sexo": "cliente_sexo", "cliente_estado_civil": "cliente_estado_civil",
+                 "cliente_profissao": "cliente_profissao", "cliente_renda_faixa": "cliente_renda_faixa",
+                 "cliente_fumante": "cliente_fumante", "cliente_cidade": "cliente_cidade", "cliente_uf": "cliente_uf"}
+
+
+def versoes(chave, atributos, sk, sk_atual, manter_chave):
+    """SQL das versoes: um retrato por chave e dia, e uma versao nova quando o retrato muda (ilhas de valores iguais)."""
+    expr = ", ".join(f"{e} AS {n}" if e != n else n for n, e in atributos.items())
+    nomes = ", ".join(atributos)
+    return f"""
+WITH dia AS (
+  SELECT {chave}, data_extracao, {expr}
+  FROM {CAT}.silver.pendencia_evento
+  WHERE {chave} IS NOT NULL
+  QUALIFY row_number() OVER (PARTITION BY {chave}, data_extracao ORDER BY pendencia_id, _silver_ts DESC) = 1
+),
+mudou AS (
+  SELECT dia.*, lag(struct({nomes})) OVER (PARTITION BY {chave} ORDER BY data_extracao) AS _anterior FROM dia
+),
+inicio AS (
+  SELECT * FROM mudou WHERE _anterior IS NULL OR NOT (struct({nomes}) <=> _anterior)
+)
+SELECT xxhash64({chave}, data_extracao) AS {sk}, xxhash64({chave}) AS {sk_atual},{f" {chave}," if manter_chave else ""}
+  {nomes},
+  data_extracao AS vigente_de,
+  lead(data_extracao) OVER w AS vigente_ate,
+  CAST(row_number() OVER w AS INT) AS versao,
+  lead(data_extracao) OVER w IS NULL AS versao_atual
+FROM inicio
+WINDOW w AS (PARTITION BY {chave} ORDER BY data_extracao)"""
+
+
+dim("dim_apolice_versao", "apolice_versao_sk",
+    "Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).",
+    versoes("numero_apolice", {a: a for a in ATRIB_APOLICE}, "apolice_versao_sk", "apolice_sk", True))
+dim("dim_cliente_versao", "cliente_versao_sk",
+    "Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).",
+    versoes("cliente_id", ATRIB_CLIENTE, "cliente_versao_sk", "cliente_sk", False))
+
 dims_py = "DIMS = [\n" + "".join(f'    ({n!r}, {pk!r}, {c!r}, """\n{s}\n"""),\n' for n, pk, c, s in DIMS) + "]\n"
 
 NB_DIMS = r'''# Databricks notebook source
@@ -635,11 +688,20 @@ CREATE TABLE IF NOT EXISTS {FACT} (
   qtd_pendencias INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros DECIMAL(14,2),
   valor_total_pendente DECIMAL(14,2), dias_atraso INT, tentativas_cobranca INT,
   _carga_ts TIMESTAMP,
+  apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
+  cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)',
   CONSTRAINT pk_fact_pagamento_pendente_snapshot PRIMARY KEY (data_referencia_sk, pendencia_id) RELY
 )
 CLUSTER BY (data_referencia_sk)
 COMMENT 'Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.'
 """)
+
+# chaves das versoes (SCD2, 28/11): a tabela criada antes ganha as duas colunas no fim, na mesma ordem do CREATE acima
+_cols = {f.name for f in spark.table(FACT).schema}
+if "apolice_versao_sk" not in _cols:
+    spark.sql(f"""ALTER TABLE {FACT} ADD COLUMNS (
+  apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
+  cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)')""")
 
 REGRAS = f"{CAT}.regras"   # faixa, multa, juros e total vêm das funções de regra (contrato: pos_venda/regras/features)
 
@@ -658,7 +720,15 @@ WITH v AS (
   WHERE h.status_cobranca <> 'PAGA'
 ),
 s AS (SELECT v.*, explode(sequence(_d_ini, _d_fim)) AS _d FROM v WHERE _d_ini <= _d_fim),
-c AS (SELECT s.*, datediff(_d, data_vencimento) AS _x FROM s)
+c0 AS (SELECT s.*, datediff(_d, data_vencimento) AS _x FROM s),
+c AS (
+  SELECT c0.*, av.apolice_versao_sk AS _apolice_versao_sk, cv.cliente_versao_sk AS _cliente_versao_sk
+  FROM c0
+  LEFT JOIN {CAT}.gold.dim_apolice_versao av
+    ON av.numero_apolice = c0.numero_apolice AND c0._d >= av.vigente_de AND (av.vigente_ate IS NULL OR c0._d < av.vigente_ate)
+  LEFT JOIN {CAT}.gold.dim_cliente_versao cv
+    ON cv.cliente_sk = xxhash64(c0.cliente_id) AND c0._d >= cv.vigente_de AND (cv.vigente_ate IS NULL OR c0._d < cv.vigente_ate)
+)
 SELECT
   {dsk('_d')} AS data_referencia_sk,
   pendencia_id, numero_apolice, CAST(numero_parcela AS INT) AS numero_parcela,
@@ -685,7 +755,9 @@ SELECT
   {REGRAS}.valor_total_pendente(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) AS valor_total_pendente,
   CAST(_x AS INT) AS dias_atraso,
   CAST(least(10, 1 + floor(_x / 10) + CASE WHEN status_cobranca = 'PENDENTE' THEN 0 ELSE 1 END) AS INT) AS tentativas_cobranca,
-  current_timestamp() AS _carga_ts
+  current_timestamp() AS _carga_ts,
+  _apolice_versao_sk AS apolice_versao_sk,
+  _cliente_versao_sk AS cliente_versao_sk
 FROM c
 """)
 
@@ -697,7 +769,8 @@ FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("apolice_sk", "dim_apolice"
        ("status_cobranca_sk", "dim_status_cobranca", "status_cobranca_sk"), ("motivo_pendencia_sk", "dim_motivo_pendencia", "motivo_pendencia_sk"),
        ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_referencia_sk", "dim_data", "data_sk"),
        ("data_vencimento_sk", "dim_data", "data_sk"), ("data_emissao_apolice_sk", "dim_data", "data_sk"),
-       ("data_entrada_pendencia_sk", "dim_data", "data_sk"), ("data_ultima_tentativa_sk", "dim_data", "data_sk")]
+       ("data_entrada_pendencia_sk", "dim_data", "data_sk"), ("data_ultima_tentativa_sk", "dim_data", "data_sk"),
+       ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk")]
 fk_status = {}
 for col, dim, dcol in FKS:
     nome = f"fk_fact_{col}"
@@ -710,6 +783,94 @@ for col, dim, dcol in FKS:
 
 n = spark.sql(f"SELECT count(*) AS n, count(DISTINCT data_referencia_sk) AS dias FROM {FACT} WHERE data_referencia_sk BETWEEN {INI_SK} AND {FIM_SK}").first()
 dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "linhas_no_intervalo": n["n"], "dias": n["dias"], "fks": fk_status}))
+'''
+
+# ====================================================================================== 35_fato_baixa
+NB_BAIXA = r'''# Databricks notebook source
+# MAGIC %md
+# MAGIC # pos_venda · 35 · Gold · fato das baixas (transacional)
+# MAGIC **Grão:** 1 linha por pendência paga (`PK = pendencia_id`), o primeiro evento BAIXA apto de cada pendência.
+# MAGIC Medidas aditivas no tempo (valor pago, multa e juros na baixa), com as mesmas chaves substitutas da fato snapshot:
+# MAGIC as atuais e as da versão de apólice e cliente vigente no dia da baixa (SCD2). É a fonte da entidade Pagamento da ontologia
+# MAGIC e do valor recuperado (`mv_recuperacao`). Antes, a ontologia lia os eventos da silver direto, sem dimensões conformadas.
+# MAGIC As chaves seguem as regras da fato snapshot: a faixa de atraso sai da função `pos_venda.regras.faixa_atraso` (a faixa
+# MAGIC malformada do evento não passa), e forma ou motivo fora do cadastro ficam como chave órfã, sem RELY na FK.
+# MAGIC Regrava a tabela inteira numa transação só (`INSERT OVERWRITE`): idempotente, e as constraints ficam.
+
+# COMMAND ----------
+
+import json
+
+CAT = "pos_venda"
+EV = f"{CAT}.silver.pendencia_evento"
+FACT = f"{CAT}.gold.fact_baixa"
+REGRAS = f"{CAT}.regras"   # a mesma faixa da fato snapshot (contrato: pos_venda/regras/features)
+
+spark.sql(f"""
+CREATE TABLE IF NOT EXISTS {FACT} (
+  pendencia_id STRING NOT NULL COMMENT 'Pendencia paga (uma linha por pendencia)',
+  numero_apolice STRING, numero_parcela INT,
+  data_baixa_sk INT NOT NULL COMMENT 'Dia da baixa (yyyyMMdd)', data_vencimento_sk INT,
+  cliente_sk BIGINT, cliente_versao_sk BIGINT, apolice_sk BIGINT, apolice_versao_sk BIGINT, produto_sk BIGINT, corretor_sk BIGINT,
+  ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, motivo_pendencia_sk BIGINT, faixa_atraso_sk BIGINT,
+  qtd_baixas INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros DECIMAL(14,2), valor_pago DECIMAL(14,2),
+  dias_atraso_na_baixa INT,
+  _carga_ts TIMESTAMP,
+  CONSTRAINT pk_fact_baixa PRIMARY KEY (pendencia_id) RELY
+)
+CLUSTER BY (data_baixa_sk)
+COMMENT 'Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.'
+""")
+
+def dsk(c):
+    return f"CAST(date_format({c}, 'yyyyMMdd') AS INT)"
+
+spark.sql(f"""
+INSERT OVERWRITE TABLE {FACT}
+WITH b AS (
+  SELECT * FROM {EV} WHERE tipo_evento = 'BAIXA'
+  QUALIFY row_number() OVER (PARTITION BY pendencia_id ORDER BY _silver_ts) = 1
+)
+SELECT
+  b.pendencia_id, b.numero_apolice, CAST(b.numero_parcela AS INT),
+  {dsk('b.data_baixa')}, {dsk('b.data_vencimento')},
+  xxhash64(b.cliente_id), cv.cliente_versao_sk, xxhash64(b.numero_apolice), av.apolice_versao_sk,
+  xxhash64(b.produto_codigo), xxhash64(coalesce(b.corretor_id, 'NAO_INFORMADO')), xxhash64(b.ponto_venda_codigo),
+  xxhash64(b.periodicidade_pagamento), xxhash64(b.forma_pagamento), xxhash64(b.motivo_pendencia),
+  xxhash64({REGRAS}.faixa_atraso(CAST(b.dias_atraso AS INT))),
+  1,
+  CAST(b.valor_parcela AS DECIMAL(14,2)), CAST(b.valor_multa AS DECIMAL(14,2)), CAST(b.valor_juros AS DECIMAL(14,2)),
+  CAST(b.valor_pago AS DECIMAL(14,2)), CAST(b.dias_atraso AS INT),
+  current_timestamp()
+FROM b
+LEFT JOIN {CAT}.gold.dim_apolice_versao av
+  ON av.numero_apolice = b.numero_apolice AND b.data_extracao >= av.vigente_de AND (av.vigente_ate IS NULL OR b.data_extracao < av.vigente_ate)
+LEFT JOIN {CAT}.gold.dim_cliente_versao cv
+  ON cv.cliente_sk = xxhash64(b.cliente_id) AND b.data_extracao >= cv.vigente_de AND (cv.vigente_ate IS NULL OR b.data_extracao < cv.vigente_ate)
+""")
+
+# chaves estrangeiras informativas, sem RELY, pela mesma razao da fato snapshot (forma de pagamento tem orfas de proposito)
+FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk"),
+       ("apolice_sk", "dim_apolice", "apolice_sk"), ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"),
+       ("produto_sk", "dim_produto", "produto_sk"), ("corretor_sk", "dim_corretor", "corretor_sk"),
+       ("ponto_venda_sk", "dim_ponto_venda", "ponto_venda_sk"), ("periodicidade_sk", "dim_periodicidade", "periodicidade_sk"),
+       ("forma_pagamento_sk", "dim_forma_pagamento", "forma_pagamento_sk"), ("motivo_pendencia_sk", "dim_motivo_pendencia", "motivo_pendencia_sk"),
+       ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_baixa_sk", "dim_data", "data_sk"),
+       ("data_vencimento_sk", "dim_data", "data_sk")]
+fk_status = {}
+for col, dim, dcol in FKS:
+    nome = f"fk_baixa_{col}"
+    try:
+        spark.sql(f"ALTER TABLE {FACT} ADD CONSTRAINT {nome} FOREIGN KEY ({col}) REFERENCES {CAT}.gold.{dim}({dcol})")
+        fk_status[nome] = "criada"
+    except Exception as e:
+        msg = str(e)
+        fk_status[nome] = "ja existia" if ("already exists" in msg or "ALREADY_EXISTS" in msg) else "ERRO: " + msg[:160]
+
+n = spark.sql(f"SELECT count(*) AS n, sum(valor_pago) AS pago, count_if(apolice_versao_sk IS NULL) AS sem_versao_apolice, "
+              f"count_if(cliente_versao_sk IS NULL) AS sem_versao_cliente FROM {FACT}").first()
+dbutils.notebook.exit(json.dumps({"baixas": n["n"], "valor_pago": str(n["pago"]), "sem_versao_apolice": n["sem_versao_apolice"],
+                                  "sem_versao_cliente": n["sem_versao_cliente"], "fks": fk_status}))
 '''
 
 # ====================================================================================== silver (pipeline Lakeflow)
@@ -1054,7 +1215,7 @@ pl_dir = ROOT / "src" / "pipeline" / "transformations"
 for d in (nb_dir, pl_dir):
     d.mkdir(parents=True, exist_ok=True)
 for name, txt in {"00_setup.py": NB_SETUP, "05_portao_regras.py": NB_PORTAO, "10_gerar_eventos.py": NB_GERAR, "20_gold_dims.py": NB_DIMS, "25_dq_metricas.py": NB_DQ,
-                  "30_fato_snapshot.py": NB_FATO, "40_ligar_dqx_studio.py": NB_STUDIO}.items():
+                  "30_fato_snapshot.py": NB_FATO, "35_fato_baixa.py": NB_BAIXA, "40_ligar_dqx_studio.py": NB_STUDIO}.items():
     (nb_dir / name).write_text(render(txt), encoding="utf-8")
 for name, txt in {"silver_bronze_avaliado.sql": SILVER_AVALIADO, "silver_pendencia_evento_quarentena.sql": SILVER_QUARENTENA,
                   "silver_pendencia_evento.sql": SILVER_EVENTO, "silver_pendencia_hist.sql": SILVER_HIST,

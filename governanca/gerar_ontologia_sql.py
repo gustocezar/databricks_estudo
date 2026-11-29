@@ -80,17 +80,24 @@ SQL.append(view("pendencia",
        CASE WHEN status_cobranca = 'PAGA' THEN datediff(data_baixa, data_vencimento) END AS dias_ate_baixa,
        valor_parcela, data_extracao AS data_ultimo_evento
 FROM {C}.silver.pendencia_atual"""))
-SQL.append(view("pagamento", "Entidade Pagamento (baixa): 1 linha por pendência paga, eventos BAIXA deduplicados. Base do valor recuperado.",
+SQL.append(view("pagamento", "Entidade Pagamento (baixa): 1 linha por pendência paga, da fato gold.fact_baixa com as dimensões conformadas. Base do valor recuperado.",
                 [("pendencia_id", None), ("numero_apolice", None), ("produto_codigo", None), ("produto_nome", None),
                  ("categoria_produto", None), ("canal_venda", None), ("forma_pagamento", None), ("motivo_pendencia", None),
                  ("data_vencimento", None), ("data_baixa", None), ("dias_atraso_na_baixa", "Dias de atraso no dia do pagamento."),
                  ("faixa_atraso_na_baixa", "Faixa de atraso no dia do pagamento."), ("valor_parcela", None), ("valor_multa", None),
                  ("valor_juros", None), ("valor_pago", None)],
-                f"""SELECT pendencia_id, numero_apolice, produto_codigo, produto_nome, categoria_produto, canal_venda, forma_pagamento,
-       motivo_pendencia, data_vencimento, data_baixa, dias_atraso, faixa_atraso, valor_parcela, valor_multa, valor_juros, valor_pago
-FROM {C}.silver.pendencia_evento
-WHERE tipo_evento = 'BAIXA'
-QUALIFY row_number() OVER (PARTITION BY pendencia_id ORDER BY _silver_ts) = 1"""))
+                # rótulos das dimensões conformadas, como na posicao_carteira: forma e motivo fora do cadastro viram NAO_CADASTRADA
+                # e NAO_CADASTRADO, e a faixa sai da função de regra (28/11: antes lia os eventos BAIXA da silver direto)
+                f"""SELECT b.pendencia_id, b.numero_apolice, p.produto_codigo, p.produto_nome, p.categoria_produto, pv.canal_venda,
+       coalesce(fp.forma_pagamento, 'NAO_CADASTRADA') AS forma_pagamento, coalesce(m.motivo_pendencia, 'NAO_CADASTRADO') AS motivo_pendencia,
+       to_date(CAST(b.data_vencimento_sk AS STRING), 'yyyyMMdd') AS data_vencimento, to_date(CAST(b.data_baixa_sk AS STRING), 'yyyyMMdd') AS data_baixa,
+       b.dias_atraso_na_baixa, fa.faixa_atraso, b.valor_parcela, b.valor_multa, b.valor_juros, b.valor_pago
+FROM {C}.gold.fact_baixa b
+LEFT JOIN {C}.gold.dim_produto p ON p.produto_sk = b.produto_sk
+LEFT JOIN {C}.gold.dim_ponto_venda pv ON pv.ponto_venda_sk = b.ponto_venda_sk
+LEFT JOIN {C}.gold.dim_forma_pagamento fp ON fp.forma_pagamento_sk = b.forma_pagamento_sk
+LEFT JOIN {C}.gold.dim_motivo_pendencia m ON m.motivo_pendencia_sk = b.motivo_pendencia_sk
+LEFT JOIN {C}.gold.dim_faixa_atraso fa ON fa.faixa_atraso_sk = b.faixa_atraso_sk"""))
 SQL.append(view("evento_cobranca", "Entidade Evento de cobrança (NOVA, ATUALIZACAO, BAIXA) apto, deduplicado por pendência, dia e tipo.",
                 [(c, None) for c in ["pendencia_id", "data_extracao", "tipo_evento", "status_cobranca", "dias_atraso", "faixa_atraso",
                                       "valor_total_pendente", "canal_ultimo_contato", "tentativas_cobranca"]],
@@ -108,17 +115,20 @@ SQL.append(view("posicao_carteira",
                  ("canal_venda", None), ("ponto_venda_regional", None), ("ponto_venda_uf", None),
                  ("forma_pagamento", "Forma de pagamento (NAO_CADASTRADA quando a forma não existe no catálogo)."),
                  ("grupo_forma_pagamento", None), ("motivo_pendencia", None), ("grupo_motivo", None), ("periodicidade_pagamento", None),
-                 ("status_apolice", None), ("canal_ultimo_contato", None), ("dias_atraso", DC.descricao("gold.fact_pagamento_pendente_snapshot", "dias_atraso")),
+                 ("status_apolice", "Status atual da apólice (dim_apolice, SCD1)."), ("canal_ultimo_contato", None), ("dias_atraso", DC.descricao("gold.fact_pagamento_pendente_snapshot", "dias_atraso")),
                  ("tentativas_cobranca", None), ("valor_parcela", None), ("valor_multa", None), ("valor_juros", None),
-                 ("valor_total_pendente", None)],
+                 ("valor_total_pendente", None),
+                 ("status_apolice_no_dia", "Status da apólice no dia da foto (versão vigente da dim_apolice_versao, SCD2).")],
                 f"""SELECT to_date(CAST(f.data_referencia_sk AS STRING), 'yyyyMMdd') AS data_referencia, f.data_referencia_sk,
        f.data_referencia_sk = (SELECT max(data_referencia_sk) FROM {C}.gold.fact_pagamento_pendente_snapshot) AS foto_mais_recente,
        coalesce(d.ultimo_dia_mes, false) AS fim_de_mes,
        f.pendencia_id, f.cliente_sk, f.apolice_sk, s.status_cobranca, s.fase_cobranca, fa.faixa_atraso, fa.ordem_faixa,
        p.produto_nome, p.categoria_produto, pv.canal_venda, pv.ponto_venda_regional, pv.ponto_venda_uf,
        coalesce(fp.forma_pagamento, 'NAO_CADASTRADA') AS forma_pagamento, coalesce(fp.grupo_forma_pagamento, 'NAO_CADASTRADA') AS grupo_forma_pagamento,
-       m.motivo_pendencia, m.grupo_motivo, pe.periodicidade_pagamento, a.status_apolice, f.canal_ultimo_contato,
-       f.dias_atraso, f.tentativas_cobranca, f.valor_parcela, f.valor_multa, f.valor_juros, f.valor_total_pendente
+       coalesce(m.motivo_pendencia, 'NAO_CADASTRADO') AS motivo_pendencia, coalesce(m.grupo_motivo, 'NAO_CADASTRADO') AS grupo_motivo,
+       pe.periodicidade_pagamento, a.status_apolice, f.canal_ultimo_contato,
+       f.dias_atraso, f.tentativas_cobranca, f.valor_parcela, f.valor_multa, f.valor_juros, f.valor_total_pendente,
+       av.status_apolice AS status_apolice_no_dia
 FROM {C}.gold.fact_pagamento_pendente_snapshot f
 LEFT JOIN {C}.gold.dim_data d ON d.data_sk = f.data_referencia_sk
 LEFT JOIN {C}.gold.dim_status_cobranca s ON s.status_cobranca_sk = f.status_cobranca_sk
@@ -128,7 +138,8 @@ LEFT JOIN {C}.gold.dim_ponto_venda pv ON pv.ponto_venda_sk = f.ponto_venda_sk
 LEFT JOIN {C}.gold.dim_forma_pagamento fp ON fp.forma_pagamento_sk = f.forma_pagamento_sk
 LEFT JOIN {C}.gold.dim_motivo_pendencia m ON m.motivo_pendencia_sk = f.motivo_pendencia_sk
 LEFT JOIN {C}.gold.dim_periodicidade pe ON pe.periodicidade_sk = f.periodicidade_sk
-LEFT JOIN {C}.gold.dim_apolice a ON a.apolice_sk = f.apolice_sk"""))
+LEFT JOIN {C}.gold.dim_apolice a ON a.apolice_sk = f.apolice_sk
+LEFT JOIN {C}.gold.dim_apolice_versao av ON av.apolice_versao_sk = f.apolice_versao_sk"""))
 
 # ------------------------------------------------------------------------------------------------ entidades, relações, glossário
 ENTIDADES = [
@@ -140,7 +151,7 @@ ENTIDADES = [
     ("Ponto de venda", "ponto_venda", "ponto_venda_sk", "Ponto e canal de venda.", "gold.dim_ponto_venda"),
     ("Pendência", "pendencia", "pendencia_id", "Parcela não paga no vencimento (estado atual).", "silver.pendencia_atual"),
     ("Evento de cobrança", "evento_cobranca", "pendencia_id, data_extracao, tipo_evento", "NOVA, ATUALIZACAO ou BAIXA.", "silver.pendencia_evento"),
-    ("Pagamento", "pagamento", "pendencia_id", "Baixa da pendência.", "silver.pendencia_evento (BAIXA)"),
+    ("Pagamento", "pagamento", "pendencia_id", "Baixa da pendência.", "gold.fact_baixa"),
     ("Posição da carteira", "posicao_carteira", "data_referencia_sk, pendencia_id", "Foto diária das pendências em aberto.",
      "gold.fact_pagamento_pendente_snapshot"),
 ]
@@ -339,6 +350,11 @@ dimensions:
     expr: periodicidade_pagamento
   - name: Status da apólice
     expr: status_apolice
+    comment: "Status atual da apólice (o de hoje, mesmo nas fotos antigas). Para o status de cada dia, use Status da apólice no dia."
+  - name: Status da apólice no dia
+    expr: "COALESCE(status_apolice_no_dia, 'Status não informado')"
+    comment: "Status que a apólice tinha no dia da foto (versão SCD2 da dim_apolice_versao). Status não informado = pendência sem número de apólice ou evento com status nulo (incidentes de propósito)."
+    synonyms: [status histórico da apólice, status da apólice na data]
   - name: Canal do último contato
     expr: canal_ultimo_contato
 measures:

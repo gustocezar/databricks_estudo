@@ -132,13 +132,18 @@ CREATE OR REPLACE VIEW pos_venda.ontologia.pagamento (
   valor_juros COMMENT 'Juros por atraso em R$: 1% ao mês pro rata dia sobre a parcela.',
   valor_pago COMMENT 'Valor pago na baixa em R$ (valor total pendente no dia do pagamento; só em eventos BAIXA).'
 )
-COMMENT 'Entidade Pagamento (baixa): 1 linha por pendência paga, eventos BAIXA deduplicados. Base do valor recuperado.'
+COMMENT 'Entidade Pagamento (baixa): 1 linha por pendência paga, da fato gold.fact_baixa com as dimensões conformadas. Base do valor recuperado.'
 AS
-SELECT pendencia_id, numero_apolice, produto_codigo, produto_nome, categoria_produto, canal_venda, forma_pagamento,
-       motivo_pendencia, data_vencimento, data_baixa, dias_atraso, faixa_atraso, valor_parcela, valor_multa, valor_juros, valor_pago
-FROM pos_venda.silver.pendencia_evento
-WHERE tipo_evento = 'BAIXA'
-QUALIFY row_number() OVER (PARTITION BY pendencia_id ORDER BY _silver_ts) = 1;
+SELECT b.pendencia_id, b.numero_apolice, p.produto_codigo, p.produto_nome, p.categoria_produto, pv.canal_venda,
+       coalesce(fp.forma_pagamento, 'NAO_CADASTRADA') AS forma_pagamento, coalesce(m.motivo_pendencia, 'NAO_CADASTRADO') AS motivo_pendencia,
+       to_date(CAST(b.data_vencimento_sk AS STRING), 'yyyyMMdd') AS data_vencimento, to_date(CAST(b.data_baixa_sk AS STRING), 'yyyyMMdd') AS data_baixa,
+       b.dias_atraso_na_baixa, fa.faixa_atraso, b.valor_parcela, b.valor_multa, b.valor_juros, b.valor_pago
+FROM pos_venda.gold.fact_baixa b
+LEFT JOIN pos_venda.gold.dim_produto p ON p.produto_sk = b.produto_sk
+LEFT JOIN pos_venda.gold.dim_ponto_venda pv ON pv.ponto_venda_sk = b.ponto_venda_sk
+LEFT JOIN pos_venda.gold.dim_forma_pagamento fp ON fp.forma_pagamento_sk = b.forma_pagamento_sk
+LEFT JOIN pos_venda.gold.dim_motivo_pendencia m ON m.motivo_pendencia_sk = b.motivo_pendencia_sk
+LEFT JOIN pos_venda.gold.dim_faixa_atraso fa ON fa.faixa_atraso_sk = b.faixa_atraso_sk;
 
 CREATE OR REPLACE VIEW pos_venda.ontologia.evento_cobranca (
   pendencia_id COMMENT 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
@@ -180,14 +185,15 @@ CREATE OR REPLACE VIEW pos_venda.ontologia.posicao_carteira (
   motivo_pendencia COMMENT 'Motivo do não pagamento (depende da forma de pagamento). Ver dim_motivo_pendencia.',
   grupo_motivo COMMENT 'Grupo do motivo: FINANCEIRO, CADASTRAL, AUTORIZACAO ou OPERACIONAL.',
   periodicidade_pagamento COMMENT 'Periodicidade do prêmio: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL.',
-  status_apolice COMMENT 'Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.',
+  status_apolice COMMENT 'Status atual da apólice (dim_apolice, SCD1).',
   canal_ultimo_contato COMMENT 'Canal do último contato de cobrança: SMS, EMAIL, WHATSAPP, TELEFONE, CARTA ou NENHUM.',
   dias_atraso COMMENT 'Dias de atraso no dia da foto: data de referência - data de vencimento (recalculado a cada dia).',
   tentativas_cobranca COMMENT 'Tentativas de cobrança feitas (1 a 10): 1 + 1 a cada 10 dias de atraso + 1 se saiu de PENDENTE.',
   valor_parcela COMMENT 'Valor da parcela do prêmio em R$ (prêmio periódico).',
   valor_multa COMMENT 'Multa por atraso em R$: 2% da parcela.',
   valor_juros COMMENT 'Juros por atraso em R$: 1% ao mês pro rata dia sobre a parcela.',
-  valor_total_pendente COMMENT 'Valor atualizado em R$: parcela + multa + juros. Na fato, recalculado no dia da foto.'
+  valor_total_pendente COMMENT 'Valor atualizado em R$: parcela + multa + juros. Na fato, recalculado no dia da foto.',
+  status_apolice_no_dia COMMENT 'Status da apólice no dia da foto (versão vigente da dim_apolice_versao, SCD2).'
 )
 COMMENT 'Posição diária da carteira em aberto (fato snapshot com rótulos legíveis). SALDO É SEMIADITIVO: some só dentro de um mesmo dia.'
 AS
@@ -197,8 +203,10 @@ SELECT to_date(CAST(f.data_referencia_sk AS STRING), 'yyyyMMdd') AS data_referen
        f.pendencia_id, f.cliente_sk, f.apolice_sk, s.status_cobranca, s.fase_cobranca, fa.faixa_atraso, fa.ordem_faixa,
        p.produto_nome, p.categoria_produto, pv.canal_venda, pv.ponto_venda_regional, pv.ponto_venda_uf,
        coalesce(fp.forma_pagamento, 'NAO_CADASTRADA') AS forma_pagamento, coalesce(fp.grupo_forma_pagamento, 'NAO_CADASTRADA') AS grupo_forma_pagamento,
-       m.motivo_pendencia, m.grupo_motivo, pe.periodicidade_pagamento, a.status_apolice, f.canal_ultimo_contato,
-       f.dias_atraso, f.tentativas_cobranca, f.valor_parcela, f.valor_multa, f.valor_juros, f.valor_total_pendente
+       coalesce(m.motivo_pendencia, 'NAO_CADASTRADO') AS motivo_pendencia, coalesce(m.grupo_motivo, 'NAO_CADASTRADO') AS grupo_motivo,
+       pe.periodicidade_pagamento, a.status_apolice, f.canal_ultimo_contato,
+       f.dias_atraso, f.tentativas_cobranca, f.valor_parcela, f.valor_multa, f.valor_juros, f.valor_total_pendente,
+       av.status_apolice AS status_apolice_no_dia
 FROM pos_venda.gold.fact_pagamento_pendente_snapshot f
 LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_referencia_sk
 LEFT JOIN pos_venda.gold.dim_status_cobranca s ON s.status_cobranca_sk = f.status_cobranca_sk
@@ -208,11 +216,12 @@ LEFT JOIN pos_venda.gold.dim_ponto_venda pv ON pv.ponto_venda_sk = f.ponto_venda
 LEFT JOIN pos_venda.gold.dim_forma_pagamento fp ON fp.forma_pagamento_sk = f.forma_pagamento_sk
 LEFT JOIN pos_venda.gold.dim_motivo_pendencia m ON m.motivo_pendencia_sk = f.motivo_pendencia_sk
 LEFT JOIN pos_venda.gold.dim_periodicidade pe ON pe.periodicidade_sk = f.periodicidade_sk
-LEFT JOIN pos_venda.gold.dim_apolice a ON a.apolice_sk = f.apolice_sk;
+LEFT JOIN pos_venda.gold.dim_apolice a ON a.apolice_sk = f.apolice_sk
+LEFT JOIN pos_venda.gold.dim_apolice_versao av ON av.apolice_versao_sk = f.apolice_versao_sk;
 
 CREATE OR REPLACE TABLE pos_venda.ontologia.entidades (entidade STRING COMMENT 'Nome da entidade de negócio', objeto STRING COMMENT 'View da entidade em pos_venda.ontologia', chave STRING COMMENT 'Chave da entidade', descricao STRING COMMENT 'Definição curta', origem STRING COMMENT 'Tabela de origem') COMMENT 'Catálogo das entidades da ontologia do Pós-venda.';
 
-INSERT INTO pos_venda.ontologia.entidades VALUES ('Cliente', 'pos_venda.ontologia.cliente', 'cliente_sk', 'Segurado pagador (sem identificadores pessoais).', 'pos_venda.gold.dim_cliente'), ('Apólice', 'pos_venda.ontologia.apolice', 'apolice_sk', 'Contrato de seguro de vida.', 'pos_venda.gold.dim_apolice'), ('Produto', 'pos_venda.ontologia.produto', 'produto_sk', 'Produto de seguro de vida.', 'pos_venda.gold.dim_produto'), ('Cobertura', 'pos_venda.ontologia.apolice_cobertura', 'apolice_sk, cobertura_sk', 'Coberturas de cada apólice.', 'pos_venda.gold.bridge_apolice_cobertura'), ('Corretor', 'pos_venda.ontologia.corretor', 'corretor_sk', 'Corretor que vendeu a apólice.', 'pos_venda.gold.dim_corretor'), ('Ponto de venda', 'pos_venda.ontologia.ponto_venda', 'ponto_venda_sk', 'Ponto e canal de venda.', 'pos_venda.gold.dim_ponto_venda'), ('Pendência', 'pos_venda.ontologia.pendencia', 'pendencia_id', 'Parcela não paga no vencimento (estado atual).', 'pos_venda.silver.pendencia_atual'), ('Evento de cobrança', 'pos_venda.ontologia.evento_cobranca', 'pendencia_id, data_extracao, tipo_evento', 'NOVA, ATUALIZACAO ou BAIXA.', 'pos_venda.silver.pendencia_evento'), ('Pagamento', 'pos_venda.ontologia.pagamento', 'pendencia_id', 'Baixa da pendência.', 'pos_venda.silver.pendencia_evento (BAIXA)'), ('Posição da carteira', 'pos_venda.ontologia.posicao_carteira', 'data_referencia_sk, pendencia_id', 'Foto diária das pendências em aberto.', 'pos_venda.gold.fact_pagamento_pendente_snapshot');
+INSERT INTO pos_venda.ontologia.entidades VALUES ('Cliente', 'pos_venda.ontologia.cliente', 'cliente_sk', 'Segurado pagador (sem identificadores pessoais).', 'pos_venda.gold.dim_cliente'), ('Apólice', 'pos_venda.ontologia.apolice', 'apolice_sk', 'Contrato de seguro de vida.', 'pos_venda.gold.dim_apolice'), ('Produto', 'pos_venda.ontologia.produto', 'produto_sk', 'Produto de seguro de vida.', 'pos_venda.gold.dim_produto'), ('Cobertura', 'pos_venda.ontologia.apolice_cobertura', 'apolice_sk, cobertura_sk', 'Coberturas de cada apólice.', 'pos_venda.gold.bridge_apolice_cobertura'), ('Corretor', 'pos_venda.ontologia.corretor', 'corretor_sk', 'Corretor que vendeu a apólice.', 'pos_venda.gold.dim_corretor'), ('Ponto de venda', 'pos_venda.ontologia.ponto_venda', 'ponto_venda_sk', 'Ponto e canal de venda.', 'pos_venda.gold.dim_ponto_venda'), ('Pendência', 'pos_venda.ontologia.pendencia', 'pendencia_id', 'Parcela não paga no vencimento (estado atual).', 'pos_venda.silver.pendencia_atual'), ('Evento de cobrança', 'pos_venda.ontologia.evento_cobranca', 'pendencia_id, data_extracao, tipo_evento', 'NOVA, ATUALIZACAO ou BAIXA.', 'pos_venda.silver.pendencia_evento'), ('Pagamento', 'pos_venda.ontologia.pagamento', 'pendencia_id', 'Baixa da pendência.', 'pos_venda.gold.fact_baixa'), ('Posição da carteira', 'pos_venda.ontologia.posicao_carteira', 'data_referencia_sk, pendencia_id', 'Foto diária das pendências em aberto.', 'pos_venda.gold.fact_pagamento_pendente_snapshot');
 
 CREATE OR REPLACE TABLE pos_venda.ontologia.relacoes (sujeito STRING COMMENT 'Entidade de origem', predicado STRING COMMENT 'Relação', objeto STRING COMMENT 'Entidade de destino', cardinalidade STRING COMMENT 'Cardinalidade', chave STRING COMMENT 'Chave da ligação', descricao STRING COMMENT 'Explicação') COMMENT 'Relações entre as entidades do Pós-venda (triplas sujeito-predicado-objeto).';
 
@@ -294,8 +303,12 @@ dimensions:
     comment: "Periodicidade de pagamento da apólice: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL."
     expr: periodicidade_pagamento
   - name: Status da apólice
-    comment: "Situação da apólice no dia: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA."
     expr: status_apolice
+    comment: "Status atual da apólice (o de hoje, mesmo nas fotos antigas). Para o status de cada dia, use Status da apólice no dia."
+  - name: Status da apólice no dia
+    expr: "COALESCE(status_apolice_no_dia, 'Status não informado')"
+    comment: "Status que a apólice tinha no dia da foto (versão SCD2 da dim_apolice_versao). Status não informado = pendência sem número de apólice ou evento com status nulo (incidentes de propósito)."
+    synonyms: [status histórico da apólice, status da apólice na data]
   - name: Canal do último contato
     comment: "Último canal usado na cobrança: CARTA, EMAIL, SMS, TELEFONE, WHATSAPP ou NENHUM."
     expr: canal_ultimo_contato

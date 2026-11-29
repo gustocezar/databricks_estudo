@@ -599,8 +599,9 @@ wiki("gold.fact_pagamento_pendente_snapshot", "cobranca",
      "Fato histórica (snapshot diário) das pendências em aberto: grão pendência × dia, PK (data_referencia_sk, pendencia_id).",
      "Saldo em aberto, quantidade e aging da carteira em qualquer data, e a evolução diária.",
      "1 linha por pendência em aberto por dia de referência (data_referencia_sk = yyyyMMdd).",
-     "Diária, notebook 30_fato_snapshot (DELETE + INSERT por intervalo, idempotente).",
-     "35 regras no DQX Studio (chaves, 12 FKs, valores). Formas de pagamento novas viram FK órfã.",
+     "Diária, notebook 30_fato_snapshot (INSERT INTO ... REPLACE WHERE por intervalo, numa transação só, idempotente).",
+     "35 regras no DQX Studio (chaves, 12 FKs, valores). Formas de pagamento novas viram FK órfã. Desde 28/11, cada linha "
+     "também tem a versão da apólice e do cliente vigente no dia (apolice_versao_sk, cliente_versao_sk; SCD2).",
      "Saldo de um dia; evolução do saldo; aging; ranking por produto, canal, corretor e motivo.",
      "Somar valores entre dias (semiaditivo); procurar baixas aqui; INNER JOIN com dim_forma_pagamento sem checar órfãs.",
      "SELECT data_referencia_sk, sum(valor_total_pendente) saldo FROM pos_venda.gold.fact_pagamento_pendente_snapshot GROUP BY 1 ORDER BY 1",
@@ -641,6 +642,34 @@ for dim, sub, desc, ent, pages in [
          "Expor colunas classificadas como dado pessoal." if dim == "dim_cliente" else "Somar atributos numéricos da dimensão por linha da fato.",
          f"SELECT * FROM pos_venda.gold.{dim} LIMIT 10", pages,
          "ponte" if dim.startswith("bridge") else "dimensao", ent)
+# fato transacional das baixas e dimensões versionadas (SCD2, Kimball tipo 7), 28/11/2026
+wiki("gold.fact_baixa", "cobranca",
+     "Fato transacional das baixas: 1 linha por pendência paga, PK pendencia_id, com as mesmas chaves da fato snapshot.",
+     "Valor recuperado, multa e juros pagos e prazo de recuperação, por dia da baixa e por qualquer dimensão conformada.",
+     "1 linha por pendência paga (o primeiro evento BAIXA apto); data_baixa_sk = yyyyMMdd.",
+     "Diária, notebook 35_fato_baixa (INSERT OVERWRITE da tabela inteira, numa transação só, idempotente).",
+     "Total igual aos eventos BAIXA da silver (conferido em 28/11: 384.241 baixas, R$ 47.321.709,37). Faixa de atraso pela "
+     "função de regra; forma e motivo fora do cadastro ficam como FK órfã.",
+     "Somar valor pago entre dias (é aditivo no tempo); recuperação por produto, canal, forma, faixa e status da apólice na baixa.",
+     "Ler saldo em aberto aqui (está na fato snapshot); contar pendências que não foram pagas.",
+     "SELECT data_baixa_sk, sum(valor_pago) recuperado FROM pos_venda.gold.fact_baixa GROUP BY 1 ORDER BY 1",
+     ["Baixa (pagamento da pendência)", "Valor recuperado e taxa de recuperação"], "fato", "pagamento")
+for dim, chave, desc, ent, pages, extra in [
+    ("dim_apolice_versao", "numero_apolice",
+     "Dimensão apólice versionada (SCD2): uma linha por versão de status, vigência, capital, prêmio, coberturas e endossos.",
+     "apolice", ["Apólice de seguro de vida"], "Contar apólices sem filtrar versao_atual (conta versões, não apólices)."),
+    ("dim_cliente_versao", "cliente_sk",
+     "Dimensão cliente versionada (SCD2), só o perfil que muda no tempo (faixa etária, renda, profissão, cidade...) e sem identificador pessoal.",
+     "cliente", ["Cliente (segurado pagador)"], "Contar clientes sem filtrar versao_atual; usar atributos de perfil para decidir cobrança."),
+]:
+    wiki(f"gold.{dim}", "carteira", desc,
+         "Analisar a fato pelo atributo que valia no dia (status da apólice na foto ou na baixa), não só pelo de hoje.",
+         f"1 linha por versão; chave {dim.replace('dim_', '')}_sk = xxhash64({chave}, vigente_de); vigência [vigente_de, vigente_ate).",
+         "Diária, notebook 20_gold_dims: refeita dos eventos da silver (uma versão nasce no dia em que algum atributo muda).",
+         "A versão atual (versao_atual) bate com a dimensão atual em todos os atributos (conferido em 28/11). Chave natural nula "
+         "(incidente) não tem versão.",
+         "Ligar pela chave da versão gravada na fato (apolice_versao_sk, cliente_versao_sk); ver a história de uma chave.",
+         extra, f"SELECT versao, count(*) FROM pos_venda.gold.{dim} GROUP BY 1 ORDER BY 1", pages, "dimensao", ent)
 for t, desc, prop, grao, ex in [
     ("gold.dq_qualidade_diaria", "Qualidade diária do fluxo bronze > silver: recebidos, aptos, barrados e métricas de aviso.",
      "Acompanhar a saúde dos dados que chegam por dia.", "1 linha por dia de extração.",
@@ -743,6 +772,8 @@ CERTIFICADAS = [f"{CAT}.gold.{t}" for t in [
     "fact_pagamento_pendente_snapshot", "dim_cliente", "dim_apolice", "dim_produto", "dim_cobertura", "bridge_apolice_cobertura",
     "dim_corretor", "dim_ponto_venda", "dim_periodicidade", "dim_forma_pagamento", "dim_status_cobranca", "dim_motivo_pendencia",
     "dim_faixa_atraso", "dim_data",
+    # fato das baixas e dimensões versionadas (SCD2), certificadas em 28/11 depois da paridade com a silver e as dimensões atuais
+    "fact_baixa", "dim_apolice_versao", "dim_cliente_versao",
     # métricas de qualidade, certificadas em 26/11 depois da conferência: recebidos = bronze, aptos = silver,
     # barrados = quarentena (6.712) e órfãs = fato na mesma janela (8.479) (EST02)
     "dq_qualidade_diaria", "dq_barrados_por_motivo_dia", "dq_fato_orfas_diarias"]] + [f"{CAT}.silver.pendencia_atual", f"{CAT}.silver.pendencia_hist", f"{CAT}.silver.pendencia_evento"] + \

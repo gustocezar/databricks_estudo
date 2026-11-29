@@ -90,13 +90,20 @@ Cada módulo: **quando usar**, **passos**, **modelo no pos_venda** (para copiar)
 
 - **Quando usar:** perfis A, B, C, D.
 - **Passos:** dimensões com chave `xxhash64(chave de negócio)`; membro `NAO_INFORMADO`; fato no grão do perfil (snapshot diária
-  ou transacional); PK e FK declaradas, a PK com `RELY` depois de provar unicidade e ausência de nulos (FK sem `RELY` quando
-  houver órfãs de propósito); `dim_data` com papéis.
-- **Modelo:** notebooks `20_gold_dims` e `30_fato_snapshot`; `governanca/aplicar_rely.py` para tabelas que já existem.
+  para posição, transacional para fluxo, as duas quando o negócio pergunta pelas duas); as fatos com as mesmas dimensões e as
+  chaves calculadas pela mesma regra; atributo que muda no tempo com tipo 7 (a dimensão atual e a versionada, as duas
+  chaves na fato, P05); PK e FK declaradas, a PK com `RELY` depois de provar unicidade e ausência de nulos (FK sem `RELY`
+  quando houver órfãs de propósito); `dim_data` com papéis.
+- **Modelo:** notebooks `20_gold_dims` (com `dim_apolice_versao` e `dim_cliente_versao`), `30_fato_snapshot` e
+  `35_fato_baixa`; `governanca/aplicar_rely.py` para tabelas que já existem.
 - **Critério de saída:** nenhuma FK órfã fora dos incidentes conhecidos (`gold.dq_fato_orfas_diarias`);
-  `aplicar_rely.py conferir` = 14 PK com `RELY` e 15 FK sem; o plano de uma consulta que não usa a dimensão não lê a dimensão.
+  `aplicar_rely.py conferir` = 17 PK com `RELY` e as FKs das duas fatos sem (17 e 13); o plano de uma consulta que não
+  usa a dimensão não lê a dimensão; a versão atual bate com a dimensão atual em todos os atributos; a fato transacional
+  soma o mesmo que os eventos de origem.
 - **Armadilhas:** chave substituta sequencial quebra a fato histórica quando a dimensão é reescrita; não existe `ALTER
-  CONSTRAINT ... RELY`: a PK é removida e declarada de novo, e o `CASCADE` apaga as FKs que apontam para ela (L72).
+  CONSTRAINT ... RELY`: a PK é removida e declarada de novo, e o `CASCADE` apaga as FKs que apontam para ela (L72); uma
+  entidade que lê o evento direto, sem as dimensões, mostra rótulos diferentes dos da outra fato (L111); coluna nova numa
+  fato gravada por posição vai no fim (L112).
 
 ### M5 · Qualidade: métricas, DQX e janelas
 

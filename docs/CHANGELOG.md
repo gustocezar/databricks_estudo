@@ -17,6 +17,75 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/11/2026
 
+### Fato das baixas e SCD2 (tipo 7) em apólice e cliente
+- **O que mudou:**
+  - **Gold, versões (SCD2):** `dim_apolice_versao` (161.503 versões de 160.743 apólices, até 3 por apólice) e
+    `dim_cliente_versao` (112.841 versões de 107.877 clientes, até 4), no notebook `20_gold_dims`. A versão nasce dos
+    eventos da silver: um retrato por chave e dia (o menor `pendencia_id`, o mesmo critério das dimensões atuais), e uma
+    versão nova quando algum atributo muda. Vigência `[vigente_de, vigente_ate)`, `versao` e `versao_atual`. A do cliente
+    guarda só o perfil (faixa etária, sexo, estado civil, profissão, renda, fumante, cidade, UF), sem identificador pessoal.
+  - **Gold, tipo 7:** `dim_apolice` e `dim_cliente` continuam com o estado atual. A fato snapshot ganhou, no fim,
+    `apolice_versao_sk` e `cliente_versao_sk`, a versão vigente no dia da foto (L112), com 2 FKs sem RELY.
+  - **Gold, fato nova:** `fact_baixa`, 1 linha por pendência paga (PK `pendencia_id` RELY, agrupada por `data_baixa_sk`),
+    com as mesmas chaves da snapshot, atuais e das versões no dia da baixa, e 13 FKs sem RELY. Notebook `35_fato_baixa`,
+    que regrava a tabela inteira numa transação (`INSERT OVERWRITE`). A faixa sai de `regras.faixa_atraso`, como na
+    snapshot.
+  - **Job:** tarefa `gold_fato_baixa` depois de `gold_dimensoes`, em paralelo com a fato snapshot; `dq_metricas` espera as
+    duas. São 8 tarefas.
+  - **Ontologia:**
+    - `pagamento` passou a ler a `fact_baixa` com as dimensões conformadas (antes lia os eventos BAIXA da silver, L111);
+    - `posicao_carteira` ganhou `status_apolice_no_dia` (da versão), e motivo fora do cadastro passou a
+      `NAO_CADASTRADO`;
+    - `mv_carteira_em_aberto` ganhou a dimensão "Status da apólice no dia";
+    - a entidade Pagamento aponta para `gold.fact_baixa`.
+  - **Governança:** descrições das colunas novas; Wiki e certificação das 3 tabelas (20 certificadas no star schema e na
+    silver); `aplicar_rely.py` com 17 PKs e as FKs das duas fatos; 3 relações lógicas no modelo de dados; a tarefa
+    nova na matriz da sustentação.
+- **Por quê:** pedido do dono, depois da análise "tabelão → fatos e dimensões". O valor recuperado é um fluxo, aditivo
+  no tempo, e não tinha fato própria. A dimensão só guardava o estado de hoje, então uma foto antiga mostrava o status
+  atual da apólice, e não o daquele dia.
+- **Onde:**
+  - código: `carga_diaria/gerar_carga.py` (notebooks 20, 30 e o novo 35), `carga_diaria/resources/carga_diaria.job.yml`,
+    `governanca/gerar_ontologia_sql.py`, `ontologia.py`, `descricoes_colunas.py`, `aplicar_rely.py`, `modelo_dados.py`,
+    `sustentacao/gerar_sustentacao.py`;
+  - workspace: `pos_venda.gold.dim_apolice_versao`, `dim_cliente_versao`, `fact_baixa`, as 2 colunas e 2 FKs da fato
+    snapshot, `pos_venda.ontologia.pagamento`, `posicao_carteira`, `mv_carteira_em_aberto`, `entidades`,
+    `pos_venda.sustentacao.matriz_tarefas` e o job `pos_venda_carga_diaria` (deploy no `dev`, agenda ligada como antes).
+- **Conferência:**
+  - **Antes de criar, só leitura:** a versão atual bate com a dimensão atual em todos os atributos (0 diferença em
+    apólice e em cliente); toda foto e toda baixa sem versão tem a chave natural nula (427 de 427 fotos e 28 de 28
+    baixas na apólice; 376 e 23 no cliente).
+  - **Execução avulsa das tarefas 20 e 35 (SUCCESS):** os mesmos números do teste; as dimensões atuais com as contagens
+    de antes (160.724 apólices e 107.848 clientes); 13 de 13 FKs criadas.
+  - **Fotos antigas:** um `MERGE` pela PK gravou as chaves das versões nas 34.026.469 fotos. A assinatura das 28 colunas
+    antigas (`sum(hash(...))`) e o saldo (R$ 4.271.076.333,53) são iguais antes e depois.
+  - **Baixas:** 384.241 e R$ 47.321.709,37, iguais aos eventos BAIXA da silver e à `ontologia.pagamento` de antes.
+  - **Entidade Pagamento, de antes e de agora:** as mesmas 384.241 linhas e os mesmos valores. Mudou o rótulo de 535
+    linhas, todas de incidentes de propósito (L111).
+  - **Metric views:**
+    - recuperação por mês (valor, baixas, multa e juros, acumulado no ano) idêntica nos 9 meses;
+    - por forma, as 3 formas fora do cadastro viraram `NAO_CADASTRADA` (267 baixas, R$ 31.258,48), como painéis e Power
+      BI já mostravam;
+    - por produto e mês, 8 de 74 células mudaram de produto, com a soma do mês igual;
+    - carteira por mês e por status atual idênticas; por motivo, o nulo virou `NAO_CADASTRADO`, com o mesmo saldo;
+    - a dimensão nova soma o saldo de fechamento (R$ 33.213.719,68) e, na história toda, 10.497 fotos têm o status do
+      dia diferente do atual;
+    - "Status não informado" junta a chave nula e o incidente I30 (status nulo em 59 eventos).
+  - **Views de qualidade da fato:** `dq.v_fato_snapshot_7d` e `v_fato_snapshot_janela` respondem (1.829.247 linhas cada).
+  - **Chaves:** `aplicar_rely.py verificar` 17/17 únicas e sem nulo; `conferir` 17/17 PK com RELY, 17/17 e 13/13 FKs
+    sem RELY.
+  - **Governança:**
+    - `aplicar_descricoes` gravou 41 colunas, 0 falha;
+    - `aplicar_semantica` devolveu tags, certificação e Wikis (160/160), inclusive as da metric view recriada;
+    - `garantir_view` devolveu tags e Wiki de `pagamento` e `posicao_carteira`.
+  - **Modelo de dados:** 160 entidades, 126 relacionamentos e 130 chaves publicadas (120 testadas por dia). Na
+    primeira rodada, o `conferir` falhou só na linhagem das 3 tabelas novas: `system.access.table_lineage` chega com
+    atraso, e a API de linhagem já mostrava a origem certa. Em 29/11, depois da carga das 05:00 (8 tarefas, SUCCESS),
+    a tabela de sistema trouxe a origem das 3: `silver.pendencia_evento` nas duas versões e 3 origens na `fact_baixa`.
+    `modelo_dados.py gerar` e `conferir` rodaram de novo: 19 checagens ok, 0 falha, e as 130 chaves únicas nos dados.
+- **Docs atualizadas:** framework (P05, com 4 fontes do Kimball; P08; P29 com 112 lições) · lições (L111, L112) · playbook (M4) ·
+  sustentação (8 tarefas) · README da governança · AGENTS.md (onde está cada resposta) · Situação · modelo de dados · inventário.
+
 ### P41, P42 e P43 no documento do framework e no deck
 - **O que mudou:**
   - **Claude Docs**, documento "Framework pós-venda: o que aplicamos e por quê", revisão 73:

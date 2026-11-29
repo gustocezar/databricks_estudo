@@ -11,7 +11,7 @@ Fonte única do conhecimento de negócio: [ontologia.py](ontologia.py) (domínio
 | 18 **Pages** (conceitos de negócio: definição, regra, onde está, pode / não pode, como validar) | Discover → Pós-venda → Pages | publicadas |
 | 34 **Wikis** (uma por tabela das camadas principais: grão, atualização, qualidade, pode / não pode, exemplo) | Catalog Explorer → tabela → Overview | publicadas |
 | Tags: domínio e `camada` nos 6 schemas; subdomínio, `tipo_ativo`, `entidade`, `atualizacao` nas 34 tabelas | Catalog Explorer → tags | 497 aplicadas, 0 erros |
-| Certificação (`system.certification_status = certified`) no star schema e na silver | Catalog Explorer | 17 tabelas |
+| Certificação (`system.certification_status = certified`) no star schema e na silver | Catalog Explorer | 20 tabelas (desde 28/11, com a `fact_baixa` e as 2 dimensões versionadas) |
 | Classificação LGPD (`class.br_cpf`, `class.br_rg`, `class.name`, `class.email_address`, `class.phone_number`, `class.street_address`, `class.location`, `class.date_of_birth`, `class.age`, `class.gender`...) | colunas | 345 colunas |
 
 ## O que depende do warehouse (cota diária do Free Edition)
@@ -78,7 +78,7 @@ NAO_CADASTRADA quitadas antes de 24/12). Os painéis usam o grão produto x cana
 | `aplicar_descricoes.py` | COMMENT nas colunas (lote por tabela; por coluna quando o tipo de objeto exige) |
 | `modelo_dados.py --linhagem api` | o modelo de dados com a linhagem pela API do Unity Catalog, sem tabela de sistema (N0, P43); `comparar_linhagem` confere a paridade com `system.access.table_lineage` |
 | `aplicar_semantica.py --nivel N0` | a semântica sem tags governadas, domínio nem Pages (N0, P43); `--simular` mostra o plano e quais chaves são governadas no workspace |
-| `aplicar_rely.py` | `RELY` nas 14 PKs da gold: prova unicidade, mede o plano antes e depois (`rely/`), recria as 15 FKs sem `RELY` |
+| `aplicar_rely.py` | `RELY` nas 17 PKs da gold: prova unicidade, mede o plano antes e depois (`rely/`), recria as FKs das duas fatos (17 e 13) sem `RELY` |
 | `cenario_prova.py` | prova do N0 (P43): cria um service principal de teste sem grants, roda o detector num job com `run_as` (sem segredo), dá só o que o N0 pede e limpa tudo no fim; resultado em [cenario/prova_n0/](cenario/prova_n0/com_grants_n0/CENARIO.md) |
 | `cenario.py` | detector de cenário (P43), só leitura: testa o acesso e escolhe, por bloco, o caminho N0 (só código), N1 (plataforma) ou N2 (apps), com o que falta e a quem pedir; `testar` roda sem rede. O deste workspace está em [cenario/](cenario/CENARIO.md), e a simulação só por código, em [cenario/simulacao_n0/](cenario/simulacao_n0/CENARIO.md) |
 

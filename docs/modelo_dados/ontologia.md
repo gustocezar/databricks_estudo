@@ -74,7 +74,7 @@ erDiagram
     boolean Fim_de_m_s
     string Status_de_cobran_a
     string Fase_da_cobran_a
-    string mais_32_colunas "veja a Wiki"
+    string mais_33_colunas "veja a Wiki"
   }
   ontologia__mv_qualidade_dados {
     date Dia
@@ -137,7 +137,7 @@ erDiagram
     long apolice_sk FK
     int data_referencia_sk
     boolean foto_mais_recente
-    string mais_23_colunas "veja a Wiki"
+    string mais_24_colunas "veja a Wiki"
   }
   ontologia__produto {
     long produto_sk PK
@@ -175,14 +175,14 @@ erDiagram
 | `ontologia.entidades` | managed | `entidade` (lógica) | 5 | Catálogo das entidades da ontologia do Pós-venda. |
 | `ontologia.evento_cobranca` | view | `pendencia_id`, `data_extracao`, `tipo_evento` (lógica) | 9 | Entidade Evento de cobrança (NOVA, ATUALIZACAO, BAIXA) apto, deduplicado por pendência, dia e tipo. |
 | `ontologia.glossario` | managed | `termo` (lógica) | 4 | Glossário do Pós-venda: mesmo conteúdo das Pages do Discover (domínio Pós-venda). |
-| `ontologia.mv_carteira_em_aberto` | metric view | sem chave declarada | 38 | Carteira de pendências em aberto por dia (foto diária). O saldo é SEMIADITIVO: filtre UMA data de referência (ou a foto mais recente / fim de mês) ou agrupe por |
+| `ontologia.mv_carteira_em_aberto` | metric view | sem chave declarada | 39 | Carteira de pendências em aberto por dia (foto diária). O saldo é SEMIADITIVO: filtre UMA data de referência (ou a foto mais recente / fim de mês) ou agrupe por |
 | `ontologia.mv_qualidade_dados` | metric view | sem chave declarada | 15 | Qualidade diária dos dados que chegam do sistema de origem: recebidos, barrados e avisos. |
 | `ontologia.mv_recuperacao` | metric view | sem chave declarada | 20 | Pagamentos (baixas) das pendências: valor recuperado por data da baixa. Aditivo no tempo. |
 | `ontologia.mv_safra_recuperacao` | metric view | sem chave declarada | 14 | Safras de entrada das pendências e quanto delas já foi pago. Compare safras de mesma idade (safras recentes tiveram menos tempo). |
-| `ontologia.pagamento` | view | `pendencia_id` (lógica) | 16 | Entidade Pagamento (baixa): 1 linha por pendência paga, eventos BAIXA deduplicados. Base do valor recuperado. |
+| `ontologia.pagamento` | view | `pendencia_id` (lógica) | 16 | Entidade Pagamento (baixa): 1 linha por pendência paga, da fato gold.fact_baixa com as dimensões conformadas. Base do valor recuperado. |
 | `ontologia.pendencia` | view | `pendencia_id` (lógica) | 20 | Entidade Pendência (1 linha por pendência, estado atual): entrada, status, baixa e safra. Base da taxa de recuperação. |
 | `ontologia.ponto_venda` | view | `ponto_venda_sk` (lógica) | 8 | Entidade Ponto de venda e canal de venda. |
-| `ontologia.posicao_carteira` | view | `data_referencia`, `pendencia_id` (lógica) | 29 | Posição diária da carteira em aberto (fato snapshot com rótulos legíveis). SALDO É SEMIADITIVO: some só dentro de um mesmo dia. |
+| `ontologia.posicao_carteira` | view | `data_referencia`, `pendencia_id` (lógica) | 30 | Posição diária da carteira em aberto (fato snapshot com rótulos legíveis). SALDO É SEMIADITIVO: some só dentro de um mesmo dia. |
 | `ontologia.produto` | view | `produto_sk` (lógica) | 5 | Entidade Produto de seguro de vida (8 produtos) e cobertura principal. |
 | `ontologia.relacoes` | managed | `sujeito`, `predicado`, `objeto` (lógica) | 6 | Relações entre as entidades do Pós-venda (triplas sujeito-predicado-objeto). |
 
@@ -229,9 +229,9 @@ erDiagram
 | `ontologia.mv_qualidade_dados` | `gold.dq_qualidade_diaria` | `bi.qualidade_diaria` |
 | `ontologia.mv_recuperacao` | `ontologia.pagamento` | `bi.recuperacao_diaria` |
 | `ontologia.mv_safra_recuperacao` | `ontologia.pendencia` | `bi.safras` |
-| `ontologia.pagamento` | `silver.pendencia_evento` | `ontologia.mv_recuperacao` |
+| `ontologia.pagamento` | `gold.dim_faixa_atraso`, `gold.dim_forma_pagamento`, `gold.dim_motivo_pendencia`, `gold.dim_ponto_venda`, `gold.dim_produto`, `gold.fact_baixa`, `silver.pendencia_evento` | `ontologia.mv_recuperacao` |
 | `ontologia.pendencia` | `silver.pendencia_atual` | `ontologia.mv_safra_recuperacao` |
 | `ontologia.ponto_venda` | `gold.dim_ponto_venda` | — |
-| `ontologia.posicao_carteira` | `gold.dim_apolice`, `gold.dim_data`, `gold.dim_faixa_atraso`, `gold.dim_forma_pagamento`, `gold.dim_motivo_pendencia`, `gold.dim_periodicidade`, `gold.dim_ponto_venda`, `gold.dim_produto`, `gold.dim_status_cobranca`, `gold.fact_pagamento_pendente_snapshot` | `ontologia.mv_carteira_em_aberto` |
+| `ontologia.posicao_carteira` | `gold.dim_apolice`, `gold.dim_apolice_versao`, `gold.dim_data`, `gold.dim_faixa_atraso`, `gold.dim_forma_pagamento`, `gold.dim_motivo_pendencia`, `gold.dim_periodicidade`, `gold.dim_ponto_venda`, `gold.dim_produto`, `gold.dim_status_cobranca`, `gold.fact_pagamento_pendente_snapshot` | `ontologia.mv_carteira_em_aberto` |
 | `ontologia.produto` | `gold.dim_produto` | — |
 | `ontologia.relacoes` | gerada no código: governanca/gerar_ontologia_sql.py (conceitos de governanca/ontologia.py) | — |

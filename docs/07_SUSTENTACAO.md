@@ -29,7 +29,7 @@ depois painéis AI/BI, Genie e Power BI leem a gold, a ontologia, as metric view
 
 | O que | Tipo | Agenda | Dono | Depende de | Se falhar |
 |---|---|---|---|---|---|
-| `pos_venda_carga_diaria` | job (7 tarefas) | 05:00, **ligada** desde 24/11 | squad pós-venda | funções `pos_venda.regras`, landing e cadastro em `fonte` | sem foto do dia: painéis, Genie e Studio mostram o dia anterior |
+| `pos_venda_carga_diaria` | job (8 tarefas) | 05:00, **ligada** desde 24/11 | squad pós-venda | funções `pos_venda.regras`, landing e cadastro em `fonte` | sem foto do dia: painéis, Genie e Studio mostram o dia anterior |
 | `pos_venda_carga_silver_lakeflow` | pipeline Lakeflow (serverless) | pela tarefa `silver_lakeflow` | squad pós-venda | bronze | silver parada; dimensões e fato não andam |
 | `dqx-studio` | app (Lakebase `dqx-studio-db`) | ligado pela tarefa `ligar_dqx_studio`; para sozinho após 24 h | squad pós-venda | Lakebase ligado, warehouse | sem avaliação de qualidade do dia |
 | agendamentos do DQX Studio | 12 tabelas no Studio | 06:30, **ligados** desde 24/11 | squad pós-venda | app ligado, foto do dia | sem histórico de qualidade do dia |

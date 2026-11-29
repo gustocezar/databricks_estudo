@@ -35,11 +35,20 @@ CREATE TABLE IF NOT EXISTS {FACT} (
   qtd_pendencias INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros DECIMAL(14,2),
   valor_total_pendente DECIMAL(14,2), dias_atraso INT, tentativas_cobranca INT,
   _carga_ts TIMESTAMP,
+  apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
+  cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)',
   CONSTRAINT pk_fact_pagamento_pendente_snapshot PRIMARY KEY (data_referencia_sk, pendencia_id) RELY
 )
 CLUSTER BY (data_referencia_sk)
 COMMENT 'Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.'
 """)
+
+# chaves das versoes (SCD2, 28/11): a tabela criada antes ganha as duas colunas no fim, na mesma ordem do CREATE acima
+_cols = {f.name for f in spark.table(FACT).schema}
+if "apolice_versao_sk" not in _cols:
+    spark.sql(f"""ALTER TABLE {FACT} ADD COLUMNS (
+  apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
+  cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)')""")
 
 REGRAS = f"{CAT}.regras"   # faixa, multa, juros e total vêm das funções de regra (contrato: pos_venda/regras/features)
 
@@ -58,7 +67,15 @@ WITH v AS (
   WHERE h.status_cobranca <> 'PAGA'
 ),
 s AS (SELECT v.*, explode(sequence(_d_ini, _d_fim)) AS _d FROM v WHERE _d_ini <= _d_fim),
-c AS (SELECT s.*, datediff(_d, data_vencimento) AS _x FROM s)
+c0 AS (SELECT s.*, datediff(_d, data_vencimento) AS _x FROM s),
+c AS (
+  SELECT c0.*, av.apolice_versao_sk AS _apolice_versao_sk, cv.cliente_versao_sk AS _cliente_versao_sk
+  FROM c0
+  LEFT JOIN {CAT}.gold.dim_apolice_versao av
+    ON av.numero_apolice = c0.numero_apolice AND c0._d >= av.vigente_de AND (av.vigente_ate IS NULL OR c0._d < av.vigente_ate)
+  LEFT JOIN {CAT}.gold.dim_cliente_versao cv
+    ON cv.cliente_sk = xxhash64(c0.cliente_id) AND c0._d >= cv.vigente_de AND (cv.vigente_ate IS NULL OR c0._d < cv.vigente_ate)
+)
 SELECT
   {dsk('_d')} AS data_referencia_sk,
   pendencia_id, numero_apolice, CAST(numero_parcela AS INT) AS numero_parcela,
@@ -85,7 +102,9 @@ SELECT
   {REGRAS}.valor_total_pendente(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) AS valor_total_pendente,
   CAST(_x AS INT) AS dias_atraso,
   CAST(least(10, 1 + floor(_x / 10) + CASE WHEN status_cobranca = 'PENDENTE' THEN 0 ELSE 1 END) AS INT) AS tentativas_cobranca,
-  current_timestamp() AS _carga_ts
+  current_timestamp() AS _carga_ts,
+  _apolice_versao_sk AS apolice_versao_sk,
+  _cliente_versao_sk AS cliente_versao_sk
 FROM c
 """)
 
@@ -97,7 +116,8 @@ FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("apolice_sk", "dim_apolice"
        ("status_cobranca_sk", "dim_status_cobranca", "status_cobranca_sk"), ("motivo_pendencia_sk", "dim_motivo_pendencia", "motivo_pendencia_sk"),
        ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_referencia_sk", "dim_data", "data_sk"),
        ("data_vencimento_sk", "dim_data", "data_sk"), ("data_emissao_apolice_sk", "dim_data", "data_sk"),
-       ("data_entrada_pendencia_sk", "dim_data", "data_sk"), ("data_ultima_tentativa_sk", "dim_data", "data_sk")]
+       ("data_entrada_pendencia_sk", "dim_data", "data_sk"), ("data_ultima_tentativa_sk", "dim_data", "data_sk"),
+       ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk")]
 fk_status = {}
 for col, dim, dcol in FKS:
     nome = f"fk_fact_{col}"

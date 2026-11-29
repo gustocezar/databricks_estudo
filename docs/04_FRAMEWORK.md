@@ -148,15 +148,36 @@ Os outros documentos complementam este:
 - **Cuidado:** CPF sintético com dígito válido pode coincidir com um documento real, e o e-mail usa domínios reais.
 
 ### P05 · Medalhão com star schema e chaves substitutas estáveis
-- **Origem:** [Medallion architecture](https://docs.databricks.com/aws/en/lakehouse/medallion) (Databricks).
+- **Origem:** [Medallion architecture](https://docs.databricks.com/aws/en/lakehouse/medallion) (Databricks); Kimball,
+  [Transaction fact table](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/transaction-fact-table/),
+  [Type 2](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/)
+  e [Type 7](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-7/)
+  e [Conformed dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/).
 - **Como aplicamos:**
-  - Bronze, silver e gold, com fato, 12 dimensões e a ponte `bridge_apolice_cobertura`.
-  - Chave substituta = `xxhash64(chave de negócio)`.
+  - Bronze, silver e gold, com duas fatos, 12 dimensões atuais, 2 versionadas e a ponte `bridge_apolice_cobertura`.
+  - Chave substituta = `xxhash64(chave de negócio)`; na versão, `xxhash64(chave de negócio, início da vigência)`.
   - Membro `NAO_INFORMADO` nas dimensões.
+  - **Duas fatos com as mesmas dimensões:** a snapshot diária (P07) para saldo e a transacional `fact_baixa` (1 linha por
+    pendência paga) para o valor recuperado, que é aditivo no tempo. As duas calculam as chaves pela mesma regra: faixa
+    pela função `regras.faixa_atraso`, forma e motivo fora do cadastro como FK órfã.
+  - **Tipo 7 em apólice e cliente:** `dim_apolice` e `dim_cliente` continuam com o estado atual (SCD1), e
+    `dim_apolice_versao` e `dim_cliente_versao` guardam cada versão com a vigência `[vigente_de, vigente_ate)`. A versão
+    nasce dos eventos da silver: um retrato por chave e dia, e uma versão nova quando o retrato muda. As fatos gravam as
+    duas chaves, a atual (`apolice_sk`) e a da versão vigente no dia (`apolice_versao_sk`).
 - **Por quê:** a chave por hash é a mesma a cada execução. A fato histórica continua válida quando a dimensão é reescrita,
-  coisa que uma chave sequencial quebraria.
-- **Reaplique quando:** há dimensões reescritas por carga e uma fato que guarda história.
-- **Prova:** 14/14 chaves primárias únicas, inclusive os 30,1 milhões de linhas da fato (`governanca/aplicar_rely.py verificar`).
+  coisa que uma chave sequencial quebraria. Com o tipo 7, a mesma foto responde "pelo status de hoje" e "pelo status
+  daquele dia", sem copiar atributo na fato. Com as dimensões conformadas, saldo e recuperação usam os mesmos rótulos:
+  antes, a recuperação lia os eventos da silver direto e mostrava a forma, o motivo, a faixa, o produto e o canal crus do
+  evento (L111).
+- **Reaplique quando:** há dimensões reescritas por carga e uma fato que guarda história; um atributo da dimensão muda no
+  tempo e o negócio pergunta pelo valor da época; há um processo de evento (pagamento, sinistro, endosso) ao lado de uma
+  posição.
+- **Prova:**
+  - 17/17 chaves primárias únicas, inclusive os 34 milhões de linhas da fato snapshot (`governanca/aplicar_rely.py verificar`).
+  - A versão atual bate com a dimensão atual em todos os atributos: 0 diferença em apólice e em cliente.
+  - A fato das baixas soma o mesmo que os eventos BAIXA da silver: 384.241 baixas e R$ 47.321.709,37.
+  - As fotos que já existiam ganharam as chaves das versões sem mudar nenhum outro valor (assinatura das 28 colunas
+    antigas igual antes e depois).
 
 ### P06 · Carga incremental: bronze só acrescenta, Auto CDC monta a história
 - **Origem:** [Lakeflow Declarative Pipelines](https://docs.databricks.com/aws/en/ldp/) e
@@ -192,8 +213,8 @@ Os outros documentos complementam este:
   [Query optimization with RELY](https://docs.databricks.com/aws/en/sql/user/queries/query-optimization-constraints)
   (Databricks); regra DP-004 do [powerbi-analyzer](https://github.com/databricks-solutions/powerbi-analyzer); lição L72.
 - **Como aplicamos:**
-  - `governanca/aplicar_rely.py` prova a unicidade das chaves, declara `RELY` nas 14 chaves primárias e recria as 15
-    estrangeiras sem `RELY`.
+  - `governanca/aplicar_rely.py` prova a unicidade das chaves, declara `RELY` nas 17 chaves primárias e recria as
+    estrangeiras das duas fatos (17 na snapshot, 13 na das baixas) sem `RELY`.
   - A carga diária já cria as chaves com `RELY`.
 - **Por quê:** com `RELY`, o otimizador elimina a junção com uma dimensão que a consulta não usa. A chave estrangeira de
   forma de pagamento tem órfãs de propósito: com `RELY`, o LEFT JOIN poderia virar INNER JOIN e mudar os totais.
@@ -509,7 +530,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 110 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 112 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 
@@ -1054,6 +1075,7 @@ painéis; qual opção databricks-solutions usar no pos_venda?". As regras levam
 **Modelagem, testes e legislação**
 - Kimball: [Periodic snapshot fact table](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table/) (P07)
 - Kimball: [Additive, semi-additive, non-additive facts](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/) (P07)
+- Kimball: [Transaction fact table](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/transaction-fact-table/), [Type 2](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/), [Type 7](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-7/) e [Conformed dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/) (P05)
 - [Gherkin](https://cucumber.io/docs/gherkin/reference/) (P20)
 - [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (P15, P17)
 

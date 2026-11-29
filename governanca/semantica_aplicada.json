@@ -8,10 +8,12 @@
   "tags": {
     "schemas|existente": 9,
     "schemas|atualizada": 18,
-    "tables|atualizada": 453,
-    "tables|existente": 71,
+    "tables|atualizada": 446,
+    "tables|existente": 70,
     "columns|existente": 553,
-    "columns|atualizada": 532
+    "columns|atualizada": 532,
+    "tables|criada": 34,
+    "columns|criada": 14
   },
   "pages": [
     [
@@ -369,7 +371,15 @@
       "publicada"
     ],
     [
+      "pos_venda.gold.dim_apolice_versao",
+      "publicada"
+    ],
+    [
       "pos_venda.gold.dim_cliente",
+      "publicada"
+    ],
+    [
+      "pos_venda.gold.dim_cliente_versao",
       "publicada"
     ],
     [
@@ -422,6 +432,10 @@
     ],
     [
       "pos_venda.gold.dq_qualidade_diaria",
+      "publicada"
+    ],
+    [
+      "pos_venda.gold.fact_baixa",
       "publicada"
     ],
     [

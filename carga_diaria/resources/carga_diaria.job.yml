@@ -4,8 +4,9 @@ resources:
       name: pos_venda_carga_diaria
       description: >-
         Carga diaria: gera os eventos do dia no bronze, atualiza a silver (Lakeflow: eventos, historica SCD2 e atual),
-        as dimensoes da gold e acrescenta a foto do dia na fato historica. Parametros: data_inicio e data_fim
-        (padrao = dia da execucao). Para o backfill, informe o intervalo.
+        as dimensoes da gold (atuais e versionadas SCD2 de apolice e cliente), acrescenta a foto do dia na fato historica
+        e regrava a fato das baixas. Parametros: data_inicio e data_fim (padrao = dia da execucao). Para o backfill,
+        informe o intervalo.
       tags:
         dominio: pos_venda
         project: pos_venda        # tags de custo da FinOps (PLT01, P31)
@@ -53,9 +54,17 @@ resources:
             - task_key: gold_dimensoes
           notebook_task:
             notebook_path: ../src/notebooks/30_fato_snapshot.py
+        # fato transacional das baixas (1 linha por pendencia paga): roda junto com a fato snapshot, as duas so dependem
+        # das dimensoes; regrava a tabela inteira numa transacao (INSERT OVERWRITE)
+        - task_key: gold_fato_baixa
+          depends_on:
+            - task_key: gold_dimensoes
+          notebook_task:
+            notebook_path: ../src/notebooks/35_fato_baixa.py
         - task_key: dq_metricas
           depends_on:
             - task_key: gold_fato_snapshot
+            - task_key: gold_fato_baixa
           notebook_task:
             notebook_path: ../src/notebooks/25_dq_metricas.py
         # liga o DQX Studio (para sozinho após 24 h no Free Edition) para a avaliação agendada das 06:30. Na trilha A

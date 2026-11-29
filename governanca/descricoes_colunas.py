@@ -142,6 +142,16 @@ D = {
     # ---- chaves substitutas e datas da gold
     "cliente_sk": "Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.",
     "apolice_sk": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+    # versões (SCD2, Kimball tipo 7) e fato das baixas (28/11/2026)
+    "apolice_versao_sk": "Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão vigente no dia da linha (SCD2).",
+    "cliente_versao_sk": "Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao: a versão vigente no dia da linha (SCD2).",
+    "vigente_de": "Primeiro dia em que a versão vale (dia do evento em que algum atributo mudou). Vigência fechada à esquerda: [vigente_de, vigente_ate).",
+    "vigente_ate": "Dia em que a versão deixou de valer, exclusivo (o vigente_de da versão seguinte). Nulo na versão atual.",
+    "versao": "Número da versão da chave, em ordem de vigência (1 = a primeira vista).",
+    "versao_atual": "Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.",
+    "data_baixa_sk": "Dia da baixa (yyyyMMdd) para dim_data.",
+    "qtd_baixas": "Quantidade de baixas da linha (sempre 1: grão pendência paga).",
+    "dias_atraso_na_baixa": "Dias de atraso no dia do pagamento: data da baixa - data de vencimento.",
     "produto_sk": "Chave substituta do produto para dim_produto.",
     "corretor_sk": "Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).",
     "ponto_venda_sk": "Chave substituta do ponto de venda para dim_ponto_venda.",
@@ -215,6 +225,10 @@ POR_TABELA = {
     ("gold.dq_barrados_por_motivo_dia", "dia"): "Dia de extração dos eventos barrados.",
     ("gold.dq_fato_orfas_diarias", "dia"): "Dia da foto da fato.",
     ("gold.dim_faixa_atraso", "faixa_atraso"): "Código da faixa de atraso (aging), ex.: 03_31_A_60.",
+    ("gold.fact_baixa", "faixa_atraso_sk"):
+        "Chave da faixa de atraso no dia da baixa para dim_faixa_atraso, calculada pela função pos_venda.regras.faixa_atraso (como na fato snapshot).",
+    ("gold.fact_baixa", "valor_multa"): "Multa paga na baixa em R$ (2% da parcela).",
+    ("gold.fact_baixa", "valor_juros"): "Juros pagos na baixa em R$ (1% ao mês pro rata dia sobre a parcela).",
 }
 
 

@@ -27,6 +27,15 @@ erDiagram
     date data_fim_vigencia_atual
     string mais_16_colunas "veja a Wiki"
   }
+  gold__dim_apolice_versao {
+    long apolice_versao_sk PK
+    long apolice_sk FK
+    string numero_apolice
+    string status_apolice
+    date data_emissao
+    date data_inicio_vigencia
+    string mais_21_colunas "veja a Wiki"
+  }
   gold__dim_cliente {
     long cliente_sk PK
     string cliente_id
@@ -35,6 +44,15 @@ erDiagram
     boolean cliente_cpf_valido
     string cliente_rg
     string mais_23_colunas "veja a Wiki"
+  }
+  gold__dim_cliente_versao {
+    long cliente_versao_sk PK
+    long cliente_sk FK
+    string cliente_faixa_etaria
+    string cliente_sexo
+    string cliente_estado_civil
+    string cliente_profissao
+    string mais_8_colunas "veja a Wiki"
   }
   gold__dim_cobertura {
     long cobertura_sk PK
@@ -132,6 +150,23 @@ erDiagram
     decimal pct_barrados
     string mais_15_colunas "veja a Wiki"
   }
+  gold__fact_baixa {
+    string pendencia_id PK,FK
+    int data_baixa_sk FK
+    int data_vencimento_sk FK
+    long cliente_sk FK
+    long cliente_versao_sk FK
+    long apolice_sk FK
+    long apolice_versao_sk FK
+    long produto_sk FK
+    long corretor_sk FK
+    long ponto_venda_sk FK
+    long periodicidade_sk FK
+    long forma_pagamento_sk FK
+    long motivo_pendencia_sk FK
+    long faixa_atraso_sk FK
+    string mais_9_colunas "veja a Wiki"
+  }
   gold__fact_pagamento_pendente_snapshot {
     int data_referencia_sk PK,FK
     string pendencia_id PK,FK
@@ -149,26 +184,46 @@ erDiagram
     int data_emissao_apolice_sk FK
     int data_entrada_pendencia_sk FK
     int data_ultima_tentativa_sk FK
+    long apolice_versao_sk FK
+    long cliente_versao_sk FK
     string mais_12_colunas "veja a Wiki"
   }
-  gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_ponto_venda : "ponto_venda_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_apolice : "apolice_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_forma_pagamento : "forma_pagamento_sk"
+  gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_ponto_venda : "ponto_venda_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_data : "data_emissao_apolice_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_data : "data_entrada_pendencia_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_data : "data_vencimento_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_data : "data_ultima_tentativa_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_data : "data_referencia_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_corretor : "corretor_sk"
+  gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_apolice_versao : "apolice_versao_sk"
+  gold__fact_baixa }o--|| gold__dim_periodicidade : "periodicidade_sk"
+  gold__fact_baixa }o--|| gold__dim_apolice_versao : "apolice_versao_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_faixa_atraso : "faixa_atraso_sk"
+  gold__fact_baixa }o--|| gold__dim_apolice : "apolice_sk"
+  gold__fact_baixa }o--|| gold__dim_data : "data_baixa_sk"
+  gold__fact_baixa }o--|| gold__dim_data : "data_vencimento_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_status_cobranca : "status_cobranca_sk"
+  gold__fact_baixa }o--|| gold__dim_corretor : "corretor_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_cliente : "cliente_sk"
+  gold__fact_baixa }o--|| gold__dim_ponto_venda : "ponto_venda_sk"
+  gold__fact_baixa }o--|| gold__dim_cliente_versao : "cliente_versao_sk"
+  gold__fact_baixa }o--|| gold__dim_produto : "produto_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_periodicidade : "periodicidade_sk"
-  gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_produto : "produto_sk"
+  gold__fact_baixa }o--|| gold__dim_faixa_atraso : "faixa_atraso_sk"
+  gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_cliente_versao : "cliente_versao_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_motivo_pendencia : "motivo_pendencia_sk"
+  gold__fact_baixa }o--|| gold__dim_motivo_pendencia : "motivo_pendencia_sk"
+  gold__fact_pagamento_pendente_snapshot }o--|| gold__dim_produto : "produto_sk"
+  gold__fact_baixa }o--|| gold__dim_cliente : "cliente_sk"
+  gold__fact_baixa }o--|| gold__dim_forma_pagamento : "forma_pagamento_sk"
   gold__dq_barrados_por_motivo_dia }o--|| regras__catalogo_regras : "motivo_rejeicao"
   gold__dq_fato_orfas_diarias ||--|| gold__dim_data : "dia_sk"
   gold__fact_pagamento_pendente_snapshot }o--|| silver__pendencia_atual : "pendencia_id"
+  gold__fact_baixa |o--|| silver__pendencia_atual : "pendencia_id"
+  gold__dim_apolice_versao }o--|| gold__dim_apolice : "apolice_sk"
+  gold__dim_cliente_versao }o--|| gold__dim_cliente : "cliente_sk"
   dq__v_fato_snapshot_janela ||--|| gold__fact_pagamento_pendente_snapshot : "pendencia_id+data_referencia_sk"
 ```
 
@@ -178,7 +233,9 @@ erDiagram
 |---|---|---|---|---|
 | `gold.bridge_apolice_cobertura` | managed | `apolice_sk`, `cobertura_sk`, `papel_cobertura` (PK no Unity Catalog) | 4 | Ponte N:N entre apolice e cobertura, com papel (principal/adicional) e capital da cobertura. PK composta. |
 | `gold.dim_apolice` | managed | `apolice_sk` (PK no Unity Catalog) | 22 | Dimensao apolice de vida (vigencia, capital, premio, endossos, beneficiarios). |
+| `gold.dim_apolice_versao` | managed | `apolice_versao_sk` (PK no Unity Catalog) | 27 | Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a |
 | `gold.dim_cliente` | managed | `cliente_sk` (PK no Unity Catalog) | 29 | Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id). |
+| `gold.dim_cliente_versao` | managed | `cliente_versao_sk` (PK no Unity Catalog) | 14 | Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate |
 | `gold.dim_cobertura` | managed | `cobertura_sk` (PK no Unity Catalog) | 4 | Dimensao cobertura (catalogo fixo de coberturas de vida). |
 | `gold.dim_corretor` | managed | `corretor_sk` (PK no Unity Catalog) | 10 | Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (digital e televendas). |
 | `gold.dim_data` | managed | `data_sk` (PK no Unity Catalog) | 14 | Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa. |
@@ -192,30 +249,49 @@ erDiagram
 | `gold.dq_barrados_por_motivo_dia` | managed | `dia`, `motivo_rejeicao`, `tipo_evento` (lógica) | 6 | Eventos barrados na silver (quarentena) por dia, motivo da rejeicao e tipo de evento. |
 | `gold.dq_fato_orfas_diarias` | managed | `dia_sk` (lógica) | 4 | Fato historica: linhas por foto diaria e quantas ficaram sem dimensao de forma de pagamento (dado nao cadastrado que vazou para a gold). |
 | `gold.dq_qualidade_diaria` | managed | `dia` (lógica) | 21 | Qualidade diaria do fluxo bronze > silver: recebidos, aptos, barrados e metricas de aviso (valores e percentuais). |
-| `gold.fact_pagamento_pendente_snapshot` | managed | `data_referencia_sk`, `pendencia_id` (PK no Unity Catalog) | 28 | Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia. |
+| `gold.fact_baixa` | managed | `pendencia_id` (PK no Unity Catalog) | 23 | Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tem |
+| `gold.fact_pagamento_pendente_snapshot` | managed | `data_referencia_sk`, `pendencia_id` (PK no Unity Catalog) | 30 | Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia. |
 
 ## Relacionamentos
 
 | De | Para | Colunas | Cardinalidade | Tipo | O que significa |
 |---|---|---|---|---|---|
-| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_ponto_venda` | ponto_venda_sk → ponto_venda_sk | N:1 | FK no Unity Catalog | ponto_venda_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_apolice` | apolice_sk → apolice_sk | N:1 | FK no Unity Catalog | apolice_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_forma_pagamento` | forma_pagamento_sk → forma_pagamento_sk | N:1 | FK no Unity Catalog | forma_pagamento_sk aponta para a dimensão |
+| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_ponto_venda` | ponto_venda_sk → ponto_venda_sk | N:1 | FK no Unity Catalog | ponto_venda_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_data` | data_emissao_apolice_sk → data_sk | N:1 | FK no Unity Catalog | data_emissao_apolice_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_data` | data_entrada_pendencia_sk → data_sk | N:1 | FK no Unity Catalog | data_entrada_pendencia_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_data` | data_vencimento_sk → data_sk | N:1 | FK no Unity Catalog | data_vencimento_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_data` | data_ultima_tentativa_sk → data_sk | N:1 | FK no Unity Catalog | data_ultima_tentativa_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_data` | data_referencia_sk → data_sk | N:1 | FK no Unity Catalog | data_referencia_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_corretor` | corretor_sk → corretor_sk | N:1 | FK no Unity Catalog | corretor_sk aponta para a dimensão |
+| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_apolice_versao` | apolice_versao_sk → apolice_versao_sk | N:1 | FK no Unity Catalog | apolice_versao_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_periodicidade` | periodicidade_sk → periodicidade_sk | N:1 | FK no Unity Catalog | periodicidade_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_apolice_versao` | apolice_versao_sk → apolice_versao_sk | N:1 | FK no Unity Catalog | apolice_versao_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_faixa_atraso` | faixa_atraso_sk → faixa_atraso_sk | N:1 | FK no Unity Catalog | faixa_atraso_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_apolice` | apolice_sk → apolice_sk | N:1 | FK no Unity Catalog | apolice_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_data` | data_baixa_sk → data_sk | N:1 | FK no Unity Catalog | data_baixa_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_data` | data_vencimento_sk → data_sk | N:1 | FK no Unity Catalog | data_vencimento_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_status_cobranca` | status_cobranca_sk → status_cobranca_sk | N:1 | FK no Unity Catalog | status_cobranca_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_corretor` | corretor_sk → corretor_sk | N:1 | FK no Unity Catalog | corretor_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_cliente` | cliente_sk → cliente_sk | N:1 | FK no Unity Catalog | cliente_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_ponto_venda` | ponto_venda_sk → ponto_venda_sk | N:1 | FK no Unity Catalog | ponto_venda_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_cliente_versao` | cliente_versao_sk → cliente_versao_sk | N:1 | FK no Unity Catalog | cliente_versao_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_produto` | produto_sk → produto_sk | N:1 | FK no Unity Catalog | produto_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_periodicidade` | periodicidade_sk → periodicidade_sk | N:1 | FK no Unity Catalog | periodicidade_sk aponta para a dimensão |
-| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_produto` | produto_sk → produto_sk | N:1 | FK no Unity Catalog | produto_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_faixa_atraso` | faixa_atraso_sk → faixa_atraso_sk | N:1 | FK no Unity Catalog | faixa_atraso_sk aponta para a dimensão |
+| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_cliente_versao` | cliente_versao_sk → cliente_versao_sk | N:1 | FK no Unity Catalog | cliente_versao_sk aponta para a dimensão |
 | `gold.fact_pagamento_pendente_snapshot` | `gold.dim_motivo_pendencia` | motivo_pendencia_sk → motivo_pendencia_sk | N:1 | FK no Unity Catalog | motivo_pendencia_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_motivo_pendencia` | motivo_pendencia_sk → motivo_pendencia_sk | N:1 | FK no Unity Catalog | motivo_pendencia_sk aponta para a dimensão |
+| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_produto` | produto_sk → produto_sk | N:1 | FK no Unity Catalog | produto_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_cliente` | cliente_sk → cliente_sk | N:1 | FK no Unity Catalog | cliente_sk aponta para a dimensão |
+| `gold.fact_baixa` | `gold.dim_forma_pagamento` | forma_pagamento_sk → forma_pagamento_sk | N:1 | FK no Unity Catalog | forma_pagamento_sk aponta para a dimensão |
 | `gold.dq_barrados_por_motivo_dia` | `regras.catalogo_regras` | motivo_rejeicao → regra_id | N:1 | lógico | barrados por uma regra de erro do catálogo |
 | `gold.dq_fato_orfas_diarias` | `gold.dim_data` | dia_sk → data_sk | 1:1 | lógico | a foto diária de um dia do calendário |
 | `gold.fact_pagamento_pendente_snapshot` | `silver.pendencia_atual` | pendencia_id → pendencia_id | N:1 | lógico | a foto diária vem da pendência da silver |
+| `gold.fact_baixa` | `silver.pendencia_atual` | pendencia_id → pendencia_id | 0..1:1 | lógico | a baixa é de uma pendência da silver; nem toda pendência é paga |
+| `gold.dim_apolice_versao` | `gold.dim_apolice` | apolice_sk → apolice_sk | N:1 | lógico | cada versão (SCD2) é de uma apólice; a atual bate com a dim_apolice |
+| `gold.dim_cliente_versao` | `gold.dim_cliente` | cliente_sk → cliente_sk | N:1 | lógico | cada versão (SCD2) é do perfil de um cliente |
 | `dq.v_fato_snapshot_janela` | `gold.fact_pagamento_pendente_snapshot` | pendencia_id, data_referencia_sk → pendencia_id, data_referencia_sk | 1:1 | lógico | janela da fato |
 
 ## Linhagem (Unity Catalog, últimos 90 dias)
@@ -224,18 +300,21 @@ erDiagram
 |---|---|---|
 | `gold.bridge_apolice_cobertura` | `silver.pendencia_atual` | `ontologia.apolice_cobertura` |
 | `gold.dim_apolice` | `silver.pendencia_atual` | `ontologia.apolice`, `ontologia.posicao_carteira` |
+| `gold.dim_apolice_versao` | `silver.pendencia_evento` | `gold.fact_baixa`, `gold.fact_pagamento_pendente_snapshot`, `ontologia.posicao_carteira` |
 | `gold.dim_cliente` | `silver.pendencia_atual` | `ontologia.cliente` |
+| `gold.dim_cliente_versao` | `silver.pendencia_evento` | `gold.fact_baixa`, `gold.fact_pagamento_pendente_snapshot` |
 | `gold.dim_cobertura` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.apolice_cobertura` |
 | `gold.dim_corretor` | `silver.pendencia_atual` | `ontologia.corretor` |
 | `gold.dim_data` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.posicao_carteira` |
-| `gold.dim_faixa_atraso` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.posicao_carteira` |
-| `gold.dim_forma_pagamento` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `bi.forma_pagamento`, `gold.dq_fato_orfas_diarias`, `ontologia.posicao_carteira` |
-| `gold.dim_motivo_pendencia` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.posicao_carteira` |
+| `gold.dim_faixa_atraso` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.pagamento`, `ontologia.posicao_carteira` |
+| `gold.dim_forma_pagamento` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `bi.forma_pagamento`, `gold.dq_fato_orfas_diarias`, `ontologia.pagamento`, `ontologia.posicao_carteira` |
+| `gold.dim_motivo_pendencia` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.pagamento`, `ontologia.posicao_carteira` |
 | `gold.dim_periodicidade` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.posicao_carteira` |
-| `gold.dim_ponto_venda` | `silver.pendencia_atual` | `bi.canal_venda`, `ontologia.ponto_venda`, `ontologia.posicao_carteira` |
-| `gold.dim_produto` | `silver.pendencia_atual` | `bi.produto`, `ontologia.posicao_carteira`, `ontologia.produto` |
+| `gold.dim_ponto_venda` | `silver.pendencia_atual` | `bi.canal_venda`, `ontologia.pagamento`, `ontologia.ponto_venda`, `ontologia.posicao_carteira` |
+| `gold.dim_produto` | `silver.pendencia_atual` | `bi.produto`, `ontologia.pagamento`, `ontologia.posicao_carteira`, `ontologia.produto` |
 | `gold.dim_status_cobranca` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.posicao_carteira` |
 | `gold.dq_barrados_por_motivo_dia` | `silver.pendencia_evento_quarentena` | `dq.v_painel_barrados` |
 | `gold.dq_fato_orfas_diarias` | `gold.dim_forma_pagamento`, `gold.fact_pagamento_pendente_snapshot` | `dq.v_painel_diario` |
 | `gold.dq_qualidade_diaria` | `bronze.pagamentos_pendentes_eventos`, `silver.pendencia_evento`, `silver.pendencia_evento_quarentena` | `bi.calendario`, `dq.v_painel_diario`, `ontologia.mv_qualidade_dados` |
-| `gold.fact_pagamento_pendente_snapshot` | `silver.pendencia_hist` | `dq.v_fato_snapshot_7d`, `dq.v_fato_snapshot_janela`, `gold.dq_fato_orfas_diarias`, `ontologia.posicao_carteira`, `sustentacao.volume_diario`, `sustentacao.volume_execucao` |
+| `gold.fact_baixa` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `silver.pendencia_evento` | `ontologia.pagamento` |
+| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `silver.pendencia_hist` | `dq.v_fato_snapshot_7d`, `dq.v_fato_snapshot_janela`, `gold.dq_fato_orfas_diarias`, `ontologia.posicao_carteira`, `sustentacao.volume_diario`, `sustentacao.volume_execucao` |

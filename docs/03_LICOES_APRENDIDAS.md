@@ -205,6 +205,27 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   (`DIAS_MAX_EVENTO`, 90 dias) até o fim. Para provar, compare o lote longo com a soma de lotes curtos, e a carga de um
   dia com a de antes.
   (`carga_diaria/gerar_carga.py`, ensaio em `carga_diaria/ensaios/janela_parcelas.py`)
+- **L111** A entidade Pagamento (e a `mv_recuperacao`) lia os eventos BAIXA da silver direto, sem passar pelas dimensões.
+  O total batia com a fato nova das baixas, mas 535 das 384.241 baixas tinham rótulo diferente do que a fato snapshot usa
+  para a mesma pendência (contagem de 28/11):
+  - 267 com forma fora do cadastro (`VALE_REFEICAO`, `TRANSFERENCIA_INTERNACIONAL`, `CRIPTOMOEDA`), que a carteira mostra
+    como `NAO_CADASTRADA`;
+  - 129 com motivo fora do cadastro e 85 com faixa malformada (`01-15`, `SEM_FAIXA`, `07_ACIMA_365` para 1 a 60 dias);
+  - 38 com produto e 13 com canal do evento diferentes da dimensão.
+
+  São os incidentes de propósito, que a barreira deixa passar com aviso. Cada fato mostrava um rótulo, e o mesmo
+  incidente aparecia de um jeito no saldo e de outro na recuperação.
+  → Toda entidade e toda metric view leem a fato com as dimensões conformadas, e as duas fatos calculam as chaves pela
+  mesma regra (faixa por `regras.faixa_atraso`, forma e motivo órfãos rotulados `NAO_CADASTRADA` e `NAO_CADASTRADO`).
+  Antes de trocar a fonte, compare as duas coluna a coluna e explique cada diferença: aqui o total ficou igual, e só os
+  rótulos mudaram. (`governanca/gerar_ontologia_sql.py`, `carga_diaria/gerar_carga.py`)
+- **L112** A fato snapshot grava com `INSERT INTO ... REPLACE WHERE ... SELECT` **por posição**, e a tabela já existe com
+  34 milhões de linhas. Uma coluna nova no meio do `CREATE` não mudaria a tabela (`IF NOT EXISTS`), e o `SELECT` gravaria
+  cada valor na coluna seguinte, sem erro quando os tipos casam.
+  → Coluna nova numa fato que existe vai no **fim**, igual no `CREATE`, no `ALTER TABLE ADD COLUMNS` (guardado por "se
+  ainda não existe") e no `SELECT`. As fotos antigas recebem o valor por um `MERGE` pela chave primária, que só toca as
+  colunas novas. Para provar, compare a assinatura das colunas antigas (`sum(hash(...))`) antes e depois.
+  (`carga_diaria/gerar_carga.py`)
 
 ## Qualidade e DQX Studio
 

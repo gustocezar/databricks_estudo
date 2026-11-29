@@ -131,6 +131,51 @@ SELECT CAST(date_format(d, 'yyyyMMdd') AS INT) AS data_sk, d AS data, year(d) AS
   weekofyear(d) AS semana_ano, dayofweek(d) IN (1, 7) AS fim_de_semana, d = last_day(d) AS ultimo_dia_mes
 FROM (SELECT explode(sequence(DATE'2015-01-01', DATE'2030-12-31', INTERVAL 1 DAY)) AS d)
 """),
+    ('dim_apolice_versao', 'apolice_versao_sk', 'Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).', """
+WITH dia AS (
+  SELECT numero_apolice, data_extracao, status_apolice, data_emissao, data_inicio_vigencia, data_fim_vigencia_atual, dia_vencimento, capital_segurado_principal, capital_segurado_total, valor_premio_periodico, possui_ipta, possui_ifpd, possui_doencas_graves, possui_dit, possui_assistencia_funeral, qtd_coberturas, qtd_endossos, numero_ultimo_endosso, tipo_ultimo_endosso, data_ultimo_endosso, qtd_beneficiarios, parentesco_beneficiario_principal
+  FROM pos_venda.silver.pendencia_evento
+  WHERE numero_apolice IS NOT NULL
+  QUALIFY row_number() OVER (PARTITION BY numero_apolice, data_extracao ORDER BY pendencia_id, _silver_ts DESC) = 1
+),
+mudou AS (
+  SELECT dia.*, lag(struct(status_apolice, data_emissao, data_inicio_vigencia, data_fim_vigencia_atual, dia_vencimento, capital_segurado_principal, capital_segurado_total, valor_premio_periodico, possui_ipta, possui_ifpd, possui_doencas_graves, possui_dit, possui_assistencia_funeral, qtd_coberturas, qtd_endossos, numero_ultimo_endosso, tipo_ultimo_endosso, data_ultimo_endosso, qtd_beneficiarios, parentesco_beneficiario_principal)) OVER (PARTITION BY numero_apolice ORDER BY data_extracao) AS _anterior FROM dia
+),
+inicio AS (
+  SELECT * FROM mudou WHERE _anterior IS NULL OR NOT (struct(status_apolice, data_emissao, data_inicio_vigencia, data_fim_vigencia_atual, dia_vencimento, capital_segurado_principal, capital_segurado_total, valor_premio_periodico, possui_ipta, possui_ifpd, possui_doencas_graves, possui_dit, possui_assistencia_funeral, qtd_coberturas, qtd_endossos, numero_ultimo_endosso, tipo_ultimo_endosso, data_ultimo_endosso, qtd_beneficiarios, parentesco_beneficiario_principal) <=> _anterior)
+)
+SELECT xxhash64(numero_apolice, data_extracao) AS apolice_versao_sk, xxhash64(numero_apolice) AS apolice_sk, numero_apolice,
+  status_apolice, data_emissao, data_inicio_vigencia, data_fim_vigencia_atual, dia_vencimento, capital_segurado_principal, capital_segurado_total, valor_premio_periodico, possui_ipta, possui_ifpd, possui_doencas_graves, possui_dit, possui_assistencia_funeral, qtd_coberturas, qtd_endossos, numero_ultimo_endosso, tipo_ultimo_endosso, data_ultimo_endosso, qtd_beneficiarios, parentesco_beneficiario_principal,
+  data_extracao AS vigente_de,
+  lead(data_extracao) OVER w AS vigente_ate,
+  CAST(row_number() OVER w AS INT) AS versao,
+  lead(data_extracao) OVER w IS NULL AS versao_atual
+FROM inicio
+WINDOW w AS (PARTITION BY numero_apolice ORDER BY data_extracao)
+"""),
+    ('dim_cliente_versao', 'cliente_versao_sk', 'Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).', """
+WITH dia AS (
+  SELECT cliente_id, data_extracao, CASE WHEN cliente_idade < 30 THEN '18-29' WHEN cliente_idade < 40 THEN '30-39' WHEN cliente_idade < 50 THEN '40-49'
+       WHEN cliente_idade < 60 THEN '50-59' ELSE '60+' END AS cliente_faixa_etaria, cliente_sexo, cliente_estado_civil, cliente_profissao, cliente_renda_faixa, cliente_fumante, cliente_cidade, cliente_uf
+  FROM pos_venda.silver.pendencia_evento
+  WHERE cliente_id IS NOT NULL
+  QUALIFY row_number() OVER (PARTITION BY cliente_id, data_extracao ORDER BY pendencia_id, _silver_ts DESC) = 1
+),
+mudou AS (
+  SELECT dia.*, lag(struct(cliente_faixa_etaria, cliente_sexo, cliente_estado_civil, cliente_profissao, cliente_renda_faixa, cliente_fumante, cliente_cidade, cliente_uf)) OVER (PARTITION BY cliente_id ORDER BY data_extracao) AS _anterior FROM dia
+),
+inicio AS (
+  SELECT * FROM mudou WHERE _anterior IS NULL OR NOT (struct(cliente_faixa_etaria, cliente_sexo, cliente_estado_civil, cliente_profissao, cliente_renda_faixa, cliente_fumante, cliente_cidade, cliente_uf) <=> _anterior)
+)
+SELECT xxhash64(cliente_id, data_extracao) AS cliente_versao_sk, xxhash64(cliente_id) AS cliente_sk,
+  cliente_faixa_etaria, cliente_sexo, cliente_estado_civil, cliente_profissao, cliente_renda_faixa, cliente_fumante, cliente_cidade, cliente_uf,
+  data_extracao AS vigente_de,
+  lead(data_extracao) OVER w AS vigente_ate,
+  CAST(row_number() OVER w AS INT) AS versao,
+  lead(data_extracao) OVER w IS NULL AS versao_atual
+FROM inicio
+WINDOW w AS (PARTITION BY cliente_id ORDER BY data_extracao)
+"""),
 ]
 
 resultado = {}
