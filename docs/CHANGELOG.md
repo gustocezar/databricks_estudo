@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 28/11/2026
 
+### P41, P42 e P43 no documento do framework e no deck
+- **O que mudou:**
+  - **Claude Docs**, documento "Framework pós-venda: o que aplicamos e por quê", revisão 73:
+    - **diagrama da visão geral:** ganhou a P41 em Qualidade, a P42 em Governança e a P43 na faixa de Reaplicação; a
+      legenda passou a "11 camadas · 43 práticas";
+    - **tabelas das camadas:** uma linha da P41 em Qualidade, da P42 em Governança e da P43 em Reaplicação, cada uma com
+      origem, como aplicamos e por quê;
+    - **mapa de gatilhos:** 3 linhas novas (P41, P42 e P43);
+    - **fontes:** a página do DQX passou a citar a P41; as de constraints e de linhagem, a P42; a de tabelas de sistema,
+      a P43. Entrou uma linha com as 5 páginas da P43 sobre quem pode o quê, e a data da conferência passou a "de 22 a
+      28/11".
+  - **Apresentação "Framework pós-venda: apresentação"**, versão 39:
+    - **slide das camadas:** a P41 em Qualidade, a P42 em Governança e a P43 em Reaplicação, também nas notas;
+    - **slide dos gatilhos:** linhas da P41 e da P42; a da P43 se juntou à da P38, e a fonte da tabela passou de 24 para
+      21 px, para as 18 linhas caberem na altura que as 16 ocupavam;
+    - **slide da reaplicação:** uma linha da P43 e a prova com o service principal nas notas.
+- **Por quê:** pedido do dono. O documento detalhava 40 práticas e o deck não tinha a P43.
+- **Onde:** os 2 artefatos no Claude.
+- **Conferência:**
+  - **Documento:** a releitura mostra as 3 linhas novas em cada lugar, com negrito e código, e os 5 links da P43 com
+    endereço.
+  - **Links:** os 9 endereços novos responderam HTTP 200 em 28/11.
+  - **Diagrama:** foi visto renderizado antes de publicar; os nomes cabem nas caixas e a faixa cabe na largura.
+  - **Deck:** a releitura da versão 39 mostra a P41, a P42 e a P43 nos 3 slides.
+  - **Não conferido:** o deck renderizado. O navegador embutido não está logado no claude.ai e não abre arquivo local. A
+    altura da tabela de gatilhos foi estimada pela conta de linhas, não vista.
+- **Docs atualizadas:** nenhuma no repositório, fora este CHANGELOG
+
 ### Contagens no Claude Docs e nas apresentações: 43 práticas, 110 lições e 47 tarefas
 - **O que mudou:**
   - **Claude Docs**, documento "Framework pós-venda: o que aplicamos e por quê", revisão 69:
