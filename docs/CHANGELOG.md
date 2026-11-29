@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 29/11/2026
 
+### Lição L113: o teto de cota por billing não protege, e as 113 lições nos docs, decks e documento
+- **O que mudou:**
+  - **[L113](03_LICOES_APRENDIDAS.md):** entra em "Plataforma e Free Edition":
+    - em 29/11, a cota acabou antes das 13:43, com a `system.billing.usage` ainda mostrando 30,5 DBU no dia;
+    - a espera do CI de 5 em 5 s ajudou a esgotar a cota da API do GitHub;
+    - o que protege é o teste do warehouse e o reconhecimento da cota a cada consulta (L01); o teto fica só como
+      proteção extra; o loop segue sem o warehouse quando só a cota bloqueia, e espera o CI de 30 em 30 s.
+  - **Contagens de 112 para 113 lições:**
+    - P29 em [04 · Framework](04_FRAMEWORK.md);
+    - "Pós-venda: entrega final", versão 33 (fechamento, no número e nas notas);
+    - "Framework pós-venda: apresentação", versão 41 ("O que é" e "Operação");
+    - documento do framework no Claude Docs, revisão 81 (P29).
+  - **Plano do loop:** o limite conhecido do teto cita a L113.
+- **Por quê:** pedido do dono, depois da primeira rodada do loop.
+- **Onde:** `docs/03_LICOES_APRENDIDAS.md`, `docs/04_FRAMEWORK.md`, `noturno/README.md` e os 3 artefatos no Claude.
+- **Conferência:**
+  - `validar_docs.py`: 113 lições, de L01 sem buraco, e as contagens afirmadas iguais às reais;
+  - **decks:** os 2 publicados sem conflito;
+  - **documento:** a troca achou "lições (112)" na P29 e gravou "lições (113)" na revisão 81, sem outra mudança desde
+    a 80;
+  - **não conferido:** os slides renderizados (D03).
+- **Docs atualizadas:** lições (L113) · framework (P29) · noturno/README.md · inventário
+
 ### Vigia do plugin pelo marketplace oficial do Claude
 - **O que mudou:**
   - **Fonte nova no `noturno.py`:** `marketplace:databricks`, o commit e a versão que o marketplace oficial do Claude

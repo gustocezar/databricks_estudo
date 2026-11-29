@@ -140,6 +140,16 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   tabelas que existem. Repita as chamadas com espera crescente e, se a API não responder, pare sem gravar modelo pela
   metade. (`sustentacao/gerar_sustentacao.py comparar`,
   `governanca/modelo_dados.py comparar_linhagem`, `conformidade/gerar_conformidade.py --nivel N0`)
+- **L113** O teto de cota do loop noturno lia o consumo do dia em `system.billing.usage`. Em 29/11, a cota do Free
+  Edition acabou antes das 13:43, com a tabela ainda mostrando só 30,5 DBU no dia. A tabela chega com horas de atraso
+  e não enxerga o consumo da manhã: o teto de 70 DBU nunca teria parado nada. Na mesma tarde, a espera do CI
+  consultando a cada 5 s ajudou a esgotar a cota de 5.000 chamadas por hora da API do GitHub, que é dividida com as
+  outras ferramentas.
+
+  → O que protege a cota é o teste do warehouse antes de começar e o reconhecimento da cota esgotada a cada consulta
+  (L01). O teto por `system.billing.usage` fica como proteção extra, nunca como medida. Com a cota como único bloqueio,
+  o loop segue só com o que não usa o warehouse. Espere o CI de 30 em 30 s.
+  (`noturno/noturno.py preflight`, campo `pode_sem_warehouse`, e `noturno/PROMPT.md`)
 
 ## Custo e FinOps
 
