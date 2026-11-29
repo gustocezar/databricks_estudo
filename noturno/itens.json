@@ -85,6 +85,20 @@
    "notas": []
   },
   {
+   "id": "N15",
+   "titulo": "Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "python3 regras/catalogo/gerar_catalogo.py aplicar e conferir (recria catalogo_regras com a coluna dimensao); depois governanca/aplicar_semantica.py para devolver tags e Wiki (L31). Nas visões v_falhas_regras e v_retroalimentacao, traga a dimensão; no painel de qualidade (dqx_studio/painel/gerar_painel.py), uma nota por dimensão, com bundle deploy -t dev. Se o DQX Studio ler o user_metadata, reaplique o registro (dqx_studio/regras/registro_studio.py aplicar) e confira as 194 checagens.",
+   "conferir": "catalogo_regras com 14 dimensões no workspace; o painel mostra a nota por dimensão; conferir do catálogo sem falha",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
    "id": "N04",
    "titulo": "Conferir a FinOps, que não roda o conferir desde 23/11",
    "origem": "CHANGELOG (não conferido)",
@@ -319,20 +333,6 @@
    "estado": "aguardando_dono",
    "como": "Precisa de uma base real e da sua aprovação nos 9 pontos do spec.",
    "conferir": "o spec executado e os ajustes anotados",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "C12",
-   "titulo": "Aprovar a dimensão de qualidade de cada regra do catálogo (proposta no relatório de 29/11)",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Com a aprovação, o loop grava a dimensão em regras/catalogo e no user_metadata do DQX e põe a nota por dimensão no painel de qualidade.",
-   "conferir": "o campo dimensão nas 14 regras e o painel com a nota por dimensão",
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
@@ -726,6 +726,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: CLI atualizada pelo dono em 29/11: v1.28.0 oficial com checksum conferido; preflight, cota e os 7 bundles testados; v1.13.0 guardada em ~/.local/bin"
+   ]
+  },
+  {
+   "id": "C12",
+   "titulo": "Aprovar a dimensão de qualidade de cada regra do catálogo (proposta no relatório de 29/11)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Com a aprovação, o loop grava a dimensão em regras/catalogo e no user_metadata do DQX e põe a nota por dimensão no painel de qualidade.",
+   "conferir": "o campo dimensão nas 14 regras e o painel com a nota por dimensão",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: aprovado pelo dono em 29/11, sem mudança: completude 4, validade 6, consistência 4; gravado em catalogo_regras.yml, no user_metadata e na coluna dimensao (repositório)"
    ]
   }
  ]

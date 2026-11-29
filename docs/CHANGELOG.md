@@ -17,6 +17,35 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 29/11/2026
 
+### Dimensão de qualidade das 14 regras, aprovada pelo dono (C12)
+- **O que mudou:**
+  - **Catálogo:** `regras/catalogo/catalogo_regras.yml` ganhou `dimensao` em cada regra, como o dono aprovou, sem
+    ajuste. São 4 de completude, 6 de validade e 4 de consistência. A dimensão é da regra, não da versão: nenhuma
+    versão nova nasceu e nenhuma versão aprovada mudou (P41).
+  - **Gerador (`gerar_catalogo.py`):**
+    - a lista `DIMENSOES`;
+    - o `validar` reprova regra sem dimensão válida;
+    - o `user_metadata` do DQX leva `dimensao`;
+    - a tabela `catalogo_regras` ganhou a coluna `dimensao`, com descrição.
+  - **Arquivos gerados de novo:** `dqx_codigo/checks_pendencias.yml`, o YAML do ensaio e `catalogo_regras.sql`.
+  - **README do catálogo:** uma seção com a tabela das dimensões.
+  - **Backlog:** C12 feito. Entrou o N15 (B), que aplica no workspace, leva a dimensão às visões de falhas e mostra a
+    nota por dimensão no painel de qualidade, na rodada da noite, porque a cota de hoje acabou.
+- **Por quê:** o dono aprovou a proposta da primeira rodada do loop, que vem da proposta 4 da revisão de 22/11 (padrão
+  `dimensao_r18` do `regulatory_data_governance`).
+- **Onde:** `regras/catalogo/` e `dqx_codigo/`.
+- **Conferência:**
+  - `gerar_catalogo.py testar`: 22 testes ok, 5 deles novos:
+    - o ensaio mantém a dimensão;
+    - toda regra tem dimensão válida;
+    - o `user_metadata` leva a dimensão;
+    - as contagens são 4, 6 e 4;
+    - dimensão fora da lista é reprovada;
+  - `gerar_catalogo.py validar`: 14 regras e 14 versões, YAML do DQX em dia;
+  - os outros leitores do YAML e da tabela continuam funcionando: o `aplicar_dqx.py` só lê a chave `versao` do
+    `user_metadata`, e os cenários do catálogo e o modelo de dados usam as colunas pelo nome.
+- **Docs atualizadas:** regras/catalogo/README.md · inventário
+
 ### Nada se perde: arquivo da sessão, clone limpo, tarefa agendada no repositório e CLI v1.28.0
 - **O que mudou:**
   - **Área temporária da sessão** (evidências das conferências, scripts de teste do SCD2 e das paridades, prévias dos

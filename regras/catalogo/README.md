@@ -44,13 +44,30 @@ questionário do negócio ──► catalogo_regras.yml (versão, vigência, don
 
 | Objeto | O que mostra |
 |---|---|
-| `catalogo_regras` (tabela) | uma linha por regra e versão: título de negócio, tipo, dono, vigência, limite, expressão, motivo, origem e aprovação |
+| `catalogo_regras` (tabela) | uma linha por regra e versão: título de negócio, tipo, dimensão de qualidade, dono, vigência, limite, expressão, motivo, origem e aprovação |
 | `triagem_regras` (tabela) | as triagens do negócio; a tabela só aceita as 4 classificações (`CHECK`) |
 | `versao_vigente(regra, dia)` (função) | a versão aprovada que vale para o dado daquele dia |
 | `v_falhas_regras` | falhas por dia, fonte (barreira ou DQX), regra e versão, com zero quando a regra passou (L84) |
 | `v_triagem_pendente` | semanas acima do limite que ninguém triou ainda: a pauta do rito semanal |
 | `v_mudancas_regras` | as datas em que alguma regra mudou, para marcar nos painéis |
 | `v_retroalimentacao` | por regra: falhas, semanas pendentes, o que a triagem concluiu e a taxa de falso positivo |
+
+## Dimensão de qualidade (aprovada em 29/11/2026)
+
+Cada regra tem uma `dimensao`, no padrão `dimensao_r18` do `regulatory_data_governance`: completude, validade,
+consistência, unicidade ou tempestividade. O dono aprovou a classificação em 29/11 (item C12 do
+[loop noturno](../../noturno/README.md)):
+
+| Dimensão | Regras |
+|---|---|
+| completude (4) | `pendencia_id_nulo`, `baixa_sem_data_ou_valor_pago`, `email_ausente`, `forma_pagamento_ausente` |
+| validade (6) | `tipo_evento_invalido`, `status_cobranca_invalido`, `valor_parcela_nao_positivo`, `uf_invalida`, `cliente_menor_de_idade`, `periodicidade_fora_do_dominio` |
+| consistência (4) | `valor_total_inconsistente`, `vencimento_nao_anterior_ao_evento`, `atraso_nao_confere_com_as_datas`, `valores_fora_da_regra` |
+
+A dimensão é da regra, não da versão: classificar não cria versão nova, e uma versão nova herda a dimensão da regra.
+Ela entra no `user_metadata` do DQX e na coluna `dimensao` de `catalogo_regras`. Nenhuma regra cobre unicidade nem
+tempestividade. Hoje a duplicata fica no DQX Studio e o frescor na sustentação; criar regra para essas dimensões é o
+item C13.
 
 ## Como mudar uma regra
 

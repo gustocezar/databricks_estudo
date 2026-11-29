@@ -42,6 +42,8 @@ PERFIL = "dbx-workshop"
 TIPOS = {"erro": "error", "aviso": "warn"}
 AREAS = {"cobranca", "carteira", "qualidade"}               # valores da tag governada subject_area
 STATUS = {"proposta", "aprovada", "recusada"}
+# dimensão de qualidade de cada regra (padrão dimensao_r18 do regulatory_data_governance; aprovada pelo dono em 29/11)
+DIMENSOES = ("completude", "validade", "consistencia", "unicidade", "tempestividade")
 CLASSIFICACOES = ("dado_ruim", "regra_errada", "fora_da_vigencia", "esperado")
 INICIO, FIM = "DATE'0001-01-01'", "DATE'9999-12-31'"
 
@@ -107,6 +109,8 @@ def validar_catalogo(cat, nomes_barreira=None):
             e.append(f"{rid}: tipo deve ser erro ou aviso")
         if r.get("area") not in AREAS:
             e.append(f"{rid}: area fora de {sorted(AREAS)}")
+        if r.get("dimensao") not in DIMENSOES:
+            e.append(f"{rid}: dimensao fora de {list(DIMENSOES)}")
         if not (r.get("titulo") or "").strip():
             e.append(f"{rid}: titulo (a regra em linguagem de negócio) vazio")
         vs = r.get("versoes") or []
@@ -174,6 +178,7 @@ def checks_dqx(cat):
                 c["filter"] = f
             c["user_metadata"] = {
                 "regra_id": r["regra_id"], "versao": str(v["versao"]), "titulo": r["titulo"], "dono": r.get("dono", dono),
+                "dimensao": r["dimensao"],
                 "vigente_de": v["vigente_de"].isoformat() if v.get("vigente_de") else "",
                 "vigente_ate": v["vigente_ate"].isoformat() if v.get("vigente_ate") else "",
             }
@@ -213,7 +218,8 @@ def ddl(cat):
         for v in r["versoes"]:
             ck = v["check"]
             linhas.append("(" + ", ".join(lit(x) for x in (
-                r["regra_id"], v["versao"], r["titulo"], r["tipo"], r["area"], r.get("dono", dono), col, v["status"],
+                r["regra_id"], v["versao"], r["titulo"], r["tipo"], r["area"], r["dimensao"], r.get("dono", dono), col,
+                v["status"],
                 v.get("vigente_de"), v.get("vigente_ate"),
                 None if v.get("limite_taxa") is None else float(v["limite_taxa"]),
                 ck["function"], json.dumps(ck["arguments"], ensure_ascii=False), v.get("motivo"), v.get("origem"),
@@ -227,6 +233,7 @@ def ddl(cat):
   titulo STRING COMMENT 'A regra em linguagem de negócio, como respondida no questionário.',
   tipo STRING COMMENT 'erro (barra o evento e o manda para a quarentena) ou aviso (o evento entra marcado).',
   area STRING COMMENT 'Área de negócio da regra (mesmos valores de subject_area): cobranca, carteira ou qualidade.',
+  dimensao STRING COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade. É da regra, não da versão.',
   dono STRING COMMENT 'Área dona da regra: aprova versões novas e responde pela triagem das falhas.',
   coluna_data STRING COMMENT 'Coluna do dado que decide a versão vigente (a data do dado, não a da execução).',
   status STRING COMMENT 'proposta (ainda não vale), aprovada (vale na sua vigência) ou recusada.',
@@ -533,6 +540,15 @@ def cmd_testar():
          [c.get("filter") for c in per] == ["data_extracao < DATE'2027-01-05'", "data_extracao >= DATE'2027-01-05'"])
     caso("ensaio: as outras 13 regras sem filtro", all("filter" not in c for c in checks_dqx(ens) if c["name"] != "periodicidade_fora_do_dominio"))
     caso("ensaio: user_metadata com versão em texto", [c["user_metadata"]["versao"] for c in per] == ["1", "2"])
+    caso("ensaio mantém a dimensão da regra", [c["user_metadata"]["dimensao"] for c in per] == ["validade", "validade"])
+    caso("toda regra tem dimensão válida", all(r.get("dimensao") in DIMENSOES for r in base["regras"]))
+    caso("user_metadata leva a dimensão", all(c["user_metadata"]["dimensao"] in DIMENSOES for c in checks_dqx(base)))
+    caso("dimensões aprovadas em 29/11: completude 4, validade 6, consistência 4",
+         sorted((d, sum(r["dimensao"] == d for r in base["regras"])) for d in {r["dimensao"] for r in base["regras"]})
+         == [("completude", 4), ("consistencia", 4), ("validade", 6)])
+    sem_dim = copy.deepcopy(base)
+    sem_dim["regras"][0]["dimensao"] = "precisao"
+    caso("reprova dimensão fora da lista", any("dimensao" in e for e in validar_catalogo(sem_dim)))
 
     def com(alterar):
         c = copy.deepcopy(ens)

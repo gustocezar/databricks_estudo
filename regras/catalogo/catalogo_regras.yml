@@ -16,6 +16,9 @@
 # continua sendo julgado por ela.
 #
 # tipo: erro (barra o evento; vai para a quarentena) | aviso (o evento entra marcado)
+# dimensao: completude | validade | consistencia | unicidade | tempestividade. A dimensão de qualidade da regra
+#   (padrão dimensao_r18 do regulatory_data_governance), aprovada pelo dono em 29/11/2026 (item C12 do loop
+#   noturno). É da regra, não da versão: classificar não cria versão nova.
 # limite_taxa: taxa de reprovação que o negócio aceita sem abrir ação (0 = qualquer falha pede ação; null = sem limite)
 # check: o formato do DQX (function + arguments); a expressão dá TRUE quando o dado está bom.
 # As 11 regras de erro são as da barreira do pipeline (carga_diaria/gerar_carga.py, MOTIVO_REJEICAO), com os mesmos
@@ -31,6 +34,7 @@ regras:
     titulo: "Toda pendência tem identificador"
     tipo: erro
     area: cobranca
+    dimensao: completude
     versoes:
       - versao: 1
         status: aprovada
@@ -47,6 +51,7 @@ regras:
     titulo: "O evento é NOVA, ATUALIZACAO ou BAIXA"
     tipo: erro
     area: cobranca
+    dimensao: validade
     versoes:
       - versao: 1
         status: aprovada
@@ -63,6 +68,7 @@ regras:
     titulo: "O status de cobrança é um dos 6 aceitos"
     tipo: erro
     area: cobranca
+    dimensao: validade
     versoes:
       - versao: 1
         status: aprovada
@@ -79,6 +85,7 @@ regras:
     titulo: "A parcela tem valor maior que zero"
     tipo: erro
     area: cobranca
+    dimensao: validade
     versoes:
       - versao: 1
         status: aprovada
@@ -95,6 +102,7 @@ regras:
     titulo: "O total pendente é parcela + multa + juros informados"
     tipo: erro
     area: cobranca
+    dimensao: consistencia
     versoes:
       - versao: 1
         status: aprovada
@@ -111,6 +119,7 @@ regras:
     titulo: "O vencimento é anterior à data do evento"
     tipo: erro
     area: cobranca
+    dimensao: consistencia
     versoes:
       - versao: 1
         status: aprovada
@@ -127,6 +136,7 @@ regras:
     titulo: "Os dias de atraso batem com as datas"
     tipo: erro
     area: cobranca
+    dimensao: consistencia
     versoes:
       - versao: 1
         status: aprovada
@@ -143,6 +153,7 @@ regras:
     titulo: "Multa, juros e total seguem a regra de cálculo"
     tipo: erro
     area: cobranca
+    dimensao: consistencia
     versoes:
       - versao: 1
         status: aprovada
@@ -159,6 +170,7 @@ regras:
     titulo: "Toda baixa tem data e valor pago"
     tipo: erro
     area: cobranca
+    dimensao: completude
     versoes:
       - versao: 1
         status: aprovada
@@ -175,6 +187,7 @@ regras:
     titulo: "A UF do cliente é uma das 27"
     tipo: erro
     area: carteira
+    dimensao: validade
     versoes:
       - versao: 1
         status: aprovada
@@ -191,6 +204,7 @@ regras:
     titulo: "O cliente tem 18 anos ou mais"
     tipo: erro
     area: carteira
+    dimensao: validade
     versoes:
       - versao: 1
         status: aprovada
@@ -207,6 +221,7 @@ regras:
     titulo: "O cliente tem e-mail cadastrado"
     tipo: aviso
     area: carteira
+    dimensao: completude
     versoes:
       - versao: 1
         status: aprovada
@@ -223,6 +238,7 @@ regras:
     titulo: "A pendência tem forma de pagamento"
     tipo: aviso
     area: cobranca
+    dimensao: completude
     versoes:
       - versao: 1
         status: aprovada
@@ -239,6 +255,7 @@ regras:
     titulo: "A periodicidade é mensal, trimestral, semestral ou anual"
     tipo: aviso
     area: carteira
+    dimensao: validade
     versoes:
       - versao: 1
         status: aprovada

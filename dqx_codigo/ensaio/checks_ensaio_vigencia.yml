@@ -24,6 +24,7 @@
     versao: '1'
     titulo: Toda pendência tem identificador
     dono: financeiro_pos_venda
+    dimensao: completude
     vigente_de: ''
     vigente_ate: ''
 
@@ -39,6 +40,7 @@
     versao: '1'
     titulo: O evento é NOVA, ATUALIZACAO ou BAIXA
     dono: financeiro_pos_venda
+    dimensao: validade
     vigente_de: ''
     vigente_ate: ''
 
@@ -55,6 +57,7 @@
     versao: '1'
     titulo: O status de cobrança é um dos 6 aceitos
     dono: financeiro_pos_venda
+    dimensao: validade
     vigente_de: ''
     vigente_ate: ''
 
@@ -70,6 +73,7 @@
     versao: '1'
     titulo: A parcela tem valor maior que zero
     dono: financeiro_pos_venda
+    dimensao: validade
     vigente_de: ''
     vigente_ate: ''
 
@@ -85,6 +89,7 @@
     versao: '1'
     titulo: O total pendente é parcela + multa + juros informados
     dono: financeiro_pos_venda
+    dimensao: consistencia
     vigente_de: ''
     vigente_ate: ''
 
@@ -100,6 +105,7 @@
     versao: '1'
     titulo: O vencimento é anterior à data do evento
     dono: financeiro_pos_venda
+    dimensao: consistencia
     vigente_de: ''
     vigente_ate: ''
 
@@ -115,6 +121,7 @@
     versao: '1'
     titulo: Os dias de atraso batem com as datas
     dono: financeiro_pos_venda
+    dimensao: consistencia
     vigente_de: ''
     vigente_ate: ''
 
@@ -132,6 +139,7 @@
     versao: '1'
     titulo: Multa, juros e total seguem a regra de cálculo
     dono: financeiro_pos_venda
+    dimensao: consistencia
     vigente_de: ''
     vigente_ate: ''
 
@@ -147,6 +155,7 @@
     versao: '1'
     titulo: Toda baixa tem data e valor pago
     dono: financeiro_pos_venda
+    dimensao: completude
     vigente_de: ''
     vigente_ate: ''
 
@@ -163,6 +172,7 @@
     versao: '1'
     titulo: A UF do cliente é uma das 27
     dono: financeiro_pos_venda
+    dimensao: validade
     vigente_de: ''
     vigente_ate: ''
 
@@ -178,6 +188,7 @@
     versao: '1'
     titulo: O cliente tem 18 anos ou mais
     dono: financeiro_pos_venda
+    dimensao: validade
     vigente_de: ''
     vigente_ate: ''
 
@@ -194,6 +205,7 @@
     versao: '1'
     titulo: O cliente tem e-mail cadastrado
     dono: financeiro_pos_venda
+    dimensao: completude
     vigente_de: ''
     vigente_ate: ''
 
@@ -208,6 +220,7 @@
     versao: '1'
     titulo: A pendência tem forma de pagamento
     dono: financeiro_pos_venda
+    dimensao: completude
     vigente_de: ''
     vigente_ate: ''
 
@@ -224,6 +237,7 @@
     versao: '1'
     titulo: A periodicidade é mensal, trimestral, semestral ou anual
     dono: financeiro_pos_venda
+    dimensao: validade
     vigente_de: ''
     vigente_ate: '2027-01-05'
 
@@ -241,6 +255,7 @@
     versao: '2'
     titulo: A periodicidade é mensal, trimestral, semestral ou anual
     dono: financeiro_pos_venda
+    dimensao: validade
     vigente_de: '2027-01-05'
     vigente_ate: ''
 
