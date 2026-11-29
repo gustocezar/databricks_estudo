@@ -112,7 +112,9 @@ fixada do DQX exige o teste da trilha A e a paridade antes.
 - **Mudar a janela, o teto ou a autonomia:** as constantes no topo do [noturno.py](noturno.py) e as regras do
   [PROMPT.md](PROMPT.md). Só o dono muda; o loop não pode.
 - **Limites conhecidos:**
-  - A `system.billing.usage` chega com algumas horas de atraso, então o teto é uma proteção e não uma medida exata.
+  - A `system.billing.usage` chega com algumas horas de atraso, então o teto é uma proteção e não uma medida exata. Na
+    primeira rodada (29/11, 13:43), a cota acabou com a tabela mostrando só 30,5 DBU no dia. Quem protege de verdade é
+    o teste do warehouse no preflight. Com a cota esgotada, o loop segue só com o que não usa o warehouse.
   - Com o app fechado ou o Mac dormindo, a noite não roda. Ela roda quando o app abrir, com no máximo 2 horas.
 
 ## Comandos

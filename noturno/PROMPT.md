@@ -12,8 +12,10 @@ autonomia descrita nele e aqui.
    - nunca `--force`, nunca reescrever história, nunca apagar branch.
 2. **Antes de cada push:** `python3 noturno/noturno.py checar` sem nenhuma falha. A checagem inclui a varredura L70,
    então nada de token, e-mail, caminho local ou dado de cliente em arquivo.
-3. **Depois de cada push:** espere o CI com `gh run watch <id> --exit-status`. Se falhar, tente uma correção. Se o CI
-   continuar falhando, reverta o seu commit com `git revert`, faça push e marque o item como bloqueado.
+3. **Depois de cada push:** espere o CI com `gh run watch <id> --exit-status --interval 30`. O intervalo de 30
+   segundos poupa a cota de 5.000 chamadas por hora da API do GitHub, que é dividida com as outras ferramentas. Se o
+   CI falhar, tente uma correção. Se continuar falhando, reverta o seu commit com `git revert`, faça push e marque o
+   item como bloqueado.
 4. **Workspace:**
    - **Pode:** os geradores do projeto (`gerar`, `aplicar`, `conferir`, `testar`), consultas, `bundle validate` e
      `bundle deploy -t dev` quando o item pedir. Também até 2 tarefas avulsas da gold ou das métricas por noite.
@@ -43,7 +45,13 @@ autonomia descrita nele e aqui.
 
 1. **Prepare:** `cd ~/Projects/databricks_estudo && git pull --ff-only`. Anote a hora de início.
 2. **Preflight:** `python3 noturno/noturno.py preflight`.
-   - Com `ok: false`, escreva só o relatório, com os motivos, faça commit e push e termine.
+   - Com `ok: false` e `pode_sem_warehouse: true`, o único bloqueio é a cota. Siga o ciclo sem o warehouse:
+     - faça as fontes;
+     - na coleta, a conformidade fica de fora sozinha;
+     - nos itens, use `backlog proximo --so-a` e pule os que precisam de consulta.
+     
+     Anote no relatório o que ficou para a noite seguinte.
+   - Com `ok: false` por outro motivo, escreva só o relatório, com os motivos, faça commit e push e termine.
    - Com `ok: true`, guarde o `prazo` e os `avisos`. CI falhando ou carga com erro são o primeiro item da noite.
 3. **Fontes:** `python3 noturno/noturno.py fontes verificar`. Para cada mudança em `noturno/fontes/mudancas.json`:
    1. Leia o que mudou:

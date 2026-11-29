@@ -7,7 +7,7 @@ O agente noturno (noturno/PROMPT.md) chama estes comandos; o plano está em notu
     python3 noturno/noturno.py fontes verificar       # o que mudou desde a última aceitação (fontes/mudancas.json)
     python3 noturno/noturno.py fontes aceitar ID ...  # grava como visto o estado atual dessas fontes, depois da triagem
     python3 noturno/noturno.py backlog coletar        # junta as lacunas novas em itens.json e gera BACKLOG.md
-    python3 noturno/noturno.py backlog proximo        # os próximos itens que o loop pode fazer sozinho
+    python3 noturno/noturno.py backlog proximo [--so-a]   # os próximos itens que o loop pode fazer sozinho
     python3 noturno/noturno.py backlog marcar ID ESTADO "nota"
     python3 noturno/noturno.py checar [--bundles] [--bdd]   # as verificações do CI, aqui, antes de cada commit
 
@@ -168,6 +168,10 @@ def preflight():
             avisos.append(f"não consegui medir o uso do dia: {erro[:160]}")
     except CotaEsgotada as e:
         motivos.append(f"cota diária do Free Edition esgotada: {e}")
+        info["cota_esgotada"] = True
+    # cota esgotada (ou acima do teto) sozinha não impede o trabalho que não usa o warehouse
+    so_cota = bool(motivos) and all(m.startswith(("cota diária", "o dia (UTC) já usou")) for m in motivos)
+    info["pode_sem_warehouse"] = (not motivos) or so_cota
     saida = {"ok": not motivos, "modo": modo if prazo else None, "agora": t.isoformat(timespec="minutes"),
              "prazo": prazo.isoformat(timespec="minutes") if prazo else None,
              "max_itens": MAX_ITENS_NOITE, "teto_dbu_dia": TETO_DBU_DIA,
@@ -393,7 +397,7 @@ def coletar_changelog():
             continue
         for ln in secoes[i + 1].splitlines():
             m = re.search(r"\*\*(Pendente|Não conferido|não conferido|não feito|Não feito)[^*]*\*\*:?\s*(.*)", ln)
-            if m and m.group(2).strip():
+            if m and m.group(2).strip() and "resolvid" not in ln.lower():
                 frase = m.group(2).strip()
                 id_ = "CL-" + hashlib.sha256(frase.encode()).hexdigest()[:8]
                 achados.append(novo_item(id_, f"CHANGELOG de {secoes[i]}: {frase[:140]}", "docs/CHANGELOG.md",
@@ -524,7 +528,8 @@ def cmd_backlog(acao, args):
         print(json.dumps({"novos": novos, "total": len(d["itens"]), "avisos": avisos}, ensure_ascii=False))
         return 0
     if acao == "proximo":
-        aptos = [i for i in d["itens"] if i["classe"] in ("A", "B") and i["estado"] == "aberto"
+        classes = ("A",) if "--so-a" in args else ("A", "B")   # --so-a: sem cota, só o que não muda o workspace
+        aptos = [i for i in d["itens"] if i["classe"] in classes and i["estado"] == "aberto"
                  and i["tentativas"] < MAX_TENTATIVAS]
         aptos.sort(key=lambda i: (i["prioridade"], i["classe"], i["id"]))
         print(json.dumps(aptos[:MAX_ITENS_NOITE], ensure_ascii=False, indent=1))
