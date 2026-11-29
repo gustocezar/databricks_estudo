@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 28/11/2026 23:39. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 29/11/2026 13:18. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -41,6 +41,7 @@
 | `governanca/ontologia_readiness` | `implantar_app.py` | Implanta o genie-ontology-readiness v1.5.0 com histórico no Lakebase (Autoscaling) do projeto do DQX Studio. |
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
 | `medalhao` | `gerar_sql.py` | Gera o SQL do medalhão pos_venda (bronze -> silver -> gold/star schema) nas DUAS abordagens: |
+| `noturno` | `noturno.py` | Loop noturno do pos_venda: preflight, vigia das fontes, backlog de lacunas e as verificações do CI. |
 | `paineis_financeiros` | `gerar_paineis.py` | Gera os painéis AI/BI de KPIs financeiros do Pós-venda a partir das metric views (pos_venda.ontologia.mv_*). |
 | `paineis_financeiros/powerbi/auditoria` | `pba_oauth.py` | Roda o powerbi-analyzer (pba) com um perfil OAuth do Databricks CLI. |
 | `paineis_financeiros/powerbi` | `gerar_powerbi.py` | Opção Power BI dos painéis financeiros do Pós-venda (para comparar com os painéis AI/BI do Databricks). |
@@ -125,4 +126,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 28/11/2026 23:38: 74 tabelas e views nas camadas principais, 2120 de 2120 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 29/11/2026 12:57: 74 tabelas e views nas camadas principais, 2120 de 2120 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

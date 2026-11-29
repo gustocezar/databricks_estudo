@@ -21,3 +21,6 @@ paineis_financeiros/powerbi/.esquemas/
 
 # model.bim gerado só para o powerbi-analyzer (python3 gerar_powerbi.py bim)
 paineis_financeiros/powerbi/auditoria/modelo_bim/
+
+# loop noturno: a verificação das fontes é refeita toda noite; o estado aceito (fontes/estado.json) é versionado
+noturno/fontes/mudancas.json

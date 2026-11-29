@@ -17,6 +17,45 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 29/11/2026
 
+### Loop noturno: backlog de lacunas, vigia das fontes e agente agendado
+- **O que mudou:**
+  - **`noturno/`, novo:**
+    - o [plano](../noturno/README.md): janela, o que o loop pode e o que nunca faz, ciclo, classes e vigia;
+    - o [roteiro](../noturno/PROMPT.md) que o agente segue;
+    - o `noturno.py`, com `preflight`, `fontes`, `backlog` e `checar`. O `checar` roda as verificações do CI e,
+      opcionalmente, o `bundle validate` dos 7 bundles e os cenários BDD;
+    - o backlog em `itens.json`, mostrado no `BACKLOG.md`;
+    - o estado de partida das fontes em `fontes/estado.json`;
+    - o modelo do relatório da manhã em `noites/`.
+  - **Tarefa agendada no app Claude**, "Loop noturno pos_venda": todo dia por volta de 00:30, em modo Auto, no clone
+    `~/Projects/databricks_estudo`, criado hoje a partir do GitHub (esta sessão rodava numa pasta temporária).
+  - **AGENTS.md:** a exceção de autonomia do loop e a pergunta "o que o loop noturno fez".
+  - **docs/README.md:** o loop no índice e na Situação.
+- **Por quê:** pedido do dono:
+  - aplicar o maior número de melhorias e lacunas mapeadas, e as que aparecerem nas execuções, num loop agêntico de
+    madrugada;
+  - ver sempre se as fontes das skills aplicadas mudaram e se a mudança faz sentido nos cenários.
+  
+  O dono escolheu commit direto no `main` e, no workspace, só o que é idempotente, com teto de cota.
+- **Onde:** `noturno/`, `AGENTS.md`, `docs/README.md` e a tarefa `loop-noturno-pos-venda` do app, que fica fora do
+  repositório.
+- **Conferência:**
+  - **teto de cota:** o consumo diário foi de 30 a 181 DBU nos últimos 11 dias, com uns 4 DBU entre 00h e 05h de
+    Brasília. O teto ficou em 70 DBU no dia (UTC), e a cota zera às 21:00 de Brasília (L01);
+  - **preflight** às 13:16: modo manual com prazo de 2 horas, CI do `main` success, última carga SUCCESS e 30,5 DBU no
+    dia. Bloqueou só pela pasta `noturno/` ainda sem commit, como deve;
+  - **fontes, 89 no total:**
+    - 14 aceleradores da databricks-solutions, 3 bibliotecas, o plugin, a CLI, a org e 69 páginas, todas com HTTP 200;
+    - o `urllib` do Python deste Mac não acha os certificados SSL, então as leituras passaram para o `curl` do sistema;
+    - 3 páginas falharam na rajada e passaram na nova tentativa;
+    - primeira verificação: as skills do plugin estão 92 commits à frente do instalado (0.2.28), em 9 das 11 skills
+      usadas; a CLI local é a v1.13.0, contra a v1.28.0;
+  - **backlog:** 21 itens mapeados à mão e 21 coletados (CHANGELOG dos últimos 14 dias, conformidade agrupada por
+    regra, fontes, CLI e plugin), 42 no total. As regras de conformidade que são decisão do dono (EST03, EST04, PLT01,
+    PLT03, PLT06) entram como classe C;
+  - **verificações:** `noturno.py checar --bundles` passou nas verificações do CI e nos 7 bundles.
+- **Docs atualizadas:** AGENTS.md · docs/README.md (índice e Situação) · inventário
+
 ### Fato de baixas nas 2 apresentações e no documento do framework
 - **O que mudou:**
   - **Apresentação "Framework pós-venda: apresentação"**, versão 40:
