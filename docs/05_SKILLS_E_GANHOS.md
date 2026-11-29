@@ -56,7 +56,9 @@ achou a 0.2.56, 92 commits depois, e conferiu o projeto contra ela. Nada mudou n
 - **Painéis:** a skill ganhou uma tabela de versão por tipo de widget, e os 116 widgets dos 4 painéis já seguem essa
   tabela.
 
-Quem for reaplicar com um plugin novo deve ler as referências pelos nomes novos.
+Quem for reaplicar com um plugin novo deve ler as referências pelos nomes novos. Em 29/11, o marketplace oficial do
+Claude, de onde o app instala o plugin, ainda publicava a 0.2.28. A 0.2.56 existia só no repositório da Databricks.
+O vigia avisa quando o marketplace subir, e é nessa hora que dá para atualizar pela tela de plugins.
 
 ---
 

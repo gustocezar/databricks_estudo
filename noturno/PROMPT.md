@@ -56,7 +56,10 @@ autonomia descrita nele e aqui.
 3. **Fontes:** `python3 noturno/noturno.py fontes verificar`. Para cada mudança em `noturno/fontes/mudancas.json`:
    1. Leia o que mudou:
       - **plugin:** os commits e os `SKILL.md` e as referências das skills usadas que mudaram, por `gh api`
-        (compare e contents), nunca baixando e rodando nada;
+        (compare e contents), nunca baixando e rodando nada. Compare o conteúdo contra o instalado em
+        `~/.claude/plugins/cache`, porque o compare do GitHub mostra tudo como novo depois da mudança de estrutura;
+      - **marketplace:** a versão que o marketplace oficial do Claude publica. Quando ela muda, o item `PLG-` diz ao
+        dono que dá para atualizar pela tela de plugins. Inclua a triagem das skills dessa versão no relatório;
       - **acelerador:** os commits desde a data aceita;
       - **biblioteca e CLI:** as notas da versão;
       - **página:** os títulos novos e os que sumiram;

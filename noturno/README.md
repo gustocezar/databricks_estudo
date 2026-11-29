@@ -79,7 +79,8 @@ Um item que falha duas vezes vira `bloqueado`, com o motivo. Uma pendência de c
 
 | Fonte | O que é comparado | Primeira leitura (29/11) |
 |---|---|---|
-| Skills do plugin Databricks (`databricks/databricks-agent-skills`) | último commit em `plugins/databricks/claude`, contra o instalado | 92 commits depois do instalado (0.2.28), em 9 das 11 skills usadas |
+| Skills do plugin Databricks (`databricks/databricks-agent-skills`) | último commit em `plugins/databricks/claude`. Antecipa a triagem: o repositório anda antes do marketplace | 92 commits depois do instalado (0.2.28), em 9 das 11 skills usadas; triado em 29/11 |
+| Plugin Databricks no marketplace oficial do Claude (`anthropics/claude-plugins-official`) | o commit que o marketplace publica, contra o instalado. Só essa versão se instala pela tela de plugins do app; quando ela muda, nasce o item C de atualizar (`PLG-`) | 0.2.28 (`c1964266`), igual à instalada |
 | 14 aceleradores da databricks-solutions (7 aplicados, 2 propostos, 5 candidatos) | data do último push | estado de partida |
 | Repositórios novos na databricks-solutions | lista dos que não estão no catálogo | estado de partida |
 | `databricks-labs-dqx`, `dbldatagen`, `databricks-sdk` (PyPI) | versão publicada | 0.17.2, 0.4.0.post1 e 0.171.0 |

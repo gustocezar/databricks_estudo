@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 29/11/2026
 
+### Vigia do plugin pelo marketplace oficial do Claude
+- **O que mudou:**
+  - **Fonte nova no `noturno.py`:** `marketplace:databricks`, o commit e a versão que o marketplace oficial do Claude
+    (`anthropics/claude-plugins-official`) publica para o plugin Databricks. Só essa versão se instala pela tela de
+    plugins do app.
+  - **Item de atualizar (`PLG-`):** agora nasce só quando o marketplace publica uma versão diferente da instalada. Antes,
+    ele nascia quando o repositório da Databricks andava, e o dono não conseguia atualizar.
+  - **Fonte que continua:** o repositório da Databricks (`plugin:databricks`) segue no vigia, para antecipar a triagem
+    das skills.
+  - **Backlog:** o PLG-f17757a7 e o C10 viraram descartados, com o motivo; o vigia novo cobre os dois.
+  - **Docs:** a linha nova na tabela do vigia ([noturno/README.md](../noturno/README.md)), o passo do marketplace no
+    roteiro, a nota em [05 · Skills](05_SKILLS_E_GANHOS.md) e a Situação (90 fontes, CLI v1.28.0).
+- **Por quê:** pedido do dono. A triagem de hoje mostrou que o marketplace oficial ainda fixa o plugin na 0.2.28, e a
+  0.2.56 existe só no repositório da Databricks.
+- **Onde:** `noturno/noturno.py`, `noturno/fontes/estado.json`, o backlog e as docs citadas.
+- **Conferência:**
+  - `fonte_marketplace()` leu o commit `c1964266` e a versão 0.2.28 no marketplace, iguais ao instalado;
+  - coletor testado nos dois casos: com o marketplace igual ao instalado, nenhum item; com o marketplace à frente, nasce
+    `PLG-<commit>` com a versão publicada e a instalada. Com a CLI em dia, nenhum item de CLI;
+  - `fontes verificar` leu 90 fontes, e a única mudança foi a fonte nova, aceita em seguida.
+- **Docs atualizadas:** noturno/README.md e PROMPT.md · 05 · Skills · Situação · inventário
+
 ### Dimensão de qualidade das 14 regras, aprovada pelo dono (C12)
 - **O que mudou:**
   - **Catálogo:** `regras/catalogo/catalogo_regras.yml` ganhou `dimensao` em cada regra, como o dono aprovou, sem

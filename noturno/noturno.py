@@ -38,6 +38,7 @@ TETO_DBU_DIA = 70                    # uso do dia (UTC) em system.billing.usage;
 MAX_ITENS_NOITE = 8
 MAX_TENTATIVAS = 2
 REPO_GH = "gustocezar/databricks_estudo"
+MARKETPLACE = "anthropics/claude-plugins-official"   # de onde o app instala o plugin Databricks
 JOB_CARGA = "pos_venda_carga_diaria"
 PERFIL = "dbx-workshop"
 UA = "Mozilla/5.0 (compatible; pos-venda-noturno/1.0)"
@@ -181,14 +182,37 @@ def preflight():
 
 
 # ---------------------------------------------------------------- fontes
-def fonte_plugin():
-    inst = {}
+def plugin_instalado():
     p = pathlib.Path.home() / ".claude/plugins/installed_plugins.json"
     if p.exists():
-        d = json.loads(p.read_text()).get("plugins", {})
-        for k, v in d.items():
+        for k, v in json.loads(p.read_text()).get("plugins", {}).items():
             if k.startswith("databricks@"):
-                inst = {"versao": v[0].get("version"), "sha": v[0].get("gitCommitSha")}
+                return {"versao": v[0].get("version"), "sha": v[0].get("gitCommitSha"), "fonte": k.split("@", 1)[1]}
+    return {}
+
+
+def fonte_marketplace():
+    """Versão do plugin que o marketplace oficial do Claude publica: só ela se instala pela tela de plugins do app."""
+    import base64
+    arq = gh_json(["api", f"repos/{MARKETPLACE}/contents/.claude-plugin/marketplace.json"])
+    d = json.loads(base64.b64decode(arq["content"]).decode("utf-8"))
+    p = next((x for x in d.get("plugins", []) if x.get("name") == "databricks"), {})
+    sha = (p.get("source") or {}).get("sha")
+    versao = p.get("version")
+    if sha and not versao:   # o marketplace fixa o commit; a versão está no plugin.json desse commit
+        try:
+            pj = gh_json(["api", f"repos/databricks/databricks-agent-skills/contents/"
+                                 f"plugins/databricks/claude/.claude-plugin/plugin.json?ref={sha}"])
+            versao = json.loads(base64.b64decode(pj["content"]).decode("utf-8")).get("version")
+        except (RuntimeError, KeyError, ValueError):
+            versao = None
+    return {"tipo": "marketplace", "nome": f"Plugin Databricks publicado no marketplace oficial ({MARKETPLACE})",
+            "marcador": sha, "versao": versao, "instalado": plugin_instalado(),
+            "url": f"https://github.com/{MARKETPLACE}"}
+
+
+def fonte_plugin():
+    inst = plugin_instalado()
     ult = gh_json(["api", "repos/databricks/databricks-agent-skills/commits?path=plugins/databricks/claude&per_page=1"])
     c = ult[0] if ult else {}
     return {"tipo": "plugin", "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
@@ -284,7 +308,8 @@ def fonte_pagina(url):
 
 def ler_fontes():
     fontes, erros = {}, []
-    for nome, fn in (("plugin:databricks", fonte_plugin), ("cli:databricks", fonte_cli)):
+    for nome, fn in (("plugin:databricks", fonte_plugin), ("marketplace:databricks", fonte_marketplace),
+                     ("cli:databricks", fonte_cli)):
         try:
             fontes[nome] = fn()
         except Exception as e:  # noqa: BLE001
@@ -443,12 +468,16 @@ def coletar_fontes():
                                "Leia as notas das versões entre a local e a nova e diga o que muda para o projeto "
                                "(bundles, aitools, auth). O loop não instala nada: a recomendação vira item C.",
                                "a recomendação no relatório"))
-    plugin = dados.get("_atual", {}).get("plugin:databricks", {})
-    if plugin.get("marcador") and plugin.get("instalado", {}).get("sha") not in (None, plugin["marcador"]):
-        itens.append(novo_item(f"PLG-{plugin['marcador'][:8]}", "Plugin Databricks instalado "
-                               f"({plugin['instalado'].get('versao')}) atrás do repositório", "noturno/fontes/mudancas.json",
-                               "C", 2, "Atualize o plugin no Claude Code quando o relatório recomendar; o loop só "
-                               "tria o que mudou nas skills usadas.", "o plugin na versão recomendada"))
+    # o repositório da Databricks anda antes; o dono só consegue atualizar quando o marketplace oficial sobe a versão
+    mkt = dados.get("_atual", {}).get("marketplace:databricks", {})
+    inst = mkt.get("instalado") or {}
+    if mkt.get("marcador") and inst.get("sha") and inst["sha"] != mkt["marcador"]:
+        itens.append(novo_item(f"PLG-{mkt['marcador'][:8]}", f"Plugin Databricks: o marketplace oficial publica a "
+                               f"{mkt.get('versao') or mkt['marcador'][:8]}, e o instalado é a {inst.get('versao')}",
+                               "noturno/fontes/mudancas.json", "C", 2,
+                               "Atualize pela tela de plugins do app. Antes, leia a triagem das skills usadas no item "
+                               "FT do plugin (relatório da noite): ela diz se algo no projeto muda.",
+                               "o plugin instalado no commit que o marketplace publica"))
     for m in dados["mudancas"]:
         id_ = "FT-" + hashlib.sha256(f"{m['id']}|{m.get('agora')}".encode()).hexdigest()[:8]
         itens.append(novo_item(id_, f"Fonte mudou: {m['id']} ({m.get('antes')} → {m.get('agora') or m.get('o_que')})",

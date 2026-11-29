@@ -239,20 +239,6 @@
    "notas": []
   },
   {
-   "id": "C10",
-   "titulo": "Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante",
-   "origem": "vigia das fontes",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "O loop só recomenda: a configuração do Claude Code é sua.",
-   "conferir": "o plugin na versão recomendada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
    "id": "CF-DOC01-fora",
    "titulo": "Conformidade DOC01 (alta): 72 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
@@ -279,22 +265,6 @@
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
    "notas": []
-  },
-  {
-   "id": "PLG-f17757a7",
-   "titulo": "Plugin Databricks instalado (0.2.28) atrás do repositório",
-   "origem": "noturno/fontes/mudancas.json",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aguardando_gatilho",
-   "como": "Atualize o plugin no Claude Code quando o relatório recomendar; o loop só tria o que mudou nas skills usadas.",
-   "conferir": "o plugin na versão recomendada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": [
-    "2026-11-29: o marketplace oficial (anthropics/claude-plugins-official) ainda fixa a 0.2.28 (c1964266); atualizar quando ele subir a versão, pela tela de plugins do app"
-   ]
   },
   {
    "id": "C03",
@@ -710,6 +680,39 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática de pessoa (N12)"
+   ]
+  },
+  {
+   "id": "C10",
+   "titulo": "Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante",
+   "origem": "vigia das fontes",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "descartado",
+   "como": "O loop só recomenda: a configuração do Claude Code é sua.",
+   "conferir": "o plugin na versão recomendada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem das skills"
+   ]
+  },
+  {
+   "id": "PLG-f17757a7",
+   "titulo": "Plugin Databricks instalado (0.2.28) atrás do repositório",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "descartado",
+   "como": "Atualize o plugin no Claude Code quando o relatório recomendar; o loop só tria o que mudou nas skills usadas.",
+   "conferir": "o plugin na versão recomendada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: o marketplace oficial (anthropics/claude-plugins-official) ainda fixa a 0.2.28 (c1964266); atualizar quando ele subir a versão, pela tela de plugins do app",
+    "2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada"
    ]
   },
   {

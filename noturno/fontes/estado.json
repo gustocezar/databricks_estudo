@@ -88,7 +88,8 @@
   "link:https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/transaction-fact-table/": "2026-11-29",
   "link:https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/": "2026-11-29",
   "link:https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-7/": "2026-11-29",
-  "link:https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm": "2026-11-29"
+  "link:https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm": "2026-11-29",
+  "marketplace:databricks": "2026-11-29"
  },
  "fontes": {
   "plugin:databricks": {
@@ -1992,6 +1993,18 @@
    "titulos": [],
    "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
    "marcador": "200:e3b0c44298fc1c14"
+  },
+  "marketplace:databricks": {
+   "tipo": "marketplace",
+   "nome": "Plugin Databricks publicado no marketplace oficial (anthropics/claude-plugins-official)",
+   "marcador": "c1964266c7aa6063d89036691d0594420ffa0129",
+   "versao": "0.2.28",
+   "instalado": {
+    "versao": "0.2.28",
+    "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
+    "fonte": "claude-plugins-official"
+   },
+   "url": "https://github.com/anthropics/claude-plugins-official"
   }
  }
 }
