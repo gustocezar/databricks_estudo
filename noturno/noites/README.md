@@ -9,6 +9,7 @@ O mais recente é o que o dono lê de manhã.
 # Noite de DD/MM/AAAA
 
 - **Rodada:** início HH:MM, fim HH:MM, modo janela|manual, prazo HH:MM; DBU do dia no início: N
+- **Noites sem relatório desde a última:** nenhuma | DD/MM, DD/MM (do preflight)
 - **Resultado:** N itens feitos, N bloqueados, N lacunas novas; CI do último commit: success|failure
 
 ## Feitos

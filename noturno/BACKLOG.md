@@ -9,10 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (35)
+## Em aberto (39)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N16 | A | 1 | aberto | Primeira rodada automática: registrar no relatório o que funcionou e o que não | achado durante a noite |
 | N05 | A | 3 | aberto | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | pendência do deck: acompanhar a linha de base |
 | N06 | A | 3 | aberto | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | pendência do deck (69 semanas × regra) |
 | N14 | A | 3 | aberto | Inventariar os históricos do workspace que o código não recria e propor a exportação | achado durante a noite |
@@ -42,18 +43,22 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C09 | C | 4 | aguardando_dono | Tags de custo no job do DQX Studio (PLT01), gerido pelo app | conformidade PLT01 |
 | C13 | C | 4 | aberto | Decidir se o catálogo ganha regras de unicidade e de tempestividade | achado durante a noite |
+| C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
+| C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 160 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-PLT02-fora | C | 5 | aberto | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | pos_venda.conformidade.pendencias |
 | CF-PLT05-fora | C | 5 | aberto | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | pos_venda.conformidade.pendencias |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
+| D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (16)
+## Fechados (17)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
+| N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
 | CL-7f6c17a9 | feito | CHANGELOG de 28/11/2026: o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas, | 2026-11-29: resolvido: a P41, a P42 e a P43 entraram no documento do framework na revisão 73 (CHANGELOG de 28/11) |

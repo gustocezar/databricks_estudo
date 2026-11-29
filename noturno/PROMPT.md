@@ -53,6 +53,8 @@ autonomia descrita nele e aqui.
      Anote no relatório o que ficou para a noite seguinte.
    - Com `ok: false` por outro motivo, escreva só o relatório, com os motivos, faça commit e push e termine.
    - Com `ok: true`, guarde o `prazo` e os `avisos`. CI falhando ou carga com erro são o primeiro item da noite.
+   - Se `noites_sem_relatorio` não vier vazio, diga no relatório quais noites faltaram. A causa provável é o app
+     fechado ou o Mac dormindo. Não tente recuperar a noite perdida: o backlog segue de onde parou.
 3. **Fontes:** `python3 noturno/noturno.py fontes verificar`. Para cada mudança em `noturno/fontes/mudancas.json`:
    1. Leia o que mudou:
       - **plugin:** os commits e os `SKILL.md` e as referências das skills usadas que mudaram, por `gh api`

@@ -45,6 +45,7 @@ UA = "Mozilla/5.0 (compatible; pos-venda-noturno/1.0)"
 
 ITENS = AQUI / "itens.json"
 BACKLOG_MD = AQUI / "BACKLOG.md"
+NOITES = AQUI / "noites"
 ESTADO_FONTES = AQUI / "fontes" / "estado.json"
 MUDANCAS = AQUI / "fontes" / "mudancas.json"
 
@@ -108,10 +109,29 @@ def prazo_da_rodada(t):
     return min(prazo, limite), "manual"
 
 
+def noites_sem_relatorio(hoje, pasta=NOITES):
+    """Dias entre o último relatório e hoje (exclusive) sem relatório: noite que não rodou (app fechado, Mac dormindo)."""
+    datas = sorted(dt.date.fromisoformat(p.stem) for p in pasta.glob("????-??-??.md"))
+    if not datas:
+        return []
+    ultimo = datas[-1]
+    faltam, d = [], ultimo + dt.timedelta(days=1)
+    while d < hoje:
+        if d not in datas:
+            faltam.append(d.isoformat())
+        d += dt.timedelta(days=1)
+    return faltam
+
+
 def preflight():
     t = agora()
     motivos, avisos, info = [], [], {}
     prazo, modo = prazo_da_rodada(t)
+    faltam = noites_sem_relatorio(t.date())
+    info["noites_sem_relatorio"] = faltam
+    if faltam:
+        avisos.append(f"{len(faltam)} noite(s) sem relatório: {', '.join(faltam)} (app fechado ou Mac dormindo?); "
+                      "diga no relatório desta noite")
     if prazo is None:
         motivos.append(modo)
     # repositório limpo, no main e em dia com o GitHub

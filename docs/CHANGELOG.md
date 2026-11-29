@@ -17,6 +17,33 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 29/11/2026
 
+### Loop noturno: aviso de noite perdida e os 5 pontos que tinham ficado de fora
+- **O que mudou:**
+  - **Preflight:** o campo novo `noites_sem_relatorio` lista os dias entre o último relatório em `noturno/noites/` e
+    hoje que ficaram sem relatório. Com algum dia na lista, vira aviso, e o relatório da noite diz quais faltaram.
+    Antes, uma noite perdida (app fechado ou Mac dormindo) passava em silêncio.
+  - **Backlog, com os 5 pontos da análise que não estavam em lista nenhuma:**
+    - **N16 (A, prioridade 1):** a primeira rodada automática registra no relatório o que correu sem pedir permissão
+      e o que o app recusou;
+    - **N17:** este aviso, feito;
+    - **D04:** mostrar o loop nos 2 decks e no documento do framework, depois de 7 relatórios;
+    - **C14:** decidir se o loop vira uma prática nova do framework, depois de umas 2 semanas;
+    - **C15:** decidir sobre a telemetria da CLI v1.27 em diante.
+  - **Roteiro e modelo do relatório:** a linha das noites sem relatório. O plano do loop cita o aviso nos limites
+    conhecidos.
+- **Por quê:** pedido do dono, depois de revisar o que ficou de fora da análise de melhorias.
+- **Onde:** `noturno/noturno.py`, `noturno/PROMPT.md`, `noturno/README.md`, `noturno/noites/README.md` e o backlog.
+- **Conferência:**
+  - `noites_sem_relatorio` testado em 5 casos:
+    - noite normal: nenhum dia;
+    - uma noite perdida: 01/12;
+    - duas noites perdidas: 30/11 e 01/12;
+    - rodada no mesmo dia: nenhum;
+    - pasta sem relatório: nenhum;
+  - na pasta real, para a rodada de 30/11, nenhum dia;
+  - fila da noite: N16, CF-DOC02, N02, N03, N15, N05, N06 e N14. O N04 passa para a noite seguinte.
+- **Docs atualizadas:** noturno/README.md, PROMPT.md e noites/README.md · inventário
+
 ### Lição L113: o teto de cota por billing não protege, e as 113 lições nos docs, decks e documento
 - **O que mudou:**
   - **[L113](03_LICOES_APRENDIDAS.md):** entra em "Plataforma e Free Edition":

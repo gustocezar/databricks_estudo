@@ -1,6 +1,20 @@
 {
  "itens": [
   {
+   "id": "N16",
+   "titulo": "Primeira rodada automática: registrar no relatório o que funcionou e o que não",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "É a primeira vez que a tarefa agendada roda sozinha, em modo Auto: diga no relatório se o preflight, as fontes, os itens, o commit, o push e o CI correram sem pedir permissão, e o que o classificador do app recusou. Uma recusa vira item C com o comando e o motivo.",
+   "conferir": "a seção 'Primeira rodada automática' no relatório de 30/11",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
    "id": "N05",
    "titulo": "Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base",
    "origem": "pendência do deck: acompanhar a linha de base",
@@ -407,6 +421,34 @@
    "notas": []
   },
   {
+   "id": "C14",
+   "titulo": "Decidir se o loop noturno vira uma prática nova do framework (a 44ª)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "aguardando_dono",
+   "como": "Depois de umas 2 semanas de relatórios: origem, como aplicamos, por quê, prova (as noites) e a lição L113. Prática nova muda as contagens de 43 para 44 nos docs e nos decks.",
+   "conferir": "a decisão registrada; se sim, a prática nova no framework",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "C15",
+   "titulo": "Decidir sobre a telemetria da Databricks CLI",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "aguardando_dono",
+   "como": "Desde a v1.27, os comandos aitools mandam uso para a Databricks. Para desligar, DATABRICKS_CLI_DISABLE_TELEMETRY=1 no seu perfil do shell; o loop não muda o seu ambiente.",
+   "conferir": "a decisão registrada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
    "id": "CF-EST04-dono",
    "titulo": "Conformidade EST04 (baixa): 160 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
    "origem": "pos_venda.conformidade.pendencias",
@@ -491,6 +533,22 @@
    "notas": []
   },
   {
+   "id": "D04",
+   "titulo": "Mostrar o loop noturno nos 2 decks e no documento do framework",
+   "origem": "achado durante a noite",
+   "classe": "D",
+   "prioridade": 4,
+   "estado": "aguardando_gatilho",
+   "como": "Depois de 7 relatórios, numa sessão com o dono: um slide em cada deck e uma seção no documento, com o que o loop fez na primeira semana. O loop não edita os artefatos do Claude.",
+   "conferir": "os 2 decks e o documento citam o loop com números da primeira semana",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: gatilho: 7 relatórios em noturno/noites"
+   ]
+  },
+  {
    "id": "FT-84d74510",
    "titulo": "Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c)",
    "origem": "noturno/fontes/mudancas.json",
@@ -504,6 +562,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; atualizar o plugin é o PLG (C)"
+   ]
+  },
+  {
+   "id": "N17",
+   "titulo": "Avisar quando uma noite não roda (app fechado ou Mac dormindo)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "O preflight conta os dias entre o último relatório e hoje sem relatório e põe no aviso; o relatório diz quais noites faltaram.",
+   "conferir": "preflight com noites_sem_relatorio e 5 casos testados",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia"
    ]
   },
   {
