@@ -1,132 +1,6 @@
 {
  "itens": [
   {
-   "id": "FT-84d74510",
-   "titulo": "Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c)",
-   "origem": "noturno/fontes/mudancas.json",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
-   "conferir": "veredito no relatório da noite e a fonte aceita",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CL-35d78120",
-   "titulo": "CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`).",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CL-38bf432b",
-   "titulo": "CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados.",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CL-7f6c17a9",
-   "titulo": "CHANGELOG de 28/11/2026: o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas,",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CL-845245b2",
-   "titulo": "CHANGELOG de 28/11/2026: o `conferir` da FinOps, que regravaria `conferencia.json` (resultado de 23/11). A visão mudou só",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CL-9bb27e55",
-   "titulo": "CHANGELOG de 28/11/2026: o deck renderizado. O navegador embutido não está logado no claude.ai e não abre arquivo local. A",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CL-af8ceb17",
-   "titulo": "CHANGELOG de 21/11/2026: decidir se `ontologia.cliente` mantém `cliente_id`.",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CL-f580b8a6",
-   "titulo": "CHANGELOG de 29/11/2026: o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados.",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CLI-v1.28.0",
-   "titulo": "Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0",
-   "origem": "noturno/fontes/mudancas.json",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Leia as notas das versões entre a local e a nova e diga o que muda para o projeto (bundles, aitools, auth). O loop não instala nada: a recomendação vira item C.",
-   "conferir": "a recomendação no relatório",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
    "id": "N05",
    "titulo": "Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base",
    "origem": "pendência do deck: acompanhar a linha de base",
@@ -149,34 +23,6 @@
    "estado": "aberto",
    "como": "Leia pos_venda.regras.v_triagem_pendente e proponha, por semana e regra, uma das 4 classificações com o motivo. Só proposta: nunca grave em triagem_regras.",
    "conferir": "a proposta no relatório da noite, com a contagem por classificação",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "N07",
-   "titulo": "Avaliar o regulatory_data_governance (só os padrões) para P11 e P14",
-   "origem": "opcoes.json: aplicar a seguir",
-   "classe": "A",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Leia o repositório e o opcoes.json; diga o que cabe no pos_venda sem app novo e vire itens A ou B o que valer.",
-   "conferir": "a avaliação no relatório e os itens criados",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "N08",
-   "titulo": "Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis)",
-   "origem": "opcoes.json: aplicar a seguir",
-   "classe": "A",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Compare com finops/ (P31 a P34) o que o acelerador mede e o projeto ainda não mede; vire itens o que couber no Free Edition.",
-   "conferir": "a avaliação no relatório e os itens criados",
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
@@ -253,6 +99,20 @@
    "notas": []
   },
   {
+   "id": "N11",
+   "titulo": "Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Medidas de janela trailing na mv_recuperacao (governanca/gerar_ontologia_sql.py, version 1.1), que agora lê a gold.fact_baixa; a curva ABC segue a skill metric-views: se depender da seleção do usuário, é função governada. Depois, aplicar_semantica para devolver tags e certificação.",
+   "conferir": "MEASURE das médias igual ao cálculo em SQL em 3 datas; a metric view volta certificada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
    "id": "CF-DOC04",
    "titulo": "Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres",
    "origem": "pos_venda.conformidade.pendencias",
@@ -261,6 +121,34 @@
    "estado": "aberto",
    "como": "Como corrigir (da regra): Completar a descrição: significado, unidade e origem.. Exemplo: plataforma_warehouses. Corrija pelo gerador do projeto, nunca à mão no workspace.",
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "N12",
+   "titulo": "Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "No gerador da FinOps, sobre uso_genie_diario e uso_paineis_diario, no padrão do dbx-adoption-monitor (só as metric views de painéis e Genie).",
+   "conferir": "a metric view responde e os totais batem com as visões uso_*",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "N13",
+   "titulo": "Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Confira antes o privilégio CREATE EXTERNAL METADATA pelo detector de cenário; sem ele, vira item C. Com ele, registre os objetos externos por script idempotente.",
+   "conferir": "a linhagem no Catalog Explorer vai da origem até os relatórios",
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
@@ -421,6 +309,34 @@
    "notas": []
   },
   {
+   "id": "C11",
+   "titulo": "Atualizar a Databricks CLI de v1.13.0 para v1.28.0",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Atualize pelo instalador que você usa; depois rode python3 noturno/noturno.py checar --bundles.",
+   "conferir": "checar --bundles sem falha na CLI nova",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "C12",
+   "titulo": "Aprovar a dimensão de qualidade de cada regra do catálogo (proposta no relatório de 29/11)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Com a aprovação, o loop grava a dimensão em regras/catalogo e no user_metadata do DQX e põe a nota por dimensão no painel de qualidade.",
+   "conferir": "o campo dimensão nas 14 regras e o painel com a nota por dimensão",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
    "id": "CF-EST03-dono",
    "titulo": "Conformidade EST03 (média): 32 pendência(s) (decisão do dono: C04: destino das tabelas legadas): Ativo legado marcado como deprecated",
    "origem": "pos_venda.conformidade.pendencias",
@@ -499,6 +415,20 @@
    "estado": "aguardando_dono",
    "como": "O job é do app; o loop não mexe em app.",
    "conferir": "PLT01 em 100%",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "C13",
+   "titulo": "Decidir se o catálogo ganha regras de unicidade e de tempestividade",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Hoje a duplicata fica no DQX Studio e na mv_qualidade_dados, e o frescor na sustentação (SLA) e na conformidade; nenhuma das 14 regras do catálogo cobre essas dimensões.",
+   "conferir": "a decisão registrada; se sim, as regras novas no questionário (P41)",
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
@@ -587,6 +517,198 @@
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
    "notas": []
+  },
+  {
+   "id": "FT-84d74510",
+   "titulo": "Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; atualizar o plugin é o PLG (C)"
+   ]
+  },
+  {
+   "id": "CL-35d78120",
+   "titulo": "CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`).",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244)"
+   ]
+  },
+  {
+   "id": "CL-38bf432b",
+   "titulo": "CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados.",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04"
+   ]
+  },
+  {
+   "id": "CL-7f6c17a9",
+   "titulo": "CHANGELOG de 28/11/2026: o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas,",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: resolvido: a P41, a P42 e a P43 entraram no documento do framework na revisão 73 (CHANGELOG de 28/11)"
+   ]
+  },
+  {
+   "id": "CL-845245b2",
+   "titulo": "CHANGELOG de 28/11/2026: o `conferir` da FinOps, que regravaria `conferencia.json` (resultado de 23/11). A visão mudou só",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: duplicado do N04 (conferir a FinOps)"
+   ]
+  },
+  {
+   "id": "CL-9bb27e55",
+   "titulo": "CHANGELOG de 28/11/2026: o deck renderizado. O navegador embutido não está logado no claude.ai e não abre arquivo local. A",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: duplicado do D03 (ver os decks renderizados)"
+   ]
+  },
+  {
+   "id": "CL-af8ceb17",
+   "titulo": "CHANGELOG de 21/11/2026: decidir se `ontologia.cliente` mantém `cliente_id`.",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: resolvido: a ontologia se liga por cliente_sk e não expõe cliente_id (AGENTS.md, decisões)"
+   ]
+  },
+  {
+   "id": "CL-f580b8a6",
+   "titulo": "CHANGELOG de 29/11/2026: o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados.",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: duplicado do D03 (ver os decks renderizados)"
+   ]
+  },
+  {
+   "id": "CLI-v1.28.0",
+   "titulo": "Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Leia as notas das versões entre a local e a nova e diga o que muda para o projeto (bundles, aitools, auth). O loop não instala nada: a recomendação vira item C.",
+   "conferir": "a recomendação no relatório",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: dono: recomendo atualizar de v1.13.0 para v1.28.0 (correções de bundle e aitools; v1.27 marca as skills com --skills-invoked); os bundles usam schedule, não triggers[], então o pause padrão novo não os afeta"
+   ]
+  },
+  {
+   "id": "N10",
+   "titulo": "Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Classifique as 14 regras de regras/catalogo em completude, validade, consistência, unicidade ou tempestividade, com o motivo, como no padrão dimensao_r18 do regulatory_data_governance. Só proposta: a gravação no catálogo e no user_metadata espera o dono (P41).",
+   "conferir": "a tabela de proposta no relatório e um item C para aprovar",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo"
+   ]
+  },
+  {
+   "id": "N07",
+   "titulo": "Avaliar o regulatory_data_governance (só os padrões) para P11 e P14",
+   "origem": "opcoes.json: aplicar a seguir",
+   "classe": "A",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Leia o repositório e o opcoes.json; diga o que cabe no pos_venda sem app novo e vire itens A ou B o que valer.",
+   "conferir": "a avaliação no relatório e os itens criados",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13)"
+   ]
+  },
+  {
+   "id": "N08",
+   "titulo": "Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis)",
+   "origem": "opcoes.json: aplicar a seguir",
+   "classe": "A",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Compare com finops/ (P31 a P34) o que o acelerador mede e o projeto ainda não mede; vire itens o que couber no Free Edition.",
+   "conferir": "a avaliação no relatório e os itens criados",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-29",
+   "notas": [
+    "2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática de pessoa (N12)"
+   ]
   }
  ]
 }

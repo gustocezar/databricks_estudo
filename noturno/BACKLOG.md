@@ -9,29 +9,21 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (42)
+## Em aberto (37)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| FT-84d74510 | A | 2 | aberto | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | noturno/fontes/mudancas.json |
-| CL-35d78120 | A | 3 | aberto | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | docs/CHANGELOG.md |
-| CL-38bf432b | A | 3 | aberto | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | docs/CHANGELOG.md |
-| CL-7f6c17a9 | A | 3 | aberto | CHANGELOG de 28/11/2026: o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas, | docs/CHANGELOG.md |
-| CL-845245b2 | A | 3 | aberto | CHANGELOG de 28/11/2026: o `conferir` da FinOps, que regravaria `conferencia.json` (resultado de 23/11). A visão mudou só | docs/CHANGELOG.md |
-| CL-9bb27e55 | A | 3 | aberto | CHANGELOG de 28/11/2026: o deck renderizado. O navegador embutido não está logado no claude.ai e não abre arquivo local. A | docs/CHANGELOG.md |
-| CL-af8ceb17 | A | 3 | aberto | CHANGELOG de 21/11/2026: decidir se `ontologia.cliente` mantém `cliente_id`. | docs/CHANGELOG.md |
-| CL-f580b8a6 | A | 3 | aberto | CHANGELOG de 29/11/2026: o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados. | docs/CHANGELOG.md |
-| CLI-v1.28.0 | A | 3 | aberto | Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0 | noturno/fontes/mudancas.json |
 | N05 | A | 3 | aberto | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | pendência do deck: acompanhar a linha de base |
 | N06 | A | 3 | aberto | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | pendência do deck (69 semanas × regra) |
-| N07 | A | 4 | aberto | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | opcoes.json: aplicar a seguir |
-| N08 | A | 4 | aberto | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | opcoes.json: aplicar a seguir |
 | CF-DOC02 | B | 2 | aberto | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | pos_venda.conformidade.pendencias |
 | N02 | B | 2 | aberto | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | CHANGELOG de 28/11 (trade-off da Genie) |
 | N03 | B | 2 | aberto | Paridade do Power BI depois da mudança da entidade Pagamento | CHANGELOG de 28/11 |
 | N04 | B | 3 | aberto | Conferir a FinOps, que não roda o conferir desde 23/11 | CHANGELOG (não conferido) |
 | N09 | B | 3 | aberto | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | rotina semanal |
+| N11 | B | 3 | aberto | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | achado durante a noite |
 | CF-DOC04 | B | 4 | aberto | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
+| N12 | B | 4 | aberto | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | achado durante a noite |
+| N13 | B | 4 | aberto | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | achado durante a noite |
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | aguardando_dono | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
@@ -43,12 +35,15 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C03 | C | 3 | aguardando_dono | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | deck: decisões |
 | C04 | C | 3 | aguardando_dono | Tabelas legadas: marcar como depreciadas ou apagar | deck: decisões |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
+| C11 | C | 3 | aberto | Atualizar a Databricks CLI de v1.13.0 para v1.28.0 | achado durante a noite |
+| C12 | C | 3 | aberto | Aprovar a dimensão de qualidade de cada regra do catálogo (proposta no relatório de 29/11) | achado durante a noite |
 | CF-EST03-dono | C | 3 | aberto | Conformidade EST03 (média): 32 pendência(s) (decisão do dono: C04: destino das tabelas legadas): Ativo legado marcado como deprecated | pos_venda.conformidade.pendencias |
 | CF-PLT01-fora | C | 3 | aberto | Conformidade PLT01 (média): 1 pendência(s) fora do pos_venda: Job com as tags project e team | pos_venda.conformidade.pendencias |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | CF-PLT06-fora | C | 3 | aberto | Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C09 | C | 4 | aguardando_dono | Tags de custo no job do DQX Studio (PLT01), gerido pelo app | conformidade PLT01 |
+| C13 | C | 4 | aberto | Decidir se o catálogo ganha regras de unicidade e de tempestividade | achado durante a noite |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 160 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-PLT02-fora | C | 5 | aberto | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | pos_venda.conformidade.pendencias |
 | CF-PLT05-fora | C | 5 | aberto | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | pos_venda.conformidade.pendencias |
@@ -56,7 +51,19 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 
-## Fechados (0)
+## Fechados (12)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
+| FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
+| CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
+| CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
+| CL-7f6c17a9 | feito | CHANGELOG de 28/11/2026: o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas, | 2026-11-29: resolvido: a P41, a P42 e a P43 entraram no documento do framework na revisão 73 (CHANGELOG de 28/11) |
+| CL-845245b2 | descartado | CHANGELOG de 28/11/2026: o `conferir` da FinOps, que regravaria `conferencia.json` (resultado de 23/11). A visão mudou só | 2026-11-29: duplicado do N04 (conferir a FinOps) |
+| CL-9bb27e55 | descartado | CHANGELOG de 28/11/2026: o deck renderizado. O navegador embutido não está logado no claude.ai e não abre arquivo local. A | 2026-11-29: duplicado do D03 (ver os decks renderizados) |
+| CL-af8ceb17 | feito | CHANGELOG de 21/11/2026: decidir se `ontologia.cliente` mantém `cliente_id`. | 2026-11-29: resolvido: a ontologia se liga por cliente_sk e não expõe cliente_id (AGENTS.md, decisões) |
+| CL-f580b8a6 | descartado | CHANGELOG de 29/11/2026: o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados. | 2026-11-29: duplicado do D03 (ver os decks renderizados) |
+| CLI-v1.28.0 | feito | Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0 | 2026-11-29: dono: recomendo atualizar de v1.13.0 para v1.28.0 (correções de bundle e aitools; v1.27 marca as skills com --skills-invoked); os bundles usam sched |
+| N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
+| N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
+| N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |

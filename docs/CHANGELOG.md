@@ -17,6 +17,43 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 29/11/2026
 
+### Loop noturno, primeira rodada: fontes triadas, aceleradores avaliados e o loop segue sem cota
+- **O que mudou:**
+  - **Relatório** em [noites/2026-11-29.md](../noturno/noites/2026-11-29.md): 12 itens fechados (8 feitos e 4
+    descartados por duplicidade) e 7 itens novos.
+  - **Skills do plugin**, da 0.2.28 para a 0.2.56: nada muda no código, e uma nota em
+    [05 · Skills](05_SKILLS_E_GANHOS.md) explica por quê:
+    - a Genie continua no `serialized_space` versão 2, com um só item de instrução;
+    - as metric views já estão na `version: 1.1`;
+    - os 116 widgets já seguem a tabela de versões;
+    - as referências da Genie mudaram de nome.
+  - **Aceleradores:** o `regulatory_data_governance` e o `dbx-adoption-monitor` ficam sem instalar. As propostas 4 a 7
+    da revisão de 22/11, ainda não aplicadas, viraram o N10 (feito: proposta de dimensão de qualidade para as 14
+    regras), o N11, o N12 e o N13.
+  - **Decisões do dono no backlog:** C11 (CLI v1.13.0 → v1.28.0), C12 (aprovar as dimensões) e C13 (regras de
+    unicidade e de tempestividade).
+  - **O loop aprendeu com a rodada:**
+    - o `preflight` diz `pode_sem_warehouse`, e com a cota como único bloqueio o roteiro segue só com os itens A que
+      não consultam (`backlog proximo --so-a`);
+    - o CI passa a ser esperado de 30 em 30 segundos;
+    - o coletor ignora as linhas do CHANGELOG já marcadas como resolvidas.
+- **Por quê:** o dono pediu para continuar a primeira rodada agora. O app recusou o disparo automático da tarefa.
+- **Onde:** `noturno/` (relatório, backlog, `noturno.py`, `PROMPT.md`, `README.md`, estado das fontes) e
+  `docs/05_SKILLS_E_GANHOS.md`.
+- **Conferência:**
+  - **cota:** o warehouse estava `STOPPED` e recusava até `SELECT 1`, com a `system.billing.usage` mostrando 30,5 DBU
+    no dia. O teto por essa tabela não protege, por causa do atraso; o teste do warehouse protege;
+  - **plugin:**
+    - a comparação foi direta entre o instalado e o commit atual, porque o compare do GitHub mostra os arquivos do
+      plugin como novos depois da mudança de estrutura;
+    - 21 arquivos de 11 skills comparados; 3 referências da Genie não existem mais com o nome antigo;
+  - **painéis:** 116 widgets em 4 painéis, todos na versão da tabela nova;
+  - **metric views:** 6 na `version: 1.1`;
+  - **CLI:** notas das versões v1.14 a v1.28. Os bundles usam `schedule`, e nenhum usa `triggers[]`;
+  - **flag nova:** o `preflight` só dá `pode_sem_warehouse` quando a cota é o único motivo. Testado com a árvore suja:
+    `false`.
+- **Docs atualizadas:** 05 · Skills · noturno/README.md e PROMPT.md · inventário
+
 ### Loop noturno: backlog de lacunas, vigia das fontes e agente agendado
 - **O que mudou:**
   - **`noturno/`, novo:**

@@ -43,6 +43,21 @@ As referências mais lidas foram as de três skills, todas da camada de consumo:
 | `databricks-aibi-dashboards` | `1-widget-specifications.md`, `3-filters.md`, `4-examples.md` |
 | `databricks-metric-views` | `create-patterns.md`, `query-patterns.md` |
 
+O estudo usou o plugin na versão 0.2.28. Em 29/11/2026, o [vigia das fontes](../noturno/README.md#vigia-das-fontes)
+achou a 0.2.56, 92 commits depois, e conferiu o projeto contra ela. Nada mudou no código:
+- **Genie:**
+  - a `serialized-space.md` entrou na `create-genie-agent.md`, e a `optimize-genie-agent.md` e a
+    `diagnose-genie-agent.md` viraram a `improve-genie-agent.md`;
+  - o `serialized_space` continua na versão 2, igual ao `governanca/genie.py`;
+  - as regras novas pedem um só item de instrução de texto e colunas qualificadas em `sql_snippets` e `join_specs`.
+    O projeto já usa um só item e não usa os dois campos.
+- **Metric views:** as medidas de janela saíram do experimental (`version: 1.1`). As 6 metric views do projeto já
+  estão nessa versão.
+- **Painéis:** a skill ganhou uma tabela de versão por tipo de widget, e os 116 widgets dos 4 painéis já seguem essa
+  tabela.
+
+Quem for reaplicar com um plugin novo deve ler as referências pelos nomes novos.
+
 ---
 
 ## Mapa: skill, onde entrou e ganho medido

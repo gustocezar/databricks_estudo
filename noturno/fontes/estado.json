@@ -94,7 +94,7 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "c1964266c7aa6063d89036691d0594420ffa0129",
+   "marcador": "f17757a709f51d4b6e12aaf80ee3d0db7ca6799c",
    "data": "2026-11-28T07:29:32Z",
    "mensagem": "chore: self-heal manifest.json + bundle from source",
    "instalado": {
