@@ -131,6 +131,20 @@ python3 regras/catalogo/gerar_catalogo.py ensaio <run_id>
 
 As perguntas em aberto para o dono estão no fim do [questionário](../questionario/QUESTIONARIO_NEGOCIO.md).
 
+## Primeira triagem gravada (30/11/2026)
+
+- **Proposta e aprovação:** o loop noturno propôs a classificação na rodada de 30/11 (item N06,
+  [relatório](../../noturno/noites/2026-11-30.md)), e o dono aprovou sem ajuste.
+- **O que foi gravado:** as 69 linhas da fila viraram 47 registros em `triagem_regras` (`T-2026-11-30-01` a `-47`), um
+  por regra, versão e semana, cobrindo a barreira e o DQX de uma vez. As 47 são `dado_ruim`: as falhas caem nas
+  janelas dos incidentes injetados de propósito, e a regra acertou.
+- **Exceção prevista:** no `email_ausente`, a decisão diz que vira `esperado` se o negócio aceitar uma taxa de e-mail
+  ausente (pergunta B3).
+- **Depois de gravar:**
+  - `v_triagem_pendente` ficou vazia;
+  - `v_retroalimentacao` mostra as triagens por regra, com taxa de falso positivo 0;
+  - o responsável é a área dona (`financeiro_pos_venda`), nunca uma pessoa.
+
 ## Limites
 
 - **A barreira do pipeline ainda não lê a vigência.**

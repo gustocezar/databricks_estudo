@@ -17,6 +17,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### Primeira triagem das regras gravada: 47 registros dado_ruim, aprovados pelo dono
+- **O que mudou:**
+  - **Workspace:** 47 registros em `pos_venda.regras.triagem_regras` (`T-2026-11-30-01` a `-47`), um por regra, versão
+    e semana, cobrindo as 69 linhas da fila (semana × fonte × regra), de 30/11/2026 a 10/01/2027 no dado.
+  - **Classificação:** todos `dado_ruim`. As falhas caem nas janelas dos incidentes injetados de propósito, e a regra
+    acertou. No `email_ausente`, a decisão diz que vira `esperado` se a pergunta B3 aceitar uma taxa.
+  - **README do catálogo:** a seção "Primeira triagem gravada".
+- **Por quê:** o dono aprovou sem ajuste a proposta do item N06, feita pelo loop na rodada de 30/11
+  ([relatório](../noturno/noites/2026-11-30.md)). Gravar a triagem é decisão do dono (P41), e o loop não grava.
+- **Onde:** `pos_venda.regras.triagem_regras` e `regras/catalogo/README.md`.
+- **Conferência:**
+  - `INSERT` com 47 linhas inseridas;
+  - `v_triagem_pendente`: de 69 linhas para 0;
+  - `triagem_regras`: 47 registros, 12 regras, todos `dado_ruim`, um único dono (`financeiro_pos_venda`) e ids de 01 a
+    47 sem repetição;
+  - `v_retroalimentacao`: as triagens aparecem por regra, com 0 semana pendente e taxa de falso positivo 0.
+- **Docs atualizadas:** regras/catalogo/README.md
+
 ### Noturno N05 e N18: linha de base da sustentação e o conferir da conformidade de madrugada
 - **O que mudou:**
   - **N05:** [07 · Sustentação](07_SUSTENTACAO.md) com a linha de base de 30/11 ao lado da de 24/11:
