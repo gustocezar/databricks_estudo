@@ -15,6 +15,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 30/11/2026
+
+### Noturno CF-DOC02: descrição da dim_forma_pagamento do medalhão legado
+- **O que mudou:**
+  - a descrição da `dim_forma_pagamento` nos schemas `gold_sql` e `gold_ldp` tinha 28 caracteres ("Dimensao forma de
+    pagamento.") e não dizia grão nem uso. Agora diz o grão (1 linha por forma), os valores, o grupo e para que serve;
+  - o gerador do medalhão ganhou o modo `python3 medalhao/gerar_sql.py descricoes`: lê as descrições atuais numa
+    consulta e grava com `COMMENT ON TABLE` só as que mudaram, sem recriar tabela nem rodar o pipeline, que continua
+    pausado.
+- **Por quê:** pendência DOC02 da conformidade (média). Recriar pelo job ou pelo pipeline gastaria cota e mexeria num
+  bloco pausado; o comentário sozinho resolve.
+- **Onde:** `medalhao/gerar_sql.py`, os gerados `medalhao/src/notebooks_sql/03_gold_sql.sql` e
+  `medalhao/src/ldp/transformations/gold_dim_forma_pagamento.sql`, `medalhao/README.md`; no workspace, o comentário de
+  `pos_venda.gold_sql.dim_forma_pagamento` e `pos_venda.gold_ldp.dim_forma_pagamento`.
+- **Conferência:**
+  - `gerar_sql.py` regenerado: só a linha do `COMMENT` mudou nos 2 arquivos gerados;
+  - `gerar_sql.py descricoes`: 2 gravadas, 30 já iguais, 0 falhas; na segunda vez, 0 gravadas e 32 iguais;
+  - `pos_venda.conformidade.pendencias` com DOC02: de 2 para 0;
+  - `conformidade/gerar_conformidade.py conferir`: tudo ok, menos "histórico do dia com uma linha por regra" (0 = 28),
+    porque o dia UTC já é 30/11 e a sonda só grava às 06:45. Não é efeito desta mudança; virou o item N18.
+- **Docs atualizadas:** medalhao/README.md · inventário
+
 ## 29/11/2026
 
 ### Loop noturno: aviso de noite perdida e os 5 pontos que tinham ficado de fora

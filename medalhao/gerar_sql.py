@@ -8,10 +8,13 @@ A lógica (os SELECTs) é definida uma única vez aqui, então as duas versões 
 Cada abordagem grava em schemas próprios (*_sql e *_ldp), para não disputar a posse das tabelas.
 
 Uso:  python3 gerar_sql.py            (lê as colunas da one-table no Unity Catalog via CLI)
+      python3 gerar_sql.py descricoes (grava no workspace só a descrição das tabelas que mudou, com COMMENT ON TABLE,
+                                     sem recriar nada; serve quando o medalhão está pausado)
 """
 import json
 import pathlib
 import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CAT = "pos_venda"
@@ -209,7 +212,8 @@ SELECT xxhash64(periodicidade_pagamento) AS periodicidade_sk, periodicidade_paga
 FROM @S@.pagamento_pendente
 {um_por('periodicidade_pagamento')}""")
 
-ds("gold", "dim_forma_pagamento", "Dimensao forma de pagamento.", f"""
+ds("gold", "dim_forma_pagamento", "Dimensao forma de pagamento: 1 linha por forma (DEBITO_CONTA, BOLETO, "
+   "CARTAO_CREDITO, PIX_AUTOMATICO), com o grupo AUTOMATICO, CARTAO ou BOLETO, para ler a pendencia por meio de cobranca.", f"""
 SELECT xxhash64(forma_pagamento) AS forma_pagamento_sk, forma_pagamento,
        CASE forma_pagamento WHEN 'DEBITO_CONTA' THEN 'AUTOMATICO' WHEN 'PIX_AUTOMATICO' THEN 'AUTOMATICO'
             WHEN 'CARTAO_CREDITO' THEN 'CARTAO' ELSE 'BOLETO' END AS grupo_forma_pagamento
@@ -359,3 +363,38 @@ manifest = {"colunas_one_table": len(COLS),
             "datasets": [{"layer": d["layer"], "name": d["name"]} for d in DATASETS]}
 (ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 print(f"ok: {len(DATASETS)} datasets | notebooks: {sorted(p.name for p in nb_dir.glob('*.sql'))} | arquivos do pipeline: {len(list(ldp_dir.glob('*.sql')))}")
+
+
+# --- descricoes: leva ao workspace a descrição de cada tabela sem recriar (o medalhão fica pausado; R7)
+if "descricoes" in sys.argv[1:]:
+    sys.path.insert(0, str(ROOT.parent / "governanca"))
+    import sql_util
+    alvos = {f"{SCHEMAS[v][d['layer']]}.{d['name']}": d["comment"] for d in DATASETS for v in ("sql", "ldp")}
+    schemas = sorted({a.rsplit(".", 1)[0].split(".", 1)[1] for a in alvos})
+    try:
+        estado, erro, linhas = sql_util.executar(
+            f"SELECT table_catalog, table_schema, table_name, comment FROM system.information_schema.tables "
+            f"WHERE table_catalog = '{CAT}' AND table_schema IN ({', '.join(repr(s) for s in schemas)})")
+        if estado != "SUCCEEDED":
+            sys.exit(f"falha ao ler as descrições: {erro[:200]}")
+        atuais = {f"{r['table_catalog']}.{r['table_schema']}.{r['table_name']}": r["comment"] or "" for r in linhas}
+        mudou, iguais, ausentes, falhas = 0, 0, 0, []
+        for alvo, desc in alvos.items():
+            if alvo not in atuais:
+                ausentes += 1                     # objeto não existe neste workspace: nada a fazer
+                continue
+            if atuais[alvo] == desc:
+                iguais += 1
+                continue
+            estado, erro, _ = sql_util.executar(f"COMMENT ON TABLE {alvo} IS '{esc(desc)}'")
+            if estado == "SUCCEEDED":
+                mudou += 1
+                print(f"descricao {alvo}")
+            else:
+                falhas.append(f"{alvo}: {erro[:200]}")
+    except sql_util.CotaEsgotada as e:
+        sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")
+    print(f"descricoes: {mudou} gravadas, {iguais} já iguais, {ausentes} ausentes, {len(falhas)} falhas")
+    for f in falhas:
+        print("  falha:", f)
+    sys.exit(1 if falhas else 0)

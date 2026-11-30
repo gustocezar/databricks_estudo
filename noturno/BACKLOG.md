@@ -9,15 +9,17 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (39)
+## Em aberto (41)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N16 | A | 1 | aberto | Primeira rodada automática: registrar no relatório o que funcionou e o que não | achado durante a noite |
+| N16 | A | 1 | em_andamento | Primeira rodada automática: registrar no relatório o que funcionou e o que não | achado durante a noite |
+| CL-5ff68ec9 | A | 3 | aberto | CHANGELOG de 29/11/2026: os slides renderizados (D03). | docs/CHANGELOG.md |
 | N05 | A | 3 | aberto | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | pendência do deck: acompanhar a linha de base |
 | N06 | A | 3 | aberto | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | pendência do deck (69 semanas × regra) |
 | N14 | A | 3 | aberto | Inventariar os históricos do workspace que o código não recria e propor a exportação | achado durante a noite |
-| CF-DOC02 | B | 2 | aberto | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | pos_venda.conformidade.pendencias |
+| N18 | A | 3 | aberto | Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45 | achado durante a noite |
+| CF-DOC02 | B | 2 | em_andamento | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | pos_venda.conformidade.pendencias |
 | N02 | B | 2 | aberto | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | CHANGELOG de 28/11 (trade-off da Genie) |
 | N03 | B | 2 | aberto | Paridade do Power BI depois da mudança da entidade Pagamento | CHANGELOG de 28/11 |
 | N15 | B | 2 | aberto | Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade | achado durante a noite |

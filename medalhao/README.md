@@ -24,6 +24,11 @@ consegue sobrescrevê-las (e vice-versa).
   `dim_data` (papéis: vencimento, emissão, geração da cobrança, última tentativa, extração) e a ponte
   `bridge_apolice_cobertura`. Chaves substitutas: `xxhash64(chave_de_negócio)`.
 
+## Descrições sem recriar
+
+Mudou a descrição de um dataset em `gerar_sql.py`? `python3 gerar_sql.py descricoes` grava no workspace, com
+`COMMENT ON TABLE`, só as descrições que estão diferentes, sem rodar o job nem o pipeline. Rodar de novo não muda nada.
+
 ## Rodar sob demanda
 
 ```bash
