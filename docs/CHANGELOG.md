@@ -17,6 +17,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### Backlog: os 3 pontos das médias móveis que tinham ficado de fora
+- **O que mudou:** 3 itens novos no backlog do loop:
+  - **N23 (B):** as médias móveis de 7 e 30 dias da recuperação no painel financeiro e no Power BI, com as cores de
+    `docs/marca/marca.json`;
+  - **N24 (B):** uma pergunta de avaliação da Genie sobre média móvel, com o gabarito em SQL direto;
+  - **N25 (A):** a P19 do framework com as médias móveis. O deck e o documento ficam para a sessão com o dono.
+- **Por quê:** pedido do dono. As médias móveis entraram hoje só na `mv_recuperacao`, sem chegar ao painel, ao Power
+  BI, à avaliação da Genie nem ao framework.
+- **Onde:** `noturno/itens.json` e `noturno/BACKLOG.md`.
+- **Conferência:** `backlog proximo` traz N21, N23, N24, N25, N12, N13, N19 e N22, com os 3 novos em prioridade 3 e
+  4; `noturno.py checar` sem falha.
+- **Docs atualizadas:** nenhuma, fora o backlog
+
 ### Rodada à mão das 07:10: modelo de dados, FinOps, 41 descrições, inventário e médias móveis
 - **O que mudou:**
   - **N20 e N09:** a chave `(dia, fonte, dimensao)` da `dq.v_painel_dimensao` entrou em `CHAVES`, e o modelo de dados

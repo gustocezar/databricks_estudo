@@ -9,12 +9,15 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (32)
+## Em aberto (35)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | CL-5ff68ec9 | A | 3 | bloqueado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | docs/CHANGELOG.md |
+| N25 | A | 4 | aberto | P19 no framework: incluir as médias móveis da recuperação | achado durante a noite |
 | N21 | B | 3 | aberto | Exportar toda semana os históricos que o código não recria | achado durante a noite |
+| N23 | B | 3 | aberto | Médias móveis da recuperação no painel financeiro e no Power BI | achado durante a noite |
+| N24 | B | 3 | aberto | Pergunta de avaliação da Genie sobre média móvel da recuperação | achado durante a noite |
 | N12 | B | 4 | aberto | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | achado durante a noite |
 | N13 | B | 4 | aberto | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | achado durante a noite |
 | N19 | B | 4 | aberto | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
