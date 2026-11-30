@@ -20,27 +20,15 @@
    "origem": "docs/CHANGELOG.md",
    "classe": "A",
    "prioridade": 3,
-   "estado": "aberto",
+   "estado": "bloqueado",
    "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
    "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-11-30",
    "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
-   "id": "N05",
-   "titulo": "Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base",
-   "origem": "pendência do deck: acompanhar a linha de base",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "python3 sustentacao/gerar_sustentacao.py conferir; compare a mediana e o p95 por tarefa com o docs/07_SUSTENTACAO.md (12 execuções de 24/11) e inclua a tarefa gold_fato_baixa.",
-   "conferir": "docs/07 com a linha de base atual e a data",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "notas": [
+    "2026-11-30: duplica o D03: os decks são artefatos do claude.ai e só se veem renderizados na sessão com o dono; segue pelo D03 (aguardando gatilho)"
+   ]
   },
   {
    "id": "N06",
@@ -48,12 +36,12 @@
    "origem": "pendência do deck (69 semanas × regra)",
    "classe": "A",
    "prioridade": 3,
-   "estado": "aberto",
+   "estado": "em_andamento",
    "como": "Leia pos_venda.regras.v_triagem_pendente e proponha, por semana e regra, uma das 4 classificações com o motivo. Só proposta: nunca grave em triagem_regras.",
    "conferir": "a proposta no relatório da noite, com a contagem por classificação",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
+   "atualizado": "2026-11-30",
    "notas": []
   },
   {
@@ -65,62 +53,6 @@
    "estado": "aberto",
    "como": "Liste as tabelas de histórico: conformidade diária, teste das chaves (chaves_unicas), DQX Studio (main.dqx_studio), notas de prontidão e triagem das regras. Para cada uma: linhas, tamanho, se tem coluna com tag dado_pessoal e se o código a recria. Proponha exportar para o repositório só agregados e metadados, nunca coluna com dado_pessoal nem linha de exemplo.",
    "conferir": "a tabela do inventário no relatório e um item B para a exportação semanal",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "N18",
-   "titulo": "Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Em conformidade/gerar_conformidade.py conferir, aceitar como ok o histórico de ontem quando a sonda de hoje ainda não rodou (antes das 06:45 de Brasília), ou comparar com o último dia gravado, e dizer qual dia foi conferido.",
-   "conferir": "conferir sem erro rodado de madrugada, e com erro se faltar o histórico do último dia da sonda",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
-   "id": "N02",
-   "titulo": "Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa",
-   "origem": "CHANGELOG de 28/11 (trade-off da Genie)",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "python3 governanca/genie.py avaliar. A forma fora do cadastro agora sai NAO_CADASTRADA: se uma resposta mudar só por isso, ajuste o gabarito com o motivo; se mudar por outro motivo, investigue.",
-   "conferir": "29 de 29 perguntas certas, e cada diferença explicada no CHANGELOG",
-   "tentativas": 1,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
-   "id": "N03",
-   "titulo": "Paridade do Power BI depois da mudança da entidade Pagamento",
-   "origem": "CHANGELOG de 28/11",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "regras/.venv/bin/python paineis_financeiros/powerbi/gerar_powerbi.py referencia (a partir da pasta do script, como no README dele).",
-   "conferir": "21 de 21 indicadores iguais, VALORES_DE_REFERENCIA.md regenerado",
-   "tentativas": 1,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
-   "id": "N15",
-   "titulo": "Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "python3 regras/catalogo/gerar_catalogo.py aplicar e conferir (recria catalogo_regras com a coluna dimensao); depois governanca/aplicar_semantica.py para devolver tags e Wiki (L31). Nas visões v_falhas_regras e v_retroalimentacao, traga a dimensão; no painel de qualidade (dqx_studio/painel/gerar_painel.py), uma nota por dimensão, com bundle deploy -t dev. Se o DQX Studio ler o user_metadata, reaplique o registro (dqx_studio/regras/registro_studio.py aplicar) e confira as 194 checagens.",
-   "conferir": "catalogo_regras com 14 dimensões no workspace; o painel mostra a nota por dimensão; conferir do catálogo sem falha",
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
@@ -208,6 +140,20 @@
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "N19",
+   "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Com o p95 da carga em 16,94 min (30/11), timeout_sugerido_min = 34. Se o p95 seguir acima de 16,5 min por mais uma semana, suba timeout_seconds para 2040 em carga_diaria/resources/carga_diaria.job.yml e faça bundle deploy -t dev, conferindo com bundle validate -o json que a agenda segue a do target dev.",
+   "conferir": "PLT03 sem pendência e timeout do job = 2 vezes o p95",
+   "tentativas": 0,
+   "criado": "2026-11-30",
+   "atualizado": "2026-11-30",
    "notas": []
   },
   {
@@ -723,6 +669,22 @@
    ]
   },
   {
+   "id": "N05",
+   "titulo": "Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base",
+   "origem": "pendência do deck: acompanhar a linha de base",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "python3 sustentacao/gerar_sustentacao.py conferir; compare a mediana e o p95 por tarefa com o docs/07_SUSTENTACAO.md (12 execuções de 24/11) e inclua a tarefa gold_fato_baixa.",
+   "conferir": "docs/07 com a linha de base atual e a data",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok"
+   ]
+  },
+  {
    "id": "N10",
    "titulo": "Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11)",
    "origem": "achado durante a noite",
@@ -736,6 +698,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo"
+   ]
+  },
+  {
+   "id": "N18",
+   "titulo": "Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em conformidade/gerar_conformidade.py conferir, aceitar como ok o histórico de ontem quando a sonda de hoje ainda não rodou (antes das 06:45 de Brasília), ou comparar com o último dia gravado, e dizer qual dia foi conferido.",
+   "conferir": "conferir sem erro rodado de madrugada, e com erro se faltar o histórico do último dia da sonda",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: conferir da conformidade ok de madrugada: 28 = 28 em 2026-11-29"
    ]
   },
   {
@@ -784,6 +762,54 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde"
+   ]
+  },
+  {
+   "id": "N02",
+   "titulo": "Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa",
+   "origem": "CHANGELOG de 28/11 (trade-off da Genie)",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "python3 governanca/genie.py avaliar. A forma fora do cadastro agora sai NAO_CADASTRADA: se uma resposta mudar só por isso, ajuste o gabarito com o motivo; se mudar por outro motivo, investigue.",
+   "conferir": "29 de 29 perguntas certas, e cada diferença explicada no CHANGELOG",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde"
+   ]
+  },
+  {
+   "id": "N03",
+   "titulo": "Paridade do Power BI depois da mudança da entidade Pagamento",
+   "origem": "CHANGELOG de 28/11",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "regras/.venv/bin/python paineis_financeiros/powerbi/gerar_powerbi.py referencia (a partir da pasta do script, como no README dele).",
+   "conferir": "21 de 21 indicadores iguais, VALORES_DE_REFERENCIA.md regenerado",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: paridade 21/21 (100%) na foto de 09/01/2027; VALORES_DE_REFERENCIA.md idêntico"
+   ]
+  },
+  {
+   "id": "N15",
+   "titulo": "Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "python3 regras/catalogo/gerar_catalogo.py aplicar e conferir (recria catalogo_regras com a coluna dimensao); depois governanca/aplicar_semantica.py para devolver tags e Wiki (L31). Nas visões v_falhas_regras e v_retroalimentacao, traga a dimensão; no painel de qualidade (dqx_studio/painel/gerar_painel.py), uma nota por dimensão, com bundle deploy -t dev. Se o DQX Studio ler o user_metadata, reaplique o registro (dqx_studio/regras/registro_studio.py aplicar) e confira as 194 checagens.",
+   "conferir": "catalogo_regras com 14 dimensões no workspace; o painel mostra a nota por dimensão; conferir do catálogo sem falha",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: 14/14 regras com dimensão no UC; v_painel_dimensao e 2 widgets publicados; conferir e aplicar_e_testar ok; CI verde"
    ]
   },
   {

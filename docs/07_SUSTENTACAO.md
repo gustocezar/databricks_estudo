@@ -53,24 +53,28 @@ O inventário vivo dos jobs do projeto é `pos_venda.sustentacao.jobs_monitorado
 
 | Meta | Valor | Como medir | Situação |
 |---|---|---|---|
-| Carga terminada | até **06:15** (antes do Studio às 06:30) | `sustentacao.sla_diario` (só a execução da agenda conta, L91) | no prazo em 25 e 26/11: a agenda terminou às 05:15 e às 05:17 |
-| Duração da carga | mediana de 14,53 min; p95 de 16,05 min **(provisório)** | `sustentacao.linha_base` (tipo job) | 12 execuções com sucesso |
+| Carga terminada | até **06:15** (antes do Studio às 06:30) | `sustentacao.sla_diario` (só a execução da agenda conta, L91) | no prazo todos os dias de 25 a 29/11 (5 de 5 execuções da agenda) |
+| Duração da carga | mediana de 14,83 min; p95 de 16,94 min **(provisório)** | `sustentacao.linha_base` (tipo job) | 18 execuções com sucesso em 30/11 (em 24/11: 14,53 e 16,05 min, com 12) |
 | Duração por tarefa | ver a tabela abaixo **(provisório)** | `sustentacao.linha_base` (tipo tarefa) | desvio = acima do p95 ou de 1,5 vez a mediana |
 | Frescor | tabela com `atualizacao=diaria` escrita nos últimos 2 dias | regra USO01 em `conformidade.boas_praticas_dados` | atende desde que a agenda foi ligada: USO01 sem pendência em 26/11 |
 | Disponibilidade do Studio | app `RUNNING` e "Application startup complete" antes das 06:30 | `databricks apps get dqx-studio`; tarefa `ligar_dqx_studio` | o app para após 24 h no Free Edition |
-| Timeout do job | 2 vezes o p95 (33 min) **(provisório)** | `sustentacao.ultima_execucao.timeout_sugerido_min`; regra PLT03 | 33 min no job desde 24/11 |
+| Timeout do job | 2 vezes o p95 (33 min) **(provisório)** | `sustentacao.ultima_execucao.timeout_sugerido_min`; regra PLT03 | 33 min no job desde 24/11; em 30/11 a sugestão subiu para 34 min (item N19) |
 
-| Tarefa | Mediana (min) | p95 (min) | Setup normal |
-|---|---|---|---|
-| `portao_regras` | 3,59 | 3,73 | cerca de 3 min (primeira tarefa) |
-| `gerar_eventos` | 3,05 | 4,37 | poucos segundos depois do portão |
-| `silver_lakeflow` | 6,81 | 7,39 | cerca de 1,5 min até o update |
-| `gold_dimensoes` | 3,65 | 4,17 | cerca de 2,5 min (depois do pipeline) |
-| `gold_fato_snapshot` | 0,40 | 2,09 | segundos |
-| `dq_metricas` | 0,39 | 0,65 | segundos |
-| `ligar_dqx_studio` | 0,11 | 2,11 | 2,3 min quando o app estava parado |
+| Tarefa | Mediana (min) | p95 (min) | Em 24/11 (mediana · p95) | Setup normal |
+|---|---|---|---|---|
+| `portao_regras` | 3,71 | 3,89 | 3,59 · 3,73 | cerca de 3 min (primeira tarefa) |
+| `gerar_eventos` | 1,73 | 3,92 | 3,05 · 4,37 | poucos segundos depois do portão |
+| `silver_lakeflow` | 5,80 | 7,39 | 6,81 · 7,39 | cerca de 1,5 min até o update |
+| `gold_dimensoes` | 3,71 | 4,13 | 3,65 · 4,17 | cerca de 2,5 min (depois do pipeline) |
+| `gold_fato_snapshot` | 0,41 | 1,39 | 0,40 · 2,09 | segundos |
+| `gold_fato_baixa` | 0,41 | 0,41 | não existia | segundos; só 1 execução na base (desde 28/11) |
+| `dq_metricas` | 0,55 | 0,66 | 0,39 · 0,65 | segundos |
+| `ligar_dqx_studio` | 2,33 | 2,43 | 0,11 · 2,11 | 2,3 min quando o app estava parado, o que agora é o normal |
 
-Valores medidos em `system.lakeflow.job_task_run_timeline` em 24/11/2026, todos **(provisório)**. A duração não
+Valores de `sustentacao.linha_base` em 30/11/2026 (até 18 execuções por tarefa), todos **(provisório)**. O que mudou
+desde 24/11: o `ligar_dqx_studio` passou a levar 2,3 min quase todo dia, porque o app para depois de 24 h e a tarefa
+o liga de novo; o `gerar_eventos` caiu, provavelmente porque as cargas da agenda não acham dia novo (as fotos já vão até 09/01/2027).
+Na semana de 23 a 29/11, os desvios da carga passaram do p95 por menos de 1 min, abaixo do piso de ruído do alerta. A duração não
 acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
 
 ## 3 · Onde olhar

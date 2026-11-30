@@ -17,6 +17,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### Noturno N05 e N18: linha de base da sustentação e o conferir da conformidade de madrugada
+- **O que mudou:**
+  - **N05:** [07 · Sustentação](07_SUSTENTACAO.md) com a linha de base de 30/11 ao lado da de 24/11:
+    - carga com mediana de 14,83 min e p95 de 16,94 min, em 18 execuções;
+    - a tarefa nova `gold_fato_baixa`;
+    - o `ligar_dqx_studio` passou a levar 2,3 min quase todo dia;
+    - SLA no prazo de 25 a 29/11.
+    A sugestão de timeout subiu de 33 para 34 min. Ficou no item N19, sem mexer no job de madrugada.
+  - **N18:** o `conferir` da conformidade olha o último dia do histórico, que pode ser hoje ou ontem, e diz qual
+    conferiu. Antes, rodado antes da sonda das 06:45, acusava "0 = 28".
+- **Por quê:** itens N05 e N18 (o N18 apareceu na conferência do CF-DOC02, nesta mesma noite).
+- **Onde:** `docs/07_SUSTENTACAO.md` e `conformidade/gerar_conformidade.py`.
+- **Conferência:**
+  - `sustentacao/gerar_sustentacao.py conferir`: ok, com 275 execuções de job e 379 de tarefa iguais às tabelas de
+    sistema;
+  - `pos_venda.sustentacao.linha_base`, `sla_diario` e `desvios` de 23 a 29/11: todos os desvios da carga ficaram
+    menos de 1 min acima do p95;
+  - `conformidade/gerar_conformidade.py conferir` de madrugada: ok, com "28 = 28 em 2026-11-29 (1 dia antes de hoje)".
+- **Docs atualizadas:** 07 · Sustentação · inventário
+
 ### Noturno N15: a dimensão de qualidade no workspace e a nota por dimensão no painel de qualidade
 - **O que mudou:**
   - `pos_venda.regras.catalogo_regras` recriada pelo gerador, agora com a coluna `dimensao` no workspace;
