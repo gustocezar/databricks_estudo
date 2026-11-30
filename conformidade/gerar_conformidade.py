@@ -999,10 +999,13 @@ def cmd_conferir():
   (SELECT count_if(NOT conforme) FROM {S}.achados) AS nao_conformes,
   (SELECT count(*) FROM {S}.config_regras) AS regras,
   (SELECT count_if(situacao = 'sem dados') FROM {S}.boas_praticas_dados) AS regras_sem_dados,
-  (SELECT count(*) FROM {S}.historico WHERE registrado_em = current_date()) AS historico_hoje,
+  -- a sonda grava o histórico às 06:45; de madrugada o último dia é ontem, e isso não é falha (N18)
+  (SELECT max(registrado_em) FROM {S}.historico) AS historico_dia,
+  (SELECT count(*) FROM {S}.historico WHERE registrado_em = (SELECT max(registrado_em) FROM {S}.historico)) AS historico_ultimo,
+  (SELECT datediff(current_date(), max(registrado_em)) FROM {S}.historico) AS historico_atraso,
   (SELECT max(sondado_em) FROM {S}.sonda_views) AS ultima_sonda,
   (SELECT MEASURE(`Pendências`) FROM {S}.mv_conformidade) AS pendencias_mv""")[0]
-    n = {k: (int(v) if v is not None and k != "ultima_sonda" else v) for k, v in r.items()}
+    n = {k: (int(v) if v is not None and k not in ("ultima_sonda", "historico_dia") else v) for k, v in r.items()}
     checks = [
         ("inventário tem todo ativo do workspace", n["ativos"] == n["tabelas_uc"], f"{n['ativos']} = {n['tabelas_uc']}"),
         ("DOC01 verifica todo ativo não interno", n["doc01"] == n["ativos"] - n["ativos_internos"],
@@ -1014,7 +1017,9 @@ def cmd_conferir():
         ("pendências = achados não conformes", n["pendencias"] == n["nao_conformes"] == n["pendencias_mv"],
          f"{n['pendencias']} = {n['nao_conformes']} = {n['pendencias_mv']} (metric view)"),
         ("toda regra verificou algum objeto", n["regras_sem_dados"] == 0, f"{n['regras_sem_dados']} regra(s) sem dados"),
-        ("histórico do dia com uma linha por regra", n["historico_hoje"] == n["regras"], f"{n['historico_hoje']} = {n['regras']}"),
+        ("último histórico com uma linha por regra, de hoje ou de ontem",
+         n["historico_ultimo"] == n["regras"] and n["historico_atraso"] is not None and n["historico_atraso"] <= 1,
+         f"{n['historico_ultimo']} = {n['regras']} em {n['historico_dia']} ({n['historico_atraso']} dia(s) antes de hoje)"),
         ("sonda das views gravada", n["ultima_sonda"] is not None, str(n["ultima_sonda"])),
     ]
     for nome, ok, det in checks:
