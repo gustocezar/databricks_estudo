@@ -168,9 +168,9 @@ D = {
     "data_ultima_tentativa_sk": "Data da última tentativa de cobrança (yyyyMMdd) para dim_data.",
     "data_sk": "Chave da data (yyyyMMdd).",
     "data": "Data do calendário.",
-    "ano": "Ano.", "semestre": "Semestre (1 ou 2).", "trimestre": "Trimestre (1 a 4).", "mes": "Mês (1 a 12).",
-    "nome_mes": "Nome do mês.", "ano_mes": "Ano e mês (yyyy-MM).", "dia_semana": "Dia da semana (número).",
-    "nome_dia_semana": "Nome do dia da semana.", "semana_ano": "Semana do ano.", "fim_de_semana": "Verdadeiro em sábado e domingo.",
+    "ano": "Ano do calendário (ex.: 2026).", "semestre": "Semestre (1 ou 2).", "trimestre": "Trimestre (1 a 4).", "mes": "Mês do ano, de 1 a 12.",
+    "nome_mes": "Nome do mês por extenso.", "ano_mes": "Ano e mês (yyyy-MM).", "dia_semana": "Dia da semana (número).",
+    "nome_dia_semana": "Nome do dia da semana.", "semana_ano": "Número da semana no ano (1 a 53).", "fim_de_semana": "Verdadeiro em sábado e domingo.",
     "ultimo_dia_mes": "Verdadeiro no último dia do mês (útil para saldo de fim de mês).",
     # ---- métricas de qualidade
     "dia": "Dia de extração dos eventos.",

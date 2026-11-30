@@ -48,7 +48,7 @@ EXPLICITAS = {
     },
     "v_painel_studio_regras": {
         "regra": "Nome da regra do DQX violada.",
-        "criticidade": "erro ou aviso.",
+        "criticidade": "Criticidade da regra no DQX Studio: erro ou aviso.",
         "regra_rotulo": "Camada, regra e criticidade num rótulo para os gráficos.",
         "linhas": "Linhas que violaram a regra na execução.",
         "linhas_erro": "Linhas que violaram a regra como erro.",

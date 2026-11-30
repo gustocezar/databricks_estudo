@@ -40,7 +40,7 @@ MV = f"{CATALOGO}.ontologia"
 # (nome, comentário, [(coluna, comentário)], SELECT). Grão escolhido para importar rápido e responder a todos os visuais.
 VISOES = [
     ("calendario", "Calendário contínuo dos anos com dados (dimensão de datas do Power BI).",
-     [("data", "Dia do calendário."), ("mes", "Primeiro dia do mês."), ("ano", "Ano."), ("mes_do_ano", "Mês do ano (1 a 12).")],
+     [("data", "Dia do calendário."), ("mes", "Primeiro dia do mês."), ("ano", "Ano do calendário (ex.: 2026)."), ("mes_do_ano", "Mês do ano (1 a 12).")],
      f"""SELECT d AS data, CAST(date_trunc('MONTH', d) AS DATE) AS mes, year(d) AS ano, month(d) AS mes_do_ano
 FROM (SELECT explode(sequence(make_date(year(min(dia)), 1, 1), make_date(year(max(dia)), 12, 31))) AS d
       FROM {CATALOGO}.gold.dq_qualidade_diaria)"""),
@@ -60,7 +60,7 @@ FROM (SELECT explode(sequence(make_date(year(min(dia)), 1, 1), make_date(year(ma
 UNION ALL SELECT 'NAO_CADASTRADA', 'NAO_CADASTRADA'"""),
     ("carteira_diaria", "Carteira em aberto por dia, produto, canal, faixa, status, grupo do motivo e forma, calculada pela metric "
      "view mv_carteira_em_aberto. Saldos são SEMIADITIVOS: some dentro de um dia, nunca entre dias.",
-     [("data_referencia", "Dia da foto."), ("produto", "Produto."), ("canal_venda", "Canal de venda."),
+     [("data_referencia", "Dia da foto da carteira (posição do dia)."), ("produto", "Produto de seguro da apólice."), ("canal_venda", "Canal de venda."),
       ("faixa_atraso", "Faixa de atraso no dia."), ("status_cobranca", "Status de cobrança no dia."),
       ("grupo_motivo", "Grupo do motivo da pendência."), ("forma_pagamento", "Forma de pagamento (NAO_CADASTRADA = vazamento)."),
       ("saldo_em_aberto", "Saldo em aberto (parcela + multa + juros)."), ("pendencias_em_aberto", "Pendências em aberto."),
@@ -76,7 +76,7 @@ UNION ALL SELECT 'NAO_CADASTRADA', 'NAO_CADASTRADA'"""),
 FROM {MV}.mv_carteira_em_aberto GROUP BY ALL"""),
     ("recuperacao_diaria", "Recuperação (baixas) por dia da baixa, produto, canal, forma e faixa de atraso na baixa, calculada pela "
      "metric view mv_recuperacao. Aditiva no tempo.",
-     [("data_baixa", "Dia da baixa."), ("produto", "Produto."), ("canal_venda", "Canal de venda."),
+     [("data_baixa", "Dia em que a parcela foi paga (baixa)."), ("produto", "Produto de seguro da apólice."), ("canal_venda", "Canal de venda."),
       ("forma_pagamento", "Forma de pagamento (fora do catálogo = NAO_CADASTRADA)."), ("faixa_atraso_na_baixa", "Faixa de atraso no pagamento."),
       ("valor_recuperado", "Valor pago nas baixas."), ("pendencias_pagas", "Pendências pagas."),
       ("multa_juros_recebidos", "Multa e juros pagos.")],
@@ -86,7 +86,7 @@ FROM {MV}.mv_carteira_em_aberto GROUP BY ALL"""),
        MEASURE(`Multa e juros recebidos`) AS multa_juros_recebidos
 FROM {MV}.mv_recuperacao GROUP BY ALL"""),
     ("safras", "Safras de entrada por produto, canal e forma, calculadas pela metric view mv_safra_recuperacao.",
-     [("safra_entrada", "Mês em que a pendência entrou."), ("produto", "Produto."), ("canal_venda", "Canal de venda."),
+     [("safra_entrada", "Mês em que a pendência entrou."), ("produto", "Produto de seguro da apólice."), ("canal_venda", "Canal de venda."),
       ("forma_pagamento", "Forma de pagamento (fora do catálogo = NAO_CADASTRADA)."),
       ("pendencias_entraram", "Pendências que entraram."), ("pendencias_pagas", "Pendências da safra já pagas."),
       ("valor_parcelas_entraram", "Valor original das parcelas que entraram."), ("valor_recuperado", "Valor pago pelas pendências da safra.")],

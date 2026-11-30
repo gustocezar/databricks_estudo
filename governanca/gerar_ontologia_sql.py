@@ -34,7 +34,7 @@ SQL = [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT {q('Pós-venda: camada de ontol
 # ------------------------------------------------------------------------------------------------ entidades
 SQL.append(view("cliente", "Entidade Cliente (segurado pagador), sem identificadores pessoais: use cliente_sk para ligar.",
                 [("cliente_sk", None), ("faixa_etaria", "Faixa etária do cliente."),
-                 ("uf", "UF do cliente."), ("cpf_valido", "Verdadeiro se o dígito verificador do CPF confere."),
+                 ("uf", "UF (estado) de residência do cliente."), ("cpf_valido", "Verdadeiro se o dígito verificador do CPF confere."),
                  ("data_cadastro", "Data de cadastro do cliente.")],
                 f"SELECT cliente_sk, cliente_faixa_etaria, cliente_uf, cliente_cpf_valido, cliente_data_cadastro FROM {C}.gold.dim_cliente"))
 SQL.append(view("apolice", "Entidade Apólice de seguro de vida (contrato): status, vigência, capital, prêmio, coberturas e endossos.",
@@ -173,9 +173,9 @@ SQL.append(f"CREATE OR REPLACE TABLE {S}.entidades (entidade STRING COMMENT 'Nom
            f"COMMENT 'Catálogo das entidades da ontologia do Pós-venda.'")
 SQL.append(f"INSERT INTO {S}.entidades VALUES " + ", ".join(f"({q(a)}, {q(S + '.' + b)}, {q(c)}, {q(d)}, {q(C + '.' + e)})"
                                                             for a, b, c, d, e in ENTIDADES))
-SQL.append(f"CREATE OR REPLACE TABLE {S}.relacoes (sujeito STRING COMMENT 'Entidade de origem', predicado STRING COMMENT 'Relação', "
-           f"objeto STRING COMMENT 'Entidade de destino', cardinalidade STRING COMMENT 'Cardinalidade', chave STRING COMMENT 'Chave da ligação', "
-           f"descricao STRING COMMENT 'Explicação') COMMENT 'Relações entre as entidades do Pós-venda (triplas sujeito-predicado-objeto).'")
+SQL.append(f"CREATE OR REPLACE TABLE {S}.relacoes (sujeito STRING COMMENT 'Entidade de origem', predicado STRING COMMENT 'Nome da relação entre as duas entidades (predicado)', "
+           f"objeto STRING COMMENT 'Entidade de destino', cardinalidade STRING COMMENT 'Cardinalidade da relação (1:N, N:1 ou 1:1)', chave STRING COMMENT 'Chave da ligação', "
+           f"descricao STRING COMMENT 'Explicação da relação em linguagem de negócio') COMMENT 'Relações entre as entidades do Pós-venda (triplas sujeito-predicado-objeto).'")
 SQL.append(f"INSERT INTO {S}.relacoes VALUES " + ", ".join("(" + ", ".join(q(x) for x in r) + ")" for r in RELACOES))
 SQL.append(f"CREATE OR REPLACE TABLE {S}.glossario (termo STRING COMMENT 'Termo de negócio (título da Page)', "
            f"subdominio STRING COMMENT 'Subdomínio do Discover', definicao STRING COMMENT 'Definição curta', "

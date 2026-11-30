@@ -68,7 +68,7 @@ AS r(ordem, tipo_recurso, padrao, projeto, time, tipo_time);
 CREATE OR REPLACE VIEW pos_venda.finops.config_ativos (
   tipo COMMENT 'Tipo do ativo (painel, genie, lakebase).',
   id COMMENT 'Identificador do ativo.',
-  nome COMMENT 'Nome do ativo.'
+  nome COMMENT 'Nome do ativo como aparece no workspace.'
 )
 COMMENT 'Nomes de painéis, espaços Genie, projetos Lakebase e alertas SQL (foto da API em 2026-11-23, por `gerar_finops.py ativos`).'
 AS SELECT * FROM VALUES
@@ -419,8 +419,8 @@ CROSS JOIN cfg
 LEFT JOIN a ON a.record_id = r.record_id;
 
 CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta (
-  hora COMMENT 'Hora (início).',
-  warehouse_id COMMENT 'SQL warehouse.',
+  hora COMMENT 'Hora de início, truncada na hora cheia.',
+  warehouse_id COMMENT 'Identificador do SQL warehouse.',
   statement_id COMMENT 'Consulta (statement_id do query.history); NULL na linha de warehouse ocioso.',
   origem COMMENT 'De onde veio a consulta (Painel AI/BI, Genie, Alerta SQL, Job, Pipeline, CLI/SDK, App, Power BI, Outro) ou ''Warehouse ocioso''.',
   projeto COMMENT 'Projeto dono do custo ou do uso.',
@@ -532,7 +532,7 @@ AS SELECT CAST(BillingPeriodStart AS DATE) AS mes, ServiceCategory AS categoria_
 FROM pos_venda.finops.focus_custo_uso GROUP BY ALL;
 
 CREATE OR REPLACE VIEW pos_venda.finops.custo_por_projeto_diario (
-  dia COMMENT 'Dia.',
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
   projeto COMMENT 'Projeto dono do custo ou do uso.',
   time COMMENT 'Time dono do custo ou do uso.',
   tipo_time COMMENT 'squad, plataforma, compartilhado ou não atribuído.',
@@ -553,8 +553,8 @@ SELECT CAST(hora AS DATE), projeto, time, tipo_time, 'SQL warehouse (DBSQL)',
 FROM pos_venda.finops.custo_sql_por_consulta GROUP BY ALL;
 
 CREATE OR REPLACE VIEW pos_venda.finops.uso_paineis_diario (
-  dia COMMENT 'Dia.',
-  painel_id COMMENT 'Painel AI/BI.',
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
+  painel_id COMMENT 'Identificador do painel AI/BI.',
   painel COMMENT 'Nome do painel.',
   projeto COMMENT 'Projeto dono do custo ou do uso.',
   time COMMENT 'Time dono do custo ou do uso.',
@@ -585,8 +585,8 @@ SELECT dia, painel_id, painel, coalesce(projeto, 'não atribuído') AS projeto, 
 FROM t;
 
 CREATE OR REPLACE VIEW pos_venda.finops.uso_genie_diario (
-  dia COMMENT 'Dia.',
-  espaco_id COMMENT 'Espaço Genie.',
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
+  espaco_id COMMENT 'Identificador do espaço Genie.',
   espaco COMMENT 'Nome do espaço Genie.',
   projeto COMMENT 'Projeto dono do custo ou do uso.',
   time COMMENT 'Time dono do custo ou do uso.',
@@ -628,12 +628,12 @@ SELECT dia, espaco_id, espaco, coalesce(projeto, 'não atribuído') AS projeto, 
 FROM t;
 
 CREATE OR REPLACE VIEW pos_venda.finops.uso_consultas_diario (
-  dia COMMENT 'Dia.',
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
   origem COMMENT 'De onde veio a consulta (Painel AI/BI, Genie, Alerta SQL, Job, Pipeline, CLI/SDK, App, Power BI, Outro) ou ''Warehouse ocioso''.',
   projeto COMMENT 'Projeto dono do custo ou do uso.',
   time COMMENT 'Time dono do custo ou do uso.',
   tipo_time COMMENT 'squad, plataforma, compartilhado ou não atribuído.',
-  execucoes COMMENT 'Execuções.',
+  execucoes COMMENT 'Número de execuções no período da linha.',
   falhas COMMENT 'Execuções com falha.',
   duracao_p50_s COMMENT 'Mediana da duração, em segundos.',
   duracao_p95_s COMMENT 'Percentil 95 da duração, em segundos.',
@@ -651,13 +651,13 @@ AS SELECT CAST(hora AS DATE) AS dia, origem, projeto, time, tipo_time,
 FROM pos_venda.finops.custo_sql_por_consulta WHERE statement_id IS NOT NULL GROUP BY ALL;
 
 CREATE OR REPLACE VIEW pos_venda.finops.uso_jobs_diario (
-  dia COMMENT 'Dia.',
-  job_id COMMENT 'Job.',
-  job COMMENT 'Nome do job.',
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
+  job_id COMMENT 'Identificador do job no workspace.',
+  job COMMENT 'Nome do job no workspace.',
   projeto COMMENT 'Projeto dono do custo ou do uso.',
   time COMMENT 'Time dono do custo ou do uso.',
   tipo_time COMMENT 'squad, plataforma, compartilhado ou não atribuído.',
-  execucoes COMMENT 'Execuções.',
+  execucoes COMMENT 'Número de execuções no período da linha.',
   sucessos COMMENT 'Execuções com sucesso.',
   falhas COMMENT 'Execuções com falha.',
   duracao_media_min COMMENT 'Duração média da execução, em minutos.',
@@ -690,7 +690,7 @@ SELECT dia, job_id, job, coalesce(projeto, 'não atribuído') AS projeto, coales
 FROM t GROUP BY ALL;
 
 CREATE OR REPLACE VIEW pos_venda.finops.plataforma_custo_diario (
-  dia COMMENT 'Dia.',
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
   funcionalidade COMMENT 'Funcionalidade do Databricks em português.',
   custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
   custo_lista_brl COMMENT 'Custo a preço de lista, em reais.',
@@ -748,7 +748,7 @@ SELECT row_number() OVER (ORDER BY custo_lista_usd DESC) AS posicao, tipo_recurs
 FROM r;
 
 CREATE OR REPLACE VIEW pos_venda.finops.plataforma_warehouses (
-  warehouse_id COMMENT 'SQL warehouse.',
+  warehouse_id COMMENT 'Identificador do SQL warehouse.',
   warehouse COMMENT 'Nome do warehouse.',
   tipo_warehouse COMMENT 'Tipo do warehouse.',
   tamanho COMMENT 'Tamanho do warehouse.',
@@ -837,7 +837,7 @@ UNION ALL SELECT mes, projeto, 'Pergunta à Genie', custo, qtd, 'perguntas', cus
 UNION ALL SELECT mes, projeto, 'Dia de app ativo', custo, qtd, 'dias', custo / nullif(qtd, 0) FROM ap;
 
 CREATE OR REPLACE VIEW pos_venda.finops.squad_uso_diario (
-  dia COMMENT 'Dia.',
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
   projeto COMMENT 'Projeto dono do custo ou do uso.',
   time COMMENT 'Time dono do custo ou do uso.',
   indicador COMMENT 'Indicador de custo unitário ou de uso.',
@@ -854,7 +854,7 @@ UNION ALL SELECT dia, projeto, time, 'Falhas de job', CAST(sum(falhas) AS DOUBLE
 
 CREATE OR REPLACE VIEW pos_venda.finops.boas_praticas_custo (
   codigo COMMENT 'Código da prática (WAF CO-xx-yy, powerbi-analyzer SS-xxx, FOCUS ou dbx-adoption-monitor).',
-  pratica COMMENT 'Boa prática.',
+  pratica COMMENT 'Nome da boa prática de custo avaliada.',
   fonte COMMENT 'De onde vem a prática.',
   publico COMMENT 'Para quem é a prática (plataforma ou squad).',
   metrica COMMENT 'O que é medido.',
