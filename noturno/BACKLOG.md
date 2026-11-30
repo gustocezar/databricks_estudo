@@ -9,24 +9,21 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (35)
+## Em aberto (32)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | CL-5ff68ec9 | A | 3 | bloqueado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | docs/CHANGELOG.md |
-| N14 | A | 3 | aberto | Inventariar os históricos do workspace que o código não recria e propor a exportação | achado durante a noite |
-| N20 | A | 3 | aberto | Chave da v_painel_dimensao no modelo de dados | achado durante a noite |
-| N04 | B | 3 | aberto | Conferir a FinOps, que não roda o conferir desde 23/11 | CHANGELOG (não conferido) |
-| N09 | B | 3 | aberto | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | rotina semanal |
-| N11 | B | 3 | aberto | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | achado durante a noite |
-| CF-DOC04 | B | 4 | aberto | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
+| N21 | B | 3 | aberto | Exportar toda semana os históricos que o código não recria | achado durante a noite |
 | N12 | B | 4 | aberto | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | achado durante a noite |
 | N13 | B | 4 | aberto | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | achado durante a noite |
 | N19 | B | 4 | aberto | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
+| N22 | B | 4 | aberto | Curva ABC de corretores pelo saldo em aberto da última foto | achado durante a noite |
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | aguardando_dono | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
+| C16 | C | 2 | aguardando_dono | dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal | achado durante a noite |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 72 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C03 | C | 3 | aguardando_dono | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | deck: decisões |
@@ -49,7 +46,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (25)
+## Fechados (31)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -67,13 +64,19 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N05 | feito | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | 2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok |
 | N06 | feito | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | 2026-11-30: aprovado pelo dono em 30/11 sem ajuste e gravado: 47 registros dado_ruim em triagem_regras; v_triagem_pendente de 69 para 0 |
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
+| N14 | feito | Inventariar os históricos do workspace que o código não recria e propor a exportação | 2026-11-30: inventário de 30/11: 6 históricos pequenos e sem dado pessoal para exportar (chaves_unicas 589, conformidade.historico 224, sonda_views 1.788, triag |
 | N18 | feito | Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45 | 2026-11-30: conferir da conformidade ok de madrugada: 28 = 28 em 2026-11-29 |
+| N20 | feito | Chave da v_painel_dimensao no modelo de dados | 2026-11-30: chave (dia, fonte, dimensao) da dq.v_painel_dimensao declarada: única nos dados (729 = 729, 0 nulos); 161 entidades e 131 chaves publicadas |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |
 | N03 | feito | Paridade do Power BI depois da mudança da entidade Pagamento | 2026-11-30: paridade 21/21 (100%) na foto de 09/01/2027; VALORES_DE_REFERENCIA.md idêntico |
 | N15 | feito | Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade | 2026-11-30: 14/14 regras com dimensão no UC; v_painel_dimensao e 2 widgets publicados; conferir e aplicar_e_testar ok; CI verde |
+| N04 | feito | Conferir a FinOps, que não roda o conferir desde 23/11 | 2026-11-30: conferir da FinOps ok em 30/11: 19 visões respondem, base FOCUS = billing (31.481 linhas), custo US$ 1.406,92 igual em funcionalidade, projeto e rat |
+| N09 | feito | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | 2026-11-30: modelo_dados gerar, aplicar e conferir em 30/11: 161 entidades, 126 relacionamentos, 131 chaves (121 testadas por dia); conferir 19 ok, 0 falha |
+| N11 | feito | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | 2026-11-30: médias móveis de 7 e 30 dias na mv_recuperacao (trailing, sem a própria data): iguais ao SQL direto em 3 datas; medidas antigas iguais antes e depoi |
+| CF-DOC04 | feito | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | 2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT  |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |
 | C11 | feito | Atualizar a Databricks CLI de v1.13.0 para v1.28.0 | 2026-11-29: CLI atualizada pelo dono em 29/11: v1.28.0 oficial com checksum conferido; preflight, cota e os 7 bundles testados; v1.13.0 guardada em ~/.local/bin |

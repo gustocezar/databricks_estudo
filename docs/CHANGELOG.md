@@ -17,6 +17,37 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### Rodada à mão das 07:10: modelo de dados, FinOps, 41 descrições, inventário e médias móveis
+- **O que mudou:**
+  - **N20 e N09:** a chave `(dia, fonte, dimensao)` da `dq.v_painel_dimensao` entrou em `CHAVES`, e o modelo de dados
+    foi gerado, aplicado e conferido (161 entidades, 126 relacionamentos, 131 chaves).
+  - **N04:** a FinOps conferida pela primeira vez desde 23/11; `finops/conferencia.json` regenerado.
+  - **CF-DOC04:** 41 descrições de coluna com menos de 15 caracteres corrigidas na fonte (`gerar_finops.py`,
+    `descricoes_colunas.py`, `gerar_powerbi.py`, `descricoes_painel.py` e `gerar_ontologia_sql.py`), com `finops.sql` e
+    `ontologia.sql` gerados de novo. O mesmo texto foi gravado no workspace com `COMMENT ON COLUMN`, sem recriar view.
+  - **N11:** 4 medidas na `mv_recuperacao`: o valor recuperado nos 7 e nos 30 dias anteriores, e a média diária de
+    cada janela. Os dias são de calendário e não contam a própria data (`trailing`).
+  - **N14:** inventário dos históricos que o código não recria, no [relatório](../noturno/noites/2026-11-30.md).
+  - **Backlog:**
+    - N21: exportação semanal dos 6 históricos pequenos;
+    - C16: a quarentena do DQX Studio guarda CPF e e-mail sem a tag `dado_pessoal`;
+    - N22: curva ABC de corretores, separada do N11.
+- **Por quê:** o dono pediu para adiantar a fila de manhã, com a cota do dia, que não é a da rodada das 00:30 nem a
+  da carga das 05:00 de amanhã.
+- **Onde:** `governanca/` (modelo de dados, descrições, ontologia, semântica), `finops/`, `paineis_financeiros/powerbi/`,
+  `dqx_studio/painel/`, `docs/modelo_dados/` e `noturno/`.
+- **Conferência:**
+  - **modelo de dados:** `conferir` com 19 ok e 0 falha; a chave nova é única (729 = 729, 0 nulos);
+  - **FinOps:** as 19 visões respondem, a base FOCUS tem as mesmas 31.481 linhas do billing, e o custo de lista bate
+    em US$ 1.406,92 por funcionalidade, por projeto e no rateio SQL;
+  - **descrições:** 41 comentários gravados, 0 falha, e 0 coluna abaixo de 15 caracteres na `information_schema`;
+  - **médias móveis:**
+    - iguais ao SQL direto na entidade Pagamento em 15/07, 01/10 e 09/01;
+    - as medidas antigas (valor, quantidade e acumulado do ano por mês) iguais antes e depois de recriar a metric view;
+    - `aplicar_semantica` devolveu as 8 tags e a certificação, e as Wikis estão em 161/161;
+  - **inventário:** linhas, tamanho e tags de dado pessoal medidos em cada tabela.
+- **Docs atualizadas:** modelo de dados · relatório de 30/11 · backlog · inventário
+
 ### Primeira triagem das regras gravada: 47 registros dado_ruim, aprovados pelo dono
 - **O que mudou:**
   - **Workspace:** 47 registros em `pos_venda.regras.triagem_regras` (`T-2026-11-30-01` a `-47`), um por regra, versão

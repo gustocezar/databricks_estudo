@@ -17,87 +17,17 @@
    ]
   },
   {
-   "id": "N14",
-   "titulo": "Inventariar os históricos do workspace que o código não recria e propor a exportação",
+   "id": "N21",
+   "titulo": "Exportar toda semana os históricos que o código não recria",
    "origem": "achado durante a noite",
-   "classe": "A",
+   "classe": "B",
    "prioridade": 3,
    "estado": "aberto",
-   "como": "Liste as tabelas de histórico: conformidade diária, teste das chaves (chaves_unicas), DQX Studio (main.dqx_studio), notas de prontidão e triagem das regras. Para cada uma: linhas, tamanho, se tem coluna com tag dado_pessoal e se o código a recria. Proponha exportar para o repositório só agregados e metadados, nunca coluna com dado_pessoal nem linha de exemplo.",
-   "conferir": "a tabela do inventário no relatório e um item B para a exportação semanal",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "N20",
-   "titulo": "Chave da v_painel_dimensao no modelo de dados",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Em governanca/modelo_dados.py, CHAVES: \"dq.v_painel_dimensao\": ([\"dia\", \"fonte\", \"dimensao\"], None); depois modelo_dados.py gerar, aplicar e conferir (rotina de domingo).",
-   "conferir": "conferir do modelo de dados sem falha e a view no documento do schema dq",
+   "como": "Aos domingos, grave em historicos/AAAA-MM-DD/ um CSV de cada: pos_venda.conformidade.chaves_unicas, conformidade.historico, conformidade.sonda_views, regras.triagem_regras, main.dqx_studio.dq_metrics e main.dqx_studio.dq_validation_runs (sem canceled_by e sem coluna de usuário). Nunca dq_quarantine_records, dq_profiling_results (summary_json pode trazer valores), tabelas internas do app nem coluna com tag dado_pessoal. Escreva um script idempotente (governanca/exportar_historicos.py) com a lista fixa de tabelas e colunas, e rode a varredura L70 antes do commit.",
+   "conferir": "CSVs da semana no repositório, menos de 1 MB, e a varredura L70 sem achado",
    "tentativas": 0,
    "criado": "2026-11-30",
    "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
-   "id": "N04",
-   "titulo": "Conferir a FinOps, que não roda o conferir desde 23/11",
-   "origem": "CHANGELOG (não conferido)",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "python3 finops/gerar_finops.py conferir. Não recrie nem corrija as v_focus_* (decisão do dono).",
-   "conferir": "totais iguais ao billing, conferencia.json regenerado",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "N09",
-   "titulo": "Modelo de dados: gerar e conferir (linhagem das tabelas novas)",
-   "origem": "rotina semanal",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "python3 governanca/modelo_dados.py gerar e conferir.",
-   "conferir": "conferir sem FALHA",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "N11",
-   "titulo": "Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Medidas de janela trailing na mv_recuperacao (governanca/gerar_ontologia_sql.py, version 1.1), que agora lê a gold.fact_baixa; a curva ABC segue a skill metric-views: se depender da seleção do usuário, é função governada. Depois, aplicar_semantica para devolver tags e certificação.",
-   "conferir": "MEASURE das médias igual ao cálculo em SQL em 3 datas; a metric view volta certificada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
-  },
-  {
-   "id": "CF-DOC04",
-   "titulo": "Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): Completar a descrição: significado, unidade e origem.. Exemplo: plataforma_warehouses. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
    "notas": []
   },
   {
@@ -137,6 +67,20 @@
    "estado": "aberto",
    "como": "Com o p95 da carga em 16,94 min (30/11), timeout_sugerido_min = 34. Se o p95 seguir acima de 16,5 min por mais uma semana, suba timeout_seconds para 2040 em carga_diaria/resources/carga_diaria.job.yml e faça bundle deploy -t dev, conferindo com bundle validate -o json que a agenda segue a do target dev.",
    "conferir": "PLT03 sem pendência e timeout do job = 2 vezes o p95",
+   "tentativas": 0,
+   "criado": "2026-11-30",
+   "atualizado": "2026-11-30",
+   "notas": []
+  },
+  {
+   "id": "N22",
+   "titulo": "Curva ABC de corretores pelo saldo em aberto da última foto",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Pela skill metric-views: a classificação depende da seleção do usuário, então é função governada (ou uma view de definição fixa para a última foto). Classes A, B e C por participação acumulada no saldo (80%, 15%, 5%). Exponha à Genie como função ou como fonte nova; documente na ontologia.",
+   "conferir": "a soma das classes = saldo da última foto; quantos corretores fazem 80% do saldo, no relatório",
    "tentativas": 0,
    "criado": "2026-11-30",
    "atualizado": "2026-11-30",
@@ -196,6 +140,20 @@
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "C16",
+   "titulo": "dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "A tabela main.dqx_studio.dq_quarantine_records (1,08 milhão de linhas) guarda a linha inteira de cada evento em quarentena, com CPF e e-mail, e não tem tag dado_pessoal. Ela fica no catálogo main, do app DQX Studio. Decida se marca a tag (e se a conformidade passa a olhar o catálogo main nessa tabela).",
+   "conferir": "a decisão registrada; se sim, a tag na coluna row_data",
+   "tentativas": 0,
+   "criado": "2026-11-30",
+   "atualizado": "2026-11-30",
    "notas": []
   },
   {
@@ -720,6 +678,22 @@
    ]
   },
   {
+   "id": "N14",
+   "titulo": "Inventariar os históricos do workspace que o código não recria e propor a exportação",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Liste as tabelas de histórico: conformidade diária, teste das chaves (chaves_unicas), DQX Studio (main.dqx_studio), notas de prontidão e triagem das regras. Para cada uma: linhas, tamanho, se tem coluna com tag dado_pessoal e se o código a recria. Proponha exportar para o repositório só agregados e metadados, nunca coluna com dado_pessoal nem linha de exemplo.",
+   "conferir": "a tabela do inventário no relatório e um item B para a exportação semanal",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: inventário de 30/11: 6 históricos pequenos e sem dado pessoal para exportar (chaves_unicas 589, conformidade.historico 224, sonda_views 1.788, triagem_regras 47, dq_metrics 1.145, dq_validation_runs 483 sem colunas de usuário); dq_quarantine_records (1,08 mi, 116 MB) nunca: row_data com CPF e e-mail; tabelas internas do app e o Lakebase ficam fora"
+   ]
+  },
+  {
    "id": "N18",
    "titulo": "Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45",
    "origem": "achado durante a noite",
@@ -733,6 +707,22 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: conferir da conformidade ok de madrugada: 28 = 28 em 2026-11-29"
+   ]
+  },
+  {
+   "id": "N20",
+   "titulo": "Chave da v_painel_dimensao no modelo de dados",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em governanca/modelo_dados.py, CHAVES: \"dq.v_painel_dimensao\": ([\"dia\", \"fonte\", \"dimensao\"], None); depois modelo_dados.py gerar, aplicar e conferir (rotina de domingo).",
+   "conferir": "conferir do modelo de dados sem falha e a view no documento do schema dq",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: chave (dia, fonte, dimensao) da dq.v_painel_dimensao declarada: única nos dados (729 = 729, 0 nulos); 161 entidades e 131 chaves publicadas"
    ]
   },
   {
@@ -829,6 +819,70 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: 14/14 regras com dimensão no UC; v_painel_dimensao e 2 widgets publicados; conferir e aplicar_e_testar ok; CI verde"
+   ]
+  },
+  {
+   "id": "N04",
+   "titulo": "Conferir a FinOps, que não roda o conferir desde 23/11",
+   "origem": "CHANGELOG (não conferido)",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "python3 finops/gerar_finops.py conferir. Não recrie nem corrija as v_focus_* (decisão do dono).",
+   "conferir": "totais iguais ao billing, conferencia.json regenerado",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: conferir da FinOps ok em 30/11: 19 visões respondem, base FOCUS = billing (31.481 linhas), custo US$ 1.406,92 igual em funcionalidade, projeto e rateio SQL; conferencia.json regenerado"
+   ]
+  },
+  {
+   "id": "N09",
+   "titulo": "Modelo de dados: gerar e conferir (linhagem das tabelas novas)",
+   "origem": "rotina semanal",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "python3 governanca/modelo_dados.py gerar e conferir.",
+   "conferir": "conferir sem FALHA",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: modelo_dados gerar, aplicar e conferir em 30/11: 161 entidades, 126 relacionamentos, 131 chaves (121 testadas por dia); conferir 19 ok, 0 falha"
+   ]
+  },
+  {
+   "id": "N11",
+   "titulo": "Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Medidas de janela trailing na mv_recuperacao (governanca/gerar_ontologia_sql.py, version 1.1), que agora lê a gold.fact_baixa; a curva ABC segue a skill metric-views: se depender da seleção do usuário, é função governada. Depois, aplicar_semantica para devolver tags e certificação.",
+   "conferir": "MEASURE das médias igual ao cálculo em SQL em 3 datas; a metric view volta certificada",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: médias móveis de 7 e 30 dias na mv_recuperacao (trailing, sem a própria data): iguais ao SQL direto em 3 datas; medidas antigas iguais antes e depois nos 9 meses; 8 tags e certificação devolvidas. A curva ABC virou o N22"
+   ]
+  },
+  {
+   "id": "CF-DOC04",
+   "titulo": "Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): Completar a descrição: significado, unidade e origem.. Exemplo: plataforma_warehouses. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 2,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT ON COLUMN; 0 colunas abaixo de 15 caracteres na information_schema; a sonda das 06:45 confirma"
    ]
   },
   {
