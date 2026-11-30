@@ -1,20 +1,6 @@
 {
  "itens": [
   {
-   "id": "N16",
-   "titulo": "Primeira rodada automática: registrar no relatório o que funcionou e o que não",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 1,
-   "estado": "em_andamento",
-   "como": "É a primeira vez que a tarefa agendada roda sozinha, em modo Auto: diga no relatório se o preflight, as fontes, os itens, o commit, o push e o CI correram sem pedir permissão, e o que o classificador do app recusou. Uma recusa vira item C com o comando e o motivo.",
-   "conferir": "a seção 'Primeira rodada automática' no relatório de 30/11",
-   "tentativas": 1,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
    "id": "CL-5ff68ec9",
    "titulo": "CHANGELOG de 29/11/2026: os slides renderizados (D03).",
    "origem": "docs/CHANGELOG.md",
@@ -31,20 +17,6 @@
    ]
   },
   {
-   "id": "N06",
-   "titulo": "Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar",
-   "origem": "pendência do deck (69 semanas × regra)",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "em_andamento",
-   "como": "Leia pos_venda.regras.v_triagem_pendente e proponha, por semana e regra, uma das 4 classificações com o motivo. Só proposta: nunca grave em triagem_regras.",
-   "conferir": "a proposta no relatório da noite, com a contagem por classificação",
-   "tentativas": 1,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
    "id": "N14",
    "titulo": "Inventariar os históricos do workspace que o código não recria e propor a exportação",
    "origem": "achado durante a noite",
@@ -56,6 +28,20 @@
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "N20",
+   "titulo": "Chave da v_painel_dimensao no modelo de dados",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Em governanca/modelo_dados.py, CHAVES: \"dq.v_painel_dimensao\": ([\"dia\", \"fonte\", \"dimensao\"], None); depois modelo_dados.py gerar, aplicar e conferir (rotina de domingo).",
+   "conferir": "conferir do modelo de dados sem falha e a view no documento do schema dq",
+   "tentativas": 0,
+   "criado": "2026-11-30",
+   "atualizado": "2026-11-30",
    "notas": []
   },
   {
@@ -509,6 +495,22 @@
    ]
   },
   {
+   "id": "N16",
+   "titulo": "Primeira rodada automática: registrar no relatório o que funcionou e o que não",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "É a primeira vez que a tarefa agendada roda sozinha, em modo Auto: diga no relatório se o preflight, as fontes, os itens, o commit, o push e o CI correram sem pedir permissão, e o que o classificador do app recusou. Uma recusa vira item C com o comando e o motivo.",
+   "conferir": "a seção 'Primeira rodada automática' no relatório de 30/11",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: seção 'Primeira rodada automática' no relatório de 30/11: nada recusado"
+   ]
+  },
+  {
    "id": "FT-84d74510",
    "titulo": "Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c)",
    "origem": "noturno/fontes/mudancas.json",
@@ -682,6 +684,22 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok"
+   ]
+  },
+  {
+   "id": "N06",
+   "titulo": "Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar",
+   "origem": "pendência do deck (69 semanas × regra)",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Leia pos_venda.regras.v_triagem_pendente e proponha, por semana e regra, uma das 4 classificações com o motivo. Só proposta: nunca grave em triagem_regras.",
+   "conferir": "a proposta no relatório da noite, com a contagem por classificação",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: proposta no relatório de 30/11: 69 semanas × regra, todas dado_ruim, nada gravado em triagem_regras"
    ]
   },
   {

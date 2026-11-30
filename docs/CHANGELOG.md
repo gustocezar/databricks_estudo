@@ -61,6 +61,9 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - `gerar_catalogo.py testar`: todos passaram; `aplicar`: 10 comandos com sucesso; `conferir`: 14 de 14 regras com
     dimensão, 0 de 2.694 linhas da `v_falhas_regras` sem dimensão, barreira 6.712 = quarentena 6.712;
   - `auditar_metadados.py` e `aplicar_semantica.py` depois da recriação (L31): Wikis publicadas 160/160;
+  - a view nova saiu sem as tags governadas (TAG01 e TAG02 na conformidade), porque a auditoria rodou antes de ela
+    existir. `auditar_metadados.py` de novo e `aplicar_semantica.py --so-tags`: 5 tags criadas (`domain`, `data_owner`,
+    `subject_area` = qualidade, `atualizacao` = diaria e o subdomínio). As pendências somem na sonda das 06:45;
   - `aplicar_e_testar.py`: 8 datasets com dados (`ds_dimensao` 729 linhas, `ds_dimensao_barreira` 708) e 6 checagens ok;
   - `gerar_painel.py`: conferência ok, 30 widgets; `bundle deploy -t dev`: 1 painel alterado; a versão publicada traz
     os 2 widgets novos. A renderização na tela não foi vista.

@@ -9,14 +9,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (36)
+## Em aberto (35)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N16 | A | 1 | em_andamento | Primeira rodada automática: registrar no relatório o que funcionou e o que não | achado durante a noite |
 | CL-5ff68ec9 | A | 3 | bloqueado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | docs/CHANGELOG.md |
-| N06 | A | 3 | em_andamento | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | pendência do deck (69 semanas × regra) |
 | N14 | A | 3 | aberto | Inventariar os históricos do workspace que o código não recria e propor a exportação | achado durante a noite |
+| N20 | A | 3 | aberto | Chave da v_painel_dimensao no modelo de dados | achado durante a noite |
 | N04 | B | 3 | aberto | Conferir a FinOps, que não roda o conferir desde 23/11 | CHANGELOG (não conferido) |
 | N09 | B | 3 | aberto | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | rotina semanal |
 | N11 | B | 3 | aberto | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | achado durante a noite |
@@ -50,10 +49,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (23)
+## Fechados (25)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
+| N16 | feito | Primeira rodada automática: registrar no relatório o que funcionou e o que não | 2026-11-30: seção 'Primeira rodada automática' no relatório de 30/11: nada recusado |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
 | N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
@@ -65,6 +65,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CL-f580b8a6 | descartado | CHANGELOG de 29/11/2026: o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados. | 2026-11-29: duplicado do D03 (ver os decks renderizados) |
 | CLI-v1.28.0 | feito | Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0 | 2026-11-29: dono: recomendo atualizar de v1.13.0 para v1.28.0 (correções de bundle e aitools; v1.27 marca as skills com --skills-invoked); os bundles usam sched |
 | N05 | feito | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | 2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok |
+| N06 | feito | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | 2026-11-30: proposta no relatório de 30/11: 69 semanas × regra, todas dado_ruim, nada gravado em triagem_regras |
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
 | N18 | feito | Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45 | 2026-11-30: conferir da conformidade ok de madrugada: 28 = 28 em 2026-11-29 |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
