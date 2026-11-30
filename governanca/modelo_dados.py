@@ -116,6 +116,7 @@ CHAVES = {
     "dq.v_painel_barrados": (["dia", "motivo_rejeicao", "tipo_evento"], None),
     "dq.v_painel_studio_execucoes": (["run_id"], None),
     "dq.v_painel_studio_regras": (["run_id", "regra"], None),
+    "dq.v_painel_dimensao": (["dia", "fonte", "dimensao"], None),
     # bi: extratos agregados (a chave é o grão)
     "bi.calendario": (["data"], None), "bi.qualidade_diaria": (["dia"], None), "bi.forma_pagamento": (["forma_pagamento"], None),
     # conformidade, finops e sustentação: o grão de cada visão

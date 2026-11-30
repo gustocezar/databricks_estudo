@@ -18,8 +18,8 @@ erDiagram
     string titulo
     string tipo
     string area
-    string dono
-    string mais_11_colunas "veja a Wiki"
+    string dimensao
+    string mais_12_colunas "veja a Wiki"
   }
   regras__triagem_regras {
     string triagem_id PK
@@ -37,7 +37,7 @@ erDiagram
     int versao FK
     string titulo
     string tipo
-    string mais_6_colunas "veja a Wiki"
+    string mais_7_colunas "veja a Wiki"
   }
   regras__v_mudancas_regras {
     string regra_id PK,FK
@@ -52,10 +52,10 @@ erDiagram
     string regra_id PK,FK
     string titulo
     string tipo
+    string dimensao
     string dono
     long versoes
-    int versao_atual
-    string mais_10_colunas "veja a Wiki"
+    string mais_11_colunas "veja a Wiki"
   }
   regras__v_triagem_pendente {
     date semana PK
@@ -81,11 +81,11 @@ erDiagram
 
 | Entidade | Tipo | Chave | Colunas | Descrição |
 |---|---|---|---|---|
-| `regras.catalogo_regras` | managed | `regra_id`, `versao` (PK no Unity Catalog) | 17 | Catálogo das regras de qualidade do pos_venda, com versão e vigência pela data do dado (P41). Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_ |
+| `regras.catalogo_regras` | managed | `regra_id`, `versao` (PK no Unity Catalog) | 18 | Catálogo das regras de qualidade do pos_venda, com versão e vigência pela data do dado (P41). Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_ |
 | `regras.triagem_regras` | managed | `triagem_id` (lógica) | 10 | Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova;  |
-| `regras.v_falhas_regras` | view | `dia`, `fonte`, `regra_id` (lógica) | 12 | Falhas por dia, fonte, regra e versão vigente (P41). Na barreira, cada evento barrado conta só no primeiro motivo; no DQX, em todas as regras que violou. Base d |
+| `regras.v_falhas_regras` | view | `dia`, `fonte`, `regra_id` (lógica) | 13 | Falhas por dia, fonte, regra e versão vigente (P41). Na barreira, cada evento barrado conta só no primeiro motivo; no DQX, em todas as regras que violou. Base d |
 | `regras.v_mudancas_regras` | view | `regra_id`, `versao` (lógica) | 8 | Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação. |
-| `regras.v_retroalimentacao` | view | `regra_id` (lógica) | 16 | Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso posi |
+| `regras.v_retroalimentacao` | view | `regra_id` (lógica) | 17 | Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso posi |
 | `regras.v_triagem_pendente` | view | `semana`, `fonte`, `regra_id`, `versao` (lógica) | 12 | O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras. |
 
 ## Relacionamentos
@@ -108,7 +108,7 @@ erDiagram
 |---|---|---|
 | `regras.catalogo_regras` | — | `regras.v_falhas_regras`, `regras.v_mudancas_regras`, `regras.v_retroalimentacao` |
 | `regras.triagem_regras` | — | `regras.v_retroalimentacao` |
-| `regras.v_falhas_regras` | `bronze.pagamentos_pendentes_eventos`, `dqx_codigo.eventos_quarentena`, `dqx_codigo.eventos_validos`, `regras.catalogo_regras`, `silver.pendencia_evento_quarentena` | `regras.v_retroalimentacao`, `regras.v_triagem_pendente` |
+| `regras.v_falhas_regras` | `bronze.pagamentos_pendentes_eventos`, `dqx_codigo.eventos_quarentena`, `dqx_codigo.eventos_validos`, `regras.catalogo_regras`, `silver.pendencia_evento_quarentena` | `dq.v_painel_dimensao`, `regras.v_retroalimentacao`, `regras.v_triagem_pendente` |
 | `regras.v_mudancas_regras` | `regras.catalogo_regras` | — |
 | `regras.v_retroalimentacao` | `regras.catalogo_regras`, `regras.triagem_regras`, `regras.v_falhas_regras`, `regras.v_triagem_pendente` | — |
 | `regras.v_triagem_pendente` | `regras.v_falhas_regras` | `regras.v_retroalimentacao` |

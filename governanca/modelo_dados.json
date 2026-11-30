@@ -1331,6 +1331,25 @@
    "gold.dq_qualidade_diaria"
   ]
  },
+ "dq.v_painel_dimensao": {
+  "alimenta": [],
+  "base": "dq",
+  "chave": [
+   "dia",
+   "fonte",
+   "dimensao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 8,
+  "comentario": "Painel de qualidade: nota por dimensão de qualidade (completude, validade, consistencia...) por dia e fonte, a partir das falhas por regra do catálogo (pos_venda.regras.v_falhas_regras). Nota = 1 - reprovados / checagens. Na barreira só entram as regras de erro e cada evento barrado conta no primeiro motivo.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "regras.v_falhas_regras"
+  ]
+ },
  "dq.v_painel_quarentena": {
   "alimenta": [],
   "base": "dq",
@@ -3791,7 +3810,7 @@
   "chave_nota": null,
   "chave_origem": "lógica (espelho da gold)",
   "colunas": 3,
-  "comentario": "Dimensao forma de pagamento.",
+  "comentario": "Dimensao forma de pagamento: 1 linha por forma (DEBITO_CONTA, BOLETO, CARTAO_CREDITO, PIX_AUTOMATICO), com o grupo AUTOMATICO, CARTAO ou BOLETO, para ler a pendencia por meio de cobranca.",
   "gerada_por": null,
   "relacoes": [
    {
@@ -4373,7 +4392,7 @@
   "chave_nota": null,
   "chave_origem": "lógica (espelho da gold)",
   "colunas": 3,
-  "comentario": "Dimensao forma de pagamento.",
+  "comentario": "Dimensao forma de pagamento: 1 linha por forma (DEBITO_CONTA, BOLETO, CARTAO_CREDITO, PIX_AUTOMATICO), com o grupo AUTOMATICO, CARTAO ou BOLETO, para ler a pendencia por meio de cobranca.",
   "gerada_por": null,
   "relacoes": [
    {
@@ -5311,7 +5330,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 17,
+  "colunas": 18,
   "comentario": "Catálogo das regras de qualidade do pos_venda, com versão e vigência pela data do dado (P41). Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_regras.yml; não edite aqui.",
   "gerada_por": null,
   "relacoes": [
@@ -5475,6 +5494,7 @@
  },
  "regras.v_falhas_regras": {
   "alimenta": [
+   "dq.v_painel_dimensao",
    "regras.v_retroalimentacao",
    "regras.v_triagem_pendente"
   ],
@@ -5486,7 +5506,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "lógica",
-  "colunas": 12,
+  "colunas": 13,
   "comentario": "Falhas por dia, fonte, regra e versão vigente (P41). Na barreira, cada evento barrado conta só no primeiro motivo; no DQX, em todas as regras que violou. Base da triagem e da retroalimentação.",
   "gerada_por": null,
   "relacoes": [
@@ -5557,7 +5577,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "lógica",
-  "colunas": 16,
+  "colunas": 17,
   "comentario": "Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.",
   "gerada_por": null,
   "relacoes": [

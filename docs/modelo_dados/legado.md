@@ -313,7 +313,7 @@ erDiagram
 | `gold_ldp.dim_corretor` | materialized view | `corretor_sk` (lógica (espelho da gold)) | 10 | Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (canais digital e televendas). |
 | `gold_ldp.dim_data` | materialized view | `data_sk` (lógica (espelho da gold)) | 14 | Dimensao data (calendario 2015-2030) usada nos papeis: vencimento, emissao, extracao, ultima tentativa. |
 | `gold_ldp.dim_faixa_atraso` | materialized view | `faixa_atraso_sk` (lógica (espelho da gold)) | 6 | Dimensao faixa de atraso (catalogo fixo, ordenado). |
-| `gold_ldp.dim_forma_pagamento` | materialized view | `forma_pagamento_sk` (lógica (espelho da gold)) | 3 | Dimensao forma de pagamento. |
+| `gold_ldp.dim_forma_pagamento` | materialized view | `forma_pagamento_sk` (lógica (espelho da gold)) | 3 | Dimensao forma de pagamento: 1 linha por forma (DEBITO_CONTA, BOLETO, CARTAO_CREDITO, PIX_AUTOMATICO), com o grupo AUTOMATICO, CARTAO ou BOLETO, para ler a pend |
 | `gold_ldp.dim_motivo_pendencia` | materialized view | `motivo_pendencia_sk` (lógica (espelho da gold)) | 3 | Dimensao motivo da pendencia de pagamento, com agrupamento. |
 | `gold_ldp.dim_periodicidade` | materialized view | `periodicidade_sk` (lógica (espelho da gold)) | 4 | Dimensao periodicidade de pagamento do premio. |
 | `gold_ldp.dim_ponto_venda` | materialized view | `ponto_venda_sk` (lógica (espelho da gold)) | 8 | Dimensao ponto de venda (escritorio de corretor, agencia bancaria, plataforma digital, televendas). |
@@ -327,7 +327,7 @@ erDiagram
 | `gold_sql.dim_corretor` | managed | `corretor_sk` (lógica (espelho da gold)) | 10 | Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (canais digital e televendas). |
 | `gold_sql.dim_data` | managed | `data_sk` (lógica (espelho da gold)) | 14 | Dimensao data (calendario 2015-2030) usada nos papeis: vencimento, emissao, extracao, ultima tentativa. |
 | `gold_sql.dim_faixa_atraso` | managed | `faixa_atraso_sk` (lógica (espelho da gold)) | 6 | Dimensao faixa de atraso (catalogo fixo, ordenado). |
-| `gold_sql.dim_forma_pagamento` | managed | `forma_pagamento_sk` (lógica (espelho da gold)) | 3 | Dimensao forma de pagamento. |
+| `gold_sql.dim_forma_pagamento` | managed | `forma_pagamento_sk` (lógica (espelho da gold)) | 3 | Dimensao forma de pagamento: 1 linha por forma (DEBITO_CONTA, BOLETO, CARTAO_CREDITO, PIX_AUTOMATICO), com o grupo AUTOMATICO, CARTAO ou BOLETO, para ler a pend |
 | `gold_sql.dim_motivo_pendencia` | managed | `motivo_pendencia_sk` (lógica (espelho da gold)) | 3 | Dimensao motivo da pendencia de pagamento, com agrupamento. |
 | `gold_sql.dim_periodicidade` | managed | `periodicidade_sk` (lógica (espelho da gold)) | 4 | Dimensao periodicidade de pagamento do premio. |
 | `gold_sql.dim_ponto_venda` | managed | `ponto_venda_sk` (lógica (espelho da gold)) | 8 | Dimensao ponto de venda (escritorio de corretor, agencia bancaria, plataforma digital, televendas). |
