@@ -17,6 +17,39 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### Pendências de outro dono, de gatilho e do dono: uma versão pronta para cada uma
+- **O que mudou:**
+  - **Conserto na conformidade (CF-DOC01):** o filtro dos catálogos de sistema passou de `NOT IN` pelo nome exato para
+    a função `fora()`, que tira os catálogos internos pelo prefixo. A DOC01 caiu de 72 para 56 pendências: 16 eram
+    ativos de catálogos internos dos painéis (L114). Duas variáveis sem uso saíram do gerador.
+  - **Rascunhos em [noturno/rascunhos/](../noturno/rascunhos/README.md), nada aplicado:**
+    - `conserto_views_billing.sql` (CF-USO03): recria as 22 views quebradas na ordem de dependência, com a definição
+      atual, `WITH SCHEMA EVOLUTION` e a descrição de cada uma;
+    - `descricoes_outros_donos.sql` (CF-DOC01): `COMMENT ON TABLE` para os outros 34 ativos;
+    - `C02_C09_PLT05_tags.md`: os comandos das tags e da descrição no job do DQX Studio e no warehouse, e a proposta
+      de budget policies;
+    - `C03_pedido_observabilidade.md`: o pedido pronto ao dono do bundle, com custo e timeouts medidos;
+    - `C07_D02_power_bi.md`, `D01_vigencia_barreira.md`, `C14_D04_loop_no_framework.md` e `C08_base_real.md`.
+  - **D03:** os 2 decks foram abertos no app para o dono. O navegador embutido pede login no claude.ai.
+  - **Backlog:** 17 itens com uma nota dizendo onde está a versão pronta.
+- **Por quê:** o dono pediu uma versão pronta de cada pendência que depende de outro dono, de um gatilho ou dele, e o
+  histórico atualizado depois.
+- **Onde:**
+  - `conformidade/gerar_conformidade.py`, `conformidade.sql` e `conferencia.json`;
+  - no workspace, a view `pos_venda.conformidade.ativos`, recriada pelo `aplicar`. O schema não tem tags, então nada
+    se perdeu (L21);
+  - `noturno/rascunhos/`, `noturno/itens.json` e `noturno/BACKLOG.md`.
+- **Conferência:**
+  - **conformidade:** `conferir` com 9 de 9 checagens ok e 281 pendências. A DOC01 verifica 236 ativos, e nenhuma
+    pendência ficou em catálogo interno;
+  - **views:** `DESCRIBE QUERY` de cada definição, com as dependências trocadas por CTEs. As 22 falham hoje e compilam
+    com o conserto, sem gravar nada (L115);
+  - **SQL dos rascunhos:** os 56 nomes batem com as pendências DOC01 de 30/11;
+  - **números dos rascunhos:**
+    - os alertas do bundle de observabilidade custaram US$ 97,99 em 30 dias (338 consultas), 43% do warehouse;
+    - a maior duração dos 6 jobs sem timeout, em 60 dias, vai de 1 min 16 s a 17 min.
+- **Docs atualizadas:** lições (L114, L115) · framework (P29: 115 lições) · Situação · backlog
+
 ### Backlog: os 3 pontos das médias móveis que tinham ficado de fora
 - **O que mudou:** 3 itens novos no backlog do loop:
   - **N23 (B):** as médias móveis de 7 e 30 dias da recuperação no painel financeiro e no Power BI, com as cores de

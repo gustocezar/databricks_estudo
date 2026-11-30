@@ -331,6 +331,14 @@ def q(s):
 def lista_sql(itens):
     return ", ".join(f"'{q(i)}'" for i in itens)
 
+def fora(col):
+    """Filtro dos catálogos fora das regras: system, samples e todo catálogo interno (__databricks_internal_*, como os
+    catálogos dos painéis Lakeview). NOT IN pelo nome exato deixava escapar os internos, que têm sufixo."""
+    exatos = [c for c in EXCLUIDOS if not c.startswith("__")]
+    prefixos = [c for c in EXCLUIDOS if c.startswith("__")]
+    return "NOT (" + " OR ".join([f"{col} IN ({lista_sql(exatos)})"] + [f"startswith({col}, '{p}')" for p in prefixos]) + ")"
+
+
 
 def cols(*nomes, extra=None):
     extra = extra or {}
@@ -419,7 +427,6 @@ def recursos_n0():
 
 def visoes():
     V = []
-    excl = lista_sql(EXCLUIDOS)
 
     V.append(("config_camadas", "Papel de cada schema do catálogo pos_venda: principal (fluxo diário), legado (medalhão da primeira versão) ou apoio (monitoramento). Editado em conformidade/gerar_conformidade.py.",
               cols("esquema", "camada", "papel"),
@@ -449,12 +456,12 @@ def visoes():
 t AS (
   SELECT table_catalog, table_schema, table_name, table_type, table_owner, comment, created, last_altered
   FROM system.information_schema.tables
-  WHERE table_catalog NOT IN ({excl}) AND table_schema <> 'information_schema'),
+  WHERE {fora('table_catalog')} AND table_schema <> 'information_schema'),
 c AS (
   SELECT table_catalog, table_schema, table_name, count(*) AS colunas,
          count_if(comment IS NULL OR trim(comment) = '') AS colunas_sem_descricao
   FROM system.information_schema.columns
-  WHERE table_catalog NOT IN ({excl}) AND table_schema <> 'information_schema'
+  WHERE {fora('table_catalog')} AND table_schema <> 'information_schema'
   GROUP BY ALL),
 tg AS (
   SELECT catalog_name, schema_name, table_name, map_from_entries(collect_list(struct(tag_name, tag_value))) AS tags
@@ -936,7 +943,7 @@ def cmd_aplicar():
 def cmd_registrar():
     agora = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     views = sql(f"""SELECT table_catalog, table_schema, table_name, table_type FROM system.information_schema.tables
-WHERE table_type IN ('VIEW', 'METRIC_VIEW', 'MATERIALIZED_VIEW') AND table_catalog NOT IN ({lista_sql(EXCLUIDOS)})
+WHERE table_type IN ('VIEW', 'METRIC_VIEW', 'MATERIALIZED_VIEW') AND {fora('table_catalog')}
   AND table_schema <> 'information_schema'""")
 
     def sondar(v):
@@ -983,9 +990,8 @@ def cmd_conferir():
             erros += 1
             print(f"  ERRO  {nome:26} {str(e)[-200:]}")
     print("== contagens")
-    excl = lista_sql(EXCLUIDOS)
     r = sql(f"""SELECT
-  (SELECT count(*) FROM system.information_schema.tables WHERE table_catalog NOT IN ({excl}) AND table_schema <> 'information_schema') AS tabelas_uc,
+  (SELECT count(*) FROM system.information_schema.tables WHERE {fora('table_catalog')} AND table_schema <> 'information_schema') AS tabelas_uc,
   (SELECT count(*) FROM system.information_schema.columns WHERE table_catalog = '{DOMINIO}' AND table_schema <> 'information_schema') AS colunas_uc,
   (SELECT count(*) FROM {S}.ativos) AS ativos,
   (SELECT count_if(papel = 'interno') FROM {S}.ativos) AS ativos_internos,

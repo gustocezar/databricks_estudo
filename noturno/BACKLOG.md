@@ -27,7 +27,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C02 | C | 2 | aguardando_dono | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C16 | C | 2 | aguardando_dono | dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal | achado durante a noite |
-| CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 72 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
+| CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C03 | C | 3 | aguardando_dono | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | deck: decisões |
 | C04 | C | 3 | aguardando_dono | Tabelas legadas: marcar como depreciadas ou apagar | deck: decisões |
@@ -41,7 +41,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C13 | C | 4 | aberto | Decidir se o catálogo ganha regras de unicidade e de tempestividade | achado durante a noite |
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
-| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 160 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 161 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-PLT02-fora | C | 5 | aberto | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | pos_venda.conformidade.pendencias |
 | CF-PLT05-fora | C | 5 | aberto | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | pos_venda.conformidade.pendencias |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |

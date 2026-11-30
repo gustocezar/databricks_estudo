@@ -146,12 +146,12 @@ AS WITH cam AS (SELECT * FROM pos_venda.conformidade.config_camadas),
 t AS (
   SELECT table_catalog, table_schema, table_name, table_type, table_owner, comment, created, last_altered
   FROM system.information_schema.tables
-  WHERE table_catalog NOT IN ('system', 'samples', '__databricks_internal') AND table_schema <> 'information_schema'),
+  WHERE NOT (table_catalog IN ('system', 'samples') OR startswith(table_catalog, '__databricks_internal')) AND table_schema <> 'information_schema'),
 c AS (
   SELECT table_catalog, table_schema, table_name, count(*) AS colunas,
          count_if(comment IS NULL OR trim(comment) = '') AS colunas_sem_descricao
   FROM system.information_schema.columns
-  WHERE table_catalog NOT IN ('system', 'samples', '__databricks_internal') AND table_schema <> 'information_schema'
+  WHERE NOT (table_catalog IN ('system', 'samples') OR startswith(table_catalog, '__databricks_internal')) AND table_schema <> 'information_schema'
   GROUP BY ALL),
 tg AS (
   SELECT catalog_name, schema_name, table_name, map_from_entries(collect_list(struct(tag_name, tag_value))) AS tags

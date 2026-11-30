@@ -167,8 +167,10 @@
    "conferir": "PLT01 e CO-03 atendidos",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: rascunho em noturno/rascunhos/C02_C09_PLT05_tags.md: o que já vale no código e na conformidade, e a proposta de 2 budget policies (a confirmar se o Free Edition oferece)."
+   ]
   },
   {
    "id": "C06",
@@ -200,7 +202,7 @@
   },
   {
    "id": "CF-DOC01-fora",
-   "titulo": "Conformidade DOC01 (alta): 72 pendência(s) fora do pos_venda: Ativo com descrição",
+   "titulo": "Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 2,
@@ -209,8 +211,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: versão pronta, não aplicada: 72 → 56 com o filtro dos catálogos internos corrigido; a descrição dos 56 está em noturno/rascunhos/conserto_views_billing.sql (22) e noturno/rascunhos/descricoes_outros_donos.sql (34). Aplica o dono de cada catálogo."
+   ]
   },
   {
    "id": "CF-USO03-fora",
@@ -223,8 +227,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: versão pronta e provada sem gravar: noturno/rascunhos/conserto_views_billing.sql recria as 22 com WITH SCHEMA EVOLUTION na ordem de dependência; as 22 compilam com o conserto (noturno/rascunhos/prova_conserto_views.json). Aplica o dono de finops.observability e workspace.default."
+   ]
   },
   {
    "id": "C03",
@@ -237,8 +243,10 @@
    "conferir": "a resposta do dono do bundle",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: texto pronto para mandar em noturno/rascunhos/C03_pedido_observabilidade.md (alerta horário, rightsizing e 6 timeouts)."
+   ]
   },
   {
    "id": "C04",
@@ -265,8 +273,10 @@
    "conferir": "o spec executado e os ajustes anotados",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: perguntas antes da sessão e os gates em noturno/rascunhos/C08_base_real.md."
+   ]
   },
   {
    "id": "CF-EST03-dono",
@@ -293,8 +303,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09)."
+   ]
   },
   {
    "id": "CF-PLT03-fora",
@@ -307,8 +319,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: timeouts propostos (3 vezes a maior duração em 60 dias) no pedido noturno/rascunhos/C03_pedido_observabilidade.md."
+   ]
   },
   {
    "id": "CF-PLT06-fora",
@@ -321,8 +335,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: pedido pronto em noturno/rascunhos/C03_pedido_observabilidade.md: os alertas do bundle custaram US$ 97,99 em 30 dias, 43% do warehouse."
+   ]
   },
   {
    "id": "C07",
@@ -335,8 +351,10 @@
    "conferir": "o projeto abre sem erro",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: lista de passos para a sessão no Windows ou no Fabric em noturno/rascunhos/C07_D02_power_bi.md."
+   ]
   },
   {
    "id": "C09",
@@ -349,8 +367,10 @@
    "conferir": "PLT01 em 100%",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: comando pronto (tags e descrição, repetindo as 3 tags do app) em noturno/rascunhos/C02_C09_PLT05_tags.md."
+   ]
   },
   {
    "id": "C13",
@@ -377,8 +397,10 @@
    "conferir": "a decisão registrada; se sim, a prática nova no framework",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: rascunho da prática em noturno/rascunhos/C14_D04_loop_no_framework.md; faltam o gatilho (2 semanas) e os números."
+   ]
   },
   {
    "id": "C15",
@@ -396,7 +418,7 @@
   },
   {
    "id": "CF-EST04-dono",
-   "titulo": "Conformidade EST04 (baixa): 160 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
+   "titulo": "Conformidade EST04 (baixa): 161 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 5,
@@ -419,8 +441,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09), junto com as tags."
+   ]
   },
   {
    "id": "CF-PLT05-fora",
@@ -433,8 +457,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (project=compartilhado, team=plataforma); não muda a atribuição da FinOps. Espera a confirmação do dono."
+   ]
   },
   {
    "id": "D01",
@@ -447,8 +473,10 @@
    "conferir": "barreira e catálogo iguais na regra nova",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: desenho e passos com paridade em noturno/rascunhos/D01_vigencia_barreira.md."
+   ]
   },
   {
    "id": "D02",
@@ -461,8 +489,10 @@
    "conferir": "as regras de preparo de dados avaliadas",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: comandos e o que muda na triagem em noturno/rascunhos/C07_D02_power_bi.md; gatilho: a primeira consulta do Power BI em system.query.history."
+   ]
   },
   {
    "id": "D03",
@@ -475,8 +505,10 @@
    "conferir": "os slides vistos",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: os 2 decks foram abertos no app para o dono; o navegador embutido pede login no claude.ai. Falta o dono confirmar que viu os slides."
+   ]
   },
   {
    "id": "D04",
@@ -489,9 +521,10 @@
    "conferir": "os 2 decks e o documento citam o loop com números da primeira semana",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
+   "atualizado": "2026-11-30",
    "notas": [
-    "2026-11-29: gatilho: 7 relatórios em noturno/noites"
+    "2026-11-29: gatilho: 7 relatórios em noturno/noites",
+    "2026-11-30: slide e seção rascunhados em noturno/rascunhos/C14_D04_loop_no_framework.md; faltam 5 relatórios para o gatilho de 7."
    ]
   },
   {

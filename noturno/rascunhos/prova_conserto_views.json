@@ -1,0 +1,204 @@
+{
+ "views": [
+  {
+   "view": "finops.observability.v_focus_cost_allocation",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 16
+  },
+  {
+   "view": "finops.observability.v_focus_cost_trends",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 12
+  },
+  {
+   "view": "finops.observability.v_focus_cost_usage",
+   "dependencias": 0,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 32
+  },
+  {
+   "view": "finops.observability.v_focus_dataops_health",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 9
+  },
+  {
+   "view": "finops.observability.v_focus_dbsql_warehouse_cost",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 13
+  },
+  {
+   "view": "finops.observability.v_focus_default_storage_usage",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 14
+  },
+  {
+   "view": "finops.observability.v_focus_efficiency_opportunities",
+   "dependencias": 2,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 12
+  },
+  {
+   "view": "finops.observability.v_focus_executive_risk_register",
+   "dependencias": 8,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 10
+  },
+  {
+   "view": "finops.observability.v_focus_executive_scorecard",
+   "dependencias": 9,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 8
+  },
+  {
+   "view": "finops.observability.v_focus_executive_summary",
+   "dependencias": 8,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 19
+  },
+  {
+   "view": "finops.observability.v_focus_model_serving_usage",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 14
+  },
+  {
+   "view": "finops.observability.v_focus_platform_inventory_scorecard",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 5
+  },
+  {
+   "view": "finops.observability.v_focus_platform_scale_snapshot",
+   "dependencias": 2,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 5
+  },
+  {
+   "view": "finops.observability.v_focus_serverless_usage",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 15
+  },
+  {
+   "view": "finops.observability.v_focus_story_architecture_scorecard",
+   "dependencias": 13,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 10
+  },
+  {
+   "view": "finops.observability.v_focus_story_big_numbers",
+   "dependencias": 12,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 9
+  },
+  {
+   "view": "finops.observability.v_focus_story_data_director_briefing",
+   "dependencias": 11,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 9
+  },
+  {
+   "view": "finops.observability.v_focus_story_dataops_practices",
+   "dependencias": 11,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 7
+  },
+  {
+   "view": "finops.observability.v_focus_usage_tags",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 15
+  },
+  {
+   "view": "workspace.default.vw_billing_custo_diario_produto",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 4
+  },
+  {
+   "view": "workspace.default.vw_billing_custo_por_equipe",
+   "dependencias": 1,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 4
+  },
+  {
+   "view": "workspace.default.vw_billing_custo_usd",
+   "dependencias": 0,
+   "hoje": "FAILED",
+   "erro_hoje": "[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve \"usage_metadata\" due to data type mismatch: cannot cast \"STRUCT<cluster_id: STRING, job_id: STRING, w",
+   "definicao_recriada": "SUCCEEDED",
+   "erro_definicao": "",
+   "colunas": 14
+  }
+ ],
+ "sintaxe_with_schema_evolution": "FAILED",
+ "erro_sintaxe": "\n[UNSUPPORTED_FEATURE.TEMPORARY_VIEW_WITH_SCHEMA_BINDING_MODE] The feature is not supported: Temporary views cannot be created with the WITH SCHEMA clause. Recreate the temporary view when the underlying schema changes, or use a persisted view. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nCREATE T"
+}

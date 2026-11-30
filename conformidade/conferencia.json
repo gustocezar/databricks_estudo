@@ -1,56 +1,56 @@
 {
  "conferido_em": "2026-11-30",
  "contagens": {
-  "tabelas_uc": "276",
-  "colunas_uc": "4468",
-  "ativos": "276",
+  "tabelas_uc": "258",
+  "colunas_uc": "4472",
+  "ativos": "258",
   "ativos_internos": "22",
-  "colunas": "4468",
+  "colunas": "4472",
   "colunas_internas": "792",
-  "doc01": "254",
-  "doc03": "3676",
-  "soma_aplicavel": "10478",
-  "achados": "10478",
-  "pendencias": "342",
-  "nao_conformes": "342",
+  "doc01": "236",
+  "doc03": "3680",
+  "soma_aplicavel": "10474",
+  "achados": "10474",
+  "pendencias": "281",
+  "nao_conformes": "281",
   "regras": "28",
   "regras_sem_dados": "0",
-  "historico_dia": "2026-11-29",
+  "historico_dia": "2026-11-30",
   "historico_ultimo": "28",
-  "historico_atraso": "1",
-  "ultima_sonda": "2026-11-29T09:47:51.000Z",
-  "pendencias_mv": "342"
+  "historico_atraso": "0",
+  "ultima_sonda": "2026-11-30T09:47:51.000Z",
+  "pendencias_mv": "281"
  },
  "checks": [
   {
    "check": "inventário tem todo ativo do workspace",
    "ok": true,
-   "detalhe": "276 = 276"
+   "detalhe": "258 = 258"
   },
   {
    "check": "DOC01 verifica todo ativo não interno",
    "ok": true,
-   "detalhe": "254 = 276 - 22 internos"
+   "detalhe": "236 = 258 - 22 internos"
   },
   {
    "check": "colunas tem toda coluna do pos_venda",
    "ok": true,
-   "detalhe": "4468 = 4468"
+   "detalhe": "4472 = 4472"
   },
   {
    "check": "DOC03 verifica toda coluna não interna",
    "ok": true,
-   "detalhe": "3676 = 4468 - 792 internas"
+   "detalhe": "3680 = 4472 - 792 internas"
   },
   {
    "check": "soma por regra = linhas de achados",
    "ok": true,
-   "detalhe": "10478 = 10478"
+   "detalhe": "10474 = 10474"
   },
   {
    "check": "pendências = achados não conformes",
    "ok": true,
-   "detalhe": "342 = 342 = 342 (metric view)"
+   "detalhe": "281 = 281 = 281 (metric view)"
   },
   {
    "check": "toda regra verificou algum objeto",
@@ -60,20 +60,20 @@
   {
    "check": "último histórico com uma linha por regra, de hoje ou de ontem",
    "ok": true,
-   "detalhe": "28 = 28 em 2026-11-29 (1 dia(s) antes de hoje)"
+   "detalhe": "28 = 28 em 2026-11-30 (0 dia(s) antes de hoje)"
   },
   {
    "check": "sonda das views gravada",
    "ok": true,
-   "detalhe": "2026-11-29T09:47:51.000Z"
+   "detalhe": "2026-11-30T09:47:51.000Z"
   }
  ],
  "regras": [
   {
    "regra_id": "DOC01",
-   "aplicavel": "254",
+   "aplicavel": "236",
    "conformes": "180",
-   "pct_conforme": "70.9",
+   "pct_conforme": "76.3",
    "meta_pct": "100.0",
    "situacao": "crítico"
   },
@@ -87,19 +87,19 @@
   },
   {
    "regra_id": "DOC03",
-   "aplicavel": "3676",
-   "conformes": "3676",
+   "aplicavel": "3680",
+   "conformes": "3680",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
   },
   {
    "regra_id": "DOC04",
-   "aplicavel": "3676",
-   "conformes": "3635",
-   "pct_conforme": "98.9",
+   "aplicavel": "3680",
+   "conformes": "3680",
+   "pct_conforme": "100.0",
    "meta_pct": "100.0",
-   "situacao": "atenção"
+   "situacao": "atende"
   },
   {
    "regra_id": "DOC05",
@@ -240,23 +240,23 @@
   {
    "regra_id": "TAG01",
    "aplicavel": "75",
-   "conformes": "74",
-   "pct_conforme": "98.7",
+   "conformes": "75",
+   "pct_conforme": "100.0",
    "meta_pct": "100.0",
-   "situacao": "crítico"
+   "situacao": "atende"
   },
   {
    "regra_id": "TAG02",
    "aplicavel": "75",
-   "conformes": "74",
-   "pct_conforme": "98.7",
+   "conformes": "75",
+   "pct_conforme": "100.0",
    "meta_pct": "100.0",
-   "situacao": "atenção"
+   "situacao": "atende"
   },
   {
    "regra_id": "TAG03",
-   "aplicavel": "919",
-   "conformes": "919",
+   "aplicavel": "922",
+   "conformes": "922",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
@@ -287,9 +287,9 @@
   },
   {
    "regra_id": "USO03",
-   "aplicavel": "174",
-   "conformes": "152",
-   "pct_conforme": "87.4",
+   "aplicavel": "177",
+   "conformes": "155",
+   "pct_conforme": "87.6",
    "meta_pct": "100.0",
    "situacao": "crítico"
   }

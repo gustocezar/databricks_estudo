@@ -171,6 +171,13 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   dias, porque cada disparo acorda o warehouse, que fica ligado até o auto-stop → procure alertas com
   `databricks alerts-v2 list-alerts`; ligue consulta a alerta por `system.query.history.query_source.alert_id`; limite
   a agenda a poucos disparos por dia. (`conformidade/gerar_conformidade.py alertas`, regra PLT06)
+- **L115** Em 30/11, 22 views de outros donos não respondiam (USO03): 2 views base guardavam o struct `usage_metadata`
+  inteiro (L76), e as outras 20 dependiam delas. Recriar só a base não prova que as 20 voltam, e não podíamos gravar
+  nos schemas de outro dono → prove o conserto sem gravar nada: passe cada definição por `DESCRIBE QUERY`, com as
+  dependências quebradas trocadas por CTEs que trazem a definição delas (o CTE tem precedência sobre a tabela de mesmo
+  nome). Entregue o conserto com `WITH SCHEMA EVOLUTION`, para a view acompanhar a origem e não quebrar de novo. Em
+  view temporária a cláusula é recusada (`TEMPORARY_VIEW_WITH_SCHEMA_BINDING_MODE`), mas isso mostra que a sintaxe é
+  reconhecida. (`noturno/rascunhos/conserto_views_billing.sql` e `prova_conserto_views.json`)
 
 ## Dados e pipeline
 
@@ -326,6 +333,11 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   no mesmo dia da mudança. Vale também para a otimização (OTM01): o Predictive Optimization não age em tabela sem
   escrita, e as 2 tabelas novas do catálogo de regras derrubaram a regra para 87,2%. Desde 26/11, a OTM01 não conta as
   tabelas `sob_demanda`. (`ATUALIZACAO_TABELA` em `governanca/ontologia.py`; OTM01 em `conformidade/gerar_conformidade.py`)
+- **L114** A conformidade tirava os catálogos de sistema com `NOT IN` pelo nome exato. Os catálogos internos têm
+  sufixo, como os dos painéis Lakeview (`__databricks_internal_...`), e passavam pelo filtro. Em 30/11, 16 ativos
+  deles apareciam na DOC01 como "sem descrição, de outro dono", e iam virar pedido a um dono que não existe → filtre
+  catálogo interno por prefixo (`startswith`), nunca pelo nome exato. Antes de abrir pendência para outro dono, conte
+  por catálogo e confira se o dono existe. (`fora()` em `conformidade/gerar_conformidade.py`)
 
 ## Camada semântica (metric views)
 
