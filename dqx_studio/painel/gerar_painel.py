@@ -22,6 +22,12 @@ DESTAQUE = PALETA[6]   # anotações de vazamento
 CAMADAS = {"1 · Bronze (tudo que chegou)": PALETA[1], "2 · Quarentena (não aptos)": RUIM,
            "3 · Silver (eventos aptos)": PALETA[2], "4 · Silver histórica (SCD2)": BOM, "5 · Gold (fato histórica)": PALETA[0]}
 
+# dimensões de qualidade do catálogo de regras e fontes da v_falhas_regras: séries da paleta do projeto (marca.json)
+DIMENSOES = {"completude": PALETA[0], "validade": PALETA[2], "consistencia": PALETA[3], "unicidade": PALETA[4],
+             "tempestividade": PALETA[5]}
+FONTES = {"barreira": PALETA[1], "dqx_codigo": PALETA[3]}
+NOTA = {"name": "measure(Nota de qualidade)", "expression": "MEASURE(`Nota de qualidade`)"}
+
 INT = {"type": "number", "abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 1}}
 PCT = {"type": "number-percent", "decimalPlaces": {"type": "max", "places": 2}}
 BRL = {"type": "number-currency", "currencyCode": "BRL", "abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 2}}
@@ -170,6 +176,14 @@ DATASETS = [
                                 "SUM(CASE WHEN `camada_curta` = 'quarentena' THEN `total_rows` ELSE 0 END)"}]},
     {"name": "ds_studio_regras", "displayName": "DQX Studio: regras violadas por semana",
      "queryLines": ["SELECT * FROM v_painel_studio_regras ", "WHERE camada_curta <> 'quarentena' ", "ORDER BY semana_n, regra_rotulo"]},
+    {"name": "ds_dimensao", "displayName": "Nota de qualidade por dimensão, dia e fonte",
+     "queryLines": ["SELECT * FROM v_painel_dimensao ", "ORDER BY dia, fonte, dimensao"],
+     "columns": [{"displayName": "Nota de qualidade", "description": "Checagens aprovadas / checagens feitas no período",
+                  "expression": "1 - SUM(`reprovados`) * 1.0 / SUM(`checagens`)"}]},
+    {"name": "ds_dimensao_barreira", "displayName": "Nota de qualidade por dimensão e dia na barreira diária",
+     "queryLines": ["SELECT * FROM v_painel_dimensao ", "WHERE fonte = 'barreira' ", "ORDER BY dia, dimensao"],
+     "columns": [{"displayName": "Nota de qualidade", "description": "Checagens aprovadas / checagens feitas no período",
+                  "expression": "1 - SUM(`reprovados`) * 1.0 / SUM(`checagens`)"}]},
     {"name": "ds_studio_reprovadas", "displayName": "DQX Studio: linhas reprovadas com a regra",
      "queryLines": ["SELECT * FROM v_painel_studio_reprovadas ", "ORDER BY semana_n DESC, camada, regra"]},
 ]
@@ -216,6 +230,13 @@ p1 = [
     mapa_calor("motivo_por_semana", "ds_barrados", campo("semana"), campo("motivo_rejeicao"), agg("sum", "eventos"),
                "Eventos barrados por motivo e semana", pos(0, 18, 12, 6), "Semana", "Motivo da rejeição",
                descricao="Cada incidente aparece na semana em que foi injetado"),
+    grafico("nota_por_dimensao", "bar", "ds_dimensao", campo("dimensao"), dict(NOTA), "Nota de qualidade por dimensão",
+            pos(0, 24, 6, 6), cor=rot(campo("fonte"), "Fonte"), x_scale="categorical", mark={"layout": "group"},
+            x_rotulo="Dimensão", y_rotulo="Nota", fmt_y=PCT, cor_mapa=FONTES,
+            descricao="Checagens aprovadas / feitas, pela dimensão de cada regra do catálogo (barreira: só regras de erro)"),
+    grafico("nota_dimensao_por_dia", "line", "ds_dimensao_barreira", DIA, dict(NOTA), "Nota por dimensão e dia (barreira)",
+            pos(6, 24, 6, 6), cor=rot(campo("dimensao"), "Dimensão"), x_rotulo="Dia", y_rotulo="Nota", fmt_y=PCT,
+            cor_mapa=DIMENSOES, descricao="Onde a nota cai, o incidente da semana pegou aquela dimensão"),
 ]
 
 # ====================================================================================================== página 2
@@ -284,7 +305,7 @@ p3 = [
 
 # ====================================================================================================== filtros globais
 filtros = [
-    filtro("filtro_dia", "filter-date-range-picker", "dia", ["ds_diario", "ds_barrados", "ds_quarentena"], "Dia", pos(0, 0, 4, 2)),
+    filtro("filtro_dia", "filter-date-range-picker", "dia", ["ds_diario", "ds_barrados", "ds_quarentena", "ds_dimensao", "ds_dimensao_barreira"], "Dia", pos(0, 0, 4, 2)),
     filtro("filtro_motivo", "filter-multi-select", "motivo_rejeicao", ["ds_barrados", "ds_quarentena"], "Motivo da rejeição", pos(4, 0, 4, 2)),
     filtro("filtro_camada", "filter-multi-select", "camada", ["ds_studio_exec", "ds_studio_regras", "ds_studio_reprovadas"],
            "Camada (Studio)", pos(8, 0, 4, 2)),

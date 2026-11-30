@@ -47,10 +47,10 @@ questionário do negócio ──► catalogo_regras.yml (versão, vigência, don
 | `catalogo_regras` (tabela) | uma linha por regra e versão: título de negócio, tipo, dimensão de qualidade, dono, vigência, limite, expressão, motivo, origem e aprovação |
 | `triagem_regras` (tabela) | as triagens do negócio; a tabela só aceita as 4 classificações (`CHECK`) |
 | `versao_vigente(regra, dia)` (função) | a versão aprovada que vale para o dado daquele dia |
-| `v_falhas_regras` | falhas por dia, fonte (barreira ou DQX), regra e versão, com zero quando a regra passou (L84) |
+| `v_falhas_regras` | falhas por dia, fonte (barreira ou DQX), regra, versão e dimensão, com zero quando a regra passou (L84) |
 | `v_triagem_pendente` | semanas acima do limite que ninguém triou ainda: a pauta do rito semanal |
 | `v_mudancas_regras` | as datas em que alguma regra mudou, para marcar nos painéis |
-| `v_retroalimentacao` | por regra: falhas, semanas pendentes, o que a triagem concluiu e a taxa de falso positivo |
+| `v_retroalimentacao` | por regra, com a dimensão: falhas, semanas pendentes, o que a triagem concluiu e a taxa de falso positivo |
 
 ## Dimensão de qualidade (aprovada em 29/11/2026)
 
@@ -65,7 +65,8 @@ consistência, unicidade ou tempestividade. O dono aprovou a classificação em 
 | consistência (4) | `valor_total_inconsistente`, `vencimento_nao_anterior_ao_evento`, `atraso_nao_confere_com_as_datas`, `valores_fora_da_regra` |
 
 A dimensão é da regra, não da versão: classificar não cria versão nova, e uma versão nova herda a dimensão da regra.
-Ela entra no `user_metadata` do DQX e na coluna `dimensao` de `catalogo_regras`. Nenhuma regra cobre unicidade nem
+Ela entra no `user_metadata` do DQX, na coluna `dimensao` de `catalogo_regras`, `v_falhas_regras` e `v_retroalimentacao`, e
+na nota por dimensão do painel de qualidade (`pos_venda.dq.v_painel_dimensao`, desde 30/11). Nenhuma regra cobre unicidade nem
 tempestividade. Hoje a duplicata fica no DQX Studio e o frescor na sustentação; criar regra para essas dimensões é o
 item C13.
 

@@ -17,6 +17,46 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### Noturno N15: a dimensão de qualidade no workspace e a nota por dimensão no painel de qualidade
+- **O que mudou:**
+  - `pos_venda.regras.catalogo_regras` recriada pelo gerador, agora com a coluna `dimensao` no workspace;
+    `v_falhas_regras` e `v_retroalimentacao` passam a trazer a dimensão da regra;
+  - view nova `pos_venda.dq.v_painel_dimensao`: por dia, fonte e dimensão, as regras, os eventos avaliados, as
+    checagens (avaliados × regras), os reprovados e a nota (1 − reprovados ÷ checagens). Na barreira só entram as
+    regras de erro e cada evento barrado conta no primeiro motivo, então a nota da barreira é um teto;
+  - painel "pos_venda · Qualidade de dados", página Visão geral: "Nota de qualidade por dimensão" (barras por fonte) e
+    "Nota por dimensão e dia (barreira)" (linhas), com o filtro de dia. As cores são as séries da paleta do projeto
+    (`docs/marca/marca.json`); ainda não há marca da empresa;
+  - `conferir` do catálogo ganhou 2 checagens (dimensão no Unity Catalog igual ao YAML; nenhuma linha da
+    `v_falhas_regras` sem dimensão) e `aplicar_e_testar.py` do painel, 1 (reprovados da view = `v_falhas_regras`,
+    nota entre 0 e 1, ao menos 3 dimensões).
+  - O DQX Studio não foi reaplicado: o `registro_studio.py` usa um mapa de dimensão próprio, por função, e não lê o
+    `user_metadata` do catálogo.
+- **Por quê:** item N15. A dimensão aprovada em 29/11 só existia no YAML e no repositório.
+- **Onde:** `regras/catalogo/gerar_catalogo.py` (e o gerado `catalogo_regras.sql`), `dqx_studio/painel/views_painel.sql`,
+  `descricoes_painel.py`, `gerar_painel.py` (e o gerado `src/pos_venda_qualidade.lvdash.json`), `aplicar_e_testar.py`,
+  os READMEs de `regras/catalogo/` e `dqx_studio/painel/`; no workspace, os objetos de `pos_venda.regras`, a view nova
+  em `pos_venda.dq` e o painel publicado.
+- **Conferência:**
+  - `gerar_catalogo.py testar`: todos passaram; `aplicar`: 10 comandos com sucesso; `conferir`: 14 de 14 regras com
+    dimensão, 0 de 2.694 linhas da `v_falhas_regras` sem dimensão, barreira 6.712 = quarentena 6.712;
+  - `auditar_metadados.py` e `aplicar_semantica.py` depois da recriação (L31): Wikis publicadas 160/160;
+  - `aplicar_e_testar.py`: 8 datasets com dados (`ds_dimensao` 729 linhas, `ds_dimensao_barreira` 708) e 6 checagens ok;
+  - `gerar_painel.py`: conferência ok, 30 widgets; `bundle deploy -t dev`: 1 painel alterado; a versão publicada traz
+    os 2 widgets novos. A renderização na tela não foi vista.
+- **Docs atualizadas:** regras/catalogo/README.md · dqx_studio/painel/README.md · inventário
+
+### Noturno N02 e N03: Genie e Power BI depois da entidade Pagamento ler a fact_baixa
+- **O que mudou:** nada no código. A Genie foi reavaliada e a paridade do Power BI refeita depois da mudança de 28/11.
+- **Por quê:** itens N02 e N03, abertos pelo trade-off registrado em 28/11.
+- **Onde:** `governanca/genie/avaliacao.json` (resultado novo da avaliação).
+- **Conferência:**
+  - `governanca/genie.py avaliar`: 29 de 29 respostas iguais ao esperado, sem ajuste de gabarito;
+  - `gerar_powerbi.py referencia`: paridade 21 de 21 (100%) na foto de 09/01/2027; `VALORES_DE_REFERENCIA.md`
+    regenerado saiu idêntico ao do repositório, porque a carga diária roda com a data real e as fotos já iam até
+    09/01/2027 (lição de 28/11 sobre a carga que regravava a foto existente).
+- **Docs atualizadas:** nenhuma
+
 ### Noturno CF-DOC02: descrição da dim_forma_pagamento do medalhão legado
 - **O que mudou:**
   - a descrição da `dim_forma_pagamento` nos schemas `gold_sql` e `gold_ldp` tinha 28 caracteres ("Dimensao forma de

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cria as views do painel (views_painel.sql) e testa cada consulta do painel como o AI/BI vai executá-la.
 
-  python3 aplicar_e_testar.py            cria/atualiza as views e testa os 6 datasets + checagens de consistência
+  python3 aplicar_e_testar.py            cria/atualiza as views e testa os 8 datasets + checagens de consistência
   python3 aplicar_e_testar.py --so-testar só testa
 
 Usa o warehouse do projeto pelo CLI (perfil dbx-workshop). As consultas do painel rodam com catalog=pos_venda e
@@ -93,6 +93,10 @@ def main():
          "(SELECT sum(fato_linhas_orfas) FROM v_painel_diario WHERE dia BETWEEN DATE'2026-12-11' AND DATE'2026-12-24') AS ok"),
         ("um dia de métricas por dia carregado desde 20/11, sem buraco",
          "SELECT count(*) = datediff(max(dia), DATE'2026-11-20') + 1 AND count(*) >= 35 AS ok FROM v_painel_diario"),
+        ("nota por dimensão: reprovados = v_falhas_regras, toda linha com dimensão e nota entre 0 e 1",
+         "SELECT (SELECT sum(reprovados) FROM v_painel_dimensao) = (SELECT sum(reprovados) FROM pos_venda.regras.v_falhas_regras) "
+         "AND (SELECT count_if(dimensao IS NULL OR nota < 0 OR nota > 1) FROM v_painel_dimensao) = 0 "
+         "AND (SELECT count(DISTINCT dimensao) FROM v_painel_dimensao) >= 3 AS ok"),
         ("quarentena do painel = quarentena do pipeline",
          "SELECT (SELECT count(*) FROM v_painel_quarentena) = "
          "(SELECT count(*) FROM pos_venda.silver.pendencia_evento_quarentena WHERE data_extracao >= DATE'2026-11-20') AS ok"),

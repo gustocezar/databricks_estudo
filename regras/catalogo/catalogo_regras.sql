@@ -73,6 +73,7 @@ CREATE OR REPLACE VIEW pos_venda.regras.v_falhas_regras (
   versao COMMENT 'Versão vigente no dia do dado, pelo catálogo.',
   titulo COMMENT 'A regra em linguagem de negócio.',
   tipo COMMENT 'erro (barra o evento) ou aviso (o evento entra marcado).',
+  dimensao COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.',
   dono COMMENT 'Área dona da regra.',
   limite_taxa COMMENT 'Taxa de reprovação aceita pelo negócio; nulo = ainda não definida.',
   avaliados COMMENT 'Eventos do dia avaliados pela fonte.',
@@ -91,16 +92,16 @@ dqx_linhas AS (   -- só o nome de cada regra violada: erros e avisos
 dqx_dias AS (SELECT dia, count(*) AS avaliados FROM dqx_linhas GROUP BY 1),
 dqx AS (SELECT dia, regra_id, count(*) AS reprovados FROM (SELECT dia, explode(nomes) AS regra_id FROM dqx_linhas) GROUP BY 1, 2),
 base AS (
-  SELECT d.dia, 'barreira' AS fonte, c.regra_id, c.versao, c.titulo, c.tipo, c.dono, c.limite_taxa, d.avaliados,
+  SELECT d.dia, 'barreira' AS fonte, c.regra_id, c.versao, c.titulo, c.tipo, c.dimensao, c.dono, c.limite_taxa, d.avaliados,
          coalesce(b.reprovados, 0) AS reprovados
   FROM dias d JOIN pos_venda.regras.catalogo_regras c ON c.tipo = 'erro' AND c.status = 'aprovada' AND d.dia >= coalesce(c.vigente_de, DATE'0001-01-01') AND d.dia < coalesce(c.vigente_ate, DATE'9999-12-31')
   LEFT JOIN barreira b ON b.dia = d.dia AND b.regra_id = c.regra_id
   UNION ALL
-  SELECT d.dia, 'dqx_codigo', c.regra_id, c.versao, c.titulo, c.tipo, c.dono, c.limite_taxa, d.avaliados,
+  SELECT d.dia, 'dqx_codigo', c.regra_id, c.versao, c.titulo, c.tipo, c.dimensao, c.dono, c.limite_taxa, d.avaliados,
          coalesce(x.reprovados, 0)
   FROM dqx_dias d JOIN pos_venda.regras.catalogo_regras c ON c.status = 'aprovada' AND d.dia >= coalesce(c.vigente_de, DATE'0001-01-01') AND d.dia < coalesce(c.vigente_ate, DATE'9999-12-31')
   LEFT JOIN dqx x ON x.dia = d.dia AND x.regra_id = c.regra_id)
-SELECT dia, fonte, regra_id, versao, titulo, tipo, dono, limite_taxa, avaliados, reprovados,
+SELECT dia, fonte, regra_id, versao, titulo, tipo, dimensao, dono, limite_taxa, avaliados, reprovados,
        reprovados / avaliados AS taxa, reprovados / avaliados > coalesce(limite_taxa, 0) AS acima_do_limite
 FROM base;
 
@@ -147,6 +148,7 @@ CREATE OR REPLACE VIEW pos_venda.regras.v_retroalimentacao (
   regra_id COMMENT 'Nome estável da regra.',
   titulo COMMENT 'A regra em linguagem de negócio.',
   tipo COMMENT 'erro (barra o evento) ou aviso (o evento entra marcado).',
+  dimensao COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.',
   dono COMMENT 'Área dona da regra.',
   versoes COMMENT 'Versões aprovadas da regra até hoje.',
   versao_atual COMMENT 'Versão aprovada mais recente.',
@@ -162,7 +164,8 @@ CREATE OR REPLACE VIEW pos_venda.regras.v_retroalimentacao (
   ultima_triagem COMMENT 'Quando a regra foi triada pela última vez.'
 )
 COMMENT 'Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.'
-AS WITH c AS (SELECT regra_id, max_by(titulo, versao) AS titulo, max_by(tipo, versao) AS tipo, max_by(dono, versao) AS dono,
+AS WITH c AS (SELECT regra_id, max_by(titulo, versao) AS titulo, max_by(tipo, versao) AS tipo,
+                     max_by(dimensao, versao) AS dimensao, max_by(dono, versao) AS dono,
                      count(*) AS versoes, max(versao) AS versao_atual
               FROM pos_venda.regras.catalogo_regras WHERE status = 'aprovada' GROUP BY 1),
 f AS (SELECT regra_id, sum(reprovados) AS reprovados, count(DISTINCT CASE WHEN reprovados > 0 THEN dia END) AS dias_com_falha
@@ -172,7 +175,7 @@ t AS (SELECT regra_id, count(*) AS triagens, count_if(classificacao = 'dado_ruim
              count_if(classificacao = 'regra_errada') AS regra_errada, count_if(classificacao = 'fora_da_vigencia') AS fora_da_vigencia,
              count_if(classificacao = 'esperado') AS esperado, max(registrado_em) AS ultima_triagem
       FROM pos_venda.regras.triagem_regras GROUP BY 1)
-SELECT c.regra_id, c.titulo, c.tipo, c.dono, c.versoes, c.versao_atual, coalesce(f.reprovados, 0) AS reprovados,
+SELECT c.regra_id, c.titulo, c.tipo, c.dimensao, c.dono, c.versoes, c.versao_atual, coalesce(f.reprovados, 0) AS reprovados,
        coalesce(f.dias_com_falha, 0) AS dias_com_falha, coalesce(p.semanas_pendentes, 0) AS semanas_pendentes,
        coalesce(t.triagens, 0) AS triagens, coalesce(t.dado_ruim, 0) AS dado_ruim, coalesce(t.regra_errada, 0) AS regra_errada,
        coalesce(t.fora_da_vigencia, 0) AS fora_da_vigencia, coalesce(t.esperado, 0) AS esperado,

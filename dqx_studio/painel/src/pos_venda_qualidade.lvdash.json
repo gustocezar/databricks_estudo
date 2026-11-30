@@ -56,6 +56,37 @@
       ]
     },
     {
+      "name": "ds_dimensao",
+      "displayName": "Nota de qualidade por dimensão, dia e fonte",
+      "queryLines": [
+        "SELECT * FROM v_painel_dimensao ",
+        "ORDER BY dia, fonte, dimensao"
+      ],
+      "columns": [
+        {
+          "displayName": "Nota de qualidade",
+          "description": "Checagens aprovadas / checagens feitas no período",
+          "expression": "1 - SUM(`reprovados`) * 1.0 / SUM(`checagens`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_dimensao_barreira",
+      "displayName": "Nota de qualidade por dimensão e dia na barreira diária",
+      "queryLines": [
+        "SELECT * FROM v_painel_dimensao ",
+        "WHERE fonte = 'barreira' ",
+        "ORDER BY dia, dimensao"
+      ],
+      "columns": [
+        {
+          "displayName": "Nota de qualidade",
+          "description": "Checagens aprovadas / checagens feitas no período",
+          "expression": "1 - SUM(`reprovados`) * 1.0 / SUM(`checagens`)"
+        }
+      ]
+    },
+    {
       "name": "ds_studio_reprovadas",
       "displayName": "DQX Studio: linhas reprovadas com a regra",
       "queryLines": [
@@ -780,6 +811,189 @@
             "x": 0,
             "y": 18,
             "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "nota_por_dimensao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dimensao",
+                  "fields": [
+                    {
+                      "name": "dimensao",
+                      "expression": "`dimensao`"
+                    },
+                    {
+                      "name": "measure(Nota de qualidade)",
+                      "expression": "MEASURE(`Nota de qualidade`)"
+                    },
+                    {
+                      "name": "fonte",
+                      "expression": "`fonte`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "dimensao",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Dimensão"
+                },
+                "y": {
+                  "fieldName": "measure(Nota de qualidade)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Nota",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "fonte",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "barreira",
+                        "color": "#eb6834"
+                      },
+                      {
+                        "value": "dqx_codigo",
+                        "color": "#eda100"
+                      }
+                    ]
+                  },
+                  "displayName": "Fonte"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Nota de qualidade por dimensão",
+                "showDescription": true,
+                "description": "Checagens aprovadas / feitas, pela dimensão de cada regra do catálogo (barreira: só regras de erro)"
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 24,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "nota_dimensao_por_dia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_dimensao_barreira",
+                  "fields": [
+                    {
+                      "name": "daily(dia)",
+                      "expression": "DATE_TRUNC(\"DAY\", `dia`)"
+                    },
+                    {
+                      "name": "measure(Nota de qualidade)",
+                      "expression": "MEASURE(`Nota de qualidade`)"
+                    },
+                    {
+                      "name": "dimensao",
+                      "expression": "`dimensao`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(dia)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Dia"
+                },
+                "y": {
+                  "fieldName": "measure(Nota de qualidade)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Nota",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "dimensao",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "completude",
+                        "color": "#2a78d6"
+                      },
+                      {
+                        "value": "validade",
+                        "color": "#1baf7a"
+                      },
+                      {
+                        "value": "consistencia",
+                        "color": "#eda100"
+                      },
+                      {
+                        "value": "unicidade",
+                        "color": "#e87ba4"
+                      },
+                      {
+                        "value": "tempestividade",
+                        "color": "#008300"
+                      }
+                    ]
+                  },
+                  "displayName": "Dimensão"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Nota por dimensão e dia (barreira)",
+                "showDescription": true,
+                "description": "Onde a nota cai, o incidente da semana pegou aquela dimensão"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 24,
+            "width": 6,
             "height": 6
           }
         }
@@ -1930,6 +2144,32 @@
                   ],
                   "disaggregated": false
                 }
+              },
+              {
+                "name": "f_dia_ds_dimensao",
+                "query": {
+                  "datasetName": "ds_dimensao",
+                  "fields": [
+                    {
+                      "name": "dia",
+                      "expression": "`dia`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_dia_ds_dimensao_barreira",
+                "query": {
+                  "datasetName": "ds_dimensao_barreira",
+                  "fields": [
+                    {
+                      "name": "dia",
+                      "expression": "`dia`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
             ],
             "spec": {
@@ -1951,6 +2191,16 @@
                     "fieldName": "dia",
                     "displayName": "Dia",
                     "queryName": "f_dia_ds_quarentena"
+                  },
+                  {
+                    "fieldName": "dia",
+                    "displayName": "Dia",
+                    "queryName": "f_dia_ds_dimensao"
+                  },
+                  {
+                    "fieldName": "dia",
+                    "displayName": "Dia",
+                    "queryName": "f_dia_ds_dimensao_barreira"
                   }
                 ]
               },

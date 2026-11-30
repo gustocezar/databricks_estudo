@@ -137,3 +137,17 @@ SELECT e.semana_n, e.semana, e.camada, e.camada_curta,
 FROM main.dqx_studio.dq_quarantine_records q
 JOIN pos_venda.dq.v_painel_studio_execucoes e ON e.run_id = q.run_id,
      LATERAL variant_explode(q.errors) AS x;
+
+
+-- 7) Nota de qualidade por dimensão: checagens aprovadas sobre checagens feitas, por dia, fonte e dimensão da regra
+CREATE OR REPLACE VIEW pos_venda.dq.v_painel_dimensao
+COMMENT 'Painel de qualidade: nota por dimensão de qualidade (completude, validade, consistencia...) por dia e fonte, a partir das falhas por regra do catálogo (pos_venda.regras.v_falhas_regras). Nota = 1 - reprovados / checagens. Na barreira só entram as regras de erro e cada evento barrado conta no primeiro motivo.'
+AS
+SELECT dia, fonte, dimensao,
+       count(DISTINCT regra_id) AS regras,
+       max(avaliados) AS avaliados,
+       sum(avaliados) AS checagens,
+       sum(reprovados) AS reprovados,
+       1 - sum(reprovados) / sum(avaliados) AS nota
+FROM pos_venda.regras.v_falhas_regras
+GROUP BY dia, fonte, dimensao;

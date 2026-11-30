@@ -5,7 +5,7 @@ https://dbc-15c48c79-7aa2.cloud.databricks.com/dashboardsv3/01f1e410f7f419f19ad6
 
 | Página | O que mostra |
 |---|---|
-| **Visão geral** | recebidos, barrados, % barrados e pico de órfãs na fato (com tendência diária); barrados por dia com marcos dos incidentes; barrados por motivo; avisos que passam (% de e-mail ausente, CPF inválido, duplicatas, CEP); órfãs da fato por dia; mapa de calor motivo × semana |
+| **Visão geral** | recebidos, barrados, % barrados e pico de órfãs na fato (com tendência diária); barrados por dia com marcos dos incidentes; barrados por motivo; avisos que passam (% de e-mail ausente, CPF inválido, duplicatas, CEP); órfãs da fato por dia; mapa de calor motivo × semana; nota de qualidade por dimensão e fonte, e por dia na barreira (desde 30/11) |
 | **DQX Studio · evolução** | linhas avaliadas, em erro e com aviso; reconciliação da quarentena (100% reprovada no Studio); erros e avisos por semana e camada; mapa de calor das regras violadas por semana; tabela das execuções completas |
 | **Dados não aptos** | eventos na quarentena, valor retido (R$) e apólices afetadas; os eventos barrados com o motivo e o cadastro do cliente; as linhas que o Studio reprovou, com a regra e a mensagem |
 | **Filtros** (globais) | dia, motivo da rejeição, camada do Studio |
@@ -14,7 +14,7 @@ https://dbc-15c48c79-7aa2.cloud.databricks.com/dashboardsv3/01f1e410f7f419f19ad6
 
 | Arquivo | Para quê |
 |---|---|
-| `views_painel.sql` | 6 views em `pos_venda.dq` (`v_painel_*`) que juntam as métricas do pipeline e as tabelas do Studio (`main.dqx_studio`) |
+| `views_painel.sql` | 7 views em `pos_venda.dq` (`v_painel_*`) que juntam as métricas do pipeline, as tabelas do Studio (`main.dqx_studio`) e as falhas por regra do catálogo (`v_painel_dimensao`) |
 | `gerar_painel.py` | gera `src/pos_venda_qualidade.lvdash.json` e confere a estrutura (campos × encodings, versões, grade de 12 colunas) |
 | `aplicar_e_testar.py` | cria as views e testa cada consulta do painel como o AI/BI executa (catalog `pos_venda`, schema `dq`), com checagens dos números da demonstração |
 | `databricks.yml`, `resources/` | bundle do painel (`dataset_catalog: pos_venda`, `dataset_schema: dq`) |

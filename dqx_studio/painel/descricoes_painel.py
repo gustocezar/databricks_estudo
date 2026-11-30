@@ -54,6 +54,16 @@ EXPLICITAS = {
         "linhas_erro": "Linhas que violaram a regra como erro.",
         "linhas_aviso": "Linhas que violaram a regra como aviso.",
     },
+    "v_painel_dimensao": {
+        "dia": "Dia do dado (data_extracao do evento).",
+        "fonte": "barreira (quarentena diária da silver, só regras de erro) ou dqx_codigo (DQX como código, erros e avisos).",
+        "dimensao": "Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.",
+        "regras": "Regras da dimensão vigentes no dia e checadas pela fonte.",
+        "avaliados": "Eventos do dia avaliados pela fonte.",
+        "checagens": "Eventos avaliados vezes regras da dimensão: quantas checagens a fonte fez no dia.",
+        "reprovados": "Checagens reprovadas no dia (na barreira, cada evento conta só no primeiro motivo).",
+        "nota": "Nota de qualidade da dimensão no dia: 1 - reprovados / checagens, de 0 a 1.",
+    },
     "v_painel_studio_reprovadas": {
         "regra": "Nome da regra do DQX que reprovou a linha.",
         "mensagem": "Mensagem do DQX Studio para a violação.",

@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (41)
+## Em aberto (40)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -19,9 +19,8 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N06 | A | 3 | aberto | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | pendência do deck (69 semanas × regra) |
 | N14 | A | 3 | aberto | Inventariar os históricos do workspace que o código não recria e propor a exportação | achado durante a noite |
 | N18 | A | 3 | aberto | Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45 | achado durante a noite |
-| CF-DOC02 | B | 2 | em_andamento | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | pos_venda.conformidade.pendencias |
-| N02 | B | 2 | aberto | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | CHANGELOG de 28/11 (trade-off da Genie) |
-| N03 | B | 2 | aberto | Paridade do Power BI depois da mudança da entidade Pagamento | CHANGELOG de 28/11 |
+| N02 | B | 2 | em_andamento | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | CHANGELOG de 28/11 (trade-off da Genie) |
+| N03 | B | 2 | em_andamento | Paridade do Power BI depois da mudança da entidade Pagamento | CHANGELOG de 28/11 |
 | N15 | B | 2 | aberto | Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade | achado durante a noite |
 | N04 | B | 3 | aberto | Conferir a FinOps, que não roda o conferir desde 23/11 | CHANGELOG (não conferido) |
 | N09 | B | 3 | aberto | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | rotina semanal |
@@ -55,7 +54,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (17)
+## Fechados (18)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -72,6 +71,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
+| CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |
 | C11 | feito | Atualizar a Databricks CLI de v1.13.0 para v1.28.0 | 2026-11-29: CLI atualizada pelo dono em 29/11: v1.28.0 oficial com checksum conferido; preflight, cota e os 7 bundles testados; v1.13.0 guardada em ~/.local/bin |
