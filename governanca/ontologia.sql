@@ -628,6 +628,53 @@ measures:
       decimal_places:
         type: exact
         places: 2
+  # --- médias móveis (proposta 5 da revisão de 22/11; trailing não conta a própria data)
+  - name: Valor recuperado nos 7 dias anteriores
+    expr: SUM(valor_pago)
+    window:
+      - order: Data da baixa
+        range: trailing 7 day
+        semiadditive: last
+    comment: "Soma do valor recuperado nos 7 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Média diária dos 7 dias anteriores
+    expr: "MEASURE(`Valor recuperado nos 7 dias anteriores`) / 7"
+    comment: "Média móvel de 7 dias do valor recuperado: os 7 dias de calendário antes da data, sem ela; dia sem baixa conta como zero. Tira o ruído do dia a dia. Use agrupado por Data da baixa."
+    synonyms: [média móvel de 7 dias, média semanal da recuperação]
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Valor recuperado nos 30 dias anteriores
+    expr: SUM(valor_pago)
+    window:
+      - order: Data da baixa
+        range: trailing 30 day
+        semiadditive: last
+    comment: "Soma do valor recuperado nos 30 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Média diária dos 30 dias anteriores
+    expr: "MEASURE(`Valor recuperado nos 30 dias anteriores`) / 30"
+    comment: "Média móvel de 30 dias do valor recuperado: os 30 dias de calendário antes da data, sem ela; dia sem baixa conta como zero. Mostra a tendência. Use agrupado por Data da baixa."
+    synonyms: [média móvel de 30 dias, média mensal da recuperação]
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
   - name: Posição no ranking de recuperação
     expr: RANK() OVER (ORDER BY SUM(valor_pago) DESC)
     comment: "Posição (1 = maior) pelo valor recuperado no período filtrado. Não combine na mesma consulta com as medidas de mês anterior ou acumuladas."
