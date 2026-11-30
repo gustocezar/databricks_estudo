@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### C09 aplicado no job do DQX Studio; a PLT05 é recusada pelo Free Edition
+- **O que mudou:**
+  - **C09:** o job `dqx-studio-task-runner` ganhou as tags `project: pos_venda` e `team: squad-pos-venda` e uma
+    descrição. As 3 tags que o app tinha posto continuam.
+  - **PLT05:** o `warehouses edit` com as tags `project: compartilhado` e `team: plataforma` foi recusado com
+    "Editing warehouse is not available to free users". O warehouse ficou como estava (L116).
+- **Por quê:** o dono autorizou aplicar o C09 e o PLT05 a partir dos rascunhos.
+- **Onde:**
+  - no workspace, só o job `dqx-studio-task-runner`;
+  - no repositório: `noturno/rascunhos/C02_C09_PLT05_tags.md`, o README dos rascunhos, `noturno/itens.json` e
+    `noturno/BACKLOG.md`.
+  - **Backlog:**
+    - C09 feito;
+    - CF-PLT05-fora bloqueado;
+    - CF-PLT01-fora e CF-PLT02-fora fecham sozinhos quando a tabela de sistema registrar a mudança.
+- **Conferência:**
+  - **job:** o `jobs get` de depois tem as 5 tags e a descrição, e o job continua com 1 tarefa e o timeout de
+    14.400 s, como antes;
+  - **tabela de sistema:** a `system.lakeflow.jobs` ainda mostra a versão de 19/11. A PLT01 e a PLT02 sobem quando
+    ela registrar a mudança, o mais tardar na sonda das 06:45;
+  - **warehouse:** o `warehouses get` de depois é igual ao de antes, sem tags.
+- **Docs atualizadas:** lições (L116) · framework (P29: 116 lições) · Situação · backlog
+
 ### Pendências de outro dono, de gatilho e do dono: uma versão pronta para cada uma
 - **O que mudou:**
   - **Conserto na conformidade (CF-DOC01):** o filtro dos catálogos de sistema passou de `NOT IN` pelo nome exato para

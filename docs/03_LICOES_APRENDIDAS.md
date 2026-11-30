@@ -150,6 +150,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   (L01). O teto por `system.billing.usage` fica como proteção extra, nunca como medida. Com a cota como único bloqueio,
   o loop segue só com o que não usa o warehouse. Espere o CI de 30 em 30 s.
   (`noturno/noturno.py preflight`, campo `pode_sem_warehouse`, e `noturno/PROMPT.md`)
+- **L116** Em 30/11, com o sim do dono, tentamos pôr `project` e `team` no warehouse para fechar a PLT05. O
+  `warehouses edit` respondeu "Editing warehouse is not available to free users", e o warehouse ficou como estava. No
+  Free Edition, o warehouse não aceita mudança nenhuma, nem de tag: a PLT05 não tem como passar, e o custo dele só se
+  divide por rateio de consulta → antes de propor uma correção de plataforma, confirme que o Free Edition deixa fazer.
+  Leia a configuração antes (`warehouses get`) e confira depois, para provar que a recusa não deixou nada pela metade.
+  (`noturno/rascunhos/C02_C09_PLT05_tags.md`, regra PLT05 em `conformidade/gerar_conformidade.py`)
 
 ## Custo e FinOps
 

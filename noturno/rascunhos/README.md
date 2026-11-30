@@ -8,7 +8,7 @@
 |---|---|---|---|
 | CF-USO03 (22 views quebradas) | [conserto_views_billing.sql](conserto_views_billing.sql) | dono de `finops.observability` e `workspace.default` | as 22 definições compilam hoje se as 2 views base forem recriadas ([prova](prova_conserto_views.json)) |
 | CF-DOC01 (56 ativos sem descrição) | 22 no conserto acima e 34 em [descricoes_outros_donos.sql](descricoes_outros_donos.sql) | dono de cada catálogo | os 56 nomes batem com `pendencias` de 30/11 |
-| C02, C09 e CF-PLT05 (tags) | [C02_C09_PLT05_tags.md](C02_C09_PLT05_tags.md) | você (conta, job do app e warehouse) | os comandos leem a configuração atual antes de trocar |
+| C02, C09 e CF-PLT05 (tags) | [C02_C09_PLT05_tags.md](C02_C09_PLT05_tags.md) | você (conta, job do app e warehouse) | C09 aplicado em 30/11; o PLT05 é recusado no Free Edition (L116); o C02 continua com você |
 | C03, com CF-PLT03 e CF-PLT06 | [C03_pedido_observabilidade.md](C03_pedido_observabilidade.md) | dono do bundle de observabilidade | custo e durações medidos em 30/11 |
 | C07 e D02 (Power BI) | [C07_D02_power_bi.md](C07_D02_power_bi.md) | você, no Windows ou no Fabric | — |
 | D01 (vigência na barreira) | [D01_vigencia_barreira.md](D01_vigencia_barreira.md) | o loop ou uma sessão, quando houver a versão 2 de uma regra de erro | — |

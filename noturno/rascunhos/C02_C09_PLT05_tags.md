@@ -1,8 +1,12 @@
 # Rascunho · tags `project` e `team` (C02, C09 e PLT05)
 
-> 30/11/2026. **Nada aqui foi aplicado.** Os três itens mexem em objetos que o loop e o pos_venda não mudam sozinhos:
-> configuração da conta (C02), um job gerido pelo app DQX Studio (C09) e o warehouse compartilhado (PLT05). Cada bloco
-> traz o comando pronto e como conferir. Aplique só com a sua confirmação.
+> 30/11/2026. Os três itens mexem em objetos que o loop e o pos_venda não mudam sozinhos: configuração da conta (C02),
+> um job gerido pelo app DQX Studio (C09) e o warehouse compartilhado (PLT05).
+>
+> **Atualização da tarde de 30/11, com o sim do dono:**
+> - **C09 aplicado.** O job do Studio tem `project`, `team` e descrição.
+> - **PLT05 recusado pela plataforma.** O Free Edition não deixa editar warehouse (L116), e nada mudou nele.
+> - **C02 continua com você.**
 
 ## Situação em 30/11
 
@@ -28,6 +32,8 @@ databricks jobs update --profile dbx-workshop --json "{\"job_id\": $JOB, \"new_s
   \"description\": \"Executor das tarefas do app DQX Studio (perfilamento e validação das tabelas monitoradas do pos_venda). Criado e gerido pelo app.\"}}"
 ```
 
+- **Aplicado em 30/11, à tarde.** O `jobs get` devolve as 5 tags e a descrição, e o job continua com 1 tarefa e o
+  timeout de 14.400 s. A `system.lakeflow.jobs` registra a mudança com atraso, e só então a PLT01 e a PLT02 sobem.
 - **Risco:** o app pode recriar o job e perder as tags numa atualização do DQX Studio. Confira de novo depois de cada
   deploy do app.
 - **Efeito na FinOps:** nenhum. A regra 21 (`job` `dqx-studio%`) já atribui o custo ao pos_venda; a tag só fecha a
@@ -36,6 +42,10 @@ databricks jobs update --profile dbx-workshop --json "{\"job_id\": $JOB, \"new_s
   `pos_venda.conformidade.boas_praticas_dados`.
 
 ## PLT05 · tags no warehouse compartilhado
+
+> **Recusado em 30/11.** O `warehouses edit` respondeu "Editing warehouse is not available to free users", e o
+> `warehouses get` de depois mostra o warehouse igual ao de antes, sem tags. No Free Edition, a PLT05 não tem como
+> passar (L116). O comando abaixo fica para quando o workspace for pago.
 
 O warehouse é o único do Free Edition e serve todos os projetos. Os valores seguem o `como_corrigir` da regra:
 `team = plataforma`.
