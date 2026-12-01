@@ -15,6 +15,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 01/12/2026
+
+### A noite de 01/12 se perdeu com a tampa fechada (L117)
+- **O que mudou:** a lição L117 e um limite novo no README do loop.
+  - O Mac dormiu às 00:02 com a tampa fechada, e a tarefa agendada só disparou às 06:49.
+  - O preflight parou, porque 06:49 está dentro do horário proibido.
+  - O README agora diz como evitar (tomada e tampa aberta) e como recuperar a noite (rodada à mão depois das 07:00).
+- **Por quê:** a rodada atrasada concluiu, errado, que o agendamento estava fora da janela. O `pmset -g log` mostrou
+  que a causa foi o sono do Mac.
+- **Onde:** `docs/03_LICOES_APRENDIDAS.md`, `docs/04_FRAMEWORK.md` (P29: 117 lições) e `noturno/README.md`.
+- **Conferência:**
+  - **Mac:** o `pmset -g log` mostra "Clamshell Sleep" às 00:02:59 e depois só acordadas de manutenção;
+  - **tarefa agendada:** o histórico mostra a execução às 06:49, parada no preflight;
+  - **carga:** a das 05:00 deu SUCCESS, porque roda no Databricks e não depende do Mac.
+- **Docs atualizadas:** lições (L117) · framework (P29) · README do loop
+
+---
+
 ## 30/11/2026
 
 ### P19 com as médias móveis da recuperação (N25)

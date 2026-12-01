@@ -156,6 +156,13 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   divide por rateio de consulta → antes de propor uma correção de plataforma, confirme que o Free Edition deixa fazer.
   Leia a configuração antes (`warehouses get`) e confira depois, para provar que a recusa não deixou nada pela metade.
   (`noturno/rascunhos/C02_C09_PLT05_tags.md`, regra PLT05 em `conformidade/gerar_conformidade.py`)
+- **L117** Na noite de 01/12, o loop não rodou às 00:30. Às 00:02, o Mac entrou em "Clamshell Sleep": tampa fechada,
+  na bateria. O "manter acordado" do app estava ligado, mas ele só segura a suspensão por inatividade. A tarefa
+  agendada disparou quando o Mac acordou, às 06:49, dentro do horário proibido, e o preflight parou sem fazer nada. A
+  própria rodada concluiu, errado, que o agendamento estava fora da janela → para saber por que uma noite não rodou,
+  leia o `pmset -g log` e o histórico da tarefa antes de mexer no horário. Para o loop rodar, o Mac fica na tomada e
+  com a tampa aberta. Uma noite perdida se recupera com uma rodada à mão depois das 07:00, na cota do dia UTC, sem
+  tirar cota da noite seguinte. (`noturno/README.md`, limites conhecidos)
 
 ## Custo e FinOps
 

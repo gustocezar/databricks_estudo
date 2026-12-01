@@ -121,6 +121,11 @@ fixada do DQX exige o teste da trilha A e a paridade antes.
   - Com o app fechado ou o Mac dormindo, a noite não roda. Ela roda quando o app abrir, com no máximo 2 horas. A
     noite perdida não passa em silêncio: o preflight seguinte conta os dias sem relatório (`noites_sem_relatorio`), e
     o relatório diz quais faltaram.
+  - **Tampa fechada faz o Mac dormir.** O "manter acordado" do app só impede a suspensão por inatividade. Em 01/12, o
+    Mac dormiu às 00:02 com a tampa fechada e na bateria. A tarefa disparou atrasada, às 06:49, dentro do horário
+    proibido, e o preflight parou sem fazer nada (L117). Deixe o Mac na tomada e com a tampa aberta, ou fechado com
+    monitor externo e carregador. Se a noite se perder, a rodada à mão depois das 07:00 usa a cota do dia UTC, que
+    não é a da noite seguinte.
 
 ## Comandos
 
