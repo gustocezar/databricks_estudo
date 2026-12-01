@@ -17,7 +17,7 @@ system.billing.usage × list_prices ─► focus_custo_uso (FOCUS 1.4 + colunas 
          ├─► plataforma_*  (custo diário e anomalias, cobertura de atribuição, top recursos, warehouses)
          ├─► squad_*       (custo mensal, custo unitário, uso)
          ├─► uso_*         (painéis, Genie UI × API, consultas, jobs) ◄── audit, query.history, lakeflow
-         └─► boas_praticas_custo · mv_finops_custo (metric view)
+         └─► boas_praticas_custo · mv_finops_custo e mv_finops_uso (metric views)
 ```
 
 **Não altera o `finops.observability`.** O framework FinOps que já existe no workspace (28 visões `v_focus_*`) fica
@@ -46,6 +46,7 @@ das 28 visões falhavam: a base `v_focus_cost_usage` guardou o struct `usage_met
 | `squad_uso_diario` | squad | uso diário dos ativos do projeto (painéis, Genie por canal, consultas, jobs) |
 | `boas_praticas_custo` | plataforma e squad | práticas de custo com métrica, meta e situação (detalhe abaixo) |
 | `mv_finops_custo` | todos | metric view para Genie e painéis: custo de lista, efetivo e faturado por funcionalidade, projeto e time |
+| `mv_finops_uso` | squad e plataforma | metric view do uso da Genie e dos painéis (desde 01/12, N12). Separa a pergunta de pessoa (canal UI) da automação e das avaliações (API), e a abertura do painel publicado da do rascunho. Não tem medida de usuários, porque usuários distintos não se somam entre dias |
 | `config_custo`, `config_atribuicao`, `config_ativos` | quem mantém | parâmetros (câmbio, desconto, plano), regras de atribuição e nomes de painéis, espaços Genie e projetos Lakebase |
 
 Todas as colunas têm descrição no Unity Catalog.

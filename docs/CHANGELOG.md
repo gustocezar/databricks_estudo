@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/12/2026
 
+### Metric view do uso da Genie e dos painéis (N12)
+- **O que mudou:** nova metric view, `pos_venda.finops.mv_finops_uso`, sobre as visões `uso_genie_diario` e
+  `uso_paineis_diario`, no padrão do dbx-adoption-monitor.
+  - **Genie:** separa a pergunta de pessoa (canal UI) da automação e das avaliações (canal API).
+  - **Painéis:** separa a abertura do painel publicado da abertura do rascunho.
+  - **Medidas:** perguntas, perguntas de pessoas, percentual de pessoas, dias com pergunta de pessoa, aberturas,
+    consultas dos painéis, custo da Genie e custo por pergunta.
+  - **Sem usuários:** a metric view não tem medida de usuários, porque usuários distintos não se somam entre dias.
+- **Por quê:** item N12 (proposta 6). A adoção real fica clara num lugar só (L78).
+- **Onde:** `finops/gerar_finops.py`, `finops/finops.sql` e `finops/README.md`; no workspace, só a metric view nova
+  (`aplicar mv_finops_uso`).
+- **Conferência:**
+  - **`conferir`:** a metric view responde, e as 3 checagens novas passaram:
+    - perguntas: 393 = 393, e pessoas + automação = 393;
+    - aberturas: 5.497 = 5.497;
+    - custo da Genie: US$ 0,0579 = US$ 0,0579.
+  - **Retrato:** as 393 perguntas à Genie vieram todas pela API (avaliações); de pessoas, 0. O painel publicado teve
+    1.887 aberturas, e o rascunho, 3.600.
+  - **Duas checagens antigas:** na mesma rodada, deram US$ 0,50 de diferença no rateio SQL. Refeita por dia logo
+    depois, a comparação deu 0: o billing chegou no meio dos 10 minutos da conferência.
+- **Docs atualizadas:** `finops/README.md`
+
 ### Pergunta de avaliação da Genie sobre média móvel (N24)
 - **O que mudou:**
   - Uma pergunta nova de avaliação no espaço do diretor: "Qual foi a média diária de valor recuperado nos 7 dias

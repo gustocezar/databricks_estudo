@@ -7,7 +7,7 @@ Grupos de visões:
 - uso: painéis, Genie (UI × API), consultas e jobs;
 - time de plataforma e time de squad;
 - boas práticas de custo (Well-Architected da Databricks, powerbi-analyzer, dbx-adoption-monitor);
-- metric view `mv_finops_custo`.
+- metric views `mv_finops_custo` e `mv_finops_uso` (uso da Genie e dos painéis, N12).
 
 Origem: a base FOCUS adapta `focus/focus_query_1_4.sql` do repositório databricks-solutions/cloud-infra-costs
 (commit 70905cf). Diferenças: só `list_prices` (Free Edition), BilledCost = 0 enquanto não houver fatura (a
@@ -922,6 +922,78 @@ measures:
     comment: "Recursos distintos com consumo."
 $$"""
 
+# Uso da Genie e dos painéis (N12), no padrão do dbx-adoption-monitor: separa a pergunta de pessoa (canal UI) da automação e
+# das avaliações (canal API), e a abertura do painel publicado (consumo) da abertura do rascunho (desenvolvimento). Usuários
+# distintos não se somam entre dias, então a metric view não tem medida de usuários: leia em uso_genie_diario por dia.
+MV_USO = f"""CREATE OR REPLACE VIEW {S}.mv_finops_uso
+WITH METRICS
+LANGUAGE YAML
+AS $$
+version: 1.1
+source: |
+  SELECT dia, 'Genie' AS ferramenta, espaco AS ativo, projeto, time, tipo_time, canal, perguntas, leituras_resposta,
+    aberturas, 0 AS views_publicado, 0 AS views_rascunho, 0 AS consultas_painel, custo_lista_usd
+  FROM {S}.uso_genie_diario
+  UNION ALL
+  SELECT dia, 'Painel AI/BI', painel, projeto, time, tipo_time, 'não se aplica', 0, 0, 0, views_publicado, views_rascunho,
+    consultas_painel, 0
+  FROM {S}.uso_paineis_diario
+comment: "Uso da Genie e dos painéis AI/BI por dia, ativo, projeto e time. Separa a pergunta de pessoa (canal UI) da automação e das avaliações (canal API) e o painel publicado do rascunho. Adoção real = perguntas de pessoas e aberturas do publicado (L78)."
+dimensions:
+  - name: Dia
+    expr: dia
+    comment: "Dia do uso (system.access.audit)."
+  - name: Mês
+    expr: "date_trunc('MONTH', dia)"
+    comment: "Primeiro dia do mês do uso."
+  - name: Ferramenta
+    expr: ferramenta
+    comment: "Genie ou Painel AI/BI."
+  - name: Ativo
+    expr: ativo
+    comment: "Nome do espaço Genie ou do painel."
+  - name: Projeto
+    expr: projeto
+    comment: "Projeto dono do ativo (regra de atribuição da FinOps)."
+  - name: Time
+    expr: time
+    comment: "Time dono do ativo."
+  - name: Canal da Genie
+    expr: canal
+    comment: "UI (pessoas) ou API (automação e avaliações); 'não se aplica' para painel."
+measures:
+  - name: Perguntas à Genie
+    expr: SUM(perguntas)
+    comment: "Todas as perguntas, de pessoas e de automação."
+  - name: Perguntas de pessoas
+    expr: "SUM(perguntas) FILTER (WHERE canal = 'UI (pessoas)')"
+    comment: "Perguntas feitas pela interface: a adoção real."
+  - name: Perguntas de automação e avaliação
+    expr: "SUM(perguntas) FILTER (WHERE canal = 'API (automação)')"
+    comment: "Perguntas pela API: avaliações automáticas (genie.py avaliar) e integrações."
+  - name: Percentual de perguntas de pessoas
+    expr: "SUM(perguntas) FILTER (WHERE canal = 'UI (pessoas)') / NULLIF(SUM(perguntas), 0)"
+    comment: "Perguntas de pessoas sobre todas as perguntas."
+  - name: Dias com pergunta de pessoa
+    expr: "COUNT(DISTINCT dia) FILTER (WHERE canal = 'UI (pessoas)' AND perguntas > 0)"
+    comment: "Dias em que alguém perguntou pela interface."
+  - name: Aberturas do painel publicado
+    expr: SUM(views_publicado)
+    comment: "Aberturas da versão publicada: o consumo."
+  - name: Aberturas do rascunho
+    expr: SUM(views_rascunho)
+    comment: "Aberturas do rascunho: desenvolvimento e manutenção."
+  - name: Consultas dos painéis
+    expr: SUM(consultas_painel)
+    comment: "Consultas executadas pelos widgets dos painéis."
+  - name: Custo da Genie (USD)
+    expr: SUM(custo_lista_usd)
+    comment: "Custo de lista da Genie (base FOCUS); o custo dos painéis fica no warehouse."
+  - name: Custo por pergunta (USD)
+    expr: "SUM(custo_lista_usd) / NULLIF(SUM(perguntas), 0)"
+    comment: "Custo de lista da Genie dividido por todas as perguntas."
+$$"""
+
 
 def ddl(nome, comentario, colunas, consulta):
     lista = ",\n  ".join(f"{c} COMMENT '{q(d)}'" for c, d in colunas)
@@ -958,9 +1030,9 @@ def cmd_ativos():
 def cmd_gerar():
     V = visoes()
     partes = [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.4): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'"]
-    partes += [ddl(*v) for v in V] + [MV]
+    partes += [ddl(*v) for v in V] + [MV, MV_USO]
     (AQUI / "finops.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
-    print(f"finops/finops.sql: schema + {len(V)} visões + 1 metric view")
+    print(f"finops/finops.sql: schema + {len(V)} visões + 2 metric views")
     return V
 
 
@@ -972,7 +1044,7 @@ def cmd_aplicar(nomes=()):
     entra quando é nomeada.
     """
     V = cmd_gerar()
-    desconhecidas = sorted(set(nomes) - {v[0] for v in V} - {"mv_finops_custo"})
+    desconhecidas = sorted(set(nomes) - {v[0] for v in V} - {"mv_finops_custo", "mv_finops_uso"})
     if desconhecidas:
         sys.exit(f"visões desconhecidas: {desconhecidas}")
     sql(f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.4): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'")
@@ -987,14 +1059,18 @@ def cmd_aplicar(nomes=()):
     if not nomes or "mv_finops_custo" in nomes:
         sql(MV)
         print("aplicada  mv_finops_custo (recriar apaga tags e Wiki: rode governanca/aplicar_semantica.py depois, L31)")
+    if not nomes or "mv_finops_uso" in nomes:
+        sql(MV_USO)
+        print("aplicada  mv_finops_uso")
 
 
 def cmd_conferir():
     V = visoes()
     erros = 0
     print("== cada visão responde")
-    for nome, *_ in V + [("mv_finops_custo",)]:
-        consulta = (f"SELECT MEASURE(`Custo de lista (USD)`) AS n FROM {S}.{nome}" if nome.startswith("mv_")
+    for nome, *_ in V + [("mv_finops_custo",), ("mv_finops_uso",)]:
+        consulta = (f"SELECT MEASURE(`Custo de lista (USD)`) AS n FROM {S}.{nome}" if nome == "mv_finops_custo"
+                    else f"SELECT MEASURE(`Perguntas à Genie`) AS n FROM {S}.{nome}" if nome == "mv_finops_uso"
                     else f"SELECT count(*) AS n FROM {S}.{nome}")
         try:
             n = sql(consulta)[0]["n"]
@@ -1018,6 +1094,13 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
   (SELECT count(*) FROM {S}.focus_custo_uso WHERE ServiceCategory NOT IN ('AI and Machine Learning', 'Analytics', 'Business Applications', 'Compute',
      'Databases', 'Developer Tools', 'Identity', 'Integration', 'Internet of Things', 'Management and Governance', 'Media', 'Migration', 'Mobile',
      'Multicloud', 'Networking', 'Security', 'Storage', 'Web', 'Other')) AS categoria_fora_da_focus,
+  (SELECT sum(perguntas) FROM {S}.uso_genie_diario) AS perguntas_uso,
+  (SELECT MEASURE(`Perguntas à Genie`) FROM {S}.mv_finops_uso) AS perguntas_mv,
+  (SELECT MEASURE(`Perguntas de pessoas`) + MEASURE(`Perguntas de automação e avaliação`) FROM {S}.mv_finops_uso) AS perguntas_canais_mv,
+  (SELECT sum(views_publicado + views_rascunho) FROM {S}.uso_paineis_diario) AS aberturas_uso,
+  (SELECT MEASURE(`Aberturas do painel publicado`) + MEASURE(`Aberturas do rascunho`) FROM {S}.mv_finops_uso) AS aberturas_mv,
+  (SELECT sum(custo_lista_usd) FROM {S}.uso_genie_diario) AS custo_genie_uso,
+  (SELECT MEASURE(`Custo da Genie (USD)`) FROM {S}.mv_finops_uso) AS custo_genie_mv,
   (SELECT count(*) FROM {S}.focus_custo_uso WHERE BilledCost IS NULL OR EffectiveCost IS NULL OR ListCost IS NULL OR ContractedCost IS NULL
      OR ChargeCategory IS NULL OR ServiceName IS NULL OR ChargePeriodStart IS NULL OR BillingCurrency IS NULL) AS obrigatorias_nulas""")[0]
     f = {k: (float(v) if v is not None else None) for k, v in r.items()}
@@ -1031,6 +1114,11 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
         ("SQL rateado por consulta = SQL da FOCUS", igual(f["custo_sql_rateado"], f["custo_sql_focus"]), f"{f['custo_sql_rateado']:.4f} = {f['custo_sql_focus']:.4f}"),
         ("ServiceCategory só com valores da FOCUS", f["categoria_fora_da_focus"] == 0, f"{f['categoria_fora_da_focus']:.0f} linhas fora"),
         ("colunas obrigatórias sem nulo", f["obrigatorias_nulas"] == 0, f"{f['obrigatorias_nulas']:.0f} linhas com nulo"),
+        ("mv_finops_uso: perguntas = uso_genie_diario", igual(f["perguntas_mv"], f["perguntas_uso"]) and igual(f["perguntas_canais_mv"], f["perguntas_uso"]),
+         f"{f['perguntas_mv']:.0f} = {f['perguntas_uso']:.0f}; pessoas + automação = {f['perguntas_canais_mv']:.0f}"),
+        ("mv_finops_uso: aberturas = uso_paineis_diario", igual(f["aberturas_mv"], f["aberturas_uso"]), f"{f['aberturas_mv']:.0f} = {f['aberturas_uso']:.0f}"),
+        ("mv_finops_uso: custo da Genie = uso_genie_diario", igual(f["custo_genie_mv"], f["custo_genie_uso"]),
+         f"{f['custo_genie_mv']:.4f} = {f['custo_genie_uso']:.4f}"),
     ]
     for nome, ok, det in checks:
         erros += not ok

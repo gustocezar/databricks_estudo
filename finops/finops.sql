@@ -1008,3 +1008,72 @@ measures:
     expr: COUNT(DISTINCT ResourceId)
     comment: "Recursos distintos com consumo."
 $$;
+
+CREATE OR REPLACE VIEW pos_venda.finops.mv_finops_uso
+WITH METRICS
+LANGUAGE YAML
+AS $$
+version: 1.1
+source: |
+  SELECT dia, 'Genie' AS ferramenta, espaco AS ativo, projeto, time, tipo_time, canal, perguntas, leituras_resposta,
+    aberturas, 0 AS views_publicado, 0 AS views_rascunho, 0 AS consultas_painel, custo_lista_usd
+  FROM pos_venda.finops.uso_genie_diario
+  UNION ALL
+  SELECT dia, 'Painel AI/BI', painel, projeto, time, tipo_time, 'não se aplica', 0, 0, 0, views_publicado, views_rascunho,
+    consultas_painel, 0
+  FROM pos_venda.finops.uso_paineis_diario
+comment: "Uso da Genie e dos painéis AI/BI por dia, ativo, projeto e time. Separa a pergunta de pessoa (canal UI) da automação e das avaliações (canal API) e o painel publicado do rascunho. Adoção real = perguntas de pessoas e aberturas do publicado (L78)."
+dimensions:
+  - name: Dia
+    expr: dia
+    comment: "Dia do uso (system.access.audit)."
+  - name: Mês
+    expr: "date_trunc('MONTH', dia)"
+    comment: "Primeiro dia do mês do uso."
+  - name: Ferramenta
+    expr: ferramenta
+    comment: "Genie ou Painel AI/BI."
+  - name: Ativo
+    expr: ativo
+    comment: "Nome do espaço Genie ou do painel."
+  - name: Projeto
+    expr: projeto
+    comment: "Projeto dono do ativo (regra de atribuição da FinOps)."
+  - name: Time
+    expr: time
+    comment: "Time dono do ativo."
+  - name: Canal da Genie
+    expr: canal
+    comment: "UI (pessoas) ou API (automação e avaliações); 'não se aplica' para painel."
+measures:
+  - name: Perguntas à Genie
+    expr: SUM(perguntas)
+    comment: "Todas as perguntas, de pessoas e de automação."
+  - name: Perguntas de pessoas
+    expr: "SUM(perguntas) FILTER (WHERE canal = 'UI (pessoas)')"
+    comment: "Perguntas feitas pela interface: a adoção real."
+  - name: Perguntas de automação e avaliação
+    expr: "SUM(perguntas) FILTER (WHERE canal = 'API (automação)')"
+    comment: "Perguntas pela API: avaliações automáticas (genie.py avaliar) e integrações."
+  - name: Percentual de perguntas de pessoas
+    expr: "SUM(perguntas) FILTER (WHERE canal = 'UI (pessoas)') / NULLIF(SUM(perguntas), 0)"
+    comment: "Perguntas de pessoas sobre todas as perguntas."
+  - name: Dias com pergunta de pessoa
+    expr: "COUNT(DISTINCT dia) FILTER (WHERE canal = 'UI (pessoas)' AND perguntas > 0)"
+    comment: "Dias em que alguém perguntou pela interface."
+  - name: Aberturas do painel publicado
+    expr: SUM(views_publicado)
+    comment: "Aberturas da versão publicada: o consumo."
+  - name: Aberturas do rascunho
+    expr: SUM(views_rascunho)
+    comment: "Aberturas do rascunho: desenvolvimento e manutenção."
+  - name: Consultas dos painéis
+    expr: SUM(consultas_painel)
+    comment: "Consultas executadas pelos widgets dos painéis."
+  - name: Custo da Genie (USD)
+    expr: SUM(custo_lista_usd)
+    comment: "Custo de lista da Genie (base FOCUS); o custo dos painéis fica no warehouse."
+  - name: Custo por pergunta (USD)
+    expr: "SUM(custo_lista_usd) / NULLIF(SUM(perguntas), 0)"
+    comment: "Custo de lista da Genie dividido por todas as perguntas."
+$$;

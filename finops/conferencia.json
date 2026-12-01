@@ -1,41 +1,48 @@
 {
  "totais": {
-  "linhas_billing": 31481.0,
-  "linhas_focus": 31481.0,
-  "custo_billing": 1406.917863,
-  "custo_focus": 1406.917863,
-  "custo_funcionalidade": 1406.917863,
-  "custo_projeto": 1406.917917,
-  "custo_sql_focus": 1069.68701,
-  "custo_sql_rateado": 1069.687064,
+  "linhas_billing": 31794.0,
+  "linhas_focus": 31794.0,
+  "custo_billing": 1428.397314,
+  "custo_focus": 1428.397314,
+  "custo_funcionalidade": 1428.397314,
+  "custo_projeto": 1428.901363,
+  "custo_sql_focus": 1086.622329,
+  "custo_sql_rateado": 1087.126378,
   "categoria_fora_da_focus": 0.0,
+  "perguntas_uso": 393.0,
+  "perguntas_mv": 393.0,
+  "perguntas_canais_mv": 393.0,
+  "aberturas_uso": 5497.0,
+  "aberturas_mv": 5497.0,
+  "custo_genie_uso": 0.057865,
+  "custo_genie_mv": 0.057865,
   "obrigatorias_nulas": 0.0
  },
  "checks": [
   {
    "check": "linhas da base FOCUS = linhas do billing",
    "ok": true,
-   "detalhe": "31481 = 31481"
+   "detalhe": "31794 = 31794"
   },
   {
    "check": "custo FOCUS = uso × preço de lista",
    "ok": true,
-   "detalhe": "1406.9179 = 1406.9179"
+   "detalhe": "1428.3973 = 1428.3973"
   },
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1406.9179"
+   "detalhe": "1428.3973"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS",
-   "ok": true,
-   "detalhe": "1406.9179"
+   "ok": false,
+   "detalhe": "1428.9014"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
-   "ok": true,
-   "detalhe": "1069.6871 = 1069.6870"
+   "ok": false,
+   "detalhe": "1087.1264 = 1086.6223"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -46,6 +53,21 @@
    "check": "colunas obrigatórias sem nulo",
    "ok": true,
    "detalhe": "0 linhas com nulo"
+  },
+  {
+   "check": "mv_finops_uso: perguntas = uso_genie_diario",
+   "ok": true,
+   "detalhe": "393 = 393; pessoas + automação = 393"
+  },
+  {
+   "check": "mv_finops_uso: aberturas = uso_paineis_diario",
+   "ok": true,
+   "detalhe": "5497 = 5497"
+  },
+  {
+   "check": "mv_finops_uso: custo da Genie = uso_genie_diario",
+   "ok": true,
+   "detalhe": "0.0579 = 0.0579"
   }
  ]
 }
