@@ -1,17 +1,17 @@
 {
  "totais": {
-  "linhas_billing": 31794.0,
-  "linhas_focus": 31794.0,
-  "custo_billing": 1428.397314,
-  "custo_focus": 1428.397314,
-  "custo_funcionalidade": 1428.397314,
-  "custo_projeto": 1428.901363,
-  "custo_sql_focus": 1086.622329,
-  "custo_sql_rateado": 1087.126378,
+  "linhas_billing": 31826.0,
+  "linhas_focus": 31826.0,
+  "custo_billing": 1430.060633,
+  "custo_focus": 1430.060633,
+  "custo_funcionalidade": 1430.060633,
+  "custo_projeto": 1430.060687,
+  "custo_sql_focus": 1088.133955,
+  "custo_sql_rateado": 1088.134009,
   "categoria_fora_da_focus": 0.0,
-  "perguntas_uso": 393.0,
-  "perguntas_mv": 393.0,
-  "perguntas_canais_mv": 393.0,
+  "perguntas_uso": 430.0,
+  "perguntas_mv": 430.0,
+  "perguntas_canais_mv": 430.0,
   "aberturas_uso": 5497.0,
   "aberturas_mv": 5497.0,
   "custo_genie_uso": 0.057865,
@@ -22,27 +22,27 @@
   {
    "check": "linhas da base FOCUS = linhas do billing",
    "ok": true,
-   "detalhe": "31794 = 31794"
+   "detalhe": "31826 = 31826"
   },
   {
    "check": "custo FOCUS = uso × preço de lista",
    "ok": true,
-   "detalhe": "1428.3973 = 1428.3973"
+   "detalhe": "1430.0606 = 1430.0606"
   },
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1428.3973"
+   "detalhe": "1430.0606"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS",
-   "ok": false,
-   "detalhe": "1428.9014"
+   "ok": true,
+   "detalhe": "1430.0607"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
-   "ok": false,
-   "detalhe": "1087.1264 = 1086.6223"
+   "ok": true,
+   "detalhe": "1088.1340 = 1088.1340"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -57,7 +57,7 @@
   {
    "check": "mv_finops_uso: perguntas = uso_genie_diario",
    "ok": true,
-   "detalhe": "393 = 393; pessoas + automação = 393"
+   "detalhe": "430 = 430; pessoas + automação = 430"
   },
   {
    "check": "mv_finops_uso: aberturas = uso_paineis_diario",

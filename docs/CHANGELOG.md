@@ -93,6 +93,8 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     1.887 aberturas, e o rascunho, 3.600.
   - **Duas checagens antigas:** na mesma rodada, deram US$ 0,50 de diferença no rateio SQL. Refeita por dia logo
     depois, a comparação deu 0: o billing chegou no meio dos 10 minutos da conferência.
+  - **Conferência refeita às 09:01:** passou inteira, 10 de 10. O rateio SQL deu US$ 1.088,13 dos dois lados, e o
+    custo por projeto, US$ 1.430,06. O `finops/conferencia.json` foi gerado de novo.
 - **Docs atualizadas:** `finops/README.md`
 
 ### Pergunta de avaliação da Genie sobre média móvel (N24)
