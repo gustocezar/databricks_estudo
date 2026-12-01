@@ -1,12 +1,12 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-11-29",
+  "plugin:databricks": "2026-12-01",
   "cli:databricks": "2026-11-29",
-  "repo:genie-ontology-readiness": "2026-11-29",
+  "repo:genie-ontology-readiness": "2026-12-01",
   "repo:regulatory_data_governance": "2026-11-29",
   "repo:technical-services-solutions": "2026-11-29",
   "repo:ai-dev-kit": "2026-11-29",
-  "repo:uc-semantics-patterns": "2026-11-29",
+  "repo:uc-semantics-patterns": "2026-12-01",
   "repo:power-bi-on-databricks-quickstarts": "2026-11-29",
   "repo:databricks-forge": "2026-11-29",
   "repo:databricks-aibi-design-first-accelerator": "2026-11-29",
@@ -16,7 +16,7 @@
   "repo:powerbi-analyzer": "2026-11-29",
   "repo:aibi-dashboard-wanderbricks": "2026-11-29",
   "repo:agentic-bdd-uc-functions": "2026-11-29",
-  "org:databricks-solutions": "2026-11-29",
+  "org:databricks-solutions": "2026-12-01",
   "pypi:databricks-labs-dqx": "2026-11-29",
   "pypi:dbldatagen": "2026-11-29",
   "pypi:databricks-sdk": "2026-11-29",
@@ -65,14 +65,14 @@
   "link:https://docs.databricks.com/aws/en/tables/constraints": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/udf/unity-catalog": "2026-11-29",
   "link:https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot": "2026-11-29",
-  "link:https://focus.finops.org/what-is-focus/": "2026-11-29",
+  "link:https://focus.finops.org/what-is-focus/": "2026-12-01",
   "link:https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec": "2026-11-29",
   "link:https://github.com/databricks-solutions/agentic-bdd-uc-functions": "2026-11-29",
   "link:https://github.com/databricks-solutions/cloud-infra-costs": "2026-11-29",
   "link:https://github.com/databricks-solutions/databricks-waf": "2026-11-29",
   "link:https://github.com/databricks-solutions/dbx-adoption-monitor": "2026-11-29",
   "link:https://github.com/databricks-solutions/genie-best-practices-agent": "2026-11-29",
-  "link:https://github.com/databricks-solutions/genie-ontology-readiness": "2026-11-29",
+  "link:https://github.com/databricks-solutions/genie-ontology-readiness": "2026-12-01",
   "link:https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts": "2026-11-29",
   "link:https://github.com/databricks-solutions/powerbi-analyzer": "2026-11-29",
   "link:https://github.com/databricks-solutions/technical-services-solutions/tree/main/genie/genie-agent-scanner": "2026-11-29",
@@ -95,12 +95,13 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "f17757a709f51d4b6e12aaf80ee3d0db7ca6799c",
-   "data": "2026-11-28T07:29:32Z",
-   "mensagem": "chore: self-heal manifest.json + bundle from source",
+   "marcador": "73ad0386e00f26085f44b8b9ff1d621a04a267bf",
+   "data": "2026-12-01T08:31:22Z",
+   "mensagem": "chore(release): v0.2.58",
    "instalado": {
     "versao": "0.2.28",
-    "sha": "c1964266c7aa6063d89036691d0594420ffa0129"
+    "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
+    "fonte": "claude-plugins-official"
    },
    "praticas": "todas as fases; mapa em docs/05_SKILLS_E_GANHOS.md"
   },
@@ -115,7 +116,7 @@
   "repo:genie-ontology-readiness": {
    "tipo": "acelerador",
    "nome": "genie-ontology-readiness",
-   "marcador": "2026-11-28T18:34:38Z",
+   "marcador": "2026-12-01T07:57:42Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P25",
@@ -151,7 +152,7 @@
   "repo:uc-semantics-patterns": {
    "tipo": "acelerador",
    "nome": "uc-semantics-patterns",
-   "marcador": "2026-11-06T09:12:55Z",
+   "marcador": "2026-11-30T10:35:36Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P19",
@@ -241,9 +242,11 @@
   "org:databricks-solutions": {
    "tipo": "org",
    "nome": "Repositórios novos na databricks-solutions",
-   "marcador": "e3b0c44298fc1c14",
-   "novos": [],
-   "total": 147
+   "marcador": "421d2599644c33d4",
+   "novos": [
+    "firefly-mini-auth"
+   ],
+   "total": 148
   },
   "pypi:databricks-labs-dqx": {
    "tipo": "biblioteca",
@@ -1275,28 +1278,9 @@
   "link:https://focus.finops.org/what-is-focus/": {
    "tipo": "pagina",
    "nome": "https://focus.finops.org/what-is-focus/",
-   "status": 200,
-   "titulos": [
-    "What is FOCUS?",
-    "The unifying language for technology value",
-    "What problem does FOCUS solve?",
-    "Who Uses FOCUS?",
-    "Billing data generators",
-    "Billing data consumers",
-    "Both use the language of FOCUS",
-    "Benefits for the FinOps Community",
-    "Benefits for Technology Providers and Vendors",
-    "Benefits for FinOps Tooling Vendors",
-    "Benefits for FinOps Practitioners and their organizations",
-    "Specification Releases",
-    "FOCUS 1.4 (latest)",
-    "FOCUS 1.3",
-    "FOCUS 1.2",
-    "FOCUS 1.1",
-    "Learn more about FOCUS"
-   ],
-   "url": "https://focus.finops.org/what-is-focus/",
-   "marcador": "200:3f28af025c725cc4"
+   "marcador": "erro:403",
+   "status": 403,
+   "url": "https://focus.finops.org/what-is-focus/"
   },
   "link:https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec": {
    "tipo": "pagina",
@@ -1594,6 +1578,7 @@
     "Upgrade to a new release",
     "Migrate from an older install",
     "Advanced: terminal or CI",
+    "Contributor previews (sanctioned isolated path)",
     "Run the assessment without the app (Genie Code skill)",
     "Permissions required",
     "Who needs what",
@@ -1610,11 +1595,10 @@
     "Packages",
     "Contributors",
     "Languages",
-    "Footer",
-    "Footer navigation"
+    "Footer"
    ],
    "url": "https://github.com/databricks-solutions/genie-ontology-readiness",
-   "marcador": "200:a193cc1a15078596"
+   "marcador": "200:aaa358e419c2a247"
   },
   "link:https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts": {
    "tipo": "pagina",

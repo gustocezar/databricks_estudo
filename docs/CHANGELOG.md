@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/12/2026
 
+### Exportação semanal dos históricos que o código não recria (N21)
+- **O que mudou:**
+  - Script novo, `governanca/exportar_historicos.py`, com uma lista fixa de 6 tabelas e das colunas de cada uma.
+  - A primeira exportação está em `historicos/2026-12-01/`: 6 CSVs (4.047 linhas) e o manifesto.
+  - O `backlog coletar` do loop passou a criar o item `HIST-<ano>-<semana>` quando a última pasta tem 7 dias ou mais.
+  - O AGENTS.md registra a pasta como gerada e como evidência.
+- **Por quê:** o inventário de 30/11 mostrou que esses históricos só existem no workspace, e o código não os recria.
+- **Onde:** `governanca/exportar_historicos.py`, `historicos/` (com README), `noturno/noturno.py` (coletor) e
+  `AGENTS.md`.
+- **Conferência:**
+  - **conferir:** 808 kB, abaixo de 1 MB; o número de linhas e as colunas batem com o manifesto, e nenhuma célula
+    parece e-mail ou CPF;
+  - **idempotência:** rodar de novo no mesmo dia gerou a mesma pasta;
+  - **coletor:** com a pasta de hoje, não cria item; sem pasta, cria o `HIST-2026-49`.
+  - **Duas paradas da trava antes de gravar, e o que foi ajustado:**
+    - um `rule_fingerprint` (hash) com 11 dígitos seguidos: o padrão de CPF agora ignora dígitos colados a letras;
+    - um `job_run_id` com 11 dígitos: os IDs de execução do Databricks ficam fora do teste.
+  - **Fora da exportação:**
+    - as linhas `check_metrics` do `dq_metrics`, JSON de até 20 kB por linha, pelo tamanho;
+    - as colunas de usuário e de amostra do dado.
+  - **Nomes de pessoa:** nenhum nome de pessoa nos nomes de execução e de view exportados.
+- **Docs atualizadas:** `historicos/README.md` · AGENTS.md (fonte × gerado) · backlog
+
 ### A noite de 01/12 se perdeu com a tampa fechada (L117)
 - **O que mudou:** a lição L117 e um limite novo no README do loop.
   - O Mac dormiu às 00:02 com a tampa fechada, e a tarefa agendada só disparou às 06:49.

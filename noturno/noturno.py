@@ -540,13 +540,26 @@ def coletar_ci_e_carga():
     return itens
 
 
+def coletar_historicos():
+    """Uma vez por semana, um item B para exportar os históricos que o código não recria (N21, L117)."""
+    pastas = sorted(p.name for p in (RAIZ / "historicos").glob("????-??-??") if (p / "manifesto.json").exists())
+    hoje = agora().date()
+    if pastas and (hoje - dt.date.fromisoformat(pastas[-1])).days < 7:
+        return []
+    ano, semana, _ = hoje.isocalendar()
+    return [novo_item(f"HIST-{ano}-{semana:02d}", "Exportar os históricos da semana", "historicos/", "B", 3,
+                      "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o "
+                      "tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
+                      "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema")]
+
+
 def cmd_backlog(acao, args):
     d = carregar_itens()
     por_id = {i["id"]: i for i in d["itens"]}
     if acao == "coletar":
         avisos, novos = [], 0
         coletores = [("changelog", coletar_changelog), ("fontes", coletar_fontes), ("ci_e_carga", coletar_ci_e_carga),
-                     ("conformidade", coletar_conformidade)]
+                     ("conformidade", coletar_conformidade), ("historicos", coletar_historicos)]
         vistos = set()
         for nome, fn in coletores:
             try:

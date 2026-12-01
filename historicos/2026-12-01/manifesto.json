@@ -1,0 +1,120 @@
+{
+ "gerado_por": "governanca/exportar_historicos.py",
+ "de": null,
+ "ate_exclusivo": "2026-12-01",
+ "regra": "dias completos de [de, ate_exclusivo) pela coluna de data; de = null na primeira exportação",
+ "tabelas": {
+  "pos_venda.conformidade.chaves_unicas": {
+   "arquivo": "chaves_unicas.csv",
+   "linhas": 589,
+   "coluna_data": "verificado_em",
+   "colunas": [
+    "verificado_em",
+    "tabela",
+    "colunas",
+    "origem_chave",
+    "linhas",
+    "distintas",
+    "repetidas",
+    "unica",
+    "erro"
+   ],
+   "filtro": null
+  },
+  "pos_venda.conformidade.historico": {
+   "arquivo": "historico.csv",
+   "linhas": 224,
+   "coluna_data": "registrado_em",
+   "colunas": [
+    "registrado_em",
+    "regra_id",
+    "dimensao",
+    "regra",
+    "aplicavel",
+    "conformes",
+    "falhas",
+    "pct_conforme",
+    "meta_pct",
+    "situacao"
+   ],
+   "filtro": null
+  },
+  "pos_venda.conformidade.sonda_views": {
+   "arquivo": "sonda_views.csv",
+   "linhas": 1788,
+   "coluna_data": "sondado_em",
+   "colunas": [
+    "sondado_em",
+    "catalogo",
+    "esquema",
+    "ativo",
+    "tipo",
+    "responde",
+    "erro"
+   ],
+   "filtro": null
+  },
+  "pos_venda.regras.triagem_regras": {
+   "arquivo": "triagem_regras.csv",
+   "linhas": 47,
+   "coluna_data": "registrado_em",
+   "colunas": [
+    "triagem_id",
+    "regra_id",
+    "versao",
+    "periodo_de",
+    "periodo_ate",
+    "classificacao",
+    "decisao",
+    "acao",
+    "dono",
+    "registrado_em"
+   ],
+   "filtro": null
+  },
+  "main.dqx_studio.dq_metrics": {
+   "arquivo": "dq_metrics.csv",
+   "linhas": 916,
+   "coluna_data": "run_time",
+   "colunas": [
+    "run_id",
+    "run_name",
+    "input_location",
+    "output_location",
+    "quarantine_location",
+    "checks_location",
+    "rule_set_fingerprint",
+    "metric_name",
+    "metric_value",
+    "run_time",
+    "error_column_name",
+    "warning_column_name",
+    "user_metadata"
+   ],
+   "filtro": "metric_name <> 'check_metrics'"
+  },
+  "main.dqx_studio.dq_validation_runs": {
+   "arquivo": "dq_validation_runs.csv",
+   "linhas": 483,
+   "coluna_data": "created_at",
+   "colunas": [
+    "run_id",
+    "source_table_fqn",
+    "view_fqn",
+    "sample_size",
+    "total_rows",
+    "valid_rows",
+    "invalid_rows",
+    "error_rows",
+    "warning_rows",
+    "status",
+    "updated_at",
+    "run_type",
+    "job_run_id",
+    "rule_set_fingerprint",
+    "created_at"
+   ],
+   "filtro": null
+  }
+ }
+}

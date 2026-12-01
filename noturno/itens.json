@@ -17,20 +17,6 @@
    ]
   },
   {
-   "id": "N21",
-   "titulo": "Exportar toda semana os históricos que o código não recria",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Aos domingos, grave em historicos/AAAA-MM-DD/ um CSV de cada: pos_venda.conformidade.chaves_unicas, conformidade.historico, conformidade.sonda_views, regras.triagem_regras, main.dqx_studio.dq_metrics e main.dqx_studio.dq_validation_runs (sem canceled_by e sem coluna de usuário). Nunca dq_quarantine_records, dq_profiling_results (summary_json pode trazer valores), tabelas internas do app nem coluna com tag dado_pessoal. Escreva um script idempotente (governanca/exportar_historicos.py) com a lista fixa de tabelas e colunas, e rode a varredura L70 antes do commit.",
-   "conferir": "CSVs da semana no repositório, menos de 1 MB, e a varredura L70 sem achado",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
    "id": "N23",
    "titulo": "Médias móveis da recuperação no painel financeiro e no Power BI",
    "origem": "achado durante a noite",
@@ -279,23 +265,6 @@
    "notas": []
   },
   {
-   "id": "CF-PLT01-fora",
-   "titulo": "Conformidade PLT01 (média): 1 pendência(s) fora do pos_venda: Job com as tags project e team",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): tags no job (no bundle: resources.jobs.<job>.tags).. Exemplo: dqx-studio-task-runner. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": [
-    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09).",
-    "2026-11-30: tags aplicadas pela API em 30/11 (C09); falta a system.lakeflow.jobs registrar a mudança."
-   ]
-  },
-  {
    "id": "CF-PLT03-fora",
    "titulo": "Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido",
    "origem": "pos_venda.conformidade.pendencias",
@@ -374,6 +343,20 @@
    ]
   },
   {
+   "id": "C17",
+   "titulo": "Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Decisão do dono: redeploy do app instalado, que o loop não faz. Antes, ler os PRs 155, 156 e 158 e comparar a nota de prontidão antes e depois. O app não ganha acesso a main e workspace.",
+   "conferir": "nota de prontidão antes e depois registrada no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-12-01",
+   "atualizado": "2026-12-01",
+   "notas": []
+  },
+  {
    "id": "C15",
    "titulo": "Decidir sobre a telemetria da Databricks CLI",
    "origem": "achado durante a noite",
@@ -400,23 +383,6 @@
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
    "notas": []
-  },
-  {
-   "id": "CF-PLT02-fora",
-   "titulo": "Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "C",
-   "prioridade": 5,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): description no job (no bundle: resources.jobs.<job>.description).. Exemplo: dqx-studio-task-runner. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": [
-    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09), junto com as tags.",
-    "2026-11-30: descrição aplicada pela API em 30/11 (C09); falta a system.lakeflow.jobs registrar a mudança."
-   ]
   },
   {
    "id": "CF-PLT05-fora",
@@ -934,6 +900,22 @@
    ]
   },
   {
+   "id": "N21",
+   "titulo": "Exportar toda semana os históricos que o código não recria",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Aos domingos, grave em historicos/AAAA-MM-DD/ um CSV de cada: pos_venda.conformidade.chaves_unicas, conformidade.historico, conformidade.sonda_views, regras.triagem_regras, main.dqx_studio.dq_metrics e main.dqx_studio.dq_validation_runs (sem canceled_by e sem coluna de usuário). Nunca dq_quarantine_records, dq_profiling_results (summary_json pode trazer valores), tabelas internas do app nem coluna com tag dado_pessoal. Escreva um script idempotente (governanca/exportar_historicos.py) com a lista fixa de tabelas e colunas, e rode a varredura L70 antes do commit.",
+   "conferir": "CSVs da semana no repositório, menos de 1 MB, e a varredura L70 sem achado",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: primeira exportação em historicos/2026-12-01/ (6 CSVs, 4.047 linhas, 808 kB), conferir ok; o coletor cria HIST-<ano>-<semana> toda semana"
+   ]
+  },
+  {
    "id": "CF-DOC04",
    "titulo": "Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres",
    "origem": "pos_venda.conformidade.pendencias",
@@ -1015,6 +997,24 @@
    ]
   },
   {
+   "id": "CF-PLT01-fora",
+   "titulo": "Conformidade PLT01 (média): 1 pendência(s) fora do pos_venda: Job com as tags project e team",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): tags no job (no bundle: resources.jobs.<job>.tags).. Exemplo: dqx-studio-task-runner. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09).",
+    "2026-11-30: tags aplicadas pela API em 30/11 (C09); falta a system.lakeflow.jobs registrar a mudança.",
+    "2026-12-01: sumiu de conformidade.pendencias"
+   ]
+  },
+  {
    "id": "C09",
    "titulo": "Tags de custo no job do DQX Studio (PLT01), gerido pelo app",
    "origem": "conformidade PLT01",
@@ -1029,6 +1029,24 @@
    "notas": [
     "2026-11-30: comando pronto (tags e descrição, repetindo as 3 tags do app) em noturno/rascunhos/C02_C09_PLT05_tags.md.",
     "2026-11-30: aplicado em 30/11 à tarde, com o sim do dono: project=pos_venda, team=squad-pos-venda e descrição no job dqx-studio-task-runner, mantendo as 3 tags do app. A PLT01 e a PLT02 sobem quando a system.lakeflow.jobs registrar a mudança (CF-PLT01-fora e CF-PLT02-fora fecham sozinhos na coleta)."
+   ]
+  },
+  {
+   "id": "CF-PLT02-fora",
+   "titulo": "Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): description no job (no bundle: resources.jobs.<job>.description).. Exemplo: dqx-studio-task-runner. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09), junto com as tags.",
+    "2026-11-30: descrição aplicada pela API em 30/11 (C09); falta a system.lakeflow.jobs registrar a mudança.",
+    "2026-12-01: sumiu de conformidade.pendencias"
    ]
   }
  ]

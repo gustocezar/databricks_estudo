@@ -1,0 +1,194 @@
+"""Exporta para o repositório os históricos que o código não recria (item N21 do loop noturno).
+
+As tabelas de histórico (sonda, conformidade, chaves, triagem e as métricas do DQX Studio) acumulam um dia por vez e não
+nascem de nenhum gerador: se o workspace se perder, elas se perdem junto. Este script grava, uma vez por semana, um CSV
+de cada uma em historicos/AAAA-MM-DD/, só com as colunas da lista fixa abaixo.
+
+Regras (do item N21 e do inventário de 30/11 em noturno/noites/2026-11-30.md):
+- só as 6 tabelas e as colunas listadas em TABELAS; nunca dq_quarantine_records (row_data tem CPF e e-mail),
+  dq_profiling_results (summary_json pode trazer valores), tabelas internas do app nem coluna com a tag dado_pessoal;
+- de dq_validation_runs saem as colunas de usuário (requesting_user, canceled_by) e as que podem trazer valores do dado
+  (sample_invalid_json, error_summary_json, error_message, checks_json);
+- incremental por dia completo: cada exportação leva os dias de [fim da anterior, hoje), pela coluna de data de cada
+  tabela. A primeira leva tudo antes de hoje. Rodar de novo no mesmo dia regrava a mesma pasta (idempotente);
+- antes de gravar, recusa coluna com tag dado_pessoal, texto com cara de e-mail ou CPF e pasta com 1 MB ou mais.
+
+Uso:
+  python3 governanca/exportar_historicos.py exportar      # grava historicos/<hoje>/ e o manifesto
+  python3 governanca/exportar_historicos.py conferir      # confere a última pasta (tamanho, padrões, manifesto)
+"""
+import csv
+import datetime
+import io
+import json
+import pathlib
+import re
+import sys
+
+AQUI = pathlib.Path(__file__).resolve().parent
+RAIZ = AQUI.parent
+sys.path.insert(0, str(AQUI))
+from sql_util import CotaEsgotada, executar  # noqa: E402
+
+PASTA = RAIZ / "historicos"
+LIMITE_BYTES = 1_000_000
+
+# tabela: (colunas exportadas, coluna de data que decide o dia[, filtro extra])
+TABELAS = {
+    "pos_venda.conformidade.chaves_unicas": (
+        ["verificado_em", "tabela", "colunas", "origem_chave", "linhas", "distintas", "repetidas", "unica", "erro"],
+        "verificado_em"),
+    "pos_venda.conformidade.historico": (
+        ["registrado_em", "regra_id", "dimensao", "regra", "aplicavel", "conformes", "falhas", "pct_conforme", "meta_pct",
+         "situacao"],
+        "registrado_em"),
+    "pos_venda.conformidade.sonda_views": (
+        ["sondado_em", "catalogo", "esquema", "ativo", "tipo", "responde", "erro"],
+        "sondado_em"),
+    "pos_venda.regras.triagem_regras": (
+        ["triagem_id", "regra_id", "versao", "periodo_de", "periodo_ate", "classificacao", "decisao", "acao", "dono",
+         "registrado_em"],
+        "registrado_em"),
+    "main.dqx_studio.dq_metrics": (
+        ["run_id", "run_name", "input_location", "output_location", "quarantine_location", "checks_location",
+         "rule_set_fingerprint", "metric_name", "metric_value", "run_time", "error_column_name", "warning_column_name",
+         "user_metadata"],
+        "run_time",
+        # check_metrics é um JSON por regra de até 20 kB por linha: fica fora pelo tamanho; os totais da execução ficam
+        "metric_name <> 'check_metrics'"),
+    "main.dqx_studio.dq_validation_runs": (
+        ["run_id", "source_table_fqn", "view_fqn", "sample_size", "total_rows", "valid_rows", "invalid_rows", "error_rows",
+         "warning_rows", "status", "updated_at", "run_type", "job_run_id", "rule_set_fingerprint", "created_at"],
+        "created_at"),
+}
+PROIBIDAS = {"main.dqx_studio.dq_quarantine_records", "main.dqx_studio.dq_profiling_results"}
+COLUNAS_PROIBIDAS = {"requesting_user", "canceled_by", "sample_invalid_json", "error_summary_json", "error_message",
+                     "checks_json", "row_data", "summary_json"}
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}")
+# 11 dígitos soltos ou CPF formatado; dígitos colados a letras (hash, fingerprint) não contam
+CPF = re.compile(r"(?<![0-9A-Za-z])(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?![0-9A-Za-z])")
+
+
+# IDs numéricos do Databricks (execução de job) podem ter 11 dígitos e não são CPF: ficam fora do teste de padrão
+SEM_PADRAO = {"job_run_id"}
+
+
+def suspeitas(cols, linhas):
+    """Colunas com célula que parece e-mail ou CPF (o teste é por célula, fora as colunas de SEM_PADRAO)."""
+    return sorted({c for r in linhas for c, v in zip(cols, r) if c not in SEM_PADRAO and v and (EMAIL.search(v) or CPF.search(v))})
+
+
+def sql(s):
+    estado, erro, linhas = executar(s)
+    if estado != "SUCCEEDED":
+        raise RuntimeError(f"{s[:100]}... -> {estado}: {erro[:300]}")
+    return linhas
+
+
+def pastas():
+    return sorted(p for p in PASTA.glob("????-??-??") if p.is_dir() and (p / "manifesto.json").exists())
+
+
+def validar_lista():
+    assert not PROIBIDAS & set(TABELAS), "tabela proibida na lista"
+    for t, (cols, data, *_) in TABELAS.items():
+        assert data in cols, f"{t}: a coluna de data {data} tem de ser exportada"
+        assert not COLUNAS_PROIBIDAS & set(cols), f"{t}: coluna proibida {COLUNAS_PROIBIDAS & set(cols)}"
+
+
+def checar_tags():
+    """Recusa exportar coluna marcada como dado pessoal (a marcação segue o dado, L55)."""
+    for t, (cols, *_) in TABELAS.items():
+        cat, sch, nome = t.split(".")
+        marcadas = sql(f"""SELECT column_name FROM {cat}.information_schema.column_tags
+WHERE schema_name = '{sch}' AND table_name = '{nome}' AND tag_name = 'dado_pessoal'""")
+        ruins = {r["column_name"] for r in marcadas} & set(cols)
+        if ruins:
+            sys.exit(f"{t}: colunas com a tag dado_pessoal na lista: {sorted(ruins)}")
+
+
+def expressao(col, tipos):
+    tipo = tipos.get(col, "")
+    if tipo.startswith(("ARRAY", "MAP", "STRUCT")):
+        return f"to_json(`{col}`) AS `{col}`"
+    return f"CAST(`{col}` AS STRING) AS `{col}`"
+
+
+def cmd_exportar(hoje=None):
+    validar_lista()
+    checar_tags()
+    hoje = hoje or datetime.date.today()
+    anteriores = [p for p in pastas() if p.name < hoje.isoformat()]
+    de = json.loads((anteriores[-1] / "manifesto.json").read_text())["ate_exclusivo"] if anteriores else None
+    destino = PASTA / hoje.isoformat()
+    destino.mkdir(parents=True, exist_ok=True)
+    manifesto = {"gerado_por": "governanca/exportar_historicos.py", "de": de, "ate_exclusivo": hoje.isoformat(),
+                 "regra": "dias completos de [de, ate_exclusivo) pela coluna de data; de = null na primeira exportação",
+                 "tabelas": {}}
+    total = 0
+    for t, (cols, data, *extra) in TABELAS.items():
+        cat, sch, nome = t.split(".")
+        tipos = {r["column_name"]: r["data_type"] for r in sql(
+            f"SELECT column_name, data_type FROM {cat}.information_schema.columns WHERE table_schema = '{sch}' AND table_name = '{nome}'")}
+        faltam = [c for c in cols if c not in tipos]
+        if faltam:
+            sys.exit(f"{t}: colunas sumiram da tabela: {faltam}")
+        filtro = f"to_date(`{data}`) < DATE'{hoje.isoformat()}'" + (f" AND to_date(`{data}`) >= DATE'{de}'" if de else "") + "".join(f" AND {e}" for e in extra)
+        linhas = sql(f"SELECT {', '.join(expressao(c, tipos) for c in cols)} FROM {t} WHERE {filtro} ORDER BY `{data}`, 1")
+        valores = [[r.get(c) if r.get(c) is not None else "" for c in cols] for r in linhas]
+        ruins = suspeitas(cols, valores)
+        if ruins:
+            sys.exit(f"{t}: texto com cara de e-mail ou CPF nas colunas {ruins}; nada foi gravado desta tabela")
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(cols)
+        w.writerows(valores)
+        texto = buf.getvalue()
+        arquivo = destino / f"{nome}.csv"
+        arquivo.write_text(texto, encoding="utf-8")
+        total += len(texto.encode("utf-8"))
+        manifesto["tabelas"][t] = {"arquivo": arquivo.name, "linhas": len(linhas), "coluna_data": data, "colunas": cols,
+                                   "filtro": " AND ".join(extra) or None}
+        print(f"{len(linhas):6} linhas  {nome}")
+    (destino / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{destino.relative_to(RAIZ)}: {total / 1000:.1f} kB")
+    return cmd_conferir()
+
+
+def cmd_conferir():
+    ps = pastas()
+    if not ps:
+        sys.exit("nenhuma exportação em historicos/")
+    p = ps[-1]
+    m = json.loads((p / "manifesto.json").read_text())
+    erros = []
+    tamanho = sum(f.stat().st_size for f in p.iterdir())
+    if tamanho >= LIMITE_BYTES:
+        erros.append(f"{p.name}: {tamanho} bytes, acima de {LIMITE_BYTES}")
+    if set(m["tabelas"]) != set(TABELAS):
+        erros.append("o manifesto não tem as 6 tabelas da lista")
+    for t, info in m["tabelas"].items():
+        f = p / info["arquivo"]
+        cab, *linhas = list(csv.reader(io.StringIO(f.read_text(encoding="utf-8"))))
+        if len(linhas) != info["linhas"]:
+            erros.append(f"{f.name}: {len(linhas)} linhas no CSV, {info['linhas']} no manifesto")
+        if cab != info["colunas"]:
+            erros.append(f"{f.name}: colunas diferentes das do manifesto")
+        if suspeitas(cab, linhas):
+            erros.append(f"{f.name}: texto com cara de e-mail ou CPF em {suspeitas(cab, linhas)}")
+    for e in erros:
+        print("ERRO ", e)
+    print(f"conferência de {p.name}: {tamanho / 1000:.1f} kB,", "ok" if not erros else f"{len(erros)} problema(s)")
+    return 1 if erros else 0
+
+
+if __name__ == "__main__":
+    acao = sys.argv[1] if len(sys.argv) > 1 else ""
+    try:
+        if acao == "exportar":
+            sys.exit(cmd_exportar())
+        if acao == "conferir":
+            sys.exit(cmd_conferir())
+        sys.exit(__doc__)
+    except CotaEsgotada as e:
+        sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")

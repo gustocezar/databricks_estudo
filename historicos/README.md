@@ -1,0 +1,52 @@
+# Históricos que o código não recria
+
+> Desde 01/12/2026 (item N21 do [loop noturno](../noturno/README.md)). Gerado por
+> [`governanca/exportar_historicos.py`](../governanca/exportar_historicos.py). Não edite os CSVs: eles são evidência,
+> como os logs.
+
+## Para que serve
+
+Quase tudo no workspace nasce de um gerador do repositório: gold, ontologia, catálogo de regras, chaves declaradas. Seis
+tabelas, não. Elas acumulam um registro por dia ou por execução, e nenhum código as recria. Se o workspace se perder,
+o histórico se perde junto. Uma vez por semana, o script grava aqui um CSV de cada uma.
+
+| Tabela | O que guarda | Coluna de data |
+|---|---|---|
+| `pos_venda.conformidade.chaves_unicas` | o teste diário das chaves (P42) | `verificado_em` |
+| `pos_venda.conformidade.historico` | a situação de cada regra de conformidade, por dia | `registrado_em` |
+| `pos_venda.conformidade.sonda_views` | a sonda diária das views (USO03) | `sondado_em` |
+| `pos_venda.regras.triagem_regras` | as triagens do negócio (P41) | `registrado_em` |
+| `main.dqx_studio.dq_metrics` | os totais de cada execução do DQX Studio | `run_time` |
+| `main.dqx_studio.dq_validation_runs` | as execuções de validação do DQX Studio | `created_at` |
+
+## O que fica de fora
+
+- **Nunca exporta:**
+  - `dq_quarantine_records`, porque a `row_data` guarda a linha inteira, com CPF e e-mail;
+  - `dq_profiling_results`, porque o `summary_json` pode trazer valores;
+  - tabelas internas do app;
+  - coluna com a tag `dado_pessoal`. O script recusa a exportação se uma coluna da lista tiver a tag.
+- **Colunas que saem:**
+  - de `dq_validation_runs`, as de usuário (`requesting_user`, `canceled_by`) e as que podem trazer valores do dado
+    (`sample_invalid_json`, `error_summary_json`, `error_message`, `checks_json`);
+  - de `dq_metrics`, as linhas `check_metrics`, que são um JSON por regra de até 20 kB e ficam fora pelo tamanho.
+- **Trava:** antes de gravar, cada célula passa por um teste de e-mail e de CPF. Os IDs de execução do Databricks
+  ficam fora desse teste, porque podem ter 11 dígitos.
+
+## Como funciona
+
+- **Uma pasta por exportação:** `AAAA-MM-DD/`, com os 6 CSVs e o `manifesto.json` (período, linhas, colunas e filtro).
+- **Incremental por dia completo:** cada pasta leva os dias de `[de, ate_exclusivo)` do manifesto. A primeira
+  (01/12/2026) leva tudo antes daquele dia, e as seguintes começam onde a anterior terminou. Rodar de novo no mesmo dia
+  regrava a mesma pasta.
+- **Limite:** menos de 1 MB por pasta. A primeira, com todo o histórico, tem 808 kB.
+- **Toda semana:** o `backlog coletar` do loop cria o item `HIST-<ano>-<semana>` quando a última pasta tem 7 dias ou
+  mais.
+
+```bash
+python3 governanca/exportar_historicos.py exportar
+python3 governanca/exportar_historicos.py conferir
+```
+
+Para restaurar uma tabela, junte os CSVs de todas as pastas, em ordem. As colunas estão no manifesto, e os tipos
+complexos (`ARRAY`, `MAP`) vêm em JSON.
