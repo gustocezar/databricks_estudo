@@ -9,11 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (27)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| CL-5ff68ec9 | A | 3 | bloqueado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | docs/CHANGELOG.md |
 | N13 | B | 4 | aguardando_dono | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
@@ -42,7 +41,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (40)
+## Fechados (41)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -51,6 +50,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
+| CL-5ff68ec9 | descartado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | 2026-12-01: 01/12: duplica o D03 (ver os slides renderizados), que segue aberto esperando o dono; fica só o D03. |
 | CL-7f6c17a9 | feito | CHANGELOG de 28/11/2026: o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas, | 2026-11-29: resolvido: a P41, a P42 e a P43 entraram no documento do framework na revisão 73 (CHANGELOG de 28/11) |
 | CL-845245b2 | descartado | CHANGELOG de 28/11/2026: o `conferir` da FinOps, que regravaria `conferencia.json` (resultado de 23/11). A visão mudou só | 2026-11-29: duplicado do N04 (conferir a FinOps) |
 | CL-9bb27e55 | descartado | CHANGELOG de 28/11/2026: o deck renderizado. O navegador embutido não está logado no claude.ai e não abre arquivo local. A | 2026-11-29: duplicado do D03 (ver os decks renderizados) |

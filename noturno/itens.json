@@ -1,22 +1,6 @@
 {
  "itens": [
   {
-   "id": "CL-5ff68ec9",
-   "titulo": "CHANGELOG de 29/11/2026: os slides renderizados (D03).",
-   "origem": "docs/CHANGELOG.md",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "bloqueado",
-   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
-   "conferir": "a lacuna resolvida ou explicada",
-   "tentativas": 1,
-   "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": [
-    "2026-11-30: duplica o D03: os decks são artefatos do claude.ai e só se veem renderizados na sessão com o dono; segue pelo D03 (aguardando gatilho)"
-   ]
-  },
-  {
    "id": "N13",
    "titulo": "Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7)",
    "origem": "achado durante a noite",
@@ -117,8 +101,10 @@
    "conferir": "a decisão registrada; se sim, a tag na coluna row_data",
    "tentativas": 0,
    "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: SQL pronto (dado_pessoal = identificacao na row_data e contem_dado_pessoal na tabela) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
+   ]
   },
   {
    "id": "CF-DOC01-fora",
@@ -179,8 +165,10 @@
    "conferir": "a decisão registrada",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: desde 18/11 só a sonda da conformidade lê os legados; proposta de marcar como depreciados (opção A) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
+   ]
   },
   {
    "id": "C08",
@@ -209,8 +197,10 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: a decisão está no C04; rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
+   ]
   },
   {
    "id": "CF-PLT03-fora",
@@ -271,8 +261,10 @@
    "conferir": "a decisão registrada; se sim, as regras novas no questionário (P41)",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: duplicata em 0,62% dos eventos (regra de aviso evento_repetido proposta); a tempestividade por linha nunca reprovaria (baixa no mesmo dia); rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
+   ]
   },
   {
    "id": "C14",
@@ -302,7 +294,9 @@
    "tentativas": 0,
    "criado": "2026-12-01",
    "atualizado": "2026-12-01",
-   "notas": []
+   "notas": [
+    "2026-12-01: rascunho em noturno/rascunhos/C17_C18_app_e_linhagem.md: esperar a release com os PRs 155, 156 e 158; o pilar de métricas deve cair (7 metric views para 20 tabelas gold, cobertura de 35%)."
+   ]
   },
   {
    "id": "C18",
@@ -316,7 +310,9 @@
    "tentativas": 0,
    "criado": "2026-12-01",
    "atualizado": "2026-12-01",
-   "notas": []
+   "notas": [
+    "2026-12-01: o metastore é da Databricks (System user) e ninguém no workspace concede CREATE_EXTERNAL_METADATA; proposta de descartar o N13 no Free Edition em noturno/rascunhos/C17_C18_app_e_linhagem.md."
+   ]
   },
   {
    "id": "C15",
@@ -329,8 +325,10 @@
    "conferir": "a decisão registrada",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: como desligar e o efeito de cada escolha em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
+   ]
   },
   {
    "id": "CF-EST04-dono",
@@ -357,10 +355,11 @@
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
+   "atualizado": "2026-12-01",
    "notas": [
     "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (project=compartilhado, team=plataforma); não muda a atribuição da FinOps. Espera a confirmação do dono.",
-    "2026-11-30: o Free Edition recusa editar warehouse ('not available to free users'), e nada mudou (L116). A PLT05 só passa num workspace pago; decidir se a regra conta como 'não se aplica' no Free Edition."
+    "2026-11-30: o Free Edition recusa editar warehouse ('not available to free users'), e nada mudou (L116). A PLT05 só passa num workspace pago; decidir se a regra conta como 'não se aplica' no Free Edition.",
+    "2026-12-01: proposta de tirar a PLT05 no Free Edition (opção A) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
    ]
   },
   {
@@ -506,6 +505,23 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04"
+   ]
+  },
+  {
+   "id": "CL-5ff68ec9",
+   "titulo": "CHANGELOG de 29/11/2026: os slides renderizados (D03).",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "Confira se ainda vale; se vale, resolva ou explique no relatório por que não dá (vira bloqueado ou C).",
+   "conferir": "a lacuna resolvida ou explicada",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-11-30: duplica o D03: os decks são artefatos do claude.ai e só se veem renderizados na sessão com o dono; segue pelo D03 (aguardando gatilho)",
+    "2026-12-01: 01/12: duplica o D03 (ver os slides renderizados), que segue aberto esperando o dono; fica só o D03."
    ]
   },
   {

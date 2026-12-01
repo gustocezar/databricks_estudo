@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/12/2026
 
+### Versão pronta das decisões que faltavam (C04, C13, C15, C16, C17, C18 e PLT05)
+- **O que mudou:** 2 rascunhos novos em `noturno/rascunhos/`, sem nada aplicado.
+  - **C17 e C18:**
+    - o efeito provável de cada PR novo do app de prontidão na nota. O pilar de métricas deve cair, porque são 7
+      metric views para 20 tabelas gold;
+    - a proposta de descartar a linhagem externa no Free Edition. O metastore é da Databricks (`System user`), e
+      ninguém no workspace concede `CREATE_EXTERNAL_METADATA`.
+  - **C04, C13, C15, C16 e PLT05:**
+    - legados: depreciar em vez de apagar;
+    - uma regra de aviso de unicidade, e nenhuma de tempestividade por linha;
+    - a escolha da telemetria;
+    - o SQL da tag da quarentena;
+    - tirar a PLT05 no Free Edition.
+  - **Backlog:**
+    - o CL-5ff68ec9 foi descartado, porque duplica o D03;
+    - 8 itens ganharam a nota de onde está a versão pronta.
+- **Por quê:** o dono pediu para continuar com as pendências. Não sobrou item que o loop possa fazer sozinho; o que
+  falta é decisão do dono ou gatilho.
+- **Onde:** `noturno/rascunhos/` (com o README), `noturno/itens.json` e `noturno/BACKLOG.md`.
+- **Conferência (o que embasa os rascunhos, tudo só com leitura):**
+  - **legados:** desde 18/11, a única leitura dos 6 schemas é a da sonda da conformidade (`system.access.table_lineage`);
+  - **bronze:** 10.681 de 1.718.895 eventos (0,62%) repetem a chave, e as 388.083 baixas foram registradas no mesmo
+    dia;
+  - **quarentena:** a tabela não tem tag de coluna;
+  - **metastore:** o dono é `System user`, e o grupo de admins não tem o privilégio;
+  - **app de prontidão:** v1.5.1 é a última release; os PRs #155 a #158 estão só no `main`.
+- **Docs atualizadas:** README dos rascunhos · backlog
+
 ### Curva ABC de corretores como função governada (N22)
 - **O que mudou:**
   - Nova função de tabela, `pos_venda.ontologia.curva_abc_corretores(data_foto, regional, produto)`, com os 3
