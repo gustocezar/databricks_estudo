@@ -387,6 +387,8 @@ Os outros documentos complementam este:
     - "Valor recuperado nos 7 dias anteriores" e o mesmo para 30 dias, com
       `window: order Data da baixa, range: trailing N day`;
     - "Média diária dos 7 dias anteriores" e a de 30 dias, que dividem o valor da janela por 7 ou por 30.
+  - **Curva ABC de corretores (01/12):** a classe muda com a seleção (foto, regional, produto), então é a função governada
+    `pos_venda.ontologia.curva_abc_corretores`, não uma medida. Ela está registrada nos 2 espaços Genie (L118).
 - **Por quê:** é o jeito nativo de fazer MoM, MTD, YTD e média móvel sem SQL manual em cada consulta.
 - **Reaplique quando:** o negócio pede comparação de períodos, tendência sem o ruído do dia a dia, ou a medida é
   semiaditiva.
@@ -542,7 +544,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 117 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 118 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 

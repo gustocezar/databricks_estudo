@@ -66,6 +66,9 @@ INSTR = {
 # Regras de cálculo do pós-venda (pos_venda/regras): a Genie usa a função para simular valores em vez de refazer a conta.
 # cpf_valido fica de fora: os espaços não têm dado pessoal.
 FUNCOES = [f"pos_venda.regras.{f}" for f in ("faixa_atraso", "valor_multa", "valor_juros", "valor_total_pendente")]
+# curva ABC de corretores (N22): função de tabela da ontologia, porque a classe depende da seleção. Data como texto: a Genie
+# recusa parâmetro DATE em função certificada e o espaço inteiro para de responder (L118)
+FUNCOES = FUNCOES + ["pos_venda.ontologia.curva_abc_corretores"]
 
 # ------------------------------------------------------------------------------------------------ SQL de exemplo (formas de consulta)
 EXEMPLOS = {

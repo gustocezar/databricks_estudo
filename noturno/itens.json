@@ -17,32 +17,20 @@
    ]
   },
   {
-   "id": "N12",
-   "titulo": "Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "em_andamento",
-   "como": "No gerador da FinOps, sobre uso_genie_diario e uso_paineis_diario, no padrão do dbx-adoption-monitor (só as metric views de painéis e Genie).",
-   "conferir": "a metric view responde e os totais batem com as visões uso_*",
-   "tentativas": 1,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-01",
-   "notas": []
-  },
-  {
    "id": "N13",
    "titulo": "Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7)",
    "origem": "achado durante a noite",
    "classe": "B",
    "prioridade": 4,
-   "estado": "aberto",
+   "estado": "aguardando_dono",
    "como": "Confira antes o privilégio CREATE EXTERNAL METADATA pelo detector de cenário; sem ele, vira item C. Com ele, registre os objetos externos por script idempotente.",
    "conferir": "a linhagem no Catalog Explorer vai da origem até os relatórios",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: 01/12: sem CREATE_EXTERNAL_METADATA no metastore (databricks grants get-effective metastore); a lista de metadados externos está vazia. Virou o C18."
+   ]
   },
   {
    "id": "N19",
@@ -59,20 +47,6 @@
    "notas": [
     "2026-12-01: 01/12: p95 da carga em 16,91 min (2º dia acima de 16,5; sugestão 34 min). O item pede uma semana acima: gatilho em 07/12. Reabrir então se o p95 seguir acima de 16,5 min."
    ]
-  },
-  {
-   "id": "N22",
-   "titulo": "Curva ABC de corretores pelo saldo em aberto da última foto",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Pela skill metric-views: a classificação depende da seleção do usuário, então é função governada (ou uma view de definição fixa para a última foto). Classes A, B e C por participação acumulada no saldo (80%, 15%, 5%). Exponha à Genie como função ou como fonte nova; documente na ontologia.",
-   "conferir": "a soma das classes = saldo da última foto; quantos corretores fazem 80% do saldo, no relatório",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
   },
   {
    "id": "C01",
@@ -325,6 +299,20 @@
    "estado": "aberto",
    "como": "Decisão do dono: redeploy do app instalado, que o loop não faz. Antes, ler os PRs 155, 156 e 158 e comparar a nota de prontidão antes e depois. O app não ganha acesso a main e workspace.",
    "conferir": "nota de prontidão antes e depois registrada no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-12-01",
+   "atualizado": "2026-12-01",
+   "notas": []
+  },
+  {
+   "id": "C18",
+   "titulo": "Privilégio CREATE EXTERNAL METADATA no metastore, para registrar a linhagem externa (N13)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Em 01/12, as permissões efetivas do metastore não têm CREATE_EXTERNAL_METADATA para o usuário nem para o grupo de admins do workspace. Quem administra o metastore concede (no Free Edition, pode não haver como). Concedido, o N13 volta a aberto: registrar o sistema de cobrança e os 2 relatórios Power BI por script idempotente.",
+   "conferir": "N13 reaberto ou descartado com o motivo",
    "tentativas": 0,
    "criado": "2026-12-01",
    "atualizado": "2026-12-01",
@@ -935,6 +923,38 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT ON COLUMN; 0 colunas abaixo de 15 caracteres na information_schema; a sonda das 06:45 confirma"
+   ]
+  },
+  {
+   "id": "N12",
+   "titulo": "Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "No gerador da FinOps, sobre uso_genie_diario e uso_paineis_diario, no padrão do dbx-adoption-monitor (só as metric views de painéis e Genie).",
+   "conferir": "a metric view responde e os totais batem com as visões uso_*",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: mv_finops_uso aplicada; perguntas 393 = 393 (pessoas + automação), aberturas 5.497 = 5.497, custo da Genie igual às visões uso_*"
+   ]
+  },
+  {
+   "id": "N22",
+   "titulo": "Curva ABC de corretores pelo saldo em aberto da última foto",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Pela skill metric-views: a classificação depende da seleção do usuário, então é função governada (ou uma view de definição fixa para a última foto). Classes A, B e C por participação acumulada no saldo (80%, 15%, 5%). Exponha à Genie como função ou como fonte nova; documente na ontologia.",
+   "conferir": "a soma das classes = saldo da última foto; quantos corretores fazem 80% do saldo, no relatório",
+   "tentativas": 0,
+   "criado": "2026-11-30",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada na Genie depois do incidente L118"
    ]
   },
   {

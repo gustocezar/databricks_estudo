@@ -418,12 +418,17 @@ Coberturas adicionais: IPTA, IFPD, doenças graves, DIT e assistência funeral. 
 
 ## Pode
 - Ranking de inadimplência por corretor, canal ou regional; acompanhar carteira por ponto de venda.
+- Curva ABC dos corretores pelo saldo em aberto de uma foto: `{CAT}.ontologia.curva_abc_corretores(data_foto, regional,
+  produto)`, com todos os parâmetros opcionais e a data como texto `AAAA-MM-DD` (sem data = foto mais recente). Classe A até 80% do saldo acumulado, B até
+  95%, C o resto; as vendas sem corretor ficam fora. É função, não medida, porque a classe muda com a seleção.
 
 ## Não pode
 - Expor o documento do corretor (CPF/CNPJ) em relatórios: é dado classificado.
 
 ## Como validar
 - "Qual canal de venda tem mais pendências em aberto em 24/12/2026?" → fato do dia por `dim_ponto_venda.canal_venda`.
+- "Quantos corretores fazem 80% do saldo em aberto hoje?" → `SELECT count(*) FROM {CAT}.ontologia.curva_abc_corretores()
+  WHERE classe = 'A'` (1.525 de 2.525 corretores na foto de 09/01/2027).
 """},
     {"sub": "carteira", "titulo": "Forma de pagamento e periodicidade",
      "sinonimos": ["forma de pagamento", "meio de pagamento", "periodicidade", "frequência de pagamento"],

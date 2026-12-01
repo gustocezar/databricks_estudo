@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/12/2026
 
+### Curva ABC de corretores como função governada (N22)
+- **O que mudou:**
+  - Nova função de tabela, `pos_venda.ontologia.curva_abc_corretores(data_foto, regional, produto)`, com os 3
+    parâmetros opcionais.
+  - **Classes:** pela participação acumulada no saldo em aberto da foto, A até 80%, B até 95% e C o resto. As vendas
+    sem corretor (`NAO_INFORMADO`) ficam fora.
+  - **Data:** usa a última foto até o dia pedido. Sem data, vale a foto mais recente.
+  - Está registrada nos 2 espaços Genie, e a Page "Canal de venda, corretor e ponto de venda" explica como usar.
+- **Por quê:** item N22. A classe depende da seleção (foto, regional, produto), então é função e não medida, como
+  manda a skill metric-views.
+- **Onde:**
+  - `governanca/gerar_ontologia_sql.py` (`FUNCAO_ABC`), com `ontologia.sql` e `ontologia_sql.json` gerados de novo;
+  - `governanca/ontologia.py` (a Page) e `governanca/genie.py` (`FUNCOES`);
+  - no workspace: a função, a Page publicada e os 2 espaços.
+- **Conferência:**
+  - **Soma:** na foto de 09/01/2027, as classes somam R$ 25.869.469,66, o saldo dos corretores. Com os
+    R$ 7.344.250,02 sem corretor, dá R$ 33.213.719,68, o saldo em aberto da `mv_carteira_em_aberto` na foto mais
+    recente.
+  - **80% do saldo:** 1.525 dos 2.525 corretores (classe A), contra 648 na B e 352 na C. A distribuição é plana,
+    porque os dados são sintéticos.
+  - **Genie:**
+    - "Quantos corretores fazem 80% do saldo em aberto hoje?" chama a função com a foto mais recente;
+    - o saldo de hoje responde nos 2 espaços.
+- **Incidente (L118):** na primeira versão, com o parâmetro `DATE`, a Genie recusou a função, e os 2 espaços pararam
+  de responder por alguns minutos. A função saiu na hora, os espaços voltaram e foram testados. Depois ela voltou com
+  a data como texto e tratando `'NULL'`.
+- **Docs atualizadas:** lições (L118) · framework (P19, P29: 118 lições) · Page do corretor
+
 ### Metric view do uso da Genie e dos painéis (N12)
 - **O que mudou:** nova metric view, `pos_venda.finops.mv_finops_uso`, sobre as visões `uso_genie_diario` e
   `uso_paineis_diario`, no padrão do dbx-adoption-monitor.

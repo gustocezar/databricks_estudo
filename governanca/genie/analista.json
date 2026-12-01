@@ -315,6 +315,10 @@
     "identifier": "pos_venda.regras.faixa_atraso"
    },
    {
+    "id": "3caa4a9b40b355ddb02932256cd5a3ba",
+    "identifier": "pos_venda.ontologia.curva_abc_corretores"
+   },
+   {
     "id": "86d88d36ea715cc8b6d5a5f81c446063",
     "identifier": "pos_venda.regras.valor_multa"
    },

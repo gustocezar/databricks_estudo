@@ -672,6 +672,57 @@ measures:
     synonyms: [vazamento, forma inválida]
 """))
 
+# Curva ABC de corretores (N22). A classe depende da seleção (foto, regional, produto), então é função governada e não
+# medida de metric view (skill metric-views: medida que depende da seleção vira função). Classes pela participação
+# acumulada no saldo, do maior para o menor: A até 80%, B até 95%, C o resto; o corretor que cruza o limite fica na
+# classe de baixo do limite (a soma antes dele decide). Vendas sem corretor (NAO_INFORMADO) ficam fora do ranking.
+# A data vai como texto AAAA-MM-DD: a Genie não aceita parâmetro DATE em função certificada, e uma função assim derruba o
+# espaço inteiro (L118).
+FUNCAO_ABC = f"""CREATE OR REPLACE FUNCTION {S}.curva_abc_corretores(
+  data_foto STRING DEFAULT NULL COMMENT 'Dia no formato AAAA-MM-DD; usa a última foto até esse dia. Para hoje ou a posição atual, deixe vazio: vale a foto mais recente da carga, não a data do relógio.',
+  regional STRING DEFAULT NULL COMMENT 'Regional do corretor; NULL ou vazio = todas.',
+  produto STRING DEFAULT NULL COMMENT 'Nome do produto (como em mv_carteira_em_aberto); NULL ou vazio = todos.')
+RETURNS TABLE (
+  posicao INT COMMENT 'Posição do corretor no ranking do saldo em aberto (1 = maior).',
+  corretor_sk BIGINT COMMENT 'Chave do corretor (entidade Corretor da ontologia).',
+  corretor_registro_susep STRING COMMENT 'Registro SUSEP do corretor.',
+  corretor_regional STRING COMMENT 'Regional do corretor.',
+  saldo_em_aberto DECIMAL(38, 2) COMMENT 'Saldo em aberto do corretor na foto (parcela + multa + juros).',
+  participacao DOUBLE COMMENT 'Participação do corretor no saldo da seleção.',
+  participacao_acumulada DOUBLE COMMENT 'Participação acumulada até este corretor, do maior para o menor.',
+  classe STRING COMMENT 'A (até 80% do saldo), B (até 95%) ou C (o resto).')
+COMMENT 'Curva ABC dos corretores pelo saldo em aberto de uma foto da carteira, com filtro opcional de regional e produto. Saldo é semiaditivo: a função usa uma foto só. Vendas sem corretor (NAO_INFORMADO) ficam fora.'
+RETURN
+  WITH p AS (
+    -- a Genie manda o texto 'NULL' nos opcionais: vazio e 'NULL' valem como sem filtro
+    SELECT CASE WHEN upper(trim(curva_abc_corretores.data_foto)) NOT IN ('', 'NULL') THEN to_date(curva_abc_corretores.data_foto) END AS dia,
+           CASE WHEN upper(trim(curva_abc_corretores.regional)) NOT IN ('', 'NULL') THEN curva_abc_corretores.regional END AS regional,
+           CASE WHEN upper(trim(curva_abc_corretores.produto)) NOT IN ('', 'NULL') THEN curva_abc_corretores.produto END AS produto),
+  foto AS (
+    -- a última foto até o dia pedido ("hoje" depois da última carga = a foto mais recente)
+    SELECT max(f.data_referencia_sk) AS sk FROM {C}.gold.fact_pagamento_pendente_snapshot f, p
+    WHERE f.data_referencia_sk <= coalesce(CAST(date_format(p.dia, 'yyyyMMdd') AS INT), 99991231)),
+  s AS (
+    SELECT f.corretor_sk, c.corretor_registro_susep, c.corretor_regional, CAST(sum(f.valor_total_pendente) AS DECIMAL(38, 2)) AS saldo
+    FROM {C}.gold.fact_pagamento_pendente_snapshot f
+    JOIN foto ON f.data_referencia_sk = foto.sk
+    JOIN {C}.gold.dim_corretor c ON c.corretor_sk = f.corretor_sk
+    LEFT JOIN {C}.gold.dim_produto pr ON pr.produto_sk = f.produto_sk
+    CROSS JOIN p
+    WHERE c.corretor_id <> 'NAO_INFORMADO'
+      AND (p.regional IS NULL OR c.corretor_regional = p.regional)
+      AND (p.produto IS NULL OR pr.produto_nome = p.produto)
+    GROUP BY f.corretor_sk, c.corretor_registro_susep, c.corretor_regional),
+  a AS (
+    SELECT s.*, CAST(saldo / sum(saldo) OVER () AS DOUBLE) AS participacao,
+           CAST(sum(saldo) OVER (ORDER BY saldo DESC, corretor_sk ROWS UNBOUNDED PRECEDING) / sum(saldo) OVER () AS DOUBLE) AS acumulada,
+           CAST(row_number() OVER (ORDER BY saldo DESC, corretor_sk) AS INT) AS posicao
+    FROM s)
+  SELECT posicao, corretor_sk, corretor_registro_susep, corretor_regional, saldo, participacao, acumulada,
+         CASE WHEN acumulada - participacao < 0.80 THEN 'A' WHEN acumulada - participacao < 0.95 THEN 'B' ELSE 'C' END
+  FROM a"""
+SQL.append(FUNCAO_ABC)
+
 if __name__ == "__main__":
     (AQUI / "ontologia.sql").write_text(";\n\n".join(SQL) + ";\n", encoding="utf-8")          # para leitura
     (AQUI / "ontologia_sql.json").write_text(json.dumps(SQL, indent=1, ensure_ascii=False), encoding="utf-8")  # para executar

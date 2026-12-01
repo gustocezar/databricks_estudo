@@ -389,6 +389,18 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   DQX Studio continua vendo as órfãs); a Genie voltou a 29/29.
   (`governanca/gerar_ontologia_sql.py`, `governanca/genie.py avaliar`, `governanca/genie/avaliacao.json`)
 
+- **L118** Em 01/12, a função `curva_abc_corretores` entrou nos 2 espaços Genie como função certificada, com um
+  parâmetro `DATE`. A Genie recusa esse tipo, e o espaço inteiro parou de responder: a pergunta de teste voltou
+  `INVALID_CERTIFIED_ANSWER_FUNCTION_EXCEPTION` ("argument type is not supported: date"). Tiramos a função na hora, e os
+  2 espaços voltaram. Com a data como texto, a Genie passou a chamar a função, mas mandou o texto `'NULL'` nos opcionais
+  e a data do relógio para "hoje" → em função para a Genie:
+  - use parâmetros de texto e trate `''` e `'NULL'` como sem filtro;
+  - diga no comentário do parâmetro o que fazer com "hoje";
+  - depois de cada `genie.py criar`, faça uma pergunta de teste antes de seguir, porque um ativo inválido derruba o
+    espaço todo.
+
+  (`curva_abc_corretores` em `governanca/gerar_ontologia_sql.py`, `FUNCOES` em `governanca/genie.py`)
+
 ## Regras de negócio (BDD)
 
 - **L56** A mesma conta (faixa, multa, juros, total) estava escrita como texto SQL na origem, na gold e na barreira → uma

@@ -280,6 +280,10 @@
   ],
   "sql_functions": [
    {
+    "id": "23758aa3c6095f9c9c0f45a2121f859b",
+    "identifier": "pos_venda.ontologia.curva_abc_corretores"
+   },
+   {
     "id": "5ff78b6f2dd454309228f816cc58c6da",
     "identifier": "pos_venda.regras.valor_multa"
    },
