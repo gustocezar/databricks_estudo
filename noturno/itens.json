@@ -17,31 +17,17 @@
    ]
   },
   {
-   "id": "N24",
-   "titulo": "Pergunta de avaliação da Genie sobre média móvel da recuperação",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Em governanca/genie.py, uma pergunta nova de avaliação, com o gabarito calculado em SQL direto na entidade Pagamento (ex.: média diária dos 7 dias anteriores a 09/01/2027 = R$ 202.212,90). Depois genie.py avaliar.",
-   "conferir": "30 de 30 perguntas certas, com a nova",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
    "id": "N12",
    "titulo": "Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6)",
    "origem": "achado durante a noite",
    "classe": "B",
    "prioridade": 4,
-   "estado": "aberto",
+   "estado": "em_andamento",
    "como": "No gerador da FinOps, sobre uso_genie_diario e uso_paineis_diario, no padrão do dbx-adoption-monitor (só as metric views de painéis e Genie).",
    "conferir": "a metric view responde e os totais batem com as visões uso_*",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
+   "atualizado": "2026-12-01",
    "notas": []
   },
   {
@@ -64,13 +50,15 @@
    "origem": "achado durante a noite",
    "classe": "B",
    "prioridade": 4,
-   "estado": "aberto",
+   "estado": "aguardando_gatilho",
    "como": "Com o p95 da carga em 16,94 min (30/11), timeout_sugerido_min = 34. Se o p95 seguir acima de 16,5 min por mais uma semana, suba timeout_seconds para 2040 em carga_diaria/resources/carga_diaria.job.yml e faça bundle deploy -t dev, conferindo com bundle validate -o json que a agenda segue a do target dev.",
    "conferir": "PLT03 sem pendência e timeout do job = 2 vezes o p95",
    "tentativas": 0,
    "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: 01/12: p95 da carga em 16,91 min (2º dia acima de 16,5; sugestão 34 min). O item pede uma semana acima: gatilho em 07/12. Reabrir então se o p95 seguir acima de 16,5 min."
+   ]
   },
   {
    "id": "N22",
@@ -915,6 +903,22 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: gráfico nos 2 painéis (deploy e publicado) e 4 medidas DAX com o gráfico nos 2 relatórios; paridade 23/23 com as médias na última baixa"
+   ]
+  },
+  {
+   "id": "N24",
+   "titulo": "Pergunta de avaliação da Genie sobre média móvel da recuperação",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em governanca/genie.py, uma pergunta nova de avaliação, com o gabarito calculado em SQL direto na entidade Pagamento (ex.: média diária dos 7 dias anteriores a 09/01/2027 = R$ 202.212,90). Depois genie.py avaliar.",
+   "conferir": "30 de 30 perguntas certas, com a nova",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: pergunta nova no espaço do diretor; gabarito R$ 202.212,90 igual por 3 caminhos; avaliar 30/30"
    ]
   },
   {

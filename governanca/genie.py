@@ -185,6 +185,10 @@ B = {  # chave -> (pergunta, SQL esperado)
         f"SELECT MEASURE(`Variação mensal do saldo`) AS variacao FROM {MV_C} WHERE `Mês de referência` = DATE'2026-11-01'"),
     "recuperado_ytd_nov": ("Quanto recuperamos no acumulado do ano até novembro de 2026?",
         f"SELECT MEASURE(`Valor recuperado`) AS acumulado FROM {MV_R} WHERE `Data da baixa` BETWEEN DATE'2026-01-01' AND DATE'2026-11-30'"),
+    # média móvel (N24): medida de janela trailing da mv_recuperacao; gabarito igual ao SQL direto na Pagamento
+    # (soma das baixas de 02/01 a 08/01/2027 dividida por 7 = R$ 202.212,90, conferido em 01/12/2026)
+    "media_movel_7d_0901": ("Qual foi a média diária de valor recuperado nos 7 dias anteriores a 09/01/2027?",
+        f"SELECT MEASURE(`Média diária dos 7 dias anteriores`) AS media FROM {MV_R} WHERE `Data da baixa` = DATE'2027-01-09'"),
     "ranking_recuperacao_canal": ("Qual a posição de cada canal de venda no ranking de valor recuperado em novembro de 2026?",
         f"SELECT `Canal de venda`, MEASURE(`Posição no ranking de recuperação`) AS posicao FROM {MV_R} "
         f"WHERE `Mês da baixa` = DATE'2026-11-01' GROUP BY ALL ORDER BY posicao"),
@@ -240,7 +244,7 @@ ESPACOS = {
                      "variacao_mensal_saldo", "variacao_entre_fechamentos", "recuperado_acumulado_ano", "simulacao_valor_pendente"],
         "avaliacao": ["saldo_fim_mes", "pct60_hoje", "pct60_2411", "recuperado_mes", "taxa_safra", "cobranca_externa_produto",
                       "saldo_medio_dez", "barrados_semana_dez", "pendencias_clientes_hoje", "variacao_out_nov", "vazamento_dez",
-                      "saldo_hoje", "mom_saldo_nov", "recuperado_ytd_nov", "simulacao_juros_90d"],
+                      "saldo_hoje", "mom_saldo_nov", "recuperado_ytd_nov", "simulacao_juros_90d", "media_movel_7d_0901"],
         "funcoes": FUNCOES,
     },
 }

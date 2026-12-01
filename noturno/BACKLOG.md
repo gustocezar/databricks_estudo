@@ -9,15 +9,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (30)
+## Em aberto (29)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | CL-5ff68ec9 | A | 3 | bloqueado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | docs/CHANGELOG.md |
-| N24 | B | 3 | aberto | Pergunta de avaliação da Genie sobre média móvel da recuperação | achado durante a noite |
-| N12 | B | 4 | aberto | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | achado durante a noite |
+| N12 | B | 4 | em_andamento | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | achado durante a noite |
 | N13 | B | 4 | aberto | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | achado durante a noite |
-| N19 | B | 4 | aberto | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
+| N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N22 | B | 4 | aberto | Curva ABC de corretores pelo saldo em aberto da última foto | achado durante a noite |
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
@@ -44,7 +43,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (37)
+## Fechados (38)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -77,6 +76,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N11 | feito | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | 2026-11-30: médias móveis de 7 e 30 dias na mv_recuperacao (trailing, sem a própria data): iguais ao SQL direto em 3 datas; medidas antigas iguais antes e depoi |
 | N21 | feito | Exportar toda semana os históricos que o código não recria | 2026-12-01: primeira exportação em historicos/2026-12-01/ (6 CSVs, 4.047 linhas, 808 kB), conferir ok; o coletor cria HIST-<ano>-<semana> toda semana |
 | N23 | feito | Médias móveis da recuperação no painel financeiro e no Power BI | 2026-12-01: gráfico nos 2 painéis (deploy e publicado) e 4 medidas DAX com o gráfico nos 2 relatórios; paridade 23/23 com as médias na última baixa |
+| N24 | feito | Pergunta de avaliação da Genie sobre média móvel da recuperação | 2026-12-01: pergunta nova no espaço do diretor; gabarito R$ 202.212,90 igual por 3 caminhos; avaliar 30/30 |
 | CF-DOC04 | feito | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | 2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT  |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |

@@ -18,29 +18,29 @@
   "linhas": 4,
   "amostra": [
    {
-    "Data de referência": "2026-12-24",
+    "Data de referência": "2027-01-09",
     "Fase da cobrança": "INTERNA",
-    "saldo": "18310972.57",
-    "pendencias": "146342"
+    "saldo": "18746211.45",
+    "pendencias": "150009"
    },
    {
-    "Data de referência": "2026-12-24",
+    "Data de referência": "2027-01-09",
     "Fase da cobrança": "NEGOCIACAO",
-    "saldo": "8094260.50",
-    "pendencias": "64246"
+    "saldo": "8715363.36",
+    "pendencias": "69452"
    },
    {
-    "Data de referência": "2026-12-24",
+    "Data de referência": "2027-01-09",
     "Fase da cobrança": "EXTERNA",
-    "saldo": "3541798.82",
-    "pendencias": "27394"
+    "saldo": "3972666.28",
+    "pendencias": "30487"
    }
   ]
  },
  "ex:evolucao_fim_de_mes": {
   "ok": true,
   "erro": "",
-  "linhas": 32,
+  "linhas": 38,
   "amostra": [
    {
     "Mês de referência": "2026-05-01",
@@ -62,7 +62,7 @@
  "ex:variacao_mensal_saldo": {
   "ok": true,
   "erro": "",
-  "linhas": 8,
+  "linhas": 9,
   "amostra": [
    {
     "Mês de referência": "2026-05-01",
@@ -100,7 +100,7 @@
  "ex:recuperado_acumulado_ano": {
   "ok": true,
   "erro": "",
-  "linhas": 8,
+  "linhas": 9,
   "amostra": [
    {
     "Mês da baixa": "2026-05-01",
@@ -126,17 +126,17 @@
   "amostra": [
    {
     "Produto": "Vida Completo",
-    "recuperado": "1017484.52",
+    "recuperado": "1295196.07",
     "posicao": "1"
    },
    {
     "Produto": "Vida Essencial",
-    "recuperado": "1014614.38",
+    "recuperado": "1285568.00",
     "posicao": "2"
    },
    {
     "Produto": "Vida Inteira",
-    "recuperado": "900119.55",
+    "recuperado": "1147347.89",
     "posicao": "3"
    }
   ]
@@ -169,23 +169,23 @@
   "linhas": 5,
   "amostra": [
    {
-    "Regional": "SUL",
-    "pct_acima_60": "0.62503761114963"
+    "Regional": "SUDESTE",
+    "pct_acima_60": "0.65264366190414"
    },
    {
     "Regional": "CENTRO-OESTE",
-    "pct_acima_60": "0.62445727623260"
+    "pct_acima_60": "0.65241600314992"
    },
    {
     "Regional": "NORDESTE",
-    "pct_acima_60": "0.62430327506457"
+    "pct_acima_60": "0.65227678794834"
    }
   ]
  },
  "ex:recuperacao_mensal": {
   "ok": true,
   "erro": "",
-  "linhas": 56,
+  "linhas": 64,
   "amostra": [
    {
     "Mês da baixa": "2026-05-01",
@@ -210,8 +210,13 @@
  "ex:taxa_por_safra": {
   "ok": true,
   "erro": "",
-  "linhas": 32,
+  "linhas": 44,
   "amostra": [
+   {
+    "Safra de entrada": null,
+    "Periodicidade": "MENSAL",
+    "taxa": "0.0"
+   },
    {
     "Safra de entrada": "2026-05-01",
     "Periodicidade": "ANUAL",
@@ -221,11 +226,6 @@
     "Safra de entrada": "2026-05-01",
     "Periodicidade": "MENSAL",
     "taxa": "0.6521573251942286"
-   },
-   {
-    "Safra de entrada": "2026-05-01",
-    "Periodicidade": "SEMESTRAL",
-    "taxa": "0.65"
    }
   ]
  },
@@ -288,26 +288,26 @@
   "linhas": 1,
   "amostra": [
    {
-    "saldo": "31608028.29"
+    "saldo": "33213719.68"
    }
   ]
  },
  "bm:aging_hoje": {
   "ok": true,
   "erro": "",
-  "linhas": 6,
+  "linhas": 7,
   "amostra": [
    {
+    "Faixa de atraso": null,
+    "saldo": null
+   },
+   {
     "Faixa de atraso": "01_1_A_15",
-    "saldo": "4305159.34"
+    "saldo": "3555983.05"
    },
    {
     "Faixa de atraso": "02_16_A_30",
-    "saldo": "2933802.99"
-   },
-   {
-    "Faixa de atraso": "03_31_A_60",
-    "saldo": "4662651.39"
+    "saldo": "3331324.45"
    }
   ]
  },
@@ -318,15 +318,15 @@
   "amostra": [
    {
     "Produto": "Vida Completo",
-    "saldo": "3777621.30"
+    "saldo": "4140976.92"
    },
    {
     "Produto": "Vida Essencial",
-    "saldo": "3706421.26"
+    "saldo": "4059194.28"
    },
    {
     "Produto": "Vida Inteira",
-    "saldo": "3288823.17"
+    "saldo": "3590185.94"
    }
   ]
  },
@@ -352,19 +352,19 @@
  "bm:recuperado_dez_forma": {
   "ok": true,
   "erro": "",
-  "linhas": 7,
+  "linhas": 5,
   "amostra": [
    {
     "Forma de pagamento": "DEBITO_CONTA",
-    "recuperado": "2124852.87"
+    "recuperado": "2696037.79"
    },
    {
     "Forma de pagamento": "CARTAO_CREDITO",
-    "recuperado": "1424173.41"
+    "recuperado": "1819372.80"
    },
    {
     "Forma de pagamento": "BOLETO",
-    "recuperado": "1359079.91"
+    "recuperado": "1733604.97"
    }
   ]
  },
@@ -389,11 +389,11 @@
    },
    {
     "Safra de entrada": "2026-10-01",
-    "taxa": "0.6478508662382779"
+    "taxa": "0.6483123488607078"
    },
    {
     "Safra de entrada": "2026-11-01",
-    "taxa": "0.522702465482125"
+    "taxa": "0.609551352020435"
    }
   ]
  },
@@ -403,7 +403,7 @@
   "linhas": 1,
   "amostra": [
    {
-    "entradas": "88082"
+    "entradas": "88081"
    }
   ]
  },
@@ -414,7 +414,7 @@
   "amostra": [
    {
     "Grupo do motivo": "FINANCEIRO",
-    "saldo": "22014202.13"
+    "saldo": "23119738.53"
    }
   ]
  },
@@ -425,34 +425,34 @@
   "amostra": [
    {
     "Status de cobrança": "COBRANCA_EXTERNA",
-    "atraso": "145.70121194422137"
+    "atraso": "153.75549432526407"
    },
    {
     "Status de cobrança": "NEGOCIADO",
-    "atraso": "107.40301891480573"
+    "atraso": "114.62688366485835"
    },
    {
     "Status de cobrança": "PROMESSA_PAGAMENTO",
-    "atraso": "106.78183406658555"
+    "atraso": "114.26974311555466"
    }
   ]
  },
  "bm:barrados_dez_motivo": {
   "ok": true,
   "erro": "",
-  "linhas": 9,
+  "linhas": 11,
   "amostra": [
    {
     "motivo_rejeicao": "valor_parcela_nao_positivo",
-    "eventos": "563"
+    "eventos": "880"
    },
    {
     "motivo_rejeicao": "uf_invalida",
-    "eventos": "532"
+    "eventos": "840"
    },
    {
     "motivo_rejeicao": "valor_total_inconsistente",
-    "eventos": "517"
+    "eventos": "831"
    }
   ]
  },
@@ -484,7 +484,7 @@
  "bm:saldo_fim_mes": {
   "ok": true,
   "erro": "",
-  "linhas": 8,
+  "linhas": 9,
   "amostra": [
    {
     "Mês de referência": "2026-05-01",
@@ -506,7 +506,7 @@
   "linhas": 1,
   "amostra": [
    {
-    "pct": "0.62346231752250"
+    "pct": "0.65155934109455"
    }
   ]
  },
@@ -542,8 +542,12 @@
  "bm:taxa_safra": {
   "ok": true,
   "erro": "",
-  "linhas": 8,
+  "linhas": 10,
   "amostra": [
+   {
+    "Safra de entrada": null,
+    "taxa": "0.0"
+   },
    {
     "Safra de entrada": "2026-05-01",
     "taxa": "0.6521164894670805"
@@ -551,29 +555,25 @@
    {
     "Safra de entrada": "2026-06-01",
     "taxa": "0.651514573720271"
-   },
-   {
-    "Safra de entrada": "2026-07-01",
-    "taxa": "0.6507079492945217"
    }
   ]
  },
  "bm:cobranca_externa_produto": {
   "ok": true,
   "erro": "",
-  "linhas": 8,
+  "linhas": 10,
   "amostra": [
    {
     "Produto": "Vida Completo",
-    "saldo": "687025.68"
+    "saldo": "765400.58"
    },
    {
     "Produto": "Vida Essencial",
-    "saldo": "665000.36"
+    "saldo": "746021.42"
    },
    {
     "Produto": "Vida Inteira",
-    "saldo": "574094.86"
+    "saldo": "642242.70"
    }
   ]
  },
@@ -583,14 +583,14 @@
   "linhas": 1,
   "amostra": [
    {
-    "saldo_medio": "29924055.6445833333333333"
+    "saldo_medio": "30403876.6158064516129032"
    }
   ]
  },
  "bm:barrados_semana_dez": {
   "ok": true,
   "erro": "",
-  "linhas": 4,
+  "linhas": 5,
   "amostra": [
    {
     "Semana": "2026-11-30",
@@ -612,8 +612,8 @@
   "linhas": 1,
   "amostra": [
    {
-    "pendencias": "252749",
-    "clientes": "90764"
+    "pendencias": "265252",
+    "clientes": "91805"
    }
   ]
  },
@@ -657,6 +657,16 @@
   "amostra": [
    {
     "acumulado": "38682731.19"
+   }
+  ]
+ },
+ "bm:media_movel_7d_0901": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "media": "202212.904286"
    }
   ]
  },

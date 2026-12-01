@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 01/12/2026 07:21. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 01/12/2026 07:38. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -78,7 +78,7 @@
 | `default` | 0 | 0 | 0 | — |
 | `dq` | 1 | 16 | 0 | — |
 | `dqx_codigo` | 3 | 0 | 0 | — |
-| `finops` | 0 | 19 | 1 | — |
+| `finops` | 0 | 19 | 2 | — |
 | `fonte` | 1 | 0 | 0 | — |
 | `gold` | 20 | 0 | 0 | — |
 | `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |

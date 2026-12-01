@@ -426,6 +426,20 @@
     ]
    },
    {
+    "id": "8a7addf8175558de9b0a9571c1fe1a5b",
+    "question": [
+     "Qual foi a média diária de valor recuperado nos 7 dias anteriores a 09/01/2027?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Média diária dos 7 dias anteriores`) AS media FROM pos_venda.ontologia.mv_recuperacao WHERE `Data da baixa` = DATE'2027-01-09'"
+      ]
+     }
+    ]
+   },
+   {
     "id": "8e3b518ba29252299da47eadd112b6a7",
     "question": [
      "Quanto de juros uma parcela de R$ 500,00 acumula com 90 dias de atraso?"

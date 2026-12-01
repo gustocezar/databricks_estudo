@@ -17,6 +17,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/12/2026
 
+### Pergunta de avaliação da Genie sobre média móvel (N24)
+- **O que mudou:**
+  - Uma pergunta nova de avaliação no espaço do diretor: "Qual foi a média diária de valor recuperado nos 7 dias
+    anteriores a 09/01/2027?".
+  - O gabarito é a medida de janela da `mv_recuperacao`.
+  - Os 2 espaços foram atualizados (`genie.py criar`), e a avaliação passou de 29 para 30 perguntas.
+- **Por quê:** item N24. As medidas de média móvel entraram na metric view em 30/11, e nenhuma pergunta de avaliação
+  as cobria.
+- **Onde:**
+  - `governanca/genie.py` e `governanca/genie/*.json`;
+  - os 2 espaços Genie no workspace;
+  - docs de sustentação, framework, Situação e passo a passo do spec (meta 30/30).
+- **Conferência:**
+  - **gabarito:** R$ 202.212,90, igual por 3 caminhos: a metric view com o filtro na data, a metric view agrupada por
+    dia e o SQL direto na entidade Pagamento (baixas de 02/01 a 08/01/2027 dividido por 7);
+  - **validar:** 42 de 42 consultas válidas;
+  - **avaliar:** 30 de 30 respostas iguais ao esperado. Na pergunta nova, a Genie usou a medida
+    `Média diária dos 7 dias anteriores` com o filtro em `Data da baixa`.
+- **Docs atualizadas:** sustentação (meta 30/30) · framework (P21) · Situação · passo a passo do spec
+
 ### Médias móveis da recuperação no painel financeiro e no Power BI (N23)
 - **O que mudou:**
   - **Painéis AI/BI:** um dataset novo, `ds_recuperacao_dia` (por dia da baixa, sobre a `mv_recuperacao`), e o

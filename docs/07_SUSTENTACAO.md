@@ -107,7 +107,7 @@ acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
 - Conferir os disparos dos alertas (PLT06) e o custo da origem "Alerta SQL" em `finops.uso_consultas_diario`.
 
 **Mensal:**
-- Reconferir a Genie: `python3 governanca/genie.py avaliar` (meta 29/29; gasta cota).
+- Reconferir a Genie: `python3 governanca/genie.py avaliar` (meta: todas certas, 30/30 desde 01/12; gasta cota).
 - Reconferir o Power BI: `gerar_powerbi.py referencia` (meta: todos iguais, 23/23 desde 01/12) e a paridade dos painéis.
 - Rodar a auditoria de metadados (`governanca/auditar_metadados.py`): 100% descrito e 0 dado pessoal sem tag.
 - Rever o custo do mês (`finops.squad_custo_mensal`) e o crescimento da fato (seção 9).
@@ -210,12 +210,12 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
 - **Como confirmar:** 23/23 na referência.
 
 ### 5.10 Genie deixando dinheiro de fora (L87)
-- **Sintoma:** a avaliação fica abaixo de 29/29, ou uma resposta traz um total menor que o do painel.
+- **Sintoma:** a avaliação fica abaixo de 30/30, ou uma resposta traz um total menor que o do painel.
 - **Onde ver:** `governanca/genie/avaliacao.json`; a SQL gerada pela Genie.
 - **Diagnóstico:** um filtro de nulo numa chave órfã (produto, canal) tirou linhas.
 - **Ação:** membro "não identificado" nas metric views (`governanca/gerar_ontologia_sql.py`); atualizar o gabarito e
   rodar `python3 governanca/genie.py avaliar` (gasta cota).
-- **Como confirmar:** 29/29.
+- **Como confirmar:** 30/30.
 
 ### 5.11 Checagem do DQX como código quebrando (L88)
 - **Sintoma:** o job `pos_venda_dqx_codigo` falha ao validar as checagens.

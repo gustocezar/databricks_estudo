@@ -436,7 +436,7 @@ Os outros documentos complementam este:
   falso negativo.
 - **Reaplique quando:** há públicos com perguntas diferentes sobre os mesmos dados.
 - **Prova:** 29/29 perguntas de avaliação certas (21/11). Em 24/11, com os dados até 09/01/2027, 28/29: a que errou
-  deixou de fora o saldo de produto órfão (L87). Com o membro "não identificado" na ontologia, voltou a 29/29.
+  deixou de fora o saldo de produto órfão (L87). Com o membro "não identificado" na ontologia, voltou a 29/29. Em 01/12, com a pergunta de média móvel (P19), 30/30.
 
 ### P22 · Painéis AI/BI por público, com uma página por fato
 - **Origem:** [AI/BI dashboards](https://docs.databricks.com/aws/en/dashboards/) (Databricks); lição L66.
