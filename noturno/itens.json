@@ -17,20 +17,6 @@
    ]
   },
   {
-   "id": "N25",
-   "titulo": "P19 no framework: incluir as médias móveis da recuperação",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Em docs/04_FRAMEWORK.md, na P19 (medidas de janela), as médias móveis de 7 e 30 dias, com a prova (iguais ao SQL em 3 datas, 30/11). O deck do framework e o documento do Claude Docs ficam para a sessão com o dono (D03 e D04).",
-   "conferir": "P19 atualizada e validar_docs sem falha",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
    "id": "N21",
    "titulo": "Exportar toda semana os históricos que o código não recria",
    "origem": "achado durante a noite",
@@ -817,6 +803,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática de pessoa (N12)"
+   ]
+  },
+  {
+   "id": "N25",
+   "titulo": "P19 no framework: incluir as médias móveis da recuperação",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Em docs/04_FRAMEWORK.md, na P19 (medidas de janela), as médias móveis de 7 e 30 dias, com a prova (iguais ao SQL em 3 datas, 30/11). O deck do framework e o documento do Claude Docs ficam para a sessão com o dono (D03 e D04).",
+   "conferir": "P19 atualizada e validar_docs sem falha",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-11-30",
+   "notas": [
+    "2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha"
    ]
   },
   {

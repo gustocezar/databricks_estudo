@@ -380,16 +380,28 @@ Os outros documentos complementam este:
 - **Origem:** [uc-semantics-patterns](https://github.com/databricks-solutions/uc-semantics-patterns)
   (databricks-solutions); [Window measures](https://docs.databricks.com/aws/en/metric-views/data-modeling/window-measures)
   (Databricks).
-- **Como aplicamos:** as medidas de janela "Saldo de fechamento", "mês anterior", "variação mensal", "acumulado no mês e
-  no ano" e "ranking" foram levadas aos painéis.
-- **Por quê:** é o jeito nativo de fazer MoM, MTD e YTD sem SQL manual em cada consulta.
-- **Reaplique quando:** o negócio pede comparação de períodos, ou a medida é semiaditiva.
-- **Prova:** o saldo de fechamento no grão produto × canal bate com o total. A diferença de R$ 240,33 em dezembro
-  (produto × canal × forma) vem de fatias que somem antes do fim do mês, e está explicada (fase 12).
+- **Como aplicamos:**
+  - As medidas de janela "Saldo de fechamento", "mês anterior", "variação mensal", "acumulado no mês e no ano" e
+    "ranking" foram levadas aos painéis.
+  - **Médias móveis (30/11):** a `mv_recuperacao` ganhou 4 medidas de janela sobre a `gold.fact_baixa`:
+    - "Valor recuperado nos 7 dias anteriores" e o mesmo para 30 dias, com
+      `window: order Data da baixa, range: trailing N day`;
+    - "Média diária dos 7 dias anteriores" e a de 30 dias, que dividem o valor da janela por 7 ou por 30.
+- **Por quê:** é o jeito nativo de fazer MoM, MTD, YTD e média móvel sem SQL manual em cada consulta.
+- **Reaplique quando:** o negócio pede comparação de períodos, tendência sem o ruído do dia a dia, ou a medida é
+  semiaditiva.
+- **Prova:**
+  - O saldo de fechamento no grão produto × canal bate com o total. A diferença de R$ 240,33 em dezembro
+    (produto × canal × forma) vem de fatias que somem antes do fim do mês, e está explicada (fase 12).
+  - As médias móveis deram o mesmo que o SQL direto em 15/07, 01/10 e 09/01. As medidas antigas da `mv_recuperacao`
+    ficaram iguais antes e depois de recriar a metric view (CHANGELOG de 30/11).
 - **Cuidado:**
   - O "último dia" é por fatia.
   - O ranking não vai na mesma consulta que as medidas de janela.
   - O `offset` exige o filtro na dimensão de mês.
+  - O `trailing N day` não conta a própria data: a média de 7 dias de 10/10 usa as baixas de 03/10 a 09/10.
+  - A média é por dia de calendário: dia sem baixa entra como zero.
+  - Recriar a metric view apaga as tags, por isso o `aplicar_semantica.py` roda logo depois (L31).
 
 ### P20 · Regras de negócio como funções testadas por cenários (BDD)
 - **Origem:** [agentic-bdd-uc-functions](https://github.com/databricks-solutions/agentic-bdd-uc-functions)

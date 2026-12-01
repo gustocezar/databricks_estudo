@@ -17,6 +17,22 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 30/11/2026
 
+### P19 com as médias móveis da recuperação (N25)
+- **O que mudou:** a P19 do framework ganhou as 4 medidas de média móvel da `mv_recuperacao`:
+  - o valor recuperado nos 7 e nos 30 dias anteriores;
+  - a média diária de cada janela.
+
+  Entraram também a prova de 30/11 e três cuidados: o `trailing` não conta a própria data, o dia sem baixa entra como
+  zero, e as tags voltam com o `aplicar_semantica.py` depois de recriar a metric view.
+- **Por quê:** item N25 do backlog. As medidas entraram na metric view de manhã (N11), mas o framework ainda não as
+  citava.
+- **Onde:** `docs/04_FRAMEWORK.md` (P19), o relatório `noturno/noites/2026-11-30.md` (rodada à mão das 20:30) e o
+  backlog.
+- **Conferência:** `noturno.py checar` sem falha, com o `validar_docs`. A rodada à mão fez só este item: o dia UTC
+  estava em 67,94 do teto de 70 DBU, e depois das 21:00 a cota já é a da rodada das 00:30 e da carga das 05:00 (L113).
+  Os 7 itens B ficam para a rodada das 00:30.
+- **Docs atualizadas:** framework (P19) · relatório da noite · backlog
+
 ### C09 aplicado no job do DQX Studio; a PLT05 é recusada pelo Free Edition
 - **O que mudou:**
   - **C09:** o job `dqx-studio-task-runner` ganhou as tags `project: pos_venda` e `team: squad-pos-venda` e uma
