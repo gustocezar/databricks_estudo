@@ -64,6 +64,42 @@ table 'Recuperação'
 		displayFolder: Recuperação · mês
 		lineageTag: 25e8c525-a289-5b50-acb2-9968998e77a0
 
+	/// Baixas dos 7 dias antes do dia, sem o próprio dia (trailing da mv_recuperacao). Use por dia.
+	measure 'Valor recuperado nos 7 dias anteriores' =
+			IF (
+			    NOT ISBLANK ( [Valor recuperado] ),
+			    VAR _d = MAX ( 'Calendário'[Data] )
+			    RETURN
+			        CALCULATE ( [Valor recuperado], REMOVEFILTERS ( 'Calendário' ), DATESBETWEEN ( 'Calendário'[Data], _d - 7, _d - 1 ) )
+			)
+		formatString: R$ #,0.00
+		displayFolder: Recuperação · média móvel
+		lineageTag: 5d3566ad-d664-57c1-a141-26e68c0aeeff
+
+	/// Média por dia de calendário: dia sem baixa conta como zero.
+	measure 'Média diária dos 7 dias anteriores' = DIVIDE ( [Valor recuperado nos 7 dias anteriores], 7 )
+		formatString: R$ #,0.00
+		displayFolder: Recuperação · média móvel
+		lineageTag: 6f8fbedf-14a4-50e8-a085-df9d704f0279
+
+	/// Baixas dos 30 dias antes do dia, sem o próprio dia (trailing da mv_recuperacao). Use por dia.
+	measure 'Valor recuperado nos 30 dias anteriores' =
+			IF (
+			    NOT ISBLANK ( [Valor recuperado] ),
+			    VAR _d = MAX ( 'Calendário'[Data] )
+			    RETURN
+			        CALCULATE ( [Valor recuperado], REMOVEFILTERS ( 'Calendário' ), DATESBETWEEN ( 'Calendário'[Data], _d - 30, _d - 1 ) )
+			)
+		formatString: R$ #,0.00
+		displayFolder: Recuperação · média móvel
+		lineageTag: 0e580ba3-f85d-5316-b1e8-ef2c87fb3099
+
+	/// Média por dia de calendário: dia sem baixa conta como zero.
+	measure 'Média diária dos 30 dias anteriores' = DIVIDE ( [Valor recuperado nos 30 dias anteriores], 30 )
+		formatString: R$ #,0.00
+		displayFolder: Recuperação · média móvel
+		lineageTag: 2eabb4b8-7932-5d73-8cd5-79904c94e727
+
 	column 'Data da baixa'
 		dataType: dateTime
 		isHidden

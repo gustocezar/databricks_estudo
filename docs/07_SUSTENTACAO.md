@@ -108,7 +108,7 @@ acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
 
 **Mensal:**
 - Reconferir a Genie: `python3 governanca/genie.py avaliar` (meta 29/29; gasta cota).
-- Reconferir o Power BI: `gerar_powerbi.py referencia` (meta 21/21) e a paridade dos painéis.
+- Reconferir o Power BI: `gerar_powerbi.py referencia` (meta: todos iguais, 23/23 desde 01/12) e a paridade dos painéis.
 - Rodar a auditoria de metadados (`governanca/auditar_metadados.py`): 100% descrito e 0 dado pessoal sem tag.
 - Rever o custo do mês (`finops.squad_custo_mensal`) e o crescimento da fato (seção 9).
 - Rever esta seção e a matriz por tarefa. Toda lição nova vira linha de runbook.
@@ -201,13 +201,13 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
 - **Como confirmar:** as pendências de TAG somem no próximo `conformidade conferir`, e a auditoria fica em 100%.
 
 ### 5.9 Painel diferente do Power BI (L86)
-- **Sintoma:** a paridade fica abaixo de 21/21 em `paineis_financeiros/powerbi/gerar_powerbi.py referencia`.
+- **Sintoma:** a paridade fica abaixo de 23/23 em `paineis_financeiros/powerbi/gerar_powerbi.py referencia`.
 - **Onde ver:** `paineis_financeiros/powerbi/VALORES_DE_REFERENCIA.md`.
 - **Diagnóstico:** uma medida semiaditiva (início ou fechamento) foi somada por grupo, e há grupos novos no meio do
   mês.
 - **Ação:** calcular no total, com zero para o grupo que não existia, em `paineis_financeiros/gerar_paineis.py`. Depois,
   gerar e publicar no mesmo link.
-- **Como confirmar:** 21/21 na referência.
+- **Como confirmar:** 23/23 na referência.
 
 ### 5.10 Genie deixando dinheiro de fora (L87)
 - **Sintoma:** a avaliação fica abaixo de 29/29, ou uma resposta traz um total menor que o do painel.

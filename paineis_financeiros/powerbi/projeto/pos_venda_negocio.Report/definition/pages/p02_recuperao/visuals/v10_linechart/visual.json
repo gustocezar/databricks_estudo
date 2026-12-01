@@ -1,0 +1,147 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "v10_linechart",
+  "position": {
+    "x": 12.0,
+    "y": 972,
+    "width": 1248.0,
+    "height": 232,
+    "z": 9000,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Calendário"
+                    }
+                  },
+                  "Property": "Data"
+                }
+              },
+              "queryRef": "Calendário.Data",
+              "nativeQueryRef": "Data"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Recuperação"
+                    }
+                  },
+                  "Property": "Valor recuperado"
+                }
+              },
+              "queryRef": "Recuperação.Valor recuperado",
+              "nativeQueryRef": "Valor recuperado",
+              "displayName": "Recuperado no dia"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Recuperação"
+                    }
+                  },
+                  "Property": "Média diária dos 7 dias anteriores"
+                }
+              },
+              "queryRef": "Recuperação.Média diária dos 7 dias anteriores",
+              "nativeQueryRef": "Média diária dos 7 dias anteriores",
+              "displayName": "Média dos 7 dias anteriores"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Recuperação"
+                    }
+                  },
+                  "Property": "Média diária dos 30 dias anteriores"
+                }
+              },
+              "queryRef": "Recuperação.Média diária dos 30 dias anteriores",
+              "nativeQueryRef": "Média diária dos 30 dias anteriores",
+              "displayName": "Média dos 30 dias anteriores"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Calendário"
+                  }
+                },
+                "Property": "Data"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Valor recuperado por dia e médias móveis'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'As médias usam os dias anteriores, sem o próprio dia, e contam o dia sem baixa como zero'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

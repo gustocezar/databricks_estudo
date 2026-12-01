@@ -9,12 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (31)
+## Em aberto (30)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | CL-5ff68ec9 | A | 3 | bloqueado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | docs/CHANGELOG.md |
-| N23 | B | 3 | aberto | Médias móveis da recuperação no painel financeiro e no Power BI | achado durante a noite |
 | N24 | B | 3 | aberto | Pergunta de avaliação da Genie sobre média móvel da recuperação | achado durante a noite |
 | N12 | B | 4 | aberto | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | achado durante a noite |
 | N13 | B | 4 | aberto | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | achado durante a noite |
@@ -45,7 +44,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (36)
+## Fechados (37)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -77,6 +76,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N09 | feito | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | 2026-11-30: modelo_dados gerar, aplicar e conferir em 30/11: 161 entidades, 126 relacionamentos, 131 chaves (121 testadas por dia); conferir 19 ok, 0 falha |
 | N11 | feito | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | 2026-11-30: médias móveis de 7 e 30 dias na mv_recuperacao (trailing, sem a própria data): iguais ao SQL direto em 3 datas; medidas antigas iguais antes e depoi |
 | N21 | feito | Exportar toda semana os históricos que o código não recria | 2026-12-01: primeira exportação em historicos/2026-12-01/ (6 CSVs, 4.047 linhas, 808 kB), conferir ok; o coletor cria HIST-<ano>-<semana> toda semana |
+| N23 | feito | Médias móveis da recuperação no painel financeiro e no Power BI | 2026-12-01: gráfico nos 2 painéis (deploy e publicado) e 4 medidas DAX com o gráfico nos 2 relatórios; paridade 23/23 com as médias na última baixa |
 | CF-DOC04 | feito | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | 2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT  |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |

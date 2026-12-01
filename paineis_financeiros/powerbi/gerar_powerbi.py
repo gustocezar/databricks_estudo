@@ -264,6 +264,16 @@ TABELAS = [
           "VAR _ultima = CALCULATE ( MAX ( 'Recuperação'[Data da baixa] ), ALL ( 'Recuperação' ) )\nRETURN\n"
           "    IF ( NOT ISBLANK ( [Valor recuperado] ), IF ( MAX ( 'Calendário'[Data] ) <= _ultima, \"Sim\", \"Não\" ) )",
           None, "Recuperação · mês", "Sim quando o mês já terminou na data da última baixa.", False),
+         ("Valor recuperado nos 7 dias anteriores",
+          "IF (\n    NOT ISBLANK ( [Valor recuperado] ),\n    VAR _d = MAX ( 'Calendário'[Data] )\n    RETURN\n        CALCULATE ( [Valor recuperado], REMOVEFILTERS ( 'Calendário' ), DATESBETWEEN ( 'Calendário'[Data], _d - 7, _d - 1 ) )\n)",
+          BRL, "Recuperação · média móvel", "Baixas dos 7 dias antes do dia, sem o próprio dia (trailing da mv_recuperacao). Use por dia.", False),
+         ("Média diária dos 7 dias anteriores", "DIVIDE ( [Valor recuperado nos 7 dias anteriores], 7 )", BRL,
+          "Recuperação · média móvel", "Média por dia de calendário: dia sem baixa conta como zero.", False),
+         ("Valor recuperado nos 30 dias anteriores",
+          "IF (\n    NOT ISBLANK ( [Valor recuperado] ),\n    VAR _d = MAX ( 'Calendário'[Data] )\n    RETURN\n        CALCULATE ( [Valor recuperado], REMOVEFILTERS ( 'Calendário' ), DATESBETWEEN ( 'Calendário'[Data], _d - 30, _d - 1 ) )\n)",
+          BRL, "Recuperação · média móvel", "Baixas dos 30 dias antes do dia, sem o próprio dia (trailing da mv_recuperacao). Use por dia.", False),
+         ("Média diária dos 30 dias anteriores", "DIVIDE ( [Valor recuperado nos 30 dias anteriores], 30 )", BRL,
+          "Recuperação · média móvel", "Média por dia de calendário: dia sem baixa conta como zero.", False),
      ]},
     {"nome": "Safras", "visao": "safras", "descricao": "Safras de entrada (mês em que a pendência entrou) e quanto já foi pago.",
      "colunas": [("Safra de entrada", "safra_entrada", "dateTime", {"formato": "mmm yyyy"}),
@@ -548,6 +558,11 @@ def g_barrados(x, y, w, h): return linha(DATA, [(f"{QL}[Taxa de barrados]", "Tax
 def g_avisos(x, y, w, h): return linha(DATA, [(f"{QL}[CPF inválido]", None), (f"{QL}[E-mail ausente]", None), (f"{QL}[CEP malformado]", None),
                                               (f"{QL}[Forma de pagamento não cadastrada]", None)], "Avisos de qualidade por dia", x, y, w, h,
                                        sub="Eventos que entraram nos números, mas com dado incompleto ou fora do padrão")
+def g_media_movel(x, y, w, h): return linha(DATA, [(f"{RC}[Valor recuperado]", "Recuperado no dia"),
+                                                    (f"{RC}[Média diária dos 7 dias anteriores]", "Média dos 7 dias anteriores"),
+                                                    (f"{RC}[Média diária dos 30 dias anteriores]", "Média dos 30 dias anteriores")],
+                                              "Valor recuperado por dia e médias móveis", x, y, w, h,
+                                              sub="As médias usam os dias anteriores, sem o próprio dia, e contam o dia sem baixa como zero")
 def g_recup_forma(x, y, w, h): return colunas(MES, [(f"{RC}[Valor recuperado]", "Valor recuperado")], "Valor recuperado por mês e forma de pagamento",
                                               x, y, w, h, serie="Forma de pagamento[Forma de pagamento]", empilhado=True, por_categoria=True)
 def c_qualidade(y):
@@ -603,6 +618,7 @@ NEGOCIO = [
                 (f"{RC}[Recuperado no mês anterior]", "Mês anterior"), (f"{RC}[Variação mensal do recuperado]", "Variação mensal"),
                 (f"{RC}[Recuperado acumulado no ano]", "Acumulado no ano")], "Recuperação mês a mês e acumulado no ano", 0, 18, 12, 6,
                sub="O mês corrente está incompleto: compare a variação mensal só entre meses completos"),
+        g_media_movel(0, 24, 12, 6),
     ]),
     ("Safras", [
         cab("Safras", "Taxa de recuperação por safra de entrada (mês em que a pendência entrou). Compare safras de mesma idade."),
@@ -659,6 +675,7 @@ DIRETORIA = [
         linha(MES, [(f"{RC}[Recuperado acumulado no ano]", "Acumulado no ano")], "Valor recuperado acumulado no ano", 6, 5, 6, 6,
               sub="Soma das baixas desde 1º de janeiro (dados desde 19/05/2026)"),
         g_recup_forma(0, 11, 12, 6),
+        g_media_movel(0, 17, 12, 6),
     ]),
     ("Safras", [
         cab("Safras", "Safra = mês em que a pendência entrou na carteira. A taxa de recuperação é a parte da safra que já foi paga; "
@@ -859,6 +876,8 @@ def referencia():
     f = lambda v: float(v) if v not in (None, "") else 0.0      # noqa: E731
     dia, mes, rmes = ds("ds_carteira_dia"), ds("ds_carteira_mes"), ds("ds_recuperacao_mes")
     rec, saf, qual = ds("ds_recuperacao"), ds("ds_safra"), ds("ds_qualidade")
+    rdia = ds("ds_recuperacao_dia")
+    ultima_baixa = max(rdia, key=lambda r: r["dia"])
     atual = next(r for r in dia if r["atual"] == "true")
     m_at = [r for r in mes if r["mes_atual"] == "true"]
     r_at = [r for r in rmes if r["mes_atual"] == "true"]
@@ -879,6 +898,8 @@ def referencia():
         "Eventos recebidos": sum(f(r["recebidos"]) for r in qual), "Eventos barrados": sum(f(r["barrados"]) for r in qual),
         "Taxa de barrados": sum(f(r["barrados"]) for r in qual) / sum(f(r["recebidos"]) for r in qual),
         "Forma de pagamento não cadastrada": sum(f(r["vazamento"]) for r in qual),
+        "Média diária dos 7 dias anteriores (última baixa)": f(ultima_baixa["media_7d"]),
+        "Média diária dos 30 dias anteriores (última baixa)": f(ultima_baixa["media_30d"]),
     }
     B = f"{CATALOGO}.{SCHEMA}"
     sql = f"""WITH d AS (SELECT max(data_referencia) AS d FROM {B}.carteira_diaria),
@@ -902,7 +923,9 @@ SELECT CAST((SELECT d FROM d) AS STRING),
   (SELECT sum(valor_recuperado) FROM {B}.safras),
   (SELECT sum(eventos_recebidos) FROM {B}.qualidade_diaria), (SELECT sum(eventos_barrados) FROM {B}.qualidade_diaria),
   (SELECT sum(eventos_barrados) / sum(eventos_recebidos) FROM {B}.qualidade_diaria),
-  (SELECT sum(forma_pagamento_nao_cadastrada) FROM {B}.qualidade_diaria)
+  (SELECT sum(forma_pagamento_nao_cadastrada) FROM {B}.qualidade_diaria),
+  (SELECT sum(valor_recuperado) / 7 FROM {B}.recuperacao_diaria, u WHERE data_baixa BETWEEN u.u - 7 AND u.u - 1),
+  (SELECT sum(valor_recuperado) / 30 FROM {B}.recuperacao_diaria, u WHERE data_baixa BETWEEN u.u - 30 AND u.u - 1)
 FROM (SELECT 1) AS um"""
     linha_bi = uc.executar(sql, espera="50s")[0]
     bi = dict(zip(databricks.keys(), [linha_bi[0]] + [f(v) for v in linha_bi[1:]]))

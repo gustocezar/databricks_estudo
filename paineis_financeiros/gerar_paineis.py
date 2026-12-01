@@ -131,6 +131,16 @@ DS = {
         "columns": [
             {"displayName": "Variação mensal do recuperado", "description": "Recuperado no mês sobre o mês anterior (MoM)",
              "expression": "(SUM(`recuperado`) - SUM(`recuperado_mes_anterior`)) / SUM(`recuperado_mes_anterior`)"}]},
+    # Médias móveis (N23): só no grão do dia da carteira inteira. Com produto, canal ou forma no GROUP BY, o dia sem baixa
+    # numa fatia não vira linha e a soma das médias das fatias fica abaixo da média da carteira; por isso os filtros
+    # globais do analista não se aplicam a este dataset.
+    "ds_recuperacao_dia": {
+        "displayName": "Recuperação por dia com as médias móveis de 7 e 30 dias (carteira inteira)",
+        "queryLines": [
+            "SELECT `Data da baixa` AS dia, MEASURE(`Valor recuperado`) AS recuperado,\n",
+            "       MEASURE(`Média diária dos 7 dias anteriores`) AS media_7d,\n",
+            "       MEASURE(`Média diária dos 30 dias anteriores`) AS media_30d\n",
+            "FROM mv_recuperacao GROUP BY ALL ORDER BY dia"]},
     "ds_qualidade": {
         "displayName": "Qualidade dos dados por dia",
         "queryLines": [
@@ -293,6 +303,12 @@ def g_aging(n, p): return grafico(n, "bar", "ds_carteira_atual", campo("faixa_at
 def g_recup_mes(n, p): return grafico(n, "bar", "ds_recuperacao", MES, [(soma("recuperado"), "Valor recuperado")], "Valor recuperado por mês", p,
                                       x_tipo="temporal", x_rot="Mês da baixa", fmt=BRL,
                                       descricao="Baixas (parcela + multa + juros pagos); o mês corrente está incompleto")
+def g_media_movel(n, p): return grafico(n, "line", "ds_recuperacao_dia", DIA,
+                                        [(soma("recuperado"), "Recuperado no dia"), (soma("media_7d"), "Média dos 7 dias anteriores"),
+                                         (soma("media_30d"), "Média dos 30 dias anteriores")],
+                                        "Valor recuperado por dia e médias móveis", p, x_tipo="temporal", x_rot="Data da baixa", fmt=BRL,
+                                        descricao="Carteira inteira; as médias usam os dias anteriores, sem o próprio dia, e contam o dia "
+                                                  "sem baixa como zero. Os filtros de produto, canal e forma não se aplicam aqui")
 def g_taxa_safra(n, p): return grafico(n, "line", "ds_safra", SAFRA, [(medida("Taxa de recuperação"), "Taxa de recuperação")],
                                        "Taxa de recuperação por safra", p, x_tipo="temporal", x_rot="Safra de entrada", fmt=PCT,
                                        descricao="Safras recentes tiveram menos tempo para pagar")
@@ -354,6 +370,7 @@ DIR_RECUPERACAO = [
     grafico("dr_recup_forma", "bar", "ds_recuperacao", MES, [(soma("recuperado"), "Valor recuperado")], "Valor recuperado por mês e forma de pagamento",
             pos(0, 11, 12, 6), x_tipo="temporal", x_rot="Mês da baixa", fmt=BRL, cor=rot(campo("forma_pagamento"), "Forma de pagamento"),
             cor_mapa=FORMAS),
+    g_media_movel("dr_media_movel", pos(0, 17, 12, 6)),
 ]
 DIR_SAFRAS = [
     cabecalho("cab_dir_safras", "Safras",
@@ -435,6 +452,7 @@ AN_RECUPERACAO = [
             (medida("Variação mensal do recuperado"), "Variação mensal", PCT), (soma("acumulado_ano"), "Acumulado no ano", BRL_EXATO)],
            "Recuperação mês a mês e acumulado no ano", pos(0, 18, 12, 6),
            descricao="O mês corrente está incompleto: compare a variação mensal só entre meses completos"),
+    g_media_movel("an_media_movel", pos(0, 24, 12, 6)),
 ]
 AN_SAFRAS = [
     cabecalho("cab_an_safras", "Safras",
@@ -484,7 +502,8 @@ def painel(paginas, datasets, genie):
                 "genieSpace": {"isEnabled": True, "overrideId": genie, "enablementMode": "ENABLED"}}}
 
 
-TODOS_DS = ["ds_carteira_dia", "ds_carteira_atual", "ds_recuperacao", "ds_safra", "ds_qualidade", "ds_carteira_mes", "ds_recuperacao_mes"]
+TODOS_DS = ["ds_carteira_dia", "ds_carteira_atual", "ds_recuperacao", "ds_safra", "ds_qualidade", "ds_carteira_mes", "ds_recuperacao_mes",
+            "ds_recuperacao_dia"]
 # Uma página por fato (carteira em aberto, recuperação, safras, qualidade dos dados) em cada audiência; a diretoria abre num resumo.
 PAINEIS = {
     "diretoria": painel([pagina("diretoria", "Visão executiva", DIR_RESUMO), pagina("dir_carteira", "Carteira em aberto", DIR_CARTEIRA),

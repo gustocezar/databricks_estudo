@@ -18,7 +18,7 @@ pos_venda.ontologia.mv_*  (metric views: a regra de negócio, num lugar só)
 | `gerar_powerbi.py` | Gera tudo: visões `pos_venda.bi`, modelo semântico (TMDL), relatórios (PBIR) e valores de referência |
 | `projeto/pos_venda_negocio.pbip` | Relatório do **time de negócio**: Carteira em aberto, Recuperação, Safras, Qualidade dos dados (+ filtros de produto, canal e forma no painel de filtros) |
 | `projeto/pos_venda_diretoria.pbip` | Relatório da **diretoria**: Visão executiva + uma página por fato |
-| `projeto/pos_venda.SemanticModel/` | Modelo compartilhado pelos dois relatórios: 8 tabelas, 47 medidas DAX, 12 relações |
+| `projeto/pos_venda.SemanticModel/` | Modelo compartilhado pelos dois relatórios: 8 tabelas, 51 medidas DAX, 12 relações |
 | `VALORES_DE_REFERENCIA.md` | O que cada cartão deve mostrar (= painel do Databricks), para conferir na avaliação |
 
 **Modelo:** fatos `Carteira diária` (942 mil linhas), `Recuperação` (62 mil), `Safras` (1,1 mil) e `Qualidade` (221);
@@ -57,7 +57,7 @@ python3 gerar_powerbi.py                                     # projeto/ + confer
 python3 gerar_powerbi.py bim                                 # model.bim (TMSL) só para a auditoria do pba; ver auditoria/README.md
 ```
 
-A conferência valida os 102 arquivos JSON contra os esquemas oficiais da Microsoft (relatório 3.0.0, página 2.0.0,
+A conferência valida os 104 arquivos JSON contra os esquemas oficiais da Microsoft (relatório 3.0.0, página 2.0.0,
 visual 2.2.0), checa o layout de cada página, se cada medida citada no DAX existe e se as colunas do modelo existem nas
 visões. Os esquemas são baixados para `.esquemas/` na primeira vez.
 
@@ -65,8 +65,9 @@ visões. Os esquemas são baixados para `.esquemas/` na primeira vez.
 
 | Verificação | Resultado |
 |---|---|
-| Esquemas oficiais (PBIP, PBIR) | 102 arquivos válidos; o teste negativo (campo faltando, propriedade inventada, medida inexistente) é detectado |
+| Esquemas oficiais (PBIP, PBIR) | 104 arquivos válidos (01/12); o teste negativo (campo faltando, propriedade inventada, medida inexistente) é detectado |
 | Visões `pos_venda.bi` | criadas; 0 chave de fato sem dimensão (produto, canal, forma, calendário) |
+| Paridade com as médias móveis (01/12) | **23/23** na foto de 09/01/2027: as médias diárias dos 7 e dos 30 dias anteriores, na última baixa, iguais à `mv_recuperacao` (item N23 do loop) |
 | Paridade depois da correção (24/11) | **21/21** na foto de 09/01/2027: o painel passou a ler início, fechamento e mês anterior de cada grupo nas datas da carteira inteira (L86) |
 | Paridade na reconferência (24/11, antes da correção) | **20/21** na foto de 09/01/2027. "Crescimento da carteira no mês": painel R$ 1.403.002,55; lógica DAX R$ 1.405.736,27. O painel soma o início do mês de cada grupo produto × canal, e 17 grupos nasceram depois de 01/01; o total certo é o da lógica DAX (L86) |
 | Paridade dos números | **21/21** indicadores iguais ao painel do Databricks (foto de 25/12/2026), calculando em SQL a mesma lógica das medidas DAX |
@@ -80,7 +81,7 @@ gerado) e gere de novo.
 
 | Critério | Databricks AI/BI | Power BI |
 |---|---|---|
-| Onde fica a regra | Metric views no Unity Catalog, consultadas ao vivo | As mesmas metric views (via `pos_venda.bi`) + 47 medidas DAX que repetem a lógica de saldo semiaditivo e comparação de períodos |
+| Onde fica a regra | Metric views no Unity Catalog, consultadas ao vivo | As mesmas metric views (via `pos_venda.bi`) + 51 medidas DAX que repetem a lógica de saldo semiaditivo e comparação de períodos |
 | Dados | Ao vivo no warehouse | Importação: atualização manual ou agendada |
 | Quem pode ver | Usuários do workspace; o painel publicado usa a credencial do autor | Licença Pro/PPU ou capacidade Fabric para compartilhar |
 | Governança | Permissões, linhagem e tags do Unity Catalog até o painel | Unity Catalog até `pos_venda.bi`; dali em diante, permissões do Power BI |

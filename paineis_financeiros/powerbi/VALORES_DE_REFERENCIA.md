@@ -25,3 +25,5 @@ Gerado por `python3 gerar_powerbi.py referencia`. Foto mais recente: **2027-01-0
 | Eventos barrados | 6.712 | 6.712 | sim | |
 | Taxa de barrados | 0,39% | 0,39% | sim | |
 | Forma de pagamento não cadastrada | 1.196 | 1.196 | sim | |
+| Média diária dos 7 dias anteriores (última baixa) | R$ 202.212,90 | R$ 202.212,90 | sim | |
+| Média diária dos 30 dias anteriores (última baixa) | R$ 215.332,73 | R$ 215.332,73 | sim | |

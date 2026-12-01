@@ -455,7 +455,7 @@ Os outros documentos complementam este:
     (databricks-solutions).
 - **Como aplicamos:**
   - O schema `pos_venda.bi` tem 8 visões agregadas a partir das metric views.
-  - `gerar_powerbi.py` gera o projeto PBIP: o modelo TMDL, com 47 medidas e 12 relações, e os 2 relatórios PBIR.
+  - `gerar_powerbi.py` gera o projeto PBIP: o modelo TMDL, com 51 medidas e 12 relações, e os 2 relatórios PBIR.
   - Os arquivos são conferidos contra os esquemas oficiais.
 - **Por quê:**
   - A regra continua no Databricks.
@@ -463,7 +463,7 @@ Os outros documentos complementam este:
   - A comparação entre as ferramentas usa os mesmos números.
 - **Reaplique quando:** a empresa tem outra ferramenta de BI, ou está avaliando uma.
 - **Prova:** 102 arquivos válidos nos esquemas e paridade 21/21 (foto de 25/12). Na foto de 09/01/2027, deu 20/21 e
-  voltou a 21/21 depois da correção do painel (L86).
+  voltou a 21/21 depois da correção do painel (L86). Em 01/12, com as médias móveis da recuperação, 23/23.
   **Não verificado:** abrir no Power BI Desktop.
 
 ---

@@ -17,20 +17,6 @@
    ]
   },
   {
-   "id": "N23",
-   "titulo": "Médias móveis da recuperação no painel financeiro e no Power BI",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "No paineis_financeiros/gerar_paineis.py, um gráfico de linha na página de recuperação dos 2 painéis: o valor recuperado por dia com as médias de 7 e 30 dias anteriores (medidas novas da mv_recuperacao). Cores só de docs/marca/marca.json. Depois bundle deploy -t dev e o teste do painel. No Power BI (gerar_powerbi.py), as mesmas médias como medida sobre recuperacao_diaria, e a paridade com o painel.",
-   "conferir": "painel publicado e testado; paridade do Power BI com as médias incluídas",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-11-30",
-   "notas": []
-  },
-  {
    "id": "N24",
    "titulo": "Pergunta de avaliação da Genie sobre média móvel da recuperação",
    "origem": "achado durante a noite",
@@ -913,6 +899,22 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: primeira exportação em historicos/2026-12-01/ (6 CSVs, 4.047 linhas, 808 kB), conferir ok; o coletor cria HIST-<ano>-<semana> toda semana"
+   ]
+  },
+  {
+   "id": "N23",
+   "titulo": "Médias móveis da recuperação no painel financeiro e no Power BI",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "No paineis_financeiros/gerar_paineis.py, um gráfico de linha na página de recuperação dos 2 painéis: o valor recuperado por dia com as médias de 7 e 30 dias anteriores (medidas novas da mv_recuperacao). Cores só de docs/marca/marca.json. Depois bundle deploy -t dev e o teste do painel. No Power BI (gerar_powerbi.py), as mesmas médias como medida sobre recuperacao_diaria, e a paridade com o painel.",
+   "conferir": "painel publicado e testado; paridade do Power BI com as médias incluídas",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-12-01",
+   "notas": [
+    "2026-12-01: gráfico nos 2 painéis (deploy e publicado) e 4 medidas DAX com o gráfico nos 2 relatórios; paridade 23/23 com as médias na última baixa"
    ]
   },
   {

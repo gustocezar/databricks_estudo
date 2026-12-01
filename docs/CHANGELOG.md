@@ -17,6 +17,38 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 01/12/2026
 
+### Médias móveis da recuperação no painel financeiro e no Power BI (N23)
+- **O que mudou:**
+  - **Painéis AI/BI:** um dataset novo, `ds_recuperacao_dia` (por dia da baixa, sobre a `mv_recuperacao`), e o
+    gráfico "Valor recuperado por dia e médias móveis" na página de Recuperação dos 2 painéis. São 3 linhas: o
+    recuperado no dia e as médias diárias dos 7 e dos 30 dias anteriores. As cores vêm do tema de `docs/marca/marca.json`.
+  - **Power BI:**
+    - 4 medidas na tabela Recuperação: o valor dos 7 e dos 30 dias anteriores, com `DATESBETWEEN` de `_d - N` a
+      `_d - 1`, e as médias, que dividem por 7 e por 30;
+    - o mesmo gráfico nas 2 páginas de Recuperação;
+    - 2 indicadores novos na referência.
+- **Por quê:** item N23. As medidas de janela entraram na metric view em 30/11 (N11), mas não chegavam ao painel nem ao
+  Power BI.
+- **Decisão de desenho:** o gráfico do painel mostra a carteira inteira, e os filtros de produto, canal e forma do
+  analista não se aplicam a ele. Com essas colunas no `GROUP BY`, o dia sem baixa numa fatia não vira linha, e a soma
+  das médias das fatias ficaria abaixo da média da carteira. No Power BI, a medida segue os filtros, porque o
+  calendário tem todos os dias.
+- **Onde:**
+  - `paineis_financeiros/gerar_paineis.py` e `src/*.lvdash.json`;
+  - `paineis_financeiros/powerbi/gerar_powerbi.py`, `projeto/**` e `VALORES_DE_REFERENCIA.md`;
+  - os READMEs dos painéis e do Power BI, `docs/07_SUSTENTACAO.md` e `docs/04_FRAMEWORK.md`;
+  - no workspace, os 2 painéis, com `bundle deploy -t dev`.
+- **Conferência:**
+  - **painéis:** a conferência da estrutura passou (versões, grade, campos). O deploy mudou os 2 painéis, e o
+    publicado tem o widget novo. O dataset devolve 235 dias, de 20/05/2026 a 09/01/2027; o primeiro dia não tem média,
+    porque não há dia anterior;
+  - **Power BI:** 51 medidas e 84 visuais. Os 104 arquivos são válidos nos esquemas oficiais;
+  - **paridade:** 23/23. As médias de 7 e de 30 dias na última baixa (09/01/2027), calculadas em SQL com a lógica do
+    DAX, deram R$ 202.212,90 e R$ 215.332,73, iguais ao painel.
+  - **Não verificado:** o gráfico renderizado. O navegador embutido pede login no Databricks, e o Power BI precisa do
+    Desktop (C07).
+- **Docs atualizadas:** READMEs dos painéis e do Power BI · sustentação (meta 23/23) · framework (P23) · Situação
+
 ### Exportação semanal dos históricos que o código não recria (N21)
 - **O que mudou:**
   - Script novo, `governanca/exportar_historicos.py`, com uma lista fixa de 6 tabelas e das colunas de cada uma.
