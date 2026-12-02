@@ -17,6 +17,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Deck e documento do framework com o spec 2.2
+- **O que mudou:**
+  - **Deck "Framework pós-venda: apresentação" (versão 43):** 2 slides atualizados.
+    - "Como reaplicar num case parecido": o texto de baixo cita o spec 2.2 (49 tarefas e 10 aprovações), a escolha das
+      bases e do desenho pelo dono e o apelido no Git.
+    - A camada de reaplicação: a linha da P39 cita o G0, o apelido no Git e a análise física das origens.
+    - As notas do apresentador dos 2 slides também foram atualizadas.
+  - **Documento "Framework pós-venda: o que aplicamos e por quê" (revisão 82):**
+    - o parágrafo da reaplicação ganhou uma frase sobre o G0 e os apelidos;
+    - a linha da P39 na tabela passou a citar o spec 2.2 (R1 a R10, 49 tarefas, 10 gates), os 3 desenhos, o apelido
+      com trava no envio, a análise física e a pasta `specs/<apelido>/`.
+- **Por quê:** o deck e o documento descreviam o spec 2.1 (47 tarefas e 9 gates).
+- **Onde:** só os 2 artefatos do Claude. O repositório só registra.
+- **Conferência:**
+  - **deck:** publicação aceita como versão 43;
+  - **documento:** gravado na revisão 82, por edição direta, não por sugestão;
+  - **números:** 49 tarefas e 10 gates, contados em `modelos/TAREFAS.md` e na tabela de gates do SPEC.
+  - **Não verificado:** a renderização dos 2 slides.
+- **Docs atualizadas:** nenhuma no repositório, além deste registro
+
 ### Spec 2.2: bases e desenho no G0, apelido genérico no Git e análise física das origens
 - **O que mudou:**
   - **G0 (SPEC § 10, R9):** antes de tudo, o agente pergunta quais bases entram, o papel de cada uma e o desenho:
