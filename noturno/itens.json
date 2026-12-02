@@ -1,22 +1,6 @@
 {
  "itens": [
   {
-   "id": "N13",
-   "titulo": "Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "aguardando_dono",
-   "como": "Confira antes o privilégio CREATE EXTERNAL METADATA pelo detector de cenário; sem ele, vira item C. Com ele, registre os objetos externos por script idempotente.",
-   "conferir": "a linhagem no Catalog Explorer vai da origem até os relatórios",
-   "tentativas": 1,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-01",
-   "notas": [
-    "2026-12-01: 01/12: sem CREATE_EXTERNAL_METADATA no metastore (databricks grants get-effective metastore); a lista de metadados externos está vazia. Virou o C18."
-   ]
-  },
-  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -89,22 +73,6 @@
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
    "notas": []
-  },
-  {
-   "id": "C16",
-   "titulo": "dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "A tabela main.dqx_studio.dq_quarantine_records (1,08 milhão de linhas) guarda a linha inteira de cada evento em quarentena, com CPF e e-mail, e não tem tag dado_pessoal. Ela fica no catálogo main, do app DQX Studio. Decida se marca a tag (e se a conformidade passa a olhar o catálogo main nessa tabela).",
-   "conferir": "a decisão registrada; se sim, a tag na coluna row_data",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-12-01",
-   "notas": [
-    "2026-12-01: SQL pronto (dado_pessoal = identificacao na row_data e contem_dado_pessoal na tabela) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
-   ]
   },
   {
    "id": "CF-DOC01-fora",
@@ -224,14 +192,15 @@
    "origem": "achado durante a noite",
    "classe": "C",
    "prioridade": 4,
-   "estado": "aberto",
+   "estado": "aguardando_dono",
    "como": "Hoje a duplicata fica no DQX Studio e na mv_qualidade_dados, e o frescor na sustentação (SLA) e na conformidade; nenhuma das 14 regras do catálogo cobre essas dimensões.",
    "conferir": "a decisão registrada; se sim, as regras novas no questionário (P41)",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-12-01",
+   "atualizado": "2026-12-02",
    "notas": [
-    "2026-12-01: duplicata em 0,62% dos eventos (regra de aviso evento_repetido proposta); a tempestividade por linha nunca reprovaria (baixa no mesmo dia); rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
+    "2026-12-01: duplicata em 0,62% dos eventos (regra de aviso evento_repetido proposta); a tempestividade por linha nunca reprovaria (baixa no mesmo dia); rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
+    "2026-12-02: 02/12: a regra de aviso evento_repetido (unicidade, limite 1%, is_unique em pendencia_id + tipo_evento + data_extracao) entrou no catálogo como proposta; o gerador passou a aceitar regra só proposta (fora do DQX e da barreira). Para valer: status aprovada, aprovado_por, aprovado_em e vigente_de no catalogo_regras.yml. Tempestividade fica no SLA da sustentação."
    ]
   },
   {
@@ -264,22 +233,6 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: rascunho em noturno/rascunhos/C17_C18_app_e_linhagem.md: esperar a release com os PRs 155, 156 e 158; o pilar de métricas deve cair (7 metric views para 20 tabelas gold, cobertura de 35%)."
-   ]
-  },
-  {
-   "id": "C18",
-   "titulo": "Privilégio CREATE EXTERNAL METADATA no metastore, para registrar a linhagem externa (N13)",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Em 01/12, as permissões efetivas do metastore não têm CREATE_EXTERNAL_METADATA para o usuário nem para o grupo de admins do workspace. Quem administra o metastore concede (no Free Edition, pode não haver como). Concedido, o N13 volta a aberto: registrar o sistema de cobrança e os 2 relatórios Power BI por script idempotente.",
-   "conferir": "N13 reaberto ou descartado com o motivo",
-   "tentativas": 0,
-   "criado": "2026-12-01",
-   "atualizado": "2026-12-01",
-   "notas": [
-    "2026-12-01: o metastore é da Databricks (System user) e ninguém no workspace concede CREATE_EXTERNAL_METADATA; proposta de descartar o N13 no Free Edition em noturno/rascunhos/C17_C18_app_e_linhagem.md."
    ]
   },
   {
@@ -1005,6 +958,23 @@
    ]
   },
   {
+   "id": "N13",
+   "titulo": "Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "descartado",
+   "como": "Confira antes o privilégio CREATE EXTERNAL METADATA pelo detector de cenário; sem ele, vira item C. Com ele, registre os objetos externos por script idempotente.",
+   "conferir": "a linhagem no Catalog Explorer vai da origem até os relatórios",
+   "tentativas": 1,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-01: 01/12: sem CREATE_EXTERNAL_METADATA no metastore (databricks grants get-effective metastore); a lista de metadados externos está vazia. Virou o C18.",
+    "2026-12-02: 02/12, decisão do dono: descartado enquanto o workspace for Free Edition. O metastore é da Databricks (System user) e ninguém no workspace concede CREATE_EXTERNAL_METADATA (C18). A origem externa está em docs/modelo_dados/origem.md e os relatórios Power BI no README do Power BI. Num workspace pago, volta a aberto."
+   ]
+  },
+  {
    "id": "N22",
    "titulo": "Curva ABC de corretores pelo saldo em aberto da última foto",
    "origem": "achado durante a noite",
@@ -1034,6 +1004,23 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem das skills"
+   ]
+  },
+  {
+   "id": "C16",
+   "titulo": "dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "A tabela main.dqx_studio.dq_quarantine_records (1,08 milhão de linhas) guarda a linha inteira de cada evento em quarentena, com CPF e e-mail, e não tem tag dado_pessoal. Ela fica no catálogo main, do app DQX Studio. Decida se marca a tag (e se a conformidade passa a olhar o catálogo main nessa tabela).",
+   "conferir": "a decisão registrada; se sim, a tag na coluna row_data",
+   "tentativas": 0,
+   "criado": "2026-11-30",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-01: SQL pronto (dado_pessoal = identificacao na row_data e contem_dado_pessoal na tabela) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
+    "2026-12-02: 02/12, com o sim do dono: dado_pessoal = identificacao na row_data e contem_dado_pessoal = sim na tabela, pelo aplicar_semantica.py (DADO_PESSOAL_FORA_DO_DOMINIO); sem máscara. A conformidade segue sem olhar o catálogo main."
    ]
   },
   {
@@ -1152,6 +1139,23 @@
    "notas": [
     "2026-11-30: comando pronto (tags e descrição, repetindo as 3 tags do app) em noturno/rascunhos/C02_C09_PLT05_tags.md.",
     "2026-11-30: aplicado em 30/11 à tarde, com o sim do dono: project=pos_venda, team=squad-pos-venda e descrição no job dqx-studio-task-runner, mantendo as 3 tags do app. A PLT01 e a PLT02 sobem quando a system.lakeflow.jobs registrar a mudança (CF-PLT01-fora e CF-PLT02-fora fecham sozinhos na coleta)."
+   ]
+  },
+  {
+   "id": "C18",
+   "titulo": "Privilégio CREATE EXTERNAL METADATA no metastore, para registrar a linhagem externa (N13)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "descartado",
+   "como": "Em 01/12, as permissões efetivas do metastore não têm CREATE_EXTERNAL_METADATA para o usuário nem para o grupo de admins do workspace. Quem administra o metastore concede (no Free Edition, pode não haver como). Concedido, o N13 volta a aberto: registrar o sistema de cobrança e os 2 relatórios Power BI por script idempotente.",
+   "conferir": "N13 reaberto ou descartado com o motivo",
+   "tentativas": 0,
+   "criado": "2026-12-01",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-01: o metastore é da Databricks (System user) e ninguém no workspace concede CREATE_EXTERNAL_METADATA; proposta de descartar o N13 no Free Edition em noturno/rascunhos/C17_C18_app_e_linhagem.md.",
+    "2026-12-02: 02/12, decisão do dono: sem como conceder no Free Edition (metastore da Databricks); junto com o N13."
    ]
   },
   {

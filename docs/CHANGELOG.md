@@ -17,6 +17,39 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Regra de unicidade proposta (C13), tag na quarentena (C16) e linhagem externa descartada (N13, C18)
+- **O que mudou:**
+  - **C13:** a regra de aviso `evento_repetido` (dimensão unicidade) entrou no catálogo como versão 1 `proposta`.
+    - Check `is_unique` em `pendencia_id + tipo_evento + data_extracao`, com limite de 1%.
+    - O `gerar_catalogo.py` passou a aceitar regra só com versão proposta ou recusada. Ela fica fora do DQX, da
+      barreira e da conferência de "uma versão aprovada por dia".
+    - O cenário BDD de cobertura foi ajustado da mesma forma.
+    - Ganhou um teste novo: a regra só proposta passa no `validar` e não entra no DQX.
+  - **C16:** `dado_pessoal = identificacao` na coluna `row_data` e `contem_dado_pessoal = sim` na tabela
+    `main.dqx_studio.dq_quarantine_records`.
+    - A marcação está em `DADO_PESSOAL_FORA_DO_DOMINIO`, no `aplicar_semantica.py`, que devolve a tag se o app recriar
+      a tabela.
+    - Sem máscara, pela decisão em vigor.
+  - **N13 e C18:** descartados enquanto o workspace for Free Edition, porque ninguém no workspace concede
+    `CREATE_EXTERNAL_METADATA`.
+- **Por quê:** o dono aprovou as 3 propostas dos rascunhos de 01/12.
+- **Onde:**
+  - código: `regras/catalogo/` (YAML, gerador, SQL, cenário e step) e `governanca/aplicar_semantica.py`;
+  - docs: o README do catálogo, a Situação, o framework (P41) e os rascunhos;
+  - no workspace: os objetos de `pos_venda.regras` e as 2 tags da quarentena.
+- **Conferência:**
+  - **catálogo:**
+    - `validar`: 15 regras e 15 versões;
+    - `testar`: todos os testes passaram, e o YAML do DQX segue com as mesmas 14 checagens;
+    - `aplicar`: sem falha;
+    - `conferir`: 13 de 13. O catálogo no Unity Catalog é igual ao YAML (15 versões), há uma versão aprovada por
+      regra em vigor em cada dia, e a triagem segue com 47 linhas.
+  - **Quarentena:** a `information_schema` mostra as 2 tags.
+  - **Tags das visões:** o `aplicar` recriou as 4 visões de `pos_venda.regras` sem tags (L31). O
+    `aplicar_semantica.py` rodou em seguida e devolveu tudo, sem erro: 20 tags de tabela criadas (5 em cada visão),
+    as outras só confirmadas, e 161 de 161 Wikis publicadas.
+- **Docs atualizadas:** catálogo de regras (README) · Situação · framework (P41) · rascunhos · backlog
+
 ### Deck da entrega final: slide de decisões com o estado de 02/12
 - **O que mudou:** no deck "Pós-venda: entrega final" (artefato do Claude, versão 48), o slide "Cinco decisões suas
   destravam a próxima etapa" passou a refletir o backlog de hoje.

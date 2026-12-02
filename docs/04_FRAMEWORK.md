@@ -827,8 +827,9 @@ Os outros documentos complementam este:
   - SCD tipo 2, a mesma ideia de vigência da `silver.pendencia_hist`;
   - P09 (nome estável da regra), P20 (regras em BDD) e L84 (zero também aparece).
 - **Como aplicamos:**
-  - **Catálogo.** [`regras/catalogo/catalogo_regras.yml`](../regras/catalogo/README.md) tem as 14 regras (11 da
-    barreira e 3 avisos). Cada regra tem versões com `vigente_de` (inclusive) e `vigente_ate` (exclusive) pela data
+  - **Catálogo.** [`regras/catalogo/catalogo_regras.yml`](../regras/catalogo/README.md) tem as 14 regras em vigor
+    (11 da barreira e 3 avisos) e, desde 02/12, 1 aviso de unicidade proposto, que só vale com a aprovação do dono.
+    Cada regra tem versões com `vigente_de` (inclusive) e `vigente_ate` (exclusive) pela data
     do dado, além de dono, limite de taxa aceita, motivo, origem e aprovação.
   - **DQX.** O YAML do DQX como código passou a ser gerado do catálogo. Cada versão vira uma checagem com o mesmo nome,
     um `filter` pela data do dado e a versão no `user_metadata`. As métricas do DQX ganharam a coluna `versao`.

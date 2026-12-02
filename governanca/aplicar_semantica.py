@@ -29,6 +29,10 @@ PERFIL, HOST = "dbx-workshop", "https://dbc-15c48c79-7aa2.cloud.databricks.com"
 CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
 PRINCIPAIS = ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"]
 LEGADO = ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"]   # medalhão antigo: dado pessoal e deprecated
+# Dado pessoal fora do catálogo do domínio (L55: a marcação segue o dado). A quarentena do DQX Studio guarda a linha
+# inteira de cada evento reprovado, com CPF e e-mail, na row_data. Decisão do dono em 02/12/2026 (item C16): só a tag,
+# sem máscara. A tabela é do app; se o app recriar a tabela, esta lista devolve a tag na próxima rodada.
+DADO_PESSOAL_FORA_DO_DOMINIO = [("main.dqx_studio.dq_quarantine_records", "row_data", "identificacao")]
 _TOKEN = [None]
 N0 = "--nivel" in sys.argv and sys.argv[sys.argv.index("--nivel") + 1] == "N0"      # P43
 SIMULAR = "--simular" in sys.argv
@@ -215,6 +219,9 @@ def plano_de_tags(audit, sub_tag):
             if tab["nome"] in O.CERTIFICADAS:
                 t.append(("tables", tab["nome"], "system.certification_status", "certified"))
             t += tags_dado_pessoal(tab)
+    for tabela, coluna, categoria in DADO_PESSOAL_FORA_DO_DOMINIO:
+        t.append(("columns", f"{tabela}.{coluna}", "dado_pessoal", categoria))
+        t.append(("tables", tabela, "contem_dado_pessoal", "sim"))
     return t
 
 

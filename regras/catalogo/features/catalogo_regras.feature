@@ -6,7 +6,7 @@ Funcionalidade: Catálogo de regras com versão e vigência
   Quero que cada regra tenha uma única versão valendo em cada dia do dado
   Para que o evento de cada dia seja julgado pela regra que valia naquele dia
 
-  Regra: Cada dia do dado tem exatamente uma versão aprovada de cada regra
+  Regra: Cada dia do dado tem exatamente uma versão aprovada de cada regra em vigor (a regra só proposta ainda não vale)
 
     Cenário: Nenhum dia sem regra e nenhum dia com duas versões
       Quando confiro as versões vigentes em todos os dias da base

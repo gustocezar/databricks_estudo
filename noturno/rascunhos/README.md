@@ -14,8 +14,8 @@
 | D01 (vigência na barreira) | [D01_vigencia_barreira.md](D01_vigencia_barreira.md) | o loop ou uma sessão, quando houver a versão 2 de uma regra de erro | — |
 | C14 e D04 (o loop no framework e nos decks) | [C14_D04_loop_no_framework.md](C14_D04_loop_no_framework.md) | sessão com você, depois de 7 relatórios | — |
 | C08 (spec numa base real) | [C08_base_real.md](C08_base_real.md) | sessão com você | — |
-| C17 (app de prontidão) e C18 (linhagem externa) | [C17_C18_app_e_linhagem.md](C17_C18_app_e_linhagem.md) | você | efeito estimado de cada PR na nota; o metastore é da Databricks (`System user`), então ninguém no workspace concede o privilégio |
-| C04, C13, C15, C16 e PLT05 (C04 e PLT05 aplicados em 02/12) | [C04_C13_C15_C16_PLT05.md](C04_C13_C15_C16_PLT05.md) | você | leituras dos legados em 30 dias, duplicatas (0,62%) e prazo das baixas medidos no bronze, tags da quarentena lidas |
+| C17 (app de prontidão) e C18 (linhagem externa; descartado em 02/12) | [C17_C18_app_e_linhagem.md](C17_C18_app_e_linhagem.md) | você | efeito estimado de cada PR na nota; o metastore é da Databricks (`System user`), então ninguém no workspace concede o privilégio |
+| C04, C13, C15, C16 e PLT05 (C04, PLT05 e C16 aplicados em 02/12; C13 como proposta) | [C04_C13_C15_C16_PLT05.md](C04_C13_C15_C16_PLT05.md) | você | leituras dos legados em 30 dias, duplicatas (0,62%) e prazo das baixas medidos no bronze, tags da quarentena lidas |
 
 ## As 22 views quebradas: causa e conserto
 

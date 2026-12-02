@@ -136,14 +136,15 @@ def validar_catalogo(cat, nomes_barreira=None):
             if (v.get("versao") or 0) > 1 and not (v.get("motivo") and v.get("origem")):
                 e.append(f"{n}: versão nova precisa de motivo e origem (questionário, triagem ou decisão)")
         ap = aprovadas(r)
-        if not ap:
+        # regra nova só com versão proposta (ou recusada) ainda não vale: fica no catálogo à espera do dono (P41)
+        if not ap and not all(v.get("status") in ("proposta", "recusada") for v in vs):
             e.append(f"{rid}: nenhuma versão aprovada")
         for a, b in zip(ap, ap[1:]):
             if data(a.get("vigente_ate")) is None or data(b.get("vigente_de")) != data(a.get("vigente_ate")):
                 e.append(f"{rid}: v{b['versao']} precisa começar exatamente onde v{a['versao']} termina "
                          f"(sem buraco e sem sobreposição): {a.get('vigente_ate')} → {b.get('vigente_de')}")
     if nomes_barreira is not None:
-        erros_cat = {r["regra_id"] for r in cat.get("regras") or [] if r.get("tipo") == "erro"}
+        erros_cat = {r["regra_id"] for r in cat.get("regras") or [] if r.get("tipo") == "erro" and aprovadas(r)}
         if erros_cat != nomes_barreira:
             e.append(f"regras de erro do catálogo ≠ barreira: só no catálogo {sorted(erros_cat - nomes_barreira)}, "
                      f"só na barreira {sorted(nomes_barreira - erros_cat)}")
@@ -455,7 +456,7 @@ def cmd_conferir():
     vf = linhas(f"SELECT count(*) AS n, count_if(dimensao IS NULL) AS sem FROM {S}.v_falhas_regras")[0]
     check("v_falhas_regras traz a dimensão", int(vf["sem"]) == 0, f"{vf['sem']} de {vf['n']} linhas sem dimensão")
     buracos = linhas(f"""WITH dias AS (SELECT DISTINCT data_extracao AS dia FROM {BRONZE}),
-r AS (SELECT DISTINCT regra_id FROM {S}.catalogo_regras)
+r AS (SELECT DISTINCT regra_id FROM {S}.catalogo_regras WHERE status = 'aprovada')   -- só as regras em vigor
 SELECT d.dia, r.regra_id, count(c.versao) AS n FROM dias d CROSS JOIN r
 LEFT JOIN {S}.catalogo_regras c ON c.regra_id = r.regra_id AND c.status = 'aprovada'
   AND d.dia >= coalesce(c.vigente_de, {INICIO}) AND d.dia < coalesce(c.vigente_ate, {FIM})
@@ -551,9 +552,16 @@ def cmd_testar():
     caso("ensaio mantém a dimensão da regra", [c["user_metadata"]["dimensao"] for c in per] == ["validade", "validade"])
     caso("toda regra tem dimensão válida", all(r.get("dimensao") in DIMENSOES for r in base["regras"]))
     caso("user_metadata leva a dimensão", all(c["user_metadata"]["dimensao"] in DIMENSOES for c in checks_dqx(base)))
+    vigor = [r for r in base["regras"] if aprovadas(r)]
     caso("dimensões aprovadas em 29/11: completude 4, validade 6, consistência 4",
-         sorted((d, sum(r["dimensao"] == d for r in base["regras"])) for d in {r["dimensao"] for r in base["regras"]})
+         sorted((d, sum(r["dimensao"] == d for r in vigor)) for d in {r["dimensao"] for r in vigor})
          == [("completude", 4), ("consistencia", 4), ("validade", 6)])
+    so_proposta = copy.deepcopy(base)
+    so_proposta["regras"].append({"regra_id": "regra_de_teste", "titulo": "Teste", "tipo": "aviso", "area": "qualidade",
+                                  "dimensao": "unicidade", "versoes": [{"versao": 1, "status": "proposta",
+                                  "check": {"function": "is_unique", "arguments": {"columns": ["pendencia_id"]}}}]})
+    caso("regra só com versão proposta passa no validar e não entra no DQX",
+         not validar_catalogo(so_proposta) and all(c["name"] != "regra_de_teste" for c in checks_dqx(so_proposta)))
     sem_dim = copy.deepcopy(base)
     sem_dim["regras"][0]["dimensao"] = "precisao"
     caso("reprova dimensão fora da lista", any("dimensao" in e for e in validar_catalogo(sem_dim)))

@@ -13,7 +13,7 @@ VIGENTE = ("c.status = 'aprovada' AND d.dia >= coalesce(c.vigente_de, DATE'0001-
 @when("confiro as versões vigentes em todos os dias da base")
 def confere_cobertura(context):
     context.linhas = uc.executar(f"""WITH d AS (SELECT DISTINCT data_extracao AS dia FROM {uc.CATALOGO}.bronze.pagamentos_pendentes_eventos),
-r AS (SELECT DISTINCT regra_id FROM {S}.catalogo_regras)
+r AS (SELECT DISTINCT regra_id FROM {S}.catalogo_regras WHERE status = 'aprovada')
 SELECT d.dia, r.regra_id, count(c.versao) FROM d CROSS JOIN r
 LEFT JOIN {S}.catalogo_regras c ON c.regra_id = r.regra_id AND {VIGENTE}
 GROUP BY ALL HAVING count(c.versao) <> 1 LIMIT 5""")

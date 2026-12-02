@@ -1,6 +1,9 @@
 # Rascunho · atualizar o app de prontidão (C17) e a linhagem externa (C18)
 
-> 01/12/2026. Nada aplicado. Os dois itens dependem de você: o C17 é redeploy de app, e o C18 é privilégio no metastore.
+> 01/12/2026. Os dois itens dependem de você: o C17 é redeploy de app, e o C18 é privilégio no metastore.
+>
+> **02/12/2026:** o dono aprovou o descarte do N13 e do C18 enquanto o workspace for Free Edition. O C17 continua
+> esperando a release.
 
 ## C17 · app `genie-ontology-readiness`
 
