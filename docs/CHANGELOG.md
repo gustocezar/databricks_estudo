@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Deck da entrega final: slide de decisões com o estado de 02/12
+- **O que mudou:** no deck "Pós-venda: entrega final" (artefato do Claude, versão 48), o slide "Cinco decisões suas
+  destravam a próxima etapa" passou a refletir o backlog de hoje.
+  - **Saíram 2 itens já resolvidos:** as tabelas legadas, depreciadas em 02/12, e a primeira triagem, feita em 30/11.
+  - **Entrou:** a tag de dado pessoal na quarentena do DQX Studio (C16).
+  - **Mudaram:**
+    - as tags e budget policies, sem o "10,2% sem dono" de 26/11;
+    - o pedido ao dono do bundle, que já está escrito;
+    - a linha de base da carga, com o p95 de 16,9 min e o gatilho de 07/12;
+    - a triagem semanal, que agora é seguir o rito.
+  - A fonte e a data do rodapé e as notas do apresentador foram atualizadas.
+  - Cores, estrutura e os outros slides ficaram iguais.
+- **Por quê:** o dono estava vendo o slide, e ele era de 26/11.
+- **Onde:** só o arquivo `project/slides/decisoes.html` do deck. O repositório só registra.
+- **Conferência:**
+  - **publicação:** aceita como versão 48;
+  - **números do slide:**
+    - o p95 de 16,91 min, da `sustentacao.linha_base` de 01/12;
+    - os 43% do warehouse, do pedido C03 de 30/11;
+    - a triagem de 30/11, do CHANGELOG daquele dia.
+  - **Não verificado:** a renderização. O dono vê o deck no app.
+- **Docs atualizadas:** backlog (nota no D03)
+
 ### Coleta do backlog sem itens de fonte já aceita
 - **O que mudou:** o `coletar_fontes` de `noturno/noturno.py` passou a pular a mudança de fonte cujo marcador novo já
   está no estado aceito (`fontes aceitar`). Os 6 itens `FT-*` que nasceram de novo na coleta de hoje foram descartados.
