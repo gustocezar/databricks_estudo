@@ -1,6 +1,6 @@
 # Passo a passo de implementação · comandos em ordem
 
-> Versão 2.1 · 28/11/2026 (a etapa 0 roda o detector de cenário, P43). Complemento do [SPEC](SPEC.md): o SPEC diz **o que** precisa estar pronto, as
+> Versão 2.2 · 02/12/2026 (G0, apelido no Git e análise física das origens; a 2.1 pôs o detector de cenário, P43). Complemento do [SPEC](SPEC.md): o SPEC diz **o que** precisa estar pronto, as
 > [TAREFAS](modelos/TAREFAS.md) dizem **como conferir**, e este arquivo diz **qual comando rodar, em que ordem e o que
 > esperar**. O porquê de cada passo está no [guia 06](../../docs/06_GUIA_BASE_BRUTA.md).
 
@@ -10,12 +10,13 @@
 - **Aprovação.** Passo com **⛔ G#** para antes de rodar e pede aprovação (R2).
 - **Variáveis de exemplo:**
   - `<perfil>`: perfil do Databricks CLI;
-  - `<base>`: tabela bruta;
+  - `<base>`: tabela bruta, no comando só (o nome real nunca vai para arquivo do Git, R10);
+  - `<apelido>`: o apelido genérico do conjunto (`specs/<apelido>/`) ou de uma base (`origem_a`);
   - `<cat>`: catálogo de destino;
   - `<pasta>`: pasta do código novo, onde ficam as cópias dos módulos do pos_venda (R5).
 - **Esperado.** Os números do pos_venda aparecem como referência: na sua base, o que precisa bater são as igualdades,
   não os valores.
-- **Depois de cada passo:** anote o resultado em `specs/<nome>/TAREFAS.md` e só então marque `[x]` (R3).
+- **Depois de cada passo:** anote o resultado em `specs/<apelido>/TAREFAS.md` e só então marque `[x]` (R3).
 
 ## 0 · Uma vez, antes de tudo
 
@@ -33,10 +34,12 @@ Esperado: perfil válido; `.venv` com `databricks-sdk` e `behave`. Os scripts qu
 
 | Passo | Comando | Esperado |
 |---|---|---|
+| T0.0 ⛔ G0 | — (perguntas do SPEC § 10); depois grave o mapa local `specs/.local/origens.yml` e rode `python3 governanca/apelidos.py verificar` | `ORIGENS.md` com bases, papéis, desenho e matriz; D-000; nenhum nome real nos arquivos do Git |
 | T0.1 | `databricks current-user me --profile <perfil>` | o seu usuário |
-| T0.2 | `python3 governanca/cenario.py detectar --perfil <perfil> --destino <cat> --base <base> --limite-apps <N> --saida specs/<nome>` (só leitura, cerca de 1,5 min); para conferir à mão: `SHOW GRANTS ON CATALOG <cat>`, `SHOW GRANTS ON SCHEMA <schema>` e a consulta do dono (FICHA § Consultas do perfil) | `specs/<nome>/CENARIO.md` com o nível que cabe, o caminho de cada bloco e o que falta para o completo; `sou_dono_catalogo` e `sou_dono_schema` (L93) |
+| T0.2 | `python3 governanca/cenario.py detectar --perfil <perfil> --destino <cat> --base <base> --limite-apps <N> --saida specs/<apelido>` (só leitura, cerca de 1,5 min), seguido de `python3 governanca/apelidos.py aplicar specs/<apelido>/` (o `CENARIO.md` cita a base pelo nome real); para conferir à mão: `SHOW GRANTS ON CATALOG <cat>`, `SHOW GRANTS ON SCHEMA <schema>` e a consulta do dono (FICHA § Consultas do perfil) | `specs/<apelido>/CENARIO.md` com o nível que cabe, o caminho de cada bloco e o que falta para o completo; `sou_dono_catalogo` e `sou_dono_schema` (L93) |
 | T0.3 ⛔ G1 | — (decisão) | D-001: catálogo, schemas e pasta |
 | T0.4 ⛔ G2 | — (decisão, SPEC § 8; parta do `CENARIO.md`) | D-002: trilha A ou B, e o caminho dos outros blocos |
+| T0.5 | `python3 governanca/analisar_origens.py analisar <base>... --saida specs/<apelido>` (só leitura) e `python3 governanca/apelidos.py aplicar specs/<apelido>/` | `ANALISE_ORIGENS.md` com apelidos e as recomendações por tabela; no pos_venda, a fato da gold já tem clustering, e a otimização preditiva escolhe as colunas de data skipping do bronze |
 
 ## E1 · Ficha da base
 

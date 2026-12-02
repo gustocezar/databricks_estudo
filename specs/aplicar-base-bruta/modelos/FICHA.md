@@ -1,4 +1,4 @@
-# Ficha da base · <nome da base>
+# Ficha da base · <apelido do conjunto>
 
 > Preenchida nas tarefas T0.1, T0.2 e T1.1 a T1.3 (contrato: [SPEC](../aplicar-base-bruta/SPEC.md)). Os números saem de
 > consultas só de leitura; anote cada consulta usada.

@@ -101,6 +101,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `referencias/databricks_solutions/catalogo_databricks_solutions.html` | `montar_pagina.py` (a partir de `pagina.template.html`) |
 | `referencias/databricks_solutions/OPCOES_PARA_LLM.md`, `opcoes.json` | `gerar_opcoes.py` (dados em `catalogo.py`) |
 | `docs/INVENTARIO.md` | `docs/gerar_inventario.py` |
+| `specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos) | `governanca/analisar_origens.py analisar` (regras e limites no topo do script) |
 | `historicos/AAAA-MM-DD/*` (CSVs semanais dos históricos que o código não recria; são evidência) | `governanca/exportar_historicos.py exportar` (tabelas e colunas na lista `TABELAS`) |
 | `governanca/cenario/**` e `specs/<nome>/CENARIO.md`, `cenario.json` | `governanca/cenario.py detectar`, `provar` ou `reescrever` (blocos e caminhos em `BLOCOS`, capacidades em `CAPACIDADES`); `governanca/cenario/prova_n0/` por `governanca/cenario_prova.py rodar` |
 | `conformidade/conformidade_n0.sql`, `conformidade/recursos.json` | `conformidade/gerar_conformidade.py gerar --nivel N0` e `recursos --nivel N0` (P43) |
@@ -161,6 +162,9 @@ Uma mudança só está pronta quando a conferência está registrada no CHANGELO
 
 - **O repositório é público.** Nunca envie token, senha ou `.databrickscfg`. Antes de cada envio, varra os arquivos
   em busca de tokens, e-mails e caminhos locais (L70).
+- **Nome real de base de trabalho nunca vai para o Git.** Use o apelido genérico (`origem_a`) em pasta, documento,
+  código, commit e relatório; o nome real fica só em `specs/.local/origens.yml`, fora do Git, e
+  `governanca/apelidos.py verificar` barra o envio (SPEC § 11, R10). O agente nunca escolhe a base sozinho (G0, R9).
 - **Peça ao dono antes de qualquer ação que gaste cota ou mude o workspace:** rodar o job, recriar objetos, ligar
   agendas, instalar app ou fazer deploy. Isso vale também para commit e push.
 - **Exceção, autorizada pelo dono em 29/11/2026: o loop noturno.** Pode trabalhar sem perguntar o agente agendado que

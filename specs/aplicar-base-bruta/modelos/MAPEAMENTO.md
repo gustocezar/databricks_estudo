@@ -1,4 +1,4 @@
-# Mapeamento · <nome da base>
+# Mapeamento · <apelido do conjunto>
 
 > Preenchido nas tarefas T2.1 a T2.3 (contrato: [SPEC](../aplicar-base-bruta/SPEC.md)). Cada conceito precisa de uma
 > coluna, uma derivação ou "não se aplica".

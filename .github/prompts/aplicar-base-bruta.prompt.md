@@ -7,12 +7,15 @@ seguindo o contrato [specs/aplicar-base-bruta/SPEC.md](../../specs/aplicar-base-
 
 1. Leia o [AGENTS.md](../../AGENTS.md), o [SPEC](../../specs/aplicar-base-bruta/SPEC.md) e, para o porquê de cada passo, o
    [guia 06](../../docs/06_GUIA_BASE_BRUTA.md).
-2. Pergunte o que faltar destes dados:
-   - a tabela da base bruta (`catalogo.schema.tabela`);
+2. Comece pelo G0 (SPEC § 10). **Nunca escolha a base sozinho (R9)**, mesmo que ache tabelas candidatas. Pergunte:
+   - quais bases entram no processo e o papel de cada uma (fonte de fato, de dimensão ou das duas);
+   - qual desenho vale: 1 (uma base gera fatos e dimensões), 2 (várias bases num modelo integrado, com dimensões
+     conformadas) ou 3 (dimensões compartilhadas e um fato por base);
    - o perfil do Databricks CLI;
-   - o nome curto da base.
-3. Se `specs/<nome>/` ainda não existe, crie a pasta copiando `specs/aplicar-base-bruta/modelos/*.md`. Se já existe,
-   retome da primeira tarefa sem `[x]` em `specs/<nome>/TAREFAS.md`.
+   - um apelido genérico para cada base e para o conjunto (`origem_a`, `origem_b`…). O nome real vai só para
+     `specs/.local/origens.yml`, fora do Git (R10, SPEC § 11).
+3. Se `specs/<apelido>/` ainda não existe, crie a pasta copiando `specs/aplicar-base-bruta/modelos/*.md`. Se já existe,
+   retome da primeira tarefa sem `[x]` em `specs/<apelido>/TAREFAS.md`.
 4. Para saber qual comando rodar em cada tarefa e o que esperar, use o
    [passo a passo](../../specs/aplicar-base-bruta/PASSO_A_PASSO.md). Não invente comando: se o passo a passo não traz
    um comando para a tarefa, diga isso.
@@ -31,4 +34,6 @@ Regras do SPEC § 5, sempre:
 - copie os módulos em vez de editá-los (R5);
 - varra o que for commitar (R6);
 - agendas nascem pausadas (R7);
-- pare se a cota ou a permissão acabar (R8).
+- pare se a cota ou a permissão acabar (R8);
+- nunca escolha a base sozinho: pergunte e espere o G0 (R9);
+- nome real de base nunca vai para o Git; rode `python3 governanca/apelidos.py verificar` antes de cada commit (R10).

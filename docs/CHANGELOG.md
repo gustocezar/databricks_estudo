@@ -17,6 +17,55 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Spec 2.2: bases e desenho no G0, apelido genérico no Git e análise física das origens
+- **O que mudou:**
+  - **G0 (SPEC § 10, R9):** antes de tudo, o agente pergunta quais bases entram, o papel de cada uma e o desenho:
+    - 1 · uma base gera fatos e dimensões;
+    - 2 · várias bases num modelo integrado, com dimensões conformadas;
+    - 3 · dimensões compartilhadas e um fato por base.
+
+    Ele nunca escolhe a base sozinho. Modelo novo `modelos/ORIGENS.md`, com a lista, o desenho, a matriz de barramento
+    (fatos × dimensões) e as dimensões conformadas. D-000 e T0.0 entram em DECISOES e TAREFAS.
+  - **Nome genérico no Git (SPEC § 11, R10):** cada base ganha um apelido (`origem_a`). O nome real fica só em
+    `specs/.local/origens.yml`, fora do Git (`.gitignore`).
+    - Script novo, `governanca/apelidos.py`: `aplicar` troca o nome real pelo apelido nos relatórios, e `verificar`
+      falha se um nome real aparece num arquivo do Git.
+    - O `noturno.py checar` passou a rodar `apelidos.py testar` e `verificar`.
+    - A pasta dos modelos passou de `specs/<nome>` para `specs/<apelido>`.
+  - **Análise física das origens (SPEC § 12, T0.5):** script novo, `governanca/analisar_origens.py`, só leitura. Por
+    tabela, ele olha o `DESCRIBE DETAIL`, as colunas, a otimização preditiva em 30 dias e as leituras em 30 dias, e
+    recomenda: CLUSTER, PARTICAO, ARQUIVOS, SKIPPING, BROADCAST e OTIMIZACAO. A E3 passa a conferir o layout das
+    tabelas novas.
+  - **Docs:** SPEC, passo a passo, TAREFAS, DECISOES, o prompt do agente, guia 06 (etapa 0), AGENTS.md (fonte × gerado
+    e segurança) e Situação.
+- **Por quê:** pedido do dono, que está construindo um framework.
+  - **G0:** com várias bases, escolher a errada, ou só uma delas, muda o modelo inteiro.
+  - **Apelidos:** o repositório é público, e o nome de uma base de trabalho não pode aparecer nele.
+  - **Análise física:** bases de outros times podem ter layout ruim para leitura (arquivos pequenos, sem clustering,
+    estatística nas colunas erradas).
+- **Onde:**
+  - spec: `specs/aplicar-base-bruta/` e `.github/prompts/aplicar-base-bruta.prompt.md`;
+  - scripts: `governanca/apelidos.py`, `governanca/analisar_origens.py` e `noturno/noturno.py`;
+  - docs: `docs/06_GUIA_BASE_BRUTA.md`, `AGENTS.md`, `docs/README.md` e `.gitignore`;
+  - backlog: item N26.
+- **Conferência:**
+  - **`apelidos.py testar`:** 6 de 6, entre eles a troca do nome completo antes do catálogo, maiúsculas e o achado
+    sem mostrar o nome real. O `verificar` sem mapa local não acusa nada.
+  - **`analisar_origens.py`, primeira rodada nas 27 tabelas de landing, fonte, bronze, silver e gold:**
+    - a fato da gold (1,2 GB) e a `fact_baixa` já têm liquid clustering, e nenhuma tabela é particionada;
+    - as dimensões cabem no broadcast automático (até 10 MB);
+    - 2 streaming tables da silver têm arquivos pequenos (15 a 18 MB em média), e quem cuida é o pipeline;
+    - nas tabelas largas (landing, fonte, bronze e silver), há colunas de data e de chave depois da 32ª.
+  - **O que a rodada corrigiu no script:**
+    - a otimização preditiva já faz `DATA_SKIPPING_COLUMN_SELECTION` no bronze, na landing e na fonte. A
+      recomendação SKIPPING passou a não aparecer nesse caso;
+    - o broadcast ficou só para `dim_` e `bridge_`;
+    - leitura que falha aparece como "não lida", nunca como zero (L53).
+  - **A rodada final não terminou:** a cota diária do warehouse acabou no meio. O relatório incompleto foi apagado, e
+    a rodada nas camadas do pos_venda virou o item N26, para o loop desta noite.
+  - **`checar`:** passou.
+- **Docs atualizadas:** SPEC 2.2 · passo a passo 2.2 · modelos · prompt · guia 06 · AGENTS.md · Situação · backlog
+
 ### Regra de unicidade proposta (C13), tag na quarentena (C16) e linhagem externa descartada (N13, C18)
 - **O que mudou:**
   - **C13:** a regra de aviso `evento_repetido` (dimensão unicidade) entrou no catálogo como versão 1 `proposta`.

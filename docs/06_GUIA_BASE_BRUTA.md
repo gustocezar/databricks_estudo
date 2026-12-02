@@ -66,6 +66,29 @@ O que cada skill rendeu aqui está em [05 · Skills e ganhos](05_SKILLS_E_GANHOS
 
 ## Etapa 0 · Acesso e permissões
 
+**Antes de tudo: quais bases e que desenho (G0, SPEC § 10).** O framework vale para uma base ou para várias, e quem
+escolhe é você, nunca o agente. Diga quais bases entram, o papel de cada uma (fonte de fato, de dimensão ou das duas) e
+qual desenho vale:
+- **1 · uma base** gera fatos e dimensões, como no pos_venda;
+- **2 · várias bases num modelo integrado,** com dimensões conformadas e o fato juntando as bases;
+- **3 · dimensões compartilhadas e um fato por base,** ligados pela matriz de barramento.
+
+Tudo fica em `ORIGENS.md`, só com apelidos.
+
+**Nome genérico no Git (SPEC § 11).** Cada base ganha um apelido (`origem_a`, `origem_b`…). O nome real fica só em
+`specs/.local/origens.yml`, fora do Git. O `governanca/apelidos.py verificar` barra o envio se um nome real aparecer
+num arquivo do repositório.
+
+**Análise física das origens (SPEC § 12).** As bases de outros times podem ter layout ruim: arquivos pequenos,
+nenhuma organização física, estatística nas colunas erradas. O `governanca/analisar_origens.py` olha, só com leitura:
+- tamanho, arquivos e partição;
+- liquid clustering;
+- as colunas com estatística de data skipping;
+- as dimensões que cabem num broadcast join;
+- o que a otimização preditiva já faz.
+
+As recomendações vão para o dono da base, e as das tabelas novas entram no gerador.
+
 Descubra o que você pode fazer antes de desenhar. A resposta decide o caminho de cada bloco, a trilha da qualidade
 entre eles.
 

@@ -1,20 +1,25 @@
-# Tarefas · <nome da base>
+# Tarefas · <apelido do conjunto>
 
 > Copiado de `specs/aplicar-base-bruta/modelos/TAREFAS.md`. Contrato: [SPEC](../aplicar-base-bruta/SPEC.md). Comandos de
 > cada tarefa, em ordem: [passo a passo](../aplicar-base-bruta/PASSO_A_PASSO.md).
 > Marque `[x]` só depois de rodar a **verificação** e anotar o resultado na linha "Resultado". Tarefa com **G#** para e
 > pede aprovação antes de executar (R2).
 
-**Base:** `<catalogo.schema.tabela>` · **Perfil:** `<perfil>` · **Destino:** `<catalogo>.<prefixo>_*` ·
+**Bases (só apelidos):** `<origem_a, origem_b…>` · **Desenho:** 1 / 2 / 3 · **Perfil:** `<perfil>` · **Destino:** `<catalogo>.<prefixo>_*` ·
 **Código:** `<pasta>` · **Trilha DQX:** A / B
 
 ## E0 · Acesso e permissões
 
+- [ ] **T0.0 · G0** Perguntar quais bases entram, o papel de cada uma e o desenho (SPEC § 10). Não escolher sozinho (R9).
+  - Dar um apelido genérico a cada base e gravar o nome real só em `specs/.local/origens.yml` (SPEC § 11, R10).
+  - Verificação: `ORIGENS.md` com a lista, o desenho e a matriz de fatos × dimensões aprovados; D-000 registrada;
+    `python3 governanca/apelidos.py verificar` sem achado.
+  - Saída: ORIGENS e DECISOES. Resultado:
 - [ ] **T0.1** Confirmar perfil e usuário.
   - Verificação: `databricks current-user me --profile <perfil>` retorna o seu usuário.
   - Saída: FICHA § Ambiente. Resultado:
 - [ ] **T0.2** Detectar o cenário e anotar os grants da base e do destino.
-  - Verificação: `python3 governanca/cenario.py detectar … --saida specs/<nome>` gravou `CENARIO.md`, com o nível que
+  - Verificação: `python3 governanca/cenario.py detectar … --saida specs/<apelido>` gravou `CENARIO.md`, com o nível que
     cabe e o caminho de cada bloco (P43). Os grants (`SHOW GRANTS ON CATALOG …`, `SHOW GRANTS ON SCHEMA …` e a
     consulta do dono, FICHA § Consultas do perfil) estão na ficha: `SHOW GRANTS` não lista o dono, e o dono pode
     conceder (L93).
@@ -25,6 +30,10 @@
 - [ ] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8 e o caminho dos outros blocos.
   - Verificação: decisão D-002 com o caminho que o `CENARIO.md` escolheu para cada bloco, ou o motivo para outro.
   - Saída: DECISOES. Resultado:
+- [ ] **T0.5** Analisar o layout físico de cada base de origem, só com leitura (SPEC § 12).
+  - Verificação: `ANALISE_ORIGENS.md` gravado com apelidos; cada recomendação (CLUSTER, PARTICAO, ARQUIVOS,
+    SKIPPING, BROADCAST, OTIMIZACAO) virou um pedido ao dono da base no plano de ação.
+  - Saída: ANALISE_ORIGENS e DECISOES § Plano de ação. Resultado:
 
 ## E1 · Ficha da base
 

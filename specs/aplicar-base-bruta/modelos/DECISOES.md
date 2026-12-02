@@ -1,4 +1,4 @@
-# Decisões e plano de ação · <nome da base>
+# Decisões e plano de ação · <apelido do conjunto>
 
 > Uma linha por decisão, com a origem (`P##`, `M#`, `L##` ou arquivo) e quem aprovou. Contrato:
 > [SPEC](../aplicar-base-bruta/SPEC.md).
@@ -7,6 +7,7 @@
 
 | Id | Data | Gate | Decisão | Alternativa descartada | Origem | Aprovado por |
 |---|---|---|---|---|---|---|
+| D-000 | | G0 | bases de origem, papel de cada uma e desenho (1, 2 ou 3), com a matriz em ORIGENS.md | | SPEC § 10, R9 | |
 | D-001 | | G1 | catálogo, schemas de destino e pasta do código | | P01, R1 | |
 | D-002 | | G2 | trilha do DQX: A ou B | | P38, SPEC § 8 | |
 | D-003 | | — | chegada dos dados: eventos ou foto completa | | P06 | |

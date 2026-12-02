@@ -24,3 +24,6 @@ paineis_financeiros/powerbi/auditoria/modelo_bim/
 
 # loop noturno: a verificação das fontes é refeita toda noite; o estado aceito (fontes/estado.json) é versionado
 noturno/fontes/mudancas.json
+
+# Mapa local do apelido para o nome real de cada base (governanca/apelidos.py): nunca vai para o Git
+specs/.local/

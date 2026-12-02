@@ -1,6 +1,20 @@
 {
  "itens": [
   {
+   "id": "N26",
+   "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Rodar python3 governanca/analisar_origens.py analisar pos_venda.landing pos_venda.fonte pos_venda.bronze pos_venda.silver pos_venda.gold --saida governanca/analise_origens (só leitura). Em 02/12 a cota acabou no meio. Triar as recomendações: as da camada nova entram no gerador (carga_diaria/gerar_carga.py) como item novo; as que a otimização preditiva já cumpre ficam só registradas.",
+   "conferir": "ANALISE_ORIGENS.md gravado, com leituras lidas (não 'não lida') e a triagem no relatório da noite",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",

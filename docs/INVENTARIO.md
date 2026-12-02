@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 02/12/2026 09:41. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 02/12/2026 14:59. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -23,6 +23,8 @@
 | `dqx_studio/regras` | `registro_studio.py` | Leva as regras do pos_venda para o Registro de Regras e as Tabelas Monitoradas do DQX Studio (o que o menu do app mostra). |
 | `dqx_studio/regras` | `rodar_ciclos.py` | Roda ciclos de carga (1 semana por ciclo) e, depois de cada um, executa as regras no DQX Studio. |
 | `finops` | `gerar_finops.py` | Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.4. |
+| `governanca` | `analisar_origens.py` | Análise física das bases de origem e das tabelas do medalhão: o que melhorar no layout (só leitura). |
+| `governanca` | `apelidos.py` | Apelido genérico de cada base de origem: o nome real nunca vai para o Git. |
 | `governanca` | `aplicar_descricoes.py` | Grava a descrição de cada coluna das camadas principais do pos_venda (dicionário descricoes_colunas.py). |
 | `governanca` | `aplicar_rely.py` | RELY nas 17 chaves primárias da gold, com prova de unicidade e medição antes/depois. |
 | `governanca` | `aplicar_semantica.py` | Aplica a camada semântica do domínio Pós-venda no Unity Catalog (Discover), a partir de ontologia.py. |
@@ -122,7 +124,7 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)

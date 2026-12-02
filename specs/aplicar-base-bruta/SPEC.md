@@ -1,6 +1,8 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.1 · 28/11/2026: a etapa 0 roda o detector de cenário (P43). A versão 2 é de 26/11, e a 1, de 24/11. Este é o **contrato** que um agente de código (o Copilot no VS
+> Versão 2.2 · 02/12/2026: o gate G0 (quais bases e que desenho de fatos e dimensões), o apelido genérico no Git e a
+> análise física das origens (§ 10 a 12). A 2.1, de 28/11, pôs o detector de cenário na etapa 0 (P43); a 2 é de 26/11, e
+> a 1, de 24/11. Este é o **contrato** que um agente de código (o Copilot no VS
 > Code, ou outro) executa.
 > Para entender o porquê de cada passo, leia o [guia 06](../../docs/06_GUIA_BASE_BRUTA.md). Para executar, siga
 > [TAREFAS.md](modelos/TAREFAS.md) na pasta da sua base. Os comandos de cada tarefa, em ordem e com o que esperar, estão
@@ -8,12 +10,16 @@
 
 ## Como começar
 
-1. Crie a pasta da base copiando os modelos:
-   `mkdir -p specs/<nome> && cp specs/aplicar-base-bruta/modelos/*.md specs/<nome>/`. Os links dos modelos valem a partir
-   dessa pasta.
-2. Siga `specs/<nome>/TAREFAS.md` de cima para baixo. Cada tarefa tem verificação e saída, e as marcadas com **G** param
+1. **Antes de tudo, o G0 (§ 10):** você diz quais bases entram e qual desenho vale. O agente nunca escolhe a base
+   sozinho.
+2. Dê a cada base um apelido genérico (§ 11) e grave o nome real só no mapa local, fora do Git
+   (`specs/.local/origens.yml`).
+3. Crie a pasta com o apelido do conjunto, copiando os modelos:
+   `mkdir -p specs/<apelido> && cp specs/aplicar-base-bruta/modelos/*.md specs/<apelido>/`. Os links dos modelos valem a
+   partir dessa pasta.
+4. Siga `specs/<apelido>/TAREFAS.md` de cima para baixo. Cada tarefa tem verificação e saída, e as marcadas com **G** param
    para aprovação. O comando de cada tarefa está no [passo a passo](PASSO_A_PASSO.md).
-3. No VS Code, o prompt `/aplicar-base-bruta` faz isso por você. Para retomar, rode o prompt de novo: o agente continua
+5. No VS Code, o prompt `/aplicar-base-bruta` faz isso por você. Para retomar, rode o prompt de novo: o agente continua
    da primeira tarefa sem `[x]`.
 
 ## 1 · Objetivo
@@ -46,9 +52,9 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 
 | Entrada | Exemplo | Quem fornece |
 |---|---|---|
-| tabela da base bruta | `financeiro.raw.pendencias` | você |
+| bases de origem (uma ou várias), com o papel de cada uma | ver § 10 | você, no G0 (T0.0) |
+| apelido genérico de cada base | `origem_a`, `origem_b` | você; o nome real vai só para `specs/.local/origens.yml` (§ 11) |
 | perfil do Databricks CLI | `meu-workspace` | você |
-| nome curto da base | `pendencias_vida` | você |
 | catálogo e prefixo de destino | `analytics` + `pend_` | decidido em T0.3 (G1) |
 | pasta do código novo | `dominios/<nome>/` (padrão) ou outro repositório | decidido em T0.3 (G1) |
 
@@ -56,11 +62,13 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 
 | Saída | Onde |
 |---|---|
-| ficha, mapeamento, decisões e progresso | `specs/<nome>/` (cópia de [modelos/](modelos/)) |
-| cenário: o caminho de cada bloco e o que falta para o completo | `specs/<nome>/CENARIO.md` e `cenario.json`, gravados por `governanca/cenario.py detectar` (T0.2) |
+| ficha, mapeamento, decisões e progresso | `specs/<apelido>/` (cópia de [modelos/](modelos/)) |
+| bases, papéis, desenho e matriz de fatos × dimensões | `specs/<apelido>/ORIGENS.md` (G0, T0.0) |
+| análise física das origens (tamanho, arquivos, clustering, data skipping, broadcast) | `specs/<apelido>/ANALISE_ORIGENS.md`, gravada por `governanca/analisar_origens.py` (T0.5) |
+| cenário: o caminho de cada bloco e o que falta para o completo | `specs/<apelido>/CENARIO.md` e `cenario.json`, gravados por `governanca/cenario.py detectar` (T0.2) |
 | código da base (geradores, notebooks, bundles, checagens) | a pasta do código novo |
 | objetos no Databricks | só no catálogo e nos schemas de destino |
-| CHANGELOG e lições novas | `specs/<nome>/DECISOES.md` (e o CHANGELOG do projeto novo, se houver) |
+| CHANGELOG e lições novas | `specs/<apelido>/DECISOES.md` (e o CHANGELOG do projeto novo, se houver) |
 
 ## 5 · Restrições (valem em todas as tarefas)
 
@@ -76,15 +84,19 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 - **R7.** Agendas nascem pausadas (P02). Ligar é a aprovação G9. Antes do primeiro deploy, confira o valor resolvido com
   `bundle validate -o json`: o target `dev` copiado do pos_venda liga as agendas daquele workspace (L106).
 - **R8.** Se a cota ou a permissão acabar, pare e registre; não tente contornar (L01).
+- **R9.** Nunca escolha a base sozinho. Mesmo que ache tabelas candidatas no catálogo, liste-as só se pedirem e espere
+  a escolha e o desenho (G0, § 10).
+- **R10.** Nome real de base de trabalho nunca vai para o Git: pasta, documentos, código, commits e relatórios usam o
+  apelido (§ 11). `python3 governanca/apelidos.py verificar` (no `noturno.py checar`) barra o envio.
 
 ## 6 · Critérios de aceite por etapa
 
 | Etapa | Pronto quando | Prática |
 |---|---|---|
-| **E0 · Acesso** | perfil e usuário confirmados; `CENARIO.md` gravado pelo detector, com o caminho de cada bloco; grants da base e do destino anotados na ficha; destino e trilha do DQX decididos (G1, G2) | P01, P02, P38, P43 |
+| **E0 · Acesso** | bases, papéis e desenho decididos, com a matriz de fatos × dimensões em `ORIGENS.md` (G0); nome real só no mapa local, e `apelidos.py verificar` sem achado; análise física das origens gravada, com as recomendações para o dono de cada base; perfil e usuário confirmados; `CENARIO.md` gravado pelo detector, com o caminho de cada bloco; grants da base e do destino anotados na ficha; destino e trilha do DQX decididos (G1, G2) | P01, P02, P05, P38, P43 |
 | **E1 · Ficha** | as perguntas da ficha respondidas com números do perfil (contagens, nulos, duplicatas, domínios); perfil pronto (A a E) escolhido (G3) | Passo 0 |
 | **E2 · Mapeamento** | todo conceito do modelo com coluna, derivação ou "não se aplica"; questionário do negócio respondido; regras de erro e aviso no catálogo, com nome estável, versão, vigência e dono, e `gerar_catalogo.py validar` ok (G4) | P05, P09, P41 |
-| **E3 · Medalhão** | cenários de regra 100%; aptos + quarentena = bronze na janela; fato = silver na foto do dia; job SUCCESS com agenda pausada (G5, G6) | P05 a P10, P20 |
+| **E3 · Medalhão** | layout das tabelas novas conferido por `analisar_origens.py` (fato grande com liquid clustering; dimensões pequenas no broadcast; sem partição abaixo de 1 TB); cenários de regra 100%; aptos + quarentena = bronze na janela; fato = silver na foto do dia; job SUCCESS com agenda pausada (G5, G6) | P05 a P10, P20 |
 | **E4A · DQX código** | job SUCCESS numa janela conhecida; erros do DQX = quarentena da barreira na mesma janela; toda regra em `dq_metricas_regras`, mesmo com zero | P11, P12, P38 |
 | **E4B · DQX Studio** | pré-requisitos confirmados (G8); `registro_studio.py executar` SUCCESS com nota; reprovados = quarentena da barreira | P11, P12 |
 | **E4 · Plano de ação e triagem** | cada regra com reprovação tem dono, ação e critério de pronto; `triagem_regras` e as visões de triagem criadas; rito semanal combinado com o dono | 05 · plano de ação, P41 |
@@ -97,6 +109,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 
 | Gate | Antes de |
 |---|---|
+| **G0** | começar: quais bases entram, o papel de cada uma e o desenho de fatos e dimensões (§ 10) |
 | **G1** | definir catálogo, schemas e pasta do código novo |
 | **G2** | escolher a trilha do DQX (A ou B) |
 | **G3** | aceitar a ficha e o perfil pronto |
@@ -135,3 +148,78 @@ ele escolheu, ou o motivo para escolher outro.
 | contagens e referências da documentação que envelhecem | L99 |
 | regra nova julgando o dado antigo (salto sem explicação no painel) | P41, L95 |
 | tabela fora da carga diária marcada com `atualizacao=diaria` | L96 |
+| o agente pega a base errada, ou só uma de várias | G0, R9 |
+| nome real de base de trabalho no repositório público | R10, § 11 |
+| base de origem com layout ruim (arquivos pequenos, sem clustering) deixa a carga lenta | § 12 |
+| recomendação de layout que a otimização preditiva já cumpre | § 12 |
+
+## 10 · Bases de origem e desenho de fatos e dimensões (G0)
+
+O framework vale para uma base ou para várias. Antes de qualquer tarefa, o agente pergunta e espera a resposta. Ele
+nunca escolhe a base sozinho, nem pela que parece maior ou mais completa no catálogo (R9).
+
+**Pergunte:**
+1. Quais bases entram no processo? Para cada uma: o que ela registra, de onde vem, com que frequência e quem é o dono.
+2. Qual é o papel de cada base: fonte de **fato** (um processo que gera eventos ou fotos), fonte de **dimensão**
+   (cadastro: cliente, apólice, produto) ou as duas?
+3. Qual desenho vale?
+
+| Desenho | Quando | O que muda no modelo |
+|---|---|---|
+| **1 · Uma base** | uma base traz o processo e os cadastros juntos (o pos_venda: os eventos de pendência trazem cliente, apólice e produto) | fatos e dimensões saem da mesma base; é o caminho do guia 06 |
+| **2 · Várias bases, um modelo integrado** | várias bases descrevem o mesmo processo ou se completam (ex.: pendências de dois sistemas) | dimensões **conformadas** (uma dimensão para todas as bases), com regra de chave e de prioridade quando duas bases trazem o mesmo cadastro; o fato junta as bases com a origem numa coluna |
+| **3 · Dimensões compartilhadas, fatos por base** | cada base é um processo diferente (pendências, baixas, endossos), e os cadastros vêm de uma ou mais bases | um fato por base, no grão dela; as dimensões são conformadas entre os fatos, e as perguntas que cruzam processos passam pelas dimensões em comum (matriz de barramento de Kimball) |
+
+**Registre em `ORIGENS.md` (só com apelidos):**
+- a lista das bases, com o papel, o grão, a chave natural, a frequência e o dono;
+- o desenho escolhido, com o motivo (D-000);
+- a matriz de barramento: uma linha por fato, uma coluna por dimensão, X onde o fato usa a dimensão;
+- para cada dimensão conformada, de que base ela vem, a chave e a regra quando duas bases discordam.
+
+**Pronto quando:** você aprovou a lista, o desenho e a matriz (G0). Mudar o desenho depois é decisão nova (D-0xx), com
+o que precisa ser refeito.
+
+## 11 · Nome genérico no Git
+
+O repositório é público, e o framework roda em bases de trabalho. O nome real de uma base (catálogo, schema, tabela,
+sistema) nunca entra no Git (R10).
+
+- **Apelido:** cada base ganha um apelido genérico que não revela a empresa nem o sistema: `origem_a`, `origem_b`… O
+  conjunto ganha um também, usado na pasta `specs/<apelido>/`.
+- **Mapa local:** o nome real fica só em `specs/.local/origens.yml`, que está no `.gitignore`:
+
+  ```yaml
+  origem_a:
+    tabela: <catalogo_real>.<schema_real>.<tabela_real>
+    outros_nomes: [<catalogo_real>.<schema_real>, <nome_do_sistema>]   # opcional
+  ```
+- **No código:** o nome real entra em tempo de execução, por variável do bundle (`--var` ou
+  `.databricks/bundle/<target>/variable-overrides.json`, também fora do Git). Nunca no `databricks.yml` versionado.
+- **Nos relatórios:** as ferramentas que escrevem em `specs/<apelido>/` (o detector de cenário, a análise física)
+  passam por `python3 governanca/apelidos.py aplicar specs/<apelido>/`, que troca o nome real pelo apelido.
+- **Trava:** `python3 governanca/apelidos.py verificar` procura cada nome real do mapa em todos os arquivos do Git e
+  falha se achar. Ele roda no `noturno.py checar`, antes de cada envio.
+- **Destino também:** se o catálogo ou os schemas de destino revelarem a empresa, eles ganham apelido do mesmo jeito.
+
+## 12 · Análise física das origens
+
+As bases de origem vêm de outros times e podem ter layout ruim para leitura: arquivos pequenos, nenhuma organização
+física, estatística nas colunas erradas. Isso deixa a bronze e a carga lentas. A análise é só leitura (R1). As
+recomendações vão para o dono da base. Nas tabelas que o framework cria, elas entram no gerador.
+
+```bash
+python3 governanca/analisar_origens.py analisar <catalogo.schema.tabela>... --saida specs/<apelido>
+python3 governanca/apelidos.py aplicar specs/<apelido>/
+```
+
+| Código | Quando aparece | O que fazer |
+|---|---|---|
+| CLUSTER | tabela de 1 GB ou mais sem liquid clustering | `CLUSTER BY AUTO` (com a otimização preditiva) ou `CLUSTER BY` nas colunas de filtro, em geral a data e a chave |
+| PARTICAO | partição numa tabela abaixo de 1 TB | trocar a partição por liquid clustering |
+| ARQUIVOS | média abaixo de 32 MB por arquivo numa tabela de 64 MB ou mais | `OPTIMIZE` ou auto compaction |
+| SKIPPING | coluna de data ou de chave depois da 32ª, sem estatística | `delta.dataSkippingStatsColumns`, salvo quando a otimização preditiva já escolhe as colunas |
+| BROADCAST | dimensão de até 10 MB (automático) ou até 200 MB (com hint) | no join com a fato, `/*+ BROADCAST(dim) */`; acima disso, clustering na chave do join |
+| OTIMIZACAO | tabela de 64 MB ou mais sem operação da otimização preditiva em 30 dias | conferir se ela está ligada no schema |
+
+**Pronto quando:** `ANALISE_ORIGENS.md` está gravado com apelidos. Cada recomendação de base de origem virou um pedido
+ao dono, em `DECISOES.md` § Plano de ação. As das tabelas novas entram na T3.x.
