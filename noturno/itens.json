@@ -27,7 +27,8 @@
    "criado": "2026-12-02",
    "atualizado": "2026-12-02",
    "notas": [
-    "2026-12-02: teste de ponta a ponta local (SQLite, 11 casos com resposta conhecida) passou e corrigiu 2 defeitos; falta o teste na bronze real, que depende da cota (volta às 21:00)."
+    "2026-12-02: teste de ponta a ponta local (SQLite, 11 casos com resposta conhecida) passou e corrigiu 2 defeitos; falta o teste na bronze real, que depende da cota (volta às 21:00).",
+    "2026-12-02: antes da rodada real, a reavaliação independente (achado 2) mostrou 2 defeitos nas relações: cardinalidade pela média (101 pagamentos de 100 clientes saía 1:1) e FK composta testada coluna a coluna. Corrigidos: unicidade exata dos dois lados e tupla inteira; 34 de 34 testes."
    ]
   },
   {
@@ -116,6 +117,20 @@
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "C19",
+   "titulo": "Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1)",
+   "origem": "reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório)",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Decidir a correção na carga (carga_diaria/gerar_carga.py, notebooks 20 e 30). Opções: (A) depois de recriar as dimensões, achar a menor vigência que mudou (Delta time travel da versão anterior) e re-resolver por MERGE as chaves de versão da fato daí em diante; (B) deixar a fato só com a chave durável (cliente_sk, apolice_sk) e resolver a versão na consulta, pela vigência (tipo 7, L111); (C) só o runbook (07_SUSTENTACAO § 6: reprocessar até o último dia). Antes, medir no workspace (gasta cota): fotos com cliente_versao_sk ou apolice_versao_sk que não existem na dimensão.",
+   "conferir": "teste de integração: carregar os dias 1 e 3, inserir o dia 2 depois e ver as fotos afetadas acharem a versão certa da data; a medição de órfãs de versão em zero",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
    "notas": []
   },
   {
@@ -517,6 +532,54 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia"
+   ]
+  },
+  {
+   "id": "N29",
+   "titulo": "Avaliador da Genie compara linhas inteiras, não números soltos (reavaliação de 02/12, achado 3)",
+   "origem": "reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Trocar _mesmos_numeros em governanca/genie.py por uma comparação de linhas: cada linha esperada casa com uma linha obtida (colunas a mais permitidas, nomes de coluna ignorados), mesmo número de linhas, repetições contam; linha toda nula é ignorada e contada (política explícita). Reordenar passa; trocar saldos entre canais ou sobrar linha reprova. Gravar as respostas inteiras em avaliacao.json, não só as 10 primeiras.",
+   "conferir": "teste de unidade com os 4 casos da reavaliação; reavaliar offline o avaliacao.json (em 02/12, com a comparação estrita, as 30 respostas gravadas continuam iguais; 4 têm 10 linhas gravadas e só se reavaliam por inteiro com o avaliar)",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-02: Aplicado com o sim do dono: comparar_linhas (linhas inteiras, colunas a mais permitidas, repetição conta, linha toda nula ignorada e contada); avaliacao.json guarda até 200 linhas e o total; genie.py testar 9 de 9; genie.py reavaliar: 30 de 30 iguais, 4 gravadas cortadas."
+   ]
+  },
+  {
+   "id": "N30",
+   "titulo": "sql_util.executar lê todas as páginas do resultado (reavaliação de 02/12, achado 4)",
+   "origem": "reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em governanca/sql_util.py, seguir next_chunk_internal_link (GET /api/2.0/sql/statements/<id>/result/chunks/<n>) até o fim e conferir o total com manifest.total_row_count; se não bater, devolver FAILED. Em exportar_historicos.py, falha de página impede o lote de avançar a data de retomada.",
+   "conferir": "teste com a resposta de 2 páginas simulada (2 linhas, 2 chamadas); exportar_historicos.py conferir. O lote de 01/12 tem no máximo 1.802 linhas por arquivo, bem abaixo de uma página, mas só uma contagem na origem prova que está completo",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-02: Aplicado com o sim do dono: sql_util segue next_chunk_internal_link, confere total_row_count e recusa truncated; o exportador grava em pasta temporária e só move no fim (falha não avança a retomada); sql_util testar 5 de 5, exportar_historicos testar 3 de 3, conferir 2026-12-01 ok."
+   ]
+  },
+  {
+   "id": "N31",
+   "titulo": "Preflight do loop trata estado desconhecido como bloqueio (reavaliação de 02/12, achado 5)",
+   "origem": "reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em noturno/noturno.py preflight: falha ao listar o job ou as execuções da carga vira motivo 'estado da carga desconhecido'; falha ao medir o billing vira motivo 'consumo desconhecido'. Os dois deixam ok: false com pode_sem_warehouse: true (só trabalho sem warehouse, sem deploy e sem job). Ajustar o PROMPT.md.",
+   "conferir": "teste com respostas simuladas: carga ativa bloqueia; consulta das execuções e do billing indisponíveis dão ok: false e pode_sem_warehouse: true",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-02: Aplicado com o sim do dono: carga ou consumo ilegíveis viram motivo (ok false) com pode_sem_warehouse true; PROMPT.md ajustado; noturno.py testar 5 de 5."
    ]
   },
   {

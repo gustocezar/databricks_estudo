@@ -45,7 +45,8 @@ autonomia descrita nele e aqui.
 
 1. **Prepare:** `cd ~/Projects/databricks_estudo && git pull --ff-only`. Anote a hora de início.
 2. **Preflight:** `python3 noturno/noturno.py preflight`.
-   - Com `ok: false` e `pode_sem_warehouse: true`, o único bloqueio é a cota. Siga o ciclo sem o warehouse:
+   - Com `ok: false` e `pode_sem_warehouse: true`, o bloqueio é a cota ou um estado que o preflight não conseguiu
+     ler (a carga ou o consumo do dia). Desconhecido não é livre. Siga o ciclo sem o warehouse, sem deploy e sem job:
      - faça as fontes;
      - na coleta, a conformidade fica de fora sozinha;
      - nos itens, use `backlog proximo --so-a` e pule os que precisam de consulta.

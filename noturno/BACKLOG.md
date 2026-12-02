@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (24)
+## Em aberto (25)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -21,6 +21,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | aguardando_dono | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
+| C19 | C | 2 | aguardando_dono | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C03 | C | 3 | aguardando_dono | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | deck: decisões |
@@ -38,7 +39,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (53)
+## Fechados (56)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -51,6 +52,9 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | FT-e43a904d | descartado | Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-f164a067 | descartado | Fonte mudou: repo:genie-ontology-readiness (2026-11-28T18:34:38Z → 2026-12-01T07:57:42Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
+| N29 | feito | Avaliador da Genie compara linhas inteiras, não números soltos (reavaliação de 02/12, achado 3) | 2026-12-02: Aplicado com o sim do dono: comparar_linhas (linhas inteiras, colunas a mais permitidas, repetição conta, linha toda nula ignorada e contada); avali |
+| N30 | feito | sql_util.executar lê todas as páginas do resultado (reavaliação de 02/12, achado 4) | 2026-12-02: Aplicado com o sim do dono: sql_util segue next_chunk_internal_link, confere total_row_count e recusa truncated; o exportador grava em pasta temporá |
+| N31 | feito | Preflight do loop trata estado desconhecido como bloqueio (reavaliação de 02/12, achado 5) | 2026-12-02: Aplicado com o sim do dono: carga ou consumo ilegíveis viram motivo (ok false) com pode_sem_warehouse true; PROMPT.md ajustado; noturno.py testar 5  |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
 | CL-5ff68ec9 | descartado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | 2026-12-01: 01/12: duplica o D03 (ver os slides renderizados), que segue aberto esperando o dono; fica só o D03. |

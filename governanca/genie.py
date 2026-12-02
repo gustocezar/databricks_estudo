@@ -5,10 +5,13 @@
   python3 genie.py validar   roda no warehouse todo SQL de exemplo e de avaliação (precisa da cota) -> genie/validacao.json
   python3 genie.py criar     cria ou atualiza os 2 espaços, só com o SQL que passou na validação
   python3 genie.py avaliar   faz cada pergunta de avaliação à Genie (Conversation API) e compara com o resultado esperado
+  python3 genie.py reavaliar compara de novo, sem cota, as respostas gravadas em genie/avaliacao.json
+  python3 genie.py testar    testes do comparador, sem workspace
 
 Fontes: metric views de pos_venda.ontologia (definição única das métricas), mais detalhe sem dados pessoais para o analista.
 """
 import json
+from collections import Counter
 import pathlib
 import subprocess
 import sys
@@ -388,28 +391,108 @@ def avaliar():
                     _, _, obtido = sql_util.executar(sql_genie)
             except sql_util.CotaEsgotada:
                 sys.exit("cota esgotada durante a avaliação")
-            igual = _mesmos_numeros(esperado, obtido)
+            igual, motivo, nulas = comparar_linhas(esperado, obtido)
             relatorio.append({"espaco": k, "pergunta": pergunta, "status": msg.get("status"), "acertou": igual,
-                              "sql_genie": sql_genie, "esperado": esperado[:10], "obtido": obtido[:10]})
+                              "motivo": motivo, "linhas_nulas_ignoradas": nulas, "sql_genie": sql_genie,
+                              "linhas_esperadas": len(esperado), "linhas_obtidas": len(obtido),
+                              "esperado": esperado[:LINHAS_GRAVADAS], "obtido": obtido[:LINHAS_GRAVADAS]})
             print(f"{'ACERTOU' if igual else 'REVISAR'} [{k}] {pergunta}", flush=True)
     (PASTA / "avaliacao.json").write_text(json.dumps(relatorio, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
     ok = sum(1 for r in relatorio if r.get("acertou"))
     print(f"RESULTADO: {ok}/{len(relatorio)} respostas iguais ao esperado")
 
 
-def _mesmos_numeros(a, b):
-    def nums(linhas):
-        out = []
-        for l in linhas:
-            for v in l.values():
-                try:
-                    out.append(round(float(v), 2))
-                except (TypeError, ValueError):
-                    pass
-        return sorted(out)
-    na, nb = nums(a), nums(b)
-    return bool(na) and all(x in nb for x in na)
+LINHAS_GRAVADAS = 200   # o avaliacao.json guarda as respostas inteiras até aqui, e sempre o total de linhas
+
+
+def _valor(v):
+    if v is None:
+        return None
+    try:
+        return round(float(v), 2)
+    except (TypeError, ValueError):
+        return str(v).strip().casefold()
+
+
+def comparar_linhas(esperado, obtido):
+    """(igual, motivo, linhas nulas ignoradas) comparando linhas inteiras, não números soltos (reavaliação de 02/12,
+    achado 3). Cada linha esperada tem de casar com uma linha obtida diferente, com os mesmos valores juntos: a
+    dimensão continua presa à sua medida. Regras:
+      - a ordem das linhas e o nome das colunas não contam (a Genie dá outros apelidos);
+      - a linha obtida pode ter colunas a mais (a Genie acrescenta a data ou a contagem);
+      - o número de linhas tem de ser igual, e repetição conta: linha a mais ou a menos reprova;
+      - linha toda nula é ignorada nos dois lados e contada (política explícita: ela não carrega informação);
+      - número com 2 casas, texto sem caixa e sem espaço nas pontas."""
+    def contar(linhas):
+        cs = [Counter(_valor(v) for v in l.values()) for l in linhas]
+        return [c for c in cs if not set(c) <= {None}], sum(set(c) <= {None} for c in cs)
+    e, ne = contar(esperado)
+    o, no = contar(obtido)
+    if not e:
+        return False, "nenhuma linha esperada com valor", ne + no
+    if len(e) != len(o):
+        return False, f"{len(o)} linha(s) obtida(s), {len(e)} esperada(s)", ne + no
+    par = {}   # linha obtida -> linha esperada (emparelhamento por caminhos aumentantes)
+
+    def casar(i, vistas):
+        for j, oj in enumerate(o):
+            if j not in vistas and all(oj[k] >= n for k, n in e[i].items()):
+                vistas.add(j)
+                if j not in par or casar(par[j], vistas):
+                    par[j] = i
+                    return True
+        return False
+    for i, ei in enumerate(e):
+        if not casar(i, set()):
+            return False, f"linha esperada sem par: {sorted(ei.elements(), key=str)}", ne + no
+    return True, "", ne + no
+
+
+def reavaliar():
+    """Compara de novo as respostas gravadas, sem cota. Resposta gravada cortada (mais linhas que as gravadas) não se
+    reavalia por inteiro e aparece como tal."""
+    relatorio = json.loads((PASTA / "avaliacao.json").read_text(encoding="utf-8"))
+    iguais = cortadas = 0
+    for r in relatorio:
+        n_e = r.get("linhas_esperadas", len(r["esperado"]))
+        n_o = r.get("linhas_obtidas", len(r["obtido"]))
+        cortada = n_e > len(r["esperado"]) or n_o > len(r["obtido"]) or (
+            "linhas_esperadas" not in r and max(len(r["esperado"]), len(r["obtido"])) >= 10)
+        igual, motivo, nulas = comparar_linhas(r["esperado"], r["obtido"])
+        iguais += igual
+        cortadas += cortada
+        if not igual or cortada or nulas:
+            print(f"{'IGUAL  ' if igual else 'REVISAR'} [{r['espaco']}] {r['pergunta'][:70]}"
+                  f"{' · ' + motivo if motivo else ''}{f' · {nulas} linha(s) nula(s) ignorada(s)' if nulas else ''}"
+                  f"{' · gravada cortada: só as primeiras linhas' if cortada else ''}")
+    print(f"RESULTADO: {iguais}/{len(relatorio)} respostas iguais pela comparação de linhas; {cortadas} gravada(s) cortada(s)")
+
+
+def testar():
+    esperado = [{"canal": "A", "saldo": 100}, {"canal": "B", "saldo": 200}]
+    casos = [
+        ("reordenar as linhas passa", comparar_linhas(esperado, esperado[::-1])[0]),
+        ("trocar os saldos entre canais reprova",
+         not comparar_linhas(esperado, [{"canal": "A", "saldo": 200}, {"canal": "B", "saldo": 100}])[0]),
+        ("linha a mais reprova", not comparar_linhas(esperado, esperado + [{"canal": "C", "saldo": 999}])[0]),
+        ("linha a menos reprova", not comparar_linhas(esperado, esperado[:1])[0]),
+        ("coluna a mais e outro apelido passam",
+         comparar_linhas(esperado, [{"Canal": "a", "Saldo total": "100.0", "data": "2026-12-01"},
+                                    {"Canal": "b", "Saldo total": "200.004", "data": "2026-12-01"}])[0]),
+        ("repetição conta", not comparar_linhas(esperado + esperado[:1], esperado + esperado[1:])[0]),
+        ("linha toda nula é ignorada e contada",
+         comparar_linhas(esperado + [{"canal": None, "saldo": None}], esperado) == (True, "", 1)),
+        ("sem linha esperada não passa", not comparar_linhas([], [])[0]),
+        ("o emparelhamento não se prende à primeira linha que cabe",
+         comparar_linhas([{"a": 1}, {"a": 1, "b": 2}], [{"a": 1, "b": 2}, {"a": 1, "c": 3}])[0]),
+    ]
+    for n, ok in casos:
+        print(f"{'ok  ' if ok else 'ERRO'}  {n}")
+    falhas = sum(not ok for _, ok in casos)
+    print("todos os testes passaram" if not falhas else f"{falhas} teste(s) falharam")
+    sys.exit(1 if falhas else 0)
 
 
 if __name__ == "__main__":
-    {"gerar": gerar, "validar": validar, "criar": criar, "avaliar": avaliar}[sys.argv[1] if len(sys.argv) > 1 else "gerar"]()
+    {"gerar": gerar, "validar": validar, "criar": criar, "avaliar": avaliar, "reavaliar": reavaliar,
+     "testar": testar}[sys.argv[1] if len(sys.argv) > 1 else "gerar"]()

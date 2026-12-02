@@ -21,6 +21,7 @@ import csv
 import datetime
 import io
 import json
+import shutil
 import pathlib
 import re
 import sys
@@ -121,10 +122,31 @@ def cmd_exportar(hoje=None):
     anteriores = [p for p in pastas() if p.name < hoje.isoformat()]
     de = json.loads((anteriores[-1] / "manifesto.json").read_text())["ate_exclusivo"] if anteriores else None
     destino = PASTA / hoje.isoformat()
+    # grava numa pasta temporária e só move no fim: uma falha no meio (página do resultado que não veio, cota) não deixa
+    # lote misturado nem manifesto novo, e a data de retomada não avança (reavaliação de 02/12, achado 4)
+    parcial = PASTA / f".{hoje.isoformat()}.parcial"
+    shutil.rmtree(parcial, ignore_errors=True)
+    parcial.mkdir(parents=True)
+    try:
+        total = exportar_tabelas(parcial, manifesto_base(de, hoje), de, hoje)
+    except BaseException:
+        shutil.rmtree(parcial, ignore_errors=True)
+        raise
     destino.mkdir(parents=True, exist_ok=True)
-    manifesto = {"gerado_por": "governanca/exportar_historicos.py", "de": de, "ate_exclusivo": hoje.isoformat(),
-                 "regra": "dias completos de [de, ate_exclusivo) pela coluna de data; de = null na primeira exportação",
-                 "tabelas": {}}
+    for arq in sorted(parcial.iterdir(), key=lambda a: a.name == "manifesto.json"):   # o manifesto por último
+        arq.replace(destino / arq.name)
+    parcial.rmdir()
+    print(f"{PASTA.name}/{destino.name}: {total / 1000:.1f} kB")
+    return cmd_conferir()
+
+
+def manifesto_base(de, hoje):
+    return {"gerado_por": "governanca/exportar_historicos.py", "de": de, "ate_exclusivo": hoje.isoformat(),
+            "regra": "dias completos de [de, ate_exclusivo) pela coluna de data; de = null na primeira exportação",
+            "tabelas": {}}
+
+
+def exportar_tabelas(destino, manifesto, de, hoje):
     total = 0
     for t, (cols, data, *extra) in TABELAS.items():
         cat, sch, nome = t.split(".")
@@ -151,8 +173,7 @@ def cmd_exportar(hoje=None):
                                    "filtro": " AND ".join(extra) or None}
         print(f"{len(linhas):6} linhas  {nome}")
     (destino / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"{destino.relative_to(RAIZ)}: {total / 1000:.1f} kB")
-    return cmd_conferir()
+    return total
 
 
 def cmd_conferir():
@@ -182,9 +203,60 @@ def cmd_conferir():
     return 1 if erros else 0
 
 
+def cmd_testar():
+    """Exportação com o SQL simulado, numa pasta temporária: a falha no meio não grava manifesto nem deixa a pasta
+    parcial, e o lote anterior fica intacto; o lote completo grava tudo."""
+    import tempfile
+    from unittest import mock
+    g = globals()
+    casos = []
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = pathlib.Path(tmp)
+        (pasta / "2026-11-01").mkdir()
+        (pasta / "2026-11-01" / "manifesto.json").write_text('{"ate_exclusivo": "2026-11-01"}')
+        tabelas = list(TABELAS)
+
+        def sql_falso(falhar_em=None):
+            def f(s):
+                if "information_schema.column_tags" in s:
+                    return []
+                if "information_schema.columns" in s:
+                    nome = re.search(r"table_name = '(\w+)'", s).group(1)
+                    t = next(x for x in tabelas if x.endswith("." + nome))
+                    return [{"column_name": c, "data_type": "STRING"} for c in TABELAS[t][0]]
+                t = next(x for x in tabelas if f"FROM {x} " in s)
+                if t == falhar_em:
+                    raise RuntimeError("a página 1 do resultado não veio")
+                return [{c: "1" for c in TABELAS[t][0]}]
+            return f
+        with mock.patch.dict(g, {"PASTA": pasta, "sql": sql_falso(tabelas[-1]), "cmd_conferir": lambda: 0}):
+            try:
+                g["cmd_exportar"](datetime.date(2026, 12, 2))
+                falhou = False
+            except RuntimeError:
+                falhou = True
+        hoje = pasta / "2026-12-02"
+        casos.append(("falha na última tabela: nada de manifesto novo nem pasta parcial", falhou
+                      and not (hoje / "manifesto.json").exists() and not list(pasta.glob(".*.parcial"))))
+        casos.append(("falha: a data de retomada continua no lote anterior", [x.name for x in sorted(
+            x for x in pasta.glob("????-??-??") if (x / "manifesto.json").exists())] == ["2026-11-01"]))
+        with mock.patch.dict(g, {"PASTA": pasta, "sql": sql_falso(), "cmd_conferir": lambda: 0}):
+            g["cmd_exportar"](datetime.date(2026, 12, 2))
+        m = json.loads((hoje / "manifesto.json").read_text())
+        casos.append(("lote completo: manifesto com todas as tabelas, sem pasta parcial",
+                      len(m["tabelas"]) == len(tabelas) and m["de"] == "2026-11-01" and not list(pasta.glob(".*.parcial"))))
+    for n, ok in casos:
+        print(f"{'ok  ' if ok else 'ERRO'}  {n}")
+    falhas = sum(not ok for _, ok in casos)
+    print("todos os testes passaram" if not falhas else f"{falhas} teste(s) falharam")
+    return 1 if falhas else 0
+
+
 if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
+        if acao == "testar":
+            sys.exit(cmd_testar())
         if acao == "exportar":
             sys.exit(cmd_exportar())
         if acao == "conferir":

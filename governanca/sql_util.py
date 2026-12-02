@@ -37,9 +37,72 @@ def executar(sql, catalogo=None, schema=None, espera=600):
             r = json.loads(o)
     estado = r.get("status", {}).get("state", "FAILED")
     erro = r.get("status", {}).get("error", {}).get("message", "")
-    cols = [c["name"] for c in r.get("manifest", {}).get("schema", {}).get("columns", [])]
-    linhas = [dict(zip(cols, x)) for x in (r.get("result", {}) or {}).get("data_array", []) or []]
-    return estado, erro, linhas
+    manifesto = r.get("manifest", {}) or {}
+    cols = [c["name"] for c in manifesto.get("schema", {}).get("columns", [])]
+    if estado != "SUCCEEDED":
+        return estado, erro, []
+    dados, erro_pg = paginas(r.get("result", {}) or {})
+    if erro_pg:
+        return "FAILED", erro_pg, []
+    total = manifesto.get("total_row_count")
+    if manifesto.get("truncated"):
+        return "FAILED", f"resultado cortado pelo limite da API ({len(dados)} linhas lidas): use LIMIT ou agregue", []
+    if total is not None and int(total) != len(dados):
+        return "FAILED", f"resultado incompleto: a API informa {total} linhas e vieram {len(dados)}", []
+    return estado, erro, [dict(zip(cols, x)) for x in dados]
+
+
+def paginas(resultado):
+    """Todas as páginas (chunks) do resultado, não só a primeira: segue next_chunk_internal_link até o fim. Uma página
+    que não vem devolve erro, e quem chama não aceita o resultado (reavaliação de 02/12, achado 4)."""
+    dados, prox = list(resultado.get("data_array") or []), resultado.get("next_chunk_internal_link")
+    while prox:
+        for tentativa in range(3):
+            o = subprocess.run(["databricks", "api", "get", prox, "--profile", PERFIL], capture_output=True, text=True)
+            if o.stdout.strip():
+                break
+            time.sleep(3 * (tentativa + 1))
+        else:
+            return dados, f"a página {prox.rsplit('/', 1)[-1]} do resultado não veio: {(o.stderr or '').strip()[:200]}"
+        pg = json.loads(o.stdout)
+        dados += pg.get("data_array") or []
+        prox = pg.get("next_chunk_internal_link")
+    return dados, None
+
+
+def testar():
+    """Paginação com respostas simuladas da Statement Execution API, sem workspace."""
+    from subprocess import CompletedProcess
+    from unittest.mock import patch
+
+    def resp(*rs):
+        return [CompletedProcess([], 0, stdout=json.dumps(x) if x is not None else "", stderr="falhou") for x in rs]
+
+    def primeira(dados, total, prox=None, truncado=False):
+        res = {"data_array": dados} | ({"next_chunk_internal_link": prox} if prox else {})
+        return {"statement_id": "s1", "status": {"state": "SUCCEEDED"}, "result": res,
+                "manifest": {"schema": {"columns": [{"name": "v"}]}, "total_row_count": total, "truncated": truncado}}
+    link = "/api/2.0/sql/statements/s1/result/chunks/1"
+    casos = []
+    with patch.object(subprocess, "run", side_effect=resp(primeira([["A"]], 2, link), {"data_array": [["B"]]})) as m:
+        casos.append(("2 páginas: lê as 2 e confere com o total", executar("x") == ("SUCCEEDED", "", [{"v": "A"}, {"v": "B"}])
+                      and m.call_count == 2))
+    with patch.object(subprocess, "run", side_effect=resp(primeira([["A"]], 3, link), {"data_array": [["B"]]})):
+        e, erro, ls = executar("x")
+        casos.append(("total diferente do manifesto reprova", e == "FAILED" and "informa 3" in erro and ls == []))
+    with patch.object(subprocess, "run", side_effect=resp(primeira([["A"]], 2, link), None, None, None)), \
+         patch.object(time, "sleep"):
+        e, erro, ls = executar("x")
+        casos.append(("página que não vem reprova", e == "FAILED" and "não veio" in erro and ls == []))
+    with patch.object(subprocess, "run", side_effect=resp(primeira([["A"]], 1, truncado=True))):
+        casos.append(("resultado cortado pelo limite reprova", executar("x")[0] == "FAILED"))
+    with patch.object(subprocess, "run", side_effect=resp(primeira([["A"], ["B"]], 2))) as m:
+        casos.append(("1 página: uma chamada só", executar("x")[2] == [{"v": "A"}, {"v": "B"}] and m.call_count == 1))
+    for n, ok in casos:
+        print(f"{'ok  ' if ok else 'ERRO'}  {n}")
+    falhas = sum(not ok for _, ok in casos)
+    print("todos os testes passaram" if not falhas else f"{falhas} teste(s) falharam")
+    return 1 if falhas else 0
 
 
 def executar_lista(comandos, rotulo=lambda s: s.splitlines()[0][:90]):
@@ -52,3 +115,9 @@ def executar_lista(comandos, rotulo=lambda s: s.splitlines()[0][:90]):
         falhas += estado != "SUCCEEDED"
         print(f"{estado:<10} {rotulo(s)}" + (f"\n           {erro[:400]}" if estado != "SUCCEEDED" else ""), flush=True)
     return falhas
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["testar"]:
+        sys.exit(testar())
+    sys.exit("uso: python3 governanca/sql_util.py testar")

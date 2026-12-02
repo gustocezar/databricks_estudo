@@ -17,6 +17,83 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Reavaliação de 02/12 aplicada: comparador da Genie, páginas do SQL e preflight do loop (N29, N30, N31, L119)
+- **O que mudou** (com o sim do dono, depois da triagem logo abaixo):
+  - **N29, o avaliador da Genie compara linhas inteiras** (`comparar_linhas` no lugar de `_mesmos_numeros`):
+    - cada linha esperada casa com uma linha obtida diferente, com os valores juntos;
+    - colunas a mais e outros apelidos passam;
+    - o número de linhas tem de bater, e repetição conta;
+    - a linha toda nula é ignorada e contada, como política explícita.
+
+    O `avaliacao.json` passa a guardar até 200 linhas, o total de cada lado e o motivo. O comando novo `genie.py
+    reavaliar` compara de novo, sem cota, as respostas gravadas.
+  - **N30, o cliente SQL lê todas as páginas.** `sql_util.executar` segue o `next_chunk_internal_link` até o fim,
+    confere o total com o `total_row_count` da API e recusa o resultado cortado (`truncated`). O exportador de
+    históricos grava numa pasta temporária e só move no fim: falha no meio não deixa lote misturado nem avança a data
+    de retomada. A pasta temporária entrou no `.gitignore`.
+  - **N31, estado desconhecido não é livre.** No `preflight`, não conseguir listar o job da carga, as execuções dele ou
+    o consumo do dia vira motivo (`ok: false`), com `pode_sem_warehouse: true`: só segue o trabalho sem warehouse,
+    sem deploy e sem job. Carga rodando continua bloqueando tudo. O `PROMPT.md` foi ajustado.
+  - **Testes novos no `checar` e no CI:** `sql_util.py testar`, `exportar_historicos.py testar`, `genie.py testar` e
+    `noturno.py testar`. Cada um traz o contraexemplo da reavaliação. O CI também não rodava os testes dos apelidos e
+    da descoberta, só o `checar` local; agora roda os 6, sem rede.
+  - **Lição L119:** verificação que aprova quando não consegue provar.
+- **Por quê:** as 4 verificações davam número sem erro, mas com outro significado (L119).
+- **Onde:** `governanca/genie.py`, `governanca/sql_util.py`, `governanca/exportar_historicos.py`, `.gitignore`,
+  `.github/workflows/ci.yml`,
+  `noturno/noturno.py`, `noturno/PROMPT.md`, `docs/03_LICOES_APRENDIDAS.md` (L115 e L119), `docs/04_FRAMEWORK.md`
+  (contagem) e o backlog (N29, N30 e N31 feitos).
+- **Conferência:**
+  - `genie.py testar` → 9 de 9 (reordenar passa; saldos trocados, linha a mais e linha a menos reprovam);
+  - `genie.py reavaliar` → 30 de 30 iguais pela comparação de linhas. Uma resposta tem 1 linha nula ignorada, e 4 têm
+    as linhas gravadas cortadas em 10 (só o `avaliar`, com cota, as confere por inteiro);
+  - `sql_util.py testar` → 5 de 5 (2 páginas lidas com 2 chamadas; total diferente, página que não vem e resultado
+    cortado reprovam);
+  - `exportar_historicos.py testar` → 3 de 3, e `conferir` → lote de 01/12 ok;
+  - `noturno.py testar` → 5 de 5;
+  - `noturno.py checar` → ok (15 de 15);
+  - os 6 testes sem rede também passam no Python 3.12, a versão do CI;
+  - `docs/validar_docs.py` → documentação ok (119 lições).
+- **Docs atualizadas:** lições (L115 e L119) · framework (contagem) · roteiro do loop (`PROMPT.md`)
+
+### Reavaliação independente de 02/12: triagem achado por achado, relações da descoberta corrigidas e 4 itens no backlog
+- **O que mudou:** uma ferramenta de IA externa reavaliou o commit `78f7ad8`. Ela confirmou que os 5 achados da
+  primeira revisão estão corrigidos e trouxe 5 achados novos. Fiz a triagem de cada um (L41, L71): rodei os 3 ensaios
+  da revisão e li o código citado. Os 5 procedem.
+  - **Achado 2, corrigido agora (descoberta do spec 2.3):**
+    - a cardinalidade vinha da média de linhas por valor, então 101 pagamentos de 100 clientes saíam 1:1;
+    - a FK composta era testada coluna a coluna, então o par (A, 2), que não existe, não aparecia como órfão.
+
+    Agora a cardinalidade vem do máximo de linhas pelo mesmo valor em cada lado (1:1, N:1, 1:N ou N:N), a FK composta
+    é testada pela tupla inteira (com o nome da restrição lido do Unity Catalog), e a linha com parte da chave nula é
+    contada à parte. Destino que não é único vira pergunta ao dono.
+  - **Achado 1 (versão SCD2 numa foto depois de backfill fora de ordem):** virou a decisão **C19**, com 3 opções. O
+    runbook da seção 6 do manual de sustentação ganhou o aviso e a forma de contornar: reprocessar até o último dia
+    carregado.
+  - **Achado 3 (o avaliador da Genie aceita saldos trocados entre canais e linha a mais):** virou o **N29**. A
+    reavaliação offline das 30 respostas gravadas, com uma comparação de linhas inteiras, mantém as 30 iguais. Ela só
+    reprova a de faixa de atraso se a linha toda nula contar. Das 30 respostas, 4 têm 10 linhas gravadas e não se
+    reavaliam por inteiro sem cota.
+  - **Achado 4 (o cliente SQL lê só a primeira página do resultado):** virou o **N30**. O lote de 01/12 tem no máximo
+    1.802 linhas por arquivo, abaixo de uma página, mas só uma contagem na origem prova que está completo.
+  - **Achado 5 (o preflight do loop dá `ok: true` quando não consegue ler a carga nem o consumo):** virou o **N31**.
+  - **Nota da primeira revisão:** a seção 6 do manual ainda descrevia `DELETE` + `INSERT`; agora descreve o
+    `REPLACE WHERE` (L102).
+  - **Correção minha:** no registro do push do spec 2.3, eu disse que o job `bundles` do CI passou. Ele fica verde, mas
+    as etapas de validar os bundles e rodar os 36 cenários BDD são puladas, porque faltam os segredos do Databricks
+    no GitHub (C06).
+- **Por quê:** o achado 2 afetava a descoberta que roda hoje na bronze (N27). Os outros mudam a interpretação dos
+  números sem dar erro na execução, então precisam de dono e de conferência antes de mexer.
+- **Onde:** `governanca/descobrir_base.py` (`candidatos_relacao`, `cardinalidade`, `sql_relacao`, `testar_relacoes`, a
+  leitura das chaves, o relatório e os testes), `specs/aplicar-base-bruta/SPEC.md` (§ 13), `docs/07_SUSTENTACAO.md`
+  (§ 6), e `noturno/itens.json` e `BACKLOG.md` (N29, N30, N31, C19 e uma nota no N27).
+- **Conferência:**
+  - os 3 ensaios da revisão reproduzem os 5 achados no `78f7ad8`;
+  - `python3 governanca/descobrir_base.py testar` → 34 de 34. Os 2 contraexemplos da revisão entraram como teste:
+    101 pagamentos de 100 clientes dão N:1, e a FK composta acha 1 órfão e 1 linha sem chave;
+  - `gh run view 46969263809` → as etapas do job `bundles` aparecem como `skipped`.
+- **Docs atualizadas:** SPEC § 13 · manual de sustentação § 6 · backlog
+
 ### Spec 2.3: descoberta guiada pelos dados, ótica financeira, linhagem e motor híbrido com selos de confiança
 - **O que mudou:**
   - **Script novo, `governanca/descobrir_base.py` (só leitura e só agregados).** Por tabela, ele lê:

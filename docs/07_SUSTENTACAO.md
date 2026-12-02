@@ -246,7 +246,13 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
   - O bronze só acrescenta (P06).
   - A silver anda pelo Auto CDC, com `SEQUENCE BY data_extracao`.
   - As dimensões são recriadas a partir da silver atual.
-  - A fato apaga e regrava as fotos do intervalo (`DELETE ... BETWEEN` + `INSERT`), então rodar de novo não duplica.
+  - A fato troca as fotos do intervalo numa escrita só (`INSERT ... REPLACE WHERE`, L102): rodar de novo não duplica, e
+    uma falha no meio deixa as fotos anteriores no lugar.
+  - **Atenção ao reprocessar um intervalo antigo:** as dimensões versionadas (SCD2) são recalculadas inteiras, mas a
+    fato só regrava as fotos do intervalo. Se um evento atrasado muda o início de uma versão, as fotos dos dias
+    seguintes, que estão fora do intervalo, ficam apontando para uma chave de versão que saiu da dimensão. Até a carga
+    corrigir isso sozinha, reprocesse do dia mais antigo até o último dia carregado (reavaliação independente de 02/12,
+    achado 1).
 - **Depois de corrigir na origem:** o evento corrigido chega numa extração seguinte e passa pela barreira. A linha que
   ficou na quarentena é evidência e não se apaga. Full refresh do pipeline só com decisão do dono, porque refaz a
   silver histórica a partir do bronze.

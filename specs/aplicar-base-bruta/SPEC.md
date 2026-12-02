@@ -261,7 +261,9 @@ python3 governanca/descobrir_base.py descobrir <catalogo.schema.tabela>... --sai
   descrições das colunas novas (P13), e os consumidores mostram quem será afetado.
 - **Relações entre as bases da mesma rodada.**
   - Candidatas: a FK declarada, ou a coluna com o nome da chave de outra base.
-  - Cada relação é testada por SQL: valores, **órfãos** e linhas por valor, que dão a **cardinalidade** (N:1 ou 1:1).
+  - Cada relação é testada por SQL, pela tupla inteira quando a FK é composta: valores, **órfãos** e o máximo de linhas
+    pelo mesmo valor em cada lado, que dá a **cardinalidade** exata (1:1, N:1, 1:N ou N:N). A média de linhas por valor
+    só informa: 101 pagamentos de 100 clientes é N:1.
   - Elas alimentam a matriz de barramento (`ORIGENS.md`), os joins da silver e da gold e o membro "não identificado"
     para chave órfã (L87).
 - **Perguntas para o dono:** a chave representa o negócio? Os negativos são estorno? A moeda é o real? O saldo não se

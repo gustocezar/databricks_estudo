@@ -137,9 +137,9 @@ Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são
   alerta de sustentação e a sonda, e escolhe a trilha B do DQX (L105, L106). Para pausar, use
   `--var="carga_schedule_status=PAUSED"`, `--var="alerta_status=PAUSED"` ou `--var="sonda_status=PAUSED"`; confira o
   valor resolvido com `bundle validate -o json`.
-- **CI:** `.github/workflows/ci.yml` roda a varredura (L70), compila os scripts, lê os YAML e confere os links em todo
-  push. Com os segredos `DATABRICKS_HOST` e `DATABRICKS_TOKEN`, também valida os bundles e roda os cenários BDD; o
-  deploy é manual (`workflow_dispatch`).
+- **CI:** `.github/workflows/ci.yml` roda a varredura (L70), compila os scripts, lê os YAML, roda os testes sem rede
+  e confere os links em todo push. Com os segredos `DATABRICKS_HOST` e `DATABRICKS_TOKEN`, também valida os bundles e
+  roda os cenários BDD; o deploy é manual (`workflow_dispatch`).
 - **Recriar uma view apaga as tags e a Wiki.** Use `garantir_view` (`carga_diaria/views_preservadas.py`) ou rode
   `governanca/aplicar_semantica.py` depois (L31).
 - **Regra de cálculo:** mude a função e os cenários em `regras/`, rode os cenários e a paridade, e só então troque o

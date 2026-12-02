@@ -18,7 +18,8 @@ O que ele faz, por tabela:
      (se for view), quem escreve e quem lê (system.access.table_lineage) e de que coluna de origem veio cada coluna
      (system.access.column_lineage);
   7. relações entre as bases da mesma rodada: FK declarada ou coluna com o nome da chave de outra base, testadas por
-     SQL (valores órfãos e linhas por valor, que dão a cardinalidade).
+     SQL, pela tupla inteira quando a FK é composta: valores órfãos e o máximo de linhas pelo mesmo valor em cada lado,
+     que dá a cardinalidade exata (1:1, N:1, 1:N ou N:N; nunca pela média).
 
 Confiança: cada achado sai com um selo. [SQL] contado agora; [UC] declarado no Unity Catalog; [linhagem] registrado
 pelas tabelas de sistema; [hipótese] inferido de nome ou descrição, que só vale com o dono; [Genie conferida] resposta
@@ -180,40 +181,57 @@ def tabelas_citadas(definicao):
 
 
 def candidatos_relacao(resultados):
-    """(origem, coluna, destino, coluna de destino, motivo) entre as bases da mesma rodada: a FK declarada no Unity Catalog
-    e a coluna que tem o nome da chave (de uma coluna só) de outra base."""
+    """(origem, colunas, destino, colunas de destino, motivo) entre as bases da mesma rodada: a FK declarada no Unity
+    Catalog, inteira (uma FK composta vira uma relação só, testada pela tupla, nunca coluna a coluna), e as colunas com o
+    nome da chave de outra base (a chave achada nos dados ou a declarada, de uma coluna ou composta)."""
     saida, vistos = [], set()
     nomes = {r["tabela"] for r in resultados}
     for a in resultados:
+        grupos = {}
         for fk in a["metadados"].get("fks", []):
-            k = (a["tabela"], fk["coluna"], fk["tabela_ref"], fk["coluna_ref"])
-            if fk["tabela_ref"] in nomes and k not in vistos:
+            if fk["tabela_ref"] in nomes:
+                g = grupos.setdefault((fk.get("restricao") or fk["coluna"], fk["tabela_ref"]), ([], []))
+                g[0].append(fk["coluna"])
+                g[1].append(fk["coluna_ref"])
+        for (_, ref), (ca, cb) in grupos.items():
+            k = (a["tabela"], tuple(ca), ref, tuple(cb))
+            if k not in vistos:
                 vistos.add(k)
                 saida.append(k + ("FK declarada",))
         cols_a = {c["coluna"] for c in a["colunas"]}
         for b in resultados:
             if b is a:
                 continue
-            pk_b = b["chave"] if len(b["chave"]) == 1 else (b["metadados"].get("pk") or [])
-            if len(pk_b) != 1 or pk_b[0] not in cols_a:
-                continue
-            k = (a["tabela"], pk_b[0], b["tabela"], pk_b[0])
-            if k not in vistos:
-                vistos.add(k)
-                saida.append(k + ("mesmo nome da chave da outra base",))
+            for pk_b in (tuple(b["chave"]), tuple(b["metadados"].get("pk") or [])):
+                if not pk_b or not set(pk_b) <= cols_a:
+                    continue
+                k = (a["tabela"], pk_b, b["tabela"], pk_b)
+                if k not in vistos:
+                    vistos.add(k)
+                    saida.append(k + ("mesmo nome da chave da outra base",))
     return saida
 
 
-def cardinalidade(linhas_por_valor):
-    return "N:1" if linhas_por_valor > 1.05 else "1:1"
+def cardinalidade(max_origem, max_destino):
+    """Pela unicidade exata dos dois lados, nunca pela média: 1:1 só quando nenhum valor se repete em lado nenhum (101
+    pagamentos de 100 clientes é N:1, não 1:1)."""
+    return f"{'N' if (max_origem or 0) > 1 else '1'}:{'N' if (max_destino or 0) > 1 else '1'}"
+
+
+def cols_txt(cols):
+    return cols[0] if len(cols) == 1 else f"({', '.join(cols)})"
 
 
 def perguntas_relacoes(rel, n_tabelas):
     q = []
     for r in rel:
         if r.get("lido") and r["orfaos"]:
-            q.append(f"{r['pct_orfaos']}% dos valores de `{r['coluna']}` em {r['origem']} não existem em {r['destino']}: é chave órfã "
-                     "(membro 'não identificado' na dimensão, L87) ou erro na origem?")
+            q.append(f"{r['pct_orfaos']}% dos valores de `{cols_txt(r['colunas'])}` em {r['origem']} não existem em {r['destino']}: "
+                     "é chave órfã (membro 'não identificado' na dimensão, L87) ou erro na origem?")
+        if r.get("lido") and (r.get("max_destino") or 0) > 1:
+            q.append(f"`{cols_txt(r['colunas_destino'])}` não é única em {r['destino']} (até {r['max_destino']} linhas pelo mesmo "
+                     f"valor), então a relação é {r['cardinalidade']}: o destino tem duplicata, ou a ligação precisa de mais uma "
+                     "coluna (a data, por exemplo)?")
     if n_tabelas > 1 and not rel:
         q.append("Nenhuma relação apareceu entre as bases (nem FK declarada, nem coluna com o nome da chave da outra). Qual "
                  "coluna liga uma base à outra?")
@@ -238,7 +256,8 @@ def metadados(tabela, sql):
     r, m["lidos"]["tags"] = ler(sql, f"SELECT tag_name, tag_value FROM {cat}.information_schema.table_tags "
                                      f"WHERE schema_name = '{sch}' AND table_name = '{tab}'")
     m["tags"] = {x["tag_name"]: x["tag_value"] for x in r}
-    r, m["lidos"]["chaves"] = ler(sql, f"""SELECT tc.constraint_type AS tipo, k.column_name AS coluna, k2.table_catalog AS rcat,
+    r, m["lidos"]["chaves"] = ler(sql, f"""SELECT tc.constraint_type AS tipo, tc.constraint_name AS restricao, k.column_name AS coluna,
+  k.ordinal_position AS posicao, k2.table_catalog AS rcat,
   k2.table_schema AS rsch, k2.table_name AS rtab, k2.column_name AS rcol
 FROM {cat}.information_schema.table_constraints tc
 JOIN {cat}.information_schema.key_column_usage k ON k.constraint_name = tc.constraint_name AND k.constraint_schema = tc.constraint_schema
@@ -246,9 +265,11 @@ LEFT JOIN {cat}.information_schema.referential_constraints rc ON rc.constraint_n
   AND rc.constraint_schema = tc.constraint_schema
 LEFT JOIN {cat}.information_schema.key_column_usage k2 ON k2.constraint_name = rc.unique_constraint_name
   AND k2.constraint_schema = rc.unique_constraint_schema AND k2.ordinal_position = k.position_in_unique_constraint
-WHERE tc.table_schema = '{sch}' AND tc.table_name = '{tab}'""")
+WHERE tc.table_schema = '{sch}' AND tc.table_name = '{tab}'
+ORDER BY tc.constraint_name, k.ordinal_position""")
     m["pk"] = [x["coluna"] for x in r if x["tipo"] == "PRIMARY KEY"]
-    m["fks"] = [{"coluna": x["coluna"], "tabela_ref": f"{x['rcat']}.{x['rsch']}.{x['rtab']}", "coluna_ref": x["rcol"]}
+    m["fks"] = [{"coluna": x["coluna"], "restricao": x.get("restricao"), "tabela_ref": f"{x['rcat']}.{x['rsch']}.{x['rtab']}",
+                 "coluna_ref": x["rcol"]}
                 for x in r if x["tipo"] == "FOREIGN KEY" and x.get("rtab")]
     m["definicao_tabelas"] = []
     if m["tipo"] == "VIEW":
@@ -273,20 +294,36 @@ GROUP BY ALL LIMIT 400""")
     return m
 
 
+def sql_relacao(a, ca, b, cb):
+    """Uma consulta por relação, pela tupla inteira: cada lado agrupado pela chave (o destino fica único por valor, então
+    a junção não multiplica linhas). Linha com parte da chave nula não é órfã: é chave ausente, contada à parte."""
+    nn_a = " AND ".join(f"x.`{c}` IS NOT NULL" for c in ca)
+    nn_b = " AND ".join(f"`{c}` IS NOT NULL" for c in cb)
+    return f"""WITH o AS (SELECT {', '.join(f'x.`{c}` AS k{i}' for i, c in enumerate(ca))}, count(*) AS n FROM {a} x
+  WHERE {nn_a} GROUP BY {', '.join(f'x.`{c}`' for c in ca)}),
+d AS (SELECT {', '.join(f'`{c}` AS k{i}' for i, c in enumerate(cb))}, count(*) AS n FROM {b}
+  WHERE {nn_b} GROUP BY {', '.join(f'`{c}`' for c in cb)})
+SELECT count(*) AS valores, count_if(d.n IS NULL) AS orfaos, sum(o.n) AS linhas, max(o.n) AS max_origem,
+  (SELECT max(n) FROM d) AS max_destino, (SELECT count(*) FROM {a} x WHERE NOT ({nn_a})) AS sem_chave
+FROM o LEFT JOIN d ON {' AND '.join(f'o.k{i} = d.k{i}' for i in range(len(ca)))}"""
+
+
 def testar_relacoes(resultados, sql):
-    """Testa cada relação candidata por SQL: valores, órfãos e linhas por valor (a cardinalidade)."""
+    """Testa cada relação candidata por SQL: valores, órfãos e a unicidade exata de cada lado (a cardinalidade)."""
     rel = []
     for a, ca, b, cb, motivo in candidatos_relacao(resultados):
-        r, ok = ler(sql, f"""SELECT count(DISTINCT x.`{ca}`) AS valores, count(DISTINCT CASE WHEN y.k IS NULL THEN x.`{ca}` END) AS orfaos,
-  count(x.`{ca}`) / greatest(count(DISTINCT x.`{ca}`), 1) AS linhas_por_valor
-FROM {a} x LEFT JOIN (SELECT DISTINCT `{cb}` AS k FROM {b}) y ON x.`{ca}` = y.k""")
-        base = {"origem": a, "coluna": ca, "destino": b, "coluna_destino": cb, "motivo": motivo, "lido": bool(ok and r)}
+        r, ok = ler(sql, sql_relacao(a, ca, b, cb))
+        base = {"origem": a, "colunas": list(ca), "coluna": ", ".join(ca), "destino": b, "colunas_destino": list(cb),
+                "coluna_destino": ", ".join(cb), "motivo": motivo, "lido": bool(ok and r)}
         if not base["lido"]:
             rel.append(base)
             continue
-        v, o, lpv = int(r[0]["valores"]), int(r[0]["orfaos"]), float(r[0]["linhas_por_valor"] or 0)
+        x = r[0]
+        v, o, linhas = int(x["valores"] or 0), int(x["orfaos"] or 0), int(x["linhas"] or 0)
+        mo, md = int(x["max_origem"] or 0), int(x["max_destino"] or 0)
         rel.append(base | {"valores": v, "orfaos": o, "pct_orfaos": round(100 * o / v, 2) if v else None,
-                           "linhas_por_valor": round(lpv, 2), "cardinalidade": cardinalidade(lpv),
+                           "linhas_por_valor": round(linhas / v, 2) if v else None, "max_origem": mo, "max_destino": md,
+                           "sem_chave": int(x["sem_chave"] or 0), "cardinalidade": cardinalidade(mo, md),
                            "selo": "[UC] [SQL]" if motivo == "FK declarada" else "[SQL]"})
     return rel
 
@@ -411,14 +448,18 @@ def relatorio(resultados, faixas, relacoes=()):
           "da Genie cujo SQL foi rodado de novo e bateu. Número nunca sai de hipótese.", ""]
     if relacoes:
         md += ["## Relações entre as bases", "",
-               "| Origem · coluna | Destino · coluna | Por quê | Valores | Órfãos | Linhas por valor | Cardinalidade | Selo |",
-               "|---|---|---|---|---|---|---|---|"]
+               "| Origem · colunas | Destino · colunas | Por quê | Valores | Órfãos | Linhas por valor (média · máx.) | Máx. no destino "
+               "| Cardinalidade | Selo |",
+               "|---|---|---|---|---|---|---|---|---|"]
         for r in relacoes:
+            de = f"`{r['origem']}` · `{cols_txt(r['colunas'])}` | `{r['destino']}` · `{cols_txt(r['colunas_destino'])}`"
             if not r.get("lido"):
-                md.append(f"| `{r['origem']}` · `{r['coluna']}` | `{r['destino']}` · `{r['coluna_destino']}` | {r['motivo']} | não lido | | | | |")
+                md.append(f"| {de} | {r['motivo']} | não lido | | | | | |")
                 continue
-            md.append(f"| `{r['origem']}` · `{r['coluna']}` | `{r['destino']}` · `{r['coluna_destino']}` | {r['motivo']} | {r['valores']} | "
-                      f"{r['orfaos']} ({r['pct_orfaos']}%) | {r['linhas_por_valor']} | {r['cardinalidade']} | {r['selo']} |")
+            md.append(f"| {de} | {r['motivo']} | {milhar(r['valores'])} | {milhar(r['orfaos'])} ({r['pct_orfaos']}%) | "
+                      f"{r['linhas_por_valor']} · {milhar(r['max_origem'])} | {milhar(r['max_destino'])} | {r['cardinalidade']} | {r['selo']} |")
+        md += ["", "A cardinalidade sai da unicidade exata de cada lado (o máximo de linhas pelo mesmo valor), não da média. "
+               "Uma FK composta é testada pela tupla inteira."]
         md.append("")
         qs = perguntas_relacoes(relacoes, len(resultados))
         if qs:
@@ -627,6 +668,41 @@ def teste_local():
     ]
 
 
+def teste_relacoes_local():
+    """Os 2 contraexemplos da reavaliação independente de 02/12, no SQLite: 101 pagamentos de 100 clientes (um cliente com
+    2) tem de sair N:1, e uma FK composta com o par (A, 2), que não existe, tem de sair com 1 órfão, embora cada coluna
+    sozinha exista do outro lado."""
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.executescript("""CREATE TABLE cadastro (cliente INTEGER); CREATE TABLE pagamentos (cliente INTEGER);
+        CREATE TABLE produtos (empresa TEXT, produto INTEGER); CREATE TABLE itens (empresa TEXT, produto INTEGER);
+        INSERT INTO produtos VALUES ('A', 1), ('B', 2); INSERT INTO itens VALUES ('A', 2), ('B', 2), (NULL, 1);""")
+    db.executemany("INSERT INTO cadastro VALUES (?)", [(i,) for i in range(100)])
+    db.execute("INSERT INTO pagamentos SELECT cliente FROM cadastro")
+    nomes = {f"c.s.{x}": x for x in ("cadastro", "pagamentos", "produtos", "itens")}
+
+    def sql(s):
+        cur = db.execute(para_sqlite(s, nomes))
+        return [dict(zip([c[0] for c in cur.description], x)) for x in cur.fetchall()]
+
+    def perfil(tab, cols, chave, fks=()):
+        return {"tabela": f"c.s.{tab}", "colunas": [{"coluna": c} for c in cols], "chave": chave, "metadados": {"fks": list(fks)}}
+    pag, cad = perfil("pagamentos", ["cliente"], []), perfil("cadastro", ["cliente"], ["cliente"])
+    antes = testar_relacoes([pag, cad], sql)[0]["cardinalidade"]
+    db.execute("INSERT INTO pagamentos VALUES (0)")
+    depois = testar_relacoes([pag, cad], sql)[0]
+    fks = [{"coluna": c, "restricao": "fk_produto", "tabela_ref": "c.s.produtos", "coluna_ref": c} for c in ("empresa", "produto")]
+    comp = testar_relacoes([perfil("itens", ["empresa", "produto"], [], fks),
+                            perfil("produtos", ["empresa", "produto"], ["empresa", "produto"])], sql)
+    return [
+        ("relações: 100 pagamentos de 100 clientes é 1:1", antes == "1:1"),
+        ("relações: 101 pagamentos de 100 clientes é N:1 (não pela média de 1,01)",
+         depois["cardinalidade"] == "N:1" and depois["max_origem"] == 2 and depois["linhas_por_valor"] == 1.01),
+        ("relações: FK composta testada pela tupla acha o par órfão (A, 2), e a chave nula fica à parte",
+         len(comp) == 1 and comp[0]["orfaos"] == 1 and comp[0]["valores"] == 2 and comp[0]["sem_chave"] == 1),
+    ]
+
+
 def cmd_testar():
     cols = [{"nome": n, "tipo": t, "tags": []} for n, t in [
         ("pendencia_id", "STRING"), ("data_extracao", "DATE"), ("tipo_evento", "STRING"), ("cliente_cpf", "STRING"),
@@ -681,8 +757,9 @@ def cmd_testar():
     clientes = {"tabela": "cat.sch.clientes", "chave": ["cliente_id"], "colunas": [{"coluna": "cliente_id"}], "metadados": {"pk": [], "fks": []}}
     produtos = {"tabela": "cat.sch.produtos", "chave": [], "colunas": [{"coluna": "produto_id"}], "metadados": {"pk": ["produto_id"], "fks": []}}
     cand = candidatos_relacao([base, clientes, produtos])
-    rel_ex = [{"origem": "a", "coluna": "cliente_id", "destino": "b", "coluna_destino": "cliente_id", "motivo": "x", "lido": True,
-               "valores": 100, "orfaos": 3, "pct_orfaos": 3.0, "linhas_por_valor": 4.2, "cardinalidade": "N:1", "selo": "[SQL]"}]
+    rel_ex = [{"origem": "a", "colunas": ["cliente_id"], "coluna": "cliente_id", "destino": "b", "colunas_destino": ["cliente_id"],
+               "coluna_destino": "cliente_id", "motivo": "x", "lido": True, "valores": 100, "orfaos": 3, "pct_orfaos": 3.0,
+               "linhas_por_valor": 4.2, "max_origem": 9, "max_destino": 1, "sem_chave": 0, "cardinalidade": "N:1", "selo": "[SQL]"}]
     res_ex = {"tabela": "cat.sch.eventos", "linhas": 10, "colunas": [{"coluna": "cliente_id", "tipo": "STRING", "pessoal": False,
               "descricao": "Cliente", "origem": ["cat.raw.eventos.id_cliente"], "nulos_pct": 0.0, "distintos_aprox": 3,
               "faixa": None, "dominio": []}], "chave": [], "testes_chave": [], "metadados": meta, "grao": "x", "monetarias": [],
@@ -694,11 +771,18 @@ def cmd_testar():
          meta["lidos"]["chaves"] is False and meta["tipo"] == "VIEW" and meta["definicao_tabelas"] == ["cat.raw.clientes", "cat.raw.eventos"]
          and meta["escrita_por"] == ["PIPELINE"] and meta["colunas_origem"] == {"cliente_id": ["cat.raw.eventos.id_cliente"]}),
         ("relação pela FK declarada e pelo nome da chave da outra base",
-         ("cat.sch.eventos", "produto_id", "cat.sch.produtos", "produto_id", "FK declarada") in cand
-         and ("cat.sch.eventos", "cliente_id", "cat.sch.clientes", "cliente_id", "mesmo nome da chave da outra base") in cand),
+         ("cat.sch.eventos", ("produto_id",), "cat.sch.produtos", ("produto_id",), "FK declarada") in cand
+         and ("cat.sch.eventos", ("cliente_id",), "cat.sch.clientes", ("cliente_id",), "mesmo nome da chave da outra base") in cand),
+        ("FK composta vira uma relação só, pela tupla",
+         candidatos_relacao([{"tabela": "c.s.itens", "chave": [], "colunas": [{"coluna": "empresa"}, {"coluna": "produto"}],
+                              "metadados": {"fks": [{"coluna": "empresa", "restricao": "fk_p", "tabela_ref": "c.s.produtos", "coluna_ref": "empresa"},
+                                                    {"coluna": "produto", "restricao": "fk_p", "tabela_ref": "c.s.produtos", "coluna_ref": "produto"}]}},
+                             {"tabela": "c.s.produtos", "chave": ["empresa", "produto"], "colunas": [], "metadados": {"fks": []}}])
+         == [("c.s.itens", ("empresa", "produto"), "c.s.produtos", ("empresa", "produto"), "FK declarada")]),
         ("chave declarada no UC serve de destino quando os dados não acham chave",
          any(c[2] == "cat.sch.produtos" for c in cand)),
-        ("cardinalidade pelas linhas por valor", cardinalidade(4.2) == "N:1" and cardinalidade(1.0) == "1:1"),
+        ("cardinalidade pela unicidade exata dos dois lados", cardinalidade(2, 1) == "N:1" and cardinalidade(1, 1) == "1:1"
+         and cardinalidade(1, 3) == "1:N" and cardinalidade(2, 2) == "N:N"),
         ("órfãos viram pergunta; várias bases sem relação também",
          "órfã" in perguntas_relacoes(rel_ex, 2)[0] and "Nenhuma relação" in perguntas_relacoes([], 2)[0]),
         ("relatório traz selos, linhagem, relações e 'não lida'",
@@ -708,6 +792,7 @@ def cmd_testar():
                                                               "linhas": 1, "saldos": [], "metadados": {"pk": ["b"]}}))),
     ]
     casos += teste_local()
+    casos += teste_relacoes_local()
     falhas = [nm for nm, ok in casos if not ok]
     for nm, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {nm}")

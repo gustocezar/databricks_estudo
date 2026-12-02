@@ -63,6 +63,14 @@ jobs:
           python regras/catalogo/gerar_catalogo.py validar
       - name: Detector de cenário (P43, sem rede)
         run: python governanca/cenario.py testar
+      - name: Descoberta, apelidos, cliente SQL, históricos, Genie e loop (testes sem rede, L119)
+        run: |
+          python governanca/apelidos.py testar
+          python governanca/descobrir_base.py testar
+          python governanca/sql_util.py testar
+          python governanca/exportar_historicos.py testar
+          python governanca/genie.py testar
+          python noturno/noturno.py testar
       - name: Documentação consistente (contagens, P## e L##, gatilhos, CHANGELOG)
         run: python docs/validar_docs.py
       - name: Links relativos da documentação resolvem

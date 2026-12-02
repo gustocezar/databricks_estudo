@@ -148,7 +148,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 
   → O que protege a cota é o teste do warehouse antes de começar e o reconhecimento da cota esgotada a cada consulta
   (L01). O teto por `system.billing.usage` fica como proteção extra, nunca como medida. Com a cota como único bloqueio,
-  o loop segue só com o que não usa o warehouse. Espere o CI de 30 em 30 s.
+  o loop segue só com o que não usa o warehouse; desde 02/12, também quando não consegue ler a carga ou o consumo (L119). Espere o CI de 30 em 30 s.
   (`noturno/noturno.py preflight`, campo `pode_sem_warehouse`, e `noturno/PROMPT.md`)
 - **L116** Em 30/11, com o sim do dono, tentamos pôr `project` e `team` no warehouse para fechar a PLT05. O
   `warehouses edit` respondeu "Editing warehouse is not available to free users", e o warehouse ficou como estava. No
@@ -534,3 +534,21 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   → Peça revisão independente com critério de correção verificável. Antes de aplicar, reproduza cada achado no código
   e no dado (L41, L71), e transforme o critério em ensaio que fica no repositório.
   (`carga_diaria/ensaios/`, CHANGELOG de 28/11)
+- **L119** A reavaliação independente de 02/12 achou 4 verificações que aprovavam quando não conseguiam provar:
+  - a descoberta tirava a cardinalidade da média de linhas por valor: 101 pagamentos de 100 clientes saíam 1:1;
+  - a FK composta era testada coluna a coluna, e o par (A, 2), que não existe, passava sem órfão;
+  - o avaliador da Genie conferia números soltos: saldos trocados entre canais e linha a mais passavam;
+  - o cliente SQL lia só a primeira página do resultado, e o exportador conferia o CSV contra essa mesma lista;
+  - o preflight do loop dava `ok` quando não conseguia ler a carga nem o consumo.
+
+  Nenhuma dava erro: o número saía, só que com outro significado → toda verificação precisa de um caso em que ela
+  reprova:
+  - teste a unicidade exata, não a média;
+  - teste a tupla inteira da chave;
+  - compare linhas inteiras;
+  - confira o total contra o manifesto da fonte, não contra o que você mesmo leu;
+  - trate o estado desconhecido como bloqueio, não como livre.
+
+  Cada correção entrou com o contraexemplo da revisão como teste no `checar`.
+  (`governanca/descobrir_base.py`, `governanca/genie.py`, `governanca/sql_util.py`, `governanca/exportar_historicos.py`,
+  `noturno/noturno.py`; CHANGELOG de 02/12)
