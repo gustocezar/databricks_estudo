@@ -12,6 +12,7 @@
 | D-002 | | G2 | trilha do DQX: A ou B | | P38, SPEC § 8 | |
 | D-003 | | — | chegada dos dados: eventos ou foto completa | | P06 | |
 | D-004 | | G7 | meta de acerto da Genie | | P21, P24 | |
+| D-005 | | G3 | motor da análise da base: híbrido (script, Genie e LLM do agente), script e LLM do agente, ou só o script | | SPEC § 13, R11 | |
 
 ## Plano de ação (T4.9)
 

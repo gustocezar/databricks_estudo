@@ -17,6 +17,88 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Spec 2.3: descoberta guiada pelos dados, ótica financeira, linhagem e motor híbrido com selos de confiança
+- **O que mudou:**
+  - **Script novo, `governanca/descobrir_base.py` (só leitura e só agregados).** Por tabela, ele lê:
+    - colunas, tipos e tags de dado pessoal;
+    - num agregado só: nulos, distintos, sinal, zeros, centavos quebrados, faixas e datas futuras.
+
+    Com isso, ele propõe:
+    - **grão e chave:** a menor combinação única de ids, documentos, datas e tipo do evento, confirmada com
+      `count(DISTINCT …)` exato. Se nenhuma for única, mostra as linhas que repetem;
+    - **ótica financeira:** colunas monetárias, `DOUBLE` para dinheiro, moeda, saldo (semiaditivo) ou fluxo,
+      identidades como total = parcela + multa + juros, e datas incoerentes;
+    - **domínios** das colunas de baixa cardinalidade;
+    - **como a base foi criada:** descrição da tabela e das colunas, tags, chaves declaradas no Unity Catalog,
+      definição da view, quem escreve e quem lê (`table_lineage`) e a origem de cada coluna (`column_lineage`);
+    - **relações entre as bases da rodada:** FK declarada ou coluna com o nome da chave da outra, testadas por SQL
+      (órfãos e linhas por valor, que dão a cardinalidade);
+    - **selos de confiança** em cada achado: [SQL], [UC], [linhagem], [hipótese] e [Genie conferida];
+    - **perguntas para o dono**, inclusive sobre chave órfã e chave declarada diferente da descoberta.
+
+    A segurança vale para empresa com segurança forte: nenhuma linha crua sai do Databricks; coluna de dado pessoal
+    fica sem domínio e sem faixa; e o `--sem-faixas` tira também mínimo e máximo. O relatório passa pelos apelidos.
+  - **Spec, seção 13:** a descoberta entra na T1.2, e a T1.2b cobre o perfil manual que faltar.
+    - O agente mostra a proposta e espera as respostas (G3). Se os dados contradizem uma resposta, ele pergunta de novo.
+    - Motor da análise (D-005), cada um no que faz melhor: o script mede por SQL e lê os metadados; a Genie explora
+      dentro do Databricks; a LLM do agente junta e propõe. Fica híbrido quando a Genie está disponível (cota, tokens
+      e G7); sem ela, script e LLM do agente; sem IA, só o script.
+    - Regras de confiança: número só com selo [SQL] ou [Genie conferida]; o SQL da Genie é rodado de novo e comparado
+      (P24); hipótese vai ao dono; divergência entre fontes para o trabalho e vira pergunta.
+    - A E2 passou a exigir as relações testadas e confirmadas na matriz de barramento (`ORIGENS.md`).
+    - Regra nova R11: nenhuma linha crua nem dado pessoal sai do Databricks para a LLM do agente.
+    - Também mudaram a FICHA, o DECISOES, o passo a passo e o prompt.
+  - O `checar` passou a rodar `descobrir_base.py testar`.
+  - O deck do framework (versão 45) e o documento (revisão 87) citam o spec 2.3, com 50 tarefas e a descoberta pelos
+    dados.
+- **Por quê:** pedido do dono. O framework tem de ler o dado para propor o grão e a chave, interagir quando for preciso
+  e analisar a base com a ótica financeira. A análise pode ser feita pela Genie ou pela LLM do agente, conforme os
+  tokens e a política da empresa.
+- **Onde:**
+  - scripts: `governanca/descobrir_base.py` e `noturno/noturno.py`;
+  - spec: `specs/aplicar-base-bruta/` (SPEC, passo a passo, TAREFAS, FICHA e DECISOES) e o prompt do agente;
+  - docs: o guia 06, o `AGENTS.md` e a Situação;
+  - backlog: item N27;
+  - os 2 artefatos do framework.
+- **Conferência:**
+  - **Teste de ponta a ponta local, no SQLite (sem baixar nada, roda no `checar`):** a cota do warehouse estava
+    esgotada.
+    - Ele monta 2 tabelas com a resposta conhecida e roda o script inteiro, com o SQL traduzido do dialeto do
+      Databricks. São 2.010 eventos e 200 clientes, com estas armadilhas:
+      - 10 linhas duplicadas e 4 clientes órfãos;
+      - 20 linhas em que o total não fecha;
+      - 5 estornos negativos numa coluna DOUBLE;
+      - 4 emissões depois do vencimento;
+      - CPF com a tag de dado pessoal.
+    - Ele achou tudo, e nenhum CPF apareceu no relatório.
+    - **Ler o relatório como o dono mostrou 2 defeitos, já corrigidos:**
+      - o separador de milhar trocava também as vírgulas entre os nomes das colunas;
+      - com duplicata, a chave certa nem era testada, porque o filtro exigia que o produto dos distintos chegasse ao
+        total. Agora há uma folga de 5%, e quando nenhuma combinação é única o relatório mostra a **quase chave**
+        (`(pendencia_id, data_extracao)`, com 10 linhas repetidas) e pergunta se a repetição é duplicata.
+  - **`descobrir_base.py testar`:** 30 de 30, sendo 19 de unidade (com um `sql` falso para os metadados) e 11 de
+    ponta a ponta. Entre os de unidade:
+    - CPF e e-mail são pessoais, e a tag `dado_pessoal` vale mesmo sem nome;
+    - percentual e dias não contam como dinheiro;
+    - valor monetário nunca é chave, e o documento pode ser;
+    - a combinação com data vem antes da combinação com documento;
+    - a identidade do total com as partes é testada;
+    - DOUBLE, negativos, falta de moeda e saldo viram perguntas;
+    - coluna pessoal não tem faixa no agregado;
+    - falha de leitura de metadado vira "não lido";
+    - as tabelas citadas numa view, com ou sem crase;
+    - a relação pela FK declarada e pelo nome da chave da outra base;
+    - a cardinalidade, as perguntas de órfãos e o relatório com selos e linhagem.
+  - **O que os testes corrigiram:**
+    - o padrão de chave casava `valor_parcela`; valor monetário saiu das candidatas;
+    - a ordem das combinações passou a preferir data e a evitar dado pessoal.
+  - **Na bronze, não rodou:** a cota do warehouse acabou hoje (L113). O teste ficou no N27, para o loop desta noite,
+    com a bronze e a `fonte.apolices` juntas e o resultado esperado escrito no item. A conferência automática da Genie
+    na descoberta ficou no N28.
+  - **`checar`:** passou.
+- **Docs atualizadas:** SPEC 2.3 · passo a passo 2.3 · modelos · prompt · guia 06 (etapa 1) · AGENTS.md · Situação ·
+  deck e documento do framework · backlog
+
 ### Deck e documento do framework com o spec 2.2
 - **O que mudou:**
   - **Deck "Framework pós-venda: apresentação" (versão 43):** 2 slides atualizados.

@@ -37,3 +37,7 @@ Regras do SPEC § 5, sempre:
 - pare se a cota ou a permissão acabar (R8);
 - nunca escolha a base sozinho: pergunte e espere o G0 (R9);
 - nome real de base nunca vai para o Git; rode `python3 governanca/apelidos.py verificar` antes de cada commit (R10).
+- nenhuma linha crua nem dado pessoal sai do Databricks para você: leia só os agregados do `descobrir_base.py` (R11);
+- grão e chave saem dos dados (SPEC § 13): proponha com a evidência, pergunte ao dono o que os dados não decidem e
+  pergunte também qual motor usar (D-005). Número só com selo [SQL] ou [Genie conferida]; hipótese vai ao dono; leia
+  também os metadados e a linhagem das origens para propor as relações e os joins.

@@ -690,6 +690,7 @@ def checar(bundles=False, bdd=False):
     passo("catálogo de regras: validar", [sys.executable, "regras/catalogo/gerar_catalogo.py", "validar"])
     passo("detector de cenário: testar", [sys.executable, "governanca/cenario.py", "testar"])
     passo("apelidos das bases: testar", [sys.executable, "governanca/apelidos.py", "testar"])
+    passo("descoberta da base: testar", [sys.executable, "governanca/descobrir_base.py", "testar"])
     # nome real de base de trabalho nunca vai para o Git; o mapa local fica em specs/.local/ (fora do Git)
     passo("nomes reais das bases fora do Git", [sys.executable, "governanca/apelidos.py", "verificar"])
     passo("documentação consistente", [sys.executable, "docs/validar_docs.py"])

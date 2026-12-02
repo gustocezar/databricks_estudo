@@ -155,6 +155,30 @@ databricks experimental aitools tools query --profile <perfil> "SELECT catalog_o
 
 O agente perfila a base, e você confirma.
 
+**Descoberta guiada pelos dados (SPEC § 13).** O framework não presume o grão nem a chave: o
+`governanca/descobrir_base.py` lê a base, só com agregados, e propõe com a evidência:
+- **grão e chave:** a menor combinação única de ids, documentos, datas e tipo do evento; se nenhuma for única, quantas
+  linhas repetem;
+- **ótica financeira:**
+  - valores monetários, com sinal, centavos e tipo (`DOUBLE` para dinheiro é alerta);
+  - moeda;
+  - saldo (semiaditivo) ou fluxo (aditivo);
+  - identidades entre valores, como total = parcela + multa + juros;
+  - datas incoerentes;
+- **perguntas para você:** o que os dados não decidem sozinhos.
+
+Ele também lê **como a base foi criada**: descrições, tags, chaves declaradas, a definição da view, quem escreve e
+quem lê, e de que coluna de origem veio cada coluna. Entre as bases, testa as **relações** por SQL (órfãos e
+cardinalidade). É isso que ajuda a desenhar os fatos, as dimensões e os joins.
+
+**Motor híbrido, com confiança (D-005):**
+- o script mede por SQL e lê os metadados;
+- a Genie explora dentro do Databricks o que pede olhar o dado, quando houver cota, tokens e a sua aprovação;
+- a LLM do agente, que lê só agregados (R11), junta tudo e propõe.
+
+Cada achado sai com um selo, e número só entra com [SQL] ou [Genie conferida]. Se a política da empresa não permitir
+IA sobre os dados, você lê o relatório.
+
 ```bash
 databricks experimental aitools tools discover-schema <cat.schema.tabela> --profile <perfil>
 ```

@@ -24,7 +24,20 @@
 | sou dono do catálogo e do schema? (`SHOW GRANTS` não mostra o dono; L93) | sim / não | consulta do dono, abaixo |
 | pode conceder `USE CATALOG` e `CREATE SCHEMA` a um service principal? | sim / não | |
 
+## Descoberta pelos dados (T1.2)
+
+O grão, a chave, a ótica financeira e os domínios saem do `DESCOBERTA.md`, gravado por `governanca/descobrir_base.py`
+(SPEC § 13). Anote aqui as respostas do dono às perguntas dele:
+
+| Pergunta da descoberta | Resposta do dono | Data |
+|---|---|---|
+| | | |
+
+**Motor da análise (D-005):** LLM do agente / Genie / sem IA.
+
 ## Consultas do perfil (modelo)
+
+As consultas abaixo são as do pos_venda: um exemplo para o que a descoberta não cobrir (T1.2b).
 
 Troque `<tabela>`, `<catalogo>` e `<schema>`. Todas são só leitura.
 

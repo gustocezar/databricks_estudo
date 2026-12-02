@@ -101,6 +101,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `referencias/databricks_solutions/catalogo_databricks_solutions.html` | `montar_pagina.py` (a partir de `pagina.template.html`) |
 | `referencias/databricks_solutions/OPCOES_PARA_LLM.md`, `opcoes.json` | `gerar_opcoes.py` (dados em `catalogo.py`) |
 | `docs/INVENTARIO.md` | `docs/gerar_inventario.py` |
+| `specs/<apelido>/DESCOBERTA.md`, `descoberta.json` (grão, chave e ótica financeira lidos dos dados, só agregados, com apelidos) | `governanca/descobrir_base.py descobrir` |
 | `specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos) | `governanca/analisar_origens.py analisar` (regras e limites no topo do script) |
 | `historicos/AAAA-MM-DD/*` (CSVs semanais dos históricos que o código não recria; são evidência) | `governanca/exportar_historicos.py exportar` (tabelas e colunas na lista `TABELAS`) |
 | `governanca/cenario/**` e `specs/<nome>/CENARIO.md`, `cenario.json` | `governanca/cenario.py detectar`, `provar` ou `reescrever` (blocos e caminhos em `BLOCOS`, capacidades em `CAPACIDADES`); `governanca/cenario/prova_n0/` por `governanca/cenario_prova.py rodar` |

@@ -15,6 +15,22 @@
    "notas": []
   },
   {
+   "id": "N27",
+   "titulo": "Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Rodar python3 governanca/descobrir_base.py descobrir pos_venda.bronze.pagamentos_pendentes_eventos pos_venda.fonte.apolices --saida specs/ensaio_pos_venda_bronze (só leitura e só agregados). Esperado na bronze: nenhuma combinação única, porque 10.681 eventos repetem pendencia_id + tipo_evento + data_extracao (0,62%); identidade valor_total_pendente = parcela + multa + juros; valor_total_pendente como saldo. Conferir as propostas contra o modelo de dados (docs/modelo_dados/) e ajustar as heurísticas se errarem. Rodar as 2 tabelas juntas para testar também metadados, linhagem e a relação entre elas (selos [UC], [linhagem] e [SQL]).",
+   "conferir": "DESCOBERTA.md gravado; as propostas batem com o modelo de dados ou os ajustes estão no relatório",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-02: teste de ponta a ponta local (SQLite, 11 casos com resposta conhecida) passou e corrigiu 2 defeitos; falta o teste na bronze real, que depende da cota (volta às 21:00)."
+   ]
+  },
+  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -29,6 +45,20 @@
    "notas": [
     "2026-12-01: 01/12: p95 da carga em 16,91 min (2º dia acima de 16,5; sugestão 34 min). O item pede uma semana acima: gatilho em 07/12. Reabrir então se o p95 seguir acima de 16,5 min."
    ]
+  },
+  {
+   "id": "N28",
+   "titulo": "Descoberta pela Genie com conferência automática (selo [Genie conferida])",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "No governanca/descobrir_base.py, uma opção --genie <espaco_id>: gerar perguntas exploratórias a partir dos achados (negativos, combinações de status, identidades que não fecham), perguntar à Genie como o genie.py avaliar faz, rodar de novo o SQL que ela gerou, comparar o resultado inteiro e guardar só o agregado com o selo [Genie conferida]; o que não bater vira pergunta ao dono. Testar no espaço analista do pos_venda. Gasta cota da Genie e do warehouse.",
+   "conferir": "relatório com respostas [Genie conferida] e as descartadas listadas",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
   },
   {
    "id": "C01",

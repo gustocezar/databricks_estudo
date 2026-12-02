@@ -28,6 +28,12 @@ colunas com X nas duas linhas.
 |---|---|---|---|---|---|---|
 | `fact_<processo>` (`origem_a`) | | X | | | | |
 
+## Relações entre as bases (do `DESCOBERTA.md`)
+
+| Origem · coluna | Destino · coluna | Órfãos [SQL] | Cardinalidade [SQL] | Confirmada pelo dono? |
+|---|---|---|---|---|
+| | | | | |
+
 ## Dimensões conformadas
 
 | Dimensão | Base(s) de origem | Chave substituta e chave natural | Regra quando duas bases discordam | Histórico (SCD1 ou SCD2) |

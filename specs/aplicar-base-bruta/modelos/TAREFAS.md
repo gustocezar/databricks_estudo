@@ -41,7 +41,11 @@
   - Verificação: `databricks experimental aitools tools discover-schema <tabela> --profile <perfil>` com colunas e
     tipos copiados para a ficha.
   - Saída: FICHA § Colunas. Resultado:
-- [ ] **T1.2** Perfilar a base, só com `SELECT` (R1):
+- [ ] **T1.2** Descobrir a base pelos dados (SPEC § 13): `governanca/descobrir_base.py descobrir`, só leitura e só agregados
+  (R1, R11). Mostrar ao dono o grão e a chave propostos, a ótica financeira e as perguntas, e esperar as respostas.
+  - Verificação: `DESCOBERTA.md` gravado com apelidos; motor da análise decidido (D-005); respostas do dono na FICHA.
+  - Saída: DESCOBERTA, FICHA e DECISOES. Resultado:
+- [ ] **T1.2b** Completar o perfil, só com `SELECT` (R1), no que a descoberta não cobriu:
   - linhas por dia de extração;
   - nulos por coluna;
   - chaves duplicadas;

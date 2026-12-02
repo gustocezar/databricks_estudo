@@ -1,0 +1,726 @@
+"""Descoberta guiada pelos dados: grão, chave e ótica financeira de cada base de origem (só leitura).
+
+O framework não presume o desenho de uma base: ele lê os dados e propõe, com a evidência ao lado, o grão (o que é uma
+linha), a chave primária e como cada valor monetário se comporta. O que os dados não decidem sozinhos vira pergunta
+para o dono, no G3 (SPEC § 13).
+
+O que ele faz, por tabela:
+  1. colunas, tipos e tags de dado pessoal (information_schema);
+  2. um agregado só: linhas, nulos e distintos de cada coluna; mínimo, máximo, negativos, zeros e centavos quebrados dos
+     números; mínimo, máximo e datas futuras das datas;
+  3. chave: testa colunas e combinações candidatas (ids, datas, tipo do evento) com count(DISTINCT ...) exato e propõe
+     a menor combinação única; se nenhuma for única, mostra quantas linhas repetem em cada uma;
+  4. ótica financeira: colunas monetárias (tipo, sinal, centavos), DOUBLE usado para dinheiro, coluna de moeda, saldo
+     semiaditivo (não se soma entre datas), identidades entre valores (total = parcela + multa + juros) e datas
+     incoerentes (emissão depois do vencimento, datas no futuro);
+  5. domínio das colunas de baixa cardinalidade (até 30 valores), para as regras de qualidade;
+  6. como a base foi criada: descrição da tabela e das colunas, tags, chaves declaradas no Unity Catalog, definição
+     (se for view), quem escreve e quem lê (system.access.table_lineage) e de que coluna de origem veio cada coluna
+     (system.access.column_lineage);
+  7. relações entre as bases da mesma rodada: FK declarada ou coluna com o nome da chave de outra base, testadas por
+     SQL (valores órfãos e linhas por valor, que dão a cardinalidade).
+
+Confiança: cada achado sai com um selo. [SQL] contado agora; [UC] declarado no Unity Catalog; [linhagem] registrado
+pelas tabelas de sistema; [hipótese] inferido de nome ou descrição, que só vale com o dono; [Genie conferida] resposta
+da Genie cujo SQL foi rodado de novo e bateu (SPEC § 13). Número nunca sai de hipótese.
+
+Segurança, para empresa com segurança forte: o script só devolve AGREGADOS e METADADOS. Nenhuma linha crua sai do
+Databricks. Coluna com tag `dado_pessoal`, ou com nome de dado pessoal (CPF, nome, e-mail, telefone, endereço,
+nascimento...), não tem domínio nem faixa no relatório. Com `--sem-faixas`, nem mínimo e máximo de número e data saem.
+Por isso o resultado pode ir para a LLM do agente que roda o framework; a Genie, quando é ela o motor, lê dentro do
+Databricks (SPEC § 13, D-005). O relatório passa pelos apelidos (governanca/apelidos.py): nome real não entra no Git.
+
+Uso:
+  python3 governanca/descobrir_base.py descobrir <catalogo.schema.tabela>... --saida <pasta> [--sem-faixas]
+  python3 governanca/descobrir_base.py testar
+"""
+import datetime
+import itertools
+import json
+import pathlib
+import re
+import sys
+
+AQUI = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+import apelidos  # noqa: E402
+
+PESSOAL = re.compile(r"(cpf|cnpj|^rg$|_rg$|rg_|nome|e_?mail|telefone|celular|fone|endereco|logradouro|cep|bairro|"
+                     r"nascimento|documento|passaporte|^ip_|_ip$|conta_corrente|agencia)", re.I)
+MONETARIA = re.compile(r"(valor|vlr|^vl_|saldo|preco|premio|juros|multa|desconto|total|montante|amount|pago|tarifa|"
+                       r"encargo|comissao|custo|receita|despesa|credito|debito)", re.I)
+NAO_MONETARIA = re.compile(r"(pct|percent|perc|aliquota|idade|qtd|quantidade|dias|numero|_id$|_sk$|taxa_juros)", re.I)
+SALDO = re.compile(r"(saldo|pendente|aberto|exposicao|devedor|balance)", re.I)
+# CPF e CNPJ entram como candidatos: num cadastro, o documento costuma ser a chave. O teste é só count(DISTINCT), nenhum
+# valor sai do Databricks
+CHAVE = re.compile(r"(_id$|^id_|_sk$|_key$|^codigo|^cod_|_cod$|numero|^num_|^nr_|chave|parcela$|^id$|cpf|cnpj)", re.I)
+TIPO_EVENTO = re.compile(r"(tipo|evento|status|situacao|operacao|movimento)", re.I)
+MOEDA = re.compile(r"(moeda|currency|cod_moeda)", re.I)
+MAX_DOMINIO = 30
+JANELA_LINHAGEM = 90                   # dias de linhagem lidos
+MAX_COMBINACOES = 12
+TOLERANCIA = 0.01
+FOLGA_DUPLICATA = 0.05                 # a combinação entra no teste mesmo com até 5% de linhas repetidas (base com duplicata)
+
+
+def eh_data(tipo):
+    return tipo.upper().startswith(("DATE", "TIMESTAMP"))
+
+
+def eh_numero(tipo):
+    return tipo.upper().startswith(("DECIMAL", "DOUBLE", "FLOAT", "INT", "BIGINT", "SMALLINT", "TINYINT", "LONG"))
+
+
+def eh_monetaria(nome, tipo):
+    return eh_numero(tipo) and bool(MONETARIA.search(nome)) and not NAO_MONETARIA.search(nome)
+
+
+def eh_pessoal(nome, tags=()):
+    return "dado_pessoal" in tags or bool(PESSOAL.search(nome))
+
+
+def candidatas_chave(cols, total, distintos, nao_nulos):
+    """Colunas que podem compor a chave: ids e números, datas e o tipo do evento; sem nulos."""
+    saida = []
+    for c in cols:
+        if nao_nulos.get(c["nome"], 0) < total or eh_monetaria(c["nome"], c["tipo"]):   # valor nunca é chave
+            continue
+        if CHAVE.search(c["nome"]) or eh_data(c["tipo"]) or (TIPO_EVENTO.search(c["nome"]) and distintos.get(c["nome"], 0) <= MAX_DOMINIO):
+            saida.append(c["nome"])
+    return saida
+
+
+def combinacoes(cands, distintos, total, datas=(), max_k=3, limite=MAX_COMBINACOES):
+    """Combinações de 1 a max_k colunas que PODEM ser únicas (o produto dos distintos chega ao total de linhas), da menor
+    para a maior. No mesmo tamanho vêm primeiro as sem dado pessoal, depois as com data (o grão no tempo) e, por fim, as
+    de mais distintos (mais perto de única)."""
+    saida = []
+    for k in range(1, max_k + 1):
+        grupo = []
+        for comb in itertools.combinations(cands, k):
+            prod = 1
+            for c in comb:
+                prod *= max(int(distintos.get(c, 0)), 1)
+            if prod >= total * (1 - FOLGA_DUPLICATA):        # com duplicata, a chave certa fica um pouco abaixo do total
+                grupo.append((comb, prod))
+        grupo.sort(key=lambda x: (any(PESSOAL.search(c) for c in x[0]), not any(c in datas for c in x[0]), -min(x[1], 10 ** 18)))
+        saida += [c for c, _ in grupo]
+    return saida[:limite]
+
+
+def identidades(monetarias):
+    """(total, partes) a testar: uma coluna de total ou saldo contra somas de 2 ou 3 outras monetárias."""
+    alvos = [m for m in monetarias if re.search(r"(total|saldo|pendente|liquido|bruto)", m, re.I)]
+    saida = []
+    for alvo in alvos:
+        outras = [m for m in monetarias if m != alvo and not re.search(r"(total|saldo)", m, re.I)]
+        for k in (2, 3):
+            saida += [(alvo, comb) for comb in itertools.combinations(outras, k)]
+    return saida[:20]
+
+
+def quase_chave(testes):
+    """A combinação mais perto de única: a de menos linhas repetidas, e a menor entre as empatadas."""
+    if not testes:
+        return None
+    return min(testes, key=lambda t: (t["repetidas"], len(t["colunas"])))
+
+
+def texto_grao(chave, tipos, quase=None):
+    if not chave and quase:
+        return (f"nenhuma combinação é única; a mais perto é ({', '.join(quase['colunas'])}), com {quase['repetidas']} linhas "
+                f"repetidas: se a repetição for duplicata, esse é o grão ({texto_grao(quase['colunas'], tipos)})")
+    if not chave:
+        return "nenhuma combinação testada é única: o grão precisa de decisão (ou a base tem duplicata)"
+    datas = [c for c in chave if eh_data(tipos.get(c, ""))]
+    outras = [c for c in chave if c not in datas]
+    if datas and outras:
+        return (f"uma linha por {', '.join(outras)} em cada {', '.join(datas)}: histórico (foto diária ou evento); "
+                "os saldos se somam só dentro de um mesmo dia")
+    if datas:
+        return f"uma linha por {', '.join(datas)}: série no tempo"
+    return f"uma linha por {', '.join(chave)}: cadastro ou fato sem data na chave"
+
+
+def perguntas(res):
+    """Perguntas para o dono (G3), geradas pelo que os dados não decidem sozinhos."""
+    q = []
+    if not res["chave"] and res.get("quase_chave"):
+        qc = res["quase_chave"]
+        q.append(f"Nenhuma combinação é única. ({', '.join(qc['colunas'])}) repete em {qc['repetidas']} linhas: é duplicata "
+                 "(a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?")
+    elif not res["chave"]:
+        q.append("Nenhuma combinação testada é única. Qual é a chave do negócio, e as linhas repetidas são duplicata ou "
+                 "eventos legítimos?")
+    else:
+        q.append(f"A chave proposta é ({', '.join(res['chave'])}). Ela representa o negócio, ou é coincidência dos dados?")
+    for m in res["monetarias"]:
+        if m["negativos"]:
+            q.append(f"`{m['coluna']}` tem {m['negativos']} valores negativos: é estorno, ajuste ou erro? Qual a convenção de sinal?")
+        if m["tipo"].upper().startswith(("DOUBLE", "FLOAT")):
+            q.append(f"`{m['coluna']}` é {m['tipo']}: pode virar DECIMAL(18,2) na silver, para não perder centavos?")
+    if res["monetarias"] and not res["moeda"]:
+        q.append("Não há coluna de moeda. Todos os valores estão em reais?")
+    for i in res["identidades"]:
+        if 0 < i["fora"] <= res["linhas"] * 0.5:
+            q.append(f"`{i['total']}` = {' + '.join(i['partes'])} vale em {100 - i['pct_fora']:.2f}% das linhas. As outras "
+                     f"{i['fora']} são erro ou outra regra?")
+    if res["saldos"]:
+        q.append(f"{', '.join(res['saldos'])} são saldo (posição): confirma que não se somam entre datas?")
+    pk = (res.get("metadados") or {}).get("pk") or []
+    if pk and res["chave"] and set(pk) != set(res["chave"]):
+        q.append(f"O Unity Catalog declara a chave ({', '.join(pk)}), mas os dados apontam ({', '.join(res['chave'])}). Qual vale?")
+    return q
+
+
+def tabelas_citadas(definicao):
+    """Tabelas citadas em FROM e JOIN de uma definição de view (para entender de onde a base vem)."""
+    nomes = re.findall(r"(?:FROM|JOIN)\s+(`?[A-Za-z0-9_]+`?\.`?[A-Za-z0-9_]+`?(?:\.`?[A-Za-z0-9_]+`?)?)", definicao or "", re.I)
+    return sorted({n.replace("`", "") for n in nomes})
+
+
+def candidatos_relacao(resultados):
+    """(origem, coluna, destino, coluna de destino, motivo) entre as bases da mesma rodada: a FK declarada no Unity Catalog
+    e a coluna que tem o nome da chave (de uma coluna só) de outra base."""
+    saida, vistos = [], set()
+    nomes = {r["tabela"] for r in resultados}
+    for a in resultados:
+        for fk in a["metadados"].get("fks", []):
+            k = (a["tabela"], fk["coluna"], fk["tabela_ref"], fk["coluna_ref"])
+            if fk["tabela_ref"] in nomes and k not in vistos:
+                vistos.add(k)
+                saida.append(k + ("FK declarada",))
+        cols_a = {c["coluna"] for c in a["colunas"]}
+        for b in resultados:
+            if b is a:
+                continue
+            pk_b = b["chave"] if len(b["chave"]) == 1 else (b["metadados"].get("pk") or [])
+            if len(pk_b) != 1 or pk_b[0] not in cols_a:
+                continue
+            k = (a["tabela"], pk_b[0], b["tabela"], pk_b[0])
+            if k not in vistos:
+                vistos.add(k)
+                saida.append(k + ("mesmo nome da chave da outra base",))
+    return saida
+
+
+def cardinalidade(linhas_por_valor):
+    return "N:1" if linhas_por_valor > 1.05 else "1:1"
+
+
+def perguntas_relacoes(rel, n_tabelas):
+    q = []
+    for r in rel:
+        if r.get("lido") and r["orfaos"]:
+            q.append(f"{r['pct_orfaos']}% dos valores de `{r['coluna']}` em {r['origem']} não existem em {r['destino']}: é chave órfã "
+                     "(membro 'não identificado' na dimensão, L87) ou erro na origem?")
+    if n_tabelas > 1 and not rel:
+        q.append("Nenhuma relação apareceu entre as bases (nem FK declarada, nem coluna com o nome da chave da outra). Qual "
+                 "coluna liga uma base à outra?")
+    return q
+
+
+def ler(sql, s):
+    """Leitura de metadado: falha vira "não lido", nunca "vazio" (L53)."""
+    try:
+        return sql(s), True
+    except RuntimeError:
+        return [], False
+
+
+def metadados(tabela, sql):
+    """Como a base foi criada: descrição, tags, chaves declaradas, definição e linhagem (só metadados, nenhum dado)."""
+    cat, sch, tab = tabela.split(".")
+    m = {"lidos": {}}
+    r, m["lidos"]["tabela"] = ler(sql, f"SELECT table_type, comment FROM {cat}.information_schema.tables "
+                                        f"WHERE table_schema = '{sch}' AND table_name = '{tab}'")
+    m["tipo"], m["descricao"] = (r[0]["table_type"], r[0].get("comment")) if r else (None, None)
+    r, m["lidos"]["tags"] = ler(sql, f"SELECT tag_name, tag_value FROM {cat}.information_schema.table_tags "
+                                     f"WHERE schema_name = '{sch}' AND table_name = '{tab}'")
+    m["tags"] = {x["tag_name"]: x["tag_value"] for x in r}
+    r, m["lidos"]["chaves"] = ler(sql, f"""SELECT tc.constraint_type AS tipo, k.column_name AS coluna, k2.table_catalog AS rcat,
+  k2.table_schema AS rsch, k2.table_name AS rtab, k2.column_name AS rcol
+FROM {cat}.information_schema.table_constraints tc
+JOIN {cat}.information_schema.key_column_usage k ON k.constraint_name = tc.constraint_name AND k.constraint_schema = tc.constraint_schema
+LEFT JOIN {cat}.information_schema.referential_constraints rc ON rc.constraint_name = tc.constraint_name
+  AND rc.constraint_schema = tc.constraint_schema
+LEFT JOIN {cat}.information_schema.key_column_usage k2 ON k2.constraint_name = rc.unique_constraint_name
+  AND k2.constraint_schema = rc.unique_constraint_schema AND k2.ordinal_position = k.position_in_unique_constraint
+WHERE tc.table_schema = '{sch}' AND tc.table_name = '{tab}'""")
+    m["pk"] = [x["coluna"] for x in r if x["tipo"] == "PRIMARY KEY"]
+    m["fks"] = [{"coluna": x["coluna"], "tabela_ref": f"{x['rcat']}.{x['rsch']}.{x['rtab']}", "coluna_ref": x["rcol"]}
+                for x in r if x["tipo"] == "FOREIGN KEY" and x.get("rtab")]
+    m["definicao_tabelas"] = []
+    if m["tipo"] == "VIEW":
+        r, m["lidos"]["definicao"] = ler(sql, f"SELECT view_definition FROM {cat}.information_schema.views "
+                                              f"WHERE table_schema = '{sch}' AND table_name = '{tab}'")
+        m["definicao_tabelas"] = tabelas_citadas(r[0]["view_definition"] if r else "")
+    r, m["lidos"]["linhagem_entrada"] = ler(sql, f"""SELECT source_table_full_name AS t, entity_type AS e, count(*) AS n
+FROM system.access.table_lineage WHERE target_table_full_name = '{tabela}' AND event_date >= current_date() - {JANELA_LINHAGEM}
+GROUP BY ALL ORDER BY n DESC LIMIT 20""")
+    m["origens"] = [{"tabela": x["t"], "entidade": x["e"], "eventos": int(x["n"])} for x in r if x["t"]]
+    m["escrita_por"] = sorted({x["e"] for x in r if x["e"]})
+    r, m["lidos"]["linhagem_saida"] = ler(sql, f"""SELECT target_table_full_name AS t, entity_type AS e, count(*) AS n
+FROM system.access.table_lineage WHERE source_table_full_name = '{tabela}' AND event_date >= current_date() - {JANELA_LINHAGEM}
+GROUP BY ALL ORDER BY n DESC LIMIT 20""")
+    m["consumidores"] = [{"tabela": x["t"], "entidade": x["e"], "eventos": int(x["n"])} for x in r]
+    r, m["lidos"]["linhagem_colunas"] = ler(sql, f"""SELECT target_column_name AS c, source_table_full_name AS t, source_column_name AS sc
+FROM system.access.column_lineage WHERE target_table_full_name = '{tabela}' AND event_date >= current_date() - {JANELA_LINHAGEM}
+GROUP BY ALL LIMIT 400""")
+    m["colunas_origem"] = {}
+    for x in r:
+        m["colunas_origem"].setdefault(x["c"], []).append(f"{x['t']}.{x['sc']}")
+    return m
+
+
+def testar_relacoes(resultados, sql):
+    """Testa cada relação candidata por SQL: valores, órfãos e linhas por valor (a cardinalidade)."""
+    rel = []
+    for a, ca, b, cb, motivo in candidatos_relacao(resultados):
+        r, ok = ler(sql, f"""SELECT count(DISTINCT x.`{ca}`) AS valores, count(DISTINCT CASE WHEN y.k IS NULL THEN x.`{ca}` END) AS orfaos,
+  count(x.`{ca}`) / greatest(count(DISTINCT x.`{ca}`), 1) AS linhas_por_valor
+FROM {a} x LEFT JOIN (SELECT DISTINCT `{cb}` AS k FROM {b}) y ON x.`{ca}` = y.k""")
+        base = {"origem": a, "coluna": ca, "destino": b, "coluna_destino": cb, "motivo": motivo, "lido": bool(ok and r)}
+        if not base["lido"]:
+            rel.append(base)
+            continue
+        v, o, lpv = int(r[0]["valores"]), int(r[0]["orfaos"]), float(r[0]["linhas_por_valor"] or 0)
+        rel.append(base | {"valores": v, "orfaos": o, "pct_orfaos": round(100 * o / v, 2) if v else None,
+                           "linhas_por_valor": round(lpv, 2), "cardinalidade": cardinalidade(lpv),
+                           "selo": "[UC] [SQL]" if motivo == "FK declarada" else "[SQL]"})
+    return rel
+
+
+def montar_agregado(tabela, cols, faixas):
+    exprs = ["count(*) AS n"]
+    for i, c in enumerate(cols):
+        nome, tipo = f"`{c['nome']}`", c["tipo"].upper()
+        exprs += [f"count({nome}) AS nn_{i}", f"approx_count_distinct({nome}) AS d_{i}"]
+        pessoal = eh_pessoal(c["nome"], c["tags"])
+        if eh_numero(tipo):
+            exprs += [f"count_if({nome} < 0) AS neg_{i}", f"count_if({nome} = 0) AS zero_{i}"]
+            if faixas and not pessoal:
+                exprs += [f"CAST(min({nome}) AS STRING) AS min_{i}", f"CAST(max({nome}) AS STRING) AS max_{i}"]
+            if eh_monetaria(c["nome"], tipo):
+                exprs += [f"count_if({nome} <> round({nome}, 2)) AS cent_{i}", f"CAST(sum({nome}) AS STRING) AS soma_{i}"]
+        if eh_data(tipo):
+            exprs.append(f"count_if({nome} > current_date()) AS fut_{i}")
+            if faixas:
+                exprs += [f"CAST(min({nome}) AS STRING) AS min_{i}", f"CAST(max({nome}) AS STRING) AS max_{i}"]
+    return f"SELECT {', '.join(exprs)} FROM {tabela}"
+
+
+def descobrir_tabela(tabela, faixas, sql):
+    cat, sch, tab = tabela.split(".")
+    meta = metadados(tabela, sql)
+    cols = [{"nome": r["column_name"], "tipo": r["data_type"], "tags": [], "descricao": r.get("comment")} for r in sql(
+        f"SELECT column_name, data_type, comment FROM {cat}.information_schema.columns WHERE table_schema = '{sch}' "
+        f"AND table_name = '{tab}' ORDER BY ordinal_position")]
+    if not cols:
+        sys.exit(f"{tabela}: sem colunas (a tabela existe e você tem SELECT?)")
+    for r in sql(f"SELECT column_name, tag_name FROM {cat}.information_schema.column_tags WHERE schema_name = '{sch}' "
+                 f"AND table_name = '{tab}'"):
+        for c in cols:
+            if c["nome"] == r["column_name"]:
+                c["tags"].append(r["tag_name"])
+    ag = sql(montar_agregado(tabela, cols, faixas))[0]
+    n = int(ag["n"])
+    nao_nulos = {c["nome"]: int(ag[f"nn_{i}"]) for i, c in enumerate(cols)}
+    distintos = {c["nome"]: int(ag[f"d_{i}"]) for i, c in enumerate(cols)}
+    tipos = {c["nome"]: c["tipo"] for c in cols}
+    # chave: confirma com count(DISTINCT ...) exato as combinações que podem ser únicas
+    combs = combinacoes(candidatas_chave(cols, n, distintos, nao_nulos), distintos, n,
+                        datas={c["nome"] for c in cols if eh_data(c["tipo"])})
+    testes = []
+    if combs and n:
+        exprs = ", ".join(f"count(DISTINCT {', '.join(f'`{c}`' for c in comb)}) AS k_{j}" for j, comb in enumerate(combs))
+        r = sql(f"SELECT {exprs} FROM {tabela}")[0]
+        testes = [{"colunas": list(comb), "distintos": int(r[f"k_{j}"]), "repetidas": n - int(r[f"k_{j}"])} for j, comb in enumerate(combs)]
+    unicas = [t for t in testes if t["repetidas"] == 0]
+    chave = unicas[0]["colunas"] if unicas else []
+    # ótica financeira
+    monet = [c for c in cols if eh_monetaria(c["nome"], c["tipo"])]
+    monetarias = []
+    for c in monet:
+        i = cols.index(c)
+        monetarias.append({"coluna": c["nome"], "tipo": c["tipo"], "nulos": n - nao_nulos[c["nome"]],
+                           "negativos": int(ag.get(f"neg_{i}") or 0), "zeros": int(ag.get(f"zero_{i}") or 0),
+                           "centavos_quebrados": int(ag.get(f"cent_{i}") or 0), "soma": ag.get(f"soma_{i}"),
+                           "saldo": bool(SALDO.search(c["nome"]))})
+    ids = identidades([m["coluna"] for m in monetarias])
+    ident = []
+    if ids and n:
+        exprs = ", ".join(f"count_if(abs(coalesce(`{a}`, 0) - ({' + '.join(f'coalesce(`{p}`, 0)' for p in ps)})) > {TOLERANCIA}) AS i_{j}"
+                          for j, (a, ps) in enumerate(ids))
+        r = sql(f"SELECT {exprs} FROM {tabela}")[0]
+        ident = [{"total": a, "partes": list(ps), "fora": int(r[f"i_{j}"]), "pct_fora": round(100 * int(r[f"i_{j}"]) / n, 2)}
+                 for j, (a, ps) in enumerate(ids)]
+        ident = sorted([x for x in ident if x["pct_fora"] < 50], key=lambda x: x["fora"])[:3]
+    datas_cols = [c["nome"] for c in cols if eh_data(c["tipo"])]
+    incoerencias = []
+    emi = [d for d in datas_cols if re.search(r"emissao|contratacao|inicio", d, re.I)]
+    ven = [d for d in datas_cols if re.search(r"vencimento", d, re.I)]
+    if emi and ven and n:
+        r = sql(f"SELECT count_if(`{emi[0]}` > `{ven[0]}`) AS x FROM {tabela}")[0]
+        incoerencias.append({"regra": f"{emi[0]} depois de {ven[0]}", "linhas": int(r["x"])})
+    for i, c in enumerate(cols):
+        if eh_data(c["tipo"]) and int(ag.get(f"fut_{i}") or 0):
+            incoerencias.append({"regra": f"{c['nome']} no futuro (depois de hoje)", "linhas": int(ag[f"fut_{i}"])})
+    # domínios: só baixa cardinalidade e nunca dado pessoal
+    dom_cols = [c for c in cols if 0 < distintos[c["nome"]] <= MAX_DOMINIO and not eh_pessoal(c["nome"], c["tags"])
+                and not eh_monetaria(c["nome"], c["tipo"]) and not eh_data(c["tipo"])][:15]
+    dominios = {}
+    if dom_cols:
+        partes = [f"SELECT '{c['nome']}' AS c, CAST(`{c['nome']}` AS STRING) AS v, count(*) AS q FROM {tabela} GROUP BY 2"
+                  for c in dom_cols]
+        for r in sql(" UNION ALL ".join(partes)):
+            dominios.setdefault(r["c"], []).append((r["v"], int(r["q"])))
+    colunas = []
+    for i, c in enumerate(cols):
+        colunas.append({"coluna": c["nome"], "tipo": c["tipo"], "pessoal": eh_pessoal(c["nome"], c["tags"]),
+                        "descricao": c.get("descricao"), "origem": meta["colunas_origem"].get(c["nome"], []),
+                        "nulos_pct": round(100 * (n - nao_nulos[c["nome"]]) / n, 2) if n else None,
+                        "distintos_aprox": distintos[c["nome"]],
+                        "faixa": None if not (ag.get(f"min_{i}") or ag.get(f"max_{i}")) else [ag.get(f"min_{i}"), ag.get(f"max_{i}")],
+                        "dominio": sorted(dominios.get(c["nome"], []), key=lambda x: -x[1])})
+    qc = None if chave else quase_chave(testes)
+    res = {"tabela": tabela, "linhas": n, "colunas": colunas, "chave": chave, "testes_chave": testes, "metadados": meta,
+           "quase_chave": qc, "grao": texto_grao(chave, tipos, qc), "monetarias": monetarias, "identidades": ident,
+           "moeda": [c["nome"] for c in cols if MOEDA.search(c["nome"])], "saldos": [m["coluna"] for m in monetarias if m["saldo"]],
+           "incoerencias": incoerencias}
+    res["perguntas"] = perguntas(res)
+    return res
+
+
+def milhar(n):
+    return f"{n:,}".replace(",", ".")
+
+
+def lista_md(itens, vazio="—"):
+    return ", ".join(itens) if itens else vazio
+
+
+def relatorio(resultados, faixas, relacoes=()):
+    hoje = datetime.date.today().strftime("%d/%m/%Y")
+    md = [f"# Descoberta da base · {hoje}", "",
+          "> Gerado por `governanca/descobrir_base.py descobrir` (só leitura e só agregados: nenhuma linha crua, e coluna de",
+          "> dado pessoal sem domínio nem faixa). Não edite: rode de novo. As perguntas do fim vão para o dono no G3",
+          f"> (SPEC § 13).{'' if faixas else ' Rodado com `--sem-faixas`: sem mínimo e máximo.'}", "",
+          "**Selos de confiança:** **[SQL]** contado agora · **[UC]** declarado no Unity Catalog · **[linhagem]** registrado pelas",
+          "tabelas de sistema · **[hipótese]** inferido de nome ou descrição, só vale com o dono · **[Genie conferida]** resposta",
+          "da Genie cujo SQL foi rodado de novo e bateu. Número nunca sai de hipótese.", ""]
+    if relacoes:
+        md += ["## Relações entre as bases", "",
+               "| Origem · coluna | Destino · coluna | Por quê | Valores | Órfãos | Linhas por valor | Cardinalidade | Selo |",
+               "|---|---|---|---|---|---|---|---|"]
+        for r in relacoes:
+            if not r.get("lido"):
+                md.append(f"| `{r['origem']}` · `{r['coluna']}` | `{r['destino']}` · `{r['coluna_destino']}` | {r['motivo']} | não lido | | | | |")
+                continue
+            md.append(f"| `{r['origem']}` · `{r['coluna']}` | `{r['destino']}` · `{r['coluna_destino']}` | {r['motivo']} | {r['valores']} | "
+                      f"{r['orfaos']} ({r['pct_orfaos']}%) | {r['linhas_por_valor']} | {r['cardinalidade']} | {r['selo']} |")
+        md.append("")
+        qs = perguntas_relacoes(relacoes, len(resultados))
+        if qs:
+            md += ["**Perguntas sobre as relações (G3):**", ""] + [f"- {q}" for q in qs] + [""]
+    elif len(resultados) > 1:
+        md += ["## Relações entre as bases", ""] + [f"- {q}" for q in perguntas_relacoes([], len(resultados))] + [""]
+    for r in resultados:
+        md += [f"## `{r['tabela']}`", "", f"**Linhas:** {milhar(r['linhas'])} · **Colunas:** {len(r['colunas'])}", "",
+               "### Como a base foi criada (metadados e linhagem)", ""]
+        meta = r.get("metadados") or {}
+        lidos = meta.get("lidos", {})
+        fks_txt = [f"{f['coluna']} → {f['tabela_ref']}.{f['coluna_ref']}" for f in meta.get("fks") or []]
+        md += [f"- **Descrição** [UC]: {meta.get('descricao') or ('não lida' if not lidos.get('tabela') else 'sem descrição')}",
+               f"- **Tipo** [UC]: {meta.get('tipo') or '—'} · **tags**: {lista_md([f'{k}={v}' for k, v in (meta.get('tags') or {}).items()])}",
+               f"- **Chave declarada** [UC]: {lista_md(meta.get('pk') or [], 'nenhuma' if lidos.get('chaves') else 'não lida')} · "
+               f"**FKs declaradas**: {lista_md(fks_txt, 'nenhuma')}",
+               f"- **Escrita por** [linhagem]: {lista_md(meta.get('escrita_por') or [], 'sem registro' if lidos.get('linhagem_entrada') else 'não lida')}",
+               f"- **Vem de** [linhagem]: {lista_md([o['tabela'] for o in meta.get('origens') or []], 'sem registro em 90 dias')}"
+               + (f" · **definição cita**: {lista_md(meta['definicao_tabelas'])}" if meta.get("definicao_tabelas") else ""),
+               f"- **Quem lê** [linhagem]: {lista_md(sorted({c['tabela'] or c['entidade'] for c in meta.get('consumidores') or []}), 'sem registro em 90 dias')}",
+               f"- **Colunas com origem registrada** [linhagem]: {len(meta.get('colunas_origem') or {})} de {len(r['colunas'])}", "",
+               "### Grão e chave proposta", "", f"- **Grão** [SQL]: {r['grao']}.",
+               f"- **Chave proposta** [SQL]: {'(' + ', '.join(r['chave']) + ')' if r['chave'] else 'nenhuma única entre as testadas'}.", ""]
+        if r["testes_chave"]:
+            md += ["| Combinação testada | Distintos | Linhas repetidas |", "|---|---|---|"]
+            md += [f"| ({', '.join(t['colunas'])}) | {milhar(t['distintos'])} | {milhar(t['repetidas'])} |" for t in r["testes_chave"]]
+            md.append("")
+        md += ["### Ótica financeira", ""]
+        if r["monetarias"]:
+            md += ["| Coluna | Tipo | Nulos [SQL] | Negativos [SQL] | Zeros [SQL] | Centavos quebrados [SQL] | Comportamento proposto [hipótese] |",
+                   "|---|---|---|---|---|---|---|"]
+            for m in r["monetarias"]:
+                comp = "saldo (semiaditivo: não somar entre datas)" if m["saldo"] else "fluxo (aditivo)"
+                md.append(f"| `{m['coluna']}` | {m['tipo']} | {m['nulos']} | {m['negativos']} | {m['zeros']} | {m['centavos_quebrados']} | {comp} |")
+            md.append("")
+        else:
+            md += ["Nenhuma coluna monetária pelo nome e pelo tipo. Confirme com o dono.", ""]
+        alertas = []
+        alertas += [f"`{m['coluna']}` é {m['tipo']}: dinheiro pede DECIMAL" for m in r["monetarias"] if m["tipo"].upper().startswith(("DOUBLE", "FLOAT"))]
+        if r["monetarias"] and not r["moeda"]:
+            alertas.append("não há coluna de moeda: a moeda é implícita")
+        alertas += [f"[SQL] identidade `{i['total']}` = {' + '.join(i['partes'])}: vale em {100 - i['pct_fora']:.2f}% das linhas ({i['fora']} fora)" for i in r["identidades"]]
+        alertas += [f"{x['regra']}: {x['linhas']} linhas" for x in r["incoerencias"]]
+        md += [f"- {a}" for a in alertas] or ["- nenhum alerta financeiro"]
+        md += ["", "### Colunas", "",
+               "| Coluna | Tipo | Descrição [UC] | Vem de [linhagem] | Nulos [SQL] | Distintos (aprox.) [SQL] | Faixa [SQL] | Domínio [SQL] |",
+               "|---|---|---|---|---|---|---|---|"]
+        for c in r["colunas"]:
+            faixa = "—" if c["pessoal"] or not c["faixa"] else f"{c['faixa'][0]} a {c['faixa'][1]}"
+            dom = "dado pessoal: omitido" if c["pessoal"] else (", ".join(f"{v} ({q})" for v, q in c["dominio"][:8]) or "—")
+            desc = (c.get("descricao") or "—").replace("|", "/")[:90]
+            md.append(f"| `{c['coluna']}` | {c['tipo']} | {desc} | {lista_md(c.get('origem', [])[:2])} | {c['nulos_pct']}% | "
+                      f"{c['distintos_aprox']} | {faixa} | {dom} |")
+        md += ["", "### Perguntas para o dono (G3)", ""] + [f"{n}. {p}" for n, p in enumerate(r["perguntas"], 1)] + [""]
+    return "\n".join(md)
+
+
+def cmd_descobrir(tabelas, saida, faixas):
+    from sql_util import CotaEsgotada, executar
+
+    def sql(s):
+        estado, erro, linhas = executar(s)
+        if estado != "SUCCEEDED":
+            raise RuntimeError(f"{s[:80]}... -> {estado}: {erro[:200]}")
+        return linhas
+    for t in tabelas:
+        if not re.fullmatch(r"[A-Za-z0-9_]+\.[A-Za-z0-9_]+\.[A-Za-z0-9_]+", t):
+            sys.exit(f"tabela inválida: {t} (use catalogo.schema.tabela)")
+    try:
+        res = [descobrir_tabela(t, faixas, sql) for t in tabelas]
+        rel = testar_relacoes(res, sql) if len(res) > 1 else []
+    except CotaEsgotada as e:
+        sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")
+    pasta = pathlib.Path(saida)
+    pasta.mkdir(parents=True, exist_ok=True)
+    mapa = apelidos.carregar_mapa()
+    (pasta / "DESCOBERTA.md").write_text(apelidos.anonimizar(relatorio(res, faixas, rel), mapa), encoding="utf-8")
+    (pasta / "descoberta.json").write_text(apelidos.anonimizar(json.dumps({"tabelas": res, "relacoes": rel}, ensure_ascii=False,
+                                                                          indent=1), mapa) + "\n", encoding="utf-8")
+    print(f"relações testadas: {len(rel)}")
+    for r in res:
+        print(f"{r['tabela']}: {r['linhas']} linhas; chave {r['chave'] or 'nenhuma única'}; {len(r['monetarias'])} monetárias; "
+              f"{len(r['perguntas'])} perguntas")
+    print(f"escrito em {pasta}")
+
+
+def _chamadas(sql_txt, nome):
+    """(início, fim, argumentos) de cada chamada nome(...) com parênteses balanceados."""
+    saida, i = [], 0
+    padrao = re.compile(rf"\b{nome}\(", re.I)
+    while True:
+        m = padrao.search(sql_txt, i)
+        if not m:
+            return saida
+        nivel, j = 1, m.end()
+        while nivel:
+            nivel += {"(": 1, ")": -1}.get(sql_txt[j], 0)
+            j += 1
+        saida.append((m.start(), j, sql_txt[m.end():j - 1]))
+        i = j
+
+
+def _args(txt):
+    partes, nivel, atual = [], 0, ""
+    for ch in txt:
+        nivel += {"(": 1, ")": -1}.get(ch, 0)
+        if ch == "," and nivel == 0:
+            partes.append(atual.strip())
+            atual = ""
+        else:
+            atual += ch
+    return partes + [atual.strip()]
+
+
+def para_sqlite(s, nomes):
+    """Traduz o SQL do Databricks que o script gera para o SQLite (só para o teste local)."""
+    for completo, curto in nomes.items():
+        s = s.replace(completo, curto)
+    for nome, troca in (("count_if", lambda a: f"sum(CASE WHEN {a} THEN 1 ELSE 0 END)"),
+                        ("approx_count_distinct", lambda a: f"count(DISTINCT {a})"),
+                        ("greatest", lambda a: f"max(1.0 * {a})")):
+        while _chamadas(s, nome):
+            ini, fim, arg = _chamadas(s, nome)[0]
+            s = s[:ini] + troca(arg) + s[fim:]
+    for ini, fim, arg in reversed(_chamadas(s, "count")):
+        if arg.upper().startswith("DISTINCT ") and len(_args(arg[9:])) > 1:
+            s = s[:ini] + "count(DISTINCT " + " || '§' || ".join(_args(arg[9:])) + ")" + s[fim:]
+    return s.replace(" AS STRING)", " AS TEXT)").replace("current_date()", "date('now')")
+
+
+def teste_local():
+    """Ponta a ponta no SQLite, com 2 tabelas montadas com a resposta conhecida: duplicata, órfãos, identidade que
+    quebra, estorno negativo em DOUBLE, emissão depois do vencimento e um documento pessoal que não pode aparecer."""
+    import random
+    import sqlite3
+    random.seed(7)
+    db = sqlite3.connect(":memory:")
+    tipos = {"clientes": [("cliente_id", "STRING"), ("cliente_cpf", "STRING"), ("cliente_uf", "STRING")],
+             "eventos": [("pendencia_id", "STRING"), ("data_extracao", "DATE"), ("tipo_evento", "STRING"),
+                         ("status_cobranca", "STRING"), ("cliente_id", "STRING"), ("data_emissao", "DATE"),
+                         ("data_vencimento", "DATE"), ("valor_parcela", "DECIMAL(14,2)"), ("valor_multa", "DECIMAL(14,2)"),
+                         ("valor_juros", "DECIMAL(14,2)"), ("valor_total_pendente", "DECIMAL(14,2)"), ("valor_pago", "DOUBLE")]}
+    for tab, cols in tipos.items():
+        db.execute(f"CREATE TABLE {tab} ({', '.join(c for c, _ in cols)})")
+    clientes = [(f"C{i:03d}", f"{random.randrange(10**10, 10**11)}", random.choice(["SP", "RJ", "MG"])) for i in range(200)]
+    db.executemany("INSERT INTO clientes VALUES (?, ?, ?)", clientes)
+    eventos = []
+    for i in range(400):
+        cli = f"C{i % 200:03d}" if i % 100 else f"C{900 + i // 100}"            # 4 clientes órfãos (C900 a C903)
+        for d in range(5):
+            parcela = round(100 + i % 50, 2)
+            multa, juros = round(parcela * 0.02, 2), round(parcela * 0.01 * d, 2)
+            total = round(parcela + multa + juros + (5 if (i * 5 + d) % 100 == 0 else 0), 2)   # 20 quebras da identidade
+            emissao, venc = ("2025-12-20", "2025-12-10") if (i * 5 + d) < 4 else ("2025-11-01", "2025-12-10")
+            pago = -10.0 if (i * 5 + d) % 400 == 1 else (parcela if d == 4 else 0.0)        # 5 estornos negativos
+            eventos.append((f"P{i:04d}", f"2026-01-0{d + 1}", ["NOVA", "ATUALIZACAO", "ATUALIZACAO", "ATUALIZACAO", "BAIXA"][d],
+                            ["PENDENTE", "EM_COBRANCA"][d % 2] if d < 4 else "PAGA", cli, emissao, venc, parcela, multa, juros, total, pago))
+    eventos += eventos[503:513]            # 10 linhas duplicadas, num trecho sem as outras armadilhas
+    db.executemany(f"INSERT INTO eventos VALUES ({', '.join('?' * 12)})", eventos)
+    nomes = {"cat.sch.clientes": "clientes", "cat.sch.eventos": "eventos"}
+
+    def sql_local(s):
+        if "information_schema.columns" in s:
+            tab = re.search(r"table_name = '(\w+)'", s).group(1)
+            return [{"column_name": c, "data_type": ty, "comment": f"Descrição de {c}"} for c, ty in tipos[tab]]
+        if "information_schema.column_tags" in s:
+            return [{"column_name": "cliente_cpf", "tag_name": "dado_pessoal"}] if "'clientes'" in s else []
+        if "information_schema.tables" in s:
+            return [{"table_type": "MANAGED", "comment": "Tabela de teste"}]
+        if "table_constraints" in s:
+            return [{"tipo": "PRIMARY KEY", "coluna": "cliente_id", "rcat": None, "rsch": None, "rtab": None, "rcol": None}] if "'clientes'" in s else []
+        if "table_lineage" in s and "target_table_full_name =" in s:
+            return [{"t": "cat.raw.pendencias", "e": "PIPELINE", "n": 3}] if "eventos" in s else []
+        if "information_schema" in s or "system." in s:
+            return []
+        cur = db.execute(para_sqlite(s, nomes))
+        cols = [c[0] for c in cur.description]
+        return [dict(zip(cols, linha)) for linha in cur.fetchall()]
+
+    ev = descobrir_tabela("cat.sch.eventos", True, sql_local)
+    cl = descobrir_tabela("cat.sch.clientes", True, sql_local)
+    rel = testar_relacoes([ev, cl], sql_local)
+    md = relatorio([ev, cl], True, rel)
+    r_cli = next((r for r in rel if r["coluna"] == "cliente_id" and r["destino"] == "cat.sch.clientes"), {})
+    ident = next((i for i in ev["identidades"] if set(i["partes"]) == {"valor_parcela", "valor_multa", "valor_juros"}), {})
+    pago = next(m for m in ev["monetarias"] if m["coluna"] == "valor_pago")
+    status = next(c for c in ev["colunas"] if c["coluna"] == "status_cobranca")
+    return [
+        ("local: eventos com duplicata não têm chave única, e a repetição aparece (10 linhas)",
+         ev["chave"] == [] and min(t["repetidas"] for t in ev["testes_chave"]) == 10),
+        ("local: com duplicata, a quase chave é (pendencia_id, data_extracao)",
+         (ev["quase_chave"] or {}).get("colunas") == ["pendencia_id", "data_extracao"] and "duplicata" in ev["perguntas"][0]),
+        ("local: a tabela das combinações separa os nomes por vírgula", "(pendencia_id, data_extracao)" in md),
+        ("local: cadastro acha a chave cliente_id, não o CPF", cl["chave"] == ["cliente_id"]),
+        ("local: identidade do total quebra em 20 linhas", ident.get("fora") == 20),
+        ("local: estorno negativo em DOUBLE vira 2 perguntas", pago["negativos"] == 5 and
+         sum(("valor_pago" in q) for q in ev["perguntas"]) == 2),
+        ("local: emissão depois do vencimento em 4 linhas",
+         any(x["linhas"] == 4 and "emissao" in x["regra"] for x in ev["incoerencias"])),
+        ("local: relação eventos → clientes com 4 valores órfãos e N:1",
+         r_cli.get("orfaos") == 4 and r_cli.get("cardinalidade") == "N:1"),
+        ("local: domínio do status com as contagens", dict(status["dominio"]).get("PAGA") == 402),
+        ("local: nenhum CPF no relatório", not any(c[1] in md for c in clientes)),
+        ("local: relatório com selos, linhagem e a pergunta do órfão",
+         all(x in md for x in ("[SQL]", "[UC]", "PIPELINE", "órfã"))),
+    ]
+
+
+def cmd_testar():
+    cols = [{"nome": n, "tipo": t, "tags": []} for n, t in [
+        ("pendencia_id", "STRING"), ("data_extracao", "DATE"), ("tipo_evento", "STRING"), ("cliente_cpf", "STRING"),
+        ("valor_parcela", "DECIMAL(14,2)"), ("valor_multa", "DECIMAL(14,2)"), ("valor_juros", "DECIMAL(14,2)"),
+        ("valor_total_pendente", "DECIMAL(14,2)"), ("dias_atraso", "INT"), ("corretor_comissao_pct", "DECIMAL(5,2)"),
+        ("valor_pago", "DOUBLE")]]
+    n = 1000
+    distintos = {"pendencia_id": 400, "data_extracao": 60, "tipo_evento": 3, "cliente_cpf": 300}
+    nao_nulos = {c["nome"]: n for c in cols}
+    cands = candidatas_chave(cols, n, distintos, nao_nulos)
+    combs = combinacoes(cands, distintos, n, datas={"data_extracao"})
+    monet = [c["nome"] for c in cols if eh_monetaria(c["nome"], c["tipo"])]
+    res_vazio = {"chave": [], "monetarias": [{"coluna": "valor_pago", "tipo": "DOUBLE", "negativos": 3}], "moeda": [],
+                 "identidades": [{"total": "valor_total_pendente", "partes": ["valor_parcela", "valor_multa"], "fora": 10,
+                                  "pct_fora": 1.0}], "linhas": n, "saldos": ["valor_total_pendente"]}
+    casos = [
+        ("CPF e e-mail são dado pessoal", eh_pessoal("cliente_cpf") and eh_pessoal("cliente_email") and not eh_pessoal("valor_parcela")),
+        ("tag dado_pessoal manda, mesmo sem nome", eh_pessoal("campo_x", ["dado_pessoal"])),
+        ("monetárias pelo nome e tipo; % e dias ficam fora",
+         monet == ["valor_parcela", "valor_multa", "valor_juros", "valor_total_pendente", "valor_pago"]),
+        ("candidatas à chave: id, data, tipo do evento e documento; nenhum valor monetário",
+         set(cands) == {"pendencia_id", "data_extracao", "tipo_evento", "cliente_cpf"}),
+        ("combinação única possível vem antes das maiores",
+         combs[0] == ("pendencia_id", "data_extracao") and ("pendencia_id",) not in combs),
+        ("identidade do total com as partes",
+         ("valor_total_pendente", ("valor_parcela", "valor_multa", "valor_juros")) in identidades(monet)),
+        ("grão com data é histórico e fala do saldo", "histórico" in texto_grao(["pendencia_id", "data_extracao"],
+                                                                                 {"data_extracao": "DATE"})),
+        ("sem chave única, pergunta ao dono", "Nenhuma combinação" in perguntas(res_vazio)[0]),
+        ("DOUBLE, negativos, moeda e saldo viram pergunta",
+         sum(any(k in p for p in perguntas(res_vazio)) for k in ("DECIMAL", "negativos", "moeda", "não se somam")) == 4),
+        ("agregado não traz faixa de coluna pessoal", "min(`cliente_cpf`)" not in montar_agregado("a.b.c", cols, True)
+         and "min(`valor_parcela`)" in montar_agregado("a.b.c", cols, True)),
+        ("--sem-faixas tira mínimo e máximo", "min(" not in montar_agregado("a.b.c", cols, False)),
+    ]
+    # metadados, linhagem e relações
+    def sql_falso(s):
+        if "table_constraints" in s:
+            raise RuntimeError("sem permissão")          # falha de leitura vira "não lido"
+        if "information_schema.tables" in s:
+            return [{"table_type": "VIEW", "comment": "Eventos de pendência"}]
+        if "information_schema.views" in s:
+            return [{"view_definition": "SELECT * FROM cat.raw.eventos e JOIN `cat`.`raw`.`clientes` c ON e.cliente_id = c.cliente_id"}]
+        if "column_lineage" in s:
+            return [{"c": "cliente_id", "t": "cat.raw.eventos", "sc": "id_cliente"}]
+        if "table_lineage" in s and "target_table_full_name =" in s:
+            return [{"t": "cat.raw.eventos", "e": "PIPELINE", "n": "10"}]
+        return []
+    meta = metadados("cat.sch.base", sql_falso)
+    base = {"tabela": "cat.sch.eventos", "chave": ["pendencia_id", "data_extracao"], "colunas": [{"coluna": "cliente_id"}],
+            "metadados": {"pk": [], "fks": [{"coluna": "produto_id", "tabela_ref": "cat.sch.produtos", "coluna_ref": "produto_id"}]}}
+    clientes = {"tabela": "cat.sch.clientes", "chave": ["cliente_id"], "colunas": [{"coluna": "cliente_id"}], "metadados": {"pk": [], "fks": []}}
+    produtos = {"tabela": "cat.sch.produtos", "chave": [], "colunas": [{"coluna": "produto_id"}], "metadados": {"pk": ["produto_id"], "fks": []}}
+    cand = candidatos_relacao([base, clientes, produtos])
+    rel_ex = [{"origem": "a", "coluna": "cliente_id", "destino": "b", "coluna_destino": "cliente_id", "motivo": "x", "lido": True,
+               "valores": 100, "orfaos": 3, "pct_orfaos": 3.0, "linhas_por_valor": 4.2, "cardinalidade": "N:1", "selo": "[SQL]"}]
+    res_ex = {"tabela": "cat.sch.eventos", "linhas": 10, "colunas": [{"coluna": "cliente_id", "tipo": "STRING", "pessoal": False,
+              "descricao": "Cliente", "origem": ["cat.raw.eventos.id_cliente"], "nulos_pct": 0.0, "distintos_aprox": 3,
+              "faixa": None, "dominio": []}], "chave": [], "testes_chave": [], "metadados": meta, "grao": "x", "monetarias": [],
+              "identidades": [], "moeda": [], "saldos": [], "incoerencias": [], "perguntas": ["p"]}
+    md = relatorio([res_ex], True, rel_ex)
+    casos += [
+        ("tabelas citadas na definição, com ou sem crase", tabelas_citadas("SELECT * FROM a.b.c JOIN `d`.`e`.`f` x") == ["a.b.c", "d.e.f"]),
+        ("metadados: falha de leitura vira 'não lido', o resto é lido",
+         meta["lidos"]["chaves"] is False and meta["tipo"] == "VIEW" and meta["definicao_tabelas"] == ["cat.raw.clientes", "cat.raw.eventos"]
+         and meta["escrita_por"] == ["PIPELINE"] and meta["colunas_origem"] == {"cliente_id": ["cat.raw.eventos.id_cliente"]}),
+        ("relação pela FK declarada e pelo nome da chave da outra base",
+         ("cat.sch.eventos", "produto_id", "cat.sch.produtos", "produto_id", "FK declarada") in cand
+         and ("cat.sch.eventos", "cliente_id", "cat.sch.clientes", "cliente_id", "mesmo nome da chave da outra base") in cand),
+        ("chave declarada no UC serve de destino quando os dados não acham chave",
+         any(c[2] == "cat.sch.produtos" for c in cand)),
+        ("cardinalidade pelas linhas por valor", cardinalidade(4.2) == "N:1" and cardinalidade(1.0) == "1:1"),
+        ("órfãos viram pergunta; várias bases sem relação também",
+         "órfã" in perguntas_relacoes(rel_ex, 2)[0] and "Nenhuma relação" in perguntas_relacoes([], 2)[0]),
+        ("relatório traz selos, linhagem, relações e 'não lida'",
+         all(x in md for x in ("[SQL]", "[UC]", "[linhagem]", "[hipótese]", "Relações entre as bases", "não lida", "PIPELINE"))),
+        ("chave declarada diferente da descoberta vira pergunta",
+         any("Unity Catalog declara" in q for q in perguntas({"chave": ["a"], "monetarias": [], "moeda": [], "identidades": [],
+                                                              "linhas": 1, "saldos": [], "metadados": {"pk": ["b"]}}))),
+    ]
+    casos += teste_local()
+    falhas = [nm for nm, ok in casos if not ok]
+    for nm, ok in casos:
+        print(f"{'ok  ' if ok else 'ERRO'}  {nm}")
+    print("todos os testes passaram" if not falhas else f"{len(falhas)} teste(s) falharam")
+    return 1 if falhas else 0
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args[:1] == ["testar"]:
+        sys.exit(cmd_testar())
+    if args[:1] == ["descobrir"] and "--saida" in args:
+        i = args.index("--saida")
+        tabelas = [a for a in args[1:] if a not in ("--saida", "--sem-faixas") and a != args[i + 1]]
+        sys.exit(cmd_descobrir(tabelas, args[i + 1], "--sem-faixas" not in args))
+    sys.exit(__doc__)

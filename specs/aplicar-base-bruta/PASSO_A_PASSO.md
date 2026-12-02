@@ -1,6 +1,7 @@
 # Passo a passo de implementação · comandos em ordem
 
-> Versão 2.2 · 02/12/2026 (G0, apelido no Git e análise física das origens; a 2.1 pôs o detector de cenário, P43). Complemento do [SPEC](SPEC.md): o SPEC diz **o que** precisa estar pronto, as
+> Versão 2.3 · 02/12/2026 (descoberta guiada pelos dados e ótica financeira; a 2.2 trouxe o G0, o apelido no Git e a
+> análise física das origens; a 2.1 pôs o detector de cenário, P43). Complemento do [SPEC](SPEC.md): o SPEC diz **o que** precisa estar pronto, as
 > [TAREFAS](modelos/TAREFAS.md) dizem **como conferir**, e este arquivo diz **qual comando rodar, em que ordem e o que
 > esperar**. O porquê de cada passo está no [guia 06](../../docs/06_GUIA_BASE_BRUTA.md).
 
@@ -46,7 +47,8 @@ Esperado: perfil válido; `.venv` com `databricks-sdk` e `behave`. Os scripts qu
 | Passo | Comando | Esperado |
 |---|---|---|
 | T1.1 | `databricks experimental aitools tools discover-schema <base> --profile <perfil>` | colunas e tipos na ficha |
-| T1.2 | as consultas da FICHA § Consultas do perfil, só `SELECT` (R1) | linhas por dia, nulos, chaves repetidas, domínios, faixas |
+| T1.2 | `python3 governanca/descobrir_base.py descobrir <base>... --saida specs/<apelido>` (só leitura e só agregados; `--sem-faixas` se a política pedir) e `python3 governanca/apelidos.py aplicar specs/<apelido>/` | `DESCOBERTA.md`: grão e chave propostos com a evidência, ótica financeira, domínios e as perguntas para o dono |
+| T1.2b | as consultas da FICHA § Consultas do perfil (modelo do pos_venda), no que a descoberta não cobriu | linhas por dia, faixas que o dono pedir |
 | T1.3 ⛔ G3 | — | ficha sem pergunta em branco e perfil (A a E) escolhido |
 
 ## E2 · Mapeamento e regras do negócio

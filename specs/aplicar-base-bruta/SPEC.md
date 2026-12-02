@@ -1,7 +1,8 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.2 · 02/12/2026: o gate G0 (quais bases e que desenho de fatos e dimensões), o apelido genérico no Git e a
-> análise física das origens (§ 10 a 12). A 2.1, de 28/11, pôs o detector de cenário na etapa 0 (P43); a 2 é de 26/11, e
+> Versão 2.3 · 02/12/2026: a descoberta guiada pelos dados (§ 13): ótica financeira; metadados e linhagem das
+> origens; relações testadas por SQL; motor híbrido Genie e LLM, com selos de confiança. A 2.2,
+> do mesmo dia, trouxe o G0 (bases e desenho), o apelido genérico no Git e a análise física das origens (§ 10 a 12). A 2.1, de 28/11, pôs o detector de cenário na etapa 0 (P43); a 2 é de 26/11, e
 > a 1, de 24/11. Este é o **contrato** que um agente de código (o Copilot no VS
 > Code, ou outro) executa.
 > Para entender o porquê de cada passo, leia o [guia 06](../../docs/06_GUIA_BASE_BRUTA.md). Para executar, siga
@@ -88,14 +89,17 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
   a escolha e o desenho (G0, § 10).
 - **R10.** Nome real de base de trabalho nunca vai para o Git: pasta, documentos, código, commits e relatórios usam o
   apelido (§ 11). `python3 governanca/apelidos.py verificar` (no `noturno.py checar`) barra o envio.
+- **R11.** Nenhuma linha crua nem dado pessoal sai do Databricks para a LLM do agente: ele lê só agregados e metadados
+  (`governanca/descobrir_base.py`, contagens das verificações). Se a Genie for o motor da análise, a leitura fica dentro do
+  Databricks (§ 13).
 
 ## 6 · Critérios de aceite por etapa
 
 | Etapa | Pronto quando | Prática |
 |---|---|---|
 | **E0 · Acesso** | bases, papéis e desenho decididos, com a matriz de fatos × dimensões em `ORIGENS.md` (G0); nome real só no mapa local, e `apelidos.py verificar` sem achado; análise física das origens gravada, com as recomendações para o dono de cada base; perfil e usuário confirmados; `CENARIO.md` gravado pelo detector, com o caminho de cada bloco; grants da base e do destino anotados na ficha; destino e trilha do DQX decididos (G1, G2) | P01, P02, P05, P38, P43 |
-| **E1 · Ficha** | as perguntas da ficha respondidas com números do perfil (contagens, nulos, duplicatas, domínios); perfil pronto (A a E) escolhido (G3) | Passo 0 |
-| **E2 · Mapeamento** | todo conceito do modelo com coluna, derivação ou "não se aplica"; questionário do negócio respondido; regras de erro e aviso no catálogo, com nome estável, versão, vigência e dono, e `gerar_catalogo.py validar` ok (G4) | P05, P09, P41 |
+| **E1 · Ficha** | `DESCOBERTA.md` gravado pelos dados: grão e chave propostos com a evidência, ótica financeira (monetárias, sinal, centavos, moeda, saldo ou fluxo, identidades entre valores, datas incoerentes) e domínios; as perguntas da descoberta e da ficha respondidas pelo dono; motor da análise decidido (D-005); perfil pronto (A a E) escolhido (G3) | Passo 0, P05 |
+| **E2 · Mapeamento** | relações entre as bases testadas por SQL (órfãos e cardinalidade) e confirmadas pelo dono na matriz de barramento; todo conceito do modelo com coluna, derivação ou "não se aplica"; questionário do negócio respondido; regras de erro e aviso no catálogo, com nome estável, versão, vigência e dono, e `gerar_catalogo.py validar` ok (G4) | P05, P09, P41 |
 | **E3 · Medalhão** | layout das tabelas novas conferido por `analisar_origens.py` (fato grande com liquid clustering; dimensões pequenas no broadcast; sem partição abaixo de 1 TB); cenários de regra 100%; aptos + quarentena = bronze na janela; fato = silver na foto do dia; job SUCCESS com agenda pausada (G5, G6) | P05 a P10, P20 |
 | **E4A · DQX código** | job SUCCESS numa janela conhecida; erros do DQX = quarentena da barreira na mesma janela; toda regra em `dq_metricas_regras`, mesmo com zero | P11, P12, P38 |
 | **E4B · DQX Studio** | pré-requisitos confirmados (G8); `registro_studio.py executar` SUCCESS com nota; reprovados = quarentena da barreira | P11, P12 |
@@ -223,3 +227,81 @@ python3 governanca/apelidos.py aplicar specs/<apelido>/
 
 **Pronto quando:** `ANALISE_ORIGENS.md` está gravado com apelidos. Cada recomendação de base de origem virou um pedido
 ao dono, em `DECISOES.md` § Plano de ação. As das tabelas novas entram na T3.x.
+
+## 13 · Descoberta guiada pelos dados e ótica financeira
+
+O framework não presume o grão nem a chave de uma base: ele lê os dados e propõe, com a evidência ao lado. O que os
+dados não decidem sozinhos vira pergunta para o dono, e o agente espera a resposta (G3).
+
+```bash
+python3 governanca/descobrir_base.py descobrir <catalogo.schema.tabela>... --saida specs/<apelido> [--sem-faixas]
+```
+
+**O que ele propõe, por base:**
+- **Grão e chave.**
+  - Testa colunas e combinações candidatas (ids, documentos, datas, tipo do evento) com contagem exata de distintos.
+  - A menor combinação única vira a chave proposta, e o grão sai dela ("uma linha por pendência em cada dia").
+  - Se nenhuma for única, ele mostra quantas linhas repetem em cada combinação: é duplicata ou é evento legítimo, e
+    isso o dono decide.
+- **Ótica financeira** (a base é financeira):
+  - colunas monetárias, com tipo, sinal, zeros e centavos quebrados;
+  - `DOUBLE` usado para dinheiro, que pede `DECIMAL`;
+  - coluna de moeda, ou moeda implícita;
+  - **saldo** (posição, semiaditivo: não se soma entre datas) ou **fluxo** (aditivo);
+  - identidades entre valores (total = parcela + multa + juros), com a fração de linhas em que valem;
+  - datas incoerentes, como emissão depois do vencimento ou data no futuro.
+- **Domínios** das colunas de baixa cardinalidade, que alimentam as regras de qualidade (T2.3).
+- **Como a base foi criada (metadados e linhagem).** O script lê, por tabela:
+  - a descrição da tabela e das colunas, as tags e as chaves declaradas no Unity Catalog;
+  - a definição, se for view;
+  - quem escreve e quem lê (`system.access.table_lineage`);
+  - de que coluna de origem veio cada coluna (`system.access.column_lineage`).
+
+  É o que ajuda a modelar: as colunas derivadas mostram as regras de quem criou a origem, as descrições viram as
+  descrições das colunas novas (P13), e os consumidores mostram quem será afetado.
+- **Relações entre as bases da mesma rodada.**
+  - Candidatas: a FK declarada, ou a coluna com o nome da chave de outra base.
+  - Cada relação é testada por SQL: valores, **órfãos** e linhas por valor, que dão a **cardinalidade** (N:1 ou 1:1).
+  - Elas alimentam a matriz de barramento (`ORIGENS.md`), os joins da silver e da gold e o membro "não identificado"
+    para chave órfã (L87).
+- **Perguntas para o dono:** a chave representa o negócio? Os negativos são estorno? A moeda é o real? O saldo não se
+  soma entre datas?
+
+**Interação:** o agente mostra a proposta e as perguntas e para (G3). As respostas vão para a FICHA e para DECISOES. Se
+os dados contradizem uma resposta, como uma chave que o dono disse ser única e que repete, ele pergunta de novo,
+mostrando a contagem.
+
+**Motor da análise (D-005).** Cada um faz o que faz melhor, e o que estiver disponível decide a combinação:
+
+| Pergunta | Quem responde | Por quê |
+|---|---|---|
+| contagens, unicidade, chave, somas, identidades, órfãos, cardinalidade | **o script, por SQL** | determinístico e reproduzível: é a fonte da verdade |
+| descrição, tags, chaves declaradas, quem escreve e quem lê, origem das colunas | **o script, pelo Unity Catalog e pelas tabelas de sistema** | é o que a plataforma registra |
+| exploração que pede olhar o dado de perto (por que há negativos, que combinações de status aparecem) | **a Genie, dentro do Databricks** | o dado não sai do Databricks (R11) |
+| juntar tudo e propor grão, chave, fatos, dimensões e joins; escrever as perguntas | **a LLM do agente** | lê agregados, metadados e as respostas já conferidas |
+
+| Disponível | Motor (registre em D-005) |
+|---|---|
+| Genie ligada no detector (T0.2), com cota, tokens e o espaço aprovado (G7) | **híbrido**: script, Genie e LLM do agente |
+| sem Genie, ou sem cota ou tokens para ela | **script e LLM do agente** (o padrão) |
+| política da empresa sem IA sobre os dados | **só o script**: o dono lê o `DESCOBERTA.md` |
+
+**Confiança (o que conta mais que a velocidade):**
+1. **Número só entra com selo [SQL] ou [Genie conferida].** O relatório marca cada achado: [SQL], [UC], [linhagem],
+   [hipótese] e [Genie conferida].
+2. **A resposta da Genie é conferida.**
+   - O SQL que ela gerou é rodado de novo e comparado com o resultado inteiro, como na avaliação da Genie (P24).
+   - Só o agregado entra no relatório.
+   - Se não bater, a resposta é descartada e vira pergunta.
+   - Hoje isso é manual, pelo modelo de `governanca/genie.py`; automatizar na descoberta é o item N28.
+3. **Hipótese não vira modelo.** O que sai de nome ou de descrição é marcado e vai ao dono; nunca vira regra, chave ou
+   relação sem confirmação.
+4. **Divergência para o trabalho.** O agente para e pergunta, mostrando as duas evidências, quando:
+   - o Unity Catalog declara uma chave e os dados apontam outra;
+   - a Genie diz uma coisa e o SQL, outra;
+   - a linhagem contradiz o que o dono disse.
+
+**Segurança:** o script só devolve agregados e metadados.
+- Coluna com tag `dado_pessoal`, ou com nome de dado pessoal, não tem domínio nem faixa no relatório.
+- Com `--sem-faixas`, nem mínimo e máximo saem.
+- O relatório passa pelos apelidos (§ 11).
