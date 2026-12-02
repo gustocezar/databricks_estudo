@@ -17,6 +17,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Coleta do backlog sem itens de fonte já aceita
+- **O que mudou:** o `coletar_fontes` de `noturno/noturno.py` passou a pular a mudança de fonte cujo marcador novo já
+  está no estado aceito (`fontes aceitar`). Os 6 itens `FT-*` que nasceram de novo na coleta de hoje foram descartados.
+- **Por quê:** o `mudancas.json` continua listando a mudança depois do `fontes aceitar`. Por isso, a coleta de 02/12
+  recriou 6 itens de fontes que já tinham sido triadas e aceitas em 01/12 (relatório de 01/12, seção Fontes). Sem a
+  correção, o loop gastaria até 6 itens da noite com o mesmo trabalho.
+- **Onde:** `noturno/noturno.py`, `noturno/itens.json` e `noturno/BACKLOG.md`.
+- **Conferência:** com o estado atual, o `coletar_fontes` não gera nenhum item `FT-`. Os 6 repetidos estão como
+  `descartado`, com o motivo, e o `checar` passou.
+- **Docs atualizadas:** backlog
+
 ### Legados marcados como deprecated (C04) e PLT05 fora no Free Edition
 - **O que mudou:**
   - **C04, opção A:** o `governanca/aplicar_semantica.py` passou a pôr `system.certification_status = deprecated` em

@@ -9,16 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (30)
+## Em aberto (24)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| FT-1e0d9fb6 | A | 2 | aberto | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | noturno/fontes/mudancas.json |
-| FT-78fd82fc | A | 2 | aberto | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | noturno/fontes/mudancas.json |
-| FT-c31d0651 | A | 2 | aberto | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a193cc1a15078596 → 200:aaa358e419c2a247) | noturno/fontes/mudancas.json |
-| FT-cda5ac65 | A | 2 | aberto | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → 421d2599644c33d4) | noturno/fontes/mudancas.json |
-| FT-e43a904d | A | 2 | aberto | Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403) | noturno/fontes/mudancas.json |
-| FT-f164a067 | A | 2 | aberto | Fonte mudou: repo:genie-ontology-readiness (2026-11-28T18:34:38Z → 2026-12-01T07:57:42Z) | noturno/fontes/mudancas.json |
 | N13 | B | 4 | aguardando_dono | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
@@ -44,12 +38,18 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (44)
+## Fechados (50)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
 | N16 | feito | Primeira rodada automática: registrar no relatório o que funcionou e o que não | 2026-11-30: seção 'Primeira rodada automática' no relatório de 30/11: nada recusado |
+| FT-1e0d9fb6 | descartado | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
+| FT-c31d0651 | descartado | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a193cc1a15078596 → 200:aaa358e419c2a247) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-cda5ac65 | descartado | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → 421d2599644c33d4) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-e43a904d | descartado | Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-f164a067 | descartado | Fonte mudou: repo:genie-ontology-readiness (2026-11-28T18:34:38Z → 2026-12-01T07:57:42Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |

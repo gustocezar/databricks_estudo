@@ -498,7 +498,11 @@ def coletar_fontes():
                                "Atualize pela tela de plugins do app. Antes, leia a triagem das skills usadas no item "
                                "FT do plugin (relatório da noite): ela diz se algo no projeto muda.",
                                "o plugin instalado no commit que o marketplace publica"))
+    aceitas = ler_json(ESTADO_FONTES, {"fontes": {}}).get("fontes", {})
     for m in dados["mudancas"]:
+        # mudança já aceita (fontes aceitar grava o marcador novo no estado): já foi triada, não vira item de novo
+        if m.get("agora") is not None and (aceitas.get(m["id"]) or {}).get("marcador") == m.get("agora"):
+            continue
         id_ = "FT-" + hashlib.sha256(f"{m['id']}|{m.get('agora')}".encode()).hexdigest()[:8]
         itens.append(novo_item(id_, f"Fonte mudou: {m['id']} ({m.get('antes')} → {m.get('agora') or m.get('o_que')})",
                                "noturno/fontes/mudancas.json", "A", 2,
