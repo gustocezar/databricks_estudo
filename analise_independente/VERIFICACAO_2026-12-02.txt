@@ -1,0 +1,165 @@
+02/12/2026 · Reavaliação independente · Python 3.14.7 · SQLite 3.50.4 · PyYAML 6.0.3
+Os contraexemplos verificam comportamentos observados na revisão. O comando conferir do exportador só lê os CSVs locais.
+
+$ git rev-parse HEAD
+78f7ad86b7f26172b27e5594872048750a0862f0
+Código de saída 0
+
+$ git rev-list --count 16438c9..HEAD
+48
+Código de saída 0
+
+$ git diff --shortstat 16438c9..HEAD
+150 files changed, 24594 insertions(+), 1997 deletions(-)
+Código de saída 0
+
+$ python3 -B analise_independente/ensaio_relacoes.py
+Descoberta: 101 pagamentos / 100 clientes, um cliente com dois pagamentos; relatório = 1:1.
+Descoberta: 1 par empresa/produto ausente; as duas verificações por coluna devolvem 0 órfãos.
+SCD2: recompor só o dia 2 deixa a foto do dia 3 sem versão; recompor o dia 3 recupera o perfil B.
+Código de saída 0
+
+$ python3 -B analise_independente/ensaio_paineis_genie.py
+analista D−30 em 01/06: série completa 101, com lacuna 101, sem a foto de 02/05 NULL
+diretoria D−30 em 01/06: série completa 101, com lacuna 101, sem a foto de 02/05 NULL
+Genie aceita a reordenação e rejeita o valor ausente. Também aceita os saldos trocados e a linha excedente.
+Código de saída 0
+
+$ python3 -B analise_independente/ensaio_operacao.py
+Exportação: o manifesto da API informa 2 linhas; o exportador recebe 1 e encerra após a primeira chamada.
+Preflight com carga ativa conhecida: ok = False
+Preflight com estado da carga e consumo indisponíveis: ok = True
+Código de saída 0
+
+$ python3 -B governanca/descobrir_base.py testar
+ok    CPF e e-mail são dado pessoal
+ok    tag dado_pessoal manda, mesmo sem nome
+ok    monetárias pelo nome e tipo; % e dias ficam fora
+ok    candidatas à chave: id, data, tipo do evento e documento; nenhum valor monetário
+ok    combinação única possível vem antes das maiores
+ok    identidade do total com as partes
+ok    grão com data é histórico e fala do saldo
+ok    sem chave única, pergunta ao dono
+ok    DOUBLE, negativos, moeda e saldo viram pergunta
+ok    agregado não traz faixa de coluna pessoal
+ok    --sem-faixas tira mínimo e máximo
+ok    tabelas citadas na definição, com ou sem crase
+ok    metadados: falha de leitura vira 'não lido', o resto é lido
+ok    relação pela FK declarada e pelo nome da chave da outra base
+ok    chave declarada no UC serve de destino quando os dados não acham chave
+ok    cardinalidade pelas linhas por valor
+ok    órfãos viram pergunta; várias bases sem relação também
+ok    relatório traz selos, linhagem, relações e 'não lida'
+ok    chave declarada diferente da descoberta vira pergunta
+ok    local: eventos com duplicata não têm chave única, e a repetição aparece (10 linhas)
+ok    local: com duplicata, a quase chave é (pendencia_id, data_extracao)
+ok    local: a tabela das combinações separa os nomes por vírgula
+ok    local: cadastro acha a chave cliente_id, não o CPF
+ok    local: identidade do total quebra em 20 linhas
+ok    local: estorno negativo em DOUBLE vira 2 perguntas
+ok    local: emissão depois do vencimento em 4 linhas
+ok    local: relação eventos → clientes com 4 valores órfãos e N:1
+ok    local: domínio do status com as contagens
+ok    local: nenhum CPF no relatório
+ok    local: relatório com selos, linhagem e a pergunta do órfão
+todos os testes passaram
+Código de saída 0
+
+$ python3 -B regras/catalogo/gerar_catalogo.py testar
+ok    predicado sem limites = vazio
+ok    predicado com início
+ok    predicado com fim exclusivo
+ok    catálogo real válido e igual à barreira
+ok    ensaio: periodicidade com 2 versões e filtros complementares
+ok    ensaio: as outras 13 regras sem filtro
+ok    ensaio: user_metadata com versão em texto
+ok    ensaio mantém a dimensão da regra
+ok    toda regra tem dimensão válida
+ok    user_metadata leva a dimensão
+ok    dimensões aprovadas em 29/11: completude 4, validade 6, consistência 4
+ok    regra só com versão proposta passa no validar e não entra no DQX
+ok    reprova dimensão fora da lista
+ok    reprova sobreposição de versões
+ok    reprova buraco entre versões
+ok    reprova versão aberta antes da seguinte
+ok    reprova versão nova sem motivo
+ok    reprova aprovada sem aprovado_em
+ok    proposta não entra no DQX
+ok    reprova limite_taxa fora de 0 a 1
+ok    detecta regra de erro que a barreira não tem
+ok    YAML do DQX gerado = arquivo em dqx_codigo
+ok    produção: 14 checagens, nenhuma com filtro
+todos os testes passaram
+Código de saída 0
+
+$ python3 -B regras/catalogo/gerar_catalogo.py validar
+catálogo válido: 15 regras, 15 versões; YAML do DQX em dia; ensaio válido
+Código de saída 0
+
+$ python3 -B governanca/cenario.py testar
+ok  todo requisito é uma capacidade
+ok  toda capacidade é usada por algum bloco
+ok  todo modelo citado existe no repositório
+ok  caminhos do mais completo para o mais simples
+ok  sistema_sustentacao: tabelas de sistema achadas em sustentacao/
+ok  sistema_finops: tabelas de sistema achadas em finops/
+ok  sistema_conformidade: tabelas de sistema achadas em conformidade/
+ok  N0 de conformidade: sem tabela de sistema nem FinOps (fora dos comentários)
+ok  N0 de sustentacao: sem tabela de sistema nem FinOps (fora dos comentários)
+ok  governanca/modelo_dados.py aceita --linhagem
+ok  governanca/aplicar_semantica.py aceita --nivel
+ok  tudo: nível N2
+ok  tudo: todo bloco no caminho completo
+ok  N1: nível N1, falta só o N2
+ok  N1: qualidade na trilha A
+ok  N1: FinOps completo
+ok  N1: prontidão pela conformidade
+ok  N0: nível N0
+ok  N0: medalhão completo sem app nem admin
+ok  N0: qualidade na trilha A
+ok  N0: tags simples
+ok  N0: sustentação pela API de jobs
+ok  N0: sem FinOps, com o que falta
+ok  N0: jobs com o seu usuário
+ok  sem CREATE MATERIALIZED VIEW: medalhão por notebooks SQL
+ok  provável conta como disponível e vai para 'confirmar'
+ok  uma vaga e nenhum app: a vaga fica com a qualidade
+ok  app instalado não ocupa vaga; a última vaga vai para o Workbench
+ok  decisão do dono: sem app na avaliação, pelo scanner
+ok  simular N0 com acesso N2: tudo em código, e o nível real continua N2
+ok  sem vaga, só os apps instalados ficam
+ok  bloco sem caminho de app não ganha nota de vaga
+ok  sem schema próprio: Genie, painéis e sustentação não cabem
+ok  sem conceder no catálogo: nenhum caminho de app, nem com o app instalado
+ok  sem schema próprio, a avaliação da Genie ainda cabe pelo scanner
+ok  só leitura: medalhão não cabe e diz o que falta
+ok  a saída tira e-mail, host e identificador
+ok  provar troca provável por sim ou não e ignora prova interna
+
+todos os testes passaram
+Código de saída 0
+
+$ python3 -B governanca/exportar_historicos.py conferir
+conferência de 2026-12-01: 808.4 kB, ok
+Código de saída 0
+
+$ python3 -B governanca/apelidos.py verificar
+sem mapa local (specs/.local/origens.yml): nada a verificar
+Código de saída 0
+
+$ python3 -B docs/validar_docs.py
+ok    práticas numeradas de P01 sem buraco: 43 práticas
+ok    toda prática com origem, como, por quê, reaplique e prova
+ok    toda prática no mapa de gatilhos
+ok    lições sem número repetido: 118 lições
+ok    lições de L01 sem buraco: maior L118
+ok    fases da trilha de 0 sem buraco: 31 fases (0 a 30)
+ok    contagens afirmadas = contagens reais
+ok    todo P## e L## citado existe
+ok    links relativos resolvem
+ok    toda entrada do CHANGELOG com conferência
+ok    modelo de dados gerado: 14 documentos em docs/modelo_dados
+ok    toda agenda nasce pausada no bundle (R7, L106): 5 variáveis *_status, 5 pause_status por variável
+
+documentação ok
+Código de saída 0

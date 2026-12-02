@@ -1,0 +1,55 @@
+Verificação local da análise independente
+Python 3.14.7 | SQLite 3.50.4 | PyYAML 6.0.3
+
+$ git rev-parse HEAD
+16438c9719a4494bffed0729f07645e66d3c1bc6
+Código de saída 0
+
+$ python3 -B analise_independente/reproduzir.py
+O backfill de dois meses inclui ambas as parcelas.
+De maio/2026 a fevereiro/2027 há 10 candidatas nas cargas diárias e 8 no lote.
+O lote omite os vencimentos de 2026-05-20 e 2026-06-20
+Com a série completa em 01/06, ambas as fórmulas selecionam 2026-05-02 e saldo 101.
+Sem 16/05, LAG seleciona 2026-05-01 e saldo 100. D-30 seleciona 2026-05-02 e saldo 101.
+Código de saída 0
+
+$ python3 -B regras/catalogo/gerar_catalogo.py testar
+ok    predicado sem limites = vazio
+ok    predicado com início
+ok    predicado com fim exclusivo
+ok    catálogo real válido e igual à barreira
+ok    ensaio: periodicidade com 2 versões e filtros complementares
+ok    ensaio: as outras 13 regras sem filtro
+ok    ensaio: user_metadata com versão em texto
+ok    reprova sobreposição de versões
+ok    reprova buraco entre versões
+ok    reprova versão aberta antes da seguinte
+ok    reprova versão nova sem motivo
+ok    reprova aprovada sem aprovado_em
+ok    proposta não entra no DQX
+ok    reprova limite_taxa fora de 0 a 1
+ok    detecta regra de erro que a barreira não tem
+ok    YAML do DQX gerado = arquivo em dqx_codigo
+ok    produção: 14 checagens, nenhuma com filtro
+todos os testes passaram
+Código de saída 0
+
+$ python3 -B regras/catalogo/gerar_catalogo.py validar
+catálogo válido: 14 regras, 14 versões; YAML do DQX em dia; ensaio válido
+Código de saída 0
+
+$ python3 -B docs/validar_docs.py
+ok    práticas numeradas de P01 sem buraco: 42 práticas
+ok    toda prática com origem, como, por quê, reaplique e prova
+ok    toda prática no mapa de gatilhos
+ok    lições sem número repetido: 101 lições
+ok    lições de L01 sem buraco: maior L101
+ok    fases da trilha de 0 sem buraco: 31 fases (0 a 30)
+ok    contagens afirmadas = contagens reais
+ok    todo P## e L## citado existe
+ok    links relativos resolvem
+ok    toda entrada do CHANGELOG com conferência
+ok    modelo de dados gerado: 14 documentos em docs/modelo_dados
+
+documentação ok
+Código de saída 0

@@ -1,12 +1,16 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 02/12/2026 18:36. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 02/12/2026 19:02. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
 | Pasta | Script | Para quê |
 |---|---|---|
 | `.` | `01_gerar_one_table.py` | pos_venda · 01 · One Table — pagamentos pendentes (seguro de vida) |
+| `analise_independente` | `ensaio_operacao.py` | Reproduz a leitura de históricos e o preflight com respostas sintéticas e sem serviços externos. |
+| `analise_independente` | `ensaio_paineis_genie.py` | Reproduz o comportamento dos painéis e do avaliador Genie no commit 78f7ad8. |
+| `analise_independente` | `ensaio_relacoes.py` | Reproduz a descoberta de relações e o efeito de uma chegada tardia no modelo da Gold. |
+| `analise_independente` | `reproduzir.py` | Reproduz dois exemplos sintéticos das fórmulas do commit 16438c9. |
 | `carga_diaria/ensaios` | `fato_atomica.py` | Ensaio da troca atômica do intervalo na fato histórica (achado 1 da análise independente de 26/11, L102). |
 | `carga_diaria/ensaios` | `janela_parcelas.py` | Ensaio da janela de parcelas do gerador de eventos (achado 2 da análise independente de 26/11, L103). |
 | `carga_diaria` | `gerar_carga.py` | Gera os notebooks e o SQL do pipeline de CARGA DIARIA do dominio pos_venda. |
@@ -130,4 +134,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 30/11/2026 01:33: 75 tabelas e views nas camadas principais, 2131 de 2131 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 02/12/2026 15:22: 75 tabelas e views nas camadas principais, 2131 de 2131 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

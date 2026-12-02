@@ -94,6 +94,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - `gh run view 46969263809` → as etapas do job `bundles` aparecem como `skipped`.
 - **Docs atualizadas:** SPEC § 13 · manual de sustentação § 6 · backlog
 
+### Reavaliação independente do commit `78f7ad8`
+
+- **O que mudou e por quê:** a pasta de análise passa a distinguir os cinco achados históricos já corrigidos dos cinco pontos atuais para triagem. Os ensaios cobrem situações que podem alterar a interpretação dos relatórios ou permitir uma execução incompleta.
+- **Onde:** [relatório da reavaliação](../analise_independente/REAVALIACAO_2026-12-02.md) e três ensaios locais em `analise_independente/`.
+- **Conferência:** os ensaios reproduziram a busca D−30 nos dois painéis, os falsos positivos do avaliador da Genie e da descoberta de relações, uma referência SCD2 órfã após chegada tardia, a primeira página isolada de uma exportação e a liberação do loop com verificações indisponíveis. O [registro](../analise_independente/VERIFICACAO_2026-12-02.txt) traz comandos e saídas.
+- **Docs atualizadas:** Situação, inventário e índice da análise. O inventário foi regenerado em modo de leitura. A data da última auditoria mostrada pelo gerador vem da data do arquivo no checkout.
+
 ### Spec 2.3: descoberta guiada pelos dados, ótica financeira, linhagem e motor híbrido com selos de confiança
 - **O que mudou:**
   - **Script novo, `governanca/descobrir_base.py` (só leitura e só agregados).** Por tabela, ele lê:
