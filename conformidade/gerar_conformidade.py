@@ -70,6 +70,10 @@ FRESCOR_DIAS = 2                          # ativo com atualizacao=diaria precisa
 MIN_DESC_ATIVO = 30                       # caracteres mínimos da descrição de um ativo (escolha do projeto)
 MIN_DESC_COLUNA = 15                      # caracteres mínimos da descrição de uma coluna (escolha do projeto)
 ALERTA_MAX_DIA = 4                        # disparos por dia de um alerta SQL: cada disparo acorda o warehouse (L79)
+# O Free Edition não deixa editar o warehouse, nem as tags (L116). As regras que só um workspace pago deixa cumprir
+# ficam fora, como as de cluster; num workspace pago, troque para False. Decisão do dono em 02/12/2026.
+FREE_EDITION = True
+SO_WORKSPACE_PAGO = {"PLT05"}
 TAGS_ATIVO = ["domain", "data_owner", "subject_area"]
 TAGS_SCHEMA = ["domain", "camada"]
 
@@ -111,6 +115,12 @@ L_WH = f"{DOC}/compute/sql-warehouse/create"
 L_CUSTO = f"{DOC}/lakehouse-architecture/cost-optimization/best-practices"
 L_ALERTA = f"{DOC}/sql/user/alerts/"
 OBS = "bundle observabilidade-framework"
+
+PLT05_SQL = """  SELECT 'PLT05', 'warehouse', NULL, NULL, nome, NULL, 'plataforma', projeto IS NOT NULL AND time IS NOT NULL,
+         concat('project = ', coalesce(projeto, '(sem)'), ', team = ', coalesce(time, '(sem)'))
+  FROM r WHERE tipo_recurso = 'warehouse'
+  UNION ALL
+"""
 
 # (id, dimensão, regra, objeto, escopo, meta %, severidade, origem, link, como corrigir)
 REGRAS = [
@@ -189,6 +199,8 @@ REGRAS = [
      "Prática do projeto: cada disparo acorda o warehouse; o alerta horário custou US$ 29,73 em 7 dias (L79)", L_ALERTA,
      "Espaçar a agenda do alerta (ou pausar no Free Edition); juntar condições parecidas num alerta só."),
 ]
+if FREE_EDITION:
+    REGRAS = [r for r in REGRAS if r[0] not in SO_WORKSPACE_PAGO]
 
 # avaliação das ações de observabilidade que já rodam no workspace (23/11/2026); os números vivos vêm das visões
 ACOES = [
@@ -196,8 +208,8 @@ ACOES = [
      "Recria 10 tabelas em main.observabilidade_dev (clusters, policies, warehouses, custo) e o histórico de tamanho das tabelas, todo dia às 6h.",
      "Roda sem falha, mas 7 das 10 tabelas ficam vazias: tratam de clusters clássicos, spot e policies, que o Free Edition não tem. O histórico de tamanho funciona.",
      "internalizar",
-     "As regras de warehouse e de tags viram PLT01 a PLT05 aqui; as de cluster não se aplicam ao Free Edition. É o job de observabilidade mais caro.",
-     "pos_venda.conformidade (PLT01 a PLT05) e pos_venda.finops (armazenamento)"),
+     "As regras de warehouse e de tags viram PLT01 a PLT05 aqui; as de cluster e a PLT05 (tags no warehouse) não se aplicam ao Free Edition. É o job de observabilidade mais caro.",
+     "pos_venda.conformidade (PLT01 a PLT04; a PLT05 num workspace pago) e pos_venda.finops (armazenamento)"),
     ("Detecção de anomalias: auditoria e segurança", "job", "%Deteccao de Anomalias%",
      "Consulta clusters sem policy, warehouses e eventos de permissão no audit log, todo dia às 7h; o resultado fica só na saída do notebook.",
      "Roda sem falha; a parte de clusters volta vazia no Free Edition.",
@@ -689,11 +701,7 @@ base AS (
          concat('auto-stop = ', coalesce(auto_stop_minutos, 0), ' min')
   FROM r WHERE tipo_recurso = 'warehouse'
   UNION ALL
-  SELECT 'PLT05', 'warehouse', NULL, NULL, nome, NULL, 'plataforma', projeto IS NOT NULL AND time IS NOT NULL,
-         concat('project = ', coalesce(projeto, '(sem)'), ', team = ', coalesce(time, '(sem)'))
-  FROM r WHERE tipo_recurso = 'warehouse'
-  UNION ALL
-  SELECT 'PLT06', 'alerta', NULL, NULL, nome, NULL, 'plataforma', pausado OR disparos_dia <= {ALERTA_MAX_DIA},
+{'' if FREE_EDITION else PLT05_SQL}  SELECT 'PLT06', 'alerta', NULL, NULL, nome, NULL, 'plataforma', pausado OR disparos_dia <= {ALERTA_MAX_DIA},
          concat(disparos_dia, ' disparo(s) por dia', CASE WHEN pausado THEN ' (pausado)' ELSE '' END)
   FROM r WHERE tipo_recurso = 'alerta')
 SELECT b.regra_id, g.dimensao, g.regra, g.severidade, b.objeto, b.catalogo, b.esquema, b.ativo, b.coluna, b.papel,

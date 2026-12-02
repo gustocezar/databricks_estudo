@@ -42,7 +42,9 @@ Todas as colunas têm descrição. O papel de cada schema define quais regras va
 
 ## Regras e resultado
 
-28 regras em 7 dimensões. Uma regra está em **atende** quando bate a meta; em **crítico**, quando tem severidade alta
+27 regras em 7 dimensões no Free Edition; num workspace pago, 28. A PLT05 (tags no warehouse) só entra fora do Free
+Edition, que não deixa editar o warehouse (L116, `FREE_EDITION` no gerador, decisão do dono em 02/12/2026). Uma regra
+está em **atende** quando bate a meta; em **crítico**, quando tem severidade alta
 e está abaixo da meta; em **atenção**, quando está abaixo da meta com severidade média ou baixa; e em **sem dados**,
 quando não verificou nenhum objeto.
 
@@ -64,7 +66,7 @@ quando não verificou nenhum objeto.
 | LGPD05 | Ativo com coluna sensível marcado `contem_dado_sensivel` | 21 | 100,0 | atende |
 | EST01 | Dimensão, fato e ponte da gold com chave primária | 14 | 100,0 | atende |
 | EST02 | Gold e ontologia certificadas | 34 | 100,0 | atende |
-| EST03 | Ativo legado marcado como deprecated | 32 | 0,0 | atenção |
+| EST03 | Ativo legado marcado como deprecated | 32 | 100,0 | atende (desde 02/12) |
 | EST04 | Dono do ativo é grupo ou service principal | 155 | 0,0 | atenção |
 | USO01 | `atualizacao=diaria` escrito nos últimos 2 dias | 23 | 100,0 | atende |
 | USO02 | Ativo principal lido nos últimos 30 dias | 71 | 88,7 | atenção |
@@ -74,7 +76,7 @@ quando não verificou nenhum objeto.
 | PLT02 | Job com descrição | 13 | 92,3 | atenção |
 | PLT03 | Job com timeout | 13 | 53,8 | atenção |
 | PLT04 | Warehouse com auto-stop de até 30 minutos | 1 | 100,0 | atende |
-| PLT05 | Warehouse com as tags `project` e `team` | 1 | 0,0 | atenção |
+| PLT05 | Warehouse com as tags `project` e `team` | — | — | fora no Free Edition (desde 02/12) |
 | PLT06 | Alerta SQL com até 4 disparos por dia | 6 | 83,3 | atenção |
 
 A origem, o link da fonte e como corrigir cada regra estão em `config_regras`. As fontes são a documentação
@@ -113,7 +115,9 @@ e as práticas do projeto.
 
 **Esperado no Free Edition ou decisão do dono:**
 - **EST04, dono em grupo.** Todo ativo tem uma pessoa como dona, porque é um workspace de uma pessoa só.
-- **EST03, legado como deprecated.** Os 32 ativos legados não estão marcados. Marcar ou apagar é decisão do dono.
+- **EST03, legado como deprecated.** Desde 02/12/2026, os 32 ativos legados têm `system.certification_status =
+  deprecated`, pelo `governanca/aplicar_semantica.py` (decisão do dono, item C04). Nada foi apagado; o medalhão segue
+  pausado.
 
 **Triagem da primeira rodada:** ela acusou 382 colunas sem descrição e 129 colunas de dado pessoal sem tag. Eram 126
 colunas de tabelas internas do Lakeflow (L80) e 3 nomes de métrica da ontologia ("CPF inválido", "CEP malformado",

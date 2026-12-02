@@ -93,7 +93,6 @@ AS SELECT regra_id, dimensao, regra, objeto, escopo, CAST(meta_pct AS DOUBLE) AS
     ('PLT02', 'Plataforma', 'Job com descrição', 'job', 'jobs do workspace', 100, 'baixa', 'Prática do projeto', 'https://docs.databricks.com/aws/en/jobs/settings', 'description no job (no bundle: resources.jobs.<job>.description).'),
     ('PLT03', 'Plataforma', 'Job com timeout definido', 'job', 'jobs do workspace', 100, 'média', 'Databricks: configurações de job (Timeout)', 'https://docs.databricks.com/aws/en/jobs/settings', 'timeout_seconds no job, acima da duração normal.'),
     ('PLT04', 'Plataforma', 'Warehouse com auto-stop de até 30 minutos', 'warehouse', 'warehouses do workspace', 100, 'média', 'bundle observabilidade-framework (workspace_health_summary); Well-Architected, custo', 'https://docs.databricks.com/aws/en/compute/sql-warehouse/create', 'auto_stop_mins do warehouse.'),
-    ('PLT05', 'Plataforma', 'Warehouse com as tags project e team', 'warehouse', 'warehouses do workspace', 100, 'baixa', 'Well-Architected, custo CO-03 (P31)', 'https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices', 'tags do warehouse (compartilhado: team = plataforma).'),
     ('PLT06', 'Plataforma', 'Alerta SQL com até 4 disparos por dia', 'alerta', 'alertas SQL do workspace', 100, 'média', 'Prática do projeto: cada disparo acorda o warehouse; o alerta horário custou US$ 29,73 em 7 dias (L79)', 'https://docs.databricks.com/aws/en/sql/user/alerts/', 'Espaçar a agenda do alerta (ou pausar no Free Edition); juntar condições parecidas num alerta só.')
   AS t(regra_id, dimensao, regra, objeto, escopo, meta_pct, severidade, origem, link, como_corrigir);
 
@@ -445,10 +444,6 @@ base AS (
          concat('auto-stop = ', coalesce(auto_stop_minutos, 0), ' min')
   FROM r WHERE tipo_recurso = 'warehouse'
   UNION ALL
-  SELECT 'PLT05', 'warehouse', NULL, NULL, nome, NULL, 'plataforma', projeto IS NOT NULL AND time IS NOT NULL,
-         concat('project = ', coalesce(projeto, '(sem)'), ', team = ', coalesce(time, '(sem)'))
-  FROM r WHERE tipo_recurso = 'warehouse'
-  UNION ALL
   SELECT 'PLT06', 'alerta', NULL, NULL, nome, NULL, 'plataforma', pausado OR disparos_dia <= 4,
          concat(disparos_dia, ' disparo(s) por dia', CASE WHEN pausado THEN ' (pausado)' ELSE '' END)
   FROM r WHERE tipo_recurso = 'alerta')
@@ -548,7 +543,7 @@ CREATE OR REPLACE VIEW pos_venda.conformidade.acoes_observabilidade (
 COMMENT 'Avaliação das ações de observabilidade que já rodam no workspace (bundle observabilidade-framework e finops.observability): o que fazem, o que se encontrou, veredito e onde ficaram no framework, com execuções, falhas e custo dos últimos 30 dias e a última sonda das views.'
 AS WITH acoes AS (
   SELECT * FROM VALUES
-    ('Materialização diária das tabelas de sistema', 'job', '%Materializacao Diaria%', 'Recria 10 tabelas em main.observabilidade_dev (clusters, policies, warehouses, custo) e o histórico de tamanho das tabelas, todo dia às 6h.', 'Roda sem falha, mas 7 das 10 tabelas ficam vazias: tratam de clusters clássicos, spot e policies, que o Free Edition não tem. O histórico de tamanho funciona.', 'internalizar', 'As regras de warehouse e de tags viram PLT01 a PLT05 aqui; as de cluster não se aplicam ao Free Edition. É o job de observabilidade mais caro.', 'pos_venda.conformidade (PLT01 a PLT05) e pos_venda.finops (armazenamento)'),
+    ('Materialização diária das tabelas de sistema', 'job', '%Materializacao Diaria%', 'Recria 10 tabelas em main.observabilidade_dev (clusters, policies, warehouses, custo) e o histórico de tamanho das tabelas, todo dia às 6h.', 'Roda sem falha, mas 7 das 10 tabelas ficam vazias: tratam de clusters clássicos, spot e policies, que o Free Edition não tem. O histórico de tamanho funciona.', 'internalizar', 'As regras de warehouse e de tags viram PLT01 a PLT05 aqui; as de cluster e a PLT05 (tags no warehouse) não se aplicam ao Free Edition. É o job de observabilidade mais caro.', 'pos_venda.conformidade (PLT01 a PLT04; a PLT05 num workspace pago) e pos_venda.finops (armazenamento)'),
     ('Detecção de anomalias: auditoria e segurança', 'job', '%Deteccao de Anomalias%', 'Consulta clusters sem policy, warehouses e eventos de permissão no audit log, todo dia às 7h; o resultado fica só na saída do notebook.', 'Roda sem falha; a parte de clusters volta vazia no Free Edition.', 'internalizar', 'Policies e auto-stop viram regras com meta e histórico; os eventos de permissão seguem no notebook até virarem regra.', 'pos_venda.conformidade (PLT04)'),
     ('Triagem automática de falhas de job', 'job', '%Auto-Triagem de Falhas%', 'Classifica as execuções com falha e mantém a view vw_triagem_falhas_jobs, todo dia às 7h30.', 'Roda sem falha e classifica as falhas recentes.', 'manter', 'É operação, não conformidade. O custo das falhas já aparece em pos_venda.finops.uso_jobs_diario.', 'P28 (matriz de resiliência) consulta a triagem'),
     ('Relatório executivo semanal', 'job', '%Relatorio Executivo Semanal%', 'Monta um relatório e grava em arquivo no volume main.observabilidade_dev.relatorios, toda segunda às 7h.', 'Roda sem falha; não envia nada para fora do workspace (o envio por webhook ficou para depois).', 'manter', 'Próximo passo natural: incluir o resumo de pos_venda.conformidade.boas_praticas_dados.', 'nenhum por enquanto'),

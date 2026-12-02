@@ -1,6 +1,90 @@
 {
  "itens": [
   {
+   "id": "FT-1e0d9fb6",
+   "titulo": "Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "FT-78fd82fc",
+   "titulo": "Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "FT-c31d0651",
+   "titulo": "Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a193cc1a15078596 → 200:aaa358e419c2a247)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "FT-cda5ac65",
+   "titulo": "Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → 421d2599644c33d4)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "FT-e43a904d",
+   "titulo": "Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "FT-f164a067",
+   "titulo": "Fonte mudou: repo:genie-ontology-readiness (2026-11-28T18:34:38Z → 2026-12-01T07:57:42Z)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
    "id": "N13",
    "titulo": "Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7)",
    "origem": "achado durante a noite",
@@ -129,7 +213,7 @@
    "classe": "C",
    "prioridade": 2,
    "estado": "aberto",
-   "como": "Como corrigir (da regra): Recriar a view a partir do código ou apagar a quebrada.. Exemplo: v_focus_serverless_usage. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "como": "Como corrigir (da regra): Recriar a view a partir do código ou apagar a quebrada.. Exemplo: v_focus_default_storage_usage. Corrija pelo gerador do projeto, nunca à mão no workspace.",
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
@@ -155,22 +239,6 @@
    ]
   },
   {
-   "id": "C04",
-   "titulo": "Tabelas legadas: marcar como depreciadas ou apagar",
-   "origem": "deck: decisões",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "Decisão do dono; o loop nunca apaga tabela.",
-   "conferir": "a decisão registrada",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-01",
-   "notas": [
-    "2026-12-01: desde 18/11 só a sonda da conformidade lê os legados; proposta de marcar como depreciados (opção A) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
-   ]
-  },
-  {
    "id": "C08",
    "titulo": "Executar o spec /aplicar-base-bruta numa base real",
    "origem": "pendências do framework",
@@ -184,22 +252,6 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: perguntas antes da sessão e os gates em noturno/rascunhos/C08_base_real.md."
-   ]
-  },
-  {
-   "id": "CF-EST03-dono",
-   "titulo": "Conformidade EST03 (média): 32 pendência(s) (decisão do dono: C04: destino das tabelas legadas): Ativo legado marcado como deprecated",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): SET TAGS (system.certification_status = deprecated), ou apagar o schema legado se ninguém mais lê.. Exemplo: dim_produto. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-01",
-   "notas": [
-    "2026-12-01: a decisão está no C04; rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
    ]
   },
   {
@@ -332,7 +384,7 @@
   },
   {
    "id": "CF-EST04-dono",
-   "titulo": "Conformidade EST04 (baixa): 161 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
+   "titulo": "Conformidade EST04 (baixa): 162 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 5,
@@ -343,24 +395,6 @@
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
    "notas": []
-  },
-  {
-   "id": "CF-PLT05-fora",
-   "titulo": "Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "C",
-   "prioridade": 5,
-   "estado": "bloqueado",
-   "como": "Como corrigir (da regra): tags do warehouse (compartilhado: team = plataforma).. Exemplo: Serverless Starter Warehouse. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-01",
-   "notas": [
-    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (project=compartilhado, team=plataforma); não muda a atribuição da FinOps. Espera a confirmação do dono.",
-    "2026-11-30: o Free Edition recusa editar warehouse ('not available to free users'), e nada mudou (L116). A PLT05 só passa num workspace pago; decidir se a regra conta como 'não se aplica' no Free Edition.",
-    "2026-12-01: proposta de tirar a PLT05 no Free Edition (opção A) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md."
-   ]
   },
   {
    "id": "D01",
@@ -1007,6 +1041,23 @@
    ]
   },
   {
+   "id": "C04",
+   "titulo": "Tabelas legadas: marcar como depreciadas ou apagar",
+   "origem": "deck: decisões",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Decisão do dono; o loop nunca apaga tabela.",
+   "conferir": "a decisão registrada",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-01: desde 18/11 só a sonda da conformidade lê os legados; proposta de marcar como depreciados (opção A) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
+    "2026-12-02: 02/12, opção A com o sim do dono: os 32 legados com system.certification_status = deprecated pelo aplicar_semantica.py; EST03 em 100%; nada apagado"
+   ]
+  },
+  {
    "id": "C11",
    "titulo": "Atualizar a Databricks CLI de v1.13.0 para v1.28.0",
    "origem": "achado durante a noite",
@@ -1036,6 +1087,23 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: aprovado pelo dono em 29/11, sem mudança: completude 4, validade 6, consistência 4; gravado em catalogo_regras.yml, no user_metadata e na coluna dimensao (repositório)"
+   ]
+  },
+  {
+   "id": "CF-EST03-dono",
+   "titulo": "Conformidade EST03 (média): 32 pendência(s) (decisão do dono: C04: destino das tabelas legadas): Ativo legado marcado como deprecated",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): SET TAGS (system.certification_status = deprecated), ou apagar o schema legado se ninguém mais lê.. Exemplo: dim_produto. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-12-01: a decisão está no C04; rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
+    "2026-12-02: sumiu de conformidade.pendencias"
    ]
   },
   {
@@ -1089,6 +1157,25 @@
     "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09), junto com as tags.",
     "2026-11-30: descrição aplicada pela API em 30/11 (C09); falta a system.lakeflow.jobs registrar a mudança.",
     "2026-12-01: sumiu de conformidade.pendencias"
+   ]
+  },
+  {
+   "id": "CF-PLT05-fora",
+   "titulo": "Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): tags do warehouse (compartilhado: team = plataforma).. Exemplo: Serverless Starter Warehouse. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (project=compartilhado, team=plataforma); não muda a atribuição da FinOps. Espera a confirmação do dono.",
+    "2026-11-30: o Free Edition recusa editar warehouse ('not available to free users'), e nada mudou (L116). A PLT05 só passa num workspace pago; decidir se a regra conta como 'não se aplica' no Free Edition.",
+    "2026-12-01: proposta de tirar a PLT05 no Free Edition (opção A) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
+    "2026-12-02: sumiu de conformidade.pendencias"
    ]
   }
  ]

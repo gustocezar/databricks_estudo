@@ -647,8 +647,9 @@ Os outros documentos complementam este:
   - as checagens do bundle `observabilidade-framework` (`policy_compliance_monitoring`, `materializa_dados_observabilidade`);
   - as práticas P08 e P13 a P16 deste framework.
 - **Como aplicamos:** o schema `pos_venda.conformidade`, gerado por `conformidade/gerar_conformidade.py`, tem:
-  - 28 regras em 7 dimensões (documentação, tags governadas, LGPD, confiança e estrutura, atualização e uso,
-    otimização, plataforma), cada uma com meta, severidade, origem, link e como corrigir (`config_regras`);
+  - 27 regras no Free Edition (28 num workspace pago; a PLT05 fica fora, L116) em 7 dimensões (documentação, tags
+    governadas, LGPD, confiança e estrutura, atualização e uso, otimização, plataforma), cada uma com meta,
+    severidade, origem, link e como corrigir (`config_regras`);
   - uma linha por verificação (`achados`), a lista de correções (`pendencias`) e a situação de cada regra
     (`boas_praticas_dados`);
   - uma visão por público (`squad_por_schema`, `plataforma_por_catalogo`) e a metric view `mv_conformidade`.

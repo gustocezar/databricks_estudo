@@ -350,7 +350,7 @@ reconferência voltou a 29/29 e 21/21.
 
 - **Resiliência:** a matriz do playbook cobre cota, token, app parado e view sem tags (P28).
 - **Custo:** custo no padrão FOCUS, com dono por tag (P30, P31).
-- **Conformidade:** 28 regras com meta, origem e como corrigir, e uma sonda diária das views (P35, P37).
+- **Conformidade:** 28 regras com meta, origem e como corrigir (27 no Free Edition), e uma sonda diária das views (P35, P37).
 - **Workspace pago:** agendas ligadas, grupos como donos dos ativos (não pessoas) e budget policies.
 
 **Unicidade diária das chaves.** `modelo_dados.py aplicar` publica as chaves em `conformidade.chaves_declaradas`. A tarefa

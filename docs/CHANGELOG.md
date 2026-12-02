@@ -15,6 +15,42 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 02/12/2026
+
+### Legados marcados como deprecated (C04) e PLT05 fora no Free Edition
+- **O que mudou:**
+  - **C04, opção A:** o `governanca/aplicar_semantica.py` passou a pôr `system.certification_status = deprecated` em
+    cada tabela dos 6 schemas legados do medalhão da primeira versão (as tabelas internas do Lakeflow ficam de fora).
+    - As 32 tags foram aplicadas no workspace.
+    - Nada foi apagado, e o medalhão segue pausado.
+  - **PLT05, opção A:** em `conformidade/gerar_conformidade.py`:
+    - entraram as constantes `FREE_EDITION = True` e `SO_WORKSPACE_PAGO = {"PLT05"}`;
+    - a regra das tags no warehouse sai das regras e das verificações enquanto o workspace for Free Edition;
+    - num workspace pago, basta trocar a constante.
+  - A conformidade foi aplicada, e o histórico do dia, gravado de novo com 27 regras.
+- **Por quê:** decisão do dono a partir dos rascunhos de 01/12.
+  - **Legados:** desde 18/11, só a sonda da conformidade lê esses schemas. Depreciar avisa quem consulta e dá para
+    desfazer.
+  - **PLT05:** não tem como passar no Free Edition (L116).
+- **Onde:**
+  - código: `governanca/aplicar_semantica.py` e `conformidade/gerar_conformidade.py`, com `conformidade.sql`,
+    `conformidade_n0.sql` e `conferencia.json` gerados de novo;
+  - docs: o README da conformidade, a Situação, o framework (P35), o guia 06 e os rascunhos;
+  - no workspace: as 32 tags e os objetos de `pos_venda.conformidade`.
+- **Conferência:**
+  - **tags:** 32 tags criadas, sem erro;
+  - **`conformidade conferir`:** 9 de 9 checagens ok, com 27 regras, 10.525 verificações e o histórico de hoje com
+    27 linhas;
+  - **pendências:** caíram de 281 para 247. Ficaram 22 regras que atendem, 3 em atenção e 2 críticas (DOC01 e USO03,
+    de outros donos);
+  - **EST03:** 32 de 32 (100%);
+  - **PLT01 e PLT02:** também em 100%, porque a tabela de sistema registrou as tags e a descrição do job do DQX Studio
+    (C09, 30/11);
+  - **backlog:** a coleta fechou sozinha CF-EST03, CF-PLT05, CF-PLT01 e CF-PLT02, e o C04 virou feito.
+- **Docs atualizadas:** conformidade (README) · Situação · framework (P35) · guia 06 · rascunhos · backlog
+
+---
+
 ## 01/12/2026
 
 ### Versão pronta das decisões que faltavam (C04, C13, C15, C16, C17, C18 e PLT05)

@@ -93,7 +93,6 @@ AS SELECT regra_id, dimensao, regra, objeto, escopo, CAST(meta_pct AS DOUBLE) AS
     ('PLT02', 'Plataforma', 'Job com descrição', 'job', 'jobs do workspace', 100, 'baixa', 'Prática do projeto', 'https://docs.databricks.com/aws/en/jobs/settings', 'description no job (no bundle: resources.jobs.<job>.description).'),
     ('PLT03', 'Plataforma', 'Job com timeout definido', 'job', 'jobs do workspace', 100, 'média', 'Databricks: configurações de job (Timeout)', 'https://docs.databricks.com/aws/en/jobs/settings', 'timeout_seconds no job, acima da duração normal.'),
     ('PLT04', 'Plataforma', 'Warehouse com auto-stop de até 30 minutos', 'warehouse', 'warehouses do workspace', 100, 'média', 'bundle observabilidade-framework (workspace_health_summary); Well-Architected, custo', 'https://docs.databricks.com/aws/en/compute/sql-warehouse/create', 'auto_stop_mins do warehouse.'),
-    ('PLT05', 'Plataforma', 'Warehouse com as tags project e team', 'warehouse', 'warehouses do workspace', 100, 'baixa', 'Well-Architected, custo CO-03 (P31)', 'https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices', 'tags do warehouse (compartilhado: team = plataforma).'),
     ('PLT06', 'Plataforma', 'Alerta SQL com até 4 disparos por dia', 'alerta', 'alertas SQL do workspace', 100, 'média', 'Prática do projeto: cada disparo acorda o warehouse; o alerta horário custou US$ 29,73 em 7 dias (L79)', 'https://docs.databricks.com/aws/en/sql/user/alerts/', 'Espaçar a agenda do alerta (ou pausar no Free Edition); juntar condições parecidas num alerta só.')
   AS t(regra_id, dimensao, regra, objeto, escopo, meta_pct, severidade, origem, link, como_corrigir);
 
@@ -146,12 +145,12 @@ AS WITH cam AS (SELECT * FROM pos_venda.conformidade.config_camadas),
 t AS (
   SELECT table_catalog, table_schema, table_name, table_type, table_owner, comment, created, last_altered
   FROM system.information_schema.tables
-  WHERE table_catalog NOT IN ('system', 'samples', '__databricks_internal') AND table_schema <> 'information_schema'),
+  WHERE NOT (table_catalog IN ('system', 'samples') OR startswith(table_catalog, '__databricks_internal')) AND table_schema <> 'information_schema'),
 c AS (
   SELECT table_catalog, table_schema, table_name, count(*) AS colunas,
          count_if(comment IS NULL OR trim(comment) = '') AS colunas_sem_descricao
   FROM system.information_schema.columns
-  WHERE table_catalog NOT IN ('system', 'samples', '__databricks_internal') AND table_schema <> 'information_schema'
+  WHERE NOT (table_catalog IN ('system', 'samples') OR startswith(table_catalog, '__databricks_internal')) AND table_schema <> 'information_schema'
   GROUP BY ALL),
 tg AS (
   SELECT catalog_name, schema_name, table_name, map_from_entries(collect_list(struct(tag_name, tag_value))) AS tags
@@ -468,10 +467,6 @@ base AS (
   UNION ALL
   SELECT 'PLT04', 'warehouse', NULL, NULL, nome, NULL, 'plataforma', coalesce(auto_stop_minutos, 0) BETWEEN 1 AND 30,
          concat('auto-stop = ', coalesce(auto_stop_minutos, 0), ' min')
-  FROM r WHERE tipo_recurso = 'warehouse'
-  UNION ALL
-  SELECT 'PLT05', 'warehouse', NULL, NULL, nome, NULL, 'plataforma', projeto IS NOT NULL AND time IS NOT NULL,
-         concat('project = ', coalesce(projeto, '(sem)'), ', team = ', coalesce(time, '(sem)'))
   FROM r WHERE tipo_recurso = 'warehouse'
   UNION ALL
   SELECT 'PLT06', 'alerta', NULL, NULL, nome, NULL, 'plataforma', pausado OR disparos_dia <= 4,

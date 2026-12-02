@@ -28,7 +28,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 PERFIL, HOST = "dbx-workshop", "https://dbc-15c48c79-7aa2.cloud.databricks.com"
 CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
 PRINCIPAIS = ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"]
-LEGADO = ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"]   # medalhão antigo: só dado pessoal
+LEGADO = ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"]   # medalhão antigo: dado pessoal e deprecated
 _TOKEN = [None]
 N0 = "--nivel" in sys.argv and sys.argv[sys.argv.index("--nivel") + 1] == "N0"      # P43
 SIMULAR = "--simular" in sys.argv
@@ -175,14 +175,17 @@ def tags_dado_pessoal(tab):
 def plano_de_tags(audit, sub_tag):
     """Lista de (tipo, nome, chave, valor) para schemas, tabelas, colunas e certificação.
 
-    Schemas legados (*_sql, *_ldp) recebem só as tags de dado pessoal: continuam fora da ontologia (sem domínio,
-    camada ou certificação), mas quem os consulta vê onde há dado pessoal.
+    Schemas legados (*_sql, *_ldp) recebem as tags de dado pessoal e, desde 02/12/2026 (decisão do dono, item C04), a
+    certificação deprecated: continuam fora da ontologia (sem domínio nem camada), quem os consulta vê onde há dado
+    pessoal, e o Catalog Explorer e a Genie mostram que não são mais mantidos. Nada é apagado; o medalhão segue pausado.
     """
     t = []
     for s in audit["schemas"]:
         if s["nome"] in LEGADO:
             for tab in s["tabelas"]:
                 t += tags_dado_pessoal(tab)
+                if not tab["nome"].split(".")[-1].startswith(("__", "event_log_")):   # tabela interna do Lakeflow fica de fora
+                    t.append(("tables", tab["nome"], "system.certification_status", "deprecated"))
             continue
         if s["nome"] not in PRINCIPAIS:
             continue
