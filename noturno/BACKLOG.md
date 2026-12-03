@@ -9,13 +9,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (34)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N35 | B | 1 | aberto | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | achado durante a noite |
 | N32 | B | 2 | aberto | Aplicar e conferir o catálogo de regras com a evento_repetido aprovada (C13) | achado durante a noite |
 | N33 | B | 2 | aberto | Contrato da gold: ler pelo warehouse e comparar com a leitura pela API | achado durante a noite |
+| N36 | B | 2 | aberto | Tuning (P47): medir o uso das colunas fora da janela nas 3 origens e recomendar | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | N26 | B | 3 | aberto | Análise física das camadas do pos_venda com o analisar_origens.py | achado durante a noite |
 | N27 | B | 3 | aberto | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | achado durante a noite |
 | N34 | B | 3 | aberto | Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19) | achado durante a noite |
@@ -23,18 +24,23 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N28 | B | 4 | aberto | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
+| C22 | C | 1 | aguardando_dono | Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C19 | C | 2 | aguardando_dono | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
+| C21 | C | 2 | aguardando_dono | Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
+| C23 | C | 2 | aguardando_dono | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
+| C20 | C | 3 | aguardando_dono | Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel "pos_venda · Tuning e performance" | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | CF-PLT06-fora | C | 3 | aberto | Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C13 | C | 4 | aguardando_dono | Decidir se o catálogo ganha regras de unicidade e de tempestividade | achado durante a noite |
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C17 | C | 4 | aberto | Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida) | achado durante a noite |
+| C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 162 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |
@@ -42,7 +48,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (57)
+## Fechados (60)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -60,10 +66,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N31 | feito | Preflight do loop trata estado desconhecido como bloqueio (reavaliação de 02/12, achado 5) | 2026-12-02: Aplicado com o sim do dono: carga ou consumo ilegíveis viram motivo (ok false) com pode_sem_warehouse true; PROMPT.md ajustado; noturno.py testar 5  |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
+| CL-56ea315f | descartado | CHANGELOG de 03/12/2026: rodar o `uso --executar` quando a cota voltar; depois, `recomendar`, `publicar` e o deploy | 2026-12-03: coberto por N36 e C20, registrados a pedido do dono |
+| CL-58c857b2 | descartado | CHANGELOG de 03/12/2026: como o loop deve rodar (tomada e tampa aberta, outra janela ou nuvem) e o backfill de | 2026-12-03: coberto por C23 e C22, registrados a pedido do dono |
 | CL-5ff68ec9 | descartado | CHANGELOG de 29/11/2026: os slides renderizados (D03). | 2026-12-01: 01/12: duplica o D03 (ver os slides renderizados), que segue aberto esperando o dono; fica só o D03. |
 | CL-7f6c17a9 | feito | CHANGELOG de 28/11/2026: o documento do Claude Docs não detalha a P41, a P42 nem a P43. O diagrama dele mostra 40 práticas, | 2026-11-29: resolvido: a P41, a P42 e a P43 entraram no documento do framework na revisão 73 (CHANGELOG de 28/11) |
 | CL-845245b2 | descartado | CHANGELOG de 28/11/2026: o `conferir` da FinOps, que regravaria `conferencia.json` (resultado de 23/11). A visão mudou só | 2026-11-29: duplicado do N04 (conferir a FinOps) |
 | CL-9bb27e55 | descartado | CHANGELOG de 28/11/2026: o deck renderizado. O navegador embutido não está logado no claude.ai e não abre arquivo local. A | 2026-11-29: duplicado do D03 (ver os decks renderizados) |
+| CL-a6760319 | descartado | CHANGELOG de 03/12/2026: rodar o `conferir` quando a cota voltar. Os 214 widgets sem `fields` dos painéis de | 2026-12-03: coberto por C21 e C24, registrados a pedido do dono |
 | CL-af8ceb17 | feito | CHANGELOG de 21/11/2026: decidir se `ontologia.cliente` mantém `cliente_id`. | 2026-11-29: resolvido: a ontologia se liga por cliente_sk e não expõe cliente_id (AGENTS.md, decisões) |
 | CL-f580b8a6 | descartado | CHANGELOG de 29/11/2026: o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados. | 2026-11-29: duplicado do D03 (ver os decks renderizados) |
 | CLI-v1.28.0 | feito | Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0 | 2026-11-29: dono: recomendo atualizar de v1.13.0 para v1.28.0 (correções de bundle e aitools; v1.27 marca as skills com --skills-invoked); os bundles usam sched |

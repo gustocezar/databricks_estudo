@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Pendências de 03/12 no backlog do loop noturno
+- **O que mudou** (pedido do dono): as pendências do dia entraram em `noturno/itens.json` (e no `BACKLOG.md` gerado):
+  - **N36** (B, prioridade 2): rodar o `uso` do tuning nas 3 origens e o `recomendar`, e confirmar se a posição das
+    colunas começa em 0 ou em 1 (L127). O dono aprovou o `uso` em 03/12; `publicar` e deploy ficam de fora;
+  - **C20**: publicar `pos_venda.tuning` e fazer o deploy do painel do tuning, com o sim do dono;
+  - **C21**: rodar o `conferir` dos painéis (P46);
+  - **C22**: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill (G6, L125);
+  - **C23**: decidir como o loop roda (L124);
+  - **C24**: os 214 widgets sem `fields` dos painéis de observabilidade, com o dono do bundle.
+  - Os 3 itens que o coletor criaria a partir do "Pendente com o dono" de 03/12 (`CL-56ea315f`, `CL-a6760319` e
+    `CL-58c857b2`) entraram como descartados, cobertos pelos de cima, para não duplicar.
+- **Por quê:** a cota esgotada (L125) impediu o `uso` hoje; no backlog, o loop roda o N36 na primeira noite com cota.
+- **Onde:** `noturno/itens.json` e `noturno/BACKLOG.md`. Nada mudou no workspace.
+- **Conferência:** `noturno.py backlog proximo` lista o N36 em 4º lugar entre os 8 da noite; C20 a C24 estão em
+  `aguardando_dono`; `noturno.py testar` passou.
+- **Docs atualizadas:** backlog do loop · nenhuma outra
+
 ### Tuning das tabelas largas: colunas fora da janela de estatística do Delta (P47, L127, L128)
 - **O que mudou** (pedido do dono: usar a análise de uso de colunas nas tabelas de origem com mais de 32 colunas, porque
   as colunas depois da 32ª não têm estatística e podem deixar a consulta lenta; um módulo de tuning e performance):

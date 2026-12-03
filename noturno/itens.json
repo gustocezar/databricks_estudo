@@ -43,6 +43,20 @@
    "notas": []
   },
   {
+   "id": "N36",
+   "titulo": "Tuning (P47): medir o uso das colunas fora da janela nas 3 origens e recomendar",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Aprovado pelo dono em 03/12 (só o uso; publicar e deploy ficam no C20). 1) python3 tuning/tuning.py uso --ensaio --executar (1 consulta em system.query.history, só agregados, R11); 2) python3 tuning/tuning.py recomendar --ensaio; 3) confirmar a base da posição: SELECT min(ordinal_position) FROM pos_venda.information_schema.columns WHERE table_schema = 'fonte' (L127); 4) registrar no CHANGELOG, em tuning/README.md (Situação) e na prova da P47; commit e push. Se o SQL falhar por sintaxe, corrigir em tuning.py (sql_uso) com teste novo e rodar de novo. Não rodar publicar nem bundle deploy do tuning.",
+   "conferir": "tuning/pos_venda/uso.json e TUNING.md com o uso medido; recomendacoes.json sem T0 nas tabelas com consulta; base da posição anotada na L127; CI verde",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": []
+  },
+  {
    "id": "N26",
    "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
    "origem": "achado durante a noite",
@@ -146,6 +160,20 @@
    "notas": []
   },
   {
+   "id": "C22",
+   "titulo": "Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6)",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "aguardando_dono",
+   "como": "Quando a cota voltar (L125, runbook 5.2 de docs/07_SUSTENTACAO.md): databricks jobs list-runs da carga e da sonda; se 03/12 ficou sem execução, o dono decide o backfill (L103).",
+   "conferir": "o dia de 03/12 carregado ou a decisão de não carregar registrada no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": []
+  },
+  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -188,6 +216,34 @@
    "tentativas": 0,
    "criado": "2026-12-02",
    "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "C21",
+   "titulo": "Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Com o sim do dono e a cota: python3 governanca/paineis.py conferir --gravar (count(*), DESCRIBE QUERY e EXPLAIN de cada widget). Registrar a prova na P46 e no CHANGELOG.",
+   "conferir": "governanca/paineis/CONFERIR.md com 0 erros, ou os erros com o plano de correção",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": []
+  },
+  {
+   "id": "C23",
+   "titulo": "Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem)",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Em 02 e 03/12 a tarefa disparou às 05:52 e às 05:43, na faixa proibida, e o preflight parou sem fazer nada (L124). Opções no noturno/README.md.",
+   "conferir": "a escolha do dono registrada no noturno/README.md e uma noite com execução",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
    "notas": []
   },
   {
@@ -237,6 +293,20 @@
    "notas": [
     "2026-11-30: perguntas antes da sessão e os gates em noturno/rascunhos/C08_base_real.md."
    ]
+  },
+  {
+   "id": "C20",
+   "titulo": "Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel \"pos_venda · Tuning e performance\"",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aguardando_dono",
+   "como": "Depois do N36 e com o sim do dono: python3 tuning/tuning.py publicar --ensaio (cria o schema pos_venda.tuning e 3 tabelas, com tags) e cd tuning && databricks bundle deploy -t dev --profile dbx-workshop; depois python3 governanca/paineis.py api --painel tuning e conferir --painel tuning.",
+   "conferir": "tabelas com dado na última coleta; painel publicado e sem erro nos três portões do P46",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": []
   },
   {
    "id": "CF-PLT03-fora",
@@ -334,6 +404,20 @@
    "notas": [
     "2026-12-01: rascunho em noturno/rascunhos/C17_C18_app_e_linhagem.md: esperar a release com os PRs 155, 156 e 158; o pilar de métricas deve cair (7 metric views para 20 tabelas gold, cobertura de 35%)."
    ]
+  },
+  {
+   "id": "C24",
+   "titulo": "Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "aguardando_dono",
+   "como": "Achado do api --todos (P46, L126) em painéis do bundle observabilidade-framework, que só se lê. Levar ao dono do bundle; só a tela confirma se o widget quebra.",
+   "conferir": "a decisão do dono do bundle registrada",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": []
   },
   {
    "id": "C15",
@@ -656,6 +740,38 @@
    ]
   },
   {
+   "id": "CL-56ea315f",
+   "titulo": "CHANGELOG de 03/12/2026: rodar o `uso --executar` quando a cota voltar; depois, `recomendar`, `publicar` e o deploy",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "",
+   "conferir": "",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": [
+    "2026-12-03: coberto por N36 e C20, registrados a pedido do dono"
+   ]
+  },
+  {
+   "id": "CL-58c857b2",
+   "titulo": "CHANGELOG de 03/12/2026: como o loop deve rodar (tomada e tampa aberta, outra janela ou nuvem) e o backfill de",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "",
+   "conferir": "",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": [
+    "2026-12-03: coberto por C23 e C22, registrados a pedido do dono"
+   ]
+  },
+  {
    "id": "CL-5ff68ec9",
    "titulo": "CHANGELOG de 29/11/2026: os slides renderizados (D03).",
    "origem": "docs/CHANGELOG.md",
@@ -718,6 +834,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: duplicado do D03 (ver os decks renderizados)"
+   ]
+  },
+  {
+   "id": "CL-a6760319",
+   "titulo": "CHANGELOG de 03/12/2026: rodar o `conferir` quando a cota voltar. Os 214 widgets sem `fields` dos painéis de",
+   "origem": "docs/CHANGELOG.md",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "",
+   "conferir": "",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": [
+    "2026-12-03: coberto por C21 e C24, registrados a pedido do dono"
    ]
   },
   {
