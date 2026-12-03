@@ -84,6 +84,18 @@
      "detalhe": ""
     }
    ]
+  },
+  {
+   "painel": "pos_venda · Tuning e performance",
+   "origem": "tuning/src/pos_venda_tuning.lvdash.json",
+   "achados": [
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
   }
  ]
 }

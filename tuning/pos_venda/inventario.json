@@ -1,0 +1,2643 @@
+{
+ "gerado_em": "2026-12-03",
+ "base": "pos_venda",
+ "alvos": [
+  "pos_venda.fonte",
+  "pos_venda.landing",
+  "pos_venda.bronze"
+ ],
+ "janela_padrao": 32,
+ "tabelas": [
+  {
+   "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+   "tipo": "MANAGED",
+   "formato": "DELTA",
+   "colunas": 97,
+   "regime": "po",
+   "janela": 32,
+   "lista": [],
+   "po": "ENABLE",
+   "pipeline": false,
+   "cluster": [],
+   "cluster_auto": true,
+   "particao": [],
+   "fora": [
+    {
+     "nome": "forma_pagamento",
+     "posicao": 32,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "valor_premio_periodico",
+     "posicao": 33,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_principal",
+     "posicao": 34,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_total",
+     "posicao": 35,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_codigo",
+     "posicao": 36,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_nome",
+     "posicao": 37,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ipta",
+     "posicao": 38,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ifpd",
+     "posicao": 39,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_doencas_graves",
+     "posicao": 40,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_dit",
+     "posicao": 41,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_assistencia_funeral",
+     "posicao": 42,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_coberturas",
+     "posicao": 43,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_endossos",
+     "posicao": 44,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "numero_ultimo_endosso",
+     "posicao": 45,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "tipo_ultimo_endosso",
+     "posicao": 46,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "data_ultimo_endosso",
+     "posicao": 47,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_beneficiarios",
+     "posicao": 48,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "parentesco_beneficiario_principal",
+     "posicao": 49,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_codigo",
+     "posicao": 50,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_nome",
+     "posicao": 51,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_tipo",
+     "posicao": 52,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_cidade",
+     "posicao": 53,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_uf",
+     "posicao": 54,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_regional",
+     "posicao": 55,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_id",
+     "posicao": 56,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_nome",
+     "posicao": 57,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_tipo_pessoa",
+     "posicao": 58,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_documento",
+     "posicao": 59,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_registro_susep",
+     "posicao": 60,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_regional",
+     "posicao": 61,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_comissao_pct",
+     "posicao": 62,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_status",
+     "posicao": 63,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_data_credenciamento",
+     "posicao": 64,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_id",
+     "posicao": 65,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_nome",
+     "posicao": 66,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cpf",
+     "posicao": 67,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_nascimento",
+     "posicao": 68,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_idade",
+     "posicao": 69,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_sexo",
+     "posicao": 70,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_estado_civil",
+     "posicao": 71,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_email",
+     "posicao": 72,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_celular",
+     "posicao": 73,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_telefone_fixo",
+     "posicao": 74,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg",
+     "posicao": 75,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_orgao_emissor",
+     "posicao": 76,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_uf_emissor",
+     "posicao": 77,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_data_emissao",
+     "posicao": 78,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_logradouro",
+     "posicao": 79,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_numero",
+     "posicao": 80,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_complemento",
+     "posicao": 81,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_bairro",
+     "posicao": 82,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cep",
+     "posicao": 83,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cidade",
+     "posicao": 84,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_uf",
+     "posicao": 85,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_endereco_completo",
+     "posicao": 86,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_renda_faixa",
+     "posicao": 87,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_profissao",
+     "posicao": 88,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_fumante",
+     "posicao": 89,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_cadastro",
+     "posicao": 90,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "tipo_evento",
+     "posicao": 91,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "data_baixa",
+     "posicao": 92,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "valor_pago",
+     "posicao": 93,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "_ingestao_ts",
+     "posicao": 94,
+     "tipo": "TIMESTAMP",
+     "na_janela": false
+    },
+    {
+     "nome": "_lote_id",
+     "posicao": 95,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "_origem",
+     "posicao": 96,
+     "tipo": "STRING",
+     "na_janela": false
+    }
+   ],
+   "chaves_fora": [],
+   "structs_antes": [],
+   "avisos": [],
+   "todas_colunas": [
+    {
+     "nome": "pendencia_id",
+     "posicao": 0,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_extracao",
+     "posicao": 1,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "sistema_origem",
+     "posicao": 2,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "numero_apolice",
+     "posicao": 3,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "numero_parcela",
+     "posicao": 4,
+     "tipo": "LONG",
+     "na_janela": true
+    },
+    {
+     "nome": "competencia",
+     "posicao": 5,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_vencimento",
+     "posicao": 6,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_geracao_cobranca",
+     "posicao": 7,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "dias_atraso",
+     "posicao": 8,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "faixa_atraso",
+     "posicao": 9,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_parcela",
+     "posicao": 10,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_multa",
+     "posicao": 11,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_juros",
+     "posicao": 12,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_total_pendente",
+     "posicao": 13,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "status_cobranca",
+     "posicao": 14,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "motivo_pendencia",
+     "posicao": 15,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "tentativas_cobranca",
+     "posicao": 16,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "data_ultima_tentativa",
+     "posicao": 17,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "canal_ultimo_contato",
+     "posicao": 18,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "parcela_afetada_por_endosso",
+     "posicao": 19,
+     "tipo": "BOOLEAN",
+     "na_janela": true
+    },
+    {
+     "nome": "ramo",
+     "posicao": 20,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "status_apolice",
+     "posicao": 21,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "produto_codigo",
+     "posicao": 22,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "produto_nome",
+     "posicao": 23,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "categoria_produto",
+     "posicao": 24,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "canal_venda",
+     "posicao": 25,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_emissao",
+     "posicao": 26,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_inicio_vigencia",
+     "posicao": 27,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_fim_vigencia_atual",
+     "posicao": 28,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "dia_vencimento",
+     "posicao": 29,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "periodicidade_pagamento",
+     "posicao": 30,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "meses_periodicidade",
+     "posicao": 31,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "forma_pagamento",
+     "posicao": 32,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "valor_premio_periodico",
+     "posicao": 33,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_principal",
+     "posicao": 34,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_total",
+     "posicao": 35,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_codigo",
+     "posicao": 36,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_nome",
+     "posicao": 37,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ipta",
+     "posicao": 38,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ifpd",
+     "posicao": 39,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_doencas_graves",
+     "posicao": 40,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_dit",
+     "posicao": 41,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_assistencia_funeral",
+     "posicao": 42,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_coberturas",
+     "posicao": 43,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_endossos",
+     "posicao": 44,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "numero_ultimo_endosso",
+     "posicao": 45,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "tipo_ultimo_endosso",
+     "posicao": 46,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "data_ultimo_endosso",
+     "posicao": 47,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_beneficiarios",
+     "posicao": 48,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "parentesco_beneficiario_principal",
+     "posicao": 49,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_codigo",
+     "posicao": 50,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_nome",
+     "posicao": 51,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_tipo",
+     "posicao": 52,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_cidade",
+     "posicao": 53,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_uf",
+     "posicao": 54,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_regional",
+     "posicao": 55,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_id",
+     "posicao": 56,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_nome",
+     "posicao": 57,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_tipo_pessoa",
+     "posicao": 58,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_documento",
+     "posicao": 59,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_registro_susep",
+     "posicao": 60,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_regional",
+     "posicao": 61,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_comissao_pct",
+     "posicao": 62,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_status",
+     "posicao": 63,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_data_credenciamento",
+     "posicao": 64,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_id",
+     "posicao": 65,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_nome",
+     "posicao": 66,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cpf",
+     "posicao": 67,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_nascimento",
+     "posicao": 68,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_idade",
+     "posicao": 69,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_sexo",
+     "posicao": 70,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_estado_civil",
+     "posicao": 71,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_email",
+     "posicao": 72,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_celular",
+     "posicao": 73,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_telefone_fixo",
+     "posicao": 74,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg",
+     "posicao": 75,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_orgao_emissor",
+     "posicao": 76,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_uf_emissor",
+     "posicao": 77,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_data_emissao",
+     "posicao": 78,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_logradouro",
+     "posicao": 79,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_numero",
+     "posicao": 80,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_complemento",
+     "posicao": 81,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_bairro",
+     "posicao": 82,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cep",
+     "posicao": 83,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cidade",
+     "posicao": 84,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_uf",
+     "posicao": 85,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_endereco_completo",
+     "posicao": 86,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_renda_faixa",
+     "posicao": 87,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_profissao",
+     "posicao": 88,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_fumante",
+     "posicao": 89,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_cadastro",
+     "posicao": 90,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "tipo_evento",
+     "posicao": 91,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "data_baixa",
+     "posicao": 92,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "valor_pago",
+     "posicao": 93,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "_ingestao_ts",
+     "posicao": 94,
+     "tipo": "TIMESTAMP",
+     "na_janela": false
+    },
+    {
+     "nome": "_lote_id",
+     "posicao": 95,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "_origem",
+     "posicao": 96,
+     "tipo": "STRING",
+     "na_janela": false
+    }
+   ]
+  },
+  {
+   "tabela": "pos_venda.landing.pagamentos_pendentes_one_table",
+   "tipo": "MANAGED",
+   "formato": "DELTA",
+   "colunas": 91,
+   "regime": "po",
+   "janela": 32,
+   "lista": [],
+   "po": "ENABLE",
+   "pipeline": false,
+   "cluster": [],
+   "cluster_auto": true,
+   "particao": [],
+   "fora": [
+    {
+     "nome": "forma_pagamento",
+     "posicao": 32,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "valor_premio_periodico",
+     "posicao": 33,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_principal",
+     "posicao": 34,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_total",
+     "posicao": 35,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_codigo",
+     "posicao": 36,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_nome",
+     "posicao": 37,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ipta",
+     "posicao": 38,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ifpd",
+     "posicao": 39,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_doencas_graves",
+     "posicao": 40,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_dit",
+     "posicao": 41,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_assistencia_funeral",
+     "posicao": 42,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_coberturas",
+     "posicao": 43,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_endossos",
+     "posicao": 44,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "numero_ultimo_endosso",
+     "posicao": 45,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "tipo_ultimo_endosso",
+     "posicao": 46,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "data_ultimo_endosso",
+     "posicao": 47,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_beneficiarios",
+     "posicao": 48,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "parentesco_beneficiario_principal",
+     "posicao": 49,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_codigo",
+     "posicao": 50,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_nome",
+     "posicao": 51,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_tipo",
+     "posicao": 52,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_cidade",
+     "posicao": 53,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_uf",
+     "posicao": 54,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_regional",
+     "posicao": 55,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_id",
+     "posicao": 56,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_nome",
+     "posicao": 57,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_tipo_pessoa",
+     "posicao": 58,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_documento",
+     "posicao": 59,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_registro_susep",
+     "posicao": 60,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_regional",
+     "posicao": 61,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_comissao_pct",
+     "posicao": 62,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_status",
+     "posicao": 63,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_data_credenciamento",
+     "posicao": 64,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_id",
+     "posicao": 65,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_nome",
+     "posicao": 66,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cpf",
+     "posicao": 67,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_nascimento",
+     "posicao": 68,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_idade",
+     "posicao": 69,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_sexo",
+     "posicao": 70,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_estado_civil",
+     "posicao": 71,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_email",
+     "posicao": 72,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_celular",
+     "posicao": 73,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_telefone_fixo",
+     "posicao": 74,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg",
+     "posicao": 75,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_orgao_emissor",
+     "posicao": 76,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_uf_emissor",
+     "posicao": 77,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_data_emissao",
+     "posicao": 78,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_logradouro",
+     "posicao": 79,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_numero",
+     "posicao": 80,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_complemento",
+     "posicao": 81,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_bairro",
+     "posicao": 82,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cep",
+     "posicao": 83,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cidade",
+     "posicao": 84,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_uf",
+     "posicao": 85,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_endereco_completo",
+     "posicao": 86,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_renda_faixa",
+     "posicao": 87,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_profissao",
+     "posicao": 88,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_fumante",
+     "posicao": 89,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_cadastro",
+     "posicao": 90,
+     "tipo": "DATE",
+     "na_janela": false
+    }
+   ],
+   "chaves_fora": [],
+   "structs_antes": [],
+   "avisos": [],
+   "todas_colunas": [
+    {
+     "nome": "pendencia_id",
+     "posicao": 0,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_extracao",
+     "posicao": 1,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "sistema_origem",
+     "posicao": 2,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "numero_apolice",
+     "posicao": 3,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "numero_parcela",
+     "posicao": 4,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "competencia",
+     "posicao": 5,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_vencimento",
+     "posicao": 6,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_geracao_cobranca",
+     "posicao": 7,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "dias_atraso",
+     "posicao": 8,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "faixa_atraso",
+     "posicao": 9,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_parcela",
+     "posicao": 10,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_multa",
+     "posicao": 11,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_juros",
+     "posicao": 12,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_total_pendente",
+     "posicao": 13,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "status_cobranca",
+     "posicao": 14,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "motivo_pendencia",
+     "posicao": 15,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "tentativas_cobranca",
+     "posicao": 16,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "data_ultima_tentativa",
+     "posicao": 17,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "canal_ultimo_contato",
+     "posicao": 18,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "parcela_afetada_por_endosso",
+     "posicao": 19,
+     "tipo": "BOOLEAN",
+     "na_janela": true
+    },
+    {
+     "nome": "ramo",
+     "posicao": 20,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "status_apolice",
+     "posicao": 21,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "produto_codigo",
+     "posicao": 22,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "produto_nome",
+     "posicao": 23,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "categoria_produto",
+     "posicao": 24,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "canal_venda",
+     "posicao": 25,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_emissao",
+     "posicao": 26,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_inicio_vigencia",
+     "posicao": 27,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_fim_vigencia_atual",
+     "posicao": 28,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "dia_vencimento",
+     "posicao": 29,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "periodicidade_pagamento",
+     "posicao": 30,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "meses_periodicidade",
+     "posicao": 31,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "forma_pagamento",
+     "posicao": 32,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "valor_premio_periodico",
+     "posicao": 33,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_principal",
+     "posicao": 34,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "capital_segurado_total",
+     "posicao": 35,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_codigo",
+     "posicao": 36,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cobertura_principal_nome",
+     "posicao": 37,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ipta",
+     "posicao": 38,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_ifpd",
+     "posicao": 39,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_doencas_graves",
+     "posicao": 40,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_dit",
+     "posicao": 41,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "possui_assistencia_funeral",
+     "posicao": 42,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_coberturas",
+     "posicao": 43,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_endossos",
+     "posicao": 44,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "numero_ultimo_endosso",
+     "posicao": 45,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "tipo_ultimo_endosso",
+     "posicao": 46,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "data_ultimo_endosso",
+     "posicao": 47,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "qtd_beneficiarios",
+     "posicao": 48,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "parentesco_beneficiario_principal",
+     "posicao": 49,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_codigo",
+     "posicao": 50,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_nome",
+     "posicao": 51,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_tipo",
+     "posicao": 52,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_cidade",
+     "posicao": 53,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_uf",
+     "posicao": 54,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_regional",
+     "posicao": 55,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_id",
+     "posicao": 56,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_nome",
+     "posicao": 57,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_tipo_pessoa",
+     "posicao": 58,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_documento",
+     "posicao": 59,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_registro_susep",
+     "posicao": 60,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_regional",
+     "posicao": 61,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_comissao_pct",
+     "posicao": 62,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_status",
+     "posicao": 63,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_data_credenciamento",
+     "posicao": 64,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_id",
+     "posicao": 65,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_nome",
+     "posicao": 66,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cpf",
+     "posicao": 67,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_nascimento",
+     "posicao": 68,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_idade",
+     "posicao": 69,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_sexo",
+     "posicao": 70,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_estado_civil",
+     "posicao": 71,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_email",
+     "posicao": 72,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_celular",
+     "posicao": 73,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_telefone_fixo",
+     "posicao": 74,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg",
+     "posicao": 75,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_orgao_emissor",
+     "posicao": 76,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_uf_emissor",
+     "posicao": 77,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_data_emissao",
+     "posicao": 78,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_logradouro",
+     "posicao": 79,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_numero",
+     "posicao": 80,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_complemento",
+     "posicao": 81,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_bairro",
+     "posicao": 82,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cep",
+     "posicao": 83,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cidade",
+     "posicao": 84,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_uf",
+     "posicao": 85,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_endereco_completo",
+     "posicao": 86,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_renda_faixa",
+     "posicao": 87,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_profissao",
+     "posicao": 88,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_fumante",
+     "posicao": 89,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_cadastro",
+     "posicao": 90,
+     "tipo": "DATE",
+     "na_janela": false
+    }
+   ]
+  },
+  {
+   "tabela": "pos_venda.fonte.apolices",
+   "tipo": "MANAGED",
+   "formato": "DELTA",
+   "colunas": 74,
+   "regime": "po",
+   "janela": 32,
+   "lista": [],
+   "po": "ENABLE",
+   "pipeline": false,
+   "cluster": [],
+   "cluster_auto": true,
+   "particao": [],
+   "fora": [
+    {
+     "nome": "ponto_venda_tipo",
+     "posicao": 32,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_cidade",
+     "posicao": 33,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_uf",
+     "posicao": 34,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_regional",
+     "posicao": 35,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_id",
+     "posicao": 36,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_nome",
+     "posicao": 37,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_tipo_pessoa",
+     "posicao": 38,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_documento",
+     "posicao": 39,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_registro_susep",
+     "posicao": 40,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_regional",
+     "posicao": 41,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_comissao_pct",
+     "posicao": 42,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_status",
+     "posicao": 43,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_data_credenciamento",
+     "posicao": 44,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_id",
+     "posicao": 45,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_nome",
+     "posicao": 46,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cpf",
+     "posicao": 47,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_nascimento",
+     "posicao": 48,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_sexo",
+     "posicao": 49,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_estado_civil",
+     "posicao": 50,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_email",
+     "posicao": 51,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_celular",
+     "posicao": 52,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_telefone_fixo",
+     "posicao": 53,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg",
+     "posicao": 54,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_orgao_emissor",
+     "posicao": 55,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_uf_emissor",
+     "posicao": 56,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_data_emissao",
+     "posicao": 57,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_logradouro",
+     "posicao": 58,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_numero",
+     "posicao": 59,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_complemento",
+     "posicao": 60,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_bairro",
+     "posicao": 61,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cep",
+     "posicao": 62,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cidade",
+     "posicao": 63,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_uf",
+     "posicao": 64,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_endereco_completo",
+     "posicao": 65,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_renda_faixa",
+     "posicao": 66,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_profissao",
+     "posicao": 67,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_fumante",
+     "posicao": 68,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_cadastro",
+     "posicao": 69,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "dia_vencimento",
+     "posicao": 70,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "data_primeira_parcela",
+     "posicao": 71,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "perfil_pagador",
+     "posicao": 72,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "p_inadimplencia",
+     "posicao": 73,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    }
+   ],
+   "chaves_fora": [],
+   "structs_antes": [],
+   "avisos": [],
+   "todas_colunas": [
+    {
+     "nome": "numero_apolice",
+     "posicao": 0,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "ramo",
+     "posicao": 1,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "status_apolice",
+     "posicao": 2,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "produto_codigo",
+     "posicao": 3,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "produto_nome",
+     "posicao": 4,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "categoria_produto",
+     "posicao": 5,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "canal_venda",
+     "posicao": 6,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_emissao",
+     "posicao": 7,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_inicio_vigencia",
+     "posicao": 8,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "data_fim_vigencia_atual",
+     "posicao": 9,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "periodicidade_pagamento",
+     "posicao": 10,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "meses_periodicidade",
+     "posicao": 11,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "forma_pagamento",
+     "posicao": 12,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "valor_premio_periodico",
+     "posicao": 13,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "capital_segurado_principal",
+     "posicao": 14,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "capital_segurado_total",
+     "posicao": 15,
+     "tipo": "DECIMAL",
+     "na_janela": true
+    },
+    {
+     "nome": "cobertura_principal_codigo",
+     "posicao": 16,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "cobertura_principal_nome",
+     "posicao": 17,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "possui_ipta",
+     "posicao": 18,
+     "tipo": "BOOLEAN",
+     "na_janela": true
+    },
+    {
+     "nome": "possui_ifpd",
+     "posicao": 19,
+     "tipo": "BOOLEAN",
+     "na_janela": true
+    },
+    {
+     "nome": "possui_doencas_graves",
+     "posicao": 20,
+     "tipo": "BOOLEAN",
+     "na_janela": true
+    },
+    {
+     "nome": "possui_dit",
+     "posicao": 21,
+     "tipo": "BOOLEAN",
+     "na_janela": true
+    },
+    {
+     "nome": "possui_assistencia_funeral",
+     "posicao": 22,
+     "tipo": "BOOLEAN",
+     "na_janela": true
+    },
+    {
+     "nome": "qtd_coberturas",
+     "posicao": 23,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "qtd_endossos",
+     "posicao": 24,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "numero_ultimo_endosso",
+     "posicao": 25,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "tipo_ultimo_endosso",
+     "posicao": 26,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "data_ultimo_endosso",
+     "posicao": 27,
+     "tipo": "DATE",
+     "na_janela": true
+    },
+    {
+     "nome": "qtd_beneficiarios",
+     "posicao": 28,
+     "tipo": "INT",
+     "na_janela": true
+    },
+    {
+     "nome": "parentesco_beneficiario_principal",
+     "posicao": 29,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "ponto_venda_codigo",
+     "posicao": 30,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "ponto_venda_nome",
+     "posicao": 31,
+     "tipo": "STRING",
+     "na_janela": true
+    },
+    {
+     "nome": "ponto_venda_tipo",
+     "posicao": 32,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_cidade",
+     "posicao": 33,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_uf",
+     "posicao": 34,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "ponto_venda_regional",
+     "posicao": 35,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_id",
+     "posicao": 36,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_nome",
+     "posicao": 37,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_tipo_pessoa",
+     "posicao": 38,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_documento",
+     "posicao": 39,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_registro_susep",
+     "posicao": 40,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_regional",
+     "posicao": 41,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_comissao_pct",
+     "posicao": 42,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_status",
+     "posicao": 43,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "corretor_data_credenciamento",
+     "posicao": 44,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_id",
+     "posicao": 45,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_nome",
+     "posicao": 46,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cpf",
+     "posicao": 47,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_nascimento",
+     "posicao": 48,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_sexo",
+     "posicao": 49,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_estado_civil",
+     "posicao": 50,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_email",
+     "posicao": 51,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_celular",
+     "posicao": 52,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_telefone_fixo",
+     "posicao": 53,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg",
+     "posicao": 54,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_orgao_emissor",
+     "posicao": 55,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_uf_emissor",
+     "posicao": 56,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_rg_data_emissao",
+     "posicao": 57,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_logradouro",
+     "posicao": 58,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_numero",
+     "posicao": 59,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_complemento",
+     "posicao": 60,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_bairro",
+     "posicao": 61,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cep",
+     "posicao": 62,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_cidade",
+     "posicao": 63,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_uf",
+     "posicao": 64,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_endereco_completo",
+     "posicao": 65,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_renda_faixa",
+     "posicao": 66,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_profissao",
+     "posicao": 67,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_fumante",
+     "posicao": 68,
+     "tipo": "BOOLEAN",
+     "na_janela": false
+    },
+    {
+     "nome": "cliente_data_cadastro",
+     "posicao": 69,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "dia_vencimento",
+     "posicao": 70,
+     "tipo": "INT",
+     "na_janela": false
+    },
+    {
+     "nome": "data_primeira_parcela",
+     "posicao": 71,
+     "tipo": "DATE",
+     "na_janela": false
+    },
+    {
+     "nome": "perfil_pagador",
+     "posicao": 72,
+     "tipo": "STRING",
+     "na_janela": false
+    },
+    {
+     "nome": "p_inadimplencia",
+     "posicao": 73,
+     "tipo": "DECIMAL",
+     "na_janela": false
+    }
+   ]
+  }
+ ]
+}

@@ -39,6 +39,11 @@
   - Verificação: `ANALISE_ORIGENS.md` gravado com apelidos; cada recomendação (CLUSTER, PARTICAO, ARQUIVOS,
     SKIPPING, BROADCAST, OTIMIZACAO) virou um pedido ao dono da base no plano de ação.
   - Saída: ANALISE_ORIGENS e DECISOES § Plano de ação. Resultado:
+- [ ] **T0.6** Nas origens com mais de 32 colunas, medir o uso das colunas fora da janela de estatística (SPEC § 12,
+  P47).
+  - Verificação: `TUNING.md` gravado com apelidos; o `uso` rodou com o sim do dono (ou o motivo de não rodar está em
+    DECISOES); cada recomendação T1 a T6 virou um pedido ao dono da base, com a lista conservadora (L127).
+  - Saída: TUNING e DECISOES § Plano de ação. Resultado:
 
 ## E1 · Ficha da base
 

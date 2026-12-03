@@ -1,0 +1,19 @@
+# Tuning e performance do pos_venda (P47): painel AI/BI "pos_venda · Tuning e performance".
+# O recurso (resources/tuning.yml) e o JSON do painel (src/) são gerados por tuning.py painel. As tabelas que o painel lê
+# ficam em pos_venda.tuning (python3 tuning/tuning.py publicar --ensaio, com o sim do dono).
+bundle:
+  name: pos_venda_tuning
+
+variables:
+  warehouse_id:
+    description: "SQL warehouse do painel (o único do Free Edition)."
+    default: 5f010b8396e591fb
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://dbc-15c48c79-7aa2.cloud.databricks.com

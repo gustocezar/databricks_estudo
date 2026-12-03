@@ -304,6 +304,23 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Uma chave estável (sem o dia de início) evitaria o problema, mas trocaria todas as chaves já gravadas.
   (`carga_diaria/coerencia_versoes.py`, notebook 30, `carga_diaria/ensaios/coerencia_versoes.py`; CHANGELOG de 02/12)
 
+- **L127** Em 03/12, o dono trouxe um notebook e um painel que ranqueiam o uso das colunas para tabelas com mais de 32
+  colunas. Na triagem (L41):
+  - o `ALTER` gerado listava em `delta.dataSkippingStatsColumns` só as colunas de fora da janela. A propriedade
+    substitui as 32 primeiras: a tabela perderia a estatística das colunas que hoje podam e das chaves de clustering;
+  - a janela era medida por `ordinal_position <= 32`. A documentação de `information_schema.columns` diz que a posição
+    começa em 0 numa página (AWS) e em 1 em outra (GCP); a API do Unity Catalog conta de 0. O
+    `analisar_origens.py` contava de 1 (`> 32`) e deixaria de fora a 33ª coluna se a posição começar em 0;
+  - a tabela era achada por `instr` do nome no texto da consulta, e `schema.tabela_2` contava para `schema.tabela`;
+  - as 3 origens do pos_venda têm 74, 91 e 97 colunas, com otimização preditiva e `CLUSTER BY AUTO`. A otimização
+    preditiva pode pôr estatística em coluna depois da 32ª (`DATA_SKIPPING_COLUMN_SELECTION`).
+
+  → A lista de estatística é conservadora: o que já tinha estatística, mais as colunas usadas fora da janela, mais as
+  chaves de clustering, seguida de `ANALYZE ... COMPUTE DELTA STATISTICS`. A posição se conta a partir da menor
+  posição da tabela. O nome da tabela se casa com limite de palavra, depois de tirar comentários e literais. Com
+  otimização preditiva, confira o histórico dela antes de fixar a lista à mão. (`tuning/tuning.py`:
+  `lista_estatistica`, `analisar_tabela` e `padrao_tabela`; `governanca/analisar_origens.py`)
+
 ## Qualidade e DQX Studio
 
 - **L12** O dry run com amostra lê as primeiras N linhas, não uma amostra aleatória → avalie janelas com todas as linhas.
@@ -557,6 +574,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   → Regra de validação se calibra contra painéis reais antes de valer como erro. No painel do repositório, o contrato
   é erro; no de fora, o que só a tela confirma sai como aviso "confirmar na tela". A deriva compara o SQL inteiro, não
   a divisão das linhas. (`governanca/paineis.py`: `REBAIXA_FORA`, `nomes_de_tabela`, `normalizar`)
+
+- **L128** O painel que o dono trouxe em 03/12 não tinha `layoutVersion`, e nenhum widget passava da coluna 6. O
+  validador do P46 contava grade de 12 colunas e acusaria lacuna em todas as linhas. Os painéis exportados antes da
+  `GRID_V1` (os FOCUS do workspace e o do dono) usam grade de 6 colunas; os deste repositório usam 12, e o workspace
+  acrescenta `layoutVersion: GRID_V1` ao salvar → a largura da grade sai da página: 12 com `GRID_V1`; sem a marca, 12
+  se algum widget passa da coluna 6, e 6 se nenhum passa. (`governanca/paineis.py`: `colunas_grade`)
 
 ## Avaliação por IA
 

@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **03/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **46 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **47 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -34,6 +34,7 @@ Os outros documentos complementam este:
        Sustentação em produção (P40): tempo de execução, linha de base, desvio, SLA e volume
     Cenário por nível de acesso (P43): só código, plataforma ou apps, escolhido por um detector
       Painéis em três portões (P46): estrutura e boas práticas, publicação, dado e consulta
+   Tuning das tabelas largas (P47): coluna fora da janela de estatística, com o uso medido
 ```
 
 ---
@@ -86,6 +87,7 @@ Os outros documentos complementam este:
 | Base nova, ou alguém precisa do modelo de dados, das chaves e da linhagem de uma tabela | P42, P05 |
 | Públicos diferentes (diretoria e analista) lendo os mesmos números | P22, P23 |
 | Painel AI/BI novo ou mudado, view que um painel lê mudou, ou painéis que outro time já publicou | P46, P22 |
+| Tabela de origem com mais de 32 colunas, ou consulta lenta que filtra uma coluna do fim da tabela | P47 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -549,7 +551,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 126 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 128 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 
@@ -1138,7 +1140,7 @@ Os outros documentos complementam este:
   [passo a passo do spec](../specs/aplicar-base-bruta/PASSO_A_PASSO.md)); depois de mudar uma view ou metric view que
   um painel lê; depois de cada deploy; para avaliar painéis que outro time já publicou (`api --todos`).
 - **Prova (03/12/2026, [`governanca/paineis/`](../governanca/paineis/API.md)):**
-  - `paineis.py testar`: 51 de 51 sem rede. Cada regra pega um painel ruim, o painel bom não tem achado, e o
+  - `paineis.py testar`: 51 de 51 sem rede (53 depois da grade de 6 colunas dos painéis antigos, L128). Cada regra pega um painel ruim, o painel bom não tem achado, e o
     `conferir` roda com warehouse simulado (coluna inexistente, dataset vazio, widget que não compila, cota);
   - `checar` nos 4 painéis do repositório: 0 erros, 0 avisos e 10 dicas (`SELECT *` em 8 datasets do painel de
     qualidade; sem Genie na qualidade e na sustentação). Uma cópia estragada da diretoria deu 8 erros;
@@ -1147,6 +1149,51 @@ Os outros documentos complementam este:
     `fields`, o que o contrato da skill não aceita. É achado para o dono do bundle, que só se lê;
   - **Não verificado:** o `conferir` (dado e consulta) espera a cota (L125). O que o `DESCRIBE QUERY` e o `EXPLAIN`
     devolvem no warehouse só foi simulado.
+
+## Tuning das tabelas largas
+
+### P47 · Coluna fora da janela de estatística só ganha estatística com o uso medido e com o sim do dono
+- **Origem:**
+  - o pedido do dono (03/12): usar a análise de uso de colunas nas tabelas de origem com mais de 32 colunas, porque as
+    colunas depois da 32ª não têm estatística e podem deixar a consulta lenta; um módulo de tuning e performance;
+  - o notebook e o painel de ranking de uso de colunas que o dono trouxe, triados achado por achado (L41, L127);
+  - a documentação do Delta: [data skipping](https://docs.databricks.com/aws/en/delta/data-skipping) (32 colunas,
+    `delta.dataSkippingNumIndexedCols`, `delta.dataSkippingStatsColumns` e `ANALYZE ... COMPUTE DELTA STATISTICS`),
+    [liquid clustering](https://docs.databricks.com/aws/en/delta/clustering) (até 4 chaves, todas com estatística) e
+    [otimização preditiva](https://docs.databricks.com/aws/en/optimizations/predictive-optimization)
+    (`DATA_SKIPPING_COLUMN_SELECTION`);
+  - a tabela de sistema do [histórico de consultas](https://docs.databricks.com/aws/en/admin/system-tables/query-history).
+- **Como aplicamos:** `tuning/tuning.py`, um ciclo de comandos ([`tuning/README.md`](../tuning/README.md)):
+  - **`inventario`**, só API (N0): por tabela, o regime da janela (fixa, otimização preditiva, lista própria ou todas),
+    as colunas fora dela, as chaves de clustering sem estatística e o struct antes da janela (a confirmar);
+  - **`uso`**, no warehouse e com o sim do dono: o SQL roda dentro do Databricks sobre `system.query.history`, tira
+    comentários e literais do texto e devolve só agregados (R11). Por coluna, em quantas consultas ela aparece em
+    filtro (`WHERE`, `HAVING`, `QUALIFY`), junção (`ON`, `USING`) e agrupamento. Por tabela, a poda e o p95 das
+    consultas que filtram coluna fora da janela, ao lado das demais;
+  - **`recomendar`**, sem rede: regras T0 a T7. A lista de estatística é a conservadora, com `ANALYZE`. Com otimização
+    preditiva, confere o histórico antes. Também sugere liquid clustering e, como alternativa, reordenar as colunas;
+    numa tabela de pipeline, a mudança vai no código. O SQL fica para o dono (a origem é só leitura, R1);
+  - **`comparar`** antes e depois do ajuste; **`publicar`** grava `pos_venda.tuning` por data de coleta, com as tags
+    obrigatórias; **`painel`** gera "pos_venda · Tuning e performance", validado pelo P46;
+  - numa base real, o relatório sai com apelidos em `specs/<apelido>/` e o que tem nome real fica em
+    `specs/.local/tuning/<apelido>/` (R10).
+- **Por quê:**
+  - Numa tabela de origem larga, a data ou a chave mais filtrada pode estar depois da 32ª coluna. Sem estatística,
+    nenhuma consulta poda arquivo nela, e todas leem a tabela inteira.
+  - Estatística em todas as colunas encarece a escrita. Uma lista só com as colunas de fora tira a estatística das
+    outras e das chaves de clustering (L127). A decisão precisa do uso medido e do dono da tabela.
+- **Reaplique quando:** tabela de origem ou bronze com mais de 32 colunas (T0.6 do
+  [passo a passo do spec](../specs/aplicar-base-bruta/PASSO_A_PASSO.md)); consulta lenta que filtra uma coluna do fim
+  da tabela; antes de pedir liquid clustering (a chave precisa de estatística); depois do ajuste, para provar o ganho.
+- **Prova (03/12/2026, [`tuning/pos_venda/`](../tuning/pos_venda/TUNING.md)):**
+  - `tuning.py testar`: 37 de 37 sem rede. Cobre os regimes, a posição contada de 0 ou de 1, a limpeza do texto, o
+    papel da coluna, o nome da tabela com limite de palavra, o SQL só com agregados, as regras T0 a T7, a comparação,
+    a publicação idempotente e o painel sem erro nem aviso no P46;
+  - `inventario --ensaio`, pela API: as 3 origens (`fonte.apolices`, `landing.pagamentos_pendentes_one_table` e
+    `bronze.pagamentos_pendentes_eventos`) têm 74, 91 e 97 colunas e 166 colunas fora da janela. As 3 são gerenciadas,
+    com otimização preditiva e `CLUSTER BY AUTO`. Sem uso medido, o `recomendar` dá 3 recomendações "a medir" (T0);
+  - **Não verificado:** o `uso --executar` (o SQL ainda não rodou no warehouse; a heurística foi testada em Python,
+    com os mesmos padrões), o `publicar` e o deploy do painel esperam o sim do dono e a cota.
 
 ---
 

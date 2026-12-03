@@ -1,6 +1,6 @@
 # Playbook · domínio de dados com qualidade, governança e IA no Databricks
 
-> Documento incremental. Última atualização: **24/11/2026**. Cada módulo tem um **critério de saída** verificável;
+> Documento incremental. Última atualização: **03/12/2026**. Cada módulo tem um **critério de saída** verificável;
 > quando o projeto mudar, atualize o módulo afetado e registre no [CHANGELOG](CHANGELOG.md).
 
 Este playbook transforma o que foi feito no pos_venda num **framework reaproveitável**. Ele serve para duas coisas:
@@ -75,7 +75,11 @@ Cada módulo: **quando usar**, **passos**, **modelo no pos_venda** (para copiar)
 - **Passos:** bronze **append-only** com colunas técnicas (`_ingestao_ts`, `_lote_id`, `_origem`); carga idempotente (ignorar lote já carregado).
 - **Modelo:** notebook `10_gerar_eventos` gerado por `carga_diaria/gerar_carga.py`.
 - **Critério de saída:** rodar o mesmo dia duas vezes não muda a contagem.
-- **Armadilhas:** não padronize no bronze: ele é a prova do que chegou.
+- **Armadilhas:**
+  - não padronize no bronze: ele é a prova do que chegou;
+  - tabela de origem ou bronze com mais de 32 colunas: as colunas depois da 32ª não têm estatística e não podam
+    arquivo. Meça o uso delas com `tuning/tuning.py` (P47) antes de pedir `delta.dataSkippingStatsColumns` ao dono, e
+    use a lista conservadora: só as de fora tiraria a estatística das outras (L127).
 
 ### M3 · Silver: padronização, barreira e histórico
 
@@ -348,6 +352,7 @@ Cada módulo: **quando usar**, **passos**, **modelo no pos_venda** (para copiar)
 | Alerta SQL de hora em hora | warehouse acorda o dia todo; custo SQL "sem dono" | `databricks alerts-v2 list-alerts`; espaçar a agenda (regra PLT06, L79) |
 | Carga diária atrasada para a meta das 06:15 | `sla_diario` com "atrasada", "falhou" ou "sem execução da agenda"; o alerta de sustentação dispara às 06:20 | ver em `matriz_tarefas` a tarefa que travou, seguir a ação dela e avisar quem usa a foto do dia (o DQX Studio avalia às 06:30) |
 | Tarefa acima do normal | linha em `desvios` com a causa provável | espera por computação (setup): nada a corrigir no código; volume maior: conferir `volume_execucao`; lentidão com o mesmo volume: ler o log ou o event log da tarefa (L89) |
+| Consulta lenta numa tabela larga | `tuning.py uso` mostra poda baixa nas consultas que filtram coluna depois da 32ª | `recomendar` (T1 a T6) e o pedido ao dono da tabela; depois do ajuste, `uso` de novo e `comparar` (P47) |
 | Projeto Power BI não abre no Desktop | erro de TMDL/PBIR com arquivo e linha | corrigir em `gerar_powerbi.py` (não no arquivo gerado), gerar de novo e rodar a conferência contra os esquemas oficiais |
 
 ---

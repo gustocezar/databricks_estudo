@@ -2,7 +2,7 @@
 
 > Gerado por `governanca/paineis.py checar` em 2026-12-03 (P46). Só metadados e contagens: nenhuma linha de dado, nenhum usuário. Erro quebra o painel ou a publicação; aviso é boa prática; dica é sugestão.
 
-**4 painel(is): 0 erro(s), 0 aviso(s), 10 dica(s).**
+**5 painel(is): 0 erro(s), 0 aviso(s), 11 dica(s).**
 
 | Painel | Origem | Erros | Avisos | Dicas |
 |---|---|---|---|---|
@@ -10,6 +10,7 @@
 | pos_venda · KPIs financeiros · Diretoria | `paineis_financeiros/src/diretoria.lvdash.json` | 0 | 0 | 0 |
 | pos_venda · KPIs financeiros · Analista | `paineis_financeiros/src/analista.lvdash.json` | 0 | 0 | 0 |
 | pos_venda · Sustentação | `sustentacao/src/pos_venda_sustentacao.lvdash.json` | 0 | 0 | 1 |
+| pos_venda · Tuning e performance | `tuning/src/pos_venda_tuning.lvdash.json` | 0 | 0 | 1 |
 
 ## pos_venda · Qualidade de dados
 
@@ -27,6 +28,10 @@
 
 - **D01** (dica) painel: sem espaço Genie ligado ao painel
 
+## pos_venda · Tuning e performance
+
+- **D01** (dica) painel: sem espaço Genie ligado ao painel
+
 ## Regras
 
 | Código | Nível | O que confere | De onde vem |
@@ -38,7 +43,7 @@
 | E05 | erro | encoding sem o campo correspondente na consulta do widget | skill aibi-dashboards |
 | E06 | erro | filtro sem a consulta ou sem o campo | skill aibi-dashboards: filtros |
 | E07 | erro | nome de widget ou de dataset repetido | skill aibi-dashboards |
-| E08 | erro | widgets sobrepostos ou fora da grade de 12 colunas | skill aibi-dashboards: grade |
+| E08 | erro | widgets sobrepostos ou fora da grade (12 colunas; 6 nas páginas antigas) | skill aibi-dashboards: grade |
 | E09 | erro | catálogo.schema.tabela escrito na consulta (não segue dataset_catalog e dataset_schema; system.* pode) | skill; P22 |
 | E10 | erro | mais de um comando SQL no dataset | skill aibi-dashboards |
 | A01 | aviso | painel sem tema (uiSettings.theme) | skill; docs/marca |
@@ -49,7 +54,7 @@
 | A06 | aviso | contador com cor (estado vai com rótulo, não com cor) | skill dataviz |
 | A07 | aviso | eixo duplo (combo) | skill dataviz: um eixo só |
 | A08 | aviso | dataset que nenhum widget usa | skill aibi-dashboards |
-| A09 | aviso | linha da página com lacuna (não soma 12) | skill aibi-dashboards: grade |
+| A09 | aviso | linha da página com lacuna (não ocupa a largura da grade) | skill aibi-dashboards: grade |
 | A10 | aviso | nome de widget com caractere fora de [A-Za-z0-9_-] | skill aibi-dashboards |
 | A11 | aviso | consulta ou schema do painel na camada bruta (bronze, silver, landing) | P01, P22 |
 | A12 | aviso | formato compacto sem casas decimais | skill aibi-dashboards |

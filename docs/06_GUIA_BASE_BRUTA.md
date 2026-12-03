@@ -94,7 +94,8 @@ num arquivo do repositório.
 nenhuma organização física, estatística nas colunas erradas. O `governanca/analisar_origens.py` olha, só com leitura:
 - tamanho, arquivos e partição;
 - liquid clustering;
-- as colunas com estatística de data skipping;
+- as colunas com estatística de data skipping; numa tabela com mais de 32 colunas, o `tuning/tuning.py` mede o uso
+  das colunas fora da janela nas consultas antes do pedido ao dono (P47, T0.6);
 - as dimensões que cabem num broadcast join;
 - o que a otimização preditiva já faz.
 

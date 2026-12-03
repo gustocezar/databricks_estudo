@@ -157,7 +157,9 @@ def analisar(alvos, saida):
         n_idx = int(props.get("delta.dataSkippingNumIndexedCols", COLUNAS_COM_ESTATISTICA))
         filtro = [c["column_name"] for c in cs if c["data_type"].startswith(("DATE", "TIMESTAMP"))
                   or re.search(r"(_sk|_id)$", c["column_name"])]
-        fora = [c["column_name"] for c in cs if int(c["ordinal_position"]) > n_idx and c["column_name"] in filtro]
+        # ordinal_position começa em 0 ou em 1 conforme a página da documentação: conta a partir da menor posição (L127)
+        base = min((int(c["ordinal_position"]) for c in cs), default=0)
+        fora = [c["column_name"] for c in cs if int(c["ordinal_position"]) - base >= n_idx and c["column_name"] in filtro]
         tam = d.get("sizeInBytes")
         t = {"tabela_completa": f"{cat}.{sch}.{tab}", "schema": sch, "tabela": tab, "tipo": tipo,
              "tamanho_mb": round(int(tam) / MB, 2) if tam not in (None, "") else None,

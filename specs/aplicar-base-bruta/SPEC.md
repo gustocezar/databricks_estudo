@@ -1,7 +1,8 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.5 · 03/12/2026: o E6 exige os painéis validados em três portões (P46): estrutura e boas práticas,
-> publicação, dado e consulta. A 2.4, de 02/12, trouxe a linhagem da base e o que já existe a partir dela (§ 14), com
+> Versão 2.6 · 03/12/2026: a análise física das origens (§ 12) ganha o tuning das tabelas largas (P47, T0.6): o uso
+> das colunas fora da janela de estatística é medido antes do pedido ao dono. A 2.5, do mesmo dia, exige os painéis
+> validados em três portões (P46): estrutura e boas práticas, publicação, dado e consulta. A 2.4, de 02/12, trouxe a linhagem da base e o que já existe a partir dela (§ 14), com
 > a escolha do dono entre avaliar, gerar novo e comparar, ou seguir do zero (D-007). A 2.3, do mesmo dia, trouxe a descoberta guiada pelos
 > dados (§ 13): ótica financeira; metadados e linhagem das origens; relações testadas por SQL; motor híbrido Genie e
 > LLM, com selos de confiança. A 2.2,
@@ -70,6 +71,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | ficha, mapeamento, decisões e progresso | `specs/<apelido>/` (cópia de [modelos/](modelos/)) |
 | bases, papéis, desenho e matriz de fatos × dimensões | `specs/<apelido>/ORIGENS.md` (G0, T0.0) |
 | análise física das origens (tamanho, arquivos, clustering, data skipping, broadcast) | `specs/<apelido>/ANALISE_ORIGENS.md`, gravada por `governanca/analisar_origens.py` (T0.5) |
+| tuning das tabelas largas: colunas fora da janela de estatística, uso medido e recomendação | `specs/<apelido>/TUNING.md`, gravado por `tuning/tuning.py` (T0.6); o SQL com nomes reais fica em `specs/.local/tuning/<apelido>/` |
 | cenário: o caminho de cada bloco e o que falta para o completo | `specs/<apelido>/CENARIO.md` e `cenario.json`, gravados por `governanca/cenario.py detectar` (T0.2) |
 | código da base (geradores, notebooks, bundles, checagens) | a pasta do código novo |
 | objetos no Databricks | só no catálogo e nos schemas de destino |
@@ -234,12 +236,26 @@ python3 governanca/apelidos.py aplicar specs/<apelido>/
 | CLUSTER | tabela de 1 GB ou mais sem liquid clustering | `CLUSTER BY AUTO` (com a otimização preditiva) ou `CLUSTER BY` nas colunas de filtro, em geral a data e a chave |
 | PARTICAO | partição numa tabela abaixo de 1 TB | trocar a partição por liquid clustering |
 | ARQUIVOS | média abaixo de 32 MB por arquivo numa tabela de 64 MB ou mais | `OPTIMIZE` ou auto compaction |
-| SKIPPING | coluna de data ou de chave depois da 32ª, sem estatística | `delta.dataSkippingStatsColumns`, salvo quando a otimização preditiva já escolhe as colunas |
+| SKIPPING | coluna de data ou de chave depois da 32ª, sem estatística | medir o uso com `tuning/tuning.py` (T0.6) e pedir `delta.dataSkippingStatsColumns` com a lista conservadora, salvo quando a otimização preditiva já escolhe as colunas |
 | BROADCAST | dimensão de até 10 MB (automático) ou até 200 MB (com hint) | no join com a fato, `/*+ BROADCAST(dim) */`; acima disso, clustering na chave do join |
 | OTIMIZACAO | tabela de 64 MB ou mais sem operação da otimização preditiva em 30 dias | conferir se ela está ligada no schema |
 
+**Tabela com mais de 32 colunas (P47, T0.6).** O SKIPPING acima olha o nome e o tipo da coluna. O `tuning/tuning.py`
+mede o uso de fato: em quantas consultas cada coluna fora da janela aparece em filtro, junção e agrupamento, e a poda
+dessas consultas. O SQL roda dentro do Databricks e devolve só agregados (R11).
+
+```bash
+python3 tuning/tuning.py inventario --base <apelido>             # só API (N0)
+python3 tuning/tuning.py uso --base <apelido> --executar         # warehouse: peça ao dono (gasta cota)
+python3 tuning/tuning.py recomendar --base <apelido>
+```
+
+A lista de estatística sugerida é conservadora: o que já tinha estatística, mais as colunas usadas fora da janela, mais
+as chaves de clustering (L127). Depois do ajuste do dono, `uso` de novo e `comparar`.
+
 **Pronto quando:** `ANALISE_ORIGENS.md` está gravado com apelidos. Cada recomendação de base de origem virou um pedido
-ao dono, em `DECISOES.md` § Plano de ação. As das tabelas novas entram na T3.x.
+ao dono, em `DECISOES.md` § Plano de ação. As das tabelas novas entram na T3.x. Numa origem com mais de 32 colunas,
+`TUNING.md` está gravado com o uso medido, ou com o motivo de não medir.
 
 ## 13 · Descoberta guiada pelos dados e ótica financeira
 

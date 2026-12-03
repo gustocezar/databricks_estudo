@@ -1,0 +1,744 @@
+{
+  "datasets": [
+    {
+      "name": "ds_resumo",
+      "displayName": "Resumo da última coleta",
+      "queryLines": [
+        "SELECT\n",
+        "  (SELECT count(*) FROM tabelas WHERE coleta = (SELECT max(coleta) FROM tabelas)) AS tabelas_largas,\n",
+        "  (SELECT coalesce(sum(colunas_fora), 0) FROM tabelas WHERE coleta = (SELECT max(coleta) FROM tabelas)) AS colunas_fora,\n",
+        "  (SELECT coalesce(sum(fora_usadas), 0) FROM tabelas WHERE coleta = (SELECT max(coleta) FROM tabelas)) AS fora_usadas,\n",
+        "  (SELECT count(*) FROM recomendacoes WHERE coleta = (SELECT max(coleta) FROM recomendacoes) AND prioridade = 'alta') AS recomendacoes_altas\n"
+      ]
+    },
+    {
+      "name": "ds_colunas",
+      "displayName": "Colunas fora da janela mais usadas",
+      "queryLines": [
+        "SELECT concat(split(tabela, '[.]')[2], '.', coluna) AS coluna_tabela, tabela, coluna, posicao,\n",
+        "  filtro, juncao, agrupamento, consultas, pontuacao\n",
+        "FROM colunas\n",
+        "WHERE coleta = (SELECT max(coleta) FROM colunas) AND NOT na_janela AND pontuacao > 0\n",
+        "ORDER BY pontuacao DESC\n",
+        "LIMIT 15\n"
+      ]
+    },
+    {
+      "name": "ds_recomendacoes",
+      "displayName": "Recomendações da última coleta",
+      "queryLines": [
+        "SELECT prioridade, tabela, regra, acao, motivo, colunas\n",
+        "FROM recomendacoes\n",
+        "WHERE coleta = (SELECT max(coleta) FROM recomendacoes)\n",
+        "ORDER BY CASE prioridade WHEN 'alta' THEN 0 WHEN 'media' THEN 1 WHEN 'baixa' THEN 2 WHEN 'a_medir' THEN 3 ELSE 4 END, tabela\n"
+      ]
+    },
+    {
+      "name": "ds_tabelas",
+      "displayName": "Tabelas largas na última coleta",
+      "queryLines": [
+        "SELECT tabela, tipo, regime, colunas, janela, colunas_fora, chaves_fora, otimizacao_preditiva,\n",
+        "  consultas, consultas_filtra_fora, poda_filtra_fora_pct, poda_demais_pct, p95_filtra_fora_s\n",
+        "FROM tabelas\n",
+        "WHERE coleta = (SELECT max(coleta) FROM tabelas)\n",
+        "ORDER BY colunas_fora DESC, tabela\n"
+      ]
+    },
+    {
+      "name": "ds_evolucao",
+      "displayName": "Poda das consultas que filtram coluna fora da janela, por coleta",
+      "queryLines": [
+        "SELECT coleta, tabela, poda_filtra_fora_pct, p95_filtra_fora_s\n",
+        "FROM tabelas\n",
+        "WHERE poda_filtra_fora_pct IS NOT NULL\n",
+        "ORDER BY coleta, tabela\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "tuning",
+      "displayName": "Tuning e performance",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Tuning e performance · colunas fora da janela de estatística"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "subtitulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "O Delta só guarda estatística das primeiras 32 colunas (ou da lista em `delta.dataSkippingStatsColumns`). Filtro ou junção numa coluna fora dessa janela não poda arquivo. Fonte: `tuning/tuning.py` (inventário pela API do Unity Catalog, uso lido de `system.query.history`, só agregados). As recomendações são para o dono de cada tabela decidir."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "k_largas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "tabelas_largas",
+                      "expression": "`tabelas_largas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "tabelas_largas",
+                  "displayName": "Tabelas com coluna fora da janela"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tabelas com coluna fora da janela"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k_fora",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "colunas_fora",
+                      "expression": "`colunas_fora`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "colunas_fora",
+                  "displayName": "Colunas fora da janela"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Colunas fora da janela"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k_usadas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "fora_usadas",
+                      "expression": "`fora_usadas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "fora_usadas",
+                  "displayName": "Fora da janela e usadas em filtro ou junção"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fora da janela e usadas em filtro ou junção",
+                "showDescription": true,
+                "description": "Colunas sem estatística que aparecem em WHERE, HAVING, QUALIFY, ON ou USING nas consultas da janela medida."
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k_altas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "recomendacoes_altas",
+                      "expression": "`recomendacoes_altas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "recomendacoes_altas",
+                  "displayName": "Recomendações de prioridade alta"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Recomendações de prioridade alta"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "f_tabela",
+            "queries": [
+              {
+                "name": "f_tabela_ds_colunas",
+                "query": {
+                  "datasetName": "ds_colunas",
+                  "fields": [
+                    {
+                      "name": "tabela",
+                      "expression": "`tabela`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_tabela_ds_recomendacoes",
+                "query": {
+                  "datasetName": "ds_recomendacoes",
+                  "fields": [
+                    {
+                      "name": "tabela",
+                      "expression": "`tabela`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_tabela_ds_tabelas",
+                "query": {
+                  "datasetName": "ds_tabelas",
+                  "fields": [
+                    {
+                      "name": "tabela",
+                      "expression": "`tabela`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_tabela_ds_evolucao",
+                "query": {
+                  "datasetName": "ds_evolucao",
+                  "fields": [
+                    {
+                      "name": "tabela",
+                      "expression": "`tabela`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "tabela",
+                    "displayName": "Tabela",
+                    "queryName": "f_tabela_ds_colunas"
+                  },
+                  {
+                    "fieldName": "tabela",
+                    "displayName": "Tabela",
+                    "queryName": "f_tabela_ds_recomendacoes"
+                  },
+                  {
+                    "fieldName": "tabela",
+                    "displayName": "Tabela",
+                    "queryName": "f_tabela_ds_tabelas"
+                  },
+                  {
+                    "fieldName": "tabela",
+                    "displayName": "Tabela",
+                    "queryName": "f_tabela_ds_evolucao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tabela"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "g_colunas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_colunas",
+                  "fields": [
+                    {
+                      "name": "coluna_tabela",
+                      "expression": "`coluna_tabela`"
+                    },
+                    {
+                      "name": "sum(pontuacao)",
+                      "expression": "SUM(`pontuacao`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(pontuacao)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Pontuação"
+                },
+                "y": {
+                  "fieldName": "coluna_tabela",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Tabela.coluna"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Colunas fora da janela mais usadas",
+                "showDescription": true,
+                "description": "Filtro e junção valem 4, agrupamento 2 e menção 1. Só filtro e junção ganham com a poda."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "t_recomendacoes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recomendacoes",
+                  "fields": [
+                    {
+                      "name": "prioridade",
+                      "expression": "`prioridade`"
+                    },
+                    {
+                      "name": "tabela",
+                      "expression": "`tabela`"
+                    },
+                    {
+                      "name": "regra",
+                      "expression": "`regra`"
+                    },
+                    {
+                      "name": "acao",
+                      "expression": "`acao`"
+                    },
+                    {
+                      "name": "colunas",
+                      "expression": "`colunas`"
+                    },
+                    {
+                      "name": "motivo",
+                      "expression": "`motivo`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "prioridade",
+                    "displayName": "Prioridade"
+                  },
+                  {
+                    "fieldName": "tabela",
+                    "displayName": "Tabela"
+                  },
+                  {
+                    "fieldName": "regra",
+                    "displayName": "Regra"
+                  },
+                  {
+                    "fieldName": "acao",
+                    "displayName": "Ação"
+                  },
+                  {
+                    "fieldName": "colunas",
+                    "displayName": "Colunas"
+                  },
+                  {
+                    "fieldName": "motivo",
+                    "displayName": "Motivo"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Recomendações",
+                "showDescription": true,
+                "description": "O SQL sugerido fica em recomendacoes.sql. A origem é só leitura: quem decide é o dono da tabela."
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "t_tabelas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_tabelas",
+                  "fields": [
+                    {
+                      "name": "tabela",
+                      "expression": "`tabela`"
+                    },
+                    {
+                      "name": "tipo",
+                      "expression": "`tipo`"
+                    },
+                    {
+                      "name": "regime",
+                      "expression": "`regime`"
+                    },
+                    {
+                      "name": "colunas",
+                      "expression": "`colunas`"
+                    },
+                    {
+                      "name": "janela",
+                      "expression": "`janela`"
+                    },
+                    {
+                      "name": "colunas_fora",
+                      "expression": "`colunas_fora`"
+                    },
+                    {
+                      "name": "chaves_fora",
+                      "expression": "`chaves_fora`"
+                    },
+                    {
+                      "name": "otimizacao_preditiva",
+                      "expression": "`otimizacao_preditiva`"
+                    },
+                    {
+                      "name": "consultas",
+                      "expression": "`consultas`"
+                    },
+                    {
+                      "name": "consultas_filtra_fora",
+                      "expression": "`consultas_filtra_fora`"
+                    },
+                    {
+                      "name": "poda_filtra_fora_pct",
+                      "expression": "`poda_filtra_fora_pct`"
+                    },
+                    {
+                      "name": "poda_demais_pct",
+                      "expression": "`poda_demais_pct`"
+                    },
+                    {
+                      "name": "p95_filtra_fora_s",
+                      "expression": "`p95_filtra_fora_s`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "tabela",
+                    "displayName": "Tabela"
+                  },
+                  {
+                    "fieldName": "tipo",
+                    "displayName": "Tipo"
+                  },
+                  {
+                    "fieldName": "regime",
+                    "displayName": "Regime"
+                  },
+                  {
+                    "fieldName": "colunas",
+                    "displayName": "Colunas"
+                  },
+                  {
+                    "fieldName": "janela",
+                    "displayName": "Janela"
+                  },
+                  {
+                    "fieldName": "colunas_fora",
+                    "displayName": "Fora"
+                  },
+                  {
+                    "fieldName": "chaves_fora",
+                    "displayName": "Chaves sem estatística"
+                  },
+                  {
+                    "fieldName": "otimizacao_preditiva",
+                    "displayName": "Otimização preditiva"
+                  },
+                  {
+                    "fieldName": "consultas",
+                    "displayName": "Consultas"
+                  },
+                  {
+                    "fieldName": "consultas_filtra_fora",
+                    "displayName": "Filtram fora"
+                  },
+                  {
+                    "fieldName": "poda_filtra_fora_pct",
+                    "displayName": "Poda nelas (%)"
+                  },
+                  {
+                    "fieldName": "poda_demais_pct",
+                    "displayName": "Poda nas demais (%)"
+                  },
+                  {
+                    "fieldName": "p95_filtra_fora_s",
+                    "displayName": "p95 nelas (s)"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tabelas largas",
+                "showDescription": true,
+                "description": "Regime: fixa (primeiras N colunas), po (fixa, mas a otimização preditiva pode escolher colunas a mais), lista ou todas."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "g_evolucao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_evolucao",
+                  "fields": [
+                    {
+                      "name": "coleta",
+                      "expression": "`coleta`"
+                    },
+                    {
+                      "name": "avg(poda_filtra_fora_pct)",
+                      "expression": "AVG(`poda_filtra_fora_pct`)"
+                    },
+                    {
+                      "name": "tabela",
+                      "expression": "`tabela`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "coleta",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Coleta"
+                },
+                "y": {
+                  "fieldName": "avg(poda_filtra_fora_pct)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Arquivos podados (%)"
+                },
+                "color": {
+                  "fieldName": "tabela",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Tabela"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Poda nas consultas que filtram coluna fora da janela",
+                "showDescription": true,
+                "description": "Antes e depois do ajuste: cada coleta é uma rodada do comando uso. Arquivos lidos e podados são os da consulta inteira."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F7F8FA",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#2a78d6",
+        "#eb6834",
+        "#1baf7a",
+        "#eda100",
+        "#e87ba4",
+        "#008300",
+        "#6250d6",
+        "#e34948"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

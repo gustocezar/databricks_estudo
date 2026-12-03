@@ -1,0 +1,61 @@
+{
+ "gerado_em": "2026-12-03",
+ "base": "pos_venda",
+ "uso_medido": false,
+ "recomendacoes": [
+  {
+   "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+   "regra": "T0",
+   "prioridade": "a_medir",
+   "acao": "medir o uso (comando uso) antes de mexer",
+   "motivo": "otimização preditiva ligada; candidatas a filtro pelo nome ou tipo",
+   "colunas": [
+    "data_ultimo_endosso",
+    "corretor_id",
+    "corretor_data_credenciamento",
+    "cliente_id",
+    "cliente_data_nascimento",
+    "cliente_rg_data_emissao",
+    "cliente_data_cadastro",
+    "data_baixa",
+    "_ingestao_ts",
+    "_lote_id"
+   ],
+   "sql": []
+  },
+  {
+   "tabela": "pos_venda.fonte.apolices",
+   "regra": "T0",
+   "prioridade": "a_medir",
+   "acao": "medir o uso (comando uso) antes de mexer",
+   "motivo": "otimização preditiva ligada; candidatas a filtro pelo nome ou tipo",
+   "colunas": [
+    "corretor_id",
+    "corretor_data_credenciamento",
+    "cliente_id",
+    "cliente_data_nascimento",
+    "cliente_rg_data_emissao",
+    "cliente_data_cadastro",
+    "data_primeira_parcela"
+   ],
+   "sql": []
+  },
+  {
+   "tabela": "pos_venda.landing.pagamentos_pendentes_one_table",
+   "regra": "T0",
+   "prioridade": "a_medir",
+   "acao": "medir o uso (comando uso) antes de mexer",
+   "motivo": "otimização preditiva ligada; candidatas a filtro pelo nome ou tipo",
+   "colunas": [
+    "data_ultimo_endosso",
+    "corretor_id",
+    "corretor_data_credenciamento",
+    "cliente_id",
+    "cliente_data_nascimento",
+    "cliente_rg_data_emissao",
+    "cliente_data_cadastro"
+   ],
+   "sql": []
+  }
+ ]
+}

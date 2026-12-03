@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 03/12/2026 08:08. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 03/12/2026 08:42. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -68,6 +68,7 @@
 | `regras` | `paridade.py` | Paridade: as funções de regra devolvem exatamente o que o pipeline já gravou? |
 | `regras` | `uc.py` | Cliente mínimo da Statement Execution API (SDK do Databricks), usado pelas funções, pelos cenários e pela paridade. |
 | `sustentacao` | `gerar_sustentacao.py` | Sustentação: tempo de execução dos jobs e pipelines diários do pos_venda, no schema pos_venda.sustentacao. |
+| `tuning` | `tuning.py` | Tuning e performance das tabelas largas (P47): colunas depois da janela de estatística do Delta. |
 
 | Bundle | Arquivo |
 |---|---|
@@ -78,6 +79,7 @@
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |
 | `pos_venda_paineis_financeiros` | `paineis_financeiros/databricks.yml` |
 | `pos_venda_sustentacao` | `sustentacao/databricks.yml` |
+| `pos_venda_tuning` | `tuning/databricks.yml` |
 
 ## Workspace (Unity Catalog e recursos)
 

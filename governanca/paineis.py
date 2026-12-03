@@ -68,7 +68,7 @@ REGRAS = {
     "E05": ("erro", "encoding sem o campo correspondente na consulta do widget", "skill aibi-dashboards"),
     "E06": ("erro", "filtro sem a consulta ou sem o campo", "skill aibi-dashboards: filtros"),
     "E07": ("erro", "nome de widget ou de dataset repetido", "skill aibi-dashboards"),
-    "E08": ("erro", "widgets sobrepostos ou fora da grade de 12 colunas", "skill aibi-dashboards: grade"),
+    "E08": ("erro", "widgets sobrepostos ou fora da grade (12 colunas; 6 nas páginas antigas)", "skill aibi-dashboards: grade"),
     "E09": ("erro", "catálogo.schema.tabela escrito na consulta (não segue dataset_catalog e dataset_schema; system.* pode)",
             "skill; P22"),
     "E10": ("erro", "mais de um comando SQL no dataset", "skill aibi-dashboards"),
@@ -80,7 +80,7 @@ REGRAS = {
     "A06": ("aviso", "contador com cor (estado vai com rótulo, não com cor)", "skill dataviz"),
     "A07": ("aviso", "eixo duplo (combo)", "skill dataviz: um eixo só"),
     "A08": ("aviso", "dataset que nenhum widget usa", "skill aibi-dashboards"),
-    "A09": ("aviso", "linha da página com lacuna (não soma 12)", "skill aibi-dashboards: grade"),
+    "A09": ("aviso", "linha da página com lacuna (não ocupa a largura da grade)", "skill aibi-dashboards: grade"),
     "A10": ("aviso", "nome de widget com caractere fora de [A-Za-z0-9_-]", "skill aibi-dashboards"),
     "A11": ("aviso", "consulta ou schema do painel na camada bruta (bronze, silver, landing)", "P01, P22"),
     "A12": ("aviso", "formato compacto sem casas decimais", "skill aibi-dashboards"),
@@ -188,6 +188,16 @@ def widgets(painel):
 
 
 # ------------------------------------------------------------------------------------------------ checar (sem rede)
+def colunas_grade(pg):
+    """Largura da grade da página: 12 colunas em `GRID_V1`; as páginas sem `layoutVersion` podem ser da grade antiga, de
+    6 colunas (painéis exportados antes da GRID_V1). Sem a marca, vale 12 se algum widget passa da coluna 6, e 6 se
+    nenhum passa. Os arquivos deste repositório não trazem a marca (o workspace a acrescenta) e usam 12."""
+    if pg.get("layoutVersion") == "GRID_V1":
+        return 12
+    fim = [int(i.get("position", {}).get("x", 0)) + int(i.get("position", {}).get("width", 0)) for i in pg.get("layout", [])]
+    return 12 if any(f > 6 for f in fim) else 6
+
+
 def checar(painel, proprio=True):
     """Estrutura e boas práticas de um painel (o JSON do arquivo ou o serializado do workspace). `proprio`: painel do
     repositório (contrato como erro e cores da fonte única); False para os painéis de fora (api --todos)."""
@@ -222,6 +232,7 @@ def checar(painel, proprio=True):
         if tipo_pg not in ("PAGE_TYPE_CANVAS", "PAGE_TYPE_GLOBAL_FILTERS"):
             r.append(achado("E01", f"página {pg.get('name')}", str(tipo_pg)))
         ocupado, kpis, graficos, textos = {}, [], [], []
+        cols = colunas_grade(pg)
         for item in pg.get("layout", []):
             w, ps = item.get("widget", {}), item.get("position", {})
             nome = w.get("name", "?")
@@ -229,8 +240,8 @@ def checar(painel, proprio=True):
                 r.append(achado("A10", f"widget {nome}"))
             x, y, lw, lh = (int(ps.get(k, 0)) for k in ("x", "y", "width", "height"))
             if tipo_pg == "PAGE_TYPE_CANVAS":
-                if x < 0 or x + lw > 12:
-                    r.append(achado("E08", f"widget {nome}", f"x={x} largura={lw}"))
+                if x < 0 or x + lw > cols:
+                    r.append(achado("E08", f"widget {nome}", f"x={x} largura={lw} (grade de {cols})"))
                 for yy in range(y, y + lh):
                     for xx in range(x, x + lw):
                         if (xx, yy) in ocupado and ocupado[(xx, yy)] != nome:
@@ -304,7 +315,7 @@ def checar(painel, proprio=True):
         linhas = {}
         for (xx, yy) in ocupado:
             linhas[yy] = linhas.get(yy, 0) + 1
-        lacunas = sorted(yy for yy, n in linhas.items() if n < 12)
+        lacunas = sorted(yy for yy, n in linhas.items() if n < cols)
         if lacunas:
             r.append(achado("A09", f"página {pg.get('name')}", "y=" + ",".join(map(str, lacunas[:8]))
                             + ("…" if len(lacunas) > 8 else "")))
@@ -825,6 +836,12 @@ def testar():
     caso("camada bruta", lambda p: p["datasets"][0].update(queryLines=["SELECT dia, valor, taxa ", "FROM bronze.eventos"]), "A11")
     caso("compacto sem casas", lambda p: kp(p)["spec"]["encodings"]["value"].update(format={"type": "number", "abbreviation": "compact"}), "A12")
     caso("sem Genie", lambda p: p["uiSettings"].pop("genieSpace"), "D01")
+    p = copy.deepcopy(bom)
+    for item in pg(p)["layout"]:
+        item["position"].update(x=item["position"]["x"] // 2, width=item["position"]["width"] // 2)
+    casos.append(("grade antiga de 6 colunas: sem lacuna nem fora da grade", not {"A09", "E08"} & codigos(p)))
+    pg(p)["layoutVersion"] = "GRID_V1"
+    casos.append(("GRID_V1 ocupando só 6 colunas: lacuna", "A09" in codigos(p)))
     p = copy.deepcopy(bom)
     p["pages"][0]["layout"][0]["widget"] = {"name": "cabecalho", "spec": {"version": 1, "widgetType": "markdown"}}
     casos.append(("texto como widget markdown: sem achado", codigos(p) == set()))

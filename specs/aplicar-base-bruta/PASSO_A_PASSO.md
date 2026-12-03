@@ -42,6 +42,7 @@ Esperado: perfil válido; `.venv` com `databricks-sdk` e `behave`. Os scripts qu
 | T0.3 ⛔ G1 | — (decisão) | D-001: catálogo, schemas e pasta |
 | T0.4 ⛔ G2 | — (decisão, SPEC § 8; parta do `CENARIO.md`) | D-002: trilha A ou B, e o caminho dos outros blocos |
 | T0.5 | `python3 governanca/analisar_origens.py analisar <base>... --saida specs/<apelido>` (só leitura) e `python3 governanca/apelidos.py aplicar specs/<apelido>/` | `ANALISE_ORIGENS.md` com apelidos e as recomendações por tabela; no pos_venda, a fato da gold já tem clustering, e a otimização preditiva escolhe as colunas de data skipping do bronze |
+| T0.6 | nas origens com mais de 32 colunas: `python3 tuning/tuning.py inventario --base <apelido>` (só API), `uso --base <apelido> --executar` (warehouse, com o sim do dono) e `recomendar --base <apelido>` | `specs/<apelido>/TUNING.md` com as colunas fora da janela, o uso em filtro e junção e as recomendações; no pos_venda, as 3 origens têm 74, 91 e 97 colunas, com otimização preditiva e `CLUSTER BY AUTO` |
 
 ## E1 · Ficha da base
 

@@ -1,0 +1,3 @@
+-- Gerado por tuning/tuning.py recomendar: não edite à mão.
+-- NÃO rode sem o sim do dono da tabela: a origem é só leitura para este projeto (R1), e ALTER, ANALYZE e
+-- OPTIMIZE gastam cota. Rode o comando uso de novo depois do ajuste e compare (tuning.py comparar).

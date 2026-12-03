@@ -17,6 +17,58 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Tuning das tabelas largas: colunas fora da janela de estatística do Delta (P47, L127, L128)
+- **O que mudou** (pedido do dono: usar a análise de uso de colunas nas tabelas de origem com mais de 32 colunas, porque
+  as colunas depois da 32ª não têm estatística e podem deixar a consulta lenta; um módulo de tuning e performance):
+  - **`tuning/tuning.py`**, módulo novo:
+    - `inventario` (só API, N0): regime da janela (fixa, otimização preditiva, lista própria ou todas), colunas fora,
+      chaves de clustering sem estatística e struct antes da janela;
+    - `uso` (warehouse, com o sim do dono): SQL sobre `system.query.history` que tira comentários e literais e devolve
+      só agregados (R11): uso de cada coluna em filtro, junção e agrupamento, e poda e p95 por tabela;
+    - `recomendar`: regras T0 a T7, com a lista de estatística conservadora e o `ANALYZE`, a conferência da otimização
+      preditiva, liquid clustering, reordenação como alternativa e a mudança no código quando a tabela é de pipeline;
+    - `comparar` (antes e depois), `publicar` (`pos_venda.tuning`, por coleta, com as tags obrigatórias), `painel`
+      ("pos_venda · Tuning e performance", bundle `tuning/`) e `testar` (37 casos);
+    - numa base real, relatório com apelidos em `specs/<apelido>/` e nomes reais só em `specs/.local/tuning/<apelido>/`
+      (R10).
+  - Triagem do notebook e do painel que o dono trouxe (L41, L127). Ficou a ideia: ranking por uso, com pesos. Três
+    pontos foram corrigidos:
+    - o `ALTER` listava só as colunas de fora e tiraria a estatística das outras e das chaves de clustering;
+    - a janela era contada a partir de 1;
+    - o nome da tabela era achado por `instr`, sem limite de palavra.
+  - **`governanca/paineis.py`** (P46): a largura da grade sai da página. São 12 colunas com `GRID_V1` e 6 nos painéis
+    antigos, sem a marca e sem widget depois da coluna 6 (L128). Mais 2 testes.
+  - **`governanca/analisar_origens.py`**: a regra SKIPPING conta a posição a partir da menor posição da tabela (0 ou 1).
+  - Spec 2.6 (§ 12 e T0.6), passo a passo, guia 06, playbook (M2 e a matriz), prática P47, lições L127 e L128, AGENTS,
+    README, Situação e um passo novo no CI (`tuning.py testar`, e o bundle `tuning` na validação).
+- **Por quê:** numa origem larga, a data ou a chave mais filtrada pode estar depois da 32ª coluna. Sem estatística,
+  nenhuma consulta poda arquivo nela. Pôr estatística em tudo encarece a escrita; a decisão precisa do uso medido e do
+  dono da tabela (a origem é só leitura, R1).
+- **Onde:** `tuning/` (`tuning.py`, `README.md`, `databricks.yml`, `resources/tuning.yml`, `src/`, `pos_venda/`),
+  `governanca/paineis.py`, `governanca/paineis/CHECAR.md` e `checar.json`, `governanca/analisar_origens.py`,
+  `.github/workflows/ci.yml`, `specs/aplicar-base-bruta/` (`SPEC.md`, `PASSO_A_PASSO.md`, `modelos/TAREFAS.md`), `docs/`
+  (`02_PLAYBOOK.md`, `03_LICOES_APRENDIDAS.md`, `04_FRAMEWORK.md`, `06_GUIA_BASE_BRUTA.md`, `README.md`), `AGENTS.md` e
+  `README.md`. Nada mudou no workspace.
+- **Conferência:**
+  - `python3 tuning/tuning.py testar`: 37 de 37 (regimes, posição de 0 ou de 1, limpeza do texto, papel da coluna, nome
+    de tabela com limite, SQL só com agregados, regras T0 a T7, comparação, publicação idempotente e o painel);
+  - `inventario --ensaio`, pela API e sem warehouse: as 3 origens do pos_venda (`fonte.apolices`,
+    `landing.pagamentos_pendentes_one_table` e `bronze.pagamentos_pendentes_eventos`) têm 74, 91 e 97 colunas, com 166
+    colunas fora da janela. As 3 são gerenciadas, com otimização preditiva e `CLUSTER BY AUTO`. `recomendar` deu 3
+    recomendações "a medir" (T0); o `uso` escreveu o SQL (3 tabelas, 262 colunas);
+  - `tuning.py painel` e `paineis.py checar`: 5 painéis, 0 erros, 0 avisos e 11 dicas (o novo, sem Genie);
+    `paineis.py testar`: 53 de 53. O painel do dono deu 12 erros (7 datasets com `catálogo.schema.tabela` e 5 tabelas
+    na versão 1), 7 avisos (6 contadores com altura 2 e a paleta) e 1 dica; sem a correção da grade, daria lacuna em
+    todas as linhas;
+  - `databricks bundle validate -t dev` em `tuning/`: ok;
+  - `docs/validar_docs.py`: ok;
+  - **não verificado:** o `uso --executar` (o SQL não rodou no warehouse; a heurística foi testada em Python, com os
+    mesmos padrões), o `publicar` e o deploy do painel. Os três gastam cota ou mudam o workspace e esperam o sim do dono.
+- **Pendente com o dono:** rodar o `uso --executar` quando a cota voltar; depois, `recomendar`, `publicar` e o deploy
+  do bundle `tuning`.
+- **Docs atualizadas:** framework (P47, P46) · lições (L127, L128) · playbook (M2, matriz) · spec 2.6 (§ 12, T0.6,
+  passo a passo) · guia 06 · AGENTS · README · Situação · inventário
+
 ### Painéis validados em três portões: boas práticas, publicação, dado e consulta (P46, L126)
 - **O que mudou** (pedido do dono: o framework tem que validar que os painéis seguem as boas práticas, têm dado e não
   têm erro na consulta):
