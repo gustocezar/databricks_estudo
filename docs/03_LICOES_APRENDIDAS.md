@@ -1,14 +1,15 @@
 # Lições aprendidas · pos_venda
 
 > Documento incremental. Cada lição tem um código (`L##`) que não muda, para ser citada no playbook, no CHANGELOG e em
-> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **28/11/2026**.
+> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **03/12/2026**.
 
 Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra está aplicada.
 
 ## Plataforma e Free Edition
 
-- **L01** A cota diária de computação acaba e o warehouse recusa consultas até a meia-noite UTC → todo script que usa o
-  warehouse detecta a cota e para com mensagem clara; não rode cargas no dia de uma demonstração. (`governanca/sql_util.py`)
+- **L01** A cota diária de computação acaba e o warehouse recusa consultas. A documentação não diz quando ela volta:
+  contávamos com a meia-noite UTC, e em 02 e 03/12 não foi assim (L125) → todo script que usa o warehouse detecta a
+  cota e para com mensagem clara; não rode cargas no dia de uma demonstração. (`governanca/sql_util.py`)
 - **L02** Só existe um SQL warehouse → bundles oficiais que criam warehouse precisam de patch para usar o existente. (`dqx_studio/README.md`)
 - **L03** Até 3 apps e 1 projeto Lakebase → planeje quais apps cabem antes de instalar aceleradores que são apps.
 - **L04** O Model Serving do Free Edition não tem Claude; o `qwen35-122b` falhou na saída estruturada grande e o
@@ -163,6 +164,26 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   leia o `pmset -g log` e o histórico da tarefa antes de mexer no horário. Para o loop rodar, o Mac fica na tomada e
   com a tampa aberta. Uma noite perdida se recupera com uma rodada à mão depois das 07:00, na cota do dia UTC, sem
   tirar cota da noite seguinte. (`noturno/README.md`, limites conhecidos)
+- **L124** Em 02 e 03/12, o loop começou às 05:52 e às 05:43, e o preflight parou nas duas, na faixa proibida. O
+  `pmset -g log` mostrou a causa da L117: o Mac entrou em "Clamshell Sleep" na bateria às 23:28 e às 23:24. O dado
+  novo é que a tarefa não espera a tampa abrir. Ela dispara no despertar de manutenção que o macOS faz sozinho
+  (`DarkWake ... rtc/Maintenance`, às 05:52:23 e às 05:43:27), e o Mac volta a dormir em cerca de 45 s. Esse despertar
+  cai sempre na faixa proibida, então a rodada atrasada nunca faz nada. Agendar um despertar com `pmset` também não
+  ajuda: com a tampa fechada, o Mac volta a dormir em segundos. Em 03/12, o clone ainda tinha mudanças sem commit de
+  uma sessão de trabalho, o que o preflight também barra → para o loop rodar, o Mac precisa de tomada e tampa aberta,
+  ou o loop precisa sair do Mac. Feche o trabalho do dia com commit antes das 00:30. Compare o início de cada rodada
+  com o `pmset -g log` antes de mexer na agenda. (`noturno/README.md`, limites conhecidos)
+- **L125** A cota acabou às 21:05 de 02/12, e às 07:43 de 03/12 o warehouse ainda recusava: o `SELECT 1` falhou em 1 s,
+  sem gasto. Em 03/12, nenhuma agenda do workspace criou execução. A carga (05:00), a sonda (06:45) e os jobs de
+  observabilidade (06:00 e 07:00) ficaram sem run, com a agenda UNPAUSED e nenhuma falha registrada. Os alertas não
+  avaliam desde a tarde de 02/12. A
+  [documentação do Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) diz só
+  que a computação fica indisponível pelo resto do dia e, em casos extremos, pelo resto do mês. Não diz a hora da
+  renovação: a meia-noite UTC da L01 era suposição nossa → não prometa hora para a cota voltar; confira com `SELECT 1`,
+  que falha sem gastar enquanto ela está esgotada. Agenda que não cria execução não aciona falha nem alerta. Depois de
+  uma cota esgotada, confira à mão o `jobs list-runs` da carga e da sonda e refaça o dia por backfill (L103). E veja o
+  que gastou a cota antes de passar do limite, porque depois a consulta ao billing também precisa do warehouse.
+  (runbook 5.2 de `docs/07_SUSTENTACAO.md`)
 
 ## Custo e FinOps
 
@@ -523,6 +544,19 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   INTERVAL 30 DAYS`, ou `p.mes = add_months(m.mes, -1)`). Sem dado naquela data, a comparação fica vazia nas duas
   ferramentas. Paridade se testa também numa série com buraco. (`paineis_financeiros/gerar_paineis.py`,
   `finops/gerar_finops.py`)
+
+- **L126** Em 03/12, na primeira rodada do validador dos painéis (P46) nos 44 painéis do workspace, o contrato da skill
+  acusou 1.058 erros em 40 painéis que não são deste repositório e que o workspace aceitou.
+  - Dois motivos eram regra mal calibrada: tabela `system.*` contada como nome de 3 partes a corrigir (o catálogo
+    `system` é o mesmo em qualquer workspace) e dataset com nomes completos cobrado por não ter catálogo e schema.
+  - O resto é achado do contrato (214 widgets com a consulta sem `fields`, 170 versões fora da referência), mas só a
+    tela confirma se o widget quebra.
+  - A deriva também enganou: o workspace junta as linhas de `queryLines` que terminam em espaço, e o painel de
+    qualidade parecia diferente do repositório sem ser.
+
+  → Regra de validação se calibra contra painéis reais antes de valer como erro. No painel do repositório, o contrato
+  é erro; no de fora, o que só a tela confirma sai como aviso "confirmar na tela". A deriva compara o SQL inteiro, não
+  a divisão das linhas. (`governanca/paineis.py`: `REBAIXA_FORA`, `nomes_de_tabela`, `normalizar`)
 
 ## Avaliação por IA
 

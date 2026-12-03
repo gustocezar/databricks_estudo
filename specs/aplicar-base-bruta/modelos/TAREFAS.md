@@ -208,7 +208,8 @@
   - Resultado:
 - [ ] **T6.3 · G6** Fazer o deploy dos painéis por público, com uma página por fato (P22). O Power BI é opcional, com
   paridade (P23).
-  - Verificação: painel = BI indicador a indicador.
+  - Verificação: `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, cada
+    dataset com dado e a consulta de cada widget compilando; painel = BI indicador a indicador.
   - Resultado:
 
 ## E7 · Operação, custo e conformidade

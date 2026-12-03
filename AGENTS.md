@@ -1,7 +1,7 @@
 # AGENTS.md · como uma LLM ou um agente deve ler e mudar este repositório
 
 > Para qualquer LLM ou agente de código (Claude Code, Codex, Cursor e outros). Pessoas: comecem pelo
-> [README](README.md). Última atualização: **02/12/2026**.
+> [README](README.md). Última atualização: **03/12/2026**.
 
 **O que é:** o domínio pós-venda de seguro de vida (parcelas pendentes de pagamento), construído de ponta a ponta no
 **Databricks Free Edition** com dados sintéticos. Tudo é código: scripts Python geram SQL, notebooks, painéis,
@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 45 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 46 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -41,6 +41,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Métrica, KPI ou camada semântica | `governanca/ontologia.py` e `governanca/gerar_ontologia_sql.py` (metric views) |
 | Fatos e dimensões da gold: saldo (fato snapshot) ou recuperação (fato das baixas); atributo de hoje ou do dia (SCD2, tipo 7) | `carga_diaria/gerar_carga.py` (notebooks 20, 30 e 35), P05, P07 e L111; o modelo em [docs/modelo_dados/gold.md](docs/modelo_dados/gold.md) |
 | Genie | `governanca/genie.py` e [governanca/genie/scanner/TRIAGEM.md](governanca/genie/scanner/TRIAGEM.md) |
+| Painel AI/BI segue as boas práticas, está publicado, tem dado e a consulta não dá erro? | `python3 governanca/paineis.py checar` (sem rede, no CI), `api` (publicação, sem warehouse; `--todos` para o workspace inteiro) e `conferir` (warehouse, com o sim do dono); relatórios em [governanca/paineis/](governanca/paineis/API.md); P46 e L126 |
 | Power BI | [paineis_financeiros/powerbi/README.md](paineis_financeiros/powerbi/README.md) e a [auditoria](paineis_financeiros/powerbi/auditoria/README.md) |
 | Conformidade: descrição, tags governadas, dado pessoal, chave, certificação, jobs e alertas; views quebradas; o que fazer com a observabilidade que já existe | [conformidade/README.md](conformidade/README.md), [AVALIACAO_OBSERVABILIDADE.md](conformidade/AVALIACAO_OBSERVABILIDADE.md) e as visões de `pos_venda.conformidade` (`boas_praticas_dados`, `pendencias`, `squad_por_schema`, `plataforma_por_catalogo`, `acoes_observabilidade`) |
 | Qualidade: quais incidentes existem, que regra cada um dispara, por que uma regra está em zero | [dqx_studio/demo/ROTEIRO.md](dqx_studio/demo/ROTEIRO.md) e os incidentes I01 a I34 em `carga_diaria/gerar_carga.py` (`JANELAS` e `mod`) |
@@ -109,6 +110,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `referencias/databricks_solutions/catalogo_databricks_solutions.html` | `montar_pagina.py` (a partir de `pagina.template.html`) |
 | `referencias/databricks_solutions/OPCOES_PARA_LLM.md`, `opcoes.json` | `gerar_opcoes.py` (dados em `catalogo.py`) |
 | `docs/INVENTARIO.md` | `docs/gerar_inventario.py` |
+| `governanca/paineis/*.md`, `*.json` (validação dos painéis: só nomes, códigos e contagens, sem usuário) | `governanca/paineis.py` (`checar`, `api`, `api --todos` e `conferir`, com `--gravar`; regras em `REGRAS`, versões dos widgets em `VERSOES`) |
 | `governanca/tags_inventario.json` (o que falta de tag e de política em jobs, pipelines, apps e warehouse; sem usuário) | `governanca/tags_obrigatorias.py inventario` (lista e perfis em `governanca/tags_obrigatorias.yml`) |
 | `specs/<apelido>/DESCOBERTA.md`, `descoberta.json` (grão, chave e ótica financeira lidos dos dados, só agregados, com apelidos) | `governanca/descobrir_base.py descobrir` |
 | `specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos) | `governanca/analisar_origens.py analisar` (regras e limites no topo do script) |

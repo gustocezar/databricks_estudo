@@ -137,7 +137,7 @@ Recriou uma view? Rode `aplicar_semantica.py` de novo: `CREATE OR REPLACE VIEW` 
 | T6.0 | ler `docs/marca/` da **sua** empresa (ou criar a pasta com o modelo de [docs/marca/README.md](../../docs/marca/README.md)) | cores vindas de `marca.json`; paleta nova validada (L97) |
 | T6.1 ⛔ G7 | `python3 genie.py gerar`, depois `validar`, depois `criar` | todo SQL de exemplo e de avaliação SUCCEEDED |
 | T6.2 | `python3 genie.py avaliar` | acerto ≥ meta (no pos_venda, 30 de 30 desde 01/12/2026) |
-| T6.3 ⛔ G6 | `python3 <pasta>/paineis_financeiros/gerar_paineis.py` e `bundle deploy`; se houver Power BI: `gerar_powerbi.py visoes`, depois `gerar_powerbi.py`, depois `gerar_powerbi.py referencia` | "conferência: ok"; PARIDADE 100%; dimensões do BI com chave única (L101) |
+| T6.3 ⛔ G6 | `python3 <pasta>/paineis_financeiros/gerar_paineis.py` e `bundle deploy`; depois `python3 governanca/paineis.py checar --painel <nome>`, `api --painel <nome>` e `conferir --painel <nome> --gravar --saida specs/<apelido>` (gasta cota); se houver Power BI: `gerar_powerbi.py visoes`, depois `gerar_powerbi.py`, depois `gerar_powerbi.py referencia` | "conferência: ok"; 0 erros nos três portões do P46 (dataset sem dado e widget que não compila são erro); PARIDADE 100%; dimensões do BI com chave única (L101) |
 
 ## E7 · Operação, custo e conformidade
 

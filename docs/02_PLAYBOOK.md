@@ -196,7 +196,7 @@ Cada módulo: **quando usar**, **passos**, **modelo no pos_venda** (para copiar)
   [docs/marca/](marca/README.md). As cores do projeto saem de `docs/marca/marca.json`, e paleta nova de séries só entra
   depois do validador (L97).
 - **Modelo:** `governanca/genie.py`, `paineis_financeiros/gerar_paineis.py`, `paineis_financeiros/powerbi/gerar_powerbi.py`.
-- **Critério de saída:** `genie.py avaliar` com 100%; todos os datasets dos painéis SUCCEEDED; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%.
+- **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%.
 - **Armadilhas:** gabarito desatualizado reprova resposta certa; mês incompleto distorce variação de fluxo (compare só meses completos); texto de painel ou instrução com data fixa ("foto de 24/12") envelhece com a carga diária: diga "foto mais recente"; no Power BI o saldo semiaditivo precisa de medida com último dia do contexto (não `SUM`).
 
 ### M9 · Avaliação e operação
@@ -329,7 +329,7 @@ Cada módulo: **quando usar**, **passos**, **modelo no pos_venda** (para copiar)
 
 | Falha | Sintoma | Resposta prevista |
 |---|---|---|
-| Cota diária do Free Edition | "free daily limit" ou warehouse recusa | scripts param com `CotaEsgotada`; esperar a renovação (meia-noite UTC); não rodar cargas no dia de demonstração |
+| Cota diária do Free Edition | "free daily limit" ou warehouse recusa | scripts param com `CotaEsgotada`; esperar a renovação, que não tem hora documentada (L125); depois, conferir se a carga e a sonda criaram execução e refazer o dia por backfill; não rodar cargas no dia de demonstração |
 | Token expirado no meio do processo | HTTP 401 | cliente da API renova o token e repete (`carregar_regras.py`) |
 | Rede instável | DNS ou timeout | retentativas com espera crescente; processos retomáveis por ciclo |
 | Lakebase do DQX Studio desligado | app com `lakebase_connection_unavailable` | `databricks postgres update-endpoint ... spec.disabled=false` e reiniciar o app |

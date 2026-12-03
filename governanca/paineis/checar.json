@@ -1,0 +1,89 @@
+{
+ "comando": "checar",
+ "data": "2026-12-03",
+ "interrompido": "",
+ "paineis": [
+  {
+   "painel": "pos_venda · Qualidade de dados",
+   "origem": "dqx_studio/painel/src/pos_venda_qualidade.lvdash.json",
+   "achados": [
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_barrados",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_quarentena",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_exec",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_regras",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_dimensao",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_dimensao_barreira",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_reprovadas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Diretoria",
+   "origem": "paineis_financeiros/src/diretoria.lvdash.json",
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Analista",
+   "origem": "paineis_financeiros/src/analista.lvdash.json",
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · Sustentação",
+   "origem": "sustentacao/src/pos_venda_sustentacao.lvdash.json",
+   "achados": [
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6425 @@
+{
+ "comando": "api_todos",
+ "data": "2026-12-03",
+ "interrompido": "",
+ "paineis": [
+  {
+   "painel": "pos_venda · Qualidade de dados",
+   "id": "01f1e410f7f419f19ad6d416805a9bb2",
+   "origem": "dqx_studio/painel/resources/painel_qualidade.dashboard.yml",
+   "datasets": 8,
+   "widgets": 30,
+   "achados": [
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_barrados",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_quarentena",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_exec",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_regras",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_dimensao",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_dimensao_barreira",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_reprovadas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Diretoria",
+   "id": "01f1e47bee241a5da58e8c357f99d8f5",
+   "origem": "paineis_financeiros/databricks.yml",
+   "datasets": 8,
+   "widgets": 48,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Analista",
+   "id": "01f1e47bee3a1c5ebd180bfff03034a7",
+   "origem": "paineis_financeiros/databricks.yml",
+   "datasets": 8,
+   "widgets": 39,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · Sustentação",
+   "id": "01f1e83bfd171f2ea51870ef4e8c6899",
+   "origem": "sustentacao/resources/sustentacao.yml",
+   "datasets": 10,
+   "widgets": 17,
+   "achados": [
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] AI Functions e Otimizacao Preditiva - Custo e Uso",
+   "id": "01f17682cbb713939ace802864505669",
+   "origem": "workspace",
+   "datasets": 5,
+   "widgets": 7,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_produto",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_produto",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_sku",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_sku",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_sku",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_origem",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_origem",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_origem",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_ai",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_pred_opt",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_pred_opt",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_pred_opt",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_pred_opt",
+     "detalhe": "y=0,1,2,3,4,5,6,7"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Apresentacao Diretoria - Engenharia de Dados",
+   "id": "01f176de801b17e69680a2aa7bba26e8",
+   "origem": "workspace",
+   "datasets": 7,
+   "widgets": 19,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_exec_big_numbers",
+     "detalhe": "confirmar na tela: 2 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_exec_storage_catalogo",
+     "detalhe": "confirmar na tela: 2 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_consultas",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_consultas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_consultas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_usuarios",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_usuarios",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_usuarios",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_jobs",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_jobs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_jobs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_tabelas",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_tabelas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_tabelas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_databases",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_databases",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_databases",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_gb_lidos",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_gb_lidos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_gb_lidos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_datalake",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_datalake",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_datalake",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_notebooks",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_notebooks",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_notebooks",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_sla",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_sla",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_sla",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_semana",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_semana",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_produtos_exec",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_produtos_exec",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_exec_main",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_insercoes",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_insercoes",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_projetos",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_projetos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_projetos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_exec_uso",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_storage_cat",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_storage_cat",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_storage_cat",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_storage_cat",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_storage_cat",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_exec_storage",
+     "detalhe": "y=0,1,2,3,4,5"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Big Numbers - Historico e Crescimento da Plataforma",
+   "id": "01f176de804c15ed97f360923d1a9737",
+   "origem": "workspace",
+   "datasets": 6,
+   "widgets": 21,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_big_numbers_hoje",
+     "detalhe": "confirmar na tela: 2 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_crescimento_tabelas_mes",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_consultas",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_consultas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_consultas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_tb_lidos",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_tb_lidos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_tb_lidos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_linhas",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_linhas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_linhas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_usuarios",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_usuarios",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_usuarios",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_tabelas",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_tabelas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_tabelas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_datalake_tb",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_datalake_tb",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_datalake_tb",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_databases",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_databases",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_databases",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_catalogs",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_catalogs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_catalogs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget n_jobs",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget n_jobs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget n_jobs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_big_numbers",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_consultas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_consultas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_usuarios",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_usuarios",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_jobs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_jobs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_storage",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_storage",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_gb_lidos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_gb_lidos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_crescimento",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_comp_consultas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_comp_consultas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_comp_usuarios",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_comp_usuarios",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_comp_gb",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_comp_gb",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_milestones",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_milestones",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_milestones",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_comparativo",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Budget Tracking - Monitoramento de Orcamento",
+   "id": "01f17682cbb51999a2e8a94dff6f62e1",
+   "origem": "workspace",
+   "datasets": 6,
+   "widgets": 10,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_acumulado",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_acumulado",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_acumulado",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_projecao",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_projecao",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_projecao",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pct",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pct",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_pct",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_burn_rate",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_burn_rate",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_produto",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_produto",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_historico",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_historico",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_budget_overview",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_team",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_team",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_team",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_team",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_team",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_budget_equipes",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset ds_budget_mensal",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Compute Utilization - CPU e Memoria por Cluster",
+   "id": "01f17682cbb5186aa6790b1e2bd21120",
+   "origem": "workspace",
+   "datasets": 8,
+   "widgets": 10,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_clusters",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_clusters",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_clusters",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_owners",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_owners",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_owners",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_clusters_tipo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_clusters_tipo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_cpu_hora",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_cpu_hora",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_network",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_network",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_overview",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_under",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_under",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_under",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_over",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_over",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_over",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_owner",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_owner",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_custo_owner",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_rightsizing",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset ds_top_clusters_cpu",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Custo por Query - Atribuicao Individual",
+   "id": "01f1773fa74a1d73a2b96a54c590aae0",
+   "origem": "workspace",
+   "datasets": 4,
+   "widgets": 5,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_top_queries_caras",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_custo_por_usuario",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_custo_por_client_app",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_tendencia_diaria",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_queries",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_queries",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_queries",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_usuario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_usuario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_client_app",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_client_app",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_custo_por_query",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Dashboard Executivo - Raio-X da Plataforma",
+   "id": "01f1767c798213789179ce5f0341d25a",
+   "origem": "workspace",
+   "datasets": 13,
+   "widgets": 17,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_custo_total",
+     "detalhe": "confirmar na tela: 2 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_custo_sku",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_custo_tendencia",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_custo_por_squad",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_storage_crescimento",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_cobertura_tags",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_top_tabelas_storage",
+     "detalhe": "confirmar na tela: 2 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo_total",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo_total",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo_total",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_taxa_sucesso",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_taxa_sucesso",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_taxa_sucesso",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_sla_queries",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_sla_queries",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_sla_queries",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_cobertura_tags",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_cobertura_tags",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_cobertura_tags",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_tendencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_tendencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_sku",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_sku",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_visao_geral",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_jobs_falha",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_jobs_falha",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_jobs_falha",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_duracao_p95",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_duracao_p95",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_confiabilidade",
+     "detalhe": "y=0,1,2,3,4,5,6"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_storage",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_storage",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_usuarios_ativos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_usuarios_ativos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_tabelas",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_tabelas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_tabelas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_eficiencia",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_squad",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_squad",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_auditoria",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_auditoria",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_auditoria",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_governanca",
+     "detalhe": "y=0,1,2,3,4,5,6"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Databricks Apps - Custo e Uso",
+   "id": "01f176897d901e5282cdaa9ab258e61d",
+   "origem": "workspace",
+   "datasets": 5,
+   "widgets": 8,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_apps",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_apps",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_apps",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_dbu",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_dbu",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_dbu",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_sku",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_sku",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_apps",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_apps",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_apps",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_equipe",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_equipe",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_apps",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] DataOps e Boas Praticas - Maturidade da Plataforma",
+   "id": "01f176de80411c96a3943734fa002ddd",
+   "origem": "workspace",
+   "datasets": 7,
+   "widgets": 16,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_taxa_sucesso",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_taxa_sucesso",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_taxa_sucesso",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_tag_team",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_tag_team",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_tag_team",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_equipes",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_equipes",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_equipes",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines_dlt",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines_dlt",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines_dlt",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_runs_ok",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_runs_ok",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_runs_ok",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_unity",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_unity",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_produtos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_produtos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_dataops",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p50",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p50",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_p50",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95_2",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95_2",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95_2",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p99",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p99",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_p99",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_produtos",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_produtos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_produtos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_sla",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] DBSQL - Custo e Performance",
+   "id": "01f17178988c126d80df58ba7d2c832f",
+   "origem": "workspace",
+   "datasets": 9,
+   "widgets": 38,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 07398605",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 0655a5b3",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 11611f07",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 566012fa",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 12c6b9d3",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset e4d4c1ff",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 57a475b4",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 663d0363",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A07",
+     "nivel": "aviso",
+     "onde": "widget 0a7f14c8",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 15b7acad",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 1cb0835b",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget df39f22f",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 6064a1e4",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 07ff9fe2",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget ebe52478",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 786bde8d",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página 3c10256d",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] DBSQL Warehouse Monitor - SLA e Queries em Tempo Real",
+   "id": "01f1767f5b3c11d2bd5a6bbc5106b149",
+   "origem": "workspace",
+   "datasets": 9,
+   "widgets": 14,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_queries",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_queries",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_queries",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_sla",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_sla",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_sla",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_p95",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_sla_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_sla_diario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_statement_types",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_statement_types",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_queries_hora",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_queries_hora",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_sla_overview",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_latencia_warehouse",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_latencia_warehouse",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_warehouse",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_warehouse",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_custo_warehouse",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_users",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_users",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_users",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_warehouse_custo",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_queries_alerta",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_queries_alerta",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_queries_alerta",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_lentas",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_lentas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_lentas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_alertas_queries",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Delta Sharing - Consumo Externo de Dados",
+   "id": "01f176897d9319988f688dea103cd4ba",
+   "origem": "workspace",
+   "datasets": 5,
+   "widgets": 9,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_recipients",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_recipients",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_recipients",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_shares",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_shares",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_shares",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_eventos",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_eventos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_eventos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_eventos_dia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_eventos_dia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_recipients",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_recipients",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_recipients",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_tabelas",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_tabelas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_tabelas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_delta_sharing",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_billing",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_billing",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_billing",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_sharing_custo",
+     "detalhe": "y=0,1,2,3,4,5,6"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] DLT Pipelines - Custo e Performance",
+   "id": "01f17682cbb6125e91c61cbe4d2416cb",
+   "origem": "workspace",
+   "datasets": 6,
+   "widgets": 10,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_dbu",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_dbu",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_dbu",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_tier",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_tier",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_pipeline",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_pipeline",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_pipeline",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_dlt_custo",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_runs",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_runs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_runs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_dlt_runs",
+     "detalhe": "y=0,1,2,3,4,5,6,7"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] FinOps - Custo Unificado",
+   "id": "01f17178988c107da3e1c370790cc568",
+   "origem": "workspace",
+   "datasets": 4,
+   "widgets": 13,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A07",
+     "nivel": "aviso",
+     "onde": "widget 10ddd9f3",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "página 3c10256d",
+     "detalhe": "KPI abaixo do primeiro gráfico"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 744ac9bb",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget f62e1069",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página 3c10256d",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] FinOps Avancado - Custo Real com List Prices",
+   "id": "01f1767f5b91172d90f0894c2e6c02c9",
+   "origem": "workspace",
+   "datasets": 12,
+   "widgets": 11,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_top_jobs_custo_real",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_top_runs_custo_real",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_spend_trend_7_14d",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_failed_jobs_cost",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_retry_patterns",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_por_produto",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_por_produto",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_crescimento_mom",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_crescimento_mom",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_dbu_tipo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_dbu_tipo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_owner",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_owner",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_custo_owner",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_storage",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_storage",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_custo_storage",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_custo_real",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_spend_trend",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_spend_trend",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_spend_trend",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_retry",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_retry",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_retry",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_failed_cost",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_failed_cost",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_failed_cost",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_jobs_analise",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset ds_top_runs_custo_real",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset ds_dbu_por_produto_mes",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset ds_custo_por_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Genie - Auditoria e Governanca",
+   "id": "01f1773fd59a1ea4a75e4496645c8fdb",
+   "origem": "workspace",
+   "datasets": 4,
+   "widgets": 8,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_genie_quem_perguntou_o_que",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_genie_volume_por_usuario_dia",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_genie_usuarios_mais_ativos",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_genie_metricas_gerais",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget counter_total_perguntas",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget counter_total_perguntas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget counter_total_perguntas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget counter_usuarios_distintos",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget counter_usuarios_distintos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget counter_usuarios_distintos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_media",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_media",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_media",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_total",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_total",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_total",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_volume_usuario_dia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_volume_usuario_dia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios_mais_ativos",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios_mais_ativos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios_mais_ativos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_quem_perguntou_o_que",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_quem_perguntou_o_que",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_quem_perguntou_o_que",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget counter_total_perguntas",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget counter_usuarios_distintos",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_media",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget counter_duracao_total",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_genie_auditoria",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Genie - Custo e Uso",
+   "id": "01f177401e561274af7f63c51c1befe9",
+   "origem": "workspace",
+   "datasets": 5,
+   "widgets": 8,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_volume_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_volume_diario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_volume_diario",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_volume_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_volume_diario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_por_usuario",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_por_usuario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_por_usuario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_eventos_tipo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_eventos_tipo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_idle_ativo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_idle_ativo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_idle_ativo",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_idle_ativo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_idle_ativo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_queries",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_queries",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_queries",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_genie_custo_uso",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Governanca de Tags - Compliance de Recursos",
+   "id": "01f176897d9219cfa6e771526dd8033b",
+   "origem": "workspace",
+   "datasets": 7,
+   "widgets": 10,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_tags_resumo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_compliance",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_compliance",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_sem_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_sem_tag",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_tendencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_resumo",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_resumo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_resumo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_tags_values",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_tags_values",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_tags_values",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_compliance_overview",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_jobs_sem_tag",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_jobs_sem_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_jobs_sem_tag",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_clusters_sem_tag",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_clusters_sem_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_clusters_sem_tag",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_warehouses_sem_tag",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_warehouses_sem_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_warehouses_sem_tag",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_recursos_sem_tag",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Jobs - Operacoes e Custo",
+   "id": "01f1717899d11256aef641cd51570eb0",
+   "origem": "workspace",
+   "datasets": 21,
+   "widgets": 43,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 07398605",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 0655a5b3",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 11611f07",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 12c6b9d3",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset e4d4c1ff",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset bc463c3f",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 8ee7685e",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 6e7c6490",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset a166c847",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 8cd4b39f",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset f5931b7b",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 1e4e16c0",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset da68cf08",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 9bbfcd27",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset fe4804e7",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 9f1b61ef",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 9738c1b0",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 9cc64b3d",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 747b8e0e",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 38f9cb3c",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A07",
+     "nivel": "aviso",
+     "onde": "widget 0a7f14c8",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 15b7acad",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 1cb0835b",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget df39f22f",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 7b287306",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 784c0606",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget d3b8fa59",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 1c4e5c8d",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 55584cb1",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 9a0cd5c5",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget d7b3fce8",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 21e10894",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 6064a1e4",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 07ff9fe2",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget ebe52478",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 786bde8d",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página 3c10256d",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] LakeFlow - Pipelines DLT",
+   "id": "01f171789805126c8539a9e5fa1536c8",
+   "origem": "workspace",
+   "datasets": 35,
+   "widgets": 75,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 290826a0",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 21f5a214",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 95e8c27f",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 43405052",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 7a6f77fd",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 1999ce6e",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset d7ec54ed",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset a5cd5fb8",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 3b209ef5",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset a1798302",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 5b65e781",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 6a28dc41",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset de4a6330",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset bd84e797",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset b1959191",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset d19d0cf8",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 7ca4ee39",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 387f6d69",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 19d27545",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 33954b12",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget d78e8e9d",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget da14f0b4",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget b0965d80",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget fdecdb9f",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget 58c3057b",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 7d55dfac",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget 37451c2a",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget 13421b2c",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "página 400c64ef",
+     "detalhe": "KPI abaixo do primeiro gráfico"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget fdecdb9f",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página 400c64ef",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 1a469d4a",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 1d1c9e47",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 0534734c",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A04",
+     "nivel": "aviso",
+     "onde": "página 46d84a7d",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página 46d84a7d",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget c74f78c4",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 07907825",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A04",
+     "nivel": "aviso",
+     "onde": "página c43a692d",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página c43a692d",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 65417eb7",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget f8cef633",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 32f9c968",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget d4675f9b",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A04",
+     "nivel": "aviso",
+     "onde": "página e8d83167",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página e8d83167",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget decaf073",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget decaf073",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A04",
+     "nivel": "aviso",
+     "onde": "página b8f2a0bb",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página b8f2a0bb",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset 55e67a70",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Linhagem e Catalogo",
+   "id": "01f1717899171105b171a6decafda8d0",
+   "origem": "workspace",
+   "datasets": 10,
+   "widgets": 25,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset cb97a7f0",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 21f428fa",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 203baf12",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget a44f3158",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget a203c3d6",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget b56a269d",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget e967e233",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 3002d509",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página 3c10256d",
+     "detalhe": "y=11,12,13,14,15,16,22,23…"
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Plataforma - Visao da Grandiosidade",
+   "id": "01f17682cbb51314802df1929b1ddb56",
+   "origem": "workspace",
+   "datasets": 9,
+   "widgets": 20,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_storage_total",
+     "detalhe": "confirmar na tela: 2 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_crescimento_tabelas",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_tabelas",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_tabelas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_tabelas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_usuarios",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_usuarios",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_usuarios",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_jobs",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_jobs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_jobs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_notebooks",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_notebooks",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_notebooks",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_pipelines",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_warehouses",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_warehouses",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_warehouses",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_dau",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_dau",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_volume_dia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_volume_dia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_grandiosidade",
+     "detalhe": "y=0,1,2,3,4,5,6,7"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_vol_mensal",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_vol_mensal",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_crescimento_tabelas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_crescimento_tabelas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_dbu_anual",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_dbu_anual",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_volume_mensal",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_storage",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_storage",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_storage",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_storage",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_storage",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_users",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_users",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_users",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_storage_users",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_audit_dia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_audit_dia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_audit",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_audit",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_audit",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_auditoria",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Ranking de Ofensores - Anti-Padroes e Consumo por Usuario",
+   "id": "01f18bb52ccc151b98d00ea04b4310c5",
+   "origem": "workspace",
+   "datasets": 3,
+   "widgets": 4,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_ranking",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_ranking",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_ranking",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_anti_padroes",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_anti_padroes",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_top_tabelas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_top_tabelas",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_ranking_ofensores",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Serverless e Model Serving - Custo e Uso",
+   "id": "01f1767f5bc51d37ac08d7ef43ed5810",
+   "origem": "workspace",
+   "datasets": 11,
+   "widgets": 14,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_dbu",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_dbu",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_dbu",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_jobs_serverless",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_jobs_serverless",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_jobs_serverless",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_notebooks_serverless",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_notebooks_serverless",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_notebooks_serverless",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless_tendencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless_tendencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_performance_mode",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_performance_mode",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless_user",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_serverless_user",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_notebooks",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_notebooks",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_notebooks",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_serverless",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_ms_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_ms_diario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_ms_tipo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_ms_tipo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_ms_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_ms_tag",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_ms_endpoints",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_ms_endpoints",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_ms_endpoints",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_model_serving",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset ds_serverless_por_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Unity AI Gateway - Genie e Modelos Externos",
+   "id": "01f18c5072221585b34ea0cf62ac7460",
+   "origem": "workspace",
+   "datasets": 4,
+   "widgets": 5,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_genie_uso_diario",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_genie_uso_por_usuario",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_gasto_externo_provider",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "E09",
+     "nivel": "aviso",
+     "onde": "dataset ds_gasto_externo_diario",
+     "detalhe": "confirmar na tela: 1 nome(s) de 3 partes"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_uso_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_uso_diario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_uso_usuario",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_uso_usuario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_uso_usuario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_gasto_provider",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_gasto_provider",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_gasto_provider",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_gasto_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_gasto_diario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_ai_gateway",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Warehouse Events - Monitor de Capacidade e Atividade",
+   "id": "01f1770170f71d3c802ed37b11fcff09",
+   "origem": "workspace",
+   "datasets": 12,
+   "widgets": 16,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_ativos",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_ativos",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_ativos",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_upscaled",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_upscaled",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_upscaled",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_eventos_tipo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_eventos_tipo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_timeline",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_timeline",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_timeline",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_warehouse_events",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_spill",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_spill",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_spill",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_shuffle",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_shuffle",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_shuffle",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_performance",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_gasto_produto",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_gasto_produto",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_gasto_workspace",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_gasto_workspace",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_job",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_job",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_custo_job",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_custo",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_tabelas_usuario",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_tabelas_usuario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_tabelas_usuario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios_tabela",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios_tabela",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_usuarios_tabela",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_24h",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_24h",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_24h",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_acesso_tabelas",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Workflows Advisor - Analise Avancada de Jobs",
+   "id": "01f1767d48c115c4b958f8125cf1468f",
+   "origem": "workspace",
+   "datasets": 15,
+   "widgets": 22,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo_total",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo_total",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_custo_total",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_runs",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_runs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_runs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_jobs",
+     "detalhe": "confirmar na tela: counter versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_jobs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget kpi_total_jobs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_diario",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_runs_estado",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_runs_estado",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_sku",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_sku",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_tag",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_tag",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs_custo",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs_custo",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_top_jobs_custo",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_resumo_custo",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_runs_diarios",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_runs_diarios",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_duracao_p95",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_duracao_p95",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_concorrencia",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_concorrencia",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_latest_runs",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_latest_runs",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_latest_runs",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_metricas_runs",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_over_under",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_over_under",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_over_under",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_taxa_falha",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_taxa_falha",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_trigger_falha",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_trigger_falha",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_desperdicado",
+     "detalhe": "confirmar na tela: table versão 3 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget table_custo_desperdicado",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget table_custo_desperdicado",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_rightsizing",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_semanal",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_custo_semanal",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget chart_concorrencia_tend",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E05",
+     "nivel": "aviso",
+     "onde": "widget chart_concorrencia_tend",
+     "detalhe": "confirmar na tela: consulta sem fields"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page_tendencia",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "[Observabilidade] Workspace - Visao Geral",
+   "id": "01f171789a2e1fe0a05d1ed708add869",
+   "origem": "workspace",
+   "datasets": 18,
+   "widgets": 28,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset select_workspace",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset select_tag_key",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset select_rank_key",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_total",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_overview",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_overview_overtime",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_analyze_tags_match",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_analyze_tags",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_analyze_tags_overtime",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_analyze_top_spending",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset usage_analyze_top_spending_overtime",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget totalUsage",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget group_key_usage_time_series",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget group_key_usage_overtime",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget s2Title",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget custom_tag_key_value_pairs_usage_time_series",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget custom_tag_key_value_pairs_usage_overtime",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget s3Title",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget rank_key_usage_time_series",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget rank_key_usage_overtime",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A04",
+     "nivel": "aviso",
+     "onde": "página page1",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget totalUsage",
+     "detalhe": "altura 1"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget s2Title",
+     "detalhe": "altura 1"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget tagMatchPercentage",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget s3Title",
+     "detalhe": "altura 1"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página page1",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "Databricks Model Serving Cost",
+   "id": "01f1770038a613bd82352f4daa6018f5",
+   "origem": "workspace",
+   "datasets": 7,
+   "widgets": 15,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 16afdf32",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 6bc00bf9",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset e0b182aa",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 64882be7",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset b7f9af13",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset fc1ecaa6",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset a589bd23",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget f416fc56",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget fbca806f",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 302218a7",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página 71858402",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "Databricks Workflow Advisor",
+   "id": "01f1770038de11adaca46c37286e0dcd",
+   "origem": "workspace",
+   "datasets": 3,
+   "widgets": 61,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 57b1e8c8",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset 4e2dddd3",
+     "detalhe": ""
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget 4ecc468e",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget 4ecc468e",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget e7408b33",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget a6a8cf67",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget fe7e3fed",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 65958053",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 2b1f809f",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 853c774f",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget ec4b8419",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget e0bba5fc",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 2b023375",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget bcbaa618",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 5d90eaa5",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 4bdea680",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página d63f88fd",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget ebef103b",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A03",
+     "nivel": "aviso",
+     "onde": "widget ebef103b",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 8718854a",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget bcda5345",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget db6abb0f",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget ac6243ba",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 6407ac55",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A05",
+     "nivel": "aviso",
+     "onde": "widget 1ee7908c",
+     "detalhe": "altura 2"
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página b67f33b2",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - Big Numbers da Arquitetura",
+   "id": "01f17700f2ae1a3bba1054854f5f3bc4",
+   "origem": "workspace",
+   "datasets": 4,
+   "widgets": 2,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset story_big_numbers",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset architecture_scorecard",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset data_movement_monthly",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset dataops_practices",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_big_numbers_arquitetura_page",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset story_big_numbers",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset architecture_scorecard",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset data_movement_monthly",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset dataops_practices",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - DataOps Tecnico",
+   "id": "01f1770038a81c4d9228dcdb121cf057",
+   "origem": "workspace",
+   "datasets": 3,
+   "widgets": 1,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_tech_page",
+     "detalhe": "y=0,1,2,3,4"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_tech_allocation",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_tech_dataops",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_tech_opportunities",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - DBSQL Monitoring",
+   "id": "01f17700389313419168a86e8db4b554",
+   "origem": "workspace",
+   "datasets": 2,
+   "widgets": 1,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_dbsql_page",
+     "detalhe": "y=0,1,2,3"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_dbsql_cost",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_dbsql_top_warehouses",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - Diretor de Dados e Engenharia",
+   "id": "01f17700f2ad1282ac8b1315ba1621af",
+   "origem": "workspace",
+   "datasets": 4,
+   "widgets": 2,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset director_briefing",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset dataops_practices",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset executive_summary",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset executive_risks",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_diretor_dados_engenharia_page",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset director_briefing",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset dataops_practices",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset executive_summary",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset executive_risks",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - Executivo Lideranca",
+   "id": "01f17700f2ae16b989d2d915bbbec9ef",
+   "origem": "workspace",
+   "datasets": 4,
+   "widgets": 2,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset executive_summary",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset executive_scorecard",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset executive_risk_register",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_executivo_lideranca_page",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset executive_summary",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset executive_scorecard",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset executive_risk_register",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset executive_trends",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - FinOps Executivo",
+   "id": "01f1770038931340af3af780592ade7d",
+   "origem": "workspace",
+   "datasets": 3,
+   "widgets": 1,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_exec_page",
+     "detalhe": "y=0,1,2,3,4"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_exec_summary",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_exec_trends",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_exec_opportunities",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - Grandiosidade da Plataforma",
+   "id": "01f17700f2681241aace290194ff3af5",
+   "origem": "workspace",
+   "datasets": 7,
+   "widgets": 2,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset platform_scale_snapshot",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset platform_inventory_scorecard",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset platform_data_movement_daily",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset platform_data_movement_monthly",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset platform_data_movement_yearly",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset platform_adoption_daily",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset platform_job_runs_daily",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_platform_grandiosidade_page",
+     "detalhe": "y=0,1,2,3,4,5,6,7…"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset platform_scale_snapshot",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset platform_inventory_scorecard",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset platform_data_movement_daily",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset platform_data_movement_monthly",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset platform_data_movement_yearly",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset platform_adoption_daily",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset platform_job_runs_daily",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - Serverless e Storage",
+   "id": "01f1770038a9108f95c8b3a4575a84f9",
+   "origem": "workspace",
+   "datasets": 2,
+   "widgets": 1,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_serverless_storage_page",
+     "detalhe": "y=0,1,2,3"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_serverless_cost",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_default_storage_space",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "FOCUS - Usage, Budget e Tags",
+   "id": "01f1770038e013ae95dd855c376621d2",
+   "origem": "workspace",
+   "datasets": 3,
+   "widgets": 1,
+   "achados": [
+    {
+     "codigo": "P05",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A09",
+     "nivel": "aviso",
+     "onde": "página focus_usage_tags_page",
+     "detalhe": "y=0,1,2,3"
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_usage_by_tag_status",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_most_expensive_untagged",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A08",
+     "nivel": "aviso",
+     "onde": "dataset focus_budget_proxy",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "DQX Quality Overview",
+   "id": "01f1e3bcef3319839851845db42d970d",
+   "origem": "workspace",
+   "datasets": 2,
+   "widgets": 10,
+   "achados": [
+    {
+     "codigo": "E03",
+     "nivel": "aviso",
+     "onde": "widget recent_runs_table",
+     "detalhe": "confirmar na tela: table versão 1 (esperada 2)"
+    },
+    {
+     "codigo": "A04",
+     "nivel": "aviso",
+     "onde": "página overview",
+     "detalhe": ""
+    },
+    {
+     "codigo": "A01",
+     "nivel": "aviso",
+     "onde": "painel",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  }
+ ]
+}

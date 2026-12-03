@@ -1,7 +1,8 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.4 · 02/12/2026: a linhagem da base e o que já existe a partir dela (§ 14), com a escolha do dono entre
-> avaliar, gerar novo e comparar, ou seguir do zero (D-007). A 2.3, do mesmo dia, trouxe a descoberta guiada pelos
+> Versão 2.5 · 03/12/2026: o E6 exige os painéis validados em três portões (P46): estrutura e boas práticas,
+> publicação, dado e consulta. A 2.4, de 02/12, trouxe a linhagem da base e o que já existe a partir dela (§ 14), com
+> a escolha do dono entre avaliar, gerar novo e comparar, ou seguir do zero (D-007). A 2.3, do mesmo dia, trouxe a descoberta guiada pelos
 > dados (§ 13): ótica financeira; metadados e linhagem das origens; relações testadas por SQL; motor híbrido Genie e
 > LLM, com selos de confiança. A 2.2,
 > do mesmo dia, trouxe o G0 (bases e desenho), o apelido genérico no Git e a análise física das origens (§ 10 a 12). A 2.1, de 28/11, pôs o detector de cenário na etapa 0 (P43); a 2 é de 26/11, e
@@ -108,7 +109,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | **E4B · DQX Studio** | pré-requisitos confirmados (G8); `registro_studio.py executar` SUCCESS com nota; reprovados = quarentena da barreira | P11, P12 |
 | **E4 · Plano de ação e triagem** | cada regra com reprovação tem dono, ação e critério de pronto; `triagem_regras` e as visões de triagem criadas; rito semanal combinado com o dono | 05 · plano de ação, P41 |
 | **E5 · Governança e semântica** | 100% das colunas descritas e com tags; `dado_pessoal` marcado; ontologia sem identificadores e com membro explícito para chave órfã (L87); metric views com início e fechamento no total (L86); **modelo de entidade e relacionamento de cada base** (`modelo_dados.py conferir` sem falha: chave única nos dados, toda FK no modelo, linhagem de entrada); **Wiki em todo ativo**, com chave, relacionamentos e linhagem | P13 a P19, P42 |
-| **E6 · Consumo** | marca da empresa procurada em `docs/marca/` antes de qualquer painel, e cores tiradas de `marca.json` (paleta de séries validada); Genie com perguntas de avaliação e gabarito em SQL, acerto igual ou acima da meta (G7); painel e BI batendo indicador a indicador; dimensões do BI com chave única | P21 a P26, L97, L101 |
+| **E6 · Consumo** | marca da empresa procurada em `docs/marca/` antes de qualquer painel, e cores tiradas de `marca.json` (paleta de séries validada); Genie com perguntas de avaliação e gabarito em SQL, acerto igual ou acima da meta (G7); painéis com 0 erros em `governanca/paineis.py checar`, `api` e `conferir` (cada dataset com dado, a consulta de cada widget compilando); painel e BI batendo indicador a indicador; dimensões do BI com chave única | P21 a P26, P46, L97, L101, L126 |
 | **E7 · Operação** | matriz de resiliência preenchida; tags obrigatórias decididas pelo dono em `tags_obrigatorias.yml` e `tags_obrigatorias.py checar` sem falha; custo com tag de projeto e time; conformidade rodando com histórico; **unicidade das chaves testada todo dia** (job da sonda, tarefa `chaves`), com falha se uma PK do Unity Catalog repetir; CHANGELOG com as conferências; `docs/validar_docs.py` sem falha | P28 a P37, P42, P44, L100 |
 | **E8 · Sustentação** (antes de ligar as agendas, T7.4) | execuções por job, tarefa e pipeline batem com as tabelas de sistema; linha de base com mínimo de execuções ou metas marcadas como provisórias; SLA com hora meta e consumidor; alerta pausado com até 4 disparos por dia; manual com runbook por tarefa | P28, P40 |
 

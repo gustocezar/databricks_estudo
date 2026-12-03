@@ -15,6 +15,78 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 03/12/2026
+
+### Painéis validados em três portões: boas práticas, publicação, dado e consulta (P46, L126)
+- **O que mudou** (pedido do dono: o framework tem que validar que os painéis seguem as boas práticas, têm dado e não
+  têm erro na consulta):
+  - **`governanca/paineis.py`**, um validador para todos os painéis, achados pelos bundles (`resources.dashboards`):
+    - `checar` (sem rede, no CI): 10 erros de estrutura e 14 regras de boa prática. Os erros são versão do widget,
+      campo sem par, dataset inexistente, linhas que se juntam, sobreposição, nome de 3 partes e mais de um comando. As
+      boas práticas são tema e cores de `marca.json`, título, cabeçalho, KPI no topo, eixo único, dataset sem uso,
+      lacuna na grade, camada bruta, Genie ligada e `SELECT *`;
+    - `api` (sem warehouse): publicado, fora da lixeira, com credenciais embutidas, catálogo e schema do bundle em cada
+      dataset e sem deriva em relação ao repositório. Roda o `checar` no JSON implantado; `--todos` olha o workspace
+      inteiro;
+    - `conferir` (warehouse, com o sim do dono): `count(*)` de cada dataset (erro se vazio), `DESCRIBE QUERY` para as
+      colunas que os widgets usam e `EXPLAIN` da consulta de cada widget; `--executar-widgets` confere widget vazio,
+      percentual fora de 0 a 1 e mais de 8 categorias na cor. Para na cota (L125);
+    - `testar`: 51 casos sem rede.
+  - Relatórios em `governanca/paineis/` (`CHECAR.md`, `API.md`, `API_TODOS.md` e os JSON), só com nomes, códigos e
+    contagens; o prefixo "[dev <usuário>]" sai do nome.
+  - Spec 2.5: o critério do E6 e a verificação do T6.3 exigem 0 erros nos três portões; passo a passo, playbook (M8),
+    prática P46, lição L126, AGENTS (onde está a resposta e fonte × gerado) e um passo novo no CI.
+- **Por quê:** cada gerador tinha a sua conferência, com regras diferentes, e nada olhava o painel publicado nem o dado.
+  O painel podia passar na estrutura e abrir com widget em branco ou consulta quebrada.
+- **Onde:** `governanca/paineis.py`, `governanca/paineis/`, `.github/workflows/ci.yml`, `specs/aplicar-base-bruta/`
+  (`SPEC.md`, `PASSO_A_PASSO.md`, `modelos/TAREFAS.md`), `docs/02_PLAYBOOK.md`, `docs/03_LICOES_APRENDIDAS.md`,
+  `docs/04_FRAMEWORK.md`, `AGENTS.md`, `README.md` e `docs/README.md`. Nada mudou no workspace.
+- **Conferência:**
+  - `python3 governanca/paineis.py testar`: 51 de 51;
+  - `checar` nos 4 painéis do repositório: 0 erros, 0 avisos e 10 dicas. Uma cópia estragada da diretoria deu 8 erros
+    (versão, linha que se junta, sobreposição e 5 campos sem par);
+  - `api` (Lakeview, sem warehouse): os 4 publicados, com credenciais embutidas, catálogo e schema do bundle e iguais ao
+    repositório;
+  - `api --todos`: 44 painéis, 0 erros e 859 avisos. A primeira rodada deu 1.058 erros em 40 painéis de fora e foi
+    calibrada (L126): `system.*` deixou de contar como nome a corrigir; dataset com nomes completos não precisa de
+    catálogo; versão, campo sem par e nome de 3 partes nos painéis de fora viraram "confirmar na tela"; a deriva
+    compara o SQL inteiro. Em 22 dos 28 painéis `[Observabilidade]`, 214 widgets têm a consulta sem `fields`;
+  - varredura dos relatórios: nenhum e-mail, caminho de usuário ou token;
+  - **não verificado:** `conferir` no warehouse (cota esgotada desde 02/12, L125; e gasta cota, pede o sim do dono).
+- **Pendente com o dono:** rodar o `conferir` quando a cota voltar. Os 214 widgets sem `fields` dos painéis de
+  observabilidade são do bundle que só se lê.
+- **Docs atualizadas:** framework (P46, P22) · lições (L126) · playbook (M8) · spec 2.5 (E6, T6.3, passo a passo) ·
+  AGENTS · README · Situação · inventário
+
+### A noite e a manhã sem execução: loop no despertar de manutenção e cota que não voltou (L124, L125)
+- **O que mudou:** só documentação e uma mensagem de erro; nada no workspace.
+  - **L124:** o loop começou às 05:52 (02/12) e às 05:43 (03/12) e parou no preflight. Nas duas noites, o Mac entrou
+    em "Clamshell Sleep" na bateria (23:28 e 23:24). A tarefa dispara no despertar de manutenção que o macOS faz
+    sozinho, por volta das 05:45, que cai na faixa proibida. Em 03/12, o clone também tinha mudanças sem commit.
+  - **L125:** a cota esgotada às 21:05 de 02/12 não voltou à meia-noite UTC. Em 03/12, nenhuma agenda do workspace
+    criou execução (carga, sonda e jobs de observabilidade), sem falha registrada, e os alertas não avaliam desde a
+    tarde de 02/12. A documentação do Free Edition não diz a hora da renovação.
+  - **Correções:** a L01, o runbook 5.2, a trilha (fase 0), o playbook e o plano do loop deixam de prometer a
+    meia-noite UTC. A mensagem do `regras/uc.py` (e da cópia no portão da carga, regenerada) diz para conferir com
+    `SELECT 1`.
+- **Por quê:** o dono pediu para investigar por que o loop começa às 05:4x. A investigação achou também a carga de
+  03/12 sem execução, e a regra da L01 não se confirmou.
+- **Onde:** `docs/03_LICOES_APRENDIDAS.md`, `docs/07_SUSTENTACAO.md`, `docs/01_TRILHA_DE_APRENDIZAGEM.md`,
+  `docs/02_PLAYBOOK.md`, `noturno/README.md`, `regras/uc.py` e `carga_diaria/src/portao_regras/uc.py`.
+- **Conferência:**
+  - `pmset -g log`: "Clamshell Sleep" na bateria às 23:28 (01/12) e às 23:24 (02/12); `DarkWake ... rtc/Maintenance`
+    às 05:52:23 e às 05:43:27, colados no início de cada rodada da tarefa (`list_task_runs`, 05:52:24 e 05:43:29);
+  - `databricks jobs list-runs`: a última execução da carga é de 02/12, 05:00, e a da sonda, de 02/12, 06:45; as duas
+    agendas estão UNPAUSED. Os jobs de observabilidade também param em 02/12, e os alertas, na tarde de 02/12;
+  - `sql_util.executar("SELECT 1")` às 07:43 de 03/12: `CotaEsgotada` em 1 s; o warehouse continua STOPPED;
+  - página de limites do Free Edition (atualizada em 16/11/2026): resto do dia e, em casos extremos, resto do mês;
+    nenhuma hora de renovação;
+  - `docs/validar_docs.py` sem falha.
+- **Pendente com o dono:** como o loop deve rodar (tomada e tampa aberta, outra janela ou nuvem) e o backfill de
+  03/12 quando a cota voltar (G6).
+- **Docs atualizadas:** lições (L01, L124, L125) · sustentação (runbook 5.2) · trilha (fase 0) · playbook ·
+  `noturno/README.md` · inventário
+
 ## 02/12/2026
 
 ### Linhagem da base e o que já existe a partir dela: assessment, gerar novo e comparar, ou do zero (P45, L123)

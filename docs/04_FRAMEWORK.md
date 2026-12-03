@@ -1,9 +1,9 @@
 # Framework · práticas aplicadas no pos_venda, de onde vieram e por quê
 
-> Documento incremental. Última atualização: **02/12/2026**. Cada prática tem um código (`P##`) que não muda.
+> Documento incremental. Última atualização: **03/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **45 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **46 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -33,6 +33,7 @@ Os outros documentos complementam este:
          Reaplicação em outra base (P38–P39): DQX em duas trilhas e guia para agente
        Sustentação em produção (P40): tempo de execução, linha de base, desvio, SLA e volume
     Cenário por nível de acesso (P43): só código, plataforma ou apps, escolhido por um detector
+      Painéis em três portões (P46): estrutura e boas práticas, publicação, dado e consulta
 ```
 
 ---
@@ -84,6 +85,7 @@ Os outros documentos complementam este:
 | Ativos que precisam ser achados e entendidos no Discover (domínio, Pages, Wikis) | P14, P13, P42 |
 | Base nova, ou alguém precisa do modelo de dados, das chaves e da linhagem de uma tabela | P42, P05 |
 | Públicos diferentes (diretoria e analista) lendo os mesmos números | P22, P23 |
+| Painel AI/BI novo ou mudado, view que um painel lê mudou, ou painéis que outro time já publicou | P46, P22 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -448,7 +450,8 @@ Os outros documentos complementam este:
   carteira, recuperação, safras e qualidade dos dados, e um link para a Genie de cada público.
 - **Por quê:** uma página por fato atende cada público sem multiplicar painéis nem trocar de link.
 - **Reaplique quando:** há mais de um fato e mais de um público.
-- **Prova:** 14/14 datasets respondem; os dois painéis estão publicados.
+- **Prova:** 14/14 datasets respondem; os dois painéis estão publicados. Em 03/12, o validador do P46 deu 0 erros
+  nos 4 painéis do projeto, na estrutura e na publicação.
 
 ### P23 · Segunda ferramenta de BI lendo extratos das metric views
 - **Origem:**
@@ -546,7 +549,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 123 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 126 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 
@@ -1096,6 +1099,54 @@ Os outros documentos complementam este:
   - `avaliar`: 88 de 92 checagens. A falta real é a FK da ponte `bridge_apolice_cobertura`; o histórico de 3
     dimensões é hipótese;
   - `comparar` com a gold da primeira versão: 14 pares. A paridade dos números espera a cota.
+
+## Validação dos painéis
+
+### P46 · Painel só está pronto depois de três portões: estrutura e boas práticas, publicação, dado e consulta
+- **Origem:**
+  - o pedido do dono (03/12): o framework tem que validar que os painéis seguem as boas práticas, têm dado e não têm
+    erro na consulta;
+  - a skill `databricks-aibi-dashboards` (versão de cada widget, contrato campo × encoding, nomes simples nas
+    consultas, grade de 12 colunas, lista de qualidade) e a skill `dataviz` (um eixo só, estado com rótulo);
+  - a [API de painéis Lakeview](https://docs.databricks.com/api/workspace/lakeview) e as lições L39, L40, L97 e L126.
+- **Como aplicamos:** `governanca/paineis.py`, um validador para todos os painéis, achados pelos bundles
+  (`resources.dashboards`, com catálogo, schema, warehouse e credenciais):
+  - **`checar`**, sem rede, no CI:
+    - 10 erros de estrutura (E01 a E10): versão do widget, campo sem par, dataset inexistente, linhas de `queryLines`
+      que se juntam, sobreposição, nome de 3 partes, mais de um comando;
+    - 12 avisos e 2 dicas de boa prática: tema e cores de `marca.json`, título, cabeçalho, KPI no topo, eixo único,
+      dataset sem uso, lacuna na grade, camada bruta, Genie ligada, `SELECT *`.
+  - **`api`**, sem warehouse: o painel do bundle existe, não está na lixeira, está publicado com credenciais
+    embutidas; cada dataset tem o catálogo e o schema do bundle; o workspace é igual ao repositório (deriva). Roda o
+    `checar` no JSON implantado. `--todos` olha todos os painéis do workspace.
+  - **`conferir`**, no warehouse e com o sim do dono:
+    - cada dataset roda e tem dado (`count(*)`);
+    - devolve as colunas que os widgets usam (`DESCRIBE QUERY`);
+    - a consulta de cada widget compila (`EXPLAIN`, sem executar).
+
+    `--executar-widgets` acrescenta widget vazio, percentual fora de 0 a 1 e mais de 8 categorias na cor. Para na
+    cota (L125).
+  - Erro quebra; aviso é boa prática; dica é sugestão. No painel de fora do repositório, o que só a tela confirma
+    (versão, campo sem par, nome de 3 partes) vira aviso "confirmar na tela" (L126).
+- **Por quê:**
+  - Cada gerador tinha a sua conferência (L39), com regras diferentes, e nada olhava o painel publicado nem o dado. Um
+    painel pode passar na estrutura e abrir com widget em branco, com consulta quebrada depois de mudar uma view, ou
+    com uma versão velha no workspace.
+  - Os três portões vão do mais barato ao que gasta cota: o CI barra o JSON quebrado antes do deploy, a API mostra o
+    que está publicado sem warehouse, e o warehouse fica para o que só ele prova.
+- **Reaplique quando:** o case tem painel AI/BI (T6.3 do
+  [passo a passo do spec](../specs/aplicar-base-bruta/PASSO_A_PASSO.md)); depois de mudar uma view ou metric view que
+  um painel lê; depois de cada deploy; para avaliar painéis que outro time já publicou (`api --todos`).
+- **Prova (03/12/2026, [`governanca/paineis/`](../governanca/paineis/API.md)):**
+  - `paineis.py testar`: 51 de 51 sem rede. Cada regra pega um painel ruim, o painel bom não tem achado, e o
+    `conferir` roda com warehouse simulado (coluna inexistente, dataset vazio, widget que não compila, cota);
+  - `checar` nos 4 painéis do repositório: 0 erros, 0 avisos e 10 dicas (`SELECT *` em 8 datasets do painel de
+    qualidade; sem Genie na qualidade e na sustentação). Uma cópia estragada da diretoria deu 8 erros;
+  - `api`: os 4 publicados, com credenciais embutidas, catálogo e schema do bundle e iguais ao repositório;
+  - `api --todos`: 44 painéis, 0 erros. Em 22 dos 28 painéis `[Observabilidade]`, 214 widgets têm a consulta sem
+    `fields`, o que o contrato da skill não aceita. É achado para o dono do bundle, que só se lê;
+  - **Não verificado:** o `conferir` (dado e consulta) espera a cota (L125). O que o `DESCRIBE QUERY` e o `EXPLAIN`
+    devolvem no warehouse só foi simulado.
 
 ---
 

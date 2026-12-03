@@ -132,9 +132,17 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
 - **Onde ver:** `databricks warehouses get 5f010b8396e591fb`; o consumo do dia em `finops.uso_consultas_diario`.
 - **Diagnóstico:** o que gastou a cota. Os suspeitos são o alerta horário do bundle de observabilidade (L79), as
   avaliações da Genie e as cargas grandes.
-- **Ação:** esperar a renovação à meia-noite UTC (21:00 em Brasília). Não forçar e não rodar cargas no dia de uma
-  demonstração. Aconteceu em 24/11, depois do `testar` da sustentação.
-- **Como confirmar:** `SELECT 1` responde pela Statement Execution API.
+- **Efeito nas agendas (L125):** a agenda não cria execução, nem com falha, e os alertas não avaliam. Por isso o
+  alerta de sustentação não avisa, e `sla_diario` mostra "sem execução da agenda" quando a cota voltar.
+- **Ação:**
+  - Esperar a renovação. A documentação não diz a hora: fala do resto do dia e, em casos extremos, do resto do mês.
+    Em 02 e 03/12, a cota não voltou à meia-noite UTC (L125).
+  - Não forçar, e não rodar cargas no dia de uma demonstração. Aconteceu em 24/11, depois do `testar` da sustentação,
+    e de novo em 02/12, às 21:05.
+  - Quando a cota voltar, conferir o `databricks jobs list-runs` da carga e da sonda. Dia sem execução se refaz por
+    backfill (L103), com o sim do dono.
+- **Como confirmar:** `SELECT 1` pela Statement Execution API (`governanca/sql_util.py`). Enquanto a cota está
+  esgotada, ele falha em 1 s e não gasta nada.
 
 ### 5.3 Carga não rodou (frescor)
 - **Sintoma:** USO01 cai, `sla_diario` mostra "sem execução da agenda" ou "falhou", e os painéis mostram a foto do dia

@@ -1,0 +1,101 @@
+{
+ "comando": "api",
+ "data": "2026-12-03",
+ "interrompido": "",
+ "paineis": [
+  {
+   "painel": "pos_venda · Qualidade de dados",
+   "id": "01f1e410f7f419f19ad6d416805a9bb2",
+   "origem": "dqx_studio/painel/resources/painel_qualidade.dashboard.yml",
+   "datasets": 8,
+   "widgets": 30,
+   "achados": [
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_diario",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_barrados",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_quarentena",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_exec",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_regras",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_dimensao",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_dimensao_barreira",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
+     "onde": "dataset ds_studio_reprovadas",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Diretoria",
+   "id": "01f1e47bee241a5da58e8c357f99d8f5",
+   "origem": "paineis_financeiros/databricks.yml",
+   "datasets": 8,
+   "widgets": 48,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Analista",
+   "id": "01f1e47bee3a1c5ebd180bfff03034a7",
+   "origem": "paineis_financeiros/databricks.yml",
+   "datasets": 8,
+   "widgets": 39,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · Sustentação",
+   "id": "01f1e83bfd171f2ea51870ef4e8c6899",
+   "origem": "sustentacao/resources/sustentacao.yml",
+   "datasets": 10,
+   "widgets": 17,
+   "achados": [
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  }
+ ]
+}

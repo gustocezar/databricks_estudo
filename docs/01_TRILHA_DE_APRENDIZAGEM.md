@@ -59,7 +59,7 @@ Declarative Automation Bundles (`databricks bundle deploy`) e scripts Python loc
 **Como conferir:** `databricks current-user me --profile dbx-workshop` e `databricks warehouses list --profile dbx-workshop`.
 
 **O que aprendemos:**
-- **Cota diária de computação:** quando acaba, o warehouse recusa consultas ("free daily limit") até a meia-noite UTC.
+- **Cota diária de computação:** quando acaba, o warehouse recusa consultas ("free daily limit") até a cota voltar, sem hora documentada (L125).
   Os scripts detectam isso (`sql_util.CotaEsgotada`) e param com mensagem clara.
 - Limites que moldaram o desenho: 1 warehouse 2X-Small, até 5 tarefas de job simultâneas, 1 pipeline ativo por tipo,
   até 3 apps, 1 projeto Lakebase, sem GPU e sem modelos Claude no Model Serving.

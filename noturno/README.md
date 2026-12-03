@@ -17,7 +17,7 @@ cota**. O roteiro que o agente segue está em [PROMPT.md](PROMPT.md); os comando
 | Rodada fora da janela | começada à mão (Run now) ou atrasada porque o app estava fechado: no máximo 2 horas |
 | Onde | o clone em `~/Projects/databricks_estudo`, na branch `main` |
 | Quem dispara | uma tarefa agendada do app Claude, que precisa estar aberto e com o Mac acordado (tampa aberta) |
-| Cota | para se o dia (UTC) já usou 70 DBU em `system.billing.usage` ou se o warehouse acusar cota esgotada (L01). A cota zera às 21:00 de Brasília e a carga das 05:00 usa a do mesmo dia |
+| Cota | para se o dia (UTC) já usou 70 DBU em `system.billing.usage` ou se o warehouse acusar cota esgotada (L01). O teto conta o consumo por dia UTC. Depois de esgotada, a cota não tem hora documentada para voltar (L125) |
 
 ## O que o loop faz sozinho e o que nunca faz
 
@@ -125,8 +125,11 @@ fixada do DQX exige o teste da trilha A e a paridade antes.
     o relatório diz quais faltaram.
   - **Tampa fechada faz o Mac dormir.** O "manter acordado" do app só impede a suspensão por inatividade. Em 01/12, o
     Mac dormiu às 00:02 com a tampa fechada e na bateria. A tarefa disparou atrasada, às 06:49, dentro do horário
-    proibido, e o preflight parou sem fazer nada (L117). Deixe o Mac na tomada e com a tampa aberta, ou fechado com
-    monitor externo e carregador. Se a noite se perder, a rodada à mão depois das 07:00 usa a cota do dia UTC, que
+    proibido, e o preflight parou sem fazer nada (L117). Em 02 e 03/12, a tarefa disparou às 05:52 e às 05:43, no
+    despertar de manutenção que o macOS faz sozinho com a tampa fechada, e o Mac voltou a dormir em cerca de 45 s
+    (L124). Esse despertar cai sempre na faixa proibida. Deixe o Mac na tomada e com a tampa aberta, ou fechado com
+    monitor externo e carregador. E feche o trabalho do dia com commit antes das 00:30: clone com mudanças sem
+    commit também para o preflight. Se a noite se perder, a rodada à mão depois das 07:00 usa a cota do dia UTC, que
     não é a da noite seguinte.
 
 ## Comandos

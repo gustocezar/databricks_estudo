@@ -51,7 +51,7 @@ def executar(sql: str, espera: str = "20s") -> list[list]:
     if r.status.state != StatementState.SUCCEEDED:
         msg = r.status.error.message if r.status.error else r.status.state
         if "free daily limit" in str(msg):
-            raise RuntimeError("warehouse sem cota (Free Edition): tente depois da meia-noite UTC")
+            raise RuntimeError("warehouse sem cota (Free Edition): a cota volta sem hora documentada; confira com SELECT 1 (L125)")
         raise RuntimeError(f"falhou: {msg}")
     return (r.result.data_array if r.result else None) or []
 
