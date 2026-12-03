@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (34)
+## Em aberto (35)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -25,11 +25,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C22 | C | 1 | aguardando_dono | Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
+| C25 | C | 1 | aguardando_dono | Perfil dbx-workshop do Mac sem login: refresh token do OAuth inválido em 03/12 | sessão de 03/12 (C23): o noturno.py nuvem no Mac |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C19 | C | 2 | aguardando_dono | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
 | C21 | C | 2 | aguardando_dono | Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
-| C23 | C | 2 | aguardando_dono | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
+| C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |

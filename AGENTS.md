@@ -184,8 +184,10 @@ Uma mudança só está pronta quando a conferência está registrada no CHANGELO
 - **Peça ao dono antes de qualquer ação que gaste cota ou mude o workspace:** rodar o job, recriar objetos, ligar
   agendas, instalar app ou fazer deploy. Isso vale também para commit e push.
 - **Exceção, autorizada pelo dono em 29/11/2026: o loop noturno.** Pode trabalhar sem perguntar o agente agendado que
-  segue o [roteiro](noturno/PROMPT.md), no clone `~/Projects/databricks_estudo`, das 00:30 às 04:15, ou por até 2
-  horas numa rodada começada à mão. Ele pode:
+  segue o [roteiro](noturno/PROMPT.md), das 00:30 às 04:15 (hora de Brasília), ou por até 2 horas numa rodada começada
+  à mão. Desde 03/12 (C23), ele roda na tarefa agendada da nuvem, no clone que ela recebe do GitHub; a tarefa do Mac,
+  no clone `~/Projects/databricks_estudo`, fica de reserva até a da nuvem passar no teste
+  ([TAREFA_AGENDADA](noturno/TAREFA_AGENDADA.md)). Ele pode:
   - fazer commit direto no `main` e push;
   - rodar os geradores idempotentes do projeto;
   - fazer `bundle deploy -t dev`;

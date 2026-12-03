@@ -2,6 +2,7 @@
 
 O agente noturno (noturno/PROMPT.md) chama estes comandos; o plano está em noturno/README.md.
 
+    python3 noturno/noturno.py nuvem                  # prepara a máquina da tarefa na nuvem e diz o que falta (JSON)
     python3 noturno/noturno.py preflight              # pode começar? até quando? (JSON)
     python3 noturno/noturno.py fontes baseline        # grava o estado atual de todas as fontes (primeira vez)
     python3 noturno/noturno.py fontes verificar       # o que mudou desde a última aceitação (fontes/mudancas.json)
@@ -20,9 +21,12 @@ import html
 import json
 import os
 import pathlib
+import platform
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 
@@ -32,7 +36,8 @@ sys.path.insert(0, str(RAIZ / "governanca"))
 from sql_util import CotaEsgotada, executar  # noqa: E402
 
 # ---------------------------------------------------------------- regras do loop (só o dono muda)
-JANELA = ("00:30", "04:15")          # hora local de Brasília; a carga diária começa às 05:00
+FUSO = "America/Sao_Paulo"           # a janela é na hora de Brasília em qualquer máquina; na nuvem o relógio é UTC (L129)
+JANELA = ("00:30", "04:15")          # hora de Brasília; a carga diária começa às 05:00
 PROIBIDO = ("04:15", "07:00")        # carga 05:00, DQX Studio 06:30, sonda 06:45: o loop não começa nem segue aqui
 DURACAO_MANUAL_MIN = 120             # rodada pedida fora da janela (Run now): no máximo 2 horas
 TETO_DBU_DIA = 70                    # uso do dia (UTC) em system.billing.usage; a tabela atrasa algumas horas
@@ -42,7 +47,8 @@ REPO_GH = "gustocezar/databricks_estudo"
 MARKETPLACE = "anthropics/claude-plugins-official"   # de onde o app instala o plugin Databricks
 JOB_CARGA = "pos_venda_carga_diaria"
 PERFIL = "dbx-workshop"
-UA = "Mozilla/5.0 (compatible; pos-venda-noturno/1.0)"
+CLI_NUVEM = "1.28.0"                 # a CLI que o preparo da nuvem instala: a mesma do Mac (atualize as duas juntas)
+UA ="Mozilla/5.0 (compatible; pos-venda-noturno/1.0)"
 
 ITENS = AQUI / "itens.json"
 BACKLOG_MD = AQUI / "BACKLOG.md"
@@ -74,8 +80,17 @@ SITUACOES_VIGIADAS = ("aplicado", "proposto")
 RECOMENDACOES_VIGIADAS = ("Candidato",)
 
 
+def fuso():
+    try:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo(FUSO)
+    except Exception:   # máquina sem a base de fusos: Brasília não tem horário de verão desde 2019
+        return dt.timezone(dt.timedelta(hours=-3), "-03")
+
+
 def agora():
-    return dt.datetime.now().astimezone()
+    """Hora de Brasília, e não a do relógio da máquina: a tarefa da nuvem roda em UTC (L129)."""
+    return dt.datetime.now(fuso())
 
 
 def hm(texto):
@@ -225,6 +240,212 @@ def preflight():
              "motivos": motivos, "avisos": avisos, **info}
     print(json.dumps(saida, ensure_ascii=False, indent=1))
     return 0 if saida["ok"] else 1
+
+
+# ---------------------------------------------------------------- nuvem (C23, decisão de 03/12/2026)
+# A tarefa da nuvem recebe um clone novo do GitHub numa máquina Linux vazia, com o relógio em UTC. Este preparo deixa a
+# máquina como o Mac: a CLI na mesma versão, o perfil dbx-workshop a partir dos segredos do ambiente e as bibliotecas das
+# verificações. Depois diz o que falta, sem imprimir segredo nem o usuário do workspace. É idempotente: no Mac, não troca
+# nada do que já existe.
+SEGREDOS = ("DATABRICKS_HOST", "DATABRICKS_TOKEN")
+MODULOS = {"yaml": "pyyaml", "jsonschema": "jsonschema==4.26.0"}   # os mesmos que o CI instala
+
+
+def plataforma():
+    arq = {"x86_64": "amd64", "amd64": "amd64", "arm64": "arm64", "aarch64": "arm64"}.get(platform.machine().lower())
+    return platform.system().lower(), arq
+
+
+def conferir_sha(conteudo, nome, somas):
+    """O SHA-256 do arquivo baixado confere com a linha dele no SHA256SUMS da release."""
+    esperado = next((ln.split()[0] for ln in somas.splitlines() if ln.split()[-1:] == [nome]), None)
+    return bool(esperado) and hashlib.sha256(conteudo).hexdigest() == esperado
+
+
+def baixar_bytes(url):
+    with tempfile.TemporaryDirectory() as tmp:
+        alvo = pathlib.Path(tmp) / "arquivo"
+        r = subprocess.run(["curl", "-fsSL", "--max-time", "180", "-A", UA, "-o", str(alvo), url],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"{url.rsplit('/', 1)[-1]}: {(r.stderr or '').strip()[:120]}")
+        return alvo.read_bytes()
+
+
+def do_home(p):
+    try:
+        return "~/" + str(pathlib.Path(p).relative_to(pathlib.Path.home()))
+    except ValueError:
+        return str(p)
+
+
+def instalar_cli(pasta):
+    sistema, arq = plataforma()
+    if sistema not in ("linux", "darwin") or not arq:
+        return False, f"não há binário da CLI para {sistema}/{platform.machine()}"
+    base = f"https://github.com/databricks/cli/releases/download/v{CLI_NUVEM}/"
+    nome = f"databricks_cli_{CLI_NUVEM}_{sistema}_{arq}.zip"
+    try:
+        somas = baixar_bytes(base + f"databricks_cli_{CLI_NUVEM}_SHA256SUMS").decode("utf-8")
+        pacote = baixar_bytes(base + nome)
+    except RuntimeError as e:
+        return False, f"não consegui baixar a CLI da release no GitHub ({e})"
+    if not conferir_sha(pacote, nome, somas):
+        return False, f"o SHA-256 de {nome} não confere com o SHA256SUMS da release: não instalei"
+    import io
+    import zipfile
+    with zipfile.ZipFile(io.BytesIO(pacote)) as z:
+        binario = z.read("databricks")
+    pasta.mkdir(parents=True, exist_ok=True)
+    alvo = pasta / "databricks"
+    alvo.write_bytes(binario)
+    alvo.chmod(0o755)
+    return True, f"CLI v{CLI_NUVEM} instalada em {do_home(alvo)}, com o SHA-256 conferido"
+
+
+def ajustar_path(pasta):
+    """Põe a pasta no PATH deste processo e dos próximos shells (cada comando do agente abre um shell novo)."""
+    os.environ["PATH"] = f"{pasta}{os.pathsep}{os.environ.get('PATH', '')}"
+    linha = 'export PATH="$HOME/.local/bin:$PATH"   # CLI do preparo da nuvem (noturno.py nuvem)'
+    for nome in (".bashrc", ".profile", ".zshrc"):
+        p = pathlib.Path.home() / nome
+        texto = p.read_text(encoding="utf-8") if p.exists() else ""
+        if linha not in texto:
+            p.write_text(texto + ("" if not texto or texto.endswith("\n") else "\n") + linha + "\n", encoding="utf-8")
+
+
+def tem_perfil(cfg):
+    return cfg.exists() and re.search(rf"^\[{re.escape(PERFIL)}\]\s*$", cfg.read_text(encoding="utf-8"), re.M) is not None
+
+
+def gravar_perfil(cfg, host, token):
+    """Cria o perfil a partir dos segredos do ambiente, num arquivo que só o usuário lê. Não mexe em perfil que já
+    existe e nunca imprime o token."""
+    if tem_perfil(cfg):
+        return False
+    fd = os.open(cfg, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, "a", encoding="utf-8") as f:
+        f.write(f"\n[{PERFIL}]\nhost  = {host.strip().rstrip('/')}\ntoken = {token.strip()}\n")
+    os.chmod(cfg, 0o600)
+    return True
+
+
+def instalar_modulos(pacotes):
+    no_venv = sys.prefix != sys.base_prefix
+    tentativas = [[]] if no_venv else [["--user"], ["--user", "--break-system-packages"]]
+    for extra in tentativas:
+        cod, _, err = rodar([sys.executable, "-m", "pip", "install", "--quiet", *extra, *pacotes])
+        if cod == 0:
+            return True, "instalados: " + ", ".join(pacotes)
+    return False, f"o pip não instalou {', '.join(pacotes)} ({err[-160:]})"
+
+
+def nuvem():
+    import importlib.util
+    passos, falta = [], []
+
+    def anota(nome, ok, detalhe, faltando=None):
+        passos.append({"passo": nome, "ok": ok, "detalhe": detalhe})
+        if not ok and faltando:
+            falta.append(faltando)
+
+    t = agora()
+    anota("fuso", True, f"agora em Brasília: {t.isoformat(timespec='minutes')} (relógio da máquina: "
+                        f"{dt.datetime.now().astimezone().isoformat(timespec='minutes')})")
+    # 1. a CLI: instala só se não houver nenhuma; não troca a que já existe
+    if shutil.which("databricks"):
+        _, versao, _ = rodar(["databricks", "--version"])
+        anota("cli", True, versao + ("" if CLI_NUVEM in versao else f"; o preparo usaria a v{CLI_NUVEM}, mantive a atual"))
+    else:
+        pasta = pathlib.Path.home() / ".local" / "bin"
+        ok, detalhe = instalar_cli(pasta)
+        if ok and str(pasta) not in os.environ.get("PATH", "").split(os.pathsep):
+            ajustar_path(pasta)
+            detalhe += "; PATH ajustado no ~/.bashrc, no ~/.profile e no ~/.zshrc"
+        anota("cli", ok, detalhe, "a Databricks CLI")
+    # 2. o perfil dbx-workshop a partir dos segredos do ambiente
+    cfg = pathlib.Path(os.environ.get("DATABRICKS_CONFIG_FILE") or pathlib.Path.home() / ".databrickscfg")
+    host, token = (os.environ.get(s, "").strip() for s in SEGREDOS)
+    if tem_perfil(cfg):
+        anota("perfil", True, f"o perfil {PERFIL} já existe")
+    elif host.startswith("https://") and token:
+        gravar_perfil(cfg, host, token)
+        anota("perfil", True, f"perfil {PERFIL} criado a partir de DATABRICKS_HOST e DATABRICKS_TOKEN (arquivo 600)")
+    else:
+        anota("perfil", False, f"sem o perfil {PERFIL} e sem os segredos {' e '.join(SEGREDOS)} (host com https://)",
+              f"os segredos {' e '.join(SEGREDOS)} no ambiente da nuvem")
+    # 3. o workspace responde pelo perfil (não imprime o usuário: é dado pessoal)
+    if shutil.which("databricks") and tem_perfil(cfg):
+        cod, _, err = rodar(["databricks", "current-user", "me", "--profile", PERFIL, "-o", "json"])
+        anota("workspace", cod == 0, "o workspace respondeu pelo perfil" if cod == 0 else
+              f"o workspace não respondeu: {err[:160]}", "o workspace responder pelo perfil (rede até o host ou credencial)")
+    # 4. o gh lê o CI do main (preflight e espera do CI depois de cada push)
+    if shutil.which("gh"):
+        cod, _, err = rodar(["gh", "run", "list", "--repo", REPO_GH, "--branch", "main", "--limit", "1",
+                             "--json", "conclusion"])
+        anota("gh", cod == 0, "o gh leu o CI do main" if cod == 0 else f"o gh não leu o CI: {err[:160]}",
+              "o gh autenticado (GH_TOKEN só de leitura no ambiente da nuvem)")
+    else:
+        anota("gh", False, "o gh não está instalado", "o gh no ambiente da nuvem")
+    # 5. o remoto aceita push no main? O --dry-run não envia nada; a regra de branch só aparece no push de verdade
+    _, ramo, _ = rodar(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    cod, _, err = rodar(["git", "push", "--dry-run", "--porcelain", "origin", "HEAD:refs/heads/main"])
+    anota("push", cod == 0, f"branch {ramo}; o remoto aceitou o push de ensaio no main" if cod == 0 else
+          f"branch {ramo}; o remoto recusou o push de ensaio no main: {err[:160]}", "permissão de push no main")
+    # 6. as bibliotecas das verificações
+    faltam = [pac for mod, pac in MODULOS.items() if importlib.util.find_spec(mod) is None]
+    if faltam:
+        ok, detalhe = instalar_modulos(faltam)
+        anota("python", ok, detalhe, "as bibliotecas " + ", ".join(faltam))
+    else:
+        anota("python", True, "pyyaml e jsonschema presentes")
+    # 7. as fontes que o vigia lê
+    try:
+        baixar("https://pypi.org/pypi/databricks-sdk/json")
+        anota("rede", True, "o PyPI respondeu")
+    except urllib.error.HTTPError as e:
+        anota("rede", False, f"o PyPI não respondeu ({e})", "acesso de rede ao PyPI")
+    # sem gh, sem push ou sem as bibliotecas do checar, nenhum item chega ao main conferido: a noite só faz o relatório.
+    # Sem CLI, perfil ou workspace, o preflight trata a carga e o consumo como desconhecidos (só sem warehouse)
+    bloqueia = [p["passo"] for p in passos if not p["ok"] and p["passo"] in ("gh", "push", "python")]
+    saida = {"ok": not falta, "bloqueia_noite": bloqueia, "agora": t.isoformat(timespec="minutes"), "passos": passos,
+             "falta": falta}
+    print(json.dumps(saida, ensure_ascii=False, indent=1))
+    return 0 if saida["ok"] else 1
+
+
+def testar_nuvem():
+    """Sem rede: a janela na hora de Brasília com o relógio em UTC, a conferência do SHA-256 e o perfil."""
+    casos = []
+    utc = dt.timezone.utc
+    meia_noite = dt.datetime(2026, 12, 4, 3, 33, tzinfo=utc).astimezone(fuso())
+    casos.append(("03:33 UTC é 00:33 em Brasília", (meia_noite.hour, meia_noite.minute) == (0, 33)))
+    casos.append(("03:33 UTC cai na janela", prazo_da_rodada(meia_noite)[1] == "janela"))
+    carga = dt.datetime(2026, 12, 4, 8, 0, tzinfo=utc)
+    casos.append(("08:00 UTC (05:00 em Brasília) é horário proibido",
+                  prazo_da_rodada(carga.astimezone(fuso()))[0] is None))
+    casos.append(("com o relógio em UTC, 08:00 seria rodada manual (a armadilha da L129)",
+                  prazo_da_rodada(carga)[1] == "manual"))
+    nome = "databricks_cli_9.9.9_linux_amd64.zip"
+    somas = f"{hashlib.sha256(b'binario').hexdigest()}  {nome}\n{'0' * 64}  outro.zip\n"
+    casos.append(("SHA-256 que confere", conferir_sha(b"binario", nome, somas)))
+    casos.append(("SHA-256 que não confere", not conferir_sha(b"adulterado", nome, somas)))
+    casos.append(("arquivo fora do SHA256SUMS", not conferir_sha(b"binario", "sumiu.zip", somas)))
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg = pathlib.Path(tmp) / ".databrickscfg"
+        cfg.write_text("[DEFAULT]\nhost = https://a\n", encoding="utf-8")
+        primeira = gravar_perfil(cfg, "https://exemplo.cloud.databricks.com/", "segredo")
+        segunda = gravar_perfil(cfg, "https://outro", "outro")
+        texto = cfg.read_text(encoding="utf-8")
+        casos.append(("perfil criado uma vez, sem mexer no que existia",
+                      primeira and not segunda and texto.startswith("[DEFAULT]") and texto.count(f"[{PERFIL}]") == 1
+                      and "host  = https://exemplo.cloud.databricks.com\n" in texto))
+        casos.append(("arquivo do perfil só do usuário (600)", (cfg.stat().st_mode & 0o777) == 0o600))
+    for n, ok in casos:
+        print(f"{'ok  ' if ok else 'ERRO'}  {n}")
+    falhas = sum(not ok for _, ok in casos)
+    print("todos os testes da nuvem passaram" if not falhas else f"{falhas} teste(s) da nuvem falharam")
+    return 1 if falhas else 0
 
 
 # ---------------------------------------------------------------- fontes
@@ -837,8 +1058,10 @@ def main(argv):
         return cmd_backlog(resto[0] if resto else "", resto[1:])
     if cmd == "checar":
         return checar(bundles="--bundles" in resto, bdd="--bdd" in resto)
+    if cmd == "nuvem":
+        return nuvem()
     if cmd == "testar":
-        return testar_preflight()
+        return max(testar_preflight(), testar_nuvem())
     print(__doc__)
     return 2
 

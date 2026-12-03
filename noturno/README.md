@@ -15,8 +15,8 @@ cota**. O roteiro que o agente segue está em [PROMPT.md](PROMPT.md); os comando
 | Janela | 00:30 às 04:15, hora de Brasília, todo dia. A carga diária começa às 05:00 |
 | Horário proibido | 04:15 às 07:00: carga às 05:00, DQX Studio às 06:30 e sonda às 06:45. O loop não começa nem segue aí |
 | Rodada fora da janela | começada à mão (Run now) ou atrasada porque o app estava fechado: no máximo 2 horas |
-| Onde | o clone em `~/Projects/databricks_estudo`, na branch `main` |
-| Quem dispara | uma tarefa agendada do app Claude, que precisa estar aberto e com o Mac acordado (tampa aberta) |
+| Onde | um clone deste repositório, na branch `main`: o que a tarefa da nuvem recebe do GitHub ou, na reserva, `~/Projects/databricks_estudo` |
+| Quem dispara | desde 03/12 (C23), uma tarefa agendada na nuvem do Claude Code, que não depende do Mac. Ela prepara a máquina com `noturno.py nuvem`. A tarefa do app no Mac fica de reserva até a da nuvem passar no teste; depois, é pausada. Segredos, rede, teste e prompts em [TAREFA_AGENDADA.md](TAREFA_AGENDADA.md) |
 | Cota | para se o dia (UTC) já usou 70 DBU em `system.billing.usage` ou se o warehouse acusar cota esgotada (L01). O teto conta o consumo por dia UTC. Depois de esgotada, a cota não tem hora documentada para voltar (L125) |
 
 ## O que o loop faz sozinho e o que nunca faz
@@ -127,12 +127,20 @@ fixada do DQX exige o teste da trilha A e a paridade antes.
     Mac dormiu às 00:02 com a tampa fechada e na bateria. A tarefa disparou atrasada, às 06:49, dentro do horário
     proibido, e o preflight parou sem fazer nada (L117). Em 02 e 03/12, a tarefa disparou às 05:52 e às 05:43, no
     despertar de manutenção que o macOS faz sozinho com a tampa fechada, e o Mac voltou a dormir em cerca de 45 s
-    (L124). Esse despertar cai sempre na faixa proibida. Deixe o Mac na tomada e com a tampa aberta, ou fechado com
-    monitor externo e carregador. E feche o trabalho do dia com commit antes das 00:30: clone com mudanças sem
+    (L124). Esse despertar cai sempre na faixa proibida. Por isso o loop foi para a nuvem em 03/12 (C23). Enquanto a
+    reserva do Mac estiver ligada, deixe-o na tomada e com a tampa aberta, ou fechado com monitor externo e carregador.
+  - **Na nuvem, o relógio é UTC.** A janela e o horário proibido valem na hora de Brasília (`FUSO` no
+    [noturno.py](noturno.py)); com o relógio da máquina, uma rodada atrasada às 08:00 UTC, a hora da carga, passaria
+    como rodada manual (L129). O token do workspace vence: quando vencer, a noite segue só sem o warehouse até o dono
+    trocar o valor no ambiente. E feche o trabalho do dia com commit antes das 00:30: clone com mudanças sem
     commit também para o preflight. Se a noite se perder, a rodada à mão depois das 07:00 usa a cota do dia UTC, que
     não é a da noite seguinte.
 
 ## Comandos
+
+```bash
+python3 noturno/noturno.py nuvem
+```
 
 ```bash
 python3 noturno/noturno.py preflight

@@ -174,6 +174,20 @@
    "notas": []
   },
   {
+   "id": "C25",
+   "titulo": "Perfil dbx-workshop do Mac sem login: refresh token do OAuth inválido em 03/12",
+   "origem": "sessão de 03/12 (C23): o noturno.py nuvem no Mac",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "aguardando_dono",
+   "como": "No terminal do Mac: databricks auth login --profile dbx-workshop (abre o navegador). Sem isso, toda sessão e a reserva do loop no Mac ficam sem o workspace; o loop da nuvem usa token próprio.",
+   "conferir": "python3 noturno/noturno.py nuvem no Mac com o passo workspace em ok",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-03",
+   "notas": []
+  },
+  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -238,13 +252,15 @@
    "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
    "classe": "C",
    "prioridade": 2,
-   "estado": "aguardando_dono",
+   "estado": "em_andamento",
    "como": "Em 02 e 03/12 a tarefa disparou às 05:52 e às 05:43, na faixa proibida, e o preflight parou sem fazer nada (L124). Opções no noturno/README.md.",
    "conferir": "a escolha do dono registrada no noturno/README.md e uma noite com execução",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-12-03",
    "atualizado": "2026-12-03",
-   "notas": []
+   "notas": [
+    "2026-12-03: dono decidiu a nuvem. Feito no código: hora de Brasília no preflight (FUSO, L129), noturno.py nuvem (CLI da release com SHA-256, perfil a partir dos segredos, o que falta), prompts e passos em TAREFA_AGENDADA.md. Falta: o dono configurar DATABRICKS_HOST, DATABRICKS_TOKEN e GH_TOKEN e a rede do ambiente Default; push; sessão de teste na nuvem; criar a tarefa da nuvem e pausar a do Mac."
+   ]
   },
   {
    "id": "CF-DOC01-fora",

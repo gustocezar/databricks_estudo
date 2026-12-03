@@ -173,6 +173,15 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   uma sessão de trabalho, o que o preflight também barra → para o loop rodar, o Mac precisa de tomada e tampa aberta,
   ou o loop precisa sair do Mac. Feche o trabalho do dia com commit antes das 00:30. Compare o início de cada rodada
   com o `pmset -g log` antes de mexer na agenda. (`noturno/README.md`, limites conhecidos)
+- **L129** Em 03/12, o loop foi para a nuvem (C23), e três coisas que o Mac dava de graça apareceram. A primeira é a
+  hora: o preflight lia a janela no relógio da máquina (`datetime.now().astimezone()`), e na nuvem o relógio é UTC.
+  Uma rodada atrasada às 08:00 UTC, que são 05:00 em Brasília, a hora da carga, passaria como rodada manual de 2 horas.
+  A segunda é o login: o perfil `dbx-workshop` do Mac é OAuth pelo navegador, que não renova sem gente (no mesmo dia, o
+  do Mac venceu: "refresh token is invalid"). A terceira são as ferramentas: a CLI, o `gh` autenticado e as
+  bibliotecas do `checar` não vêm na máquina nova → a hora do loop vem de `America/Sao_Paulo` (`FUSO`), e não do
+  relógio. O `noturno.py nuvem` prepara a máquina antes do preflight: instala a CLI da release com o SHA-256 conferido,
+  monta o perfil a partir dos segredos do ambiente, sem imprimi-los, e diz o que falta. O teste "08:00 UTC é horário
+  proibido" guarda a armadilha. (`noturno/noturno.py`, `noturno/TAREFA_AGENDADA.md`)
 - **L125** A cota acabou às 21:05 de 02/12, e às 07:43 de 03/12 o warehouse ainda recusava: o `SELECT 1` falhou em 1 s,
   sem gasto. Em 03/12, nenhuma agenda do workspace criou execução. A carga (05:00), a sonda (06:45) e os jobs de
   observabilidade (06:00 e 07:00) ficaram sem run, com a agenda UNPAUSED e nenhuma falha registrada. Os alertas não

@@ -17,6 +17,53 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Loop noturno vai para a nuvem: preparo da máquina e hora de Brasília (C23, L129)
+- **O que mudou** (decisão do dono no C23: o loop roda na nuvem):
+  - **`noturno.py nuvem`**, comando novo. Deixa a máquina da tarefa da nuvem como o Mac e diz o que falta, em JSON,
+    sem imprimir segredo nem o usuário do workspace:
+    - instala a CLI v1.28.0 da release oficial, com o SHA-256 conferido no `SHA256SUMS`;
+    - monta o perfil `dbx-workshop` a partir de `DATABRICKS_HOST` e `DATABRICKS_TOKEN`, num arquivo 600;
+    - instala `pyyaml` e `jsonschema`;
+    - testa o workspace, o `gh`, o ensaio do push no `main` e o PyPI.
+
+    `bloqueia_noite` lista o que impede a noite de chegar ao `main` conferida (`gh`, push, bibliotecas). No Mac, o
+    comando não troca nada do que já existe.
+  - **Hora de Brasília:** `agora()` usa `America/Sao_Paulo` (`FUSO`), e não o relógio da máquina. Na nuvem o relógio
+    é UTC: uma rodada atrasada às 08:00 UTC (05:00 em Brasília, a hora da carga) passaria como rodada manual (L129).
+  - **Roteiro:** o PROMPT aceita o clone da nuvem, roda o `nuvem` no preparo e diz o que fazer se o push no `main` for
+    recusado (branch `noturno/AAAA-MM-DD`, e o merge espera o dono).
+  - **Tarefa:** a [TAREFA_AGENDADA](../noturno/TAREFA_AGENDADA.md) traz a tarefa da nuvem, com os segredos, a rede, o
+    teste, a ligação e o prompt. A do Mac fica de reserva até a da nuvem passar no teste.
+  - **Autonomia:** a exceção do AGENTS.md passa a citar a tarefa da nuvem. A janela, o teto e as proibições não mudaram.
+  - **Backlog:** C23 em andamento; C25 novo (p1). O login OAuth do perfil `dbx-workshop` no Mac venceu ("refresh token
+    is invalid"), e só o dono refaz: `databricks auth login --profile dbx-workshop`.
+- **Por quê:** das 4 rodadas no Mac, só a de 30/11 trabalhou. Pelo `pmset -g log`, de 30/11 a 03/12 a tampa fechou
+  entre 23:28 e 23:45, na bateria, e o Mac só abriu de novo entre 06:42 e 07:06. A tarefa disparou no despertar de
+  manutenção, no horário proibido (L117, L124).
+- **Onde:**
+  - `noturno/noturno.py`, `noturno/PROMPT.md`, `noturno/TAREFA_AGENDADA.md`, `noturno/README.md`;
+  - `noturno/itens.json` e `BACKLOG.md`;
+  - `AGENTS.md`, `docs/03_LICOES_APRENDIDAS.md` (L129), `docs/04_FRAMEWORK.md` (129 lições), `docs/README.md`.
+
+  Nada mudou no workspace nem nas tarefas agendadas.
+- **Conferência:**
+  - `noturno.py testar`: 5 de 5 do preflight e 9 de 9 da nuvem. Entre eles, "08:00 UTC é horário proibido" e "com o
+    relógio em UTC, seria rodada manual".
+  - `noturno.py checar`: 15 de 15 no Mac. Também 15 de 15 num clone novo do GitHub, com a pasta pessoal vazia e
+    `TZ=UTC` (sem `specs/.local`).
+  - `nuvem` simulado nesse clone:
+    - a CLI v1.28.0 baixada e com o SHA-256 conferido;
+    - `agora` às 09:59-03:00 com o relógio às 12:59 UTC;
+    - com segredos falsos, perfil criado em 600, sem o token na saída;
+    - faltam, como esperado fora da nuvem: o workspace, o `gh` e o push.
+  - `nuvem` no Mac: não trocou nada; `gh`, push de ensaio, Python e PyPI ok; o workspace falhou pelo login vencido
+    (C25).
+  - **Não verificado:** a máquina da nuvem de verdade (rede, `gh`, regra de push no `main`). É o teste da
+    TAREFA_AGENDADA, depois dos segredos.
+  - **Inventário não regenerado:** sem o login do workspace (C25), o `gerar_inventario.py` perde a seção do workspace.
+    A parte local não mudou (só a hora), então ficou a versão das 08:42.
+- **Docs atualizadas:** lições (L129) · framework (contagem) · Situação · plano, roteiro e tarefa do loop
+
 ### Pendências de 03/12 no backlog do loop noturno
 - **O que mudou** (pedido do dono): as pendências do dia entraram em `noturno/itens.json` (e no `BACKLOG.md` gerado):
   - **N36** (B, prioridade 2): rodar o `uso` do tuning nas 3 origens e o `recomendar`, e confirmar se a posição das

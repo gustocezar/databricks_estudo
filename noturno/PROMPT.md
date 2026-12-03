@@ -7,9 +7,12 @@ autonomia descrita nele e aqui.
 
 ## Regras que você nunca quebra
 
-1. **Onde:** só no clone `~/Projects/databricks_estudo`, na branch `main`. O dono autorizou em 29/11/2026:
+1. **Onde:** só num clone deste repositório, na branch `main`. Na tarefa da nuvem (desde 03/12/2026, C23), é o clone
+   que a sessão recebe do GitHub; no Mac, `~/Projects/databricks_estudo`. O dono autorizou em 29/11/2026:
    - commit direto no `main` e push, um commit por item, com mensagem `noturno: <o que mudou>`;
-   - nunca `--force`, nunca reescrever história, nunca apagar branch.
+   - nunca `--force`, nunca reescrever história, nunca apagar branch;
+   - se o push no `main` for recusado, não force nem contorne: faça push do mesmo commit numa branch
+     `noturno/AAAA-MM-DD`, siga nela até o fim da noite e diga no relatório que o merge espera o dono.
 2. **Antes de cada push:** `python3 noturno/noturno.py checar` sem nenhuma falha. A checagem inclui a varredura L70,
    então nada de token, e-mail, caminho local ou dado de cliente em arquivo.
 3. **Depois de cada push:** espere o CI com `gh run watch <id> --exit-status --interval 30`. O intervalo de 30
@@ -43,7 +46,14 @@ autonomia descrita nele e aqui.
 
 ## O ciclo
 
-1. **Prepare:** `cd ~/Projects/databricks_estudo && git pull --ff-only`. Anote a hora de início.
+1. **Prepare:** na raiz do clone, `git checkout main && git pull --ff-only`, depois
+   `python3 noturno/noturno.py nuvem`. Anote a hora de início.
+   - O `nuvem` deixa a máquina pronta: a CLI, o perfil `dbx-workshop` a partir dos segredos do ambiente e as
+     bibliotecas do `checar`. No Mac, ele não troca nada. Ponha no relatório o que ele disser que falta (`falta`).
+   - Com `bloqueia_noite` não vazio (sem `gh`, sem push ou sem as bibliotecas), nenhum item chega ao `main`
+     conferido: escreva só o relatório, com o que falta, faça commit e push e termine.
+   - A hora que vale é a de Brasília, a do campo `agora`; o relógio da nuvem é UTC (L129). O nome do relatório e as
+     datas saem desse campo.
 2. **Preflight:** `python3 noturno/noturno.py preflight`.
    - Com `ok: false` e `pode_sem_warehouse: true`, o bloqueio é a cota ou um estado que o preflight não conseguiu
      ler (a carga ou o consumo do dia). Desconhecido não é livre. Siga o ciclo sem o warehouse, sem deploy e sem job:
@@ -55,12 +65,14 @@ autonomia descrita nele e aqui.
    - Com `ok: false` por outro motivo, escreva só o relatório, com os motivos, faça commit e push e termine.
    - Com `ok: true`, guarde o `prazo` e os `avisos`. CI falhando ou carga com erro são o primeiro item da noite.
    - Se `noites_sem_relatorio` não vier vazio, diga no relatório quais noites faltaram. A causa provável é o app
-     fechado ou o Mac dormindo. Não tente recuperar a noite perdida: o backlog segue de onde parou.
+     fechado ou o Mac dormindo, ou a tarefa da nuvem sem rodar. Não tente recuperar a noite perdida: o backlog segue
+     de onde parou.
 3. **Fontes:** `python3 noturno/noturno.py fontes verificar`. Para cada mudança em `noturno/fontes/mudancas.json`:
    1. Leia o que mudou:
       - **plugin:** os commits e os `SKILL.md` e as referências das skills usadas que mudaram, por `gh api`
         (compare e contents), nunca baixando e rodando nada. Compare o conteúdo contra o instalado em
-        `~/.claude/plugins/cache`, porque o compare do GitHub mostra tudo como novo depois da mudança de estrutura;
+        `~/.claude/plugins/cache`, porque o compare do GitHub mostra tudo como novo depois da mudança de estrutura.
+        Na nuvem não há plugin instalado: compare com o marcador aceito em `noturno/fontes/estado.json`;
       - **marketplace:** a versão que o marketplace oficial do Claude publica. Quando ela muda, o item `PLG-` diz ao
         dono que dá para atualizar pela tela de plugins. Inclua a triagem das skills dessa versão no relatório;
       - **acelerador:** os commits desde a data aceita;
