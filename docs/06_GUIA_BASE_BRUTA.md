@@ -75,6 +75,17 @@ qual desenho vale:
 
 Tudo fica em `ORIGENS.md`, só com apelidos.
 
+**O que já existe a partir da base (SPEC § 14, P45).** A base que você aponta quase nunca é terreno vazio. O
+`governanca/linhagem_base.py verificar` segue a linhagem dela para baixo, só pela API, e mostra:
+- as tabelas, views, fatos, dimensões, metric views, painéis, jobs e espaços Genie que já saem dela;
+- o papel de cada tabela, pela chave declarada ou, como hipótese, pelo nome.
+
+Se já existe fato ou dimensão, você escolhe (D-007):
+- **A · avaliar o que existe:** o `avaliar` confere cada ativo contra as práticas e lista o que melhorar;
+- **B · gerar tudo novo e comparar:** o framework constrói o modelo dele em schemas próprios, e o `comparar` mostra,
+  par a par, as diferenças de estrutura, os totais e o acerto da Genie nas mesmas perguntas;
+- **C · seguir do zero,** com o motivo registrado.
+
 **Nome genérico no Git (SPEC § 11).** Cada base ganha um apelido (`origem_a`, `origem_b`…). O nome real fica só em
 `specs/.local/origens.yml`, fora do Git. O `governanca/apelidos.py verificar` barra o envio se um nome real aparecer
 num arquivo do repositório.

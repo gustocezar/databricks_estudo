@@ -17,6 +17,45 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Linhagem da base e o que já existe a partir dela: assessment, gerar novo e comparar, ou do zero (P45, L123)
+- **O que mudou** (pedido do dono: ao apontar uma base, ver a linhagem e os fatos e dimensões já criados a partir dela;
+  oferecer um assessment do que melhorar ou gerar tudo novo e comparar fatos, dimensões e Genie):
+  - **`governanca/linhagem_base.py`**, só com a API do Unity Catalog e da Genie (sem warehouse, serve no N0):
+    - `verificar`: segue a linhagem a jusante em níveis (até 6), sem repetir nó, e classifica cada tabela como fato,
+      dimensão ou ponte, com selo [UC] (chaves declaradas) ou [hipótese] (nome); liga os espaços Genie que usam esses
+      ativos e, se há modelo, mostra as opções A, B e C;
+    - `avaliar` (A): cada fato, dimensão e ponte contra P02, P05, P06, P08, P13, P14, P15, P18 e P35, com o "como" de
+      cada falta, e as perguntas ao dono do que metadado não mostra;
+    - `comparar` (B): pares pelo papel e pelas colunas, diferenças de coluna, tipo, PK e FK, SQL de paridade só com
+      agregados (`--executar` roda no warehouse) e a Genie medida nas mesmas perguntas de avaliação. Com
+      `--existente`, o schema inteiro entra, e o que vem de outra fonte fica marcado;
+    - nome real fora do Git (R10): a base precisa estar no mapa local, e os ativos achados ganham apelido em
+      `specs/.local/ativos_<apelido>.yml`, que `governanca/apelidos.py` passou a juntar ao mapa.
+  - **Spec 2.4:** § 14, o G0 com a escolha do dono (D-007), a tarefa T0.0b e a comparação no T3.7 e no T6.2 (só na
+    opção B); passo a passo, guia 06 e o prompt `/aplicar-base-bruta` com o novo passo.
+  - **Framework:** prática P45 e lição L123; CI roda `linhagem_base.py testar`.
+- **Por quê:** quem aponta uma base de trabalho quase nunca tem terreno vazio. Reconstruir sem olhar deixa dois
+  modelos, dois custos e duas respostas para a mesma pergunta; o assessment é a entrada mais barata (só API).
+- **Onde:** `governanca/linhagem_base.py`, `governanca/apelidos.py`, `specs/aplicar-base-bruta/` (SPEC, PASSO_A_PASSO,
+  `modelos/TAREFAS.md` e `modelos/DECISOES.md`), `specs/ensaio_pos_venda_linhagem/`, `.github/prompts/`,
+  `.github/workflows/ci.yml`. Nada foi criado nem mudado no workspace.
+- **Conferência:**
+  - `python3 governanca/linhagem_base.py testar`: 22 de 22, também sem o CLI no PATH; `apelidos.py testar` ok;
+  - ensaio no pos_venda (`--ensaio`), pela API, com a cota esgotada:
+    - `verificar pos_venda.bronze.pagamentos_pendentes_eventos`: 66 ativos a jusante (2 fatos, 7 dimensões, 1 ponte,
+      4 metric views, 39 views e 13 outras tabelas), 3 espaços Genie, 6 jobs, 7 notebooks, 2 painéis e 1 pipeline,
+      em 51 s;
+    - `avaliar`: 10 ativos, 88 de 92 checagens. A falta real é a FK da ponte `bridge_apolice_cobertura` (P08). O
+      histórico de `dim_corretor`, `dim_ponto_venda` e `dim_produto` é hipótese, para o dono;
+    - `comparar --novo pos_venda.gold_sql --existente pos_venda.gold`: 14 pares; sem par, só as 2 dimensões de versão
+      e `fact_baixa` (a primeira versão não as tem); a fato com 73% das colunas em comum e as 17 FKs só na gold atual.
+      A paridade dos números não rodou (sem cota);
+  - a primeira rodada do `avaliar` deu 3 falsos positivos e a do `comparar` mostrou 7 dimensões de outra fonte como
+    "novas sem par". Foram corrigidos, com teste para cada caso, antes do registro (L123);
+  - nenhum e-mail, caminho local ou token nos arquivos do ensaio.
+- **Docs atualizadas:** framework (P45, 45 práticas) · lições (L123) · spec 2.4 (§ 14, D-007, T0.0b) · guia 06 ·
+  AGENTS.md (onde está e fonte × gerado) · README e docs/README (Situação) · inventário
+
 ### Tags obrigatórias de computação e de tabela, com perfis de custo e políticas de uso (C02, P44, L122)
 - **O que mudou** (o dono escolheu no início: computação `project`, `team`, `environment` e `cost_center`; tabelas
   `domain`, `data_owner` e `subject_area`; políticas criadas por ele, pela tela):

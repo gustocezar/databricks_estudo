@@ -14,6 +14,10 @@ seguindo o contrato [specs/aplicar-base-bruta/SPEC.md](../../specs/aplicar-base-
    - o perfil do Databricks CLI;
    - um apelido genérico para cada base e para o conjunto (`origem_a`, `origem_b`…). O nome real vai só para
      `specs/.local/origens.yml`, fora do Git (R10, SPEC § 11).
+
+   Com a base no mapa local, rode `python3 governanca/linhagem_base.py verificar <base>... --saida specs/<apelido>`
+   (SPEC § 14) e mostre o que já existe a partir dela. Se há fato ou dimensão, pergunte e espere a escolha do dono:
+   A (avaliar o que existe), B (gerar novo e comparar) ou C (seguir do zero). Registre em D-007.
 3. Se `specs/<apelido>/` ainda não existe, crie a pasta copiando `specs/aplicar-base-bruta/modelos/*.md`. Se já existe,
    retome da primeira tarefa sem `[x]` em `specs/<apelido>/TAREFAS.md`.
 4. Para saber qual comando rodar em cada tarefa e o que esperar, use o

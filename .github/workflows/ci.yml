@@ -65,6 +65,8 @@ jobs:
         run: |
           python governanca/tags_obrigatorias.py testar
           python governanca/tags_obrigatorias.py checar
+      - name: Linhagem da base e o que já existe (P45, sem rede)
+        run: python governanca/linhagem_base.py testar
       - name: Detector de cenário (P43, sem rede)
         run: python governanca/cenario.py testar
       - name: Descoberta, apelidos, cliente SQL, históricos, Genie, loop, versões da fato e contrato ODCS (testes sem rede, L119)

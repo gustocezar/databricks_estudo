@@ -1,7 +1,7 @@
 # AGENTS.md · como uma LLM ou um agente deve ler e mudar este repositório
 
 > Para qualquer LLM ou agente de código (Claude Code, Codex, Cursor e outros). Pessoas: comecem pelo
-> [README](README.md). Última atualização: **28/11/2026**.
+> [README](README.md). Última atualização: **02/12/2026**.
 
 **O que é:** o domínio pós-venda de seguro de vida (parcelas pendentes de pagamento), construído de ponta a ponta no
 **Databricks Free Edition** com dados sintéticos. Tudo é código: scripts Python geram SQL, notebooks, painéis,
@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 44 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 45 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -27,6 +27,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Como reaplicar em outro case? | Passo 0 do [playbook](docs/02_PLAYBOOK.md) + mapa de gatilhos do [framework](docs/04_FRAMEWORK.md) |
 | Que skill usar, linhagem do estudo, ganho de cada skill; plano de ação para dado ruim; como a qualidade chega à Genie | [docs/05_SKILLS_E_GANHOS.md](docs/05_SKILLS_E_GANHOS.md) |
 | Aplicar o framework a outra base (base bruta de pendências no Databricks), com Copilot ou outro agente | execute o [spec](specs/aplicar-base-bruta/SPEC.md) (tarefas, verificações e gates, com o progresso em `specs/<nome-da-base>/`), com os comandos de cada tarefa no [passo a passo](specs/aplicar-base-bruta/PASSO_A_PASSO.md); o porquê está no [guia 06](docs/06_GUIA_BASE_BRUTA.md); prompt em `.github/prompts/aplicar-base-bruta.prompt.md` |
+| Já existe modelo a partir da base escolhida? Linhagem, fatos e dimensões, Genie que a usa; assessment do que existe ou comparação com o modelo novo | `python3 governanca/linhagem_base.py verificar` (só API), depois `avaliar` (opção A) ou `comparar` (opção B); o porquê no SPEC § 14 e na P45; a escolha do dono em D-007 |
 | Que caminho cabe no meu acesso (só código, plataforma ou apps), o que falta e a quem pedir; simular tudo em código para subir depois | `python3 governanca/cenario.py detectar` (só leitura; `--nivel-max N0` simula o só código), com a saída em `specs/<nome>/CENARIO.md`; o deste workspace está em [governanca/cenario/](governanca/cenario/CENARIO.md), e a prova com um service principal sem privilégio, em `governanca/cenario/prova_n0/`; os caminhos N0 de cada bloco usam `--nivel N0` (conformidade, sustentação, semântica) ou `--linhagem api` (modelo de dados); P43 |
 | DQX sem o app (sem privilégio no catálogo) ou com o app | trilha A: [dqx_codigo/](dqx_codigo/README.md); trilha B: [dqx_studio/](dqx_studio/README.md); escolha pela etapa 0 do guia 06 (P38) |
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
@@ -111,6 +112,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `governanca/tags_inventario.json` (o que falta de tag e de política em jobs, pipelines, apps e warehouse; sem usuário) | `governanca/tags_obrigatorias.py inventario` (lista e perfis em `governanca/tags_obrigatorias.yml`) |
 | `specs/<apelido>/DESCOBERTA.md`, `descoberta.json` (grão, chave e ótica financeira lidos dos dados, só agregados, com apelidos) | `governanca/descobrir_base.py descobrir` |
 | `specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos) | `governanca/analisar_origens.py analisar` (regras e limites no topo do script) |
+| `specs/<apelido>/LINHAGEM.md`, `linhagem.json`, `ASSESSMENT.md`, `assessment.json`, `COMPARACAO.md`, `comparacao.json` (o que já existe a partir da base, com apelidos) e o mapa local `specs/.local/ativos_<apelido>.yml` | `governanca/linhagem_base.py` (`verificar`, `avaliar`, `comparar`; checagens em `checagens()`, padrões de nome no topo) |
 | `historicos/AAAA-MM-DD/*` (CSVs semanais dos históricos que o código não recria; são evidência) | `governanca/exportar_historicos.py exportar` (tabelas e colunas na lista `TABELAS`) |
 | `governanca/cenario/**` e `specs/<nome>/CENARIO.md`, `cenario.json` | `governanca/cenario.py detectar`, `provar` ou `reescrever` (blocos e caminhos em `BLOCOS`, capacidades em `CAPACIDADES`); `governanca/cenario/prova_n0/` por `governanca/cenario_prova.py rodar` |
 | `conformidade/conformidade_n0.sql`, `conformidade/recursos.json` | `conformidade/gerar_conformidade.py gerar --nivel N0` e `recursos --nivel N0` (P43) |

@@ -15,6 +15,11 @@
   - Verificação: `ORIGENS.md` com a lista, o desenho e a matriz de fatos × dimensões aprovados; D-000 registrada;
     `python3 governanca/apelidos.py verificar` sem achado.
   - Saída: ORIGENS e DECISOES. Resultado:
+- [ ] **T0.0b · G0** Verificar a linhagem da base e o que já existe a partir dela (SPEC § 14).
+  - Verificação: `python3 governanca/linhagem_base.py verificar <base>... --saida specs/<apelido>` gravou
+    `LINHAGEM.md`, com apelidos. Se há fato ou dimensão, o dono escolheu A, B ou C (D-007). Na A, `ASSESSMENT.md` está
+    gravado e cada item que falta virou ação no plano. Na B, a comparação fica marcada para o fim do T3.7 e do T6.2.
+  - Saída: LINHAGEM, ASSESSMENT (A) e DECISOES. Resultado:
 - [ ] **T0.1** Confirmar perfil e usuário.
   - Verificação: `databricks current-user me --profile <perfil>` retorna o seu usuário.
   - Saída: FICHA § Ambiente. Resultado:
@@ -99,6 +104,8 @@
 
 - [ ] **T3.7** Conferir e declarar as chaves da gold com RELY (`aplicar_rely.py verificar`, depois `aplicar` e `conferir`).
   - Verificação: toda PK única e sem nulo; "PK com RELY: N/N". Chave repetida não leva RELY (L100).
+  - Só na opção B (D-007): `linhagem_base.py comparar --novo <cat.schema> --existente <cat.schema> --executar`, e cada
+    diferença de estrutura ou de total decidida com o dono.
   - Resultado:
 
 ## E4 · Qualidade: siga só a trilha escolhida em T0.4
@@ -196,6 +203,8 @@
   - Resultado:
 - [ ] **T6.2** Avaliar a Genie e fazer a triagem (P24).
   - Verificação: acerto ≥ meta (anotar a meta em DECISOES).
+  - Só na opção B (D-007): as perguntas de avaliação do espaço existente rodadas no novo, com o acerto dos dois lado a
+    lado em COMPARACAO.
   - Resultado:
 - [ ] **T6.3 · G6** Fazer o deploy dos painéis por público, com uma página por fato (P22). O Power BI é opcional, com
   paridade (P23).

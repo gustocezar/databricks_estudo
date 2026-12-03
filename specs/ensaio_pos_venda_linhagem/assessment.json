@@ -1,0 +1,710 @@
+{
+ "gerado_em": "2026-12-02",
+ "schema": null,
+ "ativos": [
+  {
+   "ativo": "pos_venda.gold.bridge_apolice_cobertura",
+   "papel": "ponte",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "105 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "4 de 4",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "apolice_sk, cobertura_sk, papel_cobertura",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P08",
+     "item": "FKs declaradas para as dimensões",
+     "ok": false,
+     "detalhe": "0 FK(s)",
+     "como": "FOREIGN KEY de cada _sk para a dimensão (sem RELY, P08)"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.dim_apolice",
+   "papel": "dimensao",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "78 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "22 de 22",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "apolice_sk",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P06",
+     "item": "história das mudanças (SCD2) [hipótese]",
+     "ok": true,
+     "detalhe": "tipo 7: versões em pos_venda.gold.dim_apolice_versao",
+     "como": "Auto CDC SCD2 na silver e dimensão de versão (P06, P07), se o negócio pergunta pelo atributo do dia"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.dim_apolice_versao",
+   "papel": "dimensao",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "180 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "27 de 27",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "apolice_versao_sk",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P06",
+     "item": "história das mudanças (SCD2) [hipótese]",
+     "ok": true,
+     "detalhe": "vigente_de, vigente_ate, versao_atual",
+     "como": "Auto CDC SCD2 na silver e dimensão de versão (P06, P07), se o negócio pergunta pelo atributo do dia"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.dim_cliente",
+   "papel": "dimensao",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "67 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "29 de 29",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "cliente_sk",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "14 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P06",
+     "item": "história das mudanças (SCD2) [hipótese]",
+     "ok": true,
+     "detalhe": "tipo 7: versões em pos_venda.gold.dim_cliente_versao",
+     "como": "Auto CDC SCD2 na silver e dimensão de versão (P06, P07), se o negócio pergunta pelo atributo do dia"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.dim_cliente_versao",
+   "papel": "dimensao",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "162 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "14 de 14",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "cliente_versao_sk",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P06",
+     "item": "história das mudanças (SCD2) [hipótese]",
+     "ok": true,
+     "detalhe": "vigente_de, vigente_ate, versao_atual",
+     "como": "Auto CDC SCD2 na silver e dimensão de versão (P06, P07), se o negócio pergunta pelo atributo do dia"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.dim_corretor",
+   "papel": "dimensao",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "92 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "10 de 10",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "corretor_sk",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "2 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P06",
+     "item": "história das mudanças (SCD2) [hipótese]",
+     "ok": false,
+     "detalhe": "sem coluna de versão nem dimensão irmã",
+     "como": "Auto CDC SCD2 na silver e dimensão de versão (P06, P07), se o negócio pergunta pelo atributo do dia"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.dim_ponto_venda",
+   "papel": "dimensao",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "87 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "8 de 8",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "ponto_venda_sk",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P06",
+     "item": "história das mudanças (SCD2) [hipótese]",
+     "ok": false,
+     "detalhe": "sem coluna de versão nem dimensão irmã",
+     "como": "Auto CDC SCD2 na silver e dimensão de versão (P06, P07), se o negócio pergunta pelo atributo do dia"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.dim_produto",
+   "papel": "dimensao",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "35 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "7 de 7",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "produto_sk",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P06",
+     "item": "história das mudanças (SCD2) [hipótese]",
+     "ok": false,
+     "detalhe": "sem coluna de versão nem dimensão irmã",
+     "como": "Auto CDC SCD2 na silver e dimensão de versão (P06, P07), se o negócio pergunta pelo atributo do dia"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.fact_baixa",
+   "papel": "fato",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "214 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "23 de 23",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "pendencia_id",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P08",
+     "item": "FKs declaradas para as dimensões",
+     "ok": true,
+     "detalhe": "13 FK(s)",
+     "como": "FOREIGN KEY de cada _sk para a dimensão (sem RELY, P08)"
+    },
+    {
+     "pratica": "P18",
+     "item": "métricas numa metric view",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "metric view com as medidas do fato (fonte única para painéis, Genie e BI)"
+    }
+   ]
+  },
+  {
+   "ativo": "pos_venda.gold.fact_pagamento_pendente_snapshot",
+   "papel": "fato",
+   "checagens": [
+    {
+     "pratica": "P13",
+     "item": "descrição da tabela",
+     "ok": true,
+     "detalhe": "99 caracteres",
+     "como": "COMMENT ON TABLE com grão, conteúdo e uso"
+    },
+    {
+     "pratica": "P13",
+     "item": "colunas descritas",
+     "ok": true,
+     "detalhe": "30 de 30",
+     "como": "COMMENT em cada coluna: significado, unidade e origem"
+    },
+    {
+     "pratica": "P05",
+     "item": "chave primária declarada",
+     "ok": true,
+     "detalhe": "data_referencia_sk, pendencia_id",
+     "como": "ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY (chave substituta estável)"
+    },
+    {
+     "pratica": "P08",
+     "item": "RELY na chave primária",
+     "ok": true,
+     "detalhe": "RELY",
+     "como": "PRIMARY KEY ... RELY, depois de provar a unicidade (P42)"
+    },
+    {
+     "pratica": "P14",
+     "item": "tags obrigatórias de tabela",
+     "ok": true,
+     "detalhe": "todas",
+     "como": "SET TAGS com domain, data_owner, subject_area (governanca/tags_obrigatorias.yml, P44)"
+    },
+    {
+     "pratica": "P15",
+     "item": "coluna de dado pessoal marcada [hipótese pelo nome]",
+     "ok": true,
+     "detalhe": "0 coluna(s) com nome de dado pessoal, todas marcadas",
+     "como": "SET TAGS ('dado_pessoal' = '<classe>') na coluna"
+    },
+    {
+     "pratica": "P35",
+     "item": "certificação",
+     "ok": true,
+     "detalhe": "certified",
+     "como": "certificar no Catalog Explorer o que já passou nas checagens"
+    },
+    {
+     "pratica": "P02",
+     "item": "produzido por job ou pipeline agendável",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "job ou pipeline num bundle, idempotente, com agenda"
+    },
+    {
+     "pratica": "P08",
+     "item": "FKs declaradas para as dimensões",
+     "ok": true,
+     "detalhe": "17 FK(s)",
+     "como": "FOREIGN KEY de cada _sk para a dimensão (sem RELY, P08)"
+    },
+    {
+     "pratica": "P18",
+     "item": "métricas numa metric view",
+     "ok": true,
+     "detalhe": "sim",
+     "como": "metric view com as medidas do fato (fonte única para painéis, Genie e BI)"
+    }
+   ]
+  }
+ ]
+}

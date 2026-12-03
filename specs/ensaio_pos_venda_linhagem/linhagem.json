@@ -1,0 +1,1110 @@
+{
+ "gerado_em": "2026-12-02",
+ "profundidade": 6,
+ "fontes": [
+  "pos_venda.bronze.pagamentos_pendentes_eventos"
+ ],
+ "resumo": {
+  "view": 39,
+  "tabela": 13,
+  "metric_view": 4,
+  "fato": 2,
+  "dimensao": 7,
+  "ponte": 1
+ },
+ "nos": {
+  "pos_venda.bronze.pagamentos_pendentes_eventos": {
+   "nivel": 0,
+   "tipo": "",
+   "pais": [],
+   "papel": "fonte",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.regras.v_falhas_regras": {
+   "nivel": 1,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "pos_venda.silver.pendencia_evento_quarentena",
+    "pos_venda.dqx_codigo.eventos_quarentena",
+    "pos_venda.dqx_codigo.eventos_validos"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.sustentacao.volume_execucao": {
+   "nivel": 1,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "pos_venda.gold.fact_pagamento_pendente_snapshot"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.sustentacao.volume_diario": {
+   "nivel": 1,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "pos_venda.gold.fact_pagamento_pendente_snapshot"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.janela_avaliacao": {
+   "nivel": 1,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.gold.dq_qualidade_diaria": {
+   "nivel": 1,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "pos_venda.silver.pendencia_evento",
+    "pos_venda.silver.pendencia_evento_quarentena"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.silver.pendencia_evento": {
+   "nivel": 1,
+   "tipo": "STREAMING_TABLE",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.silver.pendencia_evento_quarentena": {
+   "nivel": 1,
+   "tipo": "STREAMING_TABLE",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_bronze_eventos_janela": {
+   "nivel": 1,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dqx_codigo.dq_metricas_regras": {
+   "nivel": 1,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dqx_codigo.eventos_quarentena": {
+   "nivel": 1,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dqx_codigo.eventos_validos": {
+   "nivel": 1,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_bronze_eventos_7d": {
+   "nivel": 1,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.regras.v_triagem_pendente": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.regras.v_falhas_regras",
+    "pos_venda.regras.triagem_regras"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.regras.v_retroalimentacao": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.regras.v_falhas_regras",
+    "pos_venda.regras.v_triagem_pendente",
+    "pos_venda.regras.triagem_regras"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_painel_dimensao": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.regras.v_falhas_regras"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.sustentacao.desvios": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.sustentacao.volume_execucao"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_fato_snapshot_janela": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.dq.janela_avaliacao",
+    "pos_venda.gold.fact_pagamento_pendente_snapshot"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_painel_diario": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dq_qualidade_diaria",
+    "pos_venda.gold.dq_fato_orfas_diarias"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.mv_qualidade_dados": {
+   "nivel": 2,
+   "tipo": "METRIC_VIEW",
+   "pais": [
+    "pos_venda.gold.dq_qualidade_diaria"
+   ],
+   "papel": "metric_view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.bi.calendario": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dq_qualidade_diaria"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.evento_cobranca": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_evento"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.gold.fact_baixa": {
+   "nivel": 2,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_evento",
+    "pos_venda.gold.dim_cliente_versao",
+    "pos_venda.gold.dim_apolice_versao"
+   ],
+   "papel": "fato",
+   "selo": "[UC]",
+   "pk": [
+    "pendencia_id"
+   ],
+   "fks": 13
+  },
+  "pos_venda.gold.dim_cliente_versao": {
+   "nivel": 2,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_evento"
+   ],
+   "papel": "dimensao",
+   "selo": "[UC]",
+   "pk": [
+    "cliente_versao_sk"
+   ],
+   "fks": 0
+  },
+  "pos_venda.gold.dim_apolice_versao": {
+   "nivel": 2,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_evento"
+   ],
+   "papel": "dimensao",
+   "selo": "[UC]",
+   "pk": [
+    "apolice_versao_sk"
+   ],
+   "fks": 0
+  },
+  "pos_venda.silver.pendencia_atual": {
+   "nivel": 2,
+   "tipo": "STREAMING_TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_evento"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.silver.pendencia_hist": {
+   "nivel": 2,
+   "tipo": "STREAMING_TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_evento"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_silver_eventos_aptos_janela": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_evento"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.pagamento": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_evento",
+    "pos_venda.gold.fact_baixa",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.gold.dq_barrados_por_motivo_dia": {
+   "nivel": 2,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_evento_quarentena"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_painel_quarentena": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_evento_quarentena"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_quarentena_janela": {
+   "nivel": 2,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_evento_quarentena"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.regras.triagem_regras": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.regras.v_triagem_pendente"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.sustentacao.alerta_sustentacao": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.sustentacao.desvios"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.bi.qualidade_diaria": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.ontologia.mv_qualidade_dados"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.gold.fact_pagamento_pendente_snapshot": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.gold.dim_cliente_versao",
+    "pos_venda.gold.dim_apolice_versao",
+    "pos_venda.silver.pendencia_hist"
+   ],
+   "papel": "fato",
+   "selo": "[UC]",
+   "pk": [
+    "data_referencia_sk",
+    "pendencia_id"
+   ],
+   "fks": 17
+  },
+  "pos_venda.ontologia.posicao_carteira": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_apolice_versao",
+    "pos_venda.gold.fact_pagamento_pendente_snapshot",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto",
+    "pos_venda.gold.dim_apolice"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.pendencia": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_silver_pendencia_atual_7d": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.gold.dim_ponto_venda": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "dimensao",
+   "selo": "[UC]",
+   "pk": [
+    "ponto_venda_sk"
+   ],
+   "fks": 0
+  },
+  "pos_venda.gold.dim_corretor": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "dimensao",
+   "selo": "[UC]",
+   "pk": [
+    "corretor_sk"
+   ],
+   "fks": 0
+  },
+  "pos_venda.gold.bridge_apolice_cobertura": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "ponte",
+   "selo": "[hipótese]",
+   "pk": [
+    "apolice_sk",
+    "cobertura_sk",
+    "papel_cobertura"
+   ],
+   "fks": 0
+  },
+  "pos_venda.gold.dim_produto": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "dimensao",
+   "selo": "[UC]",
+   "pk": [
+    "produto_sk"
+   ],
+   "fks": 0
+  },
+  "pos_venda.gold.dim_apolice": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "dimensao",
+   "selo": "[UC]",
+   "pk": [
+    "apolice_sk"
+   ],
+   "fks": 0
+  },
+  "pos_venda.gold.dim_cliente": {
+   "nivel": 3,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.silver.pendencia_atual"
+   ],
+   "papel": "dimensao",
+   "selo": "[UC]",
+   "pk": [
+    "cliente_sk"
+   ],
+   "fks": 0
+  },
+  "pos_venda.dq.v_silver_hist_janela": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_hist"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_silver_pendencia_hist_7d": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.silver.pendencia_hist"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.mv_recuperacao": {
+   "nivel": 3,
+   "tipo": "METRIC_VIEW",
+   "pais": [
+    "pos_venda.ontologia.pagamento"
+   ],
+   "papel": "metric_view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_painel_barrados": {
+   "nivel": 3,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dq_barrados_por_motivo_dia"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_fato_snapshot_7d": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.fact_pagamento_pendente_snapshot"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.gold.dq_fato_orfas_diarias": {
+   "nivel": 4,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.gold.fact_pagamento_pendente_snapshot"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.mv_carteira_em_aberto": {
+   "nivel": 4,
+   "tipo": "METRIC_VIEW",
+   "pais": [
+    "pos_venda.ontologia.posicao_carteira"
+   ],
+   "papel": "metric_view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.mv_safra_recuperacao": {
+   "nivel": 4,
+   "tipo": "METRIC_VIEW",
+   "pais": [
+    "pos_venda.ontologia.pendencia"
+   ],
+   "papel": "metric_view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.ponto_venda": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_ponto_venda"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.bi.canal_venda": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_ponto_venda"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "main.dqx_studio.dq_quarantine_records": {
+   "nivel": 4,
+   "tipo": "TABLE",
+   "pais": [
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_corretor",
+    "pos_venda.gold.dim_produto",
+    "pos_venda.gold.dim_apolice",
+    "pos_venda.gold.dim_cliente"
+   ],
+   "papel": "tabela",
+   "selo": "[UC]",
+   "pk": [
+    "quarantine_id"
+   ],
+   "fks": 0
+  },
+  "pos_venda.ontologia.corretor": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_corretor"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.apolice_cobertura": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.bridge_apolice_cobertura"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.produto": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_produto"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.bi.produto": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_produto"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.apolice": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_apolice"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.ontologia.cliente": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.gold.dim_cliente"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.bi.recuperacao_diaria": {
+   "nivel": 4,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.ontologia.mv_recuperacao"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.bi.carteira_diaria": {
+   "nivel": 5,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.ontologia.mv_carteira_em_aberto"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.bi.safras": {
+   "nivel": 5,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "pos_venda.ontologia.mv_safra_recuperacao"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "pos_venda.dq.v_painel_studio_reprovadas": {
+   "nivel": 5,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "main.dqx_studio.dq_quarantine_records"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "main.dqx_studio_genie.v_dq_failing_rows": {
+   "nivel": 5,
+   "tipo": "PERSISTED_VIEW",
+   "pais": [
+    "main.dqx_studio.dq_quarantine_records"
+   ],
+   "papel": "view",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  }
+ },
+ "entidades": {
+  "jobs": {
+   "358374474314446": [
+    "pos_venda.bi.calendario",
+    "pos_venda.bi.canal_venda",
+    "pos_venda.bi.produto",
+    "pos_venda.bi.qualidade_diaria",
+    "pos_venda.dq.janela_avaliacao",
+    "pos_venda.dq.v_fato_snapshot_7d",
+    "pos_venda.dq.v_fato_snapshot_janela",
+    "pos_venda.dq.v_painel_barrados",
+    "pos_venda.dq.v_painel_diario",
+    "pos_venda.dq.v_painel_dimensao",
+    "pos_venda.dq.v_silver_pendencia_atual_7d",
+    "pos_venda.dqx_codigo.dq_metricas_regras",
+    "pos_venda.gold.bridge_apolice_cobertura",
+    "pos_venda.gold.dim_apolice",
+    "pos_venda.gold.dim_apolice_versao",
+    "pos_venda.gold.dim_cliente",
+    "pos_venda.gold.dim_cliente_versao",
+    "pos_venda.gold.dim_corretor",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto",
+    "pos_venda.gold.dq_barrados_por_motivo_dia",
+    "pos_venda.gold.dq_fato_orfas_diarias",
+    "pos_venda.gold.dq_qualidade_diaria",
+    "pos_venda.gold.fact_baixa",
+    "pos_venda.gold.fact_pagamento_pendente_snapshot",
+    "pos_venda.ontologia.apolice",
+    "pos_venda.ontologia.apolice_cobertura",
+    "pos_venda.ontologia.cliente",
+    "pos_venda.ontologia.corretor",
+    "pos_venda.ontologia.evento_cobranca",
+    "pos_venda.ontologia.mv_qualidade_dados",
+    "pos_venda.ontologia.pagamento",
+    "pos_venda.ontologia.pendencia",
+    "pos_venda.ontologia.ponto_venda",
+    "pos_venda.ontologia.posicao_carteira",
+    "pos_venda.ontologia.produto",
+    "pos_venda.regras.triagem_regras",
+    "pos_venda.regras.v_falhas_regras",
+    "pos_venda.regras.v_retroalimentacao",
+    "pos_venda.regras.v_triagem_pendente",
+    "pos_venda.silver.pendencia_atual",
+    "pos_venda.silver.pendencia_hist",
+    "pos_venda.sustentacao.desvios",
+    "pos_venda.sustentacao.volume_diario",
+    "pos_venda.sustentacao.volume_execucao"
+   ],
+   "718413188597225": [
+    "pos_venda.sustentacao.alerta_sustentacao",
+    "pos_venda.sustentacao.desvios",
+    "pos_venda.sustentacao.volume_execucao"
+   ],
+   "288828593679314": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "pos_venda.dq.janela_avaliacao",
+    "pos_venda.dq.v_bronze_eventos_7d",
+    "pos_venda.dq.v_fato_snapshot_7d",
+    "pos_venda.dq.v_silver_pendencia_atual_7d",
+    "pos_venda.dq.v_silver_pendencia_hist_7d",
+    "pos_venda.gold.bridge_apolice_cobertura",
+    "pos_venda.gold.dim_apolice",
+    "pos_venda.gold.dim_apolice_versao",
+    "pos_venda.gold.dim_cliente",
+    "pos_venda.gold.dim_cliente_versao",
+    "pos_venda.gold.dim_corretor",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto",
+    "pos_venda.gold.dq_barrados_por_motivo_dia",
+    "pos_venda.gold.dq_fato_orfas_diarias",
+    "pos_venda.gold.dq_qualidade_diaria",
+    "pos_venda.gold.fact_baixa",
+    "pos_venda.gold.fact_pagamento_pendente_snapshot",
+    "pos_venda.silver.pendencia_evento_quarentena"
+   ],
+   "697712606677848": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "pos_venda.dqx_codigo.dq_metricas_regras",
+    "pos_venda.dqx_codigo.eventos_quarentena",
+    "pos_venda.dqx_codigo.eventos_validos"
+   ],
+   "1119911073122045": [
+    "main.dqx_studio.dq_quarantine_records",
+    "pos_venda.dq.v_bronze_eventos_7d",
+    "pos_venda.dq.v_bronze_eventos_janela",
+    "pos_venda.dq.v_fato_snapshot_7d",
+    "pos_venda.dq.v_fato_snapshot_janela",
+    "pos_venda.dq.v_quarentena_janela",
+    "pos_venda.dq.v_silver_eventos_aptos_janela",
+    "pos_venda.dq.v_silver_hist_janela",
+    "pos_venda.dq.v_silver_pendencia_atual_7d",
+    "pos_venda.dq.v_silver_pendencia_hist_7d",
+    "pos_venda.gold.dim_apolice",
+    "pos_venda.gold.dim_cliente",
+    "pos_venda.gold.dim_corretor",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto"
+   ],
+   "641438022170549": [
+    "pos_venda.gold.bridge_apolice_cobertura",
+    "pos_venda.gold.dim_apolice",
+    "pos_venda.gold.dim_apolice_versao",
+    "pos_venda.gold.dim_cliente",
+    "pos_venda.gold.dim_cliente_versao",
+    "pos_venda.gold.dim_corretor",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto",
+    "pos_venda.gold.fact_baixa"
+   ]
+  },
+  "notebooks": {
+   "1143042799168501": [
+    "pos_venda.bi.calendario",
+    "pos_venda.bi.canal_venda",
+    "pos_venda.bi.produto",
+    "pos_venda.bi.qualidade_diaria",
+    "pos_venda.dq.janela_avaliacao",
+    "pos_venda.dq.v_fato_snapshot_7d",
+    "pos_venda.dq.v_fato_snapshot_janela",
+    "pos_venda.dq.v_painel_barrados",
+    "pos_venda.dq.v_painel_diario",
+    "pos_venda.dq.v_painel_dimensao",
+    "pos_venda.dq.v_silver_pendencia_atual_7d",
+    "pos_venda.dqx_codigo.dq_metricas_regras",
+    "pos_venda.gold.bridge_apolice_cobertura",
+    "pos_venda.gold.dim_apolice",
+    "pos_venda.gold.dim_apolice_versao",
+    "pos_venda.gold.dim_cliente",
+    "pos_venda.gold.dim_cliente_versao",
+    "pos_venda.gold.dim_corretor",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto",
+    "pos_venda.gold.dq_barrados_por_motivo_dia",
+    "pos_venda.gold.dq_fato_orfas_diarias",
+    "pos_venda.gold.dq_qualidade_diaria",
+    "pos_venda.gold.fact_baixa",
+    "pos_venda.gold.fact_pagamento_pendente_snapshot",
+    "pos_venda.ontologia.apolice",
+    "pos_venda.ontologia.apolice_cobertura",
+    "pos_venda.ontologia.cliente",
+    "pos_venda.ontologia.corretor",
+    "pos_venda.ontologia.evento_cobranca",
+    "pos_venda.ontologia.mv_qualidade_dados",
+    "pos_venda.ontologia.pagamento",
+    "pos_venda.ontologia.pendencia",
+    "pos_venda.ontologia.ponto_venda",
+    "pos_venda.ontologia.posicao_carteira",
+    "pos_venda.ontologia.produto",
+    "pos_venda.regras.triagem_regras",
+    "pos_venda.regras.v_falhas_regras",
+    "pos_venda.regras.v_retroalimentacao",
+    "pos_venda.regras.v_triagem_pendente",
+    "pos_venda.silver.pendencia_atual",
+    "pos_venda.silver.pendencia_hist",
+    "pos_venda.sustentacao.desvios",
+    "pos_venda.sustentacao.volume_diario",
+    "pos_venda.sustentacao.volume_execucao"
+   ],
+   "3779215605369770": [
+    "pos_venda.dq.janela_avaliacao",
+    "pos_venda.dq.v_bronze_eventos_7d",
+    "pos_venda.dq.v_fato_snapshot_7d",
+    "pos_venda.dq.v_silver_pendencia_atual_7d",
+    "pos_venda.dq.v_silver_pendencia_hist_7d",
+    "pos_venda.gold.dq_barrados_por_motivo_dia",
+    "pos_venda.gold.dq_fato_orfas_diarias",
+    "pos_venda.gold.dq_qualidade_diaria",
+    "pos_venda.silver.pendencia_evento_quarentena"
+   ],
+   "2420841398569393": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos"
+   ],
+   "1164022651359119": [
+    "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "pos_venda.dqx_codigo.dq_metricas_regras",
+    "pos_venda.dqx_codigo.eventos_quarentena",
+    "pos_venda.dqx_codigo.eventos_validos"
+   ],
+   "2352269913742485": [
+    "pos_venda.gold.fact_baixa"
+   ],
+   "2420841398569390": [
+    "pos_venda.gold.bridge_apolice_cobertura",
+    "pos_venda.gold.dim_apolice",
+    "pos_venda.gold.dim_apolice_versao",
+    "pos_venda.gold.dim_cliente",
+    "pos_venda.gold.dim_cliente_versao",
+    "pos_venda.gold.dim_corretor",
+    "pos_venda.gold.dim_ponto_venda",
+    "pos_venda.gold.dim_produto"
+   ],
+   "2420841398569392": [
+    "pos_venda.gold.fact_pagamento_pendente_snapshot"
+   ]
+  },
+  "paineis": {
+   "01f1e410f7f419f19ad6d416805a9bb2": [
+    "pos_venda.dq.v_painel_barrados",
+    "pos_venda.dq.v_painel_diario",
+    "pos_venda.dq.v_painel_dimensao",
+    "pos_venda.dq.v_painel_quarentena",
+    "pos_venda.dq.v_painel_studio_reprovadas",
+    "pos_venda.regras.v_falhas_regras"
+   ],
+   "01f1e83bfd171f2ea51870ef4e8c6899": [
+    "pos_venda.sustentacao.alerta_sustentacao",
+    "pos_venda.sustentacao.desvios",
+    "pos_venda.sustentacao.volume_execucao"
+   ]
+  },
+  "pipelines": {
+   "09e6d4cb-2b36-4a69-bd2e-065ab15e9012": [
+    "pos_venda.silver.pendencia_atual",
+    "pos_venda.silver.pendencia_evento",
+    "pos_venda.silver.pendencia_evento_quarentena",
+    "pos_venda.silver.pendencia_hist"
+   ]
+  }
+ },
+ "genie": [
+  {
+   "id": "01f1e477314b1903a4212843cf0dabf1",
+   "titulo": "Pós-venda · Diretor financeiro (visão executiva)",
+   "tabelas": [
+    "pos_venda.ontologia.mv_carteira_em_aberto",
+    "pos_venda.ontologia.mv_qualidade_dados",
+    "pos_venda.ontologia.mv_recuperacao",
+    "pos_venda.ontologia.mv_safra_recuperacao"
+   ],
+   "avaliacao": 16,
+   "exemplos": 9,
+   "instrucoes": 1,
+   "ativos": [
+    "pos_venda.ontologia.mv_carteira_em_aberto",
+    "pos_venda.ontologia.mv_qualidade_dados",
+    "pos_venda.ontologia.mv_recuperacao",
+    "pos_venda.ontologia.mv_safra_recuperacao"
+   ]
+  },
+  {
+   "id": "01f1e4772cf610a8baf0c236595c284b",
+   "titulo": "Pós-venda · Analista financeiro (cobrança e recuperação)",
+   "tabelas": [
+    "pos_venda.gold.dq_barrados_por_motivo_dia",
+    "pos_venda.ontologia.mv_carteira_em_aberto",
+    "pos_venda.ontologia.mv_qualidade_dados",
+    "pos_venda.ontologia.mv_recuperacao",
+    "pos_venda.ontologia.mv_safra_recuperacao",
+    "pos_venda.ontologia.pendencia"
+   ],
+   "avaliacao": 14,
+   "exemplos": 8,
+   "instrucoes": 1,
+   "ativos": [
+    "pos_venda.gold.dq_barrados_por_motivo_dia",
+    "pos_venda.ontologia.mv_carteira_em_aberto",
+    "pos_venda.ontologia.mv_qualidade_dados",
+    "pos_venda.ontologia.mv_recuperacao",
+    "pos_venda.ontologia.mv_safra_recuperacao",
+    "pos_venda.ontologia.pendencia"
+   ]
+  },
+  {
+   "id": "01f1e3be46cb1fedb7e5759073746b94",
+   "titulo": "DQX Studio — DQ Results",
+   "tabelas": [
+    "main.dqx_studio_genie.dim_dq_monitored_tables",
+    "main.dqx_studio_genie.dim_dq_rules",
+    "main.dqx_studio_genie.mv_dq_scores",
+    "main.dqx_studio_genie.v_dq_check_attribution",
+    "main.dqx_studio_genie.v_dq_check_results",
+    "main.dqx_studio_genie.v_dq_check_results_asof",
+    "main.dqx_studio_genie.v_dq_failing_rows"
+   ],
+   "avaliacao": 38,
+   "exemplos": 30,
+   "instrucoes": 1,
+   "ativos": [
+    "main.dqx_studio_genie.v_dq_failing_rows"
+   ]
+  }
+ ],
+ "opcoes": [
+  {
+   "id": "A",
+   "nome": "Avaliar o que existe (assessment)",
+   "faz": "compara cada fato e dimensão com as práticas do framework e lista o que melhorar, sem construir nada",
+   "comando": "python3 governanca/linhagem_base.py avaliar --saida <pasta>",
+   "custo": "só API; nenhum objeto novo"
+  },
+  {
+   "id": "B",
+   "nome": "Gerar tudo novo e comparar",
+   "faz": "o framework constrói o modelo dele em schemas próprios (E1 a E6) e compara com o existente: estrutura, chaves, totais, métricas e Genie",
+   "comando": "depois do E3: python3 governanca/linhagem_base.py comparar --saida <pasta> --novo <catalogo.schema> --executar",
+   "custo": "o caminho inteiro do spec, mais a comparação no warehouse"
+  },
+  {
+   "id": "C",
+   "nome": "Seguir do zero, sem olhar o existente",
+   "faz": "constrói o modelo do framework e não compara; registre em D-007 por que o existente não serve de régua",
+   "comando": "seguir o spec a partir do G0",
+   "custo": "o caminho inteiro do spec"
+  }
+ ]
+}

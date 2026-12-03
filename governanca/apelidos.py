@@ -30,11 +30,14 @@ APELIDO = re.compile(r"^[a-z][a-z0-9_]{2,40}$")
 
 
 def carregar_mapa(caminho=MAPA):
-    """{apelido: [textos reais]} do mapa local; vazio quando o mapa não existe."""
+    """{apelido: [textos reais]} do mapa local; vazio quando o mapa não existe. Junta os mapas dos ativos achados pela
+    linhagem (`ativos_<apelido>.yml`, gravados por governanca/linhagem_base.py verificar), no mesmo formato."""
     if not caminho.exists():
         return {}
     import yaml
     dados = yaml.safe_load(caminho.read_text(encoding="utf-8")) or {}
+    for extra in sorted(caminho.parent.glob("ativos_*.yml")):
+        dados.update(yaml.safe_load(extra.read_text(encoding="utf-8")) or {})
     mapa = {}
     for apelido, info in dados.items():
         if not APELIDO.match(str(apelido)):

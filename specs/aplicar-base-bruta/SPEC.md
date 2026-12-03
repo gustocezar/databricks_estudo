@@ -1,7 +1,9 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.3 · 02/12/2026: a descoberta guiada pelos dados (§ 13): ótica financeira; metadados e linhagem das
-> origens; relações testadas por SQL; motor híbrido Genie e LLM, com selos de confiança. A 2.2,
+> Versão 2.4 · 02/12/2026: a linhagem da base e o que já existe a partir dela (§ 14), com a escolha do dono entre
+> avaliar, gerar novo e comparar, ou seguir do zero (D-007). A 2.3, do mesmo dia, trouxe a descoberta guiada pelos
+> dados (§ 13): ótica financeira; metadados e linhagem das origens; relações testadas por SQL; motor híbrido Genie e
+> LLM, com selos de confiança. A 2.2,
 > do mesmo dia, trouxe o G0 (bases e desenho), o apelido genérico no Git e a análise física das origens (§ 10 a 12). A 2.1, de 28/11, pôs o detector de cenário na etapa 0 (P43); a 2 é de 26/11, e
 > a 1, de 24/11. Este é o **contrato** que um agente de código (o Copilot no VS
 > Code, ou outro) executa.
@@ -12,7 +14,8 @@
 ## Como começar
 
 1. **Antes de tudo, o G0 (§ 10):** você diz quais bases entram e qual desenho vale. O agente nunca escolhe a base
-   sozinho.
+   sozinho. Logo depois, ele segue a linhagem da base e mostra o que já foi construído a partir dela (§ 14). Se já
+   existe fato ou dimensão, você escolhe entre avaliar o que existe, gerar novo e comparar, ou seguir do zero.
 2. Dê a cada base um apelido genérico (§ 11) e grave o nome real só no mapa local, fora do Git
    (`specs/.local/origens.yml`).
 3. Crie a pasta com o apelido do conjunto, copiando os modelos:
@@ -97,7 +100,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 
 | Etapa | Pronto quando | Prática |
 |---|---|---|
-| **E0 · Acesso** | bases, papéis e desenho decididos, com a matriz de fatos × dimensões em `ORIGENS.md` (G0); nome real só no mapa local, e `apelidos.py verificar` sem achado; análise física das origens gravada, com as recomendações para o dono de cada base; perfil e usuário confirmados; `CENARIO.md` gravado pelo detector, com o caminho de cada bloco; grants da base e do destino anotados na ficha; destino e trilha do DQX decididos (G1, G2) | P01, P02, P05, P38, P43 |
+| **E0 · Acesso** | bases, papéis e desenho decididos, com a matriz de fatos × dimensões em `ORIGENS.md` (G0); linhagem da base verificada em `LINHAGEM.md`, e, se já existe modelo a partir dela, a opção A, B ou C escolhida (D-007, § 14); nome real só no mapa local, e `apelidos.py verificar` sem achado; análise física das origens gravada, com as recomendações para o dono de cada base; perfil e usuário confirmados; `CENARIO.md` gravado pelo detector, com o caminho de cada bloco; grants da base e do destino anotados na ficha; destino e trilha do DQX decididos (G1, G2) | P01, P02, P05, P38, P43, P45 |
 | **E1 · Ficha** | `DESCOBERTA.md` gravado pelos dados: grão e chave propostos com a evidência, ótica financeira (monetárias, sinal, centavos, moeda, saldo ou fluxo, identidades entre valores, datas incoerentes) e domínios; as perguntas da descoberta e da ficha respondidas pelo dono; motor da análise decidido (D-005); perfil pronto (A a E) escolhido (G3) | Passo 0, P05 |
 | **E2 · Mapeamento** | relações entre as bases testadas por SQL (órfãos e cardinalidade) e confirmadas pelo dono na matriz de barramento; todo conceito do modelo com coluna, derivação ou "não se aplica"; questionário do negócio respondido; regras de erro e aviso no catálogo, com nome estável, versão, vigência e dono, e `gerar_catalogo.py validar` ok (G4) | P05, P09, P41 |
 | **E3 · Medalhão** | layout das tabelas novas conferido por `analisar_origens.py` (fato grande com liquid clustering; dimensões pequenas no broadcast; sem partição abaixo de 1 TB); cenários de regra 100%; aptos + quarentena = bronze na janela; fato = silver na foto do dia; job SUCCESS com agenda pausada (G5, G6) | P05 a P10, P20 |
@@ -113,7 +116,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 
 | Gate | Antes de |
 |---|---|
-| **G0** | começar: quais bases entram, o papel de cada uma e o desenho de fatos e dimensões (§ 10) |
+| **G0** | começar: quais bases entram, o papel de cada uma e o desenho de fatos e dimensões (§ 10); se já existe modelo a partir da base, avaliar, gerar novo e comparar, ou seguir do zero (§ 14, D-007) |
 | **G1** | definir catálogo, schemas e pasta do código novo |
 | **G2** | escolher a trilha do DQX (A ou B) |
 | **G3** | aceitar a ficha e o perfil pronto |
@@ -154,6 +157,8 @@ ele escolheu, ou o motivo para escolher outro.
 | regra nova julgando o dado antigo (salto sem explicação no painel) | P41, L95 |
 | tabela fora da carga diária marcada com `atualizacao=diaria` | L96 |
 | o agente pega a base errada, ou só uma de várias | G0, R9 |
+| o framework reconstrói um modelo que já existe, e a empresa fica com dois números para a mesma pergunta | § 14, D-007, P45 |
+| dimensão de outra fonte (calendário, tabela de referência) fora da linhagem da base parece não existir | § 14, L123 |
 | nome real de base de trabalho no repositório público | R10, § 11 |
 | base de origem com layout ruim (arquivos pequenos, sem clustering) deixa a carga lenta | § 12 |
 | recomendação de layout que a otimização preditiva já cumpre | § 12 |
@@ -314,3 +319,83 @@ mostrando a contagem.
 - Coluna com tag `dado_pessoal`, ou com nome de dado pessoal, não tem domínio nem faixa no relatório.
 - Com `--sem-faixas`, nem mínimo e máximo saem.
 - O relatório passa pelos apelidos (§ 11).
+
+## 14 · Linhagem da base e o que já existe (G0, D-007)
+
+Quando você aponta uma base, o agente não presume terreno vazio. Antes do desenho, ele segue a linhagem da base para
+baixo e mostra o que a empresa já construiu a partir dela. Reconstruir sem olhar deixa dois modelos, dois custos e duas
+respostas para a mesma pergunta.
+
+```bash
+python3 governanca/linhagem_base.py verificar <catalogo.schema.tabela>... --saida specs/<apelido>
+```
+
+**O que ele mostra.** Só usa a API do Unity Catalog e a da Genie: sem warehouse e sem linha de dado, então serve no N0
+e com a cota esgotada.
+- os ativos a jusante, nível a nível (até 6), sem repetir nó: tabelas, views, metric views, jobs, pipelines,
+  notebooks, painéis e apps;
+- o papel de cada tabela: fato, dimensão ou ponte, com selo [UC] quando vem das chaves declaradas e [hipótese] quando
+  vem só do nome (`fact_`, `dim_`, `bridge_`);
+- os espaços Genie que usam algum desses ativos, com o número de perguntas de avaliação e de exemplos de SQL;
+- as 3 opções, quando há fato ou dimensão.
+
+**Se já existe modelo, você escolhe (D-007).** O agente para e espera (G0).
+
+| Opção | O que faz | Custo | Comando |
+|---|---|---|---|
+| **A · Avaliar o que existe** | compara cada fato, dimensão e ponte com as práticas do framework e lista o que melhorar; não constrói nada | só API | `linhagem_base.py avaliar --saida specs/<apelido> [--schema <cat.schema>]` |
+| **B · Gerar tudo novo e comparar** | o framework constrói o modelo dele em schemas próprios (E1 a E6) e compara com o existente: estrutura, chaves, totais, métricas e Genie | o caminho do spec, mais a paridade no warehouse | depois do E3, e de novo no E6: `linhagem_base.py comparar --saida specs/<apelido> --novo <cat.schema> --existente <cat.schema> --executar` |
+| **C · Seguir do zero** | constrói sem comparar; registre em D-007 por que o existente não serve de régua | o caminho do spec | segue o spec |
+
+**O assessment (A)** confere, por ativo, com a prática ao lado:
+- descrição da tabela e das colunas (P13);
+- PK declarada (P05) e com RELY (P08);
+- as tags obrigatórias de tabela, lidas de `tags_obrigatorias.yml` (P14, P44);
+- coluna com nome de dado pessoal marcada (P15; hipótese pelo nome);
+- certificação (P35) e processo agendado que produz o ativo (P02);
+- no fato, as FKs para as dimensões (P08) e uma metric view a jusante (P18); na ponte, as FKs;
+- na dimensão, a história das mudanças (P06, P07): coluna técnica de versão (`vigente_de`, `__START_AT`,
+  `is_current`) ou dimensão irmã `_versao` (tipo 7). A vigência de negócio, como o início de vigência da apólice, não
+  conta.
+
+O que metadado não mostra vira pergunta ao dono, nunca falha:
+- barreira de qualidade (P09) e monitoramento contínuo (P11);
+- regras com vigência (P41) e regras de cálculo testadas (P20);
+- Genie por público, com avaliação (P21);
+- linha de base e SLA (P40);
+- unicidade das chaves testada todo dia (P42).
+
+**A comparação (B)** pareia existente e novo pelo papel e pelas colunas (Jaccard ≥ 0,2) e mostra:
+- colunas só de um lado, tipo diferente, PK e FKs (pela API);
+- o SQL de paridade de cada par: linhas, chaves distintas e somas das colunas monetárias, só agregados; ele roda no
+  warehouse com `--executar`;
+- com `--existente`, o schema inteiro entra: dimensões de outra fonte (calendário, tabelas de referência) não estão na
+  linhagem de uma base só e ficam marcadas como fora dela (L123);
+- na Genie, as perguntas de avaliação do espaço existente são a régua comum: rode as mesmas no espaço novo
+  (`governanca/genie.py avaliar`) e compare o acerto. Sem perguntas no existente, escreva-as com o dono antes (P21,
+  P24).
+
+Diferença não é erro por si: você decide, par a par, qual lado está certo, e registra em D-007.
+
+**Nome genérico (R10).** A base precisa estar em `specs/.local/origens.yml`. Os ativos achados ganham apelido
+(`<apelido>_fato_1`, `<apelido>_genie_1`) num mapa local próprio, `specs/.local/ativos_<apelido>.yml`, que o
+`apelidos.py verificar` também lê. Só o domínio sintético deste projeto usa `--ensaio`, que mantém os nomes.
+
+**Limites.**
+- A linhagem só mostra o que o Unity Catalog registrou. Não aparecem a cópia feita por fora do Databricks nem o ativo
+  que ninguém leu nem escreveu no período que ele guarda.
+- Papel pelo nome é hipótese. Uma tabela sem prefixo e sem FK fica como "tabela": pergunte.
+- A API de linhagem limita as chamadas (L110). O script usa 3 em paralelo e espera quando ela recusa.
+
+**Prova no pos_venda (02/12/2026, [`specs/ensaio_pos_venda_linhagem/`](../ensaio_pos_venda_linhagem/LINHAGEM.md)).**
+- `verificar` a partir de `pos_venda.bronze.pagamentos_pendentes_eventos`, em 51 s: 66 ativos a jusante (2 fatos, 7
+  dimensões, 1 ponte, 4 metric views, 39 views e 13 outras tabelas), 3 espaços Genie, 6 jobs, 7 notebooks, 2 painéis
+  e 1 pipeline.
+- `avaliar`: 10 ativos, 88 de 92 checagens atendem. Faltam a FK da ponte `bridge_apolice_cobertura` (P08) e o
+  histórico de 3 dimensões (P06), que é hipótese.
+- `comparar` com a gold da primeira versão (`gold_sql`, no papel de "novo"): 14 pares; 3 existentes sem par (as 2
+  dimensões de versão e `fact_baixa`, que a primeira versão não tem) e 0 novos sem par; a fato com 73% das colunas em
+  comum, e as 17 FKs só no existente. A paridade dos números espera a cota (`--executar`).
+
+**Pronto quando:** `LINHAGEM.md` está gravado e, se há modelo, você escolheu A, B ou C em D-007, com o
+`ASSESSMENT.md` (A) ou a comparação marcada para o E3 e o E6 (B).

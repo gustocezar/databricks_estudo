@@ -377,6 +377,17 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   deles apareciam na DOC01 como "sem descrição, de outro dono", e iam virar pedido a um dono que não existe → filtre
   catálogo interno por prefixo (`startswith`), nunca pelo nome exato. Antes de abrir pendência para outro dono, conte
   por catálogo e confira se o dono existe. (`fora()` em `conformidade/gerar_conformidade.py`)
+- **L123** No ensaio da verificação de linhagem (02/12), a linhagem de `bronze.pagamentos_pendentes_eventos` não
+  trouxe 7 dimensões da gold (`dim_data`, `dim_cobertura`, `dim_faixa_atraso`…). Elas vêm de outras fontes
+  (calendário e tabelas de referência), e a comparação as mostrava como "novas sem par". Na primeira rodada, o
+  assessment também deu 3 falsos positivos:
+  - cobrou metric view da ponte;
+  - aceitou a vigência de negócio da apólice (`data_inicio_vigencia`) como SCD2 e não viu o tipo 7 de `dim_cliente`;
+  - marcou `cobertura_principal_nome` como dado pessoal.
+
+  → A linhagem de uma base mostra só o que desce dela. Ao comparar, leia o schema existente inteiro e marque o que
+  está fora da linhagem. Rode toda checagem nova primeiro no domínio conhecido, onde a resposta certa já se sabe,
+  antes de levá-la a uma base nova. (`governanca/linhagem_base.py`, `specs/ensaio_pos_venda_linhagem/`)
 
 ## Camada semântica (metric views)
 

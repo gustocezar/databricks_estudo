@@ -14,6 +14,7 @@
 | D-004 | | G7 | meta de acerto da Genie | | P21, P24 | |
 | D-005 | | G3 | motor da análise da base: híbrido (script, Genie e LLM do agente), script e LLM do agente, ou só o script | | SPEC § 13, R11 | |
 | D-006 | | G10 | tags obrigatórias de computação e de tabela, e os perfis de custo (project, team, centro de custo e política de uso) | | P44, `governanca/tags_obrigatorias.yml` | |
+| D-007 | | G0 | já existe modelo a partir da base: A (avaliar o que existe), B (gerar novo e comparar) ou C (seguir do zero, com o motivo) | | SPEC § 14, P45 | |
 
 ## Plano de ação (T4.9)
 

@@ -36,6 +36,7 @@ Esperado: perfil válido; `.venv` com `databricks-sdk` e `behave`. Os scripts qu
 | Passo | Comando | Esperado |
 |---|---|---|
 | T0.0 ⛔ G0 | — (perguntas do SPEC § 10); depois grave o mapa local `specs/.local/origens.yml` e rode `python3 governanca/apelidos.py verificar` | `ORIGENS.md` com bases, papéis, desenho e matriz; D-000; nenhum nome real nos arquivos do Git |
+| T0.0b ⛔ G0 | `python3 governanca/linhagem_base.py verificar <base>... --saida specs/<apelido>` (só API, cerca de 1 min); se há modelo e o dono escolheu A: `python3 governanca/linhagem_base.py avaliar --saida specs/<apelido>` | `LINHAGEM.md` com o que já existe a partir da base e as opções A, B e C; D-007; na A, `ASSESSMENT.md` com o que melhorar por prática (no pos_venda, 88 de 92 checagens) |
 | T0.1 | `databricks current-user me --profile <perfil>` | o seu usuário |
 | T0.2 | `python3 governanca/cenario.py detectar --perfil <perfil> --destino <cat> --base <base> --limite-apps <N> --saida specs/<apelido>` (só leitura, cerca de 1,5 min), seguido de `python3 governanca/apelidos.py aplicar specs/<apelido>/` (o `CENARIO.md` cita a base pelo nome real); para conferir à mão: `SHOW GRANTS ON CATALOG <cat>`, `SHOW GRANTS ON SCHEMA <schema>` e a consulta do dono (FICHA § Consultas do perfil) | `specs/<apelido>/CENARIO.md` com o nível que cabe, o caminho de cada bloco e o que falta para o completo; `sou_dono_catalogo` e `sou_dono_schema` (L93) |
 | T0.3 ⛔ G1 | — (decisão) | D-001: catálogo, schemas e pasta |
@@ -77,6 +78,7 @@ Esperado: cenários 100% (no pos_venda, 36 de 36); paridade sem divergência.
 | T3.3 ⛔ G5 | troque o host do target `dev` e apague o bloco `variables` dele (as escolhas do workspace do pos_venda, L106); `cd <pasta>/carga_diaria && python3 gerar_carga.py && databricks bundle deploy -t dev --profile <perfil> --var="carga_schedule_status=PAUSED" --var="trilha_dqx=A"` e depois `databricks bundle run carga_setup -t dev --profile <perfil>` | `databricks bundle validate -t dev --profile <perfil> -o json \| jq -r '.resources.jobs.carga_diaria.schedule.pause_status'` = `PAUSED` (R7); schemas e bronze criados. Trilha A até o Studio existir, mesmo na trilha B (L105) |
 | T3.4 a T3.6 ⛔ G6 | `databricks bundle run carga_diaria -t dev --profile <perfil> --params data_inicio=<d1>,data_fim=<d2>` (qualquer intervalo, L103) | run SUCCESS; portão 100%; aptos + quarentena = bronze; fato = silver na foto |
 | T3.7 | `python3 <pasta>/governanca/aplicar_rely.py verificar` e, se der 100%, `aplicar` e `conferir` | toda PK única e sem nulo; "PK com RELY: N/N" (L100) |
+| T3.7, só na opção B | `python3 governanca/linhagem_base.py comparar --saida specs/<apelido> --novo <cat.schema> --existente <cat.schema> --executar` | `COMPARACAO.md` com os pares, as diferenças e a paridade de linhas, chaves e somas; cada diferença decidida em D-007 |
 
 ## E4 · Qualidade: siga só a trilha escolhida em T0.4
 

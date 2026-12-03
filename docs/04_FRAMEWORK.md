@@ -1,9 +1,9 @@
 # Framework · práticas aplicadas no pos_venda, de onde vieram e por quê
 
-> Documento incremental. Última atualização: **28/11/2026**. Cada prática tem um código (`P##`) que não muda.
+> Documento incremental. Última atualização: **02/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **44 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **45 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -79,6 +79,7 @@ Os outros documentos complementam este:
 | Job diário com consumidor em hora marcada, ou "por que a carga demorou hoje?" | P40, P28 |
 | Regra de qualidade que muda com o tempo, ou o negócio precisa dizer o que é dado certo e triar as falhas | P41, P09, P20 |
 | Tags de custo obrigatórias, centro de custo ou custo serverless sem dono (notebook, app) | P44, P31 |
+| Base que outro time já usa, ou proposta de refazer um modelo que já existe | P45, P42 |
 | Dados em várias camadas que precisam de chave, relacionamento e histórico claros | P05, P07 |
 | Ativos que precisam ser achados e entendidos no Discover (domínio, Pages, Wikis) | P14, P13, P42 |
 | Base nova, ou alguém precisa do modelo de dados, das chaves e da linhagem de uma tabela | P42, P05 |
@@ -545,7 +546,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 122 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 123 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
 
 ---
 
@@ -1047,6 +1048,54 @@ Os outros documentos complementam este:
   - `checar`: os 8 jobs e pipelines dos 4 bundles com as 4 tags; `bundle validate` resolve `environment = dev`;
   - `inventario` (API, antes do deploy): 0 de 16 jobs e pipelines do workspace com as 4 tags. O que falta é o deploy
     dos bundles, a API para os recursos fora do repositório e as políticas, que o dono cria pela tela.
+
+## Linhagem da base e o que já existe
+
+### P45 · Antes de construir, ver o que já existe a partir da base; o dono escolhe avaliar, comparar ou recomeçar
+- **Origem:**
+  - o pedido do dono (02/12): ao apontar uma base, verificar a linhagem e os fatos e dimensões já criados a partir
+    dela, e oferecer um assessment do que pode melhorar ou gerar tudo novo e comparar fatos, dimensões e Genie;
+  - a [linhagem do Unity Catalog](https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage) pela
+    API REST e a API da Genie, já usadas no caminho N0 (P43, L110);
+  - a matriz de barramento de Kimball (SPEC § 10) e a avaliação da Genie com gabarito (P24); lição L123.
+- **Como aplicamos:**
+  - **Verificar** (`governanca/linhagem_base.py verificar`):
+    - segue a linhagem a jusante em níveis, sem repetir nó;
+    - classifica cada tabela como fato, dimensão ou ponte, com selo [UC] (chaves declaradas) ou [hipótese] (nome);
+    - liga os espaços Genie que usam esses ativos.
+
+    Só usa API: serve sem warehouse e no N0.
+  - **O dono escolhe** (D-007, G0): A, avaliar; B, gerar novo e comparar; C, seguir do zero. O agente não escolhe.
+  - **Avaliar** (`avaliar`): confere cada ativo contra P02, P05, P06, P08, P13, P14, P15, P18 e P35, com o "como" de
+    cada falta. O que metadado não mostra (P09, P11, P20, P21, P40, P41, P42) vira pergunta ao dono.
+  - **Comparar** (`comparar`):
+    - forma os pares pelo papel e pelas colunas;
+    - mostra as diferenças de coluna, tipo, PK e FK;
+    - roda a paridade de linhas, chaves e somas, só com agregados;
+    - mede a Genie nas mesmas perguntas de avaliação.
+  - **Nome genérico:** os ativos achados ganham apelido num mapa local, que o `apelidos.py verificar` também lê (R10).
+- **Por quê:**
+  - Quem aponta uma base de trabalho quase nunca tem terreno vazio. Reconstruir sem olhar deixa dois modelos, dois
+    custos e duas respostas para a mesma pergunta.
+  - O assessment é a entrada mais barata: só API, nenhum objeto novo, e o dono vê onde o existente já segue o
+    framework.
+  - Comparar pelas mesmas perguntas da Genie mede o que importa para quem consome, não só a estrutura.
+- **Reaplique quando:** o framework começa numa base que outro time já usa (T0.0b do
+  [passo a passo do spec](../specs/aplicar-base-bruta/PASSO_A_PASSO.md)); alguém propõe refazer um modelo; dois
+  modelos respondem à mesma pergunta com números diferentes.
+- **Prova (02/12/2026, [`specs/ensaio_pos_venda_linhagem/`](../specs/ensaio_pos_venda_linhagem/LINHAGEM.md)):**
+  - `linhagem_base.py testar`: 22 de 22, entre eles:
+    - linhagem com ciclo;
+    - parada sem o mapa local (R10);
+    - assessment que reprova e que aprova;
+    - vigência de negócio que não prova SCD2, e tipo 7 que prova;
+    - ponte sem cobrança de metric view;
+    - comparação com dimensão de outra fonte;
+  - `verificar` a partir do bronze do pos_venda, em 51 s e sem warehouse: 66 ativos a jusante, 2 fatos, 7 dimensões,
+    1 ponte, 4 metric views e 3 espaços Genie;
+  - `avaliar`: 88 de 92 checagens. A falta real é a FK da ponte `bridge_apolice_cobertura`; o histórico de 3
+    dimensões é hipótese;
+  - `comparar` com a gold da primeira versão: 14 pares. A paridade dos números espera a cota.
 
 ---
 
