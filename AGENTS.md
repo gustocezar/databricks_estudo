@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 43 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 44 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -35,6 +35,8 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Regra de cálculo (faixa, multa, juros, total, CPF) | [regras/README.md](regras/README.md), `regras/funcoes.py` e os cenários em `regras/features/` |
 | Regra de qualidade (o que barra ou avisa), versão e vigência, o que o negócio aceita, triagem das falhas, falso positivo | [regras/catalogo/README.md](regras/catalogo/README.md), o [questionário do negócio](regras/questionario/QUESTIONARIO_NEGOCIO.md) e as visões de `pos_venda.regras` (`v_falhas_regras`, `v_triagem_pendente`, `v_mudancas_regras`, `v_retroalimentacao`); P41 |
 | Modelo de dados: entidades, chaves, relacionamentos e linhagem de cada base; o que diz a Wiki de um ativo | [docs/modelo_dados/](docs/modelo_dados/README.md) (um documento e um diagrama por base), gerado por `governanca/modelo_dados.py`; P42 |
+| Contrato de dados: o que a gold promete (colunas, chave, relações, dado pessoal, dono, prazo e as regras que provam) | [contratos/README.md](contratos/README.md) e `contratos/pos_venda_gold.odcs.yaml` (ODCS v3.1.0) |
+| Tags obrigatórias (computação e tabelas), perfis de custo, políticas de uso serverless e como alterar | [governanca/TAGS_OBRIGATORIAS.md](governanca/TAGS_OBRIGATORIAS.md) e `governanca/tags_obrigatorias.yml` (fonte única do CI e da conformidade); P44 |
 | Métrica, KPI ou camada semântica | `governanca/ontologia.py` e `governanca/gerar_ontologia_sql.py` (metric views) |
 | Fatos e dimensões da gold: saldo (fato snapshot) ou recuperação (fato das baixas); atributo de hoje ou do dia (SCD2, tipo 7) | `carga_diaria/gerar_carga.py` (notebooks 20, 30 e 35), P05, P07 e L111; o modelo em [docs/modelo_dados/gold.md](docs/modelo_dados/gold.md) |
 | Genie | `governanca/genie.py` e [governanca/genie/scanner/TRIAGEM.md](governanca/genie/scanner/TRIAGEM.md) |
@@ -74,10 +76,15 @@ Não reabra estas decisões sem pedido do dono do projeto.
 - **O app `genie-ontology-readiness` não recebe acesso aos catálogos `main` e `workspace`.**
 - **`finops.observability` (o framework FinOps que já existia no workspace) só se lê.** As visões novas ficam em
   `pos_venda.finops`. Não recrie nem corrija as `v_focus_*` sem pedido do dono.
-- **O bundle `observabilidade-framework` também só se lê.** Isso vale para os jobs, os alertas SQL e
-  `main.observabilidade_dev`. As recomendações (espaçar o alerta horário, pausar o rightsizing) ficam com o dono, em
-  [AVALIACAO_OBSERVABILIDADE.md](conformidade/AVALIACAO_OBSERVABILIDADE.md). A conformidade fica em
-  `pos_venda.conformidade`.
+- **O bundle `observabilidade-framework` também só se lê**, com 2 exceções feitas em 02/12 a pedido do dono, que
+  também responde pelo bundle:
+  - o alerta de queries lentas passou a rodar a cada 6 horas (00:20, 06:20, 12:20 e 18:20), com janela de 6 horas;
+  - o job de rightsizing ficou com a agenda pausada.
+
+  Vale para os jobs, os alertas SQL e `main.observabilidade_dev`. As duas mudanças foram feitas pela API, porque o
+  código do bundle não está neste repositório: um `bundle deploy` dele desfaz as duas (L121). As outras recomendações
+  continuam com o dono, em [AVALIACAO_OBSERVABILIDADE.md](conformidade/AVALIACAO_OBSERVABILIDADE.md). A conformidade
+  fica em `pos_venda.conformidade`.
 - **Custo no Free Edition é a preço de lista (`ListCost`).** O `BilledCost` é 0, porque não há fatura.
 - **DQX em duas trilhas (P38).** No pos_venda roda a trilha B (Studio como app). A trilha A (`dqx_codigo/`, biblioteca
   num job) é o modelo para quem não pode conceder privilégio no catálogo; não a misture com o Studio na mesma tabela.
@@ -101,6 +108,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `referencias/databricks_solutions/catalogo_databricks_solutions.html` | `montar_pagina.py` (a partir de `pagina.template.html`) |
 | `referencias/databricks_solutions/OPCOES_PARA_LLM.md`, `opcoes.json` | `gerar_opcoes.py` (dados em `catalogo.py`) |
 | `docs/INVENTARIO.md` | `docs/gerar_inventario.py` |
+| `governanca/tags_inventario.json` (o que falta de tag e de política em jobs, pipelines, apps e warehouse; sem usuário) | `governanca/tags_obrigatorias.py inventario` (lista e perfis em `governanca/tags_obrigatorias.yml`) |
 | `specs/<apelido>/DESCOBERTA.md`, `descoberta.json` (grão, chave e ótica financeira lidos dos dados, só agregados, com apelidos) | `governanca/descobrir_base.py descobrir` |
 | `specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos) | `governanca/analisar_origens.py analisar` (regras e limites no topo do script) |
 | `historicos/AAAA-MM-DD/*` (CSVs semanais dos históricos que o código não recria; são evidência) | `governanca/exportar_historicos.py exportar` (tabelas e colunas na lista `TABELAS`) |
@@ -108,6 +116,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `conformidade/conformidade_n0.sql`, `conformidade/recursos.json` | `conformidade/gerar_conformidade.py gerar --nivel N0` e `recursos --nivel N0` (P43) |
 | `sustentacao/sustentacao_n0.sql` e as tabelas `api_*` do schema N0 | `sustentacao/gerar_sustentacao.py gerar --nivel N0` e `coletar_api --nivel N0` (P43) |
 | `docs/modelo_dados/*.md`, `governanca/modelo_dados.json`, `pos_venda.conformidade.chaves_declaradas` | `governanca/modelo_dados.py` (`gerar` e `aplicar`; chaves e relacionamentos lógicos em `CHAVES` e `RELACOES`; o resto vem do Unity Catalog). O teste diário das chaves grava `chaves_unicas` (job da sonda, tarefa `chaves`) |
+| `contratos/pos_venda_gold.odcs.yaml` (contrato de dados ODCS v3.1.0 da estrela da gold), `contratos/metadados_gold.json` e `conformidade/src/contrato_diario.py` (conferência diária na sonda) | `governanca/contratos.py` (`ler` lê o Unity Catalog; `gerar` monta a partir dos metadados, da ontologia (Wiki, Pages e entidades de `governanca/ontologia.py` e `gerar_ontologia_sql.py`), de `carga_diaria/coerencia_versoes.py`, do SLA da sustentação e da agenda da carga) |
 | `finops/finops.sql`, `finops/ativos.json`, `finops/conferencia.json` e as visões de `pos_venda.finops` | `finops/gerar_finops.py` (regras de atribuição na lista `REGRAS`) |
 | `conformidade/conformidade.sql`, `politicas_tags.json`, `alertas.json`, `conferencia.json` e os objetos de `pos_venda.conformidade` | `conformidade/gerar_conformidade.py` (regras em `REGRAS`, papel dos schemas em `CAMADAS`, avaliação em `ACOES`) |
 | `sustentacao/sustentacao.sql`, `sustentacao/src/pos_venda_sustentacao.lvdash.json`, `sustentacao/resources/sustentacao.yml`, `sustentacao/conferencia.json` e as visões de `pos_venda.sustentacao` | `sustentacao/gerar_sustentacao.py` (meta em `SLA`, matriz em `TAREFAS`, parâmetros no topo) |

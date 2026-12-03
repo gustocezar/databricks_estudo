@@ -43,7 +43,8 @@ def render(txt):
     return (txt.replace("@@COLS@@", repr(COLS)).replace("@@POLICY_COLS@@", repr(POLICY_COLS))
             .replace("@@JANELA_DDL@@", repr(janela_avaliacao.ddl())).replace("@@JANELA_APONTAR@@", repr(janela_avaliacao.APONTAR_ULTIMOS_7))
             .replace("@@JANELA_VIEWS@@", repr(janela_avaliacao.lista_views()))
-            .replace("@@VIEWS_PRESERVADAS@@", (ROOT / "views_preservadas.py").read_text(encoding="utf-8")))
+            .replace("@@VIEWS_PRESERVADAS@@", (ROOT / "views_preservadas.py").read_text(encoding="utf-8"))
+            .replace("@@COERENCIA_VERSOES@@", (ROOT / "coerencia_versoes.py").read_text(encoding="utf-8")))
 
 
 # ====================================================================================== 00_setup
@@ -660,6 +661,9 @@ NB_FATO = r'''# Databricks notebook source
 # MAGIC total vêm das funções `pos_venda.regras.*` (as mesmas testadas pelo portão `05_portao_regras`).
 # MAGIC Idempotente: troca só as fotos do intervalo, numa transação só (`INSERT INTO ... REPLACE WHERE`). Se a gravação falhar,
 # MAGIC as fotos antigas continuam para quem lê (L102). A tabela é agrupada (liquid clustering) por `data_referencia_sk`.
+# MAGIC Depois da troca, confere a versão do cliente e da apólice gravada em **todas** as fotos (C19, L120): um evento atrasado
+# MAGIC pode mover o início de uma versão e trocar a chave dela. As linhas incoerentes são corrigidas por MERGE e a conferência
+# MAGIC roda de novo; se sobrar alguma, a tarefa falha.
 
 # COMMAND ----------
 
@@ -781,8 +785,23 @@ for col, dim, dcol in FKS:
         msg = str(e)
         fk_status[nome] = "ja existia" if ("already exists" in msg or "ALREADY_EXISTS" in msg) else "ERRO: " + msg[:160]
 
+# COMMAND ----------
+
+# coerência das versões (C19, L120): as dimensões de versão acabaram de ser recalculadas (notebook 20) e a chave de uma versão
+# depende do dia em que ela começa; um evento atrasado pode trocá-la, e as fotos fora do intervalo regravado ficariam
+# apontando para uma versão que saiu da dimensão. Confere a fato inteira (só junção por igualdade), corrige por MERGE só as
+# linhas incoerentes e confere de novo: se sobrar alguma, a tarefa falha. Código de pos_venda/carga_diaria/coerencia_versoes.py:
+@@COERENCIA_VERSOES@@
+
+versoes_rel = garantir_coerencia(FACT, f"{CAT}.gold", lambda q: spark.sql(q).first().asDict(),
+                                 lambda q: spark.sql(q).first()["num_updated_rows"])
+print(json.dumps(versoes_rel, ensure_ascii=False))
+
+# COMMAND ----------
+
 n = spark.sql(f"SELECT count(*) AS n, count(DISTINCT data_referencia_sk) AS dias FROM {FACT} WHERE data_referencia_sk BETWEEN {INI_SK} AND {FIM_SK}").first()
-dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "linhas_no_intervalo": n["n"], "dias": n["dias"], "fks": fk_status}))
+dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "linhas_no_intervalo": n["n"], "dias": n["dias"], "fks": fk_status,
+                                  "versoes": versoes_rel}))
 '''
 
 # ====================================================================================== 35_fato_baixa

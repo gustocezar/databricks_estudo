@@ -72,7 +72,7 @@ AS SELECT regra_id, dimensao, regra, objeto, escopo, CAST(meta_pct AS DOUBLE) AS
     ('DOC03', 'Documentação', 'Coluna com descrição', 'coluna', 'catálogo pos_venda', 100, 'alta', 'Databricks: comentários no Unity Catalog; framework P13', 'https://docs.databricks.com/aws/en/comments/', 'ALTER TABLE ... ALTER COLUMN ... COMMENT (governanca/descricoes_colunas.py e aplicar_descricoes.py).'),
     ('DOC04', 'Documentação', 'Descrição da coluna com ao menos 15 caracteres', 'coluna', 'catálogo pos_venda', 100, 'baixa', 'Prática do projeto (P13)', 'https://docs.databricks.com/aws/en/comments/', 'Completar a descrição: significado, unidade e origem.'),
     ('DOC05', 'Documentação', 'Schema com descrição', 'schema', 'catálogo pos_venda', 100, 'média', 'Databricks: comentários no Unity Catalog', 'https://docs.databricks.com/aws/en/comments/', 'COMMENT ON SCHEMA.'),
-    ('TAG01', 'Tags governadas', 'Ativo da camada principal com domain, data_owner e subject_area', 'ativo', 'camada principal', 100, 'alta', 'Databricks: governed tags; framework P14', 'https://docs.databricks.com/aws/en/admin/governed-tags/', 'SET TAGS com os valores da política (governanca/aplicar_semantica.py).'),
+    ('TAG01', 'Tags governadas', 'Ativo da camada principal com domain, data_owner, subject_area', 'ativo', 'camada principal', 100, 'alta', 'Databricks: governed tags; framework P14', 'https://docs.databricks.com/aws/en/admin/governed-tags/', 'SET TAGS com os valores da política (governanca/aplicar_semantica.py).'),
     ('TAG02', 'Tags governadas', 'Ativo da camada principal com a tag atualizacao', 'ativo', 'camada principal', 100, 'média', 'Prática do projeto: frescor declarado (P16)', 'https://docs.databricks.com/aws/en/admin/governed-tags/', 'SET TAGS (''atualizacao'' = ''diaria'', ''carga_unica'' ou ''sob_demanda'').'),
     ('TAG03', 'Tags governadas', 'Valor de tag governada dentro dos valores da política', 'tag', 'catálogo pos_venda', 100, 'alta', 'Databricks: governed tags (tag policies)', 'https://docs.databricks.com/aws/en/admin/governed-tags/', 'Corrigir o valor, ou incluir o novo valor na política (databricks tag-policies).'),
     ('TAG04', 'Tags governadas', 'Schema da camada principal com as tags domain e camada', 'schema', 'camada principal', 100, 'média', 'Prática do projeto (P14)', 'https://docs.databricks.com/aws/en/admin/governed-tags/', 'ALTER SCHEMA ... SET TAGS (''domain'' = ''pos_venda'', ''camada'' = ...).'),
@@ -89,7 +89,7 @@ AS SELECT regra_id, dimensao, regra, objeto, escopo, CAST(meta_pct AS DOUBLE) AS
     ('USO02', 'Atualização e uso', 'Ativo da camada principal lido nos últimos 30 dias', 'ativo', 'camada principal', 90, 'baixa', 'Databricks: lineage nas tabelas de sistema', 'https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage', 'Confirmar se o ativo ainda tem consumidor; sem consumidor, marcar como deprecated.'),
     ('USO03', 'Atualização e uso', 'View responde (sonda diária com DESCRIBE QUERY)', 'view', 'todos os catálogos do workspace', 100, 'alta', 'Prática do projeto: view recriada ou fonte apagada quebra em silêncio (P16, P28)', 'https://docs.databricks.com/aws/en/comments/', 'Recriar a view a partir do código ou apagar a quebrada.'),
     ('OTM01', 'Otimização', 'Tabela gerenciada com Predictive Optimization nos últimos 30 dias', 'ativo', 'tabelas gerenciadas do pos_venda, fora as sob demanda', 90, 'baixa', 'Databricks: Predictive Optimization', 'https://docs.databricks.com/aws/en/optimizations/predictive-optimization', 'ALTER CATALOG ou SCHEMA ... ENABLE PREDICTIVE OPTIMIZATION; tabela pequena ou parada pode não precisar.'),
-    ('PLT01', 'Plataforma', 'Job com as tags project e team', 'job', 'jobs do workspace', 100, 'média', 'Well-Architected, custo CO-03 (P31); bundle observabilidade-framework (policy_compliance_monitoring)', 'https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices', 'tags no job (no bundle: resources.jobs.<job>.tags).'),
+    ('PLT01', 'Plataforma', 'Job com as tags project, team, environment, cost_center', 'job', 'jobs do workspace', 100, 'média', 'Well-Architected, custo CO-03 (P31); bundle observabilidade-framework (policy_compliance_monitoring)', 'https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices', 'tags no job (no bundle: resources.jobs.<job>.tags), com os valores de um perfil de governanca/tags_obrigatorias.yml.'),
     ('PLT02', 'Plataforma', 'Job com descrição', 'job', 'jobs do workspace', 100, 'baixa', 'Prática do projeto', 'https://docs.databricks.com/aws/en/jobs/settings', 'description no job (no bundle: resources.jobs.<job>.description).'),
     ('PLT03', 'Plataforma', 'Job com timeout definido', 'job', 'jobs do workspace', 100, 'média', 'Databricks: configurações de job (Timeout)', 'https://docs.databricks.com/aws/en/jobs/settings', 'timeout_seconds no job, acima da duração normal.'),
     ('PLT04', 'Plataforma', 'Warehouse com auto-stop de até 30 minutos', 'warehouse', 'warehouses do workspace', 100, 'média', 'bundle observabilidade-framework (workspace_health_summary); Well-Architected, custo', 'https://docs.databricks.com/aws/en/compute/sql-warehouse/create', 'auto_stop_mins do warehouse.'),
@@ -361,7 +361,7 @@ base AS (
   UNION ALL
   SELECT 'TAG01', 'ativo', catalogo, esquema, ativo, NULL, papel,
          size(array_except(array('domain', 'data_owner', 'subject_area'), map_keys(tags))) = 0,
-         CASE WHEN size(array_except(array('domain', 'data_owner', 'subject_area'), map_keys(tags))) = 0 THEN 'tem as três'
+         CASE WHEN size(array_except(array('domain', 'data_owner', 'subject_area'), map_keys(tags))) = 0 THEN 'tem as 3'
               ELSE concat('faltam: ', array_join(array_except(array('domain', 'data_owner', 'subject_area'), map_keys(tags)), ', ')) END
   FROM a WHERE papel = 'principal'
   UNION ALL
@@ -430,8 +430,8 @@ base AS (
   FROM a WHERE catalogo = 'pos_venda' AND papel <> 'interno' AND tipo = 'MANAGED'
     AND coalesce(atualizacao, '') <> 'sob_demanda'   -- tabela que só muda sob demanda não recebe operação (L96)
   UNION ALL
-  SELECT 'PLT01', 'job', NULL, NULL, nome, NULL, 'plataforma', projeto IS NOT NULL AND time IS NOT NULL,
-         concat('project = ', coalesce(projeto, '(sem)'), ', team = ', coalesce(time, '(sem)'))
+  SELECT 'PLT01', 'job', NULL, NULL, nome, NULL, 'plataforma', size(array_except(array('project', 'team', 'environment', 'cost_center'), map_keys(coalesce(tags, map_from_arrays(CAST(array() AS ARRAY<STRING>), CAST(array() AS ARRAY<STRING>)))))) = 0,
+         CASE WHEN size(array_except(array('project', 'team', 'environment', 'cost_center'), map_keys(coalesce(tags, map_from_arrays(CAST(array() AS ARRAY<STRING>), CAST(array() AS ARRAY<STRING>)))))) = 0 THEN 'tem as 4' ELSE concat('faltam: ', array_join(array_except(array('project', 'team', 'environment', 'cost_center'), map_keys(coalesce(tags, map_from_arrays(CAST(array() AS ARRAY<STRING>), CAST(array() AS ARRAY<STRING>))))), ', ')) END
   FROM r WHERE tipo_recurso = 'job'
   UNION ALL
   SELECT 'PLT02', 'job', NULL, NULL, nome, NULL, 'plataforma', tem_descricao, CASE WHEN tem_descricao THEN 'tem descrição' ELSE 'sem descrição' END

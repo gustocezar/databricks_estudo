@@ -13,6 +13,7 @@
 | D-003 | | — | chegada dos dados: eventos ou foto completa | | P06 | |
 | D-004 | | G7 | meta de acerto da Genie | | P21, P24 | |
 | D-005 | | G3 | motor da análise da base: híbrido (script, Genie e LLM do agente), script e LLM do agente, ou só o script | | SPEC § 13, R11 | |
+| D-006 | | G10 | tags obrigatórias de computação e de tabela, e os perfis de custo (project, team, centro de custo e política de uso) | | P44, `governanca/tags_obrigatorias.yml` | |
 
 ## Plano de ação (T4.9)
 

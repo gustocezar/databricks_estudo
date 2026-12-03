@@ -1,0 +1,3165 @@
+# Contrato de dados ODCS v3.1.0 da gold do pos_venda. Gerado por governanca/contratos.py: não edite aqui.
+# Fontes: Unity Catalog (contratos/metadados_gold.json), carga_diaria/coerencia_versoes.py,
+# sustentacao/gerar_sustentacao.py (SLA) e a agenda do bundle da carga.
+apiVersion: v3.1.0
+kind: DataContract
+id: pos_venda-gold-estrela
+name: pos_venda · gold · estrela de pendências de pagamento
+version: 1.0.0
+status: active
+domain: pos_venda
+tags:
+- pos_venda
+- gold
+- seguro_de_vida
+- dados_sinteticos
+contractCreatedTs: '2026-12-02T00:00:00Z'
+description:
+  purpose: 'Estrela da gold do pós-venda de seguro de vida: a foto diária das parcelas pendentes de pagamento, as baixas e
+    as dimensões que as descrevem, para painéis, Genie e Power BI.'
+  limitations: 'Dados sintéticos no Databricks Free Edition. Saldo é semiaditivo: nunca some saldos de dias diferentes; vale
+    o último dia do contexto. As FKs são informativas (sem RELY), e a de forma de pagamento tem órfãs de propósito. Dado pessoal
+    é marcado por tag, sem máscara.'
+  usage: Junte as fatos às dimensões pelas chaves *_sk; para o perfil histórico, use *_versao_sk (dimensões SCD2); para a
+    carteira de um dia, filtre data_referencia_sk.
+servers:
+- server: pos_venda_free_edition
+  type: databricks
+  environment: dev
+  catalog: pos_venda
+  schema: gold
+  description: Workspace do estudo (Databricks Free Edition).
+team:
+  name: financeiro_pos_venda
+  description: 'Dono do dado: a tag governada data_owner das tabelas da estrela.'
+slaProperties:
+- property: frequency
+  value: 1
+  unit: d
+  driver: operational
+  description: Carga diária às 05:00 (America/Sao_Paulo), pelo job pos_venda_carga_diaria.
+  element: fact_pagamento_pendente_snapshot
+- property: timeOfAvailability
+  value: 06:15
+  driver: operational
+  description: 'Meta de término da carga (America/Sao_Paulo): A carga precisa terminar antes da avaliação agendada do DQX
+    Studio às 06:30, que lê a foto do dia (P11). O alerta de sustentação confere às 06:20.'
+  element: fact_pagamento_pendente_snapshot
+schema:
+- name: bridge_apolice_cobertura
+  physicalName: pos_venda.gold.bridge_apolice_cobertura
+  physicalType: table
+  logicalType: object
+  businessName: Cobertura
+  description: Ponte N:N entre apolice e cobertura, com papel (principal/adicional) e capital da cobertura. PK composta.
+  dataGranularityDescription: '1 linha por membro; chave (apolice_sk, cobertura_sk). Chave primária no Unity Catalog: apolice_sk,
+    cobertura_sk, papel_cobertura.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Produto e coberturas de vida: Oito produtos de vida (Essencial, Completo, Inteira, Família, Renda Protegida,
+      Doenças Graves, Premium, Resgatável) e suas coberturas principal e adicionais.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Produto e coberturas de vida
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - cobertura
+    - garantia
+    - plano
+    - produto
+    - ramo vida
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.bridge_apolice_cobertura LIMIT 10
+  properties:
+  - name: apolice_sk
+    physicalName: apolice_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da apólice (xxhash64 do número) para dim_apolice.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_apolice_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: cobertura_sk
+    physicalName: cobertura_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da cobertura para dim_cobertura.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 2
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_cobertura_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: papel_cobertura
+    physicalName: papel_cobertura
+    logicalType: string
+    physicalType: string
+    description: 'Papel da cobertura na apólice: PRINCIPAL ou ADICIONAL.'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 3
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_papel_cobertura
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: capital_segurado_cobertura
+    physicalName: capital_segurado_cobertura
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Capital segurado desta cobertura na apólice em R$.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_bridge_apolice_cobertura
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_bridge_apolice_cobertura
+    metric: duplicateValues
+    arguments:
+      properties:
+      - apolice_sk
+      - cobertura_sk
+      - papel_cobertura
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_apolice
+  physicalName: pos_venda.gold.dim_apolice
+  physicalType: table
+  logicalType: object
+  businessName: Apólice
+  description: Dimensao apolice de vida (vigencia, capital, premio, endossos, beneficiarios).
+  dataGranularityDescription: '1 linha por membro; chave apolice_sk. Chave primária no Unity Catalog: apolice_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Apólice de seguro de vida: Contrato de seguro de vida do cliente: produto, vigência, capital segurado, prêmio
+      periódico, coberturas, endossos e beneficiários.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Apólice de seguro de vida
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - apólice
+    - contrato de seguro
+    - policy
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_apolice LIMIT 10
+  properties:
+  - name: apolice_sk
+    physicalName: apolice_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da apólice (xxhash64 do número) para dim_apolice.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_apolice_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: numero_apolice
+    physicalName: numero_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Número da apólice de vida (ex.: VID000289125).'
+    required: false
+    classification: internal
+  - name: status_apolice
+    physicalName: status_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.'
+    required: false
+    classification: internal
+  - name: data_emissao
+    physicalName: data_emissao
+    logicalType: date
+    physicalType: date
+    description: Data de emissão da apólice.
+    required: false
+    classification: internal
+  - name: data_inicio_vigencia
+    physicalName: data_inicio_vigencia
+    logicalType: date
+    physicalType: date
+    description: Início da vigência da apólice.
+    required: false
+    classification: internal
+  - name: data_fim_vigencia_atual
+    physicalName: data_fim_vigencia_atual
+    logicalType: date
+    physicalType: date
+    description: Fim da vigência atual da apólice.
+    required: false
+    classification: internal
+  - name: dia_vencimento
+    physicalName: dia_vencimento
+    logicalType: integer
+    physicalType: int
+    description: Dia do mês em que as parcelas da apólice vencem.
+    required: false
+    classification: internal
+  - name: capital_segurado_principal
+    physicalName: capital_segurado_principal
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Capital segurado da cobertura principal em R$.
+    required: false
+    classification: internal
+  - name: capital_segurado_total
+    physicalName: capital_segurado_total
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Capital segurado somando todas as coberturas em R$.
+    required: false
+    classification: internal
+  - name: valor_premio_periodico
+    physicalName: valor_premio_periodico
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor do prêmio por parcela em R$.
+    required: false
+    classification: internal
+  - name: possui_ipta
+    physicalName: possui_ipta
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).
+    required: false
+    classification: internal
+  - name: possui_ifpd
+    physicalName: possui_ifpd
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).
+    required: false
+    classification: internal
+  - name: possui_doencas_graves
+    physicalName: possui_doencas_graves
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura de doenças graves.
+    required: false
+    classification: internal
+  - name: possui_dit
+    physicalName: possui_dit
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura DIT (diária por incapacidade temporária).
+    required: false
+    classification: internal
+  - name: possui_assistencia_funeral
+    physicalName: possui_assistencia_funeral
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem assistência funeral.
+    required: false
+    classification: internal
+  - name: qtd_coberturas
+    physicalName: qtd_coberturas
+    logicalType: integer
+    physicalType: int
+    description: Quantidade de coberturas da apólice.
+    required: false
+    classification: internal
+  - name: qtd_endossos
+    physicalName: qtd_endossos
+    logicalType: integer
+    physicalType: int
+    description: Quantidade de endossos (alterações) da apólice.
+    required: false
+    classification: internal
+  - name: numero_ultimo_endosso
+    physicalName: numero_ultimo_endosso
+    logicalType: string
+    physicalType: string
+    description: Número do último endosso da apólice.
+    required: false
+    classification: internal
+  - name: tipo_ultimo_endosso
+    physicalName: tipo_ultimo_endosso
+    logicalType: string
+    physicalType: string
+    description: 'Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).'
+    required: false
+    classification: internal
+  - name: data_ultimo_endosso
+    physicalName: data_ultimo_endosso
+    logicalType: date
+    physicalType: date
+    description: Data do último endosso da apólice.
+    required: false
+    classification: internal
+  - name: qtd_beneficiarios
+    physicalName: qtd_beneficiarios
+    logicalType: integer
+    physicalType: int
+    description: Quantidade de beneficiários da apólice.
+    required: false
+    classification: internal
+  - name: parentesco_beneficiario_principal
+    physicalName: parentesco_beneficiario_principal
+    logicalType: string
+    physicalType: string
+    description: Parentesco do beneficiário principal com o segurado.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_apolice
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_apolice
+    metric: duplicateValues
+    arguments:
+      properties:
+      - apolice_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_apolice_versao
+  physicalName: pos_venda.gold.dim_apolice_versao
+  physicalType: table
+  logicalType: object
+  businessName: Apólice (versões)
+  description: 'Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato
+    grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).'
+  dataGranularityDescription: '1 linha por versão; chave apolice_versao_sk = xxhash64(numero_apolice, vigente_de); vigência
+    [vigente_de, vigente_ate). Chave primária no Unity Catalog: apolice_versao_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Apólice de seguro de vida: Contrato de seguro de vida do cliente: produto, vigência, capital segurado, prêmio
+      periódico, coberturas, endossos e beneficiários.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Apólice de seguro de vida
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - apólice
+    - contrato de seguro
+    - policy
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Ligar pela chave da versão gravada na fato (apolice_versao_sk, cliente_versao_sk); ver a história de uma chave.
+  - property: usoProibido
+    value: Contar apólices sem filtrar versao_atual (conta versões, não apólices).
+  - property: exemploConsulta
+    value: SELECT versao, count(*) FROM pos_venda.gold.dim_apolice_versao GROUP BY 1 ORDER BY 1
+  properties:
+  - name: apolice_versao_sk
+    physicalName: apolice_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão
+      vigente no dia da linha (SCD2).'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_apolice_versao_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: apolice_sk
+    physicalName: apolice_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da apólice (xxhash64 do número) para dim_apolice.
+    required: false
+    classification: internal
+  - name: numero_apolice
+    physicalName: numero_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Número da apólice de vida (ex.: VID000289125).'
+    required: false
+    classification: internal
+  - name: status_apolice
+    physicalName: status_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.'
+    required: false
+    classification: internal
+  - name: data_emissao
+    physicalName: data_emissao
+    logicalType: date
+    physicalType: date
+    description: Data de emissão da apólice.
+    required: false
+    classification: internal
+  - name: data_inicio_vigencia
+    physicalName: data_inicio_vigencia
+    logicalType: date
+    physicalType: date
+    description: Início da vigência da apólice.
+    required: false
+    classification: internal
+  - name: data_fim_vigencia_atual
+    physicalName: data_fim_vigencia_atual
+    logicalType: date
+    physicalType: date
+    description: Fim da vigência atual da apólice.
+    required: false
+    classification: internal
+  - name: dia_vencimento
+    physicalName: dia_vencimento
+    logicalType: integer
+    physicalType: int
+    description: Dia do mês em que as parcelas da apólice vencem.
+    required: false
+    classification: internal
+  - name: capital_segurado_principal
+    physicalName: capital_segurado_principal
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Capital segurado da cobertura principal em R$.
+    required: false
+    classification: internal
+  - name: capital_segurado_total
+    physicalName: capital_segurado_total
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Capital segurado somando todas as coberturas em R$.
+    required: false
+    classification: internal
+  - name: valor_premio_periodico
+    physicalName: valor_premio_periodico
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor do prêmio por parcela em R$.
+    required: false
+    classification: internal
+  - name: possui_ipta
+    physicalName: possui_ipta
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).
+    required: false
+    classification: internal
+  - name: possui_ifpd
+    physicalName: possui_ifpd
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).
+    required: false
+    classification: internal
+  - name: possui_doencas_graves
+    physicalName: possui_doencas_graves
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura de doenças graves.
+    required: false
+    classification: internal
+  - name: possui_dit
+    physicalName: possui_dit
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem a cobertura DIT (diária por incapacidade temporária).
+    required: false
+    classification: internal
+  - name: possui_assistencia_funeral
+    physicalName: possui_assistencia_funeral
+    logicalType: boolean
+    physicalType: boolean
+    description: Apólice tem assistência funeral.
+    required: false
+    classification: internal
+  - name: qtd_coberturas
+    physicalName: qtd_coberturas
+    logicalType: integer
+    physicalType: int
+    description: Quantidade de coberturas da apólice.
+    required: false
+    classification: internal
+  - name: qtd_endossos
+    physicalName: qtd_endossos
+    logicalType: integer
+    physicalType: int
+    description: Quantidade de endossos (alterações) da apólice.
+    required: false
+    classification: internal
+  - name: numero_ultimo_endosso
+    physicalName: numero_ultimo_endosso
+    logicalType: string
+    physicalType: string
+    description: Número do último endosso da apólice.
+    required: false
+    classification: internal
+  - name: tipo_ultimo_endosso
+    physicalName: tipo_ultimo_endosso
+    logicalType: string
+    physicalType: string
+    description: 'Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).'
+    required: false
+    classification: internal
+  - name: data_ultimo_endosso
+    physicalName: data_ultimo_endosso
+    logicalType: date
+    physicalType: date
+    description: Data do último endosso da apólice.
+    required: false
+    classification: internal
+  - name: qtd_beneficiarios
+    physicalName: qtd_beneficiarios
+    logicalType: integer
+    physicalType: int
+    description: Quantidade de beneficiários da apólice.
+    required: false
+    classification: internal
+  - name: parentesco_beneficiario_principal
+    physicalName: parentesco_beneficiario_principal
+    logicalType: string
+    physicalType: string
+    description: Parentesco do beneficiário principal com o segurado.
+    required: false
+    classification: internal
+  - name: vigente_de
+    physicalName: vigente_de
+    logicalType: date
+    physicalType: date
+    description: 'Primeiro dia em que a versão vale (dia do evento em que algum atributo mudou). Vigência fechada à esquerda:
+      [vigente_de, vigente_ate).'
+    required: false
+    classification: internal
+  - name: vigente_ate
+    physicalName: vigente_ate
+    logicalType: date
+    physicalType: date
+    description: Dia em que a versão deixou de valer, exclusivo (o vigente_de da versão seguinte). Nulo na versão atual.
+    required: false
+    classification: internal
+  - name: versao
+    physicalName: versao
+    logicalType: integer
+    physicalType: int
+    description: Número da versão da chave, em ordem de vigência (1 = a primeira vista).
+    required: false
+    classification: internal
+  - name: versao_atual
+    physicalName: versao_atual
+    logicalType: boolean
+    physicalType: boolean
+    description: Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_apolice_versao
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_apolice_versao
+    metric: duplicateValues
+    arguments:
+      properties:
+      - apolice_versao_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+  - name: vigencia_continua_dim_apolice_versao
+    type: sql
+    dimension: consistency
+    severity: error
+    description: Cada versão termina onde a seguinte começa, e só a última fica aberta. A conferência das versões da fato
+      (C19) depende disso.
+    query: SELECT count(*) FROM (SELECT vigente_ate, lead(vigente_de) OVER (PARTITION BY numero_apolice ORDER BY vigente_de)
+      AS proxima FROM pos_venda.gold.dim_apolice_versao) WHERE NOT (vigente_ate <=> proxima)
+    mustBe: 0
+- name: dim_cliente
+  physicalName: pos_venda.gold.dim_cliente
+  physicalType: table
+  logicalType: object
+  businessName: Cliente
+  description: Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id).
+  dataGranularityDescription: '1 linha por membro; chave cliente_sk. Chave primária no Unity Catalog: cliente_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Cliente (segurado pagador): Pessoa física titular da apólice e responsável pelo pagamento do prêmio. Dados
+      pessoais protegidos pela LGPD.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Cliente (segurado pagador)
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - cliente
+    - pagador
+    - policyholder
+    - segurado
+    - titular da apólice
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Expor colunas classificadas como dado pessoal.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_cliente LIMIT 10
+  properties:
+  - name: cliente_sk
+    physicalName: cliente_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_cliente_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: cliente_id
+    physicalName: cliente_id
+    logicalType: string
+    physicalType: string
+    description: Identificador técnico do cliente (use para ligar pendências ao mesmo cliente).
+    required: false
+    classification: internal
+  - name: cliente_nome
+    physicalName: cliente_nome
+    logicalType: string
+    physicalType: string
+    description: 'Nome do cliente. Dado pessoal (class.name): não exponha em respostas.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: cliente_cpf
+    physicalName: cliente_cpf
+    logicalType: string
+    physicalType: string
+    description: 'CPF do cliente. Dado pessoal (class.br_cpf): não exponha.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: cliente_cpf_valido
+    physicalName: cliente_cpf_valido
+    logicalType: boolean
+    physicalType: boolean
+    description: Verdadeiro se o dígito verificador do CPF confere.
+    required: false
+    classification: internal
+  - name: cliente_rg
+    physicalName: cliente_rg
+    logicalType: string
+    physicalType: string
+    description: 'RG do cliente. Dado pessoal (class.br_rg): não exponha.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: cliente_rg_orgao_emissor
+    physicalName: cliente_rg_orgao_emissor
+    logicalType: string
+    physicalType: string
+    description: Órgão emissor do RG.
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: cliente_rg_uf_emissor
+    physicalName: cliente_rg_uf_emissor
+    logicalType: string
+    physicalType: string
+    description: UF emissora do RG.
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: cliente_rg_data_emissao
+    physicalName: cliente_rg_data_emissao
+    logicalType: date
+    physicalType: date
+    description: Data de emissão do RG.
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: cliente_data_nascimento
+    physicalName: cliente_data_nascimento
+    logicalType: date
+    physicalType: date
+    description: Data de nascimento do cliente. Dado pessoal (class.date_of_birth).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_idade
+    physicalName: cliente_idade
+    logicalType: integer
+    physicalType: int
+    description: Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_faixa_etaria
+    physicalName: cliente_faixa_etaria
+    logicalType: string
+    physicalType: string
+    description: Faixa etária do cliente (preferir a idade exata em análises agregadas).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_sexo
+    physicalName: cliente_sexo
+    logicalType: string
+    physicalType: string
+    description: 'Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_estado_civil
+    physicalName: cliente_estado_civil
+    logicalType: string
+    physicalType: string
+    description: Estado civil do cliente. Dado pessoal (class.marital_status).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_profissao
+    physicalName: cliente_profissao
+    logicalType: string
+    physicalType: string
+    description: Profissão do cliente. Dado pessoal (class.employment_status).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_renda_faixa
+    physicalName: cliente_renda_faixa
+    logicalType: string
+    physicalType: string
+    description: Faixa de renda em salários mínimos. Dado pessoal (class.compensation).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_fumante
+    physicalName: cliente_fumante
+    logicalType: boolean
+    physicalType: boolean
+    description: 'Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:sensivel
+  - name: cliente_email
+    physicalName: cliente_email
+    logicalType: string
+    physicalType: string
+    description: 'E-mail do cliente. Dado pessoal (class.email_address): não exponha.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:contato
+  - name: cliente_celular
+    physicalName: cliente_celular
+    logicalType: string
+    physicalType: string
+    description: 'Celular do cliente. Dado pessoal (class.phone_number): não exponha.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:contato
+  - name: cliente_telefone_fixo
+    physicalName: cliente_telefone_fixo
+    logicalType: string
+    physicalType: string
+    description: 'Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:contato
+  - name: cliente_logradouro
+    physicalName: cliente_logradouro
+    logicalType: string
+    physicalType: string
+    description: Logradouro do endereço do cliente. Dado pessoal (class.street_address).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_numero
+    physicalName: cliente_numero
+    logicalType: string
+    physicalType: string
+    description: Número do endereço do cliente. Dado pessoal (class.street_address).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_complemento
+    physicalName: cliente_complemento
+    logicalType: string
+    physicalType: string
+    description: Complemento do endereço do cliente. Dado pessoal (class.street_address).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_bairro
+    physicalName: cliente_bairro
+    logicalType: string
+    physicalType: string
+    description: Bairro do cliente. Dado pessoal (class.location).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_cidade
+    physicalName: cliente_cidade
+    logicalType: string
+    physicalType: string
+    description: Cidade do cliente. Dado pessoal (class.location); use em agregados.
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_uf
+    physicalName: cliente_uf
+    logicalType: string
+    physicalType: string
+    description: UF do cliente (uma das 27 siglas; outra é barrada).
+    required: false
+    classification: internal
+  - name: cliente_cep
+    physicalName: cliente_cep
+    logicalType: string
+    physicalType: string
+    description: CEP do cliente (8 dígitos). Dado pessoal (class.location).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_endereco_completo
+    physicalName: cliente_endereco_completo
+    logicalType: string
+    physicalType: string
+    description: 'Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_data_cadastro
+    physicalName: cliente_data_cadastro
+    logicalType: date
+    physicalType: date
+    description: Data de cadastro do cliente.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_cliente
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_cliente
+    metric: duplicateValues
+    arguments:
+      properties:
+      - cliente_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_cliente_versao
+  physicalName: pos_venda.gold.dim_cliente_versao
+  physicalType: table
+  logicalType: object
+  businessName: Cliente (versões)
+  description: 'Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha
+    por versao, com a vigencia [vigente_de, vigente_ate).'
+  dataGranularityDescription: '1 linha por versão; chave cliente_versao_sk = xxhash64(cliente_sk, vigente_de); vigência [vigente_de,
+    vigente_ate). Chave primária no Unity Catalog: cliente_versao_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Cliente (segurado pagador): Pessoa física titular da apólice e responsável pelo pagamento do prêmio. Dados
+      pessoais protegidos pela LGPD.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Cliente (segurado pagador)
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - cliente
+    - pagador
+    - policyholder
+    - segurado
+    - titular da apólice
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Ligar pela chave da versão gravada na fato (apolice_versao_sk, cliente_versao_sk); ver a história de uma chave.
+  - property: usoProibido
+    value: Contar clientes sem filtrar versao_atual; usar atributos de perfil para decidir cobrança.
+  - property: exemploConsulta
+    value: SELECT versao, count(*) FROM pos_venda.gold.dim_cliente_versao GROUP BY 1 ORDER BY 1
+  properties:
+  - name: cliente_versao_sk
+    physicalName: cliente_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao:
+      a versão vigente no dia da linha (SCD2).'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_cliente_versao_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: cliente_sk
+    physicalName: cliente_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.
+    required: false
+    classification: internal
+  - name: cliente_faixa_etaria
+    physicalName: cliente_faixa_etaria
+    logicalType: string
+    physicalType: string
+    description: Faixa etária do cliente (preferir a idade exata em análises agregadas).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_sexo
+    physicalName: cliente_sexo
+    logicalType: string
+    physicalType: string
+    description: 'Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_estado_civil
+    physicalName: cliente_estado_civil
+    logicalType: string
+    physicalType: string
+    description: Estado civil do cliente. Dado pessoal (class.marital_status).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_profissao
+    physicalName: cliente_profissao
+    logicalType: string
+    physicalType: string
+    description: Profissão do cliente. Dado pessoal (class.employment_status).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_renda_faixa
+    physicalName: cliente_renda_faixa
+    logicalType: string
+    physicalType: string
+    description: Faixa de renda em salários mínimos. Dado pessoal (class.compensation).
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:perfil
+  - name: cliente_fumante
+    physicalName: cliente_fumante
+    logicalType: boolean
+    physicalType: boolean
+    description: 'Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:sensivel
+  - name: cliente_cidade
+    physicalName: cliente_cidade
+    logicalType: string
+    physicalType: string
+    description: Cidade do cliente. Dado pessoal (class.location); use em agregados.
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:endereco
+  - name: cliente_uf
+    physicalName: cliente_uf
+    logicalType: string
+    physicalType: string
+    description: UF do cliente (uma das 27 siglas; outra é barrada).
+    required: false
+    classification: internal
+  - name: vigente_de
+    physicalName: vigente_de
+    logicalType: date
+    physicalType: date
+    description: 'Primeiro dia em que a versão vale (dia do evento em que algum atributo mudou). Vigência fechada à esquerda:
+      [vigente_de, vigente_ate).'
+    required: false
+    classification: internal
+  - name: vigente_ate
+    physicalName: vigente_ate
+    logicalType: date
+    physicalType: date
+    description: Dia em que a versão deixou de valer, exclusivo (o vigente_de da versão seguinte). Nulo na versão atual.
+    required: false
+    classification: internal
+  - name: versao
+    physicalName: versao
+    logicalType: integer
+    physicalType: int
+    description: Número da versão da chave, em ordem de vigência (1 = a primeira vista).
+    required: false
+    classification: internal
+  - name: versao_atual
+    physicalName: versao_atual
+    logicalType: boolean
+    physicalType: boolean
+    description: Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_cliente_versao
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_cliente_versao
+    metric: duplicateValues
+    arguments:
+      properties:
+      - cliente_versao_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+  - name: vigencia_continua_dim_cliente_versao
+    type: sql
+    dimension: consistency
+    severity: error
+    description: Cada versão termina onde a seguinte começa, e só a última fica aberta. A conferência das versões da fato
+      (C19) depende disso.
+    query: SELECT count(*) FROM (SELECT vigente_ate, lead(vigente_de) OVER (PARTITION BY cliente_sk ORDER BY vigente_de) AS
+      proxima FROM pos_venda.gold.dim_cliente_versao) WHERE NOT (vigente_ate <=> proxima)
+    mustBe: 0
+- name: dim_cobertura
+  physicalName: pos_venda.gold.dim_cobertura
+  physicalType: table
+  logicalType: object
+  description: Dimensao cobertura (catalogo fixo de coberturas de vida).
+  dataGranularityDescription: '1 linha por membro; chave cobertura_sk. Chave primária no Unity Catalog: cobertura_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Produto e coberturas de vida: Oito produtos de vida (Essencial, Completo, Inteira, Família, Renda Protegida,
+      Doenças Graves, Premium, Resgatável) e suas coberturas principal e adicionais.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Produto e coberturas de vida
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - cobertura
+    - garantia
+    - plano
+    - produto
+    - ramo vida
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_cobertura LIMIT 10
+  properties:
+  - name: cobertura_sk
+    physicalName: cobertura_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da cobertura para dim_cobertura.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_cobertura_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: cobertura_codigo
+    physicalName: cobertura_codigo
+    logicalType: string
+    physicalType: string
+    description: Código da cobertura.
+    required: false
+    classification: internal
+  - name: cobertura_nome
+    physicalName: cobertura_nome
+    logicalType: string
+    physicalType: string
+    description: Nome da cobertura.
+    required: false
+    classification: internal
+  - name: grupo_cobertura
+    physicalName: grupo_cobertura
+    logicalType: string
+    physicalType: string
+    description: Grupo da cobertura (morte, invalidez, doença, renda, assistência).
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_cobertura
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_cobertura
+    metric: duplicateValues
+    arguments:
+      properties:
+      - cobertura_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_corretor
+  physicalName: pos_venda.gold.dim_corretor
+  physicalType: table
+  logicalType: object
+  businessName: Corretor
+  description: Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (digital e televendas).
+  dataGranularityDescription: '1 linha por membro; chave corretor_sk. Chave primária no Unity Catalog: corretor_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Canal de venda, corretor e ponto de venda: Por onde a apólice foi vendida: CORRETOR, BANCASSURANCE, DIGITAL
+      ou TELEVENDAS, com o corretor (registro SUSEP, comissão) e o ponto de venda.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Canal de venda, corretor e ponto de venda
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - bancassurance
+    - canal
+    - corretor
+    - corretora
+    - distribuição
+    - PDV
+    - ponto de venda
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_corretor LIMIT 10
+  properties:
+  - name: corretor_sk
+    physicalName: corretor_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_corretor_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: corretor_id
+    physicalName: corretor_id
+    logicalType: string
+    physicalType: string
+    description: Identificador do corretor (nulo em vendas DIGITAL e TELEVENDAS; NAO_INFORMADO na gold).
+    required: false
+    classification: internal
+  - name: corretor_nome
+    physicalName: corretor_nome
+    logicalType: string
+    physicalType: string
+    description: 'Nome do corretor. Dado classificado (class.name): não exponha em relatórios.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: corretor_tipo_pessoa
+    physicalName: corretor_tipo_pessoa
+    logicalType: string
+    physicalType: string
+    description: 'Tipo de pessoa do corretor: PF ou PJ.'
+    required: false
+    classification: internal
+  - name: corretor_documento
+    physicalName: corretor_documento
+    logicalType: string
+    physicalType: string
+    description: 'CPF ou CNPJ do corretor. Dado classificado: não exponha.'
+    required: false
+    classification: restricted
+    tags:
+    - dado_pessoal:identificacao
+  - name: corretor_registro_susep
+    physicalName: corretor_registro_susep
+    logicalType: string
+    physicalType: string
+    description: Registro do corretor na SUSEP.
+    required: false
+    classification: internal
+  - name: corretor_regional
+    physicalName: corretor_regional
+    logicalType: string
+    physicalType: string
+    description: Regional do corretor.
+    required: false
+    classification: internal
+  - name: corretor_comissao_pct
+    physicalName: corretor_comissao_pct
+    logicalType: number
+    physicalType: decimal(5,2)
+    description: Percentual de comissão do corretor.
+    required: false
+    classification: internal
+  - name: corretor_status
+    physicalName: corretor_status
+    logicalType: string
+    physicalType: string
+    description: Situação do corretor no credenciamento.
+    required: false
+    classification: internal
+  - name: corretor_data_credenciamento
+    physicalName: corretor_data_credenciamento
+    logicalType: date
+    physicalType: date
+    description: Data de credenciamento do corretor.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_corretor
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_corretor
+    metric: duplicateValues
+    arguments:
+      properties:
+      - corretor_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_data
+  physicalName: pos_venda.gold.dim_data
+  physicalType: table
+  logicalType: object
+  description: 'Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.'
+  dataGranularityDescription: '1 linha por membro; chave data_sk (yyyyMMdd). Chave primária no Unity Catalog: data_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Foto diária da carteira (snapshot): Fato com uma linha por pendência em aberto por dia (grão pendência ×
+      dia), com valores e atraso recalculados no dia da foto.'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Foto diária da carteira (snapshot)
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - fato histórica
+    - fotografia da carteira
+    - posição diária
+    - snapshot diário
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_data LIMIT 10
+  properties:
+  - name: data_sk
+    physicalName: data_sk
+    logicalType: integer
+    physicalType: int
+    description: Chave da data (yyyyMMdd).
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_data_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: data
+    physicalName: data
+    logicalType: date
+    physicalType: date
+    description: Data do calendário.
+    required: false
+    classification: internal
+  - name: ano
+    physicalName: ano
+    logicalType: integer
+    physicalType: int
+    description: 'Ano do calendário (ex.: 2026).'
+    required: false
+    classification: internal
+  - name: semestre
+    physicalName: semestre
+    logicalType: integer
+    physicalType: int
+    description: Semestre (1 ou 2).
+    required: false
+    classification: internal
+  - name: trimestre
+    physicalName: trimestre
+    logicalType: integer
+    physicalType: int
+    description: Trimestre (1 a 4).
+    required: false
+    classification: internal
+  - name: mes
+    physicalName: mes
+    logicalType: integer
+    physicalType: int
+    description: Mês do ano, de 1 a 12.
+    required: false
+    classification: internal
+  - name: nome_mes
+    physicalName: nome_mes
+    logicalType: string
+    physicalType: string
+    description: Nome do mês por extenso.
+    required: false
+    classification: internal
+  - name: ano_mes
+    physicalName: ano_mes
+    logicalType: string
+    physicalType: string
+    description: Ano e mês (yyyy-MM).
+    required: false
+    classification: internal
+  - name: dia
+    physicalName: dia
+    logicalType: integer
+    physicalType: int
+    description: Dia do mês (1 a 31).
+    required: false
+    classification: internal
+  - name: dia_semana
+    physicalName: dia_semana
+    logicalType: integer
+    physicalType: int
+    description: Dia da semana (número).
+    required: false
+    classification: internal
+  - name: nome_dia_semana
+    physicalName: nome_dia_semana
+    logicalType: string
+    physicalType: string
+    description: Nome do dia da semana.
+    required: false
+    classification: internal
+  - name: semana_ano
+    physicalName: semana_ano
+    logicalType: integer
+    physicalType: int
+    description: Número da semana no ano (1 a 53).
+    required: false
+    classification: internal
+  - name: fim_de_semana
+    physicalName: fim_de_semana
+    logicalType: boolean
+    physicalType: boolean
+    description: Verdadeiro em sábado e domingo.
+    required: false
+    classification: internal
+  - name: ultimo_dia_mes
+    physicalName: ultimo_dia_mes
+    logicalType: boolean
+    physicalType: boolean
+    description: Verdadeiro no último dia do mês (útil para saldo de fim de mês).
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_data
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_data
+    metric: duplicateValues
+    arguments:
+      properties:
+      - data_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_faixa_atraso
+  physicalName: pos_venda.gold.dim_faixa_atraso
+  physicalType: table
+  logicalType: object
+  description: Dimensao faixa de atraso (catalogo fixo, ordenado).
+  dataGranularityDescription: '1 linha por membro; chave faixa_atraso_sk. Chave primária no Unity Catalog: faixa_atraso_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Dias de atraso e faixa de atraso (aging): Dias entre o vencimento e a data de referência, agrupados em 7
+      faixas de 00_VENCE_HOJE a 06_ACIMA_120.'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Dias de atraso e faixa de atraso (aging)
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - aging
+    - atraso
+    - bucket de atraso
+    - days past due
+    - DPD
+    - envelhecimento da carteira
+    - faixa de atraso
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_faixa_atraso LIMIT 10
+  properties:
+  - name: faixa_atraso_sk
+    physicalName: faixa_atraso_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da faixa de atraso para dim_faixa_atraso (calculada no dia da foto).
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Dias de atraso e faixa de atraso (aging)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+    quality:
+    - name: pk_sem_nulo_faixa_atraso_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: faixa_atraso
+    physicalName: faixa_atraso
+    logicalType: string
+    physicalType: string
+    description: 'Código da faixa de atraso (aging), ex.: 03_31_A_60.'
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Dias de atraso e faixa de atraso (aging)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: descricao_faixa
+    physicalName: descricao_faixa
+    logicalType: string
+    physicalType: string
+    description: Descrição legível da faixa de atraso.
+    required: false
+    classification: internal
+  - name: dias_min
+    physicalName: dias_min
+    logicalType: integer
+    physicalType: int
+    description: Menor número de dias de atraso da faixa.
+    required: false
+    classification: internal
+  - name: dias_max
+    physicalName: dias_max
+    logicalType: integer
+    physicalType: int
+    description: Maior número de dias de atraso da faixa (nulo na última faixa).
+    required: false
+    classification: internal
+  - name: ordem_faixa
+    physicalName: ordem_faixa
+    logicalType: integer
+    physicalType: int
+    description: Ordem da faixa de atraso, para ordenar o aging.
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Dias de atraso e faixa de atraso (aging)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  quality:
+  - name: tem_linhas_dim_faixa_atraso
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_faixa_atraso
+    metric: duplicateValues
+    arguments:
+      properties:
+      - faixa_atraso_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_forma_pagamento
+  physicalName: pos_venda.gold.dim_forma_pagamento
+  physicalType: table
+  logicalType: object
+  description: Dimensao forma de pagamento (catalogo fixo).
+  dataGranularityDescription: '1 linha por membro; chave forma_pagamento_sk. Chave primária no Unity Catalog: forma_pagamento_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Forma de pagamento e periodicidade: Como o prêmio é pago (DEBITO_CONTA, BOLETO, CARTAO_CREDITO, PIX_AUTOMATICO)
+      e com que frequência (MENSAL, TRIMESTRAL, SEMESTRAL, ANUAL).'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Forma de pagamento e periodicidade
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - forma de pagamento
+    - frequência de pagamento
+    - meio de pagamento
+    - periodicidade
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_forma_pagamento LIMIT 10
+  properties:
+  - name: forma_pagamento_sk
+    physicalName: forma_pagamento_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_forma_pagamento_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: forma_pagamento
+    physicalName: forma_pagamento
+    logicalType: string
+    physicalType: string
+    description: 'Forma de pagamento: DEBITO_CONTA, BOLETO, CARTAO_CREDITO ou PIX_AUTOMATICO (valores fora disso são inválidos).'
+    required: false
+    classification: internal
+  - name: grupo_forma_pagamento
+    physicalName: grupo_forma_pagamento
+    logicalType: string
+    physicalType: string
+    description: 'Grupo da forma de pagamento: AUTOMATICO, CARTAO ou BOLETO.'
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_forma_pagamento
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_forma_pagamento
+    metric: duplicateValues
+    arguments:
+      properties:
+      - forma_pagamento_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_motivo_pendencia
+  physicalName: pos_venda.gold.dim_motivo_pendencia
+  physicalType: table
+  logicalType: object
+  description: Dimensao motivo da pendencia (catalogo fixo, com agrupamento).
+  dataGranularityDescription: '1 linha por membro; chave motivo_pendencia_sk. Chave primária no Unity Catalog: motivo_pendencia_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Motivo da pendência: Por que a parcela não foi paga; depende da forma de pagamento e se agrupa em FINANCEIRO,
+      CADASTRAL, AUTORIZACAO e OPERACIONAL.'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Motivo da pendência
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - causa da inadimplência
+    - motivo de recusa
+    - motivo do não pagamento
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_motivo_pendencia LIMIT 10
+  properties:
+  - name: motivo_pendencia_sk
+    physicalName: motivo_pendencia_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do motivo para dim_motivo_pendencia.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_motivo_pendencia_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: motivo_pendencia
+    physicalName: motivo_pendencia
+    logicalType: string
+    physicalType: string
+    description: Motivo do não pagamento (depende da forma de pagamento). Ver dim_motivo_pendencia.
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Motivo da pendência
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: grupo_motivo
+    physicalName: grupo_motivo
+    logicalType: string
+    physicalType: string
+    description: 'Grupo do motivo: FINANCEIRO, CADASTRAL, AUTORIZACAO ou OPERACIONAL.'
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Motivo da pendência
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  quality:
+  - name: tem_linhas_dim_motivo_pendencia
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_motivo_pendencia
+    metric: duplicateValues
+    arguments:
+      properties:
+      - motivo_pendencia_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_periodicidade
+  physicalName: pos_venda.gold.dim_periodicidade
+  physicalType: table
+  logicalType: object
+  description: Dimensao periodicidade de pagamento do premio (catalogo fixo).
+  dataGranularityDescription: '1 linha por membro; chave periodicidade_sk. Chave primária no Unity Catalog: periodicidade_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Forma de pagamento e periodicidade: Como o prêmio é pago (DEBITO_CONTA, BOLETO, CARTAO_CREDITO, PIX_AUTOMATICO)
+      e com que frequência (MENSAL, TRIMESTRAL, SEMESTRAL, ANUAL).'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Forma de pagamento e periodicidade
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - forma de pagamento
+    - frequência de pagamento
+    - meio de pagamento
+    - periodicidade
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_periodicidade LIMIT 10
+  properties:
+  - name: periodicidade_sk
+    physicalName: periodicidade_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da periodicidade para dim_periodicidade.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_periodicidade_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: periodicidade_pagamento
+    physicalName: periodicidade_pagamento
+    logicalType: string
+    physicalType: string
+    description: 'Periodicidade do prêmio: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL.'
+    required: false
+    classification: internal
+  - name: meses_periodicidade
+    physicalName: meses_periodicidade
+    logicalType: integer
+    physicalType: int
+    description: Meses entre parcelas (1, 3, 6 ou 12).
+    required: false
+    classification: internal
+  - name: parcelas_por_ano
+    physicalName: parcelas_por_ano
+    logicalType: integer
+    physicalType: int
+    description: Parcelas por ano (12, 4, 2 ou 1).
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_periodicidade
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_periodicidade
+    metric: duplicateValues
+    arguments:
+      properties:
+      - periodicidade_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_ponto_venda
+  physicalName: pos_venda.gold.dim_ponto_venda
+  physicalType: table
+  logicalType: object
+  businessName: Ponto de venda
+  description: Dimensao ponto de venda (escritorio, agencia bancaria, plataforma digital, televendas).
+  dataGranularityDescription: '1 linha por membro; chave ponto_venda_sk. Chave primária no Unity Catalog: ponto_venda_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Canal de venda, corretor e ponto de venda: Por onde a apólice foi vendida: CORRETOR, BANCASSURANCE, DIGITAL
+      ou TELEVENDAS, com o corretor (registro SUSEP, comissão) e o ponto de venda.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Canal de venda, corretor e ponto de venda
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - bancassurance
+    - canal
+    - corretor
+    - corretora
+    - distribuição
+    - PDV
+    - ponto de venda
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_ponto_venda LIMIT 10
+  properties:
+  - name: ponto_venda_sk
+    physicalName: ponto_venda_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do ponto de venda para dim_ponto_venda.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_ponto_venda_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: ponto_venda_codigo
+    physicalName: ponto_venda_codigo
+    logicalType: string
+    physicalType: string
+    description: Código do ponto de venda.
+    required: false
+    classification: internal
+  - name: ponto_venda_nome
+    physicalName: ponto_venda_nome
+    logicalType: string
+    physicalType: string
+    description: Nome do ponto de venda (escritório, agência, plataforma ou central).
+    required: false
+    classification: internal
+  - name: ponto_venda_tipo
+    physicalName: ponto_venda_tipo
+    logicalType: string
+    physicalType: string
+    description: 'Tipo do ponto de venda: ESCRITORIO_CORRETOR, AGENCIA_BANCARIA, plataforma digital ou televendas.'
+    required: false
+    classification: internal
+  - name: canal_venda
+    physicalName: canal_venda
+    logicalType: string
+    physicalType: string
+    description: 'Canal de venda da apólice: CORRETOR, BANCASSURANCE, DIGITAL ou TELEVENDAS.'
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Canal de venda, corretor e ponto de venda
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: ponto_venda_cidade
+    physicalName: ponto_venda_cidade
+    logicalType: string
+    physicalType: string
+    description: Cidade do ponto de venda.
+    required: false
+    classification: internal
+  - name: ponto_venda_uf
+    physicalName: ponto_venda_uf
+    logicalType: string
+    physicalType: string
+    description: UF do ponto de venda.
+    required: false
+    classification: internal
+  - name: ponto_venda_regional
+    physicalName: ponto_venda_regional
+    logicalType: string
+    physicalType: string
+    description: Regional comercial do ponto de venda.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_ponto_venda
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_ponto_venda
+    metric: duplicateValues
+    arguments:
+      properties:
+      - ponto_venda_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_produto
+  physicalName: pos_venda.gold.dim_produto
+  physicalType: table
+  logicalType: object
+  businessName: Produto
+  description: Dimensao produto de seguro de vida.
+  dataGranularityDescription: '1 linha por membro; chave produto_sk. Chave primária no Unity Catalog: produto_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:carteira
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Produto e coberturas de vida: Oito produtos de vida (Essencial, Completo, Inteira, Família, Renda Protegida,
+      Doenças Graves, Premium, Resgatável) e suas coberturas principal e adicionais.'
+  customProperties:
+  - property: subdominio
+    value: Clientes e apólices
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Produto e coberturas de vida
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - cobertura
+    - garantia
+    - plano
+    - produto
+    - ramo vida
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_produto LIMIT 10
+  properties:
+  - name: produto_sk
+    physicalName: produto_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do produto para dim_produto.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_produto_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: produto_codigo
+    physicalName: produto_codigo
+    logicalType: string
+    physicalType: string
+    description: 'Código do produto de vida (ex.: VID-ESS).'
+    required: false
+    classification: internal
+  - name: produto_nome
+    physicalName: produto_nome
+    logicalType: string
+    physicalType: string
+    description: 'Nome do produto de vida (ex.: Vida Essencial).'
+    required: false
+    classification: internal
+  - name: categoria_produto
+    physicalName: categoria_produto
+    logicalType: string
+    physicalType: string
+    description: 'Categoria do produto: TEMPORARIO, VITALICIO, FAMILIAR, RENDA, DOENCAS_GRAVES, PREMIUM ou RESGATAVEL.'
+    required: false
+    classification: internal
+  - name: ramo
+    physicalName: ramo
+    logicalType: string
+    physicalType: string
+    description: Ramo de seguro (vida).
+    required: false
+    classification: internal
+  - name: cobertura_principal_codigo
+    physicalName: cobertura_principal_codigo
+    logicalType: string
+    physicalType: string
+    description: Código da cobertura principal do produto.
+    required: false
+    classification: internal
+  - name: cobertura_principal_nome
+    physicalName: cobertura_principal_nome
+    logicalType: string
+    physicalType: string
+    description: Nome da cobertura principal do produto.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_dim_produto
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_produto
+    metric: duplicateValues
+    arguments:
+      properties:
+      - produto_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: dim_status_cobranca
+  physicalName: pos_venda.gold.dim_status_cobranca
+  physicalType: table
+  logicalType: object
+  description: Dimensao status de cobranca (ciclo de vida da pendencia, incluindo PAGA).
+  dataGranularityDescription: '1 linha por membro; chave status_cobranca_sk. Chave primária no Unity Catalog: status_cobranca_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Status de cobrança: Situação da pendência no ciclo de cobrança: PENDENTE, EM_COBRANCA, PROMESSA_PAGAMENTO,
+      NEGOCIADO, COBRANCA_EXTERNA ou PAGA.'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Status de cobrança
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - collection status
+    - fase de cobrança
+    - situação da cobrança
+    - status da pendência
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Filtrar e agrupar a fato pelos atributos.
+  - property: usoProibido
+    value: Somar atributos numéricos da dimensão por linha da fato.
+  - property: exemploConsulta
+    value: SELECT * FROM pos_venda.gold.dim_status_cobranca LIMIT 10
+  properties:
+  - name: status_cobranca_sk
+    physicalName: status_cobranca_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do status de cobrança para dim_status_cobranca.
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_status_cobranca_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: status_cobranca
+    physicalName: status_cobranca
+    logicalType: string
+    physicalType: string
+    description: 'Status da cobrança: PENDENTE, EM_COBRANCA, PROMESSA_PAGAMENTO, NEGOCIADO, COBRANCA_EXTERNA ou PAGA.'
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Status de cobrança
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: fase_cobranca
+    physicalName: fase_cobranca
+    logicalType: string
+    physicalType: string
+    description: 'Fase da cobrança: INICIAL, INTERNA, NEGOCIACAO, EXTERNA ou ENCERRADA.'
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Status de cobrança
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: ordem_fase
+    physicalName: ordem_fase
+    logicalType: integer
+    physicalType: int
+    description: Ordem da fase no ciclo de cobrança (1 = PENDENTE ... 6 = PAGA).
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Status de cobrança
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: em_aberto
+    physicalName: em_aberto
+    logicalType: boolean
+    physicalType: boolean
+    description: Verdadeiro se o status mantém a pendência em aberto (todos menos PAGA).
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Status de cobrança
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  quality:
+  - name: tem_linhas_dim_status_cobranca
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_dim_status_cobranca
+    metric: duplicateValues
+    arguments:
+      properties:
+      - status_cobranca_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+- name: fact_baixa
+  physicalName: pos_venda.gold.fact_baixa
+  physicalType: table
+  logicalType: object
+  businessName: Pagamento
+  description: 'Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e
+    versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.'
+  dataGranularityDescription: '1 linha por pendência paga (o primeiro evento BAIXA apto); data_baixa_sk = yyyyMMdd. Chave
+    primária no Unity Catalog: pendencia_id.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Baixa (pagamento da pendência): Evento que encerra a pendência quando o cliente paga; registra data da baixa
+      e valor pago.'
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Valor recuperado e taxa de recuperação: Valor recuperado = soma dos valores pagos nas baixas. Taxa de recuperação
+      = pendências pagas / pendências que entraram (por safra de entrada).'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Baixa (pagamento da pendência)
+    - Valor recuperado e taxa de recuperação
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - baixa
+    - cobrança efetiva
+    - liquidação
+    - pagamento
+    - pendência paga
+    - quitação
+    - recovery rate
+    - recuperação
+    - settlement
+    - taxa de recuperação
+    - valor recebido
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Somar valor pago entre dias (é aditivo no tempo); recuperação por produto, canal, forma, faixa e status da apólice
+      na baixa.
+  - property: usoProibido
+    value: Ler saldo em aberto aqui (está na fato snapshot); contar pendências que não foram pagas.
+  - property: exemploConsulta
+    value: SELECT data_baixa_sk, sum(valor_pago) recuperado FROM pos_venda.gold.fact_baixa GROUP BY 1 ORDER BY 1
+  properties:
+  - name: pendencia_id
+    physicalName: pendencia_id
+    logicalType: string
+    physicalType: string
+    description: 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_pendencia_id
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: numero_apolice
+    physicalName: numero_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Número da apólice de vida (ex.: VID000289125).'
+    required: false
+    classification: internal
+  - name: numero_parcela
+    physicalName: numero_parcela
+    logicalType: integer
+    physicalType: int
+    description: Número sequencial da parcela do prêmio dentro da apólice.
+    required: false
+    classification: internal
+  - name: data_baixa_sk
+    physicalName: data_baixa_sk
+    logicalType: integer
+    physicalType: int
+    description: Dia da baixa (yyyyMMdd) para dim_data.
+    required: true
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_vencimento_sk
+    physicalName: data_vencimento_sk
+    logicalType: integer
+    physicalType: int
+    description: Data de vencimento da parcela (yyyyMMdd) para dim_data.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: cliente_sk
+    physicalName: cliente_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_cliente.cliente_sk
+  - name: cliente_versao_sk
+    physicalName: cliente_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao:
+      a versão vigente no dia da linha (SCD2).'
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_cliente_versao.cliente_versao_sk
+  - name: apolice_sk
+    physicalName: apolice_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da apólice (xxhash64 do número) para dim_apolice.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_apolice.apolice_sk
+  - name: apolice_versao_sk
+    physicalName: apolice_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão
+      vigente no dia da linha (SCD2).'
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_apolice_versao.apolice_versao_sk
+  - name: produto_sk
+    physicalName: produto_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do produto para dim_produto.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_produto.produto_sk
+  - name: corretor_sk
+    physicalName: corretor_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_corretor.corretor_sk
+  - name: ponto_venda_sk
+    physicalName: ponto_venda_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do ponto de venda para dim_ponto_venda.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_ponto_venda.ponto_venda_sk
+  - name: periodicidade_sk
+    physicalName: periodicidade_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da periodicidade para dim_periodicidade.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_periodicidade.periodicidade_sk
+  - name: forma_pagamento_sk
+    physicalName: forma_pagamento_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_forma_pagamento.forma_pagamento_sk
+  - name: motivo_pendencia_sk
+    physicalName: motivo_pendencia_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do motivo para dim_motivo_pendencia.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_motivo_pendencia.motivo_pendencia_sk
+  - name: faixa_atraso_sk
+    physicalName: faixa_atraso_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave da faixa de atraso no dia da baixa para dim_faixa_atraso, calculada pela função pos_venda.regras.faixa_atraso
+      (como na fato snapshot).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_faixa_atraso.faixa_atraso_sk
+  - name: qtd_baixas
+    physicalName: qtd_baixas
+    logicalType: integer
+    physicalType: int
+    description: 'Quantidade de baixas da linha (sempre 1: grão pendência paga).'
+    required: false
+    classification: internal
+  - name: valor_parcela
+    physicalName: valor_parcela
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor da parcela do prêmio em R$ (prêmio periódico).
+    required: false
+    classification: internal
+  - name: valor_multa
+    physicalName: valor_multa
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Multa paga na baixa em R$ (2% da parcela).
+    required: false
+    classification: internal
+  - name: valor_juros
+    physicalName: valor_juros
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Juros pagos na baixa em R$ (1% ao mês pro rata dia sobre a parcela).
+    required: false
+    classification: internal
+  - name: valor_pago
+    physicalName: valor_pago
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor pago na baixa em R$ (valor total pendente no dia do pagamento; só em eventos BAIXA).
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Baixa (pagamento da pendência)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: dias_atraso_na_baixa
+    physicalName: dias_atraso_na_baixa
+    logicalType: integer
+    physicalType: int
+    description: 'Dias de atraso no dia do pagamento: data da baixa - data de vencimento.'
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga da fato.
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_fact_baixa
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_fact_baixa
+    metric: duplicateValues
+    arguments:
+      properties:
+      - pendencia_id
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+  - name: sem_orfas_apolice_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_apolice d ON d.apolice_sk = f.apolice_sk
+      WHERE f.apolice_sk IS NOT NULL AND d.apolice_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_apolice_versao_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_apolice_versao d ON d.apolice_versao_sk
+      = f.apolice_versao_sk WHERE f.apolice_versao_sk IS NOT NULL AND d.apolice_versao_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_cliente_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_cliente d ON d.cliente_sk = f.cliente_sk
+      WHERE f.cliente_sk IS NOT NULL AND d.cliente_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_cliente_versao_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_cliente_versao d ON d.cliente_versao_sk
+      = f.cliente_versao_sk WHERE f.cliente_versao_sk IS NOT NULL AND d.cliente_versao_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_corretor_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_corretor d ON d.corretor_sk = f.corretor_sk
+      WHERE f.corretor_sk IS NOT NULL AND d.corretor_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_baixa_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_baixa_sk
+      WHERE f.data_baixa_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_vencimento_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_vencimento_sk
+      WHERE f.data_vencimento_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_faixa_atraso_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_faixa_atraso d ON d.faixa_atraso_sk
+      = f.faixa_atraso_sk WHERE f.faixa_atraso_sk IS NOT NULL AND d.faixa_atraso_sk IS NULL
+    mustBe: 0
+  - name: orfas_esperadas_forma_pagamento_sk
+    type: text
+    dimension: consistency
+    description: 'forma_pagamento_sk tem órfãs de propósito (NAO_CADASTRADA): a dimensão não recebe o valor, e o painel mostra
+      a forma de pagamento como não cadastrada.'
+  - name: sem_orfas_motivo_pendencia_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_motivo_pendencia d ON d.motivo_pendencia_sk
+      = f.motivo_pendencia_sk WHERE f.motivo_pendencia_sk IS NOT NULL AND d.motivo_pendencia_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_periodicidade_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_periodicidade d ON d.periodicidade_sk
+      = f.periodicidade_sk WHERE f.periodicidade_sk IS NOT NULL AND d.periodicidade_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_ponto_venda_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_ponto_venda d ON d.ponto_venda_sk
+      = f.ponto_venda_sk WHERE f.ponto_venda_sk IS NOT NULL AND d.ponto_venda_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_produto_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_produto d ON d.produto_sk = f.produto_sk
+      WHERE f.produto_sk IS NOT NULL AND d.produto_sk IS NULL
+    mustBe: 0
+- name: fact_pagamento_pendente_snapshot
+  physicalName: pos_venda.gold.fact_pagamento_pendente_snapshot
+  physicalType: table
+  logicalType: object
+  businessName: Posição da carteira
+  description: 'Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.'
+  dataGranularityDescription: '1 linha por pendência em aberto por dia de referência (data_referencia_sk = yyyyMMdd). Chave
+    primária no Unity Catalog: data_referencia_sk, pendencia_id.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Saldo em aberto da carteira: Soma do valor total pendente de todas as pendências em aberto em UMA data de
+      referência. Métrica semiaditiva: não se soma ao longo do tempo.'
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Foto diária da carteira (snapshot): Fato com uma linha por pendência em aberto por dia (grão pendência ×
+      dia), com valores e atraso recalculados no dia da foto.'
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Dias de atraso e faixa de atraso (aging): Dias entre o vencimento e a data de referência, agrupados em 7
+      faixas de 00_VENCE_HOJE a 06_ACIMA_120.'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Saldo em aberto da carteira
+    - Foto diária da carteira (snapshot)
+    - Dias de atraso e faixa de atraso (aging)
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - aging
+    - atraso
+    - bucket de atraso
+    - carteira em atraso
+    - days past due
+    - DPD
+    - envelhecimento da carteira
+    - estoque de pendências
+    - exposição
+    - faixa de atraso
+    - fato histórica
+    - fotografia da carteira
+    - outstanding balance
+    - posição diária
+    - receivables in arrears
+    - saldo pendente
+    - snapshot diário
+    - valor em aberto
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Saldo de um dia; evolução do saldo; aging; ranking por produto, canal, corretor e motivo.
+  - property: usoProibido
+    value: Somar valores entre dias (semiaditivo); procurar baixas aqui; INNER JOIN com dim_forma_pagamento sem checar órfãs.
+  - property: exemploConsulta
+    value: SELECT data_referencia_sk, sum(valor_total_pendente) saldo FROM pos_venda.gold.fact_pagamento_pendente_snapshot
+      GROUP BY 1 ORDER BY 1
+  properties:
+  - name: data_referencia_sk
+    physicalName: data_referencia_sk
+    logicalType: integer
+    physicalType: int
+    description: 'Dia da foto (yyyyMMdd). Filtre um único dia para saldos: o saldo é semiaditivo.'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+    customProperties:
+    - property: conceitos
+      value:
+      - Saldo em aberto da carteira
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+    quality:
+    - name: pk_sem_nulo_data_referencia_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: pendencia_id
+    physicalName: pendencia_id
+    logicalType: string
+    physicalType: string
+    description: 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 2
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_pendencia_id
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: numero_apolice
+    physicalName: numero_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Número da apólice de vida (ex.: VID000289125).'
+    required: false
+    classification: internal
+  - name: numero_parcela
+    physicalName: numero_parcela
+    logicalType: integer
+    physicalType: int
+    description: Número sequencial da parcela do prêmio dentro da apólice.
+    required: false
+    classification: internal
+  - name: cliente_sk
+    physicalName: cliente_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_cliente.cliente_sk
+  - name: apolice_sk
+    physicalName: apolice_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da apólice (xxhash64 do número) para dim_apolice.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_apolice.apolice_sk
+  - name: produto_sk
+    physicalName: produto_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do produto para dim_produto.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_produto.produto_sk
+  - name: corretor_sk
+    physicalName: corretor_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_corretor.corretor_sk
+  - name: ponto_venda_sk
+    physicalName: ponto_venda_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do ponto de venda para dim_ponto_venda.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_ponto_venda.ponto_venda_sk
+  - name: periodicidade_sk
+    physicalName: periodicidade_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da periodicidade para dim_periodicidade.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_periodicidade.periodicidade_sk
+  - name: forma_pagamento_sk
+    physicalName: forma_pagamento_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_forma_pagamento.forma_pagamento_sk
+  - name: status_cobranca_sk
+    physicalName: status_cobranca_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do status de cobrança para dim_status_cobranca.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_status_cobranca.status_cobranca_sk
+  - name: motivo_pendencia_sk
+    physicalName: motivo_pendencia_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do motivo para dim_motivo_pendencia.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_motivo_pendencia.motivo_pendencia_sk
+  - name: faixa_atraso_sk
+    physicalName: faixa_atraso_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da faixa de atraso para dim_faixa_atraso (calculada no dia da foto).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_faixa_atraso.faixa_atraso_sk
+    customProperties:
+    - property: conceitos
+      value:
+      - Dias de atraso e faixa de atraso (aging)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: data_vencimento_sk
+    physicalName: data_vencimento_sk
+    logicalType: integer
+    physicalType: int
+    description: Data de vencimento da parcela (yyyyMMdd) para dim_data.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_emissao_apolice_sk
+    physicalName: data_emissao_apolice_sk
+    logicalType: integer
+    physicalType: int
+    description: Data de emissão da apólice (yyyyMMdd) para dim_data.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_entrada_pendencia_sk
+    physicalName: data_entrada_pendencia_sk
+    logicalType: integer
+    physicalType: int
+    description: 'Data de entrada da pendência: dia seguinte ao vencimento (yyyyMMdd).'
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_ultima_tentativa_sk
+    physicalName: data_ultima_tentativa_sk
+    logicalType: integer
+    physicalType: int
+    description: Data da última tentativa de cobrança (yyyyMMdd) para dim_data.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: canal_ultimo_contato
+    physicalName: canal_ultimo_contato
+    logicalType: string
+    physicalType: string
+    description: 'Canal do último contato de cobrança: SMS, EMAIL, WHATSAPP, TELEFONE, CARTA ou NENHUM.'
+    required: false
+    classification: internal
+  - name: parcela_afetada_por_endosso
+    physicalName: parcela_afetada_por_endosso
+    logicalType: boolean
+    physicalType: boolean
+    description: Verdadeiro se a parcela vence depois do último endosso da apólice.
+    required: false
+    classification: internal
+  - name: qtd_pendencias
+    physicalName: qtd_pendencias
+    logicalType: integer
+    physicalType: int
+    description: 'Quantidade de pendências da linha (sempre 1: grão pendência x dia).'
+    required: false
+    classification: internal
+  - name: valor_parcela
+    physicalName: valor_parcela
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor da parcela do prêmio em R$ (prêmio periódico).
+    required: false
+    classification: internal
+  - name: valor_multa
+    physicalName: valor_multa
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: 'Multa por atraso em R$: 2% da parcela.'
+    required: false
+    classification: internal
+  - name: valor_juros
+    physicalName: valor_juros
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: 'Juros no dia da foto: parcela x 1% x dias de atraso / 30.'
+    required: false
+    classification: internal
+  - name: valor_total_pendente
+    physicalName: valor_total_pendente
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: 'Valor atualizado em R$: parcela + multa + juros. Na fato, recalculado no dia da foto.'
+    required: false
+    classification: internal
+  - name: dias_atraso
+    physicalName: dias_atraso
+    logicalType: integer
+    physicalType: int
+    description: 'Dias de atraso no dia da foto: data de referência - data de vencimento (recalculado a cada dia).'
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Dias de atraso e faixa de atraso (aging)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: tentativas_cobranca
+    physicalName: tentativas_cobranca
+    logicalType: integer
+    physicalType: int
+    description: 'Tentativas de cobrança feitas (1 a 10): 1 + 1 a cada 10 dias de atraso + 1 se saiu de PENDENTE.'
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga da fato.
+    required: false
+    classification: internal
+  - name: apolice_versao_sk
+    physicalName: apolice_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão
+      vigente no dia da linha (SCD2).'
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_apolice_versao.apolice_versao_sk
+  - name: cliente_versao_sk
+    physicalName: cliente_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao:
+      a versão vigente no dia da linha (SCD2).'
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_cliente_versao.cliente_versao_sk
+  quality:
+  - name: tem_linhas_fact_pagamento_pendente_snapshot
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_fact_pagamento_pendente_snapshot
+    metric: duplicateValues
+    arguments:
+      properties:
+      - data_referencia_sk
+      - pendencia_id
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+  - name: sem_orfas_apolice_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_apolice d ON
+      d.apolice_sk = f.apolice_sk WHERE f.apolice_sk IS NOT NULL AND d.apolice_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_apolice_versao_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_apolice_versao
+      d ON d.apolice_versao_sk = f.apolice_versao_sk WHERE f.apolice_versao_sk IS NOT NULL AND d.apolice_versao_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_cliente_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_cliente d ON
+      d.cliente_sk = f.cliente_sk WHERE f.cliente_sk IS NOT NULL AND d.cliente_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_cliente_versao_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_cliente_versao
+      d ON d.cliente_versao_sk = f.cliente_versao_sk WHERE f.cliente_versao_sk IS NOT NULL AND d.cliente_versao_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_corretor_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_corretor d
+      ON d.corretor_sk = f.corretor_sk WHERE f.corretor_sk IS NOT NULL AND d.corretor_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_emissao_apolice_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_emissao_apolice_sk WHERE f.data_emissao_apolice_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_entrada_pendencia_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_entrada_pendencia_sk WHERE f.data_entrada_pendencia_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_referencia_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_referencia_sk WHERE f.data_referencia_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_ultima_tentativa_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_ultima_tentativa_sk WHERE f.data_ultima_tentativa_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_vencimento_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_vencimento_sk WHERE f.data_vencimento_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_faixa_atraso_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_faixa_atraso
+      d ON d.faixa_atraso_sk = f.faixa_atraso_sk WHERE f.faixa_atraso_sk IS NOT NULL AND d.faixa_atraso_sk IS NULL
+    mustBe: 0
+  - name: orfas_esperadas_forma_pagamento_sk
+    type: text
+    dimension: consistency
+    description: 'forma_pagamento_sk tem órfãs de propósito (NAO_CADASTRADA): a dimensão não recebe o valor, e o painel mostra
+      a forma de pagamento como não cadastrada.'
+  - name: sem_orfas_motivo_pendencia_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_motivo_pendencia
+      d ON d.motivo_pendencia_sk = f.motivo_pendencia_sk WHERE f.motivo_pendencia_sk IS NOT NULL AND d.motivo_pendencia_sk
+      IS NULL
+    mustBe: 0
+  - name: sem_orfas_periodicidade_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_periodicidade
+      d ON d.periodicidade_sk = f.periodicidade_sk WHERE f.periodicidade_sk IS NOT NULL AND d.periodicidade_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_ponto_venda_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_ponto_venda
+      d ON d.ponto_venda_sk = f.ponto_venda_sk WHERE f.ponto_venda_sk IS NOT NULL AND d.ponto_venda_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_produto_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_produto d ON
+      d.produto_sk = f.produto_sk WHERE f.produto_sk IS NOT NULL AND d.produto_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_status_cobranca_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_pagamento_pendente_snapshot f LEFT JOIN pos_venda.gold.dim_status_cobranca
+      d ON d.status_cobranca_sk = f.status_cobranca_sk WHERE f.status_cobranca_sk IS NOT NULL AND d.status_cobranca_sk IS
+      NULL
+    mustBe: 0
+  - name: versoes_coerentes
+    type: sql
+    dimension: consistency
+    severity: error
+    description: A versão do cliente e da apólice gravada em cada foto existe, é do mesmo dono e cobre o dia; nula só antes
+      da primeira versão. O notebook 30 corrige e falha se sobrar alguma (C19, L120).
+    query: "WITH f AS (SELECT data_referencia_sk, pendencia_id, cliente_versao_sk, apolice_versao_sk, cliente_sk, numero_apolice,\
+      \ to_date(CAST(data_referencia_sk AS STRING), 'yyyyMMdd') AS _d FROM pos_venda.gold.fact_pagamento_pendente_snapshot),\n\
+      i0 AS (SELECT cliente_sk AS _dono, min(vigente_de) AS _ini FROM pos_venda.gold.dim_cliente_versao GROUP BY cliente_sk),\n\
+      i1 AS (SELECT numero_apolice AS _dono, min(vigente_de) AS _ini FROM pos_venda.gold.dim_apolice_versao GROUP BY numero_apolice),\n\
+      m AS (\n  SELECT f.data_referencia_sk, f.pendencia_id, f.cliente_sk, f.numero_apolice, f._d,\n  CASE WHEN (f.cliente_versao_sk\
+      \ IS NOT NULL AND (d0.cliente_versao_sk IS NULL OR f.cliente_sk IS NULL OR d0.cliente_sk <> f.cliente_sk\n         \
+      \        OR f._d < d0.vigente_de OR (d0.vigente_ate IS NOT NULL AND f._d >= d0.vigente_ate)))\n         OR (f.cliente_versao_sk\
+      \ IS NULL AND i0._ini IS NOT NULL AND f._d >= i0._ini) THEN 1 ELSE 0 END AS _inc0,\n  CASE WHEN (f.apolice_versao_sk\
+      \ IS NOT NULL AND (d1.apolice_versao_sk IS NULL OR f.numero_apolice IS NULL OR d1.numero_apolice <> f.numero_apolice\n\
+      \                 OR f._d < d1.vigente_de OR (d1.vigente_ate IS NOT NULL AND f._d >= d1.vigente_ate)))\n         OR\
+      \ (f.apolice_versao_sk IS NULL AND i1._ini IS NOT NULL AND f._d >= i1._ini) THEN 1 ELSE 0 END AS _inc1\n  FROM f\n \
+      \ LEFT JOIN pos_venda.gold.dim_cliente_versao d0 ON d0.cliente_versao_sk = f.cliente_versao_sk\n  LEFT JOIN i0 ON i0._dono\
+      \ = f.cliente_sk\n  LEFT JOIN pos_venda.gold.dim_apolice_versao d1 ON d1.apolice_versao_sk = f.apolice_versao_sk\n \
+      \ LEFT JOIN i1 ON i1._dono = f.numero_apolice\n)\nSELECT count(*) AS incoerentes FROM m WHERE (m._inc0 + m._inc1) >\
+      \ 0"
+    mustBe: 0
+    authoritativeDefinitions:
+    - type: implementation
+      url: https://github.com/gustocezar/databricks_estudo/blob/main/carga_diaria/coerencia_versoes.py
+authoritativeDefinitions:
+- type: businessDefinition
+  url: https://github.com/gustocezar/databricks_estudo/blob/main/docs/modelo_dados/gold.md
+- type: implementation
+  url: https://github.com/gustocezar/databricks_estudo/blob/main/carga_diaria/gerar_carga.py
+customProperties:
+- property: gerado_por
+  value: governanca/contratos.py
+  description: 'Não edite o YAML: mude a fonte e gere de novo.'

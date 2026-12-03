@@ -43,8 +43,8 @@ depois painéis AI/BI, Genie e Power BI leem a gold, a ontologia, as metric view
 | "pos_venda · Sustentação" | painel AI/BI | lê na abertura | squad pós-venda | `pos_venda.sustentacao` | sem visão de tempo e SLA |
 | Pós-venda · Analista financeiro e Diretor financeiro | espaços Genie | sob demanda | squad pós-venda | metric views e ontologia | respostas com o dia anterior |
 | "pos_venda · Sustentação: SLA ou desvio da carga" | alerta SQL | 06:20, 1 vez por dia, **ligado** desde 24/11 | squad pós-venda | `alerta_sustentacao` | ninguém é avisado do atraso |
-| `pos_venda_conformidade_sonda` | job (2 tarefas, serverless): `sonda` e `chaves` | 06:45, **ligada** desde 26/11; timeout de 40 min | squad pós-venda | visões de `pos_venda.conformidade` (criadas pelo `aplicar` local) e `chaves_declaradas` (de `modelo_dados.py aplicar`) | sem histórico do dia; USO03 fica com a sonda anterior; a tarefa `chaves` **falha** quando uma PK do Unity Catalog repete (RELY falso, L100): corrija o grão no gerador e rode `aplicar_rely.py aplicar` |
-| 5 alertas `[Observabilidade]` | alertas SQL (jobs ocultos, L79) | de hora em hora a 1 vez por dia | dono do bundle `observabilidade-framework` | tabelas de sistema | só leitura para o pós-venda |
+| `pos_venda_conformidade_sonda` | job (3 tarefas, serverless): `sonda`, `chaves` e `contrato` | 06:45, **ligada** desde 26/11; timeout de 40 min | squad pós-venda | visões de `pos_venda.conformidade` (criadas pelo `aplicar` local) e `chaves_declaradas` (de `modelo_dados.py aplicar`) | sem histórico do dia; USO03 fica com a sonda anterior; a tarefa `chaves` **falha** quando uma PK do Unity Catalog repete (RELY falso, L100): corrija o grão no gerador e rode `aplicar_rely.py aplicar`; a tarefa `contrato` **falha** quando o Unity Catalog quebra a promessa do contrato da gold (runbook 5.13) |
+| 5 alertas `[Observabilidade]` | alertas SQL (jobs ocultos, L79) | de 4 vezes por dia (queries lentas, desde 02/12) a 1 vez por dia | dono do bundle `observabilidade-framework` | tabelas de sistema | só leitura para o pós-venda |
 
 O inventário vivo dos jobs do projeto é `pos_venda.sustentacao.jobs_monitorados`. A lista completa de objetos fica no
 [inventário](INVENTARIO.md).
@@ -236,6 +236,19 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
   - alertas `[Observabilidade]`: recomendar ao dono do bundle, que é só leitura para nós.
 - **Como confirmar:** PLT06 atende depois de `gerar_conformidade.py alertas` e `aplicar`.
 
+### 5.13 Contrato da gold quebrado (tarefa `contrato` da sonda)
+
+**Sintoma:** a tarefa `contrato` do job `pos_venda_conformidade_sonda` falha com "quebra(s) do contrato da gold".
+
+1. Veja o que divergiu: `SELECT * FROM pos_venda.conformidade.contrato_conferencia WHERE verificado_em = (SELECT
+   max(verificado_em) FROM pos_venda.conformidade.contrato_conferencia) ORDER BY classe, tabela, coluna`.
+2. Se a mudança no Unity Catalog foi um erro (coluna apagada, tipo trocado, tag `dado_pessoal` perdida ao recriar a
+   tabela, L31), corrija pelo gerador da tabela e rode a carga ou o `aplicar` de novo.
+3. Se a mudança é intencional, a promessa mudou: suba `VERSAO_CONTRATO` em `governanca/contratos.py`, rode `ler` e
+   `gerar`, registre no CHANGELOG e faça o deploy do bundle da conformidade, que leva o notebook novo.
+
+Aviso (coluna, FK ou tag nova) não falha a tarefa: gere o contrato de novo quando for conveniente.
+
 ## 6 · Reprocessamento
 
 - **Intervalo:** o job recebe `data_inicio` e `data_fim`. Sem parâmetros, usa o dia da execução. Para refazer um dia ou
@@ -248,11 +261,15 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
   - As dimensões são recriadas a partir da silver atual.
   - A fato troca as fotos do intervalo numa escrita só (`INSERT ... REPLACE WHERE`, L102): rodar de novo não duplica, e
     uma falha no meio deixa as fotos anteriores no lugar.
-  - **Atenção ao reprocessar um intervalo antigo:** as dimensões versionadas (SCD2) são recalculadas inteiras, mas a
-    fato só regrava as fotos do intervalo. Se um evento atrasado muda o início de uma versão, as fotos dos dias
-    seguintes, que estão fora do intervalo, ficam apontando para uma chave de versão que saiu da dimensão. Até a carga
-    corrigir isso sozinha, reprocesse do dia mais antigo até o último dia carregado (reavaliação independente de 02/12,
-    achado 1).
+  - **Versões fora do intervalo:** as dimensões versionadas (SCD2) são recalculadas inteiras, mas a fato só regrava as
+    fotos do intervalo. Se um evento atrasado muda o início de uma versão, as fotos dos dias seguintes ficariam
+    apontando para uma chave de versão que saiu da dimensão (reavaliação de 02/12, achado 1). Por isso, depois da troca,
+    o notebook 30 confere a versão de **todas** as fotos, corrige por `MERGE` só as incoerentes e confere de novo (C19,
+    L120). A saída da tarefa traz `versoes`: `incoerentes_antes`, `corrigidas` e `incoerentes_depois`.
+  - **Se a tarefa `gold_fato_snapshot` falhar com `VersoesIncoerentes`:** sobrou foto com versão que não confere com as
+    dimensões, ou a conferência não viu todas as linhas da fato. A mensagem traz o relatório. Causas prováveis: versão
+    duplicada ou com buraco na dimensão (veja o notebook 20) ou escrita concorrente na fato. Corrija a dimensão e repare a
+    execução a partir da tarefa das dimensões. Não desligue o portão para a carga passar.
 - **Depois de corrigir na origem:** o evento corrigido chega numa extração seguinte e passa pela barreira. A linha que
   ficou na quarentena é evidência e não se apaga. Full refresh do pipeline só com decisão do dono, porque refaz a
   silver histórica a partir do bronze.

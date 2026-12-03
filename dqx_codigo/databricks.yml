@@ -33,6 +33,8 @@ resources:
         abordagem: dqx_codigo
         project: pos_venda
         team: squad-pos-venda
+        environment: ${bundle.target}   # tags obrigatórias: governanca/tags_obrigatorias.yml (C02, P44)
+        cost_center: cc-pos-venda   # provisório até o dono definir o centro de custo
       timeout_seconds: 3600
       performance_target: STANDARD
       max_concurrent_runs: 1

@@ -9,22 +9,25 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (25)
+## Em aberto (28)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N35 | B | 1 | aberto | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | achado durante a noite |
+| N32 | B | 2 | aberto | Aplicar e conferir o catálogo de regras com a evento_repetido aprovada (C13) | achado durante a noite |
+| N33 | B | 2 | aberto | Contrato da gold: ler pelo warehouse e comparar com a leitura pela API | achado durante a noite |
 | N26 | B | 3 | aberto | Análise física das camadas do pos_venda com o analisar_origens.py | achado durante a noite |
 | N27 | B | 3 | aberto | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | achado durante a noite |
+| N34 | B | 3 | aberto | Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aberto | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C01 | C | 1 | aberto | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
-| C02 | C | 2 | aguardando_dono | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
+| C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C19 | C | 2 | aguardando_dono | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
-| C03 | C | 3 | aguardando_dono | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | deck: decisões |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | CF-PLT06-fora | C | 3 | aberto | Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia | pos_venda.conformidade.pendencias |
@@ -39,7 +42,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (56)
+## Fechados (57)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -90,6 +93,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | C16 | feito | dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal | 2026-12-02: 02/12, com o sim do dono: dado_pessoal = identificacao na row_data e contem_dado_pessoal = sim na tabela, pelo aplicar_semantica.py (DADO_PESSOAL_FO |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |
+| C03 | feito | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | 2026-12-02: 02/12: feito a pedido do dono, pela API: alerta de queries lentas a cada 6 horas (00:20, 06:20, 12:20, 18:20) com janela de 6 horas; rightsizing com |
 | C04 | feito | Tabelas legadas: marcar como depreciadas ou apagar | 2026-12-02: 02/12, opção A com o sim do dono: os 32 legados com system.certification_status = deprecated pelo aplicar_semantica.py; EST03 em 100%; nada apagado |
 | C11 | feito | Atualizar a Databricks CLI de v1.13.0 para v1.28.0 | 2026-11-29: CLI atualizada pelo dono em 29/11: v1.28.0 oficial com checksum conferido; preflight, cota e os 7 bundles testados; v1.13.0 guardada em ~/.local/bin |
 | C12 | feito | Aprovar a dimensão de qualidade de cada regra do catálogo (proposta no relatório de 29/11) | 2026-11-29: aprovado pelo dono em 29/11, sem mudança: completude 4, validade 6, consistência 4; gravado em catalogo_regras.yml, no user_metadata e na coluna dim |

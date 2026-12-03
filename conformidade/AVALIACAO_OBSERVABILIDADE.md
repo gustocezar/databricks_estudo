@@ -12,8 +12,9 @@
 - 1 não serve no Free Edition (**aposentar**);
 - 1 continua **só leitura**, por decisão do dono.
 
-Nada do bundle `observabilidade-framework` nem de `finops.observability` foi alterado. As recomendações abaixo
-ficam para o dono decidir.
+Até 02/12, nada do bundle `observabilidade-framework` nem de `finops.observability` foi alterado. Em 02/12, a pedido do
+dono, as recomendações 1 e 2 foram aplicadas pela API (veja "Recomendações ao dono do bundle"). As outras continuam com
+o dono.
 
 ## O que roda hoje
 
@@ -65,12 +66,17 @@ seguir o custo dos jobs "apagados" (L79).
 
 ## Recomendações ao dono do bundle
 
-Nenhuma foi aplicada.
+As 2 primeiras foram aplicadas em 02/12, a pedido do dono, pela API (o código do bundle não está no repositório; um
+`bundle deploy` dele desfaz as duas, L121).
 
 1. **Espaçar o alerta de queries lentas** para até 4 disparos por dia, ou pausá-lo no Free Edition. É a maior
-   economia isolada: cerca de US$ 4 por dia no ritmo atual.
+   economia isolada: cerca de US$ 4 por dia no ritmo atual. **Feito em 02/12:** agenda `0 20 0,6,12,18 * * ?`
+   (America/Sao_Paulo), antes `0 0 * * * ?`. A janela da consulta foi de `INTERVAL 1 HOUR` para `INTERVAL 6 HOURS`,
+   para cobrir o dia sem buraco. O disparo das 06:20 coincide com o alerta da sustentação, quando o warehouse já está
+   ligado.
 2. **Pausar o rightsizing** enquanto o workspace for Free Edition. Consertar o notebook só ao migrar para clusters
-   clássicos.
+   clássicos. **Feito em 02/12:** agenda `PAUSED` (era `UNPAUSED`, segunda às 08:00); o job e o notebook continuam no
+   workspace.
 3. **Enxugar a materialização diária.** Tirar as 7 consultas de cluster que voltam vazias e manter o histórico de
    tamanho das tabelas.
 4. **Pôr timeout e as tags `project` e `team` nos jobs.** Hoje 10 de 11 jobs estão sem timeout, e os jobs do

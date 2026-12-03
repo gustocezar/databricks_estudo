@@ -16,7 +16,7 @@
    ler o [AGENTS.md](../AGENTS.md) e este guia.
 3. No chat, digite `/aplicar-base-bruta`, o prompt de [`.github/prompts/`](../.github/prompts/aplicar-base-bruta.prompt.md).
    Se o comando não aparecer, cole o [prompt inicial](#prompt-inicial-para-colar-no-copilot) do fim deste guia.
-4. O agente cria `specs/<nome-da-base>/` a partir dos modelos e segue `TAREFAS.md`. Ele para em cada gate (G1 a G9)
+4. O agente cria `specs/<nome-da-base>/` a partir dos modelos e segue `TAREFAS.md`. Ele para em cada gate (G1 a G10)
    e, no fim de cada etapa, mostra o critério de aceite. Para retomar outro dia, rode o prompt de novo.
 5. Os comandos de cada tarefa, na ordem e com o que esperar, estão no
    [passo a passo](../specs/aplicar-base-bruta/PASSO_A_PASSO.md).

@@ -72,12 +72,15 @@ quando não verificou nenhum objeto.
 | USO02 | Ativo principal lido nos últimos 30 dias | 71 | 88,7 | atenção |
 | USO03 | View responde (sonda diária) | 170 | 87,1 | crítico |
 | OTM01 | Predictive Optimization nos últimos 30 dias, fora as tabelas `sob_demanda` (meta 90%) | 42 | 95,2 | atende |
-| PLT01 | Job com as tags `project` e `team` | 13 | 92,3 | atenção |
+| PLT01 | Job com as tags `project`, `team`, `environment` e `cost_center` (desde 02/12; antes, só as 2 primeiras, com 92,3%) | 13 | — | a medir na sonda de 03/12 |
 | PLT02 | Job com descrição | 13 | 92,3 | atenção |
 | PLT03 | Job com timeout | 13 | 53,8 | atenção |
 | PLT04 | Warehouse com auto-stop de até 30 minutos | 1 | 100,0 | atende |
-| PLT05 | Warehouse com as tags `project` e `team` | — | — | fora no Free Edition (desde 02/12) |
+| PLT05 | Warehouse com as 4 tags de PLT01 | — | — | fora no Free Edition (desde 02/12) |
 | PLT06 | Alerta SQL com até 4 disparos por dia | 6 | 83,3 | atenção |
+
+As tags exigidas por TAG01, PLT01 e PLT05 vêm de `governanca/tags_obrigatorias.yml`, a mesma lista que o CI confere
+nos bundles (P44; como alterar em [TAGS_OBRIGATORIAS.md](../governanca/TAGS_OBRIGATORIAS.md)).
 
 A origem, o link da fonte e como corrigir cada regra estão em `config_regras`. As fontes são a documentação
 Databricks (comentários, governed tags, data classification, constraints, boas práticas do Unity Catalog, lineage,
@@ -147,6 +150,14 @@ sendo criadas pelo `aplicar` local.
 em `chaves_declaradas`, publicada por `governanca/modelo_dados.py aplicar`, e o resultado vai para `chaves_unicas`:
 - **PK do Unity Catalog repetida:** a tarefa falha, porque com RELY o número pode sair errado sem erro nenhum;
 - **chave lógica repetida:** fica registrada como aviso.
+
+**Conferência diária do contrato (desde 02/12/2026).** Também depois da sonda, a tarefa `contrato`
+([src/contrato_diario.py](src/contrato_diario.py), gerado por `governanca/contratos.py gerar`) confere a promessa do
+[contrato ODCS da gold](../contratos/README.md) contra o Unity Catalog de hoje: tabelas, colunas, tipo, nulo, PK, FK, tag
+`dado_pessoal` e `data_owner`. Só lê metadados. O resultado vai para `contrato_conferencia`, uma linha por divergência e
+uma de resumo por execução:
+- **quebra** (sumiu, mudou o tipo, a chave, a relação, a marcação de dado pessoal ou o dono): a tarefa falha;
+- **aviso** (coluna, tabela, FK ou tag nova que o contrato não declara): fica registrado; gere o contrato de novo.
 
 ```bash
 cd conformidade && databricks bundle deploy -t dev --profile <perfil>              # cria ou atualiza o job

@@ -43,7 +43,7 @@ jobs:
         run: python -m compileall -q -x '(\.venv|node_modules|__pycache__)' .
       - name: YAML legíveis
         run: |
-          pip install --quiet pyyaml
+          pip install --quiet pyyaml "jsonschema==4.26.0"   # jsonschema: esquema oficial do ODCS (governanca/contratos.py)
           python - <<'EOF'
           import pathlib, sys, yaml
           erros = []
@@ -61,9 +61,13 @@ jobs:
         run: |
           python regras/catalogo/gerar_catalogo.py testar
           python regras/catalogo/gerar_catalogo.py validar
+      - name: Tags obrigatórias nos bundles (C02, P44, sem rede)
+        run: |
+          python governanca/tags_obrigatorias.py testar
+          python governanca/tags_obrigatorias.py checar
       - name: Detector de cenário (P43, sem rede)
         run: python governanca/cenario.py testar
-      - name: Descoberta, apelidos, cliente SQL, históricos, Genie e loop (testes sem rede, L119)
+      - name: Descoberta, apelidos, cliente SQL, históricos, Genie, loop, versões da fato e contrato ODCS (testes sem rede, L119)
         run: |
           python governanca/apelidos.py testar
           python governanca/descobrir_base.py testar
@@ -71,6 +75,9 @@ jobs:
           python governanca/exportar_historicos.py testar
           python governanca/genie.py testar
           python noturno/noturno.py testar
+          python carga_diaria/ensaios/coerencia_versoes.py testar
+          python governanca/contratos.py testar
+          python governanca/contratos.py validar
       - name: Documentação consistente (contagens, P## e L##, gatilhos, CHANGELOG)
         run: python docs/validar_docs.py
       - name: Links relativos da documentação resolvem

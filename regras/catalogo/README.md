@@ -33,7 +33,7 @@ questionário do negócio ──► catalogo_regras.yml (versão, vigência, don
 
 | Arquivo | O que é |
 |---|---|
-| [catalogo_regras.yml](catalogo_regras.yml) | **a fonte**: 15 regras, cada uma com versões: 14 em vigor (11 erros da barreira e 3 avisos) e 1 aviso proposto (`evento_repetido`, desde 02/12) |
+| [catalogo_regras.yml](catalogo_regras.yml) | **a fonte**: 15 regras em vigor, cada uma com versões: 11 erros da barreira e 4 avisos (o `evento_repetido`, de unicidade, aprovado em 02/12) |
 | [gerar_catalogo.py](gerar_catalogo.py) | valida, testa, gera o YAML do DQX e o SQL, aplica, confere e compara o ensaio |
 | [catalogo_regras.sql](catalogo_regras.sql) | gerado: tabelas, função e visões em `pos_venda.regras` |
 | [ensaio/vigencia_periodicidade.yml](ensaio/vigencia_periodicidade.yml) | ensaio **fictício**: `QUINZENAL` aceita a partir de 05/01/2027 |
@@ -69,16 +69,16 @@ Ela entra no `user_metadata` do DQX, na coluna `dimensao` de `catalogo_regras`, 
 na nota por dimensão do painel de qualidade (`pos_venda.dq.v_painel_dimensao`, desde 30/11). Nenhuma regra em vigor
 cobre unicidade nem tempestividade. Hoje a duplicata fica no DQX Studio e o frescor na sustentação.
 
-## Regra proposta: `evento_repetido` (02/12/2026)
+## Regra `evento_repetido`: proposta e aprovada em 02/12/2026
 
 Item C13, a pedido do dono: uma regra de **aviso** da dimensão **unicidade**.
 - **Check do DQX:** `is_unique` em `pendencia_id + tipo_evento + data_extracao`, com `limite_taxa: 0.01`.
 - **Medido no bronze em 01/12:** 10.681 de 1.718.895 eventos (0,62%) repetem a chave. A silver já descarta a
   duplicata, por isso é aviso, não erro.
-- **Situação:** a versão 1 está como `proposta` e ainda não vale. Ela fica na tabela `catalogo_regras`, mas não entra
-  no YAML do DQX, na barreira nem na conferência de "uma versão por dia".
-- **Para valer:** o dono aprova. A versão passa a `aprovada`, com `aprovado_por`, `aprovado_em` e `vigente_de`.
-  Depois, rodar `validar`, `aplicar` e `conferir`, como em "Como mudar uma regra".
+- **Situação:** o dono aprovou a versão 1 em 02/12, que vale desde sempre (`vigente_de: null`), como as outras
+  versões 1: a duplicata existe em toda a história e a regra só avisa. Ela entra no YAML do DQX como código
+  (`dqx_codigo/checks_pendencias.yml`, 15 checagens) e na conferência de "uma versão por dia". Não entra na barreira.
+  A Studio já tinha o aviso equivalente, `evento_unico_por_dia_pendencia_tipo`, na janela dos eventos aptos da silver.
 - **Tempestividade:** sem regra por linha, porque toda baixa é registrada no mesmo dia. Fica no SLA da carga
   (`pos_venda.sustentacao.sla_diario`) e no frescor das tabelas (USO01 da conformidade).
 

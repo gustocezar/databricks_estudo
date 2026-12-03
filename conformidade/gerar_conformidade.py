@@ -43,6 +43,8 @@ import re
 import subprocess
 import sys
 
+import yaml
+
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 sys.path.insert(0, str(RAIZ / "governanca"))
@@ -74,7 +76,10 @@ ALERTA_MAX_DIA = 4                        # disparos por dia de um alerta SQL: c
 # ficam fora, como as de cluster; num workspace pago, troque para False. Decisão do dono em 02/12/2026.
 FREE_EDITION = True
 SO_WORKSPACE_PAGO = {"PLT05"}
-TAGS_ATIVO = ["domain", "data_owner", "subject_area"]
+# tags obrigatórias: decisão do dono em governanca/tags_obrigatorias.yml (C02, P44), fonte única com o CI e as políticas
+_TAGS = yaml.safe_load((AQUI.parent / "governanca" / "tags_obrigatorias.yml").read_text(encoding="utf-8"))
+TAGS_ATIVO = list(_TAGS["tabelas"]["obrigatorias"])            # TAG01
+TAGS_COMPUTACAO = list(_TAGS["computacao"]["obrigatorias"])    # PLT01 (job) e PLT05 (warehouse)
 TAGS_SCHEMA = ["domain", "camada"]
 
 # papel de cada schema do domínio: principal = fluxo diário (ontologia, Genie, painéis e Power BI leem daqui);
@@ -116,11 +121,18 @@ L_CUSTO = f"{DOC}/lakehouse-architecture/cost-optimization/best-practices"
 L_ALERTA = f"{DOC}/sql/user/alerts/"
 OBS = "bundle observabilidade-framework"
 
-PLT05_SQL = """  SELECT 'PLT05', 'warehouse', NULL, NULL, nome, NULL, 'plataforma', projeto IS NOT NULL AND time IS NOT NULL,
-         concat('project = ', coalesce(projeto, '(sem)'), ', team = ', coalesce(time, '(sem)'))
+def tags_faltando():
+    """condição e detalhe de PLT01 e PLT05: o recurso tem todas as tags de TAGS_COMPUTACAO."""
+    falta = f"array_except(array({', '.join(repr(t) for t in TAGS_COMPUTACAO)}), map_keys(coalesce(tags, map_from_arrays(CAST(array() AS ARRAY<STRING>), CAST(array() AS ARRAY<STRING>)))))"
+    return (f"size({falta}) = 0",
+            f"CASE WHEN size({falta}) = 0 THEN 'tem as {len(TAGS_COMPUTACAO)}' ELSE concat('faltam: ', array_join({falta}, ', ')) END")
+
+
+PLT05_SQL = """  SELECT 'PLT05', 'warehouse', NULL, NULL, nome, NULL, 'plataforma', {0},
+         {1}
   FROM r WHERE tipo_recurso = 'warehouse'
   UNION ALL
-"""
+""".format(*tags_faltando())
 
 # (id, dimensão, regra, objeto, escopo, meta %, severidade, origem, link, como corrigir)
 REGRAS = [
@@ -137,7 +149,7 @@ REGRAS = [
      "Prática do projeto (P13)", L_COMENT, "Completar a descrição: significado, unidade e origem."),
     ("DOC05", "Documentação", "Schema com descrição", "schema", "catálogo pos_venda", 100, "média",
      "Databricks: comentários no Unity Catalog", L_COMENT, "COMMENT ON SCHEMA."),
-    ("TAG01", "Tags governadas", "Ativo da camada principal com domain, data_owner e subject_area", "ativo", "camada principal", 100, "alta",
+    ("TAG01", "Tags governadas", f"Ativo da camada principal com {', '.join(TAGS_ATIVO)}", "ativo", "camada principal", 100, "alta",
      "Databricks: governed tags; framework P14", L_TAGS,
      "SET TAGS com os valores da política (governanca/aplicar_semantica.py)."),
     ("TAG02", "Tags governadas", "Ativo da camada principal com a tag atualizacao", "ativo", "camada principal", 100, "média",
@@ -184,16 +196,16 @@ REGRAS = [
     ("OTM01", "Otimização", f"Tabela gerenciada com Predictive Optimization nos últimos {JANELA} dias", "ativo", "tabelas gerenciadas do pos_venda, fora as sob demanda", 90, "baixa",
      "Databricks: Predictive Optimization", L_PO,
      "ALTER CATALOG ou SCHEMA ... ENABLE PREDICTIVE OPTIMIZATION; tabela pequena ou parada pode não precisar."),
-    ("PLT01", "Plataforma", "Job com as tags project e team", "job", "jobs do workspace", 100, "média",
+    ("PLT01", "Plataforma", f"Job com as tags {', '.join(TAGS_COMPUTACAO)}", "job", "jobs do workspace", 100, "média",
      f"Well-Architected, custo CO-03 (P31); {OBS} (policy_compliance_monitoring)", L_CUSTO,
-     "tags no job (no bundle: resources.jobs.<job>.tags)."),
+     "tags no job (no bundle: resources.jobs.<job>.tags), com os valores de um perfil de governanca/tags_obrigatorias.yml."),
     ("PLT02", "Plataforma", "Job com descrição", "job", "jobs do workspace", 100, "baixa",
      "Prática do projeto", L_JOB, "description no job (no bundle: resources.jobs.<job>.description)."),
     ("PLT03", "Plataforma", "Job com timeout definido", "job", "jobs do workspace", 100, "média",
      "Databricks: configurações de job (Timeout)", L_JOB, "timeout_seconds no job, acima da duração normal."),
     ("PLT04", "Plataforma", "Warehouse com auto-stop de até 30 minutos", "warehouse", "warehouses do workspace", 100, "média",
      f"{OBS} (workspace_health_summary); Well-Architected, custo", L_WH, "auto_stop_mins do warehouse."),
-    ("PLT05", "Plataforma", "Warehouse com as tags project e team", "warehouse", "warehouses do workspace", 100, "baixa",
+    ("PLT05", "Plataforma", f"Warehouse com as tags {', '.join(TAGS_COMPUTACAO)}", "warehouse", "warehouses do workspace", 100, "baixa",
      "Well-Architected, custo CO-03 (P31)", L_CUSTO, "tags do warehouse (compartilhado: team = plataforma)."),
     ("PLT06", "Plataforma", f"Alerta SQL com até {ALERTA_MAX_DIA} disparos por dia", "alerta", "alertas SQL do workspace", 100, "média",
      "Prática do projeto: cada disparo acorda o warehouse; o alerta horário custou US$ 29,73 em 7 dias (L79)", L_ALERTA,
@@ -618,7 +630,7 @@ base AS (
   UNION ALL
   SELECT 'TAG01', 'ativo', catalogo, esquema, ativo, NULL, papel,
          size(array_except(array({lista_sql(TAGS_ATIVO)}), map_keys(tags))) = 0,
-         CASE WHEN size(array_except(array({lista_sql(TAGS_ATIVO)}), map_keys(tags))) = 0 THEN 'tem as três'
+         CASE WHEN size(array_except(array({lista_sql(TAGS_ATIVO)}), map_keys(tags))) = 0 THEN 'tem as {len(TAGS_ATIVO)}'
               ELSE concat('faltam: ', array_join(array_except(array({lista_sql(TAGS_ATIVO)}), map_keys(tags)), ', ')) END
   FROM a WHERE papel = 'principal'
   UNION ALL
@@ -687,8 +699,8 @@ base AS (
   FROM a WHERE catalogo = '{DOMINIO}' AND papel <> 'interno' AND tipo = 'MANAGED'
     AND coalesce(atualizacao, '') <> 'sob_demanda'   -- tabela que só muda sob demanda não recebe operação (L96)
   UNION ALL
-  SELECT 'PLT01', 'job', NULL, NULL, nome, NULL, 'plataforma', projeto IS NOT NULL AND time IS NOT NULL,
-         concat('project = ', coalesce(projeto, '(sem)'), ', team = ', coalesce(time, '(sem)'))
+  SELECT 'PLT01', 'job', NULL, NULL, nome, NULL, 'plataforma', {tags_faltando()[0]},
+         {tags_faltando()[1]}
   FROM r WHERE tipo_recurso = 'job'
   UNION ALL
   SELECT 'PLT02', 'job', NULL, NULL, nome, NULL, 'plataforma', tem_descricao, CASE WHEN tem_descricao THEN 'tem descrição' ELSE 'sem descrição' END
@@ -904,13 +916,13 @@ def cmd_recursos():
             s = api(f"/api/2.2/jobs/get?job_id={j['job_id']}").get("settings", {})   # a lista não traz a descrição
             ag = s.get("schedule") or s.get("trigger")
             jobs.append({"id": str(j["job_id"]), "nome": re.sub(r"^\[dev [^\]]+\]\s*", "", s.get("name", "")),
-                         "tags": {k: v for k, v in (s.get("tags") or {}).items() if k in ("project", "team")}, "descricao": bool((s.get("description") or "").strip()),
+                         "tags": {k: v for k, v in (s.get("tags") or {}).items() if k in TAGS_COMPUTACAO}, "descricao": bool((s.get("description") or "").strip()),
                          "timeout_s": s.get("timeout_seconds"), "pausado": (ag.get("pause_status") == "PAUSED") if ag else None})
         token = d.get("next_page_token")
         if not token:
             break
     whs = [{"id": w["id"], "nome": w["name"], "tipo": w.get("warehouse_type", ""), "auto_stop_min": w.get("auto_stop_mins") or 0,
-            "tags": {t["key"]: t["value"] for t in (w.get("tags") or {}).get("custom_tags", []) if t["key"] in ("project", "team")}}
+            "tags": {t["key"]: t["value"] for t in (w.get("tags") or {}).get("custom_tags", []) if t["key"] in TAGS_COMPUTACAO}}
            for w in api("/api/2.0/sql/warehouses").get("warehouses", [])]
     (AQUI / "recursos.json").write_text(json.dumps({"gerado_em": datetime.date.today().isoformat(), "jobs": sorted(jobs, key=lambda x: x["nome"]),
                                                      "warehouses": whs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

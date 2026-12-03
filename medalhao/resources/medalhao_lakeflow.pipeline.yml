@@ -5,6 +5,11 @@ resources:
       catalog: pos_venda
       schema: bronze_ldp          # schema padrao; os demais datasets usam nome completo (silver_ldp, gold_ldp)
       serverless: true
+      tags:                       # tags obrigatórias: governanca/tags_obrigatorias.yml (C02, P44)
+        project: pos_venda
+        team: squad-pos-venda
+        environment: ${bundle.target}
+        cost_center: cc-pos-venda     # provisório até o dono definir o centro de custo
       continuous: false           # triggered: so roda quando alguem (ou um job) inicia uma atualizacao
       libraries:
         - glob:

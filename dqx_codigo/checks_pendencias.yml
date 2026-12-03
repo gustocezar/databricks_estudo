@@ -240,3 +240,21 @@
     vigente_de: ''
     vigente_ate: ''
 
+- name: evento_repetido
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - pendencia_id
+      - tipo_evento
+      - data_extracao
+  user_metadata:
+    regra_id: evento_repetido
+    versao: '1'
+    titulo: O evento não se repete (mesma pendência, tipo e data)
+    dono: financeiro_pos_venda
+    dimensao: unicidade
+    vigente_de: ''
+    vigente_ate: ''
+

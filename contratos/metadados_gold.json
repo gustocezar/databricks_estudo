@@ -1,0 +1,2340 @@
+{
+ "catalogo": "pos_venda",
+ "schema": "gold",
+ "tabelas": {
+  "bridge_apolice_cobertura": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+     "nome": "apolice_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da cobertura para dim_cobertura.",
+     "nome": "cobertura_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Papel da cobertura na apólice: PRINCIPAL ou ADICIONAL.",
+     "nome": "papel_cobertura",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Capital segurado desta cobertura na apólice em R$.",
+     "nome": "capital_segurado_cobertura",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    }
+   ],
+   "comentario": "Ponte N:N entre apolice e cobertura, com papel (principal/adicional) e capital da cobertura. PK composta.",
+   "fks": [],
+   "pk": [
+    "apolice_sk",
+    "cobertura_sk",
+    "papel_cobertura"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "cobertura",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "ponte"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_apolice": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+     "nome": "apolice_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Número da apólice de vida (ex.: VID000289125).",
+     "nome": "numero_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.",
+     "nome": "status_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Data de emissão da apólice.",
+     "nome": "data_emissao",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Início da vigência da apólice.",
+     "nome": "data_inicio_vigencia",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Fim da vigência atual da apólice.",
+     "nome": "data_fim_vigencia_atual",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Dia do mês em que as parcelas da apólice vencem.",
+     "nome": "dia_vencimento",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Capital segurado da cobertura principal em R$.",
+     "nome": "capital_segurado_principal",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Capital segurado somando todas as coberturas em R$.",
+     "nome": "capital_segurado_total",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Valor do prêmio por parcela em R$.",
+     "nome": "valor_premio_periodico",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).",
+     "nome": "possui_ipta",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).",
+     "nome": "possui_ifpd",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem a cobertura de doenças graves.",
+     "nome": "possui_doencas_graves",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem a cobertura DIT (diária por incapacidade temporária).",
+     "nome": "possui_dit",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem assistência funeral.",
+     "nome": "possui_assistencia_funeral",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Quantidade de coberturas da apólice.",
+     "nome": "qtd_coberturas",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Quantidade de endossos (alterações) da apólice.",
+     "nome": "qtd_endossos",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Número do último endosso da apólice.",
+     "nome": "numero_ultimo_endosso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).",
+     "nome": "tipo_ultimo_endosso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Data do último endosso da apólice.",
+     "nome": "data_ultimo_endosso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Quantidade de beneficiários da apólice.",
+     "nome": "qtd_beneficiarios",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Parentesco do beneficiário principal com o segurado.",
+     "nome": "parentesco_beneficiario_principal",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    }
+   ],
+   "comentario": "Dimensao apolice de vida (vigencia, capital, premio, endossos, beneficiarios).",
+   "fks": [],
+   "pk": [
+    "apolice_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "apolice",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_apolice_versao": {
+   "colunas": [
+    {
+     "comentario": "Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "apolice_versao_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+     "nome": "apolice_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Número da apólice de vida (ex.: VID000289125).",
+     "nome": "numero_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.",
+     "nome": "status_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Data de emissão da apólice.",
+     "nome": "data_emissao",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Início da vigência da apólice.",
+     "nome": "data_inicio_vigencia",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Fim da vigência atual da apólice.",
+     "nome": "data_fim_vigencia_atual",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Dia do mês em que as parcelas da apólice vencem.",
+     "nome": "dia_vencimento",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Capital segurado da cobertura principal em R$.",
+     "nome": "capital_segurado_principal",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Capital segurado somando todas as coberturas em R$.",
+     "nome": "capital_segurado_total",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Valor do prêmio por parcela em R$.",
+     "nome": "valor_premio_periodico",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).",
+     "nome": "possui_ipta",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).",
+     "nome": "possui_ifpd",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem a cobertura de doenças graves.",
+     "nome": "possui_doencas_graves",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem a cobertura DIT (diária por incapacidade temporária).",
+     "nome": "possui_dit",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Apólice tem assistência funeral.",
+     "nome": "possui_assistencia_funeral",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Quantidade de coberturas da apólice.",
+     "nome": "qtd_coberturas",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Quantidade de endossos (alterações) da apólice.",
+     "nome": "qtd_endossos",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Número do último endosso da apólice.",
+     "nome": "numero_ultimo_endosso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).",
+     "nome": "tipo_ultimo_endosso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Data do último endosso da apólice.",
+     "nome": "data_ultimo_endosso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Quantidade de beneficiários da apólice.",
+     "nome": "qtd_beneficiarios",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Parentesco do beneficiário principal com o segurado.",
+     "nome": "parentesco_beneficiario_principal",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Primeiro dia em que a versão vale (dia do evento em que algum atributo mudou). Vigência fechada à esquerda: [vigente_de, vigente_ate).",
+     "nome": "vigente_de",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Dia em que a versão deixou de valer, exclusivo (o vigente_de da versão seguinte). Nulo na versão atual.",
+     "nome": "vigente_ate",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Número da versão da chave, em ordem de vigência (1 = a primeira vista).",
+     "nome": "versao",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.",
+     "nome": "versao_atual",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    }
+   ],
+   "comentario": "Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).",
+   "fks": [],
+   "pk": [
+    "apolice_versao_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "apolice",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_cliente": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.",
+     "nome": "cliente_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Identificador técnico do cliente (use para ligar pendências ao mesmo cliente).",
+     "nome": "cliente_id",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
+     "nome": "cliente_nome",
+     "nulo": true,
+     "tags": {
+      "class.name": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
+     "nome": "cliente_cpf",
+     "nulo": true,
+     "tags": {
+      "class.br_cpf": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Verdadeiro se o dígito verificador do CPF confere.",
+     "nome": "cliente_cpf_valido",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
+     "nome": "cliente_rg",
+     "nulo": true,
+     "tags": {
+      "class.br_rg": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Órgão emissor do RG.",
+     "nome": "cliente_rg_orgao_emissor",
+     "nulo": true,
+     "tags": {
+      "class.br_rg": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "UF emissora do RG.",
+     "nome": "cliente_rg_uf_emissor",
+     "nulo": true,
+     "tags": {
+      "class.br_rg": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Data de emissão do RG.",
+     "nome": "cliente_rg_data_emissao",
+     "nulo": true,
+     "tags": {
+      "class.br_rg": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
+     "nome": "cliente_data_nascimento",
+     "nulo": true,
+     "tags": {
+      "class.date_of_birth": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
+     "nome": "cliente_idade",
+     "nulo": true,
+     "tags": {
+      "class.age": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Faixa etária do cliente (preferir a idade exata em análises agregadas).",
+     "nome": "cliente_faixa_etaria",
+     "nulo": true,
+     "tags": {
+      "class.age": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
+     "nome": "cliente_sexo",
+     "nulo": true,
+     "tags": {
+      "class.gender": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
+     "nome": "cliente_estado_civil",
+     "nulo": true,
+     "tags": {
+      "class.marital_status": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
+     "nome": "cliente_profissao",
+     "nulo": true,
+     "tags": {
+      "class.employment_status": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
+     "nome": "cliente_renda_faixa",
+     "nulo": true,
+     "tags": {
+      "class.compensation": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
+     "nome": "cliente_fumante",
+     "nulo": true,
+     "tags": {
+      "class.health_data": "",
+      "dado_pessoal": "sensivel"
+     },
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
+     "nome": "cliente_email",
+     "nulo": true,
+     "tags": {
+      "class.email_address": "",
+      "dado_pessoal": "contato"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
+     "nome": "cliente_celular",
+     "nulo": true,
+     "tags": {
+      "class.phone_number": "",
+      "dado_pessoal": "contato"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
+     "nome": "cliente_telefone_fixo",
+     "nulo": true,
+     "tags": {
+      "class.phone_number": "",
+      "dado_pessoal": "contato"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
+     "nome": "cliente_logradouro",
+     "nulo": true,
+     "tags": {
+      "class.street_address": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
+     "nome": "cliente_numero",
+     "nulo": true,
+     "tags": {
+      "class.street_address": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
+     "nome": "cliente_complemento",
+     "nulo": true,
+     "tags": {
+      "class.street_address": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Bairro do cliente. Dado pessoal (class.location).",
+     "nome": "cliente_bairro",
+     "nulo": true,
+     "tags": {
+      "class.location": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
+     "nome": "cliente_cidade",
+     "nulo": true,
+     "tags": {
+      "class.location": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "UF do cliente (uma das 27 siglas; outra é barrada).",
+     "nome": "cliente_uf",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
+     "nome": "cliente_cep",
+     "nulo": true,
+     "tags": {
+      "class.location": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
+     "nome": "cliente_endereco_completo",
+     "nulo": true,
+     "tags": {
+      "class.street_address": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Data de cadastro do cliente.",
+     "nome": "cliente_data_cadastro",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    }
+   ],
+   "comentario": "Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id).",
+   "fks": [],
+   "pk": [
+    "cliente_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "contem_dado_pessoal": "sim",
+    "contem_dado_sensivel": "sim",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "cliente",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_cliente_versao": {
+   "colunas": [
+    {
+     "comentario": "Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "cliente_versao_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.",
+     "nome": "cliente_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Faixa etária do cliente (preferir a idade exata em análises agregadas).",
+     "nome": "cliente_faixa_etaria",
+     "nulo": true,
+     "tags": {
+      "class.age": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
+     "nome": "cliente_sexo",
+     "nulo": true,
+     "tags": {
+      "class.gender": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
+     "nome": "cliente_estado_civil",
+     "nulo": true,
+     "tags": {
+      "class.marital_status": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
+     "nome": "cliente_profissao",
+     "nulo": true,
+     "tags": {
+      "class.employment_status": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
+     "nome": "cliente_renda_faixa",
+     "nulo": true,
+     "tags": {
+      "class.compensation": "",
+      "dado_pessoal": "perfil"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
+     "nome": "cliente_fumante",
+     "nulo": true,
+     "tags": {
+      "class.health_data": "",
+      "dado_pessoal": "sensivel"
+     },
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
+     "nome": "cliente_cidade",
+     "nulo": true,
+     "tags": {
+      "class.location": "",
+      "dado_pessoal": "endereco"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "UF do cliente (uma das 27 siglas; outra é barrada).",
+     "nome": "cliente_uf",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Primeiro dia em que a versão vale (dia do evento em que algum atributo mudou). Vigência fechada à esquerda: [vigente_de, vigente_ate).",
+     "nome": "vigente_de",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Dia em que a versão deixou de valer, exclusivo (o vigente_de da versão seguinte). Nulo na versão atual.",
+     "nome": "vigente_ate",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Número da versão da chave, em ordem de vigência (1 = a primeira vista).",
+     "nome": "versao",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.",
+     "nome": "versao_atual",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    }
+   ],
+   "comentario": "Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).",
+   "fks": [],
+   "pk": [
+    "cliente_versao_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "contem_dado_pessoal": "sim",
+    "contem_dado_sensivel": "sim",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "cliente",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_cobertura": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta da cobertura para dim_cobertura.",
+     "nome": "cobertura_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Código da cobertura.",
+     "nome": "cobertura_codigo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Nome da cobertura.",
+     "nome": "cobertura_nome",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Grupo da cobertura (morte, invalidez, doença, renda, assistência).",
+     "nome": "grupo_cobertura",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    }
+   ],
+   "comentario": "Dimensao cobertura (catalogo fixo de coberturas de vida).",
+   "fks": [],
+   "pk": [
+    "cobertura_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "cobertura",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_corretor": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).",
+     "nome": "corretor_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Identificador do corretor (nulo em vendas DIGITAL e TELEVENDAS; NAO_INFORMADO na gold).",
+     "nome": "corretor_id",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
+     "nome": "corretor_nome",
+     "nulo": true,
+     "tags": {
+      "class.name": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Tipo de pessoa do corretor: PF ou PJ.",
+     "nome": "corretor_tipo_pessoa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
+     "nome": "corretor_documento",
+     "nulo": true,
+     "tags": {
+      "class.br_cnpj": "",
+      "class.br_cpf": "",
+      "dado_pessoal": "identificacao"
+     },
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Registro do corretor na SUSEP.",
+     "nome": "corretor_registro_susep",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Regional do corretor.",
+     "nome": "corretor_regional",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Percentual de comissão do corretor.",
+     "nome": "corretor_comissao_pct",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(5,2)"
+    },
+    {
+     "comentario": "Situação do corretor no credenciamento.",
+     "nome": "corretor_status",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Data de credenciamento do corretor.",
+     "nome": "corretor_data_credenciamento",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    }
+   ],
+   "comentario": "Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (digital e televendas).",
+   "fks": [],
+   "pk": [
+    "corretor_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "contem_dado_pessoal": "sim",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "corretor",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_data": {
+   "colunas": [
+    {
+     "comentario": "Chave da data (yyyyMMdd).",
+     "nome": "data_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Data do calendário.",
+     "nome": "data",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DATE",
+     "tipo_completo": "date"
+    },
+    {
+     "comentario": "Ano do calendário (ex.: 2026).",
+     "nome": "ano",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Semestre (1 ou 2).",
+     "nome": "semestre",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Trimestre (1 a 4).",
+     "nome": "trimestre",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Mês do ano, de 1 a 12.",
+     "nome": "mes",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Nome do mês por extenso.",
+     "nome": "nome_mes",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Ano e mês (yyyy-MM).",
+     "nome": "ano_mes",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Dia do mês (1 a 31).",
+     "nome": "dia",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia da semana (número).",
+     "nome": "dia_semana",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Nome do dia da semana.",
+     "nome": "nome_dia_semana",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número da semana no ano (1 a 53).",
+     "nome": "semana_ano",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Verdadeiro em sábado e domingo.",
+     "nome": "fim_de_semana",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Verdadeiro no último dia do mês (útil para saldo de fim de mês).",
+     "nome": "ultimo_dia_mes",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    }
+   ],
+   "comentario": "Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.",
+   "fks": [],
+   "pk": [
+    "data_sk"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "data",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_faixa_atraso": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta da faixa de atraso para dim_faixa_atraso (calculada no dia da foto).",
+     "nome": "faixa_atraso_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Código da faixa de atraso (aging), ex.: 03_31_A_60.",
+     "nome": "faixa_atraso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Descrição legível da faixa de atraso.",
+     "nome": "descricao_faixa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Menor número de dias de atraso da faixa.",
+     "nome": "dias_min",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Maior número de dias de atraso da faixa (nulo na última faixa).",
+     "nome": "dias_max",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Ordem da faixa de atraso, para ordenar o aging.",
+     "nome": "ordem_faixa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    }
+   ],
+   "comentario": "Dimensao faixa de atraso (catalogo fixo, ordenado).",
+   "fks": [],
+   "pk": [
+    "faixa_atraso_sk"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "faixa_atraso",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_forma_pagamento": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).",
+     "nome": "forma_pagamento_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Forma de pagamento: DEBITO_CONTA, BOLETO, CARTAO_CREDITO ou PIX_AUTOMATICO (valores fora disso são inválidos).",
+     "nome": "forma_pagamento",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Grupo da forma de pagamento: AUTOMATICO, CARTAO ou BOLETO.",
+     "nome": "grupo_forma_pagamento",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    }
+   ],
+   "comentario": "Dimensao forma de pagamento (catalogo fixo).",
+   "fks": [],
+   "pk": [
+    "forma_pagamento_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "forma_pagamento",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_motivo_pendencia": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta do motivo para dim_motivo_pendencia.",
+     "nome": "motivo_pendencia_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Motivo do não pagamento (depende da forma de pagamento). Ver dim_motivo_pendencia.",
+     "nome": "motivo_pendencia",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Grupo do motivo: FINANCEIRO, CADASTRAL, AUTORIZACAO ou OPERACIONAL.",
+     "nome": "grupo_motivo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    }
+   ],
+   "comentario": "Dimensao motivo da pendencia (catalogo fixo, com agrupamento).",
+   "fks": [],
+   "pk": [
+    "motivo_pendencia_sk"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "motivo_pendencia",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_periodicidade": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta da periodicidade para dim_periodicidade.",
+     "nome": "periodicidade_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Periodicidade do prêmio: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL.",
+     "nome": "periodicidade_pagamento",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Meses entre parcelas (1, 3, 6 ou 12).",
+     "nome": "meses_periodicidade",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Parcelas por ano (12, 4, 2 ou 1).",
+     "nome": "parcelas_por_ano",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    }
+   ],
+   "comentario": "Dimensao periodicidade de pagamento do premio (catalogo fixo).",
+   "fks": [],
+   "pk": [
+    "periodicidade_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "periodicidade",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_ponto_venda": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta do ponto de venda para dim_ponto_venda.",
+     "nome": "ponto_venda_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Código do ponto de venda.",
+     "nome": "ponto_venda_codigo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Nome do ponto de venda (escritório, agência, plataforma ou central).",
+     "nome": "ponto_venda_nome",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Tipo do ponto de venda: ESCRITORIO_CORRETOR, AGENCIA_BANCARIA, plataforma digital ou televendas.",
+     "nome": "ponto_venda_tipo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Canal de venda da apólice: CORRETOR, BANCASSURANCE, DIGITAL ou TELEVENDAS.",
+     "nome": "canal_venda",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Cidade do ponto de venda.",
+     "nome": "ponto_venda_cidade",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "UF do ponto de venda.",
+     "nome": "ponto_venda_uf",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Regional comercial do ponto de venda.",
+     "nome": "ponto_venda_regional",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    }
+   ],
+   "comentario": "Dimensao ponto de venda (escritorio, agencia bancaria, plataforma digital, televendas).",
+   "fks": [],
+   "pk": [
+    "ponto_venda_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "ponto_venda",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_produto": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta do produto para dim_produto.",
+     "nome": "produto_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Código do produto de vida (ex.: VID-ESS).",
+     "nome": "produto_codigo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Nome do produto de vida (ex.: Vida Essencial).",
+     "nome": "produto_nome",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Categoria do produto: TEMPORARIO, VITALICIO, FAMILIAR, RENDA, DOENCAS_GRAVES, PREMIUM ou RESGATAVEL.",
+     "nome": "categoria_produto",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Ramo de seguro (vida).",
+     "nome": "ramo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Código da cobertura principal do produto.",
+     "nome": "cobertura_principal_codigo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Nome da cobertura principal do produto.",
+     "nome": "cobertura_principal_nome",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    }
+   ],
+   "comentario": "Dimensao produto de seguro de vida.",
+   "fks": [],
+   "pk": [
+    "produto_sk"
+   ],
+   "tags": {
+    "Pós-venda/Clientes e apólices": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "produto",
+    "subject_area": "carteira",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "dim_status_cobranca": {
+   "colunas": [
+    {
+     "comentario": "Chave substituta do status de cobrança para dim_status_cobranca.",
+     "nome": "status_cobranca_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Status da cobrança: PENDENTE, EM_COBRANCA, PROMESSA_PAGAMENTO, NEGOCIADO, COBRANCA_EXTERNA ou PAGA.",
+     "nome": "status_cobranca",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Fase da cobrança: INICIAL, INTERNA, NEGOCIACAO, EXTERNA ou ENCERRADA.",
+     "nome": "fase_cobranca",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Ordem da fase no ciclo de cobrança (1 = PENDENTE ... 6 = PAGA).",
+     "nome": "ordem_fase",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Verdadeiro se o status mantém a pendência em aberto (todos menos PAGA).",
+     "nome": "em_aberto",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    }
+   ],
+   "comentario": "Dimensao status de cobranca (ciclo de vida da pendencia, incluindo PAGA).",
+   "fks": [],
+   "pk": [
+    "status_cobranca_sk"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "status_cobranca",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "dimensao"
+   },
+   "tipo": "MANAGED"
+  },
+  "fact_baixa": {
+   "colunas": [
+    {
+     "comentario": "Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.",
+     "nome": "pendencia_id",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número da apólice de vida (ex.: VID000289125).",
+     "nome": "numero_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número sequencial da parcela do prêmio dentro da apólice.",
+     "nome": "numero_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia da baixa (yyyyMMdd) para dim_data.",
+     "nome": "data_baixa_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Data de vencimento da parcela (yyyyMMdd) para dim_data.",
+     "nome": "data_vencimento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.",
+     "nome": "cliente_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "cliente_versao_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+     "nome": "apolice_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "apolice_versao_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do produto para dim_produto.",
+     "nome": "produto_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).",
+     "nome": "corretor_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do ponto de venda para dim_ponto_venda.",
+     "nome": "ponto_venda_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da periodicidade para dim_periodicidade.",
+     "nome": "periodicidade_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).",
+     "nome": "forma_pagamento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do motivo para dim_motivo_pendencia.",
+     "nome": "motivo_pendencia_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da faixa de atraso no dia da baixa para dim_faixa_atraso, calculada pela função pos_venda.regras.faixa_atraso (como na fato snapshot).",
+     "nome": "faixa_atraso_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Quantidade de baixas da linha (sempre 1: grão pendência paga).",
+     "nome": "qtd_baixas",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Valor da parcela do prêmio em R$ (prêmio periódico).",
+     "nome": "valor_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Multa paga na baixa em R$ (2% da parcela).",
+     "nome": "valor_multa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Juros pagos na baixa em R$ (1% ao mês pro rata dia sobre a parcela).",
+     "nome": "valor_juros",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Valor pago na baixa em R$ (valor total pendente no dia do pagamento; só em eventos BAIXA).",
+     "nome": "valor_pago",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Dias de atraso no dia do pagamento: data da baixa - data de vencimento.",
+     "nome": "dias_atraso_na_baixa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga da fato.",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
+    }
+   ],
+   "comentario": "Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.",
+   "fks": [
+    {
+     "coluna": "apolice_sk",
+     "coluna_ref": "apolice_sk",
+     "schema": "gold",
+     "tabela": "dim_apolice"
+    },
+    {
+     "coluna": "apolice_versao_sk",
+     "coluna_ref": "apolice_versao_sk",
+     "schema": "gold",
+     "tabela": "dim_apolice_versao"
+    },
+    {
+     "coluna": "cliente_sk",
+     "coluna_ref": "cliente_sk",
+     "schema": "gold",
+     "tabela": "dim_cliente"
+    },
+    {
+     "coluna": "cliente_versao_sk",
+     "coluna_ref": "cliente_versao_sk",
+     "schema": "gold",
+     "tabela": "dim_cliente_versao"
+    },
+    {
+     "coluna": "corretor_sk",
+     "coluna_ref": "corretor_sk",
+     "schema": "gold",
+     "tabela": "dim_corretor"
+    },
+    {
+     "coluna": "data_baixa_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_vencimento_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "faixa_atraso_sk",
+     "coluna_ref": "faixa_atraso_sk",
+     "schema": "gold",
+     "tabela": "dim_faixa_atraso"
+    },
+    {
+     "coluna": "forma_pagamento_sk",
+     "coluna_ref": "forma_pagamento_sk",
+     "schema": "gold",
+     "tabela": "dim_forma_pagamento"
+    },
+    {
+     "coluna": "motivo_pendencia_sk",
+     "coluna_ref": "motivo_pendencia_sk",
+     "schema": "gold",
+     "tabela": "dim_motivo_pendencia"
+    },
+    {
+     "coluna": "periodicidade_sk",
+     "coluna_ref": "periodicidade_sk",
+     "schema": "gold",
+     "tabela": "dim_periodicidade"
+    },
+    {
+     "coluna": "ponto_venda_sk",
+     "coluna_ref": "ponto_venda_sk",
+     "schema": "gold",
+     "tabela": "dim_ponto_venda"
+    },
+    {
+     "coluna": "produto_sk",
+     "coluna_ref": "produto_sk",
+     "schema": "gold",
+     "tabela": "dim_produto"
+    }
+   ],
+   "pk": [
+    "pendencia_id"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "pagamento",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "fato"
+   },
+   "tipo": "MANAGED"
+  },
+  "fact_pagamento_pendente_snapshot": {
+   "colunas": [
+    {
+     "comentario": "Dia da foto (yyyyMMdd). Filtre um único dia para saldos: o saldo é semiaditivo.",
+     "nome": "data_referencia_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.",
+     "nome": "pendencia_id",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número da apólice de vida (ex.: VID000289125).",
+     "nome": "numero_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número sequencial da parcela do prêmio dentro da apólice.",
+     "nome": "numero_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.",
+     "nome": "cliente_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+     "nome": "apolice_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do produto para dim_produto.",
+     "nome": "produto_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).",
+     "nome": "corretor_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do ponto de venda para dim_ponto_venda.",
+     "nome": "ponto_venda_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da periodicidade para dim_periodicidade.",
+     "nome": "periodicidade_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).",
+     "nome": "forma_pagamento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do status de cobrança para dim_status_cobranca.",
+     "nome": "status_cobranca_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do motivo para dim_motivo_pendencia.",
+     "nome": "motivo_pendencia_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da faixa de atraso para dim_faixa_atraso (calculada no dia da foto).",
+     "nome": "faixa_atraso_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Data de vencimento da parcela (yyyyMMdd) para dim_data.",
+     "nome": "data_vencimento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Data de emissão da apólice (yyyyMMdd) para dim_data.",
+     "nome": "data_emissao_apolice_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Data de entrada da pendência: dia seguinte ao vencimento (yyyyMMdd).",
+     "nome": "data_entrada_pendencia_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Data da última tentativa de cobrança (yyyyMMdd) para dim_data.",
+     "nome": "data_ultima_tentativa_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Canal do último contato de cobrança: SMS, EMAIL, WHATSAPP, TELEFONE, CARTA ou NENHUM.",
+     "nome": "canal_ultimo_contato",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Verdadeiro se a parcela vence depois do último endosso da apólice.",
+     "nome": "parcela_afetada_por_endosso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Quantidade de pendências da linha (sempre 1: grão pendência x dia).",
+     "nome": "qtd_pendencias",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Valor da parcela do prêmio em R$ (prêmio periódico).",
+     "nome": "valor_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Multa por atraso em R$: 2% da parcela.",
+     "nome": "valor_multa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Juros no dia da foto: parcela x 1% x dias de atraso / 30.",
+     "nome": "valor_juros",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Valor atualizado em R$: parcela + multa + juros. Na fato, recalculado no dia da foto.",
+     "nome": "valor_total_pendente",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Dias de atraso no dia da foto: data de referência - data de vencimento (recalculado a cada dia).",
+     "nome": "dias_atraso",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Tentativas de cobrança feitas (1 a 10): 1 + 1 a cada 10 dias de atraso + 1 se saiu de PENDENTE.",
+     "nome": "tentativas_cobranca",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga da fato.",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
+    },
+    {
+     "comentario": "Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "apolice_versao_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "cliente_versao_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BIGINT",
+     "tipo_completo": "bigint"
+    }
+   ],
+   "comentario": "Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.",
+   "fks": [
+    {
+     "coluna": "apolice_sk",
+     "coluna_ref": "apolice_sk",
+     "schema": "gold",
+     "tabela": "dim_apolice"
+    },
+    {
+     "coluna": "apolice_versao_sk",
+     "coluna_ref": "apolice_versao_sk",
+     "schema": "gold",
+     "tabela": "dim_apolice_versao"
+    },
+    {
+     "coluna": "cliente_sk",
+     "coluna_ref": "cliente_sk",
+     "schema": "gold",
+     "tabela": "dim_cliente"
+    },
+    {
+     "coluna": "cliente_versao_sk",
+     "coluna_ref": "cliente_versao_sk",
+     "schema": "gold",
+     "tabela": "dim_cliente_versao"
+    },
+    {
+     "coluna": "corretor_sk",
+     "coluna_ref": "corretor_sk",
+     "schema": "gold",
+     "tabela": "dim_corretor"
+    },
+    {
+     "coluna": "data_emissao_apolice_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_entrada_pendencia_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_referencia_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_ultima_tentativa_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_vencimento_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "faixa_atraso_sk",
+     "coluna_ref": "faixa_atraso_sk",
+     "schema": "gold",
+     "tabela": "dim_faixa_atraso"
+    },
+    {
+     "coluna": "forma_pagamento_sk",
+     "coluna_ref": "forma_pagamento_sk",
+     "schema": "gold",
+     "tabela": "dim_forma_pagamento"
+    },
+    {
+     "coluna": "motivo_pendencia_sk",
+     "coluna_ref": "motivo_pendencia_sk",
+     "schema": "gold",
+     "tabela": "dim_motivo_pendencia"
+    },
+    {
+     "coluna": "periodicidade_sk",
+     "coluna_ref": "periodicidade_sk",
+     "schema": "gold",
+     "tabela": "dim_periodicidade"
+    },
+    {
+     "coluna": "ponto_venda_sk",
+     "coluna_ref": "ponto_venda_sk",
+     "schema": "gold",
+     "tabela": "dim_ponto_venda"
+    },
+    {
+     "coluna": "produto_sk",
+     "coluna_ref": "produto_sk",
+     "schema": "gold",
+     "tabela": "dim_produto"
+    },
+    {
+     "coluna": "status_cobranca_sk",
+     "coluna_ref": "status_cobranca_sk",
+     "schema": "gold",
+     "tabela": "dim_status_cobranca"
+    }
+   ],
+   "pk": [
+    "data_referencia_sk",
+    "pendencia_id"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "pendencia",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "fato"
+   },
+   "tipo": "MANAGED"
+  }
+ }
+}

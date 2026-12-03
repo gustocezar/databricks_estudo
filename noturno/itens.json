@@ -1,6 +1,48 @@
 {
  "itens": [
   {
+   "id": "N35",
+   "titulo": "C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "Aprovado pelo dono em 02/12 com a condição. 1) python3 carga_diaria/ensaios/coerencia_versoes.py medir (só leitura); 2) rodar (schema temporário); 3) só se conferência + MERGE <= 5 min e rodar ok, antes das 04:15: cd carga_diaria && databricks bundle deploy -t dev --profile dbx-workshop e bundle validate -o json (agenda UNPAUSED, trilha B). O deploy também leva as 4 tags obrigatórias à carga (C02). Acima de 5 min ou falha: sem deploy, marcar bloqueado e anotar o tempo.",
+   "conferir": "medir e rodar ok; deploy feito com o tempo anotado, ou bloqueado com o motivo",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "N32",
+   "titulo": "Aplicar e conferir o catálogo de regras com a evento_repetido aprovada (C13)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "O warehouse recusou na noite de 02/12 (cota). Rodar python3 regras/catalogo/gerar_catalogo.py aplicar e depois conferir; se der certo, marcar C13 feito com a conferência.",
+   "conferir": "conferir ok com 15 regras e 15 versões em pos_venda.regras",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
+   "id": "N33",
+   "titulo": "Contrato da gold: ler pelo warehouse e comparar com a leitura pela API",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Em 02/12 o metadados_gold.json saiu de contratos.py ler --api (warehouse sem cota). Rodar python3 governanca/contratos.py ler (information_schema) e git diff --exit-code contratos/metadados_gold.json. Igual: anotar a paridade no CHANGELOG. Diferente: rodar gerar e validar, registrar a diferença e rever a tradução de tipos em ler_metadados_api.",
+   "conferir": "metadados_gold.json idêntico nas duas leituras, ou regerado e validado",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
+  },
+  {
    "id": "N26",
    "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
    "origem": "achado durante a noite",
@@ -30,6 +72,20 @@
     "2026-12-02: teste de ponta a ponta local (SQLite, 11 casos com resposta conhecida) passou e corrigiu 2 defeitos; falta o teste na bronze real, que depende da cota (volta às 21:00).",
     "2026-12-02: antes da rodada real, a reavaliação independente (achado 2) mostrou 2 defeitos nas relações: cardinalidade pela média (101 pagamentos de 100 clientes saía 1:1) e FK composta testada coluna a coluna. Corrigidos: unicidade exata dos dois lados e tupla inteira; 34 de 34 testes."
    ]
+  },
+  {
+   "id": "N34",
+   "titulo": "Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Rodar python3 sustentacao/gerar_sustentacao.py aplicar e depois conferir (o sustentacao.sql já foi regerado em 02/12).",
+   "conferir": "conferir 13/13",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-02",
+   "notas": []
   },
   {
    "id": "N19",
@@ -95,14 +151,15 @@
    "origem": "deck: decisões",
    "classe": "C",
    "prioridade": 2,
-   "estado": "aguardando_dono",
+   "estado": "em_andamento",
    "como": "Decisão do dono; budget policy é configuração da conta.",
    "conferir": "PLT01 e CO-03 atendidos",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
+   "atualizado": "2026-12-02",
    "notas": [
-    "2026-11-30: rascunho em noturno/rascunhos/C02_C09_PLT05_tags.md: o que já vale no código e na conformidade, e a proposta de 2 budget policies (a confirmar se o Free Edition oferece)."
+    "2026-11-30: rascunho em noturno/rascunhos/C02_C09_PLT05_tags.md: o que já vale no código e na conformidade, e a proposta de 2 budget policies (a confirmar se o Free Edition oferece).",
+    "2026-12-02: 2026-12-02: dono decidiu as obrigatórias (computação: project, team, environment, cost_center; tabelas: domain, data_owner, subject_area) e criar as políticas de uso pela tela. Feito no código: governanca/tags_obrigatorias.yml (fonte única), tags_obrigatorias.py (checar no CI, testar 12/12, inventario, politicas), conformidade PLT01/PLT05/TAG01 lendo o arquivo, 6 jobs e 2 pipelines dos bundles com"
    ]
   },
   {
@@ -163,22 +220,6 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: versão pronta e provada sem gravar: noturno/rascunhos/conserto_views_billing.sql recria as 22 com WITH SCHEMA EVOLUTION na ordem de dependência; as 22 compilam com o conserto (noturno/rascunhos/prova_conserto_views.json). Aplica o dono de finops.observability e workspace.default."
-   ]
-  },
-  {
-   "id": "C03",
-   "titulo": "Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing",
-   "origem": "deck: decisões",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "O loop não mexe no bundle de outro dono.",
-   "conferir": "a resposta do dono do bundle",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": [
-    "2026-11-30: texto pronto para mandar em noturno/rascunhos/C03_pedido_observabilidade.md (alerta horário, rightsizing e 6 timeouts)."
    ]
   },
   {
@@ -1145,6 +1186,23 @@
    "notas": [
     "2026-11-29: o marketplace oficial (anthropics/claude-plugins-official) ainda fixa a 0.2.28 (c1964266); atualizar quando ele subir a versão, pela tela de plugins do app",
     "2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada"
+   ]
+  },
+  {
+   "id": "C03",
+   "titulo": "Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing",
+   "origem": "deck: decisões",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "O loop não mexe no bundle de outro dono.",
+   "conferir": "a resposta do dono do bundle",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-02",
+   "notas": [
+    "2026-11-30: texto pronto para mandar em noturno/rascunhos/C03_pedido_observabilidade.md (alerta horário, rightsizing e 6 timeouts).",
+    "2026-12-02: 02/12: feito a pedido do dono, pela API: alerta de queries lentas a cada 6 horas (00:20, 06:20, 12:20, 18:20) com janela de 6 horas; rightsizing com agenda pausada. Os timeouts (item 3 do rascunho) seguem em CF-PLT03-fora. Deriva: um bundle deploy do observabilidade-framework desfaz as duas (L121)."
    ]
   },
   {

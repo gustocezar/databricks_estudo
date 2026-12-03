@@ -7,6 +7,8 @@ resources:
         dominio: pos_venda
         project: pos_venda        # tags de custo da FinOps (PLT01, P31)
         team: squad-pos-venda
+        environment: ${bundle.target}   # tags obrigatórias: governanca/tags_obrigatorias.yml (C02, P44)
+        cost_center: cc-pos-venda   # provisório até o dono definir o centro de custo
         abordagem: lakeflow
         aidevkit_project: ai-dev-kit
       performance_target: STANDARD

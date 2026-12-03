@@ -60,6 +60,16 @@ PACOTES_PYPI = {"databricks-labs-dqx": "0.17.2 em dqx_codigo/aplicar_dqx.py (tri
 REGRAS_DO_DONO = {"EST03": "C04: destino das tabelas legadas", "PLT01": "C09: job do DQX Studio, gerido pelo app",
                   "EST04": "dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão",
                   "PLT03": "bundle de observabilidade de outro dono", "PLT06": "bundle de observabilidade de outro dono"}
+# databrickslabs (triagem de 02/12/2026): o que cada projeto tem a ver com o pos_venda. dqx e dbldatagen já são vigiados
+# pelo PyPI. Projetos Labs não têm suporte formal nem SLA; a regra é aproveitar a ideia, não instalar (vaga de app, Lakebase).
+LABS_VIGIADOS = {
+    "ontobricks": "ideias: ciclo rascunho, revisão e publicado da ontologia; restrição por entidade (não instalar: app, Lakebase e LLM)",
+    "ontos": "ideia: contratos de dados ODCS v3.1 e revisão por responsáveis (não instalar: app com Postgres)",
+    "sdp-meta": "opção do spec aplicar-base-bruta quando houver muitas origens (bronze e silver por metadados)",
+    "pytester": "padrão dos ensaios: schema temporário com nome único e limpeza garantida",
+    "lsql": "referência para governanca/sql_util.py (paginação, linhas tipadas)",
+    "lakemeter-oss": "ideia: estimar o custo antes de rodar (o FinOps mede depois)",
+}
 SITUACOES_VIGIADAS = ("aplicado", "proposto")
 RECOMENDACOES_VIGIADAS = ("Candidato",)
 
@@ -290,6 +300,29 @@ def fontes_org():
     return saida
 
 
+def fontes_labs():
+    """Projetos da databrickslabs que tocam o pos_venda: marcador = última release (ou o dia do último push, sem release)."""
+    repos = gh_json(["repo", "list", "databrickslabs", "--limit", "400", "--json", "name,pushedAt,isArchived"])
+    por_nome = {r["name"]: r for r in repos}
+    saida = {}
+    for nome, papel in LABS_VIGIADOS.items():
+        r = por_nome.get(nome)
+        if r is None:
+            continue
+        try:
+            rel = gh_json(["api", f"repos/databrickslabs/{nome}/releases/latest"])
+            marcador, data = rel.get("tag_name"), rel.get("published_at")
+        except RuntimeError:
+            marcador, data = (r.get("pushedAt") or "")[:10], r.get("pushedAt")
+        saida[f"labs:{nome}"] = {"tipo": "labs", "nome": nome, "marcador": marcador, "data": data, "arquivado": r["isArchived"],
+                                 "papel": papel, "url": f"https://github.com/databrickslabs/{nome}"}
+    ativos = sorted(r["name"] for r in repos if not r["isArchived"])
+    saida["org:databrickslabs"] = {"tipo": "org", "nome": "Repositórios ativos na databrickslabs",
+                                   "marcador": hashlib.sha256("|".join(ativos).encode()).hexdigest()[:16],
+                                   "novos": ativos, "total": len(repos)}
+    return saida
+
+
 def baixar(url, limite=3_000_000):
     """GET pelo curl do sistema (usa os certificados do macOS; o urllib do Python deste Mac não acha os dele)."""
     for tentativa in range(3):
@@ -354,6 +387,10 @@ def ler_fontes():
         fontes.update(fontes_org())
     except Exception as e:  # noqa: BLE001
         erros.append(f"org: {e}")
+    try:
+        fontes.update(fontes_labs())
+    except Exception as e:  # noqa: BLE001
+        erros.append(f"labs: {e}")
     for p in PACOTES_PYPI:
         try:
             fontes[f"pypi:{p}"] = fonte_pypi(p)

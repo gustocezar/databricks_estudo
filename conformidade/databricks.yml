@@ -21,12 +21,15 @@ resources:
       description: >-
         Sonda diária da conformidade: testa cada view do workspace com DESCRIBE QUERY (regra USO03), grava a foto do
         dia de boas_praticas_dados em pos_venda.conformidade.historico (P35, P37) e testa a unicidade das chaves do
-        modelo de dados em pos_venda.conformidade.chaves_unicas (P42, L100).
+        modelo de dados em pos_venda.conformidade.chaves_unicas (P42, L100) e confere o contrato ODCS da gold contra o
+        Unity Catalog em pos_venda.conformidade.contrato_conferencia (só metadados).
       tags:
         dominio: pos_venda
         abordagem: conformidade
         project: pos_venda        # tags de custo da FinOps (PLT01, P31)
         team: squad-pos-venda
+        environment: ${bundle.target}   # tags obrigatórias: governanca/tags_obrigatorias.yml (C02, P44)
+        cost_center: cc-pos-venda   # provisório até o dono definir o centro de custo
       performance_target: STANDARD
       max_concurrent_runs: 1
       timeout_seconds: 2400    # 40 min: sonda (~8 min) + unicidade das chaves (P42, L100); ajuste pela linha de base (P40)
@@ -43,6 +46,11 @@ resources:
             - task_key: sonda
           notebook_task:
             notebook_path: ./src/chaves_diarias.py
+        - task_key: contrato   # promessa do contrato ODCS da gold contra o Unity Catalog; falha se houver quebra
+          depends_on:
+            - task_key: sonda
+          notebook_task:
+            notebook_path: ./src/contrato_diario.py   # gerado por governanca/contratos.py gerar: não edite
 
 targets:
   dev:

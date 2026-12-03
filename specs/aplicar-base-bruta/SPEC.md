@@ -106,7 +106,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | **E4 · Plano de ação e triagem** | cada regra com reprovação tem dono, ação e critério de pronto; `triagem_regras` e as visões de triagem criadas; rito semanal combinado com o dono | 05 · plano de ação, P41 |
 | **E5 · Governança e semântica** | 100% das colunas descritas e com tags; `dado_pessoal` marcado; ontologia sem identificadores e com membro explícito para chave órfã (L87); metric views com início e fechamento no total (L86); **modelo de entidade e relacionamento de cada base** (`modelo_dados.py conferir` sem falha: chave única nos dados, toda FK no modelo, linhagem de entrada); **Wiki em todo ativo**, com chave, relacionamentos e linhagem | P13 a P19, P42 |
 | **E6 · Consumo** | marca da empresa procurada em `docs/marca/` antes de qualquer painel, e cores tiradas de `marca.json` (paleta de séries validada); Genie com perguntas de avaliação e gabarito em SQL, acerto igual ou acima da meta (G7); painel e BI batendo indicador a indicador; dimensões do BI com chave única | P21 a P26, L97, L101 |
-| **E7 · Operação** | matriz de resiliência preenchida; custo com tag de projeto e time; conformidade rodando com histórico; **unicidade das chaves testada todo dia** (job da sonda, tarefa `chaves`), com falha se uma PK do Unity Catalog repetir; CHANGELOG com as conferências; `docs/validar_docs.py` sem falha | P28 a P37, P42, L100 |
+| **E7 · Operação** | matriz de resiliência preenchida; tags obrigatórias decididas pelo dono em `tags_obrigatorias.yml` e `tags_obrigatorias.py checar` sem falha; custo com tag de projeto e time; conformidade rodando com histórico; **unicidade das chaves testada todo dia** (job da sonda, tarefa `chaves`), com falha se uma PK do Unity Catalog repetir; CHANGELOG com as conferências; `docs/validar_docs.py` sem falha | P28 a P37, P42, P44, L100 |
 | **E8 · Sustentação** (antes de ligar as agendas, T7.4) | execuções por job, tarefa e pipeline batem com as tabelas de sistema; linha de base com mínimo de execuções ou metas marcadas como provisórias; SLA com hora meta e consumidor; alerta pausado com até 4 disparos por dia; manual com runbook por tarefa | P28, P40 |
 
 ## 7 · Pontos de aprovação humana (gates)
@@ -123,6 +123,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | **G7** | criar ou abrir espaço Genie (e decidir máscara para dado pessoal real) |
 | **G8** | instalar app, criar service principal ou projeto Lakebase (trilha B) |
 | **G9** | ligar agendas ou fazer commit e push |
+| **G10** | fixar as tags obrigatórias de computação e de tabela e os perfis de custo (P44), antes do primeiro deploy |
 
 ## 8 · Regra de escolha da trilha do DQX (G2)
 
@@ -156,6 +157,7 @@ ele escolheu, ou o motivo para escolher outro.
 | nome real de base de trabalho no repositório público | R10, § 11 |
 | base de origem com layout ruim (arquivos pequenos, sem clustering) deixa a carga lenta | § 12 |
 | recomendação de layout que a otimização preditiva já cumpre | § 12 |
+| backfill fora de ordem muda o início de uma versão (SCD2) e deixa fotos antigas com a chave que saiu da dimensão | L120 (C19) |
 
 ## 10 · Bases de origem e desenho de fatos e dimensões (G0)
 
@@ -179,6 +181,11 @@ nunca escolhe a base sozinho, nem pela que parece maior ou mais completa no cat�
 - o desenho escolhido, com o motivo (D-000);
 - a matriz de barramento: uma linha por fato, uma coluna por dimensão, X onde o fato usa a dimensão;
 - para cada dimensão conformada, de que base ela vem, a chave e a regra quando duas bases discordam.
+
+**Muitas bases com o mesmo formato:** se a bronze e a silver de dezenas de bases seguem o mesmo padrão, um framework
+dirigido por metadados (o `sdp-meta` da databrickslabs: cadastro de cada base em YAML, regras de qualidade, quarentena e
+CDC automático) evita um pipeline escrito por base. Ele não cobre a gold e não tem suporte formal da Databricks (projeto
+Labs, sem SLA); com uma ou duas bases, o caminho do guia 06 é mais simples. Registre a escolha em D-000.
 
 **Pronto quando:** você aprovou a lista, o desenho e a matriz (G0). Mudar o desenho depois é decisão nova (D-0xx), com
 o que precisa ser refeito.

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 02/12/2026 19:02. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 02/12/2026 21:46. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -11,6 +11,8 @@
 | `analise_independente` | `ensaio_paineis_genie.py` | Reproduz o comportamento dos painéis e do avaliador Genie no commit 78f7ad8. |
 | `analise_independente` | `ensaio_relacoes.py` | Reproduz a descoberta de relações e o efeito de uma chegada tardia no modelo da Gold. |
 | `analise_independente` | `reproduzir.py` | Reproduz dois exemplos sintéticos das fórmulas do commit 16438c9. |
+| `carga_diaria` | `coerencia_versoes.py` | Coerência das versões (SCD2) gravadas na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
+| `carga_diaria/ensaios` | `coerencia_versoes.py` | Ensaio da coerência das versões na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
 | `carga_diaria/ensaios` | `fato_atomica.py` | Ensaio da troca atômica do intervalo na fato histórica (achado 1 da análise independente de 26/11, L102). |
 | `carga_diaria/ensaios` | `janela_parcelas.py` | Ensaio da janela de parcelas do gerador de eventos (achado 2 da análise independente de 26/11, L103). |
 | `carga_diaria` | `gerar_carga.py` | Gera os notebooks e o SQL do pipeline de CARGA DIARIA do dominio pos_venda. |
@@ -36,6 +38,7 @@
 | `governanca` | `auditar_metadados.py` | Audita os metadados do catálogo pos_venda no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo, |
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |
 | `governanca` | `cenario_prova.py` | Prova do N0 (P43): roda o detector de cenário com a identidade de um service principal de teste, sem admin. |
+| `governanca` | `contratos.py` | Contrato de dados ODCS v3.1.0 da gold do pos_venda (estrela: fatos, dimensões e ponte). |
 | `governanca` | `descobrir_base.py` | Descoberta guiada pelos dados: grão, chave e ótica financeira de cada base de origem (só leitura). |
 | `governanca` | `descricoes_colunas.py` | Descrições de coluna do domínio Pós-venda (uma por nome de coluna, com exceções por tabela). |
 | `governanca` | `exportar_historicos.py` | Exporta para o repositório os históricos que o código não recria (item N21 do loop noturno). |
@@ -48,6 +51,7 @@
 | `governanca/ontologia_readiness` | `avaliar.py` | Avaliação de prontidão para a Genie Ontology (app genie-ontology-readiness v1.5.0), gravada no histórico. |
 | `governanca/ontologia_readiness` | `implantar_app.py` | Implanta o genie-ontology-readiness v1.5.0 com histórico no Lakebase (Autoscaling) do projeto do DQX Studio. |
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
+| `governanca` | `tags_obrigatorias.py` | Tags obrigatórias de computação e de tabelas (C02, P44). |
 | `medalhao` | `gerar_sql.py` | Gera o SQL do medalhão pos_venda (bronze -> silver -> gold/star schema) nas DUAS abordagens: |
 | `noturno` | `noturno.py` | Loop noturno do pos_venda: preflight, vigia das fontes, backlog de lacunas e as verificações do CI. |
 | `paineis_financeiros` | `gerar_paineis.py` | Gera os painéis AI/BI de KPIs financeiros do Pós-venda a partir das metric views (pos_venda.ontologia.mv_*). |
@@ -134,4 +138,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 02/12/2026 15:22: 75 tabelas e views nas camadas principais, 2131 de 2131 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 30/11/2026 01:33: 75 tabelas e views nas camadas principais, 2131 de 2131 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

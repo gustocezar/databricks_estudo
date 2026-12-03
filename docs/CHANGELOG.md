@@ -17,6 +17,158 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 02/12/2026
 
+### Tags obrigatórias de computação e de tabela, com perfis de custo e políticas de uso (C02, P44, L122)
+- **O que mudou** (o dono escolheu no início: computação `project`, `team`, `environment` e `cost_center`; tabelas
+  `domain`, `data_owner` e `subject_area`; políticas criadas por ele, pela tela):
+  - **Fonte única** `governanca/tags_obrigatorias.yml`: as listas e 3 perfis de custo (`pos-venda`, `observabilidade`
+    e `plataforma`), cada um com as tags, a política de uso e o ID da política, ainda vazio. `cost_center`
+    (`cc-pos-venda`, `cc-plataforma`) fica marcado como provisório até o dono dar os códigos reais.
+  - **`governanca/tags_obrigatorias.py`**: `checar` (sem rede, no CI) reprova job ou pipeline de bundle sem as 4 tags,
+    com ambiente fora da lista ou com valores de perfis misturados; quando o ID da política entra no arquivo, exige
+    também o `budget_policy_id`. `inventario` lê pela API, sem warehouse, jobs, pipelines, apps e warehouse e grava
+    `governanca/tags_inventario.json` (sem usuário: o prefixo de dev e o caminho do bundle saem). `politicas` imprime o
+    passo a passo da tela com os valores do arquivo.
+  - **Bundles:** os 6 jobs (carga, setup, medalhão SQL e Lakeflow, sonda e DQX como código) ganharam `environment:
+    ${bundle.target}` e `cost_center`; os 2 pipelines (silver da carga e medalhão Lakeflow) ganharam as 4 tags.
+  - **Conformidade:** PLT01 (job) e PLT05 (warehouse) passaram a exigir as 4 tags, e TAG01 lê as 3 de tabela do mesmo
+    arquivo. O detalhe diz quais faltam. `conformidade.sql`, `conformidade_n0.sql` e `recursos.json` regenerados.
+  - **Framework:** prática P44, lição L122, gate G10, decisão D-006 e a tarefa T7.2 do spec, que pergunta ao dono quais
+    tags são obrigatórias antes do primeiro deploy.
+- **Por quê:** pedido do dono, para zerar o custo sem dono aprovado e mostrar como alterar. A tag de job e pipeline não
+  alcança o app (que não tem tag) nem o notebook serverless; a política de uso alcança. No Free Edition a API das
+  políticas é de conta: `/api/2.0/budget-policies` e `/api/2.1/budget-policies` responderam "Not Found" no workspace
+  (L122), por isso a política se cria pela tela.
+- **Onde:** `governanca/tags_obrigatorias.yml`, `tags_obrigatorias.py`, `TAGS_OBRIGATORIAS.md` (decisão, lista do que
+  existia, opções, passo a passo e como alterar) e `tags_inventario.json`; `carga_diaria/resources/*.yml`,
+  `medalhao/resources/*.yml`, `conformidade/databricks.yml`, `dqx_codigo/databricks.yml`;
+  `conformidade/gerar_conformidade.py`; `.github/workflows/ci.yml`. No workspace, nada mudou ainda.
+- **Conferência:**
+  - `tags_obrigatorias.py testar`: 12 de 12; `checar`: 8 recursos de bundle, 0 falha, com 5 avisos (3 valores
+    provisórios e 2 políticas sem ID).
+  - `bundle validate -t dev` na carga: `environment = dev` resolvido no job e no pipeline, agenda `UNPAUSED` como antes;
+    medalhão e DQX como código: "Validation OK!". Na conformidade, o validate só reclama de `src/contrato_diario.py`,
+    que o `contratos.py gerar` ainda cria.
+  - `inventario` (02/12, 21:3x, antes de qualquer deploy): 19 recursos; 0 de 16 jobs e pipelines com as 4 tags (os 13
+    jobs têm `project` e `team`; os 3 pipelines, nenhuma); 2 apps e nenhum recurso com política.
+  - `gerar_conformidade.py gerar` (N1 e N0): 27 regras; a PLT01 testa `project`, `team`, `environment` e `cost_center`.
+    Aplicar no workspace fica para o sim do dono, junto do deploy da sonda.
+- **Falta, com o dono:** criar as políticas `pos-venda` e `observabilidade` pela tela; o deploy do medalhão, da
+  conformidade e do DQX como código (a carga recebe as tags no deploy do C19); as tags pela API no job do DQX Studio e
+  nos 6 de observabilidade (deriva, L121); os códigos reais de `cost_center`; e o destino do pipeline órfão
+  `New Pipeline 2026-11-18 21:05`.
+- **Docs atualizadas:** framework (P44, 44 práticas, 122 lições, gatilho e G1 a G10) · lições (L122) · SPEC (G10 e E7)
+  · passo a passo (T7.2) · modelos `TAREFAS.md` e `DECISOES.md` · guia 06 · AGENTS.md · README · docs/README ·
+  `noturno/rascunhos/C02_C09_PLT05_tags.md`; backlog C02 em andamento.
+
+### Alerta de queries lentas a cada 6 horas e rightsizing pausado, a pedido do dono (C03, L121)
+- **O que mudou** (o dono do projeto também responde pelo bundle `observabilidade-framework` e pediu as duas mudanças):
+  - **Alerta "[Observabilidade] Alerta - Queries Lentas (> 5 min)"** (`250698304652420`): a agenda foi de
+    `0 0 * * * ?` (24 disparos por dia) para `0 20 0,6,12,18 * * ?` (4 por dia, America/Sao_Paulo). A consulta foi de
+    `INTERVAL 1 HOUR` para `INTERVAL 6 HOURS`: as janelas cobrem o dia sem buraco e sem sobreposição. A condição (`> 0`)
+    e o aviso por e-mail ficaram iguais. O disparo das 06:20 cai junto do alerta da sustentação, com o warehouse ligado.
+  - **Job "Rightsizing Semanal — Clusters"** (`316828174679371`): agenda pausada (era segunda às 08:00). O job e o
+    notebook continuam no workspace, para quando houver cluster clássico.
+- **Por quê:** o alerta horário era a maior parte do custo da observabilidade (US$ 29,73 em 7 dias; 43% do warehouse em
+  30 dias) e o rightsizing falhava em toda execução, sem cluster clássico para dimensionar
+  (`conformidade/AVALIACAO_OBSERVABILIDADE.md`, recomendações 1 e 2).
+- **Onde:** no workspace, pela API (`alerts-v2 update-alert` e `jobs update`). O código do bundle não está neste
+  repositório nem nesta máquina, então um `bundle deploy` dele desfaz as duas mudanças. O job passou de `UI_LOCKED` a
+  `EDITABLE` (deriva do bundle, L121). O antes ficou guardado: agenda `0 0 * * * ?` e `INTERVAL 1 HOUR` no alerta;
+  `UNPAUSED` no job.
+- **Conferência:** `alerts-v2 get-alert` devolve a agenda nova, `UNPAUSED`, a condição `GREATER_THAN 0`, 1 inscrito e a
+  janela de 6 horas; `jobs get` devolve `pause_status: PAUSED`. A regra PLT06 (até 4 disparos por dia) deve sair das
+  pendências na sonda das 06:45 de 03/12; não conferido ainda.
+- **Docs atualizadas:** lições (L121) · framework (121 lições) · AGENTS.md (decisão do bundle, com as 2 exceções) ·
+  `conformidade/AVALIACAO_OBSERVABILIDADE.md` · 07 Sustentação (catálogo do que roda) ·
+  `noturno/rascunhos/C03_pedido_observabilidade.md`; backlog C03 feito (os timeouts seguem em CF-PLT03-fora).
+
+### Regra de aviso `evento_repetido` aprovada pelo dono (C13)
+- **O que mudou:** a versão 1 da `evento_repetido` (unicidade, `is_unique` em `pendencia_id + tipo_evento +
+  data_extracao`, `limite_taxa: 0.01`) passou de `proposta` a `aprovada`, com `aprovado_por: dono do projeto`,
+  `aprovado_em: 2026-12-02` e `vigente_de: null` (desde sempre, como as outras versões 1). Ela entra no YAML do DQX como
+  código (15 checagens) e não entra na barreira.
+- **Por quê:** resposta do dono ao C13 ("Sim, aprovar"). A duplicata existe em toda a história (0,62% no bronze) e a
+  regra só avisa, por isso a vigência começa no início. Nenhuma regra do catálogo cobria a unicidade.
+- **Onde:** `regras/catalogo/catalogo_regras.yml` (fonte), `dqx_codigo/checks_pendencias.yml`,
+  `dqx_codigo/ensaio/checks_ensaio_vigencia.yml` e `regras/catalogo/catalogo_regras.sql` (gerados) e os testes de
+  contagem de `gerar_catalogo.py` (15 checagens; unicidade 1).
+- **Conferência:**
+  - `gerar_catalogo.py validar`: 15 regras, 15 versões, YAML do DQX em dia; `testar`: 23 de 23.
+  - **No workspace, não aplicado:** o warehouse recusou toda consulta de 21:05 até pelo menos 21:42 (cota esgotada; `warehouses start` respondeu "Cannot create the resource, please try again later"). `gerar_catalogo.py aplicar` e `conferir` ficaram para o loop noturno (N32) ou para a próxima sessão; até lá `pos_venda.regras` mostra a versão como proposta.
+- **Docs atualizadas:** `regras/catalogo/README.md` · `dqx_codigo/README.md` · Situação em `docs/README.md`.
+
+### Versões SCD2 da fato conferidas e corrigidas a cada carga (C19, L120)
+- **O que mudou** (com o sim do dono, "a mais segura"):
+  - **Conferência da fato inteira** a cada carga, só com junções por igualdade. Uma linha é incoerente quando a versão
+    gravada não existe, é de outro dono ou não cobre o dia, ou quando a versão está nula num dia em que o dono já tinha
+    versão.
+  - **Correção por MERGE** só das linhas incoerentes, com a busca por intervalo restrita a elas.
+  - **Portão** (`VersoesIncoerentes`): a tarefa falha se a conferência não viu a fato inteira, se o MERGE não corrigiu
+    exatamente as linhas incoerentes ou se sobra alguma depois. O resultado vai no JSON de saída do notebook 30
+    (`versoes`).
+- **Por quê:** as chaves de versão são `xxhash64(id, data_extracao)` e as dimensões de versão são refeitas a cada carga.
+  Um evento atrasado (backfill fora de ordem) troca a chave de uma versão, e as fotos antigas ficavam apontando para uma
+  versão que não existe mais (achado 1 da reavaliação de 02/12, L120).
+- **Onde:** `carga_diaria/coerencia_versoes.py` (novo, embutido no notebook 30 por `gerar_carga.py`),
+  `carga_diaria/src/notebooks/30_fato_snapshot.py` (regenerado), `carga_diaria/ensaios/coerencia_versoes.py` (novo:
+  `testar` sem rede, `rodar` num schema temporário, `medir` só leitura), `sustentacao/gerar_sustentacao.py` (linha da
+  `gold_fato_snapshot` na matriz) e `sustentacao/sustentacao.sql` (regenerado).
+- **Conferência:**
+  - `coerencia_versoes.py testar`: 14 casos em SQLite, com 4 mutações plantadas pegas.
+  - `bundle validate -t dev` da carga: agenda `UNPAUSED`, timeout de 1980 s e trilha B, sem mudança.
+  - **No workspace, nada rodou:** sem warehouse (cota esgotada desde 21:05), o `medir` e o `rodar` do ensaio não rodaram, e o deploy da carga, que dependia deles (conferência e MERGE em até 5 min), não foi feito. A carga das 05:00 de 03/12 roda o código anterior. O pedido ficou para o loop noturno, com a mesma condição (N35).
+- **Docs atualizadas:** lições (L120) · framework (120 lições) · 07 Sustentação (§ 6, o que fazer com
+  `VersoesIncoerentes`) · spec aplicar-base-bruta (§ 9, risco do backfill fora de ordem).
+
+### Contrato de dados ODCS v3.1.0 da gold, com a ontologia e a conferência diária na sonda
+- **O que mudou** (ideia da triagem da databrickslabs: o `ontos` gerencia contratos ODCS num app; aqui o contrato sai do
+  código, sem app nem Lakebase):
+  - **`governanca/contratos.py`** (`ler`, `gerar`, `validar`, `testar`) monta `contratos/pos_venda_gold.odcs.yaml`, a
+    estrela da gold:
+    - do Unity Catalog: colunas, tipos, descrições, PK, FK, a tag `dado_pessoal` (classificação) e a tag `data_owner`
+      (time);
+    - das regras: PK sem nulo e sem repetição, FKs sem órfãs (a de forma de pagamento é regra de texto, porque tem
+      órfãs de propósito), `versoes_coerentes` (o mesmo SQL do portão do C19) e `vigencia_continua_*` nas dimensões de
+      versão;
+    - do prazo: a agenda do bundle da carga e a meta de `gerar_sustentacao.py`;
+    - **da ontologia** (`governanca/ontologia.py` e `gerar_ontologia_sql.py`): o nome de negócio da tabela pela
+      entidade, o grão, os conceitos com definição e sinônimos, o uso recomendado e o proibido e um exemplo de consulta.
+      A coluna citada na Page de um conceito da tabela ganha o conceito. Tabela sem Wiki na ontologia não entra.
+  - **Duas validações** no `validar` e no CI: o validador próprio e o esquema JSON oficial, numa cópia datada em
+    `contratos/.esquema/` (baixada com o sim do dono; sha256 `4819daa4…`). O esquema oficial pegou uma `description`
+    numa relação que o validador próprio deixava passar; o validador passou a pegar também.
+  - **Conferência diária na sonda das 06:45:** o `gerar` escreve `conformidade/src/contrato_diario.py`, a tarefa nova
+    `contrato` do job `pos_venda_conformidade_sonda`. Ela confere a promessa (tabelas, colunas, tipo, nulo, PK, FK,
+    `dado_pessoal` e `data_owner`) contra o Unity Catalog, grava `pos_venda.conformidade.contrato_conferencia` e falha
+    quando há quebra. Acréscimo não declarado é aviso. O `validar` reprova o notebook fora de dia com o contrato.
+  - **CI:** o passo de testes sem rede ganhou `contratos.py testar` e `validar`, e instala `jsonschema==4.26.0`.
+  - **Leitura sem warehouse:** `ler --api` lê os mesmos metadados pela API REST do Unity Catalog (tabelas, colunas,
+    PK, FK e tags), no formato do `information_schema` (`LONG` vira `BIGINT`), sem guardar quem mudou cada tag. Nasceu
+    porque a cota acabou na noite de 02/12; é também o caminho N0 do contrato (P43).
+- **Por quê:** o consumidor da gold não tinha um lugar só que dissesse o que a gold promete e como provar. O contrato
+  junta o que já existia (catálogo, regras, prazo, ontologia) num padrão aberto que o DQX também lê.
+- **Onde:** `governanca/contratos.py`, `contratos/` (README, YAML, metadados e o esquema oficial),
+  `conformidade/src/contrato_diario.py` (gerado), `conformidade/databricks.yml` (tarefa `contrato`),
+  `.github/workflows/ci.yml` e `AGENTS.md` (fonte × gerado e onde está cada resposta).
+- **Conferência:**
+  - `contratos.py testar`: 47 de 47 (2 da leitura pela API, com respostas de exemplo). Mutações plantadas pegas: conceito da coluna, nome de negócio, definição sem url,
+    tag `dado_pessoal` perdida e coluna obrigatória que passou a aceitar nulo.
+  - `ler --api` (02/12, 21:41, warehouse sem cota): 17 tabelas, 213 colunas, 20 colunas de PK e 30 FKs em 3 min 25 s, sem nenhum e-mail no arquivo; `gerar`: 87 regras, YAML e notebook; `validar`: válido no validador próprio e no esquema oficial. `bundle validate` da sonda: tarefas `sonda`, `chaves` e `contrato`. Não conferido: a paridade com a leitura pelo `information_schema` (N33) e a tarefa `contrato` no workspace, cujo deploy espera o sim do dono.
+- **Docs atualizadas:** `contratos/README.md` · `conformidade/README.md` · 07 Sustentação (catálogo do que roda e
+  runbook 5.13) · AGENTS.md.
+
+### Vigia dos 6 projetos da databrickslabs no loop noturno
+- **O que mudou:** o vigia das fontes passou a comparar a última release (ou o dia do último push) de ontobricks, ontos,
+  sdp-meta, pytester, lsql e lakemeter-oss, com o papel de cada um no pos_venda (`LABS_VIGIADOS`), e a lista dos
+  repositórios ativos da databrickslabs. As 7 fontes foram aceitas em 02/12 (v0.9.4, v1.1.0.1, v0.1.1, v0.7.5,
+  v0.18.0, v0.2.2; 42 ativos). O spec `aplicar-base-bruta` cita o sdp-meta como opção quando houver muitas origens.
+- **Por quê:** a triagem de 02/12 achou ideias que valem nos projetos Labs, mas eles não têm suporte formal nem SLA. A
+  regra é aproveitar a ideia, não instalar; o vigia avisa quando mudam.
+- **Onde:** `noturno/noturno.py` (`LABS_VIGIADOS`, `fontes_labs`), `noturno/fontes/estado.json`, `noturno/README.md` e
+  `specs/aplicar-base-bruta/SPEC.md` (§ 10).
+- **Conferência:** `noturno.py testar` ok; `fontes verificar` leu as 7 fontes novas.
+- **Docs atualizadas:** noturno/README (vigia das fontes) · spec aplicar-base-bruta (§ 10).
+
 ### Reavaliação de 02/12 aplicada: comparador da Genie, páginas do SQL e preflight do loop (N29, N30, N31, L119)
 - **O que mudou** (com o sim do dono, depois da triagem logo abaixo):
   - **N29, o avaliador da Genie compara linhas inteiras** (`comparar_linhas` no lugar de `_mesmos_numeros`):

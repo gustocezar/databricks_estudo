@@ -191,6 +191,20 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   nome). Entregue o conserto com `WITH SCHEMA EVOLUTION`, para a view acompanhar a origem e não quebrar de novo. Em
   view temporária a cláusula é recusada (`TEMPORARY_VIEW_WITH_SCHEMA_BINDING_MODE`), mas isso mostra que a sintaxe é
   reconhecida. (`noturno/rascunhos/conserto_views_billing.sql` e `prova_conserto_views.json`)
+- **L121** O alerta de queries lentas rodava de hora em hora e a consulta olhava só a última hora
+  (`INTERVAL 1 HOUR`). Espaçar só a agenda para 4 disparos por dia deixaria 18 das 24 horas sem ninguém olhando, e o
+  alerta continuaria "verde". E mudar pela API um recurso de bundle cujo código não está à mão cria deriva: o job
+  passa de `UI_LOCKED` a `EDITABLE`, e o próximo `bundle deploy` do dono desfaz a mudança → ao espaçar um alerta, mude
+  a janela da consulta junto, para que as janelas cubram o dia sem buraco e sem sobreposição (a cada 6 horas, janela
+  de 6 horas). Guarde o antes, registre a deriva e leve a mudança ao código do bundle quando ele aparecer. (alerta
+  `250698304652420` e job `316828174679371`, 02/12; CHANGELOG de 02/12)
+- **L122** Para criar as políticas de uso serverless (antes "budget policies"), a API respondeu "Not Found" em
+  `/api/2.0/budget-policies` e em `/api/2.1/budget-policies` no workspace: a API é de conta
+  (`/api/2.1/accounts/{id}/budget-policies`), e o Free Edition não dá acesso à conta. As tags de job e pipeline também
+  não alcançam o app, que não tem tag, nem o notebook serverless da pessoa → crie a política pela tela (Settings >
+  Compute > Serverless usage policies), gere o passo a passo a partir do arquivo de tags, para os valores não
+  divergirem, e leia o ID efetivo pela API de um job vinculado pela tela. A trava do vínculo só liga quando o ID entra
+  no arquivo. (`governanca/tags_obrigatorias.py politicas` e `inventario`, 02/12)
 
 ## Dados e pipeline
 
@@ -256,6 +270,18 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   ainda não existe") e no `SELECT`. As fotos antigas recebem o valor por um `MERGE` pela chave primária, que só toca as
   colunas novas. Para provar, compare a assinatura das colunas antigas (`sum(hash(...))`) antes e depois.
   (`carga_diaria/gerar_carga.py`)
+- **L120** As dimensões de versão (SCD2) são recriadas inteiras a cada carga, e a chave de cada versão é
+  `xxhash64(id, dia em que a versão começa)`. Um evento atrasado que antecipa esse início troca a chave. A fato grava a
+  chave vigente no dia e só regrava o intervalo da carga: as fotos de fora ficam com a chave que saiu da dimensão, e a
+  consulta por perfil histórico perde a linha, sem erro (achado 1 da reavaliação de 02/12).
+  → Quando a fato guarda a chave de uma dimensão recalculada, confira a fato **inteira** depois de cada carga:
+  - só com junção por igualdade: a chave gravada existe, é do mesmo dono e cobre o dia da foto; a nula só vale antes da
+    primeira versão do dono;
+  - corrija por `MERGE` só as linhas incoerentes, com a junção por vigência restrita a elas;
+  - confira de novo e falhe a tarefa se sobrar alguma, ou se a conferência não viu todas as linhas da fato.
+
+  Uma chave estável (sem o dia de início) evitaria o problema, mas trocaria todas as chaves já gravadas.
+  (`carga_diaria/coerencia_versoes.py`, notebook 30, `carga_diaria/ensaios/coerencia_versoes.py`; CHANGELOG de 02/12)
 
 ## Qualidade e DQX Studio
 

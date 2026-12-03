@@ -1,5 +1,9 @@
 # Rascunho · pedido ao dono do bundle de observabilidade (C03, com PLT03 e PLT06)
 
+> **02/12/2026: os itens 1 e 2 foram feitos a pedido do dono, pela API** (alerta a cada 6 horas com janela de 6 horas;
+> rightsizing pausado). O item 3, os timeouts, continua pendente (CF-PLT03-fora). Detalhes no CHANGELOG de 02/12 e na
+> L121.
+
 > 30/11/2026. Texto pronto para mandar a quem responde pelo bundle `observabilidade-framework`. O pos_venda só lê o
 > bundle (decisão em vigor no [AGENTS.md](../../AGENTS.md)). Os números saíram de `pos_venda.finops` e de
 > `system.lakeflow` em 30/11; a avaliação completa está em

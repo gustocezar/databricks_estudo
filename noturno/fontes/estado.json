@@ -89,7 +89,14 @@
   "link:https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/": "2026-11-29",
   "link:https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-7/": "2026-11-29",
   "link:https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm": "2026-11-29",
-  "marketplace:databricks": "2026-11-29"
+  "marketplace:databricks": "2026-11-29",
+  "labs:ontobricks": "2026-12-02",
+  "labs:ontos": "2026-12-02",
+  "labs:sdp-meta": "2026-12-02",
+  "labs:pytester": "2026-12-02",
+  "labs:lsql": "2026-12-02",
+  "labs:lakemeter-oss": "2026-12-02",
+  "org:databrickslabs": "2026-12-02"
  },
  "fontes": {
   "plugin:databricks": {
@@ -1989,6 +1996,110 @@
     "fonte": "claude-plugins-official"
    },
    "url": "https://github.com/anthropics/claude-plugins-official"
+  },
+  "labs:ontobricks": {
+   "tipo": "labs",
+   "nome": "ontobricks",
+   "marcador": "v0.9.4",
+   "data": "2026-12-01T10:51:48Z",
+   "arquivado": false,
+   "papel": "ideias: ciclo rascunho, revisão e publicado da ontologia; restrição por entidade (não instalar: app, Lakebase e LLM)",
+   "url": "https://github.com/databrickslabs/ontobricks"
+  },
+  "labs:ontos": {
+   "tipo": "labs",
+   "nome": "ontos",
+   "marcador": "v1.1.0.1",
+   "data": "2026-11-19T15:46:52Z",
+   "arquivado": false,
+   "papel": "ideia: contratos de dados ODCS v3.1 e revisão por responsáveis (não instalar: app com Postgres)",
+   "url": "https://github.com/databrickslabs/ontos"
+  },
+  "labs:sdp-meta": {
+   "tipo": "labs",
+   "nome": "sdp-meta",
+   "marcador": "v0.1.1",
+   "data": "2026-11-09T19:29:34Z",
+   "arquivado": false,
+   "papel": "opção do spec aplicar-base-bruta quando houver muitas origens (bronze e silver por metadados)",
+   "url": "https://github.com/databrickslabs/sdp-meta"
+  },
+  "labs:pytester": {
+   "tipo": "labs",
+   "nome": "pytester",
+   "marcador": "v0.7.5",
+   "data": "2026-11-06T22:20:41Z",
+   "arquivado": false,
+   "papel": "padrão dos ensaios: schema temporário com nome único e limpeza garantida",
+   "url": "https://github.com/databrickslabs/pytester"
+  },
+  "labs:lsql": {
+   "tipo": "labs",
+   "nome": "lsql",
+   "marcador": "v0.18.0",
+   "data": "2026-11-03T20:48:21Z",
+   "arquivado": false,
+   "papel": "referência para governanca/sql_util.py (paginação, linhas tipadas)",
+   "url": "https://github.com/databrickslabs/lsql"
+  },
+  "labs:lakemeter-oss": {
+   "tipo": "labs",
+   "nome": "lakemeter-oss",
+   "marcador": "v0.2.2",
+   "data": "2026-09-29T14:53:32Z",
+   "arquivado": false,
+   "papel": "ideia: estimar o custo antes de rodar (o FinOps mede depois)",
+   "url": "https://github.com/databrickslabs/lakemeter-oss"
+  },
+  "org:databrickslabs": {
+   "tipo": "org",
+   "nome": "Repositórios ativos na databrickslabs",
+   "marcador": "41dbf581f1d3f80f",
+   "novos": [
+    "access-insights",
+    "blueprint",
+    "brickster",
+    "chatx",
+    "coding-agents-databricks-apps",
+    "databricks-network-policy-helper",
+    "databricks-sdk-r",
+    "databricks-sync",
+    "dataframe-rules-engine",
+    "dbldatagen",
+    "dbx",
+    "delta-oms",
+    "delta-sharing-java-connector",
+    "discoverx",
+    "doc-qa",
+    "dolly",
+    "dqx",
+    "feature-factory",
+    "firefly",
+    "geobrix",
+    "impulse",
+    "kasal",
+    "lakebridge",
+    "lakeflow-community-connectors",
+    "lakemeter-oss",
+    "lsql",
+    "mcp",
+    "meta-conversions-api-app",
+    "migrate",
+    "migrate-ip-acls",
+    "ontobricks",
+    "ontos",
+    "partner-connect-api",
+    "pylint-plugin",
+    "pytester",
+    "sandbox",
+    "sdp-meta",
+    "splunk-integration",
+    "tempo",
+    "tika-ocr",
+    "ucx",
+    "vibescaler"
+   ],
+   "total": 51
   }
  }
 }

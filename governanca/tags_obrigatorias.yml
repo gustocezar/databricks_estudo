@@ -1,0 +1,44 @@
+# Tags obrigatórias (C02, P44). Fonte única: o CI (tags_obrigatorias.py checar), a conformidade (PLT01, PLT05 e GOV
+# das tabelas) e o passo a passo das políticas de uso leem daqui. Para mudar, edite este arquivo e siga
+# governanca/TAGS_OBRIGATORIAS.md ("Como alterar").
+#
+# Decisão do dono em 02/12/2026: na computação, project, team, environment e cost_center; nas tabelas, domain,
+# data_owner e subject_area.
+
+versao: 1
+decidido_por: dono do projeto
+decidido_em: "2026-12-02"
+
+computacao:
+  # vale para jobs e pipelines dos bundles (resources.jobs.<x>.tags e resources.pipelines.<x>.tags), para os jobs
+  # criados por app ou pela tela, e para as políticas de uso serverless de cada perfil
+  obrigatorias: [project, team, environment, cost_center]
+  # environment segue o target do bundle: escreva ${bundle.target} no YAML e o deploy grava dev ou prod
+  ambientes: [dev, prod]
+  # valores que o dono ainda vai trocar pelo definitivo: a checagem aceita, mas o inventário e o CI avisam
+  provisorios: [cost_center]
+
+  # um perfil = um dono de custo = uma política de uso serverless. A checagem exige que project, team e
+  # cost_center de um recurso sejam os de um mesmo perfil.
+  perfis:
+    pos-venda:
+      tags: {project: pos_venda, team: squad-pos-venda, cost_center: cc-pos-venda}
+      politica: pos-venda          # nome da política de uso na tela (Settings > Compute > Serverless usage policies)
+      politica_id: null            # cole aqui o ID depois de criar a política; a partir daí o CI exige o vínculo
+      recursos: "jobs e pipelines dos bundles do pos_venda, o job dqx-studio-task-runner e os apps dqx-studio e genie-ontology-readiness"
+      apps: [dqx-studio, genie-ontology-readiness]   # app não tem tag: o custo dele ganha as tags pela política
+    observabilidade:
+      tags: {project: observabilidade-framework, team: engenharia-dados, cost_center: cc-plataforma}
+      politica: observabilidade
+      politica_id: null
+      recursos: "os 6 jobs do bundle observabilidade-framework (o código do bundle não está neste repositório, L121)"
+    plataforma:
+      tags: {project: compartilhado, team: plataforma, cost_center: cc-plataforma}
+      politica: null               # o warehouse não entra em política de uso, e o Free Edition não deixa pôr tag nele (L116)
+      politica_id: null
+      recursos: "o warehouse compartilhado, num workspace pago (PLT05)"
+
+tabelas:
+  # tags governadas: o Unity Catalog já restringe os valores (governed tags). A regra GOV da conformidade mede.
+  obrigatorias: [domain, data_owner, subject_area]
+  escopo: "tabelas e views dos schemas principais do catálogo pos_venda (CAMADAS em conformidade/gerar_conformidade.py)"

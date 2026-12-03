@@ -207,8 +207,13 @@
 - [ ] **T7.1** Preencher a matriz de resiliência (P28).
   - Verificação: cada falha conhecida tem sinal e ação.
   - Resultado:
-- [ ] **T7.2** Aplicar as tags de projeto e time em jobs, warehouses e apps (P31).
-  - Verificação: nenhum custo da base sem dono.
+- [ ] **T7.2 · G10** Tags obrigatórias e políticas de uso (P31, P44).
+  - Mostre ao dono as tags que já existem nas tabelas e na computação e pergunte quais são obrigatórias (D-006).
+  - Grave a resposta e os perfis em `governanca/tags_obrigatorias.yml`; ponha as tags nos `resources/*.yml`, com
+    `environment: ${bundle.target}`.
+  - Entregue ao dono o passo a passo de `tags_obrigatorias.py politicas`; ele cria as políticas pela tela (L122).
+  - Verificação: `tags_obrigatorias.py checar` sem falha; depois do deploy, `inventario` sem falta nos jobs e pipelines
+    da base; PLT01 e TAG01 sem falha; nenhum custo da base sem dono.
   - Resultado:
 - [ ] **T7.3** Rodar a conformidade com histórico (P35, P37).
   - Verificação: regras com meta e sonda das views gravando histórico.

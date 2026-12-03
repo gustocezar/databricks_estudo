@@ -268,10 +268,11 @@ regras:
         aprovado_em: 2026-11-26       # data do registro no catálogo; a regra já rodava antes
         check: {"function": "sql_expression", "arguments": {"expression": "coalesce(periodicidade_pagamento IN ('MENSAL', 'TRIMESTRAL', 'SEMESTRAL', 'ANUAL'), true)", "msg": "periodicidade fora do domínio (ex.: QUINZENAL, BIMESTRAL)"}}
 
-  # Proposta de 02/12/2026 (item C13 do loop noturno, rascunho noturno/rascunhos/C04_C13_C15_C16_PLT05.md), a pedido do
-  # dono. Ainda não vale: não entra no DQX nem na barreira até o dono aprovar (status aprovada, aprovado_por,
-  # aprovado_em e vigente_de). Medido no bronze em 01/12: 10.681 de 1.718.895 eventos (0,62%) repetem a chave; a silver
-  # já descarta a duplicata, por isso é aviso.
+  # Proposta em 02/12/2026 (item C13 do loop noturno, rascunho noturno/rascunhos/C04_C13_C15_C16_PLT05.md) e aprovada
+  # pelo dono no mesmo dia. Vale desde sempre, como as outras versões 1: a duplicata existe em toda a história e a regra
+  # só avisa. Entra no DQX como código; não entra na barreira, porque a silver já descarta a duplicata. Medido no bronze
+  # em 01/12: 10.681 de 1.718.895 eventos (0,62%) repetem a chave. A Studio já tinha o aviso equivalente
+  # (evento_unico_por_dia_pendencia_tipo, dqx_studio/regras/definir_regras.py).
   - regra_id: evento_repetido
     titulo: "O evento não se repete (mesma pendência, tipo e data)"
     tipo: aviso
@@ -279,12 +280,12 @@ regras:
     dimensao: unicidade
     versoes:
       - versao: 1
-        status: proposta
+        status: aprovada
         vigente_de: null
         vigente_ate: null
         limite_taxa: 0.01
         motivo: "nenhuma regra do catálogo cobria a dimensão unicidade (C13); a duplicata só era medida no DQX Studio e na mv_qualidade_dados"
-        origem: "decisão do dono em 02/12/2026 (C13): entra como proposta"
-        aprovado_por: null
-        aprovado_em: null
+        origem: "decisão do dono em 02/12/2026 (C13): proposta e aprovada no mesmo dia"
+        aprovado_por: dono do projeto
+        aprovado_em: 2026-12-02
         check: {"function": "is_unique", "arguments": {"columns": ["pendencia_id", "tipo_evento", "data_extracao"]}}

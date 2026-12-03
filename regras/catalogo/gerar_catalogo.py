@@ -547,15 +547,15 @@ def cmd_testar():
     per = [c for c in checks_dqx(ens) if c["name"] == "periodicidade_fora_do_dominio"]
     caso("ensaio: periodicidade com 2 versões e filtros complementares",
          [c.get("filter") for c in per] == ["data_extracao < DATE'2027-01-05'", "data_extracao >= DATE'2027-01-05'"])
-    caso("ensaio: as outras 13 regras sem filtro", all("filter" not in c for c in checks_dqx(ens) if c["name"] != "periodicidade_fora_do_dominio"))
+    caso("ensaio: as outras 14 regras sem filtro", all("filter" not in c for c in checks_dqx(ens) if c["name"] != "periodicidade_fora_do_dominio"))
     caso("ensaio: user_metadata com versão em texto", [c["user_metadata"]["versao"] for c in per] == ["1", "2"])
     caso("ensaio mantém a dimensão da regra", [c["user_metadata"]["dimensao"] for c in per] == ["validade", "validade"])
     caso("toda regra tem dimensão válida", all(r.get("dimensao") in DIMENSOES for r in base["regras"]))
     caso("user_metadata leva a dimensão", all(c["user_metadata"]["dimensao"] in DIMENSOES for c in checks_dqx(base)))
     vigor = [r for r in base["regras"] if aprovadas(r)]
-    caso("dimensões aprovadas em 29/11: completude 4, validade 6, consistência 4",
+    caso("dimensões aprovadas (29/11 e C13 em 02/12): completude 4, validade 6, consistência 4, unicidade 1",
          sorted((d, sum(r["dimensao"] == d for r in vigor)) for d in {r["dimensao"] for r in vigor})
-         == [("completude", 4), ("consistencia", 4), ("validade", 6)])
+         == [("completude", 4), ("consistencia", 4), ("unicidade", 1), ("validade", 6)])
     so_proposta = copy.deepcopy(base)
     so_proposta["regras"].append({"regra_id": "regra_de_teste", "titulo": "Teste", "tipo": "aviso", "area": "qualidade",
                                   "dimensao": "unicidade", "versoes": [{"versao": 1, "status": "proposta",
@@ -583,7 +583,7 @@ def cmd_testar():
          any("só no catálogo" in e for e in validar_catalogo(base, nomes_da_barreira() - {"uf_invalida"})))
     caso("YAML do DQX gerado = arquivo em dqx_codigo", DQX_YAML.read_text(encoding="utf-8") == yaml_dqx(base, "catalogo_regras.yml"))
     antes = [{k: c[k] for k in ("name", "criticality", "check")} for c in checks_dqx(base)]
-    caso("produção: 14 checagens, nenhuma com filtro", len(antes) == 14 and all("filter" not in c for c in checks_dqx(base)))
+    caso("produção: 15 checagens (14 + evento_repetido, C13), nenhuma com filtro", len(antes) == 15 and all("filter" not in c for c in checks_dqx(base)))
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
     print("todos os testes passaram")

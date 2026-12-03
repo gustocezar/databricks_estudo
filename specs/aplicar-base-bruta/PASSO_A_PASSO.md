@@ -142,7 +142,8 @@ Recriou uma view? Rode `aplicar_semantica.py` de novo: `CREATE OR REPLACE VIEW` 
 | Passo | Comando | Esperado |
 |---|---|---|
 | T7.1 | — (matriz de resiliência do playbook) | cada falha conhecida com sinal e ação |
-| T7.2 | tags `project` e `team` nos `resources/*.yml` e `bundle deploy` | PLT01 sem falha nos jobs da base |
+| T7.2 ⛔ G10 | liste as tags que já existem nas tabelas e na computação e **pergunte ao dono quais são obrigatórias** (P44); grave a resposta e os perfis em `governanca/tags_obrigatorias.yml`; ponha as tags nos `resources/*.yml` (`environment: ${bundle.target}`) e rode `python3 governanca/tags_obrigatorias.py checar` | `checar` sem falha; a decisão do dono anotada no arquivo, com data |
+| T7.2 | `python3 governanca/tags_obrigatorias.py politicas` e entregue o passo a passo ao dono, que cria as políticas de uso pela tela (L122); com o ID no arquivo, `budget_policy_id` nos YAML; `bundle deploy` (G6) e `inventario` | PLT01 e TAG01 sem falha nos ativos da base; `inventario` sem falta nos jobs e pipelines da base |
 | T7.2 | `python3 finops/gerar_finops.py gerar`, depois `aplicar`, depois `conferir` | nenhum custo da base sem dono |
 | T7.3 | `python3 conformidade/gerar_conformidade.py politicas`, `alertas`, `aplicar`, `registrar` e `conferir`, nessa ordem | "conferência: ok"; histórico do dia com uma linha por regra |
 | T7.5 ⛔ G6 | `python3 governanca/modelo_dados.py aplicar`; depois `cd conformidade && databricks bundle deploy -t dev --profile <perfil>` e `bundle run sonda_conformidade` | job SUCCESS com as tarefas `sonda` e `chaves`; `chaves_unicas` com todas as chaves únicas (L100) |

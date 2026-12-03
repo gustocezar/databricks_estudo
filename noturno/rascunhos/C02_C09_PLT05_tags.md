@@ -1,5 +1,10 @@
 # Rascunho · tags `project` e `team` (C02, C09 e PLT05)
 
+> **02/12/2026: o C02 saiu do rascunho.** O dono decidiu as tags obrigatórias e que cria as políticas de uso pela
+> tela. A decisão, o passo a passo e o como alterar estão em
+> [`governanca/TAGS_OBRIGATORIAS.md`](../../governanca/TAGS_OBRIGATORIAS.md); a lista, em
+> `governanca/tags_obrigatorias.yml` (P44). O que segue é o histórico de 30/11.
+
 > 30/11/2026. Os três itens mexem em objetos que o loop e o pos_venda não mudam sozinhos: configuração da conta (C02),
 > um job gerido pelo app DQX Studio (C09) e o warehouse compartilhado (PLT05).
 >

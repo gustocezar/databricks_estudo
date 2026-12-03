@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-11-28",
+ "gerado_em": "2026-12-02",
  "jobs": [
   {
    "id": "636849513758665",
@@ -65,13 +65,16 @@
    },
    "descricao": true,
    "timeout_s": 0,
-   "pausado": false
+   "pausado": true
   },
   {
    "id": "1119911073122045",
    "nome": "dqx-studio-task-runner",
-   "tags": {},
-   "descricao": false,
+   "tags": {
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "descricao": true,
    "timeout_s": 14400,
    "pausado": null
   },
