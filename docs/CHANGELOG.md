@@ -17,6 +17,49 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Deck da entrega final: contagens de regras de 02/12 (conformidade 27, catálogo 15)
+- **O que mudou** no deck "Pós-venda: entrega final" (artefato do Claude, versão 51), em quatro slides:
+  - **Governança:** o slide passou da sonda de 26/11 (28 regras) para a de 02/12 (27 regras no Free Edition).
+    - 22 regras atendem, 3 estão em atenção e 2 são críticas (antes: 16, 10 e 2).
+    - Notas por dimensão: LGPD, Tags e Otimização 100; Documentação 99,3; Atualização e uso 91,6; Plataforma 84,8;
+      Confiança e estrutura 34,7. O título "Cinco de sete dimensões passam de 85%" continua valendo.
+    - A nota de rodapé de Confiança e estrutura perdeu "o legado não foi depreciado": os 32 legados estão marcados
+      como `deprecated` desde 02/12. As notas do apresentador contam a PLT05, os legados e o alerta da PLT06.
+  - **Retroalimentação:**
+    - o catálogo passou de 14 para 15 regras (a `evento_repetido`, de 02/12);
+    - o cartão da triagem dizia "69 semanas × regra esperando a primeira triagem" e passou a "triadas na primeira
+      fila, em 30/11", como já dizia o slide de decisões;
+    - rodapé e notas acompanharam.
+  - **Fluxo de observabilidade** e **skills:** de 28 para 27 regras de conformidade. O rodapé do fluxo ganhou
+    "regras de 02/12/2026".
+- **Por quê:** a entrada logo abaixo deixou registrados os slides com contagens de regras antigas, e o dono pediu a
+  correção ("Atualize as contagens de regras nos outros slides").
+- **Onde:** só os arquivos `governanca.html`, `retroalimentacao.html`, `fluxo_observabilidade.html` e `skills.html`
+  do deck. O repositório só registra.
+- **Conferência:**
+  - **publicação:** aceita como versão 51, em modo patch, sobre a 1796349562-eca1. Os quatro arquivos lidos de volta
+    são iguais, byte a byte, às cópias locais;
+  - **regras do formato**, por script nos 24 slides publicados: id igual ao nome do arquivo, nota do apresentador
+    como último elemento e nenhum texto abaixo de 24 px. O slide mais cheio tem 80 elementos;
+  - **fontes dos números:**
+    - situação por regra da sonda de 02/12: `conformidade/conferencia.json` (27 regras, 10.525 verificações), a
+      mesma da Situação de `docs/README.md`;
+    - dimensão de cada regra: `historicos/2026-12-01/historico.csv`;
+    - nota por dimensão: 100 × conformes ÷ verificações, a conta de `gerar_conformidade.py`. A mesma conta sobre o
+      histórico de 26/11 reproduz quatro das sete notas do slide antigo (LGPD, Tags, Documentação 98,5 e Plataforma
+      78,7). As outras três diferem (Otimização, Atualização e uso, Confiança e estrutura), provavelmente porque o
+      slide usou outra sonda do mesmo dia, "depois de tags, certificação e frescor", que não ficou no histórico;
+    - catálogo com 15 regras: `regras/catalogo/README.md`;
+    - triagem: entrada de 30/11 (`v_triagem_pendente` de 69 linhas para 0) e as 47 triagens de 30/11 em
+      `historicos/2026-12-01/triagem_regras.csv`;
+  - **Não verificado:**
+    - a renderização: o dono vê o deck no app;
+    - o total de regras do DQX Studio. Três slides dizem "194 checagens" (fluxo de qualidade, reaplicar e skills) e o
+      resumo diz "224 regras". O repositório tem três números: 194 checagens aprovadas em 19/11, 224 regras na
+      cobertura de 23/11 (`dqx_studio/demo/ROTEIRO.md`) e 260 entradas nos 14 arquivos de
+      `dqx_studio/regras/checks/`. O número de hoje está no registro do Studio, que não foi lido.
+- **Docs atualizadas:** nenhuma
+
 ### Deck da entrega final: fechamento com 48 práticas e 129 lições
 - **O que mudou:**
   - No deck "Pós-venda: entrega final" (artefato do Claude, versão 50), o slide de fechamento passou de 43 para 48
