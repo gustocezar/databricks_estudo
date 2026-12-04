@@ -86,6 +86,8 @@ jobs:
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar
           python governanca/contratos.py validar
+      - name: Tarefa 40, liga o DQX Studio e religa o Lakebase (L130, sem rede)
+        run: python carga_diaria/ensaios/ligar_dqx_studio.py testar
       - name: Documentação consistente (contagens, P## e L##, gatilhos, CHANGELOG)
         run: python docs/validar_docs.py
       - name: Links relativos da documentação resolvem

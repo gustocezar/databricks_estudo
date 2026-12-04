@@ -191,7 +191,7 @@ Os outros documentos complementam este:
   - A fato das baixas soma o mesmo que os eventos BAIXA da silver: 384.241 baixas e R$ 47.321.709,37.
   - As fotos que já existiam ganharam as chaves das versões sem mudar nenhum outro valor (assinatura das 28 colunas
     antigas igual antes e depois).
-  - **Não verificado:** o backfill fora de ordem com as versões SCD2 da gold (C19): o ensaio está no código e não rodou no workspace, por falta de cota.
+  - **Não verificado:** o backfill fora de ordem com as versões SCD2 da gold (C19): o ensaio está no código e não rodou no workspace, por falta de cota. A coerência das versões entrou na carga com o deploy de 04/12, antes da medição do N35. Medida depois, no mesmo dia: 34.026.469 linhas, 0 incoerentes, 15,9 s no warehouse. Dentro da carga, roda a partir de 05/12.
 
 ### P06 · Carga incremental: bronze só acrescenta, Auto CDC monta a história
 - **Origem:** [Lakeflow Declarative Pipelines](https://docs.databricks.com/aws/en/ldp/) e
@@ -300,7 +300,8 @@ Os outros documentos complementam este:
   - O histórico de execuções serve de evidência para auditoria.
 - **Reaplique quando:** é preciso histórico de qualidade, aprovação de regras e linhas reprovadas visíveis para o negócio.
 - **Prova:** a janela 19–25/12 deu 44 violações da regra espelhada no bronze (incidente I03) e 0 na silver e na fato.
-  A religação do Lakebase pela tarefa `ligar_dqx_studio` passou em 8 de 8 casos sem rede (04/12/2026).
+  A tarefa `ligar_dqx_studio` passa em 11 casos sem rede, com 5 defeitos plantados pegos, em todo push
+  (`carga_diaria/ensaios/ligar_dqx_studio.py`, desde 04/12/2026).
   **Não verificado:** a tarefa religando o Lakebase num job real, que espera um dia com o endpoint desligado pela
   cota (L130). O deploy foi feito em 04/12.
 

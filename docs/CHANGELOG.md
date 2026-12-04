@@ -17,6 +17,66 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Coerência das versões medida na fato real: 0 incoerentes em 15,9 s (N35)
+- **O que mudou:** nada no código nem no workspace. Foi rodada a medição do N35, que só lê, sobre o código da
+  coerência das versões (C19). Esse código entrou na carga com o deploy de 04/12 sem ter sido medido antes (entrada
+  abaixo).
+- **Por quê:** o N35 só aceitava o deploy se a conferência e o MERGE coubessem em 5 min, e a carga de 05/12 é a
+  primeira com a coerência. O dono pediu a medição ("Medir, commit e push").
+- **Onde:** `pos_venda.gold.fact_pagamento_pendente_snapshot`, só leitura, no warehouse; `noturno/itens.json` (nota
+  no N35); `docs/09_TESTADO_E_PENDENTE.md` e `docs/04_FRAMEWORK.md` (P05).
+- **Conferência:**
+  - `python3 carga_diaria/ensaios/coerencia_versoes.py medir`, às 07:10 de 04/12, conferiu as 34.026.469 linhas da
+    fato. Nenhuma estava incoerente: 0 em `cliente_versao_sk` e 0 em `apolice_versao_sk`. A consulta levou 15,9 s;
+  - em `carga_diaria/coerencia_versoes.py`, `garantir_coerencia` só roda o MERGE e a segunda conferência quando há
+    linha incoerente. Com 0, a tarefa faz uma conferência só, dentro dos 5 min do N35;
+  - **Não verificado:**
+    - o tempo dentro da carga, que roda no compute serverless e não no warehouse. Começa em 05/12 e aparece no campo
+      `versoes` da saída da `gold_fato_snapshot`;
+    - o passo 2 do N35 (`rodar`, ensaio num schema temporário), que não foi pedido. O item continua aberto.
+- **Docs atualizadas:** quadro testado × falta testar · framework (P05) · backlog noturno (N35) · lições, trilha e
+  playbook: nenhuma
+
+### Teste sem rede da tarefa 40 no CI; o deploy de 04/12 também levou o C19 à carga
+- **O que mudou:**
+  - **Teste no repositório e no CI:** `carga_diaria/ensaios/ligar_dqx_studio.py testar` roda o notebook 40 gerado com
+    um cliente falso:
+    - confere primeiro que o notebook é igual ao `NB_STUDIO` de `gerar_carga.py`, lido pela árvore sintática. O
+      gerador não roda no CI, porque lê as colunas no Unity Catalog pela CLI;
+    - roda 11 casos: os 8 do teste local de antes, mais o app subindo, a trilha inválida e a trilha B sem o app;
+    - planta 5 defeitos no notebook, e cada um tem de reprovar algum caso: sem religar, máscara errada, sem
+      reiniciar o app, sem esperar e endpoint ignorado.
+  - O CI ganhou o passo "Tarefa 40, liga o DQX Studio e religa o Lakebase (L130, sem rede)" no job `verificacoes`.
+  - **Achado sobre o deploy de 04/12:** a saída da tarefa `gold_fato_snapshot` da carga das 05:00 de 04/12 não tem o
+    campo `versoes`, então ela rodou o notebook 30 antigo. O deploy feito para a tarefa 40 levou junto o que estava no
+    código desde 02/12 (commit `1e2733f`): a coerência das versões no notebook 30 (C19) e as tags obrigatórias no job
+    da carga, no `carga_setup` e no pipeline da silver. O N35 pedia medir e ensaiar antes e só fazer o deploy se a
+    conferência e o MERGE coubessem em 5 min. Eu não conferi isso antes do deploy nem avisei o dono. A carga de 05/12
+    é a primeira com a coerência das versões. O item N35 ganhou a nota e continua aberto.
+- **Por quê:** o dono pediu o teste no CI ("Coloque o teste sem rede da tarefa 40 no CI e faça o recomendado"). O
+  achado saiu da conferência dos 3 recursos atualizados no deploy.
+- **Onde:** `carga_diaria/ensaios/ligar_dqx_studio.py` (novo), `.github/workflows/ci.yml`, `carga_diaria/README.md`,
+  `noturno/itens.json` (nota no N35), `docs/04_FRAMEWORK.md` (P05 e P11), `docs/09_TESTADO_E_PENDENTE.md` e
+  `docs/INVENTARIO.md`.
+- **Conferência:**
+  - `python3 carga_diaria/ensaios/ligar_dqx_studio.py testar`: gerado em dia, 11 de 11 casos e as 5 mutações pegas
+    (por 4, 3, 2, 1 e 7 casos), com saída 0;
+  - **o teste reprova o que deve**, em cópias numa pasta temporária, com saída 1:
+    - fonte mudada sem gerar de novo: "o notebook 40 difere do NB_STUDIO";
+    - o reinício do app tirado da fonte e do gerado: 2 casos reprovam;
+  - as verificações do CI, aqui: varredura sem achado, compilação ok, o passo novo lido no YAML e
+    `docs/validar_docs.py` ok;
+  - `databricks bundle plan -t dev` da carga: 0 a criar, 0 a mudar, 0 a apagar. O workspace está igual ao código;
+  - a carga das 05:00 de 04/12 (run `494305738265465`): a saída da `gold_fato_snapshot` tem `dias`, `fks`, `intervalo`
+    e `linhas_no_intervalo`, sem `versoes`. Os jobs `pos_venda_carga_diaria` e `pos_venda_carga_setup` e o pipeline
+    da silver têm agora as tags `cost_center`, `team`, `project` e `environment`;
+  - **Não verificado:**
+    - o passo novo rodando no GitHub, que espera o push;
+    - a coerência das versões dentro da carga, a partir de 05/12. A medição foi feita depois, com o sim do dono
+      (entrada acima).
+- **Docs atualizadas:** framework (P05 e P11) · quadro testado × falta testar · `carga_diaria/README.md` · backlog
+  noturno (N35) · lições, trilha e playbook: nenhuma
+
 ### Tarefa `ligar_dqx_studio` religa o Lakebase do Studio (L130)
 - **O que mudou:**
   - na trilha B, a tarefa `40_ligar_dqx_studio` passou a ler o endpoint do Lakebase do Studio antes de ligar o app.
@@ -50,7 +110,9 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     `lakebase_endpoint` = `projects/dqx-studio-db/branches/dqx/endpoints/primary`;
   - **deploy de 04/12:**
     - `bundle deploy -t dev`: 32 arquivos enviados e 3 recursos atualizados (o job da carga, o `carga_setup` e o
-      pipeline da silver), nenhum criado nem apagado;
+      pipeline da silver), nenhum criado nem apagado. O deploy também levou o que estava no código desde 02/12 e
+      ainda não tinha ido ao workspace: a coerência das versões no notebook 30 (C19) e as tags obrigatórias (veja a
+      entrada acima);
     - `jobs get` mostra a agenda das 05:00 `UNPAUSED` e a tarefa `ligar_dqx_studio` com os dois parâmetros acima;
     - o notebook 40 exportado do workspace é igual ao gerado;
   - **Não verificado:**

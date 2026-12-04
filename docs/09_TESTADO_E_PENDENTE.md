@@ -58,8 +58,8 @@ Os cinco buracos que mais importam hoje:
 
 | Bloco | Testado | Falta testar | Espera |
 |---|---|---|---|
-| Dados, medalhão e carga diária | job ligado às 05:00 desde 24/11; no prazo de 25 a 29/11 (5 de 5); o mesmo dia carregado duas vezes não duplica; fato das baixas = eventos BAIXA da silver (384.241 baixas, R$ 47.321.709,37); 17/17 chaves primárias únicas | o dia 03/12, que ficou sem carga (C22); o backfill fora de ordem com as versões SCD2 (C19: o ensaio está no código e não rodou) | cota, dono |
-| Qualidade: barreira e DQX | trilha A num job real em 24/11 (3.229 em quarentena, igual à barreira) e de novo em 28/11; Studio (trilha B) às 06:30 desde 24/11, com 8 semanas de histórico; 138 de 224 regras com exemplo, e as 86 em zero explicadas; a tarefa `ligar_dqx_studio` religando o Lakebase, só sem rede (8 de 8 casos em 04/12) | a tarefa religando o Lakebase num job real (L130) | cota |
+| Dados, medalhão e carga diária | job ligado às 05:00 desde 24/11; no prazo de 25 a 29/11 (5 de 5); o mesmo dia carregado duas vezes não duplica; fato das baixas = eventos BAIXA da silver (384.241 baixas, R$ 47.321.709,37); 17/17 chaves primárias únicas; coerência das versões na fato real em 04/12: 34.026.469 linhas, 0 incoerentes, 15,9 s | o dia 03/12, que ficou sem carga (C22); o backfill fora de ordem com as versões SCD2 (C19: o ensaio não rodou); a coerência das versões dentro da carga, que começa em 05/12 | cota, dono |
+| Qualidade: barreira e DQX | trilha A num job real em 24/11 (3.229 em quarentena, igual à barreira) e de novo em 28/11; Studio (trilha B) às 06:30 desde 24/11, com 8 semanas de histórico; 138 de 224 regras com exemplo, e as 86 em zero explicadas; a tarefa `ligar_dqx_studio` religando o Lakebase, só sem rede: 11 casos e 5 defeitos plantados, no CI desde 04/12 | a tarefa religando o Lakebase num job real (L130) | cota |
 | Regras de cálculo (BDD) | 36/36 cenários no portão da carga, todo dia; paridade 100% em 29,9 milhões de linhas da gold | os cenários no CI (C06) | segredos |
 | Catálogo de regras com vigência | `conferir` 11/11; BDD do catálogo 8/8; 17 testes sem rede; ensaio fictício de vigência: DQX = SQL nas 15 checagens; primeira triagem em 30/11 | a regra `evento_repetido`, aprovada em 02/12, aplicada e conferida no workspace (N32); as 7 perguntas do questionário e quem tria as falhas (C05) | cota, dono, negócio |
 | Governança e metadados | 2.120 de 2.120 colunas principais e 682 de 682 legadas descritas; `dado_pessoal` em 387 colunas principais e 152 legadas, 0 sem tag (28/11) | nada em aberto | — |
@@ -107,7 +107,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P01 | a hora em que a cota volta (L125) |
 | P02 | o deploy, com as tags novas, dos bundles do medalhão, da conformidade e do DQX como código; o `bundle validate` no CI (C06) |
 | P03 | a validação dos bundles e os cenários BDD no CI (C06) |
-| P05 | o backfill fora de ordem com as versões SCD2 (C19) |
+| P05 | o backfill fora de ordem com as versões SCD2 (C19, N35); a coerência das versões dentro da carga, a partir de 05/12 |
 | P06 | o reprocessamento do dia 03/12 (C22) |
 | P11 | a tarefa `ligar_dqx_studio` religando o Lakebase num job real (L130) |
 | P12 | o `conferir` do painel de qualidade (C21) |

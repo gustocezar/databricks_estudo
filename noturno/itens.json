@@ -11,8 +11,11 @@
    "conferir": "medir e rodar ok; deploy feito com o tempo anotado, ou bloqueado com o motivo",
    "tentativas": 0,
    "criado": "2026-12-02",
-   "atualizado": "2026-12-02",
-   "notas": []
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: O deploy de 04/12 (tarefa 40, L130, com o sim do dono) levou o C19 e as tags à carga sem os passos 1 e 2: a carga de 05/12 é a primeira com a coerência. Falta medir e ensaiar. Acima de 5 min ou falha: o código já está no workspace; marcar aguardando_dono com o tempo, sem deploy.",
+    "2026-12-04: Medido em 04/12 às 07:10, com o sim do dono: 34.026.469 linhas conferidas (todas), 0 incoerentes, 15,9 s no warehouse; sem incoerência o MERGE não roda, então cabe nos 5 min. Falta o passo 2 (rodar, no schema temporário)."
+   ]
   },
   {
    "id": "N32",

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 04/12/2026 06:27. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 04/12/2026 07:10. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -15,6 +15,7 @@
 | `carga_diaria/ensaios` | `coerencia_versoes.py` | Ensaio da coerência das versões na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
 | `carga_diaria/ensaios` | `fato_atomica.py` | Ensaio da troca atômica do intervalo na fato histórica (achado 1 da análise independente de 26/11, L102). |
 | `carga_diaria/ensaios` | `janela_parcelas.py` | Ensaio da janela de parcelas do gerador de eventos (achado 2 da análise independente de 26/11, L103). |
+| `carga_diaria/ensaios` | `ligar_dqx_studio.py` | Teste sem rede da tarefa 40_ligar_dqx_studio: o app e o Lakebase do DQX Studio (P38, L105, L130). |
 | `carga_diaria` | `gerar_carga.py` | Gera os notebooks e o SQL do pipeline de CARGA DIARIA do dominio pos_venda. |
 | `carga_diaria` | `janela_avaliacao.py` | Janela de avaliacao do DQX Studio (dominio pos_venda). |
 | `carga_diaria` | `views_preservadas.py` | Cria ou atualiza views do Unity Catalog sem perder a governança. |

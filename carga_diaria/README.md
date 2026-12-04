@@ -91,7 +91,9 @@ databricks bundle validate -t dev --profile dbx-workshop -o json | jq -r '.resou
 
 **Num workspace novo,** troque o host do target `dev` e apague o bloco `variables` dele: a agenda nasce pausada e a
 trilha é a A. Na trilha A, a última tarefa (`ligar_dqx_studio`) só registra que não há app e termina com sucesso. Na
-trilha B, ela liga o app e falha com a instrução do que fazer se o app não existir (L105).
+trilha B, ela liga o app e falha com a instrução do que fazer se o app não existir (L105). Com a variável
+`lakebase_studio`, ela também religa o Lakebase do Studio que a cota desligou e reinicia o app (L130). O teste sem rede
+`python3 ensaios/ligar_dqx_studio.py testar` confere esses casos no notebook gerado e roda no CI.
 
 ## Regenerar os notebooks e o SQL
 
