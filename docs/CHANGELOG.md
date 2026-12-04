@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Dia 03/12 registrado sem reprocessar (C22, decisão do dono)
+- **O que mudou:** o dono decidiu não reprocessar 03/12, o dia em que a carga e a sonda não rodaram por falta de cota
+  (L125): "Registrar sem reprocessar". Antes da decisão, conferi o que o dia tinha deixado de fora: nenhum dado. O
+  bronze (7.767 eventos com extração de 03/12) e a foto de 03/12 na fato snapshot (225.918 linhas) já estavam
+  carregados, porque o histórico sintético vai até 09/01/2027. Faltam só os registros de operação daquele dia (a
+  execução da carga, a avaliação do Studio às 06:30 e a sonda às 06:45). Eles são do momento e não se refazem: na
+  sustentação, 03/12 continua como dia sem execução, e a conformidade não tem ponto de 03/12.
+- **Por quê:** decisão do dono. A conferência mostrou que o dado do dia já estava carregado, então o backfill rodaria
+  uma carga inteira (cerca de 16 min de computação) para gravar de novo o mesmo dado.
+- **Onde:** `noturno/` (C22 feito), `docs/04_FRAMEWORK.md` (P06), `docs/09_TESTADO_E_PENDENTE.md` ("Em uma página",
+  dados, seção 3) e `docs/README.md` (Situação).
+- **Conferência:** no warehouse, só leitura:
+  - eventos por dia de extração no bronze: 7.772, 7.767 e 7.790 de 02/12 a 04/12;
+  - fotos por dia na fato snapshot: 224.474, 225.918 e 227.247 linhas de 02/12 a 04/12;
+  - `docs/validar_docs.py` ok.
+- **Docs atualizadas:** framework (P06) · quadro · Situação
+
 ### Versão v1.1.0: deploys pendentes, tarefa contrato, tuning publicado e conferir dos painéis
 - **O que mudou:** o dono autorizou a v1.1 ("Sim, siga"):
   - **deploys:** os bundles da conformidade (sonda com a tarefa `contrato` e as 4 tags), do medalhão (tags e descrição

@@ -206,7 +206,7 @@ Os outros documentos complementam este:
   estava em tal dia".
 - **Prova:** dia novo pelo caminho todo, com 16 minutos de execução, 8.559 eventos e 0 divergência na silver e na gold
   (fase 19).
-  **Não verificado:** o reprocessamento do dia 03/12, que ficou sem carga (C22): espera a cota e o sim do dono.
+  **Não verificado:** nada em aberto: em 04/12, o dono decidiu não reprocessar 03/12 (C22). No dia que ficou sem carga, o bronze (7.767 eventos) e a foto do dia na fato snapshot (225.918 linhas) já estavam carregados, porque o histórico sintético vai até 09/01/2027. Faltam só os registros de operação daquele dia (a execução da carga, a avaliação do Studio e a sonda), que são do momento e não se refazem.
 
 ### P07 · Fato snapshot diária e saldo semiaditivo
 - **Origem:** Kimball,

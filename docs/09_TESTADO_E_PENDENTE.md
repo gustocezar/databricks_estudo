@@ -31,15 +31,14 @@
 Os cinco buracos que mais importam hoje:
 
 1. **Dia sem cota.** Nem a carga, nem a sonda, nem os alertas rodam, e nada registra falha (L125). Foi o que
-   aconteceu em 03/12. Quem percebe é a rotina diária do [manual de sustentação](07_SUSTENTACAO.md). O
-   reprocessamento do dia espera a cota e o sim do dono (C22). Depois de um dia assim, a tarefa
+   aconteceu em 03/12. Quem percebe é a rotina diária do [manual de sustentação](07_SUSTENTACAO.md). O dono decidiu
+   não reprocessar 03/12, porque o dado do dia já estava carregado (C22). Depois de um dia assim, a tarefa
    `ligar_dqx_studio` religa o Lakebase do Studio, mas isso ainda não rodou de verdade (L130).
 2. **CI sem os segredos do Databricks.** Em todo push rodam a varredura, a compilação, os YAML, os testes sem rede e
    os links. A validação dos bundles e os 36 cenários BDD não rodam no GitHub (C06). Os cenários rodam todo dia no
    portão da carga.
 3. **O que só o warehouse prova** espera a cota: a paridade da linhagem (P45), que precisa de uma base real.
 4. **O que espera decisão do dono:**
-   - o reprocessamento de 03/12 (C22);
    - as políticas de uso e as tags dos 8 recursos fora do repositório (P44);
    - a máscara ou os grants antes de abrir a Genie para mais gente (C01).
 5. **O que esta máquina não alcança:**
@@ -52,7 +51,7 @@ Os cinco buracos que mais importam hoje:
 
 | Bloco | Testado | Falta testar | Espera |
 |---|---|---|---|
-| Dados, medalhão e carga diária | job ligado às 05:00 desde 24/11; no prazo de 25 a 29/11 (5 de 5); o mesmo dia carregado duas vezes não duplica; fato das baixas = eventos BAIXA da silver (384.241 baixas, R$ 47.321.709,37); 17/17 chaves primárias únicas; coerência das versões na fato real em 04/12: 34.026.469 linhas, 0 incoerentes, 15,9 s; ensaio do backfill fora de ordem num schema temporário em 04/12 (o MERGE corrigiu 2 linhas e o portão reprovou o caso quebrado) | o dia 03/12, que ficou sem carga (C22); a coerência das versões dentro da carga, que começa em 05/12 | cota, dono |
+| Dados, medalhão e carga diária | job ligado às 05:00 desde 24/11; no prazo de 25 a 29/11 (5 de 5); o mesmo dia carregado duas vezes não duplica; fato das baixas = eventos BAIXA da silver (384.241 baixas, R$ 47.321.709,37); 17/17 chaves primárias únicas; coerência das versões na fato real em 04/12: 34.026.469 linhas, 0 incoerentes, 15,9 s; ensaio do backfill fora de ordem num schema temporário em 04/12 (o MERGE corrigiu 2 linhas e o portão reprovou o caso quebrado) | a coerência das versões dentro da carga, que começa em 05/12 | tempo |
 | Qualidade: barreira e DQX | trilha A num job real em 24/11 (3.229 em quarentena, igual à barreira) e de novo em 28/11; Studio (trilha B) às 06:30 desde 24/11, com 8 semanas de histórico; 138 de 224 regras com exemplo, e as 86 em zero explicadas; a tarefa `ligar_dqx_studio` religando o Lakebase, só sem rede: 11 casos e 5 defeitos plantados, no CI desde 04/12 | a tarefa religando o Lakebase num job real (L130) | cota |
 | Regras de cálculo (BDD) | 36/36 cenários no portão da carga, todo dia; paridade 100% em 29,9 milhões de linhas da gold | os cenários no CI (C06) | segredos |
 | Catálogo de regras com vigência | `conferir` 11/11; BDD do catálogo 8/8; 17 testes sem rede; ensaio fictício de vigência: DQX = SQL nas 15 checagens; primeira triagem em 30/11; a regra `evento_repetido` aplicada e conferida no workspace em 04/12 (`conferir` 13/13) | as 7 perguntas do questionário e quem tria as falhas (C05) | negócio |
@@ -102,7 +101,6 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P02 | o `bundle validate` no CI (C06) |
 | P03 | a validação dos bundles e os cenários BDD no CI (C06) |
 | P05 | a coerência das versões dentro da carga, a partir de 05/12 |
-| P06 | o reprocessamento do dia 03/12 (C22) |
 | P11 | a tarefa `ligar_dqx_studio` religando o Lakebase num job real (L130) |
 | P20 | os cenários no CI (C06) |
 | P21 | perguntas de pessoas reais à Genie (P33) |

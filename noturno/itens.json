@@ -90,22 +90,6 @@
    "notas": []
   },
   {
-   "id": "C22",
-   "titulo": "Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6)",
-   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
-   "classe": "C",
-   "prioridade": 1,
-   "estado": "aguardando_dono",
-   "como": "Quando a cota voltar (L125, runbook 5.2 de docs/07_SUSTENTACAO.md): databricks jobs list-runs da carga e da sonda; se 03/12 ficou sem execução, o dono decide o backfill (L103).",
-   "conferir": "o dia de 03/12 carregado ou a decisão de não carregar registrada no CHANGELOG",
-   "tentativas": 0,
-   "criado": "2026-12-03",
-   "atualizado": "2026-12-03",
-   "notas": [
-    "2026-12-03: conferido pela API: 03/12 sem execução da carga (05:00) nem da sonda (06:45), e nenhum job do workspace rodou depois de 02/12 07:30; as agendas seguem UNPAUSED (L125). Última carga: 02/12, SUCCESS, 17,1 min. Falta: a cota voltar e o dono decidir o backfill de 03/12 (runbook 6)."
-   ]
-  },
-  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -1239,6 +1223,23 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada na Genie depois do incidente L118"
+   ]
+  },
+  {
+   "id": "C22",
+   "titulo": "Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6)",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Quando a cota voltar (L125, runbook 5.2 de docs/07_SUSTENTACAO.md): databricks jobs list-runs da carga e da sonda; se 03/12 ficou sem execução, o dono decide o backfill (L103).",
+   "conferir": "o dia de 03/12 carregado ou a decisão de não carregar registrada no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-03: conferido pela API: 03/12 sem execução da carga (05:00) nem da sonda (06:45), e nenhum job do workspace rodou depois de 02/12 07:30; as agendas seguem UNPAUSED (L125). Última carga: 02/12, SUCCESS, 17,1 min. Falta: a cota voltar e o dono decidir o backfill de 03/12 (runbook 6).",
+    "2026-12-04: 04/12, decisão do dono: não reprocessar 03/12. O bronze (7.767 eventos) e a foto do dia (225.918 linhas) já estavam carregados; faltam só os registros de operação daquele dia (execução, Studio e sonda), que não se refazem"
    ]
   },
   {
