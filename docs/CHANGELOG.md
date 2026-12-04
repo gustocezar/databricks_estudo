@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Versão v1.0.0: notas, processo de versão e quadro das tags em dia
+- **O que mudou:**
+  - nasce [docs/VERSOES.md](VERSOES.md): o que é uma versão (tag anotada e release no GitHub), como fechar uma e a
+    seção da **v1.0.0**, o caso de referência pos_venda. A seção traz o que entra, o que estava implantado no
+    workspace, como foi conferida e as limitações conhecidas;
+  - a linha das tags obrigatórias (P44) estava velha ("0 de 16 até o deploy"). Ela mudou no quadro, na Situação e na
+    prova da P44 do framework.
+- **Por quê:** o dono pediu para fechar uma versão o mais rápido possível ("Sim, prepare a v1.0.0"). Até hoje o
+  repositório não tinha tag nem release.
+- **Onde:** `docs/VERSOES.md`, `docs/09_TESTADO_E_PENDENTE.md`, `docs/04_FRAMEWORK.md` (P44), `docs/README.md`,
+  `README.md`, `AGENTS.md` e `governanca/tags_inventario.json` (gerado).
+- **Conferência:**
+  - `tags_obrigatorias.py inventario`: 3 de 16 jobs e pipelines com as 4 tags. São os 2 jobs e o pipeline da carga,
+    implantados em 04/12;
+  - `paineis.py api`: os 4 painéis implantados sem erro e sem deriva. O do tuning nunca foi implantado (C20);
+  - commit do último deploy de cada bundle (`metadata.json` do estado no workspace), comparado com o repositório:
+    - a carga está igual;
+    - a conformidade, o medalhão e o DQX como código têm mudanças só no código;
+    - a sonda implantada roda `chaves` e `sonda`, sem a tarefa `contrato`;
+  - `docs/validar_docs.py` e os testes sem rede do CI passaram antes do commit.
+- **Docs atualizadas:** quadro (P44) · framework (P44) · Situação · mapas (README, docs/README, AGENTS)
+
 ### Cinco itens de cota do loop rodados com o sim do dono (N32 a N36)
 - **O que mudou:** a cota de 04/12 estava livre, e o dono pediu para rodar os itens B que esperavam o warehouse ("Rode
   os cinco"):

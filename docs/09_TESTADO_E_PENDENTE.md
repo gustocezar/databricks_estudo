@@ -41,7 +41,7 @@ Os cinco buracos que mais importam hoje:
    - o `conferir` dos painéis (C21);
    - a paridade da linhagem (P45).
 4. **O que espera deploy com o sim do dono:**
-   - as tags obrigatórias nos jobs (P44);
+   - as tags obrigatórias nos jobs da conformidade, do medalhão e do DQX como código (P44; os da carga já têm);
    - a tarefa `contrato` da sonda;
    - a publicação do tuning (C20).
 5. **O que esta máquina não alcança:**
@@ -67,7 +67,7 @@ Os cinco buracos que mais importam hoje:
 | Custo e uso (FinOps) | `conferir` ok em 30/11: base FOCUS = billing e o mesmo custo por funcionalidade, projeto e rateio | nada em aberto | — |
 | Conformidade e observabilidade | sonda diária às 06:45 desde 26/11; 10.525 verificações em 259 ativos (02/12) | a versão nova da sonda, com a tarefa `contrato` e as tags (deploy) | dono |
 | Sustentação | `conferir` ok em 04/12, com a matriz por tarefa e a linha da `gold_fato_snapshot` (N34); alerta das 06:20 ligado desde 24/11; SLA no prazo de 25 a 29/11 | o aviso no dia sem cota (L125); as metas definitivas, que pedem 20 execuções da agenda (9 em 04/12) | cota |
-| Tags obrigatórias (P44) | `testar` 12/12; `checar` com 8 de 8 recursos no CI | as 4 tags nos jobs do workspace (0 de 16 até o deploy); as políticas de uso, que o dono cria pela tela | dono |
+| Tags obrigatórias (P44) | `testar` 12/12; `checar` com 8 de 8 recursos no CI; no workspace, 3 de 16 jobs e pipelines com as 4 tags (os da carga, deploy de 04/12) | as tags nos outros 13 (5 esperam o deploy da conformidade, do medalhão e do DQX como código; 8 estão fora do repositório); as políticas de uso, que o dono cria pela tela | dono |
 | Tuning das tabelas largas (P47) | `testar` 37/37 sem rede; `inventario` pela API nas 3 origens; painel sem erro nem aviso no P46; `uso --executar` em 04/12: 3 tabelas, 3 recomendações (N36) | `publicar` e deploy do painel (C20) | cota, dono |
 | Linhagem da base (P45) | `testar` 22/22; `verificar` em 51 s, sem warehouse; `avaliar` com 88 de 92 checagens | a paridade dos números (`comparar --executar`) | cota |
 | Cenário por nível de acesso (P43) | 38 testes sem rede; N0 provado com um service principal de teste, depois apagado | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono |
@@ -118,7 +118,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P40 | as metas definitivas; o aviso no dia sem cota (L125) |
 | P41 | as respostas do negócio (C05) |
 | P43 | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio |
-| P44 | as tags nos jobs do workspace e as políticas de uso |
+| P44 | as tags nos 13 jobs e pipelines fora da carga (5 esperam deploy, 8 estão fora do repositório) e as políticas de uso |
 | P45 | a paridade dos números (`comparar --executar`) |
 | P46 | o `conferir`: dado e consulta no warehouse (C21) |
 | P47 | o `publicar` e o deploy do painel (C20) |

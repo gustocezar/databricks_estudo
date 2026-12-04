@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-02",
+ "gerado_em": "2026-12-04",
  "obrigatorias": [
   "project",
   "team",
@@ -64,12 +64,11 @@
    "nome": "pos_venda_carga_diaria",
    "gerido_por": "bundle pos_venda_carga_diaria",
    "perfil": "pos-venda",
-   "faltam": [
-    "environment",
-    "cost_center"
-   ],
+   "faltam": [],
    "fora_do_perfil": [],
    "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
@@ -81,12 +80,11 @@
    "nome": "pos_venda_carga_setup",
    "gerido_por": "bundle pos_venda_carga_diaria",
    "perfil": "pos-venda",
-   "faltam": [
-    "environment",
-    "cost_center"
-   ],
+   "faltam": [],
    "fora_do_perfil": [],
    "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
@@ -233,15 +231,15 @@
    "id": "09e6d4cb-2b36-4a69-bd2e-065ab15e9012",
    "nome": "pos_venda_carga_silver_lakeflow",
    "gerido_por": "bundle pos_venda_carga_diaria",
-   "perfil": null,
-   "faltam": [
-    "project",
-    "team",
-    "environment",
-    "cost_center"
-   ],
+   "perfil": "pos-venda",
+   "faltam": [],
    "fora_do_perfil": [],
-   "tags": {},
+   "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
    "politica_efetiva": null
   },
   {

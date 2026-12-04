@@ -1,0 +1,97 @@
+# Versões · pos_venda
+
+Uma versão é uma tag anotada `vX.Y.Z` num commit do `main` e uma release no GitHub com as notas desta página. O
+[CHANGELOG](CHANGELOG.md) continua registrando cada mudança. Esta página registra só o que cada versão promete, o que
+estava implantado no workspace e o que ficou sem verificar.
+
+- **Maior** (`X`): muda o que quem reaplica usa, como o contrato da gold, o layout dos bundles ou o spec.
+- **Menor** (`Y`): prática nova, bloco novo ou deploy que fecha uma pendência.
+- **Correção** (`Z`): conserto sem mudar o que já foi prometido.
+
+O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e não muda com ele.
+
+## Como fechar uma versão
+
+1. Pôr em dia o [quadro testado × falta testar](09_TESTADO_E_PENDENTE.md) e a tabela "Situação" de
+   [docs/README.md](README.md).
+2. Rodar o que o CI roda, sem rede: `python3 docs/validar_docs.py`, os `testar` da etapa de verificações do
+   `.github/workflows/ci.yml` e `python3 governanca/apelidos.py verificar`.
+3. Conferir o que está implantado, só pela API:
+   - `python3 governanca/paineis.py api` (deriva dos painéis);
+   - `python3 governanca/tags_obrigatorias.py inventario` (tags dos jobs e pipelines);
+   - o commit do último deploy de cada bundle, no `metadata.json` do estado do bundle no workspace.
+4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
+5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
+
+## v1.0.0 · 04/12/2026 · caso de referência pos_venda
+
+Primeira versão marcada. Fecha o caso de referência: o domínio pós-venda de seguro de vida, construído de ponta a
+ponta no Databricks Free Edition com dados sintéticos. Traz as 48 práticas do framework, as 130 lições e a trilha das
+fases 0 a 30.
+
+**Veredito:** madura como caso de referência, mas ainda não provada como framework reaplicável. O spec nunca rodou
+numa base real (C08). Essa prova fica para uma versão seguinte.
+
+### O que entra
+
+| Bloco | Onde |
+|---|---|
+| Dados, medalhão e carga diária: agendada às 05:00 desde 24/11, com histórico, fatos snapshot e de baixas e SCD2 | [carga_diaria/](../carga_diaria/README.md), [medalhao/](../medalhao/README.md) |
+| Qualidade: portão com os cenários BDD, DQX Studio (trilha B), DQX como código (trilha A) e catálogo de regras com vigência (P41) | [regras/](../regras/README.md), [dqx_studio/](../dqx_studio/README.md), [dqx_codigo/](../dqx_codigo/README.md) |
+| Governança: metadados e Wikis, modelo de dados, contrato ODCS da gold e tags obrigatórias (P44) | [governanca/](../governanca/README.md), [modelo_dados/](modelo_dados/README.md), [contratos/](../contratos/README.md) |
+| Semântica: ontologia, metric views, Genie, painéis AI/BI e opção Power BI | [paineis_financeiros/](../paineis_financeiros/README.md) |
+| Operação: sustentação (meta 06:15, runbooks, conferência da manhã), conformidade, FinOps (FOCUS), tuning e loop noturno | [07 · Sustentação](07_SUSTENTACAO.md), [conformidade/](../conformidade/README.md), [finops/](../finops/README.md), [tuning/](../tuning/README.md), [noturno/](../noturno/README.md) |
+| Reaplicação: spec 2.6, guia para outra base, detector de cenário (P43) e linhagem da base (P45) | [SPEC](../specs/aplicar-base-bruta/SPEC.md), [06 · Guia](06_GUIA_BASE_BRUTA.md) |
+| Entrega por público: manual do cliente e apresentações (P48) | [08 · Manual do cliente](08_MANUAL_DO_CLIENTE.md) |
+
+### O que estava implantado no workspace
+
+Conferido em 04/12 pela API. A versão fala do repositório. Esta tabela mostra o que já está implantado e o que só
+existe no código.
+
+| Bundle | Igual ao repositório? |
+|---|---|
+| `carga_diaria` | **sim**, deploy de 04/12: tarefa 40 religando o Lakebase (L130), coerência das versões (C19) e as 4 tags |
+| `paineis_financeiros`, `dqx_studio/painel`, `sustentacao` | **sim**: os 4 painéis sem deriva (`paineis.py api`). No `databricks.yml` da sustentação, o alerta ligado passou para o target `dev`, com o mesmo valor resolvido |
+| `conformidade` | **não**: a sonda roda as tarefas `chaves` e `sonda`. A tarefa `contrato` e as tags `environment` e `cost_center` esperam deploy |
+| `medalhao` (primeira versão, pausado) | **não**: as tags e a descrição da dimensão de forma de pagamento esperam deploy |
+| `dqx_codigo` (trilha A, modelo) | **não**: os checks gerados pelo catálogo de regras (P41) e as tags esperam deploy |
+| `tuning` | **nunca implantado**: o painel e os recursos esperam publicação (C20) |
+
+Agendas ligadas: carga às 05:00, alerta da sustentação às 06:20, DQX Studio às 06:30 e sonda da conformidade às 06:45.
+
+As visões, metric views, espaços Genie e outros objetos do catálogo são aplicados por script e foram conferidos nas
+datas do CHANGELOG. Esta versão não os conferiu de novo.
+
+### Como foi conferida
+
+- Conferência da manhã de 04/12 (`carga_diaria/conferir_dia.py ler`): carga com sucesso às 05:00, em 16 minutos, e
+  as 12 tabelas avaliadas pelo DQX Studio depois das 06:30.
+- Itens de cota de 04/12 (N32 a N36): contrato lido pelo warehouse igual à leitura pela API, uso do tuning medido,
+  coerência das versões medida e ensaiada.
+- `governanca/paineis.py api`: 4 painéis sem erro e sem deriva.
+- `governanca/tags_obrigatorias.py inventario`: 3 de 16 jobs e pipelines com as 4 tags.
+- `docs/validar_docs.py` e os testes sem rede do CI rodaram na máquina local antes do commit.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+Nenhuma delas bloqueia a versão. O detalhe de cada uma está no [quadro](09_TESTADO_E_PENDENTE.md): 23 das 48 práticas
+ainda têm algo não verificado.
+
+| Espera | O quê |
+|---|---|
+| Só o tempo | Primeira coerência das versões dentro da carga e primeiro campo `lakebase` da tarefa 40 (05/12); metas definitivas da sustentação (20 execuções agendadas) |
+| Um dia sem cota | O religar real do Lakebase pela tarefa 40 (L130) e o aviso do dia sem cota (L125) |
+| Cota e o sim do dono | `conferir` dos painéis (C21), reprocessamento de 03/12 (C22), publicação do tuning (C20) |
+| Deploy com o sim do dono | Tarefa `contrato` da sonda; tags dos bundles da conformidade, do medalhão e do DQX como código; políticas de uso (P44) |
+| Decisão do dono | C01, C14, C15, C17, C24, a P43 com identidade sem privilégio, o loop noturno na nuvem (C23) e os itens de conformidade fora do pos_venda |
+| Fora desta máquina | Segredos do Databricks no CI (C06), respostas do negócio (C05), usuários reais da Genie (P33), leitura das apresentações (P48), Power BI Desktop (C07) |
+| Uma base real | O spec de ponta a ponta (C08) e a paridade da linhagem (P45) |
+
+### Depois desta versão
+
+- Se a conferência da manhã de 05/12 achar falha, o conserto sai como `v1.0.1`.
+- Os deploys pendentes (conformidade, medalhão, DQX como código e tuning) e as conferências que pedem cota cabem numa
+  versão menor.
+- O spec rodado numa base real (C08) é o que permite chamar o projeto de framework reaplicado.

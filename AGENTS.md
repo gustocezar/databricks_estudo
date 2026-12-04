@@ -1,7 +1,7 @@
 # AGENTS.md · como uma LLM ou um agente deve ler e mudar este repositório
 
 > Para qualquer LLM ou agente de código (Claude Code, Codex, Cursor e outros). Pessoas: comecem pelo
-> [README](README.md). Última atualização: **03/12/2026**.
+> [README](README.md). Última atualização: **04/12/2026**.
 
 **O que é:** o domínio pós-venda de seguro de vida (parcelas pendentes de pagamento), construído de ponta a ponta no
 **Databricks Free Edition** com dados sintéticos. Tudo é código: scripts Python geram SQL, notebooks, painéis,
@@ -31,6 +31,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Que caminho cabe no meu acesso (só código, plataforma ou apps), o que falta e a quem pedir; simular tudo em código para subir depois | `python3 governanca/cenario.py detectar` (só leitura; `--nivel-max N0` simula o só código), com a saída em `specs/<nome>/CENARIO.md`; o deste workspace está em [governanca/cenario/](governanca/cenario/CENARIO.md), e a prova com um service principal sem privilégio, em `governanca/cenario/prova_n0/`; os caminhos N0 de cada bloco usam `--nivel N0` (conformidade, sustentação, semântica) ou `--linhagem api` (modelo de dados); P43 |
 | DQX sem o app (sem privilégio no catálogo) ou com o app | trilha A: [dqx_codigo/](dqx_codigo/README.md); trilha B: [dqx_studio/](dqx_studio/README.md); escolha pela etapa 0 do guia 06 (P38) |
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
+| Qual é a versão, o que ela promete, o que estava implantado e como fechar uma nova? | [docs/VERSOES.md](docs/VERSOES.md) |
 | Qual é o estado atual e os números? | Tabela "Situação" de [docs/README.md](docs/README.md), [CHANGELOG](docs/CHANGELOG.md) e [inventário](docs/INVENTARIO.md) |
 | O que o cliente (área dona do dado) recebe, como usa e lê os números, os ritos com o time de dados; que apresentação usar com cada público (cliente, diretoria do cliente, diretoria de dados, time técnico) | [docs/08_MANUAL_DO_CLIENTE.md](docs/08_MANUAL_DO_CLIENTE.md) (manual de uso e playbook; a seção 13 lista as apresentações por título) e a P48 |
 | O que já foi testado e o que falta testar; o que espera a cota, o sim do dono, o negócio ou os segredos do CI | [docs/09_TESTADO_E_PENDENTE.md](docs/09_TESTADO_E_PENDENTE.md) (por bloco, por etapa do spec e por prática) e o campo **Não verificado** de cada prova do framework |

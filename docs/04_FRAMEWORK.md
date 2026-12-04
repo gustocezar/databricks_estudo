@@ -1104,7 +1104,8 @@ Os outros documentos complementam este:
   - `checar`: os 8 jobs e pipelines dos 4 bundles com as 4 tags; `bundle validate` resolve `environment = dev`;
   - `inventario` (API, antes do deploy): 0 de 16 jobs e pipelines do workspace com as 4 tags. O que falta é o deploy
     dos bundles, a API para os recursos fora do repositório e as políticas, que o dono cria pela tela.
-  - **Não verificado:** as 4 tags nos jobs e pipelines do workspace, que só chegam com o deploy dos bundles (sim do dono), e as políticas de uso, que o dono cria pela tela.
+  - `inventario` (04/12, depois do deploy da carga): **3 de 16** com as 4 tags, os 2 jobs e o pipeline da carga diária.
+  - **Não verificado:** as 4 tags nos outros 13 jobs e pipelines: 5 chegam com o deploy dos bundles da conformidade, do medalhão e do DQX como código (sim do dono); 8 estão fora do repositório (o observabilidade-framework, que só se lê, o task runner do DQX Studio e um pipeline criado pela tela). As políticas de uso, que o dono cria pela tela, também não foram verificadas.
 
 ## Linhagem da base e o que já existe
 
