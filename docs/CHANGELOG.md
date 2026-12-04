@@ -17,6 +17,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Plano da v1.2 registrado nas notas de versão
+- **O que mudou:** [docs/VERSOES.md](VERSOES.md) ganhou a parte "Próxima versão: v1.2 · Genie pronta para pessoas e
+  CI completo (planejada)". Ela traz os 9 itens, quem faz cada um e a prática que cada um fecha, o que fica fora e os
+  critérios para fechar. Está marcada como planejada: nada foi feito ainda.
+- **Por quê:** o dono pediu ("Sim, registre"). As notas da v1.0.0 e da v1.1.0 não previam a v1.2, e o escopo só
+  existia na conversa.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md` e `AGENTS.md` (descrição da página).
+- **Conferência:** `docs/validar_docs.py` ok. O plano usa os números do quadro de 04/12: 18 práticas com pendência
+  depois da v1.1 e do C22.
+- **Docs atualizadas:** versões · mapas
+
 ### Revisão independente da entrega v1.1.0 e da conferência diária
 
 - **O que mudou:** a [rodada de 04/12](../analise_independente/rodada_2026-12-04/README.md) registra as melhorias da Gold, do contrato, dos painéis e do tuning até o commit `c7fb4ec`. Retoma os seis casos de 03/12 e acrescenta ensaios da conferência diária e da republicação do tuning.

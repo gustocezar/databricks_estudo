@@ -23,6 +23,43 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## Próxima versão: v1.2 · Genie pronta para pessoas e CI completo (planejada)
+
+> **Planejada em 04/12/2026, nada feito ainda.** A seção da v1.2.0 só é escrita no fechamento, com a conferência
+> real. Este plano pode mudar com o dono.
+
+**Objetivo:** fechar a pendência de 7 a 9 práticas, de 18 que ainda têm algo não verificado, e deixar a Genie pronta
+para o primeiro uso por pessoas reais.
+
+| # | Item | Quem faz | Fecha |
+|---|---|---|---|
+| 1 | Genie: itens 4, 7 e 8 do [scanner](../governanca/genie/scanner/TRIAGEM.md). Instruções abaixo de 2.000 caracteres, orientação de uso nos exemplos de SQL (chegando a 10) e um trecho de filtro "foto mais recente", em `governanca/genie.py`; depois `validar` e `criar` | agente, com o sim do dono | P26 |
+| 2 | Gabarito da Genie de novo (`genie.py avaliar`, 30 perguntas), obrigatório depois do item 1 | agente, com cota | mantém a P21 em 30/30 |
+| 3 | Atualizar o app `genie-ontology-readiness` (C17): triagem dos PRs antes (L41) e nota de prontidão antes e depois. O app continua sem acesso a `main` e `workspace` | agente, com o sim do dono | P25 |
+| 4 | Segredos `DATABRICKS_HOST` e `DATABRICKS_TOKEN` no GitHub (C06) | dono | P02, P03, P20 |
+| 5 | Políticas de uso `pos-venda` e `observabilidade`, criadas pela tela, e a decisão sobre os 8 recursos fora do repositório | dono | P44 |
+| 6 | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente (C01) | dono decide, agente aplica | condição para o uso real |
+| 7 | Coerência das versões dentro da carga (C19), a partir da carga de 05/12 | tempo | P05 |
+| 8 | Semântica N0 e Genie aplicadas por uma identidade sem privilégio (opcional) | agente, com o sim do dono | P43 |
+| 9 | Metas definitivas da sustentação, com 20 execuções agendadas (opcional; perto de 15/12) | tempo | P40 |
+
+**Fica fora da v1.2:**
+- o uso real da Genie (P21, P33), que é o passo logo depois dela;
+- as respostas do negócio (C05, P41);
+- a leitura das apresentações (P48);
+- o Power BI Desktop (C07, P23);
+- o piloto numa base real (C08, P39, P45), que marca a versão do framework reaplicado;
+- o dia sem cota (P01, P11, P28).
+
+**Critérios para fechar:**
+- Genie com 30/30 no gabarito depois dos ajustes; se cair, a mudança volta e não há release;
+- o job `bundles` do CI rodando de fato, não pulado, com os bundles validados e os 36 cenários BDD;
+- a nota de prontidão igual ou maior depois do C17;
+- a conferência da manhã de 05/12 (`carga_diaria/conferir_dia.py`) toda ok, com 0 versões incoerentes;
+- como nas versões anteriores, a tag só depois do CI verde no commit dela.
+
+Sem os itens 8 e 9, cabe em 05/12. Com o item 9, fica para perto de 15/12.
+
 ## v1.1.0 · 04/12/2026 · deploys pendentes e conferências com cota
 
 Versão menor sobre a v1.0.0, prevista nas notas dela. Implanta o que estava só no código e roda as conferências que

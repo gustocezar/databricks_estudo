@@ -26,7 +26,7 @@ views, Genie para o financeiro e painéis AI/BI.
 | [Marca](marca/README.md) | quem cria painel, relatório, apresentação ou usa a logo | onde fica a marca da empresa (paleta, regras, logo) e as paletas do projeto até ela chegar; procure aqui antes de qualquer coisa visual |
 | [AGENTS.md](../AGENTS.md) | LLMs e agentes de código | ordem de leitura, onde está cada resposta, decisões já tomadas, fonte × gerado e o que registrar a cada mudança |
 | [CHANGELOG](CHANGELOG.md) | todos | o que mudou, quando e como foi conferido |
-| [Versões](VERSOES.md) | todos, antes de usar ou reaplicar uma versão | o que cada versão promete, o que estava implantado e o que ficou sem verificar; como fechar uma versão |
+| [Versões](VERSOES.md) | todos, antes de usar ou reaplicar uma versão | o que cada versão promete, o que estava implantado e o que ficou sem verificar; a próxima versão planejada; como fechar uma versão |
 | [Inventário](INVENTARIO.md) | todos | retrato atual: scripts, bundles, objetos do catálogo, painéis, Genie, jobs, apps e cobertura de metadados (gerado) |
 
 Documentos de cada bloco continuam nas pastas: [medalhao](../medalhao/README.md), [carga_diaria](../carga_diaria/README.md),
