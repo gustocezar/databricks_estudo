@@ -102,14 +102,16 @@ WHERE catalog_name = '{CAT}' AND schema_name = '{SCHEMA}' ORDER BY t, c, n""")
     return meta
 
 
-# a API do Unity Catalog dá o nome interno do tipo; o information_schema, o nome SQL. O contrato guarda o do SQL.
-TIPO_API_PARA_SQL = {"LONG": "BIGINT", "SHORT": "SMALLINT", "BYTE": "TINYINT"}
+# A API do Unity Catalog (type_name) e o information_schema (data_type) dão o mesmo nome de tipo: LONG, não BIGINT. A
+# leitura pelo warehouse de 04/12 (N33) mostrou isso, então nada é traduzido. O nome SQL fica em tipo_completo (bigint),
+# que é o que o contrato promete (physicalType) e o que a conferência diária compara.
+TIPO_API_PARA_SQL = {}
 
 
 def ler_metadados_api(get):
     """Os mesmos metadados de ler_metadados, pela API REST do Unity Catalog, sem warehouse (P43, N0). `get(caminho)`
-    devolve o JSON; o resultado tem a mesma forma (tipo no nome SQL, colunas na ordem, FKs por coluna). Nenhum usuário
-    é guardado: a API traz quem mudou cada tag, e isso fica de fora."""
+    devolve o JSON; o resultado é igual ao de ler_metadados (tipo como no information_schema, colunas na ordem, FKs por
+    coluna). Nenhum usuário é guardado: a API traz quem mudou cada tag, e isso fica de fora."""
     def tags(tipo, nome):
         out, token = {}, ""
         while True:
@@ -920,9 +922,9 @@ def cmd_testar():
     }
     m_api = ler_metadados_api(lambda c: respostas.get(c, {}))
     fx = m_api["tabelas"].get("fact_x", {})
-    caso("leitura pela API: só a estrela (dq_ fica de fora), colunas na ordem, tipo no nome SQL",
+    caso("leitura pela API: só a estrela (dq_ fica de fora), colunas na ordem, tipo igual ao do information_schema",
          sorted(m_api["tabelas"]) == ["dim_y", "fact_x"] and [c["nome"] for c in fx["colunas"]] == ["id", "y_sk"]
-         and fx["colunas"][0]["tipo"] == "BIGINT" and fx["colunas"][0]["tipo_completo"] == "bigint"
+         and fx["colunas"][0]["tipo"] == "LONG" and fx["colunas"][0]["tipo_completo"] == "bigint"
          and m_api["tabelas"]["dim_y"]["colunas"][0]["tipo"] == "DECIMAL")
     caso("leitura pela API: PK, FK por coluna, nulo, comentário e tags com paginação, sem quem mudou",
          fx["pk"] == ["id"] and fx["fks"] == [{"coluna": "y_sk", "schema": SCHEMA, "tabela": "dim_y", "coluna_ref": "y_sk"}]

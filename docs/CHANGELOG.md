@@ -17,6 +17,54 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Cinco itens de cota do loop rodados com o sim do dono (N32 a N36)
+- **O que mudou:** a cota de 04/12 estava livre, e o dono pediu para rodar os itens B que esperavam o warehouse ("Rode
+  os cinco"):
+  - **N33, contrato da gold pelo warehouse:**
+    - `contratos.py ler` (12 s) diferiu da leitura pela API de 02/12 só no tipo de 40 colunas. O `information_schema`
+      dá `LONG`, e a leitura pela API traduzia para `BIGINT`;
+    - a tradução saiu de `ler_metadados_api`, porque a API e o `information_schema` usam o mesmo nome. Agora as duas
+      leituras dão o mesmo arquivo;
+    - o contrato ODCS e o notebook da conferência diária não mudaram, porque comparam `tipo_completo` (`bigint`).
+  - **N36, uso do tuning:**
+    - `tuning.py uso --ensaio --executar` levou 9 s sobre 30 dias de `system.query.history`, só com agregados, e
+      achou consulta nas 3 tabelas;
+    - o `recomendar` deu 3 recomendações, 2 altas e 1 média, todas T2: conferir se a otimização preditiva já escolheu
+      as colunas;
+    - a posição em `pos_venda.information_schema.columns` começa em 0 (L127).
+  - **N35, ensaio do backfill fora de ordem (C19):**
+    - `coerencia_versoes.py rodar` levou 42 s num schema temporário. O MERGE corrigiu as 2 linhas incoerentes em 8,8 s,
+      e o portão reprovou o caso quebrado;
+    - o schema foi apagado, e não sobrou nenhum `zz_` em `pos_venda`.
+  - **N32, catálogo com a `evento_repetido`:**
+    - `gerar_catalogo.py aplicar` levou 20 s, e o `conferir` deu 13 de 13;
+    - a regra está no Unity Catalog como versão 1 aprovada, de unicidade, tipo aviso;
+    - as 4 visões recriadas e a tabela mantiveram o comentário e as tags (L31). O C13 foi fechado junto.
+  - **N34, matriz da sustentação:**
+    - `gerar_sustentacao.py aplicar` recriou só a `matriz_tarefas`;
+    - o `conferir` passou em 811 s: 307 execuções de job, 443 de tarefa e 23 updates iguais às tabelas de sistema, e
+      8 de 8 tarefas da carga com sintoma e ação;
+    - a linha da `gold_fato_snapshot` traz a conferência das versões.
+- **Por quê:** os cinco itens só esperavam a cota (classe B do loop). O loop noturno não grava relatório desde 01/12.
+- **Onde:**
+  - workspace: `pos_venda.regras` (tabela, função e 4 visões), `pos_venda.sustentacao.matriz_tarefas` e um schema
+    temporário, já apagado;
+  - repositório: `governanca/contratos.py`, `contratos/metadados_gold.json`, `tuning/pos_venda/*` (com o `uso.json`
+    novo), `tuning/README.md`, `sustentacao/conferencia.json`, `noturno/itens.json` e `BACKLOG.md` (N32 a N36 e C13
+    feitos), `docs/04_FRAMEWORK.md` (P05, P40, P41 e P47) e `docs/09_TESTADO_E_PENDENTE.md`.
+- **Conferência:**
+  - `contratos.py ler` e depois `ler --api`: os dois arquivos são iguais byte a byte (`cmp`);
+  - `contratos.py testar`, `gerar` e `validar`: 0 falhas, contrato válido no esquema oficial e sem diferença no YAML;
+  - `tuning.py testar` deu 37/37, e `gerar_catalogo.py testar` passou;
+  - `uso.json` sem e-mail nem usuário, só com agregados (R11);
+  - os números de cada item estão acima. O `docs/validar_docs.py` passou.
+  - **Não verificado:**
+    - a coerência das versões dentro da carga, a partir de 05/12;
+    - as Wikis das 4 visões recriadas do catálogo. Conferi o comentário e as tags, não a Wiki;
+    - o custo em DBU desta rodada, que aparece no billing com atraso.
+- **Docs atualizadas:** framework (P05, P40, P41 e P47) · quadro testado × falta testar · `tuning/README.md` ·
+  backlog noturno · lições, trilha e playbook: nenhuma
+
 ### Conferência da manhã num comando: `carga_diaria/conferir_dia.py`
 - **O que mudou:**
   - comando novo, só de leitura: `python3 carga_diaria/conferir_dia.py ler [AAAA-MM-DD]`. Ele lê:

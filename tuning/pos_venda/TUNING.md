@@ -9,8 +9,8 @@ O Delta só guarda estatística (mínimo, máximo e nulos por arquivo) das prime
 - Alvos: `pos_venda.fonte`, `pos_venda.landing`, `pos_venda.bronze`
 - Tabelas lidas: **3**; com coluna fora da janela: **3**; colunas fora: **166**
 - Chaves de clustering sem estatística: **0**
-- Uso medido: **não** (rode `uso --executar` com o sim do dono)
-- Recomendações: a_medir **3**
+- Uso medido: **sim, 30 dias até 2026-12-04**
+- Recomendações: alta **2**, media **1**
 
 ## Tabelas com coluna fora da janela
 
@@ -20,15 +20,43 @@ O Delta só guarda estatística (mínimo, máximo e nulos por arquivo) das prime
 | `pos_venda.landing.pagamentos_pendentes_one_table` | MANAGED | fixa + otimização preditiva | 91 | 32 | 59 | — | AUTO |
 | `pos_venda.fonte.apolices` | MANAGED | fixa + otimização preditiva | 74 | 32 | 42 | — | AUTO |
 
+## Uso medido
+
+| Tabela | Consultas que filtram fora da janela | Poda nelas | p95 nelas (s) | Demais consultas | Poda nas demais |
+|---|---:|---:|---:|---:|---:|
+| `pos_venda.bronze.pagamentos_pendentes_eventos` | 9 | 2.8 | 24.71 | 66 | 6.5 |
+| `pos_venda.fonte.apolices` | 23 | 0.0 | 15.47 | 10 | 37.0 |
+| `pos_venda.landing.pagamentos_pendentes_one_table` | 1 | 0.0 | 7.44 | 15 | 12.5 |
+
+Colunas fora da janela mais usadas (pontuação: filtro e junção 4, agrupamento 2, menção 1):
+
+| Tabela | Coluna | Posição | Filtro | Junção | Agrupamento | Menções | Pontuação |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `pos_venda.fonte.apolices` | `p_inadimplencia` | 74ª | 23 | 0 | 0 | 25 | 117 |
+| `pos_venda.fonte.apolices` | `cliente_id` | 46ª | 23 | 0 | 0 | 24 | 116 |
+| `pos_venda.fonte.apolices` | `dia_vencimento` | 71ª | 23 | 0 | 0 | 24 | 116 |
+| `pos_venda.fonte.apolices` | `data_primeira_parcela` | 72ª | 23 | 0 | 0 | 24 | 116 |
+| `pos_venda.fonte.apolices` | `ponto_venda_tipo` | 33ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `ponto_venda_cidade` | 34ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `ponto_venda_uf` | 35ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `ponto_venda_regional` | 36ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `corretor_id` | 37ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `corretor_nome` | 38ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `corretor_tipo_pessoa` | 39ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `corretor_documento` | 40ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `corretor_registro_susep` | 41ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `corretor_regional` | 42ª | 23 | 0 | 0 | 23 | 115 |
+| `pos_venda.fonte.apolices` | `corretor_comissao_pct` | 43ª | 23 | 0 | 0 | 23 | 115 |
+
 ## Recomendações
 
 Para o dono de cada tabela decidir: a origem é só leitura para este projeto (R1). O SQL com os nomes fica em `recomendacoes.sql`, na pasta de trabalho (`specs/.local/tuning/<apelido>/` numa base real).
 
 | Prioridade | Tabela | Regra | Ação | Colunas |
 |---|---|---|---|---|
-| a_medir | `pos_venda.bronze.pagamentos_pendentes_eventos` | T0 medir antes de mexer | medir o uso (comando uso) antes de mexer | `data_ultimo_endosso`, `corretor_id`, `corretor_data_credenciamento`, `cliente_id`, `cliente_data_nascimento`, `cliente_rg_data_emissao` … |
-| a_medir | `pos_venda.fonte.apolices` | T0 medir antes de mexer | medir o uso (comando uso) antes de mexer | `corretor_id`, `corretor_data_credenciamento`, `cliente_id`, `cliente_data_nascimento`, `cliente_rg_data_emissao`, `cliente_data_cadastro` … |
-| a_medir | `pos_venda.landing.pagamentos_pendentes_one_table` | T0 medir antes de mexer | medir o uso (comando uso) antes de mexer | `data_ultimo_endosso`, `corretor_id`, `corretor_data_credenciamento`, `cliente_id`, `cliente_data_nascimento`, `cliente_rg_data_emissao` … |
+| alta | `pos_venda.bronze.pagamentos_pendentes_eventos` | T2 conferir a otimização preditiva | conferir se a otimização preditiva já escolheu as colunas; se não, fixar a lista | `_ingestao_ts`, `tipo_evento`, `cliente_cpf` |
+| alta | `pos_venda.fonte.apolices` | T2 conferir a otimização preditiva | conferir se a otimização preditiva já escolheu as colunas; se não, fixar a lista | `p_inadimplencia`, `cliente_id`, `dia_vencimento`, `data_primeira_parcela`, `ponto_venda_tipo`, `ponto_venda_cidade` … |
+| media | `pos_venda.landing.pagamentos_pendentes_one_table` | T2 conferir a otimização preditiva | conferir se a otimização preditiva já escolheu as colunas; se não, fixar a lista | `qtd_endossos` |
 
 ## Limites
 

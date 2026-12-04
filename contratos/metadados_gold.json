@@ -9,7 +9,7 @@
      "nome": "apolice_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -17,7 +17,7 @@
      "nome": "cobertura_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -63,7 +63,7 @@
      "nome": "apolice_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -259,7 +259,7 @@
      "nome": "apolice_versao_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -267,7 +267,7 @@
      "nome": "apolice_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -495,7 +495,7 @@
      "nome": "cliente_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -821,7 +821,7 @@
      "nome": "cliente_versao_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -829,7 +829,7 @@
      "nome": "cliente_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -976,7 +976,7 @@
      "nome": "cobertura_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1028,7 +1028,7 @@
      "nome": "corretor_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1268,7 +1268,7 @@
      "nome": "faixa_atraso_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1336,7 +1336,7 @@
      "nome": "forma_pagamento_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1380,7 +1380,7 @@
      "nome": "motivo_pendencia_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1424,7 +1424,7 @@
      "nome": "periodicidade_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1476,7 +1476,7 @@
      "nome": "ponto_venda_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1560,7 +1560,7 @@
      "nome": "produto_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1636,7 +1636,7 @@
      "nome": "status_cobranca_sk",
      "nulo": false,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1736,7 +1736,7 @@
      "nome": "cliente_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1744,7 +1744,7 @@
      "nome": "cliente_versao_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1752,7 +1752,7 @@
      "nome": "apolice_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1760,7 +1760,7 @@
      "nome": "apolice_versao_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1768,7 +1768,7 @@
      "nome": "produto_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1776,7 +1776,7 @@
      "nome": "corretor_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1784,7 +1784,7 @@
      "nome": "ponto_venda_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1792,7 +1792,7 @@
      "nome": "periodicidade_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1800,7 +1800,7 @@
      "nome": "forma_pagamento_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1808,7 +1808,7 @@
      "nome": "motivo_pendencia_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -1816,7 +1816,7 @@
      "nome": "faixa_atraso_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2011,7 +2011,7 @@
      "nome": "cliente_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2019,7 +2019,7 @@
      "nome": "apolice_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2027,7 +2027,7 @@
      "nome": "produto_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2035,7 +2035,7 @@
      "nome": "corretor_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2043,7 +2043,7 @@
      "nome": "ponto_venda_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2051,7 +2051,7 @@
      "nome": "periodicidade_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2059,7 +2059,7 @@
      "nome": "forma_pagamento_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2067,7 +2067,7 @@
      "nome": "status_cobranca_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2075,7 +2075,7 @@
      "nome": "motivo_pendencia_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2083,7 +2083,7 @@
      "nome": "faixa_atraso_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2203,7 +2203,7 @@
      "nome": "apolice_versao_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     },
     {
@@ -2211,7 +2211,7 @@
      "nome": "cliente_versao_sk",
      "nulo": true,
      "tags": {},
-     "tipo": "BIGINT",
+     "tipo": "LONG",
      "tipo_completo": "bigint"
     }
    ],

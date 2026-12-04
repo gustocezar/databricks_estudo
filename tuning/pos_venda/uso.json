@@ -1,0 +1,1188 @@
+{
+ "gerado_em": "2026-12-04",
+ "dias": 30,
+ "tabelas": {
+  "pos_venda.bronze.pagamentos_pendentes_eventos": {
+   "colunas": {
+    "_ingestao_ts": {
+     "consultas": 13,
+     "filtro": 0,
+     "juncao": 7,
+     "agrupamento": 9
+    },
+    "_lote_id": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "_origem": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_cpf": {
+     "consultas": 1,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_email": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_idade": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_uf": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_baixa": {
+     "consultas": 3,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_extracao": {
+     "consultas": 58,
+     "filtro": 15,
+     "juncao": 7,
+     "agrupamento": 3
+    },
+    "data_vencimento": {
+     "consultas": 3,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "dias_atraso": {
+     "consultas": 4,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "forma_pagamento": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "pendencia_id": {
+     "consultas": 9,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "periodicidade_pagamento": {
+     "consultas": 5,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "status_cobranca": {
+     "consultas": 3,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "tipo_evento": {
+     "consultas": 11,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 3
+    },
+    "valor_juros": {
+     "consultas": 2,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_multa": {
+     "consultas": 2,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_pago": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_parcela": {
+     "consultas": 4,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_total_pendente": {
+     "consultas": 3,
+     "filtro": 2,
+     "juncao": 0,
+     "agrupamento": 0
+    }
+   },
+   "consultas": {
+    "demais": {
+     "consultas": 66,
+     "arquivos_lidos": 1671,
+     "arquivos_podados": 116,
+     "bytes_lidos": 513680040,
+     "p50_ms": 1331.0,
+     "p95_ms": 17264.0
+    },
+    "filtra_fora": {
+     "consultas": 9,
+     "arquivos_lidos": 687,
+     "arquivos_podados": 20,
+     "bytes_lidos": 16628700,
+     "p50_ms": 7298.0,
+     "p95_ms": 24711.8
+    }
+   }
+  },
+  "pos_venda.fonte.apolices": {
+   "colunas": {
+    "canal_venda": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "capital_segurado_principal": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "capital_segurado_total": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "categoria_produto": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_bairro": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_celular": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_cep": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_cidade": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_complemento": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_cpf": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_data_cadastro": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_data_nascimento": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_email": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_endereco_completo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_estado_civil": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_fumante": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_id": {
+     "consultas": 24,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_logradouro": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_nome": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_numero": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_profissao": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_renda_faixa": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg_data_emissao": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg_orgao_emissor": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg_uf_emissor": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_sexo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_telefone_fixo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_uf": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cobertura_principal_codigo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cobertura_principal_nome": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_comissao_pct": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_data_credenciamento": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_documento": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_id": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_nome": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_regional": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_registro_susep": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_status": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_tipo_pessoa": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_emissao": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_fim_vigencia_atual": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_inicio_vigencia": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_primeira_parcela": {
+     "consultas": 24,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_ultimo_endosso": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "dia_vencimento": {
+     "consultas": 24,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "forma_pagamento": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "meses_periodicidade": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "numero_apolice": {
+     "consultas": 28,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "numero_ultimo_endosso": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "p_inadimplencia": {
+     "consultas": 25,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "parentesco_beneficiario_principal": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "perfil_pagador": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "periodicidade_pagamento": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_cidade": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_codigo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_nome": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_regional": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_tipo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_uf": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_assistencia_funeral": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_dit": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_doencas_graves": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_ifpd": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_ipta": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "produto_codigo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "produto_nome": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "qtd_beneficiarios": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "qtd_coberturas": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "qtd_endossos": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ramo": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "status_apolice": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "tipo_ultimo_endosso": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_premio_periodico": {
+     "consultas": 23,
+     "filtro": 23,
+     "juncao": 0,
+     "agrupamento": 0
+    }
+   },
+   "consultas": {
+    "demais": {
+     "consultas": 10,
+     "arquivos_lidos": 29,
+     "arquivos_podados": 17,
+     "bytes_lidos": 11812237,
+     "p50_ms": 1038.0,
+     "p95_ms": 1745.5999999999992
+    },
+    "filtra_fora": {
+     "consultas": 23,
+     "arquivos_lidos": 460,
+     "arquivos_podados": 0,
+     "bytes_lidos": 6386741604,
+     "p50_ms": 5726.0,
+     "p95_ms": 15472.099999999999
+    }
+   }
+  },
+  "pos_venda.landing.pagamentos_pendentes_one_table": {
+   "colunas": {
+    "canal_ultimo_contato": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "canal_venda": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "capital_segurado_principal": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "capital_segurado_total": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "categoria_produto": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_bairro": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_celular": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_cep": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_cidade": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_complemento": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_cpf": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_data_cadastro": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_data_nascimento": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_email": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_endereco_completo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_estado_civil": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_fumante": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_id": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_idade": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_logradouro": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_nome": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_numero": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_profissao": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_renda_faixa": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg_data_emissao": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg_orgao_emissor": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_rg_uf_emissor": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_sexo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_telefone_fixo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cliente_uf": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cobertura_principal_codigo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "cobertura_principal_nome": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "competencia": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_comissao_pct": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_data_credenciamento": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_documento": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_id": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_nome": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_regional": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_registro_susep": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_status": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "corretor_tipo_pessoa": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_emissao": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_extracao": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_fim_vigencia_atual": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_geracao_cobranca": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_inicio_vigencia": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_ultima_tentativa": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_ultimo_endosso": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "data_vencimento": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "dia_vencimento": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "dias_atraso": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "faixa_atraso": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "forma_pagamento": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "meses_periodicidade": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "motivo_pendencia": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "numero_apolice": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "numero_parcela": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "numero_ultimo_endosso": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "parcela_afetada_por_endosso": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "parentesco_beneficiario_principal": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "pendencia_id": {
+     "consultas": 4,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "periodicidade_pagamento": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_cidade": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_codigo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_nome": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_regional": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_tipo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ponto_venda_uf": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_assistencia_funeral": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_dit": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_doencas_graves": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_ifpd": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "possui_ipta": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "produto_codigo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "produto_nome": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "qtd_beneficiarios": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "qtd_coberturas": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "qtd_endossos": {
+     "consultas": 2,
+     "filtro": 1,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "ramo": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "sistema_origem": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "status_apolice": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "status_cobranca": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "tentativas_cobranca": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "tipo_ultimo_endosso": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_juros": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_multa": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_parcela": {
+     "consultas": 2,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_premio_periodico": {
+     "consultas": 1,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    },
+    "valor_total_pendente": {
+     "consultas": 4,
+     "filtro": 0,
+     "juncao": 0,
+     "agrupamento": 0
+    }
+   },
+   "consultas": {
+    "demais": {
+     "consultas": 15,
+     "arquivos_lidos": 14,
+     "arquivos_podados": 2,
+     "bytes_lidos": 173377228,
+     "p50_ms": 468.0,
+     "p95_ms": 12866.699999999988
+    },
+    "filtra_fora": {
+     "consultas": 1,
+     "arquivos_lidos": 2,
+     "arquivos_podados": 0,
+     "bytes_lidos": 9340570,
+     "p50_ms": 7440.0,
+     "p95_ms": 7440.0
+    }
+   }
+  }
+ }
+}

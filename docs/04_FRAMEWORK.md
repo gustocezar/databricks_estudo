@@ -191,7 +191,8 @@ Os outros documentos complementam este:
   - A fato das baixas soma o mesmo que os eventos BAIXA da silver: 384.241 baixas e R$ 47.321.709,37.
   - As fotos que já existiam ganharam as chaves das versões sem mudar nenhum outro valor (assinatura das 28 colunas
     antigas igual antes e depois).
-  - **Não verificado:** o backfill fora de ordem com as versões SCD2 da gold (C19): o ensaio está no código e não rodou no workspace, por falta de cota. A coerência das versões entrou na carga com o deploy de 04/12, antes da medição do N35. Medida depois, no mesmo dia: 34.026.469 linhas, 0 incoerentes, 15,9 s no warehouse. Dentro da carga, roda a partir de 05/12.
+  - **Backfill fora de ordem (C19, 04/12):** o ensaio num schema temporário reproduziu o caso: o MERGE corrigiu 2 linhas em 8,8 s, e o portão reprovou o caso quebrado. Na fato real, 34.026.469 linhas e 0 incoerentes, em 15,9 s no warehouse. A coerência entrou na carga com o deploy de 04/12, antes dessa medição.
+  - **Não verificado:** a coerência das versões dentro da carga, que roda a partir de 05/12.
 
 ### P06 · Carga incremental: bronze só acrescenta, Auto CDC monta a história
 - **Origem:** [Lakeflow Declarative Pipelines](https://docs.databricks.com/aws/en/ldp/) e
@@ -865,7 +866,8 @@ Os outros documentos complementam este:
   - **Volume:** a duração não acompanha o volume. 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
   - **Implantação:** o painel está publicado e o alerta está pausado.
   - **Alerta:** com o piso (L92), avisaria 2 casos reais em 30 dias, em vez de ruído.
-  - **Não verificado:** a matriz por tarefa com a linha da `gold_fato_snapshot` (N34); as metas definitivas, que pedem 20 execuções da agenda; o aviso no dia sem cota (L125).
+  - **Matriz (04/12, N34):** o `conferir` passou com 307 execuções de job, 443 de tarefa e 23 updates iguais às tabelas de sistema, e 8 de 8 tarefas da carga com sintoma e ação. A linha da `gold_fato_snapshot` traz a conferência das versões (C19).
+  - **Não verificado:** as metas definitivas, que pedem 20 execuções da agenda (9 em 04/12); o aviso no dia sem cota (L125).
 
 ---
 
@@ -917,7 +919,8 @@ Os outros documentos complementam este:
     - A versão 2 reprovou 68 (só `BIMESTRAL`, a partir de 05/01).
     - Os eventos com erro foram 3.388, igual à quarentena da barreira (L95).
   - **Triagem:** a primeira leitura achou 69 semanas × regra para triar e 7 perguntas em aberto para o dono.
-  - **Não verificado:** a regra `evento_repetido`, aprovada em 02/12, aplicada e conferida no workspace (N32); as 7 perguntas do questionário e quem tria as falhas, com o negócio (C05).
+  - **Workspace (04/12):** a regra `evento_repetido` (unicidade, aviso) aplicada e o `conferir` 13 de 13, com o catálogo do Unity Catalog igual ao YAML (15 versões) (N32).
+  - **Não verificado:** as 7 perguntas do questionário e quem tria as falhas, com o negócio (C05).
 
 ---
 
@@ -1242,8 +1245,10 @@ Os outros documentos complementam este:
   - `inventario --ensaio`, pela API: as 3 origens (`fonte.apolices`, `landing.pagamentos_pendentes_one_table` e
     `bronze.pagamentos_pendentes_eventos`) têm 74, 91 e 97 colunas e 166 colunas fora da janela. As 3 são gerenciadas,
     com otimização preditiva e `CLUSTER BY AUTO`. Sem uso medido, o `recomendar` dá 3 recomendações "a medir" (T0);
-  - **Não verificado:** o `uso --executar` (o SQL ainda não rodou no warehouse; a heurística foi testada em Python,
-    com os mesmos padrões), o `publicar` e o deploy do painel esperam o sim do dono e a cota.
+  - **Uso medido (04/12, N36):** o `uso --ensaio --executar` rodou em 9 s sobre 30 dias de `system.query.history`, só
+    com agregados, e achou consulta nas 3 tabelas. O `recomendar` deu 3 recomendações, 2 altas e 1 média, todas T2
+    (conferir a otimização preditiva). A posição em `pos_venda.information_schema.columns` começa em 0 (L127).
+  - **Não verificado:** o `publicar` e o deploy do painel esperam o sim do dono e a cota (C20).
 
 
 ## Entrega por público

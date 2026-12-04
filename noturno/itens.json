@@ -1,65 +1,6 @@
 {
  "itens": [
   {
-   "id": "N35",
-   "titulo": "C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 1,
-   "estado": "aberto",
-   "como": "Aprovado pelo dono em 02/12 com a condição. 1) python3 carga_diaria/ensaios/coerencia_versoes.py medir (só leitura); 2) rodar (schema temporário); 3) só se conferência + MERGE <= 5 min e rodar ok, antes das 04:15: cd carga_diaria && databricks bundle deploy -t dev --profile dbx-workshop e bundle validate -o json (agenda UNPAUSED, trilha B). O deploy também leva as 4 tags obrigatórias à carga (C02). Acima de 5 min ou falha: sem deploy, marcar bloqueado e anotar o tempo.",
-   "conferir": "medir e rodar ok; deploy feito com o tempo anotado, ou bloqueado com o motivo",
-   "tentativas": 0,
-   "criado": "2026-12-02",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-04: O deploy de 04/12 (tarefa 40, L130, com o sim do dono) levou o C19 e as tags à carga sem os passos 1 e 2: a carga de 05/12 é a primeira com a coerência. Falta medir e ensaiar. Acima de 5 min ou falha: o código já está no workspace; marcar aguardando_dono com o tempo, sem deploy.",
-    "2026-12-04: Medido em 04/12 às 07:10, com o sim do dono: 34.026.469 linhas conferidas (todas), 0 incoerentes, 15,9 s no warehouse; sem incoerência o MERGE não roda, então cabe nos 5 min. Falta o passo 2 (rodar, no schema temporário)."
-   ]
-  },
-  {
-   "id": "N32",
-   "titulo": "Aplicar e conferir o catálogo de regras com a evento_repetido aprovada (C13)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "O warehouse recusou na noite de 02/12 (cota). Rodar python3 regras/catalogo/gerar_catalogo.py aplicar e depois conferir; se der certo, marcar C13 feito com a conferência.",
-   "conferir": "conferir ok com 15 regras e 15 versões em pos_venda.regras",
-   "tentativas": 0,
-   "criado": "2026-12-02",
-   "atualizado": "2026-12-02",
-   "notas": []
-  },
-  {
-   "id": "N33",
-   "titulo": "Contrato da gold: ler pelo warehouse e comparar com a leitura pela API",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Em 02/12 o metadados_gold.json saiu de contratos.py ler --api (warehouse sem cota). Rodar python3 governanca/contratos.py ler (information_schema) e git diff --exit-code contratos/metadados_gold.json. Igual: anotar a paridade no CHANGELOG. Diferente: rodar gerar e validar, registrar a diferença e rever a tradução de tipos em ler_metadados_api.",
-   "conferir": "metadados_gold.json idêntico nas duas leituras, ou regerado e validado",
-   "tentativas": 0,
-   "criado": "2026-12-02",
-   "atualizado": "2026-12-02",
-   "notas": []
-  },
-  {
-   "id": "N36",
-   "titulo": "Tuning (P47): medir o uso das colunas fora da janela nas 3 origens e recomendar",
-   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Aprovado pelo dono em 03/12 (só o uso; publicar e deploy ficam no C20). 1) python3 tuning/tuning.py uso --ensaio --executar (1 consulta em system.query.history, só agregados, R11); 2) python3 tuning/tuning.py recomendar --ensaio; 3) confirmar a base da posição: SELECT min(ordinal_position) FROM pos_venda.information_schema.columns WHERE table_schema = 'fonte' (L127); 4) registrar no CHANGELOG, em tuning/README.md (Situação) e na prova da P47; commit e push. Se o SQL falhar por sintaxe, corrigir em tuning.py (sql_uso) com teste novo e rodar de novo. Não rodar publicar nem bundle deploy do tuning.",
-   "conferir": "tuning/pos_venda/uso.json e TUNING.md com o uso medido; recomendacoes.json sem T0 nas tabelas com consulta; base da posição anotada na L127; CI verde",
-   "tentativas": 0,
-   "criado": "2026-12-03",
-   "atualizado": "2026-12-03",
-   "notas": []
-  },
-  {
    "id": "N26",
    "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
    "origem": "achado durante a noite",
@@ -89,20 +30,6 @@
     "2026-12-02: teste de ponta a ponta local (SQLite, 11 casos com resposta conhecida) passou e corrigiu 2 defeitos; falta o teste na bronze real, que depende da cota (volta às 21:00).",
     "2026-12-02: antes da rodada real, a reavaliação independente (achado 2) mostrou 2 defeitos nas relações: cardinalidade pela média (101 pagamentos de 100 clientes saía 1:1) e FK composta testada coluna a coluna. Corrigidos: unicidade exata dos dois lados e tupla inteira; 34 de 34 testes."
    ]
-  },
-  {
-   "id": "N34",
-   "titulo": "Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Rodar python3 sustentacao/gerar_sustentacao.py aplicar e depois conferir (o sustentacao.sql já foi regerado em 02/12).",
-   "conferir": "conferir 13/13",
-   "tentativas": 0,
-   "criado": "2026-12-02",
-   "atualizado": "2026-12-02",
-   "notas": []
   },
   {
    "id": "N19",
@@ -361,23 +288,6 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: lista de passos para a sessão no Windows ou no Fabric em noturno/rascunhos/C07_D02_power_bi.md."
-   ]
-  },
-  {
-   "id": "C13",
-   "titulo": "Decidir se o catálogo ganha regras de unicidade e de tempestividade",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 4,
-   "estado": "aguardando_dono",
-   "como": "Hoje a duplicata fica no DQX Studio e na mv_qualidade_dados, e o frescor na sustentação (SLA) e na conformidade; nenhuma das 14 regras do catálogo cobre essas dimensões.",
-   "conferir": "a decisão registrada; se sim, as regras novas no questionário (P41)",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-02",
-   "notas": [
-    "2026-12-01: duplicata em 0,62% dos eventos (regra de aviso evento_repetido proposta); a tempestividade por linha nunca reprovaria (baixa no mesmo dia); rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
-    "2026-12-02: 02/12: a regra de aviso evento_repetido (unicidade, limite 1%, is_unique em pendencia_id + tipo_evento + data_extracao) entrou no catálogo como proposta; o gerador passou a aceitar regra só proposta (fora do DQX e da barreira). Para valer: status aprovada, aprovado_por, aprovado_em e vigente_de no catalogo_regras.yml. Tempestividade fica no SLA da sustentação."
    ]
   },
   {
@@ -1053,6 +963,24 @@
    ]
   },
   {
+   "id": "N35",
+   "titulo": "C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Aprovado pelo dono em 02/12 com a condição. 1) python3 carga_diaria/ensaios/coerencia_versoes.py medir (só leitura); 2) rodar (schema temporário); 3) só se conferência + MERGE <= 5 min e rodar ok, antes das 04:15: cd carga_diaria && databricks bundle deploy -t dev --profile dbx-workshop e bundle validate -o json (agenda UNPAUSED, trilha B). O deploy também leva as 4 tags obrigatórias à carga (C02). Acima de 5 min ou falha: sem deploy, marcar bloqueado e anotar o tempo.",
+   "conferir": "medir e rodar ok; deploy feito com o tempo anotado, ou bloqueado com o motivo",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: O deploy de 04/12 (tarefa 40, L130, com o sim do dono) levou o C19 e as tags à carga sem os passos 1 e 2: a carga de 05/12 é a primeira com a coerência. Falta medir e ensaiar. Acima de 5 min ou falha: o código já está no workspace; marcar aguardando_dono com o tempo, sem deploy.",
+    "2026-12-04: Medido em 04/12 às 07:10, com o sim do dono: 34.026.469 linhas conferidas (todas), 0 incoerentes, 15,9 s no warehouse; sem incoerência o MERGE não roda, então cabe nos 5 min. Falta o passo 2 (rodar, no schema temporário).",
+    "2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrado, schema apagado) com o sim do dono; o deploy já tinha ido em 04/12."
+   ]
+  },
+  {
    "id": "CF-DOC02",
    "titulo": "Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres",
    "origem": "pos_venda.conformidade.pendencias",
@@ -1114,6 +1042,54 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: 14/14 regras com dimensão no UC; v_painel_dimensao e 2 widgets publicados; conferir e aplicar_e_testar ok; CI verde"
+   ]
+  },
+  {
+   "id": "N32",
+   "titulo": "Aplicar e conferir o catálogo de regras com a evento_repetido aprovada (C13)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "O warehouse recusou na noite de 02/12 (cota). Rodar python3 regras/catalogo/gerar_catalogo.py aplicar e depois conferir; se der certo, marcar C13 feito com a conferência.",
+   "conferir": "conferir ok com 15 regras e 15 versões em pos_venda.regras",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: 04/12, com o sim do dono: gerar_catalogo.py aplicar (20 s) e conferir 13/13; evento_repetido v1 aprovada (unicidade, aviso) no Unity Catalog; comentários e tags das visões recriadas mantidos."
+   ]
+  },
+  {
+   "id": "N33",
+   "titulo": "Contrato da gold: ler pelo warehouse e comparar com a leitura pela API",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em 02/12 o metadados_gold.json saiu de contratos.py ler --api (warehouse sem cota). Rodar python3 governanca/contratos.py ler (information_schema) e git diff --exit-code contratos/metadados_gold.json. Igual: anotar a paridade no CHANGELOG. Diferente: rodar gerar e validar, registrar a diferença e rever a tradução de tipos em ler_metadados_api.",
+   "conferir": "metadados_gold.json idêntico nas duas leituras, ou regerado e validado",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: 04/12, com o sim do dono: contratos.py ler (warehouse, 12 s) difere da leitura pela API só no tipo de 40 colunas (LONG no information_schema, BIGINT na API traduzida). A tradução em ler_metadados_api saiu; agora as duas leituras dão o mesmo arquivo, e o contrato ODCS e a conferência diária (que compara tipo_completo) não mudaram."
+   ]
+  },
+  {
+   "id": "N36",
+   "titulo": "Tuning (P47): medir o uso das colunas fora da janela nas 3 origens e recomendar",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Aprovado pelo dono em 03/12 (só o uso; publicar e deploy ficam no C20). 1) python3 tuning/tuning.py uso --ensaio --executar (1 consulta em system.query.history, só agregados, R11); 2) python3 tuning/tuning.py recomendar --ensaio; 3) confirmar a base da posição: SELECT min(ordinal_position) FROM pos_venda.information_schema.columns WHERE table_schema = 'fonte' (L127); 4) registrar no CHANGELOG, em tuning/README.md (Situação) e na prova da P47; commit e push. Se o SQL falhar por sintaxe, corrigir em tuning.py (sql_uso) com teste novo e rodar de novo. Não rodar publicar nem bundle deploy do tuning.",
+   "conferir": "tuning/pos_venda/uso.json e TUNING.md com o uso medido; recomendacoes.json sem T0 nas tabelas com consulta; base da posição anotada na L127; CI verde",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: 04/12, com o sim do dono: uso --ensaio --executar em 9 s (30 dias, 3 tabelas com consulta); recomendar: 3 recomendações (alta 2, média 1), todas T2 conferir a otimização preditiva; ordinal_position começa em 0 em pos_venda.information_schema (L127). publicar e deploy seguem no C20."
    ]
   },
   {
@@ -1210,6 +1186,22 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: pergunta nova no espaço do diretor; gabarito R$ 202.212,90 igual por 3 caminhos; avaliar 30/30"
+   ]
+  },
+  {
+   "id": "N34",
+   "titulo": "Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Rodar python3 sustentacao/gerar_sustentacao.py aplicar e depois conferir (o sustentacao.sql já foi regerado em 02/12).",
+   "conferir": "conferir 13/13",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: 04/12, com o sim do dono: gerar_sustentacao.py aplicar (só matriz_tarefas recriada, 30 s) e conferir ok em 811 s: 307 execuções de job, 443 de tarefa e 23 updates iguais às tabelas de sistema; 8 de 8 tarefas da carga com sintoma e ação; a gold_fato_snapshot na matriz com a conferência das versões (C19)."
    ]
   },
   {
@@ -1459,6 +1451,24 @@
    "notas": [
     "2026-11-30: comando pronto (tags e descrição, repetindo as 3 tags do app) em noturno/rascunhos/C02_C09_PLT05_tags.md.",
     "2026-11-30: aplicado em 30/11 à tarde, com o sim do dono: project=pos_venda, team=squad-pos-venda e descrição no job dqx-studio-task-runner, mantendo as 3 tags do app. A PLT01 e a PLT02 sobem quando a system.lakeflow.jobs registrar a mudança (CF-PLT01-fora e CF-PLT02-fora fecham sozinhos na coleta)."
+   ]
+  },
+  {
+   "id": "C13",
+   "titulo": "Decidir se o catálogo ganha regras de unicidade e de tempestividade",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Hoje a duplicata fica no DQX Studio e na mv_qualidade_dados, e o frescor na sustentação (SLA) e na conformidade; nenhuma das 14 regras do catálogo cobre essas dimensões.",
+   "conferir": "a decisão registrada; se sim, as regras novas no questionário (P41)",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-01: duplicata em 0,62% dos eventos (regra de aviso evento_repetido proposta); a tempestividade por linha nunca reprovaria (baixa no mesmo dia); rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
+    "2026-12-02: 02/12: a regra de aviso evento_repetido (unicidade, limite 1%, is_unique em pendencia_id + tipo_evento + data_extracao) entrou no catálogo como proposta; o gerador passou a aceitar regra só proposta (fora do DQX e da barreira). Para valer: status aprovada, aprovado_por, aprovado_em e vigente_de no catalogo_regras.yml. Tempestividade fica no SLA da sustentação.",
+    "2026-12-04: 04/12: a regra de unicidade evento_repetido está aplicada e conferida no workspace (N32); a tempestividade fica no SLA da sustentação, como decidido em 02/12."
    ]
   },
   {

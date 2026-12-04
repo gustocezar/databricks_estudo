@@ -1,61 +1,100 @@
 {
- "gerado_em": "2026-12-03",
+ "gerado_em": "2026-12-04",
  "base": "pos_venda",
- "uso_medido": false,
+ "uso_medido": true,
  "recomendacoes": [
   {
    "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
-   "regra": "T0",
-   "prioridade": "a_medir",
-   "acao": "medir o uso (comando uso) antes de mexer",
-   "motivo": "otimização preditiva ligada; candidatas a filtro pelo nome ou tipo",
+   "regra": "T2",
+   "prioridade": "alta",
+   "acao": "conferir se a otimização preditiva já escolheu as colunas; se não, fixar a lista",
+   "motivo": "com a otimização preditiva, a operação DATA_SKIPPING_COLUMN_SELECTION pode pôr estatística em coluna depois da 32ª que aparece em filtro; confira o histórico antes de fixar a lista à mão",
    "colunas": [
-    "data_ultimo_endosso",
-    "corretor_id",
-    "corretor_data_credenciamento",
-    "cliente_id",
-    "cliente_data_nascimento",
-    "cliente_rg_data_emissao",
-    "cliente_data_cadastro",
-    "data_baixa",
     "_ingestao_ts",
-    "_lote_id"
+    "tipo_evento",
+    "cliente_cpf"
    ],
-   "sql": []
+   "sql": [
+    "SELECT start_time, operation_type, operation_status FROM system.storage.predictive_optimization_operations_history WHERE catalog_name = 'pos_venda' AND schema_name = 'bronze' AND table_name = 'pagamentos_pendentes_eventos' AND operation_type = 'DATA_SKIPPING_COLUMN_SELECTION' ORDER BY start_time DESC LIMIT 10;",
+    "-- se a coluna não foi escolhida, a alternativa manual:",
+    "-- ALTER TABLE pos_venda.bronze.pagamentos_pendentes_eventos SET TBLPROPERTIES ('delta.dataSkippingStatsColumns' = 'pendencia_id,data_extracao,sistema_origem,numero_apolice,numero_parcela,competencia,data_vencimento,data_geracao_cobranca,dias_atraso,faixa_atraso,valor_parcela,valor_multa,valor_juros,valor_total_pendente,status_cobranca,motivo_pendencia,tentativas_cobranca,data_ultima_tentativa,canal_ultimo_contato,parcela_afetada_por_endosso,ramo,status_apolice,produto_codigo,produto_nome,categoria_produto,canal_venda,data_emissao,data_inicio_vigencia,data_fim_vigencia_atual,dia_vencimento,periodicidade_pagamento,meses_periodicidade,_ingestao_ts,tipo_evento,cliente_cpf');",
+    "-- -- recalcula a estatística dos arquivos que já existem (a propriedade só vale para os arquivos novos)",
+    "-- ANALYZE TABLE pos_venda.bronze.pagamentos_pendentes_eventos COMPUTE DELTA STATISTICS;"
+   ]
   },
   {
    "tabela": "pos_venda.fonte.apolices",
-   "regra": "T0",
-   "prioridade": "a_medir",
-   "acao": "medir o uso (comando uso) antes de mexer",
-   "motivo": "otimização preditiva ligada; candidatas a filtro pelo nome ou tipo",
+   "regra": "T2",
+   "prioridade": "alta",
+   "acao": "conferir se a otimização preditiva já escolheu as colunas; se não, fixar a lista",
+   "motivo": "com a otimização preditiva, a operação DATA_SKIPPING_COLUMN_SELECTION pode pôr estatística em coluna depois da 32ª que aparece em filtro; confira o histórico antes de fixar a lista à mão",
    "colunas": [
-    "corretor_id",
-    "corretor_data_credenciamento",
+    "p_inadimplencia",
     "cliente_id",
+    "dia_vencimento",
+    "data_primeira_parcela",
+    "ponto_venda_tipo",
+    "ponto_venda_cidade",
+    "ponto_venda_uf",
+    "ponto_venda_regional",
+    "corretor_id",
+    "corretor_nome",
+    "corretor_tipo_pessoa",
+    "corretor_documento",
+    "corretor_registro_susep",
+    "corretor_regional",
+    "corretor_comissao_pct",
+    "corretor_status",
+    "corretor_data_credenciamento",
+    "cliente_nome",
+    "cliente_cpf",
     "cliente_data_nascimento",
+    "cliente_sexo",
+    "cliente_estado_civil",
+    "cliente_email",
+    "cliente_celular",
+    "cliente_telefone_fixo",
+    "cliente_rg",
+    "cliente_rg_orgao_emissor",
+    "cliente_rg_uf_emissor",
     "cliente_rg_data_emissao",
-    "cliente_data_cadastro",
-    "data_primeira_parcela"
+    "cliente_logradouro",
+    "cliente_numero",
+    "cliente_complemento",
+    "cliente_bairro",
+    "cliente_cep",
+    "cliente_cidade",
+    "cliente_uf",
+    "cliente_endereco_completo",
+    "cliente_renda_faixa",
+    "cliente_profissao",
+    "cliente_fumante",
+    "cliente_data_cadastro"
    ],
-   "sql": []
+   "sql": [
+    "SELECT start_time, operation_type, operation_status FROM system.storage.predictive_optimization_operations_history WHERE catalog_name = 'pos_venda' AND schema_name = 'fonte' AND table_name = 'apolices' AND operation_type = 'DATA_SKIPPING_COLUMN_SELECTION' ORDER BY start_time DESC LIMIT 10;",
+    "-- se a coluna não foi escolhida, a alternativa manual:",
+    "-- ALTER TABLE pos_venda.fonte.apolices SET TBLPROPERTIES ('delta.dataSkippingStatsColumns' = 'numero_apolice,ramo,status_apolice,produto_codigo,produto_nome,categoria_produto,canal_venda,data_emissao,data_inicio_vigencia,data_fim_vigencia_atual,periodicidade_pagamento,meses_periodicidade,forma_pagamento,valor_premio_periodico,capital_segurado_principal,capital_segurado_total,cobertura_principal_codigo,cobertura_principal_nome,possui_ipta,possui_ifpd,possui_doencas_graves,possui_dit,possui_assistencia_funeral,qtd_coberturas,qtd_endossos,numero_ultimo_endosso,tipo_ultimo_endosso,data_ultimo_endosso,qtd_beneficiarios,parentesco_beneficiario_principal,ponto_venda_codigo,ponto_venda_nome,p_inadimplencia,cliente_id,dia_vencimento,data_primeira_parcela,ponto_venda_tipo,ponto_venda_cidade,ponto_venda_uf,ponto_venda_regional,corretor_id,corretor_nome,corretor_tipo_pessoa,corretor_documento,corretor_registro_susep,corretor_regional,corretor_comissao_pct,corretor_status,corretor_data_credenciamento,cliente_nome,cliente_cpf,cliente_data_nascimento,cliente_sexo,cliente_estado_civil,cliente_email,cliente_celular,cliente_telefone_fixo,cliente_rg,cliente_rg_orgao_emissor,cliente_rg_uf_emissor,cliente_rg_data_emissao,cliente_logradouro,cliente_numero,cliente_complemento,cliente_bairro,cliente_cep,cliente_cidade,cliente_uf,cliente_endereco_completo,cliente_renda_faixa,cliente_profissao,cliente_fumante,cliente_data_cadastro');",
+    "-- -- recalcula a estatística dos arquivos que já existem (a propriedade só vale para os arquivos novos)",
+    "-- ANALYZE TABLE pos_venda.fonte.apolices COMPUTE DELTA STATISTICS;"
+   ]
   },
   {
    "tabela": "pos_venda.landing.pagamentos_pendentes_one_table",
-   "regra": "T0",
-   "prioridade": "a_medir",
-   "acao": "medir o uso (comando uso) antes de mexer",
-   "motivo": "otimização preditiva ligada; candidatas a filtro pelo nome ou tipo",
+   "regra": "T2",
+   "prioridade": "media",
+   "acao": "conferir se a otimização preditiva já escolheu as colunas; se não, fixar a lista",
+   "motivo": "com a otimização preditiva, a operação DATA_SKIPPING_COLUMN_SELECTION pode pôr estatística em coluna depois da 32ª que aparece em filtro; confira o histórico antes de fixar a lista à mão",
    "colunas": [
-    "data_ultimo_endosso",
-    "corretor_id",
-    "corretor_data_credenciamento",
-    "cliente_id",
-    "cliente_data_nascimento",
-    "cliente_rg_data_emissao",
-    "cliente_data_cadastro"
+    "qtd_endossos"
    ],
-   "sql": []
+   "sql": [
+    "SELECT start_time, operation_type, operation_status FROM system.storage.predictive_optimization_operations_history WHERE catalog_name = 'pos_venda' AND schema_name = 'landing' AND table_name = 'pagamentos_pendentes_one_table' AND operation_type = 'DATA_SKIPPING_COLUMN_SELECTION' ORDER BY start_time DESC LIMIT 10;",
+    "-- se a coluna não foi escolhida, a alternativa manual:",
+    "-- ALTER TABLE pos_venda.landing.pagamentos_pendentes_one_table SET TBLPROPERTIES ('delta.dataSkippingStatsColumns' = 'pendencia_id,data_extracao,sistema_origem,numero_apolice,numero_parcela,competencia,data_vencimento,data_geracao_cobranca,dias_atraso,faixa_atraso,valor_parcela,valor_multa,valor_juros,valor_total_pendente,status_cobranca,motivo_pendencia,tentativas_cobranca,data_ultima_tentativa,canal_ultimo_contato,parcela_afetada_por_endosso,ramo,status_apolice,produto_codigo,produto_nome,categoria_produto,canal_venda,data_emissao,data_inicio_vigencia,data_fim_vigencia_atual,dia_vencimento,periodicidade_pagamento,meses_periodicidade,qtd_endossos');",
+    "-- -- recalcula a estatística dos arquivos que já existem (a propriedade só vale para os arquivos novos)",
+    "-- ANALYZE TABLE pos_venda.landing.pagamentos_pendentes_one_table COMPUTE DELTA STATISTICS;"
+   ]
   }
  ]
 }
