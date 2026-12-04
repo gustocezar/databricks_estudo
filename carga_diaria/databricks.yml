@@ -9,6 +9,9 @@ variables:
   trilha_dqx:
     description: "Trilha de qualidade (P38): A = DQX como código, sem o app (a tarefa ligar_dqx_studio só registra); B = DQX Studio como app (a tarefa liga o app)."
     default: A          # funciona em qualquer workspace; a trilha B exige o app dqx-studio instalado (L105)
+  lakebase_studio:
+    description: "Endpoint do Lakebase do DQX Studio (projects/<projeto>/branches/<branch>/endpoints/<endpoint>). Na trilha B, a tarefa ligar_dqx_studio religa o endpoint se a cota o desligou e reinicia o app (L19, L130). Vazio = não confere."
+    default: ""
 
 include:
   - resources/*.yml
@@ -23,3 +26,4 @@ targets:
     variables:
       carga_schedule_status: UNPAUSED   # para pausar: --var="carga_schedule_status=PAUSED"
       trilha_dqx: B                     # o DQX Studio está instalado aqui
+      lakebase_studio: projects/dqx-studio-db/branches/dqx/endpoints/primary   # religado pela tarefa 40 (L130)

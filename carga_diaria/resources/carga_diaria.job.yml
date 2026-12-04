@@ -70,7 +70,8 @@ resources:
           notebook_task:
             notebook_path: ../src/notebooks/25_dq_metricas.py
         # liga o DQX Studio (para sozinho após 24 h no Free Edition) para a avaliação agendada das 06:30. Na trilha A
-        # (DQX como código, sem o app) só registra que não há app e termina com sucesso (P38, L105)
+        # (DQX como código, sem o app) só registra que não há app e termina com sucesso (P38, L105). Na trilha B, antes
+        # de ligar, religa o Lakebase do Studio se a cota o desligou e reinicia o app (L19, L130)
         - task_key: ligar_dqx_studio
           depends_on:
             - task_key: dq_metricas
@@ -78,3 +79,4 @@ resources:
             notebook_path: ../src/notebooks/40_ligar_dqx_studio.py
             base_parameters:
               trilha_dqx: ${var.trilha_dqx}
+              lakebase_endpoint: ${var.lakebase_studio}

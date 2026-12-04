@@ -194,12 +194,15 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
 - **Sintoma:** o app está `STOPPED`, as submissões voltam HTTP 502 ou aparece `lakebase_connection_unavailable`. Ou
   o app está `RUNNING` e a API responde 503 "DQX Studio setup is required": é o Lakebase desligado, e o `/api/health`
   responde ok mesmo assim (L130).
-- **Onde ver:** `databricks apps get dqx-studio`; `databricks apps logs dqx-studio`; a tarefa `ligar_dqx_studio`.
+- **Onde ver:** `databricks apps get dqx-studio`; `databricks apps logs dqx-studio`; a saída da tarefa
+  `ligar_dqx_studio` (campo `lakebase`: `já ligado`, `religado` ou `não conferido`);
+  `databricks postgres get-endpoint` (campo `disabled`).
 - **Diagnóstico:** o app parou após 24 h, ainda está subindo (reinstala os pacotes por cerca de 1 min) ou o Lakebase
-  está desligado.
+  está desligado. A tarefa `ligar_dqx_studio` religa o endpoint e reinicia o app sozinha (L130); se ela falhou com
+  "não religou em 10 min", a cota do dia ainda não voltou.
 - **Ação:** `databricks apps start dqx-studio --profile dbx-workshop`. Se o Lakebase estiver desligado,
-  `databricks postgres update-endpoint ... spec.disabled=false` e reiniciar o app. Esperar "Application startup
-  complete" antes de submeter.
+  `databricks postgres update-endpoint ... spec.disabled=false` e reiniciar o app (`apps stop` e `apps start`).
+  Esperar "Application startup complete" antes de submeter.
 - **Como confirmar:** `GET /api/v1/registry-rules` responde 200, e o replay ou o agendamento roda sem nenhuma linha
   "erro submeter".
 

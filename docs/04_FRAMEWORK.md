@@ -292,14 +292,17 @@ Os outros documentos complementam este:
   - Registro de Regras com 70 modelos, 12 tabelas monitoradas e 197 checagens aprovadas (lido em 04/12/2026; eram 69
     e 194 em 19/11).
   - Views de janela (`dq.v_*_janela`) e replay das 8 semanas.
-  - Agendamento às 06:30, depois da carga; a tarefa `ligar_dqx_studio` liga o app.
+  - Agendamento às 06:30, depois da carga; a tarefa `ligar_dqx_studio` liga o app e, se a cota desligou o Lakebase,
+    religa o endpoint e reinicia o app (L130).
   - A regra de cálculo foi espelhada no Studio (P20).
 - **Por quê:**
   - O dry run usa as primeiras N linhas, e com amostra os incidentes de alguns dias somem.
   - O histórico de execuções serve de evidência para auditoria.
 - **Reaplique quando:** é preciso histórico de qualidade, aprovação de regras e linhas reprovadas visíveis para o negócio.
 - **Prova:** a janela 19–25/12 deu 44 violações da regra espelhada no bronze (incidente I03) e 0 na silver e na fato.
-  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
+  A religação do Lakebase pela tarefa `ligar_dqx_studio` passou em 8 de 8 casos sem rede (04/12/2026).
+  **Não verificado:** a tarefa religando o Lakebase num job real, que espera um dia com o endpoint desligado pela
+  cota (L130). O deploy foi feito em 04/12.
 
 ### P12 · Painel de qualidade gerado e testado por código
 - **Origem:** [AI/BI dashboards](https://docs.databricks.com/aws/en/dashboards/) (Databricks).

@@ -17,6 +17,51 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Tarefa `ligar_dqx_studio` religa o Lakebase do Studio (L130)
+- **O que mudou:**
+  - na trilha B, a tarefa `40_ligar_dqx_studio` passou a ler o endpoint do Lakebase do Studio antes de ligar o app.
+    Se a cota o desligou (`spec.disabled` ou `status.disabled`), ela o religa pela API REST
+    (`PATCH /api/2.0/postgres/<endpoint>?update_mask=spec.disabled`) e espera até 10 minutos;
+  - se o app já estava ativo, ela o reinicia (`stop` e `start`), porque o app que subiu sem banco fica em
+    "setup is required";
+  - sem religar em 10 minutos, ou com um endpoint que não existe, a tarefa falha e diz o que fazer;
+  - a saída da tarefa ganhou o campo `lakebase`: `já ligado`, `religado` ou `não conferido`;
+  - variável nova `lakebase_studio` no bundle da carga, vazia por padrão (não confere, R7). O target `dev` aponta
+    para o endpoint `primary` do projeto `dqx-studio-db` (L106). A tarefa recebe o parâmetro `lakebase_endpoint`.
+- **Por quê:** em 04/12 a tarefa subiu o app com o endpoint desligado desde a cota de 02/12, e a avaliação das 06:30
+  ficaria sem banco (L130). O dono pediu a correção ("Sim, corrija").
+- **Onde:** `carga_diaria/gerar_carga.py` (fonte do notebook), `carga_diaria/src/notebooks/40_ligar_dqx_studio.py`
+  (gerado), `carga_diaria/databricks.yml` e `carga_diaria/resources/carga_diaria.job.yml`. No workspace, o job
+  `pos_venda_carga_diaria`, com o `bundle deploy -t dev` feito em 04/12 com o sim do dono ("Deploy, commit e push").
+- **Conferência:**
+  - `python3 carga_diaria/gerar_carga.py`: só o notebook 40 mudou entre os gerados;
+  - teste sem rede do notebook gerado, com um cliente falso, 8 de 8 casos. O script ficou fora do repositório:
+    - Lakebase desligado e app ativo: religa, para e liga o app;
+    - Lakebase desligado e app parado: religa e liga;
+    - Lakebase ligado e app parado: só liga;
+    - Lakebase ligado e app ativo: nada muda;
+    - `lakebase_endpoint` vazio: nenhuma chamada ao Lakebase;
+    - endpoint inexistente: falha citando a variável `lakebase_studio`;
+    - endpoint que não religa: falha em 10 minutos citando o runbook 5.7, sem parar o app;
+    - trilha A: não toca em nada;
+  - o formato do `PATCH` foi conferido com uma chamada sem efeito no endpoint já ligado, em 04/12: a operação voltou
+    concluída, e o endpoint seguiu `disabled: false` e `ACTIVE`;
+  - `databricks bundle validate -t dev`: Validation OK. A tarefa `ligar_dqx_studio` resolve `trilha_dqx` = `B` e
+    `lakebase_endpoint` = `projects/dqx-studio-db/branches/dqx/endpoints/primary`;
+  - **deploy de 04/12:**
+    - `bundle deploy -t dev`: 32 arquivos enviados e 3 recursos atualizados (o job da carga, o `carga_setup` e o
+      pipeline da silver), nenhum criado nem apagado;
+    - `jobs get` mostra a agenda das 05:00 `UNPAUSED` e a tarefa `ligar_dqx_studio` com os dois parâmetros acima;
+    - o notebook 40 exportado do workspace é igual ao gerado;
+  - **Não verificado:**
+    - a tarefa religando o endpoint num job real. Espera um dia com o endpoint desligado pela cota. Até lá, a carga
+      diária só prova o caso "já ligado";
+    - se a identidade do job, que é quem faz o deploy e é dona do projeto Lakebase, tem permissão para o `PATCH`
+      dentro do job.
+- **Docs atualizadas:** lições (L130) · sustentação (runbook 5.7) · framework (P11) · quadro testado × falta testar
+  (bloco de qualidade, seção 3 e "Em uma página") · Situação (avaliação contínua do Studio) · trilha e playbook:
+  nenhuma
+
 ### DQX Studio religado e o registro lido: 70 modelos e 197 checagens (L130)
 - **O que mudou:**
   - **Workspace, com o sim do dono:** o endpoint `primary` do Lakebase `dqx-studio-db` foi religado
@@ -57,10 +102,11 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     - `get-endpoint` mostra `disabled: false`;
     - `GET /api/v1/registry-rules` responde 200;
     - `registro_studio.py agenda` mostra as 12 tabelas com `pausado=False` e a próxima execução às 06:30 de 04/12;
+    - **avaliação das 06:30 de 04/12:** a visão de agendamentos do Studio (`/api/v1/schedules/overview`) mostra as 12
+      tabelas com execução entre 06:30 e 06:33 e `run_status` `success`;
   - **decks:** as versões publicadas foram lidas de volta e são iguais, byte a byte, às cópias locais;
   - `python3 docs/validar_docs.py`: documentação ok, com 130 lições;
   - **Não verificado:**
-    - se a avaliação das 06:30 de 04/12 rodou;
     - a renderização dos decks;
     - o resumo da entrega final ainda cita "138 das 224 regras". É a medida de cobertura de 23/11, que pede um replay
       novo para ser refeita.

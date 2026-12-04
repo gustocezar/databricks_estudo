@@ -1,7 +1,7 @@
 # Testado × falta testar · o que já foi provado e o que ainda não
 
 > Para quem precisa saber até onde confiar em cada bloco antes de usar, demonstrar ou reaplicar.
-> **Última atualização:** 03/12/2026.
+> **Última atualização:** 04/12/2026.
 >
 > Fontes: o campo **Não verificado** de cada prova do [framework](04_FRAMEWORK.md), a tabela "Situação" de
 > [docs/README.md](README.md), o [backlog](../noturno/BACKLOG.md) e o [CHANGELOG](CHANGELOG.md).
@@ -32,7 +32,8 @@ Os cinco buracos que mais importam hoje:
 
 1. **Dia sem cota.** Nem a carga, nem a sonda, nem os alertas rodam, e nada registra falha (L125). Foi o que
    aconteceu em 03/12. Quem percebe é a rotina diária do [manual de sustentação](07_SUSTENTACAO.md). O
-   reprocessamento do dia espera a cota e o sim do dono (C22).
+   reprocessamento do dia espera a cota e o sim do dono (C22). Depois de um dia assim, a tarefa
+   `ligar_dqx_studio` religa o Lakebase do Studio, mas isso ainda não rodou de verdade (L130).
 2. **CI sem os segredos do Databricks.** Em todo push rodam a varredura, a compilação, os YAML, os testes sem rede e
    os links. A validação dos bundles e os 36 cenários BDD não rodam no GitHub (C06). Os cenários rodam todo dia no
    portão da carga.
@@ -58,7 +59,7 @@ Os cinco buracos que mais importam hoje:
 | Bloco | Testado | Falta testar | Espera |
 |---|---|---|---|
 | Dados, medalhão e carga diária | job ligado às 05:00 desde 24/11; no prazo de 25 a 29/11 (5 de 5); o mesmo dia carregado duas vezes não duplica; fato das baixas = eventos BAIXA da silver (384.241 baixas, R$ 47.321.709,37); 17/17 chaves primárias únicas | o dia 03/12, que ficou sem carga (C22); o backfill fora de ordem com as versões SCD2 (C19: o ensaio está no código e não rodou) | cota, dono |
-| Qualidade: barreira e DQX | trilha A num job real em 24/11 (3.229 em quarentena, igual à barreira) e de novo em 28/11; Studio (trilha B) às 06:30 desde 24/11, com 8 semanas de histórico; 138 de 224 regras com exemplo, e as 86 em zero explicadas | nada em aberto | — |
+| Qualidade: barreira e DQX | trilha A num job real em 24/11 (3.229 em quarentena, igual à barreira) e de novo em 28/11; Studio (trilha B) às 06:30 desde 24/11, com 8 semanas de histórico; 138 de 224 regras com exemplo, e as 86 em zero explicadas; a tarefa `ligar_dqx_studio` religando o Lakebase, só sem rede (8 de 8 casos em 04/12) | a tarefa religando o Lakebase num job real (L130) | cota |
 | Regras de cálculo (BDD) | 36/36 cenários no portão da carga, todo dia; paridade 100% em 29,9 milhões de linhas da gold | os cenários no CI (C06) | segredos |
 | Catálogo de regras com vigência | `conferir` 11/11; BDD do catálogo 8/8; 17 testes sem rede; ensaio fictício de vigência: DQX = SQL nas 15 checagens; primeira triagem em 30/11 | a regra `evento_repetido`, aprovada em 02/12, aplicada e conferida no workspace (N32); as 7 perguntas do questionário e quem tria as falhas (C05) | cota, dono, negócio |
 | Governança e metadados | 2.120 de 2.120 colunas principais e 682 de 682 legadas descritas; `dado_pessoal` em 387 colunas principais e 152 legadas, 0 sem tag (28/11) | nada em aberto | — |
@@ -108,6 +109,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P03 | a validação dos bundles e os cenários BDD no CI (C06) |
 | P05 | o backfill fora de ordem com as versões SCD2 (C19) |
 | P06 | o reprocessamento do dia 03/12 (C22) |
+| P11 | a tarefa `ligar_dqx_studio` religando o Lakebase num job real (L130) |
 | P12 | o `conferir` do painel de qualidade (C21) |
 | P20 | os cenários no CI (C06) |
 | P21 | perguntas de pessoas reais à Genie (P33) |
