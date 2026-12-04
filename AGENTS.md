@@ -33,6 +33,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
 | Qual é o estado atual e os números? | Tabela "Situação" de [docs/README.md](docs/README.md), [CHANGELOG](docs/CHANGELOG.md) e [inventário](docs/INVENTARIO.md) |
 | O que o cliente (área dona do dado) recebe, como usa e lê os números, os ritos com o time de dados; que apresentação usar com cada público (cliente, diretoria do cliente, diretoria de dados, time técnico) | [docs/08_MANUAL_DO_CLIENTE.md](docs/08_MANUAL_DO_CLIENTE.md) (manual de uso e playbook; a seção 13 lista as apresentações por título) e a P48 |
+| O que já foi testado e o que falta testar; o que espera a cota, o sim do dono, o negócio ou os segredos do CI | [docs/09_TESTADO_E_PENDENTE.md](docs/09_TESTADO_E_PENDENTE.md) (por bloco, por etapa do spec e por prática) e o campo **Não verificado** de cada prova do framework |
 | Algo falhou ou está lento (cota, token, app parado, view sem tags, carga atrasada) | [docs/07_SUSTENTACAO.md](docs/07_SUSTENTACAO.md) (runbooks), a matriz de resiliência do [playbook](docs/02_PLAYBOOK.md) e as lições |
 | Regra de cálculo (faixa, multa, juros, total, CPF) | [regras/README.md](regras/README.md), `regras/funcoes.py` e os cenários em `regras/features/` |
 | Regra de qualidade (o que barra ou avisa), versão e vigência, o que o negócio aceita, triagem das falhas, falso positivo | [regras/catalogo/README.md](regras/catalogo/README.md), o [questionário do negócio](regras/questionario/QUESTIONARIO_NEGOCIO.md) e as visões de `pos_venda.regras` (`v_falhas_regras`, `v_triagem_pendente`, `v_mudancas_regras`, `v_retroalimentacao`); P41 |
@@ -172,6 +173,8 @@ Siga a seção "Como manter esta documentação" de [docs/README.md](docs/README
 3. **Trilha, playbook, lições e framework**, conforme o caso. Lição nova recebe o próximo `L##`; prática nova, o
    próximo `P##`. Os números existentes não mudam.
 4. **Situação** em `docs/README.md`.
+5. **Testado × falta testar:** o que passou a ser testado sai do campo **Não verificado** e entra no
+   [quadro](docs/09_TESTADO_E_PENDENTE.md) com a data e o número; o que ficou sem testar entra nos dois, com o motivo.
 
 Uma mudança só está pronta quando a conferência está registrada no CHANGELOG.
 

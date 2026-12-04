@@ -26,6 +26,7 @@ Atalhos:
 | Qual é o estado atual? | Tabela "Situação" de [docs/README.md](docs/README.md) e o [CHANGELOG](docs/CHANGELOG.md) |
 | Como aplicar numa base bruta de pendências no Databricks? | [Guia 06](docs/06_GUIA_BASE_BRUTA.md), etapas 0 a 8; no Copilot, o prompt `/aplicar-base-bruta` |
 | Algo falhou ou está lento? O que fazer no dia a dia? | [Manual de sustentação](docs/07_SUSTENTACAO.md): runbooks, rotina, SLAs e reprocessamento |
+| O que já foi testado e o que falta testar? | [Quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md): por bloco, por etapa do spec e por prática, com o motivo de cada pendência (cota, sim do dono, negócio, segredos do CI, Windows, base real) |
 
 ## Aplicar numa base sua (com o Copilot)
 
@@ -56,6 +57,7 @@ que já está no Databricks.
 | [Skills e ganhos](docs/05_SKILLS_E_GANHOS.md) | as skills consultadas, onde entraram, o ganho de cada uma e o plano de ação para os dados ruins |
 | [Guia para outra base](docs/06_GUIA_BASE_BRUTA.md) | como aplicar tudo numa base bruta de pendências no Databricks, com o Copilot, e as duas trilhas do DQX (código ou app) |
 | [Manual de sustentação](docs/07_SUSTENTACAO.md) | o que roda, metas, onde olhar, rotina, runbooks, reprocessamento, deploy, RACI e indicadores |
+| [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | o que já foi provado, com a data e o número, e o que ainda não rodou de verdade, com o motivo |
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |

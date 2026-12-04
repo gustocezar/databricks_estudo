@@ -18,6 +18,9 @@
 - **Esperado.** Os números do pos_venda aparecem como referência: na sua base, o que precisa bater são as igualdades,
   não os valores.
 - **Depois de cada passo:** anote o resultado em `specs/<apelido>/TAREFAS.md` e só então marque `[x]` (R3).
+- **O que já foi ensaiado.** Este passo a passo nunca rodou de ponta a ponta numa base real (C08). O que cada etapa
+  já provou no pos_venda e o que falta está na seção 2 do
+  [quadro testado × falta testar](../../docs/09_TESTADO_E_PENDENTE.md).
 
 ## 0 · Uma vez, antes de tudo
 

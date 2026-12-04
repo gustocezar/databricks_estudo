@@ -60,6 +60,8 @@ responde sozinho, só com leitura: `python3 governanca/cenario.py detectar` (P43
 ## Módulos
 
 Cada módulo: **quando usar**, **passos**, **modelo no pos_venda** (para copiar), **critério de saída** e **armadilhas**.
+O que cada módulo já provou no pos_venda e o que ainda falta testar está no
+[quadro testado × falta testar](09_TESTADO_E_PENDENTE.md), seção 1.
 
 ### M1 · Ambiente e bundles
 

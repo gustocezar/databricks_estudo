@@ -11,7 +11,8 @@ Este framework reúne as **48 práticas** aplicadas no domínio pós-venda de se
 - **Como aplicamos:** o que foi feito e onde está no repositório.
 - **Por quê:** o problema que a prática resolve.
 - **Reaplique quando:** o sinal, num case parecido, de que a prática vale.
-- **Prova:** o número ou a checagem que mostra que funcionou.
+- **Prova:** o número ou a checagem que mostra que funcionou e, no fim, o que ficou **Não verificado**. O
+  [quadro testado × falta testar](09_TESTADO_E_PENDENTE.md) junta as pendências de todas as práticas.
 
 Os outros documentos complementam este:
 
@@ -109,6 +110,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** sempre. Em workspace pago, os limites são outros (cotas, custos, permissões), mas a pergunta é a
   mesma.
 - **Prova:** decisões de "não agora" registradas com motivo em `referencias/databricks_solutions/REVISAO_2026-11-22.md`.
+  **Não verificado:** a hora em que a cota do Free Edition volta: a documentação não diz, e a meia-noite UTC era suposição nossa (L125).
 
 ### P02 · Tudo é código, idempotente, implantado por bundles, com agendas pausadas
 - **Origem:** [Declarative Automation Bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/) (Databricks);
@@ -125,6 +127,7 @@ Os outros documentos complementam este:
   P40), Studio às 06:30 e alerta de sustentação às 06:20. Ligar mudando o padrão do bundle fez a documentação prometer
   uma agenda pausada que nascia ligada; desde 28/11, o padrão volta a ser `PAUSED` e a agenda ligada fica no target
   `dev` (L106).
+  **Não verificado:** o deploy, com as tags novas, dos bundles do medalhão, da conformidade e do DQX como código, que espera o sim do dono (P44); no CI, o `bundle validate` só roda com os segredos do Databricks no GitHub (C06).
 
 ### P03 · Versionar no Git e varrer antes de publicar
 - **Origem:** prática do projeto (L70, L74).
@@ -139,6 +142,7 @@ Os outros documentos complementam este:
 - **Prova:** nenhum token nos arquivos enviados; o GitHub tem os mesmos arquivos que o commit local. Desde 24/11, o
   CI (`.github/workflows/ci.yml`) repete a varredura, compila os scripts, lê os YAML e confere os links em todo push;
   com os segredos do Databricks, valida os 7 bundles e roda os 36 cenários BDD.
+  **Não verificado:** no CI, a validação dos bundles e os cenários BDD, que só rodam com os segredos do Databricks no GitHub (C06). A varredura, a compilação, os YAML, os testes sem rede e os links rodam em todo push.
 
 ---
 
@@ -153,6 +157,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** o dado real não pode ser usado no ambiente de construção, ou a demonstração precisa de incidentes
   controlados.
 - **Prova:** os 5 ciclos da demonstração mostram os incidentes aparecendo, sendo barrados e se recuperando (fases 4 e 6).
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 - **Cuidado:** CPF sintético com dígito válido pode coincidir com um documento real, e o e-mail usa domínios reais.
 
 ### P05 · Medalhão com star schema e chaves substitutas estáveis
@@ -186,6 +191,7 @@ Os outros documentos complementam este:
   - A fato das baixas soma o mesmo que os eventos BAIXA da silver: 384.241 baixas e R$ 47.321.709,37.
   - As fotos que já existiam ganharam as chaves das versões sem mudar nenhum outro valor (assinatura das 28 colunas
     antigas igual antes e depois).
+  - **Não verificado:** o backfill fora de ordem com as versões SCD2 da gold (C19): o ensaio está no código e não rodou no workspace, por falta de cota.
 
 ### P06 · Carga incremental: bronze só acrescenta, Auto CDC monta a história
 - **Origem:** [Lakeflow Declarative Pipelines](https://docs.databricks.com/aws/en/ldp/) e
@@ -198,6 +204,7 @@ Os outros documentos complementam este:
   estava em tal dia".
 - **Prova:** dia novo pelo caminho todo, com 16 minutos de execução, 8.559 eventos e 0 divergência na silver e na gold
   (fase 19).
+  **Não verificado:** o reprocessamento do dia 03/12, que ficou sem carga (C22): espera a cota e o sim do dono.
 
 ### P07 · Fato snapshot diária e saldo semiaditivo
 - **Origem:** Kimball,
@@ -215,6 +222,7 @@ Os outros documentos complementam este:
 - **Prova:** paridade 21/21 entre o painel do Databricks e as medidas DAX, que repetem a regra semiaditiva (foto de
   25/12). Na reconferência de 24/11 (foto de 09/01/2027), deu 20/21: o painel somava o início do mês de cada grupo, e
   grupos novos no meio do mês distorcem essa soma (L86). Corrigido o painel, voltou a 21/21.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P08 · Chaves informativas, com `RELY` só nas primárias
 - **Origem:** [Constraints](https://docs.databricks.com/aws/en/tables/constraints) e
@@ -229,6 +237,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** metric views ou ferramentas de BI consultam um star schema por visões que juntam muitas dimensões.
 - **Prova:** saldo por dia na metric view passou de 9 junções para 0, e a fonte do Power BI de 9 para 6, com resultado
   idêntico.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 - **Cuidado:**
   - O Databricks não valida as chaves: prove a unicidade antes de declarar.
   - Não existe `ALTER CONSTRAINT`. A chave é removida e declarada de novo, e o `CASCADE` apaga as chaves estrangeiras.
@@ -250,6 +259,7 @@ Os outros documentos complementam este:
   aviso.
 - **Prova:** na semana do vazamento, as formas de pagamento novas aparecem como `NAO_CADASTRADA` e como órfãs na fato
   (fase 4).
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P10 · Incidentes programados para provar a barreira
 - **Origem:** prática do projeto (L07, L64).
@@ -272,6 +282,7 @@ Os outros documentos complementam este:
     cerca de 32;
   - as 86 em zero são todas garantias da arquitetura (L84): chave por hash, chave única, valores recalculados pelas
     funções e o que a barreira já tira.
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P11 · Monitoramento contínuo com DQX Studio, em janelas com todas as linhas
 - **Origem:** [DQX](https://github.com/databrickslabs/dqx) ([documentação](https://databrickslabs.github.io/dqx/))
@@ -287,6 +298,7 @@ Os outros documentos complementam este:
   - O histórico de execuções serve de evidência para auditoria.
 - **Reaplique quando:** é preciso histórico de qualidade, aprovação de regras e linhas reprovadas visíveis para o negócio.
 - **Prova:** a janela 19–25/12 deu 44 violações da regra espelhada no bronze (incidente I03) e 0 na silver e na fato.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P12 · Painel de qualidade gerado e testado por código
 - **Origem:** [AI/BI dashboards](https://docs.databricks.com/aws/en/dashboards/) (Databricks).
@@ -298,6 +310,7 @@ Os outros documentos complementam este:
   "semana 6" que não existia.
 - **Reaplique quando:** há um painel que precisa sobreviver às mudanças do pipeline.
 - **Prova:** `aplicar_e_testar.py` com todas as consultas respondendo e as 5 checagens de consistência passando (fase 6).
+  **Não verificado:** o `conferir` do P46 (dado e consulta no warehouse) no painel de qualidade (C21), que espera a cota e o sim do dono.
 
 ---
 
@@ -313,6 +326,7 @@ Os outros documentos complementam este:
   dado pessoal, mas é uma contagem.
 - **Reaplique quando:** sempre que houver IA ou autoatendimento sobre os dados.
 - **Prova:** 1.977 de 1.977 colunas principais e 682 de 682 legadas descritas.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P14 · Governed tags, domínio, Pages e Wikis
 - **Origem:** [Governed tags](https://docs.databricks.com/aws/en/admin/governed-tags/) e
@@ -331,6 +345,7 @@ Os outros documentos complementam este:
   - As tags padrão são as que as ferramentas de prontidão reconhecem.
 - **Reaplique quando:** o domínio vai ser descoberto por outras pessoas ou avaliado por ferramentas.
 - **Prova:** prontidão da ontologia foi de 81,3 para 90,5 só com as tags de domínio e responsável (fase 18).
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P15 · Dado pessoal marcado por tag (LGPD), sem máscara por decisão
 - **Origem:** [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm);
@@ -346,6 +361,7 @@ Os outros documentos complementam este:
   - Quando mais gente tiver acesso, a proteção vem por grants ou por máscara com exceção para quem valida.
 - **Reaplique quando:** sempre que houver dado pessoal. Avalie máscara (ABAC) antes de abrir a Genie a mais pessoas.
 - **Prova:** 380 colunas principais e 152 legadas marcadas; 0 dado pessoal sem tag nos 13 schemas.
+  **Não verificado:** nada em aberto de teste. A escolha entre máscara e permissões, antes de abrir a Genie a mais pessoas, está com o dono (C01).
 
 ### P16 · Governança que sobrevive à recriação
 - **Origem:** prática do projeto (L31, fase 14).
@@ -358,6 +374,7 @@ Os outros documentos complementam este:
   - Uma carga diária que desfaz a governança anula todo o resto.
 - **Reaplique quando:** o job recria views ou metric views.
 - **Prova:** `auditar_metadados.py` com 100% das colunas principais descritas (1.977/1.977) e 0 dado pessoal sem tag.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
 
@@ -371,6 +388,7 @@ Os outros documentos complementam este:
 - **Por quê:** um código técnico também é dado pessoal quando leva à pessoa. A camada de negócio é a que mais circula.
 - **Reaplique quando:** há uma camada semântica ou uma Genie sobre dado pessoal.
 - **Prova:** nenhuma coluna `cliente_id` no schema `ontologia`; Genie 27/27 depois da troca.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P18 · Metric views como fonte única das métricas
 - **Origem:** [Metric views](https://docs.databricks.com/aws/en/metric-views/) (Databricks); princípio 2 do playbook.
@@ -383,6 +401,7 @@ Os outros documentos complementam este:
 - **Prova:** painéis 14/14, Genie 29/29 e paridade Power BI 21/21, com os mesmos números (22/11). Na reconferência
   de 24/11, com os dados até 09/01/2027, a Genie deu 28/29 e a paridade 20/21. As duas diferenças vêm dos vazamentos
   da semana 7 (L86, L87); corrigidas no mesmo dia, voltaram a 29/29 e 21/21.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P19 · Padrões semânticos: fechamento semiaditivo, mês anterior, acumulados e ranking
 - **Origem:** [uc-semantics-patterns](https://github.com/databricks-solutions/uc-semantics-patterns)
@@ -405,6 +424,7 @@ Os outros documentos complementam este:
     (produto × canal × forma) vem de fatias que somem antes do fim do mês, e está explicada (fase 12).
   - As médias móveis deram o mesmo que o SQL direto em 15/07, 01/10 e 09/01. As medidas antigas da `mv_recuperacao`
     ficaram iguais antes e depois de recriar a metric view (CHANGELOG de 30/11).
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 - **Cuidado:**
   - O "último dia" é por fatia.
   - O ranking não vai na mesma consulta que as medidas de janela.
@@ -427,6 +447,7 @@ Os outros documentos complementam este:
   - A paridade prova que a função calcula igual antes de substituir o SQL antigo.
 - **Reaplique quando:** a regra de cálculo tem impacto financeiro ou regulatório, ou aparece em mais de um lugar.
 - **Prova:** 36/36 cenários e paridade 100% (29,9 milhões de linhas da gold, 0 divergência).
+  **Não verificado:** no CI, os 36 cenários só rodam com os segredos do Databricks (C06); no workspace, rodam todo dia no portão da carga.
 
 ---
 
@@ -447,6 +468,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** há públicos com perguntas diferentes sobre os mesmos dados.
 - **Prova:** 29/29 perguntas de avaliação certas (21/11). Em 24/11, com os dados até 09/01/2027, 28/29: a que errou
   deixou de fora o saldo de produto órfão (L87). Com o membro "não identificado" na ontologia, voltou a 29/29. Em 01/12, com a pergunta de média móvel (P19), 30/30.
+  **Não verificado:** perguntas de pessoas reais: as 249 perguntas de novembro aos espaços do pós-venda vieram da API (P33).
 
 ### P22 · Painéis AI/BI por público, com uma página por fato
 - **Origem:** [AI/BI dashboards](https://docs.databricks.com/aws/en/dashboards/) (Databricks); lição L66.
@@ -456,6 +478,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** há mais de um fato e mais de um público.
 - **Prova:** 14/14 datasets respondem; os dois painéis estão publicados. Em 03/12, o validador do P46 deu 0 erros
   nos 4 painéis do projeto, na estrutura e na publicação.
+  **Não verificado:** o `conferir` do P46 (dado e consulta no warehouse) nos painéis financeiros (C21), que espera a cota e o sim do dono.
 
 ### P23 · Segunda ferramenta de BI lendo extratos das metric views
 - **Origem:**
@@ -490,6 +513,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** sempre que usar uma ferramenta de avaliação por IA.
 - **Prova:** o que procedia foi aplicado (descrição dos 87 campos, meses como `date`), e os falsos positivos ficaram
   registrados com o motivo.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P25 · Prontidão da ontologia, com histórico das notas
 - **Origem:** [genie-ontology-readiness](https://github.com/databricks-solutions/genie-ontology-readiness)
@@ -500,6 +524,7 @@ Os outros documentos complementam este:
 - **Por quê:** dá uma nota de fora para a camada semântica, por pilar, com as lacunas explicadas.
 - **Reaplique quando:** a camada semântica vai servir à Genie.
 - **Prova:** a nota foi de 81,3 para **92,7 (Optimized)**.
+  **Não verificado:** a nota com a versão nova do app `genie-ontology-readiness` (C17).
 
 ### P26 · Réguas externas sem instalar app
 - **Origem:**
@@ -518,6 +543,7 @@ Os outros documentos complementam este:
 - **Prova:**
   - Genie: 8/12; o teto sem o Workbench é 10/12.
   - `pba`: modelo 80/100 e lado Databricks 75/100, com a triagem por regra.
+  - **Não verificado:** os ajustes propostos nos itens 4, 7 e 8 do scanner da Genie, que não foram feitos.
 
 ### P27 · Catálogo de aceleradores revisto a cada fase
 - **Origem:** organização [databricks-solutions](https://github.com/databricks-solutions); prática do projeto (L69).
@@ -531,6 +557,7 @@ Os outros documentos complementam este:
   para alta.
 - **Reaplique quando:** a cada fase nova do projeto.
 - **Prova:** catálogo com 7 aplicados, 2 propostos e 6 adiados.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
 
@@ -545,6 +572,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** sempre.
 - **Prova:** as respostas foram usadas de verdade ao longo do projeto: cota esgotada, Lakebase desligado, app parado,
   dia novo carregado.
+  **Não verificado:** o aviso no dia sem cota: nem a carga nem os alertas rodam, e nada registra falha (L125). Quem percebe é a rotina diária do [manual de sustentação](07_SUSTENTACAO.md).
 
 ### P29 · Documentação incremental, junto com o código
 - **Origem:** prática do projeto (princípio 8 do playbook).
@@ -554,6 +582,7 @@ Os outros documentos complementam este:
   registrada.
 - **Reaplique quando:** sempre.
 - **Prova:** 31 fases (0 a 30), 129 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
 
@@ -574,6 +603,7 @@ Os outros documentos complementam este:
   `BilledCost` é 0, porque não há fatura.
 - **Prova:** 27.613 linhas = billing; US$ 1.217,11 = uso × preço de lista; 0 linha com `ServiceCategory` fora da
   especificação.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P31 · Todo custo com dono: tag, regra, rateio por consulta
 - **Origem:**
@@ -592,6 +622,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** mais de um time usa o mesmo workspace.
 - **Prova:** o não atribuído caiu de 80% para 10,3% depois que a consulta sem origem nomeada passou a ser classificada
   pelo texto. O que sobrou são US$ 92 de projetos Lakebase removidos.
+  **Não verificado:** nada em aberto de teste. As tags e as políticas que zeram o custo sem dono estão em andamento (C02, P44).
 
 ### P32 · Uma visão por público: plataforma e squad
 - **Origem:** prática CO-03-03 e CO-03-04 do Well-Architected da Databricks (monitorar e gerir custo); prática do projeto.
@@ -605,6 +636,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** há um time de plataforma e squads produto.
 - **Prova:** a plataforma leva 77,1% do custo (jobs de monitoramento); o pós-venda leva 5,3%, a US$ 0,0063 por consulta
   e US$ 0,09 por execução de job em novembro.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P33 · Uso medido separando pessoas de automação
 - **Origem:** [dbx-adoption-monitor](https://github.com/databricks-solutions/dbx-adoption-monitor) (alcance e
@@ -618,6 +650,7 @@ Os outros documentos complementam este:
 - **Por quê:** avaliações automáticas e edição inflam o uso. A adoção real é a UI e o painel publicado.
 - **Reaplique quando:** alguém vai medir a adoção de Genie ou de painéis.
 - **Prova:** das 249 perguntas de novembro aos espaços do pós-venda, todas vieram da API; a adoção por pessoas foi zero.
+  **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P34 · Boas práticas de custo medidas, com meta
 - **Origem:**
@@ -636,6 +669,7 @@ Os outros documentos complementam este:
   - nenhum consumo serverless tem budget policy;
   - o armazenamento cresceu 506% em 30 dias;
   - 64,5% das aberturas de painel foram no rascunho.
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
 
@@ -675,6 +709,7 @@ Os outros documentos complementam este:
     - 56 ativos sem descrição fora do `pos_venda`;
     - 10 de 11 jobs sem timeout;
     - 5 jobs sem as tags `project` e `team`.
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P36 · Observabilidade herdada avaliada antes de copiar
 - **Origem:** o bundle `observabilidade-framework` e o framework FinOps anterior (`finops.observability`), que já
@@ -697,6 +732,7 @@ Os outros documentos complementam este:
   - 1 a consertar: os alertas. Custaram US$ 816,20 desde julho; só o alerta horário, US$ 29,73 em 7 dias;
   - 1 a aposentar: o rightsizing, que falha em toda execução;
   - 1 só leitura.
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ### P37 · Sonda diária das views e histórico; regra sem dado é "sem dados"
 - **Origem:** L71 (auditoria sem dado de entrada aprova em branco), L76 (views quebradas por mudança na tabela de
@@ -716,6 +752,7 @@ Os outros documentos complementam este:
     cópias em `workspace.default`;
   - em 26/11, a primeira execução do job (SUCCESS, 7,6 min) sondou 170 views, com as mesmas 22 quebradas, e gravou as
     28 regras no histórico.
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
 
@@ -751,6 +788,7 @@ Os outros documentos complementam este:
     barreira; 46.743 válidas; as 14 regras em `dq_metricas_regras`, inclusive as que deram zero;
   - as 3 tabelas novas saem com 100% das colunas descritas e a tag `dado_pessoal` copiada da bronze (25 colunas);
   - a primeira execução falhou no `is_in_list` (L88).
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
 
@@ -780,7 +818,7 @@ Os outros documentos complementam este:
   - o guia cobre os 12 módulos e as duas trilhas de qualidade;
   - o spec tem 47 tarefas (com a etapa E8, de sustentação, e as duas trilhas da qualidade), cada uma com verificação, e 9 gates
     de aprovação.
-  - Ainda não foi testado com o Copilot numa base real (24/11).
+  - **Não verificado:** o spec de ponta a ponta numa base real, com o Copilot (C08); no pos_venda, a descoberta guiada na bronze (T1.2, N27), a análise física das camadas (T0.5, N26) e a descoberta pela Genie (N28).
 
 ---
 
@@ -822,6 +860,7 @@ Os outros documentos complementam este:
   - **Volume:** a duração não acompanha o volume. 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
   - **Implantação:** o painel está publicado e o alerta está pausado.
   - **Alerta:** com o piso (L92), avisaria 2 casos reais em 30 dias, em vez de ruído.
+  - **Não verificado:** a matriz por tarefa com a linha da `gold_fato_snapshot` (N34); as metas definitivas, que pedem 20 execuções da agenda; o aviso no dia sem cota (L125).
 
 ---
 
@@ -873,6 +912,7 @@ Os outros documentos complementam este:
     - A versão 2 reprovou 68 (só `BIMESTRAL`, a partir de 05/01).
     - Os eventos com erro foram 3.388, igual à quarentena da barreira (L95).
   - **Triagem:** a primeira leitura achou 69 semanas × regra para triar e 7 perguntas em aberto para o dono.
+  - **Não verificado:** a regra `evento_repetido`, aprovada em 02/12, aplicada e conferida no workspace (N32); as 7 perguntas do questionário e quem tria as falhas, com o negócio (C05).
 
 ---
 
@@ -919,6 +959,7 @@ Os outros documentos complementam este:
     115 chaves únicas, entre elas as 15 PKs do Unity Catalog e a fato de 34 milhões de linhas. Com as 2 tabelas da própria
     rotina, o modelo tem 157 entidades, 127 chaves (117 testadas por dia) e 157 de 157 Wikis.
   - **Chave lógica nos dados:** as 115 chaves testadas (15 PKs do Unity Catalog e 100 lógicas) são únicas, depois de corrigir a PK da ponte (L100), a dimensão `bi.produto` (L101) e o grão de 3 chaves lógicas; as 10 tabelas de eventos e janelas que repetem por desenho (duplicata da origem é aviso) estão marcadas como não únicas.
+  - **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
 
@@ -1013,7 +1054,7 @@ Os outros documentos complementam este:
     - **semântica:** simulada, não aplicada. Das 1.556 tags do plano N0, 1.391 usam chave governada neste workspace (as
       `class.*` e `system.certification_status` existem em todo workspace). Para quem não é admin, atribuir pede `ASSIGN`.
     - em todos, a versão N1 gerada é idêntica, byte a byte, à de antes.
-  - **Não provado:** a semântica N0 e a Genie aplicadas por uma identidade sem privilégio.
+  - **Não verificado:** a semântica N0 e a Genie aplicadas por uma identidade sem privilégio.
 
 ---
 
@@ -1055,6 +1096,7 @@ Os outros documentos complementam este:
   - `checar`: os 8 jobs e pipelines dos 4 bundles com as 4 tags; `bundle validate` resolve `environment = dev`;
   - `inventario` (API, antes do deploy): 0 de 16 jobs e pipelines do workspace com as 4 tags. O que falta é o deploy
     dos bundles, a API para os recursos fora do repositório e as políticas, que o dono cria pela tela.
+  - **Não verificado:** as 4 tags nos jobs e pipelines do workspace, que só chegam com o deploy dos bundles (sim do dono), e as políticas de uso, que o dono cria pela tela.
 
 ## Linhagem da base e o que já existe
 
@@ -1103,6 +1145,7 @@ Os outros documentos complementam este:
   - `avaliar`: 88 de 92 checagens. A falta real é a FK da ponte `bridge_apolice_cobertura`; o histórico de 3
     dimensões é hipótese;
   - `comparar` com a gold da primeira versão: 14 pares. A paridade dos números espera a cota.
+  - **Não verificado:** a paridade dos números da comparação (`comparar --executar`), que espera a cota.
 
 ## Validação dos painéis
 

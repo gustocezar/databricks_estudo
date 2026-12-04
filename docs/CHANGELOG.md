@@ -17,6 +17,55 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Quadro testado × falta testar e o campo "Não verificado" em toda prática
+- **O que mudou:**
+  - Novo [quadro testado × falta testar](09_TESTADO_E_PENDENTE.md). Ele junta num só lugar o que já foi testado e o
+    que falta, com o motivo de cada pendência: cota, sim do dono, negócio, segredos do CI, Windows, base real ou
+    pessoas. Tem quatro partes:
+    1. por bloco (20 blocos);
+    2. por etapa do spec de outra base (E0 a E8 e o fechamento); o spec nunca rodou inteiro numa base real (C08);
+    3. por prática (22 práticas com algo em aberto);
+    4. como manter.
+  - Toda prática do framework ganhou o campo **Não verificado** na prova. Nas 48 práticas, 22 têm pendência e 26
+    dizem "nada em aberto". O "Não provado" da P43 e a frase solta da P39 passaram para o campo.
+  - O validador da documentação ganhou duas checagens:
+    - toda prova tem o campo **Não verificado**;
+    - toda prática com pendência está na seção 3 do quadro, e só ela.
+  - O quadro foi ligado no README, no AGENTS.md (nova linha em "Onde está cada resposta" e novo passo 5 em "A cada
+    mudança"), no `docs/README.md` (O que ler, Como manter e Situação), no playbook (Módulos), no passo a passo do
+    spec e no manual do cliente.
+  - Duas correções que a montagem do quadro achou, feitas no manual do cliente e nas três apresentações do cliente,
+    da diretoria do cliente e do time técnico:
+    - a conferência diária do contrato está pronta no código, mas a tarefa `contrato` da sonda ainda não foi para o
+      workspace e espera o sim do dono para o deploy; o texto dizia que a sonda já conferia o contrato;
+    - num dia sem cota, nem o alerta das 06:20 roda (L125, 03/12); o texto dizia que o time é sempre avisado. Quem
+      pega esse dia é a conferência diária do time (`docs/07_SUSTENTACAO.md`).
+- **Por quê:** o dono perguntou se os passos, o framework e o README explicavam o que já foi testado e o que falta
+  testar. A resposta era não: as pendências estavam espalhadas pelo backlog, pela Situação e por algumas provas, sem
+  um lugar que juntasse tudo. O dono pediu o quadro ("Sim, monte o quadro testado × falta testar").
+- **Onde:** `docs/09_TESTADO_E_PENDENTE.md` (novo), `docs/04_FRAMEWORK.md`, `docs/validar_docs.py`, `README.md`,
+  `AGENTS.md`, `docs/README.md`, `docs/02_PLAYBOOK.md`, `specs/aplicar-base-bruta/PASSO_A_PASSO.md`,
+  `docs/08_MANUAL_DO_CLIENTE.md` e `docs/INVENTARIO.md`. As apresentações foram republicadas no Claude, ainda privadas
+  do dono. Nada mudou no workspace.
+- **Conferência:**
+  - `python3 docs/validar_docs.py`: documentação ok, com as checagens "toda prova diz o que não foi verificado" e
+    "toda prática com pendência no quadro testado × falta testar, e só ela: 22 com pendência";
+  - teste negativo numa cópia do repositório:
+    - tirar o campo da P01 fez falhar a primeira checagem (`sem o campo: ['P01']`);
+    - trocar a P01 pela P04 no quadro fez falhar a segunda (`fora do quadro: ['P04']; sem pendência no framework:
+      ['P01']`);
+    - a cópia foi apagada depois;
+  - as pendências do quadro saíram do backlog do loop (`noturno/itens.json`, estados `aberto`, `aguardando_dono` e
+    `aguardando_gatilho`), da Situação de `docs/README.md` e das provas do framework;
+  - **não verificado:**
+    - a leitura do quadro pelo dono;
+    - se cada "nada em aberto" está certo: o critério foi não haver item aberto no backlog nem na Situação em
+      03/12/2026, e uma prática pode ter um teste nunca registrado;
+    - a revisão das apresentações republicadas na tela.
+- **Docs atualizadas:** framework (campo Não verificado nas 48 práticas) · playbook (Módulos) · `docs/README.md` (O que
+  ler, Como manter, Situação) · README · AGENTS.md · passo a passo do spec · manual do cliente · trilha e lições:
+  nenhuma
+
 ### Entrega por público: manual e playbook do cliente e três apresentações (P48)
 - **O que mudou:**
   - Novo [manual e playbook do cliente](08_MANUAL_DO_CLIENTE.md), para a área dona do dado (assumida como o financeiro

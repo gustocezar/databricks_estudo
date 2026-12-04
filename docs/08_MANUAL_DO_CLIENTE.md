@@ -99,6 +99,8 @@ Estas regras valem para os painéis, a Genie e o Power BI. Cada uma tem uma Page
   agendada não roda naquele dia. Foi o que aconteceu em 03/12. O dia é refeito depois, por reprocessamento.
 - **A Genie pode errar.** Confira com o painel o número que vai para uma decisão. Na Genie, você pode ver o SQL que
   ela usou.
+- **Nem tudo foi testado.** O que já foi provado e o que falta testar, com o motivo, está no
+  [quadro testado × falta testar](09_TESTADO_E_PENDENTE.md).
 
 ### 5 · Quando o dado chega
 
@@ -109,13 +111,17 @@ Horário de Brasília:
 06:15  meta: carga terminada (SLA do contrato)
 06:20  alerta para o time de dados, se a carga atrasou ou demorou mais que o normal
 06:30  o DQX Studio avalia a qualidade da foto do dia
-06:45  a sonda confere as views, as chaves e o contrato
+06:45  a sonda confere as views e as chaves
 ```
 
+- **A conferência diária do contrato** está pronta no código e entra na sonda quando o dono autorizar o deploy.
 - **Antes das 06:15**, os painéis e a Genie mostram o dia anterior.
 - **De 25 a 29/11**, a carga terminou no prazo nas 5 execuções agendadas ([sustentação](07_SUSTENTACAO.md)).
-- **Os números de hoje não mudaram?** Talvez a carga tenha atrasado ou não tenha rodado. O time de dados é avisado às
-  06:20 e refaz o dia. Você não precisa pedir, mas pode perguntar ([seção 11](#11--como-reportar-um-problema)).
+- **Os números de hoje não mudaram?** Talvez a carga tenha atrasado ou não tenha rodado.
+  - Se a carga atrasou, o alerta das 06:20 avisa o time de dados.
+  - Num dia sem cota, nem o alerta roda (foi o caso de 03/12). Quem percebe é a conferência diária do time de dados, e
+    o dia é refeito depois, por reprocessamento.
+  - Você não precisa pedir, mas pode perguntar ([seção 11](#11--como-reportar-um-problema)).
 
 ### 6 · Dado pessoal e acesso
 
@@ -224,6 +230,7 @@ Também espera a diretoria: a decisão entre máscara e permissões antes de abr
 | Os painéis e o Power BI | [painéis financeiros](../paineis_financeiros/README.md) |
 | O modelo de dados | [modelo de dados](modelo_dados/README.md) |
 | Como o dia a dia é sustentado | [manual de sustentação](07_SUSTENTACAO.md) |
+| O que já foi testado e o que falta | [quadro testado × falta testar](09_TESTADO_E_PENDENTE.md) |
 
 **Apresentações, no Claude (privadas; o dono compartilha):**
 

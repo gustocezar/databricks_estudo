@@ -50,6 +50,19 @@ def main():
     fora_mapa = sorted(set(praticas) - no_mapa)
     check("toda prática no mapa de gatilhos", not fora_mapa, f"fora: {fora_mapa}" if fora_mapa else "")
 
+    # testado × falta testar: toda prova diz o que não foi verificado, e a pendência está no quadro
+    nv = {p: re.search(r"\*\*Não verificado:\*\*\s*(.*)", b) for p, b in praticas.items()}
+    sem_nv = sorted(p for p, m in nv.items() if not m)
+    check("toda prova diz o que não foi verificado", not sem_nv, f"sem o campo: {sem_nv}" if sem_nv else "")
+    pendentes = {p for p, m in nv.items() if m and not m.group(1).startswith("nada em aberto")}
+    quadro_md = DOCS / "09_TESTADO_E_PENDENTE.md"
+    quadro = quadro_md.read_text(encoding="utf-8") if quadro_md.exists() else ""
+    secao3 = quadro.split("## 3 · ", 1)[1].split("\n## ", 1)[0] if "## 3 · " in quadro else ""
+    no_quadro = set(re.findall(r"^\| (P\d{2}) \|", secao3, re.M))
+    faltam, sobram = sorted(pendentes - no_quadro), sorted(no_quadro - pendentes)
+    check("toda prática com pendência no quadro testado × falta testar, e só ela", not faltam and not sobram,
+          f"{len(pendentes)} com pendência" if not faltam and not sobram else f"fora do quadro: {faltam}; sem pendência no framework: {sobram}")
+
     # lições
     ls = [int(x) for x in re.findall(r"^- \*\*L(\d+)\*\*", lic, re.M)]
     check("lições sem número repetido", len(ls) == len(set(ls)), f"{len(ls)} lições")
