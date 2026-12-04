@@ -9,10 +9,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (25)
+## Em aberto (30)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N40 | A | 2 | aguardando_dono | Avaliador da Genie aceita duas medidas trocadas na mesma linha (reavaliação de 03/12) | reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12 |
+| N41 | A | 2 | aguardando_dono | Comparação financeira do spec (opção B) soma saldo de dias diferentes (reavaliação de 03/12) | reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12 |
+| N42 | A | 3 | aguardando_dono | Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12) | reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12 |
+| N43 | A | 3 | aguardando_dono | Tuning: republicar a mesma coleta apaga as colunas antes de inserir (reavaliação de 04/12, achado 2) | reavaliação independente de 04/12 (analise_independente/rodada_2026-12-04/README.md) |
 | N26 | B | 3 | aberto | Análise física das camadas do pos_venda com o analisar_origens.py | achado durante a noite |
 | N27 | B | 3 | aberto | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
@@ -23,6 +27,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C19 | C | 2 | aguardando_dono | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
+| C26 | C | 2 | aguardando_dono | Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12) | reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12 |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
@@ -39,11 +44,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (70)
+## Fechados (73)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
 | N16 | feito | Primeira rodada automática: registrar no relatório o que funcionou e o que não | 2026-11-30: seção 'Primeira rodada automática' no relatório de 30/11: nada recusado |
+| N37 | feito | Conferência da manhã aprova evidência de outro dia ou incompleta (reavaliação de 04/12, achado 1) | 2026-12-04: Aplicado com o sim do dono: janela do Studio com os dois limites, intervalo da foto contém o dia, contagens inteiras presentes; conferir_dia.py test |
+| N38 | feito | Preflight do loop libera com a carga em TERMINATING, WAITING_FOR_RETRY ou sem fase (reavaliação de 03/12) | 2026-12-04: Aplicado com o sim do dono: só TERMINATED, SKIPPED e INTERNAL_ERROR liberam; execução sem fase vira carga desconhecida (só sem warehouse); noturno.p |
+| N39 | feito | Descoberta dá 1:1 [SQL] a uma relação sem nenhum valor comparável (reavaliação de 03/12) | 2026-12-04: Aplicado com o sim do dono: relação sem valor comparável fica indeterminada e vira pergunta na G3; relatório mostra — em vez de None%; descobrir_bas |
 | FT-1e0d9fb6 | descartado | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |

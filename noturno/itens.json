@@ -1,6 +1,70 @@
 {
  "itens": [
   {
+   "id": "N40",
+   "titulo": "Avaliador da Genie aceita duas medidas trocadas na mesma linha (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Em governanca/genie.py comparar_linhas: quando o gabarito sabe o papel de cada coluna, comparar valor por papel, com os apelidos que a Genie usou (lidos das respostas gravadas em avaliacao.json); sem esse mapa, manter a comparação atual e marcar a resposta como 'sem alinhamento de colunas'. Entra com o item 2 da v1.2 (gabarito da Genie, P21).",
+   "conferir": "genie.py testar: a resposta original de pendencias_clientes_hoje passa e a troca 265.252 por 91.805 reprova; genie.py reavaliar segue 30 de 30, com as sem mapa listadas",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
+   ]
+  },
+  {
+   "id": "N41",
+   "titulo": "Comparação financeira do spec (opção B) soma saldo de dias diferentes (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Em governanca/linhagem_base.py sql_paridade: para fato com data na chave (snapshot), comparar o saldo por dia (o último dia em comum e a lista de datas divergentes) em vez da soma do período, que fere a decisão 'saldo é semiaditivo' (P07). A soma entre dias pode ficar só como controle, com esse rótulo. O COMPARACAO.md do ensaio tem o SQL gravado, sem rodar.",
+   "conferir": "linhagem_base.py testar com 100/50 contra 50/100: diverge no dia 2; o ensaio_financeiro.py da rodada passa a falhar no assert da paridade",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
+   ]
+  },
+  {
+   "id": "N42",
+   "titulo": "Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "aguardando_dono",
+   "como": "Em governanca/exportar_historicos.py cmd_exportar: conferir tamanho e manifesto ainda na pasta .parcial; publicar trocando a pasta inteira (destino antigo para .anterior, .parcial para destino, apagar .anterior) em vez de mover arquivo por arquivo; lote reprovado não fica como pasta datada, e a retomada não avança (L102, L119).",
+   "conferir": "exportar_historicos.py testar: interrupção na troca deixa o lote antigo inteiro; lote acima de 1 MB não vira ponto de retomada; o ensaio_operacao.py da rodada de 03/12 passa a falhar no assert da exportação",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
+   ]
+  },
+  {
+   "id": "N43",
+   "titulo": "Tuning: republicar a mesma coleta apaga as colunas antes de inserir (reavaliação de 04/12, achado 2)",
+   "origem": "reavaliação independente de 04/12 (analise_independente/rodada_2026-12-04/README.md)",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "aguardando_dono",
+   "como": "Em tuning/tuning.py sql_publicar: trocar DELETE + INSERT por INSERT INTO ... REPLACE WHERE coleta = ... AND base = ..., uma escrita por tabela (L102). Aplicar no workspace exige publicar de novo (gasta cota, sim do dono).",
+   "conferir": "tuning.py testar com executor simulado em que o INSERT das colunas falha: as 240 colunas continuam; o ensaio_publicacao_tuning.py da rodada passa a falhar no assert",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
+   ]
+  },
+  {
    "id": "N26",
    "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
    "origem": "achado durante a noite",
@@ -148,6 +212,22 @@
    "atualizado": "2026-12-03",
    "notas": [
     "2026-12-03: dono decidiu a nuvem. Feito no código: hora de Brasília no preflight (FUSO, L129), noturno.py nuvem (CLI da release com SHA-256, perfil a partir dos segredos, o que falta), prompts e passos em TAREFA_AGENDADA.md. Falta: o dono configurar DATABRICKS_HOST, DATABRICKS_TOKEN e GH_TOKEN e a rede do ambiente Default; push; sessão de teste na nuvem; criar a tarefa da nuvem e pausar a do Mac."
+   ]
+  },
+  {
+   "id": "C26",
+   "titulo": "Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Decidir. A silver é sequenciada por data_extracao, então o fluxo diário não produz o caso; ele aparece quando uma extração antiga chega depois (dia perdido reprocessado mais tarde). Repor só esse dia deixa a parcela em aberto nas fotos seguintes, e o portão confere a versão, não a presença. Opções: (A) só o runbook (07_SUSTENTACAO § 6, aviso registrado em 04/12): repor do dia afetado até o último dia carregado; (B) o notebook 30 estende o intervalo sozinho até a última foto quando a silver mudou antes dele; (C) uma conferência de presença fato x silver nos dias depois do intervalo, que falha a tarefa. B e C gastam cota a cada carga; medir antes.",
+   "conferir": "decisão registrada; se B ou C: o ensaio_financeiro.py da rodada de 03/12 passa a falhar no assert da baixa",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
    ]
   },
   {
@@ -402,6 +482,57 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: seção 'Primeira rodada automática' no relatório de 30/11: nada recusado"
+   ]
+  },
+  {
+   "id": "N37",
+   "titulo": "Conferência da manhã aprova evidência de outro dia ou incompleta (reavaliação de 04/12, achado 1)",
+   "origem": "reavaliação independente de 04/12 (analise_independente/rodada_2026-12-04/README.md)",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Em carga_diaria/conferir_dia.py avaliar: (a) Studio só conta last_run_at na janela [06:30 do dia, 00:00 do dia seguinte) em Brasília; avaliação mais nova que a janela vira atenção 'a última avaliação é de outro dia'; (b) o intervalo da saída da gold_fato_snapshot tem de conter o dia; senão, atenção 'reprocessamento de outro período'; (c) conferidas e total_da_fato têm de ser inteiros presentes; campo ausente vira atenção, não ok (L119).",
+   "conferir": "conferir_dia.py testar com os 3 contraexemplos da rodada (cada um dá atenção) e os 12 casos atuais passando; o ensaio analise_independente/rodada_2026-12-04/ensaio_conferencia_dia.py passa a falhar no assert, como a rodada pede",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-04: Aplicado com o sim do dono: janela do Studio com os dois limites, intervalo da foto contém o dia, contagens inteiras presentes; conferir_dia.py testar 18 de 18; o ensaio da rodada de 04/12 falha no assert; ler 2026-12-04 com a saída real: fotos de 04/12."
+   ]
+  },
+  {
+   "id": "N38",
+   "titulo": "Preflight do loop libera com a carga em TERMINATING, WAITING_FOR_RETRY ou sem fase (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Em noturno/noturno.py preflight: trocar a lista de estados que bloqueiam (PENDING, RUNNING, QUEUED, BLOCKED) pela lista dos que liberam (TERMINATED, SKIPPED, INTERNAL_ERROR). Qualquer outro estado bloqueia; execução sem life_cycle_state vira motivo de carga desconhecida, com pode_sem_warehouse true (N31, L119).",
+   "conferir": "noturno.py testar com TERMINATING, WAITING_FOR_RETRY e fase ausente bloqueando o warehouse; o ensaio_operacao.py da rodada de 03/12 passa a falhar no assert das fases",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-04: Aplicado com o sim do dono: só TERMINATED, SKIPPED e INTERNAL_ERROR liberam; execução sem fase vira carga desconhecida (só sem warehouse); noturno.py testar com 4 casos novos; o ensaio_operacao.py da rodada de 03/12 falha em TERMINATING; preflight real ok com a carga lida."
+   ]
+  },
+  {
+   "id": "N39",
+   "titulo": "Descoberta dá 1:1 [SQL] a uma relação sem nenhum valor comparável (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Em governanca/descobrir_base.py: com valores = 0, a cardinalidade fica 'indeterminada' (com valores e sem_chave no relatório) em vez de 1:1, e perguntas_relacoes gera a pergunta da G3: qual coluna liga as bases, ou a chave vem vazia na origem? Afeta o piloto do spec na etapa G3 (L119).",
+   "conferir": "descobrir_base.py testar com o caso de duas chaves nulas e um pai: indeterminada e 1 pergunta; os 34 casos atuais passando",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-04: Aplicado com o sim do dono: relação sem valor comparável fica indeterminada e vira pergunta na G3; relatório mostra — em vez de None%; descobrir_base.py testar 35 de 35; o ensaio_descoberta_genie.py da rodada de 03/12 falha no assert; SPEC § 13 atualizado."
    ]
   },
   {

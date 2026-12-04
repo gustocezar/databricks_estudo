@@ -292,7 +292,8 @@ python3 governanca/descobrir_base.py descobrir <catalogo.schema.tabela>... --sai
   - Candidatas: a FK declarada, ou a coluna com o nome da chave de outra base.
   - Cada relação é testada por SQL, pela tupla inteira quando a FK é composta: valores, **órfãos** e o máximo de linhas
     pelo mesmo valor em cada lado, que dá a **cardinalidade** exata (1:1, N:1, 1:N ou N:N). A média de linhas por valor
-    só informa: 101 pagamentos de 100 clientes é N:1.
+    só informa: 101 pagamentos de 100 clientes é N:1. Sem nenhum valor comparável (a chave vem vazia na origem), a
+    cardinalidade fica **indeterminada** e vira pergunta na G3, com a contagem das linhas sem chave (N39).
   - Elas alimentam a matriz de barramento (`ORIGENS.md`), os joins da silver e da gold e o membro "não identificado"
     para chave órfã (L87).
 - **Perguntas para o dono:** a chave representa o negócio? Os negativos são estorno? A moeda é o real? O saldo não se

@@ -671,5 +671,14 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   - trate o estado desconhecido como bloqueio, não como livre.
 
   Cada correção entrou com o contraexemplo da revisão como teste no `checar`.
+
+  O padrão reincidiu nas revisões de 03/12 e 04/12 (N37, N38 e N39):
+  - a conferência da manhã contava avaliação de outro dia, porque o filtro só tinha limite inferior;
+  - ela também aceitava `None == None` como "todas conferidas";
+  - o preflight listava os estados que bloqueiam, e TERMINATING, WAITING_FOR_RETRY e a execução sem fase passavam;
+  - a descoberta dava 1:1 a uma relação sem nenhum valor comparável.
+
+  Mais três regras: janela de tempo com os dois limites; campo ausente não é zero medido; liste os estados que
+  liberam, não os que bloqueiam.
   (`governanca/descobrir_base.py`, `governanca/genie.py`, `governanca/sql_util.py`, `governanca/exportar_historicos.py`,
-  `noturno/noturno.py`; CHANGELOG de 02/12)
+  `noturno/noturno.py`, `carga_diaria/conferir_dia.py`; CHANGELOG de 02/12 e 04/12)

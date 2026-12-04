@@ -17,6 +17,87 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Triagem aplicada: conferência da manhã, preflight do loop e descoberta (N37, N38, N39)
+- **O que mudou** (com o sim do dono, depois da triagem logo abaixo):
+  - **N37, `carga_diaria/conferir_dia.py`:** a conferência só aprova o que é do dia pedido.
+    - Studio: só conta a avaliação entre as 06:30 e a meia-noite de Brasília. Se a tabela já tem avaliação de depois,
+      o texto avisa que a visão só guarda a última e que o dia pedido precisa de outra prova.
+    - Carga: o intervalo das fotos que a `gold_fato_snapshot` gravou tem de conter o dia. Execução que só reprocessou
+      outro período, ou saída sem intervalo, vira atenção.
+    - Versões: `conferidas`, `total_da_fato` e `linhas_incoerentes_depois` têm de vir inteiros. Campo ausente vira
+      atenção; antes, `None == None` passava como "todas conferidas".
+  - **N38, `noturno/noturno.py` preflight:** a lista agora é dos estados que liberam (TERMINATED, SKIPPED e
+    INTERNAL_ERROR), não dos que bloqueiam. TERMINATING, WAITING_FOR_RETRY e qualquer estado novo da API bloqueiam
+    tudo. Execução sem fase vira "estado da carga desconhecido": só segue o trabalho sem warehouse. O preflight lê
+    também `status.state` quando a execução não traz `state.life_cycle_state`.
+  - **N39, `governanca/descobrir_base.py`:** relação sem nenhum valor comparável fica com a cardinalidade
+    `indeterminada` e gera a pergunta da G3, com as linhas sem chave. O relatório mostra `—` no lugar de `None%`.
+  - **L119** ganhou a reincidência e mais três regras: janela de tempo com os dois limites; campo ausente não é zero
+    medido; liste os estados que liberam, não os que bloqueiam.
+- **Por quê:** as três verificações aprovavam quando não conseguiam provar (L119). A conferência da manhã e o preflight
+  rodam todo dia, e a descoberta é a etapa G3 do piloto do spec.
+- **Onde:** `carga_diaria/conferir_dia.py`, `noturno/noturno.py`, `governanca/descobrir_base.py`,
+  `specs/aplicar-base-bruta/SPEC.md` (§ 13), `docs/07_SUSTENTACAO.md` (rotina diária), `docs/03_LICOES_APRENDIDAS.md`
+  (L119), `docs/09_TESTADO_E_PENDENTE.md`, `docs/README.md` e o backlog (N37, N38 e N39 feitos).
+- **Conferência:**
+  - `conferir_dia.py testar` → 18 de 18. Os 6 casos novos: Studio só no dia seguinte, avaliação às 23:59 de Brasília
+    (conta), reprocessamento de outro período, backfill que contém o dia (passa), saída sem intervalo e saída sem
+    contagens;
+  - `conferir_dia.py ler 2026-12-04`, no workspace, sem warehouse → carga ok com "fotos de 04/12". As duas atenções
+    são as mesmas de hoje cedo: a carga de 04/12 rodou antes dos deploys do C19 e da L130;
+  - `noturno.py` → preflight com 4 casos novos (TERMINATING, WAITING_FOR_RETRY e `status.state` RUNNING bloqueiam
+    tudo; sem fase, só sem warehouse). O preflight real leu a carga sem motivo novo; o único motivo foi o clone com
+    mudanças sem commit;
+  - `descobrir_base.py testar` → 35 de 35, com o caso de duas chaves nulas e um pai;
+  - `noturno.py checar` → 15 de 15, e os 17 comandos de teste do `ci.yml` passam;
+  - os ensaios das rodadas agora falham no assert do defeito, como pedem os critérios: `ensaio_conferencia_dia.py` em
+    "Studio só avaliou em 05/12" (e os outros 2 casos dão atenção, um por um), `ensaio_operacao.py` em TERMINATING e
+    `ensaio_descoberta_genie.py` no `1:1 [SQL]`. A parte da exportação ainda reproduz (N42, não aplicado);
+  - `docs/validar_docs.py` ok.
+- **Docs atualizadas:** lições (L119) · manual de sustentação (rotina diária) · SPEC § 13 · testado × pendente ·
+  Situação · backlog
+
+### Revisões independentes de 03/12 e 04/12: triagem achado por achado, 7 itens e 1 decisão no backlog
+- **O que mudou:** fiz a triagem dos 8 achados das rodadas de
+  [03/12](../analise_independente/rodada_2026-12-03/README.md) e
+  [04/12](../analise_independente/rodada_2026-12-04/README.md) (L41, L71). Rodei os 5 ensaios das rodadas no
+  `d085108` e li o código citado. Os 8 procedem. Nenhuma correção foi aplicada: todos esperam o sim do dono, em
+  `aguardando_dono`, para o loop noturno não pegá-los sozinho.
+  - **N37 (prioridade 1), conferência da manhã:** `conferir_dia.py` aprova evidência de outro dia ou incompleta. O
+    filtro do Studio só tem limite inferior (linha 74), o intervalo da foto não entra na decisão e `None == None`
+    passa como "todas conferidas" (linha 47). Rodar `ler` no próprio dia, para o próprio dia, não cai no primeiro
+    caso.
+  - **N38 (prioridade 1), preflight do loop:** só PENDING, RUNNING, QUEUED e BLOCKED bloqueiam. TERMINATING,
+    WAITING_FOR_RETRY e a execução sem fase liberam o warehouse.
+  - **N39 (prioridade 1), descoberta do spec:** uma relação sem nenhum valor comparável sai `1:1 [SQL]` e não gera
+    pergunta na G3. O piloto do spec passa por essa etapa.
+  - **N40 (prioridade 2), Genie:** o comparador ignora o nome das colunas, então duas medidas trocadas na mesma linha
+    passam. Entra com o item 2 da v1.2.
+  - **N41 (prioridade 2), comparação financeira do spec (opção B):** `sql_paridade` soma o saldo de todos os dias, o
+    que fere a decisão "saldo é semiaditivo" (P07). O SQL do ensaio está gravado e nunca rodou, então nenhum
+    resultado errado foi publicado.
+  - **N42 (prioridade 3), exportação de históricos:** os arquivos vão para a pasta datada um por um, e o lote
+    reprovado pelo tamanho fica como ponto de retomada.
+  - **N43 (prioridade 3), tuning:** a republicação faz `DELETE` e depois `INSERT`, em chamadas separadas (L102).
+  - **C26 (decisão), presença na Gold:** o portão do C19 confere a versão, não a presença da parcela. Uma extração
+    antiga que chega depois e é reposta sozinha deixa a parcela em aberto nas fotos seguintes. O aviso "repor até o
+    último dia carregado" tinha saído da seção 6 do manual quando o portão entrou. Voltou, com o código C26.
+  - **De passagem, no inventário:** `docs/gerar_inventario.py` não pulava `.claude/`. Com a worktree do piloto do spec
+    aberta, ele listava 76 scripts e 8 bundles da cópia. Agora pula `.claude/` nas duas listas.
+- **Por quê:** três achados (N37, N38 e N39) repetem a L119: a verificação aprova quando não consegue provar. Os outros
+  mudam um número sem dar erro. Pela L41, a correção espera o dono.
+- **Onde:** `noturno/itens.json` e `BACKLOG.md` (N37 a N43 e C26), `docs/07_SUSTENTACAO.md` (§ 6),
+  `docs/gerar_inventario.py`, `docs/09_TESTADO_E_PENDENTE.md` ("Em uma página") e `docs/README.md` (Situação).
+- **Conferência:**
+  - os 5 ensaios saíram com código 0 no `d085108`, ou seja, reproduziram os 8 casos;
+  - a árvore ficou limpa depois dos ensaios;
+  - `docs/validar_docs.py` ok;
+  - o `backlog proximo` não lista os 8 itens;
+  - o inventário gerado de novo, sem a worktree, só mudou a hora e a data da auditoria (que vem do mtime do arquivo),
+    então ficou como estava, porque a triagem não criou arquivo;
+  - `noturno.py testar` e `conferir_dia.py testar` (12 de 12) passam.
+- **Docs atualizadas:** backlog · manual de sustentação § 6 · testado × pendente · Situação
+
 ### Plano da v1.2 registrado nas notas de versão
 - **O que mudou:** [docs/VERSOES.md](VERSOES.md) ganhou a parte "Próxima versão: v1.2 · Genie pronta para pessoas e
   CI completo (planejada)". Ela traz os 9 itens, quem faz cada um e a prática que cada um fecha, o que fica fora e os

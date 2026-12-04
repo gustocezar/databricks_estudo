@@ -19,7 +19,8 @@ O que ele faz, por tabela:
      (system.access.column_lineage);
   7. relações entre as bases da mesma rodada: FK declarada ou coluna com o nome da chave de outra base, testadas por
      SQL, pela tupla inteira quando a FK é composta: valores órfãos e o máximo de linhas pelo mesmo valor em cada lado,
-     que dá a cardinalidade exata (1:1, N:1, 1:N ou N:N; nunca pela média).
+     que dá a cardinalidade exata (1:1, N:1, 1:N ou N:N; nunca pela média). Sem nenhum valor comparável (a chave vem
+     vazia na origem), a cardinalidade fica indeterminada e vira pergunta na G3 (reavaliação de 03/12, N39).
 
 Confiança: cada achado sai com um selo. [SQL] contado agora; [UC] declarado no Unity Catalog; [linhagem] registrado
 pelas tabelas de sistema; [hipótese] inferido de nome ou descrição, que só vale com o dono; [Genie conferida] resposta
@@ -212,6 +213,9 @@ def candidatos_relacao(resultados):
     return saida
 
 
+INDETERMINADA = "indeterminada"   # nenhum valor da origem pôde ser comparado: não há o que contar (L119, N39)
+
+
 def cardinalidade(max_origem, max_destino):
     """Pela unicidade exata dos dois lados, nunca pela média: 1:1 só quando nenhum valor se repete em lado nenhum (101
     pagamentos de 100 clientes é N:1, não 1:1)."""
@@ -225,6 +229,10 @@ def cols_txt(cols):
 def perguntas_relacoes(rel, n_tabelas):
     q = []
     for r in rel:
+        if r.get("lido") and not r.get("valores"):
+            q.append(f"Nenhum valor de `{cols_txt(r['colunas'])}` em {r['origem']} pôde ser comparado com {r['destino']} "
+                     f"({r.get('sem_chave', 0)} linha(s) com a chave vazia), então a cardinalidade ficou indeterminada: a "
+                     "chave vem vazia na origem, a carga ainda não a preenche, ou a ligação é por outra coluna?")
         if r.get("lido") and r["orfaos"]:
             q.append(f"{r['pct_orfaos']}% dos valores de `{cols_txt(r['colunas'])}` em {r['origem']} não existem em {r['destino']}: "
                      "é chave órfã (membro 'não identificado' na dimensão, L87) ou erro na origem?")
@@ -323,7 +331,7 @@ def testar_relacoes(resultados, sql):
         mo, md = int(x["max_origem"] or 0), int(x["max_destino"] or 0)
         rel.append(base | {"valores": v, "orfaos": o, "pct_orfaos": round(100 * o / v, 2) if v else None,
                            "linhas_por_valor": round(linhas / v, 2) if v else None, "max_origem": mo, "max_destino": md,
-                           "sem_chave": int(x["sem_chave"] or 0), "cardinalidade": cardinalidade(mo, md),
+                           "sem_chave": int(x["sem_chave"] or 0), "cardinalidade": cardinalidade(mo, md) if v else INDETERMINADA,
                            "selo": "[UC] [SQL]" if motivo == "FK declarada" else "[SQL]"})
     return rel
 
@@ -456,10 +464,12 @@ def relatorio(resultados, faixas, relacoes=()):
             if not r.get("lido"):
                 md.append(f"| {de} | {r['motivo']} | não lido | | | | | |")
                 continue
-            md.append(f"| {de} | {r['motivo']} | {milhar(r['valores'])} | {milhar(r['orfaos'])} ({r['pct_orfaos']}%) | "
-                      f"{r['linhas_por_valor']} · {milhar(r['max_origem'])} | {milhar(r['max_destino'])} | {r['cardinalidade']} | {r['selo']} |")
+            pct = "—" if r["pct_orfaos"] is None else f"{r['pct_orfaos']}%"
+            media = "—" if r["linhas_por_valor"] is None else r["linhas_por_valor"]
+            md.append(f"| {de} | {r['motivo']} | {milhar(r['valores'])} | {milhar(r['orfaos'])} ({pct}) | "
+                      f"{media} · {milhar(r['max_origem'])} | {milhar(r['max_destino'])} | {r['cardinalidade']} | {r['selo']} |")
         md += ["", "A cardinalidade sai da unicidade exata de cada lado (o máximo de linhas pelo mesmo valor), não da média. "
-               "Uma FK composta é testada pela tupla inteira."]
+               "Uma FK composta é testada pela tupla inteira. Sem nenhum valor comparável, ela fica indeterminada."]
         md.append("")
         qs = perguntas_relacoes(relacoes, len(resultados))
         if qs:
@@ -676,10 +686,12 @@ def teste_relacoes_local():
     db = sqlite3.connect(":memory:")
     db.executescript("""CREATE TABLE cadastro (cliente INTEGER); CREATE TABLE pagamentos (cliente INTEGER);
         CREATE TABLE produtos (empresa TEXT, produto INTEGER); CREATE TABLE itens (empresa TEXT, produto INTEGER);
-        INSERT INTO produtos VALUES ('A', 1), ('B', 2); INSERT INTO itens VALUES ('A', 2), ('B', 2), (NULL, 1);""")
+        INSERT INTO produtos VALUES ('A', 1), ('B', 2); INSERT INTO itens VALUES ('A', 2), ('B', 2), (NULL, 1);
+        CREATE TABLE pag_vazio (cliente INTEGER); CREATE TABLE cad_um (cliente INTEGER);
+        INSERT INTO pag_vazio VALUES (NULL), (NULL); INSERT INTO cad_um VALUES (1);""")
     db.executemany("INSERT INTO cadastro VALUES (?)", [(i,) for i in range(100)])
     db.execute("INSERT INTO pagamentos SELECT cliente FROM cadastro")
-    nomes = {f"c.s.{x}": x for x in ("cadastro", "pagamentos", "produtos", "itens")}
+    nomes = {f"c.s.{x}": x for x in ("cadastro", "pagamentos", "produtos", "itens", "pag_vazio", "cad_um")}
 
     def sql(s):
         cur = db.execute(para_sqlite(s, nomes))
@@ -694,12 +706,18 @@ def teste_relacoes_local():
     fks = [{"coluna": c, "restricao": "fk_produto", "tabela_ref": "c.s.produtos", "coluna_ref": c} for c in ("empresa", "produto")]
     comp = testar_relacoes([perfil("itens", ["empresa", "produto"], [], fks),
                             perfil("produtos", ["empresa", "produto"], ["empresa", "produto"])], sql)
+    # reavaliação de 03/12 (N39): duas chaves nulas e um pai; antes saía 1:1 [SQL] sem pergunta
+    vazio, = testar_relacoes([perfil("pag_vazio", ["cliente"], []), perfil("cad_um", ["cliente"], ["cliente"])], sql)
+    q_vazio = perguntas_relacoes([vazio], 2)
     return [
         ("relações: 100 pagamentos de 100 clientes é 1:1", antes == "1:1"),
         ("relações: 101 pagamentos de 100 clientes é N:1 (não pela média de 1,01)",
          depois["cardinalidade"] == "N:1" and depois["max_origem"] == 2 and depois["linhas_por_valor"] == 1.01),
         ("relações: FK composta testada pela tupla acha o par órfão (A, 2), e a chave nula fica à parte",
          len(comp) == 1 and comp[0]["orfaos"] == 1 and comp[0]["valores"] == 2 and comp[0]["sem_chave"] == 1),
+        ("relações: sem nenhum valor comparável, a cardinalidade é indeterminada e vira pergunta na G3",
+         vazio["valores"] == 0 and vazio["sem_chave"] == 2 and vazio["cardinalidade"] == INDETERMINADA
+         and len(q_vazio) == 1 and "indeterminada" in q_vazio[0] and "2 linha(s) com a chave vazia" in q_vazio[0]),
     ]
 
 

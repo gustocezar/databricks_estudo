@@ -152,6 +152,9 @@ def noites_sem_relatorio(hoje, pasta=NOITES):
 CARGA_DESCONHECIDA = "estado da carga desconhecido"
 CONSUMO_DESCONHECIDO = "consumo do dia desconhecido"
 SO_WAREHOUSE = ("cota diária", "o dia (UTC) já usou", CARGA_DESCONHECIDA, CONSUMO_DESCONHECIDO)
+# só a execução num estado final libera a noite; TERMINATING, WAITING_FOR_RETRY e qualquer estado novo da API contam
+# como carga em andamento (reavaliação de 03/12, N38)
+FASES_FINAIS = ("TERMINATED", "SKIPPED", "INTERNAL_ERROR")
 
 
 def preflight():
@@ -206,9 +209,13 @@ def preflight():
         runs = runs if isinstance(runs, list) else runs.get("runs", [])
         if falha:
             motivos.append(f"{CARGA_DESCONHECIDA}: não consegui ler as execuções do job {jid} ({falha})")
-        if any(r.get("state", {}).get("life_cycle_state") in ("PENDING", "RUNNING", "QUEUED", "BLOCKED")
-               for r in runs):
-            motivos.append("a carga diária está rodando agora")
+        fases = [(r.get("state") or {}).get("life_cycle_state") or (r.get("status") or {}).get("state") for r in runs]
+        ativas = sorted({f for f in fases if f and f not in FASES_FINAIS})
+        if ativas:
+            motivos.append(f"a carga diária está rodando agora ({', '.join(ativas)})")
+        elif not all(fases):
+            # execução sem fase: não dá para provar que a carga terminou (L119)
+            motivos.append(f"{CARGA_DESCONHECIDA}: uma execução do job {jid} veio sem fase")
         fim = [r for r in runs if r.get("state", {}).get("result_state")]
         if fim:
             info["ultima_carga"] = {"run_id": fim[0]["run_id"], "resultado": fim[0]["state"]["result_state"]}
@@ -955,6 +962,10 @@ def testar_preflight():
                 return (0, '[{"job_id": 1}]', "") if jobs_ok else (1, "", "erro de rede")
             if cmd[:3] == ["databricks", "jobs", "list-runs"]:
                 return {"ativa": (0, '[{"state": {"life_cycle_state": "RUNNING"}}]', ""),
+                        "terminando": (0, '[{"state": {"life_cycle_state": "TERMINATING"}}]', ""),
+                        "nova_tentativa": (0, '[{"state": {"life_cycle_state": "WAITING_FOR_RETRY"}}]', ""),
+                        "sem_fase": (0, '[{"run_id": 8, "state": {}}]', ""),
+                        "so_status": (0, '[{"run_id": 7, "status": {"state": "RUNNING"}}]', ""),
                         "fim": (0, '[{"run_id": 9, "state": {"life_cycle_state": "TERMINATED", "result_state": "SUCCESS"}}]', ""),
                         "falha": (1, "", "consulta indisponível")}[runs]
             raise AssertionError(cmd)
@@ -974,6 +985,13 @@ def testar_preflight():
     ok, sem_wh, cod, m = cenario(runs="falha", billing="falha")
     casos.append(("execuções e consumo ilegíveis: só sem warehouse", not ok and sem_wh and CARGA_DESCONHECIDA in m
                   and CONSUMO_DESCONHECIDO in m))
+    # reavaliação de 03/12 (N38): fase que não é final bloqueia; execução sem fase é estado desconhecido
+    for runs, nome in (("terminando", "TERMINATING"), ("nova_tentativa", "WAITING_FOR_RETRY"),
+                       ("so_status", "só status.state RUNNING")):
+        ok, sem_wh, cod, m = cenario(runs=runs)
+        casos.append((f"carga em {nome}: bloqueia tudo", not ok and not sem_wh and cod == 1))
+    ok, sem_wh, cod, m = cenario(runs="sem_fase")
+    casos.append(("execução sem fase: só sem warehouse", not ok and sem_wh and CARGA_DESCONHECIDA in m))
     ok, sem_wh, cod, m = cenario(jobs_ok=False)
     casos.append(("job da carga ilegível: só sem warehouse", not ok and sem_wh and CARGA_DESCONHECIDA in m))
     ok, sem_wh, cod, m = cenario(runs="falha", sujo=" M x.py")

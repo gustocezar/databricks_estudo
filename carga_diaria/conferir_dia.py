@@ -4,12 +4,16 @@
     python3 carga_diaria/conferir_dia.py testar             # sem rede: os vereditos com respostas simuladas
 
 O `ler` junta o que a rotina diária (seção 4 de docs/07_SUSTENTACAO.md) olha em vários lugares:
-  - a execução de pos_venda_carga_diaria que começou no dia: resultado, início e duração;
-  - a saída da tarefa gold_fato_snapshot: o campo `versoes` (todas as linhas conferidas e 0 incoerentes depois);
+  - a execução de pos_venda_carga_diaria que começou no dia: resultado, início, duração e o intervalo das fotos que
+    a gold_fato_snapshot gravou, que tem de conter o dia (execução que só reprocessou outro período não prova o dia);
+  - a saída da tarefa gold_fato_snapshot: o campo `versoes` (todas as linhas conferidas e 0 incoerentes depois), com
+    as contagens inteiras presentes: campo ausente não é zero medido (L119);
   - a saída da tarefa ligar_dqx_studio: o campo `lakebase` (já ligado, religado ou não conferido) e o estado do app;
-  - a visão de agendamentos do DQX Studio: quantas tabelas rodaram com sucesso depois das 06:30 do dia. O app
-    `RUNNING` não prova nada (L130): vale a rota de dados.
-Saída 0 quando está tudo certo; 1 quando algum item pede atenção ou falhou, com o runbook ao lado.
+  - a visão de agendamentos do DQX Studio: quantas tabelas rodaram com sucesso entre as 06:30 e a meia-noite do dia
+    (Brasília). A visão só guarda a última avaliação, então avaliação de um dia seguinte não prova o dia pedido. O
+    app `RUNNING` não prova nada (L130): vale a rota de dados.
+Saída 0 quando está tudo certo; 1 quando algum item pede atenção ou falhou, com o runbook ao lado. Os três limites
+acima vieram da reavaliação independente de 04/12 (N37).
 """
 import datetime as dt
 import json
@@ -25,26 +29,62 @@ HORA_STUDIO = dt.time(6, 30)
 RAIZ = Path(__file__).resolve().parents[1]
 
 
+def _data(texto):
+    try:
+        return dt.date.fromisoformat(str(texto)[:10])
+    except ValueError:
+        return None
+
+
+def _inteiro(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _quando(texto):
+    try:
+        return dt.datetime.fromisoformat(texto) if texto else None
+    except ValueError:
+        return None
+
+
 def avaliar(dia, execucao, saidas, agenda, erro_studio=None):
     """Vereditos puros: [(nível, texto)], nível em ok, atenção, falha. Sem rede, para o teste."""
     v = []
+    snap = saidas.get("gold_fato_snapshot")
     if not execucao:
         v.append(("falha", f"carga: nenhuma execução de {JOB} começou em {dia:%d/%m} (runbook 5.3)"))
     else:
         ini = dt.datetime.fromtimestamp(execucao["start_time"] / 1000, FUSO)
         dur = (execucao.get("run_duration") or 0) / 60000
         res = (execucao.get("state") or {}).get("result_state") or (execucao.get("state") or {}).get("life_cycle_state")
-        nivel = "ok" if res == "SUCCESS" else "falha"
-        v.append((nivel, f"carga: {res}, início {ini:%H:%M}, {dur:.0f} min" + ("" if nivel == "ok" else " (runbooks 5.1 a 5.4)")))
+        base = f"carga: {res}, início {ini:%H:%M}, {dur:.0f} min"
+        intervalo = (snap or {}).get("intervalo") or []
+        de, ate = (_data(intervalo[0]), _data(intervalo[-1])) if intervalo else (None, None)
+        if res != "SUCCESS":
+            v.append(("falha", base + " (runbooks 5.1 a 5.4)"))
+        elif de and ate and de <= dia <= ate:
+            v.append(("ok", base + f", fotos de {de:%d/%m}" + ("" if de == ate else f" a {ate:%d/%m}")))
+        elif de and ate:
+            v.append(("atenção", base + f", mas as fotos gravadas foram de {de:%d/%m} a {ate:%d/%m}, não de {dia:%d/%m}: "
+                                        "é reprocessamento de outro período, e o dia pedido precisa de outra prova "
+                                        "(seção 6 de 07_SUSTENTACAO)"))
+        else:
+            v.append(("atenção", base + f", mas a saída da gold_fato_snapshot não traz o intervalo: não dá para provar "
+                                        f"que as fotos de {dia:%d/%m} foram gravadas (L119)"))
 
-    snap = saidas.get("gold_fato_snapshot")
     if execucao and snap is None:
         v.append(("atenção", "versões (C19): a tarefa gold_fato_snapshot não deixou saída"))
     elif snap is not None and "versoes" not in snap:
         v.append(("atenção", "versões (C19): sem o campo versoes; a carga rodou o notebook 30 anterior ao C19"))
+    elif snap is not None and not all(_inteiro(snap["versoes"].get(k))
+                                      for k in ("conferidas", "total_da_fato", "linhas_incoerentes_depois")):
+        r = snap["versoes"]
+        v.append(("atenção", f"versões (C19): a saída não traz as contagens inteiras (conferidas={r.get('conferidas')!r}, "
+                             f"total_da_fato={r.get('total_da_fato')!r}, depois={r.get('linhas_incoerentes_depois')!r}): "
+                             "campo ausente não é zero medido (L119)"))
     elif snap is not None:
         r = snap["versoes"]
-        coerente = r.get("conferidas") == r.get("total_da_fato") and r.get("linhas_incoerentes_depois") == 0
+        coerente = r["conferidas"] == r["total_da_fato"] and r["linhas_incoerentes_depois"] == 0
         v.append(("ok" if coerente else "falha",
                   f"versões (C19): {r.get('conferidas')} de {r.get('total_da_fato')} conferidas, "
                   f"{r.get('linhas_incoerentes_antes')} incoerentes antes, {r.get('corrigidas')} corrigidas, "
@@ -70,14 +110,20 @@ def avaliar(dia, execucao, saidas, agenda, erro_studio=None):
     else:
         ativas = [x for x in agenda if not x.get("paused")]
         corte = dt.datetime.combine(dia, HORA_STUDIO, FUSO)
-        rodaram = [x for x in ativas if x.get("run_status") == "success" and x.get("last_run_at")
-                   and dt.datetime.fromisoformat(x["last_run_at"]) >= corte]
+        fim = dt.datetime.combine(dia + dt.timedelta(days=1), dt.time(0), FUSO)
+        quando = {id(x): _quando(x.get("last_run_at")) for x in ativas}
+        rodaram = [x for x in ativas if x.get("run_status") == "success" and quando[id(x)]
+                   and corte <= quando[id(x)] < fim]
+        depois = [x for x in ativas if quando[id(x)] and quando[id(x)] >= fim]
         if not ativas:
             v.append(("atenção", f"Studio: {len(agenda)} agendamentos, nenhum ativo (pausados?)"))
         else:
-            v.append(("ok" if len(rodaram) == len(ativas) else "atenção",
-                      f"Studio: {len(rodaram)} de {len(ativas)} tabelas avaliadas com sucesso depois das "
-                      f"{HORA_STUDIO:%H:%M} de {dia:%d/%m}" + ("" if len(rodaram) == len(ativas) else " (runbook 5.7)")))
+            tudo = len(rodaram) == len(ativas)
+            nota = (f"; {len(depois)} já têm avaliação de depois de {dia:%d/%m}, e a visão só guarda a última: o dia "
+                    "pedido precisa de outra prova" if depois else "")
+            v.append(("ok" if tudo else "atenção",
+                      f"Studio: {len(rodaram)} de {len(ativas)} tabelas avaliadas com sucesso entre as "
+                      f"{HORA_STUDIO:%H:%M} e a meia-noite de {dia:%d/%m}" + nota + ("" if tudo else " (runbook 5.7)")))
     return v
 
 
@@ -131,14 +177,27 @@ def testar():
     agenda = [{"name": f"t{i}", "paused": False, "run_status": "success", "last_run_at": "2026-12-05T09:31:00+00:00"}
               for i in range(12)]
     ontem = dict(agenda[0], last_run_at="2026-12-04T09:31:00+00:00")
+    amanha = [dict(x, last_run_at="2026-12-06T09:31:00+00:00") for x in agenda]
+    meia_noite = [dict(x, last_run_at="2026-12-06T02:59:00+00:00") for x in agenda]   # 23:59 de 05/12 em Brasília
     casos = [
         ("tudo certo", dict(), ["ok"] * 4),
         ("Lakebase religado pela tarefa", dict(saidas={"gold_fato_snapshot": snap, "ligar_dqx_studio": dict(lig, lakebase="religado")}),
          ["ok"] * 4),
-        ("notebook 30 anterior ao C19", dict(saidas={"gold_fato_snapshot": {"intervalo": []}, "ligar_dqx_studio": lig}),
-         ["ok", "atenção", "ok", "ok"]),
-        ("versões incoerentes depois", dict(saidas={"gold_fato_snapshot": {"versoes": dict(versoes, linhas_incoerentes_depois=3)},
+        ("notebook 30 anterior ao C19", dict(saidas={"gold_fato_snapshot": {"intervalo": snap["intervalo"]},
+                                                      "ligar_dqx_studio": lig}), ["ok", "atenção", "ok", "ok"]),
+        ("versões incoerentes depois", dict(saidas={"gold_fato_snapshot": dict(snap, versoes=dict(versoes, linhas_incoerentes_depois=3)),
                                                      "ligar_dqx_studio": lig}), ["ok", "falha", "ok", "ok"]),
+        # reavaliação independente de 04/12 (N37): evidência de outro dia ou incompleta não aprova
+        ("Studio só avaliou no dia seguinte", dict(agenda=amanha), ["ok", "ok", "ok", "atenção"]),
+        ("avaliação às 23:59 de Brasília conta", dict(agenda=meia_noite), ["ok"] * 4),
+        ("carga do dia reprocessou outro período", dict(saidas={"gold_fato_snapshot": dict(snap, intervalo=["2026-11-01", "2026-11-01"]),
+                                                                "ligar_dqx_studio": lig}), ["atenção", "ok", "ok", "ok"]),
+        ("backfill que contém o dia", dict(saidas={"gold_fato_snapshot": dict(snap, intervalo=["2026-11-01", "2026-12-05"]),
+                                                   "ligar_dqx_studio": lig}), ["ok"] * 4),
+        ("saída sem o intervalo", dict(saidas={"gold_fato_snapshot": {"versoes": versoes}, "ligar_dqx_studio": lig}),
+         ["atenção", "ok", "ok", "ok"]),
+        ("saída sem as contagens da fato", dict(saidas={"gold_fato_snapshot": dict(snap, versoes={"linhas_incoerentes_depois": 0}),
+                                                        "ligar_dqx_studio": lig}), ["ok", "atenção", "ok", "ok"]),
         ("carga falhou", dict(execucao=dict(exe, state={"result_state": "FAILED"}), saidas={}),
          ["falha", "atenção", "atenção", "ok"]),
         ("sem carga no dia", dict(execucao=None, saidas={}), ["falha", "ok"]),

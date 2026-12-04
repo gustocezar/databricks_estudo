@@ -18,7 +18,7 @@ from collections import Counter
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent          # pasta pos_venda
 PERFIL, CATALOGO = "dbx-workshop", "pos_venda"
-IGNORAR = {"referencias", ".databricks", "resultados", "__pycache__", "src", ".venv", "venv", "site-packages"}
+IGNORAR = {"referencias", ".databricks", ".claude", "resultados", "__pycache__", "src", ".venv", "venv", "site-packages"}
 
 
 def cli(*args):
@@ -55,7 +55,7 @@ def local():
     linhas += ["", "| Bundle | Arquivo |", "|---|---|"]
     for p in sorted(RAIZ.rglob("databricks.yml")):
         rel = p.relative_to(RAIZ)
-        if not set(rel.parts) & {".databricks"}:
+        if not set(rel.parts) & {".databricks", ".claude"}:
             nome = next((ln.split(":", 1)[1].strip() for ln in p.read_text(encoding="utf-8").splitlines()
                          if ln.strip().startswith("name:")), "?")
             linhas.append(f"| `{nome}` | `{rel}` |")

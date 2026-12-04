@@ -1,7 +1,8 @@
 # Testado × falta testar · o que já foi provado e o que ainda não
 
 > Para quem precisa saber até onde confiar em cada bloco antes de usar, demonstrar ou reaplicar.
-> **Última atualização:** 04/12/2026 (os 5 itens de cota rodados com o sim do dono).
+> **Última atualização:** 04/12/2026 (os 5 itens de cota rodados com o sim do dono; triagem das revisões de
+> 03/12 e 04/12).
 >
 > Fontes: o campo **Não verificado** de cada prova do [framework](04_FRAMEWORK.md), a tabela "Situação" de
 > [docs/README.md](README.md), o [backlog](../noturno/BACKLOG.md) e o [CHANGELOG](CHANGELOG.md).
@@ -41,6 +42,8 @@ Os cinco buracos que mais importam hoje:
 4. **O que espera decisão do dono:**
    - as políticas de uso e as tags dos 8 recursos fora do repositório (P44);
    - a máscara ou os grants antes de abrir a Genie para mais gente (C01).
+   - as correções de 5 dos 8 achados das revisões independentes de 03/12 e 04/12 (N40 a N43 e C26). Os outros 3
+     (N37, N38 e N39), em que uma verificação aprovava sem prova (L119), foram aplicados em 04/12.
 5. **O que esta máquina não alcança:**
    - o Power BI Desktop (C07);
    - o spec numa base real (C08);
