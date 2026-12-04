@@ -17,6 +17,39 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Versão v1.1.0: deploys pendentes, tarefa contrato, tuning publicado e conferir dos painéis
+- **O que mudou:** o dono autorizou a v1.1 ("Sim, siga"):
+  - **deploys:** os bundles da conformidade (sonda com a tarefa `contrato` e as 4 tags), do medalhão (tags e descrição
+    da dimensão de forma de pagamento; agendas pausadas) e do DQX como código (checks do catálogo P41 e tags; sem
+    agenda). Antes de cada um, o `bundle validate -o json` mostrou as agendas resolvidas iguais às de antes;
+  - **tarefa `contrato`:** rodada uma vez só ela (`run-now` com `only`): 46 s, 17 tabelas prometidas, 0 quebras e 0
+    avisos em `pos_venda.conformidade.contrato_conferencia`;
+  - **tuning (C20):** `tuning.py publicar --ensaio` gravou `pos_venda.tuning` (3 tabelas, 240 colunas, 3
+    recomendações) em 27 s, e o bundle `tuning` criou o painel "pos_venda · Tuning e performance";
+  - **painéis (C21):** `paineis.py conferir` nos 5 painéis. A primeira rodada deu 2 erros, e os 2 eram do verificador
+    (L131): o contador com `COUNT(\`*\`)` foi lido como coluna `*` (C03), e o `ds_alerta` da sustentação vazio é o dia
+    bom (C02). O conserto foi no `governanca/paineis.py`: o `*` não conta como coluna e o SQL do `EXPLAIN` o compila
+    como `COUNT(*)`; o `ds_alerta` entrou em `PODE_FICAR_VAZIO` com o motivo. Ganhou um caso de teste para cada achado.
+    A segunda rodada deu 0 erros: 39 datasets (38 com dado) e 122 widgets compilados;
+  - nasce a seção da **v1.1.0** em [docs/VERSOES.md](VERSOES.md).
+- **Por quê:** as notas da v1.0.0 previam uma versão menor com os deploys pendentes e as conferências que pediam cota.
+- **Onde:**
+  - no workspace: os jobs `pos_venda_conformidade_sonda`, `pos_venda_medalhao_lakeflow_job`, `pos_venda_medalhao_sql`
+    e `pos_venda_dqx_codigo`, o pipeline `pos_venda_medalhao_lakeflow`, o schema `pos_venda.tuning` e o painel do
+    tuning;
+  - no repositório: `governanca/paineis.py` (L131), `docs/03_LICOES_APRENDIDAS.md` (L131), `docs/VERSOES.md`,
+    `docs/09_TESTADO_E_PENDENTE.md`, `docs/04_FRAMEWORK.md` (P02, P12, P22, P44,
+    P46, P47), `docs/README.md`, `tuning/README.md`, `conformidade/README.md`, `noturno/` (C20 e C21 feitos) e os
+    gerados (`governanca/tags_inventario.json`, `governanca/paineis/`, `docs/INVENTARIO.md`).
+- **Conferência:**
+  - `tags_obrigatorias.py inventario`: 8 de 16 jobs e pipelines com as 4 tags (eram 3);
+  - `paineis.py api --gravar`: 5 painéis publicados, 0 erros, 0 avisos, sem deriva;
+  - `paineis.py conferir --gravar`: 5 painéis, 0 erros, 0 avisos (`governanca/paineis/CONFERIR.md`);
+  - `paineis.py testar`: 55 de 55;
+  - `docs/validar_docs.py` e os testes sem rede do CI passaram antes do commit.
+- **Docs atualizadas:** quadro (contrato, conformidade, tags, tuning, painéis, "Em uma página", E6, E7, seção 3) ·
+  framework (P02, P12, P22, P44, P46, P47 e a contagem de lições) · lições (L131) · Situação · versões
+
 ### Versão v1.0.0: notas, processo de versão e quadro das tags em dia
 - **O que mudou:**
   - nasce [docs/VERSOES.md](VERSOES.md): o que é uma versão (tag anotada e release no GitHub), como fechar uma e a

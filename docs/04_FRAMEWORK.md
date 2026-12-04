@@ -127,7 +127,8 @@ Os outros documentos complementam este:
   P40), Studio às 06:30 e alerta de sustentação às 06:20. Ligar mudando o padrão do bundle fez a documentação prometer
   uma agenda pausada que nascia ligada; desde 28/11, o padrão volta a ser `PAUSED` e a agenda ligada fica no target
   `dev` (L106).
-  **Não verificado:** o deploy, com as tags novas, dos bundles do medalhão, da conformidade e do DQX como código, que espera o sim do dono (P44); no CI, o `bundle validate` só roda com os segredos do Databricks no GitHub (C06).
+  deploy de 04/12 (v1.1), com o sim do dono: os bundles da conformidade, do medalhão, do DQX como código e do tuning, cada um conferido antes com `bundle validate -o json` (agendas resolvidas iguais às de antes).
+  **Não verificado:** no CI, o `bundle validate` só roda com os segredos do Databricks no GitHub (C06).
 
 ### P03 · Versionar no Git e varrer antes de publicar
 - **Origem:** prática do projeto (L70, L74).
@@ -316,7 +317,7 @@ Os outros documentos complementam este:
   "semana 6" que não existia.
 - **Reaplique quando:** há um painel que precisa sobreviver às mudanças do pipeline.
 - **Prova:** `aplicar_e_testar.py` com todas as consultas respondendo e as 5 checagens de consistência passando (fase 6).
-  **Não verificado:** o `conferir` do P46 (dado e consulta no warehouse) no painel de qualidade (C21), que espera a cota e o sim do dono.
+  **Não verificado:** nada em aberto: o `conferir` do P46 rodou em 04/12 no warehouse, com os 8 datasets com dado e os 24 widgets compilados, 0 erros (C21).
 
 ---
 
@@ -484,7 +485,7 @@ Os outros documentos complementam este:
 - **Reaplique quando:** há mais de um fato e mais de um público.
 - **Prova:** 14/14 datasets respondem; os dois painéis estão publicados. Em 03/12, o validador do P46 deu 0 erros
   nos 4 painéis do projeto, na estrutura e na publicação.
-  **Não verificado:** o `conferir` do P46 (dado e consulta no warehouse) nos painéis financeiros (C21), que espera a cota e o sim do dono.
+  **Não verificado:** nada em aberto: o `conferir` do P46 rodou em 04/12 no warehouse nos 2 painéis financeiros, com os 16 datasets com dado e os 75 widgets compilados, 0 erros (C21).
 
 ### P23 · Segunda ferramenta de BI lendo extratos das metric views
 - **Origem:**
@@ -587,7 +588,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 130 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 131 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
@@ -1105,7 +1106,9 @@ Os outros documentos complementam este:
   - `inventario` (API, antes do deploy): 0 de 16 jobs e pipelines do workspace com as 4 tags. O que falta é o deploy
     dos bundles, a API para os recursos fora do repositório e as políticas, que o dono cria pela tela.
   - `inventario` (04/12, depois do deploy da carga): **3 de 16** com as 4 tags, os 2 jobs e o pipeline da carga diária.
-  - **Não verificado:** as 4 tags nos outros 13 jobs e pipelines: 5 chegam com o deploy dos bundles da conformidade, do medalhão e do DQX como código (sim do dono); 8 estão fora do repositório (o observabilidade-framework, que só se lê, o task runner do DQX Studio e um pipeline criado pela tela). As políticas de uso, que o dono cria pela tela, também não foram verificadas.
+  - `inventario` (04/12, depois dos deploys da v1.1): **8 de 16**. Entraram a sonda da conformidade, o job do DQX como
+    código e os 2 jobs e o pipeline do medalhão.
+  - **Não verificado:** as 4 tags nos 8 jobs e pipelines fora do repositório (o observabilidade-framework, que só se lê, o task runner do DQX Studio e um pipeline criado pela tela) e as políticas de uso, que o dono cria pela tela.
 
 ## Linhagem da base e o que já existe
 
@@ -1201,8 +1204,10 @@ Os outros documentos complementam este:
   - `api`: os 4 publicados, com credenciais embutidas, catálogo e schema do bundle e iguais ao repositório;
   - `api --todos`: 44 painéis, 0 erros. Em 22 dos 28 painéis `[Observabilidade]`, 214 widgets têm a consulta sem
     `fields`, o que o contrato da skill não aceita. É achado para o dono do bundle, que só se lê;
-  - **Não verificado:** o `conferir` (dado e consulta) espera a cota (L125). O que o `DESCRIBE QUERY` e o `EXPLAIN`
-    devolvem no warehouse só foi simulado.
+  - `conferir` (04/12, warehouse, 5 min): 5 painéis, 39 datasets (38 com dado; o `ds_alerta` da sustentação vazio é o dia bom) e 122 widgets compilados, 0 erros (C21, L131). A primeira rodada deu 2 erros, e os 2 eram do verificador:
+    `COUNT(\`*\`)` lido como coluna e um alerta vazio no dia bom. O conserto foi no verificador, com um caso de teste
+    para cada achado.
+  - **Não verificado:** nada em aberto nos 3 portões. O `--executar-widgets` (widget vazio, percentual e cores com o dado de verdade) ainda não rodou: é opcional e gasta mais cota.
 
 ## Tuning das tabelas largas
 
@@ -1249,7 +1254,7 @@ Os outros documentos complementam este:
   - **Uso medido (04/12, N36):** o `uso --ensaio --executar` rodou em 9 s sobre 30 dias de `system.query.history`, só
     com agregados, e achou consulta nas 3 tabelas. O `recomendar` deu 3 recomendações, 2 altas e 1 média, todas T2
     (conferir a otimização preditiva). A posição em `pos_venda.information_schema.columns` começa em 0 (L127).
-  - **Não verificado:** o `publicar` e o deploy do painel esperam o sim do dono e a cota (C20).
+  - **Não verificado:** nada em aberto no módulo: o `publicar` (3 tabelas, 240 colunas e 3 recomendações) e o deploy do painel saíram em 04/12 (C20). O `comparar` antes e depois só roda se o dono aplicar uma recomendação.
 
 
 ## Entrega por público

@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (26)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -23,12 +23,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C19 | C | 2 | aguardando_dono | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
-| C21 | C | 2 | aguardando_dono | Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
-| C20 | C | 3 | aguardando_dono | Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel "pos_venda · Tuning e performance" | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | CF-PLT06-fora | C | 3 | aberto | Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
@@ -42,7 +40,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (67)
+## Fechados (69)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -101,11 +99,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C25 | feito | Perfil dbx-workshop do Mac sem login: refresh token do OAuth inválido em 03/12 | 2026-12-03: login refeito pelo dono (databricks auth login --profile dbx-workshop); a CLI voltou a ler o workspace (warehouses get, jobs list-runs) |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | C16 | feito | dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal | 2026-12-02: 02/12, com o sim do dono: dado_pessoal = identificacao na row_data e contem_dado_pessoal = sim na tabela, pelo aplicar_semantica.py (DADO_PESSOAL_FO |
+| C21 | feito | Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório | 2026-12-04: 04/12, com o sim do dono: paineis.py conferir nos 5 painéis (39 datasets, 38 com dado, 122 widgets compilados), 0 erros; a primeira rodada deu 2 fal |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |
 | C03 | feito | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | 2026-12-02: 02/12: feito a pedido do dono, pela API: alerta de queries lentas a cada 6 horas (00:20, 06:20, 12:20, 18:20) com janela de 6 horas; rightsizing com |
 | C04 | feito | Tabelas legadas: marcar como depreciadas ou apagar | 2026-12-02: 02/12, opção A com o sim do dono: os 32 legados com system.certification_status = deprecated pelo aplicar_semantica.py; EST03 em 100%; nada apagado |
 | C11 | feito | Atualizar a Databricks CLI de v1.13.0 para v1.28.0 | 2026-11-29: CLI atualizada pelo dono em 29/11: v1.28.0 oficial com checksum conferido; preflight, cota e os 7 bundles testados; v1.13.0 guardada em ~/.local/bin |
 | C12 | feito | Aprovar a dimensão de qualidade de cada regra do catálogo (proposta no relatório de 29/11) | 2026-11-29: aprovado pelo dono em 29/11, sem mudança: completude 4, validade 6, consistência 4; gravado em catalogo_regras.yml, no user_metadata e na coluna dim |
+| C20 | feito | Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel "pos_venda · Tuning e performance" | 2026-12-04: 04/12, com o sim do dono: tuning.py publicar --ensaio (3 tabelas, 240 colunas, 3 recomendações em pos_venda.tuning) e deploy do bundle tuning; o pai |
 | CF-EST03-dono | feito | Conformidade EST03 (média): 32 pendência(s) (decisão do dono: C04: destino das tabelas legadas): Ativo legado marcado como deprecated | 2026-12-02: sumiu de conformidade.pendencias |
 | CF-PLT01-fora | feito | Conformidade PLT01 (média): 1 pendência(s) fora do pos_venda: Job com as tags project e team | 2026-12-01: sumiu de conformidade.pendencias |
 | C09 | feito | Tags de custo no job do DQX Studio (PLT01), gerido pelo app | 2026-11-30: aplicado em 30/11 à tarde, com o sim do dono: project=pos_venda, team=squad-pos-venda e descrição no job dqx-studio-task-runner, mantendo as 3 tags  |

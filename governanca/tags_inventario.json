@@ -13,12 +13,11 @@
    "nome": "pos_venda_conformidade_sonda",
    "gerido_por": "bundle pos_venda_conformidade",
    "perfil": "pos-venda",
-   "faltam": [
-    "environment",
-    "cost_center"
-   ],
+   "faltam": [],
    "fora_do_perfil": [],
    "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
@@ -30,12 +29,11 @@
    "nome": "pos_venda_dqx_codigo",
    "gerido_por": "bundle dqx_codigo",
    "perfil": "pos-venda",
-   "faltam": [
-    "environment",
-    "cost_center"
-   ],
+   "faltam": [],
    "fora_do_perfil": [],
    "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
@@ -96,12 +94,11 @@
    "nome": "pos_venda_medalhao_lakeflow_job",
    "gerido_por": "bundle pos_venda_medalhao",
    "perfil": "pos-venda",
-   "faltam": [
-    "environment",
-    "cost_center"
-   ],
+   "faltam": [],
    "fora_do_perfil": [],
    "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
@@ -113,12 +110,11 @@
    "nome": "pos_venda_medalhao_sql",
    "gerido_por": "bundle pos_venda_medalhao",
    "perfil": "pos-venda",
-   "faltam": [
-    "environment",
-    "cost_center"
-   ],
+   "faltam": [],
    "fora_do_perfil": [],
    "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
@@ -263,15 +259,15 @@
    "id": "ffa6153e-c45d-492d-a25f-9f00b8c7de9a",
    "nome": "pos_venda_medalhao_lakeflow",
    "gerido_por": "bundle pos_venda_medalhao",
-   "perfil": null,
-   "faltam": [
-    "project",
-    "team",
-    "environment",
-    "cost_center"
-   ],
+   "perfil": "pos-venda",
+   "faltam": [],
    "fora_do_perfil": [],
-   "tags": {},
+   "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
    "politica_efetiva": null
   },
   {

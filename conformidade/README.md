@@ -151,7 +151,7 @@ em `chaves_declaradas`, publicada por `governanca/modelo_dados.py aplicar`, e o 
 - **PK do Unity Catalog repetida:** a tarefa falha, porque com RELY o número pode sair errado sem erro nenhum;
 - **chave lógica repetida:** fica registrada como aviso.
 
-**Conferência diária do contrato (desde 02/12/2026).** Também depois da sonda, a tarefa `contrato`
+**Conferência diária do contrato (no código desde 02/12/2026, implantada em 04/12/2026).** Também depois da sonda, a tarefa `contrato`
 ([src/contrato_diario.py](src/contrato_diario.py), gerado por `governanca/contratos.py gerar`) confere a promessa do
 [contrato ODCS da gold](../contratos/README.md) contra o Unity Catalog de hoje: tabelas, colunas, tipo, nulo, PK, FK, tag
 `dado_pessoal` e `data_owner`. Só lê metadados. O resultado vai para `contrato_conferencia`, uma linha por divergência e

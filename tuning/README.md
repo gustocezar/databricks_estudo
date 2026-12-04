@@ -77,7 +77,7 @@ escrita um pouco mais cara: com o uso medido, o dono pode enxugar a lista para a
 - Arquivos lidos e podados são os da consulta inteira, não só da tabela.
 - A mudança da propriedade só vale para os arquivos novos; o `ANALYZE` recalcula os antigos e gasta cota.
 
-## Situação em 04/12/2026
+## Situação em 04/12/2026 (v1.1)
 
 - `testar`: 37 de 37 sem rede; o painel passa no P46 sem erro nem aviso.
 - `inventario --ensaio` (API): `fonte.apolices` (74 colunas), `landing.pagamentos_pendentes_one_table` (91) e
@@ -86,7 +86,10 @@ escrita um pouco mais cara: com o uso medido, o dono pode enxugar a lista para a
 - `uso --ensaio --executar` (04/12, com o sim do dono): 9 s sobre 30 dias de `system.query.history`, só agregados; as
   3 tabelas têm consulta. O `recomendar` deu 3 recomendações (2 altas e 1 média), todas T2: conferir se a otimização
   preditiva já escolheu as colunas. A posição no `information_schema` começa em 0 neste workspace (L127).
-- **Não verificado:** o `publicar` e o deploy do painel esperam o sim do dono e a cota (C20).
+- `publicar --ensaio` (04/12, com o sim do dono): `pos_venda.tuning` com 3 tabelas, 240 colunas e 3 recomendações,
+  em 27 s. O painel "pos_venda · Tuning e performance" foi implantado pelo bundle no mesmo dia e passou no `paineis.py
+  api` sem erro nem deriva.
+- **Não verificado:** o `comparar` antes e depois, que só roda se o dono aplicar uma recomendação.
 
 Origem da análise: o notebook e o painel de ranking de uso de colunas que o dono trouxe em 03/12, triados achado por
 achado (L41). A ideia (ranking por uso em filtro, junção, agrupamento e seleção, com pesos) ficou; o ALTER que listava

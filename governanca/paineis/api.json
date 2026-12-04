@@ -1,6 +1,6 @@
 {
  "comando": "api",
- "data": "2026-12-03",
+ "data": "2026-12-04",
  "interrompido": "",
  "paineis": [
   {
@@ -88,6 +88,21 @@
    "origem": "sustentacao/resources/sustentacao.yml",
    "datasets": 10,
    "widgets": 17,
+   "achados": [
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "pos_venda · Tuning e performance",
+   "id": "01f1efdd3da912e9be50ec39f54a66ad",
+   "origem": "tuning/resources/tuning.yml",
+   "datasets": 5,
+   "widgets": 11,
    "achados": [
     {
      "codigo": "D01",

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 04/12/2026 07:16. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 04/12/2026 09:34. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -91,7 +91,7 @@
 | `bronze` | 1 | 0 | 0 | — |
 | `bronze_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |
 | `bronze_sql` | 1 | 0 | 0 | — |
-| `conformidade` | 4 | 12 | 1 | — |
+| `conformidade` | 5 | 12 | 1 | — |
 | `default` | 0 | 0 | 0 | — |
 | `dq` | 1 | 16 | 0 | — |
 | `dqx_codigo` | 3 | 0 | 0 | — |
@@ -107,6 +107,7 @@
 | `silver_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |
 | `silver_sql` | 1 | 0 | 0 | — |
 | `sustentacao` | 0 | 14 | 0 | — |
+| `tuning` | 3 | 0 | 0 | — |
 
 ### Painéis AI/BI
 
@@ -116,6 +117,7 @@
 | pos_venda · KPIs financeiros · Diretoria | `01f1e47bee241a5da58e8c357f99d8f5` |
 | pos_venda · Qualidade de dados | `01f1e410f7f419f19ad6d416805a9bb2` |
 | pos_venda · Sustentação | `01f1e83bfd171f2ea51870ef4e8c6899` |
+| pos_venda · Tuning e performance | `01f1efdd3da912e9be50ec39f54a66ad` |
 
 ### Espaços Genie
 

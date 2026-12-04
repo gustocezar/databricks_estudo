@@ -598,6 +598,16 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   acrescenta `layoutVersion: GRID_V1` ao salvar → a largura da grade sai da página: 12 com `GRID_V1`; sem a marca, 12
   se algum widget passa da coluna 6, e 6 se nenhum passa. (`governanca/paineis.py`: `colunas_grade`)
 
+- **L131** Em 04/12, o `conferir` dos painéis (P46) rodou pela primeira vez nos 5 painéis e deu 2 erros. Os dois eram
+  do verificador, não dos painéis:
+  - o contador com `COUNT(\`*\`)`, que é como o AI/BI escreve "contar linhas", foi lido como uma coluna `*` que o
+    dataset não devolve (C03), e por isso o widget nem chegou ao `EXPLAIN`;
+  - o dataset `ds_alerta` da sustentação voltou vazio (C02), mas vazio é o dia bom: nada a avisar.
+
+  → A triagem achado por achado (L41) vale também para o verificador do próprio projeto. O conserto vai no
+  verificador, com um caso de teste para cada achado (o `*` não é coluna e compila como `COUNT(*)`; o dataset entra em
+  `PODE_FICAR_VAZIO` com o motivo). Nunca mude o painel para calar o erro. (`governanca/paineis.py`)
+
 ## Avaliação por IA
 
 - **L46** Ferramentas de avaliação contam pilar sem dados como zero, e um app só enxerga o que o service principal dele

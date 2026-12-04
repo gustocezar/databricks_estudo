@@ -151,20 +151,6 @@
    "notas": []
   },
   {
-   "id": "C21",
-   "titulo": "Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório",
-   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Com o sim do dono e a cota: python3 governanca/paineis.py conferir --gravar (count(*), DESCRIBE QUERY e EXPLAIN de cada widget). Registrar a prova na P46 e no CHANGELOG.",
-   "conferir": "governanca/paineis/CONFERIR.md com 0 erros, ou os erros com o plano de correção",
-   "tentativas": 0,
-   "criado": "2026-12-03",
-   "atualizado": "2026-12-03",
-   "notas": []
-  },
-  {
    "id": "C23",
    "titulo": "Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem)",
    "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
@@ -227,20 +213,6 @@
    "notas": [
     "2026-11-30: perguntas antes da sessão e os gates em noturno/rascunhos/C08_base_real.md."
    ]
-  },
-  {
-   "id": "C20",
-   "titulo": "Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel \"pos_venda · Tuning e performance\"",
-   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "Depois do N36 e com o sim do dono: python3 tuning/tuning.py publicar --ensaio (cria o schema pos_venda.tuning e 3 tabelas, com tags) e cd tuning && databricks bundle deploy -t dev --profile dbx-workshop; depois python3 governanca/paineis.py api --painel tuning e conferir --painel tuning.",
-   "conferir": "tabelas com dado na última coleta; painel publicado e sem erro nos três portões do P46",
-   "tentativas": 0,
-   "criado": "2026-12-03",
-   "atualizado": "2026-12-03",
-   "notas": []
   },
   {
    "id": "CF-PLT03-fora",
@@ -1319,6 +1291,22 @@
    ]
   },
   {
+   "id": "C21",
+   "titulo": "Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Com o sim do dono e a cota: python3 governanca/paineis.py conferir --gravar (count(*), DESCRIBE QUERY e EXPLAIN de cada widget). Registrar a prova na P46 e no CHANGELOG.",
+   "conferir": "governanca/paineis/CONFERIR.md com 0 erros, ou os erros com o plano de correção",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: 04/12, com o sim do dono: paineis.py conferir nos 5 painéis (39 datasets, 38 com dado, 122 widgets compilados), 0 erros; a primeira rodada deu 2 falsos positivos do verificador, corrigidos com teste (L131)"
+   ]
+  },
+  {
    "id": "PLG-f17757a7",
    "titulo": "Plugin Databricks instalado (0.2.28) atrás do repositório",
    "origem": "noturno/fontes/mudancas.json",
@@ -1399,6 +1387,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: aprovado pelo dono em 29/11, sem mudança: completude 4, validade 6, consistência 4; gravado em catalogo_regras.yml, no user_metadata e na coluna dimensao (repositório)"
+   ]
+  },
+  {
+   "id": "C20",
+   "titulo": "Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel \"pos_venda · Tuning e performance\"",
+   "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Depois do N36 e com o sim do dono: python3 tuning/tuning.py publicar --ensaio (cria o schema pos_venda.tuning e 3 tabelas, com tags) e cd tuning && databricks bundle deploy -t dev --profile dbx-workshop; depois python3 governanca/paineis.py api --painel tuning e conferir --painel tuning.",
+   "conferir": "tabelas com dado na última coleta; painel publicado e sem erro nos três portões do P46",
+   "tentativas": 0,
+   "criado": "2026-12-03",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: 04/12, com o sim do dono: tuning.py publicar --ensaio (3 tabelas, 240 colunas, 3 recomendações em pos_venda.tuning) e deploy do bundle tuning; o painel publicado, sem erro nem deriva no paineis.py api"
    ]
   },
   {

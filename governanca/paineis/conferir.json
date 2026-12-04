@@ -1,0 +1,47 @@
+{
+ "comando": "conferir",
+ "data": "2026-12-04",
+ "interrompido": "",
+ "paineis": [
+  {
+   "painel": "pos_venda · Qualidade de dados",
+   "origem": "dqx_studio/painel/src/pos_venda_qualidade.lvdash.json",
+   "datasets": 8,
+   "com_dado": 8,
+   "widgets_compilados": 24,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Diretoria",
+   "origem": "paineis_financeiros/src/diretoria.lvdash.json",
+   "datasets": 8,
+   "com_dado": 8,
+   "widgets_compilados": 43,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · KPIs financeiros · Analista",
+   "origem": "paineis_financeiros/src/analista.lvdash.json",
+   "datasets": 8,
+   "com_dado": 8,
+   "widgets_compilados": 32,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · Sustentação",
+   "origem": "sustentacao/src/pos_venda_sustentacao.lvdash.json",
+   "datasets": 10,
+   "com_dado": 9,
+   "widgets_compilados": 15,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · Tuning e performance",
+   "origem": "tuning/src/pos_venda_tuning.lvdash.json",
+   "datasets": 5,
+   "com_dado": 5,
+   "widgets_compilados": 8,
+   "achados": []
+  }
+ ]
+}

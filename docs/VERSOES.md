@@ -23,10 +23,49 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.1.0 · 04/12/2026 · deploys pendentes e conferências com cota
+
+Versão menor sobre a v1.0.0, prevista nas notas dela. Implanta o que estava só no código e roda as conferências que
+esperavam a cota, tudo com o sim do dono. Não muda o que a v1.0.0 prometeu.
+
+### O que mudou no workspace
+
+| Item | Resultado |
+|---|---|
+| Sonda da conformidade (deploy) | tarefas `chaves`, `sonda` e `contrato`, com as 4 tags; a agenda das 06:45 continua ligada |
+| Tarefa `contrato`, rodada uma vez só ela | 46 s; 17 tabelas prometidas, 0 quebras e 0 avisos em `pos_venda.conformidade.contrato_conferencia` |
+| Medalhão (deploy) | os 2 jobs e o pipeline com as 4 tags e a descrição nova da dimensão de forma de pagamento; as agendas continuam pausadas |
+| DQX como código (deploy) | o job com os checks gerados pelo catálogo de regras (P41) e as 4 tags; continua sem agenda |
+| Tuning (C20) | `publicar` gravou `pos_venda.tuning` (3 tabelas, 240 colunas, 3 recomendações); o painel foi implantado pelo bundle |
+| `conferir` dos painéis (C21) | 5 painéis, 39 datasets (38 com dado; o `ds_alerta` vazio é o dia bom) e 122 widgets compilados no warehouse, 0 erros. A primeira rodada deu 2 erros do próprio verificador, corrigidos com teste (L131) |
+
+Agora todos os bundles do repositório estão implantados e iguais ao código. Antes de cada deploy, rodei `bundle
+validate -o json` para conferir as agendas resolvidas.
+
+### Como foi conferida
+
+- `governanca/tags_obrigatorias.py inventario`: **8 de 16** jobs e pipelines com as 4 tags (eram 3). Os outros 8
+  estão fora do repositório.
+- `governanca/paineis.py api`: os 5 painéis publicados, sem erro e sem deriva.
+- `governanca/paineis.py conferir`: 0 erros nos 5 painéis, em 5 minutos de warehouse.
+- `governanca/paineis.py testar`: 55 de 55, com os 2 casos novos da L131.
+- `docs/validar_docs.py` e os testes sem rede do CI rodaram na máquina local antes do commit. A tag só foi criada
+  depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+Continuam as da v1.0.0, menos as que esta versão fechou: os deploys pendentes, a tarefa `contrato`, o tuning e o
+`conferir` dos painéis. O [quadro](09_TESTADO_E_PENDENTE.md) traz o detalhe.
+
+- **Decisão do dono:** reprocessar 03/12 ou registrar que não precisa (C22). Esta versão saiu sem essa decisão.
+- **Tags:** as 8 de fora do repositório e as políticas de uso (P44).
+- O resto segue como na v1.0.0: dia sem cota (L125, L130), metas definitivas da sustentação, segredos no CI (C06),
+  negócio (C05), pessoas (P33, P48), Power BI Desktop (C07) e uma base real (C08).
+
 ## v1.0.0 · 04/12/2026 · caso de referência pos_venda
 
 Primeira versão marcada. Fecha o caso de referência: o domínio pós-venda de seguro de vida, construído de ponta a
-ponta no Databricks Free Edition com dados sintéticos. Traz as 48 práticas do framework, as 130 lições e a trilha das
+ponta no Databricks Free Edition com dados sintéticos. Traz as 48 práticas do framework, as lições L01 a L130 e a trilha das
 fases 0 a 30.
 
 **Veredito:** madura como caso de referência, mas ainda não provada como framework reaplicável. O spec nunca rodou

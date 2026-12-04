@@ -57,7 +57,9 @@ GRAFICOS = {"bar", "line", "pie", "area", "scatter", "heatmap", "histogram", "pi
             "choropleth-map", "forecast-line", "sankey", "funnel", "box", "waterfall", "gantt", "path-map",
             "custom-vega-viz", "table"}
 CAMADA_BRUTA = {"bronze", "silver", "landing", "raw", "staging", "stg", "quarentena"}
-PODE_FICAR_VAZIO = {}   # {("arquivo_sem_extensao", "dataset"): "motivo"}: dataset que pode voltar vazio sem ser erro
+PODE_FICAR_VAZIO = {     # {("arquivo_sem_extensao", "dataset"): "motivo"}: dataset que pode voltar vazio sem ser erro
+    ("pos_venda_sustentacao", "ds_alerta"): "o que o alerta avisaria agora: vazio é o dia bom (C21, 04/12)",
+}
 
 # código: (nível, o que a regra barra ou avisa, de onde vem)
 REGRAS = {
@@ -561,7 +563,8 @@ def expandir(expr, colunas):
 
 def sql_widget(q, ds_sql, colunas=None):
     """A consulta que o painel roda para um widget: os campos sobre o dataset, agrupados pelas dimensões."""
-    campos = [(f["name"], expandir(f["expression"], colunas)) for f in q.get("fields", [])]
+    # COUNT(`*`) é como o AI/BI escreve "contar linhas"; no SQL que o EXPLAIN compila, vira COUNT(*) (C21, 04/12)
+    campos = [(f["name"], expandir(f["expression"], colunas).replace("`*`", "*")) for f in q.get("fields", [])]
     sel = ", ".join(f"{e} AS `{n.replace('`', '')}`" for n, e in campos)
     sql = f"SELECT {sel} FROM ({ds_sql}) AS ds"
     if not q.get("disaggregated", False):
@@ -573,7 +576,7 @@ def sql_widget(q, ds_sql, colunas=None):
 
 def colunas_usadas(expr, colunas=None):
     calculadas = {c.get("displayName", "").lower() for c in colunas or []}
-    return [c for c in re.findall(r"`([^`]+)`", expr) if c.lower() not in calculadas]
+    return [c for c in re.findall(r"`([^`]+)`", expr) if c.lower() not in calculadas and c != "*"]
 
 
 def erro_explain(estado, erro, linhas):
@@ -873,6 +876,8 @@ def testar():
     e = sql_widget({"fields": [{"name": "t", "expression": "MEASURE(`Taxa de barrados`)"}]}, "SELECT 1", cols)
     casos.append(("medida do dataset expandida", "(SUM(`b`) * 1.0 / SUM(`r`))" in e and "GROUP BY" not in e))
     casos.append(("colunas usadas sem as calculadas", colunas_usadas("MEASURE(`Taxa de barrados`) + `x`", cols) == ["x"]))
+    casos.append(("COUNT(`*`) não é coluna e compila como COUNT(*)", colunas_usadas("COUNT(`*`)") == []
+                  and "COUNT(*) AS `count(*)`" in sql_widget({"fields": [{"name": "count(*)", "expression": "COUNT(`*`)"}]}, "SELECT 1")))
     casos.append(("EXPLAIN com erro de planejamento", erro_explain("SUCCEEDED", "", [{"plan": "Error occurred during query planning: \n[UNRESOLVED_COLUMN] x"}]) != ""))
     casos.append(("EXPLAIN bom", erro_explain("SUCCEEDED", "", [{"plan": "== Physical Plan ==\nAdaptiveSparkPlan"}]) == ""))
     casos.append(("EXPLAIN que falhou", erro_explain("FAILED", "TABLE_OR_VIEW_NOT_FOUND", []) == "TABLE_OR_VIEW_NOT_FOUND"))
@@ -898,6 +903,12 @@ def testar():
         casos.append(("conferir: coluna inexistente, dataset vazio e widget que não compila",
                       ("C03", "widget k2") in cods and ("C02", "dataset ds_vazio") in cods and ("C04", "widget g1") in cods
                       and ("C04", "widget k1") not in cods and res["datasets"] == 2))
+
+        PODE_FICAR_VAZIO[("teste", "ds_vazio")] = "caso de teste"
+        r, _ = conferir_painel("teste", p, "c", "s")
+        casos.append(("conferir: dataset que pode ficar vazio não é erro", ("C02", "dataset ds_vazio") not in
+                      {(a["codigo"], a["onde"]) for a in r}))
+        del PODE_FICAR_VAZIO[("teste", "ds_vazio")]
 
         def sem_cota(*_a, **_k):
             raise CotaEsgotada("free daily limit")
