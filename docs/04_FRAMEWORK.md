@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **03/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **47 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **48 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -35,6 +35,7 @@ Os outros documentos complementam este:
     Cenário por nível de acesso (P43): só código, plataforma ou apps, escolhido por um detector
       Painéis em três portões (P46): estrutura e boas práticas, publicação, dado e consulta
    Tuning das tabelas largas (P47): coluna fora da janela de estatística, com o uso medido
+     Entrega por público (P48): manual e playbook do cliente e uma apresentação por público
 ```
 
 ---
@@ -88,6 +89,7 @@ Os outros documentos complementam este:
 | Públicos diferentes (diretoria e analista) lendo os mesmos números | P22, P23 |
 | Painel AI/BI novo ou mudado, view que um painel lê mudou, ou painéis que outro time já publicou | P46, P22 |
 | Tabela de origem com mais de 32 colunas, ou consulta lenta que filtra uma coluna do fim da tabela | P47 |
+| Produtos de dados entregues a uma área de negócio, ou públicos diferentes (técnico, quem usa, diretoria) lendo o mesmo projeto | P48, P22 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1194,6 +1196,53 @@ Os outros documentos complementam este:
     com otimização preditiva e `CLUSTER BY AUTO`. Sem uso medido, o `recomendar` dá 3 recomendações "a medir" (T0);
   - **Não verificado:** o `uso --executar` (o SQL ainda não rodou no warehouse; a heurística foi testada em Python,
     com os mesmos padrões), o `publicar` e o deploy do painel esperam o sim do dono e a cota.
+
+
+## Entrega por público
+
+### P48 · Cada público recebe a sua entrega: documentação e Wiki para todos, manual e playbook para quem usa, e uma apresentação por público
+- **Origem:**
+  - o pedido do dono (03/12): o framework precisa entregar documentação e Wiki, uma apresentação para o time técnico,
+    apresentação e playbook para o cliente que terá os produtos de dados, uma apresentação para a diretoria de dados,
+    outra para a diretoria do cliente e um manual de uso para o cliente;
+  - a auditoria dessas entregas no repositório, no mesmo dia: a documentação técnica, a Wiki dos ativos e o glossário
+    estavam completos (P14, P42), e a diretoria de dados já tinha a apresentação "Pós-venda: entrega final". Faltavam
+    o manual do cliente e as apresentações do cliente, da diretoria do cliente e do time técnico;
+  - práticas do próprio projeto que já separavam público e promessa: um painel por público (P22) e o contrato de dados
+    da gold, que diz o que ela promete a quem consome.
+- **Como aplicamos:** uma matriz de público × entrega, com o cliente assumido como a área dona do dado, o financeiro
+  do pós-venda:
+
+  | Público | Entrega |
+  |---|---|
+  | Time técnico (engenharia, analytics, sustentação) | [AGENTS.md](../AGENTS.md), os documentos 01 a 07, a Wiki dos ativos e a apresentação "Pós-venda: apresentação para o time técnico" (11 slides) |
+  | Cliente: quem usa os produtos de dados | o [manual e playbook do cliente](08_MANUAL_DO_CLIENTE.md), o glossário (18 Pages do domínio Pós-venda) e a apresentação "Pós-venda: seus produtos de dados" (11 slides) |
+  | Diretoria do cliente | a apresentação "Pós-venda: visão para a diretoria" (9 slides): o que a área ganha, por que confiar, quanto custa e três decisões |
+  | Diretoria de dados | a apresentação "Pós-venda: entrega final", que já existia |
+
+  - O manual tem duas partes. O **manual de uso** traz os produtos, os quatro fatos, como ler os números, por que
+    confiar e até onde, quando o dado chega e o dado pessoal. O **playbook** traz os papéis, os ritos, como classificar
+    uma falha, como pedir uma mudança e reportar um problema, e o que espera a resposta do cliente.
+  - Cada número das apresentações sai de um documento do repositório, citado no rodapé do slide. As cores vêm de
+    `docs/marca/marca.json`; como não há marca da empresa, a paleta é a do projeto.
+  - As apresentações ficam no Claude, privadas do dono, que decide com quem compartilhar. O repositório é público,
+    então elas são citadas pelo título, sem link.
+- **Por quê:**
+  - Cada leitor tem a sua pergunta. O técnico quer mudar sem quebrar. Quem usa quer ler o número sem erro e saber a quem
+    recorrer. A diretoria quer saber o que ganha, quanto custa e o que precisa decidir.
+  - Uma documentação só técnica deixa o cliente sem manual e a diretoria sem as decisões que dependem dela. Sem o
+    playbook, os ritos do negócio (triagem semanal e questionário, P41) não têm dono do lado do cliente (C05).
+- **Reaplique quando:** o case entrega produtos de dados a uma área de negócio; há mais de um público lendo o mesmo
+  projeto; antes de passar o projeto para a sustentação ou para outro time; quando o dono do dado precisa decidir algo,
+  como acesso, regra ou prazo.
+- **Prova (03/12/2026):**
+  - matriz completa: os 4 públicos têm documento ou apresentação. O manual tem 13 seções em 2 partes, e a seção 13
+    lista as apresentações por público;
+  - 3 apresentações novas, com 31 slides no total: nenhum texto abaixo de 24 px, no máximo 50 elementos por slide,
+    notas do apresentador em todos os slides e a fonte no rodapé de cada slide de conteúdo;
+  - `docs/validar_docs.py` sem erro, com a P48 no mapa de gatilhos;
+  - **Não verificado:** a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela. Os números são
+    dos dados sintéticos e dos documentos de 01 a 03/12.
 
 ---
 

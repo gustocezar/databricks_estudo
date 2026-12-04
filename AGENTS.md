@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 47 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 48 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -32,6 +32,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | DQX sem o app (sem privilégio no catálogo) ou com o app | trilha A: [dqx_codigo/](dqx_codigo/README.md); trilha B: [dqx_studio/](dqx_studio/README.md); escolha pela etapa 0 do guia 06 (P38) |
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
 | Qual é o estado atual e os números? | Tabela "Situação" de [docs/README.md](docs/README.md), [CHANGELOG](docs/CHANGELOG.md) e [inventário](docs/INVENTARIO.md) |
+| O que o cliente (área dona do dado) recebe, como usa e lê os números, os ritos com o time de dados; que apresentação usar com cada público (cliente, diretoria do cliente, diretoria de dados, time técnico) | [docs/08_MANUAL_DO_CLIENTE.md](docs/08_MANUAL_DO_CLIENTE.md) (manual de uso e playbook; a seção 13 lista as apresentações por título) e a P48 |
 | Algo falhou ou está lento (cota, token, app parado, view sem tags, carga atrasada) | [docs/07_SUSTENTACAO.md](docs/07_SUSTENTACAO.md) (runbooks), a matriz de resiliência do [playbook](docs/02_PLAYBOOK.md) e as lições |
 | Regra de cálculo (faixa, multa, juros, total, CPF) | [regras/README.md](regras/README.md), `regras/funcoes.py` e os cenários em `regras/features/` |
 | Regra de qualidade (o que barra ou avisa), versão e vigência, o que o negócio aceita, triagem das falhas, falso positivo | [regras/catalogo/README.md](regras/catalogo/README.md), o [questionário do negócio](regras/questionario/QUESTIONARIO_NEGOCIO.md) e as visões de `pos_venda.regras` (`v_falhas_regras`, `v_triagem_pendente`, `v_mudancas_regras`, `v_retroalimentacao`); P41 |

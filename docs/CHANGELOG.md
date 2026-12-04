@@ -17,6 +17,38 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Entrega por público: manual e playbook do cliente e três apresentações (P48)
+- **O que mudou:**
+  - Novo [manual e playbook do cliente](08_MANUAL_DO_CLIENTE.md), para a área dona do dado (assumida como o financeiro
+    do pós-venda). Parte 1, manual de uso: produtos, os quatro fatos, como ler os números, por que confiar e até onde,
+    quando o dado chega, dado pessoal. Parte 2, playbook: papéis, ritos, classificação das falhas, como pedir mudança e
+    reportar problema, o que espera a resposta do cliente e onde aprender mais.
+  - Três apresentações novas no Claude, privadas do dono: "Pós-venda: seus produtos de dados" (cliente, 11 slides),
+    "Pós-venda: visão para a diretoria" (diretoria do cliente, 9 slides) e "Pós-venda: apresentação para o time
+    técnico" (11 slides). A diretoria de dados segue com "Pós-venda: entrega final".
+  - Prática nova P48 (entrega por público), com linha no mapa de gatilhos e no diagrama do framework; as contagens
+    passaram para 48 práticas no README, no AGENTS.md e em `docs/README.md`.
+  - Correção de passagem: `docs/README.md` dizia 12 runbooks; o manual de sustentação tem 13 (5.1 a 5.13).
+- **Por quê:** o dono perguntou se o framework entrega documentação e Wiki, apresentações para o time técnico, para o
+  cliente, para a diretoria de dados e para a diretoria do cliente, e um manual de uso para o cliente. A auditoria
+  mostrou que só a documentação técnica, a Wiki e a apresentação da diretoria de dados existiam; o dono pediu as que
+  faltavam ("Sim, crie todas").
+- **Onde:** `docs/08_MANUAL_DO_CLIENTE.md`, `docs/04_FRAMEWORK.md` (P48), `docs/README.md` (O que ler e Situação),
+  `README.md`, `AGENTS.md` ("Ordem de leitura" e "Onde está cada resposta") e `docs/INVENTARIO.md`. Nada mudou no
+  workspace. As apresentações são citadas pelo título, sem link, porque o repositório é público.
+- **Conferência:**
+  - `python3 docs/validar_docs.py`: documentação ok, com 48 práticas sem buraco, a P48 no mapa de gatilhos, 129
+    lições, 31 fases, contagens afirmadas iguais às reais e links relativos resolvendo;
+  - apresentações conferidas por script nos arquivos publicados: nenhum texto abaixo de 24 px, no máximo 50 elementos
+    por slide, a nota do apresentador como último elemento de cada slide e o id do slide igual ao nome do arquivo;
+  - os números dos slides e do manual saíram dos documentos do repositório (Situação de `docs/README.md`, FinOps,
+    sustentação, catálogo de regras, contrato e a entrada de C22, logo abaixo), citados no rodapé de cada slide;
+  - **não verificado:** a revisão das apresentações na tela e a leitura pelo cliente e pelas diretorias. A
+    apresentação "Pós-venda: entrega final" ainda cita as contagens antigas (43 práticas e 113 lições) e não foi
+    mudada.
+- **Docs atualizadas:** framework (P48) · `docs/README.md` (O que ler, Situação) · README · AGENTS.md · trilha,
+  playbook e lições: nenhuma
+
 ### Cota de 02/12: o dia 03/12 ficou sem carga e sem sonda (C22, C25)
 - **O que mudou:**
   - C25 fechado. O dono refez o login do perfil `dbx-workshop` no Mac, e a CLI voltou a ler o workspace.
