@@ -17,6 +17,27 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Deck da entrega final: fechamento com 48 práticas e 129 lições
+- **O que mudou:**
+  - No deck "Pós-venda: entrega final" (artefato do Claude, versão 50), o slide de fechamento passou de 43 para 48
+    práticas e de 113 para 129 lições, no número e nas notas do apresentador. As 31 fases não mudaram.
+  - O rodapé do slide passou de "24/11/2026" para "contagens de 03/12/2026".
+- **Por quê:** a entrada da P48, logo abaixo, deixou registrado que o deck ainda citava as contagens antigas. O dono
+  pediu a correção ("Sim, atualize").
+- **Onde:** só o arquivo `project/slides/fechamento.html` do deck. O repositório só registra.
+- **Conferência:**
+  - **publicação:** aceita como versão 50, em modo patch, sobre a 1796234249-d554;
+  - **arquivo publicado:** lido de volta, com 48, 31 e 129 nos números e nas notas;
+  - **números:** `python3 docs/validar_docs.py` dá 48 práticas, 129 lições e 31 fases;
+  - **Não verificado:**
+    - a renderização: o dono vê o deck no app;
+    - os outros slides. São fotos datadas no rodapé e não mudaram, e dois números já ficaram para trás:
+      - o catálogo de regras tem 15 regras desde a `evento_repetido` (C13); o slide da retroalimentação, foto de
+        26/11, diz 14;
+      - a conformidade tem 27 regras no Free Edition (a PLT05 só entra fora dele); os slides de governança (foto de
+        26/11), do fluxo de observabilidade (foto de 23/11) e das skills (sem data) dizem 28.
+- **Docs atualizadas:** nenhuma
+
 ### Quadro testado × falta testar e o campo "Não verificado" em toda prática
 - **O que mudou:**
   - Novo [quadro testado × falta testar](09_TESTADO_E_PENDENTE.md). Ele junta num só lugar o que já foi testado e o
