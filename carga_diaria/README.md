@@ -93,7 +93,9 @@ databricks bundle validate -t dev --profile dbx-workshop -o json | jq -r '.resou
 trilha é a A. Na trilha A, a última tarefa (`ligar_dqx_studio`) só registra que não há app e termina com sucesso. Na
 trilha B, ela liga o app e falha com a instrução do que fazer se o app não existir (L105). Com a variável
 `lakebase_studio`, ela também religa o Lakebase do Studio que a cota desligou e reinicia o app (L130). O teste sem rede
-`python3 ensaios/ligar_dqx_studio.py testar` confere esses casos no notebook gerado e roda no CI.
+`python3 ensaios/ligar_dqx_studio.py testar` confere esses casos no notebook gerado e roda no CI. De manhã,
+`python3 conferir_dia.py ler` lê a carga do dia, o campo `versoes` da fato (C19), o campo `lakebase` dessa tarefa e
+a avaliação do Studio, sem gravar nada (rotina diária de `docs/07_SUSTENTACAO.md`).
 
 ## Regenerar os notebooks e o SQL
 

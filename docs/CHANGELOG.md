@@ -17,6 +17,41 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Conferência da manhã num comando: `carga_diaria/conferir_dia.py`
+- **O que mudou:**
+  - comando novo, só de leitura: `python3 carga_diaria/conferir_dia.py ler [AAAA-MM-DD]`. Ele lê:
+    - a execução de `pos_venda_carga_diaria` do dia;
+    - o campo `versoes` da saída da `gold_fato_snapshot` (C19);
+    - o campo `lakebase` da saída da `ligar_dqx_studio` (L130);
+    - a visão de agendamentos do DQX Studio: quantas tabelas avaliaram com sucesso depois das 06:30.
+  - O comando dá um veredito por linha (ok, atenção ou falha), com o runbook ao lado. Termina com saída 0 só quando
+    está tudo certo. O modo `testar` cobre 12 situações sem rede.
+  - A rotina diária de `docs/07_SUSTENTACAO.md` ganhou o passo 0, que roda esse comando. O passo 4 deixou de aceitar o
+    app `RUNNING` como prova, porque é o falso positivo da L130.
+  - O passo do CI passou a se chamar "Tarefa 40 e conferência da manhã" e roda também o `conferir_dia.py testar`.
+- **Por quê:** o próximo passo recomendado era ler, na carga de 05/12, os campos `versoes` e `lakebase`. O dono pediu
+  para fazer o recomendado. Faltava um jeito de ler os dois campos sem abrir as saídas tarefa por tarefa.
+- **Onde:** `carga_diaria/conferir_dia.py` (novo), `.github/workflows/ci.yml`, `docs/07_SUSTENTACAO.md` (seção 4),
+  `carga_diaria/README.md` e `docs/INVENTARIO.md`.
+- **Conferência:**
+  - `python3 carga_diaria/conferir_dia.py testar`: 12 de 12 casos, entre eles:
+    - Lakebase religado;
+    - notebook 30 anterior ao C19 e notebook 40 anterior à L130;
+    - versões incoerentes depois, carga falhada e dia sem carga;
+    - Studio com 11 de 12, Studio respondendo 503, agendamentos pausados e trilha A;
+  - `python3 carga_diaria/conferir_dia.py ler 2026-12-04`, no workspace e em 7,5 s, sem warehouse:
+    - carga SUCCESS, início às 05:00, 16 min;
+    - atenção: sem o campo `versoes`, porque às 05:00 ainda rodava o notebook 30 anterior ao C19;
+    - atenção: sem o campo `lakebase`, porque ainda rodava o notebook 40 anterior à L130;
+    - Studio com 12 de 12 tabelas avaliadas depois das 06:30;
+    - saída 1. As duas atenções são as esperadas para a carga feita antes do deploy de 04/12;
+  - **Não verificado:**
+    - a leitura da carga de 05/12. Tentei agendar uma tarefa única para as 06:45 de 05/12, e o classificador de
+      permissões do modo automático negou. A leitura fica para o dono ou para uma tarefa que ele crie;
+    - o passo do CI no GitHub, que espera o push.
+- **Docs atualizadas:** sustentação (rotina diária) · `carga_diaria/README.md` · lições, trilha, playbook e
+  framework: nenhuma
+
 ### Coerência das versões medida na fato real: 0 incoerentes em 15,9 s (N35)
 - **O que mudou:** nada no código nem no workspace. Foi rodada a medição do N35, que só lê, sobre o código da
   coerência das versões (C19). Esse código entrou na carga com o deploy de 04/12 sem ter sido medido antes (entrada

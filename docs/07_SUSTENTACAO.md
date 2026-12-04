@@ -92,11 +92,14 @@ acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
 ## 4 · Rotina
 
 **Diária (5 min, depois das 06:30):**
+0. Rodar `python3 carga_diaria/conferir_dia.py ler`, que só lê. Ele resume a carga do dia, a coerência das versões
+   (C19) e o Studio, com o runbook ao lado do que pedir atenção. Saída 0 é tudo certo.
 1. Abrir a página Sustentação. `Ocorrências para o alerta` deve estar em 0 e o SLA do dia em "no prazo".
 2. Na linha da carga em "Última execução", conferir que o resultado é `SUCCEEDED` e que a duração está perto da
    mediana.
 3. No painel de qualidade, conferir que a foto do dia apareceu e que os barrados por motivo estão no padrão.
-4. Conferir que o DQX Studio avaliou as 12 tabelas, ou que o app está `RUNNING`.
+4. Conferir que o DQX Studio avaliou as 12 tabelas depois das 06:30. O app `RUNNING` não basta: com o Lakebase
+   desligado, ele aparece `RUNNING` e não avalia nada (L130).
 5. Se algo estiver fora, ir ao runbook da seção 5 e registrar no CHANGELOG.
 
 **Semanal:**
