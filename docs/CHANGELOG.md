@@ -17,6 +17,27 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Cota de 02/12: o dia 03/12 ficou sem carga e sem sonda (C22, C25)
+- **O que mudou:**
+  - C25 fechado. O dono refez o login do perfil `dbx-workshop` no Mac, e a CLI voltou a ler o workspace.
+  - C22 com o diagnóstico, ainda com o dono. Nenhum job do workspace rodou depois de 02/12 07:30: nem a carga das
+    05:00 nem a sonda das 06:45 de 03/12. As duas agendas seguem `UNPAUSED` em `America/Sao_Paulo`. É o efeito da
+    cota esgotada desde 02/12 21:05 (L125): a agenda não cria execução, nem com falha.
+  - Inventário gerado de novo, com a seção do workspace. Na entrada de baixo ele tinha ficado para depois do login.
+- **Por quê:** fechar a pendência do login e deixar registrado o que falta para o dia 03/12. Falta a cota voltar e o
+  dono decidir o backfill (runbook 6 de `docs/07_SUSTENTACAO.md`, L103).
+- **Onde:** `noturno/itens.json`, `noturno/BACKLOG.md` e `docs/INVENTARIO.md`. Nada mudou no workspace.
+- **Conferência** (só API, sem warehouse):
+  - `databricks warehouses get`: warehouse `STOPPED`, com o login aceito.
+  - `databricks jobs list-runs` da carga: a última execução foi em 02/12 05:00, `SUCCESS`, 17,1 min. Antes dela,
+    01/12 (13,9 min), 30/11 (14,5) e 29/11 (14,6). Nenhuma em 03/12.
+  - `databricks jobs list-runs` da sonda: a última execução foi em 02/12 06:45, `SUCCESS`, 11,1 min. Nenhuma em 03/12.
+  - `jobs get` das duas: agenda `UNPAUSED`.
+  - `docs/gerar_inventario.py`: 146 linhas, com a seção "Workspace". A diferença para a versão das 08:42 é só a hora.
+  - Não rodei o `SELECT 1` do runbook 5.2. Ele não gasta nada com a cota esgotada, mas, se a cota tiver voltado, liga
+    o warehouse (auto-stop de 10 min). Fica para o sim do dono, junto com o backfill.
+- **Docs atualizadas:** nenhuma (só o backlog e o inventário).
+
 ### Loop noturno vai para a nuvem: preparo da máquina e hora de Brasília (C23, L129)
 - **O que mudou** (decisão do dono no C23: o loop roda na nuvem):
   - **`noturno.py nuvem`**, comando novo. Deixa a máquina da tarefa da nuvem como o Mac e diz o que falta, em JSON,
