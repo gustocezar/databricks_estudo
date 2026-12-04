@@ -42,8 +42,9 @@ Os cinco buracos que mais importam hoje:
 4. **O que espera decisão do dono:**
    - as políticas de uso e as tags dos 8 recursos fora do repositório (P44);
    - a máscara ou os grants antes de abrir a Genie para mais gente (C01).
-   - as correções de 3 dos 8 achados das revisões independentes de 03/12 e 04/12 (N42, N43 e C26). Os outros 5
-     (N37 a N41), em que uma verificação aprovava sem prova (L119), foram aplicados em 04/12.
+   - a decisão C26 das revisões independentes de 03/12 e 04/12 (evento fora de ordem na gold). Os outros 7 achados
+     foram aplicados em 04/12: N37 a N41, em que uma verificação aprovava sem prova (L119), e N42 e N43, em que uma
+     troca em dois passos deixava o dado pela metade (L102).
 5. **O que esta máquina não alcança:**
    - o Power BI Desktop (C07);
    - o spec numa base real (C08);
@@ -68,7 +69,7 @@ Os cinco buracos que mais importam hoje:
 | Conformidade e observabilidade | sonda diária às 06:45 desde 26/11; 10.525 verificações em 259 ativos (02/12); a versão nova da sonda, com a tarefa `contrato` e as 4 tags, implantada em 04/12 | nada em aberto | — |
 | Sustentação | `conferir` ok em 04/12, com a matriz por tarefa e a linha da `gold_fato_snapshot` (N34); alerta das 06:20 ligado desde 24/11; SLA no prazo de 25 a 29/11 | o aviso no dia sem cota (L125); as metas definitivas, que pedem 20 execuções da agenda (9 em 04/12) | cota |
 | Tags obrigatórias (P44) | `testar` 12/12; `checar` com 8 de 8 recursos no CI; no workspace, 8 de 16 jobs e pipelines com as 4 tags depois dos deploys de 04/12 (carga, conformidade, medalhão e DQX como código) | as tags nos 8 fora do repositório; as políticas de uso, que o dono cria pela tela | dono |
-| Tuning das tabelas largas (P47) | `testar` 37/37 sem rede; `inventario` pela API nas 3 origens; painel sem erro nem aviso no P46; `uso --executar` em 04/12: 3 tabelas, 3 recomendações (N36); `publicar` e deploy do painel em 04/12 (C20) | o `comparar` antes e depois, se o dono aplicar uma recomendação | dono |
+| Tuning das tabelas largas (P47) | `testar` 39/39 sem rede, com a republicação que falha em cada instrução (N43, 04/12); `inventario` pela API nas 3 origens; painel sem erro nem aviso no P46; `uso --executar` em 04/12: 3 tabelas, 3 recomendações (N36); `publicar` e deploy do painel em 04/12 (C20) | o `comparar` antes e depois, se o dono aplicar uma recomendação; o `publicar` com `REPLACE WHERE` no warehouse (N43) | dono |
 | Linhagem da base (P45) | `testar` 34/34 (04/12, com a paridade por dia da fato, N41); `verificar` em 51 s, sem warehouse; `avaliar` com 88 de 92 checagens | a paridade dos números (`comparar --executar`), que no pos_venda espera também o `--dia` do modelo novo | cota |
 | Cenário por nível de acesso (P43) | 38 testes sem rede; N0 provado com um service principal de teste, depois apagado | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono |
 | Loop noturno | rodada de 30/11 no Mac; preparo para a nuvem pronto | a tarefa na nuvem: o teste e a troca das tarefas (C23) | dono |
@@ -117,6 +118,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P43 | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio |
 | P44 | as tags nos 8 jobs e pipelines fora do repositório e as políticas de uso |
 | P45 | a paridade dos números (`comparar --executar`); no pos_venda, também o `--dia` do modelo novo |
+| P47 | o `publicar` com `REPLACE WHERE` no warehouse (N43); o `comparar` antes e depois, se o dono aplicar uma recomendação |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 
 Das 48 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.

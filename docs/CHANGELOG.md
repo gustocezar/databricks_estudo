@@ -17,6 +17,49 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Triagem aplicada: exportação dos históricos e republicação do tuning (N42, N43)
+- **O que mudou** (com o sim do dono):
+  - **N42, `governanca/exportar_historicos.py`:** a exportação publica o lote inteiro ou nada.
+    - O lote é conferido ainda na pasta `.parcial`: tamanho, as 6 tabelas, linhas e colunas contra o manifesto, e-mail
+      e CPF. Lote reprovado, por exemplo acima de 1 MB, devolve 1, não vira pasta datada, e a próxima exportação
+      continua do mesmo ponto. Antes, ele era publicado, devolvia 1 e mesmo assim adiantava a retomada.
+    - A publicação troca a pasta inteira: o lote antigo do mesmo dia vai para `.anterior`, o novo entra e o antigo
+      sai. Se a troca para, o lote antigo volta; se nem isso der, o `conferir` reprova a publicação interrompida, e o
+      próximo `exportar` devolve o lote antigo antes de tudo. Antes, os CSVs eram trocados um a um, e uma queda no meio
+      deixava 1 CSV novo e 5 antigos, que o `conferir` aprovava.
+  - **N43, `tuning/tuning.py` (`sql_publicar`):** cada tabela de `pos_venda.tuning` é gravada numa instrução só,
+    `INSERT INTO ... REPLACE WHERE coleta = ... AND base = ...`, um commit do Delta. O `DELETE` só aparece quando a
+    coleta não tem linhas naquela tabela. Antes, `DELETE` e `INSERT` separados: uma falha no `INSERT` das colunas
+    deixava a coleta com 0 de 240 colunas até a próxima publicação.
+  - **L102** ganhou a reincidência fora da fato e a regra para arquivos: o lote se confere na pasta temporária e entra
+    trocando a pasta inteira.
+- **Por quê:** nos dois casos, uma troca em dois passos deixava o dado pela metade (L102), e a exportação ainda
+  aprovava o lote misturado (L119). Os históricos são a única cópia do que o código não recria, e o tuning alimenta o
+  painel do P47.
+- **Onde:** `governanca/exportar_historicos.py`, `tuning/tuning.py`, `historicos/README.md`, `tuning/README.md`,
+  `docs/04_FRAMEWORK.md` (P47), `docs/03_LICOES_APRENDIDAS.md` (L102), `docs/09_TESTADO_E_PENDENTE.md`,
+  `docs/README.md` e o backlog (N42 e N43 feitos). Nada mudou no workspace: o `publicar` só roda à mão, com o sim do
+  dono, e as tabelas de `pos_venda.tuning` continuam com a coleta de 04/12.
+- **Conferência:**
+  - `exportar_historicos.py testar` → 8 de 8, com 5 casos novos: troca interrompida (o lote antigo volta inteiro),
+    queda no meio da troca (o `conferir` reprova e o próximo `exportar` devolve o lote), lote acima de 1 MB (devolve 1,
+    sem pasta datada) e a retomada do último lote aprovado;
+  - o `ensaio_operacao.py` da rodada de 03/12 agora falha no assert da exportação: depois da queda, não há lote
+    misturado e o `conferir` devolve 1. A metade do lote acima de 1 MB, rodada à parte: `exportar` = 1, a última pasta
+    continua 03/12 e o lote seguinte começa em 03/12 (antes, 04/12);
+  - `tuning.py testar` → 39 de 39. O caso novo republica a mesma coleta e falha em cada uma das 10 instruções, com o
+    SQLite no papel do Delta (cada instrução, um commit): a coleta fica intacta em todas. A mesma bateria com os
+    metadados versionados (3 tabelas, 240 colunas e 3 recomendações): o publicador anterior esvaziava a coleta em 3
+    dos 10 pontos (0 de 240 colunas no `INSERT` das colunas), o novo em nenhum;
+  - o `ensaio_publicacao_tuning.py` da rodada de 04/12 não roda mais: o SQLite dele não conhece `REPLACE WHERE` e
+    para no primeiro `INSERT`, antes do assert. A sintaxe com `VALUES` está no exemplo da documentação oficial do
+    `INSERT` (Delta Lake);
+  - os 20 comandos de teste do `ci.yml` e o `compileall` passam.
+- **Não verificado:** o `publicar` com `REPLACE WHERE` no warehouse, que espera a próxima publicação (cota, sim do
+  dono); a exportação real dos históricos com a troca da pasta, que roda na semana que vem (`HIST-<ano>-<semana>`).
+- **Docs atualizadas:** lições (L102) · framework (P47) · READMEs de `historicos/` e `tuning/` · testado × pendente ·
+  Situação
+
 ### Triagem aplicada: avaliador da Genie e paridade da linhagem (N40, N41)
 - **O que mudou** (com o sim do dono):
   - **N40, `governanca/genie.py` (`comparar_linhas`):** o avaliador continua casando as colunas pelos valores, porque

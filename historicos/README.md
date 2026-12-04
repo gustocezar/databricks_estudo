@@ -39,7 +39,16 @@ o histórico se perde junto. Uma vez por semana, o script grava aqui um CSV de c
 - **Incremental por dia completo:** cada pasta leva os dias de `[de, ate_exclusivo)` do manifesto. A primeira
   (01/12/2026) leva tudo antes daquele dia, e as seguintes começam onde a anterior terminou. Rodar de novo no mesmo dia
   regrava a mesma pasta.
-- **Limite:** menos de 1 MB por pasta. A primeira, com todo o histórico, tem 808 kB.
+- **Publicação inteira ou nada (N42, desde 04/12):**
+  - o lote nasce em `.AAAA-MM-DD.parcial/` e é conferido lá: tamanho, as 6 tabelas, linhas e colunas contra o
+    manifesto, e-mail e CPF;
+  - só o lote aprovado entra, trocando a pasta inteira. O lote antigo do mesmo dia vai para `.AAAA-MM-DD.anterior/` e
+    sai depois que o novo entrou;
+  - se a troca para no meio, o lote antigo volta. Se nem isso der, o `conferir` reprova, e o próximo `exportar`
+    devolve o lote antigo antes de tudo.
+- **Limite:** menos de 1 MB por pasta. A primeira, com todo o histórico, tem 808 kB. Lote acima do limite é reprovado
+  e não vira pasta datada: a próxima exportação continua do mesmo ponto. Se uma semana passar de 1 MB, o dono decide
+  entre tirar colunas e exportar mais vezes.
 - **Toda semana:** o `backlog coletar` do loop cria o item `HIST-<ano>-<semana>` quando a última pasta tem 7 dias ou
   mais.
 

@@ -269,7 +269,16 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
     o reprocessamento.
   → Troca de intervalo numa tabela Delta se faz numa transação só: `INSERT INTO ... REPLACE WHERE <intervalo>`. Quem lê
   vê a versão antiga até a nova entrar, e linha fora do intervalo faz a gravação falhar sem gravar nada.
-  (`carga_diaria/gerar_carga.py`, ensaio em `carga_diaria/ensaios/fato_atomica.py`)
+
+  O padrão reincidiu fora da fato, nas revisões de 03/12 e 04/12 (N42 e N43):
+  - o `publicar` do tuning apagava a coleta e a regravava em duas instruções, e uma falha no `INSERT` deixava 0 das
+    240 colunas;
+  - a exportação dos históricos trocava os CSVs um a um, e uma queda no meio deixava 1 CSV novo e 5 antigos, que a
+    conferência aprovava. O lote acima de 1 MB, reprovado, ainda virava o ponto de retomada.
+
+  A mesma regra vale para arquivos: o lote se confere na pasta temporária e entra trocando a pasta inteira.
+  (`carga_diaria/gerar_carga.py`, `tuning/tuning.py`, `governanca/exportar_historicos.py`; ensaio em
+  `carga_diaria/ensaios/fato_atomica.py`)
 - **L103** O gerador de eventos escolhia as parcelas candidatas contando 8 parcelas para trás a partir da data final do
   intervalo, e só depois filtrava pela data do evento.
   - Por dia, funcionava. Num lote de mais de ~7 meses, as primeiras parcelas mensais saíam da janela.

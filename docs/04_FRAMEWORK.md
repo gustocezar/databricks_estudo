@@ -1240,7 +1240,7 @@ Os outros documentos complementam este:
     preditiva, confere o histórico antes. Também sugere liquid clustering e, como alternativa, reordenar as colunas;
     numa tabela de pipeline, a mudança vai no código. O SQL fica para o dono (a origem é só leitura, R1);
   - **`comparar`** antes e depois do ajuste; **`publicar`** grava `pos_venda.tuning` por data de coleta, com as tags
-    obrigatórias; **`painel`** gera "pos_venda · Tuning e performance", validado pelo P46;
+    obrigatórias, numa escrita por tabela (`INSERT ... REPLACE WHERE`, L102); **`painel`** gera "pos_venda · Tuning e performance", validado pelo P46;
   - numa base real, o relatório sai com apelidos em `specs/<apelido>/` e o que tem nome real fica em
     `specs/.local/tuning/<apelido>/` (R10).
 - **Por quê:**
@@ -1261,7 +1261,9 @@ Os outros documentos complementam este:
   - **Uso medido (04/12, N36):** o `uso --ensaio --executar` rodou em 9 s sobre 30 dias de `system.query.history`, só
     com agregados, e achou consulta nas 3 tabelas. O `recomendar` deu 3 recomendações, 2 altas e 1 média, todas T2
     (conferir a otimização preditiva). A posição em `pos_venda.information_schema.columns` começa em 0 (L127).
-  - **Não verificado:** nada em aberto no módulo: o `publicar` (3 tabelas, 240 colunas e 3 recomendações) e o deploy do painel saíram em 04/12 (C20). O `comparar` antes e depois só roda se o dono aplicar uma recomendação.
+  - **Republicação (04/12, N43):** `testar` 39 de 39. A falha em qualquer das 10 instruções da republicação deixa a
+    coleta como estava; com o `DELETE` antes do `INSERT`, uma falha no `INSERT` das colunas deixava 0 de 240.
+  - **Não verificado:** o `publicar` (3 tabelas, 240 colunas e 3 recomendações) e o deploy do painel saíram em 04/12 (C20), antes do `REPLACE WHERE`: a primeira publicação com ele, com o sim do dono, é a prova no Delta. O `comparar` antes e depois só roda se o dono aplicar uma recomendação.
 
 
 ## Entrega por público

@@ -9,12 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (26)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N42 | A | 3 | aguardando_dono | Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12) | reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12 |
-| N43 | A | 3 | aguardando_dono | Tuning: republicar a mesma coleta apaga as colunas antes de inserir (reavaliação de 04/12, achado 2) | reavaliação independente de 04/12 (analise_independente/rodada_2026-12-04/README.md) |
 | N26 | B | 3 | aberto | Análise física das camadas do pos_venda com o analisar_origens.py | achado durante a noite |
 | N27 | B | 3 | aberto | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
@@ -42,7 +40,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (75)
+## Fechados (77)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -81,6 +79,8 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N14 | feito | Inventariar os históricos do workspace que o código não recria e propor a exportação | 2026-11-30: inventário de 30/11: 6 históricos pequenos e sem dado pessoal para exportar (chaves_unicas 589, conformidade.historico 224, sonda_views 1.788, triag |
 | N18 | feito | Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45 | 2026-11-30: conferir da conformidade ok de madrugada: 28 = 28 em 2026-11-29 |
 | N20 | feito | Chave da v_painel_dimensao no modelo de dados | 2026-11-30: chave (dia, fonte, dimensao) da dq.v_painel_dimensao declarada: única nos dados (729 = 729, 0 nulos); 161 entidades e 131 chaves publicadas |
+| N42 | feito | Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12) | 2026-12-04: 04/12, com o sim do dono: o lote é conferido na pasta .parcial e entra trocando a pasta inteira (o antigo vai para .anterior e volta se a troca para |
+| N43 | feito | Tuning: republicar a mesma coleta apaga as colunas antes de inserir (reavaliação de 04/12, achado 2) | 2026-12-04: 04/12, com o sim do dono: sql_publicar grava cada tabela com INSERT ... REPLACE WHERE a coleta (DELETE só quando não há linhas). testar 39/39, com a |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | N25 | feito | P19 no framework: incluir as médias móveis da recuperação | 2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha |

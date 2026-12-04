@@ -1,38 +1,6 @@
 {
  "itens": [
   {
-   "id": "N42",
-   "titulo": "Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12)",
-   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "Em governanca/exportar_historicos.py cmd_exportar: conferir tamanho e manifesto ainda na pasta .parcial; publicar trocando a pasta inteira (destino antigo para .anterior, .parcial para destino, apagar .anterior) em vez de mover arquivo por arquivo; lote reprovado não fica como pasta datada, e a retomada não avança (L102, L119).",
-   "conferir": "exportar_historicos.py testar: interrupção na troca deixa o lote antigo inteiro; lote acima de 1 MB não vira ponto de retomada; o ensaio_operacao.py da rodada de 03/12 passa a falhar no assert da exportação",
-   "tentativas": 0,
-   "criado": "2026-12-04",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
-   ]
-  },
-  {
-   "id": "N43",
-   "titulo": "Tuning: republicar a mesma coleta apaga as colunas antes de inserir (reavaliação de 04/12, achado 2)",
-   "origem": "reavaliação independente de 04/12 (analise_independente/rodada_2026-12-04/README.md)",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "Em tuning/tuning.py sql_publicar: trocar DELETE + INSERT por INSERT INTO ... REPLACE WHERE coleta = ... AND base = ..., uma escrita por tabela (L102). Aplicar no workspace exige publicar de novo (gasta cota, sim do dono).",
-   "conferir": "tuning.py testar com executor simulado em que o INSERT das colunas falha: as 240 colunas continuam; o ensaio_publicacao_tuning.py da rodada passa a falhar no assert",
-   "tentativas": 0,
-   "criado": "2026-12-04",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
-   ]
-  },
-  {
    "id": "N26",
    "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
    "origem": "achado durante a noite",
@@ -1001,6 +969,40 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: chave (dia, fonte, dimensao) da dq.v_painel_dimensao declarada: única nos dados (729 = 729, 0 nulos); 161 entidades e 131 chaves publicadas"
+   ]
+  },
+  {
+   "id": "N42",
+   "titulo": "Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em governanca/exportar_historicos.py cmd_exportar: conferir tamanho e manifesto ainda na pasta .parcial; publicar trocando a pasta inteira (destino antigo para .anterior, .parcial para destino, apagar .anterior) em vez de mover arquivo por arquivo; lote reprovado não fica como pasta datada, e a retomada não avança (L102, L119).",
+   "conferir": "exportar_historicos.py testar: interrupção na troca deixa o lote antigo inteiro; lote acima de 1 MB não vira ponto de retomada; o ensaio_operacao.py da rodada de 03/12 passa a falhar no assert da exportação",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-04: 04/12, com o sim do dono: o lote é conferido na pasta .parcial e entra trocando a pasta inteira (o antigo vai para .anterior e volta se a troca parar); lote reprovado não vira pasta datada nem ponto de retomada; o conferir reprova publicação interrompida. testar 8/8; o ensaio_operacao.py de 03/12 falha no assert da exportação"
+   ]
+  },
+  {
+   "id": "N43",
+   "titulo": "Tuning: republicar a mesma coleta apaga as colunas antes de inserir (reavaliação de 04/12, achado 2)",
+   "origem": "reavaliação independente de 04/12 (analise_independente/rodada_2026-12-04/README.md)",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em tuning/tuning.py sql_publicar: trocar DELETE + INSERT por INSERT INTO ... REPLACE WHERE coleta = ... AND base = ..., uma escrita por tabela (L102). Aplicar no workspace exige publicar de novo (gasta cota, sim do dono).",
+   "conferir": "tuning.py testar com executor simulado em que o INSERT das colunas falha: as 240 colunas continuam; o ensaio_publicacao_tuning.py da rodada passa a falhar no assert",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-04: 04/12, com o sim do dono: sql_publicar grava cada tabela com INSERT ... REPLACE WHERE a coleta (DELETE só quando não há linhas). testar 39/39, com a falha em cada uma das 10 instruções; o publicador antigo esvaziava a coleta. O ensaio de 04/12 não roda mais no SQLite (sem REPLACE WHERE). Falta a prova no Delta, na próxima publicação (cota, sim do dono)"
    ]
   },
   {

@@ -11,12 +11,16 @@ Regras (do item N21 e do inventário de 30/11 em noturno/noites/2026-11-30.md):
   (sample_invalid_json, error_summary_json, error_message, checks_json);
 - incremental por dia completo: cada exportação leva os dias de [fim da anterior, hoje), pela coluna de data de cada
   tabela. A primeira leva tudo antes de hoje. Rodar de novo no mesmo dia regrava a mesma pasta (idempotente);
-- antes de gravar, recusa coluna com tag dado_pessoal, texto com cara de e-mail ou CPF e pasta com 1 MB ou mais.
+- antes de gravar, recusa coluna com tag dado_pessoal, texto com cara de e-mail ou CPF e pasta com 1 MB ou mais;
+- o lote nasce numa pasta .parcial e é conferido lá; só o lote aprovado entra, trocando a pasta inteira. Lote reprovado
+  não vira pasta datada, e a próxima exportação continua do mesmo ponto. Troca interrompida devolve o lote antigo
+  (N42, L102, L119).
 
 Uso:
   python3 governanca/exportar_historicos.py exportar      # grava historicos/<hoje>/ e o manifesto
   python3 governanca/exportar_historicos.py conferir      # confere a última pasta (tamanho, padrões, manifesto)
 """
+import contextlib
 import csv
 import datetime
 import io
@@ -115,27 +119,76 @@ def expressao(col, tipos):
     return f"CAST(`{col}` AS STRING) AS `{col}`"
 
 
+def _anterior(destino):
+    return destino.parent / f".{destino.name}.anterior"
+
+
+def interrompidas():
+    """Lotes guardados em .anterior cuja pasta do dia sumiu: a troca parou no meio."""
+    return sorted(a for a in PASTA.glob(".????-??-??.anterior") if not (PASTA / a.name[1:-len(".anterior")]).exists())
+
+
+def recuperar():
+    """Termina a publicação que parou: o lote antigo volta se a pasta do dia sumiu; se a troca chegou ao fim, o
+    .anterior é só sobra. Pasta .parcial é sempre sobra de uma exportação que não terminou."""
+    for a in sorted(PASTA.glob(".????-??-??.anterior")):
+        destino = PASTA / a.name[1:-len(".anterior")]
+        if destino.exists():
+            shutil.rmtree(a)
+        else:
+            a.replace(destino)
+            print(f"publicação interrompida de {destino.name}: o lote anterior voltou inteiro")
+    for p in PASTA.glob(".*.parcial"):
+        shutil.rmtree(p, ignore_errors=True)
+
+
+def publicar(parcial, destino):
+    """Troca a pasta inteira, nunca arquivo por arquivo: o lote antigo vai para .anterior, o novo entra e o antigo sai.
+    Se a troca para no meio, o lote antigo volta aqui ou no recuperar() da próxima execução (N42, L102)."""
+    anterior = _anterior(destino)
+    if destino.exists():
+        destino.replace(anterior)
+    try:
+        parcial.replace(destino)
+    except BaseException:
+        if anterior.exists() and not destino.exists():
+            try:
+                anterior.replace(destino)
+            except OSError:
+                pass   # o .anterior fica; o conferir reprova e a próxima exportação devolve o lote
+        shutil.rmtree(parcial, ignore_errors=True)
+        raise
+    shutil.rmtree(anterior, ignore_errors=True)
+
+
 def cmd_exportar(hoje=None):
     validar_lista()
     checar_tags()
+    PASTA.mkdir(parents=True, exist_ok=True)
+    recuperar()
     hoje = hoje or datetime.date.today()
     anteriores = [p for p in pastas() if p.name < hoje.isoformat()]
     de = json.loads((anteriores[-1] / "manifesto.json").read_text())["ate_exclusivo"] if anteriores else None
     destino = PASTA / hoje.isoformat()
-    # grava numa pasta temporária e só move no fim: uma falha no meio (página do resultado que não veio, cota) não deixa
-    # lote misturado nem manifesto novo, e a data de retomada não avança (reavaliação de 02/12, achado 4)
+    # grava numa pasta temporária e confere lá: uma falha no meio (página do resultado que não veio, cota) ou um lote
+    # reprovado não deixa lote misturado nem manifesto novo, e a data de retomada não avança (02/12, achado 4; N42)
     parcial = PASTA / f".{hoje.isoformat()}.parcial"
     shutil.rmtree(parcial, ignore_errors=True)
     parcial.mkdir(parents=True)
     try:
         total = exportar_tabelas(parcial, manifesto_base(de, hoje), de, hoje)
+        tamanho, erros = conferir_pasta(parcial)
     except BaseException:
         shutil.rmtree(parcial, ignore_errors=True)
         raise
-    destino.mkdir(parents=True, exist_ok=True)
-    for arq in sorted(parcial.iterdir(), key=lambda a: a.name == "manifesto.json"):   # o manifesto por último
-        arq.replace(destino / arq.name)
-    parcial.rmdir()
+    if erros:
+        shutil.rmtree(parcial, ignore_errors=True)
+        for e in erros:
+            print("ERRO ", e)
+        print(f"lote de {hoje.isoformat()} reprovado ({tamanho / 1000:.1f} kB): nada publicado; a próxima exportação "
+              f"continua de {de or 'o início'}")
+        return 1
+    publicar(parcial, destino)
     print(f"{PASTA.name}/{destino.name}: {total / 1000:.1f} kB")
     return cmd_conferir()
 
@@ -176,16 +229,13 @@ def exportar_tabelas(destino, manifesto, de, hoje):
     return total
 
 
-def cmd_conferir():
-    ps = pastas()
-    if not ps:
-        sys.exit("nenhuma exportação em historicos/")
-    p = ps[-1]
+def conferir_pasta(p):
+    """(tamanho, erros) de um lote: limite de tamanho, as 6 tabelas, linhas e colunas contra o manifesto e padrões."""
     m = json.loads((p / "manifesto.json").read_text())
     erros = []
     tamanho = sum(f.stat().st_size for f in p.iterdir())
     if tamanho >= LIMITE_BYTES:
-        erros.append(f"{p.name}: {tamanho} bytes, acima de {LIMITE_BYTES}")
+        erros.append(f"{p.name.strip('.').removesuffix('.parcial')}: {tamanho} bytes, acima de {LIMITE_BYTES}")
     if set(m["tabelas"]) != set(TABELAS):
         erros.append("o manifesto não tem as 6 tabelas da lista")
     for t, info in m["tabelas"].items():
@@ -197,6 +247,21 @@ def cmd_conferir():
             erros.append(f"{f.name}: colunas diferentes das do manifesto")
         if suspeitas(cab, linhas):
             erros.append(f"{f.name}: texto com cara de e-mail ou CPF em {suspeitas(cab, linhas)}")
+    return tamanho, erros
+
+
+def cmd_conferir():
+    paradas = interrompidas()
+    if paradas:
+        for a in paradas:
+            print(f"ERRO  publicação de {a.name[1:-len('.anterior')]} interrompida: o lote antigo está em {a.name}; "
+                  "rode exportar de novo, que o devolve antes de tudo")
+        return 1
+    ps = pastas()
+    if not ps:
+        sys.exit("nenhuma exportação em historicos/")
+    p = ps[-1]
+    tamanho, erros = conferir_pasta(p)
     for e in erros:
         print("ERRO ", e)
     print(f"conferência de {p.name}: {tamanho / 1000:.1f} kB,", "ok" if not erros else f"{len(erros)} problema(s)")
@@ -245,6 +310,76 @@ def cmd_testar():
         m = json.loads((hoje / "manifesto.json").read_text())
         casos.append(("lote completo: manifesto com todas as tabelas, sem pasta parcial",
                       len(m["tabelas"]) == len(tabelas) and m["de"] == "2026-11-01" and not list(pasta.glob(".*.parcial"))))
+
+    # N42 (reavaliação de 03/12): troca interrompida, queda no meio da troca e lote reprovado
+    def sql_valor(valor):
+        def f(s):
+            if "information_schema.column_tags" in s:
+                return []
+            if "information_schema.columns" in s:
+                nome = re.search(r"table_name = '(\w+)'", s).group(1)
+                t = next(x for x in TABELAS if x.endswith("." + nome))
+                return [{"column_name": c, "data_type": "STRING"} for c in TABELAS[t][0]]
+            t = next(x for x in TABELAS if f"FROM {x} " in s)
+            return [dict.fromkeys(TABELAS[t][0], valor)]
+        return f
+
+    def exportar(dia, valor):
+        with mock.patch.dict(g, {"sql": sql_valor(valor)}), contextlib.redirect_stdout(io.StringIO()):
+            return g["cmd_exportar"](dia)
+
+    def lote(dia):
+        textos = [a.read_text(encoding="utf-8") for a in (pasta / dia.isoformat()).glob("*.csv")]
+        return sum("novo" in x for x in textos), sum("antigo" in x for x in textos)
+
+    substituir = pathlib.Path.replace
+    dia = datetime.date(2026, 12, 3)
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = pathlib.Path(tmp)
+        with mock.patch.dict(g, {"PASTA": pasta}):
+            exportar(dia, "antigo")
+
+            def falha_ao_entrar(origem, destino):   # a troca falha ao trazer o lote novo
+                if origem.name.endswith(".parcial"):
+                    raise OSError("troca interrompida")
+                return substituir(origem, destino)
+            with mock.patch.object(pathlib.Path, "replace", falha_ao_entrar):
+                try:
+                    exportar(dia, "novo")
+                    parou = False
+                except OSError:
+                    parou = True
+            casos.append(("N42: regravação interrompida na troca devolve o lote antigo inteiro, sem lote misturado",
+                          parou and lote(dia) == (0, len(TABELAS)) and not list(pasta.glob(".*"))))
+
+            movidos = []
+
+            def queda(origem, destino):   # só a 1ª troca passa: nem a volta do lote antigo acontece
+                if movidos:
+                    raise OSError("queda no meio da troca")
+                movidos.append(origem.name)
+                return substituir(origem, destino)
+            with mock.patch.object(pathlib.Path, "replace", queda):
+                try:
+                    exportar(dia, "novo")
+                except OSError:
+                    pass
+            with contextlib.redirect_stdout(io.StringIO()):
+                conferiu = g["cmd_conferir"]()
+            casos.append(("N42: queda no meio da troca: o conferir reprova (antes, 1 CSV novo e 5 antigos davam ok)",
+                          conferiu == 1 and not (pasta / dia.isoformat()).exists()
+                          and (pasta / f".{dia.isoformat()}.anterior").exists()))
+            seguinte, depois = dia + datetime.timedelta(days=1), dia + datetime.timedelta(days=2)
+            grande = exportar(seguinte, "a " * 8500)
+            casos.append(("N42: a próxima exportação devolve o lote antigo antes de tudo",
+                          lote(dia) == (0, len(TABELAS)) and not list(pasta.glob(".*"))))
+            casos.append(("N42: lote acima de 1 MB devolve 1, não vira pasta datada nem ponto de retomada",
+                          grande == 1 and not (pasta / seguinte.isoformat()).exists()
+                          and [x.name for x in pastas()] == [dia.isoformat()]))
+            exportar(depois, "pequeno")
+            m = json.loads((pasta / depois.isoformat() / "manifesto.json").read_text())
+            casos.append(("N42: depois do lote reprovado, a retomada continua do último lote aprovado",
+                          m["de"] == dia.isoformat() and m["ate_exclusivo"] == depois.isoformat()))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)

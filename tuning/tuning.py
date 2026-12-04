@@ -704,10 +704,14 @@ def sql_publicar(inv, uso, recs, coleta):
     dados = linhas_publicar(inv, uso, recs, coleta)
     for nome, (comentario, colunas) in TABELAS_UC.items():
         sqls.append(f"CREATE TABLE IF NOT EXISTS {fq}.{nome} ({colunas}) COMMENT {lit(comentario)}")
-        sqls.append(f"DELETE FROM {fq}.{nome} WHERE coleta = DATE'{coleta}' AND base = {lit(inv['base'])}")
+        # uma escrita por tabela: o REPLACE WHERE troca as linhas da coleta num commit só do Delta. Com DELETE e INSERT
+        # separados, uma falha entre os dois deixava a coleta sem linhas até a próxima publicação (N43, L102)
+        mesma_coleta = f"coleta = DATE'{coleta}' AND base = {lit(inv['base'])}"
         if dados[nome]:
             valores = ",\n  ".join("(" + ", ".join(f"DATE'{v}'" if i == 0 else _v(v) for i, v in enumerate(l)) + ")" for l in dados[nome])
-            sqls.append(f"INSERT INTO {fq}.{nome} VALUES\n  {valores}")
+            sqls.append(f"INSERT INTO {fq}.{nome} REPLACE WHERE {mesma_coleta} VALUES\n  {valores}")
+        else:
+            sqls.append(f"DELETE FROM {fq}.{nome} WHERE {mesma_coleta}")
         sqls.append(f"ALTER TABLE {fq}.{nome} SET TAGS ({tags})")
     return sqls
 
@@ -987,8 +991,54 @@ def testar():
     ok("comparar: ganho de poda e p95", cmp_[0]["poda_ganho_pp"] == 70.0 and cmp_[0]["p95_antes_s"] == 2.0 and cmp_[0]["p95_depois_s"] == 0.5)
     # publicar
     sqls = sql_publicar(inv, uso, {"recomendacoes": recs}, "2026-12-03")
-    ok("publicar: idempotente por coleta, com tags", any(x.startswith("DELETE FROM pos_venda.tuning.tabelas WHERE coleta = DATE'2026-12-03'") for x in sqls)
+    ok("publicar: idempotente por coleta, com tags", any(x.startswith("INSERT INTO pos_venda.tuning.tabelas REPLACE WHERE coleta = DATE'2026-12-03'") for x in sqls)
        and sum("SET TAGS" in x for x in sqls) == 3 and not any("CREATE OR REPLACE" in x for x in sqls))
+    ok("publicar: uma escrita por tabela, sem DELETE antes do INSERT (N43)",
+       all(sum(x.startswith((f"INSERT INTO pos_venda.tuning.{n} ", f"DELETE FROM pos_venda.tuning.{n} ")) for x in sqls) == 1
+           for n in TABELAS_UC) and not any(x.startswith("DELETE") for x in sqls))
+    # N43 (reavaliação de 04/12): republicar a mesma coleta e falhar em qualquer instrução nunca deixa a coleta sem
+    # linhas. O SQLite faz o papel do Delta: cada instrução é um commit, e o REPLACE WHERE vira apagar e inserir na
+    # mesma transação
+    import re as _re
+    import sqlite3
+
+    def banco_simulado():
+        con = sqlite3.connect(":memory:", isolation_level=None)
+
+        def rodar(s, falhar=False):
+            if falhar:
+                return "FAILED", "falha simulada", []
+            if s.startswith(("CREATE SCHEMA ", "ALTER TABLE ")):
+                return "SUCCEEDED", "", []
+            s = s.replace("pos_venda.tuning.", "").replace("DATE'", "'").replace("\\'", "''")
+            if s.startswith("CREATE TABLE "):
+                s = s.split(") COMMENT ", 1)[0] + ")"
+            r = _re.match(r"INSERT INTO (\w+) REPLACE WHERE (.+?) VALUES\n(.*)", s, _re.S)
+            con.execute("BEGIN")
+            if r:
+                con.execute(f"DELETE FROM {r[1]} WHERE {r[2]}")
+                con.execute(f"INSERT INTO {r[1]} VALUES {r[3]}")
+            else:
+                con.execute(s)
+            con.execute("COMMIT")
+            return "SUCCEEDED", "", []
+        return con, rodar
+
+    def contagens(con):
+        return tuple(con.execute(f"SELECT COUNT(*) FROM {n}").fetchone()[0] for n in TABELAS_UC)
+
+    resultados = []
+    for k in range(len(sqls)):
+        con, rodar = banco_simulado()
+        for s in sqls:
+            rodar(s)
+        inicial = contagens(con)
+        for i, s in enumerate(sqls):          # a republicação para na primeira falha, como o cmd_publicar
+            if rodar(s, falhar=i == k)[0] != "SUCCEEDED":
+                break
+        resultados.append(contagens(con) == inicial and all(inicial))
+        con.close()
+    ok(f"publicar: falha em qualquer das {len(sqls)} instruções da republicação não esvazia a coleta (N43)", all(resultados))
     # relatório e painel
     md = relatorio(inv, uso, {"recomendacoes": recs})
     ok("relatório com as seções", all(x in md for x in ("## Resumo", "## Uso medido", "## Recomendações", "## Limites")))

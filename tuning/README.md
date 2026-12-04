@@ -33,7 +33,7 @@ Git (R10): o JSON de trabalho, o SQL do uso e o `recomendacoes.sql`. O agente nu
 | `uso` | warehouse, com o sim do dono | SQL sobre `system.query.history` que limpa comentários e literais e devolve só agregados (R11): por coluna, em quantas consultas aparece em filtro, junção e agrupamento; por tabela, arquivos lidos e podados e p50/p95 do tempo, separando as consultas que filtram coluna fora da janela |
 | `recomendar` | sem rede | regras T0 a T7 e o SQL para o dono |
 | `comparar` | sem rede | poda e p95 antes e depois do ajuste |
-| `publicar` | warehouse, com o sim do dono | `pos_venda.tuning.tabelas`, `colunas` e `recomendacoes`, por data de coleta (idempotente), com descrição e as tags obrigatórias |
+| `publicar` | warehouse, com o sim do dono | `pos_venda.tuning.tabelas`, `colunas` e `recomendacoes`, por data de coleta (idempotente), com descrição e as tags obrigatórias. Uma escrita por tabela, `INSERT ... REPLACE WHERE` a coleta: republicar e falhar no meio não esvazia a coleta (N43, L102) |
 | `painel` | sem rede | `src/pos_venda_tuning.lvdash.json` e `resources/tuning.yml`, validados pelo P46 |
 
 ## Regime da janela
@@ -89,7 +89,10 @@ escrita um pouco mais cara: com o uso medido, o dono pode enxugar a lista para a
 - `publicar --ensaio` (04/12, com o sim do dono): `pos_venda.tuning` com 3 tabelas, 240 colunas e 3 recomendações,
   em 27 s. O painel "pos_venda · Tuning e performance" foi implantado pelo bundle no mesmo dia e passou no `paineis.py
   api` sem erro nem deriva.
-- **Não verificado:** o `comparar` antes e depois, que só roda se o dono aplicar uma recomendação.
+- **Não verificado:**
+  - o `comparar` antes e depois, que só roda se o dono aplicar uma recomendação;
+  - o `publicar` com `INSERT ... REPLACE WHERE` (N43, 04/12) no warehouse. O teste sem rede cobre a falha em cada uma
+    das 10 instruções; a primeira publicação depois da mudança, com o sim do dono, é a prova no Delta.
 
 Origem da análise: o notebook e o painel de ranking de uso de colunas que o dono trouxe em 03/12, triados achado por
 achado (L41). A ideia (ranking por uso em filtro, junção, agrupamento e seleção, com pesos) ficou; o ALTER que listava
