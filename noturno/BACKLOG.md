@@ -21,7 +21,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
-| C19 | C | 2 | aguardando_dono | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
+| C19 | C | 2 | aguardando_gatilho | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório) |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C26 | C | 2 | aguardando_dono | Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12) | reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12 |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |

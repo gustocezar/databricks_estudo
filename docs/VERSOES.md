@@ -25,8 +25,9 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 
 ## Próxima versão: v1.2 · Genie pronta para pessoas e CI completo (planejada)
 
-> **Planejada em 04/12/2026, nada feito ainda.** A seção da v1.2.0 só é escrita no fechamento, com a conferência
-> real. Este plano pode mudar com o dono.
+> **Planejada em 04/12/2026.** A seção da v1.2.0 só é escrita no fechamento, com a conferência real. Este plano pode
+> mudar com o dono. **Andamento (04/12):** o item 1 está no código, sem aplicar nos espaços; a v1.5.2 do app, que o
+> item 3 esperava, saiu, e os PRs dela foram triados (C17). Os dois seguem com o sim do dono e a cota.
 
 **Objetivo:** fechar a pendência de 7 a 9 práticas, de 18 que ainda têm algo não verificado, e deixar a Genie pronta
 para o primeiro uso por pessoas reais.

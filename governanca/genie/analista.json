@@ -231,7 +231,7 @@
    {
     "id": "e7ee5c78c8db5724afb2ceea7961701f",
     "content": [
-     "## PURPOSE\n- Analistas financeiros do Pós-venda (seguro de vida): saldo, aging, cobrança, recuperação e dados não aptos.\n- Detalhe por pendência na view pendencia (sem dados pessoais).\n\n## DISAMBIGUATION\n- \"hoje\", \"atual\" ou sem data: `Foto mais recente` = true na mv_carteira_em_aberto; diga a data.\n- \"fechamento\" ou \"fim do mês\": `Saldo de fechamento` por `Mês de referência`.\n- \"mês a mês\", \"MoM\" ou variação entre fins de mês: `Variação mensal do saldo` ou `Variação mensal do valor recuperado`, com o mês (`Mês de referência`, `Mês da baixa`), não a data do dia.\n- Variação entre duas datas: `Saldo em aberto` em cada data; `Variação do saldo no período` só por mês.\n- \"acumulado no ano\" ou \"YTD\": `Valor recuperado acumulado no ano` com o mês da baixa.\n- \"ranking\" ou \"posição\": `Posição no ranking...`, sem medidas de fechamento, início, mês anterior ou acumulado na mesma consulta.\n- \"recuperado\", \"pago\", \"baixas\": mv_recuperacao (data da baixa).\n- \"taxa de recuperação\": mv_safra_recuperacao por `Safra de entrada`.\n- Outros períodos (ex.: \"em outubro\", \"semanas de dezembro\"): filtre pela data do dia (`Dia`, `Data de referência`, `Data da baixa`, `Data de entrada`), nunca pela dimensão truncada (`Semana`, `Mês`, `Safra de entrada`).\n- Só quebre por dia, semana ou mês se pedido; senão, um total do período.\n\n## DATA QUALITY NOTES\n- Dados sintéticos desde 19/05/2026, uma foto por dia; a carga diária acrescenta dias, então a data de \"hoje\" é a da linha com `Foto mais recente` = true (diga essa data na resposta).\n- Forma de pagamento NAO_CADASTRADA (dez/2026) é dado que vazou da barreira de qualidade.\n- Safras recentes tiveram menos tempo para pagar (taxa menor).\n\n## CONSTRAINTS\n- Saldo é semiaditivo: nunca some datas diferentes; para um período use `Saldo de fechamento`, `Saldo no início do período` ou `Saldo médio diário`.\n- Nunca mostre nome, CPF, RG, e-mail, telefone ou endereço de clientes ou corretores.\n\n## Instructions you must follow when providing summaries\n- R$ e percentuais com 2 casas decimais.\n- Sempre diga a data de referência ou o período usado."
+     "## PURPOSE\n- Analistas financeiros do Pós-venda (seguro de vida): saldo, aging, cobrança, recuperação e dados não aptos.\n- Detalhe por pendência na view pendencia (sem dados pessoais).\n\n## DISAMBIGUATION\n- \"hoje\", \"atual\" ou sem data: `Foto mais recente` = true na mv_carteira_em_aberto.\n- \"fechamento\" ou \"fim do mês\": `Saldo de fechamento` por `Mês de referência`.\n- \"mês a mês\", \"MoM\" ou variação entre fins de mês: `Variação mensal do saldo` ou `Variação mensal do valor recuperado`, com o mês (`Mês de referência`, `Mês da baixa`), não a data do dia.\n- Variação entre duas datas: `Saldo em aberto` em cada data; `Variação do saldo no período` só por mês.\n- \"acumulado no ano\" ou \"YTD\": `Valor recuperado acumulado no ano` com o mês da baixa.\n- \"ranking\" ou \"posição\": `Posição no ranking...`, sem medidas de fechamento, início, mês anterior ou acumulado na mesma consulta.\n- \"recuperado\", \"pago\", \"baixas\": mv_recuperacao (data da baixa).\n- \"taxa de recuperação\": mv_safra_recuperacao por `Safra de entrada`.\n- Outros períodos (\"em outubro\", \"semanas de dezembro\"): filtre pela data do dia (`Dia`, `Data de referência`, `Data da baixa`, `Data de entrada`), nunca pela dimensão truncada (`Semana`, `Mês`, `Safra de entrada`).\n- Só quebre por dia, semana ou mês se pedido; senão, um total do período.\n\n## DATA QUALITY NOTES\n- Dados sintéticos desde 19/05/2026, uma foto por dia; \"hoje\" é a data da foto mais recente, não a do sistema.\n- Forma de pagamento NAO_CADASTRADA (dez/2026) vazou da barreira de qualidade.\n- Safras recentes tiveram menos tempo para pagar (taxa menor).\n\n## CONSTRAINTS\n- Saldo é semiaditivo: nunca some datas diferentes; para um período use `Saldo de fechamento`, `Saldo no início do período` ou `Saldo médio diário`.\n- Nunca mostre nome, CPF, RG, e-mail, telefone ou endereço de clientes ou corretores.\n\n## Instructions you must follow when providing summaries\n- R$ e percentuais com 2 casas decimais.\n- Sempre diga a data de referência ou o período usado."
     ]
    }
   ],
@@ -243,6 +243,9 @@
     ],
     "sql": [
      "SELECT mv_recuperacao.`Mês da baixa`, mv_recuperacao.`Categoria do produto`, MEASURE(mv_recuperacao.`Valor recuperado`) AS recuperado, MEASURE(mv_recuperacao.`Pendências pagas`) AS pagas FROM pos_venda.ontologia.mv_recuperacao GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para o valor recuperado e as pendências pagas por mês da baixa e uma dimensão."
     ]
    },
    {
@@ -252,6 +255,9 @@
     ],
     "sql": [
      "SELECT pendencia.pendencia_id, pendencia.numero_parcela, pendencia.status_cobranca, pendencia.data_vencimento, pendencia.data_baixa, pendencia.valor_parcela, pendencia.valor_pago FROM pos_venda.ontologia.pendencia WHERE pendencia.numero_apolice = 'VID000289125' ORDER BY pendencia.numero_parcela"
+    ],
+    "usage_guidance": [
+     "Use para listar as pendências de uma apólice, sem nenhum dado pessoal."
     ]
    },
    {
@@ -261,6 +267,9 @@
     ],
     "sql": [
      "SELECT mv_carteira_em_aberto.`Data de referência`, mv_carteira_em_aberto.`Fase da cobrança`, MEASURE(mv_carteira_em_aberto.`Saldo em aberto`) AS saldo, MEASURE(mv_carteira_em_aberto.`Pendências em aberto`) AS pendencias FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY saldo DESC"
+    ],
+    "usage_guidance": [
+     "Use para o saldo e as pendências de hoje por uma dimensão: filtre a foto mais recente e diga a data."
     ]
    },
    {
@@ -270,6 +279,21 @@
     ],
     "sql": [
      "SELECT mv_recuperacao.`Produto`, MEASURE(mv_recuperacao.`Valor recuperado`) AS recuperado, MEASURE(mv_recuperacao.`Posição no ranking de recuperação`) AS posicao FROM pos_venda.ontologia.mv_recuperacao WHERE mv_recuperacao.`Mês da baixa` = DATE'2026-12-01' GROUP BY ALL ORDER BY posicao"
+    ],
+    "usage_guidance": [
+     "Use para ranking ou posição pelo valor recuperado num mês, sem medidas de fechamento ou acumuladas na mesma consulta."
+    ]
+   },
+   {
+    "id": "324919ca1aad508e985906e16a70b782",
+    "question": [
+     "Mostre o saldo em aberto de fechamento de cada mês por grupo do motivo."
+    ],
+    "sql": [
+     "SELECT mv_carteira_em_aberto.`Mês de referência`, mv_carteira_em_aberto.`Grupo do motivo`, MEASURE(mv_carteira_em_aberto.`Saldo de fechamento`) AS saldo_fechamento FROM pos_venda.ontologia.mv_carteira_em_aberto GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para a evolução mês a mês do saldo: Saldo de fechamento por Mês de referência, nunca a soma dos dias."
     ]
    },
    {
@@ -279,6 +303,9 @@
     ],
     "sql": [
      "SELECT mv_safra_recuperacao.`Safra de entrada`, mv_safra_recuperacao.`Periodicidade`, MEASURE(mv_safra_recuperacao.`Taxa de recuperação`) AS taxa FROM pos_venda.ontologia.mv_safra_recuperacao GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para a taxa de recuperação por safra de entrada; safras recentes tiveram menos tempo para pagar."
     ]
    },
    {
@@ -288,6 +315,9 @@
     ],
     "sql": [
      "SELECT pos_venda.regras.faixa_atraso(45) AS faixa_atraso, pos_venda.regras.valor_multa(CAST(250.00 AS DECIMAL(14,2))) AS multa, pos_venda.regras.valor_juros(CAST(250.00 AS DECIMAL(14,2)), 45) AS juros, pos_venda.regras.valor_total_pendente(CAST(250.00 AS DECIMAL(14,2)), 45) AS total_pendente"
+    ],
+    "usage_guidance": [
+     "Use para simular faixa, multa, juros e total de um valor e atraso hipotéticos, com as funções de regra; não consulta a carteira."
     ]
    },
    {
@@ -297,6 +327,21 @@
     ],
     "sql": [
      "SELECT mv_carteira_em_aberto.`Canal de venda`, mv_carteira_em_aberto.`Data de referência`, MEASURE(mv_carteira_em_aberto.`Pendências em aberto`) AS pendencias FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Data de referência` IN (DATE'2026-10-31', DATE'2026-11-30') GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para comparar a carteira em datas específicas: filtre as datas exatas em Data de referência, sem somar entre elas."
+    ]
+   },
+   {
+    "id": "e2054aaef1535c2fbec7c5a3e7af783c",
+    "question": [
+     "Como variou a taxa de e-mail ausente em cada semana de novembro de 2026?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade_dados.`Semana`, MEASURE(mv_qualidade_dados.`Taxa de e-mail ausente`) AS taxa FROM pos_venda.ontologia.mv_qualidade_dados WHERE mv_qualidade_dados.`Dia` BETWEEN DATE'2026-11-01' AND DATE'2026-11-30' GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para indicadores de qualidade dos dados num período: filtre pelo Dia e agrupe pela Semana."
     ]
    },
    {
@@ -306,6 +351,9 @@
     ],
     "sql": [
      "SELECT mv_carteira_em_aberto.`Regional`, MEASURE(mv_carteira_em_aberto.`Percentual do saldo acima de 60 dias`) AS pct_acima_60 FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY pct_acima_60 DESC LIMIT 5"
+    ],
+    "usage_guidance": [
+     "Use para os N maiores de uma medida na posição atual: foto mais recente, ordenação e LIMIT."
     ]
    }
   ],
@@ -330,7 +378,24 @@
     "id": "b88fc99b74ed5803b88a4257397fb986",
     "identifier": "pos_venda.regras.valor_total_pendente"
    }
-  ]
+  ],
+  "sql_snippets": {
+   "filters": [
+    {
+     "id": "4fefb11697c05777977056f435c8bb8b",
+     "display_name": "Foto mais recente",
+     "sql": [
+      "mv_carteira_em_aberto.`Foto mais recente` = true"
+     ],
+     "synonyms": [
+      "hoje",
+      "atual",
+      "posição atual",
+      "situação atual"
+     ]
+    }
+   ]
+  }
  },
  "benchmarks": {
   "questions": [

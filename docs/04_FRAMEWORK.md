@@ -552,7 +552,8 @@ Os outros documentos complementam este:
 - **Prova:**
   - Genie: 8/12; o teto sem o Workbench é 10/12.
   - `pba`: modelo 80/100 e lado Databricks 75/100, com a triagem por regra.
-  - **Não verificado:** os ajustes propostos nos itens 4, 7 e 8 do scanner da Genie, que não foram feitos.
+  - **Não verificado:** os ajustes nos itens 4, 7 e 8 do scanner da Genie estão no código desde 04/12, mas não foram
+    aplicados nos espaços; falta `validar`, `criar` e o gabarito de 30 perguntas.
 
 ### P27 · Catálogo de aceleradores revisto a cada fase
 - **Origem:** organização [databricks-solutions](https://github.com/databricks-solutions); prática do projeto (L69).

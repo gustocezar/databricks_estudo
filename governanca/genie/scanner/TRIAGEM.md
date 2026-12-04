@@ -32,6 +32,17 @@ O teto sem o Workbench é **10/12**: os itens 11 e 12 exigem uma rodada de otimi
 **O que fazer:** nada foi mudado nos espaços. Os itens 4, 7 e 8 são ajustes em `governanca/genie.py`, mas cada mudança
 nas instruções precisa ser seguida da avaliação (29 perguntas), para não perder acertos. Fica como proposta.
 
+**04/12/2026, no código e ainda não aplicado (item 1 da v1.2):**
+- item 4: instruções com 1.984 (analista) e 1.988 (diretor) caracteres. Saíram só frases repetidas; a regra de dizer a
+  data ficou nas instruções de resumo;
+- item 7: 10 exemplos de SQL em cada espaço, todos com `usage_guidance`. Os 3 que entraram já tinham passado no
+  `validar`;
+- item 8: 1 trecho de filtro, "Foto mais recente" (`` mv_carteira_em_aberto.`Foto mais recente` = true ``), com
+  sinônimos. Ele só entra no espaço depois de passar no `validar` (chave `sn:foto_mais_recente`).
+
+Para aplicar, com cota e o sim do dono: `genie.py validar`, `criar` e `avaliar` (30 perguntas). Se o gabarito cair de
+30/30, a mudança volta.
+
 ## Como rodar
 
 ```bash

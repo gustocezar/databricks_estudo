@@ -126,13 +126,15 @@
    "origem": "reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório)",
    "classe": "C",
    "prioridade": 2,
-   "estado": "aguardando_dono",
+   "estado": "aguardando_gatilho",
    "como": "Decidir a correção na carga (carga_diaria/gerar_carga.py, notebooks 20 e 30). Opções: (A) depois de recriar as dimensões, achar a menor vigência que mudou (Delta time travel da versão anterior) e re-resolver por MERGE as chaves de versão da fato daí em diante; (B) deixar a fato só com a chave durável (cliente_sk, apolice_sk) e resolver a versão na consulta, pela vigência (tipo 7, L111); (C) só o runbook (07_SUSTENTACAO § 6: reprocessar até o último dia). Antes, medir no workspace (gasta cota): fotos com cliente_versao_sk ou apolice_versao_sk que não existem na dimensão.",
    "conferir": "teste de integração: carregar os dias 1 e 3, inserir o dia 2 depois e ver as fotos afetadas acharem a versão certa da data; a medição de órfãs de versão em zero",
    "tentativas": 0,
    "criado": "2026-12-02",
-   "atualizado": "2026-12-02",
-   "notas": []
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: 04/12: o portão de coerência das versões está na carga desde o deploy de 04/12 (N35, L130). Falta a prova da carga agendada: gatilho na conferência de 05/12 depois das 06:45 (conferir_dia.py ler 2026-12-05), com 0 versões incoerentes; é o item 7 da v1.2"
+   ]
   },
   {
    "id": "C23",
@@ -289,9 +291,10 @@
    "conferir": "nota de prontidão antes e depois registrada no CHANGELOG",
    "tentativas": 0,
    "criado": "2026-12-01",
-   "atualizado": "2026-12-01",
+   "atualizado": "2026-12-04",
    "notas": [
-    "2026-12-01: rascunho em noturno/rascunhos/C17_C18_app_e_linhagem.md: esperar a release com os PRs 155, 156 e 158; o pilar de métricas deve cair (7 metric views para 20 tabelas gold, cobertura de 35%)."
+    "2026-12-01: rascunho em noturno/rascunhos/C17_C18_app_e_linhagem.md: esperar a release com os PRs 155, 156 e 158; o pilar de métricas deve cair (7 metric views para 20 tabelas gold, cobertura de 35%).",
+    "2026-12-04: 04/12: a v1.5.2 (03/12) traz os PRs 155 a 158; triagem dos ~30 PRs em noturno/rascunhos/C17_C18_app_e_linhagem.md: 4 mudam a nota (mudança de régua), 2 opcionais ficam false, escopo e Lakebase sem conflito; os 3 trechos do app.yaml que o implantar_app.py troca estão iguais. Falta o sim do dono e cota: avaliar antes, trocar a TAG para v1.5.2, implantar, avaliar depois e comparar"
    ]
   },
   {

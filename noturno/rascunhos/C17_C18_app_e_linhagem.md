@@ -7,6 +7,32 @@
 
 ## C17 · app `genie-ontology-readiness`
 
+### 04/12/2026 · a v1.5.2 saiu: triagem dos PRs (L41)
+
+A release v1.5.2 (03/12) traz os PRs #155, #156, #157 e #158: os 4 commits estão atrás da tag (`gh api compare`). A
+espera pela release acabou. A troca é da v1.5.0 para a v1.5.2, passando pela v1.5.1.
+
+| Grupo | PRs | Efeito no pos_venda |
+|---|---|---|
+| Muda a nota (mudança de régua) | #155, #156, #158, #178; na v1.5.1, a nota de Domínios | #156 deve derrubar o pilar de métricas (7 metric views para 20 tabelas gold, 35%). #158 gradua a Genie pelo uso em 30 dias: aqui, 1 usuário e perguntas da avaliação automática. #178 conta a certificação herdada do schema e do catálogo e pode subir Domínios. O histórico fica incomparável: registrar como mudança de régua, não de qualidade |
+| Opcionais, desligados por padrão | #179 (`ASSESS_UC_PAGES`), #189 (`PROBE_GENIE_MCP`) | ficam `false`. O #189 faria perguntas à Genie (cota); o #179 pede `MANAGE DISCOVER` na conta para o service principal |
+| Escopo | #153, #176, #183 | "escopo" é o workspace da Databricks, não o catálogo `workspace`: o #183 impede varrer a conta inteira por engano. O app continua sem acesso a `main` e `workspace`, porque isso é grant no Unity Catalog, não código |
+| Lakebase | #157 | o `post_deploy.py` novo cria ou reaproveita o Lakebase sozinho. Não usamos: o `implantar_app.py` cuida da database `ontology_readiness` no branch `dqx` do projeto compartilhado com o DQX Studio. A v1.5.1 diz que o histórico é mantido, sem migração |
+| Diagnóstico, sem nota | #168, #181 | #181 conta os trechos de SQL de cada espaço (o filtro "foto mais recente" da v1.2 aparece aqui) |
+| Não nos afeta | #145, #147, #154, #160, #162, #163, #164, #166, #167, #169, #170, #172, #173, #177, #180, #182, #188 | dependências, migração para o SDK, prévias de contribuidor (`gor-pr-`), interface |
+
+**Conferido sem rede:** os 3 trechos que o `implantar_app.py` troca no `app.yaml` (`LAKEBASE_HOST`,
+`LAKEBASE_DATABASE` e `LAKEBASE_ENDPOINT_NAME`) estão iguais na v1.5.2. A única outra mudança no arquivo são as 2
+variáveis opcionais acima, com `false`. Trocar `TAG = "v1.5.0"` por `"v1.5.2"` basta; a troca entra junto com o
+redeploy, para o repositório não dizer uma versão que o workspace não roda.
+
+**Passos, com o seu sim e com cota** (o app de prontidão está parado; o religamento das 05:00 é só o do DQX Studio):
+1. ligar o app e rodar `python3 governanca/ontologia_readiness/avaliar.py rodar antes_v152`;
+2. trocar a `TAG` e rodar `python3 governanca/ontologia_readiness/implantar_app.py`;
+3. `avaliar.py rodar depois_v152` e `avaliar.py comparar <id antes> <id depois>`;
+4. registrar a diferença por pilar como mudança de régua. Critério da v1.2: nota igual ou maior, ou a queda explicada
+   pelos PRs acima.
+
 **Hoje:** o app roda a v1.5.0, implantada por `governanca/ontologia_readiness/implantar_app.py` (`TAG = "v1.5.0"`). A
 nota é 94,7 (avaliação id 5, de 26/11).
 

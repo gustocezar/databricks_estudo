@@ -109,8 +109,8 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P20 | os cenários no CI (C06) |
 | P21 | perguntas de pessoas reais à Genie (P33) |
 | P23 | abrir no Power BI Desktop (C07) |
-| P25 | a nota com a versão nova do app `genie-ontology-readiness` (C17) |
-| P26 | os ajustes propostos nos itens 4, 7 e 8 do scanner da Genie |
+| P25 | a nota com a versão nova do app `genie-ontology-readiness` (C17): a v1.5.2 saiu em 03/12 e foi triada; falta o redeploy |
+| P26 | os ajustes nos itens 4, 7 e 8 do scanner da Genie, no código desde 04/12: aplicar (`validar`, `criar`) e o gabarito 30/30 |
 | P28 | o aviso no dia sem cota (L125) |
 | P39 | o spec numa base real (C08); descoberta guiada (N27), análise física (N26) e descoberta pela Genie (N28) |
 | P40 | as metas definitivas; o aviso no dia sem cota (L125) |

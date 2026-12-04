@@ -17,6 +17,51 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### v1.2 sem cota: Genie no código (itens 4, 7 e 8 do scanner), triagem da v1.5.2 do app (C17) e estado do C19
+- **O que mudou** (o que dava para fazer sem cota e sem mudar o workspace, a pedido do dono):
+  - **Genie, item 1 da v1.2, `governanca/genie.py`** (no código, sem aplicar nos espaços):
+    - item 4: instruções com 1.984 (analista) e 1.988 (diretor) caracteres, abaixo dos 2.000. Saíram só frases
+      repetidas ("diga a data" no primeiro item e na nota de dados, "é dado que"). A regra de dizer a data continua nas
+      instruções de resumo;
+    - item 7: 10 exemplos de SQL em cada espaço, todos com `usage_guidance` (dicionário `USO`). Entraram 3 exemplos
+      que já existiam e já tinham passado no `validar`: `evolucao_fim_de_mes` e `qualidade_semanal` no analista,
+      `ranking_top_n` no diretor;
+    - item 8: o trecho de filtro "Foto mais recente" (`TRECHOS`), com sinônimos. O `validar` passa a rodar o trecho
+      (`sn:foto_mais_recente`), e o `criar` só o põe no espaço depois que ele passa, como já fazia com os exemplos;
+    - `analista.json` e `diretor.json` regerados pelo `gerar`.
+  - **C17, triagem da v1.5.2 do `genie-ontology-readiness`** (L41): a release de 03/12 traz os PRs #155 a #158, que o
+    item esperava. Os cerca de 30 PRs foram triados no rascunho do C17:
+    - 4 mudam a nota e serão registrados como mudança de régua;
+    - 2 opcionais ficam `false`: as Pages, que pedem `MANAGE DISCOVER` na conta, e a sonda MCP, que gastaria cota;
+    - o escopo do #183 é o workspace da Databricks, não o catálogo `workspace`;
+    - o Lakebase do #157 não é usado aqui.
+
+    Os 3 trechos do `app.yaml` que o `implantar_app.py` troca estão iguais na v1.5.2. A `TAG` só muda junto com o
+    redeploy.
+  - **C19 no backlog:** de `aguardando_dono` para `aguardando_gatilho`. O portão já está na carga desde 04/12, e o
+    gatilho é a conferência de 05/12 (item 7 da v1.2).
+- **Por quê:** era o que o plano da v1.2 permitia fazer hoje, com a cota provavelmente esgotada. Pela API, os dois apps
+  estão `STOPPED` por "workspace or account status". O resto do item 1, o item 2 (gabarito) e o item 3 (redeploy)
+  pedem cota e o sim do dono.
+- **Onde:** `governanca/genie.py`, `governanca/genie/analista.json`, `governanca/genie/diretor.json`,
+  `governanca/genie/scanner/TRIAGEM.md`, `noturno/rascunhos/C17_C18_app_e_linhagem.md`, `docs/VERSOES.md` (andamento
+  do plano da v1.2), `docs/04_FRAMEWORK.md` (P26), `docs/09_TESTADO_E_PENDENTE.md` (P25 e P26) e o backlog (C17 e
+  C19).
+- **Conferência:**
+  - `genie.py testar` → todos passam, com 11 casos novos, por espaço: instruções abaixo de 2.000; de 10 a 15
+    exemplos, todos com orientação de uso; o trecho só depois de validado; a coluna do trecho qualificada por uma
+    fonte do espaço; ids de 32 hex sem repetição e listas ordenadas por id. Mais um caso geral: todo exemplo tem
+    orientação;
+  - `genie.py gerar` → 10 exemplos, 1 trecho e as instruções acima em cada espaço; `genie.py reavaliar` → 30 de 30
+    respostas gravadas iguais (só recompara o que já foi gravado, não avalia a configuração nova);
+  - `gh api compare v1.5.2...<commit>` → os commits dos PRs #155 a #158 estão atrás da tag; o `app.yaml` da v1.5.0
+    e o da v1.5.2 diferem só no comentário do topo e nas 2 variáveis opcionais;
+  - os 20 comandos de teste do `ci.yml` e o `compileall` passam.
+- **Não verificado:** a configuração nova nos espaços (`validar`, `criar`) e o gabarito de 30 perguntas depois dela;
+  a nota de prontidão antes e depois da v1.5.2. Tudo pede cota e o sim do dono. A API da Genie ainda não recebeu os
+  campos `usage_guidance` e `sql_snippets`: o formato segue a referência do `serialized_space`, e só o `criar` prova.
+- **Docs atualizadas:** framework (P26) · plano da v1.2 · triagem do scanner · rascunho do C17 · testado × pendente
+
 ### Triagem aplicada: exportação dos históricos e republicação do tuning (N42, N43)
 - **O que mudou** (com o sim do dono):
   - **N42, `governanca/exportar_historicos.py`:** a exportação publica o lote inteiro ou nada.

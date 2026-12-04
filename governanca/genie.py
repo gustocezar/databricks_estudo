@@ -37,7 +37,7 @@ def hid(*partes):
 
 # ------------------------------------------------------------------------------------------------ instruções (texto)
 INSTR_COMUM = """## DISAMBIGUATION
-- "hoje", "atual" ou sem data: `Foto mais recente` = true na mv_carteira_em_aberto; diga a data.
+- "hoje", "atual" ou sem data: `Foto mais recente` = true na mv_carteira_em_aberto.
 - "fechamento" ou "fim do mês": `Saldo de fechamento` por `Mês de referência`.
 - "mês a mês", "MoM" ou variação entre fins de mês: `Variação mensal do saldo` ou `Variação mensal do valor recuperado`, com o mês (`Mês de referência`, `Mês da baixa`), não a data do dia.
 - Variação entre duas datas: `Saldo em aberto` em cada data; `Variação do saldo no período` só por mês.
@@ -45,12 +45,12 @@ INSTR_COMUM = """## DISAMBIGUATION
 - "ranking" ou "posição": `Posição no ranking...`, sem medidas de fechamento, início, mês anterior ou acumulado na mesma consulta.
 - "recuperado", "pago", "baixas": mv_recuperacao (data da baixa).
 - "taxa de recuperação": mv_safra_recuperacao por `Safra de entrada`.
-- Outros períodos (ex.: "em outubro", "semanas de dezembro"): filtre pela data do dia (`Dia`, `Data de referência`, `Data da baixa`, `Data de entrada`), nunca pela dimensão truncada (`Semana`, `Mês`, `Safra de entrada`).
+- Outros períodos ("em outubro", "semanas de dezembro"): filtre pela data do dia (`Dia`, `Data de referência`, `Data da baixa`, `Data de entrada`), nunca pela dimensão truncada (`Semana`, `Mês`, `Safra de entrada`).
 - Só quebre por dia, semana ou mês se pedido; senão, um total do período.
 
 ## DATA QUALITY NOTES
-- Dados sintéticos desde 19/05/2026, uma foto por dia; a carga diária acrescenta dias, então a data de "hoje" é a da linha com `Foto mais recente` = true (diga essa data na resposta).
-- Forma de pagamento NAO_CADASTRADA (dez/2026) é dado que vazou da barreira de qualidade.
+- Dados sintéticos desde 19/05/2026, uma foto por dia; "hoje" é a data da foto mais recente, não a do sistema.
+- Forma de pagamento NAO_CADASTRADA (dez/2026) vazou da barreira de qualidade.
 - Safras recentes tiveram menos tempo para pagar (taxa menor).
 
 ## CONSTRAINTS
@@ -125,6 +125,34 @@ EXEMPLOS = {
         f"SELECT pendencia.pendencia_id, pendencia.numero_parcela, pendencia.status_cobranca, pendencia.data_vencimento, "
         f"pendencia.data_baixa, pendencia.valor_parcela, pendencia.valor_pago FROM {O}.pendencia "
         f"WHERE pendencia.numero_apolice = 'VID000289125' ORDER BY pendencia.numero_parcela"),
+}
+
+# orientação de uso de cada exemplo (item 7 do scanner): quando a Genie deve seguir esta forma de consulta
+USO = {
+    "simulacao_valor_pendente": "Use para simular faixa, multa, juros e total de um valor e atraso hipotéticos, com as funções de regra; não consulta a carteira.",
+    "carteira_atual_por_dimensao": "Use para o saldo e as pendências de hoje por uma dimensão: filtre a foto mais recente e diga a data.",
+    "evolucao_fim_de_mes": "Use para a evolução mês a mês do saldo: Saldo de fechamento por Mês de referência, nunca a soma dos dias.",
+    "variacao_mensal_saldo": "Use para variação ou MoM do saldo entre fins de mês consecutivos.",
+    "variacao_entre_fechamentos": "Use para a variação entre o fim de um mês e o fim do anterior: filtre o mês final em Mês de referência.",
+    "recuperado_acumulado_ano": "Use para o valor recuperado por mês com o acumulado do ano (YTD), pela data da baixa.",
+    "ranking_recuperacao": "Use para ranking ou posição pelo valor recuperado num mês, sem medidas de fechamento ou acumuladas na mesma consulta.",
+    "comparar_duas_datas": "Use para comparar a carteira em datas específicas: filtre as datas exatas em Data de referência, sem somar entre elas.",
+    "ranking_top_n": "Use para os N maiores de uma medida na posição atual: foto mais recente, ordenação e LIMIT.",
+    "recuperacao_mensal": "Use para o valor recuperado e as pendências pagas por mês da baixa e uma dimensão.",
+    "taxa_por_safra": "Use para a taxa de recuperação por safra de entrada; safras recentes tiveram menos tempo para pagar.",
+    "qualidade_semanal": "Use para indicadores de qualidade dos dados num período: filtre pelo Dia e agrupe pela Semana.",
+    "detalhe_pendencias": "Use para listar as pendências de uma apólice, sem nenhum dado pessoal.",
+}
+
+# trechos de SQL (item 8 do scanner): filtro reutilizável. Entra no espaço só depois de passar no validar ("sn:<chave>")
+TRECHOS = {
+    "foto_mais_recente": {
+        "display_name": "Foto mais recente",
+        "sql": "mv_carteira_em_aberto.`Foto mais recente` = true",
+        "synonyms": ["hoje", "atual", "posição atual", "situação atual"],
+        "validar": (f"SELECT mv_carteira_em_aberto.`Data de referência`, MEASURE(mv_carteira_em_aberto.`Pendências em aberto`) "
+                    f"AS pendencias FROM {MV_C} WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL"),
+    },
 }
 
 # ------------------------------------------------------------------------------------------------ avaliação (benchmarks)
@@ -231,7 +259,8 @@ ESPACOS = {
                      "Qual a taxa de recuperação das safras de setembro a novembro?",
                      "Quais motivos de pendência mais cresceram no último mês?"],
         "exemplos": ["carteira_atual_por_dimensao", "comparar_duas_datas", "ranking_top_n", "recuperacao_mensal", "taxa_por_safra",
-                     "detalhe_pendencias", "ranking_recuperacao", "simulacao_valor_pendente"],
+                     "detalhe_pendencias", "ranking_recuperacao", "simulacao_valor_pendente", "evolucao_fim_de_mes",
+                     "qualidade_semanal"],
         "avaliacao": ["saldo_hoje", "aging_hoje", "top3_produtos_60d", "saldo_canal_3011", "recuperado_dez_forma", "ticket_recuperado_nov",
                       "taxa_safras_set_nov", "entradas_out", "grupo_motivo_hoje", "atraso_medio_status", "barrados_dez_motivo",
                       "top10_pagas_dez", "ranking_recuperacao_canal", "simulacao_faixa_total_120d"],
@@ -250,7 +279,8 @@ ESPACOS = {
                      "Qual o risco em cobrança externa por produto?",
                      "A qualidade dos dados afetou os números de dezembro?"],
         "exemplos": ["evolucao_fim_de_mes", "comparar_duas_datas", "recuperacao_mensal", "taxa_por_safra", "qualidade_semanal",
-                     "variacao_mensal_saldo", "variacao_entre_fechamentos", "recuperado_acumulado_ano", "simulacao_valor_pendente"],
+                     "variacao_mensal_saldo", "variacao_entre_fechamentos", "recuperado_acumulado_ano", "simulacao_valor_pendente",
+                     "ranking_top_n"],
         "avaliacao": ["saldo_fim_mes", "pct60_hoje", "pct60_2411", "recuperado_mes", "taxa_safra", "cobranca_externa_produto",
                       "saldo_medio_dez", "barrados_semana_dez", "pendencias_clientes_hoje", "variacao_out_nov", "vazamento_dez",
                       "saldo_hoje", "mom_saldo_nov", "recuperado_ytd_nov", "simulacao_juros_90d", "media_movel_7d_0901"],
@@ -285,7 +315,8 @@ def montar(chave, validos=None):
         "data_sources": {"metric_views": mvs, **({"tables": tabelas} if tabelas else {})},
         "instructions": {
             "text_instructions": [{"id": hid(chave, "instr"), "content": [INSTR[chave]]}],
-            "example_question_sqls": sorted([{"id": hid(chave, "ex", k), "question": [EXEMPLOS[k][0]], "sql": [EXEMPLOS[k][1]]}
+            "example_question_sqls": sorted([{"id": hid(chave, "ex", k), "question": [EXEMPLOS[k][0]], "sql": [EXEMPLOS[k][1]],
+                                              "usage_guidance": [USO[k]]}
                                              for k in e["exemplos"] if ok("ex:" + k)], key=lambda x: x["id"]),
             "sql_functions": sorted([{"id": hid(chave, "fn", f), "identifier": f} for f in e.get("funcoes", [])],
                                     key=lambda x: x["id"]),
@@ -294,6 +325,12 @@ def montar(chave, validos=None):
                                              "answer": [{"format": "SQL", "content": [B[k][1]]}]}
                                             for k in e["avaliacao"] if ok("bm:" + k)], key=lambda x: x["id"])},
     }
+    fontes = {m.split(".")[-1] for m in e["mvs"]}
+    filtros = sorted([{"id": hid(chave, "sn", k), "display_name": v["display_name"], "sql": [v["sql"]], "synonyms": v["synonyms"]}
+                      for k, v in TRECHOS.items() if ok("sn:" + k) and v["sql"].split(".")[0] in fontes],
+                     key=lambda x: x["id"])
+    if filtros:
+        espaco["instructions"]["sql_snippets"] = {"filters": filtros}
     return espaco
 
 
@@ -303,7 +340,8 @@ def gerar():
         (PASTA / f"{k}.json").write_text(json.dumps(montar(k), indent=1, ensure_ascii=False), encoding="utf-8")
         e = ESPACOS[k]
         print(f"{k}: {len(e['mvs'])} metric views + {len(e['tabelas'])} tabelas | {len(e['amostras'])} perguntas de exemplo | "
-              f"{len(e['exemplos'])} SQL de exemplo | {len(e['avaliacao'])} perguntas de avaliação | instruções {len(INSTR[k])} caracteres")
+              f"{len(e['exemplos'])} SQL de exemplo | {len(TRECHOS)} trecho(s) | {len(e['avaliacao'])} perguntas de avaliação | "
+              f"instruções {len(INSTR[k])} caracteres")
 
 
 def validar():
@@ -312,6 +350,8 @@ def validar():
         res["ex:" + k] = s
     for k, (_, s) in B.items():
         res["bm:" + k] = s
+    for k, v in TRECHOS.items():
+        res["sn:" + k] = v["validar"]
     saida = {}
     for k, s in res.items():
         try:
@@ -553,6 +593,30 @@ def testar():
         ("medida que saiu de outra linha reprova, mesmo com os valores na coluna",
          not comparar_linhas(esperado, [{"canal": "A", "saldo": 200}, {"canal": "B", "saldo": 100}])[0]),
     ]
+    # itens 4, 7 e 8 do scanner (v1.2): a configuração dos espaços, sem workspace
+    validados = {**{"ex:" + k: True for k in EXEMPLOS}, **{"bm:" + k: True for k in B}}
+    for chave, e in ESPACOS.items():
+        sem_trecho, com_trecho = montar(chave, validados), montar(chave, validados | {"sn:foto_mais_recente": True})
+        ins = com_trecho["instructions"]
+        ids = ([x["id"] for x in ins["text_instructions"]] + [x["id"] for x in ins["example_question_sqls"]]
+               + [x["id"] for x in ins.get("sql_snippets", {}).get("filters", [])])
+        fontes = {m.split(".")[-1] for m in e["mvs"]}
+        casos += [
+            (f"{chave}: instruções abaixo de 2.000 caracteres (item 4)", len(INSTR[chave]) < 2000),
+            (f"{chave}: de 10 a 15 exemplos de SQL, todos com orientação de uso (item 7)",
+             10 <= len(ins["example_question_sqls"]) <= 15
+             and all(x.get("usage_guidance") and x["usage_guidance"][0].strip() for x in ins["example_question_sqls"])),
+            (f"{chave}: trecho de filtro só entra depois de validado (item 8)",
+             "sql_snippets" not in sem_trecho["instructions"] and len(ins["sql_snippets"]["filters"]) == 1),
+            (f"{chave}: trecho com a coluna qualificada por uma fonte do espaço",
+             all(f["sql"][0].split(".")[0] in fontes for f in ins["sql_snippets"]["filters"])),
+            (f"{chave}: ids de 32 hex, sem repetição e listas ordenadas por id",
+             len(ids) == len(set(ids)) and all(re.fullmatch(r"[0-9a-f]{32}", i) for i in ids)
+             and all(lista == sorted(lista, key=lambda x: x["id"])
+                     for lista in (ins["example_question_sqls"], ins["sql_snippets"]["filters"]))),
+        ]
+    casos.append(("todo exemplo tem orientação de uso e todo exemplo de espaço existe",
+                  set(USO) == set(EXEMPLOS) and all(k in EXEMPLOS for e in ESPACOS.values() for k in e["exemplos"])))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)
