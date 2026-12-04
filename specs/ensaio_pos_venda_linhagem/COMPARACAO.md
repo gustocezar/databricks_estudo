@@ -1,6 +1,6 @@
 # Comparação: modelo existente x modelo novo do framework
 
-> Gerado por `governanca/linhagem_base.py comparar` em 2026-12-02. Estrutura pela API; paridade por SQL só com agregados (linhas, chaves distintas e somas), que roda no warehouse com `--executar`.
+> Gerado por `governanca/linhagem_base.py comparar` em 2026-12-04. Estrutura pela API; paridade por SQL só com agregados (linhas, chaves distintas e somas), que roda no warehouse com `--executar`. Fato com data no grão compara por dia, porque saldo não se soma entre datas (P07).
 
 Novo: `pos_venda.gold_sql` · existente restrito a `pos_venda.gold`
 
@@ -64,9 +64,7 @@ Novo: `pos_venda.gold_sql` · existente restrito a `pos_venda.gold`
 - `pos_venda.gold.dim_status_cobranca` x `pos_venda.gold_sql.dim_status_cobranca` (rodar com `--executar`):
   - `SELECT count(*) AS linhas, count(DISTINCT status_cobranca_sk) AS chaves FROM pos_venda.gold.dim_status_cobranca`
   - `SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_status_cobranca`
-- `pos_venda.gold.fact_pagamento_pendente_snapshot` x `pos_venda.gold_sql.fact_pagamento_pendente` (rodar com `--executar`):
-  - `SELECT count(*) AS linhas, count(DISTINCT data_referencia_sk, pendencia_id) AS chaves, CAST(sum(valor_juros) AS DECIMAL(38,2)) AS soma_valor_juros, CAST(sum(valor_multa) AS DECIMAL(38,2)) AS soma_valor_multa, CAST(sum(valor_parcela) AS DECIMAL(38,2)) AS soma_valor_parcela, CAST(sum(valor_total_pendente) AS DECIMAL(38,2)) AS soma_valor_total_pendente FROM pos_venda.gold.fact_pagamento_pendente_snapshot`
-  - `SELECT count(*) AS linhas, CAST(sum(valor_juros) AS DECIMAL(38,2)) AS soma_valor_juros, CAST(sum(valor_multa) AS DECIMAL(38,2)) AS soma_valor_multa, CAST(sum(valor_parcela) AS DECIMAL(38,2)) AS soma_valor_parcela, CAST(sum(valor_total_pendente) AS DECIMAL(38,2)) AS soma_valor_total_pendente FROM pos_venda.gold_sql.fact_pagamento_pendente`
+- `pos_venda.gold.fact_pagamento_pendente_snapshot` x `pos_venda.gold_sql.fact_pagamento_pendente`: **paridade pendente.** fato com foto por dia, mas o dia não se resolve: a chave tem a data data_referencia_sk, que não está nos dois lados. A soma do período não prova o saldo (P07); rode de novo com --dia <coluna do existente>:<coluna do novo>.
 
 ## Sem par
 

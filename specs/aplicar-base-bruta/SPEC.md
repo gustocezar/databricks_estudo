@@ -386,7 +386,10 @@ O que metadado não mostra vira pergunta ao dono, nunca falha:
 **A comparação (B)** pareia existente e novo pelo papel e pelas colunas (Jaccard ≥ 0,2) e mostra:
 - colunas só de um lado, tipo diferente, PK e FKs (pela API);
 - o SQL de paridade de cada par: linhas, chaves distintas e somas das colunas monetárias, só agregados; ele roda no
-  warehouse com `--executar`;
+  warehouse com `--executar`. A fato snapshot (data na chave ou medida de saldo) agrega por dia, porque saldo não se
+  soma entre datas (P07); dimensão e ponte seguem com uma linha só. Se o dia da foto não tem o mesmo nome nos dois
+  lados, ou há mais de uma data candidata, o par fica **pendente**, sem SQL: você diz as colunas com
+  `--dia <coluna do existente>:<coluna do novo>`;
 - com `--existente`, o schema inteiro entra: dimensões de outra fonte (calendário, tabelas de referência) não estão na
   linhagem de uma base só e ficam marcadas como fora dela (L123);
 - na Genie, as perguntas de avaliação do espaço existente são a régua comum: rode as mesmas no espaço novo
@@ -413,7 +416,8 @@ Diferença não é erro por si: você decide, par a par, qual lado está certo, 
   histórico de 3 dimensões (P06), que é hipótese.
 - `comparar` com a gold da primeira versão (`gold_sql`, no papel de "novo"): 14 pares; 3 existentes sem par (as 2
   dimensões de versão e `fact_baixa`, que a primeira versão não tem) e 0 novos sem par; a fato com 73% das colunas em
-  comum, e as 17 FKs só no existente. A paridade dos números espera a cota (`--executar`).
+  comum, e as 17 FKs só no existente. A paridade dos números espera a cota (`--executar`). Regerada em 04/12 (N41),
+  a fato fica pendente: o dia da foto (`data_referencia_sk`) só existe no existente, e o novo precisa dizer o seu.
 
 **Pronto quando:** `LINHAGEM.md` está gravado e, se há modelo, você escolheu A, B ou C em D-007, com o
 `ASSESSMENT.md` (A) ou a comparação marcada para o E3 e o E6 (B).

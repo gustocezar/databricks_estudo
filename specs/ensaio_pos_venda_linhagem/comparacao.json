@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-02",
+ "gerado_em": "2026-12-04",
  "novo": "pos_venda.gold_sql",
  "existente": "pos_venda.gold",
  "pares": [
@@ -282,8 +282,9 @@
     "fks_existente": 17,
     "fks_novo": 0
    },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT data_referencia_sk, pendencia_id) AS chaves, CAST(sum(valor_juros) AS DECIMAL(38,2)) AS soma_valor_juros, CAST(sum(valor_multa) AS DECIMAL(38,2)) AS soma_valor_multa, CAST(sum(valor_parcela) AS DECIMAL(38,2)) AS soma_valor_parcela, CAST(sum(valor_total_pendente) AS DECIMAL(38,2)) AS soma_valor_total_pendente FROM pos_venda.gold.fact_pagamento_pendente_snapshot",
-   "sql_novo": "SELECT count(*) AS linhas, CAST(sum(valor_juros) AS DECIMAL(38,2)) AS soma_valor_juros, CAST(sum(valor_multa) AS DECIMAL(38,2)) AS soma_valor_multa, CAST(sum(valor_parcela) AS DECIMAL(38,2)) AS soma_valor_parcela, CAST(sum(valor_total_pendente) AS DECIMAL(38,2)) AS soma_valor_total_pendente FROM pos_venda.gold_sql.fact_pagamento_pendente"
+   "pendencia_paridade": "fato com foto por dia, mas o dia não se resolve: a chave tem a data data_referencia_sk, que não está nos dois lados. A soma do período não prova o saldo (P07); rode de novo com --dia <coluna do existente>:<coluna do novo>",
+   "sql_existente": null,
+   "sql_novo": null
   }
  ],
  "existentes_sem_par": [

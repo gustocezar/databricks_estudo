@@ -10,12 +10,15 @@
 
 Fontes: metric views de pos_venda.ontologia (definição única das métricas), mais detalhe sem dados pessoais para o analista.
 """
+import functools
 import json
 from collections import Counter
 import pathlib
+import re
 import subprocess
 import sys
 import time
+import unicodedata
 import uuid
 
 import sql_util
@@ -414,38 +417,88 @@ def _valor(v):
         return str(v).strip().casefold()
 
 
+PALAVRAS_VAZIAS = {"de", "da", "do", "das", "dos", "com", "em", "e", "a", "o", "no", "na", "por", "para"}
+
+
+def _palavras(nome):
+    """Palavras de um nome de coluna, sem acento, caixa, plural simples nem palavra vazia: 'clientes_com_pendencia'
+    vira {cliente, pendencia}."""
+    s = unicodedata.normalize("NFKD", str(nome)).encode("ascii", "ignore").decode().casefold()
+    return {p[:-1] if len(p) > 3 and p.endswith("s") else p for p in re.findall(r"[a-z0-9]+", s)
+            if p not in PALAVRAS_VAZIAS}
+
+
+def _afinidade(esperada, obtida):
+    return len(_palavras(esperada) & _palavras(obtida))
+
+
+def _melhor_afinidade(ce, co):
+    """A maior afinidade total de nomes entre as colunas esperadas e colunas obtidas distintas (atribuição exata)."""
+    @functools.lru_cache(maxsize=None)
+    def melhor(i, usadas):
+        if i == len(ce):
+            return 0
+        return max((_afinidade(ce[i], x) + melhor(i + 1, usadas | {j}) for j, x in enumerate(co) if j not in usadas),
+                   default=-10 ** 6)
+    return melhor(0, frozenset())
+
+
 def comparar_linhas(esperado, obtido):
     """(igual, motivo, linhas nulas ignoradas) comparando linhas inteiras, não números soltos (reavaliação de 02/12,
-    achado 3). Cada linha esperada tem de casar com uma linha obtida diferente, com os mesmos valores juntos: a
-    dimensão continua presa à sua medida. Regras:
-      - a ordem das linhas e o nome das colunas não contam (a Genie dá outros apelidos);
-      - a linha obtida pode ter colunas a mais (a Genie acrescenta a data ou a contagem);
-      - o número de linhas tem de ser igual, e repetição conta: linha a mais ou a menos reprova;
+    achado 3), com as colunas alinhadas (reavaliação de 03/12, N40). Regras:
+      - cada coluna esperada vai para uma coluna obtida diferente, e as linhas projetadas nesse alinhamento têm de ser
+        as mesmas, com repetição: a dimensão continua presa à sua medida, e linha a mais ou a menos reprova;
+      - a ordem das linhas não conta; a linha obtida pode ter colunas a mais (a Genie acrescenta a data ou a contagem);
+      - o nome das colunas desempata e vigia: a Genie dá outros apelidos ('saldo' vira 'saldo_em_aberto'), então o
+        alinhamento vem dos valores, mas ele tem de ter a maior afinidade de nomes possível (palavras em comum). Se
+        os valores só casam com as medidas trocadas ('pendencias' na coluna 'clientes_com_pendencia'), reprova.
+        Quando os nomes não têm palavra em comum (ex.: 'pct' e 'percentual'), a troca não se vê: limite conhecido;
       - linha toda nula é ignorada nos dois lados e contada (política explícita: ela não carrega informação);
       - número com 2 casas, texto sem caixa e sem espaço nas pontas."""
-    def contar(linhas):
-        cs = [Counter(_valor(v) for v in l.values()) for l in linhas]
-        return [c for c in cs if not set(c) <= {None}], sum(set(c) <= {None} for c in cs)
-    e, ne = contar(esperado)
-    o, no = contar(obtido)
+    def uteis(linhas):
+        boas = [l for l in linhas if any(_valor(v) is not None for v in l.values())]
+        return boas, len(linhas) - len(boas)
+    e, ne = uteis(esperado)
+    o, no = uteis(obtido)
+    nulas = ne + no
     if not e:
-        return False, "nenhuma linha esperada com valor", ne + no
+        return False, "nenhuma linha esperada com valor", nulas
     if len(e) != len(o):
-        return False, f"{len(o)} linha(s) obtida(s), {len(e)} esperada(s)", ne + no
-    par = {}   # linha obtida -> linha esperada (emparelhamento por caminhos aumentantes)
+        return False, f"{len(o)} linha(s) obtida(s), {len(e)} esperada(s)", nulas
+    ce = list(dict.fromkeys(k for l in e for k in l))
+    co = list(dict.fromkeys(k for l in o for k in l))
+    coluna = {}
 
-    def casar(i, vistas):
-        for j, oj in enumerate(o):
-            if j not in vistas and all(oj[k] >= n for k, n in e[i].items()):
-                vistas.add(j)
-                if j not in par or casar(par[j], vistas):
-                    par[j] = i
-                    return True
-        return False
-    for i, ei in enumerate(e):
-        if not casar(i, set()):
-            return False, f"linha esperada sem par: {sorted(ei.elements(), key=str)}", ne + no
-    return True, "", ne + no
+    def valores(linhas, c, lado):
+        if (lado, c) not in coluna:
+            coluna[(lado, c)] = Counter(_valor(l.get(c)) for l in linhas)
+        return coluna[(lado, c)]
+    candidatas = {c: [x for x in co if valores(o, x, "o") == valores(e, c, "e")] for c in ce}
+    sem = [c for c in ce if not candidatas[c]]
+    if sem:
+        return False, f"nenhuma coluna obtida tem os valores de {sem}", nulas
+    achados = []
+
+    def alinhar(i, escolha):
+        # poda: as linhas projetadas nas colunas já escolhidas têm de bater antes de seguir
+        if escolha and Counter(tuple(_valor(l.get(x)) for x in escolha) for l in o) != \
+                Counter(tuple(_valor(l.get(c)) for c in ce[:i]) for l in e):
+            return
+        if i == len(ce):
+            achados.append(tuple(escolha))
+            return
+        for x in candidatas[ce[i]]:
+            if x not in escolha:
+                alinhar(i + 1, escolha + [x])
+    alinhar(0, [])
+    if not achados:
+        return False, "nenhum alinhamento de colunas reproduz as linhas esperadas: a medida saiu de outra linha", nulas
+    nota, melhor = max((sum(_afinidade(c, x) for c, x in zip(ce, m)), m) for m in achados)
+    teto = _melhor_afinidade(tuple(ce), tuple(co))
+    if nota < teto:
+        trocas = [f"{c} -> {x}" for c, x in zip(ce, melhor)]
+        return False, f"os valores só casam com colunas que os nomes apontam para outra medida: {', '.join(trocas)}", nulas
+    return True, "", nulas
 
 
 def reavaliar():
@@ -470,6 +523,7 @@ def reavaliar():
 
 def testar():
     esperado = [{"canal": "A", "saldo": 100}, {"canal": "B", "saldo": 200}]
+    medidas = [{"pendencias": 265252, "clientes": 91805}]
     casos = [
         ("reordenar as linhas passa", comparar_linhas(esperado, esperado[::-1])[0]),
         ("trocar os saldos entre canais reprova",
@@ -485,6 +539,19 @@ def testar():
         ("sem linha esperada não passa", not comparar_linhas([], [])[0]),
         ("o emparelhamento não se prende à primeira linha que cabe",
          comparar_linhas([{"a": 1}, {"a": 1, "b": 2}], [{"a": 1, "b": 2}, {"a": 1, "c": 3}])[0]),
+        # reavaliação de 03/12 (N40): duas medidas trocadas na mesma linha
+        ("apelidos da Genie com as medidas no lugar passam",
+         comparar_linhas(medidas, [{"Data de referência": "2027-01-09", "pendencias_em_aberto": 265252,
+                                    "clientes_com_pendencia": 91805}])[0]),
+        ("duas medidas trocadas na mesma linha reprovam",
+         not comparar_linhas(medidas, [{"Data de referência": "2027-01-09", "pendencias_em_aberto": 91805,
+                                        "clientes_com_pendencia": 265252}])[0]),
+        ("medidas com o mesmo valor não viram troca",
+         comparar_linhas([{"pendencias": 5, "clientes": 5}], [{"clientes_com_pendencia": 5, "pendencias_em_aberto": 5}])[0]),
+        ("nomes sem palavra em comum: alinha só pelos valores",
+         comparar_linhas([{"pct": 12.5}], [{"Data de referência": "2027-01-09", "percentual": 12.5}])[0]),
+        ("medida que saiu de outra linha reprova, mesmo com os valores na coluna",
+         not comparar_linhas(esperado, [{"canal": "A", "saldo": 200}, {"canal": "B", "saldo": 100}])[0]),
     ]
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")

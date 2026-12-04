@@ -471,10 +471,12 @@ Os outros documentos complementam este:
   - Antes de publicar, o script valida todo SQL no warehouse.
   - As funções de regra entram como ativos confiáveis.
 - **Por quê:** instruções curtas e específicas resolvem mais que instruções longas. Comparar o resultado inteiro evita
-  falso negativo.
+  falso negativo; conferir também o nome das medidas evita o falso positivo das colunas trocadas (L119).
 - **Reaplique quando:** há públicos com perguntas diferentes sobre os mesmos dados.
 - **Prova:** 29/29 perguntas de avaliação certas (21/11). Em 24/11, com os dados até 09/01/2027, 28/29: a que errou
   deixou de fora o saldo de produto órfão (L87). Com o membro "não identificado" na ontologia, voltou a 29/29. Em 01/12, com a pergunta de média móvel (P19), 30/30.
+  Em 04/12 (N40), com o comparador que confere o nome das medidas, a reavaliação continua 30/30, e duas medidas trocadas
+  na mesma linha reprovam.
   **Não verificado:** perguntas de pessoas reais: as 249 perguntas de novembro aos espaços do pós-venda vieram da API (P33).
 
 ### P22 · Painéis AI/BI por público, com uma página por fato
@@ -1132,7 +1134,9 @@ Os outros documentos complementam este:
   - **Comparar** (`comparar`):
     - forma os pares pelo papel e pelas colunas;
     - mostra as diferenças de coluna, tipo, PK e FK;
-    - roda a paridade de linhas, chaves e somas, só com agregados;
+    - roda a paridade de linhas, chaves e somas, só com agregados. A fato snapshot compara dia a dia, porque saldo não
+      se soma entre datas (P07). Se o dia da foto não tem o mesmo nome nos dois lados, o par fica pendente até o dono
+      dizer as colunas (`--dia`);
     - mede a Genie nas mesmas perguntas de avaliação.
   - **Nome genérico:** os ativos achados ganham apelido num mapa local, que o `apelidos.py verificar` também lê (R10).
 - **Por quê:**
@@ -1157,7 +1161,10 @@ Os outros documentos complementam este:
   - `avaliar`: 88 de 92 checagens. A falta real é a FK da ponte `bridge_apolice_cobertura`; o histórico de 3
     dimensões é hipótese;
   - `comparar` com a gold da primeira versão: 14 pares. A paridade dos números espera a cota.
-  - **Não verificado:** a paridade dos números da comparação (`comparar --executar`), que espera a cota.
+  - Em 04/12 (N41): `testar` 34 de 34, com o contraexemplo da revisão (saldos 100/50 contra 50/100 empatavam na soma).
+    A comparação regerada deixa a fato pendente: `data_referencia_sk`, o dia da foto, só existe no existente.
+  - **Não verificado:** a paridade dos números da comparação (`comparar --executar`), que espera a cota e, no
+    pos_venda, a coluna do dia da foto no modelo novo (`--dia`).
 
 ## Validação dos painéis
 

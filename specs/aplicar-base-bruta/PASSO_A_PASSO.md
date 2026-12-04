@@ -82,7 +82,7 @@ Esperado: cenários 100% (no pos_venda, 36 de 36); paridade sem divergência.
 | T3.3 ⛔ G5 | troque o host do target `dev` e apague o bloco `variables` dele (as escolhas do workspace do pos_venda, L106); `cd <pasta>/carga_diaria && python3 gerar_carga.py && databricks bundle deploy -t dev --profile <perfil> --var="carga_schedule_status=PAUSED" --var="trilha_dqx=A"` e depois `databricks bundle run carga_setup -t dev --profile <perfil>` | `databricks bundle validate -t dev --profile <perfil> -o json \| jq -r '.resources.jobs.carga_diaria.schedule.pause_status'` = `PAUSED` (R7); schemas e bronze criados. Trilha A até o Studio existir, mesmo na trilha B (L105) |
 | T3.4 a T3.6 ⛔ G6 | `databricks bundle run carga_diaria -t dev --profile <perfil> --params data_inicio=<d1>,data_fim=<d2>` (qualquer intervalo, L103) | run SUCCESS; portão 100%; aptos + quarentena = bronze; fato = silver na foto |
 | T3.7 | `python3 <pasta>/governanca/aplicar_rely.py verificar` e, se der 100%, `aplicar` e `conferir` | toda PK única e sem nulo; "PK com RELY: N/N" (L100) |
-| T3.7, só na opção B | `python3 governanca/linhagem_base.py comparar --saida specs/<apelido> --novo <cat.schema> --existente <cat.schema> --executar` | `COMPARACAO.md` com os pares, as diferenças e a paridade de linhas, chaves e somas; cada diferença decidida em D-007 |
+| T3.7, só na opção B | `python3 governanca/linhagem_base.py comparar --saida specs/<apelido> --novo <cat.schema> --existente <cat.schema> --executar [--dia <col existente>:<col novo>]` | `COMPARACAO.md` com os pares, as diferenças e a paridade de linhas, chaves e somas (a fato snapshot, dia a dia); par pendente pede o `--dia`; cada diferença decidida em D-007 |
 
 ## E4 · Qualidade: siga só a trilha escolhida em T0.4
 

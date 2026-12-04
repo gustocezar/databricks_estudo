@@ -1,38 +1,6 @@
 {
  "itens": [
   {
-   "id": "N40",
-   "titulo": "Avaliador da Genie aceita duas medidas trocadas na mesma linha (reavaliação de 03/12)",
-   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Em governanca/genie.py comparar_linhas: quando o gabarito sabe o papel de cada coluna, comparar valor por papel, com os apelidos que a Genie usou (lidos das respostas gravadas em avaliacao.json); sem esse mapa, manter a comparação atual e marcar a resposta como 'sem alinhamento de colunas'. Entra com o item 2 da v1.2 (gabarito da Genie, P21).",
-   "conferir": "genie.py testar: a resposta original de pendencias_clientes_hoje passa e a troca 265.252 por 91.805 reprova; genie.py reavaliar segue 30 de 30, com as sem mapa listadas",
-   "tentativas": 0,
-   "criado": "2026-12-04",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
-   ]
-  },
-  {
-   "id": "N41",
-   "titulo": "Comparação financeira do spec (opção B) soma saldo de dias diferentes (reavaliação de 03/12)",
-   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Em governanca/linhagem_base.py sql_paridade: para fato com data na chave (snapshot), comparar o saldo por dia (o último dia em comum e a lista de datas divergentes) em vez da soma do período, que fere a decisão 'saldo é semiaditivo' (P07). A soma entre dias pode ficar só como controle, com esse rótulo. O COMPARACAO.md do ensaio tem o SQL gravado, sem rodar.",
-   "conferir": "linhagem_base.py testar com 100/50 contra 50/100: diverge no dia 2; o ensaio_financeiro.py da rodada passa a falhar no assert da paridade",
-   "tentativas": 0,
-   "criado": "2026-12-04",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
-   ]
-  },
-  {
    "id": "N42",
    "titulo": "Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12)",
    "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
@@ -709,6 +677,40 @@
    "atualizado": "2026-12-02",
    "notas": [
     "2026-12-02: Aplicado com o sim do dono: carga ou consumo ilegíveis viram motivo (ok false) com pode_sem_warehouse true; PROMPT.md ajustado; noturno.py testar 5 de 5."
+   ]
+  },
+  {
+   "id": "N40",
+   "titulo": "Avaliador da Genie aceita duas medidas trocadas na mesma linha (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em governanca/genie.py comparar_linhas: quando o gabarito sabe o papel de cada coluna, comparar valor por papel, com os apelidos que a Genie usou (lidos das respostas gravadas em avaliacao.json); sem esse mapa, manter a comparação atual e marcar a resposta como 'sem alinhamento de colunas'. Entra com o item 2 da v1.2 (gabarito da Genie, P21).",
+   "conferir": "genie.py testar: a resposta original de pendencias_clientes_hoje passa e a troca 265.252 por 91.805 reprova; genie.py reavaliar segue 30 de 30, com as sem mapa listadas",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-04: 04/12, com o sim do dono: comparar_linhas casa as colunas pelos valores e escolhe o casamento com mais palavras em comum entre os nomes; se os valores só casam com colunas que os nomes apontam para outra medida, reprova. reavaliar 30/30; o ensaio de 03/12 deixou de reproduzir"
+   ]
+  },
+  {
+   "id": "N41",
+   "titulo": "Comparação financeira do spec (opção B) soma saldo de dias diferentes (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em governanca/linhagem_base.py sql_paridade: para fato com data na chave (snapshot), comparar o saldo por dia (o último dia em comum e a lista de datas divergentes) em vez da soma do período, que fere a decisão 'saldo é semiaditivo' (P07). A soma entre dias pode ficar só como controle, com esse rótulo. O COMPARACAO.md do ensaio tem o SQL gravado, sem rodar.",
+   "conferir": "linhagem_base.py testar com 100/50 contra 50/100: diverge no dia 2; o ensaio_financeiro.py da rodada passa a falhar no assert da paridade",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-04",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-04: 04/12, com o sim do dono: a fato snapshot compara por dia em linhagem_base.py comparar; dimensão e ponte seguem com uma linha; dia da foto sem o mesmo nome nos dois lados deixa o par pendente, sem SQL, até o --dia. testar 34/34; o ensaio de 03/12 deixou de empatar"
    ]
   },
   {

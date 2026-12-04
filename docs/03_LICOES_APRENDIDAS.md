@@ -672,13 +672,16 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 
   Cada correção entrou com o contraexemplo da revisão como teste no `checar`.
 
-  O padrão reincidiu nas revisões de 03/12 e 04/12 (N37, N38 e N39):
+  O padrão reincidiu nas revisões de 03/12 e 04/12 (N37 a N41):
   - a conferência da manhã contava avaliação de outro dia, porque o filtro só tinha limite inferior;
   - ela também aceitava `None == None` como "todas conferidas";
   - o preflight listava os estados que bloqueiam, e TERMINATING, WAITING_FOR_RETRY e a execução sem fase passavam;
-  - a descoberta dava 1:1 a uma relação sem nenhum valor comparável.
+  - a descoberta dava 1:1 a uma relação sem nenhum valor comparável;
+  - o avaliador da Genie casava as colunas só pelos valores, e duas medidas trocadas na mesma linha passavam;
+  - a comparação de modelos somava o saldo de todos os dias, e saldos diferentes no último dia empatavam.
 
-  Mais três regras: janela de tempo com os dois limites; campo ausente não é zero medido; liste os estados que
-  liberam, não os que bloqueiam.
+  Mais cinco regras: janela de tempo com os dois limites; campo ausente não é zero medido; liste os estados que
+  liberam, não os que bloqueiam; valor igual na coluna errada não prova a medida; saldo se compara por dia, e o dia
+  da foto não se adivinha (P07).
   (`governanca/descobrir_base.py`, `governanca/genie.py`, `governanca/sql_util.py`, `governanca/exportar_historicos.py`,
-  `noturno/noturno.py`, `carga_diaria/conferir_dia.py`; CHANGELOG de 02/12 e 04/12)
+  `noturno/noturno.py`, `carga_diaria/conferir_dia.py`, `governanca/linhagem_base.py`; CHANGELOG de 02/12 e 04/12)

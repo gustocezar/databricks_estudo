@@ -17,6 +17,50 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Triagem aplicada: avaliador da Genie e paridade da linhagem (N40, N41)
+- **O que mudou** (com o sim do dono):
+  - **N40, `governanca/genie.py` (`comparar_linhas`):** o avaliador continua casando as colunas pelos valores, porque
+    a Genie dá outros nomes às colunas. Entre os casamentos que fecham pelos valores, ele agora escolhe o que tem mais
+    palavras em comum entre os nomes esperado e obtido (sem acento, plural e preposições). Se os valores só fecham
+    com colunas que os nomes apontam para outra medida, a resposta reprova com o motivo. Medidas com o mesmo valor
+    não contam como troca. Nomes sem nenhuma palavra em comum continuam aprovados pelos valores: é o limite conhecido.
+  - **N41, `governanca/linhagem_base.py` (`comparar`):** a paridade da opção B não soma mais o saldo de todos os dias.
+    - A fato snapshot (data na chave ou medida de saldo) agrega por dia, e o relatório mostra os dias de cada lado,
+      os dias divergentes e o último dia.
+    - Dimensão e ponte seguem com uma linha só de agregados.
+    - O dia da foto vem da data em comum que está na chave ou, sem ela, da única data em comum quando há saldo. A data
+      da chave tem precedência: se ela falta num lado, outra data em comum não a substitui.
+    - Sem dia resolvido, o par fica **pendente**, sem SQL, porque a soma do período rodada à mão pareceria prova. O
+      dono diz as colunas com `--dia <coluna do existente>:<coluna do novo>`.
+    - Consulta que falha nos dois lados vira erro; antes, o mesmo texto de erro dos dois lados saía como "iguais".
+  - **L119** ganhou os dois casos e mais duas regras: valor igual na coluna errada não prova a medida; saldo se
+    compara por dia, e o dia da foto não se adivinha. P21 e P45 contam a prova nova.
+- **Por quê:** as duas verificações aprovavam sem prova (L119). A troca de medidas passava no gabarito da Genie, e a
+  soma do período empatava modelos com saldos diferentes no último dia (P07), exatamente a decisão que a opção B
+  apoia.
+- **Onde:** `governanca/genie.py`, `governanca/linhagem_base.py`, `specs/ensaio_pos_venda_linhagem/COMPARACAO.md` e
+  `comparacao.json` (regerados só pela API, sem warehouse), `specs/aplicar-base-bruta/SPEC.md` (§ 14),
+  `specs/aplicar-base-bruta/PASSO_A_PASSO.md` (T3.7), `docs/04_FRAMEWORK.md` (P21 e P45),
+  `docs/03_LICOES_APRENDIDAS.md` (L119), `docs/09_TESTADO_E_PENDENTE.md`, `docs/README.md` e o backlog (N40 e N41
+  feitos).
+- **Conferência:**
+  - `genie.py testar` → todos passam, com 5 casos novos: apelidos com as medidas no lugar (passa), medidas trocadas
+    (reprova), valores iguais (passa), nomes sem palavra em comum (passa, limite conhecido) e medida de outra linha
+    (reprova);
+  - `genie.py reavaliar` → 30 de 30 respostas gravadas iguais, 4 delas cortadas; `avaliacao.json` não mudou;
+  - `linhagem_base.py testar` → 34 de 34. Os casos novos incluem o contraexemplo da revisão (saldos 100/50 contra
+    50/100, que empatavam em 150), dimensão de datas sem agrupar por dia, dia só num lado (pendente, sem SQL), `--dia`
+    com coluna diferente em cada lado e consulta que falha nos dois lados;
+  - `linhagem_base.py comparar` no ensaio do pos_venda, só pela API → 14 pares, 13 dimensões e a ponte sem agrupar por
+    dia, e a fato pendente: o dia da foto (`data_referencia_sk`) só existe no existente;
+  - os ensaios de 03/12 deixaram de reproduzir os três defeitos: no `ensaio_financeiro.py`, o assert da paridade
+    falha, porque os agregados agora diferem (a parte da baixa ainda reproduz, e espera C26); no
+    `ensaio_descoberta_genie.py`, a troca de medidas reprova e a relação sem valor sai `indeterminada` (N39);
+  - os 20 comandos de teste do `ci.yml` e o `compileall` passam.
+- **Não verificado:** a paridade por dia no warehouse (`comparar --executar`), que espera a cota e, no pos_venda, o
+  `--dia` do modelo novo.
+- **Docs atualizadas:** lições (L119) · framework (P21, P45) · spec (§ 14 e T3.7) · testado × pendente · Situação
+
 ### Triagem aplicada: conferência da manhã, preflight do loop e descoberta (N37, N38, N39)
 - **O que mudou** (com o sim do dono, depois da triagem logo abaixo):
   - **N37, `carga_diaria/conferir_dia.py`:** a conferência só aprova o que é do dia pedido.

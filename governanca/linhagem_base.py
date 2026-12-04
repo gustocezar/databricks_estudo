@@ -19,8 +19,12 @@ Comandos:
       só API: descrição, colunas descritas, PK, RELY, FKs, tags obrigatórias, dado pessoal, histórico (SCD2), metric
       view, processo agendado e certificação de cada fato e dimensão achado -> ASSESSMENT.md e assessment.json.
   comparar --saida specs/<apelido> --novo catalogo.schema [--existente catalogo.schema] [--executar]
+           [--dia coluna_do_existente:coluna_do_novo]
       pares existente x novo pelo papel e pelas colunas; diferenças de colunas, tipos, PK e FK (API) e o SQL de
       paridade (linhas, chaves distintas, somas monetárias), que roda no warehouse com --executar -> COMPARACAO.md.
+      Fato com data no grão (snapshot) compara por dia: saldo é semiaditivo e não se soma entre datas (P07, N41).
+      Quando o dia da foto não tem o mesmo nome nos dois lados, o par fica pendente até o dono dizer as colunas com
+      --dia (não se adivinha pela primeira coluna de data).
   testar
       sem rede: linhagem em níveis com ciclo, papéis, Genie, apelidos, opções, assessment e pares.
 
@@ -60,6 +64,8 @@ NAO_PESSOAL = re.compile(r"((produto|cobertura|ponto_venda|plano|ramo|canal|fili
                          r"filial|sucursal|campanha|regiao|municipio|cidade|banco)|_valido$|_ausente$|_invalido$|"
                          r"nome_mes|nome_dia)", re.I)
 MONETARIA = re.compile(r"(valor|vlr|^vl_|saldo|preco|premio|juros|multa|desconto|total|montante|amount|pago|tarifa)", re.I)
+DATA_GRAO = re.compile(r"(^|_)(data|dt|date|dia)(_|$)", re.I)   # coluna de data que pode ser o dia da foto
+SALDO = re.compile(r"(saldo|pendente|em_aberto)", re.I)          # medida de posição: semiaditiva entre datas
 TABELA_FISICA = {"MANAGED", "EXTERNAL", "TABLE", "STREAMING_TABLE", "MATERIALIZED_VIEW"}
 ENTIDADES = {"jobInfos": ("jobs", "job_id"), "pipelineInfos": ("pipelines", "pipeline_id"),
              "notebookInfos": ("notebooks", "notebook_id"), "dashboardV3Infos": ("paineis", "dashboard_id"),
@@ -506,17 +512,72 @@ def diferencas(ce, cn, re_, rn):
             "pk_existente": re_["pk"], "pk_novo": rn["pk"], "fks_existente": len(re_["fks"]), "fks_novo": len(rn["fks"])}
 
 
-def sql_paridade(e, n, comuns, pk_e, pk_n):
-    """SQL só com agregados: linhas, chaves distintas e somas das colunas monetárias em comum."""
+def dia_da_foto(comuns, pk_e, pk_n, dia=None):
+    """(dia no existente, dia no novo, pendência) de uma fato. Snapshot é a fato com data na chave ou com medida de
+    posição (saldo). O dia vem de --dia ("col_existente:col_novo"), da data em comum que está na chave, ou da única
+    data em comum quando há saldo. Snapshot sem dia resolvido fica pendente: a soma do período não prova o saldo, e o
+    dia não se adivinha pela primeira coluna de data (N41, L119)."""
+    if dia:
+        de, _, dn = dia.partition(":")
+        return de, dn or de, None
+    datas = [c for c in comuns if DATA_GRAO.search(c)]
+    na_chave = [c for c in datas if c in pk_e or c in pk_n]
+    if na_chave:
+        return na_chave[0], na_chave[0], None
+    # a data da chave declara o dia da foto: se ela falta num lado, outra data em comum não a substitui
+    chave_com_data = [c for c in dict.fromkeys(list(pk_e) + list(pk_n)) if DATA_GRAO.search(c)]
+    saldo = [c for c in comuns if SALDO.search(c) and MONETARIA.search(c)]
+    if saldo and len(datas) == 1 and not chave_com_data:
+        return datas[0], datas[0], None
+    if chave_com_data or saldo:
+        motivo = (f"a chave tem a data {', '.join(chave_com_data)}, que não está nos dois lados" if chave_com_data else
+                  f"há medida de saldo ({', '.join(saldo)}) e {len(datas)} colunas de data em comum")
+        return None, None, (f"fato com foto por dia, mas o dia não se resolve: {motivo}. A soma do período não prova o "
+                            "saldo (P07); rode de novo com --dia <coluna do existente>:<coluna do novo>")
+    return None, None, None
+
+
+def sql_paridade(e, n, comuns, pk_e, pk_n, papel="fato", dia=None):
+    """SQL só com agregados: linhas, chaves distintas e somas das colunas monetárias em comum. Fato snapshot agrega
+    por dia, porque saldo é semiaditivo: a soma de todos os dias empata modelos com saldos diferentes no último dia
+    (reavaliação de 03/12, N41; P07). Dimensão e ponte seguem com a linha única de agregados."""
     mon = [c for c in comuns if MONETARIA.search(c)][:6]
-    def agg(t, pk):
-        partes = ["count(*) AS linhas"] + ([f"count(DISTINCT {', '.join(pk)}) AS chaves"] if pk else []) + \
+    de, dn, _ = dia_da_foto(comuns, pk_e, pk_n, dia) if papel == "fato" else (None, None, None)
+
+    def agg(t, pk, d):
+        partes = ([f"{d} AS dia"] if d else []) + ["count(*) AS linhas"] + \
+                 ([f"count(DISTINCT {', '.join(pk)}) AS chaves"] if pk else []) + \
                  [f"CAST(sum({c}) AS DECIMAL(38,2)) AS soma_{c}" for c in mon]
-        return f"SELECT {', '.join(partes)} FROM {t}"
-    return agg(e, pk_e), agg(n, pk_n)
+        return f"SELECT {', '.join(partes)} FROM {t}" + (f" GROUP BY {d} ORDER BY {d}" if d else "")
+    return agg(e, pk_e, de), agg(n, pk_n, dn)
 
 
-def cmd_comparar(saida, novo, existente=None, executar=False, ler_tab=None, listar=None, agora=None):
+def comparar_paridade(le, ln):
+    """Compara os agregados dos dois lados. Com a coluna dia, compara dia a dia: dias de um lado só, dias divergentes e
+    o último dia em comum, que é o saldo que vale. Sem ela, compara a linha única de agregados."""
+    if not (le and ln and "dia" in le[0] and "dia" in ln[0]):
+        a, b = (le or [{}])[0], (ln or [{}])[0]
+        return {"existente": a, "novo": b,
+                "iguais": sorted(k for k in a if k in b and str(a[k]) == str(b[k])),
+                "diferentes": sorted(k for k in a if k in b and str(a[k]) != str(b[k]))}
+    de, dn = {str(r["dia"]): r for r in le}, {str(r["dia"]): r for r in ln}
+    comuns = sorted(set(de) & set(dn))
+    campos = [k for k in le[0] if k != "dia" and k in ln[0]]
+    divergentes = {d: [k for k in campos if str(de[d][k]) != str(dn[d][k])] for d in comuns}
+    divergentes = {d: ks for d, ks in divergentes.items() if ks}
+    so_e, so_n = sorted(set(de) - set(dn)), sorted(set(dn) - set(de))
+    ultimo = comuns[-1] if comuns else None
+    diferentes = sorted({k for ks in divergentes.values() for k in ks})
+    return {"por_dia": True, "dias_existente": len(de), "dias_novo": len(dn), "dias_em_comum": len(comuns),
+            "so_existente": len(so_e), "so_novo": len(so_n), "primeiros_so_existente": so_e[:10],
+            "primeiros_so_novo": so_n[:10], "dias_divergentes": len(divergentes),
+            "primeiros_divergentes": sorted(divergentes)[:10],
+            "ultimo_dia": ultimo and {"dia": ultimo, "existente": {k: de[ultimo][k] for k in campos},
+                                      "novo": {k: dn[ultimo][k] for k in campos}},
+            "iguais": [k for k in campos if k not in diferentes] if comuns else [], "diferentes": diferentes}
+
+
+def cmd_comparar(saida, novo, existente=None, executar=False, ler_tab=None, listar=None, agora=None, dia=None):
     pasta = pathlib.Path(saida)
     dados = json.loads((pasta / "linhagem.json").read_text(encoding="utf-8"))
     reais = carregar_reais(pasta, dados)
@@ -545,8 +606,15 @@ def cmd_comparar(saida, novo, existente=None, executar=False, ler_tab=None, list
         re_, rn = restricoes(tabs[p["existente"]]), restricoes(tabs[p["novo"]])
         p["diferencas"] = diferencas(cols[p["existente"]], cols[p["novo"]], re_, rn)
         comuns = sorted(set(cols[p["existente"]]) & set(cols[p["novo"]]))
-        p["sql_existente"], p["sql_novo"] = sql_paridade(p["existente"], p["novo"], comuns, re_["pk"], rn["pk"])
-        if executar:
+        # --dia vale para a fato cujo existente tem a coluna
+        dia_par = dia if dia and p["papel"] == "fato" and dia.split(":")[0] in cols[p["existente"]] else None
+        pendencia = dia_da_foto(comuns, re_["pk"], rn["pk"], dia_par)[2] if p["papel"] == "fato" else None
+        if pendencia:  # sem SQL: a soma do período rodada à mão pareceria prova
+            p["pendencia_paridade"], p["sql_existente"], p["sql_novo"] = pendencia, None, None
+        else:
+            p["sql_existente"], p["sql_novo"] = sql_paridade(p["existente"], p["novo"], comuns, re_["pk"], rn["pk"],
+                                                             p["papel"], dia_par)
+        if executar and not pendencia:
             p["resultado"] = rodar_paridade(p["sql_existente"], p["sql_novo"])
     cmp = {"gerado_em": agora or datetime.date.today().isoformat(), "novo": novo, "existente": existente, "pares": pares,
            "existentes_sem_par": sem_par, "novos_sem_par": so_novo, "fora_da_linhagem": sorted(fora),
@@ -559,19 +627,23 @@ def cmd_comparar(saida, novo, existente=None, executar=False, ler_tab=None, list
 
 def rodar_paridade(sql_e, sql_n):
     from sql_util import executar
-    out = {}
+    lados, erros = {}, {}
     for lado, s in (("existente", sql_e), ("novo", sql_n)):
         estado, erro, linhas = executar(s)
-        out[lado] = linhas[0] if estado == "SUCCEEDED" and linhas else {"erro": f"{estado}: {erro[:160]}"}
-    out["iguais"] = sorted(k for k in out["existente"] if k in out["novo"] and str(out["existente"][k]) == str(out["novo"][k]))
-    out["diferentes"] = sorted(k for k in out["existente"] if k in out["novo"] and str(out["existente"][k]) != str(out["novo"][k]))
-    return out
+        if estado == "SUCCEEDED":
+            lados[lado] = linhas
+        else:
+            erros[lado] = f"{estado}: {erro[:160]}"
+    if erros:   # sem os dois lados, não há paridade: nada sai igual (L119)
+        return {"erro": erros, "iguais": [], "diferentes": []}
+    return comparar_paridade(lados["existente"], lados["novo"])
 
 
 def relatorio_comparacao(c):
     l = ["# Comparação: modelo existente x modelo novo do framework\n",
          f"> Gerado por `governanca/linhagem_base.py comparar` em {c['gerado_em']}. Estrutura pela API; paridade por SQL só "
-         "com agregados (linhas, chaves distintas e somas), que roda no warehouse com `--executar`.\n",
+         "com agregados (linhas, chaves distintas e somas), que roda no warehouse com `--executar`. Fato com data no "
+         "grão compara por dia, porque saldo não se soma entre datas (P07).\n",
          f"Novo: `{c['novo']}`" + (f" · existente restrito a `{c['existente']}`" if c["existente"] else "") + "\n",
          "## Pares\n", "| Existente | Novo | Papel | Colunas em comum | Só no existente | Só no novo | Tipo diferente | PK (exist. → novo) | FKs |",
          "|---|---|---|---|---|---|---|---|---|"]
@@ -583,7 +655,19 @@ def relatorio_comparacao(c):
     l += ["", "## Paridade dos números\n"]
     for p in c["pares"]:
         r = p.get("resultado")
-        if r:
+        if p.get("pendencia_paridade"):
+            l.append(f"- `{p['existente']}` x `{p['novo']}`: **paridade pendente.** {p['pendencia_paridade']}.")
+            continue
+        if r and r.get("erro"):
+            l.append(f"- `{p['existente']}` x `{p['novo']}`: sem paridade, a consulta falhou: {r['erro']}.")
+        elif r and r.get("por_dia"):
+            u = r["ultimo_dia"] or {}
+            l.append(f"- `{p['existente']}` x `{p['novo']}`, por dia: {r['dias_em_comum']} dias em comum, "
+                     f"{r['dias_divergentes']} divergentes ({', '.join(r['primeiros_divergentes']) or 'nenhum'}), "
+                     f"{r['so_existente']} só no existente e {r['so_novo']} só no novo; diferentes em algum dia: "
+                     f"{', '.join(r['diferentes']) or 'nenhum'}; último dia em comum {u.get('dia', '—')}: "
+                     f"existente {u.get('existente', {})}, novo {u.get('novo', {})}.")
+        elif r:
             l.append(f"- `{p['existente']}` x `{p['novo']}`: iguais {', '.join(r['iguais']) or 'nenhum'}; "
                      f"diferentes {', '.join(r['diferentes']) or 'nenhum'}.")
         else:
@@ -741,6 +825,50 @@ def cmd_testar():
     se, sn_ = sql_paridade("v1.fato_pend", "v2.fact_pend", ["dt", "pendencia_sk", "valor"], ["pendencia_sk"], ["pendencia_sk"])
     caso("SQL de paridade só com agregados (sem linha crua)",
          "count(*)" in se and "sum(valor)" in se and "count(DISTINCT pendencia_sk)" in sn_ and "SELECT *" not in se + sn_)
+    caso("fato sem data no grão nem saldo segue aditiva (soma do período)", "GROUP BY" not in se + sn_)
+    # reavaliação de 03/12 (N41): um modelo com saldos 100 e 50, o outro com 50 e 100; a soma empata em 150
+    import sqlite3
+    se, sn_ = sql_paridade("existente", "novo", ["data_referencia_sk", "valor_total_pendente"], ["data_referencia_sk"],
+                           ["data_referencia_sk"])
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    for tab, saldos in (("existente", [100, 50]), ("novo", [50, 100])):
+        db.execute(f"CREATE TABLE {tab} (data_referencia_sk INTEGER, valor_total_pendente INTEGER)")
+        db.executemany(f"INSERT INTO {tab} VALUES (?, ?)", enumerate(saldos, 1))
+    cmp_ = comparar_paridade([dict(r) for r in db.execute(se)], [dict(r) for r in db.execute(sn_)])
+    caso("fato com data no grão compara por dia: saldos trocados entre dias divergem, e o último dia aparece",
+         "GROUP BY data_referencia_sk" in se and cmp_["dias_divergentes"] == 2
+         and cmp_["diferentes"] == ["soma_valor_total_pendente"] and cmp_["ultimo_dia"]["dia"] == "2"
+         and float(cmp_["ultimo_dia"]["existente"]["soma_valor_total_pendente"]) == 50
+         and float(cmp_["ultimo_dia"]["novo"]["soma_valor_total_pendente"]) == 100)
+    db.execute("DELETE FROM novo WHERE data_referencia_sk = 2")
+    db.execute("INSERT INTO novo VALUES (2, 50)")
+    db.execute("UPDATE novo SET valor_total_pendente = 100 WHERE data_referencia_sk = 1")
+    igual = comparar_paridade([dict(r) for r in db.execute(se)], [dict(r) for r in db.execute(sn_)])
+    caso("por dia: mesmos saldos em todos os dias saem iguais",
+         igual["dias_divergentes"] == 0 and igual["diferentes"] == [] and "soma_valor_total_pendente" in igual["iguais"])
+    caso("saldo sem data na chave e uma data só em comum: agrega por essa data",
+         "GROUP BY dt" in sql_paridade("a", "b", ["dt", "saldo", "id"], ["id"], [])[0])
+    caso("dimensão com data na chave não agrega por dia",
+         "GROUP BY" not in sql_paridade("a", "b", ["data_sk", "ano"], ["data_sk"], [], papel="dimensao")[0])
+    # o caso do pos_venda: o existente tem data_referencia_sk na chave, o novo não tem a coluna
+    comuns_pv = ["data_emissao_apolice_sk", "data_vencimento_sk", "pendencia_id", "valor_total_pendente"]
+    _, _, pend = dia_da_foto(comuns_pv, ["data_referencia_sk", "pendencia_id"], [])
+    se_pv, sn_pv = sql_paridade("e", "n", comuns_pv, ["data_referencia_sk", "pendencia_id"], [])
+    caso("dia da foto com nome diferente nos dois lados: pendente, sem adivinhar a primeira data",
+         pend and "--dia" in pend and "data_referencia_sk" in pend and "data_emissao" not in se_pv + sn_pv)
+    se_pv, sn_pv = sql_paridade("e", "n", comuns_pv, ["data_referencia_sk", "pendencia_id"], [],
+                                dia="data_referencia_sk:data_extracao_sk")
+    caso("--dia diz a coluna de cada lado",
+         "GROUP BY data_referencia_sk" in se_pv and "GROUP BY data_extracao_sk" in sn_pv)
+    import sql_util
+    from unittest import mock
+    with mock.patch.object(sql_util, "executar", lambda s: ("FAILED", "tabela não existe", [])):
+        falhou = rodar_paridade("SELECT 1", "SELECT 1")
+    caso("consulta que falha nos dois lados não sai igual (antes, o mesmo erro virava 'iguais: erro')",
+         falhou["iguais"] == [] and set(falhou["erro"]) == {"existente", "novo"})
+    caso("dia de um lado só aparece",
+         comparar_paridade([{"dia": 1, "linhas": 1}, {"dia": 2, "linhas": 1}], [{"dia": 1, "linhas": 1}])["so_existente"] == 1)
     with tempfile.TemporaryDirectory() as tmp:
         pasta = pathlib.Path(tmp)
         (pasta / "linhagem.json").write_text(json.dumps({"nos": {"c.v1.fact_pend": {"papel": "fato", "pais": []}},
@@ -762,6 +890,46 @@ def cmd_testar():
                                                                    ("c.v1.dim_data", "c.v2.dim_data")}
              and c["fora_da_linhagem"] == ["c.v1.dim_data"] and c["novos_sem_par"] == []
              and "Fora da linhagem" in (pasta / "COMPARACAO.md").read_text(encoding="utf-8"))
+    # ponta a ponta do caso do pos_venda: o dia da foto está na chave do existente e não existe no novo
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = pathlib.Path(tmp)
+        (pasta / "linhagem.json").write_text(json.dumps({"nos": {"c.v1.fact_snap": {"papel": "fato", "pais": []},
+                                                                 "c.v1.dim_data": {"papel": "dimensao", "pais": []}},
+                                                         "entidades": {}, "genie": []}), encoding="utf-8")
+        esquema = {"c.v1": ["fact_snap", "dim_data"], "c.v2": ["fact_snap", "dim_data"]}
+        col = lambda *ns: [{"name": n, "type_text": "int"} for n in ns]
+        tabelas = {"c.v1.fact_snap": {"columns": col("data_referencia_sk", "data_emissao_sk", "pendencia_id",
+                                                     "valor_total_pendente"),
+                                      "table_constraints": [{"primary_key_constraint": {
+                                          "child_columns": ["data_referencia_sk", "pendencia_id"]}}]},
+                   "c.v2.fact_snap": {"columns": col("data_extracao_sk", "data_emissao_sk", "pendencia_id",
+                                                     "valor_total_pendente")},
+                   "c.v1.dim_data": {"columns": col("data_sk", "ano"),
+                                     "table_constraints": [{"primary_key_constraint": {"child_columns": ["data_sk"]}}]},
+                   "c.v2.dim_data": {"columns": col("data_sk", "ano")}}
+        mapa_orig, carregar_orig = apelidos.MAPA, apelidos.carregar_mapa
+        try:
+            apelidos.MAPA = pasta / ".local" / "origens.yml"
+            apelidos.carregar_mapa = lambda caminho=None: {}
+            cmd_comparar(tmp, "c.v2", "c.v1", ler_tab=tabelas.get, listar=lambda c, s_: esquema[f"{c}.{s_}"], agora="x")
+            sem_dia = {x["novo"]: x for x in json.loads((pasta / "comparacao.json").read_text(encoding="utf-8"))["pares"]}
+            md = (pasta / "COMPARACAO.md").read_text(encoding="utf-8")
+            cmd_comparar(tmp, "c.v2", "c.v1", ler_tab=tabelas.get, listar=lambda c, s_: esquema[f"{c}.{s_}"], agora="x",
+                         dia="data_referencia_sk:data_extracao_sk")
+            com_dia = {x["novo"]: x for x in json.loads((pasta / "comparacao.json").read_text(encoding="utf-8"))["pares"]}
+        finally:
+            apelidos.MAPA, apelidos.carregar_mapa = mapa_orig, carregar_orig
+        f, d = sem_dia["c.v2.fact_snap"], sem_dia["c.v2.dim_data"]
+        caso("comparar: fato com o dia só num lado fica pendente, sem SQL de soma do período e sem a data de emissão",
+             f.get("pendencia_paridade") and f["sql_existente"] is None and f["sql_novo"] is None
+             and "paridade pendente" in md and "data_emissao_sk AS dia" not in md)
+        caso("comparar: dimensão de datas não agrega por dia",
+             "GROUP BY" not in d["sql_existente"] + d["sql_novo"] and not d.get("pendencia_paridade"))
+        f = com_dia["c.v2.fact_snap"]
+        caso("comparar --dia: a fato agrega pela coluna de cada lado e a dimensão segue sem dia",
+             not f.get("pendencia_paridade") and "GROUP BY data_referencia_sk" in f["sql_existente"]
+             and "GROUP BY data_extracao_sk" in f["sql_novo"]
+             and "GROUP BY" not in com_dia["c.v2.dim_data"]["sql_existente"])
     print(f"\n{'reprovado' if falhas else 'aprovado'}: {len(falhas)} falha(s)")
     return 1 if falhas else 0
 
@@ -782,6 +950,7 @@ if __name__ == "__main__":
     elif cmd == "avaliar" and _opcao("--saida"):
         cmd_avaliar(_opcao("--saida"), _opcao("--schema"))
     elif cmd == "comparar" and _opcao("--saida") and _opcao("--novo"):
-        cmd_comparar(_opcao("--saida"), _opcao("--novo"), _opcao("--existente"), "--executar" in sys.argv)
+        cmd_comparar(_opcao("--saida"), _opcao("--novo"), _opcao("--existente"), "--executar" in sys.argv,
+                     dia=_opcao("--dia"))
     else:
         sys.exit(__doc__)

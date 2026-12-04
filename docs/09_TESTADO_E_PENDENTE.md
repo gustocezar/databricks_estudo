@@ -42,8 +42,8 @@ Os cinco buracos que mais importam hoje:
 4. **O que espera decisão do dono:**
    - as políticas de uso e as tags dos 8 recursos fora do repositório (P44);
    - a máscara ou os grants antes de abrir a Genie para mais gente (C01).
-   - as correções de 5 dos 8 achados das revisões independentes de 03/12 e 04/12 (N40 a N43 e C26). Os outros 3
-     (N37, N38 e N39), em que uma verificação aprovava sem prova (L119), foram aplicados em 04/12.
+   - as correções de 3 dos 8 achados das revisões independentes de 03/12 e 04/12 (N42, N43 e C26). Os outros 5
+     (N37 a N41), em que uma verificação aprovava sem prova (L119), foram aplicados em 04/12.
 5. **O que esta máquina não alcança:**
    - o Power BI Desktop (C07);
    - o spec numa base real (C08);
@@ -61,7 +61,7 @@ Os cinco buracos que mais importam hoje:
 | Governança e metadados | 2.120 de 2.120 colunas principais e 682 de 682 legadas descritas; `dado_pessoal` em 387 colunas principais e 152 legadas, 0 sem tag (28/11) | nada em aberto | — |
 | Modelo de dados e Wikis | Wiki em 160 de 160 ativos; unicidade das chaves testada todo dia na tarefa `chaves` da sonda | nada em aberto | — |
 | Contrato de dados da gold | ODCS v3.1.0 válido no esquema oficial; 17 tabelas, 213 colunas e 87 regras lidas pela API (02/12); a leitura pelo warehouse igual à da API em 04/12, depois de acertar o nome do tipo (N33); a tarefa `contrato` implantada na sonda e rodada em 04/12: 17 tabelas prometidas, 0 quebras e 0 avisos | nada em aberto | — |
-| Ontologia, metric views e Genie | Genie 30/30 no gabarito (01/12); nenhum `cliente_id` na ontologia; médias móveis iguais ao SQL direto | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas |
+| Ontologia, metric views e Genie | Genie 30/30 no gabarito (01/12); `reavaliar` 30/30 em 04/12, com o comparador que confere o nome das medidas (N40); nenhum `cliente_id` na ontologia; médias móveis iguais ao SQL direto | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas |
 | Painéis AI/BI | `checar` e `api`: 0 erros e 0 avisos nos 5 painéis do projeto, publicados e iguais ao repositório (04/12, com o do tuning); `conferir` em 04/12: 5 painéis, 39 datasets (38 com dado; o `ds_alerta` da sustentação vazio é o dia bom) e 122 widgets compilados, 0 erros (C21, L131) | o `--executar-widgets`, opcional | cota |
 | Power BI | 104 arquivos válidos nos esquemas oficiais; paridade 23/23 com o painel (01/12) | abrir no Power BI Desktop (C07); o `powerbi-analyzer` depois da primeira atualização (D02) | Windows |
 | Custo e uso (FinOps) | `conferir` ok em 30/11: base FOCUS = billing e o mesmo custo por funcionalidade, projeto e rateio | nada em aberto | — |
@@ -69,7 +69,7 @@ Os cinco buracos que mais importam hoje:
 | Sustentação | `conferir` ok em 04/12, com a matriz por tarefa e a linha da `gold_fato_snapshot` (N34); alerta das 06:20 ligado desde 24/11; SLA no prazo de 25 a 29/11 | o aviso no dia sem cota (L125); as metas definitivas, que pedem 20 execuções da agenda (9 em 04/12) | cota |
 | Tags obrigatórias (P44) | `testar` 12/12; `checar` com 8 de 8 recursos no CI; no workspace, 8 de 16 jobs e pipelines com as 4 tags depois dos deploys de 04/12 (carga, conformidade, medalhão e DQX como código) | as tags nos 8 fora do repositório; as políticas de uso, que o dono cria pela tela | dono |
 | Tuning das tabelas largas (P47) | `testar` 37/37 sem rede; `inventario` pela API nas 3 origens; painel sem erro nem aviso no P46; `uso --executar` em 04/12: 3 tabelas, 3 recomendações (N36); `publicar` e deploy do painel em 04/12 (C20) | o `comparar` antes e depois, se o dono aplicar uma recomendação | dono |
-| Linhagem da base (P45) | `testar` 22/22; `verificar` em 51 s, sem warehouse; `avaliar` com 88 de 92 checagens | a paridade dos números (`comparar --executar`) | cota |
+| Linhagem da base (P45) | `testar` 34/34 (04/12, com a paridade por dia da fato, N41); `verificar` em 51 s, sem warehouse; `avaliar` com 88 de 92 checagens | a paridade dos números (`comparar --executar`), que no pos_venda espera também o `--dia` do modelo novo | cota |
 | Cenário por nível de acesso (P43) | 38 testes sem rede; N0 provado com um service principal de teste, depois apagado | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono |
 | Loop noturno | rodada de 30/11 no Mac; preparo para a nuvem pronto | a tarefa na nuvem: o teste e a troca das tarefas (C23) | dono |
 | Entrega por público (P48) | 31 slides conferidos por script; `validar_docs.py` sem erro | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas |
@@ -116,7 +116,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P41 | as respostas do negócio (C05) |
 | P43 | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio |
 | P44 | as tags nos 8 jobs e pipelines fora do repositório e as políticas de uso |
-| P45 | a paridade dos números (`comparar --executar`) |
+| P45 | a paridade dos números (`comparar --executar`); no pos_venda, também o `--dia` do modelo novo |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 
 Das 48 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
