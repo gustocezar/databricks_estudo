@@ -1,0 +1,164 @@
+Verificação independente de 03/12/2026
+Código sob teste: c2b62f6ff8887709e415758b91e23e588e06de1b (main).
+Python 3.14.7. Comandos a partir da raiz. Suítes e ensaios executados localmente.
+As suítes abaixo têm saída resumida. No fim estão as saídas integrais dos três ensaios independentes.
+Nos ensaios desta revisão, saída 0 indica reprodução do comportamento descrito para essa versão.
+
+$ python3 -B carga_diaria/ensaios/coerencia_versoes.py testar
+Casos com marca ok na saída: 14. Código de saída: 0.
+aprovado: 0 falha(s)
+
+$ python3 -B governanca/descobrir_base.py testar
+Casos com marca ok na saída: 34. Código de saída: 0.
+todos os testes passaram
+
+$ python3 -B governanca/genie.py testar
+Casos com marca ok na saída: 9. Código de saída: 0.
+todos os testes passaram
+
+$ python3 -B governanca/genie.py reavaliar
+Código de saída: 0.
+IGUAL   [analista] Qual o saldo em aberto por faixa de atraso na posição atual? · 1 linha(s) nula(s) ignorada(s)
+IGUAL   [analista] Quantos eventos foram barrados em dezembro de 2026 por motivo da rejei · gravada cortada: só as primeiras linhas
+IGUAL   [analista] Quais as 10 pendências pagas em dezembro de 2026 com maior valor pago? · gravada cortada: só as primeiras linhas
+IGUAL   [diretor] Qual a taxa de recuperação por safra de entrada? · gravada cortada: só as primeiras linhas
+IGUAL   [diretor] Qual o saldo em cobrança externa por produto hoje? · gravada cortada: só as primeiras linhas
+RESULTADO: 30/30 respostas iguais pela comparação de linhas; 4 gravada(s) cortada(s)
+
+$ python3 -B governanca/sql_util.py testar
+Casos com marca ok na saída: 5. Código de saída: 0.
+todos os testes passaram
+
+$ python3 -B governanca/exportar_historicos.py testar
+Casos com marca ok na saída: 3. Código de saída: 0.
+todos os testes passaram
+
+$ python3 -B governanca/exportar_historicos.py conferir
+Código de saída: 0.
+conferência de 2026-12-01: 808.4 kB, ok
+
+$ python3 -B noturno/noturno.py testar
+Casos com marca ok na saída: 14. Código de saída: 0.
+todos os testes da nuvem passaram
+
+$ python3 -B governanca/linhagem_base.py testar
+Casos com marca ok na saída: 22. Código de saída: 0.
+aprovado: 0 falha(s)
+
+$ python3 -B governanca/paineis.py testar
+Casos com marca ok na saída: 53. Código de saída: 0.
+53/53 testes passaram
+
+$ python3 -B governanca/paineis.py checar
+Código de saída: 0.
+total: 5 painel(is) · erros 0 · avisos 0 · dicas 11
+
+$ python3 -B tuning/tuning.py testar
+Casos com marca ok na saída: 37. Código de saída: 0.
+37/37 testes passaram
+
+$ python3 -B governanca/contratos.py testar
+Casos com marca ok na saída: 47. Código de saída: 0.
+aprovado: 0 falha(s)
+
+$ python3 -B governanca/contratos.py validar
+Código de saída: 0.
+válido (contratos/pos_venda_gold.odcs.yaml); esquema oficial: aprovado
+
+$ python3 -B governanca/tags_obrigatorias.py testar
+Casos com marca ok na saída: 12. Código de saída: 0.
+12/12 ok
+
+$ python3 -B governanca/tags_obrigatorias.py checar
+Código de saída: 0.
+8 recursos de bundle; 0 falha(s)
+
+$ python3 -B regras/catalogo/gerar_catalogo.py testar
+Casos com marca ok na saída: 23. Código de saída: 0.
+todos os testes passaram
+
+$ python3 -B regras/catalogo/gerar_catalogo.py validar
+Código de saída: 0.
+catálogo válido: 15 regras, 15 versões; YAML do DQX em dia; ensaio válido
+
+$ python3 -B governanca/cenario.py testar
+Casos com marca ok na saída: 38. Código de saída: 0.
+todos os testes passaram
+
+$ python3 -B governanca/apelidos.py verificar
+Código de saída: 0.
+sem mapa local (specs/.local/origens.yml): nada a verificar
+
+$ python3 -B analise_independente/rodada_2026-12-03/ensaio_financeiro.py
+Código de saída: 0.
+{
+  "baixa": {
+    "dias_esperados": [
+      20261201
+    ],
+    "dias_apos_repor_so_o_dia_2": [
+      20261201,
+      20261203,
+      20261204
+    ],
+    "linhas_incoerentes_no_portao": 0,
+    "dias_apos_repor_do_dia_2_ao_4": [
+      20261201
+    ]
+  },
+  "paridade": {
+    "agregados_de_cada_modelo": [
+      {
+        "linhas": 2,
+        "chaves": 2,
+        "soma_valor_total_pendente": 150
+      },
+      {
+        "linhas": 2,
+        "chaves": 2,
+        "soma_valor_total_pendente": 150
+      }
+    ],
+    "saldos_no_dia_2": [
+      50,
+      100
+    ]
+  }
+}
+
+$ python3 -B analise_independente/rodada_2026-12-03/ensaio_operacao.py
+Código de saída: 0.
+Regravação interrompida do mesmo dia: 1 CSV novo, 5 antigos, conferir=0.
+Lote de 2026-12-04 acima do limite: exportar=1. O lote seguinte usou de=2026-12-04.
+Fase RUNNING: ok=False, saída=1.
+Fase TERMINATING: ok=True, saída=0.
+Fase WAITING_FOR_RETRY: ok=True, saída=0.
+Fase ausente: ok=True, saída=0.
+
+$ python3 -B analise_independente/rodada_2026-12-03/ensaio_descoberta_genie.py
+Código de saída: 0.
+{
+  "relacao": {
+    "valores": 0,
+    "sem_chave": 2,
+    "max_origem": 0,
+    "max_destino": 1,
+    "cardinalidade": "1:1",
+    "selo": "[SQL]",
+    "perguntas_g3": []
+  },
+  "medidas": {
+    "pergunta": "Quantas pendências e quantos clientes estão em aberto hoje?",
+    "esperado": {
+      "pendencias": "265252",
+      "clientes": "91805"
+    },
+    "alterada": {
+      "Data de referência": "2027-01-09",
+      "pendencias_em_aberto": "91805",
+      "clientes_com_pendencia": "265252"
+    },
+    "original_aprovada": true,
+    "troca_aprovada": true
+  }
+}

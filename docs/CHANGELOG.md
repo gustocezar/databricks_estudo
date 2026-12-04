@@ -332,6 +332,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 03/12/2026
 
+### Terceira rodada da análise independente sobre o commit c2b62f6
+
+- **O que mudou:** a revisão das melhorias retoma os cinco casos de 02/12 e acrescenta seis casos para triagem, com ensaios reproduzíveis e resultados locais.
+- **Por quê:** distinguir a correção das chaves de versão da reconstrução de uma posição financeira e registrar os limites da descoberta, do avaliador e das verificações operacionais.
+- **Onde:** [relatório de 03/12](../analise_independente/rodada_2026-12-03/README.md), três ensaios e suas saídas na mesma pasta.
+- **Conferência:** os três ensaios reproduziram os casos descritos. Passaram 14 casos de coerência, 34 de descoberta, nove da Genie, 53 de painéis e 47 do contrato. As demais verificações constam no [registro de execução](../analise_independente/rodada_2026-12-03/VERIFICACAO.txt).
+- **Docs atualizadas:** índice da análise independente, Situação e CHANGELOG.
+
 ### Deck da entrega final: contagens de regras de 02/12 (conformidade 27, catálogo 15)
 - **O que mudou** no deck "Pós-venda: entrega final" (artefato do Claude, versão 51), em quatro slides:
   - **Governança:** o slide passou da sonda de 26/11 (28 regras) para a de 02/12 (27 regras no Free Edition).

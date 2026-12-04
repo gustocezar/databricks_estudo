@@ -1,5 +1,7 @@
 # Análise independente do projeto de pós-venda
 
+**Rodada de 03/12/2026.** Resultado das correções nos cinco casos de 02/12, com ensaios sobre saldos históricos, descoberta de relações, Genie, históricos exportados e operação da carga. [Ler a rodada de 03/12](rodada_2026-12-03/README.md)
+
 **Reavaliação de 02/12/2026.** A revisão do commit `78f7ad8` encerra os cinco achados históricos abaixo e apresenta os novos casos reproduzidos, incluindo os do spec 2.3. [Abrir a reavaliação](REAVALIACAO_2026-12-02.md)
 
 **Base da revisão** — `gustocezar/databricks_estudo`, branch `main`, commit de 26/11/2026. Os links dos achados apontam para essa versão, para que a revisão continue verificável quando a branch avançar. [Commit 16438c9](https://github.com/gustocezar/databricks_estudo/commit/16438c9719a4494bffed0729f07645e66d3c1bc6)
