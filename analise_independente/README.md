@@ -1,5 +1,7 @@
 # Análise independente do projeto de pós-venda
 
+**Rodada de 04/12/2026.** A v1.1.0 trouxe medições da Gold, do contrato e dos painéis. A revisão repete os seis casos de 03/12 e testa a conferência diária e a republicação do tuning. [Ler a rodada de 04/12](rodada_2026-12-04/README.md)
+
 **Rodada de 03/12/2026.** Resultado das correções nos cinco casos de 02/12, com ensaios sobre saldos históricos, descoberta de relações, Genie, históricos exportados e operação da carga. [Ler a rodada de 03/12](rodada_2026-12-03/README.md)
 
 **Reavaliação de 02/12/2026.** A revisão do commit `78f7ad8` encerra os cinco achados históricos abaixo e apresenta os novos casos reproduzidos, incluindo os do spec 2.3. [Abrir a reavaliação](REAVALIACAO_2026-12-02.md)

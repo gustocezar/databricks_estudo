@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 04/12/2026 09:42. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 04/12/2026 09:45. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -14,6 +14,8 @@
 | `analise_independente/rodada_2026-12-03` | `ensaio_descoberta_genie.py` | Verifica uma relação sem chaves preenchidas e a troca de métricas na mesma resposta da Genie. |
 | `analise_independente/rodada_2026-12-03` | `ensaio_financeiro.py` | Reproduz o efeito de uma baixa retroativa e a comparação de saldos entre fotos diárias. |
 | `analise_independente/rodada_2026-12-03` | `ensaio_operacao.py` | Verifica a publicação dos históricos e as fases de uma execução com respostas simuladas. |
+| `analise_independente/rodada_2026-12-04` | `ensaio_conferencia_dia.py` | Reproduz três aprovações indevidas da conferência diária e um controle positivo. |
+| `analise_independente/rodada_2026-12-04` | `ensaio_publicacao_tuning.py` | Reproduz uma republicação interrompida de tuning com os metadados versionados e SQLite em memória. |
 | `carga_diaria` | `coerencia_versoes.py` | Coerência das versões (SCD2) gravadas na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
 | `carga_diaria` | `conferir_dia.py` | Conferência da manhã, só leitura: a carga do dia, a coerência das versões (C19) e o DQX Studio (L130). |
 | `carga_diaria/ensaios` | `coerencia_versoes.py` | Ensaio da coerência das versões na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |

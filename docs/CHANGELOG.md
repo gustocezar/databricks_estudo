@@ -17,6 +17,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Revisão independente da entrega v1.1.0 e da conferência diária
+
+- **O que mudou:** a [rodada de 04/12](../analise_independente/rodada_2026-12-04/README.md) registra as melhorias da Gold, do contrato, dos painéis e do tuning até o commit `c7fb4ec`. Retoma os seis casos de 03/12 e acrescenta ensaios da conferência diária e da republicação do tuning.
+- **Por quê:** verificar o que passou a ter evidência no workspace e testar se uma aprovação está vinculada ao dia conferido e a uma coleta completa.
+- **Onde:** pasta da rodada com relatório, saídas e dois ensaios independentes.
+- **Conferência:** os três ensaios históricos repetiram os seis casos. No ensaio da conferência diária, o controle e as três entradas com evidência insuficiente receberam quatro `ok` cada. No tuning, a simulação fez a contagem de colunas passar de 240 a zero e voltar a 240 na nova tentativa. A validação documental e os testes de painéis (55), tuning (37) e conferência diária (12) passaram. [Saídas](../analise_independente/rodada_2026-12-04/VERIFICACAO.txt)
+- **Docs atualizadas:** índice da análise, Situação da revisão e do tuning, inventário e CHANGELOG.
+
 ### Dia 03/12 registrado sem reprocessar (C22, decisão do dono)
 - **O que mudou:** o dono decidiu não reprocessar 03/12, o dia em que a carga e a sonda não rodaram por falta de cota
   (L125): "Registrar sem reprocessar". Antes da decisão, conferi o que o dia tinha deixado de fora: nenhum dado. O

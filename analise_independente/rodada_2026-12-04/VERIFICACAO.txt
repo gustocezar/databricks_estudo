@@ -1,0 +1,150 @@
+Verificação independente de 04/12/2026
+Código do produto: c7fb4ecb6b4f2550060e954a549f80d8d8eff2e1. Ensaios de 03/12 publicados em c0fbe79.
+Python 3.14.7. Comandos executados da raiz do repositório. Os códigos de saída dos ensaios independentes validam
+a reprodução dos comportamentos descritos para esta revisão. As suítes do projeto aparecem em resumo.
+
+$ python3 -B carga_diaria/conferir_dia.py testar
+Saída 0 · 12 casos com marca ok · 12/12 casos
+
+$ python3 -B carga_diaria/ensaios/ligar_dqx_studio.py testar
+Saída 0 · 17 casos com marca ok · tarefa 40 ok
+
+$ python3 -B carga_diaria/ensaios/coerencia_versoes.py testar
+Saída 0 · 14 casos com marca ok · aprovado: 0 falha(s)
+
+$ python3 -B governanca/paineis.py testar
+Saída 0 · 55 casos com marca ok · 55/55 testes passaram
+
+$ python3 -B governanca/paineis.py checar
+Saída 0 · total: 5 painel(is) · erros 0 · avisos 0 · dicas 11
+
+$ python3 -B tuning/tuning.py testar
+Saída 0 · 37 casos com marca ok · 37/37 testes passaram
+
+$ python3 -B governanca/contratos.py testar
+Saída 0 · 47 casos com marca ok · aprovado: 0 falha(s)
+
+$ python3 -B governanca/contratos.py validar
+Saída 0 · válido (contratos/pos_venda_gold.odcs.yaml); esquema oficial: aprovado
+
+$ python3 -B governanca/descobrir_base.py testar
+Saída 0 · 34 casos com marca ok · todos os testes passaram
+
+$ python3 -B governanca/genie.py testar
+Saída 0 · 9 casos com marca ok · todos os testes passaram
+
+$ python3 -B governanca/genie.py reavaliar
+Saída 0 · RESULTADO: 30/30 respostas iguais pela comparação de linhas; 4 gravada(s) cortada(s)
+
+$ python3 -B governanca/sql_util.py testar
+Saída 0 · 5 casos com marca ok · todos os testes passaram
+
+$ python3 -B governanca/exportar_historicos.py testar
+Saída 0 · 3 casos com marca ok · todos os testes passaram
+
+$ python3 -B noturno/noturno.py testar
+Saída 0 · 14 casos com marca ok · todos os testes da nuvem passaram
+
+$ python3 -B analise_independente/rodada_2026-12-03/ensaio_financeiro.py
+Saída 0.
+{
+  "baixa": {
+    "dias_esperados": [
+      20261201
+    ],
+    "dias_apos_repor_so_o_dia_2": [
+      20261201,
+      20261203,
+      20261204
+    ],
+    "linhas_incoerentes_no_portao": 0,
+    "dias_apos_repor_do_dia_2_ao_4": [
+      20261201
+    ]
+  },
+  "paridade": {
+    "agregados_de_cada_modelo": [
+      {
+        "linhas": 2,
+        "chaves": 2,
+        "soma_valor_total_pendente": 150
+      },
+      {
+        "linhas": 2,
+        "chaves": 2,
+        "soma_valor_total_pendente": 150
+      }
+    ],
+    "saldos_no_dia_2": [
+      50,
+      100
+    ]
+  }
+}
+
+$ python3 -B analise_independente/rodada_2026-12-03/ensaio_descoberta_genie.py
+Saída 0.
+{
+  "relacao": {
+    "valores": 0,
+    "sem_chave": 2,
+    "max_origem": 0,
+    "max_destino": 1,
+    "cardinalidade": "1:1",
+    "selo": "[SQL]",
+    "perguntas_g3": []
+  },
+  "medidas": {
+    "pergunta": "Quantas pendências e quantos clientes estão em aberto hoje?",
+    "esperado": {
+      "pendencias": "265252",
+      "clientes": "91805"
+    },
+    "alterada": {
+      "Data de referência": "2027-01-09",
+      "pendencias_em_aberto": "91805",
+      "clientes_com_pendencia": "265252"
+    },
+    "original_aprovada": true,
+    "troca_aprovada": true
+  }
+}
+
+$ python3 -B analise_independente/rodada_2026-12-03/ensaio_operacao.py
+Saída 0.
+Regravação interrompida do mesmo dia: 1 CSV novo, 5 antigos, conferir=0.
+Lote de 2026-12-04 acima do limite: exportar=1. O lote seguinte usou de=2026-12-04.
+Fase RUNNING: ok=False, saída=1.
+Fase TERMINATING: ok=True, saída=0.
+Fase WAITING_FOR_RETRY: ok=True, saída=0.
+Fase ausente: ok=True, saída=0.
+
+$ python3 -B analise_independente/rodada_2026-12-04/ensaio_conferencia_dia.py
+Saída 0.
+controle: carga e avaliações em 04/12
+  ok      carga: SUCCESS, início 05:00, 16 min
+  ok      versões (C19): 100 de 100 conferidas, 0 incoerentes antes, 0 corrigidas, 0 depois
+  ok      Studio: Lakebase já ligado; app ACTIVE -> ACTIVE
+  ok      Studio: 12 de 12 tabelas avaliadas com sucesso depois das 06:30 de 04/12
+Studio só avaliou em 05/12
+  ok      carga: SUCCESS, início 05:00, 16 min
+  ok      versões (C19): 100 de 100 conferidas, 0 incoerentes antes, 0 corrigidas, 0 depois
+  ok      Studio: Lakebase já ligado; app ACTIVE -> ACTIVE
+  ok      Studio: 12 de 12 tabelas avaliadas com sucesso depois das 06:30 de 04/12
+execução de 04/12 só reprocessou 01/11
+  ok      carga: SUCCESS, início 05:00, 16 min
+  ok      versões (C19): 100 de 100 conferidas, 0 incoerentes antes, 0 corrigidas, 0 depois
+  ok      Studio: Lakebase já ligado; app ACTIVE -> ACTIVE
+  ok      Studio: 12 de 12 tabelas avaliadas com sucesso depois das 06:30 de 04/12
+saída sem as contagens da fato
+  ok      carga: SUCCESS, início 05:00, 16 min
+  ok      versões (C19): None de None conferidas, None incoerentes antes, None corrigidas, 0 depois
+  ok      Studio: Lakebase já ligado; app ACTIVE -> ACTIVE
+  ok      Studio: 12 de 12 tabelas avaliadas com sucesso depois das 06:30 de 04/12
+
+$ python3 -B analise_independente/rodada_2026-12-04/ensaio_publicacao_tuning.py
+Saída 0.
+Tabelas, colunas e recomendações nos três momentos da mesma coleta
+Publicação completa (3, 240, 3)
+Republicação interrompida (3, 0, 3)
+Nova tentativa completa (3, 240, 3)
