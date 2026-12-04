@@ -15,6 +15,58 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 04/12/2026
+
+### DQX Studio religado e o registro lido: 70 modelos e 197 checagens (L130)
+- **O que mudou:**
+  - **Workspace, com o sim do dono:** o endpoint `primary` do Lakebase `dqx-studio-db` foi religado
+    (`spec.disabled=false`) e o app `dqx-studio` foi reiniciado (runbook 5.7). Ele estava desligado desde que a cota
+    acabou em 02/12 (L19).
+  - **Registro lido, só com `GET`:**
+    - 70 modelos aprovados, todos do domínio `pos_venda`;
+    - 12 tabelas monitoradas e 197 checagens aplicadas;
+    - em `/api/v1/rules`, 257 checagens aprovadas em 14 tabelas: as 197 do registro e 60 importadas pela API antiga.
+  - **Deck "Pós-venda: entrega final":**
+    - versão 52: de 194 para 197 checagens nos slides do fluxo de qualidade, de reaplicar e das skills. O rodapé do
+      fluxo passou a "Registro de Regras em 04/12/2026: 70 modelos, 12 tabelas". As notas do fluxo diziam que as
+      agendas ficam pausadas e ligam a pedido e passaram a dizer que nascem pausadas no bundle e estão ligadas desde
+      24/11;
+    - versão 53: o fechamento passou para 130 lições, com as contagens de 04/12.
+  - **Deck "Pós-venda: apresentação para o time técnico":** o slide de números passou para 130 lições.
+  - **Documentos:**
+    - a P11 e `docs/05_SKILLS_E_GANHOS.md` passaram a 70 modelos e 197 checagens, com a data da leitura. A trilha
+      (fase 7) guarda os números de 19/11 e não mudou;
+    - lição nova L130;
+    - novo sintoma no runbook 5.7;
+    - a prova da P29 passou a 130 lições.
+- **Por quê:** o dono pediu para ler o registro e acertar o número do DQX nos slides ("Leia o registro do Studio e
+  acerte o número do DQX"). A leitura voltou 503 "DQX Studio setup is required" porque o Lakebase estava desligado, e
+  o dono autorizou religar ("Sim, religue").
+- **Onde:**
+  - workspace: endpoint `projects/dqx-studio-db/branches/dqx/endpoints/primary` e app `dqx-studio`;
+  - decks: `fluxo_qualidade.html`, `reaplicar.html`, `skills.html` e `fechamento.html` da entrega final, e
+    `numeros.html` da apresentação técnica;
+  - repositório: `docs/03_LICOES_APRENDIDAS.md`, `docs/04_FRAMEWORK.md`, `docs/05_SKILLS_E_GANHOS.md`,
+    `docs/07_SUSTENTACAO.md` e `docs/INVENTARIO.md`.
+- **Conferência:**
+  - **antes:**
+    - `postgres list-endpoints` mostrava `disabled: true`;
+    - `apps get` mostrava o app `RUNNING`, com deploy das 05:15, feito pela tarefa `40_ligar_dqx_studio` da carga
+      de 04/12 (SUCCESS às 05:00);
+  - **depois:**
+    - `get-endpoint` mostra `disabled: false`;
+    - `GET /api/v1/registry-rules` responde 200;
+    - `registro_studio.py agenda` mostra as 12 tabelas com `pausado=False` e a próxima execução às 06:30 de 04/12;
+  - **decks:** as versões publicadas foram lidas de volta e são iguais, byte a byte, às cópias locais;
+  - `python3 docs/validar_docs.py`: documentação ok, com 130 lições;
+  - **Não verificado:**
+    - se a avaliação das 06:30 de 04/12 rodou;
+    - a renderização dos decks;
+    - o resumo da entrega final ainda cita "138 das 224 regras". É a medida de cobertura de 23/11, que pede um replay
+      novo para ser refeita.
+- **Docs atualizadas:** lições (L130) · sustentação (runbook 5.7) · framework (P11 e a prova da P29) ·
+  `docs/05_SKILLS_E_GANHOS.md` · trilha e playbook: nenhuma
+
 ## 03/12/2026
 
 ### Deck da entrega final: contagens de regras de 02/12 (conformidade 27, catálogo 15)

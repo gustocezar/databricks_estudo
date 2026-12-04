@@ -78,7 +78,7 @@ foi feita em 24/11 a partir do conteúdo de cada fase.
 | `databricks-metric-views` | 9, 18, 20 | P18, P19, P23 | `governanca/ontologia.py`, `gerar_ontologia_sql.py` | 4 metric views, fonte única para Genie, painéis e Power BI (paridade 21 de 21; a reconferência de 24/11 deu 20 de 21 e voltou a 21 de 21 com a correção L86) |
 | `databricks-genie-agents` | 10, 13 | P21, P24 | `governanca/genie.py`, [triagem](../governanca/genie/avaliacao_boas_praticas/TRIAGEM.md) | 29 de 29 perguntas de avaliação certas (21/11); 28 de 29 com os dados até 09/01 e 29 de 29 depois da correção L87 (24/11); as 3 de qualidade sempre certas |
 | `databricks-aibi-dashboards` | 6, 11, 20 | P12, P22 | [`dqx_studio/painel/`](../dqx_studio/painel/README.md), [`paineis_financeiros/`](../paineis_financeiros/README.md) | painel de qualidade com 8 semanas; 2 painéis financeiros por público, do mesmo gerador, com uma página por fato |
-| `databricks-apps` | 5, 18 | P11, P25 | [`dqx_studio/`](../dqx_studio/README.md), [prontidão](../governanca/ontologia_readiness/RESULTADO.md) | DQX Studio com 194 checagens aprovadas; app de prontidão com nota 94,5 (começou em 81,3) |
+| `databricks-apps` | 5, 18 | P11, P25 | [`dqx_studio/`](../dqx_studio/README.md), [prontidão](../governanca/ontologia_readiness/RESULTADO.md) | DQX Studio com 197 checagens aprovadas (registro de 04/12/2026); app de prontidão com nota 94,5 (começou em 81,3) |
 | `databricks-lakebase` | 5, 18 | P11, P25 | projeto `dqx-studio-db` | guarda o estado do Studio e o histórico das notas de prontidão |
 | `dataviz` | 29 | P22, L97 | [docs/marca/](marca/README.md) | o validador de paleta reprovou a paleta dos painéis (ΔE 1,2 entre cores vizinhas para daltônicos); a paleta nova passa no claro e no escuro, numa fonte única lida pelos 4 geradores e pelas 2 apresentações |
 
@@ -108,7 +108,7 @@ foi feita em 24/11 a partir do conteúdo de cada fase.
 | Camada | Métrica | Onde ver |
 |---|---|---|
 | Barreira no pipeline (primeira linha) | eventos barrados por um de 11 motivos de erro; avisos entram marcados | quarentena da silver e `gold.dq_barrados_por_motivo_dia` |
-| DQX Studio (segunda linha) | Registro de Regras com 69 modelos, 12 tabelas monitoradas e 194 checagens aprovadas, sempre com todas as linhas e janela de 7 dias; das 224 regras do catálogo de exemplos, 138 já têm exemplo e as 86 em zero são garantias da arquitetura | `main.dqx_studio.dq_metrics` e o [roteiro](../dqx_studio/demo/ROTEIRO.md) |
+| DQX Studio (segunda linha) | Registro de Regras com 70 modelos, 12 tabelas monitoradas e 197 checagens aprovadas (04/12/2026), sempre com todas as linhas e janela de 7 dias; das 224 regras do catálogo de exemplos, 138 já têm exemplo e as 86 em zero são garantias da arquitetura | `main.dqx_studio.dq_metrics` e o [roteiro](../dqx_studio/demo/ROTEIRO.md) |
 | Painel de qualidade | 8 semanas de regras violadas, uma história por semana | [`dqx_studio/painel/`](../dqx_studio/painel/README.md) |
 | Camada semântica | `mv_qualidade_dados`: eventos recebidos, aptos e barrados, taxa de barrados, duplicatas, e-mail ausente, CPF inválido, CEP malformado e forma de pagamento não cadastrada | `pos_venda.ontologia` e os dois espaços Genie |
 

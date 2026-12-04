@@ -191,14 +191,17 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
 - **Como confirmar:** as órfãs zeram, ou ficam só as explicadas, e o total da fato bate com o painel.
 
 ### 5.7 DQX Studio parado ou com HTTP 502 (L85)
-- **Sintoma:** o app está `STOPPED`, as submissões voltam HTTP 502 ou aparece `lakebase_connection_unavailable`.
+- **Sintoma:** o app está `STOPPED`, as submissões voltam HTTP 502 ou aparece `lakebase_connection_unavailable`. Ou
+  o app está `RUNNING` e a API responde 503 "DQX Studio setup is required": é o Lakebase desligado, e o `/api/health`
+  responde ok mesmo assim (L130).
 - **Onde ver:** `databricks apps get dqx-studio`; `databricks apps logs dqx-studio`; a tarefa `ligar_dqx_studio`.
 - **Diagnóstico:** o app parou após 24 h, ainda está subindo (reinstala os pacotes por cerca de 1 min) ou o Lakebase
   está desligado.
 - **Ação:** `databricks apps start dqx-studio --profile dbx-workshop`. Se o Lakebase estiver desligado,
   `databricks postgres update-endpoint ... spec.disabled=false` e reiniciar o app. Esperar "Application startup
   complete" antes de submeter.
-- **Como confirmar:** o replay ou o agendamento roda sem nenhuma linha "erro submeter".
+- **Como confirmar:** `GET /api/v1/registry-rules` responde 200, e o replay ou o agendamento roda sem nenhuma linha
+  "erro submeter".
 
 ### 5.8 View recriada sem tags e Wiki (L31)
 - **Sintoma:** TAG01 e TAG02 caem em `conformidade.pendencias`, e a Genie perde contexto da view.

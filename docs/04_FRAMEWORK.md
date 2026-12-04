@@ -289,7 +289,8 @@ Os outros documentos complementam este:
   (Databricks Labs).
 - **Como aplicamos:**
   - Studio instalado como app, com estado no Lakebase.
-  - Registro de Regras com 69 modelos, 12 tabelas monitoradas e 194 checagens aprovadas.
+  - Registro de Regras com 70 modelos, 12 tabelas monitoradas e 197 checagens aprovadas (lido em 04/12/2026; eram 69
+    e 194 em 19/11).
   - Views de janela (`dq.v_*_janela`) e replay das 8 semanas.
   - Agendamento às 06:30, depois da carga; a tarefa `ligar_dqx_studio` liga o app.
   - A regra de cálculo foi espelhada no Studio (P20).
@@ -581,7 +582,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 129 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 130 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---

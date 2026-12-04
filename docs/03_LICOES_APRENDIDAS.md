@@ -380,6 +380,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   roda em qualquer workspace (A); sem a peça, a tarefa registra e termina com sucesso. Com a peça escolhida e ausente,
   a tarefa falha com a instrução do que fazer.
   (`carga_diaria/databricks.yml`, `carga_diaria/gerar_carga.py`)
+- **L130** Em 04/12, a cota tinha voltado: a carga das 05:00 rodou, e a tarefa `40_ligar_dqx_studio` subiu o app às
+  05:15. O endpoint do Lakebase do Studio, porém, seguia desligado desde a cota de 02/12 (L19). O app aparecia
+  `RUNNING` e o `/api/health` respondia ok, mas toda rota `/api/v1/*` voltava 503 "DQX Studio setup is required". A
+  tarefa liga o app e não religa o endpoint, então a avaliação das 06:30 ficaria sem banco → depois de um dia sem
+  cota, confira o `disabled` do endpoint (`postgres get-endpoint`) antes das 06:30. Prove o Studio por uma rota de
+  dados (`GET /api/v1/registry-rules`), nunca pelo `/api/health`. (runbook 5.7 de `docs/07_SUSTENTACAO.md`)
 
 ## Governança e metadados
 
