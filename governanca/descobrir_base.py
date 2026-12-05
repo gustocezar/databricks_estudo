@@ -63,6 +63,8 @@ JANELA_LINHAGEM = 90                   # dias de linhagem lidos
 MAX_COMBINACOES = 12
 TOLERANCIA = 0.01
 FOLGA_DUPLICATA = 0.05                 # a combinação entra no teste mesmo com até 5% de linhas repetidas (base com duplicata)
+ERRO_APROX = 0.05                      # approx_count_distinct erra até ~5%: a coluna única pode ser contada abaixo do total (N27)
+NULOS_CHAVE = 0.01                     # a coluna com até 1% de nulos continua candidata: na bronze, a chave suja é a regra (N27)
 
 
 def eh_data(tipo):
@@ -82,10 +84,11 @@ def eh_pessoal(nome, tags=()):
 
 
 def candidatas_chave(cols, total, distintos, nao_nulos):
-    """Colunas que podem compor a chave: ids e números, datas e o tipo do evento; sem nulos."""
+    """Colunas que podem compor a chave: ids e números, datas e o tipo do evento; com até NULOS_CHAVE de nulos (a linha
+    sem chave vira pergunta ao dono, não tira a coluna do teste)."""
     saida = []
     for c in cols:
-        if nao_nulos.get(c["nome"], 0) < total or eh_monetaria(c["nome"], c["tipo"]):   # valor nunca é chave
+        if nao_nulos.get(c["nome"], 0) < total * (1 - NULOS_CHAVE) or eh_monetaria(c["nome"], c["tipo"]):   # valor nunca é chave
             continue
         if CHAVE.search(c["nome"]) or eh_data(c["tipo"]) or (TIPO_EVENTO.search(c["nome"]) and distintos.get(c["nome"], 0) <= MAX_DOMINIO):
             saida.append(c["nome"])
@@ -103,11 +106,21 @@ def combinacoes(cands, distintos, total, datas=(), max_k=3, limite=MAX_COMBINACO
             prod = 1
             for c in comb:
                 prod *= max(int(distintos.get(c, 0)), 1)
-            if prod >= total * (1 - FOLGA_DUPLICATA):        # com duplicata, a chave certa fica um pouco abaixo do total
+            if prod >= total * (1 - FOLGA_DUPLICATA - ERRO_APROX):   # duplicata e erro da contagem aproximada
                 grupo.append((comb, prod))
         grupo.sort(key=lambda x: (any(PESSOAL.search(c) for c in x[0]), not any(c in datas for c in x[0]), -min(x[1], 10 ** 18)))
         saida += [c for c, _ in grupo]
     return saida[:limite]
+
+
+def refinar(quase, cands, testadas, limite=MAX_COMBINACOES):
+    """A quase-chave mais uma candidata, sem repetir o que já foi testado; tipo do evento e datas primeiro."""
+    saida = []
+    for c in sorted((c for c in cands if c not in quase), key=lambda c: (not TIPO_EVENTO.search(c), not re.search("data|dt_", c))):
+        comb = tuple(quase) + (c,)
+        if comb not in testadas and len(saida) < limite:
+            saida.append(comb)
+    return saida
 
 
 def identidades(monetarias):
@@ -156,6 +169,8 @@ def perguntas(res):
                  "eventos legítimos?")
     else:
         q.append(f"A chave proposta é ({', '.join(res['chave'])}). Ela representa o negócio, ou é coincidência dos dados?")
+    for col, nulos in (res.get("nulos_chave") or {}).items():
+        q.append(f"`{col}`, da chave, tem {nulos} linha(s) nula(s): a linha sem chave vai para a quarentena, ou a chave é outra?")
     for m in res["monetarias"]:
         if m["negativos"]:
             q.append(f"`{m['coluna']}` tem {m['negativos']} valores negativos: é estorno, ajuste ou erro? Qual a convenção de sinal?")
@@ -292,7 +307,8 @@ GROUP BY ALL ORDER BY n DESC LIMIT 20""")
     r, m["lidos"]["linhagem_saida"] = ler(sql, f"""SELECT target_table_full_name AS t, entity_type AS e, count(*) AS n
 FROM system.access.table_lineage WHERE source_table_full_name = '{tabela}' AND event_date >= current_date() - {JANELA_LINHAGEM}
 GROUP BY ALL ORDER BY n DESC LIMIT 20""")
-    m["consumidores"] = [{"tabela": x["t"], "entidade": x["e"], "eventos": int(x["n"])} for x in r]
+    # leitura sem tabela nem entidade (consulta avulsa) não diz quem lê; fica fora (N27, 05/12)
+    m["consumidores"] = [{"tabela": x["t"], "entidade": x["e"], "eventos": int(x["n"])} for x in r if x["t"] or x["e"]]
     r, m["lidos"]["linhagem_colunas"] = ler(sql, f"""SELECT target_column_name AS c, source_table_full_name AS t, source_column_name AS sc
 FROM system.access.column_lineage WHERE target_table_full_name = '{tabela}' AND event_date >= current_date() - {JANELA_LINHAGEM}
 GROUP BY ALL LIMIT 400""")
@@ -350,7 +366,7 @@ def montar_agregado(tabela, cols, faixas):
                 exprs += [f"count_if({nome} <> round({nome}, 2)) AS cent_{i}", f"CAST(sum({nome}) AS STRING) AS soma_{i}"]
         if eh_data(tipo):
             exprs.append(f"count_if({nome} > current_date()) AS fut_{i}")
-            if faixas:
+            if faixas and not pessoal:            # data de nascimento extrema identifica uma pessoa (N27)
                 exprs += [f"CAST(min({nome}) AS STRING) AS min_{i}", f"CAST(max({nome}) AS STRING) AS max_{i}"]
     return f"SELECT {', '.join(exprs)} FROM {tabela}"
 
@@ -381,8 +397,18 @@ def descobrir_tabela(tabela, faixas, sql):
         exprs = ", ".join(f"count(DISTINCT {', '.join(f'`{c}`' for c in comb)}) AS k_{j}" for j, comb in enumerate(combs))
         r = sql(f"SELECT {exprs} FROM {tabela}")[0]
         testes = [{"colunas": list(comb), "distintos": int(r[f"k_{j}"]), "repetidas": n - int(r[f"k_{j}"])} for j, comb in enumerate(combs)]
+    # refinamento (N27): nada único, a quase-chave ganha mais uma coluna candidata (o limite de combinações pode ter
+    # parado nos pares, e a chave de evento costuma ter 3 colunas: id, data e tipo do evento)
+    if testes and not any(t["repetidas"] == 0 for t in testes):
+        extras = refinar(quase_chave(testes)["colunas"], candidatas_chave(cols, n, distintos, nao_nulos),
+                         {tuple(t["colunas"]) for t in testes})
+        if extras:
+            exprs = ", ".join(f"count(DISTINCT {', '.join(f'`{c}`' for c in comb)}) AS k_{j}" for j, comb in enumerate(extras))
+            r = sql(f"SELECT {exprs} FROM {tabela}")[0]
+            testes += [{"colunas": list(comb), "distintos": int(r[f"k_{j}"]), "repetidas": n - int(r[f"k_{j}"])}
+                       for j, comb in enumerate(extras)]
     unicas = [t for t in testes if t["repetidas"] == 0]
-    chave = unicas[0]["colunas"] if unicas else []
+    chave = min(unicas, key=lambda t: len(t["colunas"]))["colunas"] if unicas else []
     # ótica financeira
     monet = [c for c in cols if eh_monetaria(c["nome"], c["tipo"])]
     monetarias = []
@@ -432,7 +458,8 @@ def descobrir_tabela(tabela, faixas, sql):
     res = {"tabela": tabela, "linhas": n, "colunas": colunas, "chave": chave, "testes_chave": testes, "metadados": meta,
            "quase_chave": qc, "grao": texto_grao(chave, tipos, qc), "monetarias": monetarias, "identidades": ident,
            "moeda": [c["nome"] for c in cols if MOEDA.search(c["nome"])], "saldos": [m["coluna"] for m in monetarias if m["saldo"]],
-           "incoerencias": incoerencias}
+           "incoerencias": incoerencias,
+           "nulos_chave": {c: n - nao_nulos[c] for c in (chave or (qc or {}).get("colunas") or []) if nao_nulos[c] < n}}
     res["perguntas"] = perguntas(res)
     return res
 
@@ -489,7 +516,7 @@ def relatorio(resultados, faixas, relacoes=()):
                f"- **Escrita por** [linhagem]: {lista_md(meta.get('escrita_por') or [], 'sem registro' if lidos.get('linhagem_entrada') else 'não lida')}",
                f"- **Vem de** [linhagem]: {lista_md([o['tabela'] for o in meta.get('origens') or []], 'sem registro em 90 dias')}"
                + (f" · **definição cita**: {lista_md(meta['definicao_tabelas'])}" if meta.get("definicao_tabelas") else ""),
-               f"- **Quem lê** [linhagem]: {lista_md(sorted({c['tabela'] or c['entidade'] for c in meta.get('consumidores') or []}), 'sem registro em 90 dias')}",
+               f"- **Quem lê** [linhagem]: {lista_md(sorted({c['tabela'] or c['entidade'] for c in meta.get('consumidores') or []} - {None}), 'sem registro em 90 dias')}",
                f"- **Colunas com origem registrada** [linhagem]: {len(meta.get('colunas_origem') or {})} de {len(r['colunas'])}", "",
                "### Grão e chave proposta", "", f"- **Grão** [SQL]: {r['grao']}.",
                f"- **Chave proposta** [SQL]: {'(' + ', '.join(r['chave']) + ')' if r['chave'] else 'nenhuma única entre as testadas'}.", ""]
@@ -754,6 +781,9 @@ def cmd_testar():
          sum(any(k in p for p in perguntas(res_vazio)) for k in ("DECIMAL", "negativos", "moeda", "não se somam")) == 4),
         ("agregado não traz faixa de coluna pessoal", "min(`cliente_cpf`)" not in montar_agregado("a.b.c", cols, True)
          and "min(`valor_parcela`)" in montar_agregado("a.b.c", cols, True)),
+        ("data pessoal (nascimento) também não traz faixa (N27)",
+         "min(`cliente_data_nascimento`)" not in montar_agregado("a.b.c", [{"nome": "cliente_data_nascimento", "tipo": "DATE", "tags": []}], True)
+         and "min(`data_extracao`)" in montar_agregado("a.b.c", [{"nome": "data_extracao", "tipo": "DATE", "tags": []}], True)),
         ("--sem-faixas tira mínimo e máximo", "min(" not in montar_agregado("a.b.c", cols, False)),
     ]
     # metadados, linhagem e relações
@@ -768,6 +798,8 @@ def cmd_testar():
             return [{"c": "cliente_id", "t": "cat.raw.eventos", "sc": "id_cliente"}]
         if "table_lineage" in s and "target_table_full_name =" in s:
             return [{"t": "cat.raw.eventos", "e": "PIPELINE", "n": "10"}]
+        if "table_lineage" in s and "source_table_full_name =" in s:
+            return [{"t": None, "e": None, "n": "5"}, {"t": "cat.gold.resumo", "e": "NOTEBOOK", "n": "3"}]
         return []
     meta = metadados("cat.sch.base", sql_falso)
     base = {"tabela": "cat.sch.eventos", "chave": ["pendencia_id", "data_extracao"], "colunas": [{"coluna": "cliente_id"}],
@@ -784,6 +816,19 @@ def cmd_testar():
               "identidades": [], "moeda": [], "saldos": [], "incoerencias": [], "perguntas": ["p"]}
     md = relatorio([res_ex], True, rel_ex)
     casos += [
+        ("linhagem de saída sem tabela nem entidade fica fora e não quebra o relatório (N27)",
+         meta["consumidores"] == [{"tabela": "cat.gold.resumo", "entidade": "NOTEBOOK", "eventos": 3}] and "cat.gold.resumo" in md),
+        ("coluna da chave com poucos nulos continua candidata; com muitos, sai (N27)",
+         candidatas_chave([{"nome": "pendencia_id", "tipo": "STRING"}, {"nome": "apolice_id", "tipo": "STRING"}], 10000,
+                          {}, {"pendencia_id": 9998, "apolice_id": 8000}) == ["pendencia_id"]),
+        ("coluna única contada abaixo do total pela contagem aproximada ainda é testada sozinha (N27)",
+         combinacoes(["numero_apolice"], {"numero_apolice": 245906}, 260482)[:1] == [("numero_apolice",)]),
+        ("refinamento: a quase-chave ganha uma coluna, o tipo do evento primeiro, sem repetir teste (N27)",
+         refinar(["pendencia_id", "data_extracao"], ["pendencia_id", "data_extracao", "data_emissao", "tipo_evento"],
+                 {("pendencia_id", "data_extracao", "data_emissao")})
+         == [("pendencia_id", "data_extracao", "tipo_evento")]),
+        ("chave com nulos vira pergunta ao dono (N27)",
+         any("quarentena" in p for p in perguntas(dict(res_vazio, nulos_chave={"pendencia_id": 2})))),
         ("tabelas citadas na definição, com ou sem crase", tabelas_citadas("SELECT * FROM a.b.c JOIN `d`.`e`.`f` x") == ["a.b.c", "d.e.f"]),
         ("metadados: falha de leitura vira 'não lido', o resto é lido",
          meta["lidos"]["chaves"] is False and meta["tipo"] == "VIEW" and meta["definicao_tabelas"] == ["cat.raw.clientes", "cat.raw.eventos"]

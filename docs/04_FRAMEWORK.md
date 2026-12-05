@@ -847,7 +847,15 @@ Os outros documentos complementam este:
   - o guia cobre os 12 módulos e as duas trilhas de qualidade;
   - o spec tem 47 tarefas (com a etapa E8, de sustentação, e as duas trilhas da qualidade), cada uma com verificação, e 9 gates
     de aprovação.
-  - **Não verificado:** o spec de ponta a ponta numa base real, com o Copilot (C08); no pos_venda, a descoberta guiada na bronze (T1.2, N27) e a descoberta pela Genie (N28). A análise física das camadas (T0.5, N26) rodou em 05/12: 27 tabelas, 21 recomendações.
+  - a descoberta guiada (T1.2, N27) rodou na bronze e no cadastro em 05/12 e bateu com o modelo: nenhuma combinação
+    única (a do modelo, `pendencia_id + data_extracao + tipo_evento`, repete em 10.681 linhas, os incidentes de
+    duplicata), `valor_total_pendente = parcela + multa + juros` em 99,95%, o total como saldo, a chave
+    `numero_apolice` no cadastro e a relação N:1 com 45 órfãs (0,03%), com os selos [UC], [linhagem] e [SQL]. A rodada
+    achou 4 defeitos, corrigidos com teste (41 de 41): a candidata à chave saía com um nulo só, a contagem aproximada
+    tirava a coluna única, o limite parava nos pares (agora a quase-chave ganha uma coluna) e a data pessoal saía com
+    faixa. Saída em `specs/ensaio_pos_venda_bronze/DESCOBERTA.md`.
+  - **Não verificado:** o spec de ponta a ponta numa base real, com o Copilot (C08); a descoberta pela Genie (N28). A
+    análise física das camadas (T0.5, N26) rodou em 05/12: 27 tabelas, 21 recomendações.
 
 ---
 

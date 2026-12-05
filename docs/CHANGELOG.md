@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### Descoberta guiada na bronze (N27): rodou, bateu com o modelo e corrigiu 4 defeitos
+- **O que mudou:** `governanca/descobrir_base.py` rodou em `pos_venda.bronze.pagamentos_pendentes_eventos` e
+  `pos_venda.fonte.apolices`. A rodada real achou 4 defeitos, cada um corrigido com teste:
+  - a coluna com um nulo só deixava de ser candidata à chave. Na bronze, `pendencia_id` tem 290 nulos (incidente de
+    propósito), e a chave de verdade nem era testada. Agora entra com até 1% de nulos (`NULOS_CHAVE`), e os nulos
+    viram pergunta ao dono;
+  - `approx_count_distinct` contou 245.906 de 260.482 em `numero_apolice`, abaixo do corte de 95%, e a coluna única
+    saiu do teste. O corte desconta o erro da contagem aproximada (`ERRO_APROX`);
+  - o limite de 12 combinações parava nos pares. Sem nada único, a quase-chave ganha mais uma coluna (`refinar`),
+    com o tipo do evento primeiro;
+  - coluna de data pessoal (nascimento) saía com mínimo e máximo. Agora sai sem faixa, como as outras pessoais;
+  - de quebra, um consumidor da linhagem sem tabela nem entidade quebrava o relatório; fica fora.
+- **Por quê:** item N27 do backlog, a prova da T1.2 do spec (P39) antes do piloto C08.
+- **Onde:** `governanca/descobrir_base.py`; `specs/ensaio_pos_venda_bronze/DESCOBERTA.md` e `descoberta.json` (novos,
+  gerados); P39 no framework; quadro do testado × pendente; backlog (N27 feito).
+- **Conferência:**
+  - `descobrir_base.py testar`: 41 de 41 (eram 34);
+  - a saída bate com `docs/modelo_dados/bronze.md`: nenhuma combinação única na bronze. A do modelo
+    (`pendencia_id`, `data_extracao`, `tipo_evento`) repete em 10.681 linhas; o par sem o tipo, em 10.567. A
+    diferença são linhas com `tipo_evento` nulo, porque `count(DISTINCT)` ignora a linha com nulo: o tipo não desempata
+    nada, e as repetidas são duplicatas;
+  - `valor_total_pendente = parcela + multa + juros` em 99,95% (849 fora), e o total como saldo;
+  - no cadastro, a chave `numero_apolice` (0 repetidas); a relação N:1 pela apólice, com 45 valores órfãos (0,03%) [SQL];
+  - os selos [UC] (descrição e tags, nenhuma chave declarada) e [linhagem] (quem escreve e quem lê);
+  - nenhuma coluna pessoal com domínio ou faixa no JSON. A varredura não achou token, e-mail nem caminho local.
+- **Docs atualizadas:** framework (P39) · testado × pendente (P39 e E1) · nenhuma lição nova (os defeitos são da
+  ferramenta, com teste).
+
 ### Alerta de queries lentas corrigido pela API (C28)
 - **O que mudou** (a pedido do dono, que responde pelo bundle `observabilidade-framework`): a consulta do alerta
   "[Observabilidade] Alerta - Queries Lentas (> 5 min)" (`250698304652420`) trocou `duration_ms` por
