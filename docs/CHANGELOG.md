@@ -17,6 +17,22 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### Alerta de queries lentas corrigido pela API (C28)
+- **O que mudou** (a pedido do dono, que responde pelo bundle `observabilidade-framework`): a consulta do alerta
+  "[Observabilidade] Alerta - Queries Lentas (> 5 min)" (`250698304652420`) trocou `duration_ms` por
+  `total_duration_ms` e `status` por `execution_status`. Agenda (a cada 6 horas), janela, limite (`> 0`) e destino
+  ficaram iguais. A definição anterior foi guardada fora do repositório (tem o e-mail do destino), para voltar se
+  preciso.
+- **Por quê:** o alerta estava em erro: as 2 colunas não existem em `system.query.history`, então ele nunca avisava.
+- **Onde:** o alerta no workspace (só pela API, `PATCH` com `update_mask=query_text`); AGENTS.md (a terceira exceção
+  ao "só leitura" do bundle); backlog (C28).
+- **Conferência:** a consulta nova rodou no warehouse antes da troca (0 queries lentas nas últimas 6 horas; os
+  valores de `execution_status` em 1 dia são `FINISHED` e `FAILED`); lida de volta depois do `PATCH`, com a agenda
+  `0 20 0,6,12,18 * * ?` ligada. O estado ainda mostra a avaliação antiga (ERROR) até o disparo das 18:20.
+  **Não verificado:** o estado OK depois da próxima avaliação. Um `bundle deploy` do bundle de observabilidade desfaz
+  a correção (L121).
+- **Docs atualizadas:** AGENTS.md (decisões já tomadas)
+
 ### C26 decidido: o evento fora de ordem fica no runbook (opção A)
 - **O que mudou:** o dono escolheu a opção A da C26. A presença da parcela depois de um evento fora de ordem não ganha
   conferência automática; a proteção é o passo do runbook (`docs/07_SUSTENTACAO.md`, "Presença fora do intervalo"),

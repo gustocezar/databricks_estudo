@@ -85,13 +85,16 @@ Não reabra estas decisões sem pedido do dono do projeto.
 - **O app `genie-ontology-readiness` não recebe acesso aos catálogos `main` e `workspace`.**
 - **`finops.observability` (o framework FinOps que já existia no workspace) só se lê.** As visões novas ficam em
   `pos_venda.finops`. Não recrie nem corrija as `v_focus_*` sem pedido do dono.
-- **O bundle `observabilidade-framework` também só se lê**, com 2 exceções feitas em 02/12 a pedido do dono, que
-  também responde pelo bundle:
-  - o alerta de queries lentas passou a rodar a cada 6 horas (00:20, 06:20, 12:20 e 18:20), com janela de 6 horas;
-  - o job de rightsizing ficou com a agenda pausada.
+- **O bundle `observabilidade-framework` também só se lê**, com 3 exceções feitas a pedido do dono, que também
+  responde pelo bundle:
+  - 02/12: o alerta de queries lentas passou a rodar a cada 6 horas (00:20, 06:20, 12:20 e 18:20), com janela de 6
+    horas;
+  - 02/12: o job de rightsizing ficou com a agenda pausada;
+  - 05/12: a consulta do alerta de queries lentas passou a usar `total_duration_ms` e `execution_status`, as colunas
+    que existem em `system.query.history` (C28; antes, o alerta ficava em erro).
 
-  Vale para os jobs, os alertas SQL e `main.observabilidade_dev`. As duas mudanças foram feitas pela API, porque o
-  código do bundle não está neste repositório: um `bundle deploy` dele desfaz as duas (L121). As outras recomendações
+  Vale para os jobs, os alertas SQL e `main.observabilidade_dev`. As três mudanças foram feitas pela API, porque o
+  código do bundle não está neste repositório: um `bundle deploy` dele desfaz as três (L121). As outras recomendações
   continuam com o dono, em [AVALIACAO_OBSERVABILIDADE.md](conformidade/AVALIACAO_OBSERVABILIDADE.md). A conformidade
   fica em `pos_venda.conformidade`.
 - **Custo no Free Edition é a preço de lista (`ListCost`).** O `BilledCost` é 0, porque não há fatura.

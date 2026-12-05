@@ -116,14 +116,15 @@
    "origem": "achado durante a noite",
    "classe": "C",
    "prioridade": 2,
-   "estado": "aguardando_dono",
+   "estado": "em_andamento",
    "como": "Diagnóstico pela API; o dono decide e responde pelo bundle (L121)",
    "conferir": "decisão registrada no CHANGELOG",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-12-05",
    "atualizado": "2026-12-05",
    "notas": [
-    "2026-12-05: 05/12 diagnóstico pela API: estado ERROR; a consulta usa colunas que não existem em system.query.history (duration_ms e status). Conserto: total_duration_ms e execution_status. O bundle não está no repositório; um bundle deploy dele desfaz mudança pela API (L121). Opções: o dono corrige no bundle, ou autoriza o conserto pela API, ou pausa."
+    "2026-12-05: 05/12 diagnóstico pela API: estado ERROR; a consulta usa colunas que não existem em system.query.history (duration_ms e status). Conserto: total_duration_ms e execution_status. O bundle não está no repositório; um bundle deploy dele desfaz mudança pela API (L121). Opções: o dono corrige no bundle, ou autoriza o conserto pela API, ou pausa.",
+    "2026-12-05: 05/12: consulta corrigida pela API a pedido do dono (total_duration_ms, execution_status); falta ver o estado OK depois da avaliação das 18:20"
    ]
   },
   {
