@@ -86,7 +86,7 @@ etapa, o que já foi ensaiado no pos_venda pelo caminho do spec:
 
 | Etapa | Ensaiado no pos_venda | Falta |
 |---|---|---|
-| E0 · Acesso e permissões | T0.0b, linhagem (P45): 66 ativos a jusante; T0.2, cenário (P43): N2 neste workspace e N0 com o service principal; T0.6, tuning: o `inventario` e o `uso` (04/12) | T0.5, análise física das camadas (N26) |
+| E0 · Acesso e permissões | T0.0b, linhagem (P45): 66 ativos a jusante; T0.2, cenário (P43): N2 neste workspace e N0 com o service principal; T0.6, tuning: o `inventario` e o `uso` (04/12) | nada; T0.5, a análise física das camadas (N26), rodou em 05/12 |
 | E1 · Ficha da base | — | T1.2, descoberta guiada na bronze (N27): a reavaliação de 02/12 achou 2 defeitos nas relações antes da rodada real; a descoberta pela Genie, com conferência automática (N28) |
 | E2 · Mapeamento e regras | o questionário do negócio (P41) | as respostas do negócio (C05) |
 | E3 · Medalhão, barreira e cálculo | construído e rodando todo dia | T3.7, `comparar --executar` (cota) |
@@ -113,15 +113,15 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P21 | perguntas de pessoas reais à Genie (P33) |
 | P23 | abrir no Power BI Desktop (C07) |
 | P25 | a nota de Domínios pela Discover, que pede `MANAGE DISCOVER` na conta para o service principal (v1.5.2 implantada em 05/12: 95,5 → 84,3, queda de régua) |
-| P26 | a nota do scanner da Genie depois da v1.2 (itens 4, 7 e 8 aplicados em 04/12, com 30/30 no gabarito; L132) |
+| P26 | os itens 11 e 12 do scanner, que só o Genie Workbench mede (scanner de 05/12: 8/12, avisos de 3 para 1) |
 | P28 | o aviso no dia sem cota (L125) |
-| P39 | o spec numa base real (C08); descoberta guiada (N27), análise física (N26) e descoberta pela Genie (N28) |
+| P39 | o spec numa base real (C08); descoberta guiada (N27) e descoberta pela Genie (N28); a análise física (N26) rodou em 05/12 |
 | P40 | as metas definitivas; o aviso no dia sem cota (L125) |
 | P41 | as respostas do negócio (C05) |
 | P43 | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio |
 | P44 | as tags nos 8 jobs e pipelines fora do repositório e as políticas de uso |
 | P45 | a paridade dos números (`comparar --executar`); no pos_venda, também o `--dia` do modelo novo |
-| P47 | o `publicar` com `REPLACE WHERE` no warehouse (N43); o `comparar` antes e depois, se o dono aplicar uma recomendação |
+| P47 | o `comparar` antes e depois, se o dono aplicar uma recomendação (o `publicar` com `REPLACE WHERE` passou em 05/12) |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 
 Das 48 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.

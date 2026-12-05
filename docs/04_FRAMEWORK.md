@@ -568,7 +568,10 @@ Os outros documentos complementam este:
     `sql_snippets`). O gabarito deu 28/30. Depois da correção do comparador, deu 29/30, com uma regressão
     reproduzível no acumulado do ano. Nas duas vezes, os espaços voltaram à configuração anterior. Com a orientação de
     uso do exemplo de acumulado reescrita, deu 30/30, e a v1.2 ficou nos espaços (L132).
-  - **Não verificado:** a nota do scanner depois da v1.2 (o scanner não foi rodado de novo).
+  - Scanner de novo em 05/12 (commit `88e6746`): 8/12 nos 2 espaços, com os avisos caindo de 3 para 1. Os itens 4 e 7
+    passaram sem aviso (1.984 caracteres; 10 exemplos com `usage_guidance`); o 8 ainda sugere medidas, que vêm das
+    metric views.
+  - **Não verificado:** os itens 11 e 12, que só o Workbench mede (ocuparia a última vaga de app).
 
 ### P27 · Catálogo de aceleradores revisto a cada fase
 - **Origem:** organização [databricks-solutions](https://github.com/databricks-solutions); prática do projeto (L69).
@@ -843,7 +846,7 @@ Os outros documentos complementam este:
   - o guia cobre os 12 módulos e as duas trilhas de qualidade;
   - o spec tem 47 tarefas (com a etapa E8, de sustentação, e as duas trilhas da qualidade), cada uma com verificação, e 9 gates
     de aprovação.
-  - **Não verificado:** o spec de ponta a ponta numa base real, com o Copilot (C08); no pos_venda, a descoberta guiada na bronze (T1.2, N27), a análise física das camadas (T0.5, N26) e a descoberta pela Genie (N28).
+  - **Não verificado:** o spec de ponta a ponta numa base real, com o Copilot (C08); no pos_venda, a descoberta guiada na bronze (T1.2, N27) e a descoberta pela Genie (N28). A análise física das camadas (T0.5, N26) rodou em 05/12: 27 tabelas, 21 recomendações.
 
 ---
 
@@ -1279,7 +1282,9 @@ Os outros documentos complementam este:
     (conferir a otimização preditiva). A posição em `pos_venda.information_schema.columns` começa em 0 (L127).
   - **Republicação (04/12, N43):** `testar` 39 de 39. A falha em qualquer das 10 instruções da republicação deixa a
     coleta como estava; com o `DELETE` antes do `INSERT`, uma falha no `INSERT` das colunas deixava 0 de 240.
-  - **Não verificado:** o `publicar` (3 tabelas, 240 colunas e 3 recomendações) e o deploy do painel saíram em 04/12 (C20), antes do `REPLACE WHERE`: a primeira publicação com ele, com o sim do dono, é a prova no Delta. O `comparar` antes e depois só roda se o dono aplicar uma recomendação.
+  - **Republicação no Delta (05/12):** `publicar --ensaio` com o `REPLACE WHERE` sobre a coleta de 04/12, que já
+    estava gravada: continuam 3 tabelas, 240 colunas e 3 recomendações, sem duplicar.
+  - **Não verificado:** o `comparar` antes e depois, que só roda se o dono aplicar uma recomendação.
 
 
 ## Entrega por público

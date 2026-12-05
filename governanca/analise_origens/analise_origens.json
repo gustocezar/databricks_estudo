@@ -1,0 +1,1013 @@
+[
+ {
+  "tabela_completa": "pos_venda.landing.pagamentos_pendentes_one_table",
+  "schema": "landing",
+  "tabela": "pagamentos_pendentes_one_table",
+  "tipo": "MANAGED",
+  "tamanho_mb": 51.53,
+  "arquivos": 2,
+  "particao": [],
+  "clustering": [],
+  "colunas": 91,
+  "candidatas_filtro": [
+   "pendencia_id",
+   "data_extracao",
+   "data_vencimento",
+   "data_geracao_cobranca",
+   "data_ultima_tentativa",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro"
+  ],
+  "fora_estatistica": [
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro"
+  ],
+  "stats_columns": null,
+  "otimizacao": {
+   "DATA_SKIPPING_COLUMN_SELECTION": 1,
+   "ANALYZE": 6
+  },
+  "po_disponivel": true,
+  "leituras_30d": 132,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.fonte.apolices",
+  "schema": "fonte",
+  "tabela": "apolices",
+  "tipo": "MANAGED",
+  "tamanho_mb": 25.72,
+  "arquivos": 2,
+  "particao": [],
+  "clustering": [],
+  "colunas": 74,
+  "candidatas_filtro": [
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_primeira_parcela"
+  ],
+  "fora_estatistica": [
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_primeira_parcela"
+  ],
+  "stats_columns": null,
+  "otimizacao": {
+   "DATA_SKIPPING_COLUMN_SELECTION": 1,
+   "ANALYZE": 6
+  },
+  "po_disponivel": true,
+  "leituras_30d": 62,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.bronze.pagamentos_pendentes_eventos",
+  "schema": "bronze",
+  "tabela": "pagamentos_pendentes_eventos",
+  "tipo": "MANAGED",
+  "tamanho_mb": 140.58,
+  "arquivos": 3,
+  "particao": [],
+  "clustering": [],
+  "colunas": 97,
+  "candidatas_filtro": [
+   "pendencia_id",
+   "data_extracao",
+   "data_vencimento",
+   "data_geracao_cobranca",
+   "data_ultima_tentativa",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id"
+  ],
+  "fora_estatistica": [
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id"
+  ],
+  "stats_columns": null,
+  "otimizacao": {
+   "VACUUM": 1,
+   "COMPACTION": 3,
+   "ANALYZE": 5,
+   "DATA_SKIPPING_COLUMN_SELECTION": 3
+  },
+  "po_disponivel": true,
+  "leituras_30d": 630,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.silver.pendencia_atual",
+  "schema": "silver",
+  "tabela": "pendencia_atual",
+  "tipo": "STREAMING_TABLE",
+  "tamanho_mb": 77.12,
+  "arquivos": 5,
+  "particao": [],
+  "clustering": [],
+  "colunas": 103,
+  "candidatas_filtro": [
+   "pendencia_id",
+   "data_extracao",
+   "data_vencimento",
+   "data_geracao_cobranca",
+   "data_ultima_tentativa",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_silver_ts"
+  ],
+  "fora_estatistica": [
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_silver_ts"
+  ],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 2
+  },
+  "po_disponivel": true,
+  "leituras_30d": 825,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "ARQUIVOS",
+    "5 arquivos de 15.4 MB em média: OPTIMIZE ou auto compaction"
+   ],
+   [
+    "SKIPPING",
+    "data_ultimo_endosso, corretor_id, corretor_data_credenciamento, cliente_id depois da 32ª coluna, sem estatística: se forem filtro ou junção, liste-as em delta.dataSkippingStatsColumns"
+   ]
+  ],
+  "nota": "gerida pelo pipeline: o layout se declara no código (CLUSTER BY na definição da tabela)"
+ },
+ {
+  "tabela_completa": "pos_venda.silver.pendencia_evento",
+  "schema": "silver",
+  "tabela": "pendencia_evento",
+  "tipo": "STREAMING_TABLE",
+  "tamanho_mb": 138.79,
+  "arquivos": 4,
+  "particao": [],
+  "clustering": [],
+  "colunas": 103,
+  "candidatas_filtro": [
+   "pendencia_id",
+   "data_extracao",
+   "data_vencimento",
+   "data_geracao_cobranca",
+   "data_ultima_tentativa",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_silver_ts"
+  ],
+  "fora_estatistica": [
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_silver_ts"
+  ],
+  "stats_columns": null,
+  "otimizacao": {
+   "COMPACTION": 1,
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 663,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "SKIPPING",
+    "data_ultimo_endosso, corretor_id, corretor_data_credenciamento, cliente_id depois da 32ª coluna, sem estatística: se forem filtro ou junção, liste-as em delta.dataSkippingStatsColumns"
+   ]
+  ],
+  "nota": "gerida pelo pipeline: o layout se declara no código (CLUSTER BY na definição da tabela)"
+ },
+ {
+  "tabela_completa": "pos_venda.silver.pendencia_evento_quarentena",
+  "schema": "silver",
+  "tabela": "pendencia_evento_quarentena",
+  "tipo": "STREAMING_TABLE",
+  "tamanho_mb": 1.11,
+  "arquivos": 5,
+  "particao": [],
+  "clustering": [],
+  "colunas": 99,
+  "candidatas_filtro": [
+   "pendencia_id",
+   "data_extracao",
+   "data_vencimento",
+   "data_geracao_cobranca",
+   "data_ultima_tentativa",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_quarentena_ts"
+  ],
+  "fora_estatistica": [
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_quarentena_ts"
+  ],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 278,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "SKIPPING",
+    "data_ultimo_endosso, corretor_id, corretor_data_credenciamento, cliente_id depois da 32ª coluna, sem estatística: se forem filtro ou junção, liste-as em delta.dataSkippingStatsColumns"
+   ]
+  ],
+  "nota": "gerida pelo pipeline: o layout se declara no código (CLUSTER BY na definição da tabela)"
+ },
+ {
+  "tabela_completa": "pos_venda.silver.pendencia_hist",
+  "schema": "silver",
+  "tabela": "pendencia_hist",
+  "tipo": "STREAMING_TABLE",
+  "tamanho_mb": 143.11,
+  "arquivos": 8,
+  "particao": [],
+  "clustering": [],
+  "colunas": 105,
+  "candidatas_filtro": [
+   "pendencia_id",
+   "data_extracao",
+   "data_vencimento",
+   "data_geracao_cobranca",
+   "data_ultima_tentativa",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_silver_ts",
+   "__START_AT",
+   "__END_AT"
+  ],
+  "fora_estatistica": [
+   "data_ultimo_endosso",
+   "corretor_id",
+   "corretor_data_credenciamento",
+   "cliente_id",
+   "cliente_data_nascimento",
+   "cliente_rg_data_emissao",
+   "cliente_data_cadastro",
+   "data_baixa",
+   "_ingestao_ts",
+   "_lote_id",
+   "_silver_ts",
+   "__START_AT",
+   "__END_AT"
+  ],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 152,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "ARQUIVOS",
+    "8 arquivos de 17.9 MB em média: OPTIMIZE ou auto compaction"
+   ],
+   [
+    "SKIPPING",
+    "data_ultimo_endosso, corretor_id, corretor_data_credenciamento, cliente_id depois da 32ª coluna, sem estatística: se forem filtro ou junção, liste-as em delta.dataSkippingStatsColumns"
+   ]
+  ],
+  "nota": "gerida pelo pipeline: o layout se declara no código (CLUSTER BY na definição da tabela)"
+ },
+ {
+  "tabela_completa": "pos_venda.gold.bridge_apolice_cobertura",
+  "schema": "gold",
+  "tabela": "bridge_apolice_cobertura",
+  "tipo": "MANAGED",
+  "tamanho_mb": 3.39,
+  "arquivos": 6,
+  "particao": [],
+  "clustering": [],
+  "colunas": 4,
+  "candidatas_filtro": [
+   "apolice_sk",
+   "cobertura_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 126,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "3.39 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_apolice",
+  "schema": "gold",
+  "tabela": "dim_apolice",
+  "tipo": "MANAGED",
+  "tamanho_mb": 3.29,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 22,
+  "candidatas_filtro": [
+   "apolice_sk",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1529,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "3.29 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_apolice_versao",
+  "schema": "gold",
+  "tabela": "dim_apolice_versao",
+  "tipo": "MANAGED",
+  "tamanho_mb": 4.81,
+  "arquivos": 2,
+  "particao": [],
+  "clustering": [],
+  "colunas": 27,
+  "candidatas_filtro": [
+   "apolice_versao_sk",
+   "apolice_sk",
+   "data_emissao",
+   "data_inicio_vigencia",
+   "data_fim_vigencia_atual",
+   "data_ultimo_endosso",
+   "vigente_de",
+   "vigente_ate"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 334,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "4.81 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_cliente",
+  "schema": "gold",
+  "tabela": "dim_cliente",
+  "tipo": "MANAGED",
+  "tamanho_mb": 7.82,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 29,
+  "candidatas_filtro": [
+   "cliente_sk",
+   "cliente_id",
+   "cliente_rg_data_emissao",
+   "cliente_data_nascimento",
+   "cliente_data_cadastro"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "VACUUM": 1,
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 228,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "7.82 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_cliente_versao",
+  "schema": "gold",
+  "tabela": "dim_cliente_versao",
+  "tipo": "MANAGED",
+  "tamanho_mb": 2.15,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 14,
+  "candidatas_filtro": [
+   "cliente_versao_sk",
+   "cliente_sk",
+   "vigente_de",
+   "vigente_ate"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 27,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "2.15 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_cobertura",
+  "schema": "gold",
+  "tabela": "dim_cobertura",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 4,
+  "candidatas_filtro": [
+   "cobertura_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 97,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_corretor",
+  "schema": "gold",
+  "tabela": "dim_corretor",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.07,
+  "arquivos": 2,
+  "particao": [],
+  "clustering": [],
+  "colunas": 10,
+  "candidatas_filtro": [
+   "corretor_sk",
+   "corretor_id",
+   "corretor_data_credenciamento"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 218,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.07 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_data",
+  "schema": "gold",
+  "tabela": "dim_data",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.01,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 14,
+  "candidatas_filtro": [
+   "data_sk",
+   "data"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1428,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.01 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_faixa_atraso",
+  "schema": "gold",
+  "tabela": "dim_faixa_atraso",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 6,
+  "candidatas_filtro": [
+   "faixa_atraso_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1520,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_forma_pagamento",
+  "schema": "gold",
+  "tabela": "dim_forma_pagamento",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 3,
+  "candidatas_filtro": [
+   "forma_pagamento_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1559,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_motivo_pendencia",
+  "schema": "gold",
+  "tabela": "dim_motivo_pendencia",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 3,
+  "candidatas_filtro": [
+   "motivo_pendencia_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1518,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_periodicidade",
+  "schema": "gold",
+  "tabela": "dim_periodicidade",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 4,
+  "candidatas_filtro": [
+   "periodicidade_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1361,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_ponto_venda",
+  "schema": "gold",
+  "tabela": "dim_ponto_venda",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.02,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 8,
+  "candidatas_filtro": [
+   "ponto_venda_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1632,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.02 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_produto",
+  "schema": "gold",
+  "tabela": "dim_produto",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 7,
+  "candidatas_filtro": [
+   "produto_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1661,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dim_status_cobranca",
+  "schema": "gold",
+  "tabela": "dim_status_cobranca",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 5,
+  "candidatas_filtro": [
+   "status_cobranca_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1362,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dq_barrados_por_motivo_dia",
+  "schema": "gold",
+  "tabela": "dq_barrados_por_motivo_dia",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.01,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 6,
+  "candidatas_filtro": [
+   "dia"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 3
+  },
+  "po_disponivel": true,
+  "leituras_30d": 78,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dq_fato_orfas_diarias",
+  "schema": "gold",
+  "tabela": "dq_fato_orfas_diarias",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 4,
+  "candidatas_filtro": [
+   "dia_sk",
+   "dia"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 3
+  },
+  "po_disponivel": true,
+  "leituras_30d": 58,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.dq_qualidade_diaria",
+  "schema": "gold",
+  "tabela": "dq_qualidade_diaria",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.01,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 21,
+  "candidatas_filtro": [
+   "dia"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 3
+  },
+  "po_disponivel": true,
+  "leituras_30d": 211,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.fact_baixa",
+  "schema": "gold",
+  "tabela": "fact_baixa",
+  "tipo": "MANAGED",
+  "tamanho_mb": 15.68,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "data_baixa_sk"
+  ],
+  "colunas": 23,
+  "candidatas_filtro": [
+   "pendencia_id",
+   "data_baixa_sk",
+   "data_vencimento_sk",
+   "cliente_sk",
+   "cliente_versao_sk",
+   "apolice_sk",
+   "apolice_versao_sk",
+   "produto_sk",
+   "corretor_sk",
+   "ponto_venda_sk",
+   "periodicidade_sk",
+   "forma_pagamento_sk",
+   "motivo_pendencia_sk",
+   "faixa_atraso_sk",
+   "_carga_ts"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 3,
+   "CLUSTERING": 6
+  },
+  "po_disponivel": true,
+  "leituras_30d": 171,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "pos_venda.gold.fact_pagamento_pendente_snapshot",
+  "schema": "gold",
+  "tabela": "fact_pagamento_pendente_snapshot",
+  "tipo": "MANAGED",
+  "tamanho_mb": 1226.26,
+  "arquivos": 31,
+  "particao": [],
+  "clustering": [
+   "data_referencia_sk"
+  ],
+  "colunas": 30,
+  "candidatas_filtro": [
+   "data_referencia_sk",
+   "pendencia_id",
+   "cliente_sk",
+   "apolice_sk",
+   "produto_sk",
+   "corretor_sk",
+   "ponto_venda_sk",
+   "periodicidade_sk",
+   "forma_pagamento_sk",
+   "status_cobranca_sk",
+   "motivo_pendencia_sk",
+   "faixa_atraso_sk",
+   "data_vencimento_sk",
+   "data_emissao_apolice_sk",
+   "data_entrada_pendencia_sk",
+   "data_ultima_tentativa_sk",
+   "_carga_ts",
+   "apolice_versao_sk",
+   "cliente_versao_sk"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "CLUSTERING": 6,
+   "ANALYZE": 5
+  },
+  "po_disponivel": true,
+  "leituras_30d": 1684,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ }
+]

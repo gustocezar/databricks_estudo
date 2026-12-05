@@ -17,6 +17,35 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### Rodada do plano de ação: scanner da Genie, deriva dos bundles, alerta de queries lentas e C26
+- **O que mudou** (a pedido do dono, "faça tudo em um loop"):
+  - backlog: 3 itens novos para gaps que não tinham registro: N45 (scanner da Genie), C28 (alerta de queries lentas)
+    e D05 (teste do C01 com uma pessoa no grupo);
+  - scanner da Genie de novo (commit `88e6746`, só leitura): 8/12 nos 2 espaços, com os avisos caindo de 3 para 1
+    (itens 4 e 7 limpos; o 8 ainda sugere medidas). N45 feito; P26 e TRIAGEM atualizados;
+  - deriva dos bundles (passo 3 do roteiro de versão), pelo `metadata.json` de cada bundle no workspace: conformidade,
+    DQX como código, medalhão e tuning iguais ao código; o painel de qualidade e os painéis financeiros têm mudança
+    depois do deploy, mas o `paineis.py api` não acha deriva (foram publicados pelos scripts); **a carga diária**
+    (tarefa `ligar_dqx_studio` religando o Lakebase, L130, commit `5431337`) e **a sustentação** (painel e
+    `databricks.yml`) estão atrás do código. O deploy das duas foi negado pelo controle de permissões desta sessão e
+    fica com o dono;
+  - alerta "[Observabilidade] Queries Lentas (> 5 min)": está em ERROR porque a consulta usa `duration_ms` e
+    `status`, que não existem em `system.query.history` (as colunas são `total_duration_ms` e `execution_status`).
+    O bundle é só leitura; a decisão ficou no C28.
+  - análise física das camadas (N26, só leitura, com cota): 27 tabelas e 21 recomendações em
+    `governanca/analise_origens/`. Triagem (L41): os 15 BROADCAST são dimensões de até 8 MB, que o otimizador já
+    difunde sozinho (sem ação); os 2 ARQUIVOS são tabelas da silver de até 143 MB em 5 e 8 arquivos (sem ação nesta
+    escala); os 4 SKIPPING apontam `corretor_id` e `cliente_id` depois da 32ª coluna nas tabelas da silver. Elas só
+    mudam pelo gerador, e só se o `tuning uso` mostrar essas colunas em filtro ou junção (P47). N26 feito;
+  - `tuning publicar --ensaio` com o `REPLACE WHERE` (N43) sobre a coleta de 04/12: continuam 3 tabelas, 240 colunas
+    e 3 recomendações, sem duplicar. Fecha a prova da P47 no Delta.
+- **Por quê:** fechar os gaps da v1.2 e os próximos passos já analisados sem esperar a noite.
+- **Onde:** `noturno/itens.json`, `governanca/genie/scanner/` (relatórios `*_0512`), `governanca/analise_origens/`,
+  `pos_venda.tuning`, framework (P26, P39 e P47), quadro (P26, P39, P47 e E0).
+- **Conferência:** o scanner só faz GET (o `patch_space` só é usado pelo `optimize.py`, que não rodou); o `metadata.json`
+  de 8 bundles lido pela API; a definição do alerta e as colunas de `system.query.history` lidas pela API.
+- **Docs atualizadas:** framework (P26, P39 e P47) · quadro · triagem do scanner · backlog
+
 ### C01 aplicado: acesso à Genie pelo grupo, com repasse no Unity Catalog
 - **O que mudou** (com o sim do dono): o grupo da conta não pôde ser criado. A tela de grupos deste Free Edition só
   mostra grupos de origem Sistema e Workspace, e o grupo criado pelo dono não apareceu (L133). Seguindo a boa prática

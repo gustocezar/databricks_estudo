@@ -9,11 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (24)
+## Em aberto (25)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N26 | B | 3 | aberto | Análise física das camadas do pos_venda com o analisar_origens.py | achado durante a noite |
 | N27 | B | 3 | aberto | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aberto | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
@@ -22,6 +21,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C26 | C | 2 | aguardando_dono | Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12) | reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12 |
+| C28 | C | 2 | aguardando_dono | Alerta [Observabilidade] Queries Lentas quebrado: corrigir ou pausar (bundle observabilidade-framework, só leitura) | achado durante a noite |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
@@ -33,12 +33,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C27 | C | 4 | aberto | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 166 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (83)
+## Fechados (85)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -59,6 +60,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N31 | feito | Preflight do loop trata estado desconhecido como bloqueio (reavaliação de 02/12, achado 5) | 2026-12-02: Aplicado com o sim do dono: carga ou consumo ilegíveis viram motivo (ok false) com pode_sem_warehouse true; PROMPT.md ajustado; noturno.py testar 5  |
 | N40 | feito | Avaliador da Genie aceita duas medidas trocadas na mesma linha (reavaliação de 03/12) | 2026-12-04: 04/12, com o sim do dono: comparar_linhas casa as colunas pelos valores e escolhe o casamento com mais palavras em comum entre os nomes; se os valor |
 | N41 | feito | Comparação financeira do spec (opção B) soma saldo de dias diferentes (reavaliação de 03/12) | 2026-12-04: 04/12, com o sim do dono: a fato snapshot compara por dia em linhagem_base.py comparar; dimensão e ponte seguem com uma linha; dia da foto sem o mes |
+| N45 | feito | Rodar o scanner da Genie depois da v1.2 e atualizar a TRIAGEM (P26) | 2026-12-05: 05/12: 8/12 nos 2 espaços, avisos de 3 para 1 (itens 4 e 7 limpos); TRIAGEM e P26 atualizados |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
 | CL-56ea315f | descartado | CHANGELOG de 03/12/2026: rodar o `uso --executar` quando a cota voltar; depois, `recomendar`, `publicar` e o deploy | 2026-12-03: coberto por N36 e C20, registrados a pedido do dono |
@@ -99,6 +101,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N21 | feito | Exportar toda semana os históricos que o código não recria | 2026-12-01: primeira exportação em historicos/2026-12-01/ (6 CSVs, 4.047 linhas, 808 kB), conferir ok; o coletor cria HIST-<ano>-<semana> toda semana |
 | N23 | feito | Médias móveis da recuperação no painel financeiro e no Power BI | 2026-12-01: gráfico nos 2 painéis (deploy e publicado) e 4 medidas DAX com o gráfico nos 2 relatórios; paridade 23/23 com as médias na última baixa |
 | N24 | feito | Pergunta de avaliação da Genie sobre média móvel da recuperação | 2026-12-01: pergunta nova no espaço do diretor; gabarito R$ 202.212,90 igual por 3 caminhos; avaliar 30/30 |
+| N26 | feito | Análise física das camadas do pos_venda com o analisar_origens.py | 2026-12-05: 05/12: 27 tabelas, 21 recomendações; triagem no CHANGELOG: BROADCAST e ARQUIVOS sem ação nesta escala; SKIPPING na silver depende do tuning uso |
 | N34 | feito | Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19) | 2026-12-04: 04/12, com o sim do dono: gerar_sustentacao.py aplicar (só matriz_tarefas recriada, 30 s) e conferir ok em 811 s: 307 execuções de job, 443 de taref |
 | CF-DOC04 | feito | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | 2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT  |
 | N12 | feito | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | 2026-12-01: mv_finops_uso aplicada; perguntas 393 = 393 (pessoas + automação), aberturas 5.497 = 5.497, custo da Genie igual às visões uso_* |

@@ -69,6 +69,15 @@ Para aplicar, com cota e o sim do dono: `genie.py validar`, `criar` e `avaliar` 
 a mês; para o acumulado até um mês, uma linha, com o filtro nesse mês". O acumulado até novembro voltou a filtrar
 novembro. Falta rodar o scanner de novo para ver a nota. Evidência: `governanca/genie/avaliacao_v12_0412c.log`.
 
+**05/12/2026, scanner de novo depois da v1.2 (commit `88e6746`): 8/12 nos 2 espaços, avisos de 3 para 1.**
+- item 4: passou sem aviso (1.984 caracteres no analista);
+- item 7: passou sem aviso (10 exemplos, todos com `usage_guidance`);
+- item 8: continua com aviso, agora com 1 filtro e 5 funções; sugere medidas, que neste projeto vêm das metric views;
+- itens 3, 5, 11 e 12: sem mudança, pelos motivos da triagem acima.
+
+A nota não sobe porque a régua já contava o aviso como aprovado. Relatórios: `scan_analista_0512.md` e
+`scan_diretor_0512.md`, com os JSON ao lado.
+
 ## Como rodar
 
 ```bash

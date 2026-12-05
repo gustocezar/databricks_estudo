@@ -1,20 +1,6 @@
 {
  "itens": [
   {
-   "id": "N26",
-   "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Rodar python3 governanca/analisar_origens.py analisar pos_venda.landing pos_venda.fonte pos_venda.bronze pos_venda.silver pos_venda.gold --saida governanca/analise_origens (só leitura). Em 02/12 a cota acabou no meio. Triar as recomendações: as da camada nova entram no gerador (carga_diaria/gerar_carga.py) como item novo; as que a otimização preditiva já cumpre ficam só registradas.",
-   "conferir": "ANALISE_ORIGENS.md gravado, com leituras lidas (não 'não lida') e a triagem no relatório da noite",
-   "tentativas": 0,
-   "criado": "2026-12-02",
-   "atualizado": "2026-12-02",
-   "notas": []
-  },
-  {
    "id": "N27",
    "titulo": "Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py)",
    "origem": "achado durante a noite",
@@ -138,6 +124,22 @@
    "atualizado": "2026-12-04",
    "notas": [
     "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
+   ]
+  },
+  {
+   "id": "C28",
+   "titulo": "Alerta [Observabilidade] Queries Lentas quebrado: corrigir ou pausar (bundle observabilidade-framework, só leitura)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Diagnóstico pela API; o dono decide e responde pelo bundle (L121)",
+   "conferir": "decisão registrada no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: 05/12 diagnóstico pela API: estado ERROR; a consulta usa colunas que não existem em system.query.history (duration_ms e status). Conserto: total_duration_ms e execution_status. O bundle não está no repositório; um bundle deploy dele desfaz mudança pela API (L121). Opções: o dono corrige no bundle, ou autoriza o conserto pela API, ou pausa."
    ]
   },
   {
@@ -308,6 +310,20 @@
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "D05",
+   "titulo": "C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold",
+   "origem": "achado durante a noite",
+   "classe": "D",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Gatilho: segunda pessoa no workspace. Testar também se as funções rodam com os direitos do dono (curva_abc_corretores)",
+   "conferir": "pergunta na Genie respondida e SELECT em gold.dim_cliente negado",
+   "tentativas": 0,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
    "notas": []
   },
   {
@@ -651,6 +667,22 @@
    "notas": [
     "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
     "2026-12-04: 04/12, com o sim do dono: a fato snapshot compara por dia em linhagem_base.py comparar; dimensão e ponte seguem com uma linha; dia da foto sem o mesmo nome nos dois lados deixa o par pendente, sem SQL, até o --dia. testar 34/34; o ensaio de 03/12 deixou de empatar"
+   ]
+  },
+  {
+   "id": "N45",
+   "titulo": "Rodar o scanner da Genie depois da v1.2 e atualizar a TRIAGEM (P26)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "genie-agent-scanner (só leitura, sem optimize.py) nos 2 espaços; comparar com 8/12 de 22/11",
+   "conferir": "governanca/genie/scanner/TRIAGEM.md com a nota nova",
+   "tentativas": 0,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: 05/12: 8/12 nos 2 espaços, avisos de 3 para 1 (itens 4 e 7 limpos); TRIAGEM e P26 atualizados"
    ]
   },
   {
@@ -1297,6 +1329,22 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: pergunta nova no espaço do diretor; gabarito R$ 202.212,90 igual por 3 caminhos; avaliar 30/30"
+   ]
+  },
+  {
+   "id": "N26",
+   "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Rodar python3 governanca/analisar_origens.py analisar pos_venda.landing pos_venda.fonte pos_venda.bronze pos_venda.silver pos_venda.gold --saida governanca/analise_origens (só leitura). Em 02/12 a cota acabou no meio. Triar as recomendações: as da camada nova entram no gerador (carga_diaria/gerar_carga.py) como item novo; as que a otimização preditiva já cumpre ficam só registradas.",
+   "conferir": "ANALISE_ORIGENS.md gravado, com leituras lidas (não 'não lida') e a triagem no relatório da noite",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: 05/12: 27 tabelas, 21 recomendações; triagem no CHANGELOG: BROADCAST e ARQUIVOS sem ação nesta escala; SKIPPING na silver depende do tuning uso"
    ]
   },
   {
