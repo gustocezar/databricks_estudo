@@ -709,5 +709,16 @@
     "juros": "15.00"
    }
   ]
+ },
+ "sn:foto_mais_recente": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "Data de referência": "2027-01-09",
+    "pendencias": "265252"
+   }
+  ]
  }
 }

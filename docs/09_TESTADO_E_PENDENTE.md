@@ -62,7 +62,7 @@ Os cinco buracos que mais importam hoje:
 | Governança e metadados | 2.120 de 2.120 colunas principais e 682 de 682 legadas descritas; `dado_pessoal` em 387 colunas principais e 152 legadas, 0 sem tag (28/11) | nada em aberto | — |
 | Modelo de dados e Wikis | Wiki em 160 de 160 ativos; unicidade das chaves testada todo dia na tarefa `chaves` da sonda | nada em aberto | — |
 | Contrato de dados da gold | ODCS v3.1.0 válido no esquema oficial; 17 tabelas, 213 colunas e 87 regras lidas pela API (02/12); a leitura pelo warehouse igual à da API em 04/12, depois de acertar o nome do tipo (N33); a tarefa `contrato` implantada na sonda e rodada em 04/12: 17 tabelas prometidas, 0 quebras e 0 avisos | nada em aberto | — |
-| Ontologia, metric views e Genie | Genie 30/30 no gabarito (01/12); `reavaliar` 30/30 em 04/12, com o comparador que confere o nome das medidas (N40); nenhum `cliente_id` na ontologia; médias móveis iguais ao SQL direto | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas |
+| Ontologia, metric views e Genie | Genie 30/30 no gabarito (01/12); `reavaliar` 30/30 em 04/12, com o comparador que confere o nome das medidas (N40); configuração da v1.2 aplicada duas vezes em 04/12: `validar` 43/43, `criar` aceito, gabarito 28/30 e, com o comparador corrigido, 29/30 (regressão no acumulado do ano), com volta à anterior nas duas; com a orientação do acumulado reescrita, 30/30, e a v1.2 ficou (L132); nenhum `cliente_id` na ontologia; médias móveis iguais ao SQL direto | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas |
 | Painéis AI/BI | `checar` e `api`: 0 erros e 0 avisos nos 5 painéis do projeto, publicados e iguais ao repositório (04/12, com o do tuning); `conferir` em 04/12: 5 painéis, 39 datasets (38 com dado; o `ds_alerta` da sustentação vazio é o dia bom) e 122 widgets compilados, 0 erros (C21, L131) | o `--executar-widgets`, opcional | cota |
 | Power BI | 104 arquivos válidos nos esquemas oficiais; paridade 23/23 com o painel (01/12) | abrir no Power BI Desktop (C07); o `powerbi-analyzer` depois da primeira atualização (D02) | Windows |
 | Custo e uso (FinOps) | `conferir` ok em 30/11: base FOCUS = billing e o mesmo custo por funcionalidade, projeto e rateio | nada em aberto | — |
@@ -110,7 +110,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P21 | perguntas de pessoas reais à Genie (P33) |
 | P23 | abrir no Power BI Desktop (C07) |
 | P25 | a nota com a versão nova do app `genie-ontology-readiness` (C17): a v1.5.2 saiu em 03/12 e foi triada; falta o redeploy |
-| P26 | os ajustes nos itens 4, 7 e 8 do scanner da Genie, no código desde 04/12: aplicar (`validar`, `criar`) e o gabarito 30/30 |
+| P26 | a nota do scanner da Genie depois da v1.2 (itens 4, 7 e 8 aplicados em 04/12, com 30/30 no gabarito; L132) |
 | P28 | o aviso no dia sem cota (L125) |
 | P39 | o spec numa base real (C08); descoberta guiada (N27), análise física (N26) e descoberta pela Genie (N28) |
 | P40 | as metas definitivas; o aviso no dia sem cota (L125) |

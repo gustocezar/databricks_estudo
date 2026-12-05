@@ -43,6 +43,32 @@ nas instruções precisa ser seguida da avaliação (29 perguntas), para não pe
 Para aplicar, com cota e o sim do dono: `genie.py validar`, `criar` e `avaliar` (30 perguntas). Se o gabarito cair de
 30/30, a mudança volta.
 
+**04/12/2026, aplicado e avaliado: 28/30, e os espaços voltaram:**
+- `validar` 43/43. O `criar` foi aceito pela API, com `usage_guidance` e `sql_snippets`, e o espaço lido de volta era
+  igual ao gerado.
+- O gabarito deu 28/30, e pelo critério da v1.2 os 2 espaços voltaram à cópia de antes. As duas reprovações:
+  - "pendências que entraram em outubro" veio por dia; repetida na mesma configuração, acertou. Foi variação;
+  - "saldo por faixa de atraso hoje" trouxe os saldos certos. A data da foto, que a Genie acrescentou, fez a linha sem
+    faixa deixar de ser nula para o comparador. É um falso "revisar".
+- Evidência: `governanca/genie/avaliacao_v12_0412.log` e `.json`.
+
+**04/12/2026, segunda rodada, com o comparador corrigido: 29/30, e os espaços voltaram de novo:**
+- O comparador passou a ignorar a linha sem valor nas colunas comparadas. O `reavaliar` da primeira rodada foi para
+  29/30.
+- Na segunda rodada, as 2 que tinham reprovado passaram. Reprovou "acumulado do ano até novembro", que veio mês a
+  mês (`` `Mês da baixa` <= DATE'2026-11-01' ``). Repetida na v1.2, reprovou de novo; na configuração antiga, acertou.
+  É regressão.
+- Causa provável: a orientação de uso do exemplo `recuperado_acumulado_ano` ("o valor recuperado por mês com o
+  acumulado do ano").
+- Próximo passo, com o sim do dono: dizer na orientação que o exemplo serve para a série mês a mês, e que "até um
+  mês" é uma linha só, com o filtro nesse mês. Depois, `criar` e `avaliar` de novo. O `validar` não é preciso, porque
+  o SQL não muda.
+- Evidência: `governanca/genie/avaliacao_v12_0412b.log` e `.json`.
+
+**04/12/2026, terceira rodada: 30/30, e a v1.2 ficou nos espaços.** A orientação do exemplo virou "só para a série mês
+a mês; para o acumulado até um mês, uma linha, com o filtro nesse mês". O acumulado até novembro voltou a filtrar
+novembro. Falta rodar o scanner de novo para ver a nota. Evidência: `governanca/genie/avaliacao_v12_0412c.log`.
+
 ## Como rodar
 
 ```bash

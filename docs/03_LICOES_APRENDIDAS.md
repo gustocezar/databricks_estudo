@@ -502,6 +502,27 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 
   (`curva_abc_corretores` em `governanca/gerar_ontologia_sql.py`, `FUNCOES` em `governanca/genie.py`)
 
+- **L132** Em 04/12, a configuração da v1.2 (instruções mais curtas, orientação de uso nos exemplos e o trecho "Foto
+  mais recente") fez 28 de 30 no gabarito, e os espaços voltaram. As duas reprovações tinham causas diferentes:
+  - "pendências que entraram em outubro" veio por dia, não o total. Repetida na mesma configuração, acertou: foi
+    variação da Genie;
+  - "saldo por faixa de atraso hoje" trouxe os 6 saldos certos. A Genie acrescentou a data da foto e manteve a linha
+    sem faixa, e o comparador só ignora a linha nula quando todas as colunas são nulas. A data, constante, fez a linha
+    contar, e deu 7 contra 6.
+
+  → uma rodada só não separa regressão de variação. Antes de voltar uma mudança, repita as perguntas que reprovaram
+  nas duas configurações. E leia o SQL de cada reprovação antes de culpar a configuração: o comparador também erra,
+  para o lado seguro.
+
+  O comparador foi corrigido no mesmo dia: a linha sem valor nas colunas comparadas é ignorada nos dois lados. A
+  segunda rodada deu 29 de 30 e mostrou o caso oposto. "Acumulado do ano até novembro" veio mês a mês. A falha se
+  repetiu na configuração nova e não apareceu na antiga: era regressão de verdade. A orientação de uso do exemplo de
+  acumulado ("por mês com o acumulado do ano") ensinou a Genie a devolver a série. Orientação de uso também é
+  instrução: escreva para que caso o exemplo serve e para qual não serve. Com a orientação reescrita ("só para a série
+  mês a mês; até um mês, uma linha"), a terceira rodada deu 30 de 30, e a v1.2 ficou nos espaços.
+  (`governanca/genie.py`, `comparar_linhas` e `USO`; `governanca/genie/avaliacao_v12_0412.log` e
+  `avaliacao_v12_0412b.log`)
+
 ## Regras de negócio (BDD)
 
 - **L56** A mesma conta (faixa, multa, juros, total) estava escrita como texto SQL na origem, na gold e na barreira → uma

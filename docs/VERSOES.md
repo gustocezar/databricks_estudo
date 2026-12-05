@@ -26,8 +26,14 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 ## Próxima versão: v1.2 · Genie pronta para pessoas e CI completo (planejada)
 
 > **Planejada em 04/12/2026.** A seção da v1.2.0 só é escrita no fechamento, com a conferência real. Este plano pode
-> mudar com o dono. **Andamento (04/12):** o item 1 está no código, sem aplicar nos espaços; a v1.5.2 do app, que o
-> item 3 esperava, saiu, e os PRs dela foram triados (C17). Os dois seguem com o sim do dono e a cota.
+> mudar com o dono. **Andamento (04/12):** o item 1 foi aplicado e avaliado (item 2) duas vezes. Os espaços voltaram
+> à configuração anterior nas duas, como manda o critério:
+> - 28/30: uma reprovação foi variação da Genie e a outra, um falso "revisar" do comparador, que foi corrigido;
+> - 29/30: o "acumulado do ano até novembro" veio mês a mês, nas duas tentativas com a v1.2 e em nenhuma com a
+>   configuração antiga. É regressão, provavelmente da orientação de uso do exemplo de acumulado (L132).
+>
+> Com a orientação reescrita, a terceira rodada deu **30/30**, e a v1.2 ficou nos espaços: os itens 1 e 2 estão feitos. A v1.5.2 do app, que o item 3 esperava, saiu, e os PRs dela foram triados (C17); segue com o sim do
+> dono e a cota.
 
 **Objetivo:** fechar a pendência de 7 a 9 práticas, de 18 que ainda têm algo não verificado, e deixar a Genie pronta
 para o primeiro uso por pessoas reais.

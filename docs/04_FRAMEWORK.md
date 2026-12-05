@@ -552,8 +552,11 @@ Os outros documentos complementam este:
 - **Prova:**
   - Genie: 8/12; o teto sem o Workbench é 10/12.
   - `pba`: modelo 80/100 e lado Databricks 75/100, com a triagem por regra.
-  - **Não verificado:** os ajustes nos itens 4, 7 e 8 do scanner da Genie estão no código desde 04/12, mas não foram
-    aplicados nos espaços; falta `validar`, `criar` e o gabarito de 30 perguntas.
+  - Itens 4, 7 e 8 do scanner aplicados em 04/12: `validar` 43/43 e `criar` aceito pela API (`usage_guidance` e
+    `sql_snippets`). O gabarito deu 28/30. Depois da correção do comparador, deu 29/30, com uma regressão
+    reproduzível no acumulado do ano. Nas duas vezes, os espaços voltaram à configuração anterior. Com a orientação de
+    uso do exemplo de acumulado reescrita, deu 30/30, e a v1.2 ficou nos espaços (L132).
+  - **Não verificado:** a nota do scanner depois da v1.2 (o scanner não foi rodado de novo).
 
 ### P27 · Catálogo de aceleradores revisto a cada fase
 - **Origem:** organização [databricks-solutions](https://github.com/databricks-solutions); prática do projeto (L69).
@@ -591,7 +594,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 131 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 132 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---

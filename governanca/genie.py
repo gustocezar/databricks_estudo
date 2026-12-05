@@ -5,7 +5,7 @@
   python3 genie.py validar   roda no warehouse todo SQL de exemplo e de avaliação (precisa da cota) -> genie/validacao.json
   python3 genie.py criar     cria ou atualiza os 2 espaços, só com o SQL que passou na validação
   python3 genie.py avaliar   faz cada pergunta de avaliação à Genie (Conversation API) e compara com o resultado esperado
-  python3 genie.py reavaliar compara de novo, sem cota, as respostas gravadas em genie/avaliacao.json
+  python3 genie.py reavaliar [arquivo]  compara de novo, sem cota, as respostas gravadas (padrão: genie/avaliacao.json)
   python3 genie.py testar    testes do comparador, sem workspace
 
 Fontes: metric views de pos_venda.ontologia (definição única das métricas), mais detalhe sem dados pessoais para o analista.
@@ -134,7 +134,9 @@ USO = {
     "evolucao_fim_de_mes": "Use para a evolução mês a mês do saldo: Saldo de fechamento por Mês de referência, nunca a soma dos dias.",
     "variacao_mensal_saldo": "Use para variação ou MoM do saldo entre fins de mês consecutivos.",
     "variacao_entre_fechamentos": "Use para a variação entre o fim de um mês e o fim do anterior: filtre o mês final em Mês de referência.",
-    "recuperado_acumulado_ano": "Use para o valor recuperado por mês com o acumulado do ano (YTD), pela data da baixa.",
+    # L132: "por mês" sem o caso de uma linha só fez a Genie devolver a série para "acumulado até novembro"
+    "recuperado_acumulado_ano": ("Use só para a série mês a mês do recuperado com o acumulado do ano (YTD). Para o "
+                                 "acumulado até um mês, devolva uma linha: filtre esse mês em Mês da baixa."),
     "ranking_recuperacao": "Use para ranking ou posição pelo valor recuperado num mês, sem medidas de fechamento ou acumuladas na mesma consulta.",
     "comparar_duas_datas": "Use para comparar a carteira em datas específicas: filtre as datas exatas em Data de referência, sem somar entre elas.",
     "ranking_top_n": "Use para os N maiores de uma medida na posição atual: foto mais recente, ordenação e LIMIT.",
@@ -493,36 +495,41 @@ def comparar_linhas(esperado, obtido):
         alinhamento vem dos valores, mas ele tem de ter a maior afinidade de nomes possível (palavras em comum). Se
         os valores só casam com as medidas trocadas ('pendencias' na coluna 'clientes_com_pendencia'), reprova.
         Quando os nomes não têm palavra em comum (ex.: 'pct' e 'percentual'), a troca não se vê: limite conhecido;
-      - linha toda nula é ignorada nos dois lados e contada (política explícita: ela não carrega informação);
+      - linha sem valor nas colunas comparadas é ignorada nos dois lados e contada (política explícita: ela não carrega
+        informação). As colunas comparadas são as esperadas e, na resposta, as que se alinham a elas: uma coluna que a
+        Genie acrescenta (a data da foto, uma contagem) não transforma a linha sem faixa e sem saldo numa linha a mais
+        (04/12, L132). A linha com valor numa coluna comparada continua contando, nula ou não nas outras;
       - número com 2 casas, texto sem caixa e sem espaço nas pontas."""
-    def uteis(linhas):
-        boas = [l for l in linhas if any(_valor(v) is not None for v in l.values())]
-        return boas, len(linhas) - len(boas)
-    e, ne = uteis(esperado)
-    o, no = uteis(obtido)
-    nulas = ne + no
+    def cheia(linha, colunas=None):
+        return any(_valor(linha.get(c)) is not None for c in (linha if colunas is None else colunas))
+    e = [l for l in esperado if cheia(l)]
+    ne = len(esperado) - len(e)
+    o_cheias = sum(cheia(l) for l in obtido)
+    nulas = ne + len(obtido) - o_cheias
     if not e:
         return False, "nenhuma linha esperada com valor", nulas
-    if len(e) != len(o):
-        return False, f"{len(o)} linha(s) obtida(s), {len(e)} esperada(s)", nulas
+    contagem = f"{o_cheias} linha(s) obtida(s), {len(e)} esperada(s)"
     ce = list(dict.fromkeys(k for l in e for k in l))
-    co = list(dict.fromkeys(k for l in o for k in l))
+    co = list(dict.fromkeys(k for l in obtido for k in l))
     coluna = {}
 
     def valores(linhas, c, lado):
+        # só os valores não nulos: a linha nula nas colunas comparadas sai dos dois lados, então os nulos não provam nada
         if (lado, c) not in coluna:
-            coluna[(lado, c)] = Counter(_valor(l.get(c)) for l in linhas)
+            coluna[(lado, c)] = Counter(v for v in (_valor(l.get(c)) for l in linhas) if v is not None)
         return coluna[(lado, c)]
-    candidatas = {c: [x for x in co if valores(o, x, "o") == valores(e, c, "e")] for c in ce}
+
+    def projetar(linhas, colunas):
+        return Counter(t for t in (tuple(_valor(l.get(c)) for c in colunas) for l in linhas) if any(v is not None for v in t))
+    candidatas = {c: [x for x in co if valores(obtido, x, "o") == valores(e, c, "e")] for c in ce}
     sem = [c for c in ce if not candidatas[c]]
     if sem:
-        return False, f"nenhuma coluna obtida tem os valores de {sem}", nulas
+        return False, contagem if o_cheias != len(e) else f"nenhuma coluna obtida tem os valores de {sem}", nulas
     achados = []
 
     def alinhar(i, escolha):
         # poda: as linhas projetadas nas colunas já escolhidas têm de bater antes de seguir
-        if escolha and Counter(tuple(_valor(l.get(x)) for x in escolha) for l in o) != \
-                Counter(tuple(_valor(l.get(c)) for c in ce[:i]) for l in e):
+        if escolha and projetar(obtido, escolha) != projetar(e, ce[:i]):
             return
         if i == len(ce):
             achados.append(tuple(escolha))
@@ -532,8 +539,10 @@ def comparar_linhas(esperado, obtido):
                 alinhar(i + 1, escolha + [x])
     alinhar(0, [])
     if not achados:
-        return False, "nenhum alinhamento de colunas reproduz as linhas esperadas: a medida saiu de outra linha", nulas
+        return False, (contagem if o_cheias != len(e) else
+                       "nenhum alinhamento de colunas reproduz as linhas esperadas: a medida saiu de outra linha"), nulas
     nota, melhor = max((sum(_afinidade(c, x) for c, x in zip(ce, m)), m) for m in achados)
+    nulas = ne + len(obtido) - sum(projetar(obtido, melhor).values())
     teto = _melhor_afinidade(tuple(ce), tuple(co))
     if nota < teto:
         trocas = [f"{c} -> {x}" for c, x in zip(ce, melhor)]
@@ -543,8 +552,10 @@ def comparar_linhas(esperado, obtido):
 
 def reavaliar():
     """Compara de novo as respostas gravadas, sem cota. Resposta gravada cortada (mais linhas que as gravadas) não se
-    reavalia por inteiro e aparece como tal."""
-    relatorio = json.loads((PASTA / "avaliacao.json").read_text(encoding="utf-8"))
+    reavalia por inteiro e aparece como tal. Sem argumento, lê genie/avaliacao.json; com um, o arquivo indicado (ex.:
+    genie/avaliacao_v12_0412.json, a rodada da v1.2)."""
+    arquivo = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else PASTA / "avaliacao.json"
+    relatorio = json.loads(arquivo.read_text(encoding="utf-8"))
     iguais = cortadas = 0
     for r in relatorio:
         n_e = r.get("linhas_esperadas", len(r["esperado"]))
@@ -564,6 +575,7 @@ def reavaliar():
 def testar():
     esperado = [{"canal": "A", "saldo": 100}, {"canal": "B", "saldo": 200}]
     medidas = [{"pendencias": 265252, "clientes": 91805}]
+    faixas = [{"faixa": "01", "saldo": 100}, {"faixa": "02", "saldo": 200}]
     casos = [
         ("reordenar as linhas passa", comparar_linhas(esperado, esperado[::-1])[0]),
         ("trocar os saldos entre canais reprova",
@@ -592,6 +604,22 @@ def testar():
          comparar_linhas([{"pct": 12.5}], [{"Data de referência": "2027-01-09", "percentual": 12.5}])[0]),
         ("medida que saiu de outra linha reprova, mesmo com os valores na coluna",
          not comparar_linhas(esperado, [{"canal": "A", "saldo": 200}, {"canal": "B", "saldo": 100}])[0]),
+        # 04/12 (L132): a Genie acrescenta colunas, e a linha sem faixa e sem saldo continua sem informação
+        ("data acrescentada não faz a linha sem faixa e sem saldo contar",
+         comparar_linhas(faixas + [{"faixa": None, "saldo": None}],
+                         [{"data": "2027-01-09", **l} for l in faixas + [{"faixa": None, "saldo": None}]]) == (True, "", 2)),
+        ("contagem acrescentada também não, mesmo com valor na linha sem faixa",
+         comparar_linhas(faixas + [{"faixa": None, "saldo": None}],
+                         [{"data": "2027-01-09", "faixa": "01", "saldo": 100, "pendencias": 30},
+                          {"data": "2027-01-09", "faixa": "02", "saldo": 200, "pendencias": 28},
+                          {"data": "2027-01-09", "faixa": None, "saldo": None, "pendencias": 21}])[0]),
+        ("linha sem faixa e com saldo continua contando",
+         not comparar_linhas(faixas, faixas + [{"data": "2027-01-09", "faixa": None, "saldo": 779.34}])[0]),
+        ("linha sem faixa e com saldo que falta na resposta reprova",
+         not comparar_linhas(faixas + [{"faixa": None, "saldo": 779.34}], faixas)[0]),
+        ("a mesma faixa em duas datas reprova",
+         not comparar_linhas(faixas[:1], [{"data": "2027-01-08", "faixa": "01", "saldo": 90},
+                                          {"data": "2027-01-09", "faixa": "01", "saldo": 100}])[0]),
     ]
     # itens 4, 7 e 8 do scanner (v1.2): a configuração dos espaços, sem workspace
     validados = {**{"ex:" + k: True for k in EXEMPLOS}, **{"bm:" + k: True for k in B}}

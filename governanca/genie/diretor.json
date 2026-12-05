@@ -277,7 +277,7 @@
      "SELECT mv_recuperacao.`Mês da baixa`, MEASURE(mv_recuperacao.`Valor recuperado`) AS recuperado, MEASURE(mv_recuperacao.`Valor recuperado acumulado no ano`) AS acumulado_ano FROM pos_venda.ontologia.mv_recuperacao GROUP BY ALL ORDER BY ALL"
     ],
     "usage_guidance": [
-     "Use para o valor recuperado por mês com o acumulado do ano (YTD), pela data da baixa."
+     "Use só para a série mês a mês do recuperado com o acumulado do ano (YTD). Para o acumulado até um mês, devolva uma linha: filtre esse mês em Mês da baixa."
     ]
    },
    {

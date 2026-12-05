@@ -17,6 +17,88 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 04/12/2026
 
+### Genie da v1.2 nos espaços: 30 de 30 com a orientação do acumulado ajustada (itens 1 e 2 da v1.2, L132)
+- **O que mudou** (com o sim do dono, "ajustar e avaliar"):
+  - **`USO["recuperado_acumulado_ano"]` em `governanca/genie.py`:** "Use só para a série mês a mês do recuperado com o
+    acumulado do ano (YTD). Para o acumulado até um mês, devolva uma linha: filtre esse mês em Mês da baixa." Antes,
+    a orientação dizia "por mês" sem o caso de uma linha só, e a Genie devolvia a série para "acumulado até novembro";
+  - `gerar` mudou só essa orientação, no `diretor.json`; `criar` aplicou a v1.2 nos 2 espaços, conferidos iguais ao
+    gerado; `avaliar` → **30 de 30**. Os espaços ficam com a v1.2, e `governanca/genie/avaliacao.json` é o gabarito
+    dela.
+- **Por quê:** era a regressão da segunda rodada; o critério da v1.2 pede 30/30.
+- **Onde:** `governanca/genie.py`, `governanca/genie/diretor.json`, `governanca/genie/avaliacao.json`, os 2 espaços
+  Genie e a evidência `governanca/genie/avaliacao_v12_0412c.log`.
+- **Conferência:** `genie.py testar` passa; `get-space` igual ao gerado nos 2 espaços; `avaliar` 30/30;
+  `reavaliar` 30/30. O "acumulado do ano até novembro" filtra `= DATE'2026-11-01'`, e as 2 que reprovaram na
+  primeira rodada acertaram. A de faixas trouxe de novo a data da foto e passa por causa do comparador corrigido.
+- **Não verificado:** uma segunda rodada de 30 com a mesma configuração, para medir a variação; perguntas de pessoas
+  reais (P33).
+- **Docs atualizadas:** lições (L132) · framework (P26) · plano da v1.2 · triagem do scanner · testado × pendente ·
+  situação
+
+### Comparador da Genie corrigido e segunda rodada da v1.2: 29 de 30, e os espaços voltaram de novo (L132)
+- **O que mudou** (com o sim do dono, "corrigir e avaliar"):
+  - **`comparar_linhas` em `governanca/genie.py`:** a linha que não tem valor em nenhuma das colunas comparadas é
+    ignorada nos dois lados. As colunas comparadas são as esperadas e, na resposta, as que se alinham a elas. Antes, a
+    linha só era ignorada quando todas as colunas eram nulas. Por isso, a data da foto ou uma contagem que a Genie
+    acrescentava faziam a linha sem faixa e sem saldo contar como linha a mais. Uma linha com valor numa coluna
+    comparada continua contando. Os candidatos de cada coluna agora se comparam pelos valores não nulos; a
+    conferência final continua sendo linha a linha. Entraram 5 testes. Os 2 de coluna acrescentada reprovavam no
+    comparador antigo; os 3 de linha sem faixa e com saldo, ou de duas datas, reprovam nos dois;
+  - **`genie.py reavaliar [arquivo]`:** passa a comparar de novo qualquer rodada gravada, não só `avaliacao.json`;
+  - **segunda rodada da v1.2:** `criar`, com os espaços conferidos iguais ao gerado, e `avaliar` → **29 de 30**. As 2
+    que reprovaram na primeira rodada passaram. Reprovou "acumulado do ano até novembro" (diretor): a Genie devolveu
+    o acumulado mês a mês, de maio a novembro, em vez de só novembro (`` `Mês da baixa` <= DATE'2026-11-01' `` contra
+    `= DATE'2026-11-01'` antes). Repetida na configuração da v1.2, reprovou com o mesmo SQL. Repetida na antiga,
+    depois da volta, acertou. É regressão da configuração, não variação. A causa provável é a orientação de uso do
+    exemplo `recuperado_acumulado_ano` ("o valor recuperado por mês com o acumulado do ano");
+  - pelo critério da v1.2, os 2 espaços voltaram de novo à cópia de antes, e foram conferidos iguais a ela.
+- **Por quê:** o primeiro "revisar" da rodada anterior era falso (L132), e o plano pedia a v1.2 com 30/30.
+- **Onde:** `governanca/genie.py` (`comparar_linhas`, `reavaliar`, `testar`); os 2 espaços Genie, que estão como
+  antes; evidência em `governanca/genie/avaliacao_v12_0412b.log` e `.json`.
+- **Conferência:**
+  - `genie.py testar` → todos passam, 30 casos;
+  - `reavaliar` → 30/30 no gabarito que está nos espaços, 29/30 na primeira rodada da v1.2 (só a variação de outubro
+    reprova) e 29/30 na segunda;
+  - `avaliar` 29/30; a repetição da que reprovou deu 0 de 1 na v1.2 e 1 de 1 na antiga;
+  - `get-space` igual ao gerado depois do `criar` e igual à cópia depois da volta.
+  - O ensaio `analise_independente/rodada_2026-12-03/ensaio_descoberta_genie.py` continua reprovando a troca de
+    medidas, como deve. Ele falha antes, na parte da linhagem, porque reproduz o defeito de 03/12, já corrigido.
+- **Não verificado:** a v1.2 com a orientação do exemplo de acumulado ajustada para o caso "até um mês". É mudança
+  nova, pede o sim do dono e mais uma rodada com cota.
+- **Docs atualizadas:** lições (L132) · framework (P26) · plano da v1.2 · triagem do scanner · testado × pendente ·
+  situação
+
+### Genie da v1.2 aplicada e avaliada: 28 de 30, e os espaços voltaram (item 1 e item 2 da v1.2)
+- **O que mudou** (com o sim do dono, "Genie: validar e avaliar"):
+  - `genie.py validar` → 43/43 consultas válidas: 13 exemplos, as 30 perguntas e o trecho `sn:foto_mais_recente`;
+  - `genie.py criar` → os 2 espaços atualizados com a configuração do item 1 (instruções com 1.984 e 1.988
+    caracteres, 10 exemplos com `usage_guidance` em cada um, o trecho "Foto mais recente"). A API aceitou
+    `usage_guidance` e `sql_snippets`, e o espaço lido de volta é igual ao gerado: só divide o texto em linhas;
+  - `genie.py avaliar` → **28 de 30**. As duas que reprovaram são do analista:
+    - "saldo por faixa de atraso na posição atual": os 6 saldos são iguais aos esperados. A Genie acrescentou a coluna
+      `Data de referência` e deixou a linha sem faixa (saldo nulo). Como a data não é nula, o comparador não trata essa
+      linha como nula e conta 7 linhas contra 6. Na configuração antiga, a Genie filtrava `Faixa de atraso IS NOT NULL`
+      e não trazia a data. Reprovou de novo na repetição;
+    - "pendências que entraram em outubro": a Genie agrupou por dia (28 linhas) em vez de dar o total. Na repetição,
+      ainda com a configuração da v1.2, acertou: variação da Genie, não defeito da configuração;
+  - pelo critério da v1.2 ("se cair, a mudança volta"), os 2 espaços voltaram à cópia guardada antes do `criar`. O
+    `serialized_space` lido de volta é igual ao guardado: 8 e 9 exemplos, sem trecho, instruções com 2.086 e 2.090
+    caracteres. As 2 perguntas, repetidas na configuração antiga, acertaram.
+- **Por quê:** era o item 1 da v1.2 (itens 4, 7 e 8 do scanner), com o gabarito obrigatório depois dele (item 2).
+- **Onde:** os 2 espaços Genie, que estão como antes; `governanca/genie/validacao.json` (43 consultas, já com o
+  trecho e os 3 exemplos novos); evidência em `governanca/genie/avaliacao_v12_0412.log` e
+  `governanca/genie/avaliacao_v12_0412.json` (as 30 respostas, para o `reavaliar` de uma correção do comparador).
+  `governanca/genie/avaliacao.json` continua o gabarito 30/30 da configuração que está nos espaços.
+- **Conferência:** `validar` 43/43; `get-space` depois do `criar` igual ao gerado; `avaliar` 28/30; a repetição das 2
+  perguntas (v1.2: 1 de 2; antiga: 2 de 2); `get-space` depois da volta igual à cópia; `genie.py reavaliar` 30/30 no
+  gabarito que ficou; `genie.py testar` passa.
+- **Não verificado:** se a configuração da v1.2 chega a 30/30 com o comparador corrigido; a linha nula com uma coluna
+  constante a mais (a data) é um falso "revisar" do comparador, e a correção pede o sim do dono. Uma rodada só de 30
+  perguntas não separa regressão de variação (L132).
+- **Docs atualizadas:** lições (L132) · framework (P26) · plano da v1.2 · triagem do scanner · testado × pendente ·
+  situação
+
 ### v1.2 sem cota: Genie no código (itens 4, 7 e 8 do scanner), triagem da v1.5.2 do app (C17) e estado do C19
 - **O que mudou** (o que dava para fazer sem cota e sem mudar o workspace, a pedido do dono):
   - **Genie, item 1 da v1.2, `governanca/genie.py`** (no código, sem aplicar nos espaços):
