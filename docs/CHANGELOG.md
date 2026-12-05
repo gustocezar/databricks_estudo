@@ -17,6 +17,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### Deploy da carga diária e da sustentação, que estavam atrás do código
+- **O que mudou** (com o sim do dono): `bundle deploy -t dev` em `carga_diaria/` e `sustentacao/`. Os 2 subiram os
+  arquivos do commit `52c9625` (23 e 8 arquivos); os recursos (jobs, painel e alerta) já estavam iguais e ficaram
+  como estavam. Entre os arquivos está o notebook 40 com a religação do Lakebase do Studio (L130).
+- **Por quê:** a conferência dos bundles de 05/12 mostrou os 2 atrás do código; sem o deploy, a tarefa da L130 nunca
+  rodaria num job real (P11).
+- **Onde:** os bundles `pos_venda_carga_diaria` e `pos_venda_sustentacao` no workspace.
+- **Conferência:**
+  - `metadata.json` dos 2 bundles → commit `52c9625`, igual ao `main`;
+  - carga diária: agenda `0 0 5 * * ?` ligada; a tarefa `ligar_dqx_studio` com `lakebase_endpoint` e `trilha_dqx=B`;
+  - alerta da sustentação: `0 20 6 * * ?` ligado, estado OK;
+  - `paineis.py api`: a primeira leitura, logo depois do deploy, deu erro em todos os painéis; a segunda, minutos
+    depois, deu 0 erros nos 5. A primeira pegou a publicação no meio.
+- **Docs atualizadas:** nenhuma além desta entrada; a prova da P11 fica para a carga de 06/12 às 05:00.
+
 ### Rodada do plano de ação: scanner da Genie, deriva dos bundles, alerta de queries lentas e C26
 - **O que mudou** (a pedido do dono, "faça tudo em um loop"):
   - backlog: 3 itens novos para gaps que não tinham registro: N45 (scanner da Genie), C28 (alerta de queries lentas)
