@@ -17,6 +17,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### O `checar` ignora worktrees locais em `.claude/worktrees/` (noturno, N44)
+- **O que mudou:** `docs/validar_docs.py` (função `local`) e o laço de links do `noturno.py checar` pulam os arquivos
+  em `.claude/worktrees/`, como já pulavam `.venv` e `node_modules`. Os outros arquivos de `.claude/` continuam
+  validados.
+- **Por quê:** as worktrees de outras sessões ficam no clone do Mac, fora do Git (`.git/info/exclude`). O validador
+  lia o CHANGELOG antigo de uma delas ("131 lições") e o `checar` falhava sem nenhum problema no que vai para o Git.
+- **Onde:** `docs/validar_docs.py`, `noturno/noturno.py` (função `checar`; as constantes do topo não mudaram).
+- **Conferência:** `noturno.py checar` sem falha no clone do Mac com a worktree `elastic-cartwright-526f8b`
+  presente; antes, 1 falha ("contagens afirmadas = contagens reais").
+- **Docs atualizadas:** inventário
+
 ### Descrição nas 36 colunas de `pos_venda.tuning` (noturno, CF-DOC03)
 - **O que mudou:**
   - `tuning/tuning.py` ganhou `DESCRICOES_UC`, a descrição de cada coluna de `tabelas`, `colunas` e `recomendacoes`,

@@ -15,12 +15,17 @@ import sys
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 DOCS = RAIZ / "docs"
 FORA = ("referencias", ".venv", "node_modules", ".git")
+
+
+def local(p):
+    # worktrees de outras sessões (.claude/worktrees/, fora do Git) não são documentação deste clone (N44)
+    return ".claude" in p.parts and "worktrees" in p.parts
 CAMPOS_P = ("**Origem:**", "**Como aplicamos:**", "**Por quê:**", "**Reaplique quando:**", "**Prova")
 
 
 def mds():
     for p in RAIZ.rglob("*.md"):
-        if not any(x in p.parts for x in FORA):
+        if not any(x in p.parts for x in FORA) and not local(p):
             yield p
 
 
@@ -136,7 +141,7 @@ def main():
     # pause_status; a agenda ligada de um workspace fica no bloco variables do target dele
     ruins, n_var, n_pause = [], 0, 0
     for y in sorted(RAIZ.rglob("*.yml")):
-        if any(x in y.parts for x in FORA + (".databricks",)):
+        if any(x in y.parts for x in FORA + (".databricks",)) or local(y):
             continue
         t = y.read_text(encoding="utf-8")
         if y.name == "databricks.yml":

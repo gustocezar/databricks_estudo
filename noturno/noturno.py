@@ -1041,8 +1041,8 @@ def checar(bundles=False, bdd=False):
     passo("documentação consistente", [sys.executable, "docs/validar_docs.py"])
     ruins = []
     for p in RAIZ.rglob("*.md"):
-        if {".venv", "node_modules", "referencias", "modelos"} & set(p.parts):
-            continue
+        if {".venv", "node_modules", "referencias", "modelos"} & set(p.parts) or {".claude", "worktrees"} <= set(p.parts):
+            continue                 # worktrees de outras sessões ficam fora do Git (N44)
         for alvo in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", p.read_text(encoding="utf-8")):
             if not alvo.startswith(("http", "mailto")) and not os.path.exists(os.path.normpath(p.parent / alvo)):
                 ruins.append(f"{p.relative_to(RAIZ)}: {alvo}")
