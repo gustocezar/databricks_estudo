@@ -9,10 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (26)
+## Em aberto (28)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N44 | A | 4 | aberto | validar_docs.py e o laço de links do checar ignoram .claude/ (worktrees locais) | achado durante a noite |
 | N26 | B | 3 | aberto | Análise física das camadas do pos_venda com o analisar_origens.py | achado durante a noite |
 | N27 | B | 3 | aberto | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
@@ -33,14 +34,15 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C17 | C | 4 | aberto | Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida) | achado durante a noite |
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
+| C27 | C | 4 | aberto | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
-| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 162 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 166 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (77)
+## Fechados (79)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -73,6 +75,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CL-af8ceb17 | feito | CHANGELOG de 21/11/2026: decidir se `ontologia.cliente` mantém `cliente_id`. | 2026-11-29: resolvido: a ontologia se liga por cliente_sk e não expõe cliente_id (AGENTS.md, decisões) |
 | CL-f580b8a6 | descartado | CHANGELOG de 29/11/2026: o deck renderizado. O navegador embutido não abre arquivo local nem URL de dados. | 2026-11-29: duplicado do D03 (ver os decks renderizados) |
 | CLI-v1.28.0 | feito | Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0 | 2026-11-29: dono: recomendo atualizar de v1.13.0 para v1.28.0 (correções de bundle e aitools; v1.27 marca as skills com --skills-invoked); os bundles usam sched |
+| CLI-v1.30.0 | feito | Databricks CLI local (Databricks CLI v1.28.0) atrás da v1.30.0 | 2026-12-05: notas da v1.29 e v1.30 lidas; recomendação de atualizar no item C27 (o loop não instala) |
 | N05 | feito | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | 2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok |
 | N06 | feito | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | 2026-11-30: aprovado pelo dono em 30/11 sem ajuste e gravado: 47 registros dado_ruim em triagem_regras; v_triagem_pendente de 69 para 0 |
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
@@ -84,6 +87,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | N25 | feito | P19 no framework: incluir as médias móveis da recuperação | 2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha |
+| CF-DOC03 | feito | Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição | 2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir |
 | N35 | feito | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | 2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrad |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |

@@ -1,11 +1,11 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-12-01",
-  "cli:databricks": "2026-11-29",
-  "repo:genie-ontology-readiness": "2026-12-01",
+  "plugin:databricks": "2026-12-05",
+  "cli:databricks": "2026-12-05",
+  "repo:genie-ontology-readiness": "2026-12-05",
   "repo:regulatory_data_governance": "2026-11-29",
-  "repo:technical-services-solutions": "2026-11-29",
-  "repo:ai-dev-kit": "2026-11-29",
+  "repo:technical-services-solutions": "2026-12-05",
+  "repo:ai-dev-kit": "2026-12-05",
   "repo:uc-semantics-patterns": "2026-12-01",
   "repo:power-bi-on-databricks-quickstarts": "2026-11-29",
   "repo:databricks-forge": "2026-11-29",
@@ -16,10 +16,10 @@
   "repo:powerbi-analyzer": "2026-11-29",
   "repo:aibi-dashboard-wanderbricks": "2026-11-29",
   "repo:agentic-bdd-uc-functions": "2026-11-29",
-  "org:databricks-solutions": "2026-12-01",
+  "org:databricks-solutions": "2026-12-05",
   "pypi:databricks-labs-dqx": "2026-11-29",
   "pypi:dbldatagen": "2026-11-29",
-  "pypi:databricks-sdk": "2026-11-29",
+  "pypi:databricks-sdk": "2026-12-05",
   "link:https://code.visualstudio.com/docs/copilot/customization/prompt-files": "2026-11-29",
   "link:https://cucumber.io/docs/gherkin/reference/": "2026-11-29",
   "link:https://databrickslabs.github.io/dqx/": "2026-11-29",
@@ -40,7 +40,7 @@
   "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage": "2026-11-29",
-  "link:https://docs.databricks.com/aws/en/delta/clustering": "2026-11-29",
+  "link:https://docs.databricks.com/aws/en/delta/clustering": "2026-12-05",
   "link:https://docs.databricks.com/aws/en/dev-tools/bundles/": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/dev-tools/databricks-apps/": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/discover/": "2026-11-29",
@@ -58,14 +58,14 @@
   "link:https://docs.databricks.com/aws/en/metric-views/": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/metric-views/data-modeling/window-measures": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/oltp/": "2026-11-29",
-  "link:https://docs.databricks.com/aws/en/optimizations/predictive-optimization": "2026-11-29",
+  "link:https://docs.databricks.com/aws/en/optimizations/predictive-optimization": "2026-12-05",
   "link:https://docs.databricks.com/aws/en/partners/bi/power-bi": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/sql/user/alerts/": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/sql/user/queries/query-optimization-constraints": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/tables/constraints": "2026-11-29",
-  "link:https://docs.databricks.com/aws/en/udf/unity-catalog": "2026-11-29",
+  "link:https://docs.databricks.com/aws/en/udf/unity-catalog": "2026-12-05",
   "link:https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot": "2026-11-29",
-  "link:https://focus.finops.org/what-is-focus/": "2026-12-01",
+  "link:https://focus.finops.org/what-is-focus/": "2026-12-05",
   "link:https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec": "2026-11-29",
   "link:https://github.com/databricks-solutions/agentic-bdd-uc-functions": "2026-11-29",
   "link:https://github.com/databricks-solutions/cloud-infra-costs": "2026-11-29",
@@ -78,7 +78,7 @@
   "link:https://github.com/databricks-solutions/technical-services-solutions/tree/main/genie/genie-agent-scanner": "2026-11-29",
   "link:https://github.com/databricks-solutions/uc-semantics-patterns": "2026-11-29",
   "link:https://github.com/databrickslabs/dbldatagen": "2026-11-29",
-  "link:https://github.com/databrickslabs/dqx": "2026-11-29",
+  "link:https://github.com/databrickslabs/dqx": "2026-12-05",
   "link:https://learn.microsoft.com/analysis-services/tmdl/tmdl-overview": "2026-11-29",
   "link:https://learn.microsoft.com/power-bi/developer/projects/projects-overview": "2026-11-29",
   "link:https://pypi.org/project/databricks-labs-dqx/": "2026-11-29",
@@ -102,9 +102,9 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "73ad0386e00f26085f44b8b9ff1d621a04a267bf",
-   "data": "2026-12-01T08:31:22Z",
-   "mensagem": "chore(release): v0.2.58",
+   "marcador": "1e40436027cfd6bb62556845f417e42bd5f596bc",
+   "data": "2026-12-04T15:00:47Z",
+   "mensagem": "chore(release): v0.2.61",
    "instalado": {
     "versao": "0.2.28",
     "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
@@ -115,15 +115,15 @@
   "cli:databricks": {
    "tipo": "cli",
    "nome": "Databricks CLI",
-   "marcador": "v1.28.0",
-   "data": "2026-11-24T14:10:58Z",
-   "local": "Databricks CLI v1.13.0",
-   "url": "https://github.com/databricks/cli/releases/tag/v1.28.0"
+   "marcador": "v1.30.0",
+   "data": "2026-12-03T15:14:44Z",
+   "local": "Databricks CLI v1.28.0",
+   "url": "https://github.com/databricks/cli/releases/tag/v1.30.0"
   },
   "repo:genie-ontology-readiness": {
    "tipo": "acelerador",
    "nome": "genie-ontology-readiness",
-   "marcador": "2026-12-01T07:57:42Z",
+   "marcador": "2026-12-03T22:29:36Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P25",
@@ -141,7 +141,7 @@
   "repo:technical-services-solutions": {
    "tipo": "acelerador",
    "nome": "technical-services-solutions",
-   "marcador": "2026-11-25T23:06:56Z",
+   "marcador": "2026-12-03T00:50:40Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P26",
@@ -150,7 +150,7 @@
   "repo:ai-dev-kit": {
    "tipo": "acelerador",
    "nome": "ai-dev-kit",
-   "marcador": "2026-11-09T05:44:17Z",
+   "marcador": "2026-12-01T15:11:46Z",
    "arquivado": false,
    "situacao": "não avaliado no projeto",
    "praticas": "P02",
@@ -249,11 +249,12 @@
   "org:databricks-solutions": {
    "tipo": "org",
    "nome": "Repositórios novos na databricks-solutions",
-   "marcador": "421d2599644c33d4",
+   "marcador": "3adceca8ac7cbe8a",
    "novos": [
+    "azgov-migration",
     "firefly-mini-auth"
    ],
-   "total": 148
+   "total": 149
   },
   "pypi:databricks-labs-dqx": {
    "tipo": "biblioteca",
@@ -274,8 +275,8 @@
   "pypi:databricks-sdk": {
    "tipo": "biblioteca",
    "nome": "databricks-sdk",
-   "marcador": "0.171.0",
-   "data": "2026-11-25T05:25:15",
+   "marcador": "0.172.0",
+   "data": "2026-12-03T04:32:00",
    "uso": ">=0.30.0 em regras/requirements.txt",
    "url": "https://pypi.org/project/databricks-sdk/"
   },
@@ -753,28 +754,24 @@
     "Convert a partitioned table to liquid clustering​",
     "Remove clustering keys​",
     "Choose clustering keys​",
+    "Let Databricks choose clustering keys​",
+    "Select clustering keys and optimize on demand​",
     "Key selection guidelines​",
     "Supported data types​",
-    "Migrating from partitioning or Z-order​",
+    "Choose keys when you migrate from partitioning or Z-order​",
     "Prioritize clustering keys with hierarchical clustering​",
     "How hierarchical clustering works​",
     "Create a table​",
     "Configure an existing table​",
-    "Convert a partitioned table​",
+    "Set hierarchical clustering keys during conversion​",
     "Revert to standard clustering​",
-    "Automatic liquid clustering​",
-    "How automatic liquid clustering works​",
-    "Databricks Runtime version compatibility​",
-    "Enable or turn off automatic liquid clustering​",
-    "Check if automatic clustering is enabled​",
-    "Limitations​",
     "Write data to a clustered table​",
     "Operations that support clustering on write​",
     "Size thresholds for clustering​",
-    "Streaming workloads​",
-    "How to trigger clustering​",
+    "Cluster streaming writes​",
+    "Trigger clustering​",
     "Force reclustering​",
-    "Partial recluster​",
+    "Recluster a subset of records​",
     "Read data from a clustered table​",
     "Manage clustering keys​",
     "See how a table is clustered​",
@@ -785,7 +782,7 @@
     "Limitations​"
    ],
    "url": "https://docs.databricks.com/aws/en/delta/clustering",
-   "marcador": "200:c40b30267be13d02"
+   "marcador": "200:718fcfb8bf50e134"
   },
   "link:https://docs.databricks.com/aws/en/dev-tools/bundles/": {
    "tipo": "pagina",
@@ -1148,6 +1145,7 @@
    "titulos": [
     "Predictive optimization for Unity Catalog managed tables",
     "What operations does predictive optimization run?​",
+    "Run workload-based optimization on demand​",
     "Compute and billing​",
     "Prerequisites​",
     "Enable predictive optimization​",
@@ -1161,7 +1159,7 @@
     "Limitations​"
    ],
    "url": "https://docs.databricks.com/aws/en/optimizations/predictive-optimization",
-   "marcador": "200:da3bd07f98ef2920"
+   "marcador": "200:fab05ec927978283"
   },
   "link:https://docs.databricks.com/aws/en/partners/bi/power-bi": {
    "tipo": "pagina",
@@ -1250,11 +1248,12 @@
     "UDFs for accessing external APIs​",
     "UDFs for security and compliance​",
     "Best practices​",
+    "Handle NULL values in Python UDFs​",
     "Timestamp timezone behavior for row-at-a-time inputs​",
     "Limitations​"
    ],
    "url": "https://docs.databricks.com/aws/en/udf/unity-catalog",
-   "marcador": "200:d9bfafaf2830fcf2"
+   "marcador": "200:59323fa57a86782c"
   },
   "link:https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot": {
    "tipo": "pagina",
@@ -1285,9 +1284,28 @@
   "link:https://focus.finops.org/what-is-focus/": {
    "tipo": "pagina",
    "nome": "https://focus.finops.org/what-is-focus/",
-   "marcador": "erro:403",
-   "status": 403,
-   "url": "https://focus.finops.org/what-is-focus/"
+   "status": 200,
+   "titulos": [
+    "What is FOCUS?",
+    "The unifying language for technology value",
+    "What problem does FOCUS solve?",
+    "Who Uses FOCUS?",
+    "Billing data generators",
+    "Billing data consumers",
+    "Both use the language of FOCUS",
+    "Benefits for the FinOps Community",
+    "Benefits for Technology Providers and Vendors",
+    "Benefits for FinOps Tooling Vendors",
+    "Benefits for FinOps Practitioners and their organizations",
+    "Specification Releases",
+    "FOCUS 1.4 (latest)",
+    "FOCUS 1.3",
+    "FOCUS 1.2",
+    "FOCUS 1.1",
+    "Learn more about FOCUS"
+   ],
+   "url": "https://focus.finops.org/what-is-focus/",
+   "marcador": "200:3f28af025c725cc4"
   },
   "link:https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec": {
    "tipo": "pagina",
@@ -1821,6 +1839,7 @@
     "About",
     "Topics",
     "Resources",
+    "Contributing",
     "Security policy",
     "Stars",
     "Watchers",
@@ -1837,6 +1856,7 @@
     "About",
     "Topics",
     "Resources",
+    "Contributing",
     "Security policy",
     "Stars",
     "Watchers",
@@ -1850,7 +1870,7 @@
     "Footer navigation"
    ],
    "url": "https://github.com/databrickslabs/dqx",
-   "marcador": "200:b20e4b35ecda6ad0"
+   "marcador": "200:997735f1f998a86b"
   },
   "link:https://learn.microsoft.com/analysis-services/tmdl/tmdl-overview": {
    "tipo": "pagina",

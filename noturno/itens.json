@@ -1,6 +1,20 @@
 {
  "itens": [
   {
+   "id": "N44",
+   "titulo": "validar_docs.py e o laço de links do checar ignoram .claude/ (worktrees locais)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Em docs/validar_docs.py e no laço de links de noturno/noturno.py checar, pular caminhos com .claude nas partes, como já se pula .venv e node_modules: as worktrees de outras sessões ficam em .claude/worktrees/, fora do Git, e fazem o checar falhar no clone do Mac.",
+   "conferir": "checar sem falha no clone do Mac com uma worktree em .claude/worktrees/",
+   "tentativas": 0,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
+   "notas": []
+  },
+  {
    "id": "N26",
    "titulo": "Análise física das camadas do pos_venda com o analisar_origens.py",
    "origem": "achado durante a noite",
@@ -191,7 +205,7 @@
    "classe": "C",
    "prioridade": 2,
    "estado": "aberto",
-   "como": "Como corrigir (da regra): Recriar a view a partir do código ou apagar a quebrada.. Exemplo: v_focus_default_storage_usage. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "como": "Como corrigir (da regra): Recriar a view a partir do código ou apagar a quebrada.. Exemplo: v_focus_serverless_usage. Corrija pelo gerador do projeto, nunca à mão no workspace.",
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-11-29",
@@ -312,6 +326,20 @@
    "notas": []
   },
   {
+   "id": "C27",
+   "titulo": "Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Recomendo atualizar: a v1.29 corrige overrides de variável de target descartados com aviso (os bundles dependem do bloco variables do target dev, L106), recupera create que o backend já aplicou e passa a gravar o histórico de deploy por padrão; a v1.30 avisa sobre chave duplicada no YAML, refaz a publicação de painel após erro transitório e checa os argumentos do bundle run --restart antes de cancelar. Depois de atualizar o Mac, o dono troca CLI_NUVEM no topo do noturno.py (constante que o loop não muda) e roda bundle validate -o json nos 7 bundles para conferir as agendas resolvidas.",
+   "conferir": "databricks --version v1.30.0 no Mac, CLI_NUVEM igual, e bundle validate -o json com as mesmas agendas de antes",
+   "tentativas": 0,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
+   "notas": []
+  },
+  {
    "id": "C15",
    "titulo": "Decidir sobre a telemetria da Databricks CLI",
    "origem": "achado durante a noite",
@@ -329,7 +357,7 @@
   },
   {
    "id": "CF-EST04-dono",
-   "titulo": "Conformidade EST04 (baixa): 162 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
+   "titulo": "Conformidade EST04 (baixa): 166 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 5,
@@ -878,6 +906,22 @@
    ]
   },
   {
+   "id": "CLI-v1.30.0",
+   "titulo": "Databricks CLI local (Databricks CLI v1.28.0) atrás da v1.30.0",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Leia as notas das versões entre a local e a nova e diga o que muda para o projeto (bundles, aitools, auth). O loop não instala nada: a recomendação vira item C.",
+   "conferir": "a recomendação no relatório",
+   "tentativas": 0,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: notas da v1.29 e v1.30 lidas; recomendação de atualizar no item C27 (o loop não instala)"
+   ]
+  },
+  {
    "id": "N05",
    "titulo": "Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base",
    "origem": "pendência do deck: acompanhar a linha de base",
@@ -1054,6 +1098,22 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha"
+   ]
+  },
+  {
+   "id": "CF-DOC03",
+   "titulo": "Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): ALTER TABLE ... ALTER COLUMN ... COMMENT (governanca/descricoes_colunas.py e aplicar_descricoes.py).. Exemplo: tabelas. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 1,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir da conformidade não terminou (rede lenta) e a pendência sai na próxima coleta"
    ]
   },
   {
