@@ -111,22 +111,6 @@
    ]
   },
   {
-   "id": "C26",
-   "titulo": "Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12)",
-   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Decidir. A silver é sequenciada por data_extracao, então o fluxo diário não produz o caso; ele aparece quando uma extração antiga chega depois (dia perdido reprocessado mais tarde). Repor só esse dia deixa a parcela em aberto nas fotos seguintes, e o portão confere a versão, não a presença. Opções: (A) só o runbook (07_SUSTENTACAO § 6, aviso registrado em 04/12): repor do dia afetado até o último dia carregado; (B) o notebook 30 estende o intervalo sozinho até a última foto quando a silver mudou antes dele; (C) uma conferência de presença fato x silver nos dias depois do intervalo, que falha a tarefa. B e C gastam cota a cada carga; medir antes.",
-   "conferir": "decisão registrada; se B ou C: o ensaio_financeiro.py da rodada de 03/12 passa a falhar no assert da baixa",
-   "tentativas": 0,
-   "criado": "2026-12-04",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar."
-   ]
-  },
-  {
    "id": "C28",
    "titulo": "Alerta [Observabilidade] Queries Lentas quebrado: corrigir ou pausar (bundle observabilidade-framework, só leitura)",
    "origem": "achado durante a noite",
@@ -1542,6 +1526,23 @@
    "atualizado": "2026-12-04",
    "notas": [
     "2026-12-04: 04/12, com o sim do dono: paineis.py conferir nos 5 painéis (39 datasets, 38 com dado, 122 widgets compilados), 0 erros; a primeira rodada deu 2 falsos positivos do verificador, corrigidos com teste (L131)"
+   ]
+  },
+  {
+   "id": "C26",
+   "titulo": "Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12)",
+   "origem": "reavaliação independente de 03/12 (analise_independente/rodada_2026-12-03/README.md), reproduzida de novo em 04/12",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Decidir. A silver é sequenciada por data_extracao, então o fluxo diário não produz o caso; ele aparece quando uma extração antiga chega depois (dia perdido reprocessado mais tarde). Repor só esse dia deixa a parcela em aberto nas fotos seguintes, e o portão confere a versão, não a presença. Opções: (A) só o runbook (07_SUSTENTACAO § 6, aviso registrado em 04/12): repor do dia afetado até o último dia carregado; (B) o notebook 30 estende o intervalo sozinho até a última foto quando a silver mudou antes dele; (C) uma conferência de presença fato x silver nos dias depois do intervalo, que falha a tarefa. B e C gastam cota a cada carga; medir antes.",
+   "conferir": "decisão registrada; se B ou C: o ensaio_financeiro.py da rodada de 03/12 passa a falhar no assert da baixa",
+   "tentativas": 0,
+   "criado": "2026-12-04",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
+    "2026-12-05: 05/12: dono escolheu a opção A (só o runbook, 07_SUSTENTACAO); sem B nem C"
    ]
   },
   {

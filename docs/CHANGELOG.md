@@ -17,6 +17,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### C26 decidido: o evento fora de ordem fica no runbook (opção A)
+- **O que mudou:** o dono escolheu a opção A da C26. A presença da parcela depois de um evento fora de ordem não ganha
+  conferência automática; a proteção é o passo do runbook (`docs/07_SUSTENTACAO.md`, "Presença fora do intervalo"),
+  que repõe do dia afetado até o último dia carregado. As opções B (o notebook 30 estende o intervalo sozinho) e C
+  (conferência de presença fato × silver que falha a tarefa) não entram.
+- **Por quê:** a carga diária, com uma extração por dia, não produz o caso, porque a silver é sequenciada por
+  `data_extracao`; ele só aparece num reprocessamento manual de um dia antigo, que já passa pelo runbook. B e C gastam
+  cota em toda carga.
+- **Onde:** runbook (07), framework (P05), quadro (P05 e item 4), Situação (`docs/README.md`), backlog (C26 feito).
+- **Conferência:** o passo do runbook existe desde 04/12; nada muda no código nem no workspace.
+- **Docs atualizadas:** sustentação (runbook) · framework (P05) · quadro · situação
+
 ### Deploy da carga diária e da sustentação, que estavam atrás do código
 - **O que mudou** (com o sim do dono): `bundle deploy -t dev` em `carga_diaria/` e `sustentacao/`. Os 2 subiram os
   arquivos do commit `52c9625` (23 e 8 arquivos); os recursos (jobs, painel e alerta) já estavam iguais e ficaram

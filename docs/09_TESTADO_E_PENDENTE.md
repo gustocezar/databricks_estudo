@@ -44,8 +44,8 @@ Os cinco buracos que mais importam hoje:
    - quem entra no grupo `genie_pos_venda_leitores` (C01): as permissões do grupo estão aplicadas desde 05/12, e o
      workspace só tem 1 usuário, o dono. Depois de pôr alguém no grupo, rode `governanca/acesso_genie.py aplicar`
      (L133).
-   - a decisão C26 das revisões independentes de 03/12 e 04/12 (evento fora de ordem na gold). Os outros 7 achados
-     foram aplicados em 04/12: N37 a N41, em que uma verificação aprovava sem prova (L119), e N42 e N43, em que uma
+   - a C26 (evento fora de ordem na gold) foi decidida em 05/12: só o runbook, sem conferência automática. Os outros
+     7 achados das revisões de 03/12 e 04/12 foram aplicados em 04/12: N37 a N41, em que uma verificação aprovava sem prova (L119), e N42 e N43, em que uma
      troca em dois passos deixava o dado pela metade (L102).
 5. **O que esta máquina não alcança:**
    - o Power BI Desktop (C07);
@@ -106,7 +106,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P01 | a hora em que a cota volta (L125) |
 | P02 | o `bundle validate` no CI (C06; fora da v1.2 por decisão do dono, 05/12) |
 | P03 | a validação dos bundles e os cenários BDD no CI (C06; fora da v1.2 por decisão do dono, 05/12) |
-| P05 | um backfill fora de ordem de verdade na carga agendada (a coerência dentro da carga passou em 05/12, 0 incoerentes) e o evento fora de ordem da C26 |
+| P05 | um backfill fora de ordem de verdade na carga agendada (a coerência dentro da carga passou em 05/12, 0 incoerentes) (a presença depois de um evento fora de ordem fica no runbook, decisão C26 de 05/12) |
 | P11 | a tarefa `ligar_dqx_studio` religando o Lakebase num job real (L130) |
 | P15 | uma pessoa do grupo usando a Genie sem ler a gold, e as funções rodando com os direitos do dono delas (C01, 05/12; o workspace só tem o dono) |
 | P20 | os cenários no CI (C06; fora da v1.2 por decisão do dono, 05/12) |

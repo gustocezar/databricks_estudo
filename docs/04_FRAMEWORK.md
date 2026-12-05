@@ -195,8 +195,9 @@ Os outros documentos complementam este:
   - **Backfill fora de ordem (C19, 04/12):** o ensaio num schema temporário reproduziu o caso: o MERGE corrigiu 2 linhas em 8,8 s, e o portão reprovou o caso quebrado. Na fato real, 34.026.469 linhas e 0 incoerentes, em 15,9 s no warehouse. A coerência entrou na carga com o deploy de 04/12, antes dessa medição.
   - **Dentro da carga (05/12):** a carga agendada das 05:00 conferiu 34.026.469 de 34.026.469 linhas, com 0
     incoerentes antes e depois (`carga_diaria/conferir_dia.py ler 2026-12-05`).
-  - **Não verificado:** um backfill fora de ordem de verdade na carga agendada (só o ensaio de 04/12) e o evento fora
-    de ordem que muda a presença da parcela nas fotos seguintes, que espera a decisão C26.
+  - **Não verificado:** um backfill fora de ordem de verdade na carga agendada (só o ensaio de 04/12). A presença da
+    parcela depois de um evento fora de ordem não tem conferência automática: por decisão do dono (C26, 05/12), a
+    proteção é o passo do runbook (`docs/07_SUSTENTACAO.md`), que repõe do dia afetado até o último carregado.
 
 ### P06 · Carga incremental: bronze só acrescenta, Auto CDC monta a história
 - **Origem:** [Lakeflow Declarative Pipelines](https://docs.databricks.com/aws/en/ldp/) e

@@ -286,7 +286,8 @@ Aviso (coluna, FK ou tag nova) não falha a tarefa: gere o contrato de novo quan
     apontando para uma chave de versão que saiu da dimensão (reavaliação de 02/12, achado 1). Por isso, depois da troca,
     o notebook 30 confere a versão de **todas** as fotos, corrige por `MERGE` só as incoerentes e confere de novo (C19,
     L120). A saída da tarefa traz `versoes`: `incoerentes_antes`, `corrigidas` e `incoerentes_depois`.
-  - **Presença fora do intervalo (C26):** o portão confere a versão, não a presença da parcela. Se uma extração antiga
+  - **Presença fora do intervalo (C26; por decisão do dono em 05/12, a proteção é este passo, sem conferência
+    automática):** o portão confere a versão, não a presença da parcela. Se uma extração antiga
     chega depois das seguintes (um dia perdido e reprocessado mais tarde), a silver pode fechar uma parcela antes do fim
     do intervalo reposto, e as fotos dos dias seguintes continuam com ela em aberto. Nesse caso, reponha do dia afetado
     até o último dia carregado. A carga diária, com uma extração por dia, não produz o caso, porque a silver é
