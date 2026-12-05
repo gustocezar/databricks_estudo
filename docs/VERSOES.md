@@ -33,7 +33,10 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 >   configuração antiga. É regressão, provavelmente da orientação de uso do exemplo de acumulado (L132).
 >
 > Com a orientação reescrita, a terceira rodada deu **30/30**, e a v1.2 ficou nos espaços: os itens 1 e 2 estão feitos.
-> **05/12:** a conferência da manhã deu tudo ok, com 0 versões incoerentes em 34.026.469 linhas: o item 7 está feito (C19). A v1.5.2 do app, que o item 3 esperava, saiu, e os PRs dela foram triados (C17); segue com o sim do
+> **05/12:** a conferência da manhã deu tudo ok, com 0 versões incoerentes em 34.026.469 linhas: o item 7 está feito (C19).
+> **05/12, C17:** a v1.5.2 do app foi implantada. A nota foi de 95,5 para 84,3, e a queda é toda de régua (Domínios fora
+> da nota sem `MANAGE DISCOVER`; Métricas e Genie medidas de outro jeito). Os outros pilares ficaram iguais: o item 3 está
+> feito, com a queda explicada. A v1.5.2 do app, que o item 3 esperava, saiu, e os PRs dela foram triados (C17); segue com o sim do
 > dono e a cota.
 
 **Objetivo:** fechar a pendência de 7 a 9 práticas, de 18 que ainda têm algo não verificado, e deixar a Genie pronta

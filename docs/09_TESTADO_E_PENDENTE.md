@@ -109,7 +109,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P20 | os cenários no CI (C06) |
 | P21 | perguntas de pessoas reais à Genie (P33) |
 | P23 | abrir no Power BI Desktop (C07) |
-| P25 | a nota com a versão nova do app `genie-ontology-readiness` (C17): a v1.5.2 saiu em 03/12 e foi triada; falta o redeploy |
+| P25 | a nota de Domínios pela Discover, que pede `MANAGE DISCOVER` na conta para o service principal (v1.5.2 implantada em 05/12: 95,5 → 84,3, queda de régua) |
 | P26 | a nota do scanner da Genie depois da v1.2 (itens 4, 7 e 8 aplicados em 04/12, com 30/30 no gabarito; L132) |
 | P28 | o aviso no dia sem cota (L125) |
 | P39 | o spec numa base real (C08); descoberta guiada (N27), análise física (N26) e descoberta pela Genie (N28) |

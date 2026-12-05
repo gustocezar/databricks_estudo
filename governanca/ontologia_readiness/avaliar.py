@@ -1,4 +1,4 @@
-"""Avaliação de prontidão para a Genie Ontology (app genie-ontology-readiness v1.5.0), gravada no histórico.
+"""Avaliação de prontidão para a Genie Ontology (app genie-ontology-readiness v1.5.2 desde 05/12), gravada no histórico.
 
 Usa a rota que salva no histórico do Lakebase (`POST /api/assess/runs`), com a identidade de quem roda (token do CLI),
 e guarda a resposta em JSON ao lado deste arquivo. O `GET /api/assess` não salva no histórico.

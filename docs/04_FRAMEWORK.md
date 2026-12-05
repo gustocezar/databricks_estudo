@@ -529,14 +529,17 @@ Os outros documentos complementam este:
 
 ### P25 · Prontidão da ontologia, com histórico das notas
 - **Origem:** [genie-ontology-readiness](https://github.com/databricks-solutions/genie-ontology-readiness)
-  (databricks-solutions), versão v1.5.0.
+  (databricks-solutions), versão v1.5.2 desde 05/12 (antes, v1.5.0).
 - **Como aplicamos:**
   - App instalado com a identidade do usuário.
   - Cada avaliação fica gravada no Lakebase (`avaliar.py`), para comparar antes e depois.
 - **Por quê:** dá uma nota de fora para a camada semântica, por pilar, com as lacunas explicadas.
 - **Reaplique quando:** a camada semântica vai servir à Genie.
 - **Prova:** a nota foi de 81,3 para **92,7 (Optimized)**.
-  **Não verificado:** a nota com a versão nova do app `genie-ontology-readiness` (C17).
+  Com a v1.5.2 (05/12, C17), a nota foi de 95,5 para 84,3 (Established), e a queda é toda de régua: Domínios saiu
+  da nota (pede `MANAGE DISCOVER` para o service principal), Métricas passou a medir 7 metric views contra 62 tabelas
+  gold (63,2) e Genie passou a vir do uso real em 30 dias (66). Os outros 4 pilares ficaram iguais.
+  **Não verificado:** a nota de Domínios pela Discover, que pede `MANAGE DISCOVER` na conta.
 
 ### P26 · Réguas externas sem instalar app
 - **Origem:**

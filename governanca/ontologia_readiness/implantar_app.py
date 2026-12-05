@@ -1,4 +1,4 @@
-"""Implanta o genie-ontology-readiness v1.5.0 com histórico no Lakebase (Autoscaling) do projeto do DQX Studio.
+"""Implanta o genie-ontology-readiness v1.5.2 (desde 05/12; antes v1.5.0) com histórico no Lakebase (Autoscaling) do projeto do DQX Studio.
 
 Por que não "Deploy from Git": a v1.5.0 só descobre pelo recurso `lakebase-db` o Lakebase *Provisioned*; com Autoscaling
 ela precisa de host, endpoint e database explícitos no app.yaml. O `main` do repositório já resolve isso, mas também
@@ -20,7 +20,7 @@ from pathlib import Path
 
 PERFIL = "dbx-workshop"
 APP = "genie-ontology-readiness"
-TAG = "v1.5.0"
+TAG = "v1.5.2"
 REPO = "https://github.com/databricks-solutions/genie-ontology-readiness"
 WAREHOUSE = "5f010b8396e591fb"
 PROJETO = "projects/dqx-studio-db"

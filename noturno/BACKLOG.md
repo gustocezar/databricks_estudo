@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (26)
+## Em aberto (25)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -30,7 +30,6 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-PLT06-fora | C | 3 | aberto | Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
-| C17 | C | 4 | aberto | Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida) | achado durante a noite |
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C27 | C | 4 | aberto | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
@@ -40,7 +39,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (81)
+## Fechados (82)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -122,6 +121,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-PLT01-fora | feito | Conformidade PLT01 (média): 1 pendência(s) fora do pos_venda: Job com as tags project e team | 2026-12-01: sumiu de conformidade.pendencias |
 | C09 | feito | Tags de custo no job do DQX Studio (PLT01), gerido pelo app | 2026-11-30: aplicado em 30/11 à tarde, com o sim do dono: project=pos_venda, team=squad-pos-venda e descrição no job dqx-studio-task-runner, mantendo as 3 tags  |
 | C13 | feito | Decidir se o catálogo ganha regras de unicidade e de tempestividade | 2026-12-04: 04/12: a regra de unicidade evento_repetido está aplicada e conferida no workspace (N32); a tempestividade fica no SLA da sustentação, como decidido |
+| C17 | feito | Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida) | 2026-12-05: 05/12: v1.5.2 implantada; 95,5 -> 84,3, queda toda de régua (Domínios fora sem MANAGE DISCOVER, Métricas #156, Genie #158) |
 | C18 | descartado | Privilégio CREATE EXTERNAL METADATA no metastore, para registrar a linhagem externa (N13) | 2026-12-02: 02/12, decisão do dono: sem como conceder no Free Edition (metastore da Databricks); junto com o N13. |
 | CF-PLT02-fora | feito | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | 2026-12-01: sumiu de conformidade.pendencias |
 | CF-PLT05-fora | feito | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | 2026-12-02: sumiu de conformidade.pendencias |

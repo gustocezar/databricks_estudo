@@ -265,23 +265,6 @@
    ]
   },
   {
-   "id": "C17",
-   "titulo": "Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida)",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Decisão do dono: redeploy do app instalado, que o loop não faz. Antes, ler os PRs 155, 156 e 158 e comparar a nota de prontidão antes e depois. O app não ganha acesso a main e workspace.",
-   "conferir": "nota de prontidão antes e depois registrada no CHANGELOG",
-   "tentativas": 0,
-   "criado": "2026-12-01",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-01: rascunho em noturno/rascunhos/C17_C18_app_e_linhagem.md: esperar a release com os PRs 155, 156 e 158; o pilar de métricas deve cair (7 metric views para 20 tabelas gold, cobertura de 35%).",
-    "2026-12-04: 04/12: a v1.5.2 (03/12) traz os PRs 155 a 158; triagem dos ~30 PRs em noturno/rascunhos/C17_C18_app_e_linhagem.md: 4 mudam a nota (mudança de régua), 2 opcionais ficam false, escopo e Lakebase sem conflito; os 3 trechos do app.yaml que o implantar_app.py troca estão iguais. Falta o sim do dono e cota: avaliar antes, trocar a TAG para v1.5.2, implantar, avaliar depois e comparar"
-   ]
-  },
-  {
    "id": "C24",
    "titulo": "Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis",
    "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
@@ -1675,6 +1658,24 @@
     "2026-12-01: duplicata em 0,62% dos eventos (regra de aviso evento_repetido proposta); a tempestividade por linha nunca reprovaria (baixa no mesmo dia); rascunho em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
     "2026-12-02: 02/12: a regra de aviso evento_repetido (unicidade, limite 1%, is_unique em pendencia_id + tipo_evento + data_extracao) entrou no catálogo como proposta; o gerador passou a aceitar regra só proposta (fora do DQX e da barreira). Para valer: status aprovada, aprovado_por, aprovado_em e vigente_de no catalogo_regras.yml. Tempestividade fica no SLA da sustentação.",
     "2026-12-04: 04/12: a regra de unicidade evento_repetido está aplicada e conferida no workspace (N32); a tempestividade fica no SLA da sustentação, como decidido em 02/12."
+   ]
+  },
+  {
+   "id": "C17",
+   "titulo": "Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Decisão do dono: redeploy do app instalado, que o loop não faz. Antes, ler os PRs 155, 156 e 158 e comparar a nota de prontidão antes e depois. O app não ganha acesso a main e workspace.",
+   "conferir": "nota de prontidão antes e depois registrada no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-12-01",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-01: rascunho em noturno/rascunhos/C17_C18_app_e_linhagem.md: esperar a release com os PRs 155, 156 e 158; o pilar de métricas deve cair (7 metric views para 20 tabelas gold, cobertura de 35%).",
+    "2026-12-04: 04/12: a v1.5.2 (03/12) traz os PRs 155 a 158; triagem dos ~30 PRs em noturno/rascunhos/C17_C18_app_e_linhagem.md: 4 mudam a nota (mudança de régua), 2 opcionais ficam false, escopo e Lakebase sem conflito; os 3 trechos do app.yaml que o implantar_app.py troca estão iguais. Falta o sim do dono e cota: avaliar antes, trocar a TAG para v1.5.2, implantar, avaliar depois e comparar",
+    "2026-12-05: 05/12: v1.5.2 implantada; 95,5 -> 84,3, queda toda de régua (Domínios fora sem MANAGE DISCOVER, Métricas #156, Genie #158)"
    ]
   },
   {

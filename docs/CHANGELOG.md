@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### App de prontidão na v1.5.2: 95,5 → 84,3, queda toda de régua (C17, item 3 da v1.2)
+- **O que mudou** (com o sim do dono): `TAG = "v1.5.2"` em `governanca/ontologia_readiness/implantar_app.py`; o app foi
+  ligado, avaliado (`antes_v152`, histórico id 6), implantado na v1.5.2, avaliado de novo (`depois_v152`, id 7) e
+  parado de novo, como estava. As 2 opções novas (`ASSESS_UC_PAGES` e `PROBE_GENIE_MCP`) ficaram desligadas, como na
+  triagem.
+- **Por quê:** item 3 da v1.2; o critério é nota igual ou maior, ou a queda explicada.
+- **Onde:** o app `genie-ontology-readiness`, `implantar_app.py`, `avaliacao_antes_v152.json` e
+  `avaliacao_depois_v152.json`, backlog (C17).
+- **Conferência:** `avaliar.py comparar 6 7`:
+  - Fundação UC 100, Metadados 95,2, Relacionamentos 100 e Adoção 95 iguais;
+  - Domínios 92 → 0, fora da nota (`score_excluded`): a v1.5.1 não deduz domínios das tags e pede `MANAGE DISCOVER`
+    para o service principal;
+  - Métricas 88 → 63,2: a régua do #156 mede 7 metric views contra 62 tabelas gold (11,3%);
+  - Genie 100 → 66: a régua do #158 usa o uso real em 30 dias (15 espaços no workspace, 2 ativos, 1 usuário);
+  - geral 95,5 (Optimized) → 84,3 (Established). A implantação terminou `SUCCEEDED`, e o app respondeu `RUNNING`.
+- **Não verificado:** Domínios pela Discover, que pede `MANAGE DISCOVER` na conta.
+- **Docs atualizadas:** plano da v1.2 · framework (P25) · testado × pendente · situação
+
+
 ### O `checar` ignora worktrees locais em `.claude/worktrees/` (noturno, N44)
 - **O que mudou:** `docs/validar_docs.py` (função `local`) e o laço de links do `noturno.py checar` pulam os arquivos
   em `.claude/worktrees/`, como já pulavam `.venv` e `node_modules`. Os outros arquivos de `.claude/` continuam
