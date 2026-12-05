@@ -94,23 +94,6 @@
    ]
   },
   {
-   "id": "C28",
-   "titulo": "Alerta [Observabilidade] Queries Lentas quebrado: corrigir ou pausar (bundle observabilidade-framework, só leitura)",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "Diagnóstico pela API; o dono decide e responde pelo bundle (L121)",
-   "conferir": "decisão registrada no CHANGELOG",
-   "tentativas": 1,
-   "criado": "2026-12-05",
-   "atualizado": "2026-12-05",
-   "notas": [
-    "2026-12-05: 05/12 diagnóstico pela API: estado ERROR; a consulta usa colunas que não existem em system.query.history (duration_ms e status). Conserto: total_duration_ms e execution_status. O bundle não está no repositório; um bundle deploy dele desfaz mudança pela API (L121). Opções: o dono corrige no bundle, ou autoriza o conserto pela API, ou pausa.",
-    "2026-12-05: 05/12: consulta corrigida pela API a pedido do dono (total_duration_ms, execution_status); falta ver o estado OK depois da avaliação das 18:20"
-   ]
-  },
-  {
    "id": "CF-DOC01-fora",
    "titulo": "Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
@@ -1545,6 +1528,24 @@
    "notas": [
     "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
     "2026-12-05: 05/12: dono escolheu a opção A (só o runbook, 07_SUSTENTACAO); sem B nem C"
+   ]
+  },
+  {
+   "id": "C28",
+   "titulo": "Alerta [Observabilidade] Queries Lentas quebrado: corrigir ou pausar (bundle observabilidade-framework, só leitura)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Diagnóstico pela API; o dono decide e responde pelo bundle (L121)",
+   "conferir": "decisão registrada no CHANGELOG",
+   "tentativas": 1,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: 05/12 diagnóstico pela API: estado ERROR; a consulta usa colunas que não existem em system.query.history (duration_ms e status). Conserto: total_duration_ms e execution_status. O bundle não está no repositório; um bundle deploy dele desfaz mudança pela API (L121). Opções: o dono corrige no bundle, ou autoriza o conserto pela API, ou pausa.",
+    "2026-12-05: 05/12: consulta corrigida pela API a pedido do dono (total_duration_ms, execution_status); falta ver o estado OK depois da avaliação das 18:20",
+    "2026-12-05: 05/12: avaliação das 18:20 em OK (antes ERROR)"
    ]
   },
   {

@@ -56,9 +56,8 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   ao "só leitura" do bundle); backlog (C28).
 - **Conferência:** a consulta nova rodou no warehouse antes da troca (0 queries lentas nas últimas 6 horas; os
   valores de `execution_status` em 1 dia são `FINISHED` e `FAILED`); lida de volta depois do `PATCH`, com a agenda
-  `0 20 0,6,12,18 * * ?` ligada. O estado ainda mostra a avaliação antiga (ERROR) até o disparo das 18:20.
-  **Não verificado:** o estado OK depois da próxima avaliação. Um `bundle deploy` do bundle de observabilidade desfaz
-  a correção (L121).
+  `0 20 0,6,12,18 * * ?` ligada. Na avaliação das 18:20 (lida às 18:44), o estado passou de ERROR para **OK**, sem
+  disparo (nenhuma query lenta na janela). Um `bundle deploy` do bundle de observabilidade desfaz a correção (L121).
 - **Docs atualizadas:** AGENTS.md (decisões já tomadas)
 
 ### C26 decidido: o evento fora de ordem fica no runbook (opção A)
