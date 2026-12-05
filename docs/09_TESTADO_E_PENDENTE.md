@@ -104,7 +104,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P01 | a hora em que a cota volta (L125) |
 | P02 | o `bundle validate` no CI (C06) |
 | P03 | a validação dos bundles e os cenários BDD no CI (C06) |
-| P05 | a coerência das versões dentro da carga, a partir de 05/12 |
+| P05 | um backfill fora de ordem de verdade na carga agendada (a coerência dentro da carga passou em 05/12, 0 incoerentes) e o evento fora de ordem da C26 |
 | P11 | a tarefa `ligar_dqx_studio` religando o Lakebase num job real (L130) |
 | P20 | os cenários no CI (C06) |
 | P21 | perguntas de pessoas reais à Genie (P33) |

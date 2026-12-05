@@ -121,22 +121,6 @@
    "notas": []
   },
   {
-   "id": "C19",
-   "titulo": "Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1)",
-   "origem": "reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório)",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aguardando_gatilho",
-   "como": "Decidir a correção na carga (carga_diaria/gerar_carga.py, notebooks 20 e 30). Opções: (A) depois de recriar as dimensões, achar a menor vigência que mudou (Delta time travel da versão anterior) e re-resolver por MERGE as chaves de versão da fato daí em diante; (B) deixar a fato só com a chave durável (cliente_sk, apolice_sk) e resolver a versão na consulta, pela vigência (tipo 7, L111); (C) só o runbook (07_SUSTENTACAO § 6: reprocessar até o último dia). Antes, medir no workspace (gasta cota): fotos com cliente_versao_sk ou apolice_versao_sk que não existem na dimensão.",
-   "conferir": "teste de integração: carregar os dias 1 e 3, inserir o dia 2 depois e ver as fotos afetadas acharem a versão certa da data; a medição de órfãs de versão em zero",
-   "tentativas": 0,
-   "criado": "2026-12-02",
-   "atualizado": "2026-12-04",
-   "notas": [
-    "2026-12-04: 04/12: o portão de coerência das versões está na carga desde o deploy de 04/12 (N35, L130). Falta a prova da carga agendada: gatilho na conferência de 05/12 depois das 06:45 (conferir_dia.py ler 2026-12-05), com 0 versões incoerentes; é o item 7 da v1.2"
-   ]
-  },
-  {
    "id": "C23",
    "titulo": "Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem)",
    "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
@@ -1489,6 +1473,23 @@
    "notas": [
     "2026-12-01: SQL pronto (dado_pessoal = identificacao na row_data e contem_dado_pessoal na tabela) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
     "2026-12-02: 02/12, com o sim do dono: dado_pessoal = identificacao na row_data e contem_dado_pessoal = sim na tabela, pelo aplicar_semantica.py (DADO_PESSOAL_FORA_DO_DOMINIO); sem máscara. A conformidade segue sem olhar o catálogo main."
+   ]
+  },
+  {
+   "id": "C19",
+   "titulo": "Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1)",
+   "origem": "reavaliação independente de 02/12 (analise_independente/REAVALIACAO_2026-12-02.md, fora do repositório)",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Decidir a correção na carga (carga_diaria/gerar_carga.py, notebooks 20 e 30). Opções: (A) depois de recriar as dimensões, achar a menor vigência que mudou (Delta time travel da versão anterior) e re-resolver por MERGE as chaves de versão da fato daí em diante; (B) deixar a fato só com a chave durável (cliente_sk, apolice_sk) e resolver a versão na consulta, pela vigência (tipo 7, L111); (C) só o runbook (07_SUSTENTACAO § 6: reprocessar até o último dia). Antes, medir no workspace (gasta cota): fotos com cliente_versao_sk ou apolice_versao_sk que não existem na dimensão.",
+   "conferir": "teste de integração: carregar os dias 1 e 3, inserir o dia 2 depois e ver as fotos afetadas acharem a versão certa da data; a medição de órfãs de versão em zero",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-04: 04/12: o portão de coerência das versões está na carga desde o deploy de 04/12 (N35, L130). Falta a prova da carga agendada: gatilho na conferência de 05/12 depois das 06:45 (conferir_dia.py ler 2026-12-05), com 0 versões incoerentes; é o item 7 da v1.2",
+    "2026-12-05: 05/12: conferir_dia ler 2026-12-05 tudo ok; 34.026.469 linhas, 0 incoerentes antes e depois"
    ]
   },
   {

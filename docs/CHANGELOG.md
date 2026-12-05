@@ -43,6 +43,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   schema `tuning`: 16, 12 e 8 colunas, 0 sem descrição.
 - **Docs atualizadas:** tuning/README.md (comando `descrever`) · inventário
 
+## 05/12/2026
+
+### Conferência da manhã de 05/12: tudo ok, e o C19 fecha (item 7 da v1.2)
+- **O que mudou:** nada no código; a primeira carga agendada com a coerência das versões dentro dela foi conferida, com
+  o sim do dono. O C19 passou a `feito`.
+- **Por quê:** é o item 7 da v1.2 e um critério para fechá-la.
+- **Onde:** backlog (C19), `docs/VERSOES.md`, `docs/04_FRAMEWORK.md` (P05) e `docs/09_TESTADO_E_PENDENTE.md`.
+- **Conferência:** `python3 carga_diaria/conferir_dia.py ler 2026-12-05` (run 1963054118883):
+  - carga SUCCESS, início 05:00, 17 min, fotos de 05/12;
+  - versões: 34.026.469 de 34.026.469 conferidas, 0 incoerentes antes, 0 corrigidas, 0 depois;
+  - Studio: Lakebase já ligado, app de STOPPED para ACTIVE; 12 de 12 tabelas avaliadas depois das 06:30.
+- **Docs atualizadas:** plano da v1.2 · framework (P05) · testado × pendente
+
 ## 04/12/2026
 
 ### Genie da v1.2 nos espaços: 30 de 30 com a orientação do acumulado ajustada (itens 1 e 2 da v1.2, L132)
