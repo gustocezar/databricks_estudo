@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 04/12/2026 09:45. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 05/12/2026 01:41. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -146,9 +146,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 02/12/2026 15:22: 75 tabelas e views nas camadas principais, 2131 de 2131 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 30/11/2026 01:33: 75 tabelas e views nas camadas principais, 2131 de 2131 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

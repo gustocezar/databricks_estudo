@@ -21,6 +21,8 @@ Comandos (o ciclo é inventário → uso → recomendar → ajuste do dono → u
   comparar ANTES DEPOIS sem rede: poda e tempo antes e depois do ajuste (dois uso.json).
   publicar              warehouse (com o sim do dono): grava pos_venda.tuning.tabelas, colunas e recomendacoes, por
                         data de coleta, com descrição e as tags obrigatórias. O painel lê daí.
+  descrever             warehouse, só metadados: grava a descrição das colunas das 3 tabelas (DOC03), sem tocar nos
+                        dados; o publicar também grava.
   painel                sem rede: gera o painel AI/BI do módulo e o recurso do bundle, e valida pelo P46.
   testar                sem rede.
 
@@ -659,6 +661,52 @@ TABELAS_UC = {
                       "coleta DATE, base STRING, tabela STRING, regra STRING, prioridade STRING, acao STRING, motivo STRING, colunas STRING"),
 }
 
+# descrição de cada coluna das tabelas de TABELAS_UC (regra DOC03 da conformidade): gravada por publicar e por descrever
+_COMUNS = {
+    "coleta": "Dia da coleta do inventário e do uso (a publicação troca as linhas da mesma coleta e base).",
+    "base": "Base analisada: ensaio (domínio sintético pos_venda) ou o apelido da base registrado fora do Git (R10).",
+    "tabela": "Tabela analisada (catalogo.schema.tabela).",
+}
+DESCRICOES_UC = {
+    "tabelas": {**_COMUNS,
+                "tipo": "Tipo do objeto no Unity Catalog (MANAGED, EXTERNAL, STREAMING_TABLE ou MATERIALIZED_VIEW).",
+                "regime": "Regime da estatística do Delta: fixa (primeiras N colunas), po (fixa com otimização preditiva), lista (delta.dataSkippingStatsColumns), todas ou nao_se_aplica.",
+                "colunas": "Total de colunas da tabela.",
+                "janela": "Quantas colunas têm estatística por arquivo (mínimo, máximo e nulos): a janela do data skipping.",
+                "colunas_fora": "Colunas fora da janela de estatística: filtro nelas não poda arquivo.",
+                "chaves_fora": "Chaves de clustering fora da janela de estatística, separadas por vírgula (vazio quando nenhuma).",
+                "otimizacao_preditiva": "Estado efetivo da otimização preditiva da tabela (ENABLE ou DISABLE).",
+                "consultas": "Consultas que leram a tabela na janela do histórico (vazio sem uso medido).",
+                "consultas_filtra_fora": "Consultas que filtram ou juntam por coluna fora da janela (vazio sem uso medido).",
+                "poda_filtra_fora_pct": "Percentual de arquivos podados nas consultas que filtram coluna fora da janela.",
+                "poda_demais_pct": "Percentual de arquivos podados nas demais consultas da tabela.",
+                "p95_filtra_fora_s": "Percentil 95 do tempo, em segundos, das consultas que filtram coluna fora da janela.",
+                "fora_usadas": "Colunas fora da janela que aparecem em filtro ou junção (vazio sem uso medido)."},
+    "colunas": {**_COMUNS,
+                "coluna": "Nome da coluna (só as fora da janela e as usadas nas consultas).",
+                "posicao": "Posição da coluna na tabela, a partir de 1.",
+                "na_janela": "true quando a coluna tem estatística por arquivo (está na janela do data skipping).",
+                "tipo": "Tipo de dado da coluna no Unity Catalog.",
+                "consultas": "Consultas que citam a coluna na janela do histórico (vazio sem uso medido).",
+                "filtro": "Consultas que usam a coluna em filtro (WHERE).",
+                "juncao": "Consultas que usam a coluna em junção (JOIN).",
+                "agrupamento": "Consultas que usam a coluna em agrupamento (GROUP BY).",
+                "pontuacao": "Pontuação de uso: 4 por filtro, 4 por junção, 2 por agrupamento e 1 por consulta (PESOS)."},
+    "recomendacoes": {**_COMUNS,
+                      "regra": "Regra do tuning que gerou a recomendação (T0 a T7, descritas em tuning/README.md).",
+                      "prioridade": "Prioridade da recomendação: alta, media ou baixa.",
+                      "acao": "O que o dono da tabela deve fazer.",
+                      "motivo": "Por que a recomendação existe, com os números medidos.",
+                      "colunas": "Colunas envolvidas na recomendação, separadas por vírgula."},
+}
+
+
+def sql_descricoes():
+    """Só metadados: um ALTER TABLE ... ALTER COLUMN ... COMMENT por tabela (idempotente, não toca nos dados)."""
+    fq = f"{CATALOGO}.{SCHEMA}"
+    return [f"ALTER TABLE {fq}.{nome} ALTER COLUMN " + ", ".join(f"`{c}` COMMENT {lit(d)}" for c, d in DESCRICOES_UC[nome].items())
+            for nome in TABELAS_UC]
+
 
 def _v(x):
     if x is None:
@@ -713,7 +761,7 @@ def sql_publicar(inv, uso, recs, coleta):
         else:
             sqls.append(f"DELETE FROM {fq}.{nome} WHERE {mesma_coleta}")
         sqls.append(f"ALTER TABLE {fq}.{nome} SET TAGS ({tags})")
-    return sqls
+    return sqls + sql_descricoes()
 
 
 def cmd_publicar(args, rodar=None):
@@ -730,6 +778,19 @@ def cmd_publicar(args, rodar=None):
         if estado != "SUCCEEDED":
             sys.exit(f"falhou ({estado}): {s.splitlines()[0][:100]} -> {erro[:300]}")
     print(f"publicado em {CATALOGO}.{SCHEMA} (coleta {coleta}, base {rotulo})")
+
+
+def cmd_descrever(_args, rodar=None):
+    # só a descrição das colunas (DOC03), sem tocar nos dados: para tabelas publicadas antes das descrições
+    for s in sql_descricoes():
+        try:
+            estado, erro, _ = (rodar or sql_util.executar)(s)
+        except sql_util.CotaEsgotada as e:
+            print(f"cota do warehouse esgotada: {e}")
+            sys.exit(2)
+        if estado != "SUCCEEDED":
+            sys.exit(f"falhou ({estado}): {s[:100]} -> {erro[:300]}")
+    print(f"descrições gravadas em {sum(len(d) for d in DESCRICOES_UC.values())} colunas de {CATALOGO}.{SCHEMA}")
 
 
 # ------------------------------------------------------------------------------------------------ painel AI/BI
@@ -996,6 +1057,9 @@ def testar():
     ok("publicar: uma escrita por tabela, sem DELETE antes do INSERT (N43)",
        all(sum(x.startswith((f"INSERT INTO pos_venda.tuning.{n} ", f"DELETE FROM pos_venda.tuning.{n} ")) for x in sqls) == 1
            for n in TABELAS_UC) and not any(x.startswith("DELETE") for x in sqls))
+    ok("publicar e descrever: toda coluna de TABELAS_UC tem descrição (DOC03)",
+       all([c.split()[0] for c in TABELAS_UC[n][1].split(", ")] == list(DESCRICOES_UC[n]) for n in TABELAS_UC)
+       and sum(x.startswith("ALTER TABLE pos_venda.tuning.") and " ALTER COLUMN " in x for x in sqls) == 3)
     # N43 (reavaliação de 04/12): republicar a mesma coleta e falhar em qualquer instrução nunca deixa a coleta sem
     # linhas. O SQLite faz o papel do Delta: cada instrução é um commit, e o REPLACE WHERE vira apagar e inserir na
     # mesma transação
@@ -1077,11 +1141,12 @@ def main():
     p.add_argument("depois")
     base(p)
     base(sub.add_parser("publicar"))
+    sub.add_parser("descrever")
     sub.add_parser("painel")
     sub.add_parser("testar")
     args = ap.parse_args()
     {"inventario": cmd_inventario, "uso": cmd_uso, "recomendar": cmd_recomendar, "comparar": cmd_comparar,
-     "publicar": cmd_publicar, "painel": cmd_painel, "testar": lambda _a: testar()}[args.cmd](args)
+     "publicar": cmd_publicar, "descrever": cmd_descrever, "painel": cmd_painel, "testar": lambda _a: testar()}[args.cmd](args)
 
 
 if __name__ == "__main__":

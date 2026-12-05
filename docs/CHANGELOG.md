@@ -15,6 +15,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 05/12/2026
+
+### Descrição nas 36 colunas de `pos_venda.tuning` (noturno, CF-DOC03)
+- **O que mudou:**
+  - `tuning/tuning.py` ganhou `DESCRICOES_UC`, a descrição de cada coluna de `tabelas`, `colunas` e `recomendacoes`,
+    e `sql_descricoes()`, um `ALTER TABLE ... ALTER COLUMN ... COMMENT` por tabela;
+  - o `publicar` passou a gravar as descrições depois das tags, e o comando novo `descrever` grava só as descrições,
+    sem tocar nos dados (para tabelas publicadas antes);
+  - teste novo no `testar`: toda coluna de `TABELAS_UC` tem descrição, e o `publicar` emite os 3 comandos.
+- **Por quê:** a regra DOC03 (alta) da conformidade apontava 36 colunas sem descrição, todas do schema
+  `pos_venda.tuning`, criado em 03/12 pelo `publicar` só com a descrição das tabelas.
+- **Onde:** `tuning/tuning.py`; no workspace, as descrições das colunas de `pos_venda.tuning.tabelas`, `colunas` e
+  `recomendacoes` (só metadados).
+- **Conferência:** `tuning.py testar` 40/40; `tuning.py descrever` gravou as 36; `information_schema.columns` do
+  schema `tuning`: 16, 12 e 8 colunas, 0 sem descrição.
+- **Docs atualizadas:** tuning/README.md (comando `descrever`) · inventário
+
 ## 04/12/2026
 
 ### Genie da v1.2 nos espaços: 30 de 30 com a orientação do acumulado ajustada (itens 1 e 2 da v1.2, L132)

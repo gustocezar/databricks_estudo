@@ -19,6 +19,7 @@ python3 tuning/tuning.py recomendar --ensaio            # sem rede
 python3 tuning/tuning.py uso --ensaio --executar        # mede de novo
 python3 tuning/tuning.py comparar antes/uso.json tuning/pos_venda/uso.json --ensaio
 python3 tuning/tuning.py publicar --ensaio              # grava pos_venda.tuning (com o sim do dono)
+python3 tuning/tuning.py descrever                      # só a descrição das colunas (DOC03)
 python3 tuning/tuning.py painel                         # gera o painel e valida pelo P46
 python3 tuning/tuning.py testar                         # sem rede, no CI
 ```
@@ -33,7 +34,8 @@ Git (R10): o JSON de trabalho, o SQL do uso e o `recomendacoes.sql`. O agente nu
 | `uso` | warehouse, com o sim do dono | SQL sobre `system.query.history` que limpa comentários e literais e devolve só agregados (R11): por coluna, em quantas consultas aparece em filtro, junção e agrupamento; por tabela, arquivos lidos e podados e p50/p95 do tempo, separando as consultas que filtram coluna fora da janela |
 | `recomendar` | sem rede | regras T0 a T7 e o SQL para o dono |
 | `comparar` | sem rede | poda e p95 antes e depois do ajuste |
-| `publicar` | warehouse, com o sim do dono | `pos_venda.tuning.tabelas`, `colunas` e `recomendacoes`, por data de coleta (idempotente), com descrição e as tags obrigatórias. Uma escrita por tabela, `INSERT ... REPLACE WHERE` a coleta: republicar e falhar no meio não esvazia a coleta (N43, L102) |
+| `publicar` | warehouse, com o sim do dono | `pos_venda.tuning.tabelas`, `colunas` e `recomendacoes`, por data de coleta (idempotente), com a descrição das tabelas e de cada coluna (DOC03) e as tags obrigatórias. Uma escrita por tabela, `INSERT ... REPLACE WHERE` a coleta: republicar e falhar no meio não esvazia a coleta (N43, L102) |
+| `descrever` | warehouse, só metadados | grava só a descrição das 36 colunas das 3 tabelas (`DESCRICOES_UC`), sem tocar nos dados; o `publicar` também grava (05/12, noturno) |
 | `painel` | sem rede | `src/pos_venda_tuning.lvdash.json` e `resources/tuning.yml`, validados pelo P46 |
 
 ## Regime da janela
