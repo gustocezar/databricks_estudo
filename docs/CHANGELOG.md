@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### Versão v1.2.0 fechada sem os segredos do CI (C06 fora, por decisão do dono)
+- **O que mudou:** o dono decidiu não cadastrar `DATABRICKS_HOST` e `DATABRICKS_TOKEN` no GitHub e tirar da v1.2 o
+  critério do job `bundles` do CI. O plano da v1.2 em `docs/VERSOES.md` virou a seção "v1.2.0 · 05/12/2026 · Genie
+  pronta para pessoas", no modelo da v1.1.0, com os itens 1, 2, 3 e 7 feitos, o item 4 fora, os itens 5 e 6 com o
+  dono e os opcionais 8 e 9 para depois.
+- **Por quê:** escolha do dono (caminho C), para a v1.2 fechar em 05/12 sem depender dos segredos. Os bundles e os
+  36 cenários BDD continuam conferidos na máquina local e no portão diário da carga; só não rodam no GitHub.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md` (Situação e versionamento), `docs/09_TESTADO_E_PENDENTE.md` (P02,
+  P03 e P20) e o backlog (C06 continua `aguardando_dono`, com a nota).
+- **Conferência:** `docs/validar_docs.py` numa cópia limpa, os testes sem rede do CI, `governanca/apelidos.py
+  verificar`, `governanca/paineis.py api` e `governanca/tags_obrigatorias.py inventario` (ver o resultado na seção da
+  versão). Tag e release só depois do CI verde no commit, com o sim do dono.
+- **Docs atualizadas:** versões · situação · quadro testado × falta testar
+
 ### App de prontidão na v1.5.2: 95,5 → 84,3, queda toda de régua (C17, item 3 da v1.2)
 - **O que mudou** (com o sim do dono): `TAG = "v1.5.2"` em `governanca/ontologia_readiness/implantar_app.py`; o app foi
   ligado, avaliado (`antes_v152`, histórico id 6), implantado na v1.5.2, avaliado de novo (`depois_v152`, id 7) e

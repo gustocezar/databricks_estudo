@@ -23,53 +23,55 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
-## Próxima versão: v1.2 · Genie pronta para pessoas e CI completo (planejada)
+## v1.2.0 · 05/12/2026 · Genie pronta para pessoas
 
-> **Planejada em 04/12/2026.** A seção da v1.2.0 só é escrita no fechamento, com a conferência real. Este plano pode
-> mudar com o dono. **Andamento (04/12):** o item 1 foi aplicado e avaliado (item 2) duas vezes. Os espaços voltaram
-> à configuração anterior nas duas, como manda o critério:
-> - 28/30: uma reprovação foi variação da Genie e a outra, um falso "revisar" do comparador, que foi corrigido;
-> - 29/30: o "acumulado do ano até novembro" veio mês a mês, nas duas tentativas com a v1.2 e em nenhuma com a
->   configuração antiga. É regressão, provavelmente da orientação de uso do exemplo de acumulado (L132).
->
-> Com a orientação reescrita, a terceira rodada deu **30/30**, e a v1.2 ficou nos espaços: os itens 1 e 2 estão feitos.
-> **05/12:** a conferência da manhã deu tudo ok, com 0 versões incoerentes em 34.026.469 linhas: o item 7 está feito (C19).
-> **05/12, C17:** a v1.5.2 do app foi implantada. A nota foi de 95,5 para 84,3, e a queda é toda de régua (Domínios fora
-> da nota sem `MANAGE DISCOVER`; Métricas e Genie medidas de outro jeito). Os outros pilares ficaram iguais: o item 3 está
-> feito, com a queda explicada. A v1.5.2 do app, que o item 3 esperava, saiu, e os PRs dela foram triados (C17); segue com o sim do
-> dono e a cota.
+Versão menor sobre a v1.1.0, planejada em 04/12. Ajusta os 2 espaços Genie pela régua do scanner sem perder acertos,
+atualiza o app de prontidão e confere a coerência das versões numa carga real. Tudo foi feito com o sim do dono. Não
+muda o que as versões anteriores prometeram.
 
-**Objetivo:** fechar a pendência de 7 a 9 práticas, de 18 que ainda têm algo não verificado, e deixar a Genie pronta
-para o primeiro uso por pessoas reais.
+**Fora desta versão, por decisão do dono (05/12):** os segredos do CI (item 4 do plano, C06). Os bundles e os 36
+cenários BDD continuam conferidos aqui e no portão diário da carga, mas não no CI. P02, P03 e P20 seguem com "não
+verificado".
 
-| # | Item | Quem faz | Fecha |
-|---|---|---|---|
-| 1 | Genie: itens 4, 7 e 8 do [scanner](../governanca/genie/scanner/TRIAGEM.md). Instruções abaixo de 2.000 caracteres, orientação de uso nos exemplos de SQL (chegando a 10) e um trecho de filtro "foto mais recente", em `governanca/genie.py`; depois `validar` e `criar` | agente, com o sim do dono | P26 |
-| 2 | Gabarito da Genie de novo (`genie.py avaliar`, 30 perguntas), obrigatório depois do item 1 | agente, com cota | mantém a P21 em 30/30 |
-| 3 | Atualizar o app `genie-ontology-readiness` (C17): triagem dos PRs antes (L41) e nota de prontidão antes e depois. O app continua sem acesso a `main` e `workspace` | agente, com o sim do dono | P25 |
-| 4 | Segredos `DATABRICKS_HOST` e `DATABRICKS_TOKEN` no GitHub (C06) | dono | P02, P03, P20 |
-| 5 | Políticas de uso `pos-venda` e `observabilidade`, criadas pela tela, e a decisão sobre os 8 recursos fora do repositório | dono | P44 |
-| 6 | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente (C01) | dono decide, agente aplica | condição para o uso real |
-| 7 | Coerência das versões dentro da carga (C19), a partir da carga de 05/12 | tempo | P05 |
-| 8 | Semântica N0 e Genie aplicadas por uma identidade sem privilégio (opcional) | agente, com o sim do dono | P43 |
-| 9 | Metas definitivas da sustentação, com 20 execuções agendadas (opcional; perto de 15/12) | tempo | P40 |
+### O que mudou no workspace
 
-**Fica fora da v1.2:**
-- o uso real da Genie (P21, P33), que é o passo logo depois dela;
-- as respostas do negócio (C05, P41);
-- a leitura das apresentações (P48);
-- o Power BI Desktop (C07, P23);
-- o piloto numa base real (C08, P39, P45), que marca a versão do framework reaplicado;
-- o dia sem cota (P01, P11, P28).
+| Item do plano | Resultado |
+|---|---|
+| 1 · Genie: itens 4, 7 e 8 do [scanner](../governanca/genie/scanner/TRIAGEM.md) | instruções com 1.984 e 1.988 caracteres; 10 exemplos de SQL em cada espaço, todos com orientação de uso; o trecho de filtro "Foto mais recente". `validar` 43/43 |
+| 2 · Gabarito da Genie (30 perguntas) | **30/30** na terceira rodada. A primeira (28/30) teve uma variação e um falso "revisar" do comparador, corrigido com teste; a segunda (29/30), uma regressão da orientação de uso do acumulado do ano, corrigida (L132). Nas duas, os espaços voltaram à cópia anterior, como manda o critério |
+| 3 · App de prontidão na v1.5.2 (C17) | PRs triados antes; nota de 95,5 para 84,3, com a queda toda de régua: Domínios fora da nota sem `MANAGE DISCOVER`, e Métricas e Genie medidas de outro jeito. Os outros pilares ficaram iguais. O app continua sem acesso a `main` e `workspace` e foi parado de novo |
+| 7 · Coerência das versões dentro da carga (C19) | a conferência da manhã de 05/12 deu tudo ok, com 0 versões incoerentes em 34.026.469 linhas |
 
-**Critérios para fechar:**
-- Genie com 30/30 no gabarito depois dos ajustes; se cair, a mudança volta e não há release;
-- o job `bundles` do CI rodando de fato, não pulado, com os bundles validados e os 36 cenários BDD;
-- a nota de prontidão igual ou maior depois do C17;
-- a conferência da manhã de 05/12 (`carga_diaria/conferir_dia.py`) toda ok, com 0 versões incoerentes;
-- como nas versões anteriores, a tag só depois do CI verde no commit dela.
+Os itens 5 (políticas de uso, P44) e 6 (máscara ou grants, C01) continuam com o dono. Os itens 8 (N0 por uma
+identidade sem privilégio) e 9 (metas definitivas da sustentação, perto de 15/12) eram opcionais e ficam para depois.
 
-Sem os itens 8 e 9, cabe em 05/12. Com o item 9, fica para perto de 15/12.
+### Como foi conferida
+
+Os critérios do plano, com o do CI retirado pelo dono:
+
+- Genie com 30/30 no gabarito depois dos ajustes: `governanca/genie/avaliacao_v12_0412c.log`.
+- Nota de prontidão igual ou maior, ou a queda explicada: `avaliar.py comparar 6 7`, com
+  `avaliacao_antes_v152.json` e `avaliacao_depois_v152.json` em `governanca/ontologia_readiness/`.
+- Conferência da manhã de 05/12 toda ok (`carga_diaria/conferir_dia.py`).
+- `governanca/paineis.py api`: os 5 painéis publicados, 0 erros e 0 avisos.
+- `governanca/tags_obrigatorias.py inventario`: **8 de 16** jobs e pipelines com as 4 tags, como na v1.1.0.
+- `docs/validar_docs.py` (numa cópia limpa do repositório), os 16 `testar` do CI e `governanca/apelidos.py verificar`
+  rodaram na máquina local antes do commit. A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+Continuam as da v1.1.0, menos as que esta versão fechou. O [quadro](09_TESTADO_E_PENDENTE.md) traz o detalhe.
+
+- **CI sem segredos (C06):** o job `bundles` continua pulado no CI. Os bundles e os cenários BDD só são validados aqui
+  e no portão diário da carga.
+- **Genie:** falta rodar o scanner de novo para ver a nota depois da v1.2 (P26), e o uso por pessoas reais (P21, P33)
+  é o passo seguinte. Antes de abrir para mais gente, a decisão sobre máscara ou grants (C01).
+- **Prontidão:** a nota de Domínios pede `MANAGE DISCOVER` na conta para o service principal (P25).
+- **Decisões do dono:** o evento fora de ordem (C26), o alerta "Queries Lentas" do bundle `observabilidade-framework`,
+  que está quebrado e é só leitura aqui, e as políticas de uso (P44).
+- O resto segue como na v1.1.0: dia sem cota (L125, L130), metas definitivas da sustentação, negócio (C05), pessoas
+  (P33, P48), Power BI Desktop (C07) e uma base real (C08).
+
 
 ## v1.1.0 · 04/12/2026 · deploys pendentes e conferências com cota
 

@@ -117,8 +117,10 @@
    "conferir": "o job bundles do CI roda em vez de pular",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: 05/12: o dono decidiu não cadastrar os segredos agora; saiu dos critérios da v1.2. P02, P03 e P20 seguem com não verificado"
+   ]
   },
   {
    "id": "C23",

@@ -102,11 +102,11 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | Prática | Não verificado |
 |---|---|
 | P01 | a hora em que a cota volta (L125) |
-| P02 | o `bundle validate` no CI (C06) |
-| P03 | a validação dos bundles e os cenários BDD no CI (C06) |
+| P02 | o `bundle validate` no CI (C06; fora da v1.2 por decisão do dono, 05/12) |
+| P03 | a validação dos bundles e os cenários BDD no CI (C06; fora da v1.2 por decisão do dono, 05/12) |
 | P05 | um backfill fora de ordem de verdade na carga agendada (a coerência dentro da carga passou em 05/12, 0 incoerentes) e o evento fora de ordem da C26 |
 | P11 | a tarefa `ligar_dqx_studio` religando o Lakebase num job real (L130) |
-| P20 | os cenários no CI (C06) |
+| P20 | os cenários no CI (C06; fora da v1.2 por decisão do dono, 05/12) |
 | P21 | perguntas de pessoas reais à Genie (P33) |
 | P23 | abrir no Power BI Desktop (C07) |
 | P25 | a nota de Domínios pela Discover, que pede `MANAGE DISCOVER` na conta para o service principal (v1.5.2 implantada em 05/12: 95,5 → 84,3, queda de régua) |
