@@ -41,7 +41,9 @@ Os cinco buracos que mais importam hoje:
 3. **O que só o warehouse prova** espera a cota: a paridade da linhagem (P45), que precisa de uma base real.
 4. **O que espera decisão do dono:**
    - as políticas de uso e as tags dos 8 recursos fora do repositório (P44);
-   - a máscara ou os grants antes de abrir a Genie para mais gente (C01).
+   - aplicar as permissões da Genie (C01): o dono escolheu em 05/12 permissões sem máscara; o plano e a conferência
+     estão em `governanca/acesso_genie.py`; o `aplicar` espera o grupo da conta `pos_venda_genie_leitores`, que o
+     dono cria pela tela de administração (L133).
    - a decisão C26 das revisões independentes de 03/12 e 04/12 (evento fora de ordem na gold). Os outros 7 achados
      foram aplicados em 04/12: N37 a N41, em que uma verificação aprovava sem prova (L119), e N42 e N43, em que uma
      troca em dois passos deixava o dado pela metade (L102).
@@ -106,6 +108,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P03 | a validação dos bundles e os cenários BDD no CI (C06; fora da v1.2 por decisão do dono, 05/12) |
 | P05 | um backfill fora de ordem de verdade na carga agendada (a coerência dentro da carga passou em 05/12, 0 incoerentes) e o evento fora de ordem da C26 |
 | P11 | a tarefa `ligar_dqx_studio` religando o Lakebase num job real (L130) |
+| P15 | as permissões da Genie aplicadas e uma pessoa do grupo usando a Genie sem ler a gold (C01, caminho A, 05/12) |
 | P20 | os cenários no CI (C06; fora da v1.2 por decisão do dono, 05/12) |
 | P21 | perguntas de pessoas reais à Genie (P33) |
 | P23 | abrir no Power BI Desktop (C07) |

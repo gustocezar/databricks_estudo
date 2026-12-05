@@ -453,6 +453,18 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   está fora da linhagem. Rode toda checagem nova primeiro no domínio conhecido, onde a resposta certa já se sabe,
   antes de levá-la a uma base nova. (`governanca/linhagem_base.py`, `specs/ensaio_pos_venda_linhagem/`)
 
+- **L133** Em 05/12, o `aplicar` das permissões da Genie (C01) criou o grupo pela API SCIM do workspace e parou na
+  primeira permissão do Unity Catalog: "Could not find principal". Duas causas:
+  - o grupo criado pela API do workspace é **local**, e o Unity Catalog só aceita grupos da conta. Este perfil não
+    alcança a API da conta (`account groups list` → "Not Found");
+  - a busca com `groups list --filter 'displayName eq "…"'` devolveu vazio com o grupo existente. Rodar de novo
+    criaria um segundo grupo com o mesmo nome.
+
+  → Grupo que vai receber permissão no Unity Catalog nasce na conta, criado pelo dono, e o script só confere que ele
+  existe. Para achar um grupo, liste todos e compare o nome no código. O grupo local
+  `genie_pos_venda_leitores` ficou vazio e sem permissões; o grupo da conta tem outro nome, para não colidir com ele.
+  (`governanca/acesso_genie.py`)
+
 ## Camada semântica (metric views)
 
 - **L27** O semiaditivo `last` usa o último dia **de cada fatia**: fatias que somem antes do fim do período ficam com o último

@@ -66,7 +66,9 @@ Não reabra estas decisões sem pedido do dono do projeto.
   - 1 projeto Lakebase (`dqx-studio-db`), já em uso.
   - Sem modelos Claude no Model Serving.
 - **Dado pessoal marcado por tag (`dado_pessoal`), sem máscara.** A validação de qualidade usa os valores reais. Não
-  proponha máscara ou ABAC, salvo se a Genie for aberta a mais pessoas.
+  proponha máscara ou ABAC, salvo se a Genie for aberta a mais pessoas. Para abrir a Genie, o dono escolheu em 05/12
+  permissões sem máscara (C01, caminho A): o grupo `pos_venda_genie_leitores` lê só as fontes dos espaços, por
+  `governanca/acesso_genie.py`.
 - **Ontologia sem identificadores pessoais.** As entidades se ligam por `cliente_sk`, nunca por `cliente_id`.
 - **Saldo é semiaditivo.** Nunca some saldos de dias diferentes; vale o último dia do contexto.
 - **`RELY` só nas chaves primárias da gold.** As chaves estrangeiras ficam sem `RELY`: a de forma de pagamento tem
@@ -129,6 +131,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `finops/finops.sql`, `finops/ativos.json`, `finops/conferencia.json` e as visões de `pos_venda.finops` | `finops/gerar_finops.py` (regras de atribuição na lista `REGRAS`) |
 | `conformidade/conformidade.sql`, `politicas_tags.json`, `alertas.json`, `conferencia.json` e os objetos de `pos_venda.conformidade` | `conformidade/gerar_conformidade.py` (regras em `REGRAS`, papel dos schemas em `CAMADAS`, avaliação em `ACOES`) |
 | `sustentacao/sustentacao.sql`, `sustentacao/src/pos_venda_sustentacao.lvdash.json`, `sustentacao/resources/sustentacao.yml`, `sustentacao/conferencia.json` e as visões de `pos_venda.sustentacao` | `sustentacao/gerar_sustentacao.py` (meta em `SLA`, matriz em `TAREFAS`, parâmetros no topo) |
+| `governanca/acesso_genie.json` (permissões mínimas do grupo da Genie, C01) | `governanca/acesso_genie.py gerar` (fontes lidas dos espaços gerados por `genie.py`) |
 | `governanca/auditoria_metadados.json`, `governanca/semantica_aplicada.json`, `governanca/rely/*.json` | `auditar_metadados.py`, `aplicar_semantica.py`, `aplicar_rely.py` |
 | cores dos painéis AI/BI, do tema do Power BI (`pos_venda_tema.json`) e do `:root` das apresentações | `docs/marca/marca.json` (lido por `docs/marca/marca.py`); nenhum gerador tem código de cor próprio |
 | `dqx_codigo/checks_pendencias.yml`, `dqx_codigo/ensaio/checks_ensaio_vigencia.yml`, `regras/catalogo/catalogo_regras.sql` e os objetos de `pos_venda.regras` (fora as funções de cálculo) | `regras/catalogo/gerar_catalogo.py` (regras em `regras/catalogo/catalogo_regras.yml`; ensaio em `regras/catalogo/ensaio/`) |

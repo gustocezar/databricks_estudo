@@ -371,7 +371,11 @@ Os outros documentos complementam este:
   - Quando mais gente tiver acesso, a proteção vem por grants ou por máscara com exceção para quem valida.
 - **Reaplique quando:** sempre que houver dado pessoal. Avalie máscara (ABAC) antes de abrir a Genie a mais pessoas.
 - **Prova:** 380 colunas principais e 152 legadas marcadas; 0 dado pessoal sem tag nos 13 schemas.
-  **Não verificado:** nada em aberto de teste. A escolha entre máscara e permissões, antes de abrir a Genie a mais pessoas, está com o dono (C01).
+  Em 05/12, o dono escolheu permissões sem máscara para abrir a Genie (C01): `governanca/acesso_genie.py conferir` leu
+  as tags das 6 fontes dos espaços pela API (118 colunas, nenhuma com `dado_pessoal` ou `class.*`; o controle
+  `gold.dim_cliente.cliente_cpf` aparece com as duas).
+  **Não verificado:** as permissões aplicadas (o `aplicar` espera o grupo da conta, L133) e uma pessoa do grupo usando a Genie sem
+  ler as tabelas da gold; se as funções rodam com os direitos do dono delas.
 
 ### P16 · Governança que sobrevive à recriação
 - **Origem:** prática do projeto (L31, fase 14).
@@ -600,7 +604,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 132 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 133 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---

@@ -129,8 +129,9 @@ Horário de Brasília:
   endereço. A camada semântica liga as entidades por uma chave substituta, nunca pelo identificador do cliente.
 - **As colunas com dado pessoal são marcadas** pela tag `dado_pessoal` no Unity Catalog. Não há máscara, por decisão:
   a validação de qualidade precisa dos valores reais. Por isso, hoje, o acesso fica com poucas pessoas.
-- **Antes de abrir a Genie para mais gente**, o dono decide entre máscara e permissões (item C01 do
-  [backlog](../noturno/BACKLOG.md)).
+- **Para abrir a Genie a mais gente**, o dono escolheu em 05/12 permissões, sem máscara (item C01 do
+  [backlog](../noturno/BACKLOG.md)): quem entra no grupo `pos_venda_genie_leitores` lê só as fontes dos espaços,
+  que não têm dado pessoal, e nada nas tabelas com CPF, nome ou contato.
 
 ---
 
@@ -215,7 +216,7 @@ O prazo de resposta ainda não foi combinado. Ele entra neste manual quando o do
 | 7 | Quem tria as falhas, e quando começa o rito semanal? | a primeira fila foi triada pelo time em 30/11 |
 
 As perguntas vêm do [questionário do negócio](../regras/questionario/QUESTIONARIO_NEGOCIO.md), estado de 26/11/2026.
-Também espera a diretoria: a decisão entre máscara e permissões antes de abrir a Genie (C01).
+A decisão entre máscara e permissões antes de abrir a Genie (C01) foi tomada em 05/12: permissões, sem máscara.
 
 ### 13 · Onde aprender mais
 

@@ -1,0 +1,142 @@
+{
+  "grupo": "pos_venda_genie_leitores",
+  "decisao": "C01, caminho A (permissões, sem máscara), 05/12/2026",
+  "grants": [
+    {
+      "tipo": "catalog",
+      "nome": "pos_venda",
+      "privilegios": [
+        "USE_CATALOG"
+      ]
+    },
+    {
+      "tipo": "schema",
+      "nome": "pos_venda.gold",
+      "privilegios": [
+        "USE_SCHEMA"
+      ]
+    },
+    {
+      "tipo": "schema",
+      "nome": "pos_venda.ontologia",
+      "privilegios": [
+        "USE_SCHEMA"
+      ]
+    },
+    {
+      "tipo": "schema",
+      "nome": "pos_venda.regras",
+      "privilegios": [
+        "USE_SCHEMA"
+      ]
+    },
+    {
+      "tipo": "table",
+      "nome": "pos_venda.gold.dq_barrados_por_motivo_dia",
+      "privilegios": [
+        "SELECT"
+      ]
+    },
+    {
+      "tipo": "table",
+      "nome": "pos_venda.ontologia.mv_carteira_em_aberto",
+      "privilegios": [
+        "SELECT"
+      ]
+    },
+    {
+      "tipo": "table",
+      "nome": "pos_venda.ontologia.mv_qualidade_dados",
+      "privilegios": [
+        "SELECT"
+      ]
+    },
+    {
+      "tipo": "table",
+      "nome": "pos_venda.ontologia.mv_recuperacao",
+      "privilegios": [
+        "SELECT"
+      ]
+    },
+    {
+      "tipo": "table",
+      "nome": "pos_venda.ontologia.mv_safra_recuperacao",
+      "privilegios": [
+        "SELECT"
+      ]
+    },
+    {
+      "tipo": "table",
+      "nome": "pos_venda.ontologia.pendencia",
+      "privilegios": [
+        "SELECT"
+      ]
+    },
+    {
+      "tipo": "function",
+      "nome": "pos_venda.ontologia.curva_abc_corretores",
+      "privilegios": [
+        "EXECUTE"
+      ]
+    },
+    {
+      "tipo": "function",
+      "nome": "pos_venda.regras.faixa_atraso",
+      "privilegios": [
+        "EXECUTE"
+      ]
+    },
+    {
+      "tipo": "function",
+      "nome": "pos_venda.regras.valor_juros",
+      "privilegios": [
+        "EXECUTE"
+      ]
+    },
+    {
+      "tipo": "function",
+      "nome": "pos_venda.regras.valor_multa",
+      "privilegios": [
+        "EXECUTE"
+      ]
+    },
+    {
+      "tipo": "function",
+      "nome": "pos_venda.regras.valor_total_pendente",
+      "privilegios": [
+        "EXECUTE"
+      ]
+    }
+  ],
+  "warehouse": {
+    "id": "5f010b8396e591fb",
+    "permissao": "CAN_USE"
+  },
+  "espacos": [
+    {
+      "nome": "analista",
+      "id": "01f1e4772cf610a8baf0c236595c284b",
+      "permissao": "CAN_RUN"
+    },
+    {
+      "nome": "diretor",
+      "id": "01f1e477314b1903a4212843cf0dabf1",
+      "permissao": "CAN_RUN"
+    }
+  ],
+  "fontes": [
+    "pos_venda.gold.dq_barrados_por_motivo_dia",
+    "pos_venda.ontologia.mv_carteira_em_aberto",
+    "pos_venda.ontologia.mv_qualidade_dados",
+    "pos_venda.ontologia.mv_recuperacao",
+    "pos_venda.ontologia.mv_safra_recuperacao",
+    "pos_venda.ontologia.pendencia"
+  ],
+  "funcoes": [
+    "pos_venda.ontologia.curva_abc_corretores",
+    "pos_venda.regras.faixa_atraso",
+    "pos_venda.regras.valor_juros",
+    "pos_venda.regras.valor_multa",
+    "pos_venda.regras.valor_total_pendente"
+  ]
+}

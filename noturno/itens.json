@@ -67,13 +67,15 @@
    "origem": "deck: decisões",
    "classe": "C",
    "prioridade": 1,
-   "estado": "aberto",
+   "estado": "aguardando_dono",
    "como": "Decisão do dono.",
    "conferir": "a decisão registrada no CHANGELOG",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-11-29",
-   "notas": []
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: 05/12: dono escolheu permissões sem máscara (caminho A); plano em governanca/acesso_genie.py, conferir ok; falta o aplicar com o sim do dono"
+   ]
   },
   {
    "id": "C05",

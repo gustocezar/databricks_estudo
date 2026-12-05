@@ -82,6 +82,7 @@ jobs:
           python governanca/sql_util.py testar
           python governanca/exportar_historicos.py testar
           python governanca/genie.py testar
+          python governanca/acesso_genie.py testar
           python noturno/noturno.py testar
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar

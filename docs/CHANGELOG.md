@@ -17,6 +17,27 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### C01 decidido: permissões, sem máscara, para abrir a Genie (plano pronto; o aplicar espera o grupo da conta)
+- **O que mudou:** o dono escolheu o caminho A do C01: quem passar a usar a Genie entra no grupo
+  `pos_venda_genie_leitores` e recebe só o que os 2 espaços leem (`USE CATALOG`, `USE SCHEMA` nos 3 schemas das
+  fontes, `SELECT` nas 6 fontes, `EXECUTE` nas 5 funções, `CAN_USE` no warehouse e `CAN_RUN` nos espaços), sem
+  máscara. O script novo `governanca/acesso_genie.py` lê as fontes dos espaços gerados por `genie.py`, confere as
+  tags pela API e só aplica se nenhuma fonte tiver dado pessoal. Tudo pela API, sem warehouse.
+- **Por quê:** as fontes da Genie já não têm dado pessoal (a ontologia liga por `cliente_sk`); a proteção pelo caminho
+  de acesso basta para o primeiro uso real (P21, P33) e não muda a validação de qualidade, que precisa dos valores
+  reais (P15). A máscara volta à mesa se houver acesso amplo à gold.
+- **Onde:** `governanca/acesso_genie.py` e `acesso_genie.json`, `.github/workflows/ci.yml` (o `testar`), AGENTS.md
+  (decisão e fonte × gerado), framework (P15), quadro (P15 e item 4), manual do cliente, backlog (C01).
+- **Conferência:** `acesso_genie.py testar` 9/9; `conferir` → 6 fontes, 118 colunas, nenhuma com `dado_pessoal`,
+  `class.*` ou `contem_dado_pessoal`; controle positivo: `gold.dim_cliente.cliente_cpf` tem `dado_pessoal` e
+  `class.br_cpf` pela mesma API.
+- **Aplicar, com o sim do dono:** parou na primeira permissão do Unity Catalog ("Could not find principal"). O grupo
+  criado pela API do workspace é local, e o Unity Catalog só aceita grupos da conta, que este perfil não alcança
+  (L133). Nenhuma permissão foi dada. O grupo local `genie_pos_venda_leitores` ficou vazio, e o dono escolheu outro
+  nome para o grupo da conta, `pos_venda_genie_leitores`, que ele cria pela tela de administração. O `aplicar` deixou
+  de criar grupo e recusa enquanto o grupo não existir; a busca do grupo passou a listar todos e comparar o nome.
+- **Docs atualizadas:** lições (L133) · framework (P15 e contagem) · quadro · manual do cliente · AGENTS.md
+
 ### Versão v1.2.0 fechada sem os segredos do CI (C06 fora, por decisão do dono)
 - **O que mudou:** o dono decidiu não cadastrar `DATABRICKS_HOST` e `DATABRICKS_TOKEN` no GitHub e tirar da v1.2 o
   critério do job `bundles` do CI. O plano da v1.2 em `docs/VERSOES.md` virou a seção "v1.2.0 · 05/12/2026 · Genie
