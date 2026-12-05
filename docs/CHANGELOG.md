@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### C01 aplicado: acesso à Genie pelo grupo, com repasse no Unity Catalog
+- **O que mudou** (com o sim do dono): o grupo da conta não pôde ser criado. A tela de grupos deste Free Edition só
+  mostra grupos de origem Sistema e Workspace, e o grupo criado pelo dono não apareceu (L133). Seguindo a boa prática
+  pedida pelo dono (acesso por grupo, e a pessoa só entra no grupo), o acesso ficou no grupo do workspace
+  `genie_pos_venda_leitores`: ele recebeu `CAN_USE` no warehouse e `CAN_RUN` nos 2 espaços. No Unity Catalog, que
+  não aceita esse grupo, `acesso_genie.py aplicar` lê os membros do grupo e repassa a cada um as 15 permissões, e o
+  `conferir` aponta quem tem permissão nas fontes sem estar no grupo. O nome `pos_venda_genie_leitores` saiu.
+- **Por quê:** o grupo continua sendo a única fonte de quem tem acesso; o repasse é a ponte enquanto não houver grupo
+  da conta, e sai quando houver.
+- **Onde:** `governanca/acesso_genie.py`, o grupo e as permissões do warehouse e dos 2 espaços no workspace, AGENTS.md,
+  lições (L133), framework (P15), quadro, manual do cliente.
+- **Conferência:** `testar` 12/12; `aplicar` → warehouse `CAN_USE` e espaços `CAN_RUN`, lidos de volta por
+  `permissions get` (o grupo `admins` manteve `CAN_MANAGE` e `users`, `CAN_USE` no warehouse); `conferir` → fontes
+  sem dado pessoal, 0 membros e 0 principais com permissão nas fontes fora do grupo. O workspace só tem 1 usuário (o
+  dono), então o repasse no Unity Catalog ainda não rodou para ninguém.
+- **Docs atualizadas:** lições (L133) · framework (P15) · quadro · manual do cliente · AGENTS.md
+
 ### C01 decidido: permissões, sem máscara, para abrir a Genie (plano pronto; o aplicar espera o grupo da conta)
 - **O que mudou:** o dono escolheu o caminho A do C01: quem passar a usar a Genie entra no grupo
   `pos_venda_genie_leitores` e recebe só o que os 2 espaços leem (`USE CATALOG`, `USE SCHEMA` nos 3 schemas das

@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (25)
+## Em aberto (24)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -17,7 +17,6 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N27 | B | 3 | aberto | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aberto | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
-| C01 | C | 1 | aguardando_dono | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | deck: decisões |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -39,7 +38,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (82)
+## Fechados (83)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -105,6 +104,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N12 | feito | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | 2026-12-01: mv_finops_uso aplicada; perguntas 393 = 393 (pessoas + automação), aberturas 5.497 = 5.497, custo da Genie igual às visões uso_* |
 | N13 | descartado | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | 2026-12-02: 02/12, decisão do dono: descartado enquanto o workspace for Free Edition. O metastore é da Databricks (System user) e ninguém no workspace concede C |
 | N22 | feito | Curva ABC de corretores pelo saldo em aberto da última foto | 2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada  |
+| C01 | feito | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | 2026-12-05: 05/12: aplicado pelo grupo genie_pos_venda_leitores (warehouse e espaços); no Unity Catalog, repasse aos membros pelo acesso_genie.py (L133). Falta  |
 | C22 | feito | Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6) | 2026-12-04: 04/12, decisão do dono: não reprocessar 03/12. O bronze (7.767 eventos) e a foto do dia (225.918 linhas) já estavam carregados; faltam só os registr |
 | C25 | feito | Perfil dbx-workshop do Mac sem login: refresh token do OAuth inválido em 03/12 | 2026-12-03: login refeito pelo dono (databricks auth login --profile dbx-workshop); a CLI voltou a ler o workspace (warehouses get, jobs list-runs) |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |

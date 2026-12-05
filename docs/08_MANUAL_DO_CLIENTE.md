@@ -130,7 +130,7 @@ Horário de Brasília:
 - **As colunas com dado pessoal são marcadas** pela tag `dado_pessoal` no Unity Catalog. Não há máscara, por decisão:
   a validação de qualidade precisa dos valores reais. Por isso, hoje, o acesso fica com poucas pessoas.
 - **Para abrir a Genie a mais gente**, o dono escolheu em 05/12 permissões, sem máscara (item C01 do
-  [backlog](../noturno/BACKLOG.md)): quem entra no grupo `pos_venda_genie_leitores` lê só as fontes dos espaços,
+  [backlog](../noturno/BACKLOG.md)): quem entra no grupo `genie_pos_venda_leitores` lê só as fontes dos espaços,
   que não têm dado pessoal, e nada nas tabelas com CPF, nome ou contato.
 
 ---

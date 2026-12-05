@@ -374,8 +374,10 @@ Os outros documentos complementam este:
   Em 05/12, o dono escolheu permissões sem máscara para abrir a Genie (C01): `governanca/acesso_genie.py conferir` leu
   as tags das 6 fontes dos espaços pela API (118 colunas, nenhuma com `dado_pessoal` ou `class.*`; o controle
   `gold.dim_cliente.cliente_cpf` aparece com as duas).
-  **Não verificado:** as permissões aplicadas (o `aplicar` espera o grupo da conta, L133) e uma pessoa do grupo usando a Genie sem
-  ler as tabelas da gold; se as funções rodam com os direitos do dono delas.
+  As permissões do grupo `genie_pos_venda_leitores` foram aplicadas e lidas de volta (`CAN_USE` no warehouse e
+  `CAN_RUN` nos 2 espaços); no Unity Catalog, o `aplicar` repassa as permissões a cada membro (L133).
+  **Não verificado:** com o grupo ainda vazio (o workspace só tem o dono), o repasse no Unity Catalog e uma pessoa do
+  grupo usando a Genie sem ler as tabelas da gold; se as funções rodam com os direitos do dono delas.
 
 ### P16 · Governança que sobrevive à recriação
 - **Origem:** prática do projeto (L31, fase 14).

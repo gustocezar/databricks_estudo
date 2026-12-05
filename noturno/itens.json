@@ -62,22 +62,6 @@
    "notas": []
   },
   {
-   "id": "C01",
-   "titulo": "Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente",
-   "origem": "deck: decisões",
-   "classe": "C",
-   "prioridade": 1,
-   "estado": "aguardando_dono",
-   "como": "Decisão do dono.",
-   "conferir": "a decisão registrada no CHANGELOG",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-05",
-   "notas": [
-    "2026-12-05: 05/12: dono escolheu permissões sem máscara (caminho A); plano em governanca/acesso_genie.py, conferir ok; falta o aplicar com o sim do dono"
-   ]
-  },
-  {
    "id": "C05",
    "titulo": "Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana",
    "origem": "deck: decisões",
@@ -1394,6 +1378,23 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada na Genie depois do incidente L118"
+   ]
+  },
+  {
+   "id": "C01",
+   "titulo": "Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente",
+   "origem": "deck: decisões",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Decisão do dono.",
+   "conferir": "a decisão registrada no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-05",
+   "notas": [
+    "2026-12-05: 05/12: dono escolheu permissões sem máscara (caminho A); plano em governanca/acesso_genie.py, conferir ok; falta o aplicar com o sim do dono",
+    "2026-12-05: 05/12: aplicado pelo grupo genie_pos_venda_leitores (warehouse e espaços); no Unity Catalog, repasse aos membros pelo acesso_genie.py (L133). Falta alguém no grupo para testar."
    ]
   },
   {

@@ -460,10 +460,13 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   - a busca com `groups list --filter 'displayName eq "…"'` devolveu vazio com o grupo existente. Rodar de novo
     criaria um segundo grupo com o mesmo nome.
 
-  → Grupo que vai receber permissão no Unity Catalog nasce na conta, criado pelo dono, e o script só confere que ele
-  existe. Para achar um grupo, liste todos e compare o nome no código. O grupo local
-  `genie_pos_venda_leitores` ficou vazio e sem permissões; o grupo da conta tem outro nome, para não colidir com ele.
-  (`governanca/acesso_genie.py`)
+  Depois, o dono tentou criar o grupo da conta pela tela de administração, e ele não apareceu: a tela de grupos deste
+  Free Edition só mostra grupos de origem Sistema e Workspace.
+
+  → Dê acesso por grupo mesmo assim: a pessoa só entra no grupo do workspace, que vale direto no warehouse e nos
+  espaços Genie. No Unity Catalog, enquanto não houver grupo da conta, um script lê os membros do grupo e repassa a cada
+  um as permissões, e aponta quem tem permissão sem estar no grupo. Para achar um grupo, liste todos e compare o nome
+  no código. (`governanca/acesso_genie.py`)
 
 ## Camada semântica (metric views)
 

@@ -1,10 +1,17 @@
 """Acesso mínimo à Genie por permissões, sem máscara (C01, caminho A, decisão do dono em 05/12/2026).
 
-Quem passa a usar a Genie entra no grupo `GRUPO` e recebe só o que os 2 espaços leem:
-- `USE CATALOG` no pos_venda e `USE SCHEMA` nos schemas das fontes (sem SELECT no schema);
-- `SELECT` em cada fonte dos espaços (metric views, a view `ontologia.pendencia` e a tabela de barrados);
-- `EXECUTE` em cada função dos espaços;
-- `CAN_USE` no warehouse e `CAN_RUN` nos 2 espaços.
+O acesso é por grupo: quem vai usar a Genie entra no grupo `GRUPO`, e só isso. O grupo é a única fonte de quem tem
+acesso, e recebe só o que os 2 espaços leem:
+- no workspace, direto no grupo: `CAN_USE` no warehouse e `CAN_RUN` nos 2 espaços;
+- no Unity Catalog: `USE CATALOG` no pos_venda, `USE SCHEMA` nos schemas das fontes (sem SELECT no schema), `SELECT`
+  em cada fonte dos espaços (metric views, a view `ontologia.pendencia` e a tabela de barrados) e `EXECUTE` em cada
+  função.
+
+O Unity Catalog só aceita grupo da CONTA, e o Free Edition só cria grupo do workspace (L133). Enquanto for assim, o
+`aplicar` lê os membros do grupo e repassa a cada um as permissões do Unity Catalog; rode-o depois de pôr alguém no
+grupo. Ele só adiciona: quem sai do grupo perde o warehouse e os espaços na hora, e o `conferir` aponta quem ficou com
+permissão no Unity Catalog sem estar no grupo, para revogar. Quando houver grupo da conta, as permissões vão direto
+para ele e o repasse sai.
 
 As fontes saem de `governanca/genie/analista.json` e `diretor.json` (gerados por `genie.py`), então um espaço com fonte
 nova muda o plano sozinho. A proteção é pelo caminho de acesso: o grupo não recebe nada nas tabelas da bronze, da
@@ -15,8 +22,8 @@ Tudo é pela API (Unity Catalog, permissões e SCIM): não usa o warehouse nem a
 
 Uso:
     python3 governanca/acesso_genie.py gerar      # grava governanca/acesso_genie.json (sem rede)
-    python3 governanca/acesso_genie.py conferir   # tags das fontes e o que o grupo já tem (só leitura)
-    python3 governanca/acesso_genie.py aplicar    # dá as permissões ao grupo da conta, criado pelo dono (muda o workspace)
+    python3 governanca/acesso_genie.py conferir   # tags das fontes e o que cada membro do grupo já tem (só leitura)
+    python3 governanca/acesso_genie.py aplicar    # permissões do grupo e repasse aos membros (muda o workspace)
     python3 governanca/acesso_genie.py testar     # testes sem rede
 """
 import json
@@ -28,9 +35,8 @@ RAIZ = pathlib.Path(__file__).resolve().parent
 GENIE = RAIZ / "genie"
 SAIDA = RAIZ / "acesso_genie.json"
 PERFIL = "dbx-workshop"
-# grupo da CONTA: o Unity Catalog não aceita grupo local do workspace (L133). O dono cria o grupo pela tela de
-# administração; o aplicar não cria grupo, só confere que o Unity Catalog o enxerga.
-GRUPO = "pos_venda_genie_leitores"
+# grupo do workspace (criado em 05/12): vale direto no warehouse e nos espaços; no Unity Catalog, por repasse (L133)
+GRUPO = "genie_pos_venda_leitores"
 WAREHOUSE = "5f010b8396e591fb"
 ESPACOS = ("analista", "diretor")
 TAGS_COLUNA_PROIBIDAS = ("dado_pessoal",)
@@ -108,6 +114,33 @@ def achados_fonte(nome, tags_tabela, colunas):
     return achados
 
 
+def membros_usuarios(grupo, usuarios):
+    """userName (minúsculo) de cada membro do grupo que é usuário; ignora grupos e service principals aninhados."""
+    por_id = {u["id"]: u.get("userName", "").lower() for u in usuarios}
+    return sorted({por_id[m["value"]] for m in (grupo.get("members") or []) if m.get("value") in por_id})
+
+
+def pessoas(grupo=None):
+    grupo = grupo or grupo_existente()
+    return membros_usuarios(grupo, cli("users", "list") or []) if grupo else []
+
+
+def privilegios_de(tipo, nome):
+    d = cli("grants", "get", tipo, nome, ok_vazio=True) or {}
+    return {a.get("principal", "").lower(): set(a.get("privileges", [])) for a in d.get("privilege_assignments", [])}
+
+
+def faltas(plano, lista, lidos):
+    """lidos: {(tipo, nome): {principal: privilégios}}. Devolve {pessoa: [(tipo, nome, faltando)]}."""
+    r = {}
+    for p in lista:
+        for g in plano["grants"]:
+            falta = sorted(set(g["privilegios"]) - lidos[(g["tipo"], g["nome"])].get(p, set()))
+            if falta:
+                r.setdefault(p, []).append((g["tipo"], g["nome"], falta))
+    return r
+
+
 def conferir(plano):
     achados = []
     for f in plano["fontes"]:
@@ -118,13 +151,14 @@ def conferir(plano):
         achados += a
     grupo = grupo_existente()
     print(f"  grupo {GRUPO}: {'existe, ' + str(len(grupo.get('members') or [])) + ' membro(s)' if grupo else 'não existe'}")
-    if grupo:
-        for g in plano["grants"]:
-            d = cli("grants", "get", g["tipo"], g["nome"], ok_vazio=True) or {}
-            tem = {p for a in d.get("privilege_assignments", []) if a.get("principal") == GRUPO
-                   for p in a.get("privileges", [])}
-            falta = sorted(set(g["privilegios"]) - tem)
-            print(f"    {g['tipo']} {g['nome']}: {'ok' if not falta else 'falta ' + ', '.join(falta)}")
+    lista = pessoas(grupo)
+    lidos = {(g["tipo"], g["nome"]): privilegios_de(g["tipo"], g["nome"]) for g in plano["grants"]}
+    f = faltas(plano, lista, lidos)
+    # sem e-mail na saída: só contagens (a saída pode ir para relatório ou CHANGELOG)
+    print(f"  membros do grupo: {len(lista)}; com tudo no Unity Catalog: {len(lista) - len(f)}; com falta: {len(f)}")
+    fontes = {(g["tipo"], g["nome"]) for g in plano["grants"] if g["tipo"] in ("table", "function")}
+    fora = {p for k, v in lidos.items() if k in fontes for p in v} - set(lista)
+    print(f"  principais com permissão nas fontes e fora do grupo (o dono das fontes incluído): {len(fora)}")
     return achados
 
 
@@ -138,12 +172,14 @@ def aplicar(plano):
     achados = conferir(plano)
     if achados:
         raise SystemExit("recusado: fonte com dado pessoal\n  " + "\n  ".join(achados))
-    if not grupo_existente():
-        raise SystemExit(f"recusado: o grupo {GRUPO} não existe no workspace; crie-o como grupo da conta (L133)")
-    for g in plano["grants"]:
-        corpo = {"changes": [{"principal": GRUPO, "add": g["privilegios"]}]}
-        cli("grants", "update", g["tipo"], g["nome"], "--json", json.dumps(corpo))
-        print(f"  {g['tipo']} {g['nome']}: {', '.join(g['privilegios'])}")
+    grupo = grupo_existente()
+    if not grupo:
+        raise SystemExit(f"recusado: o grupo local {GRUPO} não existe no workspace")
+    for i, p in enumerate(pessoas(grupo), 1):
+        for g in plano["grants"]:
+            corpo = {"changes": [{"principal": p, "add": g["privilegios"]}]}
+            cli("grants", "update", g["tipo"], g["nome"], "--json", json.dumps(corpo))
+        print(f"  membro {i}: {len(plano['grants'])} permissões repassadas no Unity Catalog")
     acl = lambda p: json.dumps({"access_control_list": [{"group_name": GRUPO, "permission_level": p}]})
     cli("permissions", "update", "warehouses", plano["warehouse"]["id"], "--json", acl("CAN_USE"))
     print(f"  warehouse {plano['warehouse']['id']}: CAN_USE")
@@ -172,7 +208,15 @@ def testar():
     # o plano real sai dos espaços gerados e não inclui nenhuma tabela da bronze nem da silver
     real = carregar_plano()
     assert real["fontes"] and all(".bronze." not in f and ".silver." not in f for f in real["fontes"]), real["fontes"]
-    print("testar ok: 9 casos")
+    grupo = {"members": [{"value": "1"}, {"value": "9"}, {"value": "2"}]}  # 9: grupo ou service principal aninhado
+    assert membros_usuarios(grupo, [{"id": "1", "userName": "B@x.com"}, {"id": "2", "userName": "a@x.com"}]) == \
+        ["a@x.com", "b@x.com"]
+    lidos = {(g["tipo"], g["nome"]): {} for g in p["grants"]}
+    lidos[("catalog", "c")] = {"a@x.com": {"USE_CATALOG"}}
+    f = faltas(p, ["a@x.com"], lidos)
+    assert len(f["a@x.com"]) == len(p["grants"]) - 1 and ("catalog", "c", ["USE_CATALOG"]) not in f["a@x.com"]
+    assert faltas(p, [], lidos) == {}
+    print("testar ok: 12 casos")
 
 
 if __name__ == "__main__":

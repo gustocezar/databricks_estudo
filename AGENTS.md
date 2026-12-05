@@ -67,8 +67,9 @@ Não reabra estas decisões sem pedido do dono do projeto.
   - Sem modelos Claude no Model Serving.
 - **Dado pessoal marcado por tag (`dado_pessoal`), sem máscara.** A validação de qualidade usa os valores reais. Não
   proponha máscara ou ABAC, salvo se a Genie for aberta a mais pessoas. Para abrir a Genie, o dono escolheu em 05/12
-  permissões sem máscara (C01, caminho A): o grupo `pos_venda_genie_leitores` lê só as fontes dos espaços, por
-  `governanca/acesso_genie.py`.
+  permissões sem máscara (C01, caminho A): quem usa a Genie entra no grupo `genie_pos_venda_leitores`, que lê só
+  as fontes dos espaços. No Unity Catalog, `governanca/acesso_genie.py aplicar` repassa as permissões aos membros
+  (o Free Edition não cria grupo da conta, L133).
 - **Ontologia sem identificadores pessoais.** As entidades se ligam por `cliente_sk`, nunca por `cliente_id`.
 - **Saldo é semiaditivo.** Nunca some saldos de dias diferentes; vale o último dia do contexto.
 - **`RELY` só nas chaves primárias da gold.** As chaves estrangeiras ficam sem `RELY`: a de forma de pagamento tem
