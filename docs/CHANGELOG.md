@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: E5 começa; auditoria de metadados por domínio (D-011, T5.1)
+- **O que mudou:**
+  - o dono decidiu o caminho da E5 (D-011):
+    - os scripts de governança passam a receber um domínio;
+    - a semântica do piloto vai no nível completo;
+    - o piloto terá 4 metric views: carteira em aberto, recebimentos, atraso e qualidade;
+  - novo `governanca/dominios.py`, o registro dos domínios: catálogo, camadas e onde cada script grava. O nome real
+    do catálogo sai do mapa local só na execução; o que vai para o Git passa pelos apelidos;
+  - `auditar_metadados.py --dominio <nome>`. Sem a opção, roda no pos_venda como antes. Num domínio com apelido, só
+    entram as camadas dele: a origem fica de fora, porque só se lê (R1) e o nome dela não vai para o Git (R10).
+- **Por quê:** a T5.1 pede a auditoria das descrições, e o script tinha o catálogo do pos_venda fixo.
+- **Onde:** `governanca/dominios.py`, `governanca/auditar_metadados.py`,
+  `specs/piloto_credito/auditoria_metadados.json` (novo, com apelidos).
+- **Conferência:**
+  - `auditar_metadados.py --dominio piloto_credito`: 22 tabelas e visões, todas descritas; 194 de 236 colunas
+    descritas (82%). As 42 sem descrição são das 4 quarentenas do DQX. Nenhuma tag. 9 colunas pessoais sem tag;
+  - o JSON sai sem o schema de origem e sem nome real (`apelidos.py verificar`);
+  - sem `--dominio`, o registro devolve o catálogo `pos_venda` e as mesmas camadas e caminho de antes.
+  - **Não verificado:** rodar a auditoria do pos_venda de novo. Ela regravaria
+    `governanca/auditoria_metadados.json` com o dado de hoje.
+- **Docs atualizadas:** DECISOES (D-011), TAREFAS (T5.1, parcial).
+
 ### Piloto C08: versões 2 dos avisos medidas pelo DQX e painel publicado (T4.9)
 - **O que mudou:**
   - deploy do bundle do piloto: o painel passou a somar as versões de cada regra, e as checagens do DQX passaram

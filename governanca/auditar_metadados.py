@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Audita os metadados do catálogo pos_venda no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo,
+"""Audita os metadados do catálogo de um domínio (padrão pos_venda) no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo,
 schemas, tabelas e colunas). Descrições pela API REST; tags em lote pelo information_schema (3 consultas no warehouse).
 Sem warehouse (cota do Free Edition), lê as tags pela API REST, uma chamada por objeto (lento, sujeito a limite de
 requisições); falha de leitura aparece como "não lida", nunca como "sem tag".
 
   python3 auditar_metadados.py      -> grava auditoria_metadados.json e imprime o resumo em Markdown
+  python3 auditar_metadados.py --dominio piloto_credito   -> outro domínio (governanca/dominios.py); grava com apelidos
 """
 import concurrent.futures as cf
 import json
@@ -18,13 +19,15 @@ import urllib.parse
 import urllib.request
 
 AQUI = pathlib.Path(__file__).resolve().parent
-PERFIL, HOST, CAT = "dbx-workshop", "https://dbc-15c48c79-7aa2.cloud.databricks.com", "pos_venda"
+import dominios  # noqa: E402
+
+DOMINIO = dominios.escolher()
+PERFIL, HOST, CAT = "dbx-workshop", "https://dbc-15c48c79-7aa2.cloud.databricks.com", DOMINIO["catalogo"]
 CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
 TOKEN = json.loads(subprocess.check_output(["databricks", "auth", "token", "--profile", PERFIL, "-o", "json"]))["access_token"]
 
-# camadas do fluxo diário (o que a ontologia e a Genie vão usar) x legado (medalhão estático da primeira versão)
-PRINCIPAIS = ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"]
-LEGADO = ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"]
+# camadas do fluxo diário (o que a ontologia e a Genie vão usar) x legado: por domínio, em governanca/dominios.py
+PRINCIPAIS, LEGADO = DOMINIO["principais"], DOMINIO["legado"]
 # colunas com dado pessoal (LGPD) — candidatas a tag de classificação
 PII = re.compile(r"(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|endereco|bairro|cep|data_nascimento|"
                  r"documento|numero$|complemento)")
@@ -98,7 +101,9 @@ def tabelas(schema):
 
 def main():
     schemas = [s for s in get("/api/2.1/unity-catalog/schemas", {"catalog_name": CAT}).get("schemas", [])
-               if s["name"] not in ("information_schema", "default")]
+               if s["name"] not in ("information_schema", "default")
+               # domínio com apelido: só as camadas dele; a origem só se lê (R1) e o nome dela não vai para o Git (R10)
+               and (not DOMINIO["apelido"] or s["name"] in PRINCIPAIS + LEGADO)]
     resultado = {"catalogo": {"nome": CAT, "comentario": get(f"/api/2.1/unity-catalog/catalogs/{CAT}").get("comment"),
                               "tags": tags("catalogs", CAT)}, "schemas": []}
     lote = tags_em_lote()
@@ -128,8 +133,8 @@ def main():
         for f in cf.as_completed(jobs):
             jobs[f]["tags"] = f.result()
     resultado["tags_lidas_por"] = "information_schema" if lote is not None else "api_rest"
-    (AQUI / "auditoria_metadados.json").write_text(json.dumps(resultado, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(resumo(resultado))
+    DOMINIO["auditoria"].write_text(DOMINIO["anon"](json.dumps(resultado, indent=2, ensure_ascii=False)), encoding="utf-8")
+    print(DOMINIO["anon"](resumo(resultado)))
 
 
 def pct(a, b):

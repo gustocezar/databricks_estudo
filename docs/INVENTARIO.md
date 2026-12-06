@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 15:22. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 15:28. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -45,12 +45,13 @@
 | `governanca` | `aplicar_rely.py` | RELY nas 17 chaves primárias da gold, com prova de unicidade e medição antes/depois. |
 | `governanca` | `aplicar_semantica.py` | Aplica a camada semântica do domínio Pós-venda no Unity Catalog (Discover), a partir de ontologia.py. |
 | `governanca` | `aplicar_sql.py` | Executa uma lista de comandos SQL (arquivo .json com lista de strings) no warehouse do projeto. |
-| `governanca` | `auditar_metadados.py` | Audita os metadados do catálogo pos_venda no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo, |
+| `governanca` | `auditar_metadados.py` | Audita os metadados do catálogo de um domínio (padrão pos_venda) no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo, |
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |
 | `governanca` | `cenario_prova.py` | Prova do N0 (P43): roda o detector de cenário com a identidade de um service principal de teste, sem admin. |
 | `governanca` | `contratos.py` | Contrato de dados ODCS v3.1.0 da gold do pos_venda (estrela: fatos, dimensões e ponte). |
 | `governanca` | `descobrir_base.py` | Descoberta guiada pelos dados: grão, chave e ótica financeira de cada base de origem (só leitura). |
 | `governanca` | `descricoes_colunas.py` | Descrições de coluna do domínio Pós-venda (uma por nome de coluna, com exceções por tabela). |
+| `governanca` | `dominios.py` | Domínios que os scripts de governança da E5 atendem (D-011 do piloto C08): catálogo, camadas e onde gravam. |
 | `governanca` | `exportar_historicos.py` | Exporta para o repositório os históricos que o código não recria (item N21 do loop noturno). |
 | `governanca/genie/avaliacao_boas_praticas` | `extrair.py` | Gera space_config e data_context no formato do genie-best-practices-agent, sem Spark (SDK + warehouse). |
 | `governanca/genie/avaliacao_boas_praticas` | `rodar.py` | Uso: rodar.py <repo> <base> <endpoint> <espaco>:<bench 0/1> [...] |

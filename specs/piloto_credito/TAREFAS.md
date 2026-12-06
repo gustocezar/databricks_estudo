@@ -191,7 +191,12 @@
 
 - [ ] **T5.1** Descrever todas as colunas (P13).
   - Verificação: a auditoria de metadados dá 100%.
-  - Resultado:
+  - Resultado (06/12/2026, parcial): `auditar_metadados.py --dominio piloto_credito` (D-011) grava
+    `specs/piloto_credito/auditoria_metadados.json` com apelidos, só com as camadas do piloto (a origem só se lê,
+    R1). Retrato inicial: 22 tabelas e visões, todas descritas; 194 de 236 colunas descritas (82%). As 42 sem
+    descrição são as das 4 `dq.dqx_quarentena_<base>`, que o notebook do DQX recria a cada execução. Nenhuma tag
+    ainda; 9 colunas pessoais sem tag (`cpf`, `nome` e `data_nascimento` em silver, gold e na quarentena do DQX),
+    mais `dq.quarentena.registro`, o JSON da linha inteira, que o padrão de nomes não pega.
 - [ ] **T5.2** Aplicar as tags de domínio, dono e área de negócio, e a tag `dado_pessoal` (P14, P15).
   - Verificação: 0 coluna pessoal sem tag.
   - Resultado:

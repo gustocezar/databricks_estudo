@@ -1,0 +1,1870 @@
+{
+  "catalogo": {
+    "nome": "catalogo_piloto",
+    "comentario": "Piloto C08: base bruta ficticia de carteira de credito (dados inventados)",
+    "tags": {}
+  },
+  "schemas": [
+    {
+      "nome": "dq",
+      "grupo": "principal",
+      "comentario": "Piloto C08: quarentena da barreira e métricas de qualidade das regras (E3, E4A)",
+      "tags": {},
+      "tabelas": [
+        {
+          "nome": "catalogo_piloto.dq.dq_metricas_regras",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: histórico do DQX como código (trilha A), uma linha por execução, base e regra. Base do painel de qualidade por regra (T4A.4) e do plano de ação.",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "execucao_id",
+              "tipo": "string",
+              "comentario": "Identificador da execução do DQX como código; agrupa as métricas da mesma rodada",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "executado_em",
+              "tipo": "timestamp",
+              "comentario": "Quando a execução aplicou as checagens (UTC)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "base",
+              "tipo": "string",
+              "comentario": "Apelido da base avaliada (origem_a a origem_d); o nome real não entra aqui (R10)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regra",
+              "tipo": "string",
+              "comentario": "Nome estável da regra (P09); nas regras de erro, é o mesmo motivo da dq.quarentena",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "criticidade",
+              "tipo": "string",
+              "comentario": "error barra a linha na silver; warn deixa entrar e marca",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dimensao",
+              "tipo": "string",
+              "comentario": "Dimensão de qualidade da regra no catálogo (unicidade, completude, validade, consistencia, tempestividade)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versao",
+              "tipo": "string",
+              "comentario": "Versão da regra no catálogo (P41)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "linhas_avaliadas",
+              "tipo": "bigint",
+              "comentario": "Linhas avaliadas nesta execução (as da vigência da versão)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "reprovadas",
+              "tipo": "bigint",
+              "comentario": "Linhas que reprovaram a regra; zero aparece para mostrar que foi checada. Na unicidade, todas as linhas do grupo repetido",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "taxa",
+              "tipo": "double",
+              "comentario": "Reprovadas / avaliadas, entre 0 e 1 (o painel mostra 1 - taxa como o percentual que atende)",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.dq.dqx_falhas_dia",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: falhas do DQX como código por execução, base, dia do dado e regra. Gravada pela tarefa dqx do job; lida pela regras.v_falhas_regras (T4.8)",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "execucao_id",
+              "tipo": "string",
+              "comentario": "Execução do DQX como código; agrupa as linhas da mesma rodada",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "executado_em",
+              "tipo": "timestamp",
+              "comentario": "Quando a execução aplicou as checagens (UTC)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "base",
+              "tipo": "string",
+              "comentario": "Apelido da base avaliada (origem_a a origem_d; R10)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dia",
+              "tipo": "date",
+              "comentario": "Dia do dado (coluna_data do catálogo da base): decide a versão vigente da regra (P41)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regra",
+              "tipo": "string",
+              "comentario": "Nome estável da regra (P09)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "avaliadas",
+              "tipo": "bigint",
+              "comentario": "Linhas da base nesse dia",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "reprovadas",
+              "tipo": "bigint",
+              "comentario": "Linhas do dia que reprovaram a regra; zero aparece. Na unicidade, todas as linhas do grupo",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.dq.dqx_quarentena_origem_a",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: linhas de origem_a com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "cliente_id",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cpf",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "nome",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "data_nascimento",
+              "tipo": "date",
+              "comentario": null,
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "uf",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "renda_mensal",
+              "tipo": "decimal(14,2)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_cadastro",
+              "tipo": "date",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "segmento",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_errors",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_warnings",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.dq.dqx_quarentena_origem_b",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: linhas de origem_b com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cliente_id",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "produto",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_contratacao",
+              "tipo": "date",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_contratado",
+              "tipo": "decimal(14,2)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "taxa_mensal",
+              "tipo": "decimal(6,4)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "prazo_meses",
+              "tipo": "int",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_parcela",
+              "tipo": "decimal(14,2)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "canal",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "moeda",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_errors",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_warnings",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.dq.dqx_quarentena_origem_c",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: linhas de origem_c com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "data_base",
+              "tipo": "date",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "numero_parcela",
+              "tipo": "int",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_vencimento",
+              "tipo": "date",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_principal",
+              "tipo": "decimal(14,2)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_juros",
+              "tipo": "decimal(14,2)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_multa",
+              "tipo": "decimal(14,2)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_saldo_devedor",
+              "tipo": "decimal(14,2)",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dias_atraso",
+              "tipo": "int",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "status",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_errors",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_warnings",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.dq.dqx_quarentena_origem_d",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: linhas de origem_d com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "pagamento_id",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "numero_parcela",
+              "tipo": "int",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_pagamento",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_pago",
+              "tipo": "double",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "forma_pagamento",
+              "tipo": "string",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_errors",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "_warnings",
+              "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
+              "comentario": null,
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.dq.quarentena",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: linhas barradas pelas regras de erro, uma por linha de origem, com todos os motivos",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "origem",
+              "tipo": "string",
+              "comentario": "Apelido da base de origem (origem_a a origem_d)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regras",
+              "tipo": "array<string>",
+              "comentario": "Regras de erro do catálogo que a linha reprovou (nome estável, P09)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_ref",
+              "tipo": "date",
+              "comentario": "Data de referência da linha (coluna_data do catálogo da base)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "chave",
+              "tipo": "string",
+              "comentario": "Chave natural da linha, como texto",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "registro",
+              "tipo": "string",
+              "comentario": "A linha inteira da origem, em JSON",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "processado_em",
+              "tipo": "timestamp",
+              "comentario": "Quando a barreira rodou",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "gold",
+      "grupo": "principal",
+      "comentario": "Piloto C08: estrela do desenho 3, fatos de posição e de pagamento com dimensões conformadas (E3)",
+      "tags": {},
+      "tabelas": [
+        {
+          "nome": "catalogo_piloto.gold.dim_cliente",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: dimensão conformada de clientes, SCD2 (D-003); a primeira versão vale desde 1900-01-01",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "cliente_sk",
+              "tipo": "bigint",
+              "comentario": "Chave substituta da versão do cliente (-1 = não identificado, L87); a ontologia liga por ela, nunca pelo CPF",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cliente_id",
+              "tipo": "string",
+              "comentario": "Identificador do cliente na origem (chave natural e durável)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cpf",
+              "tipo": "string",
+              "comentario": "CPF (dado pessoal)",
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "nome",
+              "tipo": "string",
+              "comentario": "Nome (dado pessoal)",
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "data_nascimento",
+              "tipo": "date",
+              "comentario": "Data de nascimento (dado pessoal)",
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "uf",
+              "tipo": "string",
+              "comentario": "UF do cliente",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "segmento",
+              "tipo": "string",
+              "comentario": "Segmento do cliente",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "renda_mensal",
+              "tipo": "decimal(18,2)",
+              "comentario": "Renda mensal declarada, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_cadastro",
+              "tipo": "date",
+              "comentario": "Data do cadastro",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "hash_atributos",
+              "tipo": "string",
+              "comentario": "Hash dos atributos, para detectar mudança (SCD2)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "vigente_de",
+              "tipo": "date",
+              "comentario": "Início da vigência da versão",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "vigente_ate",
+              "tipo": "date",
+              "comentario": "Fim da vigência (9999-12-31 na versão atual)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "atual",
+              "tipo": "boolean",
+              "comentario": "Versão atual do cliente",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.gold.dim_contrato",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: dimensão conformada de contratos, SCD1, com o produto como atributo",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "contrato_sk",
+              "tipo": "bigint",
+              "comentario": "Chave substituta do contrato (-1 = não identificado, L87)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": "Identificador do contrato na origem",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cliente_id",
+              "tipo": "string",
+              "comentario": "Cliente do contrato (chave natural); o fato liga pela versão da dim_cliente",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cliente_identificado",
+              "tipo": "boolean",
+              "comentario": "O cliente do contrato existe na dim_cliente (falso = aviso contrato_sem_cliente)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "produto",
+              "tipo": "string",
+              "comentario": "Produto de crédito",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "canal",
+              "tipo": "string",
+              "comentario": "Canal de venda",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_contratacao",
+              "tipo": "date",
+              "comentario": "Data da contratação",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_contratado",
+              "tipo": "decimal(18,2)",
+              "comentario": "Valor contratado, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "taxa_mensal",
+              "tipo": "decimal(10,6)",
+              "comentario": "Taxa de juros ao mês",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "prazo_meses",
+              "tipo": "int",
+              "comentario": "Prazo em meses",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_parcela",
+              "tipo": "decimal(18,2)",
+              "comentario": "Valor da parcela, em BRL",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.gold.dim_data",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: dimensão de datas, do menor ao maior dia usado pelos fatos e pelos contratos",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "data_sk",
+              "tipo": "int",
+              "comentario": "Chave da data, no formato AAAAMMDD",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data",
+              "tipo": "date",
+              "comentario": "Data",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "ano",
+              "tipo": "int",
+              "comentario": "Ano",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "mes",
+              "tipo": "int",
+              "comentario": "Mês (1 a 12)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dia",
+              "tipo": "int",
+              "comentario": "Dia do mês",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "ano_mes",
+              "tipo": "string",
+              "comentario": "Ano e mês, AAAA-MM",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dia_semana",
+              "tipo": "string",
+              "comentario": "Dia da semana, em português",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "fim_de_mes",
+              "tipo": "boolean",
+              "comentario": "Último dia do mês",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.gold.fact_pagamento",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: fato transacional dos pagamentos e estornos, uma linha por pagamento",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "pagamento_id",
+              "tipo": "string",
+              "comentario": "Identificador do pagamento (chave do fato)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_sk",
+              "tipo": "int",
+              "comentario": "Data do pagamento (dim_data)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_pagamento",
+              "tipo": "date",
+              "comentario": "Data do pagamento",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_sk",
+              "tipo": "bigint",
+              "comentario": "Contrato (dim_contrato; -1 = contrato fora da dimensão)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cliente_sk",
+              "tipo": "bigint",
+              "comentario": "Versão do cliente vigente na data do pagamento (dim_cliente; -1 = não identificado)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": "Contrato na origem (dimensão degenerada)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "numero_parcela",
+              "tipo": "int",
+              "comentario": "Parcela paga",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "tipo_movimento",
+              "tipo": "string",
+              "comentario": "PAGAMENTO ou ESTORNO",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "forma_pagamento",
+              "tipo": "string",
+              "comentario": "Forma de pagamento; nula no estorno",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_pago",
+              "tipo": "decimal(18,2)",
+              "comentario": "Valor pago, em BRL (aditivo; negativo no estorno)",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.gold.fact_posicao_parcela",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: fato snapshot diária da posição das parcelas em aberto, uma linha por (data_base, contrato)",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "data_sk",
+              "tipo": "int",
+              "comentario": "Data da foto (dim_data)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_base",
+              "tipo": "date",
+              "comentario": "Data da foto",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_sk",
+              "tipo": "bigint",
+              "comentario": "Contrato (dim_contrato; -1 = contrato inexistente, aviso contrato_inexistente)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cliente_sk",
+              "tipo": "bigint",
+              "comentario": "Versão do cliente vigente na data da foto (dim_cliente; -1 = não identificado)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": "Contrato na origem (dimensão degenerada, para rastrear)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "numero_parcela",
+              "tipo": "int",
+              "comentario": "Parcela em aberto",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "vencimento_sk",
+              "tipo": "int",
+              "comentario": "Vencimento da parcela (dim_data)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_vencimento",
+              "tipo": "date",
+              "comentario": "Vencimento da parcela",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "status",
+              "tipo": "string",
+              "comentario": "EM_DIA, ATRASADO ou RENEGOCIADO",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dias_atraso",
+              "tipo": "int",
+              "comentario": "Dias de atraso na data da foto",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_principal",
+              "tipo": "decimal(18,2)",
+              "comentario": "Principal em aberto, em BRL (semiaditivo)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_juros",
+              "tipo": "decimal(18,2)",
+              "comentario": "Juros, em BRL (semiaditivo)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_multa",
+              "tipo": "decimal(18,2)",
+              "comentario": "Multa, em BRL (semiaditivo)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_saldo_devedor",
+              "tipo": "decimal(18,2)",
+              "comentario": "Saldo devedor, em BRL: semiaditivo, vale o último dia do contexto e nunca a soma entre dias",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "regras",
+      "grupo": "principal",
+      "comentario": "Piloto C08: catálogo das regras de qualidade com versão e vigência, triagem das falhas e visões da retroalimentação (T4.8, P41)",
+      "tags": {},
+      "tabelas": [
+        {
+          "nome": "catalogo_piloto.regras.catalogo_regras",
+          "tipo": "MANAGED",
+          "comentario": "Catálogo das regras de qualidade do piloto C08 (4 bases, uma regra julga uma base), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/*.yml; não edite aqui.",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "base",
+              "tipo": "string",
+              "comentario": "Base (tabela de origem, por apelido) que a regra julga.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regra_id",
+              "tipo": "string",
+              "comentario": "Nome estável da regra: é o motivo de rejeição na quarentena e o nome da checagem no DQX.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versao",
+              "tipo": "int",
+              "comentario": "Número da versão da regra (1, 2, ...). Versão aprovada nunca é reescrita nem apagada.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "titulo",
+              "tipo": "string",
+              "comentario": "A regra em linguagem de negócio, como respondida no questionário.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "tipo",
+              "tipo": "string",
+              "comentario": "erro (barra a linha e o manda para a quarentena) ou aviso (a linha entra marcada).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "area",
+              "tipo": "string",
+              "comentario": "Área de negócio da regra (mesmos valores de subject_area): cobranca, carteira ou qualidade.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dimensao",
+              "tipo": "string",
+              "comentario": "Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade. É da regra, não da versão.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dono",
+              "tipo": "string",
+              "comentario": "Área dona da regra: aprova versões novas e responde pela triagem das falhas.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "coluna_data",
+              "tipo": "string",
+              "comentario": "Coluna do dado que decide a versão vigente (a data do dado, não a da execução).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "status",
+              "tipo": "string",
+              "comentario": "proposta (ainda não vale), aprovada (vale na sua vigência) ou recusada.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "vigente_de",
+              "tipo": "date",
+              "comentario": "Primeiro dia do dado em que a versão vale (inclusive); nulo = desde sempre.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "vigente_ate",
+              "tipo": "date",
+              "comentario": "Dia do dado em que a versão deixa de valer (exclusive); nulo = sem fim.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "limite_taxa",
+              "tipo": "double",
+              "comentario": "Taxa de reprovação que o negócio aceita sem abrir ação; 0 = qualquer falha pede ação; nulo = ainda não definido.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "funcao",
+              "tipo": "string",
+              "comentario": "Função de checagem do DQX usada pela versão (is_not_null, sql_expression...).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "argumentos",
+              "tipo": "string",
+              "comentario": "Argumentos da checagem em JSON; em sql_expression, a expressão que dá TRUE no dado bom.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "motivo",
+              "tipo": "string",
+              "comentario": "Por que a versão existe ou o que mudou em relação à versão anterior.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "origem",
+              "tipo": "string",
+              "comentario": "De onde veio a versão: código, pergunta do questionário, triagem ou decisão registrada.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "aprovado_por",
+              "tipo": "string",
+              "comentario": "Papel de quem aprovou a versão (área ou cargo; nunca o e-mail da pessoa).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "aprovado_em",
+              "tipo": "date",
+              "comentario": "Dia em que a versão foi aprovada ou registrada no catálogo.",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.regras.triagem_regras",
+          "tipo": "MANAGED",
+          "comentario": "Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova; dado ruim vira ação no plano.",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "triagem_id",
+              "tipo": "string",
+              "comentario": "Identificador da triagem, por exemplo T-2026-11-30-01.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regra_id",
+              "tipo": "string",
+              "comentario": "Regra triada (regra_id do catálogo).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versao",
+              "tipo": "int",
+              "comentario": "Versão triada; nula vale para todas as versões no período.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "periodo_de",
+              "tipo": "date",
+              "comentario": "Primeiro dia do dado coberto pela triagem (inclusive).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "periodo_ate",
+              "tipo": "date",
+              "comentario": "Último dia do dado coberto pela triagem (inclusive).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "classificacao",
+              "tipo": "string",
+              "comentario": "dado_ruim (corrigir na origem), regra_errada (nova versão), fora_da_vigencia (versão errada aplicada) ou esperado (falha conhecida e aceita).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "decisao",
+              "tipo": "string",
+              "comentario": "O que foi decidido, em uma frase de negócio.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "acao",
+              "tipo": "string",
+              "comentario": "Ação do plano de ação, ou a pergunta do questionário que vai gerar a nova versão.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dono",
+              "tipo": "string",
+              "comentario": "Área responsável pela ação (nunca o e-mail da pessoa).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "registrado_em",
+              "tipo": "timestamp",
+              "comentario": "Quando a triagem foi registrada.",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.regras.v_falhas_regras",
+          "tipo": "VIEW",
+          "comentario": "Piloto C08: falhas por base, dia do dado, fonte, regra e versão vigente (P41). Na barreira e no DQX, a linha conta em todas as regras que reprovou; na unicidade, o DQX conta todas as linhas do grupo repetido. Base da triagem e do plano de ação (T4.9).",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "base",
+              "tipo": "string",
+              "comentario": "Base de origem (apelido) que a regra julga.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dia",
+              "tipo": "date",
+              "comentario": "Dia do dado (coluna_data do catálogo da base).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "fonte",
+              "tipo": "string",
+              "comentario": "barreira (dq.quarentena, só erros) ou dqx (última execução do DQX como código, erros e avisos).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regra_id",
+              "tipo": "string",
+              "comentario": "Nome estável da regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versao",
+              "tipo": "int",
+              "comentario": "Versão vigente no dia do dado, pelo catálogo.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "titulo",
+              "tipo": "string",
+              "comentario": "A regra em linguagem de negócio.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "tipo",
+              "tipo": "string",
+              "comentario": "erro (barra a linha) ou aviso (a linha entra marcada).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dimensao",
+              "tipo": "string",
+              "comentario": "Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dono",
+              "tipo": "string",
+              "comentario": "Área dona da regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "limite_taxa",
+              "tipo": "double",
+              "comentario": "Taxa de reprovação aceita pelo negócio; nulo = ainda não definida.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "avaliados",
+              "tipo": "bigint",
+              "comentario": "Linhas do dia avaliadas pela fonte.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "reprovados",
+              "tipo": "bigint",
+              "comentario": "Linhas do dia reprovadas pela regra; zero aparece, para mostrar que a regra foi checada (L84).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "taxa",
+              "tipo": "double",
+              "comentario": "Reprovados dividido por avaliados, entre 0 e 1.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "acima_do_limite",
+              "tipo": "boolean",
+              "comentario": "Verdadeiro quando a taxa passa do limite aceito (limite nulo conta como zero).",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.regras.v_mudancas_regras",
+          "tipo": "VIEW",
+          "comentario": "Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação.",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "regra_id",
+              "tipo": "string",
+              "comentario": "Nome estável da regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versao",
+              "tipo": "int",
+              "comentario": "Versão que começou a valer.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "mudou_em",
+              "tipo": "date",
+              "comentario": "Primeiro dia do dado julgado pela versão nova: a marca no eixo do tempo dos painéis.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "titulo",
+              "tipo": "string",
+              "comentario": "A regra em linguagem de negócio.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "motivo",
+              "tipo": "string",
+              "comentario": "O que mudou em relação à versão anterior.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "origem",
+              "tipo": "string",
+              "comentario": "De onde veio a mudança: pergunta do questionário, triagem ou decisão.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "aprovado_por",
+              "tipo": "string",
+              "comentario": "Papel de quem aprovou a versão.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "aprovado_em",
+              "tipo": "date",
+              "comentario": "Dia da aprovação.",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.regras.v_retroalimentacao",
+          "tipo": "VIEW",
+          "comentario": "Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "regra_id",
+              "tipo": "string",
+              "comentario": "Nome estável da regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "titulo",
+              "tipo": "string",
+              "comentario": "A regra em linguagem de negócio.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "tipo",
+              "tipo": "string",
+              "comentario": "erro (barra a linha) ou aviso (a linha entra marcada).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dimensao",
+              "tipo": "string",
+              "comentario": "Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dono",
+              "tipo": "string",
+              "comentario": "Área dona da regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versoes",
+              "tipo": "bigint",
+              "comentario": "Versões aprovadas da regra até hoje.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versao_atual",
+              "tipo": "int",
+              "comentario": "Versão aprovada mais recente.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "reprovados",
+              "tipo": "bigint",
+              "comentario": "Reprovações em todas as fontes e versões.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dias_com_falha",
+              "tipo": "bigint",
+              "comentario": "Dias do dado com ao menos uma reprovação.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "semanas_pendentes",
+              "tipo": "bigint",
+              "comentario": "Semanas acima do limite que ainda não foram triadas.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "triagens",
+              "tipo": "bigint",
+              "comentario": "Triagens registradas para a regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dado_ruim",
+              "tipo": "bigint",
+              "comentario": "Triagens que apontaram dado ruim (ação na origem).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regra_errada",
+              "tipo": "bigint",
+              "comentario": "Triagens que apontaram a regra errada (falso positivo; gera versão nova).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "fora_da_vigencia",
+              "tipo": "bigint",
+              "comentario": "Triagens em que a versão aplicada não era a do período.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "esperado",
+              "tipo": "bigint",
+              "comentario": "Triagens de falha conhecida e aceita.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "taxa_falso_positivo",
+              "tipo": "double",
+              "comentario": "regra_errada dividido por triagens: quanto a regra acusa sem razão.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "ultima_triagem",
+              "tipo": "timestamp",
+              "comentario": "Quando a regra foi triada pela última vez.",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.regras.v_triagem_pendente",
+          "tipo": "VIEW",
+          "comentario": "O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras.",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "semana",
+              "tipo": "date",
+              "comentario": "Segunda-feira da semana do dado.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "fonte",
+              "tipo": "string",
+              "comentario": "barreira (dq.quarentena) ou dqx (DQX como código).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "regra_id",
+              "tipo": "string",
+              "comentario": "Nome estável da regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "versao",
+              "tipo": "int",
+              "comentario": "Versão vigente no dado da semana.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "titulo",
+              "tipo": "string",
+              "comentario": "A regra em linguagem de negócio.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "tipo",
+              "tipo": "string",
+              "comentario": "erro (barra a linha) ou aviso (a linha entra marcada).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dono",
+              "tipo": "string",
+              "comentario": "Área que precisa triar.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "avaliados",
+              "tipo": "bigint",
+              "comentario": "Linhas da semana avaliados pela fonte.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "reprovados",
+              "tipo": "bigint",
+              "comentario": "Linhas da semana reprovados pela regra.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "taxa",
+              "tipo": "double",
+              "comentario": "Reprovados dividido por avaliados na semana.",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "limite_taxa",
+              "tipo": "double",
+              "comentario": "Taxa aceita pelo negócio; nulo = ainda não definida (pergunta B3 do questionário).",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dias_com_falha",
+              "tipo": "bigint",
+              "comentario": "Dias da semana com ao menos uma reprovação.",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "silver",
+      "grupo": "principal",
+      "comentario": "Piloto C08: dados limpos pela barreira das regras de erro, deduplicados (E3)",
+      "tags": {},
+      "tabelas": [
+        {
+          "nome": "catalogo_piloto.silver.cliente",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: Clientes aptos (sem regra de erro), uma linha por cliente_id: a duplicata do cadastro sai pela ordem da data de cadastro mais recente",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "cliente_id",
+              "tipo": "string",
+              "comentario": "Identificador do cliente na origem",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cpf",
+              "tipo": "string",
+              "comentario": "CPF (dado pessoal); nulo é aviso cpf_nulo",
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "nome",
+              "tipo": "string",
+              "comentario": "Nome (dado pessoal)",
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "data_nascimento",
+              "tipo": "date",
+              "comentario": "Data de nascimento (dado pessoal)",
+              "tags": {},
+              "pii": true
+            },
+            {
+              "nome": "uf",
+              "tipo": "string",
+              "comentario": "UF do cliente",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "renda_mensal",
+              "tipo": "decimal(18,2)",
+              "comentario": "Renda mensal declarada, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_cadastro",
+              "tipo": "date",
+              "comentario": "Data do cadastro",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "segmento",
+              "tipo": "string",
+              "comentario": "Segmento do cliente",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.silver.contrato",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: Contratos aptos (moeda BRL e valor contratado positivo), um por contrato_id",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": "Identificador do contrato",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "cliente_id",
+              "tipo": "string",
+              "comentario": "Cliente do contrato; sem cadastro vira o membro não identificado na gold",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "produto",
+              "tipo": "string",
+              "comentario": "Produto de crédito",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_contratacao",
+              "tipo": "date",
+              "comentario": "Data da contratação",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_contratado",
+              "tipo": "decimal(18,2)",
+              "comentario": "Valor contratado, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "taxa_mensal",
+              "tipo": "decimal(10,6)",
+              "comentario": "Taxa de juros ao mês",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "prazo_meses",
+              "tipo": "int",
+              "comentario": "Prazo em meses",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_parcela",
+              "tipo": "decimal(18,2)",
+              "comentario": "Valor da parcela, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "canal",
+              "tipo": "string",
+              "comentario": "Canal de venda",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "moeda",
+              "tipo": "string",
+              "comentario": "Moeda (só BRL passa na barreira)",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.silver.pagamento",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: Pagamentos e estornos aptos, um por pagamento_id, com a data convertida e o tipo do movimento",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "pagamento_id",
+              "tipo": "string",
+              "comentario": "Identificador do pagamento",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": "Contrato pago",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "numero_parcela",
+              "tipo": "int",
+              "comentario": "Parcela paga",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_pagamento",
+              "tipo": "date",
+              "comentario": "Data do pagamento (dd/MM/yyyy ou yyyy-MM-dd na origem)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "tipo_movimento",
+              "tipo": "string",
+              "comentario": "PAGAMENTO ou ESTORNO (a origem marca o estorno na forma de pagamento)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "forma_pagamento",
+              "tipo": "string",
+              "comentario": "Forma de pagamento; nula no estorno",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_pago",
+              "tipo": "decimal(18,2)",
+              "comentario": "Valor pago, em BRL; negativo só no estorno",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        },
+        {
+          "nome": "catalogo_piloto.silver.posicao",
+          "tipo": "MANAGED",
+          "comentario": "Piloto C08: Posição diária das parcelas em aberto, apta, uma linha por (data_base, contrato_id)",
+          "tags": {},
+          "colunas": [
+            {
+              "nome": "data_base",
+              "tipo": "date",
+              "comentario": "Data da foto",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "contrato_id",
+              "tipo": "string",
+              "comentario": "Contrato da parcela",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "numero_parcela",
+              "tipo": "int",
+              "comentario": "Número da parcela em aberto",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "data_vencimento",
+              "tipo": "date",
+              "comentario": "Vencimento da parcela",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_principal",
+              "tipo": "decimal(18,2)",
+              "comentario": "Principal em aberto, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_juros",
+              "tipo": "decimal(18,2)",
+              "comentario": "Juros, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_multa",
+              "tipo": "decimal(18,2)",
+              "comentario": "Multa, em BRL",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "valor_saldo_devedor",
+              "tipo": "decimal(18,2)",
+              "comentario": "Saldo devedor = principal + juros + multa (semiaditivo: não some entre dias)",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "dias_atraso",
+              "tipo": "int",
+              "comentario": "Dias de atraso na data da foto",
+              "tags": {},
+              "pii": false
+            },
+            {
+              "nome": "status",
+              "tipo": "string",
+              "comentario": "EM_DIA, ATRASADO ou RENEGOCIADO",
+              "tags": {},
+              "pii": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tags_lidas_por": "information_schema"
+}

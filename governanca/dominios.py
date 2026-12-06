@@ -1,0 +1,48 @@
+"""Domínios que os scripts de governança da E5 atendem (D-011 do piloto C08): catálogo, camadas e onde gravam.
+
+Sem `--dominio`, todo script trabalha no pos_venda, como antes. Num domínio com apelido (R10), o nome real do
+catálogo sai do mapa local (specs/.local/origens.yml) só em tempo de execução, e o que vai para o Git passa por
+`anon()`; `real()` desfaz o apelido ao ler de volta um arquivo gravado com apelidos.
+"""
+import pathlib
+import sys
+
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
+
+DOMINIOS = {
+    "pos_venda": {
+        "catalogo": "pos_venda", "apelido": None,
+        # camadas do fluxo diário (o que a ontologia e a Genie vão usar) x legado (medalhão estático da primeira versão)
+        "principais": ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"],
+        "legado": ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"],
+        "auditoria": RAIZ / "governanca" / "auditoria_metadados.json",
+    },
+    "piloto_credito": {
+        "catalogo": None, "apelido": "catalogo_piloto",
+        # a origem (schema de origem) só se lê (R1): não entra na auditoria nem recebe tag
+        "principais": ["silver", "gold", "dq", "regras", "ontologia"],
+        "legado": [],
+        "auditoria": RAIZ / "specs" / "piloto_credito" / "auditoria_metadados.json",
+    },
+}
+
+
+def escolher(argv=None):
+    """Lê `--dominio <nome>` dos argumentos (padrão pos_venda) e devolve o domínio com o catálogo real resolvido."""
+    argv = sys.argv[1:] if argv is None else argv
+    nome = argv[argv.index("--dominio") + 1] if "--dominio" in argv else "pos_venda"
+    if nome not in DOMINIOS:
+        sys.exit(f"domínio desconhecido: {nome} (conhecidos: {', '.join(DOMINIOS)})")
+    d = dict(DOMINIOS[nome], nome=nome)
+    if d["apelido"]:
+        sys.path.insert(0, str(RAIZ / "governanca"))
+        import apelidos
+        mapa = apelidos.carregar_mapa()
+        if not mapa.get(d["apelido"]):
+            sys.exit(f"o mapa local não tem {d['apelido']}: rode a T0.0 (SPEC § 11)")
+        d["catalogo"] = mapa[d["apelido"]][0]
+        d["anon"] = lambda texto: apelidos.anonimizar(texto, mapa)
+        d["real"] = lambda texto: texto.replace(d["apelido"], d["catalogo"])
+    else:
+        d["anon"] = d["real"] = lambda texto: texto
+    return d
