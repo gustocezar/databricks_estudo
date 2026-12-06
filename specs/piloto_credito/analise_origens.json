@@ -1,0 +1,105 @@
+[
+ {
+  "tabela_completa": "origem_a",
+  "schema": "bruto",
+  "tabela": "cadastro_clientes",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.49,
+  "arquivos": 16,
+  "particao": [],
+  "clustering": [],
+  "colunas": 8,
+  "candidatas_filtro": [
+   "cliente_id",
+   "data_nascimento",
+   "data_cadastro"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 5,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "origem_b",
+  "schema": "bruto",
+  "tabela": "contratos",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.58,
+  "arquivos": 8,
+  "particao": [],
+  "clustering": [],
+  "colunas": 10,
+  "candidatas_filtro": [
+   "contrato_id",
+   "cliente_id",
+   "data_contratacao"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 7,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "origem_c",
+  "schema": "bruto",
+  "tabela": "posicao_parcelas",
+  "tipo": "MANAGED",
+  "tamanho_mb": 2.47,
+  "arquivos": 2,
+  "particao": [],
+  "clustering": [],
+  "colunas": 10,
+  "candidatas_filtro": [
+   "data_base",
+   "contrato_id",
+   "data_vencimento"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 6,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "origem_d",
+  "schema": "bruto",
+  "tabela": "pagamentos",
+  "tipo": "MANAGED",
+  "tamanho_mb": 2.72,
+  "arquivos": 16,
+  "particao": [],
+  "clustering": [],
+  "colunas": 6,
+  "candidatas_filtro": [
+   "pagamento_id",
+   "contrato_id"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {
+   "ANALYZE": 1
+  },
+  "po_disponivel": true,
+  "leituras_30d": 6,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ }
+]

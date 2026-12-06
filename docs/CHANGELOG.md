@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: G0 aprovado (desenho 3) e etapa E0 só com leitura
+- **O que mudou:**
+  - G0: o dono aprovou as 4 bases fictícias e o desenho 3. São dois fatos, a posição diária (`origem_c`) e os
+    pagamentos (`origem_d`), com clientes (`origem_a`) e contratos (`origem_b`) conformados (D-000, matriz em
+    `ORIGENS.md`). O grão e a chave ficam para a descoberta (T1.2), sem ler o gabarito;
+  - T0.0b: a linhagem não acha nenhum ativo a jusante nem espaço Genie, então o D-007 não se aplica e o modelo nasce do
+    zero;
+  - T0.2: o detector diz que o nível N2 cabe inteiro neste workspace;
+  - T0.5: 4 tabelas pequenas (0,5 a 2,7 MB), nenhuma recomendação de layout;
+  - T0.6: não se aplica (nenhuma tabela com mais de 32 colunas).
+- **Achados do piloto** (em `DECISOES.md`):
+  - o catálogo no mapa local como "outro nome" de uma base fazia o CENARIO dizer que o destino era a `origem_a`;
+  - a análise física escreve o nome curto (`schema.tabela`), que o mapa só com o nome completo não troca.
+
+  Os dois foram resolvidos no mapa local (apelido próprio para o catálogo e o schema, e o nome curto em `outros_nomes`).
+  Fica como regra para o próximo agente.
+- **Por quê:** C08, o spec numa base que não é o pos_venda.
+- **Onde:** `specs/piloto_credito/` (ORIGENS, DECISOES, TAREFAS, FICHA, MAPEAMENTO, LINHAGEM, CENARIO e
+  ANALISE_ORIGENS, só com apelidos); backlog (C08).
+- **Conferência:** `apelidos.py verificar` sem achado, e nenhum nome real na pasta; `current-user me` com o perfil
+  válido.
+- **Docs atualizadas:** nenhuma lição nova ainda (os achados ficam no piloto até o fim do C08).
+
 ### Genie: o saldo de hoje voltou a responder pela metric view (N48, L134)
 - **O que mudou:** o COMMENT da função `pos_venda.ontologia.curva_abc_corretores` passou a dizer para que ela serve
   (ranking, participação ou classe A/B/C por corretor) e para que não serve (saldo total ou por outra dimensão, que

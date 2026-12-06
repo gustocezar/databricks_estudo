@@ -1,0 +1,30 @@
+# Decisões e plano de ação · piloto_credito
+
+> Uma linha por decisão, com a origem (`P##`, `M#`, `L##` ou arquivo) e quem aprovou. Contrato:
+> [SPEC](../aplicar-base-bruta/SPEC.md).
+
+## Decisões
+
+| Id | Data | Gate | Decisão | Alternativa descartada | Origem | Aprovado por |
+|---|---|---|---|---|---|---|
+| D-000 | 06/12/2026 | G0 | 4 bases fictícias (`origem_a` a `origem_d`), desenho 3: dois fatos (posição e pagamento) com clientes e contratos conformados; matriz em ORIGENS.md | desenhos 1 e 2 | SPEC § 10, R9 | dono, no chat |
+| D-001 | | G1 | catálogo, schemas de destino e pasta do código | | P01, R1 | |
+| D-002 | | G2 | trilha do DQX: A ou B | | P38, SPEC § 8 | |
+| D-003 | | — | chegada dos dados: eventos ou foto completa | | P06 | |
+| D-004 | | G7 | meta de acerto da Genie | | P21, P24 | |
+| D-005 | | G3 | motor da análise da base: híbrido (script, Genie e LLM do agente), script e LLM do agente, ou só o script | | SPEC § 13, R11 | |
+| D-006 | | G10 | tags obrigatórias de computação e de tabela, e os perfis de custo (project, team, centro de custo e política de uso) | | P44, `governanca/tags_obrigatorias.yml` | |
+| D-007 | 06/12/2026 | G0 | não se aplica: a linhagem não acha nenhum ativo a jusante nem espaço Genie (LINHAGEM.md), então o modelo nasce do zero | A e B (não há o que avaliar) | SPEC § 14, P45 | evidência da T0.0b |
+
+## Plano de ação (T4.9)
+
+| Regra ou achado | Reprovadas | Quem age | Ação | Pronto quando |
+|---|---|---|---|---|
+| | | | | |
+
+## Bloqueios e lições novas
+
+| Data | O que aconteceu | Regra que fica | Tarefa |
+|---|---|---|---|
+| 06/12/2026 | o catálogo entrou como "outro nome" de `origem_a`, e o CENARIO disse "Destino: `origem_a`" | catálogo e schema ganham apelido próprio no mapa local (`catalogo_piloto`, `schema_origem_piloto`) | T0.0 |
+| 06/12/2026 | a análise física escreve o nome curto (`schema.tabela`), que o mapa só com o nome completo não troca | o mapa local leva também o nome curto de cada tabela em `outros_nomes` | T0.5 |

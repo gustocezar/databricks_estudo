@@ -1,0 +1,52 @@
+{
+ "gerado_em": "2026-12-06",
+ "profundidade": 6,
+ "fontes": [
+  "origem_a",
+  "origem_b",
+  "origem_c",
+  "origem_d"
+ ],
+ "resumo": {},
+ "nos": {
+  "origem_a": {
+   "nivel": 0,
+   "tipo": "",
+   "pais": [],
+   "papel": "fonte",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "origem_b": {
+   "nivel": 0,
+   "tipo": "",
+   "pais": [],
+   "papel": "fonte",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "origem_c": {
+   "nivel": 0,
+   "tipo": "",
+   "pais": [],
+   "papel": "fonte",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "origem_d": {
+   "nivel": 0,
+   "tipo": "",
+   "pais": [],
+   "papel": "fonte",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  }
+ },
+ "entidades": {},
+ "genie": [],
+ "opcoes": []
+}

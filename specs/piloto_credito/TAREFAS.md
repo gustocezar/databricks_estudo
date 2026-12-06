@@ -1,0 +1,261 @@
+# Tarefas · piloto_credito
+
+> Copiado de `specs/aplicar-base-bruta/modelos/TAREFAS.md`. Contrato: [SPEC](../aplicar-base-bruta/SPEC.md). Comandos de
+> cada tarefa, em ordem: [passo a passo](../aplicar-base-bruta/PASSO_A_PASSO.md).
+> Marque `[x]` só depois de rodar a **verificação** e anotar o resultado na linha "Resultado". Tarefa com **G#** para e
+> pede aprovação antes de executar (R2).
+
+**Bases (só apelidos):** `<origem_a, origem_b…>` · **Desenho:** 1 / 2 / 3 · **Perfil:** `<perfil>` · **Destino:** `<catalogo>.<prefixo>_*` ·
+**Código:** `<pasta>` · **Trilha DQX:** A / B
+
+## E0 · Acesso e permissões
+
+- [x] **T0.0 · G0** Perguntar quais bases entram, o papel de cada uma e o desenho (SPEC § 10). Não escolher sozinho (R9).
+  - Dar um apelido genérico a cada base e gravar o nome real só em `specs/.local/origens.yml` (SPEC § 11, R10).
+  - Verificação: `ORIGENS.md` com a lista, o desenho e a matriz de fatos × dimensões aprovados; D-000 registrada;
+    `python3 governanca/apelidos.py verificar` sem achado.
+  - Saída: ORIGENS e DECISOES. Resultado:
+- [x] **T0.0b · G0** Verificar a linhagem da base e o que já existe a partir dela (SPEC § 14).
+  - Verificação: `python3 governanca/linhagem_base.py verificar <base>... --saida specs/<apelido>` gravou
+    `LINHAGEM.md`, com apelidos. Se há fato ou dimensão, o dono escolheu A, B ou C (D-007). Na A, `ASSESSMENT.md` está
+    gravado e cada item que falta virou ação no plano. Na B, a comparação fica marcada para o fim do T3.7 e do T6.2.
+  - Saída: LINHAGEM, ASSESSMENT (A) e DECISOES. Resultado:
+- [x] **T0.1** Confirmar perfil e usuário.
+  - Verificação: `databricks current-user me --profile <perfil>` retorna o seu usuário.
+  - Saída: FICHA § Ambiente. Resultado:
+- [x] **T0.2** Detectar o cenário e anotar os grants da base e do destino.
+  - Verificação: `python3 governanca/cenario.py detectar … --saida specs/<apelido>` gravou `CENARIO.md`, com o nível que
+    cabe e o caminho de cada bloco (P43). Os grants (`SHOW GRANTS ON CATALOG …`, `SHOW GRANTS ON SCHEMA …` e a
+    consulta do dono, FICHA § Consultas do perfil) estão na ficha: `SHOW GRANTS` não lista o dono, e o dono pode
+    conceder (L93).
+  - Saída: `CENARIO.md` e FICHA § Permissões. Resultado:
+- [ ] **T0.3 · G1** Decidir catálogo, schemas de destino e pasta do código; nunca o schema da base (R1).
+  - Verificação: decisão D-001 registrada.
+  - Saída: DECISOES. Resultado:
+- [ ] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8 e o caminho dos outros blocos.
+  - Verificação: decisão D-002 com o caminho que o `CENARIO.md` escolheu para cada bloco, ou o motivo para outro.
+  - Saída: DECISOES. Resultado:
+- [x] **T0.5** Analisar o layout físico de cada base de origem, só com leitura (SPEC § 12).
+  - Verificação: `ANALISE_ORIGENS.md` gravado com apelidos; cada recomendação (CLUSTER, PARTICAO, ARQUIVOS,
+    SKIPPING, BROADCAST, OTIMIZACAO) virou um pedido ao dono da base no plano de ação.
+  - Saída: ANALISE_ORIGENS e DECISOES § Plano de ação. Resultado:
+- [x] **T0.6** Nas origens com mais de 32 colunas, medir o uso das colunas fora da janela de estatística (SPEC § 12,
+  P47).
+  - Verificação: `TUNING.md` gravado com apelidos; o `uso` rodou com o sim do dono (ou o motivo de não rodar está em
+    DECISOES); cada recomendação T1 a T6 virou um pedido ao dono da base, com a lista conservadora (L127).
+  - Saída: TUNING e DECISOES § Plano de ação. Resultado:
+
+## E1 · Ficha da base
+
+- [ ] **T1.1** Ler a estrutura da base.
+  - Verificação: `databricks experimental aitools tools discover-schema <tabela> --profile <perfil>` com colunas e
+    tipos copiados para a ficha.
+  - Saída: FICHA § Colunas. Resultado:
+- [ ] **T1.2** Descobrir a base pelos dados (SPEC § 13): `governanca/descobrir_base.py descobrir`, só leitura e só agregados
+  (R1, R11). Mostrar ao dono o grão e a chave propostos, a ótica financeira e as perguntas, e esperar as respostas.
+  - Verificação: `DESCOBERTA.md` gravado com apelidos; motor da análise decidido (D-005); respostas do dono na FICHA.
+  - Saída: DESCOBERTA, FICHA e DECISOES. Resultado:
+- [ ] **T1.2b** Completar o perfil, só com `SELECT` (R1), no que a descoberta não cobriu:
+  - linhas por dia de extração;
+  - nulos por coluna;
+  - chaves duplicadas;
+  - domínios de status, forma de pagamento e periodicidade;
+  - faixas de datas e valores.
+  - Verificação: os números estão na ficha, com a consulta usada.
+  - Saída: FICHA § Perfil. Resultado:
+- [ ] **T1.3 · G3** Responder às perguntas da ficha e escolher o perfil pronto (A a E do playbook).
+  - Verificação: nenhuma pergunta em branco.
+  - Saída: FICHA. Resultado:
+
+## E2 · Mapeamento
+
+- [ ] **T2.1** Fazer o de-para de cada conceito do modelo (P05).
+  - Verificação: toda linha do MAPEAMENTO tem coluna, derivação ou "não se aplica".
+  - Saída: MAPEAMENTO. Resultado:
+- [ ] **T2.2** Definir a chegada dos dados: eventos ou foto completa. Se for foto, usar Auto CDC a partir de snapshot.
+  - Verificação: decisão D-003.
+  - Saída: DECISOES. Resultado:
+- [ ] **T2.3 · G4** Listar as regras de erro e de aviso, com nome estável (P09), a partir do
+  [questionário do negócio](../../regras/questionario/QUESTIONARIO_NEGOCIO.md) respondido pela área dona.
+  - Use como base as 14 regras de `regras/catalogo/catalogo_regras.yml`.
+  - Considere também um aviso de chave repetida (pendência + dia + tipo); o ensaio achou 10.277 na bronze.
+  - Regra que já mudou no passado entra com duas versões e vigência pela data do dado (P41).
+  - Verificação: lista no MAPEAMENTO § Regras e catálogo copiado para a pasta do código, com
+    `gerar_catalogo.py validar` ok.
+  - Saída: MAPEAMENTO e catálogo. Resultado:
+
+## E3 · Medalhão, barreira e regras de negócio
+
+- [ ] **T3.1** Copiar os modelos para a pasta do código (R5) e parametrizar catálogo, tabela de origem e colunas:
+  `carga_diaria/`, `medalhao/` e `regras/`.
+  - Verificação: `grep -r "pos_venda" <pasta>` só acha comentários ou nada.
+  - Saída: código. Resultado:
+- [ ] **T3.2** Escrever as funções de regra e os cenários BDD (M10, P20).
+  - Verificação: os cenários passam localmente; a paridade com o cálculo atual dá 100% (L56).
+  - Saída: código. Resultado:
+- [ ] **T3.3 · G5** Criar os schemas e a bronze append-only (P06).
+  - Verificação: linhas da bronze = linhas da base na janela de teste.
+  - Saída: objetos. Resultado:
+- [ ] **T3.4** Silver com a barreira (motivo de rejeição) e a quarentena (P09).
+  - Verificação: aptos + quarentena = bronze na janela.
+  - Saída: objetos. Resultado:
+- [ ] **T3.5** Gold com star schema e fato snapshot diária (P05, P07). Chave órfã ganha membro explícito (L87).
+  - Verificação: fato = silver na foto do dia; saldo nunca somado entre dias.
+  - Saída: objetos. Resultado:
+- [ ] **T3.6 · G6** Fazer o deploy do bundle do job diário (portão → bronze → silver → gold), com a agenda pausada (R7)
+  conferida no `bundle validate -o json` e a trilha A até o Studio existir (L105, L106).
+  - Verificação: run SUCCESS e portão com 100% dos cenários.
+  - Saída: job. Resultado:
+
+- [ ] **T3.7** Conferir e declarar as chaves da gold com RELY (`aplicar_rely.py verificar`, depois `aplicar` e `conferir`).
+  - Verificação: toda PK única e sem nulo; "PK com RELY: N/N". Chave repetida não leva RELY (L100).
+  - Só na opção B (D-007): `linhagem_base.py comparar --novo <cat.schema> --existente <cat.schema> --executar`, e cada
+    diferença de estrutura ou de total decidida com o dono.
+  - Resultado:
+
+## E4 · Qualidade: siga só a trilha escolhida em T0.4
+
+### Trilha A · DQX como código
+
+- [ ] **T4A.1** Gerar regras candidatas com `DQProfiler` e `DQGenerator` numa amostra e revisar
+  ([dqx_codigo/README.md](../../dqx_codigo/README.md)).
+  - Verificação: candidatas aceitas ou recusadas no MAPEAMENTO § Regras.
+  - Resultado:
+- [ ] **T4A.2** Copiar `dqx_codigo/` e adaptar o YAML: colunas, domínios, catálogo das funções; mesmos nomes da barreira.
+  - Verificação: `python3 -c "import yaml; yaml.safe_load(open('checks_<nome>.yml'))"` e
+    `databricks bundle validate`.
+  - Resultado:
+- [ ] **T4A.3 · G6** Fazer o deploy e rodar numa janela conhecida (`filtro`).
+  - Verificação: run SUCCESS; erros do DQX = quarentena da barreira na janela; toda regra em `dq_metricas_regras`.
+  - Resultado:
+- [ ] **T4A.4** Montar o painel de qualidade sobre `dq_metricas_regras` (P12).
+  - Verificação: todas as consultas do painel testadas no warehouse antes do deploy.
+  - Resultado:
+- [ ] **T4A.5 · G6** Pôr o DQX como tarefa no fim do job diário.
+  - Verificação: run do job inteiro SUCCESS.
+  - Resultado:
+
+### Trilha B · DQX Studio como app
+
+- [ ] **T4B.1 · G8** Confirmar os pré-requisitos:
+  - vaga de app, Lakebase, warehouse e service principal;
+  - `USE CATALOG` e `CREATE SCHEMA` concedidos ao service principal do app.
+  - Verificação: grants conferidos com `SHOW GRANTS`.
+  - Resultado:
+- [ ] **T4B.2 · G8** Instalar o Studio conforme [dqx_studio/README.md](../../dqx_studio/README.md).
+  - Verificação: o app RUNNING e o log com "Application startup complete" (L85).
+  - Resultado:
+- [ ] **T4B.3** Criar as views de janela, as regras e o Registro com as tabelas monitoradas (M5, trilha B).
+  - Verificação: as tabelas aparecem no menu do Studio.
+  - Resultado:
+- [ ] **T4B.4 · G6** Rodar o `registro_studio.py executar`.
+  - Verificação: todas as execuções SUCCESS com nota; reprovados = quarentena da barreira.
+  - Resultado:
+
+### Comum às duas trilhas
+
+- [ ] **T4.8 · G5** Criar o catálogo, a triagem e as visões de retroalimentação (`gerar_catalogo.py aplicar`) e rodar
+  `conferir` e os cenários do catálogo (P41).
+  - Verificação: `conferir` sem falha; cada regra com uma versão por dia da base; falhas da barreira na visão = linhas
+    da quarentena.
+  - Resultado:
+
+- [ ] **T4.9** Montar o plano de ação: cada regra com reprovação ganha dono, ação e critério de pronto
+  ([05](../../docs/05_SKILLS_E_GANHOS.md)). Combinar com o dono o rito semanal de triagem sobre `v_triagem_pendente`.
+  - Verificação: tabela em DECISOES § Plano de ação; dono e dia do rito registrados.
+  - Resultado:
+
+## E5 · Governança e semântica
+
+- [ ] **T5.1** Descrever todas as colunas (P13).
+  - Verificação: a auditoria de metadados dá 100%.
+  - Resultado:
+- [ ] **T5.2** Aplicar as tags de domínio, dono e área de negócio, e a tag `dado_pessoal` (P14, P15).
+  - Verificação: 0 coluna pessoal sem tag.
+  - Resultado:
+- [ ] **T5.3** Montar a ontologia sem identificadores pessoais (P17).
+  - Verificação: nenhum CPF, nome ou contato nas entidades.
+  - Resultado:
+- [ ] **T5.4** Criar as metric views, inclusive a de qualidade (P18, P19). Início e fechamento são calculados no total
+  (L86).
+  - Verificação: cada métrica bate com um SQL de referência.
+  - Resultado:
+
+- [ ] **T5.5** Gerar o modelo de entidade e relacionamento da base (`modelo_dados.py gerar` e `conferir`, P42).
+  - Declare em `CHAVES` e `RELACOES` as chaves e os relacionamentos das tabelas sem constraint. Nome de coluna errado
+    para o gerador.
+  - Verificação: `conferir` sem falha:
+    - toda tabela numa base e toda FK no modelo;
+    - chave única nos dados;
+    - linhagem de entrada, ou o script que gera a tabela.
+  - Resultado:
+- [ ] **T5.6** Publicar a Wiki de todo ativo (`aplicar_semantica.py`).
+  - Wiki escrita à mão nas tabelas principais; nas outras, gerada pelo modelo do schema (`WIKI_BASE`).
+  - Verificação: "Wikis publicadas: N/N" com N = todos os ativos; uma Wiki lida pela API traz chave, relacionamentos e
+    linhagem.
+  - Resultado:
+
+## E6 · Consumo
+
+- [ ] **T6.0** Procurar a marca da empresa antes de qualquer painel ou relatório (`docs/marca/`).
+  - Sem marca, use a paleta do projeto (`marca.json`) e diga isso.
+  - Verificação: as cores dos geradores saem de `marca.json`; paleta nova de séries passa no validador (L97).
+  - Resultado:
+
+- [ ] **T6.1 · G7** Criar os espaços Genie por público, com instruções, exemplos e perguntas de avaliação com gabarito
+  (P21). Antes, decidir sobre máscara para dado pessoal real.
+  - Verificação: todo SQL validado no warehouse.
+  - Resultado:
+- [ ] **T6.2** Avaliar a Genie e fazer a triagem (P24).
+  - Verificação: acerto ≥ meta (anotar a meta em DECISOES).
+  - Só na opção B (D-007): as perguntas de avaliação do espaço existente rodadas no novo, com o acerto dos dois lado a
+    lado em COMPARACAO.
+  - Resultado:
+- [ ] **T6.3 · G6** Fazer o deploy dos painéis por público, com uma página por fato (P22). O Power BI é opcional, com
+  paridade (P23).
+  - Verificação: `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, cada
+    dataset com dado e a consulta de cada widget compilando; painel = BI indicador a indicador.
+  - Resultado:
+
+## E7 · Operação, custo e conformidade
+
+- [ ] **T7.1** Preencher a matriz de resiliência (P28).
+  - Verificação: cada falha conhecida tem sinal e ação.
+  - Resultado:
+- [ ] **T7.2 · G10** Tags obrigatórias e políticas de uso (P31, P44).
+  - Mostre ao dono as tags que já existem nas tabelas e na computação e pergunte quais são obrigatórias (D-006).
+  - Grave a resposta e os perfis em `governanca/tags_obrigatorias.yml`; ponha as tags nos `resources/*.yml`, com
+    `environment: ${bundle.target}`.
+  - Entregue ao dono o passo a passo de `tags_obrigatorias.py politicas`; ele cria as políticas pela tela (L122).
+  - Verificação: `tags_obrigatorias.py checar` sem falha; depois do deploy, `inventario` sem falta nos jobs e pipelines
+    da base; PLT01 e TAG01 sem falha; nenhum custo da base sem dono.
+  - Resultado:
+- [ ] **T7.3** Rodar a conformidade com histórico (P35, P37).
+  - Verificação: regras com meta e sonda das views gravando histórico.
+  - Resultado:
+- [ ] **T7.5 · G6** (antes do T7.4) Publicar as chaves e ligar o teste diário de unicidade: `modelo_dados.py aplicar` e o
+  deploy do job da sonda, com as tarefas `sonda` e `chaves` (P42, L100).
+  - Verificação: job SUCCESS; `chaves_unicas` com todas as chaves únicas e nenhum erro.
+  - Resultado:
+- [ ] **T7.4 · G9** Ligar as agendas e fazer commit e push, com varredura (R6).
+  - Verificação:
+    - varredura limpa;
+    - `gerar_catalogo.py testar` e `validar` ok;
+    - `docs/validar_docs.py` com "documentação ok";
+    - CHANGELOG com as conferências.
+  - Resultado:
+
+## E8 · Sustentação (faça antes do T7.4, que liga as agendas)
+
+- [ ] **T8.1** Adaptar `sustentacao/gerar_sustentacao.py` (job da carga, pipeline, `SLA`, `TAREFAS`, tabelas de volume) e rodar `testar` (P40).
+  - Verificação: `testar` passa sem criar objeto.
+  - Resultado:
+- [ ] **T8.2 · G5** Aplicar as visões de sustentação e rodar `conferir`.
+  - Verificação: execuções e updates = tabelas de sistema; volume por execução = tabelas; toda coluna descrita.
+  - Resultado:
+- [ ] **T8.3 · G6** Implantar o painel e o alerta de sustentação, com o alerta pausado.
+  - Verificação: `bundle validate` ok; alerta PAUSED; até 4 disparos por dia (PLT06).
+  - Resultado:
+- [ ] **T8.4** Escrever o manual de sustentação da base a partir de `docs/07_SUSTENTACAO.md`: catálogo, SLAs, rotina, runbooks, RACI e indicadores.
+  - Verificação: cada tarefa do job com runbook; metas da base curta marcadas como provisórias; links resolvem.
+  - Resultado:
