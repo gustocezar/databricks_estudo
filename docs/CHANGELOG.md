@@ -17,6 +17,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: painel de qualidade por regra e apresentação final no plano (D-008)
+- **O que mudou:** a pedido do dono, o plano do piloto ganhou:
+  - na T4A.4, o que o painel mede: % de linhas que atendem e que não atendem cada regra, por base, dimensão e dia,
+    sobre `dq_metricas_regras`;
+  - a T6.4, apresentação no fechamento, com os números lidos do painel e das conferências (P48).
+- **Por quê:** o SPEC pede o painel da trilha A sem dizer o que medir e não tem tarefa de apresentação. O achado ficou
+  em DECISOES, e levar as duas para o modelo de TAREFAS fica para o fechamento.
+- **Onde:** `specs/piloto_credito/TAREFAS.md` e `DECISOES.md` (D-008 e achado).
+- **Conferência:** só plano, sem objeto no workspace; `docs/validar_docs.py` sem falha.
+
 ### Piloto C08: catálogo das 15 regras provado nos dados (T2.3) e o D6 que faltava no gabarito
 - **O que mudou:**
   - as 15 regras aprovadas no G4 viraram um catálogo por base, em `specs/piloto_credito/regras/`, no formato P41;

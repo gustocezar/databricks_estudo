@@ -128,8 +128,16 @@
 - [ ] **T4A.3 · G6** Fazer o deploy e rodar numa janela conhecida (`filtro`).
   - Verificação: run SUCCESS; erros do DQX = quarentena da barreira na janela; toda regra em `dq_metricas_regras`.
   - Resultado:
-- [ ] **T4A.4** Montar o painel de qualidade sobre `dq_metricas_regras` (P12).
-  - Verificação: todas as consultas do painel testadas no warehouse antes do deploy.
+- [ ] **T4A.4** Montar o painel de qualidade sobre `dq_metricas_regras` (P12). No piloto, decidido em D-008:
+  - topo: % de linhas que atendem e que não atendem no total, e quantas regras reprovam algo;
+  - tabela por regra: base, tipo (erro ou aviso), dimensão, versão, linhas avaliadas, reprovadas, % que atende e % que
+    não atende, e o defeito do gabarito que ela pega;
+  - série diária do % que não atende por regra, para ver o efeito do plano de ação (T4.9);
+  - corte por base (`origem_a` a `origem_d`) e por dimensão;
+  - cores de `marca.json` (T6.0); o deploy é G6.
+  - Verificação: todas as consultas testadas no warehouse antes do deploy; o % de cada regra bate com a contagem da
+    prova da T2.3 (MAPEAMENTO § Prova das regras) dividida pelas linhas da base; `paineis.py checar`, `api` e
+    `conferir` com 0 erros (P46).
   - Resultado:
 - [ ] **T4A.5 · G6** Pôr o DQX como tarefa no fim do job diário.
   - Verificação: run do job inteiro SUCCESS.
@@ -215,6 +223,18 @@
   paridade (P23).
   - Verificação: `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, cada
     dataset com dado e a consulta de cada widget compilando; painel = BI indicador a indicador.
+  - Resultado:
+
+- [ ] **T6.4** Montar a apresentação do piloto, no fechamento (P48, D-008), com os números lidos do painel e das
+  conferências, nunca digitados:
+  - o problema e o desenho 3 (ORIGENS);
+  - a descoberta contra o gabarito: 16 de 17, e o D6 que o gabarito não listava (CONFERENCIA_T12);
+  - as 15 regras com o % que atende e o que não atende de cada uma (painel da T4A.4);
+  - o medalhão, a Genie e os painéis, com as conferências;
+  - o que o framework precisou mudar (L135, gerador do catálogo parametrizado) e o que ficou pendente.
+  - Público: o dono do piloto. Uma por público, como no pos_venda, só se o dono pedir.
+  - Verificação: cada número da apresentação tem a fonte citada; cores de `marca.json`; nasce privada, e só o dono
+    compartilha.
   - Resultado:
 
 ## E7 · Operação, custo e conformidade
