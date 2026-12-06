@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: tags obrigatórias conferidas (T7.2, parcial)
+- **O que mudou:** o inventário de tags (`governanca/tags_inventario.json`) gerado de novo, agora com o job do piloto;
+  a T7.2 registrada com o que já passou e o que espera o dono.
+- **Por quê:** a T7.2 (P31, P44, G10). As tags do piloto foram decididas na D-006; faltava conferir no código, no
+  workspace e nas tabelas.
+- **Onde:** `governanca/tags_inventario.json` e `specs/piloto_credito/TAREFAS.md`; nada mudou no workspace.
+- **Conferência:**
+  - `tags_obrigatorias.py checar`: 9 recursos de bundle, 0 falha;
+  - `tags_obrigatorias.py inventario`: `piloto_credito_medalhao` no perfil `piloto-credito`, sem falta;
+  - `information_schema.table_tags` do catálogo do piloto: 36 de 36 tabelas e views com `domain`, `data_owner` e
+    `subject_area`;
+  - `tags_obrigatorias.py politicas`: passo a passo da política `piloto-credito` entregue ao dono (L122).
+- **Docs atualizadas:** TAREFAS (T7.2).
+
 ### Piloto C08: matriz de resiliência (T7.1)
 - **O que mudou:** novo `specs/piloto_credito/RESILIENCIA.md`, com 19 falhas próprias do piloto, cada uma com sinal,
   ação e onde o sinal foi conferido: as 9 do job do medalhão (cota, deploy sem `--var`, execução travada ou

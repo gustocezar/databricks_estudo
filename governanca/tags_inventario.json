@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-04",
+ "gerado_em": "2026-12-06",
  "obrigatorias": [
   "project",
   "team",
@@ -7,6 +7,22 @@
   "cost_center"
  ],
  "recursos": [
+  {
+   "tipo": "job",
+   "id": "948192785120025",
+   "nome": "piloto_credito_medalhao",
+   "gerido_por": "bundle piloto_credito_medalhao",
+   "perfil": "piloto-credito",
+   "faltam": [],
+   "fora_do_perfil": [],
+   "tags": {
+    "cost_center": "cc-piloto-credito",
+    "environment": "dev",
+    "project": "piloto_credito",
+    "team": "squad-credito-piloto"
+   },
+   "politica_efetiva": null
+  },
   {
    "tipo": "job",
    "id": "358374474314446",

@@ -332,7 +332,13 @@
   - Entregue ao dono o passo a passo de `tags_obrigatorias.py politicas`; ele cria as políticas pela tela (L122).
   - Verificação: `tags_obrigatorias.py checar` sem falha; depois do deploy, `inventario` sem falta nos jobs e pipelines
     da base; PLT01 e TAG01 sem falha; nenhum custo da base sem dono.
-  - Resultado:
+  - Resultado (06/12, parcial): as tags já estavam decididas na D-006 (perfil `piloto-credito`), e o job do
+    medalhão já tem as 4 (project, team, environment pelo target, cost_center). `tags_obrigatorias.py checar`: 9
+    recursos de bundle, 0 falha (só avisos: cost_center provisório e política sem ID, em todos os perfis);
+    `inventario` (API): `piloto_credito_medalhao` no perfil `piloto-credito`, sem falta. Tabelas: 36 de 36 nos 5
+    schemas do piloto com `domain`, `data_owner` e `subject_area` (consulta ao `information_schema.table_tags`). O
+    passo a passo da política `piloto-credito` foi entregue ao dono, que a cria pela tela (L122). Falta: PLT01, TAG01
+    e o custo sem dono, que saem da conformidade (T7.3); o ID da política, quando o dono criar.
 - [ ] **T7.3** Rodar a conformidade com histórico (P35, P37).
   - Verificação: regras com meta e sonda das views gravando histórico.
   - Resultado:
