@@ -248,7 +248,11 @@
 - [ ] **T6.0** Procurar a marca da empresa antes de qualquer painel ou relatório (`docs/marca/`).
   - Sem marca, use a paleta do projeto (`marca.json`) e diga isso.
   - Verificação: as cores dos geradores saem de `marca.json`; paleta nova de séries passa no validador (L97).
-  - Resultado:
+  - Resultado (06/12/2026): ainda não há marca da empresa. `docs/marca/marca.json` não muda desde 26/11 e diz
+    `eh_marca_da_empresa: false`; não há sistema de design da conta nem arquivo do dono. O painel do piloto
+    (`gerar_painel.py`) tira tema, estado e dimensões de `marca.json`. A única cor escrita no código é a do ícone do
+    domínio no Discover (`semantica.py`), a mesma exceção do pos_venda. Nenhuma paleta nova de séries, então o
+    validador não precisou rodar. Os painéis e a apresentação da E6 usam a paleta do projeto, sem chamá-la de marca.
 
 - [ ] **T6.1 · G7** Criar os espaços Genie por público, com instruções, exemplos e perguntas de avaliação com gabarito
   (P21). Antes, decidir sobre máscara para dado pessoal real.

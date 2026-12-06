@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: E6 começa; a marca conferida (T6.0)
+- **O que mudou:** a T6.0 registrada. Não há marca da empresa, e a E6 do piloto segue com a paleta do projeto
+  (`docs/marca/marca.json`), sem chamá-la de marca.
+- **Por quê:** a regra "marca antes de qualquer coisa visual" (AGENTS) e a T6.0 do spec.
+- **Onde:** `specs/piloto_credito/TAREFAS.md`.
+- **Conferência:**
+  - `marca.json`: último commit em 26/11 e `eh_marca_da_empresa: false`;
+  - nenhum código de cor nos geradores do piloto fora o ícone do domínio no Discover, a mesma exceção do pos_venda;
+  - nenhuma paleta nova de séries.
+- **Decisões do dono para a T6.1 e a T6.2:**
+  - D-012: 2 espaços Genie, negócio e qualidade, lendo só a ontologia do piloto, sem máscara (C01);
+  - D-004: meta de acerto de 90% em cada espaço.
+- **Docs atualizadas:** TAREFAS (T6.0), DECISOES (D-004, D-012).
+
 ### Piloto C08: Wikis com chave, relacionamentos e linhagem; E5 fechada (T5.6)
 - **O que mudou:**
   - `aplicar_semantica.py` passou a citar no rodapé da Wiki o documento do modelo do próprio domínio. No pos_venda é
