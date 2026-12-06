@@ -257,7 +257,17 @@
 - [ ] **T6.1 · G7** Criar os espaços Genie por público, com instruções, exemplos e perguntas de avaliação com gabarito
   (P21). Antes, decidir sobre máscara para dado pessoal real.
   - Verificação: todo SQL validado no warehouse.
-  - Resultado:
+  - Resultado (06/12/2026): máscara decidida em D-012 (sem máscara; as fontes são só a ontologia, sem coluna pessoal).
+    `governanca/genie.py --dominio piloto_credito` monta os 2 espaços a partir de `dominios/piloto_credito/genie_conteudo.py`,
+    com os arquivos em `specs/piloto_credito/genie/` (apelidos, R10):
+    - negócio: 3 metric views (carteira, atraso, recebimentos) e as entidades contrato e cliente; 13 SQL de exemplo,
+      15 perguntas de avaliação, filtro "foto mais recente";
+    - qualidade: a metric view de qualidade e a entidade regra_qualidade; 11 SQL de exemplo, 13 perguntas de
+      avaliação, filtro "versão atual da regra".
+    `validar`: 54 de 54 consultas válidas. `criar`: os 2 espaços criados; lidos de volta pela API, com 5 e 2 fontes,
+    todas na ontologia do piloto, e o catálogo real no lugar do apelido. `testar` passa nos 2 domínios, e o pos_venda
+    gera os mesmos arquivos. A `linha_barrada` ficou de fora (a chave da origem_a é o identificador do cliente). Falta o
+    acesso do grupo da Genie (C01) aos espaços.
 - [ ] **T6.2** Avaliar a Genie e fazer a triagem (P24).
   - Verificação: acerto ≥ meta (anotar a meta em DECISOES).
   - Só na opção B (D-007): as perguntas de avaliação do espaço existente rodadas no novo, com o acerto dos dois lado a

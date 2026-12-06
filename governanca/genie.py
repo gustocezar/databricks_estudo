@@ -9,6 +9,10 @@
   python3 genie.py testar    testes do comparador, sem workspace
 
 Fontes: metric views de pos_venda.ontologia (definição única das métricas), mais detalhe sem dados pessoais para o analista.
+
+Com `--dominio <nome>` (D-011), o conteúdo vem do módulo do domínio (no piloto C08, dominios/piloto_credito/
+genie_conteudo.py) e os arquivos vão para a pasta dele, com apelidos (R10): o SQL guarda `{catalogo_piloto}`, o nome
+real entra só na hora de rodar no warehouse ou de criar o espaço, e o que volta é gravado com apelidos.
 """
 import functools
 import json
@@ -21,6 +25,7 @@ import time
 import unicodedata
 import uuid
 
+import dominios as _D
 import sql_util
 
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -291,6 +296,36 @@ ESPACOS = {
 }
 
 
+# colunas de tabela com correspondência de valores (cliente_id saiu da view ontologia.pendencia em 21/11/2026)
+COLUNAS_TABELA = {"pendencia": ["canal_venda", "forma_pagamento", "motivo_pendencia", "periodicidade_pagamento", "produto_nome",
+                                "status_cobranca"]}
+PASTA_WS = "pos_venda/genie"
+
+# ------------------------------------------------------------------------------------------------ domínio (D-011)
+DOMINIO = _D.escolher()
+if "--dominio" in sys.argv:          # os comandos leem sys.argv[2:] (avaliar, reavaliar)
+    _i = sys.argv.index("--dominio")
+    del sys.argv[_i:_i + 2]
+if DOMINIO["nome"] != "pos_venda":
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location(f"genie_{DOMINIO['nome']}", DOMINIO["genie"])
+    _M = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_M)
+    (O, INSTR, FUNCOES, EXEMPLOS, USO, TRECHOS, B, DIM_MV, ESPACOS, COLUNAS_TABELA) = (
+        _M.O, _M.INSTR, _M.FUNCOES, _M.EXEMPLOS, _M.USO, _M.TRECHOS, _M.B, _M.DIM_MV, _M.ESPACOS, _M.COLUNAS_TABELA)
+    PASTA, PASTA_WS = DOMINIO["genie_saida"], f"{DOMINIO['nome']}/genie"
+
+
+def real(texto):
+    """SQL ou espaço com o catálogo real, só para rodar (o arquivo gravado fica com `{apelido}`)."""
+    return texto.replace("{" + DOMINIO["apelido"] + "}", DOMINIO["catalogo"]) if DOMINIO["apelido"] else texto
+
+
+def gravar(arquivo, dados):
+    """Grava o JSON com apelidos (R10): no pos_venda, igual a antes."""
+    arquivo.write_text(DOMINIO["anon"](json.dumps(dados, indent=1, ensure_ascii=False, default=str)), encoding="utf-8")
+
+
 def montar(chave, validos=None):
     e = ESPACOS[chave]
     ok = (lambda k: True) if validos is None else (lambda k: validos.get(k) is True)
@@ -304,11 +339,11 @@ def montar(chave, validos=None):
     tabelas = []
     for t in sorted(e["tabelas"]):
         item = {"identifier": t}
-        if t.endswith(".pendencia"):
+        if COLUNAS_TABELA.get(t.split(".")[-1]):
             item["column_configs"] = sorted(
                 [{"column_name": c, "enable_format_assistance": True, "enable_entity_matching": True}
-                 for c in ["canal_venda", "forma_pagamento", "motivo_pendencia", "periodicidade_pagamento", "produto_nome", "status_cobranca"]],
-                key=lambda c: c["column_name"])   # cliente_id saiu da view ontologia.pendencia em 21/11/2026
+                 for c in COLUNAS_TABELA[t.split(".")[-1]]],
+                key=lambda c: c["column_name"])
         tabelas.append(item)
     espaco = {
         "version": 2,
@@ -327,7 +362,7 @@ def montar(chave, validos=None):
                                              "answer": [{"format": "SQL", "content": [B[k][1]]}]}
                                             for k in e["avaliacao"] if ok("bm:" + k)], key=lambda x: x["id"])},
     }
-    fontes = {m.split(".")[-1] for m in e["mvs"]}
+    fontes = {m.split(".")[-1] for m in e["mvs"] + e["tabelas"]}
     filtros = sorted([{"id": hid(chave, "sn", k), "display_name": v["display_name"], "sql": [v["sql"]], "synonyms": v["synonyms"]}
                       for k, v in TRECHOS.items() if ok("sn:" + k) and v["sql"].split(".")[0] in fontes],
                      key=lambda x: x["id"])
@@ -339,7 +374,7 @@ def montar(chave, validos=None):
 def gerar():
     PASTA.mkdir(exist_ok=True)
     for k in ESPACOS:
-        (PASTA / f"{k}.json").write_text(json.dumps(montar(k), indent=1, ensure_ascii=False), encoding="utf-8")
+        gravar(PASTA / f"{k}.json", montar(k))
         e = ESPACOS[k]
         print(f"{k}: {len(e['mvs'])} metric views + {len(e['tabelas'])} tabelas | {len(e['amostras'])} perguntas de exemplo | "
               f"{len(e['exemplos'])} SQL de exemplo | {len(TRECHOS)} trecho(s) | {len(e['avaliacao'])} perguntas de avaliação | "
@@ -357,13 +392,13 @@ def validar():
     saida = {}
     for k, s in res.items():
         try:
-            estado, erro, linhas = sql_util.executar(s)
+            estado, erro, linhas = sql_util.executar(real(s))
         except sql_util.CotaEsgotada as e:
             sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")
         ok = estado == "SUCCEEDED" and len(linhas) > 0
         saida[k] = {"ok": ok, "erro": erro[:300], "linhas": len(linhas), "amostra": linhas[:3]}
         print(f"{'OK ' if ok else 'ERRO'} {k:<32} linhas={len(linhas)}" + (f"  {erro[:160]}" if erro else ""), flush=True)
-    (PASTA / "validacao.json").write_text(json.dumps(saida, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
+    gravar(PASTA / "validacao.json", saida)
     print(f"RESULTADO: {sum(v['ok'] for v in saida.values())}/{len(saida)} consultas válidas")
 
 
@@ -381,14 +416,14 @@ def criar():
     validacao = json.loads((PASTA / "validacao.json").read_text(encoding="utf-8"))
     validos = {k: v["ok"] for k, v in validacao.items()}
     me = cli(["current-user", "me"])["userName"]
-    pasta_ws = f"/Workspace/Users/{me}/pos_venda/genie"
+    pasta_ws = f"/Workspace/Users/{me}/{PASTA_WS}"
     subprocess.run(["databricks", "workspace", "mkdirs", pasta_ws, "--profile", PERFIL], check=True)
     existentes = {s.get("title"): s["space_id"] for s in cli(["genie", "list-spaces"]).get("spaces", [])}
     ids = {}
     for k, e in ESPACOS.items():
         espaco = montar(k, validos)
         corpo = {"warehouse_id": WAREHOUSE, "title": e["titulo"], "description": e["descricao"],
-                 "serialized_space": json.dumps(espaco, ensure_ascii=False)}
+                 "serialized_space": real(json.dumps(espaco, ensure_ascii=False))}
         if e["titulo"] in existentes:
             sid = existentes[e["titulo"]]
             cli(["genie", "update-space", sid], {k2: v for k2, v in corpo.items() if k2 != "title"} | {"title": e["titulo"]})
@@ -402,7 +437,7 @@ def criar():
         print(f"{k}: {acao} {sid} | {n_ex} SQL de exemplo e {n_bm} perguntas de avaliação válidas")
         subprocess.run(["databricks", "workspace-entity-tag-assignments", "create-tag-assignment", "geniespaces", sid, "aidevkit_project",
                         "--tag-value", "ai-dev-kit", "--profile", PERFIL], capture_output=True)
-    (PASTA / "espacos.json").write_text(json.dumps(ids, indent=1), encoding="utf-8")
+    gravar(PASTA / "espacos.json", ids)
 
 
 def avaliar():
@@ -431,7 +466,7 @@ def avaliar():
             sql_genie = next((a.get("query", {}).get("query") for a in msg.get("attachments", []) or [] if a.get("query")), None)
             obtido = []
             try:   # compara o resultado INTEIRO (sem depender da ordem das linhas)
-                _, _, esperado = sql_util.executar(B[b][1])
+                _, _, esperado = sql_util.executar(real(B[b][1]))
                 if sql_genie:
                     _, _, obtido = sql_util.executar(sql_genie)
             except sql_util.CotaEsgotada:
@@ -442,7 +477,7 @@ def avaliar():
                               "linhas_esperadas": len(esperado), "linhas_obtidas": len(obtido),
                               "esperado": esperado[:LINHAS_GRAVADAS], "obtido": obtido[:LINHAS_GRAVADAS]})
             print(f"{'ACERTOU' if igual else 'REVISAR'} [{k}] {pergunta}", flush=True)
-    (PASTA / "avaliacao.json").write_text(json.dumps(relatorio, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
+    gravar(PASTA / "avaliacao.json", relatorio)
     ok = sum(1 for r in relatorio if r.get("acertou"))
     print(f"RESULTADO: {ok}/{len(relatorio)} respostas iguais ao esperado")
 
@@ -624,18 +659,20 @@ def testar():
     # itens 4, 7 e 8 do scanner (v1.2): a configuração dos espaços, sem workspace
     validados = {**{"ex:" + k: True for k in EXEMPLOS}, **{"bm:" + k: True for k in B}}
     for chave, e in ESPACOS.items():
-        sem_trecho, com_trecho = montar(chave, validados), montar(chave, validados | {"sn:foto_mais_recente": True})
+        sem_trecho, com_trecho = montar(chave, validados), montar(chave, validados | {"sn:" + k: True for k in TRECHOS})
         ins = com_trecho["instructions"]
         ids = ([x["id"] for x in ins["text_instructions"]] + [x["id"] for x in ins["example_question_sqls"]]
                + [x["id"] for x in ins.get("sql_snippets", {}).get("filters", [])])
-        fontes = {m.split(".")[-1] for m in e["mvs"]}
+        fontes = {m.split(".")[-1] for m in e["mvs"] + e["tabelas"]}
+        n_trechos = sum(v["sql"].split(".")[0] in fontes for v in TRECHOS.values())
         casos += [
             (f"{chave}: instruções abaixo de 2.000 caracteres (item 4)", len(INSTR[chave]) < 2000),
             (f"{chave}: de 10 a 15 exemplos de SQL, todos com orientação de uso (item 7)",
              10 <= len(ins["example_question_sqls"]) <= 15
              and all(x.get("usage_guidance") and x["usage_guidance"][0].strip() for x in ins["example_question_sqls"])),
             (f"{chave}: trecho de filtro só entra depois de validado (item 8)",
-             "sql_snippets" not in sem_trecho["instructions"] and len(ins["sql_snippets"]["filters"]) == 1),
+             "sql_snippets" not in sem_trecho["instructions"] and n_trechos >= 1
+             and len(ins["sql_snippets"]["filters"]) == n_trechos),
             (f"{chave}: trecho com a coluna qualificada por uma fonte do espaço",
              all(f["sql"][0].split(".")[0] in fontes for f in ins["sql_snippets"]["filters"])),
             (f"{chave}: ids de 32 hex, sem repetição e listas ordenadas por id",
@@ -645,6 +682,13 @@ def testar():
         ]
     casos.append(("todo exemplo tem orientação de uso e todo exemplo de espaço existe",
                   set(USO) == set(EXEMPLOS) and all(k in EXEMPLOS for e in ESPACOS.values() for k in e["exemplos"])))
+    casos.append(("toda pergunta de avaliação de espaço existe e não se repete no espaço",
+                  all(k in B for e in ESPACOS.values() for k in e["avaliacao"])
+                  and all(len(e["avaliacao"]) == len(set(e["avaliacao"])) for e in ESPACOS.values())))
+    if DOMINIO["apelido"]:   # R10: nada com o nome real no conteúdo do domínio
+        texto = json.dumps([montar(k, validados) for k in ESPACOS], ensure_ascii=False)
+        casos.append(("conteúdo do domínio só com apelidos (R10)", DOMINIO["anon"](texto) == texto
+                      and "{" + DOMINIO["apelido"] + "}" in texto))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)

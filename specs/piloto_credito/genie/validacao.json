@@ -1,0 +1,929 @@
+{
+ "ex:carteira_hoje_produto": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "CARTAO",
+    "saldo": "14730007.71",
+    "parcelas": "3958"
+   },
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "PESSOAL",
+    "saldo": "7637178.69",
+    "parcelas": "3970"
+   },
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "CONSIGNADO",
+    "saldo": "5082253.41",
+    "parcelas": "7855"
+   }
+  ]
+ },
+ "ex:abertura_fechamento_mes": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "Mês da foto": "2026-11-01",
+    "abertura": "31103830.76",
+    "fechamento": "31186215.78",
+    "variacao": "82385.02"
+   }
+  ]
+ },
+ "ex:comparar_duas_datas": {
+  "ok": true,
+  "erro": "",
+  "linhas": 10,
+  "amostra": [
+   {
+    "Canal de venda": "AGENCIA",
+    "Data da foto": "2026-11-15",
+    "saldo": "7852776.09"
+   },
+   {
+    "Canal de venda": "AGENCIA",
+    "Data da foto": "2026-11-30",
+    "saldo": "7852184.69"
+   },
+   {
+    "Canal de venda": "APP",
+    "Data da foto": "2026-11-15",
+    "saldo": "7496003.16"
+   }
+  ]
+ },
+ "ex:evolucao_diaria": {
+  "ok": true,
+  "erro": "",
+  "linhas": 15,
+  "amostra": [
+   {
+    "Data da foto": "2026-11-16",
+    "saldo": "31122503.07"
+   },
+   {
+    "Data da foto": "2026-11-17",
+    "saldo": "31145391.68"
+   },
+   {
+    "Data da foto": "2026-11-18",
+    "saldo": "31090814.63"
+   }
+  ]
+ },
+ "ex:aging_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Faixa de atraso": "0_EM_DIA",
+    "saldo": "23374950.11"
+   },
+   {
+    "Faixa de atraso": "1_01_A_30",
+    "saldo": "64295.82"
+   },
+   {
+    "Faixa de atraso": "2_31_A_60",
+    "saldo": "1467948.53"
+   }
+  ]
+ },
+ "ex:pct90_produto_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Produto": "VEICULO",
+    "pct_acima_90": "0.1534345078"
+   },
+   {
+    "Produto": "CONSIGNADO",
+    "pct_acima_90": "0.1504962500"
+   },
+   {
+    "Produto": "PESSOAL",
+    "pct_acima_90": "0.1500781017"
+   }
+  ]
+ },
+ "ex:top_canais_atraso": {
+  "ok": true,
+  "erro": "",
+  "linhas": 2,
+  "amostra": [
+   {
+    "Canal de venda": "APP",
+    "saldo_atraso": "1994213.62"
+   },
+   {
+    "Canal de venda": "AGENCIA",
+    "saldo_atraso": "1983960.97"
+   }
+  ]
+ },
+ "ex:atraso_medio_status": {
+  "ok": true,
+  "erro": "",
+  "linhas": 3,
+  "amostra": [
+   {
+    "Status da parcela": "RENEGOCIADO",
+    "atraso_medio": "150.00752688172042"
+   },
+   {
+    "Status da parcela": "ATRASADO",
+    "atraso_medio": "75.45111037454424"
+   },
+   {
+    "Status da parcela": "EM_DIA",
+    "atraso_medio": null
+   }
+  ]
+ },
+ "ex:recebimento_mensal": {
+  "ok": true,
+  "erro": "",
+  "linhas": 6,
+  "amostra": [
+   {
+    "Mês do pagamento": "2026-06-01",
+    "recebido": "45218423.22"
+   },
+   {
+    "Mês do pagamento": "2026-07-01",
+    "recebido": "51326694.85"
+   },
+   {
+    "Mês do pagamento": "2026-08-01",
+    "recebido": "52488019.44"
+   }
+  ]
+ },
+ "ex:pagamentos_forma_periodo": {
+  "ok": true,
+  "erro": "",
+  "linhas": 4,
+  "amostra": [
+   {
+    "Forma de pagamento": "DESCONTO_FOLHA",
+    "pago": "13513211.19",
+    "ticket": "1541.899953217709"
+   },
+   {
+    "Forma de pagamento": "BOLETO",
+    "pago": "12978885.93",
+    "ticket": "1518.175918820915"
+   },
+   {
+    "Forma de pagamento": "PIX",
+    "pago": "12923675.11",
+    "ticket": "1509.422460873628"
+   }
+  ]
+ },
+ "ex:taxa_estorno_mes": {
+  "ok": true,
+  "erro": "",
+  "linhas": 6,
+  "amostra": [
+   {
+    "Mês do pagamento": "2026-06-01",
+    "estornado": "163774.50",
+    "taxa": "0.0036087829"
+   },
+   {
+    "Mês do pagamento": "2026-07-01",
+    "estornado": "147771.28",
+    "taxa": "0.0028707686"
+   },
+   {
+    "Mês do pagamento": "2026-08-01",
+    "estornado": "181309.89",
+    "taxa": "0.0034424188"
+   }
+  ]
+ },
+ "ex:contratos_produto_canal": {
+  "ok": true,
+  "erro": "",
+  "linhas": 16,
+  "amostra": [
+   {
+    "produto": "CARTAO",
+    "canal": "AGENCIA",
+    "contratos": "2479",
+    "valor_contratado": "67435740.66"
+   },
+   {
+    "produto": "CARTAO",
+    "canal": "APP",
+    "contratos": "2443",
+    "valor_contratado": "66019387.87"
+   },
+   {
+    "produto": "CARTAO",
+    "canal": "CORRESPONDENTE",
+    "contratos": "2527",
+    "valor_contratado": "69187744.62"
+   }
+  ]
+ },
+ "ex:clientes_segmento": {
+  "ok": true,
+  "erro": "",
+  "linhas": 9,
+  "amostra": [
+   {
+    "segmento": "ALTA_RENDA",
+    "faixa_renda": "1_ATE_3_MIL",
+    "clientes": "1880"
+   },
+   {
+    "segmento": "ALTA_RENDA",
+    "faixa_renda": "2_3_A_10_MIL",
+    "clientes": "2609"
+   },
+   {
+    "segmento": "ALTA_RENDA",
+    "faixa_renda": "3_ACIMA_DE_10_MIL",
+    "clientes": "3078"
+   }
+  ]
+ },
+ "ex:atende_por_base": {
+  "ok": true,
+  "erro": "",
+  "linhas": 4,
+  "amostra": [
+   {
+    "Base": "origem_a",
+    "checagens": "90276",
+    "pct_atende": "0.9970867118614029"
+   },
+   {
+    "Base": "origem_b",
+    "checagens": "150000",
+    "pct_atende": "0.9976866666666667"
+   },
+   {
+    "Base": "origem_c",
+    "checagens": "3006140",
+    "pct_atende": "0.997695383448542"
+   }
+  ]
+ },
+ "ex:regras_que_mais_reprovam": {
+  "ok": true,
+  "erro": "",
+  "linhas": 15,
+  "amostra": [
+   {
+    "Regra": "posicao_duplicada",
+    "Tipo da regra": "aviso",
+    "reprovacoes": "2456"
+   },
+   {
+    "Regra": "contrato_inexistente",
+    "Tipo da regra": "aviso",
+    "reprovacoes": "1770"
+   },
+   {
+    "Regra": "saldo_inconsistente",
+    "Tipo da regra": "erro",
+    "reprovacoes": "1758"
+   }
+  ]
+ },
+ "ex:taxa_por_dimensao": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Dimensão de qualidade": "unicidade",
+    "taxa": "0.0036463519643638847"
+   },
+   {
+    "Dimensão de qualidade": "consistencia",
+    "taxa": "0.002569782714648794"
+   },
+   {
+    "Dimensão de qualidade": "completude",
+    "taxa": "0.001111955901919787"
+   }
+  ]
+ },
+ "ex:regras_por_dono": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "Dono da regra": "credito_piloto",
+    "regras": "13"
+   }
+  ]
+ },
+ "ex:erro_aviso_por_base": {
+  "ok": true,
+  "erro": "",
+  "linhas": 4,
+  "amostra": [
+   {
+    "Base": "origem_a",
+    "erros": "19",
+    "avisos": "244"
+   },
+   {
+    "Base": "origem_b",
+    "erros": "142",
+    "avisos": "205"
+   },
+   {
+    "Base": "origem_c",
+    "erros": "2702",
+    "avisos": "4226"
+   }
+  ]
+ },
+ "ex:qualidade_mensal_base": {
+  "ok": true,
+  "erro": "",
+  "linhas": 7,
+  "amostra": [
+   {
+    "Mês do dado": "2026-06-01",
+    "taxa": "3.1574049454932197E-4"
+   },
+   {
+    "Mês do dado": "2026-07-01",
+    "taxa": "6.085721737618454E-4"
+   },
+   {
+    "Mês do dado": "2026-08-01",
+    "taxa": "4.1997335341481784E-4"
+   }
+  ]
+ },
+ "ex:qualidade_dias_periodo": {
+  "ok": true,
+  "erro": "",
+  "linhas": 7,
+  "amostra": [
+   {
+    "Dia do dado": "2026-11-24",
+    "taxa": "0.0022660344397304718"
+   },
+   {
+    "Dia do dado": "2026-11-25",
+    "taxa": "0.0021155573296078234"
+   },
+   {
+    "Dia do dado": "2026-11-26",
+    "taxa": "0.0022754491017964074"
+   }
+  ]
+ },
+ "ex:regras_acima_limite": {
+  "ok": true,
+  "erro": "",
+  "linhas": 7,
+  "amostra": [
+   {
+    "regra": "saldo_inconsistente",
+    "taxa": "0.002924015514912812",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "moeda_invalida",
+    "taxa": "0.00188",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "contrato_nulo",
+    "taxa": "0.0010678145395756685",
+    "limite_taxa": "0.0"
+   }
+  ]
+ },
+ "ex:regras_sem_reprovacao": {
+  "ok": true,
+  "erro": "",
+  "linhas": 2,
+  "amostra": [
+   {
+    "regra": "data_pagamento_invalida"
+   },
+   {
+    "regra": "pagamento_negativo_sem_estorno"
+   }
+  ]
+ },
+ "ex:catalogo_versao_atual": {
+  "ok": true,
+  "erro": "",
+  "linhas": 9,
+  "amostra": [
+   {
+    "base": "origem_a",
+    "regra_id": "nascimento_no_futuro",
+    "versao": "1",
+    "dono": "credito_piloto",
+    "limite_taxa": "0.0"
+   },
+   {
+    "base": "origem_b",
+    "regra_id": "moeda_invalida",
+    "versao": "1",
+    "dono": "credito_piloto",
+    "limite_taxa": "0.0"
+   },
+   {
+    "base": "origem_b",
+    "regra_id": "valor_contratado_negativo",
+    "versao": "1",
+    "dono": "credito_piloto",
+    "limite_taxa": "0.0"
+   }
+  ]
+ },
+ "ex:versoes_e_vigencia": {
+  "ok": true,
+  "erro": "",
+  "linhas": 12,
+  "amostra": [
+   {
+    "regra_id": "cliente_duplicado",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   },
+   {
+    "regra_id": "cliente_duplicado",
+    "versao": "2",
+    "vigente_de": "2026-12-06",
+    "vigente_ate": null,
+    "limite_taxa": "0.01"
+   },
+   {
+    "regra_id": "contrato_inexistente",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   }
+  ]
+ },
+ "bm:saldo_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "saldo": "31186215.78"
+   }
+  ]
+ },
+ "bm:saldo_produto_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Produto": "CARTAO",
+    "saldo": "14730007.71"
+   },
+   {
+    "Produto": "PESSOAL",
+    "saldo": "7637178.69"
+   },
+   {
+    "Produto": "CONSIGNADO",
+    "saldo": "5082253.41"
+   }
+  ]
+ },
+ "bm:saldo_canal_1511": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Canal de venda": "CORRESPONDENTE",
+    "saldo": "7874449.44"
+   },
+   {
+    "Canal de venda": "AGENCIA",
+    "saldo": "7852776.09"
+   },
+   {
+    "Canal de venda": "INTERNET",
+    "saldo": "7755133.89"
+   }
+  ]
+ },
+ "bm:fechamento_nov": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "fechamento": "31186215.78"
+   }
+  ]
+ },
+ "bm:variacao_nov": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "variacao": "82385.02"
+   }
+  ]
+ },
+ "bm:saldo_medio_nov": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "saldo_medio": "31134004.689333333333"
+   }
+  ]
+ },
+ "bm:aging_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Faixa de atraso": "0_EM_DIA",
+    "saldo": "23374950.11"
+   },
+   {
+    "Faixa de atraso": "1_01_A_30",
+    "saldo": "64295.82"
+   },
+   {
+    "Faixa de atraso": "2_31_A_60",
+    "saldo": "1467948.53"
+   }
+  ]
+ },
+ "bm:pct_atraso_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "pct": "0.2504717381"
+   }
+  ]
+ },
+ "bm:pct90_produto_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Produto": "VEICULO",
+    "pct": "0.1534345078"
+   },
+   {
+    "Produto": "CONSIGNADO",
+    "pct": "0.1504962500"
+   },
+   {
+    "Produto": "PESSOAL",
+    "pct": "0.1500781017"
+   }
+  ]
+ },
+ "bm:contratos_atraso_hoje": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "contratos": "4838"
+   }
+  ]
+ },
+ "bm:recebido_mes": {
+  "ok": true,
+  "erro": "",
+  "linhas": 6,
+  "amostra": [
+   {
+    "Mês do pagamento": "2026-06-01",
+    "recebido": "45218423.22"
+   },
+   {
+    "Mês do pagamento": "2026-07-01",
+    "recebido": "51326694.85"
+   },
+   {
+    "Mês do pagamento": "2026-08-01",
+    "recebido": "52488019.44"
+   }
+  ]
+ },
+ "bm:pagamentos_forma_out": {
+  "ok": true,
+  "erro": "",
+  "linhas": 4,
+  "amostra": [
+   {
+    "Forma de pagamento": "DESCONTO_FOLHA",
+    "pagamentos": "8764"
+   },
+   {
+    "Forma de pagamento": "PIX",
+    "pagamentos": "8562"
+   },
+   {
+    "Forma de pagamento": "BOLETO",
+    "pagamentos": "8549"
+   }
+  ]
+ },
+ "bm:estorno_nov": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "estornado": "153969.38"
+   }
+  ]
+ },
+ "bm:ticket_set": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "ticket": "1511.168178741918"
+   }
+  ]
+ },
+ "bm:valor_contratado_produto": {
+  "ok": true,
+  "erro": "",
+  "linhas": 4,
+  "amostra": [
+   {
+    "produto": "CARTAO",
+    "valor_contratado": "273682493.10"
+   },
+   {
+    "produto": "CONSIGNADO",
+    "valor_contratado": "552159659.51"
+   },
+   {
+    "produto": "PESSOAL",
+    "valor_contratado": "275148309.54"
+   }
+  ]
+ },
+ "bm:atende_base": {
+  "ok": true,
+  "erro": "",
+  "linhas": 4,
+  "amostra": [
+   {
+    "Base": "origem_a",
+    "pct": "0.9970867118614029"
+   },
+   {
+    "Base": "origem_b",
+    "pct": "0.9976866666666667"
+   },
+   {
+    "Base": "origem_c",
+    "pct": "0.997695383448542"
+   }
+  ]
+ },
+ "bm:top5_regras": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Regra": "posicao_duplicada",
+    "reprovacoes": "2456"
+   },
+   {
+    "Regra": "contrato_inexistente",
+    "reprovacoes": "1770"
+   },
+   {
+    "Regra": "saldo_inconsistente",
+    "reprovacoes": "1758"
+   }
+  ]
+ },
+ "bm:taxa_dimensao": {
+  "ok": true,
+  "erro": "",
+  "linhas": 5,
+  "amostra": [
+   {
+    "Dimensão de qualidade": "unicidade",
+    "taxa": "0.0036463519643638847"
+   },
+   {
+    "Dimensão de qualidade": "consistencia",
+    "taxa": "0.002569782714648794"
+   },
+   {
+    "Dimensão de qualidade": "completude",
+    "taxa": "0.001111955901919787"
+   }
+  ]
+ },
+ "bm:regras_com_reprovacao": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "regras": "13"
+   }
+  ]
+ },
+ "bm:erros_origem_c": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "erros": "2702"
+   }
+  ]
+ },
+ "bm:avisos_base": {
+  "ok": true,
+  "erro": "",
+  "linhas": 4,
+  "amostra": [
+   {
+    "Base": "origem_a",
+    "avisos": "244"
+   },
+   {
+    "Base": "origem_b",
+    "avisos": "205"
+   },
+   {
+    "Base": "origem_c",
+    "avisos": "4226"
+   }
+  ]
+ },
+ "bm:regras_dono": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "Dono da regra": "credito_piloto",
+    "regras": "13"
+   }
+  ]
+ },
+ "bm:taxa_mes_origem_d": {
+  "ok": true,
+  "erro": "",
+  "linhas": 7,
+  "amostra": [
+   {
+    "Mês do dado": "2026-06-01",
+    "taxa": "3.1574049454932197E-4"
+   },
+   {
+    "Mês do dado": "2026-07-01",
+    "taxa": "6.085721737618454E-4"
+   },
+   {
+    "Mês do dado": "2026-08-01",
+    "taxa": "4.1997335341481784E-4"
+   }
+  ]
+ },
+ "bm:pior_dia_origem_c": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "Dia do dado": "2026-11-20",
+    "reprovacoes": "256"
+   }
+  ]
+ },
+ "bm:regras_erro_catalogo": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "regras": "9"
+   }
+  ]
+ },
+ "bm:regras_duas_versoes": {
+  "ok": true,
+  "erro": "",
+  "linhas": 6,
+  "amostra": [
+   {
+    "regra_id": "cliente_duplicado",
+    "versoes": "2"
+   },
+   {
+    "regra_id": "contrato_inexistente",
+    "versoes": "2"
+   },
+   {
+    "regra_id": "contrato_sem_cliente",
+    "versoes": "2"
+   }
+  ]
+ },
+ "bm:acima_limite": {
+  "ok": true,
+  "erro": "",
+  "linhas": 7,
+  "amostra": [
+   {
+    "regra": "atraso_negativo",
+    "taxa": "5.023052818564671E-4"
+   },
+   {
+    "regra": "contrato_nulo",
+    "taxa": "0.0010678145395756685"
+   },
+   {
+    "regra": "moeda_invalida",
+    "taxa": "0.00188"
+   }
+  ]
+ },
+ "bm:zero_reprovacao": {
+  "ok": true,
+  "erro": "",
+  "linhas": 2,
+  "amostra": [
+   {
+    "regra": "data_pagamento_invalida"
+   },
+   {
+    "regra": "pagamento_negativo_sem_estorno"
+   }
+  ]
+ },
+ "sn:foto_mais_recente": {
+  "ok": true,
+  "erro": "",
+  "linhas": 1,
+  "amostra": [
+   {
+    "Data da foto": "2026-11-30",
+    "parcelas": "19913"
+   }
+  ]
+ },
+ "sn:versao_atual_regra": {
+  "ok": true,
+  "erro": "",
+  "linhas": 15,
+  "amostra": [
+   {
+    "regra_id": "cliente_duplicado",
+    "versao": "2"
+   },
+   {
+    "regra_id": "cpf_nulo",
+    "versao": "2"
+   },
+   {
+    "regra_id": "nascimento_no_futuro",
+    "versao": "1"
+   }
+  ]
+ }
+}

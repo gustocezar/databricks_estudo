@@ -1,0 +1,558 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "4279ac8507465a4790809686965799b5",
+    "question": [
+     "Quantos contratos em atraso há hoje?"
+    ]
+   },
+   {
+    "id": "4ec48b28100b50bea28b1c44816ff140",
+    "question": [
+     "Quanto recebemos por mês e qual a taxa de estorno?"
+    ]
+   },
+   {
+    "id": "a7988e556b965143b1d685e0783805e0",
+    "question": [
+     "Qual o saldo devedor hoje por produto?"
+    ]
+   },
+   {
+    "id": "ad00460c26dc5017a89ecfffdeff16d3",
+    "question": [
+     "Quanto a carteira variou em novembro?"
+    ]
+   },
+   {
+    "id": "c6aefd7b1515529599e4bb1e29f2b55b",
+    "question": [
+     "Qual o percentual do saldo acima de 90 dias por canal?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "metric_views": [
+   {
+    "identifier": "{catalogo_piloto}.ontologia.mv_atraso",
+    "column_configs": [
+     {
+      "column_name": "Canal de venda",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Faixa de atraso",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Produto",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Status da parcela",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "{catalogo_piloto}.ontologia.mv_carteira_em_aberto",
+    "column_configs": [
+     {
+      "column_name": "Canal de venda",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Faixa de atraso",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Produto",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Status da parcela",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "{catalogo_piloto}.ontologia.mv_recebimentos",
+    "column_configs": [
+     {
+      "column_name": "Canal de venda",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Forma de pagamento",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Produto",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Tipo de movimento",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ],
+  "tables": [
+   {
+    "identifier": "{catalogo_piloto}.ontologia.cliente",
+    "column_configs": [
+     {
+      "column_name": "faixa_etaria",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "faixa_renda",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "segmento",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "uf",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "{catalogo_piloto}.ontologia.contrato",
+    "column_configs": [
+     {
+      "column_name": "canal",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "produto",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "1d889b28458d5cbf8d42265b22c7f09c",
+    "content": [
+     "## PURPOSE\n- Área de crédito do piloto C08: saldo devedor da carteira, atraso (aging) e recebimentos.\n\n## DISAMBIGUATION\n- \"hoje\", \"atual\" ou sem data: `Foto mais recente` = true (mv_carteira_em_aberto ou mv_atraso).\n- \"fechamento\", \"abertura\" ou \"variação no mês\": `Saldo de fechamento do mês`, `Saldo de abertura do mês`, `Variação do saldo no mês` por `Mês da foto`.\n- \"atraso\", \"inadimplência\", \"acima de 90 dias\": mv_atraso.\n- \"recebido\", \"pago\", \"estorno\": mv_recebimentos, pela data do pagamento; \"recebido\" sem mais detalhe é `Recebimento líquido`.\n- Outros períodos (\"em outubro\", \"segunda quinzena\"): filtre pela data do dia (`Data da foto`, `Data do pagamento`), não pelo mês truncado.\n- Só quebre por dia ou mês se pedido; senão, um total do período.\n\n## DATA QUALITY NOTES\n- Base fictícia de crédito do piloto C08. Fotos diárias da carteira de 01/11/2026 a 30/11/2026; pagamentos de 04/06/2026 a 30/11/2026.\n- \"hoje\" é a data da foto mais recente (30/11/2026), não a do sistema.\n- Produto ou canal NAO_IDENTIFICADO: contrato fora do cadastro (aviso contrato_inexistente).\n\n## CONSTRAINTS\n- Saldo é semiaditivo: nunca some datas diferentes; para um período use `Saldo de fechamento do mês` ou `Saldo médio diário`.\n- Clientes só por cliente_sk e faixas; nunca CPF, nome, nascimento ou renda.\n\n## Instructions you must follow when providing summaries\n- R$ e percentuais com 2 casas decimais.\n- Sempre diga a data da foto ou o período usado."
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "025dc539dd3e56c39d69cb7ac27e6ecc",
+    "question": [
+     "Qual o saldo devedor por faixa de atraso hoje?"
+    ],
+    "sql": [
+     "SELECT mv_carteira_em_aberto.`Faixa de atraso`, MEASURE(mv_carteira_em_aberto.`Saldo devedor`) AS saldo FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para o aging de hoje: saldo devedor por Faixa de atraso na foto mais recente."
+    ]
+   },
+   {
+    "id": "072cc758297b5a15b2f4895cc5c28978",
+    "question": [
+     "Qual o saldo de abertura e de fechamento de cada mês e a variação?"
+    ],
+    "sql": [
+     "SELECT mv_carteira_em_aberto.`Mês da foto`, MEASURE(mv_carteira_em_aberto.`Saldo de abertura do mês`) AS abertura, MEASURE(mv_carteira_em_aberto.`Saldo de fechamento do mês`) AS fechamento, MEASURE(mv_carteira_em_aberto.`Variação do saldo no mês`) AS variacao FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para abertura, fechamento e variação do mês: medidas do mês por Mês da foto, nunca a soma dos dias."
+    ]
+   },
+   {
+    "id": "1d7561a736f85911aba83b6a51f3e957",
+    "question": [
+     "Compare o saldo devedor em 15/11/2026 e 30/11/2026 por canal de venda."
+    ],
+    "sql": [
+     "SELECT mv_carteira_em_aberto.`Canal de venda`, mv_carteira_em_aberto.`Data da foto`, MEASURE(mv_carteira_em_aberto.`Saldo devedor`) AS saldo FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Data da foto` IN (DATE'2026-11-15', DATE'2026-11-30') GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para comparar a carteira em datas exatas: filtre as datas em Data da foto, sem somar entre elas."
+    ]
+   },
+   {
+    "id": "3b31b41e88b6542dbc490cfd652d2b4d",
+    "question": [
+     "Qual a taxa de estorno por mês?"
+    ],
+    "sql": [
+     "SELECT mv_recebimentos.`Mês do pagamento`, MEASURE(mv_recebimentos.`Valor estornado`) AS estornado, MEASURE(mv_recebimentos.`Taxa de estorno`) AS taxa FROM {catalogo_piloto}.ontologia.mv_recebimentos GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para estornos em valor e em taxa por mês."
+    ]
+   },
+   {
+    "id": "3f3615bae28e5770a074b30a7c76708a",
+    "question": [
+     "Quanto foi pago e qual o ticket médio por forma de pagamento em outubro de 2026?"
+    ],
+    "sql": [
+     "SELECT mv_recebimentos.`Forma de pagamento`, MEASURE(mv_recebimentos.`Valor pago`) AS pago, MEASURE(mv_recebimentos.`Ticket médio do pagamento`) AS ticket FROM {catalogo_piloto}.ontologia.mv_recebimentos WHERE mv_recebimentos.`Data do pagamento` BETWEEN DATE'2026-10-01' AND DATE'2026-10-31' AND mv_recebimentos.`Tipo de movimento` = 'PAGAMENTO' GROUP BY ALL ORDER BY pago DESC"
+    ],
+    "usage_guidance": [
+     "Use para pagamentos de um período por forma: filtre Data do pagamento e o tipo PAGAMENTO."
+    ]
+   },
+   {
+    "id": "406f966f9532566c8aa14a88fc175fc9",
+    "question": [
+     "Quais os 2 canais com maior saldo em atraso hoje?"
+    ],
+    "sql": [
+     "SELECT mv_atraso.`Canal de venda`, MEASURE(mv_atraso.`Saldo em atraso`) AS saldo_atraso FROM {catalogo_piloto}.ontologia.mv_atraso WHERE mv_atraso.`Foto mais recente` = true GROUP BY ALL ORDER BY saldo_atraso DESC LIMIT 2"
+    ],
+    "usage_guidance": [
+     "Use para os N maiores de uma medida de atraso hoje: foto mais recente, ordenação e LIMIT."
+    ]
+   },
+   {
+    "id": "6086e9f806a6527cb7a67c2e877910f0",
+    "question": [
+     "Quantos contratos e qual o valor contratado por produto e canal?"
+    ],
+    "sql": [
+     "SELECT contrato.produto, contrato.canal, count(1) AS contratos, sum(contrato.valor_contratado) AS valor_contratado FROM {catalogo_piloto}.ontologia.contrato WHERE contrato.contrato_sk <> -1 GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para contar contratos e somar valor contratado na entidade contrato, sem o contrato -1."
+    ]
+   },
+   {
+    "id": "6648d1d16ccc59408cf46c3c93fa05d1",
+    "question": [
+     "Qual o percentual do saldo acima de 90 dias por produto hoje?"
+    ],
+    "sql": [
+     "SELECT mv_atraso.`Produto`, MEASURE(mv_atraso.`Percentual do saldo acima de 90 dias`) AS pct_acima_90 FROM {catalogo_piloto}.ontologia.mv_atraso WHERE mv_atraso.`Foto mais recente` = true GROUP BY ALL ORDER BY pct_acima_90 DESC"
+    ],
+    "usage_guidance": [
+     "Use para percentuais de atraso por uma dimensão na posição atual (mv_atraso)."
+    ]
+   },
+   {
+    "id": "7e4419d3e6175b2ea3aaa28cc2100486",
+    "question": [
+     "Qual o atraso médio das parcelas atrasadas por status hoje?"
+    ],
+    "sql": [
+     "SELECT mv_atraso.`Status da parcela`, MEASURE(mv_atraso.`Atraso médio das parcelas atrasadas`) AS atraso_medio FROM {catalogo_piloto}.ontologia.mv_atraso WHERE mv_atraso.`Foto mais recente` = true GROUP BY ALL ORDER BY atraso_medio DESC"
+    ],
+    "usage_guidance": [
+     "Use para dias médios de atraso das parcelas atrasadas, por uma dimensão, hoje."
+    ]
+   },
+   {
+    "id": "92798e6f45ed5a04b83dd6ce9bbae183",
+    "question": [
+     "Quantos clientes há hoje por segmento e faixa de renda?"
+    ],
+    "sql": [
+     "SELECT cliente.segmento, cliente.faixa_renda, count(1) AS clientes FROM {catalogo_piloto}.ontologia.cliente WHERE cliente.atual AND cliente.cliente_sk <> -1 GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para contar clientes de hoje (atual = true) por segmento, UF ou faixa, sem o cliente -1."
+    ]
+   },
+   {
+    "id": "ae6dd177f7925c5f9036a648b8b080e5",
+    "question": [
+     "Como evoluiu o saldo devedor dia a dia na segunda quinzena de novembro de 2026?"
+    ],
+    "sql": [
+     "SELECT mv_carteira_em_aberto.`Data da foto`, MEASURE(mv_carteira_em_aberto.`Saldo devedor`) AS saldo FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Data da foto` BETWEEN DATE'2026-11-16' AND DATE'2026-11-30' GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para a série diária do saldo num período: filtre Data da foto e agrupe por ela."
+    ]
+   },
+   {
+    "id": "b8ddf6a454e95d8c983813e7631a0fcf",
+    "question": [
+     "Quanto recebemos por mês, líquido de estornos?"
+    ],
+    "sql": [
+     "SELECT mv_recebimentos.`Mês do pagamento`, MEASURE(mv_recebimentos.`Recebimento líquido`) AS recebido FROM {catalogo_piloto}.ontologia.mv_recebimentos GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para o recebido por mês: Recebimento líquido (pagamentos menos estornos) por Mês do pagamento."
+    ]
+   },
+   {
+    "id": "bfb3e2d9a55c5a47afc80409b6246516",
+    "question": [
+     "Qual o saldo devedor atual por produto?"
+    ],
+    "sql": [
+     "SELECT mv_carteira_em_aberto.`Data da foto`, mv_carteira_em_aberto.`Produto`, MEASURE(mv_carteira_em_aberto.`Saldo devedor`) AS saldo, MEASURE(mv_carteira_em_aberto.`Parcelas em aberto`) AS parcelas FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY saldo DESC"
+    ],
+    "usage_guidance": [
+     "Use para o saldo e as parcelas de hoje por uma dimensão: filtre a foto mais recente e diga a data."
+    ]
+   }
+  ],
+  "sql_functions": [],
+  "sql_snippets": {
+   "filters": [
+    {
+     "id": "dadb4c2e2320552fa8de72977e32d1cb",
+     "display_name": "Foto mais recente",
+     "sql": [
+      "mv_carteira_em_aberto.`Foto mais recente` = true"
+     ],
+     "synonyms": [
+      "hoje",
+      "atual",
+      "posição atual",
+      "situação atual"
+     ]
+    }
+   ]
+  }
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "12222fb58f465c278187da0e1a11c987",
+    "question": [
+     "Qual o saldo devedor por faixa de atraso hoje?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Faixa de atraso`, MEASURE(`Saldo devedor`) AS saldo FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE `Foto mais recente` = true GROUP BY ALL ORDER BY ALL"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "1a1fe72d9f255ec798ef72b4ec2b5ce3",
+    "question": [
+     "Quanto recebemos por mês em 2026, líquido de estornos?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Mês do pagamento`, MEASURE(`Recebimento líquido`) AS recebido FROM {catalogo_piloto}.ontologia.mv_recebimentos WHERE year(`Data do pagamento`) = 2026 GROUP BY ALL ORDER BY ALL"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "1f56be2cecd6565fa40b33c523fd7d5c",
+    "question": [
+     "Qual era o saldo devedor em 15/11/2026 por canal de venda?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Canal de venda`, MEASURE(`Saldo devedor`) AS saldo FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE `Data da foto` = DATE'2026-11-15' GROUP BY ALL ORDER BY saldo DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "2c3f27ed25ed5936a50086f86b6c6a88",
+    "question": [
+     "Qual o saldo de fechamento de novembro de 2026?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Saldo de fechamento do mês`) AS fechamento FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE `Mês da foto` = DATE'2026-11-01'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "59ba65db62a55ea9b0dc78359236cb82",
+    "question": [
+     "Qual o percentual do saldo acima de 90 dias de cada produto hoje?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Produto`, MEASURE(`Percentual do saldo acima de 90 dias`) AS pct FROM {catalogo_piloto}.ontologia.mv_atraso WHERE `Foto mais recente` = true GROUP BY ALL ORDER BY pct DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "65d97d46e5bb5482b52c6ccf0b173349",
+    "question": [
+     "Quantos contratos estão em atraso hoje?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Contratos em atraso`) AS contratos FROM {catalogo_piloto}.ontologia.mv_atraso WHERE `Foto mais recente` = true"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "7bee9bb3b9d65ec39eb0066a68b56a4a",
+    "question": [
+     "Qual o saldo devedor por produto na posição atual?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Produto`, MEASURE(`Saldo devedor`) AS saldo FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE `Foto mais recente` = true GROUP BY ALL ORDER BY saldo DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "7e562ff3c34e5d83903c16809f805b53",
+    "question": [
+     "Qual o saldo devedor hoje?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Saldo devedor`) AS saldo FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE `Foto mais recente` = true"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "8a4947bf39a1502eb271a139d0a8f6b4",
+    "question": [
+     "Qual foi o ticket médio dos pagamentos em setembro de 2026?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Ticket médio do pagamento`) AS ticket FROM {catalogo_piloto}.ontologia.mv_recebimentos WHERE `Mês do pagamento` = DATE'2026-09-01'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "9e744df3d0ac5060b4fe9c1ae6013259",
+    "question": [
+     "Qual o valor contratado total por produto?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT produto, sum(valor_contratado) AS valor_contratado FROM {catalogo_piloto}.ontologia.contrato WHERE contrato_sk <> -1 GROUP BY ALL ORDER BY ALL"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "a15c4da81b675a55a0647fbd5915aae9",
+    "question": [
+     "Quantos pagamentos foram feitos em outubro de 2026 por forma de pagamento, sem contar estornos?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Forma de pagamento`, MEASURE(`Pagamentos`) AS pagamentos FROM {catalogo_piloto}.ontologia.mv_recebimentos WHERE `Data do pagamento` BETWEEN DATE'2026-10-01' AND DATE'2026-10-31' AND `Tipo de movimento` = 'PAGAMENTO' GROUP BY ALL ORDER BY pagamentos DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ddf8b617b85751ed9ec3656731a16742",
+    "question": [
+     "Qual foi o saldo devedor médio diário em novembro de 2026?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Saldo médio diário`) AS saldo_medio FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE `Mês da foto` = DATE'2026-11-01'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e00e1e5a8bb959bcb990d5c3bc33dcfd",
+    "question": [
+     "Qual o percentual do saldo em atraso hoje?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Percentual do saldo em atraso`) AS pct FROM {catalogo_piloto}.ontologia.mv_atraso WHERE `Foto mais recente` = true"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e0432faae9d15f11bc1ddc141c7d39d1",
+    "question": [
+     "Quanto foi estornado em novembro de 2026?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Valor estornado`) AS estornado FROM {catalogo_piloto}.ontologia.mv_recebimentos WHERE `Mês do pagamento` = DATE'2026-11-01'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "f612e5e6b09a5b55b53ad37c4b7d3ed9",
+    "question": [
+     "Quanto a carteira variou em novembro de 2026, do saldo de abertura ao de fechamento?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Variação do saldo no mês`) AS variacao FROM {catalogo_piloto}.ontologia.mv_carteira_em_aberto WHERE `Mês da foto` = DATE'2026-11-01'"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

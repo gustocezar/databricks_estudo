@@ -17,6 +17,32 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: os 2 espaços Genie, negócio e qualidade (T6.1)
+- **O que mudou:**
+  - `governanca/genie.py` aceita `--dominio` (D-011). O conteúdo do domínio vem de um módulo próprio
+    (`dominios/piloto_credito/genie_conteudo.py`, registrado em `governanca/dominios.py`) e os arquivos vão para
+    `specs/piloto_credito/genie/` com apelidos: o SQL guarda `{catalogo_piloto}`, o nome real entra só ao rodar e ao
+    criar, e o que volta é gravado com apelidos (R10);
+  - as colunas com correspondência de valores das tabelas passaram para `COLUNAS_TABELA`, e o filtro pronto pode
+    apontar para uma tabela do espaço, não só para uma metric view;
+  - `testar` confere também as perguntas de avaliação de cada espaço e, num domínio com apelido, que o conteúdo não
+    traz nome real;
+  - criados os 2 espaços do piloto: negócio (3 metric views, contrato e cliente; 13 exemplos, 15 perguntas de
+    avaliação) e qualidade (metric view de qualidade e regra_qualidade; 11 exemplos, 13 perguntas de avaliação).
+- **Por quê:** a T6.1, com as decisões D-012 (2 espaços, só a ontologia, sem máscara) e D-004 (meta de 90%).
+- **Onde:** `governanca/genie.py`, `governanca/dominios.py`, `dominios/piloto_credito/genie_conteudo.py`,
+  `specs/piloto_credito/genie/`; no workspace, os 2 espaços Genie na pasta `piloto_credito/genie` do usuário.
+- **Conferência:**
+  - `genie.py gerar` no pos_venda: `governanca/genie/` sem diferença no Git;
+  - `genie.py testar`, nos 2 domínios: todos os testes passaram;
+  - `genie.py validar --dominio piloto_credito`: 54 de 54 consultas válidas (24 exemplos, 28 perguntas, 2 filtros);
+  - `genie.py criar --dominio piloto_credito`: 2 espaços criados, lidos de volta pela API com 5 e 2 fontes, todas em
+    `{catalogo_piloto}.ontologia`;
+  - `apelidos.py verificar`: nenhum nome real nos arquivos do Git.
+- **Fica de fora:** a `linha_barrada`, porque a chave da origem_a é o identificador do cliente (pergunta ao dono).
+  O acesso do grupo da Genie (C01) e a avaliação (T6.2) vêm depois.
+- **Docs atualizadas:** TAREFAS (T6.1), README do piloto, AGENTS (Fonte × gerado), 09 (E6).
+
 ### Piloto C08: E6 começa; a marca conferida (T6.0)
 - **O que mudou:** a T6.0 registrada. Não há marca da empresa, e a E6 do piloto segue com a paleta do projeto
   (`docs/marca/marca.json`), sem chamá-la de marca.

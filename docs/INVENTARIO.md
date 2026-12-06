@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 16:39. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 16:54. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -26,6 +26,7 @@
 | `carga_diaria` | `janela_avaliacao.py` | Janela de avaliacao do DQX Studio (dominio pos_venda). |
 | `carga_diaria` | `views_preservadas.py` | Cria ou atualiza views do Unity Catalog sem perder a governança. |
 | `conformidade` | `gerar_conformidade.py` | Monitoramento de conformidade dos dados e do workspace no schema pos_venda.conformidade. |
+| `dominios/piloto_credito` | `genie_conteudo.py` | Espaços Genie do piloto C08 (T6.1, D-012): negócio (carteira, atraso e recebimentos) e qualidade (regras e donos). |
 | `dominios/piloto_credito` | `gerar_medalhao.py` | Medalhão do piloto C08 (carteira de crédito fictícia), etapa E3 do spec /aplicar-base-bruta. |
 | `dominios/piloto_credito` | `gerar_painel.py` | Painel AI/BI "Piloto C08 · Qualidade por regra" (T4A.4, D-008), sobre dq.dq_metricas_regras e dq.quarentena. |
 | `dominios/piloto_credito` | `modelo.py` | Modelo de dados do piloto C08 (T5.5, P42): bases, chaves e relacionamentos lógicos das tabelas sem constraint. |

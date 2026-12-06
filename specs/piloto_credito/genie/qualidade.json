@@ -1,0 +1,460 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "1c56148f626b55cb8fbe5d7c3f3a838a",
+    "question": [
+     "Como variou a qualidade da origem_d mês a mês?"
+    ]
+   },
+   {
+    "id": "75a0c6ef462c5fd89a9f6123b29f7341",
+    "question": [
+     "Qual o percentual que atende as regras em cada base?"
+    ]
+   },
+   {
+    "id": "913b4c7c95cb5e2a82729186e9faa44b",
+    "question": [
+     "Quais regras mais reprovam?"
+    ]
+   },
+   {
+    "id": "dd3f12f7d2405004a2bfaed02a824885",
+    "question": [
+     "Quais regras estão acima do limite aceito?"
+    ]
+   },
+   {
+    "id": "f935a176650857eda5bd5d5f8bd0baf5",
+    "question": [
+     "Quais regras mudaram de versão?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "metric_views": [
+   {
+    "identifier": "{catalogo_piloto}.ontologia.mv_qualidade",
+    "column_configs": [
+     {
+      "column_name": "Base",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Dimensão de qualidade",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Dono da regra",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Regra",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Tipo da regra",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ],
+  "tables": [
+   {
+    "identifier": "{catalogo_piloto}.ontologia.regra_qualidade",
+    "column_configs": [
+     {
+      "column_name": "area",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "base",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "dimensao",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "dono",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "regra_id",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "status",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "tipo",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "8ca6b3ab54cf5edb844826dcaa28735c",
+    "content": [
+     "## PURPOSE\n- Donos das regras de qualidade do piloto C08 e quem faz a triagem: quanto do dado atende cada regra, em que base e\n  dimensão estão as reprovações e que regras passam do limite que o negócio aceita.\n\n## DISAMBIGUATION\n- Números de qualidade: mv_qualidade (última execução do DQX, por dia do dado). \"Dia\" é o dia do dado, não o da execução.\n- \"regra\", \"dono\", \"versão\", \"vigência\", \"limite\": regra_qualidade. A versão atual tem `vigente_ate` nula.\n- \"erro\" barra a linha (quarentena); \"aviso\" deixa entrar e marca.\n- \"acima do limite\" ou \"precisa de ação\": `Taxa de reprovação` maior que o `limite_taxa` da versão atual.\n- Base é o apelido da origem (origem_a a origem_d).\n\n## DATA QUALITY NOTES\n- Base fictícia de crédito do piloto C08. Fotos diárias da carteira de 01/11/2026 a 30/11/2026; pagamentos de 04/06/2026 a 30/11/2026.\n- \"hoje\" é a data da foto mais recente (30/11/2026), não a do sistema.\n- Produto ou canal NAO_IDENTIFICADO: contrato fora do cadastro (aviso contrato_inexistente).\n- Nas regras de unicidade o DQX conta todas as linhas do grupo repetido (2 linhas por duplicata).\n\n## CONSTRAINTS\n- Nunca mostre o conteúdo das linhas barradas nem dado pessoal.\n\n## Instructions you must follow when providing summaries\n- Percentuais com 2 casas decimais; diga a base e o período usados."
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "236020d7dec0561d8e32eff2403af750",
+    "question": [
+     "Qual a taxa de reprovação em cada dia de 24/11/2026 a 30/11/2026 na origem_c?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade.`Dia do dado`, MEASURE(mv_qualidade.`Taxa de reprovação`) AS taxa FROM {catalogo_piloto}.ontologia.mv_qualidade WHERE mv_qualidade.`Base` = 'origem_c' AND mv_qualidade.`Dia do dado` BETWEEN DATE'2026-11-24' AND DATE'2026-11-30' GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para a qualidade dia a dia num período: filtre Dia do dado e a Base."
+    ]
+   },
+   {
+    "id": "59cbbf05aa9d5892b4bd480e71632289",
+    "question": [
+     "Quais regras de erro estão no catálogo, com dono e limite da versão atual?"
+    ],
+    "sql": [
+     "SELECT regra_qualidade.base, regra_qualidade.regra_id, regra_qualidade.versao, regra_qualidade.dono, regra_qualidade.limite_taxa FROM {catalogo_piloto}.ontologia.regra_qualidade WHERE regra_qualidade.tipo = 'erro' AND regra_qualidade.vigente_ate IS NULL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para o catálogo de regras na versão atual (vigente_ate nula): base, dono e limite."
+    ]
+   },
+   {
+    "id": "7228d75430c85614be592552b7a09e8c",
+    "question": [
+     "Qual a taxa de reprovação por dimensão de qualidade?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade.`Dimensão de qualidade`, MEASURE(mv_qualidade.`Taxa de reprovação`) AS taxa FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY taxa DESC"
+    ],
+    "usage_guidance": [
+     "Use para a taxa de reprovação por dimensão de qualidade."
+    ]
+   },
+   {
+    "id": "874664df414553629f3ac60b7c6fd86e",
+    "question": [
+     "Quantas regras com reprovação cada dono tem?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade.`Dono da regra`, MEASURE(mv_qualidade.`Regras com reprovação`) AS regras FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY regras DESC"
+    ],
+    "usage_guidance": [
+     "Use para quantas regras de cada dono reprovaram alguma linha."
+    ]
+   },
+   {
+    "id": "88308dc2f59a5703a53b479c68186bdd",
+    "question": [
+     "Como variou a taxa de reprovação mês a mês na origem_d?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade.`Mês do dado`, MEASURE(mv_qualidade.`Taxa de reprovação`) AS taxa FROM {catalogo_piloto}.ontologia.mv_qualidade WHERE mv_qualidade.`Base` = 'origem_d' GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para a tendência mensal da qualidade de uma base: filtre a Base e agrupe por Mês do dado."
+    ]
+   },
+   {
+    "id": "a5203099bd235e3aa7c354adc41ce41b",
+    "question": [
+     "Quais regras têm mais de uma versão e desde quando vale cada uma?"
+    ],
+    "sql": [
+     "SELECT regra_qualidade.regra_id, regra_qualidade.versao, regra_qualidade.vigente_de, regra_qualidade.vigente_ate, regra_qualidade.limite_taxa FROM {catalogo_piloto}.ontologia.regra_qualidade WHERE regra_qualidade.regra_id IN (SELECT regra_id FROM {catalogo_piloto}.ontologia.regra_qualidade GROUP BY regra_id HAVING count(1) > 1) ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para versões e vigência das regras: a regra vale pela data do dado (P41)."
+    ]
+   },
+   {
+    "id": "b73e8423f0aa5f6a9bf8cb61a1442048",
+    "question": [
+     "Quais regras estão acima do limite de taxa que o negócio aceita?"
+    ],
+    "sql": [
+     "WITH t AS (SELECT mv_qualidade.`Regra` AS regra, MEASURE(mv_qualidade.`Taxa de reprovação`) AS taxa FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL) SELECT t.regra, t.taxa, r.limite_taxa FROM t JOIN (SELECT regra_id, max_by(limite_taxa, versao) AS limite_taxa FROM {catalogo_piloto}.ontologia.regra_qualidade WHERE vigente_ate IS NULL GROUP BY regra_id) r ON r.regra_id = t.regra WHERE t.taxa > r.limite_taxa ORDER BY t.taxa DESC"
+    ],
+    "usage_guidance": [
+     "Use para a triagem: regras com taxa acima do limite_taxa da versão atual (vigente_ate nula)."
+    ]
+   },
+   {
+    "id": "cf2e6118bce359e8bcc0d76d80f1fc6c",
+    "question": [
+     "Quais regras não reprovaram nenhuma linha?"
+    ],
+    "sql": [
+     "SELECT regra FROM (SELECT mv_qualidade.`Regra` AS regra, MEASURE(mv_qualidade.`Reprovações`) AS reprovacoes FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL) WHERE reprovacoes = 0 ORDER BY regra"
+    ],
+    "usage_guidance": [
+     "Use para listar regras com zero reprovações (zero também é medido)."
+    ]
+   },
+   {
+    "id": "d8af781a4831589298b35b94e5accd2b",
+    "question": [
+     "Qual o percentual que atende as regras em cada base?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade.`Base`, MEASURE(mv_qualidade.`Checagens avaliadas`) AS checagens, MEASURE(mv_qualidade.`Percentual que atende`) AS pct_atende FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para o percentual que atende as regras por base ou por outra dimensão da mv_qualidade."
+    ]
+   },
+   {
+    "id": "efcca91fdee4572fb01c38a19ac0041f",
+    "question": [
+     "Quais regras mais reprovam e de que tipo são?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade.`Regra`, mv_qualidade.`Tipo da regra`, MEASURE(mv_qualidade.`Reprovações`) AS reprovacoes FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY reprovacoes DESC"
+    ],
+    "usage_guidance": [
+     "Use para ranking de regras por reprovações, com o tipo (erro ou aviso)."
+    ]
+   },
+   {
+    "id": "fe2836391491596e92f3facfabda3275",
+    "question": [
+     "Quantas reprovações de erro e de aviso há em cada base?"
+    ],
+    "sql": [
+     "SELECT mv_qualidade.`Base`, MEASURE(mv_qualidade.`Reprovações de erro`) AS erros, MEASURE(mv_qualidade.`Reprovações de aviso`) AS avisos FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY ALL"
+    ],
+    "usage_guidance": [
+     "Use para separar reprovações de erro (quarentena) e de aviso (marcadas) por base."
+    ]
+   }
+  ],
+  "sql_functions": [],
+  "sql_snippets": {
+   "filters": [
+    {
+     "id": "03605beff43d5e20aca58a508d777e0c",
+     "display_name": "Versão atual da regra",
+     "sql": [
+      "regra_qualidade.vigente_ate IS NULL"
+     ],
+     "synonyms": [
+      "versão vigente",
+      "regra atual",
+      "versão em vigor"
+     ]
+    }
+   ]
+  }
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "08e420575cdb596da466c6fef94bdcd7",
+    "question": [
+     "Quais regras têm mais de uma versão no catálogo?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT regra_id, count(1) AS versoes FROM {catalogo_piloto}.ontologia.regra_qualidade GROUP BY regra_id HAVING count(1) > 1 ORDER BY regra_id"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "1c37103f5cab5bcf960dd6412ebd3f76",
+    "question": [
+     "Quantas regras de erro há no catálogo do piloto?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT count(DISTINCT regra_id) AS regras FROM {catalogo_piloto}.ontologia.regra_qualidade WHERE tipo = 'erro'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "2b3ddd5448205868a669554c70b05972",
+    "question": [
+     "Quantas reprovações de aviso há por base?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Base`, MEASURE(`Reprovações de aviso`) AS avisos FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY ALL"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "2e969866b1e75ea59bc480253fbfc298",
+    "question": [
+     "Quantas regras reprovaram pelo menos uma linha?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Regras com reprovação`) AS regras FROM {catalogo_piloto}.ontologia.mv_qualidade"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "2f596ccbb2bc57d08abd844867abc083",
+    "question": [
+     "Qual a taxa de reprovação de cada dimensão de qualidade?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Dimensão de qualidade`, MEASURE(`Taxa de reprovação`) AS taxa FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY taxa DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "63799eea46a05d16b70f7324c2af9067",
+    "question": [
+     "Qual a taxa de reprovação da origem_d em cada mês do dado?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Mês do dado`, MEASURE(`Taxa de reprovação`) AS taxa FROM {catalogo_piloto}.ontologia.mv_qualidade WHERE `Base` = 'origem_d' GROUP BY ALL ORDER BY ALL"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "8a6f1e629212532782247a77ee8a7e78",
+    "question": [
+     "Quais regras não reprovaram nenhuma linha?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT regra FROM (SELECT `Regra` AS regra, MEASURE(`Reprovações`) AS r FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL) WHERE r = 0 ORDER BY regra"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "9444e75fca8f5fa98fcd2b6f3d1df7d0",
+    "question": [
+     "Qual dia de novembro de 2026 teve mais reprovações na origem_c?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Dia do dado`, MEASURE(`Reprovações`) AS reprovacoes FROM {catalogo_piloto}.ontologia.mv_qualidade WHERE `Base` = 'origem_c' AND `Dia do dado` BETWEEN DATE'2026-11-01' AND DATE'2026-11-30' GROUP BY ALL ORDER BY reprovacoes DESC LIMIT 1"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ac1d21df2629548c8101307058b2dc03",
+    "question": [
+     "Quais regras têm taxa de reprovação acima do limite aceito na versão atual?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "WITH t AS (SELECT `Regra` AS regra, MEASURE(`Taxa de reprovação`) AS taxa FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL) SELECT t.regra, t.taxa FROM t JOIN (SELECT regra_id, max_by(limite_taxa, versao) AS limite_taxa FROM {catalogo_piloto}.ontologia.regra_qualidade WHERE vigente_ate IS NULL GROUP BY regra_id) r ON r.regra_id = t.regra WHERE t.taxa > r.limite_taxa ORDER BY t.regra"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dd1aba748c025052b15eec0537dca25e",
+    "question": [
+     "Qual o percentual que atende as regras em cada base?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Base`, MEASURE(`Percentual que atende`) AS pct FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY ALL"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e7b76287e14e53e8bb56d0a9d4d4c456",
+    "question": [
+     "Quais as 5 regras com mais reprovações?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Regra`, MEASURE(`Reprovações`) AS reprovacoes FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY reprovacoes DESC LIMIT 5"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "f145515d4c325e9daa9510d412fe63bc",
+    "question": [
+     "Quantas reprovações de erro teve a origem_c?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Reprovações de erro`) AS erros FROM {catalogo_piloto}.ontologia.mv_qualidade WHERE `Base` = 'origem_c'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "fbdb64c3ae825d518ec7d045e5092c6e",
+    "question": [
+     "Quantas regras com reprovação tem cada dono de regra?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Dono da regra`, MEASURE(`Regras com reprovação`) AS regras FROM {catalogo_piloto}.ontologia.mv_qualidade GROUP BY ALL ORDER BY ALL"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

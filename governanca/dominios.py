@@ -35,6 +35,9 @@ DOMINIOS = {
         "modelo_docs": RAIZ / "specs" / "piloto_credito" / "modelo_dados",
         "ontologia_sql": RAIZ / "dominios" / "piloto_credito" / "ontologia_sql.py",
         "ontologia_saida": RAIZ / "dominios" / "piloto_credito" / "src" / "ontologia" / "ontologia.sql",
+        # Genie (T6.1): conteúdo dos espaços e onde os arquivos vão, com apelidos
+        "genie": RAIZ / "dominios" / "piloto_credito" / "genie_conteudo.py",
+        "genie_saida": RAIZ / "specs" / "piloto_credito" / "genie",
     },
 }
 

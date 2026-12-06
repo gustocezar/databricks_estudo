@@ -31,6 +31,10 @@ python3 governanca/modelo_dados.py --dominio piloto_credito gerar    # modelo de
 python3 governanca/modelo_dados.py --dominio piloto_credito conferir  # tabelas, FKs, chaves únicas e linhagem (T5.5; só lê)
 python3 governanca/auditar_metadados.py --dominio piloto_credito   # descrições e tags (T5.1; só lê)
 python3 governanca/aplicar_semantica.py --dominio piloto_credito   # tags, domínio, Pages e Wikis (T5.2, T5.6; muda o workspace; rode depois da auditoria)
+python3 governanca/genie.py gerar --dominio piloto_credito     # espaços Genie em specs/piloto_credito/genie/ (T6.1; sem rede)
+python3 governanca/genie.py validar --dominio piloto_credito   # roda todo SQL de exemplo e de avaliação (warehouse)
+python3 governanca/genie.py criar --dominio piloto_credito     # cria ou atualiza os 2 espaços (G7; muda o workspace)
+python3 governanca/genie.py avaliar --dominio piloto_credito   # perguntas de avaliação à Genie (T6.2; warehouse)
 ```
 
 A semântica do piloto (subdomínios, Pages, Wikis, tabelas certificadas e colunas pessoais) fica em `semantica.py`;
