@@ -17,6 +17,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: Genie avaliada, 27 de 28 (T6.2); escopo da versão (D-013)
+- **O que mudou:** as 28 perguntas de avaliação dos 2 espaços do piloto rodadas na Genie e comparadas com o gabarito;
+  a T6.0 e a T6.1 marcadas como feitas; registrada a D-013 (a versão de entrega fecha com o piloto completo, E6 a E8).
+- **Por quê:** a T6.2 e a meta da D-004 (90% por espaço); a D-013 a pedido do dono.
+- **Onde:** `specs/piloto_credito/genie/avaliacao.json` (com apelidos), `specs/piloto_credito/TAREFAS.md`,
+  `specs/piloto_credito/DECISOES.md`.
+- **Conferência:**
+  - `genie.py avaliar --dominio piloto_credito`: negócio 15 de 15 (100%), qualidade 12 de 13 (92,3%);
+  - triagem da diferença: a Genie seguiu o exemplo de versões e vigência e listou as versões (12 linhas) em vez da
+    contagem por regra (6); as 6 regras são as do gabarito. Resposta certa em outro formato; o espaço não mudou;
+  - `apelidos.py verificar`: nenhum nome real nos arquivos do Git.
+- **Docs atualizadas:** TAREFAS (T6.0, T6.1, T6.2), DECISOES (D-013), 09 (E6).
+
 ### Piloto C08: os 2 espaços Genie, negócio e qualidade (T6.1)
 - **O que mudou:**
   - `governanca/genie.py` aceita `--dominio` (D-011). O conteúdo do domínio vem de um módulo próprio

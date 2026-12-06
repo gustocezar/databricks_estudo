@@ -245,7 +245,7 @@
 
 ## E6 · Consumo
 
-- [ ] **T6.0** Procurar a marca da empresa antes de qualquer painel ou relatório (`docs/marca/`).
+- [x] **T6.0** Procurar a marca da empresa antes de qualquer painel ou relatório (`docs/marca/`).
   - Sem marca, use a paleta do projeto (`marca.json`) e diga isso.
   - Verificação: as cores dos geradores saem de `marca.json`; paleta nova de séries passa no validador (L97).
   - Resultado (06/12/2026): ainda não há marca da empresa. `docs/marca/marca.json` não muda desde 26/11 e diz
@@ -254,7 +254,7 @@
     domínio no Discover (`semantica.py`), a mesma exceção do pos_venda. Nenhuma paleta nova de séries, então o
     validador não precisou rodar. Os painéis e a apresentação da E6 usam a paleta do projeto, sem chamá-la de marca.
 
-- [ ] **T6.1 · G7** Criar os espaços Genie por público, com instruções, exemplos e perguntas de avaliação com gabarito
+- [x] **T6.1 · G7** Criar os espaços Genie por público, com instruções, exemplos e perguntas de avaliação com gabarito
   (P21). Antes, decidir sobre máscara para dado pessoal real.
   - Verificação: todo SQL validado no warehouse.
   - Resultado (06/12/2026): máscara decidida em D-012 (sem máscara; as fontes são só a ontologia, sem coluna pessoal).
@@ -268,11 +268,18 @@
     todas na ontologia do piloto, e o catálogo real no lugar do apelido. `testar` passa nos 2 domínios, e o pos_venda
     gera os mesmos arquivos. A `linha_barrada` ficou de fora (a chave da origem_a é o identificador do cliente). Falta o
     acesso do grupo da Genie (C01) aos espaços.
-- [ ] **T6.2** Avaliar a Genie e fazer a triagem (P24).
+- [x] **T6.2** Avaliar a Genie e fazer a triagem (P24).
   - Verificação: acerto ≥ meta (anotar a meta em DECISOES).
   - Só na opção B (D-007): as perguntas de avaliação do espaço existente rodadas no novo, com o acerto dos dois lado a
     lado em COMPARACAO.
-  - Resultado:
+  - Resultado (06/12/2026): meta de 90% por espaço (D-004) atingida nos dois. `genie.py avaliar --dominio
+    piloto_credito` (Conversation API, resultado inteiro comparado linha a linha com o gabarito): negócio 15 de 15
+    (100%), qualidade 12 de 13 (92,3%), 27 de 28 no total; respostas em `specs/piloto_credito/genie/avaliacao.json`,
+    com apelidos. Triagem da única diferença, "Quais regras têm mais de uma versão no catálogo?": a Genie seguiu o
+    exemplo `versoes_e_vigencia` e listou as 2 versões de cada regra (12 linhas) em vez de uma linha por regra com a
+    contagem (6). As regras são as mesmas 6 do gabarito: resposta certa em outro formato, causada pela proximidade
+    entre o exemplo e a pergunta. Nada mudou no espaço para não ajustar o conteúdo à avaliação; fica anotado para a
+    rodada com pessoas. A opção B não se aplica (D-007).
 - [ ] **T6.3 · G6** Fazer o deploy dos painéis por público, com uma página por fato (P22). O Power BI é opcional, com
   paridade (P23).
   - Verificação: `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, cada

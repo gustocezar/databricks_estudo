@@ -1,0 +1,1188 @@
+[
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual o saldo devedor hoje?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT MEASURE(mv_carteira_em_aberto.`Saldo devedor`) AS saldo_devedor_hoje FROM catalogo_piloto.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "saldo": "31186215.78"
+   }
+  ],
+  "obtido": [
+   {
+    "saldo_devedor_hoje": "31186215.78"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual o saldo devedor por produto na posição atual?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Data da foto`, mv_carteira_em_aberto.`Produto`, MEASURE(mv_carteira_em_aberto.`Saldo devedor`) AS saldo, MEASURE(mv_carteira_em_aberto.`Parcelas em aberto`) AS parcelas FROM catalogo_piloto.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY saldo DESC",
+  "linhas_esperadas": 5,
+  "linhas_obtidas": 5,
+  "esperado": [
+   {
+    "Produto": "CARTAO",
+    "saldo": "14730007.71"
+   },
+   {
+    "Produto": "PESSOAL",
+    "saldo": "7637178.69"
+   },
+   {
+    "Produto": "CONSIGNADO",
+    "saldo": "5082253.41"
+   },
+   {
+    "Produto": "VEICULO",
+    "saldo": "3543356.30"
+   },
+   {
+    "Produto": "NAO_IDENTIFICADO",
+    "saldo": "193419.67"
+   }
+  ],
+  "obtido": [
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "CARTAO",
+    "saldo": "14730007.71",
+    "parcelas": "3958"
+   },
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "PESSOAL",
+    "saldo": "7637178.69",
+    "parcelas": "3970"
+   },
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "CONSIGNADO",
+    "saldo": "5082253.41",
+    "parcelas": "7855"
+   },
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "VEICULO",
+    "saldo": "3543356.30",
+    "parcelas": "4003"
+   },
+   {
+    "Data da foto": "2026-11-30",
+    "Produto": "NAO_IDENTIFICADO",
+    "saldo": "193419.67",
+    "parcelas": "127"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual era o saldo devedor em 15/11/2026 por canal de venda?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Canal de venda`, mv_carteira_em_aberto.`Data da foto`, MEASURE(mv_carteira_em_aberto.`Saldo devedor`) AS saldo\nFROM catalogo_piloto.ontologia.mv_carteira_em_aberto\nWHERE mv_carteira_em_aberto.`Data da foto` = DATE'2026-11-15'\nGROUP BY ALL\nORDER BY ALL",
+  "linhas_esperadas": 5,
+  "linhas_obtidas": 5,
+  "esperado": [
+   {
+    "Canal de venda": "CORRESPONDENTE",
+    "saldo": "7874449.44"
+   },
+   {
+    "Canal de venda": "AGENCIA",
+    "saldo": "7852776.09"
+   },
+   {
+    "Canal de venda": "INTERNET",
+    "saldo": "7755133.89"
+   },
+   {
+    "Canal de venda": "APP",
+    "saldo": "7496003.16"
+   },
+   {
+    "Canal de venda": "NAO_IDENTIFICADO",
+    "saldo": "164510.51"
+   }
+  ],
+  "obtido": [
+   {
+    "Canal de venda": "AGENCIA",
+    "Data da foto": "2026-11-15",
+    "saldo": "7852776.09"
+   },
+   {
+    "Canal de venda": "APP",
+    "Data da foto": "2026-11-15",
+    "saldo": "7496003.16"
+   },
+   {
+    "Canal de venda": "CORRESPONDENTE",
+    "Data da foto": "2026-11-15",
+    "saldo": "7874449.44"
+   },
+   {
+    "Canal de venda": "INTERNET",
+    "Data da foto": "2026-11-15",
+    "saldo": "7755133.89"
+   },
+   {
+    "Canal de venda": "NAO_IDENTIFICADO",
+    "Data da foto": "2026-11-15",
+    "saldo": "164510.51"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual o saldo de fechamento de novembro de 2026?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Mês da foto`, MEASURE(mv_carteira_em_aberto.`Saldo de fechamento do mês`) AS saldo_fechamento FROM catalogo_piloto.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Mês da foto` = DATE'2026-11-01' GROUP BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "fechamento": "31186215.78"
+   }
+  ],
+  "obtido": [
+   {
+    "Mês da foto": "2026-11-01",
+    "saldo_fechamento": "31186215.78"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Quanto a carteira variou em novembro de 2026, do saldo de abertura ao de fechamento?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Mês da foto`, MEASURE(mv_carteira_em_aberto.`Saldo de abertura do mês`) AS abertura, MEASURE(mv_carteira_em_aberto.`Saldo de fechamento do mês`) AS fechamento, MEASURE(mv_carteira_em_aberto.`Variação do saldo no mês`) AS variacao FROM catalogo_piloto.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Mês da foto` = DATE'2026-11-01' GROUP BY ALL ORDER BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "variacao": "82385.02"
+   }
+  ],
+  "obtido": [
+   {
+    "Mês da foto": "2026-11-01",
+    "abertura": "31103830.76",
+    "fechamento": "31186215.78",
+    "variacao": "82385.02"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual foi o saldo devedor médio diário em novembro de 2026?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT MEASURE(`Saldo médio diário`) AS saldo_medio_diario FROM catalogo_piloto.ontologia.mv_carteira_em_aberto WHERE `Data da foto` BETWEEN DATE'2026-11-01' AND DATE'2026-11-30' GROUP BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "saldo_medio": "31134004.689333333333"
+   }
+  ],
+  "obtido": [
+   {
+    "saldo_medio_diario": "31134004.689333333333"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual o saldo devedor por faixa de atraso hoje?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT `mv_carteira_em_aberto`.`Faixa de atraso`, MEASURE(`mv_carteira_em_aberto`.`Saldo devedor`) AS saldo\nFROM `catalogo_piloto`.`ontologia`.`mv_carteira_em_aberto`\nWHERE `mv_carteira_em_aberto`.`Foto mais recente` = true\nGROUP BY ALL\nORDER BY ALL",
+  "linhas_esperadas": 5,
+  "linhas_obtidas": 5,
+  "esperado": [
+   {
+    "Faixa de atraso": "0_EM_DIA",
+    "saldo": "23374950.11"
+   },
+   {
+    "Faixa de atraso": "1_01_A_30",
+    "saldo": "64295.82"
+   },
+   {
+    "Faixa de atraso": "2_31_A_60",
+    "saldo": "1467948.53"
+   },
+   {
+    "Faixa de atraso": "3_61_A_90",
+    "saldo": "1605632.81"
+   },
+   {
+    "Faixa de atraso": "4_ACIMA_DE_90",
+    "saldo": "4673388.51"
+   }
+  ],
+  "obtido": [
+   {
+    "Faixa de atraso": "0_EM_DIA",
+    "saldo": "23374950.11"
+   },
+   {
+    "Faixa de atraso": "1_01_A_30",
+    "saldo": "64295.82"
+   },
+   {
+    "Faixa de atraso": "2_31_A_60",
+    "saldo": "1467948.53"
+   },
+   {
+    "Faixa de atraso": "3_61_A_90",
+    "saldo": "1605632.81"
+   },
+   {
+    "Faixa de atraso": "4_ACIMA_DE_90",
+    "saldo": "4673388.51"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual o percentual do saldo em atraso hoje?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT MEASURE(`Percentual do saldo em atraso`) AS percentual_saldo_em_atraso FROM catalogo_piloto.ontologia.mv_atraso WHERE `Foto mais recente` = true GROUP BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "pct": "0.2504717381"
+   }
+  ],
+  "obtido": [
+   {
+    "percentual_saldo_em_atraso": "0.2504717381"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual o percentual do saldo acima de 90 dias de cada produto hoje?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_atraso.`Produto`, MEASURE(mv_atraso.`Percentual do saldo acima de 90 dias`) AS pct_acima_90\nFROM catalogo_piloto.ontologia.mv_atraso\nWHERE mv_atraso.`Foto mais recente` = true\nGROUP BY ALL\nORDER BY pct_acima_90 DESC",
+  "linhas_esperadas": 5,
+  "linhas_obtidas": 5,
+  "esperado": [
+   {
+    "Produto": "VEICULO",
+    "pct": "0.1534345078"
+   },
+   {
+    "Produto": "CONSIGNADO",
+    "pct": "0.1504962500"
+   },
+   {
+    "Produto": "PESSOAL",
+    "pct": "0.1500781017"
+   },
+   {
+    "Produto": "CARTAO",
+    "pct": "0.1487040057"
+   },
+   {
+    "Produto": "NAO_IDENTIFICADO",
+    "pct": "0.1461633659"
+   }
+  ],
+  "obtido": [
+   {
+    "Produto": "VEICULO",
+    "pct_acima_90": "0.1534345078"
+   },
+   {
+    "Produto": "CONSIGNADO",
+    "pct_acima_90": "0.1504962500"
+   },
+   {
+    "Produto": "PESSOAL",
+    "pct_acima_90": "0.1500781017"
+   },
+   {
+    "Produto": "CARTAO",
+    "pct_acima_90": "0.1487040057"
+   },
+   {
+    "Produto": "NAO_IDENTIFICADO",
+    "pct_acima_90": "0.1461633659"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Quantos contratos estão em atraso hoje?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT MEASURE(`Contratos em atraso`) AS contratos_em_atraso FROM catalogo_piloto.ontologia.mv_atraso WHERE `Foto mais recente` = true GROUP BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "contratos": "4838"
+   }
+  ],
+  "obtido": [
+   {
+    "contratos_em_atraso": "4838"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Quanto recebemos por mês em 2026, líquido de estornos?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT `Mês do pagamento`, MEASURE(`Recebimento líquido`) AS recebido\nFROM catalogo_piloto.ontologia.mv_recebimentos\nWHERE YEAR(`Mês do pagamento`) = 2026\nGROUP BY ALL\nORDER BY ALL",
+  "linhas_esperadas": 6,
+  "linhas_obtidas": 6,
+  "esperado": [
+   {
+    "Mês do pagamento": "2026-06-01",
+    "recebido": "45218423.22"
+   },
+   {
+    "Mês do pagamento": "2026-07-01",
+    "recebido": "51326694.85"
+   },
+   {
+    "Mês do pagamento": "2026-08-01",
+    "recebido": "52488019.44"
+   },
+   {
+    "Mês do pagamento": "2026-09-01",
+    "recebido": "49858840.54"
+   },
+   {
+    "Mês do pagamento": "2026-10-01",
+    "recebido": "52098719.97"
+   },
+   {
+    "Mês do pagamento": "2026-11-01",
+    "recebido": "50497332.92"
+   }
+  ],
+  "obtido": [
+   {
+    "Mês do pagamento": "2026-06-01",
+    "recebido": "45218423.22"
+   },
+   {
+    "Mês do pagamento": "2026-07-01",
+    "recebido": "51326694.85"
+   },
+   {
+    "Mês do pagamento": "2026-08-01",
+    "recebido": "52488019.44"
+   },
+   {
+    "Mês do pagamento": "2026-09-01",
+    "recebido": "49858840.54"
+   },
+   {
+    "Mês do pagamento": "2026-10-01",
+    "recebido": "52098719.97"
+   },
+   {
+    "Mês do pagamento": "2026-11-01",
+    "recebido": "50497332.92"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Quantos pagamentos foram feitos em outubro de 2026 por forma de pagamento, sem contar estornos?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_recebimentos.`Forma de pagamento`, MEASURE(mv_recebimentos.`Pagamentos`) AS pagamentos FROM catalogo_piloto.ontologia.mv_recebimentos WHERE mv_recebimentos.`Data do pagamento` BETWEEN DATE'2026-10-01' AND DATE'2026-10-31' AND mv_recebimentos.`Tipo de movimento` = 'PAGAMENTO' GROUP BY ALL ORDER BY pagamentos DESC",
+  "linhas_esperadas": 4,
+  "linhas_obtidas": 4,
+  "esperado": [
+   {
+    "Forma de pagamento": "DESCONTO_FOLHA",
+    "pagamentos": "8764"
+   },
+   {
+    "Forma de pagamento": "PIX",
+    "pagamentos": "8562"
+   },
+   {
+    "Forma de pagamento": "BOLETO",
+    "pagamentos": "8549"
+   },
+   {
+    "Forma de pagamento": "DEBITO_AUTOMATICO",
+    "pagamentos": "8495"
+   }
+  ],
+  "obtido": [
+   {
+    "Forma de pagamento": "DESCONTO_FOLHA",
+    "pagamentos": "8764"
+   },
+   {
+    "Forma de pagamento": "PIX",
+    "pagamentos": "8562"
+   },
+   {
+    "Forma de pagamento": "BOLETO",
+    "pagamentos": "8549"
+   },
+   {
+    "Forma de pagamento": "DEBITO_AUTOMATICO",
+    "pagamentos": "8495"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Quanto foi estornado em novembro de 2026?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT MEASURE(`Valor estornado`) AS estornado FROM catalogo_piloto.ontologia.mv_recebimentos WHERE `Data do pagamento` BETWEEN DATE'2026-11-01' AND DATE'2026-11-30' GROUP BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "estornado": "153969.38"
+   }
+  ],
+  "obtido": [
+   {
+    "estornado": "153969.38"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual foi o ticket médio dos pagamentos em setembro de 2026?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT MEASURE(mv_recebimentos.`Ticket médio do pagamento`) AS ticket_medio\nFROM catalogo_piloto.ontologia.mv_recebimentos\nWHERE mv_recebimentos.`Data do pagamento` BETWEEN DATE'2026-09-01' AND DATE'2026-09-30' AND mv_recebimentos.`Tipo de movimento` = 'PAGAMENTO'\nGROUP BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "ticket": "1511.168178741918"
+   }
+  ],
+  "obtido": [
+   {
+    "ticket_medio": "1511.168178741918"
+   }
+  ]
+ },
+ {
+  "espaco": "negocio",
+  "pergunta": "Qual o valor contratado total por produto?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT `produto`, SUM(`valor_contratado`) AS valor_contratado_total FROM `catalogo_piloto`.`ontologia`.`contrato` WHERE `contrato_sk` <> -1 GROUP BY `produto` ORDER BY valor_contratado_total DESC",
+  "linhas_esperadas": 4,
+  "linhas_obtidas": 4,
+  "esperado": [
+   {
+    "produto": "CARTAO",
+    "valor_contratado": "273682493.10"
+   },
+   {
+    "produto": "CONSIGNADO",
+    "valor_contratado": "552159659.51"
+   },
+   {
+    "produto": "PESSOAL",
+    "valor_contratado": "275148309.54"
+   },
+   {
+    "produto": "VEICULO",
+    "valor_contratado": "278485579.22"
+   }
+  ],
+  "obtido": [
+   {
+    "produto": "CONSIGNADO",
+    "valor_contratado_total": "552159659.51"
+   },
+   {
+    "produto": "VEICULO",
+    "valor_contratado_total": "278485579.22"
+   },
+   {
+    "produto": "PESSOAL",
+    "valor_contratado_total": "275148309.54"
+   },
+   {
+    "produto": "CARTAO",
+    "valor_contratado_total": "273682493.10"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Qual o percentual que atende as regras em cada base?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_qualidade.`Base`, MEASURE(mv_qualidade.`Checagens avaliadas`) AS checagens, MEASURE(mv_qualidade.`Percentual que atende`) AS pct_atende FROM catalogo_piloto.ontologia.mv_qualidade GROUP BY ALL ORDER BY ALL",
+  "linhas_esperadas": 4,
+  "linhas_obtidas": 4,
+  "esperado": [
+   {
+    "Base": "origem_a",
+    "pct": "0.9970867118614029"
+   },
+   {
+    "Base": "origem_b",
+    "pct": "0.9976866666666667"
+   },
+   {
+    "Base": "origem_c",
+    "pct": "0.997695383448542"
+   },
+   {
+    "Base": "origem_d",
+    "pct": "0.9993856021099322"
+   }
+  ],
+  "obtido": [
+   {
+    "Base": "origem_a",
+    "checagens": "90276",
+    "pct_atende": "0.9970867118614029"
+   },
+   {
+    "Base": "origem_b",
+    "checagens": "150000",
+    "pct_atende": "0.9976866666666667"
+   },
+   {
+    "Base": "origem_c",
+    "checagens": "3006140",
+    "pct_atende": "0.997695383448542"
+   },
+   {
+    "Base": "origem_d",
+    "checagens": "800784",
+    "pct_atende": "0.9993856021099322"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quais as 5 regras com mais reprovações?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "WITH ranked AS (\n  SELECT \n    `Regra`, \n    `Tipo da regra`, \n    MEASURE(`Reprovações`) AS reprovacoes,\n    RANK() OVER (ORDER BY MEASURE(`Reprovações`) DESC) AS rank\n  FROM catalogo_piloto.ontologia.mv_qualidade\n  WHERE `Regra` IS NOT NULL\n  GROUP BY ALL\n)\nSELECT `Regra`, `Tipo da regra`, reprovacoes\nFROM ranked\nWHERE rank <= 5\nORDER BY reprovacoes DESC",
+  "linhas_esperadas": 5,
+  "linhas_obtidas": 5,
+  "esperado": [
+   {
+    "Regra": "posicao_duplicada",
+    "reprovacoes": "2456"
+   },
+   {
+    "Regra": "contrato_inexistente",
+    "reprovacoes": "1770"
+   },
+   {
+    "Regra": "saldo_inconsistente",
+    "reprovacoes": "1758"
+   },
+   {
+    "Regra": "contrato_nulo",
+    "reprovacoes": "642"
+   },
+   {
+    "Regra": "pagamento_duplicado",
+    "reprovacoes": "392"
+   }
+  ],
+  "obtido": [
+   {
+    "Regra": "posicao_duplicada",
+    "Tipo da regra": "aviso",
+    "reprovacoes": "2456"
+   },
+   {
+    "Regra": "contrato_inexistente",
+    "Tipo da regra": "aviso",
+    "reprovacoes": "1770"
+   },
+   {
+    "Regra": "saldo_inconsistente",
+    "Tipo da regra": "erro",
+    "reprovacoes": "1758"
+   },
+   {
+    "Regra": "contrato_nulo",
+    "Tipo da regra": "erro",
+    "reprovacoes": "642"
+   },
+   {
+    "Regra": "pagamento_duplicado",
+    "Tipo da regra": "aviso",
+    "reprovacoes": "392"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Qual a taxa de reprovação de cada dimensão de qualidade?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_qualidade.`Dimensão de qualidade`, MEASURE(mv_qualidade.`Taxa de reprovação`) AS taxa FROM catalogo_piloto.ontologia.mv_qualidade GROUP BY ALL ORDER BY taxa DESC",
+  "linhas_esperadas": 5,
+  "linhas_obtidas": 5,
+  "esperado": [
+   {
+    "Dimensão de qualidade": "unicidade",
+    "taxa": "0.0036463519643638847"
+   },
+   {
+    "Dimensão de qualidade": "consistencia",
+    "taxa": "0.002569782714648794"
+   },
+   {
+    "Dimensão de qualidade": "completude",
+    "taxa": "0.001111955901919787"
+   },
+   {
+    "Dimensão de qualidade": "tempestividade",
+    "taxa": "4.995104797298648E-4"
+   },
+   {
+    "Dimensão de qualidade": "validade",
+    "taxa": "4.970392349675153E-4"
+   }
+  ],
+  "obtido": [
+   {
+    "Dimensão de qualidade": "unicidade",
+    "taxa": "0.0036463519643638847"
+   },
+   {
+    "Dimensão de qualidade": "consistencia",
+    "taxa": "0.002569782714648794"
+   },
+   {
+    "Dimensão de qualidade": "completude",
+    "taxa": "0.001111955901919787"
+   },
+   {
+    "Dimensão de qualidade": "tempestividade",
+    "taxa": "4.995104797298648E-4"
+   },
+   {
+    "Dimensão de qualidade": "validade",
+    "taxa": "4.970392349675153E-4"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quantas regras reprovaram pelo menos uma linha?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT COUNT(*) AS regras_com_reprovacao\nFROM (\n  SELECT mv_qualidade.`Regra` AS regra, MEASURE(mv_qualidade.`Reprovações`) AS reprovacoes\n  FROM catalogo_piloto.ontologia.mv_qualidade\n  GROUP BY ALL\n) WHERE reprovacoes > 0",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "regras": "13"
+   }
+  ],
+  "obtido": [
+   {
+    "regras_com_reprovacao": "13"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quantas reprovações de erro teve a origem_c?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_qualidade.`Base`, MEASURE(mv_qualidade.`Reprovações de erro`) AS erros FROM catalogo_piloto.ontologia.mv_qualidade WHERE mv_qualidade.`Base` = 'origem_c' GROUP BY ALL ORDER BY ALL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "erros": "2702"
+   }
+  ],
+  "obtido": [
+   {
+    "Base": "origem_c",
+    "erros": "2702"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quantas reprovações de aviso há por base?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_qualidade.`Base`, MEASURE(mv_qualidade.`Reprovações de aviso`) AS avisos FROM catalogo_piloto.ontologia.mv_qualidade GROUP BY ALL ORDER BY ALL",
+  "linhas_esperadas": 4,
+  "linhas_obtidas": 4,
+  "esperado": [
+   {
+    "Base": "origem_a",
+    "avisos": "244"
+   },
+   {
+    "Base": "origem_b",
+    "avisos": "205"
+   },
+   {
+    "Base": "origem_c",
+    "avisos": "4226"
+   },
+   {
+    "Base": "origem_d",
+    "avisos": "392"
+   }
+  ],
+  "obtido": [
+   {
+    "Base": "origem_a",
+    "avisos": "244"
+   },
+   {
+    "Base": "origem_b",
+    "avisos": "205"
+   },
+   {
+    "Base": "origem_c",
+    "avisos": "4226"
+   },
+   {
+    "Base": "origem_d",
+    "avisos": "392"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quantas regras com reprovação tem cada dono de regra?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_qualidade.`Dono da regra`, MEASURE(mv_qualidade.`Regras com reprovação`) AS regras FROM catalogo_piloto.ontologia.mv_qualidade GROUP BY ALL ORDER BY regras DESC",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "Dono da regra": "credito_piloto",
+    "regras": "13"
+   }
+  ],
+  "obtido": [
+   {
+    "Dono da regra": "credito_piloto",
+    "regras": "13"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Qual a taxa de reprovação da origem_d em cada mês do dado?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT mv_qualidade.`Mês do dado`, MEASURE(mv_qualidade.`Taxa de reprovação`) AS taxa\nFROM catalogo_piloto.ontologia.mv_qualidade\nWHERE mv_qualidade.`Base` = 'origem_d'\nGROUP BY ALL\nORDER BY ALL",
+  "linhas_esperadas": 7,
+  "linhas_obtidas": 7,
+  "esperado": [
+   {
+    "Mês do dado": "2026-06-01",
+    "taxa": "3.1574049454932197E-4"
+   },
+   {
+    "Mês do dado": "2026-07-01",
+    "taxa": "6.085721737618454E-4"
+   },
+   {
+    "Mês do dado": "2026-08-01",
+    "taxa": "4.1997335341481784E-4"
+   },
+   {
+    "Mês do dado": "2026-09-01",
+    "taxa": "6.617735531223679E-4"
+   },
+   {
+    "Mês do dado": "2026-10-01",
+    "taxa": "3.623398457881616E-4"
+   },
+   {
+    "Mês do dado": "2026-11-01",
+    "taxa": "5.416303072247465E-4"
+   },
+   {
+    "Mês do dado": "2026-12-01",
+    "taxa": "0.255"
+   }
+  ],
+  "obtido": [
+   {
+    "Mês do dado": "2026-06-01",
+    "taxa": "3.1574049454932197E-4"
+   },
+   {
+    "Mês do dado": "2026-07-01",
+    "taxa": "6.085721737618454E-4"
+   },
+   {
+    "Mês do dado": "2026-08-01",
+    "taxa": "4.1997335341481784E-4"
+   },
+   {
+    "Mês do dado": "2026-09-01",
+    "taxa": "6.617735531223679E-4"
+   },
+   {
+    "Mês do dado": "2026-10-01",
+    "taxa": "3.623398457881616E-4"
+   },
+   {
+    "Mês do dado": "2026-11-01",
+    "taxa": "5.416303072247465E-4"
+   },
+   {
+    "Mês do dado": "2026-12-01",
+    "taxa": "0.255"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Qual dia de novembro de 2026 teve mais reprovações na origem_c?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "WITH ranked AS (\n  SELECT \n    mv_qualidade.`Dia do dado`, \n    MEASURE(mv_qualidade.`Reprovações`) AS reprovacoes,\n    RANK() OVER (ORDER BY MEASURE(mv_qualidade.`Reprovações`) DESC) AS rank\n  FROM catalogo_piloto.ontologia.mv_qualidade\n  WHERE mv_qualidade.`Base` = 'origem_c'\n    AND mv_qualidade.`Dia do dado` BETWEEN DATE'2026-11-01' AND DATE'2026-11-30'\n  GROUP BY ALL\n)\nSELECT `Dia do dado`, reprovacoes\nFROM ranked\nWHERE rank = 1",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "Dia do dado": "2026-11-20",
+    "reprovacoes": "256"
+   }
+  ],
+  "obtido": [
+   {
+    "Dia do dado": "2026-11-20",
+    "reprovacoes": "256"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quantas regras de erro há no catálogo do piloto?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT COUNT(DISTINCT regra_qualidade.regra_id) AS num_regras_erro\nFROM catalogo_piloto.ontologia.regra_qualidade\nWHERE regra_qualidade.tipo = 'erro' AND regra_qualidade.vigente_ate IS NULL",
+  "linhas_esperadas": 1,
+  "linhas_obtidas": 1,
+  "esperado": [
+   {
+    "regras": "9"
+   }
+  ],
+  "obtido": [
+   {
+    "num_regras_erro": "9"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quais regras têm mais de uma versão no catálogo?",
+  "status": "COMPLETED",
+  "acertou": false,
+  "motivo": "12 linha(s) obtida(s), 6 esperada(s)",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT regra_qualidade.regra_id, regra_qualidade.versao, regra_qualidade.vigente_de, regra_qualidade.vigente_ate, regra_qualidade.limite_taxa FROM catalogo_piloto.ontologia.regra_qualidade WHERE regra_qualidade.regra_id IN (SELECT regra_id FROM catalogo_piloto.ontologia.regra_qualidade GROUP BY regra_id HAVING count(1) > 1) ORDER BY ALL",
+  "linhas_esperadas": 6,
+  "linhas_obtidas": 12,
+  "esperado": [
+   {
+    "regra_id": "cliente_duplicado",
+    "versoes": "2"
+   },
+   {
+    "regra_id": "contrato_inexistente",
+    "versoes": "2"
+   },
+   {
+    "regra_id": "contrato_sem_cliente",
+    "versoes": "2"
+   },
+   {
+    "regra_id": "cpf_nulo",
+    "versoes": "2"
+   },
+   {
+    "regra_id": "pagamento_duplicado",
+    "versoes": "2"
+   },
+   {
+    "regra_id": "posicao_duplicada",
+    "versoes": "2"
+   }
+  ],
+  "obtido": [
+   {
+    "regra_id": "cliente_duplicado",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   },
+   {
+    "regra_id": "cliente_duplicado",
+    "versao": "2",
+    "vigente_de": "2026-12-06",
+    "vigente_ate": null,
+    "limite_taxa": "0.01"
+   },
+   {
+    "regra_id": "contrato_inexistente",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   },
+   {
+    "regra_id": "contrato_inexistente",
+    "versao": "2",
+    "vigente_de": "2026-12-06",
+    "vigente_ate": null,
+    "limite_taxa": "0.01"
+   },
+   {
+    "regra_id": "contrato_sem_cliente",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   },
+   {
+    "regra_id": "contrato_sem_cliente",
+    "versao": "2",
+    "vigente_de": "2026-12-06",
+    "vigente_ate": null,
+    "limite_taxa": "0.01"
+   },
+   {
+    "regra_id": "cpf_nulo",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   },
+   {
+    "regra_id": "cpf_nulo",
+    "versao": "2",
+    "vigente_de": "2026-12-06",
+    "vigente_ate": null,
+    "limite_taxa": "0.01"
+   },
+   {
+    "regra_id": "pagamento_duplicado",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   },
+   {
+    "regra_id": "pagamento_duplicado",
+    "versao": "2",
+    "vigente_de": "2026-12-06",
+    "vigente_ate": null,
+    "limite_taxa": "0.01"
+   },
+   {
+    "regra_id": "posicao_duplicada",
+    "versao": "1",
+    "vigente_de": null,
+    "vigente_ate": "2026-12-06",
+    "limite_taxa": null
+   },
+   {
+    "regra_id": "posicao_duplicada",
+    "versao": "2",
+    "vigente_de": "2026-12-06",
+    "vigente_ate": null,
+    "limite_taxa": "0.01"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quais regras têm taxa de reprovação acima do limite aceito na versão atual?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "WITH t AS (SELECT mv_qualidade.`Regra` AS regra, MEASURE(mv_qualidade.`Taxa de reprovação`) AS taxa FROM catalogo_piloto.ontologia.mv_qualidade GROUP BY ALL) SELECT t.regra, t.taxa, r.limite_taxa FROM t JOIN (SELECT regra_id, max_by(limite_taxa, versao) AS limite_taxa FROM catalogo_piloto.ontologia.regra_qualidade WHERE vigente_ate IS NULL GROUP BY regra_id) r ON r.regra_id = t.regra WHERE t.taxa > r.limite_taxa ORDER BY t.taxa DESC",
+  "linhas_esperadas": 7,
+  "linhas_obtidas": 7,
+  "esperado": [
+   {
+    "regra": "atraso_negativo",
+    "taxa": "5.023052818564671E-4"
+   },
+   {
+    "regra": "contrato_nulo",
+    "taxa": "0.0010678145395756685"
+   },
+   {
+    "regra": "moeda_invalida",
+    "taxa": "0.00188"
+   },
+   {
+    "regra": "nascimento_no_futuro",
+    "taxa": "6.313970490495812E-4"
+   },
+   {
+    "regra": "pagamento_no_futuro",
+    "taxa": "4.995104797298648E-4"
+   },
+   {
+    "regra": "saldo_inconsistente",
+    "taxa": "0.002924015514912812"
+   },
+   {
+    "regra": "valor_contratado_negativo",
+    "taxa": "9.6E-4"
+   }
+  ],
+  "obtido": [
+   {
+    "regra": "saldo_inconsistente",
+    "taxa": "0.002924015514912812",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "moeda_invalida",
+    "taxa": "0.00188",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "contrato_nulo",
+    "taxa": "0.0010678145395756685",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "valor_contratado_negativo",
+    "taxa": "9.6E-4",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "nascimento_no_futuro",
+    "taxa": "6.313970490495812E-4",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "atraso_negativo",
+    "taxa": "5.023052818564671E-4",
+    "limite_taxa": "0.0"
+   },
+   {
+    "regra": "pagamento_no_futuro",
+    "taxa": "4.995104797298648E-4",
+    "limite_taxa": "0.0"
+   }
+  ]
+ },
+ {
+  "espaco": "qualidade",
+  "pergunta": "Quais regras não reprovaram nenhuma linha?",
+  "status": "COMPLETED",
+  "acertou": true,
+  "motivo": "",
+  "linhas_nulas_ignoradas": 0,
+  "sql_genie": "SELECT regra FROM (SELECT mv_qualidade.`Regra` AS regra, MEASURE(mv_qualidade.`Reprovações`) AS reprovacoes FROM catalogo_piloto.ontologia.mv_qualidade GROUP BY ALL) WHERE reprovacoes = 0 ORDER BY regra",
+  "linhas_esperadas": 2,
+  "linhas_obtidas": 2,
+  "esperado": [
+   {
+    "regra": "data_pagamento_invalida"
+   },
+   {
+    "regra": "pagamento_negativo_sem_estorno"
+   }
+  ],
+  "obtido": [
+   {
+    "regra": "data_pagamento_invalida"
+   },
+   {
+    "regra": "pagamento_negativo_sem_estorno"
+   }
+  ]
+ }
+]
