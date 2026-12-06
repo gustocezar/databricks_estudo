@@ -92,7 +92,7 @@ erDiagram
     string Produto
     string Categoria_do_produto
     string Canal_de_venda
-    string mais_14_colunas "veja a Wiki"
+    string mais_18_colunas "veja a Wiki"
   }
   ontologia__mv_safra_recuperacao {
     date Safra_de_entrada
@@ -177,7 +177,7 @@ erDiagram
 | `ontologia.glossario` | managed | `termo` (lógica) | 4 | Glossário do Pós-venda: mesmo conteúdo das Pages do Discover (domínio Pós-venda). |
 | `ontologia.mv_carteira_em_aberto` | metric view | sem chave declarada | 39 | Carteira de pendências em aberto por dia (foto diária). O saldo é SEMIADITIVO: filtre UMA data de referência (ou a foto mais recente / fim de mês) ou agrupe por |
 | `ontologia.mv_qualidade_dados` | metric view | sem chave declarada | 15 | Qualidade diária dos dados que chegam do sistema de origem: recebidos, barrados e avisos. |
-| `ontologia.mv_recuperacao` | metric view | sem chave declarada | 20 | Pagamentos (baixas) das pendências: valor recuperado por data da baixa. Aditivo no tempo. |
+| `ontologia.mv_recuperacao` | metric view | sem chave declarada | 24 | Pagamentos (baixas) das pendências: valor recuperado por data da baixa. Aditivo no tempo. |
 | `ontologia.mv_safra_recuperacao` | metric view | sem chave declarada | 14 | Safras de entrada das pendências e quanto delas já foi pago. Compare safras de mesma idade (safras recentes tiveram menos tempo). |
 | `ontologia.pagamento` | view | `pendencia_id` (lógica) | 16 | Entidade Pagamento (baixa): 1 linha por pendência paga, da fato gold.fact_baixa com as dimensões conformadas. Base do valor recuperado. |
 | `ontologia.pendencia` | view | `pendencia_id` (lógica) | 20 | Entidade Pendência (1 linha por pendência, estado atual): entrada, status, baixa e safra. Base da taxa de recuperação. |

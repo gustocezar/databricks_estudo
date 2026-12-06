@@ -209,11 +209,11 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
-| `dq.janela_avaliacao` | `bronze.pagamentos_pendentes_eventos` | — |
+| `dq.janela_avaliacao` | `bronze.pagamentos_pendentes_eventos` | `dq.v_bronze_eventos_janela`, `dq.v_fato_snapshot_janela`, `dq.v_silver_eventos_aptos_janela` |
 | `dq.v_bronze_eventos_7d` | `bronze.pagamentos_pendentes_eventos` | — |
-| `dq.v_bronze_eventos_janela` | `bronze.pagamentos_pendentes_eventos` | — |
+| `dq.v_bronze_eventos_janela` | `bronze.pagamentos_pendentes_eventos`, `dq.janela_avaliacao` | — |
 | `dq.v_fato_snapshot_7d` | `gold.fact_pagamento_pendente_snapshot` | — |
-| `dq.v_fato_snapshot_janela` | `gold.fact_pagamento_pendente_snapshot` | — |
+| `dq.v_fato_snapshot_janela` | `dq.janela_avaliacao`, `gold.fact_pagamento_pendente_snapshot` | — |
 | `dq.v_painel_barrados` | `gold.dq_barrados_por_motivo_dia` | — |
 | `dq.v_painel_diario` | `gold.dq_fato_orfas_diarias`, `gold.dq_qualidade_diaria` | — |
 | `dq.v_painel_dimensao` | `regras.v_falhas_regras` | — |
@@ -222,7 +222,7 @@ erDiagram
 | `dq.v_painel_studio_regras` | `dq.v_painel_studio_execucoes` | — |
 | `dq.v_painel_studio_reprovadas` | `dq.v_painel_studio_execucoes` | — |
 | `dq.v_quarentena_janela` | `silver.pendencia_evento_quarentena` | — |
-| `dq.v_silver_eventos_aptos_janela` | `silver.pendencia_evento` | — |
+| `dq.v_silver_eventos_aptos_janela` | `dq.janela_avaliacao`, `silver.pendencia_evento` | — |
 | `dq.v_silver_hist_janela` | `silver.pendencia_hist` | — |
 | `dq.v_silver_pendencia_atual_7d` | `silver.pendencia_atual` | — |
 | `dq.v_silver_pendencia_hist_7d` | `silver.pendencia_hist` | — |

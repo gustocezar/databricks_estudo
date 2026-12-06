@@ -9,17 +9,20 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (22)
+## Em aberto (25)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N46 | A | 2 | aberto | Modelo de dados: schema tuning fora de qualquer base | achado durante a noite |
+| N47 | A | 3 | aberto | Modelo de dados: ordem dos relacionamentos muda a cada geração | achado durante a noite |
+| DOM-2026-12-06 | B | 2 | em_andamento | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aberto | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
-| CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 56 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
+| CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 60 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |

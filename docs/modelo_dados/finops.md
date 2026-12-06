@@ -88,6 +88,15 @@ erDiagram
     string Projeto
     string mais_12_colunas "veja a Wiki"
   }
+  finops__mv_finops_uso {
+    date Dia
+    timestamp M_s
+    string Ferramenta
+    string Ativo
+    string Projeto
+    string Time
+    string mais_11_colunas "veja a Wiki"
+  }
   finops__plataforma_atribuicao_mensal {
     date mes
     string origem_atribuicao
@@ -205,6 +214,7 @@ erDiagram
 | `finops.custo_sql_por_consulta` | view | `statement_id`, `hora` (lógica) | 15 | Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption- |
 | `finops.focus_custo_uso` | view | sem chave declarada | 83 | Dataset FOCUS 1.4 Cost and Usage do workspace (system.billing.usage × list_prices), com colunas x_ de funcionalidade, projeto, time e reais. Base de todas as vi |
 | `finops.mv_finops_custo` | metric view | sem chave declarada | 18 | Custo do workspace no padrão FOCUS 1.4. Use Custo de lista (USD ou BRL) para comparar: no Free Edition o custo faturado é 0. Quantidade consumida mistura unidad |
+| `finops.mv_finops_uso` | metric view | sem chave declarada | 17 | Uso da Genie e dos painéis AI/BI por dia, ativo, projeto e time. Separa a pergunta de pessoa (canal UI) da automação e das avaliações (canal API) e o painel pub |
 | `finops.plataforma_atribuicao_mensal` | view | sem chave declarada | 6 | Time de plataforma: quanto do custo de cada mês tem dono (tag, regra), é compartilhado ou não tem regra. Mede a prática WAF CO-03-01 (tags para atribuição). |
 | `finops.plataforma_custo_diario` | view | `dia`, `funcionalidade` (lógica) | 7 | Time de plataforma: custo diário por funcionalidade, com a média dos 7 dias anteriores e a marcação de anomalia. |
 | `finops.plataforma_top_recursos` | view | `posicao` (lógica) | 11 | Time de plataforma: recursos que mais custaram nos últimos 30 dias, com projeto e time. O SQL warehouse aparece como compartilhado; o rateio dele por consulta e |
@@ -241,6 +251,7 @@ erDiagram
 | `finops.custo_sql_por_consulta` | `finops.config_ativos`, `finops.config_atribuicao`, `finops.focus_custo_uso` | `conformidade.acoes_observabilidade`, `finops.custo_por_projeto_diario`, `finops.plataforma_warehouses`, `finops.uso_consultas_diario` |
 | `finops.focus_custo_uso` | `finops.config_ativos`, `finops.config_atribuicao`, `finops.config_custo` | `finops.boas_praticas_custo`, `finops.custo_por_funcionalidade`, `finops.custo_por_projeto_diario`, `finops.custo_sql_por_consulta`, `finops.mv_finops_custo`, `finops.plataforma_atribuicao_mensal`, `finops.plataforma_custo_diario`, `finops.plataforma_top_recursos` … |
 | `finops.mv_finops_custo` | `finops.focus_custo_uso` | — |
+| `finops.mv_finops_uso` | `finops.uso_genie_diario`, `finops.uso_paineis_diario` | — |
 | `finops.plataforma_atribuicao_mensal` | `finops.focus_custo_uso` | — |
 | `finops.plataforma_custo_diario` | `finops.focus_custo_uso` | `finops.boas_praticas_custo` |
 | `finops.plataforma_top_recursos` | `finops.focus_custo_uso` | — |
@@ -249,6 +260,6 @@ erDiagram
 | `finops.squad_custo_unitario` | `finops.custo_por_projeto_diario`, `finops.uso_consultas_diario`, `finops.uso_genie_diario`, `finops.uso_jobs_diario`, `finops.uso_paineis_diario` | — |
 | `finops.squad_uso_diario` | `finops.uso_consultas_diario`, `finops.uso_genie_diario`, `finops.uso_jobs_diario`, `finops.uso_paineis_diario` | — |
 | `finops.uso_consultas_diario` | `finops.custo_sql_por_consulta` | `finops.squad_custo_unitario`, `finops.squad_uso_diario` |
-| `finops.uso_genie_diario` | `finops.config_ativos`, `finops.config_atribuicao`, `finops.focus_custo_uso` | `finops.boas_praticas_custo`, `finops.squad_custo_unitario`, `finops.squad_uso_diario` |
+| `finops.uso_genie_diario` | `finops.config_ativos`, `finops.config_atribuicao`, `finops.focus_custo_uso` | `finops.boas_praticas_custo`, `finops.mv_finops_uso`, `finops.squad_custo_unitario`, `finops.squad_uso_diario` |
 | `finops.uso_jobs_diario` | `finops.config_atribuicao`, `finops.focus_custo_uso` | `conformidade.acoes_observabilidade`, `finops.boas_praticas_custo`, `finops.squad_custo_unitario`, `finops.squad_uso_diario` |
-| `finops.uso_paineis_diario` | `finops.config_ativos`, `finops.config_atribuicao` | `finops.boas_praticas_custo`, `finops.squad_custo_unitario`, `finops.squad_uso_diario` |
+| `finops.uso_paineis_diario` | `finops.config_ativos`, `finops.config_atribuicao` | `finops.boas_praticas_custo`, `finops.mv_finops_uso`, `finops.squad_custo_unitario`, `finops.squad_uso_diario` |

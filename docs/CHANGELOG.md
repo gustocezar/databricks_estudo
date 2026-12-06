@@ -15,6 +15,35 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 06/12/2026
+
+### Rotina de domingo do loop noturno: modelo de dados com a base tuning e ordem fixa (DOM-2026-12-06, N46, N47)
+- **O que mudou:**
+  - **N46:** o schema `pos_venda.tuning` (P47) estava fora de qualquer base do modelo de dados, e o `gerar` avisava
+    "tabelas fora de qualquer base". Ele virou a base `tuning` (apoio), com as chaves lógicas `(coleta, base, tabela)`
+    em `tabelas`, `(coleta, base, tabela, coluna)` em `colunas` e `(coleta, base, tabela, regra)` em `recomendacoes`.
+    A coleta entra na chave porque a publicação troca as linhas da mesma coleta e base (`REPLACE WHERE`).
+  - **N47:** a consulta das FKs ao `information_schema` não tem `ORDER BY`, e os relacionamentos saíam em outra ordem
+    a cada geração (o diagrama da gold e do legado mudava sem mudar nada). O `montar` ordena as FKs antes de agrupar.
+  - Os documentos gerados também trouxeram o que o Unity Catalog ganhou desde a última geração:
+    `conformidade.contrato_conferencia`, `finops.mv_finops_uso` e a linhagem das visões de janela do `dq`.
+- **Por quê:** rotina de domingo do roteiro noturno (`modelo_dados.py gerar` e `conferir`).
+- **Onde:** `governanca/modelo_dados.py` (`BASES`, `CHAVES` e `montar`); `docs/modelo_dados/` (novo `tuning.md`) e
+  `governanca/modelo_dados.json` gerados de novo; no workspace, `pos_venda.conformidade.chaves_declaradas`
+  (`modelo_dados.py aplicar`).
+- **Conferência:**
+  - `modelo_dados.py conferir`: 166 entidades em 14 bases, todas numa base, 30 FKs, chaves únicas nos dados
+    (inclusive as 3 do `tuning`), nenhuma falha;
+  - `gerar` duas vezes seguidas: `docs/modelo_dados/` e `modelo_dados.json` idênticos;
+  - `aplicar`: 134 chaves publicadas, 124 testadas por dia (antes 130 e 120).
+- **Docs atualizadas:** modelo de dados (gerado) · Situação (números do modelo) · nenhuma lição nova.
+
+### Rotina de domingo: sustentação conferida
+- **O que mudou:** nada no código. `sustentacao/gerar_sustentacao.py conferir` rodou na rotina de domingo.
+- **Conferência:** `conferência: ok`, com todas as colunas e visões descritas e o alerta respondendo (0 ocorrências
+  agora, 21 com a janela de 30 dias). Levou 12 min, pela lentidão da rede com o workspace.
+- **Docs atualizadas:** nenhuma.
+
 ## 05/12/2026
 
 ### Base bruta fictícia de crédito para o piloto C08

@@ -177,12 +177,12 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
-| `sustentacao.alerta_sustentacao` | `sustentacao.desvios`, `sustentacao.matriz_tarefas`, `sustentacao.sla_diario` | — |
+| `sustentacao.alerta_sustentacao` | `sustentacao.config_sla`, `sustentacao.desvios`, `sustentacao.execucoes_job`, `sustentacao.matriz_tarefas`, `sustentacao.sla_diario` | — |
 | `sustentacao.atualizacoes_pipeline` | `finops.config_atribuicao`, `sustentacao.execucoes_tarefa` | `sustentacao.desvios`, `sustentacao.linha_base` |
-| `sustentacao.config_sla` | — | `sustentacao.jobs_monitorados` |
+| `sustentacao.config_sla` | — | `sustentacao.alerta_sustentacao`, `sustentacao.jobs_monitorados` |
 | `sustentacao.config_sustentacao` | — | — |
 | `sustentacao.desvios` | `sustentacao.atualizacoes_pipeline`, `sustentacao.execucoes_job`, `sustentacao.execucoes_tarefa`, `sustentacao.volume_execucao` | `sustentacao.alerta_sustentacao` |
-| `sustentacao.execucoes_job` | `sustentacao.jobs_monitorados` | `sustentacao.desvios`, `sustentacao.execucoes_tarefa`, `sustentacao.linha_base`, `sustentacao.sla_diario`, `sustentacao.ultima_execucao`, `sustentacao.volume_execucao` |
+| `sustentacao.execucoes_job` | `sustentacao.jobs_monitorados` | `sustentacao.alerta_sustentacao`, `sustentacao.desvios`, `sustentacao.execucoes_tarefa`, `sustentacao.linha_base`, `sustentacao.sla_diario`, `sustentacao.ultima_execucao`, `sustentacao.volume_execucao` |
 | `sustentacao.execucoes_tarefa` | `sustentacao.execucoes_job` | `sustentacao.atualizacoes_pipeline`, `sustentacao.desvios`, `sustentacao.linha_base`, `sustentacao.matriz_tarefas` |
 | `sustentacao.jobs_monitorados` | `finops.config_atribuicao`, `sustentacao.config_sla` | `sustentacao.execucoes_job`, `sustentacao.sla_diario`, `sustentacao.ultima_execucao` |
 | `sustentacao.linha_base` | `sustentacao.atualizacoes_pipeline`, `sustentacao.execucoes_job`, `sustentacao.execucoes_tarefa` | `sustentacao.matriz_tarefas`, `sustentacao.ultima_execucao` |

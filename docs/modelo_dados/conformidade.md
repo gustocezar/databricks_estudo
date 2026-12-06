@@ -93,6 +93,15 @@ erDiagram
     array valores
     string descricao
   }
+  conformidade__contrato_conferencia {
+    timestamp verificado_em
+    string versao_contrato
+    string tabela
+    string coluna
+    string item
+    string prometido
+    string mais_2_colunas "veja a Wiki"
+  }
   conformidade__historico {
     date registrado_em PK
     string regra_id PK,FK
@@ -181,6 +190,7 @@ erDiagram
 | `conformidade.config_camadas` | view | `esquema` (lógica) | 3 | Papel de cada schema do catálogo pos_venda: principal (fluxo diário), legado (medalhão da primeira versão) ou apoio (monitoramento). Editado em conformidade/ger |
 | `conformidade.config_regras` | view | `regra_id` (lógica) | 10 | Catálogo de regras de conformidade: dimensão, meta, severidade, origem, link da fonte e como corrigir. Editado em conformidade/gerar_conformidade.py. |
 | `conformidade.config_tags_governadas` | view | `tag` (lógica) | 3 | Tags governadas com valores permitidos (tag policies do workspace), lidas pela API em conformidade/politicas_tags.json. |
+| `conformidade.contrato_conferencia` | managed | sem chave declarada | 8 | Conferência diária do contrato ODCS da gold contra o Unity Catalog. Gravada pela tarefa contrato do job pos_venda_conformidade_sonda. |
 | `conformidade.historico` | managed | `registrado_em`, `regra_id` (lógica) | 10 | Histórico diário de boas_praticas_dados (uma linha por regra e dia). Gravado por gerar_conformidade.py registrar. |
 | `conformidade.mv_conformidade` | metric view | sem chave declarada | 12 | Conformidade dos dados e do workspace: uma verificação por objeto e regra. Use Conformidade (%) por dimensão, schema ou regra; Pendências conta o que falta corr |
 | `conformidade.pendencias` | view | sem chave declarada | 12 | Só as verificações que não atendem: a lista de correções, com severidade e como corrigir. |
@@ -218,6 +228,7 @@ erDiagram
 | `conformidade.config_camadas` | — | `conformidade.achados`, `conformidade.ativos`, `conformidade.colunas` |
 | `conformidade.config_regras` | — | `conformidade.achados`, `conformidade.boas_praticas_dados` |
 | `conformidade.config_tags_governadas` | — | `conformidade.achados` |
+| `conformidade.contrato_conferencia` | — | — |
 | `conformidade.historico` | `conformidade.boas_praticas_dados` | — |
 | `conformidade.mv_conformidade` | `conformidade.achados` | — |
 | `conformidade.pendencias` | `conformidade.achados` | — |

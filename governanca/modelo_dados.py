@@ -53,6 +53,7 @@ BASES = {
     "conformidade": (["conformidade"], "apoio", "Conformidade dos dados e do workspace: regras, achados, histórico e sonda das views (P35 a P37)."),
     "finops": (["finops"], "apoio", "Custo e uso no padrão FOCUS, por projeto, funcionalidade e squad (P30 a P34)."),
     "sustentacao": (["sustentacao"], "apoio", "Tempo de execução por job, tarefa e pipeline, linha de base, desvios, SLA e volume (P40)."),
+    "tuning": (["tuning"], "apoio", "Tuning das tabelas largas: colunas fora da janela de estatística, o uso medido e as recomendações ao dono (P47)."),
     "legado": (["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"], "legado",
                "Primeira versão do medalhão (notebooks SQL e Lakeflow), mantida para comparação; o fluxo diário usa bronze, silver e gold."),
 }
@@ -134,6 +135,10 @@ CHAVES = {
     "sustentacao.volume_diario": (["dia"], None), "sustentacao.desvios": (["job_run_id", "tarefa"], None),
     "bi.produto": (["produto"], None),
     "bi.canal_venda": (["canal_venda"], None),
+    # tuning: a publicação troca as linhas da mesma coleta e base (REPLACE WHERE), então a coleta entra na chave
+    "tuning.tabelas": (["coleta", "base", "tabela"], None),
+    "tuning.colunas": (["coleta", "base", "tabela", "coluna"], None),
+    "tuning.recomendacoes": (["coleta", "base", "tabela", "regra"], None),
 }
 
 # tabelas sem tabela de origem: geradas no código a partir de valores fixos (catálogos, calendário, ontologia)
@@ -354,7 +359,8 @@ def montar(tabelas, colunas, pks, fks, ont, lin):
             erros.append(f"CHAVES: {nome} sem as colunas {faltam}")
     rel = []
     agrupado = collections.defaultdict(list)
-    for r in fks:
+    # ordem fixa: a consulta das FKs não tem ORDER BY, e sem isto o diagrama muda de ordem a cada geração
+    for r in sorted(fks, key=lambda r: (r["s"], r["t"], r["c"], r["ps"], r["pt"], r["pc"])):
         agrupado[(f"{r['s']}.{r['t']}", f"{r['ps']}.{r['pt']}", r["pc"])].append(r["c"])
     for (de, para, pc), cs in agrupado.items():
         for c in cs:
