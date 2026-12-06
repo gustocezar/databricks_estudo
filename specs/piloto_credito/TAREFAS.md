@@ -234,11 +234,14 @@
     por base) e `modelo_dados.json`, com apelidos: 36 entidades em 5 bases, 20 relacionamentos, 20 com chave; a
     origem aparece na linhagem como `origem.origem_a` a `origem_d`. `conferir`: 11 de 11 ok. A chave da
     `dq.quarentena` não é única de propósito (contrato nulo da `origem_c` e pagamento repetido da `origem_d`).
-- [ ] **T5.6** Publicar a Wiki de todo ativo (`aplicar_semantica.py`).
+- [x] **T5.6** Publicar a Wiki de todo ativo (`aplicar_semantica.py`).
   - Wiki escrita à mão nas tabelas principais; nas outras, gerada pelo modelo do schema (`WIKI_BASE`).
   - Verificação: "Wikis publicadas: N/N" com N = todos os ativos; uma Wiki lida pela API traz chave, relacionamentos e
     linhagem.
-  - Resultado:
+  - Resultado (06/12/2026): auditoria e depois `aplicar_semantica.py --dominio piloto_credito`, "publicadas: 36/36"
+    (os 36 ativos da auditoria). As 36 Wikis lidas pela API trazem "Chave e relacionamentos", "Linhagem" e o caminho
+    `specs/piloto_credito/modelo_dados/`. Nas camadas do fluxo, todas dizem de onde vêm (ex.: `silver.posicao` vem de
+    `origem.origem_c`, pelo apelido). E5 fechada.
 
 ## E6 · Consumo
 

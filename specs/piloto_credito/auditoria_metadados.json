@@ -20,11 +20,11 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: histórico do DQX como código (trilha A), uma linha por execução, base e regra. Base do painel de qualidade por regra (T4A.4) e do plano de ação.",
           "tags": {
-            "domain": "credito_piloto",
-            "atualizacao": "sob_demanda",
-            "Crédito piloto/Qualidade de dados": "",
             "data_owner": "credito_piloto",
-            "subject_area": "qualidade"
+            "Crédito piloto/Qualidade de dados": "",
+            "atualizacao": "sob_demanda",
+            "subject_area": "qualidade",
+            "domain": "credito_piloto"
           },
           "colunas": [
             {
@@ -104,9 +104,9 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: falhas do DQX como código por execução, base, dia do dado e regra. Gravada pela tarefa dqx do job; lida pela regras.v_falhas_regras (T4.8)",
           "tags": {
+            "subject_area": "qualidade",
             "domain": "credito_piloto",
             "data_owner": "credito_piloto",
-            "subject_area": "qualidade",
             "Crédito piloto/Qualidade de dados": "",
             "atualizacao": "sob_demanda"
           },
@@ -168,11 +168,11 @@
           "comentario": "Piloto C08: linhas de origem_a com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
           "tags": {
             "domain": "credito_piloto",
-            "contem_dado_pessoal": "sim",
             "data_owner": "credito_piloto",
+            "Crédito piloto/Qualidade de dados": "",
             "subject_area": "qualidade",
             "atualizacao": "sob_demanda",
-            "Crédito piloto/Qualidade de dados": ""
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -264,11 +264,11 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas de origem_b com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
           "tags": {
-            "Crédito piloto/Qualidade de dados": "",
-            "atualizacao": "sob_demanda",
-            "data_owner": "credito_piloto",
             "subject_area": "qualidade",
-            "domain": "credito_piloto"
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "Crédito piloto/Qualidade de dados": "",
+            "data_owner": "credito_piloto"
           },
           "colunas": [
             {
@@ -362,11 +362,11 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas de origem_c com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
           "tags": {
+            "subject_area": "qualidade",
+            "data_owner": "credito_piloto",
             "domain": "credito_piloto",
             "atualizacao": "sob_demanda",
-            "data_owner": "credito_piloto",
-            "Crédito piloto/Qualidade de dados": "",
-            "subject_area": "qualidade"
+            "Crédito piloto/Qualidade de dados": ""
           },
           "colunas": [
             {
@@ -460,11 +460,11 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas de origem_d com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
           "tags": {
-            "domain": "credito_piloto",
-            "atualizacao": "sob_demanda",
+            "Crédito piloto/Qualidade de dados": "",
             "subject_area": "qualidade",
+            "domain": "credito_piloto",
             "data_owner": "credito_piloto",
-            "Crédito piloto/Qualidade de dados": ""
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -531,12 +531,12 @@
           "comentario": "Piloto C08: linhas barradas pelas regras de erro, uma por linha de origem, com todos os motivos",
           "tags": {
             "tipo_ativo": "quarentena",
-            "contem_dado_pessoal": "sim",
-            "subject_area": "qualidade",
-            "atualizacao": "sob_demanda",
-            "domain": "credito_piloto",
+            "data_owner": "credito_piloto",
             "Crédito piloto/Qualidade de dados": "",
-            "data_owner": "credito_piloto"
+            "subject_area": "qualidade",
+            "contem_dado_pessoal": "sim",
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto"
           },
           "colunas": [
             {
@@ -602,15 +602,15 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: dimensão conformada de clientes, SCD2 (D-003); a primeira versão vale desde 1900-01-01",
           "tags": {
-            "entidade": "cliente",
-            "data_owner": "credito_piloto",
-            "atualizacao": "sob_demanda",
-            "tipo_ativo": "dimensao_scd2",
-            "Crédito piloto/Clientes e contratos": "",
-            "subject_area": "carteira",
-            "system.certification_status": "certified",
             "domain": "credito_piloto",
-            "contem_dado_pessoal": "sim"
+            "subject_area": "carteira",
+            "atualizacao": "sob_demanda",
+            "data_owner": "credito_piloto",
+            "Crédito piloto/Clientes e contratos": "",
+            "tipo_ativo": "dimensao_scd2",
+            "entidade": "cliente",
+            "contem_dado_pessoal": "sim",
+            "system.certification_status": "certified"
           },
           "colunas": [
             {
@@ -723,14 +723,14 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: dimensão conformada de contratos, SCD1, com o produto como atributo",
           "tags": {
-            "atualizacao": "sob_demanda",
-            "subject_area": "carteira",
-            "tipo_ativo": "dimensao",
-            "system.certification_status": "certified",
-            "Crédito piloto/Clientes e contratos": "",
             "domain": "credito_piloto",
+            "entidade": "contrato",
+            "tipo_ativo": "dimensao",
+            "subject_area": "carteira",
             "data_owner": "credito_piloto",
-            "entidade": "contrato"
+            "Crédito piloto/Clientes e contratos": "",
+            "system.certification_status": "certified",
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -817,14 +817,14 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: dimensão de datas, do menor ao maior dia usado pelos fatos e pelos contratos",
           "tags": {
-            "entidade": "data",
-            "atualizacao": "sob_demanda",
+            "tipo_ativo": "dimensao",
+            "Crédito piloto/Posição e recebimentos": "",
+            "system.certification_status": "certified",
+            "subject_area": "cobranca",
             "data_owner": "credito_piloto",
             "domain": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": "",
-            "subject_area": "cobranca",
-            "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "entidade": "data",
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -890,14 +890,14 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: fato transacional dos pagamentos e estornos, uma linha por pagamento",
           "tags": {
-            "data_owner": "credito_piloto",
-            "domain": "credito_piloto",
+            "subject_area": "cobranca",
             "tipo_ativo": "fato_transacional",
-            "Crédito piloto/Posição e recebimentos": "",
-            "entidade": "pagamento",
-            "atualizacao": "sob_demanda",
             "system.certification_status": "certified",
-            "subject_area": "cobranca"
+            "atualizacao": "sob_demanda",
+            "entidade": "pagamento",
+            "Crédito piloto/Posição e recebimentos": "",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto"
           },
           "colunas": [
             {
@@ -977,14 +977,14 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: fato snapshot diária da posição das parcelas em aberto, uma linha por (data_base, contrato)",
           "tags": {
-            "tipo_ativo": "fato_snapshot",
-            "system.certification_status": "certified",
-            "entidade": "posicao",
             "atualizacao": "sob_demanda",
+            "entidade": "posicao",
+            "tipo_ativo": "fato_snapshot",
             "domain": "credito_piloto",
             "data_owner": "credito_piloto",
             "subject_area": "cobranca",
-            "Crédito piloto/Posição e recebimentos": ""
+            "Crédito piloto/Posição e recebimentos": "",
+            "system.certification_status": "certified"
           },
           "colunas": [
             {
@@ -1104,11 +1104,11 @@
           "tipo": "VIEW",
           "comentario": "Entidade Cliente (tomador de crédito), sem identificadores pessoais: ligue por cliente_sk. Uma linha por versão do cadastro (SCD2); atual = verdadeiro é a versão de hoje.",
           "tags": {
-            "domain": "credito_piloto",
-            "data_owner": "credito_piloto",
-            "subject_area": "cobranca",
             "Crédito piloto/Posição e recebimentos": "",
-            "atualizacao": "sob_demanda"
+            "subject_area": "cobranca",
+            "domain": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "data_owner": "credito_piloto"
           },
           "colunas": [
             {
@@ -1181,11 +1181,11 @@
           "tipo": "VIEW",
           "comentario": "Entidade Contrato de crédito: produto, canal, valor, taxa, prazo e parcela. O cliente vem pela versão atual (cliente_sk), sem a chave natural.",
           "tags": {
-            "subject_area": "cobranca",
-            "domain": "credito_piloto",
             "atualizacao": "sob_demanda",
-            "data_owner": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": ""
+            "domain": "credito_piloto",
+            "subject_area": "cobranca",
+            "Crédito piloto/Posição e recebimentos": "",
+            "data_owner": "credito_piloto"
           },
           "colunas": [
             {
@@ -1266,9 +1266,9 @@
           "comentario": "Catálogo das entidades da ontologia do Crédito (piloto).",
           "tags": {
             "data_owner": "credito_piloto",
-            "atualizacao": "sob_demanda",
-            "subject_area": "cobranca",
             "domain": "credito_piloto",
+            "subject_area": "cobranca",
+            "atualizacao": "sob_demanda",
             "Crédito piloto/Posição e recebimentos": ""
           },
           "colunas": [
@@ -1314,11 +1314,11 @@
           "tipo": "MANAGED",
           "comentario": "Glossário do Crédito (piloto): mesmo conteúdo das Pages do Discover.",
           "tags": {
-            "domain": "credito_piloto",
-            "subject_area": "cobranca",
-            "atualizacao": "sob_demanda",
+            "Crédito piloto/Posição e recebimentos": "",
             "data_owner": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": ""
+            "subject_area": "cobranca",
+            "domain": "credito_piloto",
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -1357,10 +1357,10 @@
           "comentario": "Entidade Linha barrada: cada linha de origem que uma regra de erro mandou para a quarentena, sem o conteúdo da linha (o JSON da quarentena tem dado pessoal e fica fora da ontologia).",
           "tags": {
             "data_owner": "credito_piloto",
-            "atualizacao": "sob_demanda",
-            "domain": "credito_piloto",
+            "Crédito piloto/Posição e recebimentos": "",
             "subject_area": "cobranca",
-            "Crédito piloto/Posição e recebimentos": ""
+            "domain": "credito_piloto",
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -1405,11 +1405,11 @@
           "tipo": "METRIC_VIEW",
           "comentario": "Atraso da carteira de crédito por dia: saldo e parcelas em atraso, por faixa. Semiaditivo: use com uma data ou agrupe por data.",
           "tags": {
-            "subject_area": "cobranca",
             "atualizacao": "sob_demanda",
             "domain": "credito_piloto",
             "data_owner": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": ""
+            "Crédito piloto/Posição e recebimentos": "",
+            "subject_area": "cobranca"
           },
           "colunas": [
             {
@@ -1531,11 +1531,11 @@
           "tipo": "METRIC_VIEW",
           "comentario": "Carteira de crédito em aberto por dia (foto diária). O saldo devedor é SEMIADITIVO: filtre UMA data (ou a foto mais recente) ou agrupe por data; nunca some saldos de dias diferentes.",
           "tags": {
-            "domain": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": "",
-            "atualizacao": "sob_demanda",
+            "data_owner": "credito_piloto",
             "subject_area": "cobranca",
-            "data_owner": "credito_piloto"
+            "domain": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "Crédito piloto/Posição e recebimentos": ""
           },
           "colunas": [
             {
@@ -1678,11 +1678,11 @@
           "tipo": "METRIC_VIEW",
           "comentario": "Qualidade do dado do piloto por regra, base e dia do dado, na última execução do DQX como código. Uma checagem é uma linha avaliada por uma regra.",
           "tags": {
+            "domain": "credito_piloto",
             "subject_area": "cobranca",
             "atualizacao": "sob_demanda",
-            "domain": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": "",
-            "data_owner": "credito_piloto"
+            "data_owner": "credito_piloto",
+            "Crédito piloto/Posição e recebimentos": ""
           },
           "colunas": [
             {
@@ -1792,9 +1792,9 @@
           "tags": {
             "Crédito piloto/Posição e recebimentos": "",
             "atualizacao": "sob_demanda",
+            "subject_area": "cobranca",
             "data_owner": "credito_piloto",
-            "domain": "credito_piloto",
-            "subject_area": "cobranca"
+            "domain": "credito_piloto"
           },
           "colunas": [
             {
@@ -1909,11 +1909,11 @@
           "tipo": "VIEW",
           "comentario": "Entidade Pagamento: pagamentos (positivos) e estornos (negativos) de cada parcela. Recebimento líquido = soma de valor_pago (aditivo).",
           "tags": {
-            "domain": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": "",
-            "data_owner": "credito_piloto",
             "subject_area": "cobranca",
-            "atualizacao": "sob_demanda"
+            "domain": "credito_piloto",
+            "data_owner": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "Crédito piloto/Posição e recebimentos": ""
           },
           "colunas": [
             {
@@ -2000,11 +2000,11 @@
           "tipo": "VIEW",
           "comentario": "Posição diária das parcelas em aberto, com rótulos legíveis. SALDO É SEMIADITIVO: some só dentro de um mesmo dia; num período, vale o último dia.",
           "tags": {
-            "data_owner": "credito_piloto",
             "domain": "credito_piloto",
-            "subject_area": "cobranca",
             "Crédito piloto/Posição e recebimentos": "",
-            "atualizacao": "sob_demanda"
+            "subject_area": "cobranca",
+            "atualizacao": "sob_demanda",
+            "data_owner": "credito_piloto"
           },
           "colunas": [
             {
@@ -2148,10 +2148,10 @@
           "comentario": "Qualidade por regra e dia do dado, na última execução do DQX como código: checagens avaliadas e reprovadas, com tipo, dimensão e dono da regra. Base da metric view de qualidade.",
           "tags": {
             "subject_area": "cobranca",
-            "data_owner": "credito_piloto",
-            "domain": "credito_piloto",
             "Crédito piloto/Posição e recebimentos": "",
-            "atualizacao": "sob_demanda"
+            "atualizacao": "sob_demanda",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto"
           },
           "colunas": [
             {
@@ -2238,11 +2238,11 @@
           "tipo": "VIEW",
           "comentario": "Entidade Regra de qualidade: as versões do catálogo do piloto, com vigência pela data do dado (P41).",
           "tags": {
-            "domain": "credito_piloto",
             "data_owner": "credito_piloto",
-            "subject_area": "cobranca",
             "Crédito piloto/Posição e recebimentos": "",
-            "atualizacao": "sob_demanda"
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "subject_area": "cobranca"
           },
           "colunas": [
             {
@@ -2336,10 +2336,10 @@
           "tipo": "MANAGED",
           "comentario": "Relações entre as entidades do Crédito (piloto) (triplas sujeito-predicado-objeto).",
           "tags": {
+            "domain": "credito_piloto",
+            "subject_area": "cobranca",
             "data_owner": "credito_piloto",
             "Crédito piloto/Posição e recebimentos": "",
-            "subject_area": "cobranca",
-            "domain": "credito_piloto",
             "atualizacao": "sob_demanda"
           },
           "colunas": [
@@ -2407,8 +2407,8 @@
             "domain": "credito_piloto",
             "subject_area": "qualidade",
             "data_owner": "credito_piloto",
-            "atualizacao": "sob_demanda",
-            "Crédito piloto/Qualidade de dados": ""
+            "Crédito piloto/Qualidade de dados": "",
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -2551,11 +2551,11 @@
           "tipo": "MANAGED",
           "comentario": "Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova; dado ruim vira ação no plano.",
           "tags": {
-            "subject_area": "qualidade",
-            "Crédito piloto/Qualidade de dados": "",
             "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "Crédito piloto/Qualidade de dados": "",
             "atualizacao": "sob_demanda",
-            "domain": "credito_piloto"
+            "subject_area": "qualidade"
           },
           "colunas": [
             {
@@ -2635,11 +2635,11 @@
           "tipo": "VIEW",
           "comentario": "Piloto C08: falhas por base, dia do dado, fonte, regra e versão vigente (P41). Na barreira e no DQX, a linha conta em todas as regras que reprovou; na unicidade, o DQX conta todas as linhas do grupo repetido. Base da triagem e do plano de ação (T4.9).",
           "tags": {
+            "atualizacao": "sob_demanda",
             "Crédito piloto/Qualidade de dados": "",
-            "subject_area": "qualidade",
-            "domain": "credito_piloto",
             "data_owner": "credito_piloto",
-            "atualizacao": "sob_demanda"
+            "domain": "credito_piloto",
+            "subject_area": "qualidade"
           },
           "colunas": [
             {
@@ -2747,11 +2747,11 @@
           "tipo": "VIEW",
           "comentario": "Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação.",
           "tags": {
-            "data_owner": "credito_piloto",
-            "Crédito piloto/Qualidade de dados": "",
-            "subject_area": "qualidade",
+            "domain": "credito_piloto",
             "atualizacao": "sob_demanda",
-            "domain": "credito_piloto"
+            "subject_area": "qualidade",
+            "data_owner": "credito_piloto",
+            "Crédito piloto/Qualidade de dados": ""
           },
           "colunas": [
             {
@@ -2818,10 +2818,10 @@
           "comentario": "Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.",
           "tags": {
             "subject_area": "qualidade",
-            "data_owner": "credito_piloto",
-            "domain": "credito_piloto",
             "atualizacao": "sob_demanda",
-            "Crédito piloto/Qualidade de dados": ""
+            "Crédito piloto/Qualidade de dados": "",
+            "domain": "credito_piloto",
+            "data_owner": "credito_piloto"
           },
           "colunas": [
             {
@@ -2950,11 +2950,11 @@
           "tipo": "VIEW",
           "comentario": "O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras.",
           "tags": {
-            "domain": "credito_piloto",
             "data_owner": "credito_piloto",
+            "atualizacao": "sob_demanda",
             "Crédito piloto/Qualidade de dados": "",
             "subject_area": "qualidade",
-            "atualizacao": "sob_demanda"
+            "domain": "credito_piloto"
           },
           "colunas": [
             {
@@ -3060,12 +3060,12 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Clientes aptos (sem regra de erro), uma linha por cliente_id: a duplicata do cadastro sai pela ordem da data de cadastro mais recente",
           "tags": {
+            "data_owner": "credito_piloto",
             "subject_area": "carteira",
             "Crédito piloto/Clientes e contratos": "",
             "atualizacao": "sob_demanda",
-            "data_owner": "credito_piloto",
-            "domain": "credito_piloto",
-            "contem_dado_pessoal": "sim"
+            "contem_dado_pessoal": "sim",
+            "domain": "credito_piloto"
           },
           "colunas": [
             {
@@ -3143,11 +3143,11 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Contratos aptos (moeda BRL e valor contratado positivo), um por contrato_id",
           "tags": {
-            "Crédito piloto/Clientes e contratos": "",
-            "domain": "credito_piloto",
             "subject_area": "carteira",
+            "domain": "credito_piloto",
+            "atualizacao": "sob_demanda",
             "data_owner": "credito_piloto",
-            "atualizacao": "sob_demanda"
+            "Crédito piloto/Clientes e contratos": ""
           },
           "colunas": [
             {
@@ -3227,11 +3227,11 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Pagamentos e estornos aptos, um por pagamento_id, com a data convertida e o tipo do movimento",
           "tags": {
+            "Crédito piloto/Posição e recebimentos": "",
             "domain": "credito_piloto",
             "subject_area": "cobranca",
-            "atualizacao": "sob_demanda",
             "data_owner": "credito_piloto",
-            "Crédito piloto/Posição e recebimentos": ""
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -3290,11 +3290,11 @@
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Posição diária das parcelas em aberto, apta, uma linha por (data_base, contrato_id)",
           "tags": {
-            "subject_area": "cobranca",
-            "Crédito piloto/Posição e recebimentos": "",
-            "data_owner": "credito_piloto",
             "domain": "credito_piloto",
-            "atualizacao": "sob_demanda"
+            "subject_area": "cobranca",
+            "atualizacao": "sob_demanda",
+            "Crédito piloto/Posição e recebimentos": "",
+            "data_owner": "credito_piloto"
           },
           "colunas": [
             {

@@ -286,6 +286,11 @@ def corpo_wiki(nome, w, colunas_pii):
 Domínio **{NOME}**{(' · subdomínio **' + O.SUB[w['sub']]['nome'] + '**') if w['sub'] else ''} · dados sintéticos para demonstração."""
 
 
+# pasta dos documentos do modelo de dados do domínio (no pos_venda, docs/modelo_dados)
+PASTA_MODELO = (DOMINIO["modelo_docs"].relative_to(dominios.RAIZ).as_posix() if "modelo_docs" in DOMINIO
+                else "docs/modelo_dados")
+
+
 def secao_modelo(nome, modelo):
     """Chave, relacionamentos e linhagem do ativo, de governanca/modelo_dados.json (gerado por modelo_dados.py)."""
     m = modelo.get(nome)
@@ -305,7 +310,7 @@ def secao_modelo(nome, modelo):
     vem = ", ".join(f"`{x}`" for x in m["vem_de"]) or (f"gerada no código ({m['gerada_por']})" if m.get("gerada_por") else "—")
     vai = ", ".join(f"`{x}`" for x in m["alimenta"][:10]) or "—"
     return (f"\n\n## Chave e relacionamentos\nChave: {chave}.\n" + ("\n".join(rel) + "\n" if rel else "Sem relacionamento declarado.\n")
-            + f"Modelo completo da base **{m['base']}**: `docs/modelo_dados/{m['base']}.md` no repositório.\n"
+            + f"Modelo completo da base **{m['base']}**: `{PASTA_MODELO}/{m['base']}.md` no repositório.\n"
             + f"\n## Linhagem (Unity Catalog)\n- **Vem de:** {vem}\n- **Alimenta:** {vai}{' …' if len(m['alimenta']) > 10 else ''}\n")
 
 

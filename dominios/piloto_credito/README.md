@@ -30,7 +30,7 @@ python3 governanca/gerar_ontologia_sql.py --dominio piloto_credito --conferir   
 python3 governanca/modelo_dados.py --dominio piloto_credito gerar    # modelo de dados em specs/piloto_credito/modelo_dados/ (T5.5; só lê)
 python3 governanca/modelo_dados.py --dominio piloto_credito conferir  # tabelas, FKs, chaves únicas e linhagem (T5.5; só lê)
 python3 governanca/auditar_metadados.py --dominio piloto_credito   # descrições e tags (T5.1; só lê)
-python3 governanca/aplicar_semantica.py --dominio piloto_credito   # tags, domínio, Pages e Wikis (T5.2; muda o workspace)
+python3 governanca/aplicar_semantica.py --dominio piloto_credito   # tags, domínio, Pages e Wikis (T5.2, T5.6; muda o workspace; rode depois da auditoria)
 ```
 
 A semântica do piloto (subdomínios, Pages, Wikis, tabelas certificadas e colunas pessoais) fica em `semantica.py`;

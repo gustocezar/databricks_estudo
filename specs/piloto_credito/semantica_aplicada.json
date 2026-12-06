@@ -8,11 +8,10 @@
   "tags": {
     "schemas|existente": 5,
     "schemas|atualizada": 10,
-    "tables|atualizada": 144,
-    "tables|existente": 31,
+    "tables|atualizada": 164,
+    "tables|existente": 36,
     "columns|existente": 12,
-    "columns|atualizada": 13,
-    "tables|criada": 25
+    "columns|atualizada": 13
   },
   "pages": [
     [

@@ -17,6 +17,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: Wikis com chave, relacionamentos e linhagem; E5 fechada (T5.6)
+- **O que mudou:**
+  - `aplicar_semantica.py` passou a citar no rodapé da Wiki o documento do modelo do próprio domínio. No pos_venda é
+    `docs/modelo_dados/`; no piloto, `specs/piloto_credito/modelo_dados/`;
+  - no piloto, a auditoria rodou de novo e depois a semântica: as Wikis passaram a trazer a chave, os
+    relacionamentos e a linhagem do modelo da T5.5.
+- **Por quê:** a T5.6, a última da E5.
+- **Onde:** `governanca/aplicar_semantica.py`; no workspace, as Wikis do catálogo do piloto;
+  `specs/piloto_credito/semantica_aplicada.json` e `auditoria_metadados.json`.
+- **Conferência:**
+  - `aplicar_semantica.py --dominio piloto_credito`: "publicadas: 36/36", igual ao número de ativos da auditoria;
+  - as 36 Wikis lidas de volta pela API (`/api/2.0/knowledge/tables/<tabela>/page`): todas com "Chave e
+    relacionamentos", "Linhagem" e o caminho do modelo do piloto. Nas camadas silver, gold e ontologia, todas dizem de
+    onde vêm; a `silver.posicao`, por exemplo, vem de `origem.origem_c`, pelo apelido;
+  - auditoria: 36 de 36 tabelas e visões com descrição e tags; 392 de 392 colunas descritas; 0 coluna pessoal sem
+    tag;
+  - sem `--dominio`, `PASTA_MODELO` continua `docs/modelo_dados`.
+  - **Não verificado:** a semântica do pos_venda de novo pelo caminho novo.
+- **Docs atualizadas:** TAREFAS (T5.6), 09 (E5), README do piloto.
+
 ### Piloto C08: modelo de dados por domínio (T5.5, P42)
 - **O que mudou:**
   - `governanca/modelo_dados.py` passou a receber `--dominio`. Sem a opção, o pos_venda fica como antes (mesmo
