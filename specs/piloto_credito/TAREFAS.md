@@ -212,10 +212,15 @@
     só como faixa. No warehouse: 79 colunas, todas descritas, nenhuma em `PROIBIDAS`; nenhum valor de texto igual a um
     CPF ou nome da gold; mesmas linhas da origem em cada entidade. Depois da semântica: 31 de 31 Wikis, 315 de 315
     colunas descritas, 0 coluna pessoal sem tag.
-- [ ] **T5.4** Criar as metric views, inclusive a de qualidade (P18, P19). Início e fechamento são calculados no total
+- [x] **T5.4** Criar as metric views, inclusive a de qualidade (P18, P19). Início e fechamento são calculados no total
   (L86).
   - Verificação: cada métrica bate com um SQL de referência.
-  - Resultado:
+  - Resultado (06/12/2026): `mv_carteira_em_aberto`, `mv_atraso`, `mv_recebimentos` e `mv_qualidade` em
+    `{catalogo_piloto}.ontologia` (D-011). Abertura e fechamento vêm de marcas calculadas na carteira inteira, não de
+    janela por grupo (L86). `gerar_ontologia_sql.py --dominio piloto_credito --conferir`: 9 de 9 conferências iguais
+    ao SQL de referência, linha a linha (`specs/piloto_credito/CONFERENCIA_METRICAS.md`). Depois da semântica: 36 de
+    36 Wikis, 392 de 392 colunas descritas. Não verificado: um grupo que surge no meio do mês, porque a foto tem só
+    nov/2026.
 
 - [ ] **T5.5** Gerar o modelo de entidade e relacionamento da base (`modelo_dados.py gerar` e `conferir`, P42).
   - Declare em `CHAVES` e `RELACOES` as chaves e os relacionamentos das tabelas sem constraint. Nome de coluna errado

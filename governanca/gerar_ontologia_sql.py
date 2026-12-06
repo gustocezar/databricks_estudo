@@ -755,6 +755,14 @@ def gerar_dominio(d):
     sql.append(f"INSERT INTO {M.S}.glossario VALUES " + ", ".join(
         f"({q(p['titulo'])}, {q(sem.SUB[p['sub']]['nome'])}, {q(p['descricao'])}, array({', '.join(q(s) for s in p['sinonimos'])}))"
         for p in sem.PAGES))
+    for nome, yaml in getattr(M, "MVS", []):   # T5.4: todo campo com `comment` (a Genie lê a descrição)
+        import re
+        campos = re.findall(r"^  - name: (.+)$", yaml, re.M)
+        blocos = re.split(r"^  - name: .+$", yaml, flags=re.M)[1:]
+        sem = [c for c, b in zip(campos, blocos) if "\n    comment:" not in b]
+        if sem:
+            sys.exit(f"{nome}: campo sem comment: {sem}")
+        sql.append(f"CREATE OR REPLACE VIEW {M.S}.{nome}\nWITH METRICS\nLANGUAGE YAML\nAS $$\n{yaml.strip()}\n$$")
     if any(";\n\n" in c for c in sql):
         sys.exit("comando com ';' seguido de linha em branco: o separador dos arquivos .sql quebraria")
     saida = d["ontologia_saida"]
@@ -763,12 +771,58 @@ def gerar_dominio(d):
                  f"{d['ontologia_sql'].relative_to(dominios.RAIZ)} e gere de novo.\n"
                  f"-- {M.C} é apelido (R10): o nome real entra só na execução.\n\n")
     saida.write_text(cabecalho + ";\n\n".join(sql) + ";\n", encoding="utf-8")
-    print(f"{saida.relative_to(dominios.RAIZ)}: {len(sql)} comandos, {len(M.VIEWS)} entidades, 0 coluna proibida")
+    print(f"{saida.relative_to(dominios.RAIZ)}: {len(sql)} comandos, {len(M.VIEWS)} entidades, "
+          f"{len(getattr(M, 'MVS', []))} metric views, 0 coluna proibida")
+
+
+def conferir_dominio(d):
+    """`--dominio <nome> --conferir`: roda cada par (metric view, SQL de referência) de CONFERENCIAS no warehouse e
+    compara linha a linha (P19). Grava o resultado com apelidos em specs/<domínio>/CONFERENCIA_METRICAS.md."""
+    import importlib.util
+    from decimal import Decimal
+    import dominios
+    import sql_util
+    spec = importlib.util.spec_from_file_location(f"ontologia_{d['nome']}", d["ontologia_sql"])
+    M = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(M)
+    real = lambda s: s.replace("{" + d["apelido"] + "}", d["catalogo"])
+
+    def linhas(sql):
+        estado, erro, r = sql_util.executar(real(sql))
+        if estado != "SUCCEEDED":
+            return None, d["anon"](erro or estado)
+        return {str(x["k"]): [None if x[c] is None else round(Decimal(str(x[c])), 4) for c in "abc"] for x in r}, None
+
+    saida, falhas = [f"# Conferência das metric views · {d['nome']}", "",
+                     f"Gerado por `governanca/gerar_ontologia_sql.py --dominio {d['nome']} --conferir`: cada metric view "
+                     "contra um SQL de referência na gold, linha a linha (T5.4, P19).", "",
+                     "| Conferência | Linhas | Iguais | Resultado |", "|---|---|---|---|"], 0
+    for nome, sql_mv, sql_ref in M.CONFERENCIAS:
+        a, ea = linhas(sql_mv)
+        b, eb = linhas(sql_ref)
+        if ea or eb:
+            falhas += 1
+            saida.append(f"| {nome} | - | - | erro: {(ea or eb)[:120]} |")
+            continue
+        iguais = sum(1 for k in set(a) | set(b) if a.get(k) == b.get(k))
+        total = len(set(a) | set(b))
+        ok = iguais == total and total > 0
+        falhas += not ok
+        saida.append(f"| {nome} | {total} | {iguais} | {'ok' if ok else 'DIFERENTE'} |")
+        if not ok:
+            for k in sorted(set(a) | set(b)):
+                if a.get(k) != b.get(k):
+                    print(f"   {nome} | {k}: metric view {a.get(k)} x referência {b.get(k)}")
+    saida += ["", f"**{len(M.CONFERENCIAS) - falhas} de {len(M.CONFERENCIAS)} conferências iguais.**", ""]
+    arq = dominios.RAIZ / "specs" / d["nome"] / "CONFERENCIA_METRICAS.md"
+    arq.write_text(d["anon"]("\n".join(saida)), encoding="utf-8")
+    print("\n".join(saida[4:]))
+    sys.exit(1 if falhas else 0)
 
 
 if __name__ == "__main__" and "--dominio" in sys.argv and sys.argv[sys.argv.index("--dominio") + 1] != "pos_venda":
     import dominios as _D
-    gerar_dominio(_D.escolher())
+    (conferir_dominio if "--conferir" in sys.argv else gerar_dominio)(_D.escolher())
 elif __name__ == "__main__":
     (AQUI / "ontologia.sql").write_text(";\n\n".join(SQL) + ";\n", encoding="utf-8")          # para leitura
     (AQUI / "ontologia_sql.json").write_text(json.dumps(SQL, indent=1, ensure_ascii=False), encoding="utf-8")  # para executar

@@ -6,14 +6,13 @@
     "qualidade": "domains/a31e2c63-b713-4fa8-9f1a-e12a7224d114"
   },
   "tags": {
-    "schemas|existente": 4,
-    "schemas|atualizada": 8,
-    "tables|atualizada": 108,
-    "tables|existente": 22,
+    "schemas|existente": 5,
+    "schemas|atualizada": 10,
+    "tables|atualizada": 144,
+    "tables|existente": 31,
     "columns|existente": 12,
     "columns|atualizada": 13,
-    "schemas|criada": 3,
-    "tables|criada": 45
+    "tables|criada": 25
   },
   "pages": [
     [
@@ -111,11 +110,31 @@
       "publicada"
     ],
     [
+      "catalogo_piloto.ontologia.mv_atraso",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.mv_carteira_em_aberto",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.mv_qualidade",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.mv_recebimentos",
+      "publicada"
+    ],
+    [
       "catalogo_piloto.ontologia.pagamento",
       "publicada"
     ],
     [
       "catalogo_piloto.ontologia.posicao_parcela",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.qualidade_regra_dia",
       "publicada"
     ],
     [

@@ -17,6 +17,40 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: as 4 metric views, conferidas contra SQL de referência (T5.4, D-011)
+- **O que mudou:**
+  - `dominios/piloto_credito/ontologia_sql.py` ganhou as 4 metric views que o dono escolheu na D-011:
+    `mv_carteira_em_aberto`, `mv_atraso`, `mv_recebimentos` e `mv_qualidade`. Todo campo tem `comment`, e o
+    gerador para se faltar algum;
+  - abertura e fechamento do mês vêm de duas marcas novas na `ontologia.posicao_parcela`, `primeira_foto_mes` e
+    `ultima_foto_mes`, calculadas na carteira inteira. O pos_venda usa janela `semiadditive` por grupo; aqui as
+    medidas filtram as marcas, e o grupo que surge no meio do mês começa em zero (L86);
+  - nova view `ontologia.qualidade_regra_dia`: a última execução do DQX por regra e dia do dado, com o tipo, a
+    dimensão e o dono de cada regra tirados do catálogo. É a fonte da `mv_qualidade`;
+  - `gerar_ontologia_sql.py --dominio <nome> --conferir` roda cada par (metric view, SQL de referência) de
+    `CONFERENCIAS`, compara linha a linha e grava `specs/<domínio>/CONFERENCIA_METRICAS.md` com apelidos;
+  - aplicado no workspace com o sim do dono; depois, a auditoria e a semântica de novo (L31).
+- **Por quê:** a T5.4 (P18, P19) e a base dos espaços Genie da E6.
+- **Onde:** `governanca/gerar_ontologia_sql.py`, `dominios/piloto_credito/ontologia_sql.py`,
+  `src/ontologia/ontologia.sql` (gerado), `specs/piloto_credito/CONFERENCIA_METRICAS.md` (novo); no workspace, o
+  schema `ontologia` do piloto.
+- **Conferência:**
+  - `aplicar ontologia`: 18 de 18 comandos; o warehouse aceitou o YAML das 4 metric views;
+  - `--conferir`: 9 de 9 conferências iguais, linha a linha. Elas cobrem:
+    - saldo, parcelas e clientes por produto;
+    - abertura, fechamento e variação do mês no total;
+    - a soma da abertura por produto e canal igual ao total do primeiro dia (L86);
+    - saldo em atraso e acima de 90 dias, por dia (30 dias);
+    - recebimentos por mês (6 meses);
+    - qualidade por base e por regra, igual a `dq.dq_metricas_regras` nas 15 regras;
+  - o pos_venda sai igual (`ontologia.sql` e `ontologia_sql.json` sem diferença);
+  - auditoria e semântica: 36 de 36 Wikis; 36 tabelas e visões com descrição e tags; 392 de 392 colunas
+    descritas; 0 coluna pessoal sem tag.
+  - **Não verificado:**
+    - a foto do piloto tem um mês só (nov/2026), então a conferência da L86 não vê um grupo surgir no meio do mês;
+    - as perguntas da Genie sobre as metric views (E6).
+- **Docs atualizadas:** TAREFAS (T5.4), 09 (E5), AGENTS (Fonte × gerado), README do piloto.
+
 ### Piloto C08: ontologia sem identificadores pessoais (T5.3)
 - **O que mudou:**
   - `governanca/gerar_ontologia_sql.py` passou a receber `--dominio`. Sem a opção, o pos_venda sai igual. Com
