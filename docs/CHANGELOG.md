@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: catálogo de regras no workspace (T4.8), com o gerador do framework parametrizado
+- **O que mudou:**
+  - `regras/catalogo/gerar_catalogo.py`: `ddl(cat, destino)` aceita outro schema, outros textos e outro corpo de
+    `v_falhas_regras`; `multibase()` junta os catálogos de várias bases, e cada regra leva a base e a coluna de data
+    dela. Sem destino, sai o pos_venda como antes;
+  - `dominios/piloto_credito/gerar_medalhao.py`: `sql_regras()` gera `src/regras/catalogo_regras.sql` (fora do job,
+    como no pos_venda), aplicado com `aplicar regras`. A `v_falhas_regras` do piloto tem a coluna `base` e duas
+    fontes: `barreira` (`dq.quarentena`, todas as regras que a linha reprovou) e `dqx` (nova `dq.dqx_falhas_dia`);
+  - a tarefa dqx do job passa a gravar `dq.dqx_falhas_dia` (execução, base, dia do dado, regra, avaliadas e
+    reprovadas, com zero), para a versão da regra ser decidida pela data do dado (P41);
+  - 6 conferências novas da T4.8 no `conferir` do piloto e 3 casos novos no `testar`.
+- **Por quê:** a T4.8 pede o catálogo, a triagem e as visões da retroalimentação no workspace do piloto; o gerador
+  tinha os nomes do pos_venda fixos (achado da T2.3, em DECISOES).
+- **Onde:** `regras/catalogo/gerar_catalogo.py`, `dominios/piloto_credito/gerar_medalhao.py` e os gerados
+  (`src/regras/catalogo_regras.sql`, `src/dqx/aplicar_dqx.py`); no workspace, o schema `{catalogo_piloto}.regras`
+  (`catalogo_regras`, `triagem_regras`, `versao_vigente`, `v_falhas_regras`, `v_triagem_pendente`,
+  `v_mudancas_regras`, `v_retroalimentacao`) e `{catalogo_piloto}.dq.dqx_falhas_dia` (vazia até a próxima execução).
+- **Conferência:**
+  - pos_venda: `gerar_catalogo.py gerar` deu `catalogo_regras.sql` idêntico ao anterior (`cmp`); `validar` e
+    `testar` passam;
+  - piloto: `testar` 22/22; `aplicar regras` com 12 de 12 comandos SUCCEEDED;
+  - `conferir` (CONFERENCIA_E3 § T4.8): 15 versões aprovadas nas 4 bases; 0 dia × regra sem versão; 0 motivo da
+    quarentena fora do catálogo; falhas da barreira na visão = quarentena (19, 142, 2.702 e 100) e linhas avaliadas
+    = origem nas 4 bases; `versao_vigente('cpf_nulo', hoje)` = 1; 141 semanas × regra a triar.
+  - **Não verificado:** a fonte `dqx` da visão (espera um deploy do bundle e uma execução do job).
+- **Docs atualizadas:** TAREFAS (T4.8), DECISOES (achado da T2.3 resolvido), cabeçalho dos 4 catálogos do piloto,
+  `regras/catalogo/README.md`, README do piloto, AGENTS (Fonte × gerado), 09 e inventário.
+
 ### Piloto C08: painel de qualidade por regra no workspace (T4A.4), conferido e publicado
 - **O que mudou:**
   - `dominios/piloto_credito/gerar_painel.py` gera o painel "Piloto C08 · Qualidade por regra" e o recurso do

@@ -1,7 +1,8 @@
 # Databricks notebook source
 # GERADO por dominios/piloto_credito/gerar_medalhao.py: não edite. Adaptado de dqx_codigo/aplicar_dqx.py (trilha A):
 # avalia as 4 bases de origem com as checagens de src/dqx/checks_<base>.yml e grava, no schema dq do piloto,
-# dqx_quarentena_<base> (linhas com erro) e dq_metricas_regras (uma linha por execução, base e regra, mesmo com zero).
+# dqx_quarentena_<base> (linhas com erro), dq_metricas_regras (uma linha por execução, base e regra, mesmo com zero)
+# e dqx_falhas_dia (uma linha por execução, base, dia do dado e regra: base da v_falhas_regras do catálogo, T4.8).
 # A tabela de válidos do modelo não é gravada: a silver já é o dado apto (E3).
 
 # COMMAND ----------
@@ -24,6 +25,7 @@ from pyspark.sql import functions as F
 
 PARAMETROS = ['catalogo_piloto', 'origem_a', 'origem_b', 'origem_c', 'origem_d']
 BASES = ['origem_a', 'origem_b', 'origem_c', 'origem_d']
+DIAS = {'origem_a': 'data_cadastro', 'origem_b': 'data_contratacao', 'origem_c': 'data_base', 'origem_d': "coalesce(try_to_date(data_pagamento, 'dd/MM/yyyy'), try_to_date(data_pagamento, 'yyyy-MM-dd'))"}
 dbutils.widgets.text("pasta_checks", "")  # noqa: F821
 for p in PARAMETROS:
     dbutils.widgets.text(p, "")  # noqa: F821
@@ -54,6 +56,19 @@ for base in BASES:
     tem_erro = F.coalesce(F.size(F.col(col_erro)), F.lit(0)) > 0
     avaliado.where(tem_erro).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{DESTINO}.dqx_quarentena_{base}")
     total = df.count()
+    # falhas por dia do dado (T4.8): base da v_falhas_regras do catálogo, que decide a versão pela data do dado (P41)
+    dia = F.expr(DIAS[base]).cast("date").alias("dia")
+    nomes_r = F.explode(F.concat(F.coalesce(F.col(col_erro), F.array()), F.coalesce(F.col(col_aviso), F.array()))).alias("r")
+    por_dia = avaliado.groupBy(dia).agg(F.count(F.lit(1)).alias("avaliadas"))
+    falhas_dia = (avaliado.select(dia, nomes_r).select("dia", F.col("r.name").alias("regra"))
+                  .groupBy("dia", "regra").agg(F.count(F.lit(1)).alias("reprovadas")))
+    nomes = spark.createDataFrame([(n,) for n in sorted({c["name"] for c in checks})], "regra string")  # noqa: F821
+    a, b = por_dia.crossJoin(nomes).alias("a"), falhas_dia.alias("b")
+    (a.join(b, F.col("a.dia").eqNullSafe(F.col("b.dia")) & (F.col("a.regra") == F.col("b.regra")), "left")
+      .select(F.lit(execucao).alias("execucao_id"), F.lit(agora).cast("timestamp").alias("executado_em"), F.lit(base).alias("base"),
+              F.col("a.dia").alias("dia"), F.col("a.regra").alias("regra"), F.col("a.avaliadas").alias("avaliadas"),
+              F.coalesce(F.col("b.reprovadas"), F.lit(0)).cast("bigint").alias("reprovadas"))
+      .write.mode("append").saveAsTable(f"{DESTINO}.dqx_falhas_dia"))
     violacoes = (avaliado.select(F.explode(F.concat(F.coalesce(F.col(col_erro), F.array()), F.coalesce(F.col(col_aviso), F.array()))).alias("r"))
                  .select(F.col("r.name").alias("regra"), F.col("r.user_metadata").getItem("versao").alias("versao"))
                  .groupBy("regra", "versao").count().collect())

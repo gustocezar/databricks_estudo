@@ -212,24 +212,50 @@ def lit(x):
     return f"'{q(x)}'"
 
 
-def ddl(cat):
+# Destino padrão: o pos_venda (uma base, a bronze de eventos). Outro domínio passa o seu destino a ddl() com as mesmas
+# chaves (T4.8 do piloto C08): o schema, os textos e o corpo de v_falhas_regras, que é o que muda de um domínio para outro.
+POS_VENDA = {"schema": S, "dominio": "do pos_venda", "gerado": "regras/catalogo/gerar_catalogo.py a partir de catalogo_regras.yml",
+             "exemplo": "uf_invalida", "dia": "data_extracao do evento", "fontes": "barreira ou dqx_codigo",
+             "multibase": False, "falhas": None, "termos": ()}
+
+
+def multibase(cats):
+    """Junta os catálogos de várias bases ({base: catálogo}) num só: cada regra leva a base e a coluna de data dela."""
+    regras = []
+    for base, c in cats.items():
+        for r in c["regras"]:
+            regras.append(dict(r, base=base, coluna_data=c["padrao"]["coluna_data"], dono=r.get("dono", c["padrao"].get("dono", ""))))
+    ids = [r["regra_id"] for r in regras]
+    repetidos = sorted({i for i in ids if ids.count(i) > 1})
+    if repetidos:
+        raise ValueError(f"regra_id repetido entre bases: {repetidos} (o nome da regra é estável e único no domínio)")
+    primeiro = next(iter(cats.values()))
+    return {"padrao": dict(primeiro["padrao"], coluna_data="por base"), "regras": regras}
+
+
+def ddl(cat, destino=None):
+    d = dict(POS_VENDA, **(destino or {}))
+    S = d["schema"]   # noqa: N806 (sombra de propósito: o mesmo texto vale para qualquer schema)
     col, dono = cat["padrao"]["coluna_data"], cat["padrao"].get("dono", "")
     linhas = []
     for r in cat["regras"]:
         for v in r["versoes"]:
             ck = v["check"]
             linhas.append("(" + ", ".join(lit(x) for x in (
-                r["regra_id"], v["versao"], r["titulo"], r["tipo"], r["area"], r["dimensao"], r.get("dono", dono), col,
-                v["status"],
+                *((r["base"],) if d["multibase"] else ()),
+                r["regra_id"], v["versao"], r["titulo"], r["tipo"], r["area"], r["dimensao"], r.get("dono", dono),
+                r.get("coluna_data", col), v["status"],
                 v.get("vigente_de"), v.get("vigente_ate"),
                 None if v.get("limite_taxa") is None else float(v["limite_taxa"]),
                 ck["function"], json.dumps(ck["arguments"], ensure_ascii=False), v.get("motivo"), v.get("origem"),
                 v.get("aprovado_por"), v.get("aprovado_em"))) + ")")
     vig = f"c.status = 'aprovada' AND d.dia >= coalesce(c.vigente_de, {INICIO}) AND d.dia < coalesce(c.vigente_ate, {FIM})"
     classes = ", ".join(f"'{c}'" for c in CLASSIFICACOES)
-    return [
+    col_base = ("  base STRING NOT NULL COMMENT 'Base (tabela de origem, por apelido) que a regra julga.',\n"
+                if d["multibase"] else "")
+    cmds = [
         f"""CREATE OR REPLACE TABLE {S}.catalogo_regras (
-  regra_id STRING NOT NULL COMMENT 'Nome estável da regra: é o motivo de rejeição na quarentena e o nome da checagem no DQX.',
+{col_base}  regra_id STRING NOT NULL COMMENT 'Nome estável da regra: é o motivo de rejeição na quarentena e o nome da checagem no DQX.',
   versao INT NOT NULL COMMENT 'Número da versão da regra (1, 2, ...). Versão aprovada nunca é reescrita nem apagada.',
   titulo STRING COMMENT 'A regra em linguagem de negócio, como respondida no questionário.',
   tipo STRING COMMENT 'erro (barra o evento e o manda para a quarentena) ou aviso (o evento entra marcado).',
@@ -249,7 +275,7 @@ def ddl(cat):
   aprovado_em DATE COMMENT 'Dia em que a versão foi aprovada ou registrada no catálogo.',
   CONSTRAINT catalogo_regras_pk PRIMARY KEY (regra_id, versao)
 )
-COMMENT 'Catálogo das regras de qualidade do pos_venda, com versão e vigência pela data do dado (P41). Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_regras.yml; não edite aqui.'""",
+COMMENT 'Catálogo das regras de qualidade {d['dominio']}, com versão e vigência pela data do dado (P41). Gerado por {d['gerado']}; não edite aqui.'""",
         f"INSERT INTO {S}.catalogo_regras VALUES\n" + ",\n".join(linhas),
         f"""CREATE TABLE IF NOT EXISTS {S}.triagem_regras (
   triagem_id STRING NOT NULL COMMENT 'Identificador da triagem, por exemplo T-2026-11-30-01.',
@@ -267,14 +293,14 @@ COMMENT 'Triagem das falhas de regra: cada semana com falha recebe uma classific
         f"ALTER TABLE {S}.triagem_regras DROP CONSTRAINT IF EXISTS classificacao_valida",
         f"ALTER TABLE {S}.triagem_regras ADD CONSTRAINT classificacao_valida CHECK (classificacao IN ({classes}))",
         f"""CREATE OR REPLACE FUNCTION {S}.versao_vigente(
-  regra STRING COMMENT 'regra_id do catálogo, por exemplo uf_invalida',
-  dia DATE COMMENT 'data do dado (data_extracao do evento)')
+  regra STRING COMMENT 'regra_id do catálogo, por exemplo {d['exemplo']}',
+  dia DATE COMMENT 'data do dado ({d['dia']})')
 RETURNS INT
 COMMENT 'Versão aprovada da regra que vale para o dado do dia informado (P41); nula quando a regra não vale nesse dia.'
 RETURN (SELECT max(c.versao) FROM {S}.catalogo_regras c
         WHERE c.regra_id = regra AND c.status = 'aprovada'
           AND dia >= coalesce(c.vigente_de, {INICIO}) AND dia < coalesce(c.vigente_ate, {FIM}))""",
-        f"""CREATE OR REPLACE VIEW {S}.v_falhas_regras (
+        d["falhas"](S, vig) if d["falhas"] else f"""CREATE OR REPLACE VIEW {S}.v_falhas_regras (
   dia COMMENT 'Dia do dado (data_extracao do evento).',
   fonte COMMENT 'barreira (quarentena diária da silver, só erros) ou dqx_codigo (última execução do DQX como código, erros e avisos).',
   regra_id COMMENT 'Nome estável da regra.',
@@ -314,7 +340,7 @@ SELECT dia, fonte, regra_id, versao, titulo, tipo, dimensao, dono, limite_taxa, 
 FROM base""",
         f"""CREATE OR REPLACE VIEW {S}.v_triagem_pendente (
   semana COMMENT 'Segunda-feira da semana do dado.',
-  fonte COMMENT 'barreira ou dqx_codigo.',
+  fonte COMMENT '{d['fontes']}.',
   regra_id COMMENT 'Nome estável da regra.',
   versao COMMENT 'Versão vigente no dado da semana.',
   titulo COMMENT 'A regra em linguagem de negócio.',
@@ -387,6 +413,9 @@ SELECT c.regra_id, c.titulo, c.tipo, c.dimensao, c.dono, c.versoes, c.versao_atu
        t.regra_errada / t.triagens AS taxa_falso_positivo, t.ultima_triagem
 FROM c LEFT JOIN f USING (regra_id) LEFT JOIN p USING (regra_id) LEFT JOIN t USING (regra_id)""",
     ]
+    for de, para in d["termos"]:   # vocabulário do domínio (por exemplo, evento → linha)
+        cmds = [c.replace(de, para) for c in cmds]
+    return cmds
 
 
 # ------------------------------------------------------------------------------------------------ comandos

@@ -200,3 +200,71 @@ Esperado: uma linha por regra; na unicidade, conta todas as linhas do grupo repe
 | origem_d | pagamento_duplicado | warn | unicidade | 200196 | 392 | 99.8 | 0.2 |
 | origem_d | pagamento_negativo_sem_estorno | error | consistencia | 200196 | 0 | 100.0 | 0.0 |
 | origem_d | pagamento_no_futuro | error | tempestividade | 200196 | 100 | 99.95 | 0.05 |
+
+## T4.8 · catálogo no Unity Catalog = YAML
+
+Esperado: 15 versões aprovadas nas 4 bases, como nos YAML de specs/piloto_credito/regras/.
+
+| base | versoes | aprovadas | erros |
+|---|---|---|---|
+| origem_a | 3 | 3 | 1 |
+| origem_b | 3 | 3 | 2 |
+| origem_c | 5 | 5 | 3 |
+| origem_d | 4 | 4 | 3 |
+
+## T4.8 · uma versão aprovada por regra em cada dia da base
+
+Esperado: dia_regra_fora = 0.
+
+| dia_regra_fora |
+|---|
+| 0 |
+
+## T4.8 · todo motivo da quarentena é regra de erro da mesma base
+
+Esperado: motivos_fora = 0.
+
+| motivos_fora |
+|---|
+| 0 |
+
+## T4.8 · falhas da barreira na visão = quarentena (linha × regra), linhas avaliadas = origem
+
+Esperado: igual = true nas 4 bases; linhas_visao = linhas da origem (balanço).
+
+| base | visao | quarentena | linhas_visao | igual |
+|---|---|---|---|---|
+| origem_a | 19 | 19 | 30092 | true |
+| origem_b | 142 | 142 | 50000 | true |
+| origem_c | 2702 | 2702 | 601228 | true |
+| origem_d | 100 | 100 | 200196 | true |
+
+## T4.8 · fonte dqx na visão = métricas da última execução
+
+Esperado: igual = true em toda regra, depois de uma execução do job com a tarefa dqx nova (antes, visao = -1).
+
+| base | regra | metricas | visao | igual |
+|---|---|---|---|---|
+| origem_a | cliente_duplicado | 184 | -1 | None |
+| origem_a | cpf_nulo | 60 | -1 | None |
+| origem_a | nascimento_no_futuro | 19 | -1 | None |
+| origem_b | contrato_sem_cliente | 205 | -1 | None |
+| origem_b | moeda_invalida | 94 | -1 | None |
+| origem_b | valor_contratado_negativo | 48 | -1 | None |
+| origem_c | atraso_negativo | 302 | -1 | None |
+| origem_c | contrato_inexistente | 1770 | -1 | None |
+| origem_c | contrato_nulo | 642 | -1 | None |
+| origem_c | posicao_duplicada | 2456 | -1 | None |
+| origem_c | saldo_inconsistente | 1758 | -1 | None |
+| origem_d | data_pagamento_invalida | 0 | -1 | None |
+| origem_d | pagamento_duplicado | 392 | -1 | None |
+| origem_d | pagamento_negativo_sem_estorno | 0 | -1 | None |
+| origem_d | pagamento_no_futuro | 100 | -1 | None |
+
+## T4.8 · versao_vigente e visões respondem
+
+Esperado: cpf_nulo_hoje = 1, inexistente nulo; retroalimentação com as 15 regras.
+
+| cpf_nulo_hoje | inexistente | semanas_a_triar | regras_na_retroalimentacao | mudancas | triagens |
+|---|---|---|---|---|---|
+| 1 | None | 141 | 15 | 0 | 0 |

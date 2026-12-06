@@ -33,6 +33,7 @@ sys.path.insert(0, str(RAIZ / "governanca"))
 REGRAS = RAIZ / "specs" / "piloto_credito" / "regras"
 SAIDA_SQL = AQUI / "src" / "sql"
 CONFERENCIA = RAIZ / "specs" / "piloto_credito" / "CONFERENCIA_E3.md"
+REGRAS_SQL = AQUI / "src" / "regras" / "catalogo_regras.sql"   # T4.8: fora do job, aplicado com `aplicar regras`
 PARAMETROS = ["catalogo_piloto", "origem_a", "origem_b", "origem_c", "origem_d"]
 SEP = ";\n\n"   # separador de comandos nos arquivos .sql (nenhum comando tem ";" seguido de linha em branco)
 
@@ -380,7 +381,8 @@ def texto_checks(apelido, checks):
 NOTEBOOK_DQX = '''# Databricks notebook source
 # GERADO por dominios/piloto_credito/gerar_medalhao.py: não edite. Adaptado de dqx_codigo/aplicar_dqx.py (trilha A):
 # avalia as 4 bases de origem com as checagens de src/dqx/checks_<base>.yml e grava, no schema dq do piloto,
-# dqx_quarentena_<base> (linhas com erro) e dq_metricas_regras (uma linha por execução, base e regra, mesmo com zero).
+# dqx_quarentena_<base> (linhas com erro), dq_metricas_regras (uma linha por execução, base e regra, mesmo com zero)
+# e dqx_falhas_dia (uma linha por execução, base, dia do dado e regra: base da v_falhas_regras do catálogo, T4.8).
 # A tabela de válidos do modelo não é gravada: a silver já é o dado apto (E3).
 
 # COMMAND ----------
@@ -403,6 +405,7 @@ from pyspark.sql import functions as F
 
 PARAMETROS = {parametros}
 BASES = {bases}
+DIAS = {dias}
 dbutils.widgets.text("pasta_checks", "")  # noqa: F821
 for p in PARAMETROS:
     dbutils.widgets.text(p, "")  # noqa: F821
@@ -433,6 +436,19 @@ for base in BASES:
     tem_erro = F.coalesce(F.size(F.col(col_erro)), F.lit(0)) > 0
     avaliado.where(tem_erro).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{{DESTINO}}.dqx_quarentena_{{base}}")
     total = df.count()
+    # falhas por dia do dado (T4.8): base da v_falhas_regras do catálogo, que decide a versão pela data do dado (P41)
+    dia = F.expr(DIAS[base]).cast("date").alias("dia")
+    nomes_r = F.explode(F.concat(F.coalesce(F.col(col_erro), F.array()), F.coalesce(F.col(col_aviso), F.array()))).alias("r")
+    por_dia = avaliado.groupBy(dia).agg(F.count(F.lit(1)).alias("avaliadas"))
+    falhas_dia = (avaliado.select(dia, nomes_r).select("dia", F.col("r.name").alias("regra"))
+                  .groupBy("dia", "regra").agg(F.count(F.lit(1)).alias("reprovadas")))
+    nomes = spark.createDataFrame([(n,) for n in sorted({{c["name"] for c in checks}})], "regra string")  # noqa: F821
+    a, b = por_dia.crossJoin(nomes).alias("a"), falhas_dia.alias("b")
+    (a.join(b, F.col("a.dia").eqNullSafe(F.col("b.dia")) & (F.col("a.regra") == F.col("b.regra")), "left")
+      .select(F.lit(execucao).alias("execucao_id"), F.lit(agora).cast("timestamp").alias("executado_em"), F.lit(base).alias("base"),
+              F.col("a.dia").alias("dia"), F.col("a.regra").alias("regra"), F.col("a.avaliadas").alias("avaliadas"),
+              F.coalesce(F.col("b.reprovadas"), F.lit(0)).cast("bigint").alias("reprovadas"))
+      .write.mode("append").saveAsTable(f"{{DESTINO}}.dqx_falhas_dia"))
     violacoes = (avaliado.select(F.explode(F.concat(F.coalesce(F.col(col_erro), F.array()), F.coalesce(F.col(col_aviso), F.array()))).alias("r"))
                  .select(F.col("r.name").alias("regra"), F.col("r.user_metadata").getItem("versao").alias("versao"))
                  .groupBy("regra", "versao").count().collect())
@@ -470,6 +486,96 @@ for base in BASES:
     spark.sql(f"COMMENT ON TABLE {{DESTINO}}.dqx_quarentena_{{base}} IS 'Piloto C08: linhas de {{base}} com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).'")  # noqa: F821
 display(spark.table(alvo).where(F.col("execucao_id") == execucao).orderBy("base", "regra"))  # noqa: F821
 '''
+
+
+# ------------------------------------------------------------------------------------- catálogo de regras (T4.8, P41)
+
+def dia_do_dado(apelido):
+    """Expressão da data do dado de cada base (a coluna_data do catálogo; a de pagamento vem em dois formatos)."""
+    return DATA_PAGAMENTO if apelido == "origem_d" else BASES[apelido]["data"]
+
+
+def sql_falhas(S, vig):
+    """Corpo da v_falhas_regras do piloto: uma base por regra, a barreira grava todas as regras que a linha reprovou."""
+    c = "{catalogo_piloto}"
+    dias = "\n  UNION ALL\n  ".join(
+        f"SELECT '{a}' AS base, {dia_do_dado(a)} AS dia, count(*) AS avaliados FROM {{{a}}} GROUP BY 1, 2" for a in BASES)
+    return f"""CREATE OR REPLACE VIEW {S}.v_falhas_regras (
+  base COMMENT 'Base de origem (apelido) que a regra julga.',
+  dia COMMENT 'Dia do dado (coluna_data do catálogo da base).',
+  fonte COMMENT 'barreira (dq.quarentena, só erros) ou dqx (última execução do DQX como código, erros e avisos).',
+  regra_id COMMENT 'Nome estável da regra.',
+  versao COMMENT 'Versão vigente no dia do dado, pelo catálogo.',
+  titulo COMMENT 'A regra em linguagem de negócio.',
+  tipo COMMENT 'erro (barra a linha) ou aviso (a linha entra marcada).',
+  dimensao COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.',
+  dono COMMENT 'Área dona da regra.',
+  limite_taxa COMMENT 'Taxa de reprovação aceita pelo negócio; nulo = ainda não definida.',
+  avaliados COMMENT 'Linhas do dia avaliadas pela fonte.',
+  reprovados COMMENT 'Linhas do dia reprovadas pela regra; zero aparece, para mostrar que a regra foi checada (L84).',
+  taxa COMMENT 'Reprovados dividido por avaliados, entre 0 e 1.',
+  acima_do_limite COMMENT 'Verdadeiro quando a taxa passa do limite aceito (limite nulo conta como zero).'
+)
+COMMENT 'Piloto C08: falhas por base, dia do dado, fonte, regra e versão vigente (P41). Na barreira e no DQX, a linha conta em todas as regras que reprovou; na unicidade, o DQX conta todas as linhas do grupo repetido. Base da triagem e do plano de ação (T4.9).'
+AS WITH dias AS (
+  {dias}),
+barreira AS (SELECT origem AS base, data_ref AS dia, r AS regra_id, count(*) AS reprovados
+             FROM {c}.dq.quarentena LATERAL VIEW explode(regras) t AS r GROUP BY 1, 2, 3),
+dqx AS (SELECT f.base, f.dia, f.regra AS regra_id, f.avaliadas, f.reprovadas
+        FROM {c}.dq.dqx_falhas_dia f
+        JOIN (SELECT base, max_by(execucao_id, executado_em) AS id FROM {c}.dq.dqx_falhas_dia GROUP BY 1) u
+          ON f.base = u.base AND f.execucao_id = u.id),
+dqx_dias AS (SELECT DISTINCT base, dia, avaliadas AS avaliados FROM dqx),
+base AS (
+  SELECT d.base, d.dia, 'barreira' AS fonte, c.regra_id, c.versao, c.titulo, c.tipo, c.dimensao, c.dono, c.limite_taxa,
+         d.avaliados, coalesce(b.reprovados, 0) AS reprovados
+  FROM dias d JOIN {S}.catalogo_regras c ON c.base = d.base AND c.tipo = 'erro' AND {vig}
+  LEFT JOIN barreira b ON b.base = d.base AND b.dia = d.dia AND b.regra_id = c.regra_id
+  UNION ALL
+  SELECT d.base, d.dia, 'dqx', c.regra_id, c.versao, c.titulo, c.tipo, c.dimensao, c.dono, c.limite_taxa, d.avaliados,
+         coalesce(x.reprovadas, 0)
+  FROM dqx_dias d JOIN {S}.catalogo_regras c ON c.base = d.base AND {vig}
+  LEFT JOIN dqx x ON x.base = d.base AND x.dia = d.dia AND x.regra_id = c.regra_id)
+SELECT base, dia, fonte, regra_id, versao, titulo, tipo, dimensao, dono, limite_taxa, avaliados, reprovados,
+       reprovados / avaliados AS taxa, reprovados / avaliados > coalesce(limite_taxa, 0) AS acima_do_limite
+FROM base"""
+
+
+DESTINO_REGRAS = {
+    "schema": "{catalogo_piloto}.regras", "dominio": "do piloto C08 (4 bases, uma regra julga uma base)",
+    "gerado": "dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/*.yml",
+    "exemplo": "cpf_nulo", "dia": "coluna_data do catálogo da base",
+    "fontes": "barreira (dq.quarentena) ou dqx (DQX como código)", "multibase": True, "falhas": sql_falhas,
+    "termos": (("barra o evento", "barra a linha"), ("o evento entra marcado", "a linha entra marcada"),
+               ("Eventos da semana", "Linhas da semana")),
+}
+
+
+def sql_regras():
+    """Objetos do catálogo de regras do piloto (T4.8), pelo gerador do framework (regras/catalogo/gerar_catalogo.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gerar_catalogo", RAIZ / "regras" / "catalogo" / "gerar_catalogo.py")
+    gc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gc)
+    cats = {a: gc.carregar(REGRAS / f"{a}.yml") for a in BASES}
+    for a, cat in cats.items():
+        erros = gc.validar_catalogo(cat)
+        if erros:
+            sys.exit(f"{a}: catálogo inválido: {erros}")
+    return [
+        "CREATE SCHEMA IF NOT EXISTS {catalogo_piloto}.regras COMMENT 'Piloto C08: catálogo das regras de qualidade com versão e "
+        "vigência, triagem das falhas e visões da retroalimentação (T4.8, P41)'",
+        "CREATE TABLE IF NOT EXISTS {catalogo_piloto}.dq.dqx_falhas_dia (\n"
+        "  execucao_id STRING COMMENT 'Execução do DQX como código; agrupa as linhas da mesma rodada',\n"
+        "  executado_em TIMESTAMP COMMENT 'Quando a execução aplicou as checagens (UTC)',\n"
+        "  base STRING COMMENT 'Apelido da base avaliada (origem_a a origem_d; R10)',\n"
+        "  dia DATE COMMENT 'Dia do dado (coluna_data do catálogo da base): decide a versão vigente da regra (P41)',\n"
+        "  regra STRING COMMENT 'Nome estável da regra (P09)',\n"
+        "  avaliadas BIGINT COMMENT 'Linhas da base nesse dia',\n"
+        "  reprovadas BIGINT COMMENT 'Linhas do dia que reprovaram a regra; zero aparece. Na unicidade, todas as linhas do grupo'\n"
+        ") COMMENT 'Piloto C08: falhas do DQX como código por execução, base, dia do dado e regra. Gravada pela tarefa dqx do "
+        "job; lida pela regras.v_falhas_regras (T4.8)'",
+    ] + gc.ddl(gc.multibase(cats), DESTINO_REGRAS)
 
 
 def arquivos_sql():
@@ -567,13 +673,16 @@ def cmd_gerar():
     SAIDA_SQL.mkdir(parents=True, exist_ok=True)
     for nome, cmds in arquivos_sql().items():
         (SAIDA_SQL / nome).write_text(texto_sql(cmds), encoding="utf-8")
+    REGRAS_SQL.parent.mkdir(parents=True, exist_ok=True)
+    REGRAS_SQL.write_text(texto_sql(sql_regras()), encoding="utf-8")
     (AQUI / "src" / "rodar_sql.py").write_text(NOTEBOOK.format(parametros=PARAMETROS, sep=SEP), encoding="utf-8")
     dqx = AQUI / "src" / "dqx"
     dqx.mkdir(exist_ok=True)
     regras = carregar_regras()
     for apelido in BASES:
         (dqx / f"checks_{apelido}.yml").write_text(texto_checks(apelido, checks_dqx(apelido, regras[apelido])), encoding="utf-8")
-    (dqx / "aplicar_dqx.py").write_text(NOTEBOOK_DQX.format(versao=DQX_VERSAO, parametros=PARAMETROS, bases=list(BASES)),
+    (dqx / "aplicar_dqx.py").write_text(NOTEBOOK_DQX.format(versao=DQX_VERSAO, parametros=PARAMETROS, bases=list(BASES),
+                                                                 dias={a: dia_do_dado(a) for a in BASES}),
                                         encoding="utf-8")
     job = AQUI / "resources" / "piloto_credito.job.yml"
     if TAGS_JOB:
@@ -609,7 +718,9 @@ def cmd_aplicar(arquivos):
     import sql_util
     nomes = nomes_reais()
     alvo = sorted(SAIDA_SQL.glob("*.sql"))
-    if arquivos:
+    if arquivos == ["regras"]:      # catálogo de regras (T4.8): fora do job, aplicado à parte, como no pos_venda
+        alvo = [REGRAS_SQL]
+    elif arquivos:
         alvo = [a for a in alvo if any(a.name.startswith(x) for x in arquivos)]
     falhas = 0
     for arq in alvo:
@@ -697,6 +808,46 @@ SELECT x.base, x.regra, x.reprovadas AS dqx, coalesce(b.linhas, 0) AS barreira, 
 SELECT base, regra, criticidade, dimensao, linhas_avaliadas, reprovadas,
        round(100 * (1 - taxa), 2) AS pct_atende, round(100 * taxa, 2) AS pct_nao_atende
   FROM {m} WHERE execucao_id = {ultima} ORDER BY base, regra""", "uma linha por regra; na unicidade, conta todas as linhas do grupo repetido"))
+    # T4.8: catálogo de regras no workspace (P41), criado por `aplicar regras`
+    r = f"{c}.regras"
+    dias = "\n  UNION ALL\n  ".join(f"SELECT DISTINCT '{a}' AS base, {dia_do_dado(a)} AS dia FROM {{{a}}}" for a in BASES)
+    out.append(("T4.8 · catálogo no Unity Catalog = YAML", f"""
+SELECT base, count(*) AS versoes, count_if(status = 'aprovada') AS aprovadas, count_if(tipo = 'erro') AS erros
+  FROM {r}.catalogo_regras GROUP BY 1 ORDER BY 1""", f"{n_regras} versões aprovadas nas 4 bases, como nos YAML de specs/piloto_credito/regras/"))
+    out.append(("T4.8 · uma versão aprovada por regra em cada dia da base", f"""
+WITH dias AS (
+  {dias}),
+rg AS (SELECT DISTINCT base, regra_id FROM {r}.catalogo_regras WHERE status = 'aprovada')
+SELECT count(*) AS dia_regra_fora FROM (
+  SELECT d.base, d.dia, rg.regra_id FROM dias d JOIN rg ON rg.base = d.base
+  LEFT JOIN {r}.catalogo_regras v ON v.base = rg.base AND v.regra_id = rg.regra_id AND v.status = 'aprovada'
+   AND d.dia >= coalesce(v.vigente_de, DATE'0001-01-01') AND d.dia < coalesce(v.vigente_ate, DATE'9999-12-31')
+  GROUP BY ALL HAVING count(v.versao) <> 1)""", "dia_regra_fora = 0"))
+    out.append(("T4.8 · todo motivo da quarentena é regra de erro da mesma base", f"""
+SELECT count(*) AS motivos_fora FROM (SELECT DISTINCT origem, r AS regra FROM {q} LATERAL VIEW explode(regras) t AS r) x
+ WHERE NOT EXISTS (SELECT 1 FROM {r}.catalogo_regras c WHERE c.base = x.origem AND c.regra_id = x.regra AND c.tipo = 'erro')""",
+                "motivos_fora = 0"))
+    out.append(("T4.8 · falhas da barreira na visão = quarentena (linha × regra), linhas avaliadas = origem", f"""
+SELECT v.base, v.reprovados AS visao, coalesce(b.pares, 0) AS quarentena, v.avaliados AS linhas_visao,
+       v.reprovados = coalesce(b.pares, 0) AS igual
+  FROM (SELECT base, sum(reprovados) AS reprovados, max(avaliados_base) AS avaliados
+          FROM (SELECT base, reprovados, sum(avaliados) OVER (PARTITION BY base, regra_id) AS avaliados_base
+                  FROM {r}.v_falhas_regras WHERE fonte = 'barreira') GROUP BY 1) v
+  LEFT JOIN (SELECT origem AS base, count(*) AS pares FROM {q} LATERAL VIEW explode(regras) t AS r GROUP BY 1) b USING (base)
+ ORDER BY 1""", "igual = true nas 4 bases; linhas_visao = linhas da origem (balanço)"))
+    out.append(("T4.8 · fonte dqx na visão = métricas da última execução", f"""
+SELECT x.base, x.regra, x.reprovadas AS metricas, coalesce(v.reprovados, -1) AS visao, x.reprovadas = v.reprovados AS igual
+  FROM (SELECT base, regra, reprovadas FROM {m} WHERE execucao_id = {ultima}) x
+  LEFT JOIN (SELECT base, regra_id AS regra, sum(reprovados) AS reprovados FROM {r}.v_falhas_regras WHERE fonte = 'dqx'
+              GROUP BY 1, 2) v USING (base, regra)
+ ORDER BY 1, 2""", "igual = true em toda regra, depois de uma execução do job com a tarefa dqx nova (antes, visao = -1)"))
+    out.append(("T4.8 · versao_vigente e visões respondem", f"""
+SELECT {r}.versao_vigente('cpf_nulo', current_date()) AS cpf_nulo_hoje,
+       {r}.versao_vigente('regra_que_nao_existe', current_date()) AS inexistente,
+       (SELECT count(*) FROM {r}.v_triagem_pendente) AS semanas_a_triar,
+       (SELECT count(*) FROM {r}.v_retroalimentacao) AS regras_na_retroalimentacao,
+       (SELECT count(*) FROM {r}.v_mudancas_regras) AS mudancas, (SELECT count(*) FROM {r}.triagem_regras) AS triagens""",
+                "cpf_nulo_hoje = 1, inexistente nulo; retroalimentação com as 15 regras"))
     return out
 
 
@@ -784,6 +935,13 @@ def cmd_testar():
     casos.append(("checks do DQX em dia com o gerador",
                   all(p.exists() and p.read_text(encoding="utf-8") == t for p, t in gerados_dqx), "rode `gerar`"))
     casos.append(("job sem agenda (roda sob demanda, R7)", "schedule" not in job and "trigger" not in job, ""))
+    regras_sql = sql_regras()
+    casos.append(("catálogo de regras: uma linha por regra e base, schema do piloto (T4.8)",
+                  [c.count("('origem_") for c in regras_sql if c.startswith("INSERT INTO {catalogo_piloto}.regras.catalogo_regras")]
+                  == [n_cat], n_cat))
+    casos.append(("catálogo de regras em dia com o gerador",
+                  REGRAS_SQL.exists() and REGRAS_SQL.read_text(encoding="utf-8") == texto_sql(regras_sql), "rode `gerar`"))
+    casos.append(("nenhum nome do pos_venda no catálogo do piloto", "pos_venda" not in "\n".join(regras_sql), ""))
     gerados = [(SAIDA_SQL / n, texto_sql(c)) for n, c in arqs.items()]
     casos.append(("arquivos gerados em dia com o gerador",
                   all(p.exists() and p.read_text(encoding="utf-8") == t for p, t in gerados), "rode `gerar`"))

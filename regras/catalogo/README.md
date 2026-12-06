@@ -52,6 +52,12 @@ questionário do negócio ──► catalogo_regras.yml (versão, vigência, don
 | `v_mudancas_regras` | as datas em que alguma regra mudou, para marcar nos painéis |
 | `v_retroalimentacao` | por regra, com a dimensão: falhas, semanas pendentes, o que a triagem concluiu e a taxa de falso positivo |
 
+**Outro domínio, outro destino (T4.8 do piloto C08, 06/12/2026).** `ddl(cat, destino)` cria os mesmos objetos em
+outro schema: o destino traz o schema, os textos e o corpo da `v_falhas_regras` (o que muda de um domínio para
+outro); sem destino, sai o pos_venda, igual byte a byte. `multibase({base: catálogo})` junta os catálogos de várias
+bases num só, e cada regra leva a base e a coluna de data dela (o `regra_id` continua único no domínio). Exemplo de
+uso: `sql_regras()` em `dominios/piloto_credito/gerar_medalhao.py`, aplicado com `gerar_medalhao.py aplicar regras`.
+
 ## Dimensão de qualidade (aprovada em 29/11/2026)
 
 Cada regra tem uma `dimensao`, no padrão `dimensao_r18` do `regulatory_data_governance`: completude, validade,

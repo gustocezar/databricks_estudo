@@ -162,11 +162,18 @@
 
 ### Comum às duas trilhas
 
-- [ ] **T4.8 · G5** Criar o catálogo, a triagem e as visões de retroalimentação (`gerar_catalogo.py aplicar`) e rodar
+- [x] **T4.8 · G5** Criar o catálogo, a triagem e as visões de retroalimentação (`gerar_catalogo.py aplicar`) e rodar
   `conferir` e os cenários do catálogo (P41).
   - Verificação: `conferir` sem falha; cada regra com uma versão por dia da base; falhas da barreira na visão = linhas
     da quarentena.
-  - Resultado:
+  - Resultado (06/12/2026): o `gerar_catalogo.py` passou a aceitar um destino (`ddl(cat, destino)`) e várias bases
+    (`multibase()`), com o do pos_venda igual byte a byte. No piloto, `gerar_medalhao.py aplicar regras` criou em
+    `{catalogo_piloto}.regras` o catálogo (15 versões aprovadas, com a base de cada regra), a triagem, a função
+    `versao_vigente` e as 4 visões, além de `dq.dqx_falhas_dia`. `conferir` (CONFERENCIA_E3 § T4.8): 0 dia × regra
+    sem versão, 0 motivo fora do catálogo, falhas da barreira na visão = quarentena nas 4 bases (19, 142, 2.702 e 100)
+    e linhas avaliadas = origem; `versao_vigente('cpf_nulo', hoje)` = 1; 141 semanas × regra à espera de triagem
+    (insumo da T4.9). **Falta:** a fonte `dqx` da visão, que só se enche depois de um deploy e de uma execução do job
+    com a tarefa dqx nova (grava `dqx_falhas_dia`).
 
 - [ ] **T4.9** Montar o plano de ação: cada regra com reprovação ganha dono, ação e critério de pronto
   ([05](../../docs/05_SKILLS_E_GANHOS.md)). Combinar com o dono o rito semanal de triagem sobre `v_triagem_pendente`.

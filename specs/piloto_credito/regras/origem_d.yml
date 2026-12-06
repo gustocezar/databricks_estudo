@@ -1,6 +1,6 @@
 # Catálogo das regras de qualidade do piloto C08 (origem_d), no formato de regras/catalogo/catalogo_regras.yml (P41).
-# Um catálogo por base: o gerar_catalogo.py do framework supõe uma tabela só e os nomes do pos_venda (achado do
-# piloto, em DECISOES.md). Validado com validar_catalogo() do framework. {origem_x} é o apelido da outra base,
+# Um catálogo por base, validado com validar_catalogo() do framework; o gerar_catalogo.py junta os 4 com multibase()
+# e cria os objetos em {catalogo_piloto}.regras (T4.8, `gerar_medalhao.py aplicar regras`). {origem_x} é o apelido da outra base,
 # trocado pelo nome real só em tempo de execução (R10). Aprovado pelo dono no G4, em 06/12/2026.
 
 padrao:

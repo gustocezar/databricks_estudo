@@ -21,6 +21,7 @@ execução, lido do mapa local `specs/.local/origens.yml` (fora do Git) ou dos p
 python3 dominios/piloto_credito/gerar_medalhao.py gerar      # grava src/sql/*.sql e o notebook (o job, depois do G10)
 python3 dominios/piloto_credito/gerar_medalhao.py testar     # sem rede
 python3 dominios/piloto_credito/gerar_medalhao.py aplicar    # warehouse, na ordem (G5; gasta cota)
+python3 dominios/piloto_credito/gerar_medalhao.py aplicar regras   # catálogo de regras em {catalogo_piloto}.regras (T4.8; fora do job)
 python3 dominios/piloto_credito/gerar_medalhao.py conferir   # grava specs/piloto_credito/CONFERENCIA_E3.md
 ```
 
