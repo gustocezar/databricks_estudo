@@ -119,6 +119,71 @@ def motivos(erros):
     return f"filter(array({itens}), x -> x IS NOT NULL)"
 
 
+# tabelas da silver: nome, descrição e colunas (tipo e descrição); as descrições também servem às quarentenas do DQX
+SILVER = {
+    "origem_a": ("cliente", "Clientes aptos (sem regra de erro), uma linha por cliente_id: a duplicata do cadastro sai pela ordem da data de cadastro mais recente",
+                 [("cliente_id", "STRING", "Identificador do cliente na origem"), ("cpf", "STRING", "CPF (dado pessoal); nulo é aviso cpf_nulo"),
+                  ("nome", "STRING", "Nome (dado pessoal)"), ("data_nascimento", "DATE", "Data de nascimento (dado pessoal)"),
+                  ("uf", "STRING", "UF do cliente"), ("renda_mensal", "DECIMAL(18,2)", "Renda mensal declarada, em BRL"),
+                  ("data_cadastro", "DATE", "Data do cadastro"), ("segmento", "STRING", "Segmento do cliente")]),
+    "origem_b": ("contrato", "Contratos aptos (moeda BRL e valor contratado positivo), um por contrato_id",
+                 [("contrato_id", "STRING", "Identificador do contrato"), ("cliente_id", "STRING", "Cliente do contrato; sem cadastro vira o membro não identificado na gold"),
+                  ("produto", "STRING", "Produto de crédito"), ("data_contratacao", "DATE", "Data da contratação"),
+                  ("valor_contratado", "DECIMAL(18,2)", "Valor contratado, em BRL"), ("taxa_mensal", "DECIMAL(10,6)", "Taxa de juros ao mês"),
+                  ("prazo_meses", "INT", "Prazo em meses"), ("valor_parcela", "DECIMAL(18,2)", "Valor da parcela, em BRL"),
+                  ("canal", "STRING", "Canal de venda"), ("moeda", "STRING", "Moeda (só BRL passa na barreira)")]),
+    "origem_c": ("posicao", "Posição diária das parcelas em aberto, apta, uma linha por (data_base, contrato_id)",
+                 [("data_base", "DATE", "Data da foto"), ("contrato_id", "STRING", "Contrato da parcela"),
+                  ("numero_parcela", "INT", "Número da parcela em aberto"), ("data_vencimento", "DATE", "Vencimento da parcela"),
+                  ("valor_principal", "DECIMAL(18,2)", "Principal em aberto, em BRL"), ("valor_juros", "DECIMAL(18,2)", "Juros, em BRL"),
+                  ("valor_multa", "DECIMAL(18,2)", "Multa, em BRL"), ("valor_saldo_devedor", "DECIMAL(18,2)", "Saldo devedor = principal + juros + multa (semiaditivo: não some entre dias)"),
+                  ("dias_atraso", "INT", "Dias de atraso na data da foto"), ("status", "STRING", "EM_DIA, ATRASADO ou RENEGOCIADO")]),
+    "origem_d": ("pagamento", "Pagamentos e estornos aptos, um por pagamento_id, com a data convertida e o tipo do movimento",
+                 [("pagamento_id", "STRING", "Identificador do pagamento"), ("contrato_id", "STRING", "Contrato pago"),
+                  ("numero_parcela", "INT", "Parcela paga"), ("data_pagamento", "DATE", "Data do pagamento (dd/MM/yyyy ou yyyy-MM-dd na origem)"),
+                  ("tipo_movimento", "STRING", "PAGAMENTO ou ESTORNO (a origem marca o estorno na forma de pagamento)"),
+                  ("forma_pagamento", "STRING", "Forma de pagamento; nula no estorno"), ("valor_pago", "DECIMAL(18,2)", "Valor pago, em BRL; negativo só no estorno")]),
+}
+
+# a origem traz a data e a forma de pagamento como texto, antes da conversão da silver
+ORIGEM_DIFERENTE = {
+    "origem_d": {"data_pagamento": "Data do pagamento como texto da origem (dd/MM/yyyy ou yyyy-MM-dd)",
+                 "forma_pagamento": "Forma de pagamento como vem da origem; ESTORNO marca o estorno",
+                 "valor_pago": "Valor pago como vem da origem, em BRL; negativo no estorno"},
+}
+
+
+def tags_quarentena_dqx():
+    """{base: {coluna: {tag: valor}}} de dado pessoal nas colunas de dq.dqx_quarentena_<base> (T5.2), pela classificação
+    de semantica.py. A tabela é recriada a cada execução e perde as tags, então o notebook as devolve."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("semantica_piloto", AQUI / "semantica.py")
+    sem = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sem)
+    out = {}
+    for apelido, b in BASES.items():
+        cols = {}
+        for c in b["colunas"]:
+            cat = sem.categoria_dado_pessoal(c)
+            if cat:
+                cols[c] = {**{k: "" for k in sem.CLASSIFICACAO[c]}, "dado_pessoal": cat}
+        if cols:
+            out[apelido] = cols
+    return out
+
+
+def descricoes_quarentena_dqx():
+    """{base: {coluna: descrição}} das colunas de dq.dqx_quarentena_<base> (origem + _errors + _warnings), T5.1."""
+    out = {}
+    for apelido, b in BASES.items():
+        silver = {c: d for c, _, d in SILVER[apelido][2]}
+        cols = {c: ORIGEM_DIFERENTE.get(apelido, {}).get(c) or silver[c] for c in b["colunas"]}
+        cols["_errors"] = "Regras de erro que a linha violou no DQX (nome, mensagem, versão no user_metadata)"
+        cols["_warnings"] = "Regras de aviso que a linha violou no DQX"
+        out[apelido] = cols
+    return out
+
+
 def sql_silver(regras):
     cmds = [
         "CREATE TABLE IF NOT EXISTS {catalogo_piloto}.dq.quarentena (\n"
@@ -144,30 +209,7 @@ def sql_silver(regras):
             f"  WHERE size(regras) > 0")
     cmds.append("INSERT OVERWRITE {catalogo_piloto}.dq.quarentena\n" + "\nUNION ALL\n".join(partes))
 
-    ddl = {
-        "origem_a": ("cliente", "Clientes aptos (sem regra de erro), uma linha por cliente_id: a duplicata do cadastro sai pela ordem da data de cadastro mais recente",
-                     [("cliente_id", "STRING", "Identificador do cliente na origem"), ("cpf", "STRING", "CPF (dado pessoal); nulo é aviso cpf_nulo"),
-                      ("nome", "STRING", "Nome (dado pessoal)"), ("data_nascimento", "DATE", "Data de nascimento (dado pessoal)"),
-                      ("uf", "STRING", "UF do cliente"), ("renda_mensal", "DECIMAL(18,2)", "Renda mensal declarada, em BRL"),
-                      ("data_cadastro", "DATE", "Data do cadastro"), ("segmento", "STRING", "Segmento do cliente")]),
-        "origem_b": ("contrato", "Contratos aptos (moeda BRL e valor contratado positivo), um por contrato_id",
-                     [("contrato_id", "STRING", "Identificador do contrato"), ("cliente_id", "STRING", "Cliente do contrato; sem cadastro vira o membro não identificado na gold"),
-                      ("produto", "STRING", "Produto de crédito"), ("data_contratacao", "DATE", "Data da contratação"),
-                      ("valor_contratado", "DECIMAL(18,2)", "Valor contratado, em BRL"), ("taxa_mensal", "DECIMAL(10,6)", "Taxa de juros ao mês"),
-                      ("prazo_meses", "INT", "Prazo em meses"), ("valor_parcela", "DECIMAL(18,2)", "Valor da parcela, em BRL"),
-                      ("canal", "STRING", "Canal de venda"), ("moeda", "STRING", "Moeda (só BRL passa na barreira)")]),
-        "origem_c": ("posicao", "Posição diária das parcelas em aberto, apta, uma linha por (data_base, contrato_id)",
-                     [("data_base", "DATE", "Data da foto"), ("contrato_id", "STRING", "Contrato da parcela"),
-                      ("numero_parcela", "INT", "Número da parcela em aberto"), ("data_vencimento", "DATE", "Vencimento da parcela"),
-                      ("valor_principal", "DECIMAL(18,2)", "Principal em aberto, em BRL"), ("valor_juros", "DECIMAL(18,2)", "Juros, em BRL"),
-                      ("valor_multa", "DECIMAL(18,2)", "Multa, em BRL"), ("valor_saldo_devedor", "DECIMAL(18,2)", "Saldo devedor = principal + juros + multa (semiaditivo: não some entre dias)"),
-                      ("dias_atraso", "INT", "Dias de atraso na data da foto"), ("status", "STRING", "EM_DIA, ATRASADO ou RENEGOCIADO")]),
-        "origem_d": ("pagamento", "Pagamentos e estornos aptos, um por pagamento_id, com a data convertida e o tipo do movimento",
-                     [("pagamento_id", "STRING", "Identificador do pagamento"), ("contrato_id", "STRING", "Contrato pago"),
-                      ("numero_parcela", "INT", "Parcela paga"), ("data_pagamento", "DATE", "Data do pagamento (dd/MM/yyyy ou yyyy-MM-dd na origem)"),
-                      ("tipo_movimento", "STRING", "PAGAMENTO ou ESTORNO (a origem marca o estorno na forma de pagamento)"),
-                      ("forma_pagamento", "STRING", "Forma de pagamento; nula no estorno"), ("valor_pago", "DECIMAL(18,2)", "Valor pago, em BRL; negativo só no estorno")]),
-    }
+    ddl = SILVER
     selecao = {
         "origem_a": "cliente_id, cpf, nome, data_nascimento, uf, cast(renda_mensal AS DECIMAL(18,2)), data_cadastro, segmento",
         "origem_b": ("contrato_id, cliente_id, produto, data_contratacao, cast(valor_contratado AS DECIMAL(18,2)), "
@@ -483,7 +525,16 @@ alvo = f"{{DESTINO}}.dq_metricas_regras"
 spark.sql(f"COMMENT ON TABLE {{alvo}} IS 'Piloto C08: histórico do DQX como código (trilha A), uma linha por execução, base e regra. Base do painel de qualidade por regra (T4A.4) e do plano de ação.'")  # noqa: F821
 for col, txt in COMENTARIOS.items():
     spark.sql(f"ALTER TABLE {{alvo}} ALTER COLUMN {{col}} COMMENT '{{txt}}'")  # noqa: F821
+COLUNAS_QUARENTENA = {colunas_quarentena}
+TAGS_QUARENTENA = {tags_quarentena}
 for base in BASES:
+    for col, txt in COLUNAS_QUARENTENA[base].items():   # T5.1: a tabela é recriada a cada execução e perde os comentários
+        spark.sql(f"ALTER TABLE {{DESTINO}}.dqx_quarentena_{{base}} ALTER COLUMN {{col}} COMMENT '{{txt}}'")  # noqa: F821
+    for col, tags in TAGS_QUARENTENA.get(base, {{}}).items():   # T5.2: e perde as tags de dado pessoal
+        lista = ", ".join(f"'{{k}}' = '{{v}}'" for k, v in tags.items())
+        spark.sql(f"ALTER TABLE {{DESTINO}}.dqx_quarentena_{{base}} ALTER COLUMN {{col}} SET TAGS ({{lista}})")  # noqa: F821
+    if base in TAGS_QUARENTENA:
+        spark.sql(f"ALTER TABLE {{DESTINO}}.dqx_quarentena_{{base}} SET TAGS ('contem_dado_pessoal' = 'sim')")  # noqa: F821
     spark.sql(f"COMMENT ON TABLE {{DESTINO}}.dqx_quarentena_{{base}} IS 'Piloto C08: linhas de {{base}} com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).'")  # noqa: F821
 display(spark.table(alvo).where(F.col("execucao_id") == execucao).orderBy("base", "regra"))  # noqa: F821
 '''
@@ -710,7 +761,9 @@ def cmd_gerar():
     for apelido in BASES:
         (dqx / f"checks_{apelido}.yml").write_text(texto_checks(apelido, checks_dqx(apelido, regras[apelido])), encoding="utf-8")
     (dqx / "aplicar_dqx.py").write_text(NOTEBOOK_DQX.format(versao=DQX_VERSAO, parametros=PARAMETROS, bases=list(BASES),
-                                                                 dias={a: dia_do_dado(a) for a in BASES}),
+                                                                 dias={a: dia_do_dado(a) for a in BASES},
+                                                                 colunas_quarentena={a: {c: comentario(x) for c, x in d.items()} for a, d in descricoes_quarentena_dqx().items()},
+                                                                 tags_quarentena=tags_quarentena_dqx()),
                                         encoding="utf-8")
     job = AQUI / "resources" / "piloto_credito.job.yml"
     if TAGS_JOB:
@@ -988,6 +1041,13 @@ def cmd_testar():
     casos.append(("triagem inicial em dia com o gerador e só insere (T4.9)",
                   TRIAGEM_SQL.exists() and TRIAGEM_SQL.read_text(encoding="utf-8") == texto_sql(sql_triagem())
                   and "WHEN MATCHED" not in sql_triagem()[0], "rode `gerar`"))
+    dq = descricoes_quarentena_dqx()
+    casos.append(("toda coluna da quarentena do DQX tem descrição (T5.1)",
+                  all(len(dq[a]) == len(BASES[a]["colunas"]) + 2 and all(dq[a].values()) for a in BASES), sum(map(len, dq.values()))))
+    tq = tags_quarentena_dqx()
+    casos.append(("dado pessoal da quarentena do DQX volta com tag a cada execução (T5.2)",
+                  set(tq) == {"origem_a"} and set(tq["origem_a"]) == {"cpf", "nome", "data_nascimento", "renda_mensal"},
+                  {a: sorted(c) for a, c in tq.items()}))
     casos.append(("nenhum nome do pos_venda no catálogo do piloto", "pos_venda" not in "\n".join(regras_sql), ""))
     gerados = [(SAIDA_SQL / n, texto_sql(c)) for n, c in arqs.items()]
     casos.append(("arquivos gerados em dia com o gerador",

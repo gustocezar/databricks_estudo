@@ -1,0 +1,129 @@
+{
+  "dominio": "domains/3b333b76-be49-497b-b158-1cca6b9b3cd8",
+  "subdominios": {
+    "cobranca": "domains/33304e2f-513f-47d4-8f2b-b789ab315836",
+    "carteira": "domains/f371b550-3bbf-4a93-9329-40ed4817d722",
+    "qualidade": "domains/a31e2c63-b713-4fa8-9f1a-e12a7224d114"
+  },
+  "tags": {
+    "schemas|criada": 12,
+    "tables|criada": 130,
+    "columns|criada": 25
+  },
+  "pages": [
+    [
+      "Saldo devedor (piloto)",
+      "criada"
+    ],
+    [
+      "Dias de atraso (piloto)",
+      "criada"
+    ],
+    [
+      "Pagamento e estorno (piloto)",
+      "criada"
+    ],
+    [
+      "Contrato de crédito (piloto)",
+      "criada"
+    ],
+    [
+      "Cliente (piloto)",
+      "criada"
+    ],
+    [
+      "Regra de qualidade (piloto)",
+      "criada"
+    ]
+  ],
+  "wikis": [
+    [
+      "catalogo_piloto.dq.dq_metricas_regras",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.dq.dqx_falhas_dia",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.dq.dqx_quarentena_origem_a",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.dq.dqx_quarentena_origem_b",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.dq.dqx_quarentena_origem_c",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.dq.dqx_quarentena_origem_d",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.dq.quarentena",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.gold.dim_cliente",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.gold.dim_contrato",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.gold.dim_data",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.gold.fact_pagamento",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.gold.fact_posicao_parcela",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.regras.catalogo_regras",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.regras.triagem_regras",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.regras.v_falhas_regras",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.regras.v_mudancas_regras",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.regras.v_retroalimentacao",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.regras.v_triagem_pendente",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.silver.cliente",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.silver.contrato",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.silver.pagamento",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.silver.posicao",
+      "publicada"
+    ]
+  ]
+}

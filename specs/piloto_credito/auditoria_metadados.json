@@ -9,13 +9,23 @@
       "nome": "dq",
       "grupo": "principal",
       "comentario": "Piloto C08: quarentena da barreira e métricas de qualidade das regras (E3, E4A)",
-      "tags": {},
+      "tags": {
+        "camada": "qualidade",
+        "Crédito piloto": "",
+        "domain": "credito_piloto"
+      },
       "tabelas": [
         {
           "nome": "catalogo_piloto.dq.dq_metricas_regras",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: histórico do DQX como código (trilha A), uma linha por execução, base e regra. Base do painel de qualidade por regra (T4A.4) e do plano de ação.",
-          "tags": {},
+          "tags": {
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "subject_area": "qualidade",
+            "Crédito piloto/Qualidade de dados": ""
+          },
           "colunas": [
             {
               "nome": "execucao_id",
@@ -93,7 +103,13 @@
           "nome": "catalogo_piloto.dq.dqx_falhas_dia",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: falhas do DQX como código por execução, base, dia do dado e regra. Gravada pela tarefa dqx do job; lida pela regras.v_falhas_regras (T4.8)",
-          "tags": {},
+          "tags": {
+            "Crédito piloto/Qualidade de dados": "",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "subject_area": "qualidade"
+          },
           "colunas": [
             {
               "nome": "execucao_id",
@@ -150,75 +166,94 @@
           "nome": "catalogo_piloto.dq.dqx_quarentena_origem_a",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas de origem_a com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
-          "tags": {},
+          "tags": {
+            "data_owner": "credito_piloto",
+            "subject_area": "qualidade",
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "Crédito piloto/Qualidade de dados": "",
+            "contem_dado_pessoal": "sim"
+          },
           "colunas": [
             {
               "nome": "cliente_id",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Identificador do cliente na origem",
               "tags": {},
               "pii": false
             },
             {
               "nome": "cpf",
               "tipo": "string",
-              "comentario": null,
-              "tags": {},
+              "comentario": "CPF (dado pessoal); nulo é aviso cpf_nulo",
+              "tags": {
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
+              },
               "pii": true
             },
             {
               "nome": "nome",
               "tipo": "string",
-              "comentario": null,
-              "tags": {},
+              "comentario": "Nome (dado pessoal)",
+              "tags": {
+                "class.name": "",
+                "dado_pessoal": "identificacao"
+              },
               "pii": true
             },
             {
               "nome": "data_nascimento",
               "tipo": "date",
-              "comentario": null,
-              "tags": {},
+              "comentario": "Data de nascimento (dado pessoal)",
+              "tags": {
+                "class.date_of_birth": "",
+                "dado_pessoal": "perfil"
+              },
               "pii": true
             },
             {
               "nome": "uf",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "UF do cliente",
               "tags": {},
               "pii": false
             },
             {
               "nome": "renda_mensal",
               "tipo": "decimal(14,2)",
-              "comentario": null,
-              "tags": {},
+              "comentario": "Renda mensal declarada, em BRL",
+              "tags": {
+                "class.compensation": "",
+                "dado_pessoal": "perfil"
+              },
               "pii": false
             },
             {
               "nome": "data_cadastro",
               "tipo": "date",
-              "comentario": null,
+              "comentario": "Data do cadastro",
               "tags": {},
               "pii": false
             },
             {
               "nome": "segmento",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Segmento do cliente",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_errors",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de erro que a linha violou no DQX (nome, mensagem, versão no user_metadata)",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_warnings",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de aviso que a linha violou no DQX",
               "tags": {},
               "pii": false
             }
@@ -228,89 +263,95 @@
           "nome": "catalogo_piloto.dq.dqx_quarentena_origem_b",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas de origem_b com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
-          "tags": {},
+          "tags": {
+            "Crédito piloto/Qualidade de dados": "",
+            "data_owner": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "subject_area": "qualidade"
+          },
           "colunas": [
             {
               "nome": "contrato_id",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Identificador do contrato",
               "tags": {},
               "pii": false
             },
             {
               "nome": "cliente_id",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Cliente do contrato; sem cadastro vira o membro não identificado na gold",
               "tags": {},
               "pii": false
             },
             {
               "nome": "produto",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Produto de crédito",
               "tags": {},
               "pii": false
             },
             {
               "nome": "data_contratacao",
               "tipo": "date",
-              "comentario": null,
+              "comentario": "Data da contratação",
               "tags": {},
               "pii": false
             },
             {
               "nome": "valor_contratado",
               "tipo": "decimal(14,2)",
-              "comentario": null,
+              "comentario": "Valor contratado, em BRL",
               "tags": {},
               "pii": false
             },
             {
               "nome": "taxa_mensal",
               "tipo": "decimal(6,4)",
-              "comentario": null,
+              "comentario": "Taxa de juros ao mês",
               "tags": {},
               "pii": false
             },
             {
               "nome": "prazo_meses",
               "tipo": "int",
-              "comentario": null,
+              "comentario": "Prazo em meses",
               "tags": {},
               "pii": false
             },
             {
               "nome": "valor_parcela",
               "tipo": "decimal(14,2)",
-              "comentario": null,
+              "comentario": "Valor da parcela, em BRL",
               "tags": {},
               "pii": false
             },
             {
               "nome": "canal",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Canal de venda",
               "tags": {},
               "pii": false
             },
             {
               "nome": "moeda",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Moeda (só BRL passa na barreira)",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_errors",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de erro que a linha violou no DQX (nome, mensagem, versão no user_metadata)",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_warnings",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de aviso que a linha violou no DQX",
               "tags": {},
               "pii": false
             }
@@ -320,89 +361,95 @@
           "nome": "catalogo_piloto.dq.dqx_quarentena_origem_c",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas de origem_c com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
-          "tags": {},
+          "tags": {
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "subject_area": "qualidade",
+            "Crédito piloto/Qualidade de dados": "",
+            "data_owner": "credito_piloto"
+          },
           "colunas": [
             {
               "nome": "data_base",
               "tipo": "date",
-              "comentario": null,
+              "comentario": "Data da foto",
               "tags": {},
               "pii": false
             },
             {
               "nome": "contrato_id",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Contrato da parcela",
               "tags": {},
               "pii": false
             },
             {
               "nome": "numero_parcela",
               "tipo": "int",
-              "comentario": null,
+              "comentario": "Número da parcela em aberto",
               "tags": {},
               "pii": false
             },
             {
               "nome": "data_vencimento",
               "tipo": "date",
-              "comentario": null,
+              "comentario": "Vencimento da parcela",
               "tags": {},
               "pii": false
             },
             {
               "nome": "valor_principal",
               "tipo": "decimal(14,2)",
-              "comentario": null,
+              "comentario": "Principal em aberto, em BRL",
               "tags": {},
               "pii": false
             },
             {
               "nome": "valor_juros",
               "tipo": "decimal(14,2)",
-              "comentario": null,
+              "comentario": "Juros, em BRL",
               "tags": {},
               "pii": false
             },
             {
               "nome": "valor_multa",
               "tipo": "decimal(14,2)",
-              "comentario": null,
+              "comentario": "Multa, em BRL",
               "tags": {},
               "pii": false
             },
             {
               "nome": "valor_saldo_devedor",
               "tipo": "decimal(14,2)",
-              "comentario": null,
+              "comentario": "Saldo devedor = principal + juros + multa (semiaditivo: não some entre dias)",
               "tags": {},
               "pii": false
             },
             {
               "nome": "dias_atraso",
               "tipo": "int",
-              "comentario": null,
+              "comentario": "Dias de atraso na data da foto",
               "tags": {},
               "pii": false
             },
             {
               "nome": "status",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "EM_DIA, ATRASADO ou RENEGOCIADO",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_errors",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de erro que a linha violou no DQX (nome, mensagem, versão no user_metadata)",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_warnings",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de aviso que a linha violou no DQX",
               "tags": {},
               "pii": false
             }
@@ -412,61 +459,67 @@
           "nome": "catalogo_piloto.dq.dqx_quarentena_origem_d",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas de origem_d com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
-          "tags": {},
+          "tags": {
+            "atualizacao": "sob_demanda",
+            "subject_area": "qualidade",
+            "Crédito piloto/Qualidade de dados": "",
+            "domain": "credito_piloto",
+            "data_owner": "credito_piloto"
+          },
           "colunas": [
             {
               "nome": "pagamento_id",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Identificador do pagamento",
               "tags": {},
               "pii": false
             },
             {
               "nome": "contrato_id",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Contrato pago",
               "tags": {},
               "pii": false
             },
             {
               "nome": "numero_parcela",
               "tipo": "int",
-              "comentario": null,
+              "comentario": "Parcela paga",
               "tags": {},
               "pii": false
             },
             {
               "nome": "data_pagamento",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Data do pagamento como texto da origem (dd/MM/yyyy ou yyyy-MM-dd)",
               "tags": {},
               "pii": false
             },
             {
               "nome": "valor_pago",
               "tipo": "double",
-              "comentario": null,
+              "comentario": "Valor pago como vem da origem, em BRL; negativo no estorno",
               "tags": {},
               "pii": false
             },
             {
               "nome": "forma_pagamento",
               "tipo": "string",
-              "comentario": null,
+              "comentario": "Forma de pagamento como vem da origem; ESTORNO marca o estorno",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_errors",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de erro que a linha violou no DQX (nome, mensagem, versão no user_metadata)",
               "tags": {},
               "pii": false
             },
             {
               "nome": "_warnings",
               "tipo": "array<struct<name:string,message:string,columns:array<string>,filter:string,function:string,run_time:timestamp,run_id:string,user_metadata:map<string,string>,rule_fingerprint:string,rule_set_fingerprint:string,skipped:boolean>>",
-              "comentario": null,
+              "comentario": "Regras de aviso que a linha violou no DQX",
               "tags": {},
               "pii": false
             }
@@ -476,7 +529,15 @@
           "nome": "catalogo_piloto.dq.quarentena",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: linhas barradas pelas regras de erro, uma por linha de origem, com todos os motivos",
-          "tags": {},
+          "tags": {
+            "Crédito piloto/Qualidade de dados": "",
+            "subject_area": "qualidade",
+            "tipo_ativo": "quarentena",
+            "contem_dado_pessoal": "sim",
+            "data_owner": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto"
+          },
           "colunas": [
             {
               "nome": "origem",
@@ -510,7 +571,9 @@
               "nome": "registro",
               "tipo": "string",
               "comentario": "A linha inteira da origem, em JSON",
-              "tags": {},
+              "tags": {
+                "dado_pessoal": "identificacao"
+              },
               "pii": false
             },
             {
@@ -528,13 +591,27 @@
       "nome": "gold",
       "grupo": "principal",
       "comentario": "Piloto C08: estrela do desenho 3, fatos de posição e de pagamento com dimensões conformadas (E3)",
-      "tags": {},
+      "tags": {
+        "domain": "credito_piloto",
+        "camada": "gold",
+        "Crédito piloto": ""
+      },
       "tabelas": [
         {
           "nome": "catalogo_piloto.gold.dim_cliente",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: dimensão conformada de clientes, SCD2 (D-003); a primeira versão vale desde 1900-01-01",
-          "tags": {},
+          "tags": {
+            "tipo_ativo": "dimensao_scd2",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "system.certification_status": "certified",
+            "Crédito piloto/Clientes e contratos": "",
+            "atualizacao": "sob_demanda",
+            "subject_area": "carteira",
+            "entidade": "cliente",
+            "contem_dado_pessoal": "sim"
+          },
           "colunas": [
             {
               "nome": "cliente_sk",
@@ -554,21 +631,30 @@
               "nome": "cpf",
               "tipo": "string",
               "comentario": "CPF (dado pessoal)",
-              "tags": {},
+              "tags": {
+                "class.br_cpf": "",
+                "dado_pessoal": "identificacao"
+              },
               "pii": true
             },
             {
               "nome": "nome",
               "tipo": "string",
               "comentario": "Nome (dado pessoal)",
-              "tags": {},
+              "tags": {
+                "dado_pessoal": "identificacao",
+                "class.name": ""
+              },
               "pii": true
             },
             {
               "nome": "data_nascimento",
               "tipo": "date",
               "comentario": "Data de nascimento (dado pessoal)",
-              "tags": {},
+              "tags": {
+                "class.date_of_birth": "",
+                "dado_pessoal": "perfil"
+              },
               "pii": true
             },
             {
@@ -589,7 +675,10 @@
               "nome": "renda_mensal",
               "tipo": "decimal(18,2)",
               "comentario": "Renda mensal declarada, em BRL",
-              "tags": {},
+              "tags": {
+                "class.compensation": "",
+                "dado_pessoal": "perfil"
+              },
               "pii": false
             },
             {
@@ -633,7 +722,16 @@
           "nome": "catalogo_piloto.gold.dim_contrato",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: dimensão conformada de contratos, SCD1, com o produto como atributo",
-          "tags": {},
+          "tags": {
+            "atualizacao": "sob_demanda",
+            "Crédito piloto/Clientes e contratos": "",
+            "subject_area": "carteira",
+            "system.certification_status": "certified",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "entidade": "contrato",
+            "tipo_ativo": "dimensao"
+          },
           "colunas": [
             {
               "nome": "contrato_sk",
@@ -718,7 +816,16 @@
           "nome": "catalogo_piloto.gold.dim_data",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: dimensão de datas, do menor ao maior dia usado pelos fatos e pelos contratos",
-          "tags": {},
+          "tags": {
+            "atualizacao": "sob_demanda",
+            "tipo_ativo": "dimensao",
+            "entidade": "data",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "system.certification_status": "certified",
+            "subject_area": "cobranca",
+            "Crédito piloto/Posição e recebimentos": ""
+          },
           "colunas": [
             {
               "nome": "data_sk",
@@ -782,7 +889,16 @@
           "nome": "catalogo_piloto.gold.fact_pagamento",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: fato transacional dos pagamentos e estornos, uma linha por pagamento",
-          "tags": {},
+          "tags": {
+            "data_owner": "credito_piloto",
+            "tipo_ativo": "fato_transacional",
+            "domain": "credito_piloto",
+            "Crédito piloto/Posição e recebimentos": "",
+            "subject_area": "cobranca",
+            "entidade": "pagamento",
+            "atualizacao": "sob_demanda",
+            "system.certification_status": "certified"
+          },
           "colunas": [
             {
               "nome": "pagamento_id",
@@ -860,7 +976,16 @@
           "nome": "catalogo_piloto.gold.fact_posicao_parcela",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: fato snapshot diária da posição das parcelas em aberto, uma linha por (data_base, contrato)",
-          "tags": {},
+          "tags": {
+            "Crédito piloto/Posição e recebimentos": "",
+            "system.certification_status": "certified",
+            "entidade": "posicao",
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "data_owner": "credito_piloto",
+            "subject_area": "cobranca",
+            "tipo_ativo": "fato_snapshot"
+          },
           "colunas": [
             {
               "nome": "data_sk",
@@ -968,13 +1093,23 @@
       "nome": "regras",
       "grupo": "principal",
       "comentario": "Piloto C08: catálogo das regras de qualidade com versão e vigência, triagem das falhas e visões da retroalimentação (T4.8, P41)",
-      "tags": {},
+      "tags": {
+        "Crédito piloto": "",
+        "camada": "regras",
+        "domain": "credito_piloto"
+      },
       "tabelas": [
         {
           "nome": "catalogo_piloto.regras.catalogo_regras",
           "tipo": "MANAGED",
           "comentario": "Catálogo das regras de qualidade do piloto C08 (4 bases, uma regra julga uma base), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/*.yml; não edite aqui.",
-          "tags": {},
+          "tags": {
+            "atualizacao": "sob_demanda",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "subject_area": "qualidade",
+            "Crédito piloto/Qualidade de dados": ""
+          },
           "colunas": [
             {
               "nome": "base",
@@ -1115,7 +1250,13 @@
           "nome": "catalogo_piloto.regras.triagem_regras",
           "tipo": "MANAGED",
           "comentario": "Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova; dado ruim vira ação no plano.",
-          "tags": {},
+          "tags": {
+            "Crédito piloto/Qualidade de dados": "",
+            "data_owner": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "subject_area": "qualidade"
+          },
           "colunas": [
             {
               "nome": "triagem_id",
@@ -1193,7 +1334,13 @@
           "nome": "catalogo_piloto.regras.v_falhas_regras",
           "tipo": "VIEW",
           "comentario": "Piloto C08: falhas por base, dia do dado, fonte, regra e versão vigente (P41). Na barreira e no DQX, a linha conta em todas as regras que reprovou; na unicidade, o DQX conta todas as linhas do grupo repetido. Base da triagem e do plano de ação (T4.9).",
-          "tags": {},
+          "tags": {
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "data_owner": "credito_piloto",
+            "Crédito piloto/Qualidade de dados": "",
+            "subject_area": "qualidade"
+          },
           "colunas": [
             {
               "nome": "base",
@@ -1299,7 +1446,13 @@
           "nome": "catalogo_piloto.regras.v_mudancas_regras",
           "tipo": "VIEW",
           "comentario": "Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação.",
-          "tags": {},
+          "tags": {
+            "domain": "credito_piloto",
+            "data_owner": "credito_piloto",
+            "subject_area": "qualidade",
+            "atualizacao": "sob_demanda",
+            "Crédito piloto/Qualidade de dados": ""
+          },
           "colunas": [
             {
               "nome": "regra_id",
@@ -1363,7 +1516,13 @@
           "nome": "catalogo_piloto.regras.v_retroalimentacao",
           "tipo": "VIEW",
           "comentario": "Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.",
-          "tags": {},
+          "tags": {
+            "domain": "credito_piloto",
+            "data_owner": "credito_piloto",
+            "subject_area": "qualidade",
+            "Crédito piloto/Qualidade de dados": "",
+            "atualizacao": "sob_demanda"
+          },
           "colunas": [
             {
               "nome": "regra_id",
@@ -1490,7 +1649,13 @@
           "nome": "catalogo_piloto.regras.v_triagem_pendente",
           "tipo": "VIEW",
           "comentario": "O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras.",
-          "tags": {},
+          "tags": {
+            "domain": "credito_piloto",
+            "subject_area": "qualidade",
+            "data_owner": "credito_piloto",
+            "atualizacao": "sob_demanda",
+            "Crédito piloto/Qualidade de dados": ""
+          },
           "colunas": [
             {
               "nome": "semana",
@@ -1584,13 +1749,24 @@
       "nome": "silver",
       "grupo": "principal",
       "comentario": "Piloto C08: dados limpos pela barreira das regras de erro, deduplicados (E3)",
-      "tags": {},
+      "tags": {
+        "domain": "credito_piloto",
+        "camada": "silver",
+        "Crédito piloto": ""
+      },
       "tabelas": [
         {
           "nome": "catalogo_piloto.silver.cliente",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Clientes aptos (sem regra de erro), uma linha por cliente_id: a duplicata do cadastro sai pela ordem da data de cadastro mais recente",
-          "tags": {},
+          "tags": {
+            "Crédito piloto/Clientes e contratos": "",
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "subject_area": "carteira",
+            "data_owner": "credito_piloto",
+            "contem_dado_pessoal": "sim"
+          },
           "colunas": [
             {
               "nome": "cliente_id",
@@ -1603,21 +1779,30 @@
               "nome": "cpf",
               "tipo": "string",
               "comentario": "CPF (dado pessoal); nulo é aviso cpf_nulo",
-              "tags": {},
+              "tags": {
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
+              },
               "pii": true
             },
             {
               "nome": "nome",
               "tipo": "string",
               "comentario": "Nome (dado pessoal)",
-              "tags": {},
+              "tags": {
+                "dado_pessoal": "identificacao",
+                "class.name": ""
+              },
               "pii": true
             },
             {
               "nome": "data_nascimento",
               "tipo": "date",
               "comentario": "Data de nascimento (dado pessoal)",
-              "tags": {},
+              "tags": {
+                "class.date_of_birth": "",
+                "dado_pessoal": "perfil"
+              },
               "pii": true
             },
             {
@@ -1631,7 +1816,10 @@
               "nome": "renda_mensal",
               "tipo": "decimal(18,2)",
               "comentario": "Renda mensal declarada, em BRL",
-              "tags": {},
+              "tags": {
+                "class.compensation": "",
+                "dado_pessoal": "perfil"
+              },
               "pii": false
             },
             {
@@ -1654,7 +1842,13 @@
           "nome": "catalogo_piloto.silver.contrato",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Contratos aptos (moeda BRL e valor contratado positivo), um por contrato_id",
-          "tags": {},
+          "tags": {
+            "atualizacao": "sob_demanda",
+            "domain": "credito_piloto",
+            "Crédito piloto/Clientes e contratos": "",
+            "subject_area": "carteira",
+            "data_owner": "credito_piloto"
+          },
           "colunas": [
             {
               "nome": "contrato_id",
@@ -1732,7 +1926,13 @@
           "nome": "catalogo_piloto.silver.pagamento",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Pagamentos e estornos aptos, um por pagamento_id, com a data convertida e o tipo do movimento",
-          "tags": {},
+          "tags": {
+            "subject_area": "cobranca",
+            "atualizacao": "sob_demanda",
+            "data_owner": "credito_piloto",
+            "domain": "credito_piloto",
+            "Crédito piloto/Posição e recebimentos": ""
+          },
           "colunas": [
             {
               "nome": "pagamento_id",
@@ -1789,7 +1989,13 @@
           "nome": "catalogo_piloto.silver.posicao",
           "tipo": "MANAGED",
           "comentario": "Piloto C08: Posição diária das parcelas em aberto, apta, uma linha por (data_base, contrato_id)",
-          "tags": {},
+          "tags": {
+            "domain": "credito_piloto",
+            "subject_area": "cobranca",
+            "atualizacao": "sob_demanda",
+            "Crédito piloto/Posição e recebimentos": "",
+            "data_owner": "credito_piloto"
+          },
           "colunas": [
             {
               "nome": "data_base",

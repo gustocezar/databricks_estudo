@@ -17,6 +17,35 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: descrições e tags completas (T5.1 e T5.2, D-011)
+- **O que mudou:**
+  - `governanca/aplicar_semantica.py` passou a receber `--dominio`, como a auditoria. O conteúdo de cada domínio
+    (subdomínios, Pages, Wikis, tabelas certificadas, colunas pessoais) vem de um módulo; o do pos_venda continua em
+    `governanca/ontologia.py`, e o do piloto está no novo `dominios/piloto_credito/semantica.py`;
+  - `garantir_valores_tag` só acrescenta valores a uma tag governada: os do pos_venda continuam lá, e o
+    `credito_piloto` entrou em `domain` e `data_owner`;
+  - o notebook do DQX do piloto (gerado por `gerar_medalhao.py`) passou a descrever as colunas das 4
+    `dq.dqx_quarentena_<base>` e a marcar as pessoais, porque ele recria essas tabelas a cada execução (L31);
+  - aplicado no piloto: o domínio "Crédito piloto" e 3 subdomínios no Discover, as tags de domínio, dono e área em
+    schemas, tabelas e colunas, 6 Pages e 22 Wikis;
+  - deploy do bundle do piloto e uma execução do job.
+- **Por quê:** fechar a T5.1 (100% descrito) e a T5.2 (0 coluna pessoal sem tag), com o sim do dono.
+- **Onde:** `governanca/aplicar_semantica.py`, `governanca/dominios.py`, `dominios/piloto_credito/semantica.py`
+  (novo), `dominios/piloto_credito/gerar_medalhao.py` e o notebook gerado `src/dqx/aplicar_dqx.py`,
+  `specs/piloto_credito/semantica_aplicada.json` (novo) e `auditoria_metadados.json`; no workspace, o catálogo do
+  piloto, as tags governadas e o Discover.
+- **Conferência:**
+  - `gerar_medalhao.py testar`: 26 de 26;
+  - sem `--dominio`, o plano de tags e as Wikis do pos_venda saem iguais aos de antes;
+  - job SUCCESS em 6,7 min;
+  - `auditar_metadados.py --dominio piloto_credito`: 22 de 22 tabelas e visões com descrição e tags; 236 de 236
+    colunas descritas (100%); 13 colunas com tag; 0 coluna pessoal sem tag;
+  - `semantica_aplicada.json`: 3 subdomínios, 6 Pages, 22 Wikis;
+  - `apelidos.py verificar` sem achado.
+  - **Não verificado:** rodar a semântica do pos_venda de novo pelo caminho novo (o plano foi comparado sem
+    aplicar).
+- **Docs atualizadas:** TAREFAS (T5.1 e T5.2), 09 (E5), AGENTS (Fonte × gerado), README do piloto.
+
 ### Piloto C08: E5 começa; auditoria de metadados por domínio (D-011, T5.1)
 - **O que mudou:**
   - o dono decidiu o caminho da E5 (D-011):

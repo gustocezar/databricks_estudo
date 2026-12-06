@@ -16,6 +16,9 @@ DOMINIOS = {
         "principais": ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"],
         "legado": ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"],
         "auditoria": RAIZ / "governanca" / "auditoria_metadados.json",
+        "semantica": RAIZ / "governanca" / "ontologia.py",            # conteúdo do aplicar_semantica.py
+        "modelo": RAIZ / "governanca" / "modelo_dados.json",
+        "semantica_aplicada": RAIZ / "governanca" / "semantica_aplicada.json",
     },
     "piloto_credito": {
         "catalogo": None, "apelido": "catalogo_piloto",
@@ -23,6 +26,9 @@ DOMINIOS = {
         "principais": ["silver", "gold", "dq", "regras", "ontologia"],
         "legado": [],
         "auditoria": RAIZ / "specs" / "piloto_credito" / "auditoria_metadados.json",
+        "semantica": RAIZ / "dominios" / "piloto_credito" / "semantica.py",
+        "modelo": RAIZ / "specs" / "piloto_credito" / "modelo_dados.json",
+        "semantica_aplicada": RAIZ / "specs" / "piloto_credito" / "semantica_aplicada.json",
     },
 }
 
@@ -46,3 +52,15 @@ def escolher(argv=None):
     else:
         d["anon"] = d["real"] = lambda texto: texto
     return d
+
+
+def conteudo(d):
+    """Módulo com o conteúdo semântico do domínio (no pos_venda, governanca/ontologia.py, importado como antes)."""
+    if d["nome"] == "pos_venda":
+        import ontologia
+        return ontologia
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"semantica_{d['nome']}", d["semantica"])
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod

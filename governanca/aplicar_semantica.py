@@ -22,20 +22,23 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-import ontologia as O
+import dominios
 
 AQUI = pathlib.Path(__file__).resolve().parent
+DOMINIO = dominios.escolher()           # --dominio <nome> (padrão pos_venda); D-011 do piloto C08
+O = dominios.conteudo(DOMINIO)
 PERFIL, HOST = "dbx-workshop", "https://dbc-15c48c79-7aa2.cloud.databricks.com"
 CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
-PRINCIPAIS = ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"]
-LEGADO = ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"]   # medalhão antigo: dado pessoal e deprecated
+PRINCIPAIS, LEGADO = DOMINIO["principais"], DOMINIO["legado"]   # legado: medalhão antigo, dado pessoal e deprecated
 # Dado pessoal fora do catálogo do domínio (L55: a marcação segue o dado). A quarentena do DQX Studio guarda a linha
 # inteira de cada evento reprovado, com CPF e e-mail, na row_data. Decisão do dono em 02/12/2026 (item C16): só a tag,
 # sem máscara. A tabela é do app; se o app recriar a tabela, esta lista devolve a tag na próxima rodada.
-DADO_PESSOAL_FORA_DO_DOMINIO = [("main.dqx_studio.dq_quarantine_records", "row_data", "identificacao")]
+DADO_PESSOAL_FORA_DO_DOMINIO = getattr(O, "DADO_PESSOAL_EXTRA",
+                                       [("main.dqx_studio.dq_quarantine_records", "row_data", "identificacao")])
 _TOKEN = [None]
 N0 = "--nivel" in sys.argv and sys.argv[sys.argv.index("--nivel") + 1] == "N0"      # P43
 SIMULAR = "--simular" in sys.argv
+NOME = getattr(O, "NOME", "Pós-venda")   # nome do domínio no texto das Wikis
 
 
 def token(renovar=False):
@@ -99,13 +102,15 @@ def garantir_tag_policy(tag_key, descricao):
 
 
 def garantir_valores_tag(tag_key, valores):
-    """Governed tag sem lista de valores recusa qualquer valor: garante os valores permitidos."""
+    """Governed tag sem lista de valores recusa qualquer valor: garante os valores permitidos.
+
+    Só acrescenta: a mesma tag (domain, data_owner...) serve a vários domínios, e um domínio não apaga o valor do outro."""
     r = subprocess.run(["databricks", "tag-policies", "get-tag-policy", tag_key, "--profile", PERFIL, "-o", "json"],
                        capture_output=True, text=True)
     atuais = {v.get("name") for v in json.loads(r.stdout or "{}").get("values", [])}
-    if atuais == set(valores):
+    if set(valores) <= atuais:
         return "valores ok"
-    corpo = {"tag_key": tag_key, "values": [{"name": v} for v in valores]}
+    corpo = {"tag_key": tag_key, "values": [{"name": v} for v in sorted(atuais | set(valores))]}
     r = subprocess.run(["databricks", "tag-policies", "update-tag-policy", tag_key, "values", "--json", json.dumps(corpo),
                         "--profile", PERFIL, "-o", "json"], capture_output=True, text=True)
     if r.returncode != 0:
@@ -215,7 +220,8 @@ def plano_de_tags(audit, sub_tag):
                 if w.get("entidade"):
                     t.append(("tables", tab["nome"], "entidade", w["entidade"]))
             freq = O.ATUALIZACAO_TABELA.get(tab["nome"].split(".", 1)[1])   # sob_demanda: ontologia e catálogo de regras
-            t.append(("tables", tab["nome"], "atualizacao", freq or ("diaria" if s["nome"] not in ("landing", "fonte") else "carga_unica")))
+            padrao = getattr(O, "ATUALIZACAO_PADRAO", None) or ("diaria" if s["nome"] not in ("landing", "fonte") else "carga_unica")
+            t.append(("tables", tab["nome"], "atualizacao", freq or padrao))
             if tab["nome"] in O.CERTIFICADAS:
                 t.append(("tables", tab["nome"], "system.certification_status", "certified"))
             t += tags_dado_pessoal(tab)
@@ -245,7 +251,7 @@ def aplicar_pages(dominio_por_sub):
 
 
 def corpo_wiki(nome, w, colunas_pii):
-    pages = "\n".join(f"- **{p}** (Page do domínio Pós-venda)" for p in w["pages"])
+    pages = "\n".join(f"- **{p}** (Page do domínio {NOME})" for p in w["pages"])
     pii = ""
     if colunas_pii:
         pii = (f"\n## Dados pessoais (LGPD)\n{len(colunas_pii)} colunas têm tag de classificação `class.*` "
@@ -277,7 +283,7 @@ def corpo_wiki(nome, w, colunas_pii):
 ## Conceitos relacionados
 {pages}
 
-Domínio **Pós-venda**{(' · subdomínio **' + O.SUB[w['sub']]['nome'] + '**') if w['sub'] else ''} · dados sintéticos para demonstração."""
+Domínio **{NOME}**{(' · subdomínio **' + O.SUB[w['sub']]['nome'] + '**') if w['sub'] else ''} · dados sintéticos para demonstração."""
 
 
 def secao_modelo(nome, modelo):
@@ -319,8 +325,9 @@ def wiki_auto(t, modelo):
 def aplicar_wikis(audit, simular=False):
     pii = {t["nome"]: [c["nome"] for c in t["colunas"] if c["nome"] in O.CLASSIFICACAO]
            for s in audit["schemas"] for t in s["tabelas"]}
-    arq = AQUI / "modelo_dados.json"
-    modelo = {f"{O.CAT}.{k}": v for k, v in json.loads(arq.read_text(encoding="utf-8")).items()} if arq.exists() else {}
+    arq = DOMINIO["modelo"]
+    modelo = ({f"{O.CAT}.{k}": v for k, v in json.loads(DOMINIO["real"](arq.read_text(encoding="utf-8"))).items()}
+              if arq.exists() else {})
     alvos = {}
     for s in audit["schemas"]:
         for t in s["tabelas"]:
@@ -343,7 +350,7 @@ def aplicar_wikis(audit, simular=False):
 
 # ---------------------------------------------------------------------------------------------------- principal
 def main():
-    audit = json.loads((AQUI / "auditoria_metadados.json").read_text(encoding="utf-8"))
+    audit = json.loads(DOMINIO["real"](DOMINIO["auditoria"].read_text(encoding="utf-8")))
     sub_tag = {k: f"{O.DOMINIO['tag_key']}/{v['nome']}" for k, v in O.SUB.items()}
     relatorio = {}
 
@@ -419,7 +426,8 @@ def main():
         for n, r in relatorio["wikis"]:
             if r != "publicada":
                 print("  ", r, n)
-    (AQUI / "semantica_aplicada.json").write_text(json.dumps(relatorio, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    DOMINIO["semantica_aplicada"].write_text(DOMINIO["anon"](json.dumps(relatorio, indent=2, ensure_ascii=False, default=str)),
+                                             encoding="utf-8")
     sys.exit(1 if erros else 0)
 
 

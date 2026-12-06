@@ -189,17 +189,20 @@
 
 ## E5 · Governança e semântica
 
-- [ ] **T5.1** Descrever todas as colunas (P13).
+- [x] **T5.1** Descrever todas as colunas (P13).
   - Verificação: a auditoria de metadados dá 100%.
-  - Resultado (06/12/2026, parcial): `auditar_metadados.py --dominio piloto_credito` (D-011) grava
+  - Resultado (06/12/2026): `auditar_metadados.py --dominio piloto_credito` (D-011) grava
     `specs/piloto_credito/auditoria_metadados.json` com apelidos, só com as camadas do piloto (a origem só se lê,
-    R1). Retrato inicial: 22 tabelas e visões, todas descritas; 194 de 236 colunas descritas (82%). As 42 sem
-    descrição são as das 4 `dq.dqx_quarentena_<base>`, que o notebook do DQX recria a cada execução. Nenhuma tag
-    ainda; 9 colunas pessoais sem tag (`cpf`, `nome` e `data_nascimento` em silver, gold e na quarentena do DQX),
-    mais `dq.quarentena.registro`, o JSON da linha inteira, que o padrão de nomes não pega.
-- [ ] **T5.2** Aplicar as tags de domínio, dono e área de negócio, e a tag `dado_pessoal` (P14, P15).
+    R1). Retrato inicial: 194 de 236 colunas descritas; as 42 sem descrição eram das 4 `dq.dqx_quarentena_<base>`,
+    que o notebook do DQX recria a cada execução. O gerador passou a pôr no notebook as descrições dessas colunas;
+    depois do deploy e do job (SUCCESS em 6,7 min), 22 de 22 tabelas e visões e 236 de 236 colunas descritas (100%).
+- [x] **T5.2** Aplicar as tags de domínio, dono e área de negócio, e a tag `dado_pessoal` (P14, P15).
   - Verificação: 0 coluna pessoal sem tag.
-  - Resultado:
+  - Resultado (06/12/2026): `aplicar_semantica.py --dominio piloto_credito`, com o conteúdo em
+    `dominios/piloto_credito/semantica.py`: domínio "Crédito piloto" e 3 subdomínios no Discover, tags em 12 schemas
+    e nas 22 tabelas e visões principais, 6 Pages e 22 Wikis (`specs/piloto_credito/semantica_aplicada.json`).
+    `dado_pessoal` em `cpf`, `nome`, `data_nascimento` e `renda_mensal` (silver, gold e quarentenas do DQX) e em
+    `dq.quarentena.registro`. Auditoria: 13 colunas com tag e 0 coluna pessoal sem tag.
 - [ ] **T5.3** Montar a ontologia sem identificadores pessoais (P17).
   - Verificação: nenhum CPF, nome ou contato nas entidades.
   - Resultado:

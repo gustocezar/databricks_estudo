@@ -24,7 +24,12 @@ python3 dominios/piloto_credito/gerar_medalhao.py aplicar    # warehouse, na ord
 python3 dominios/piloto_credito/gerar_medalhao.py aplicar regras   # catálogo de regras em {catalogo_piloto}.regras (T4.8; fora do job)
 python3 dominios/piloto_credito/gerar_medalhao.py aplicar triagem  # triagem inicial das falhas plantadas (T4.9; só insere)
 python3 dominios/piloto_credito/gerar_medalhao.py conferir   # grava specs/piloto_credito/CONFERENCIA_E3.md
+python3 governanca/auditar_metadados.py --dominio piloto_credito   # descrições e tags (T5.1; só lê)
+python3 governanca/aplicar_semantica.py --dominio piloto_credito   # tags, domínio, Pages e Wikis (T5.2; muda o workspace)
 ```
+
+A semântica do piloto (subdomínios, Pages, Wikis, tabelas certificadas e colunas pessoais) fica em `semantica.py`;
+os scripts de `governanca/` a leem pelo registro `governanca/dominios.py` (D-011).
 
 `src/sql/` e `src/rodar_sql.py` são gerados: mude o gerador e rode `gerar`. As regras vêm de
 `specs/piloto_credito/regras/*.yml` (P41); regra nova ou versão nova entra lá, e a barreira acompanha.
