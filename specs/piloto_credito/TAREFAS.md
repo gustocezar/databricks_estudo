@@ -354,10 +354,19 @@
     pessoa, como no pós-venda). Pós-venda: as 27 regras iguais à linha de base, fora as diferenças com causa
     conhecida (a visão nova, `alertas.json` atualizado e o `achados` que estava atrás da decisão das 4 tags no PLT01).
     O export de históricos troca o catálogo do piloto pelo apelido (2 testes novos).
-- [ ] **T7.5 · G6** (antes do T7.4) Publicar as chaves e ligar o teste diário de unicidade: `modelo_dados.py aplicar` e o
+- [x] **T7.5 · G6** (antes do T7.4) Publicar as chaves e ligar o teste diário de unicidade: `modelo_dados.py aplicar` e o
   deploy do job da sonda, com as tarefas `sonda` e `chaves` (P42, L100).
   - Verificação: job SUCCESS; `chaves_unicas` com todas as chaves únicas e nenhum erro.
-  - Resultado:
+  - Resultado (06/12/2026):
+    - `modelo_dados.py --dominio piloto_credito aplicar` publicou 20 chaves (19 testadas; a `dq.quarentena` não é
+      única de propósito) na mesma `pos_venda.conformidade.chaves_declaradas`;
+    - o `aplicar` passou a trocar só as linhas do catálogo do domínio; as 134 do pós-venda ficaram;
+    - o job da sonda não mudou, porque a tarefa `chaves` testa toda linha da tabela, de qualquer catálogo;
+    - execução só da tarefa `chaves` (`run-now` com `only`): SUCCESS; no piloto, 19 de 19 únicas (6 PK do Unity
+      Catalog e 13 lógicas), sem erro. Com as agendas, o piloto entra no teste das 06:45 sem deploy;
+    - achado no pós-venda: `conformidade.colunas` deu 114 repetidas, porque a T7.3 pôs o catálogo do piloto na
+      visão e a chave declarada não tinha `catalogo`. Com a chave corrigida e publicada de novo (sim do dono), a
+      segunda execução deu 125 de 125 no pós-venda e 19 de 19 no piloto, sem erro.
 - [ ] **T7.4 · G9** Ligar as agendas e fazer commit e push, com varredura (R6).
   - Verificação:
     - varredura limpa;

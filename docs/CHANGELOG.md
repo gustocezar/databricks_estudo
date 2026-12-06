@@ -17,6 +17,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Teste diário das chaves também para o piloto C08 (T7.5)
+- **O que mudou:**
+  - `governanca/modelo_dados.py aplicar` aceita `--dominio`: em vez de `CREATE OR REPLACE`, cria a tabela se faltar e
+    troca só as linhas do catálogo do domínio (`DELETE` pelo prefixo e `INSERT`), na mesma
+    `pos_venda.conformidade.chaves_declaradas`;
+  - a chave de `conformidade.colunas` passou a ter `catalogo`, e a visão `escopo_dominios` ganhou chave
+    (`catalogo`, `esquema`); o relacionamento `colunas` → `ativos` vai pelo catálogo; o modelo do pós-venda foi
+    gerado de novo.
+- **Por quê:** a T7.5 pede o teste diário de unicidade no piloto; o `aplicar` recusava outro domínio e, se aceitasse,
+  apagaria as chaves do pós-venda. A chave de `colunas` ficou errada com a T7.3, que pôs o catálogo do piloto na visão.
+- **Onde:** `governanca/modelo_dados.py`, `governanca/modelo_dados.json`, `docs/modelo_dados/`; no workspace (com o sim
+  do dono), as 20 chaves do piloto em `chaves_declaradas` e uma execução só da tarefa `chaves` do
+  `pos_venda_conformidade_sonda`. O job não mudou: a tarefa já testa toda linha da tabela.
+- **Conferência:**
+  - `--dominio piloto_credito aplicar`: 20 chaves, 19 testadas; o pós-venda continuou com 134 (124 testadas);
+  - `run-now` com `only: ["chaves"]`: SUCCESS; piloto com 19 de 19 únicas (6 PK, 13 lógicas), sem erro;
+  - primeira execução, no pós-venda: 123 de 124 únicas; a que repetiu (`conformidade.colunas`, 114 linhas) é a chave
+    corrigida aqui;
+  - `modelo_dados.py conferir` do pós-venda: todas as chaves únicas nos dados, toda tabela do fluxo com chave e
+    linhagem;
+  - `aplicar` do pós-venda (135 chaves, 125 testadas) e segunda execução da tarefa: SUCCESS, com 125 de 125 no
+    pós-venda e 19 de 19 no piloto, sem erro.
+- **Docs atualizadas:** TAREFAS (T7.5), RESILIENCIA (linha 13), 09 (E7), modelo de dados do pós-venda.
+
 ### Conformidade para todo domínio, pela tag `domain` (T7.3 do piloto C08; L137)
 - **O que mudou:**
   - a conformidade escolhe os schemas das regras de domínio pela visão nova `escopo_dominios`: todo o `pos_venda` e,

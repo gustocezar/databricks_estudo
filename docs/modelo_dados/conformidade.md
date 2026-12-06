@@ -66,13 +66,13 @@ erDiagram
     string mais_3_colunas "veja a Wiki"
   }
   conformidade__colunas {
+    string catalogo PK,FK
     string esquema PK,FK
     string ativo PK,FK
     string coluna PK
     string tipo_ativo
     string papel
-    string camada
-    string mais_7_colunas "veja a Wiki"
+    string mais_8_colunas "veja a Wiki"
   }
   conformidade__config_camadas {
     string esquema PK
@@ -101,6 +101,11 @@ erDiagram
     string item
     string prometido
     string mais_2_colunas "veja a Wiki"
+  }
+  conformidade__escopo_dominios {
+    string catalogo PK
+    string esquema PK
+    string dominio
   }
   conformidade__historico {
     date registrado_em PK
@@ -170,7 +175,7 @@ erDiagram
   conformidade__historico }o--|| conformidade__config_regras : "regra_id"
   conformidade__boas_praticas_dados ||--|| conformidade__config_regras : "regra_id"
   conformidade__sonda_views }o--|| conformidade__ativos : "catalogo+esquema+ativo"
-  conformidade__colunas }o--|| conformidade__ativos : "esquema+ativo"
+  conformidade__colunas }o--|| conformidade__ativos : "catalogo+esquema+ativo"
   conformidade__squad_por_schema }o--|| conformidade__config_camadas : "esquema"
   conformidade__chaves_unicas }o--|| conformidade__chaves_declaradas : "tabela"
   conformidade__ativos }o--o| conformidade__config_camadas : "esquema"
@@ -186,11 +191,12 @@ erDiagram
 | `conformidade.boas_praticas_dados` | view | `regra_id` (lógica) | 14 | Uma linha por regra: objetos verificados, conformes, falhas, porcentagem, meta e situação, com origem e como corrigir. Regra sem objeto verificado fica 'sem dad |
 | `conformidade.chaves_declaradas` | managed | `tabela` (lógica) | 6 | Chaves declaradas no modelo de dados (P42), publicadas por governanca/modelo_dados.py aplicar. O job pos_venda_conformidade_sonda testa a unicidade de cada uma  |
 | `conformidade.chaves_unicas` | managed | `verificado_em`, `tabela` (lógica) | 9 | Unicidade diária das chaves declaradas no modelo de dados (P42, L100). Gravada pela tarefa chaves do job pos_venda_conformidade_sonda. |
-| `conformidade.colunas` | view | `esquema`, `ativo`, `coluna` (lógica) | 13 | Colunas do catálogo pos_venda com descrição, tag dado_pessoal, classes da classificação automática (class.*) e se o nome indica dado pessoal. |
+| `conformidade.colunas` | view | `catalogo`, `esquema`, `ativo`, `coluna` (lógica) | 14 | Colunas dos schemas do escopo_dominios (o catálogo pos_venda e os schemas dos outros domínios) com descrição, tag dado_pessoal, classes da classificação automát |
 | `conformidade.config_camadas` | view | `esquema` (lógica) | 3 | Papel de cada schema do catálogo pos_venda: principal (fluxo diário), legado (medalhão da primeira versão) ou apoio (monitoramento). Editado em conformidade/ger |
 | `conformidade.config_regras` | view | `regra_id` (lógica) | 10 | Catálogo de regras de conformidade: dimensão, meta, severidade, origem, link da fonte e como corrigir. Editado em conformidade/gerar_conformidade.py. |
 | `conformidade.config_tags_governadas` | view | `tag` (lógica) | 3 | Tags governadas com valores permitidos (tag policies do workspace), lidas pela API em conformidade/politicas_tags.json. |
 | `conformidade.contrato_conferencia` | managed | sem chave declarada | 8 | Conferência diária do contrato ODCS da gold contra o Unity Catalog. Gravada pela tarefa contrato do job pos_venda_conformidade_sonda. |
+| `conformidade.escopo_dominios` | view | `catalogo`, `esquema` (lógica) | 3 | Schemas que recebem as regras de domínio (tags, LGPD, estrutura, uso): todo o catálogo pos_venda e, nos outros catálogos, os schemas com a tag domain de um domí |
 | `conformidade.historico` | managed | `registrado_em`, `regra_id` (lógica) | 10 | Histórico diário de boas_praticas_dados (uma linha por regra e dia). Gravado por gerar_conformidade.py registrar. |
 | `conformidade.mv_conformidade` | metric view | sem chave declarada | 12 | Conformidade dos dados e do workspace: uma verificação por objeto e regra. Use Conformidade (%) por dimensão, schema ou regra; Pendências conta o que falta corr |
 | `conformidade.pendencias` | view | sem chave declarada | 12 | Só as verificações que não atendem: a lista de correções, com severidade e como corrigir. |
@@ -209,7 +215,7 @@ erDiagram
 | `conformidade.historico` | `conformidade.config_regras` | regra_id → regra_id | N:1 | lógico | foto diária de uma regra |
 | `conformidade.boas_praticas_dados` | `conformidade.config_regras` | regra_id → regra_id | 1:1 | lógico | situação atual da regra |
 | `conformidade.sonda_views` | `conformidade.ativos` | catalogo, esquema, ativo → catalogo, esquema, ativo | N:1 | lógico | sonda diária de uma view |
-| `conformidade.colunas` | `conformidade.ativos` | esquema, ativo → esquema, ativo | N:1 | lógico | coluna de um ativo do pos_venda |
+| `conformidade.colunas` | `conformidade.ativos` | catalogo, esquema, ativo → catalogo, esquema, ativo | N:1 | lógico | coluna de um ativo de um domínio do escopo_dominios |
 | `conformidade.squad_por_schema` | `conformidade.config_camadas` | esquema → esquema | N:1 | lógico | conformidade de um schema com papel |
 | `conformidade.chaves_unicas` | `conformidade.chaves_declaradas` | tabela → tabela | N:1 | lógico | teste diário de uma chave declarada |
 | `conformidade.ativos` | `conformidade.config_camadas` | esquema → esquema | N:0..1 | lógico | papel do schema (só os do pos_venda) |
@@ -218,17 +224,18 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
-| `conformidade.achados` | `conformidade.ativos`, `conformidade.colunas`, `conformidade.config_camadas`, `conformidade.config_regras`, `conformidade.config_tags_governadas`, `conformidade.recursos`, `conformidade.sonda_views` | `conformidade.boas_praticas_dados`, `conformidade.mv_conformidade`, `conformidade.pendencias`, `conformidade.plataforma_por_catalogo`, `conformidade.squad_por_schema` |
+| `conformidade.achados` | `conformidade.ativos`, `conformidade.colunas`, `conformidade.config_camadas`, `conformidade.config_regras`, `conformidade.config_tags_governadas`, `conformidade.escopo_dominios`, `conformidade.recursos`, `conformidade.sonda_views` | `conformidade.boas_praticas_dados`, `conformidade.mv_conformidade`, `conformidade.pendencias`, `conformidade.plataforma_por_catalogo`, `conformidade.squad_por_schema` |
 | `conformidade.acoes_observabilidade` | `conformidade.recursos`, `conformidade.sonda_views`, `finops.custo_sql_por_consulta`, `finops.uso_jobs_diario` | — |
-| `conformidade.ativos` | `conformidade.config_camadas` | `conformidade.achados` |
+| `conformidade.ativos` | `conformidade.config_camadas`, `conformidade.escopo_dominios` | `conformidade.achados` |
 | `conformidade.boas_praticas_dados` | `conformidade.achados`, `conformidade.config_regras` | `conformidade.historico` |
 | `conformidade.chaves_declaradas` | — | — |
 | `conformidade.chaves_unicas` | — | — |
-| `conformidade.colunas` | `conformidade.config_camadas` | `conformidade.achados` |
+| `conformidade.colunas` | `conformidade.config_camadas`, `conformidade.escopo_dominios` | `conformidade.achados` |
 | `conformidade.config_camadas` | — | `conformidade.achados`, `conformidade.ativos`, `conformidade.colunas` |
 | `conformidade.config_regras` | — | `conformidade.achados`, `conformidade.boas_praticas_dados` |
 | `conformidade.config_tags_governadas` | — | `conformidade.achados` |
 | `conformidade.contrato_conferencia` | — | — |
+| `conformidade.escopo_dominios` | — | `conformidade.achados`, `conformidade.ativos`, `conformidade.colunas` |
 | `conformidade.historico` | `conformidade.boas_praticas_dados` | — |
 | `conformidade.mv_conformidade` | `conformidade.achados` | — |
 | `conformidade.pendencias` | `conformidade.achados` | — |

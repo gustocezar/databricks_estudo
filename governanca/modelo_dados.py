@@ -3,6 +3,7 @@
   python3 governanca/modelo_dados.py gerar     # lê colunas, PK/FK e linhagem; escreve docs/modelo_dados/*.md e modelo_dados.json
   python3 governanca/modelo_dados.py conferir  # toda tabela numa base, toda FK do UC no modelo, chaves e linhagem conferidas
   python3 governanca/modelo_dados.py aplicar   # publica as chaves em pos_venda.conformidade.chaves_declaradas (lida pelo job diário)
+  python3 governanca/modelo_dados.py --dominio piloto_credito aplicar   # troca só as chaves do catálogo do piloto
   python3 governanca/modelo_dados.py comparar_linhagem   # a linhagem da tabela de sistema = a da API, tabela por tabela
 
   --linhagem sistema|api|auto (padrão auto, em gerar e conferir): de onde vem a linhagem.
@@ -78,7 +79,8 @@ CHAVES = {
     "conformidade.config_regras": (["regra_id"], None),
     "conformidade.config_camadas": (["esquema"], None),
     "conformidade.ativos": (["catalogo", "esquema", "ativo"], None),
-    "conformidade.colunas": (["esquema", "ativo", "coluna"], None),
+    "conformidade.colunas": (["catalogo", "esquema", "ativo", "coluna"], None),
+    "conformidade.escopo_dominios": (["catalogo", "esquema"], None),
     "conformidade.historico": (["registrado_em", "regra_id"], None),
     "conformidade.sonda_views": (["sondado_em", "catalogo", "esquema", "ativo"], None),
     "conformidade.boas_praticas_dados": (["regra_id"], None),
@@ -176,7 +178,8 @@ RELACOES = [
     ("conformidade.historico", ["regra_id"], "conformidade.config_regras", ["regra_id"], "N:1", "foto diária de uma regra"),
     ("conformidade.boas_praticas_dados", ["regra_id"], "conformidade.config_regras", ["regra_id"], "1:1", "situação atual da regra"),
     ("conformidade.sonda_views", ["catalogo", "esquema", "ativo"], "conformidade.ativos", ["catalogo", "esquema", "ativo"], "N:1", "sonda diária de uma view"),
-    ("conformidade.colunas", ["esquema", "ativo"], "conformidade.ativos", ["esquema", "ativo"], "N:1", "coluna de um ativo do pos_venda"),
+    ("conformidade.colunas", ["catalogo", "esquema", "ativo"], "conformidade.ativos", ["catalogo", "esquema", "ativo"], "N:1",
+     "coluna de um ativo de um domínio do escopo_dominios"),
     ("conformidade.squad_por_schema", ["esquema"], "conformidade.config_camadas", ["esquema"], "N:1", "conformidade de um schema com papel"),
     ("conformidade.chaves_unicas", ["tabela"], "conformidade.chaves_declaradas", ["tabela"], "N:1", "teste diário de uma chave declarada"),
     ("sustentacao.execucoes_job", ["job_id"], "sustentacao.jobs_monitorados", ["job_id"], "N:1", "execução de um job monitorado"),
@@ -588,9 +591,13 @@ def q(s):
 
 
 def cmd_aplicar():
-    """Publica a lista de chaves para o job diário (conformidade/src/chaves_diarias.py), que testa a unicidade nos dados."""
-    if NOME != "pos_venda":
-        raise SystemExit("aplicar só no pos_venda: a sonda diária das chaves é do pos_venda")
+    """Publica a lista de chaves para o job diário (conformidade/src/chaves_diarias.py), que testa a unicidade nos dados.
+
+    A tabela é uma só, no pos_venda, e o job da sonda testa toda linha dela. Cada domínio troca só as linhas do próprio
+    catálogo (DELETE pelo prefixo e INSERT), então `--dominio piloto_credito aplicar` não apaga as chaves do pos_venda,
+    e o inverso também vale (T7.5). O nome real do catálogo fica só no workspace; o export dos históricos troca pelo
+    apelido (R10).
+    """
     modelo = json.loads(SAIDA_JSON.read_text(encoding="utf-8"))
     linhas_v = []
     for n, m in sorted(modelo.items()):
@@ -601,8 +608,8 @@ def cmd_aplicar():
         cols = ", ".join(f"'{q(c)}'" for c in m["chave"])
         linhas_v.append(f"('{CAT}.{n}', '{m['base']}', array({cols}), '{q(m['chave_origem'])}', "
                         f"{'NULL' if not nota else repr_txt(nota)}, {str(testar).lower()})")
-    t = f"{CAT}.conformidade.chaves_declaradas"
-    for sql in (f"""CREATE OR REPLACE TABLE {t} (
+    t = "pos_venda.conformidade.chaves_declaradas"
+    for sql in (f"""CREATE TABLE IF NOT EXISTS {t} (
   tabela STRING NOT NULL COMMENT 'Tabela ou visão, no formato catálogo.schema.tabela.',
   base STRING COMMENT 'Base do modelo de dados (docs/modelo_dados): origem, bronze, silver, gold, regras e as demais.',
   colunas ARRAY<STRING> COMMENT 'Colunas que formam a chave, na ordem do modelo de dados.',
@@ -610,11 +617,12 @@ def cmd_aplicar():
   nota STRING COMMENT 'Observação da chave, por exemplo por que ela não é única de propósito.',
   testar BOOLEAN COMMENT 'Verdadeiro quando a chave deve ser única e o job diário testa a unicidade nos dados.'
 ) COMMENT 'Chaves declaradas no modelo de dados (P42), publicadas por governanca/modelo_dados.py aplicar. O job pos_venda_conformidade_sonda testa a unicidade de cada uma todo dia (tarefa chaves).'""",
+                f"DELETE FROM {t} WHERE tabela LIKE '{q(CAT)}.%'",
                 f"INSERT INTO {t} VALUES\n" + ",\n".join(linhas_v)):
         estado, erro, _ = executar(sql)
         if estado != "SUCCEEDED":
             raise SystemExit(f"{sql[:80]}... -> {estado}: {erro[:300]}")
-    print(f"{len(linhas_v)} chaves publicadas em {t} ({sum(1 for x in linhas_v if x.endswith('true)'))} testadas por dia)")
+    print(f"{len(linhas_v)} chaves de {NOME} publicadas em {t} ({sum(1 for x in linhas_v if x.endswith('true)'))} testadas por dia)")
 
 
 def repr_txt(s):

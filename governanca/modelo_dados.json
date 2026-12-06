@@ -600,6 +600,7 @@
    "conformidade.config_camadas",
    "conformidade.config_regras",
    "conformidade.config_tags_governadas",
+   "conformidade.escopo_dominios",
    "conformidade.recursos",
    "conformidade.sonda_views"
   ]
@@ -677,15 +678,17 @@
    {
     "card": "N:1",
     "colunas_de": [
+     "catalogo",
      "esquema",
      "ativo"
     ],
     "colunas_para": [
+     "catalogo",
      "esquema",
      "ativo"
     ],
     "de": "conformidade.colunas",
-    "frase": "coluna de um ativo do pos_venda",
+    "frase": "coluna de um ativo de um domínio do escopo_dominios",
     "para": "conformidade.ativos",
     "tipo": "lógico"
    },
@@ -705,7 +708,8 @@
   ],
   "tipo": "VIEW",
   "vem_de": [
-   "conformidade.config_camadas"
+   "conformidade.config_camadas",
+   "conformidade.escopo_dominios"
   ]
  },
  "conformidade.boas_praticas_dados": {
@@ -807,35 +811,39 @@
   ],
   "base": "conformidade",
   "chave": [
+   "catalogo",
    "esquema",
    "ativo",
    "coluna"
   ],
   "chave_nota": null,
   "chave_origem": "lógica",
-  "colunas": 13,
-  "comentario": "Colunas do catálogo pos_venda com descrição, tag dado_pessoal, classes da classificação automática (class.*) e se o nome indica dado pessoal.",
+  "colunas": 14,
+  "comentario": "Colunas dos schemas do escopo_dominios (o catálogo pos_venda e os schemas dos outros domínios) com descrição, tag dado_pessoal, classes da classificação automática (class.*) e se o nome indica dado pessoal.",
   "gerada_por": null,
   "relacoes": [
    {
     "card": "N:1",
     "colunas_de": [
+     "catalogo",
      "esquema",
      "ativo"
     ],
     "colunas_para": [
+     "catalogo",
      "esquema",
      "ativo"
     ],
     "de": "conformidade.colunas",
-    "frase": "coluna de um ativo do pos_venda",
+    "frase": "coluna de um ativo de um domínio do escopo_dominios",
     "para": "conformidade.ativos",
     "tipo": "lógico"
    }
   ],
   "tipo": "VIEW",
   "vem_de": [
-   "conformidade.config_camadas"
+   "conformidade.config_camadas",
+   "conformidade.escopo_dominios"
   ]
  },
  "conformidade.config_camadas": {
@@ -983,6 +991,26 @@
   "gerada_por": null,
   "relacoes": [],
   "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "conformidade.escopo_dominios": {
+  "alimenta": [
+   "conformidade.achados",
+   "conformidade.ativos",
+   "conformidade.colunas"
+  ],
+  "base": "conformidade",
+  "chave": [
+   "catalogo",
+   "esquema"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 3,
+  "comentario": "Schemas que recebem as regras de domínio (tags, LGPD, estrutura, uso): todo o catálogo pos_venda e, nos outros catálogos, os schemas com a tag domain de um domínio registrado em governanca/dominios.py (D-011). O schema de origem, que só se lê (R1), fica fora por não ter a tag.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
   "vem_de": []
  },
  "conformidade.historico": {

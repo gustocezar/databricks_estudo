@@ -16,7 +16,7 @@
 | [dq](dq.md) | dq | principal | 17 | 13 | 7 |
 | [bi](bi.md) | bi | principal | 8 | 5 | 12 |
 | [dqx_codigo](dqx_codigo.md) | dqx_codigo | apoio | 3 | 3 | 1 |
-| [conformidade](conformidade.md) | conformidade | apoio | 18 | 14 | 10 |
+| [conformidade](conformidade.md) | conformidade | apoio | 19 | 15 | 10 |
 | [finops](finops.md) | finops | apoio | 21 | 11 | 6 |
 | [sustentacao](sustentacao.md) | sustentacao | apoio | 14 | 13 | 9 |
 | [tuning](tuning.md) | tuning | apoio | 3 | 3 | 0 |
