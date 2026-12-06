@@ -1,0 +1,32 @@
+# Piloto C08 · medalhão da carteira de crédito fictícia
+
+Código da etapa E3 do spec [/aplicar-base-bruta](../../specs/aplicar-base-bruta/SPEC.md) no piloto C08. O progresso,
+as decisões e as conferências ficam em [specs/piloto_credito/](../../specs/piloto_credito/TAREFAS.md).
+
+**Só apelidos no Git (R10).** O SQL usa `{catalogo_piloto}` e `{origem_a}` a `{origem_d}`. O nome real entra só na
+execução, lido do mapa local `specs/.local/origens.yml` (fora do Git) ou dos parâmetros do job.
+
+## Camadas
+
+| Camada | Onde | O que faz |
+|---|---|---|
+| bronze | as próprias bases de origem | só leitura (R1, D-001); nada é copiado |
+| silver | `silver.cliente`, `contrato`, `posicao`, `pagamento` | a barreira tira as linhas que reprovam alguma regra de **erro** do catálogo; os avisos de unicidade viram a deduplicação; os valores viram DECIMAL(18,2) e a data do pagamento vira DATE |
+| quarentena | `dq.quarentena` | uma linha por linha barrada, com todas as regras que ela reprovou e o registro em JSON |
+| gold | `dim_cliente` (SCD2), `dim_contrato`, `dim_data`, `fact_posicao_parcela` (foto diária), `fact_pagamento` (evento) | desenho 3 (D-000), com o membro -1 para cliente ou contrato não identificado (L87); PK com RELY e FK sem RELY |
+
+## Comandos
+
+```bash
+python3 dominios/piloto_credito/gerar_medalhao.py gerar      # grava src/sql/*.sql e o notebook (o job, depois do G10)
+python3 dominios/piloto_credito/gerar_medalhao.py testar     # sem rede
+python3 dominios/piloto_credito/gerar_medalhao.py aplicar    # warehouse, na ordem (G5; gasta cota)
+python3 dominios/piloto_credito/gerar_medalhao.py conferir   # grava specs/piloto_credito/CONFERENCIA_E3.md
+```
+
+`src/sql/` e `src/rodar_sql.py` são gerados: mude o gerador e rode `gerar`. As regras vêm de
+`specs/piloto_credito/regras/*.yml` (P41); regra nova ou versão nova entra lá, e a barreira acompanha.
+
+O job (`resources/piloto_credito.job.yml`) roda os mesmos arquivos SQL pelo notebook `src/rodar_sql.py`, sem agenda
+(R7). Ele só é gravado depois que o dono decide as tags de computação do piloto (G10, D-006), porque o CI barra job
+sem as tags de um perfil de `governanca/tags_obrigatorias.yml`.

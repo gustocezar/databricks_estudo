@@ -13,9 +13,10 @@
 | D-003 | 06/12/2026 | — | `origem_c` é foto completa diária (Auto CDC a partir de snapshot); `origem_a` e `origem_b`, carga completa (snapshot, SCD2 no cadastro); `origem_d`, eventos (append) | tratar a posição como eventos | P06 | agente, pela T1.2b (30 fotos de ~20 mil linhas) |
 | D-004 | | G7 | meta de acerto da Genie | | P21, P24 | |
 | D-005 | 06/12/2026 | G3 | script e LLM do agente | híbrido com a Genie; só o script | SPEC § 13, R11 | dono, no chat |
-| D-006 | | G10 | tags obrigatórias de computação e de tabela, e os perfis de custo (project, team, centro de custo e política de uso) | | P44, `governanca/tags_obrigatorias.yml` | |
+| D-006 | 06/12/2026 | G10 | computação: perfil `piloto-credito` em `governanca/tags_obrigatorias.yml` (project `piloto_credito`, team `squad-credito-piloto`, cost_center `cc-piloto-credito`, provisório), environment pelo target; as tags de tabela seguem a lista do projeto e entram na E5 | usar o perfil do pos_venda (misturaria o custo) | P44, `governanca/tags_obrigatorias.yml` | dono, no chat (proposta do agente) |
 | D-007 | 06/12/2026 | G0 | não se aplica: a linhagem não acha nenhum ativo a jusante nem espaço Genie (LINHAGEM.md), então o modelo nasce do zero | A e B (não há o que avaliar) | SPEC § 14, P45 | evidência da T0.0b |
 | D-008 | 06/12/2026 | — | o piloto ganha um painel de qualidade por regra (% que atende e % que não atende, por base, dimensão e dia), sobre `dq_metricas_regras` (T4A.4), e uma apresentação no fechamento (T6.4) | só o painel; nenhum dos dois (o SPEC não pede apresentação) | P12, P48 | dono, no chat |
+| D-009 | 06/12/2026 | G5 | código em `dominios/piloto_credito/` (padrão do SPEC), com gerador próprio; a bronze é a própria origem (só leitura); cada execução reprocessa tudo (INSERT OVERWRITE nas tabelas criadas com comentário, que preserva os metadados) e o SCD2 do cliente vai por MERGE; job sem agenda | copiar e adaptar `carga_diaria/` (pos_venda, uma base, eventos gerados); Auto CDC a partir de snapshot (D-003), que fica para quando a origem receber fotos novas | P05, P06, R1, R7 | agente, com o sim do dono para a E3 |
 
 ## Plano de ação (T4.9)
 
@@ -32,3 +33,4 @@
 | 06/12/2026 | o `gerar_catalogo.py` supõe uma tabela só (`padrao.coluna_data`) e tem os nomes do pos_venda fixos no código (`S`, `BRONZE`, `QUARENTENA`, `DQX_YAML`) | um catálogo por base, no mesmo formato, validado com `validar_catalogo()`; parametrizar o gerador fica para a E3 (o `gerar`, o `aplicar` e o `conferir` precisam do destino) | T2.3 |
 | 06/12/2026 | a regra candidata `pagamento_no_futuro` achou 100 pagamentos no futuro, defeito plantado pelo gerador que faltava no gabarito | o gabarito ganhou o D6, com nota de que entrou depois; a regra nova paga a si mesma | T2.3 |
 | 06/12/2026 | o SPEC não tem tarefa de apresentação, e a T4A.4 pede o painel sem dizer o que medir; o dono pediu os dois | a T4A.4 do piloto diz o que medir (% que atende e que não atende por regra) e o piloto ganhou a T6.4 (apresentação, P48); levar as duas para o modelo de TAREFAS do SPEC fica para o fechamento | T4A.4, T6.4 |
+| 06/12/2026 | o G10 (tags de computação) vem antes do primeiro deploy, e o CI barra job sem as tags de um perfil | o gerador só grava o job com `TAGS_JOB` preenchido; as camadas rodaram pelo warehouse com o mesmo SQL enquanto o G10 espera | T3.6 |

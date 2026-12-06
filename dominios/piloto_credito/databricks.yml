@@ -1,0 +1,29 @@
+# Piloto C08: medalhão da carteira de crédito fictícia (silver com barreira e quarentena -> gold do desenho 3).
+# Os nomes reais (catálogo e bases) não ficam no Git (R10): o deploy passa com --var, a partir do mapa local:
+#   databricks bundle deploy -t dev --profile dbx-workshop $(python3 gerar_medalhao.py vars)
+bundle:
+  name: piloto_credito_medalhao
+
+variables:
+  catalogo_piloto:
+    description: "Catálogo de destino (schemas silver, gold e dq). Vem do mapa local, nunca do Git."
+    default: ""
+  origem_a:
+    description: "Tabela de origem do cadastro de clientes (catalogo.schema.tabela)."
+    default: ""
+  origem_b:
+    description: "Tabela de origem dos contratos."
+    default: ""
+  origem_c:
+    description: "Tabela de origem da posição diária das parcelas."
+    default: ""
+  origem_d:
+    description: "Tabela de origem dos pagamentos."
+    default: ""
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true

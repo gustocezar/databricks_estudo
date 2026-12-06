@@ -1,0 +1,287 @@
+[
+ {
+  "tabela_completa": "catalogo_piloto.silver.cliente",
+  "schema": "silver",
+  "tabela": "cliente",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.49,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "cliente_id"
+  ],
+  "colunas": 8,
+  "candidatas_filtro": [
+   "cliente_id",
+   "data_nascimento",
+   "data_cadastro"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.silver.contrato",
+  "schema": "silver",
+  "tabela": "contrato",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.67,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "contrato_id"
+  ],
+  "colunas": 10,
+  "candidatas_filtro": [
+   "contrato_id",
+   "cliente_id",
+   "data_contratacao"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.silver.pagamento",
+  "schema": "silver",
+  "tabela": "pagamento",
+  "tipo": "MANAGED",
+  "tamanho_mb": 2.16,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "data_pagamento"
+  ],
+  "colunas": 7,
+  "candidatas_filtro": [
+   "pagamento_id",
+   "contrato_id",
+   "data_pagamento"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.silver.posicao",
+  "schema": "silver",
+  "tabela": "posicao",
+  "tipo": "MANAGED",
+  "tamanho_mb": 6.78,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "data_base",
+   "contrato_id"
+  ],
+  "colunas": 10,
+  "candidatas_filtro": [
+   "data_base",
+   "contrato_id",
+   "data_vencimento"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.gold.dim_cliente",
+  "schema": "gold",
+  "tabela": "dim_cliente",
+  "tipo": "MANAGED",
+  "tamanho_mb": 1.64,
+  "arquivos": 2,
+  "particao": [],
+  "clustering": [
+   "cliente_id"
+  ],
+  "colunas": 13,
+  "candidatas_filtro": [
+   "cliente_sk",
+   "cliente_id",
+   "data_nascimento",
+   "data_cadastro",
+   "vigente_de",
+   "vigente_ate"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "1.64 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.gold.dim_contrato",
+  "schema": "gold",
+  "tabela": "dim_contrato",
+  "tipo": "MANAGED",
+  "tamanho_mb": 1.06,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "contrato_id"
+  ],
+  "colunas": 11,
+  "candidatas_filtro": [
+   "contrato_sk",
+   "contrato_id",
+   "cliente_id",
+   "data_contratacao"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "1.06 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.gold.dim_data",
+  "schema": "gold",
+  "tabela": "dim_data",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.0,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [],
+  "colunas": 8,
+  "candidatas_filtro": [
+   "data_sk",
+   "data"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [
+   [
+    "BROADCAST",
+    "0.00 MB: cabe no broadcast automático no join com a fato (até 10 MB)"
+   ]
+  ],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.gold.fact_pagamento",
+  "schema": "gold",
+  "tabela": "fact_pagamento",
+  "tipo": "MANAGED",
+  "tamanho_mb": 3.46,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "data_pagamento"
+  ],
+  "colunas": 10,
+  "candidatas_filtro": [
+   "pagamento_id",
+   "data_sk",
+   "data_pagamento",
+   "contrato_sk",
+   "cliente_sk",
+   "contrato_id"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.gold.fact_posicao_parcela",
+  "schema": "gold",
+  "tabela": "fact_posicao_parcela",
+  "tipo": "MANAGED",
+  "tamanho_mb": 9.74,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "data_base",
+   "contrato_sk"
+  ],
+  "colunas": 14,
+  "candidatas_filtro": [
+   "data_sk",
+   "data_base",
+   "contrato_sk",
+   "cliente_sk",
+   "contrato_id",
+   "vencimento_sk",
+   "data_vencimento"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ },
+ {
+  "tabela_completa": "catalogo_piloto.dq.quarentena",
+  "schema": "dq",
+  "tabela": "quarentena",
+  "tipo": "MANAGED",
+  "tamanho_mb": 0.1,
+  "arquivos": 1,
+  "particao": [],
+  "clustering": [
+   "origem",
+   "data_ref"
+  ],
+  "colunas": 6,
+  "candidatas_filtro": [
+   "data_ref",
+   "processado_em"
+  ],
+  "fora_estatistica": [],
+  "stats_columns": null,
+  "otimizacao": {},
+  "po_disponivel": true,
+  "leituras_30d": 0,
+  "erro_detalhe": null,
+  "recomendacoes": [],
+  "nota": ""
+ }
+]

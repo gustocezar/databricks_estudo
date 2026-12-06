@@ -5,8 +5,8 @@
 > Marque `[x]` só depois de rodar a **verificação** e anotar o resultado na linha "Resultado". Tarefa com **G#** para e
 > pede aprovação antes de executar (R2).
 
-**Bases (só apelidos):** `<origem_a, origem_b…>` · **Desenho:** 1 / 2 / 3 · **Perfil:** `<perfil>` · **Destino:** `<catalogo>.<prefixo>_*` ·
-**Código:** `<pasta>` · **Trilha DQX:** A / B
+**Bases (só apelidos):** `origem_a` a `origem_d` · **Desenho:** 3 · **Perfil:** `dbx-workshop` · **Destino:** `catalogo_piloto`.`silver`, `gold`, `dq` ·
+**Código:** `dominios/piloto_credito/` · **Trilha DQX:** A
 
 ## E0 · Acesso e permissões
 
@@ -86,32 +86,32 @@
 
 ## E3 · Medalhão, barreira e regras de negócio
 
-- [ ] **T3.1** Copiar os modelos para a pasta do código (R5) e parametrizar catálogo, tabela de origem e colunas:
+- [x] **T3.1** Copiar os modelos para a pasta do código (R5) e parametrizar catálogo, tabela de origem e colunas:
   `carga_diaria/`, `medalhao/` e `regras/`.
   - Verificação: `grep -r "pos_venda" <pasta>` só acha comentários ou nada.
-  - Saída: código. Resultado:
-- [ ] **T3.2** Escrever as funções de regra e os cenários BDD (M10, P20).
+  - Saída: código. Resultado: código novo em `dominios/piloto_credito/`, gerado por `gerar_medalhao.py` a partir dos catálogos de `regras/`; só apelidos no SQL (`testar` 12/12, com "nenhum nome real no SQL gerado"). Os modelos do pos_venda não foram copiados: o desenho 3 e as 4 bases pediram um gerador próprio (D-009).
+- [x] **T3.2** Escrever as funções de regra e os cenários BDD (M10, P20).
   - Verificação: os cenários passam localmente; a paridade com o cálculo atual dá 100% (L56).
-  - Saída: código. Resultado:
-- [ ] **T3.3 · G5** Criar os schemas e a bronze append-only (P06).
+  - Saída: código. Resultado: não se aplica cálculo (MAPEAMENTO: multa e saldo vêm prontos); os cenários são os 12 casos do `testar` e as conferências da E3.
+- [x] **T3.3 · G5** Criar os schemas e a bronze append-only (P06).
   - Verificação: linhas da bronze = linhas da base na janela de teste.
-  - Saída: objetos. Resultado:
-- [ ] **T3.4** Silver com a barreira (motivo de rejeição) e a quarentena (P09).
+  - Saída: objetos. Resultado: 06/12: schemas `silver`, `gold` e `dq` criados. A bronze é a própria origem, só lida (D-001, D-009); o balanço origem = silver + quarentena + duplicatas fecha nas 4 bases (CONFERENCIA_E3).
+- [x] **T3.4** Silver com a barreira (motivo de rejeição) e a quarentena (P09).
   - Verificação: aptos + quarentena = bronze na janela.
-  - Saída: objetos. Resultado:
-- [ ] **T3.5** Gold com star schema e fato snapshot diária (P05, P07). Chave órfã ganha membro explícito (L87).
+  - Saída: objetos. Resultado: 06/12: aptos + quarentena + duplicatas = origem nas 4 bases; duplicatas descartadas = esperadas (92, 0, 1.228, 195); quarentena por regra igual à prova da T2.3 (19, 94, 48, 302, 642, 1.758, 100).
+- [x] **T3.5** Gold com star schema e fato snapshot diária (P05, P07). Chave órfã ganha membro explícito (L87).
   - Verificação: fato = silver na foto do dia; saldo nunca somado entre dias.
-  - Saída: objetos. Resultado:
-- [ ] **T3.6 · G6** Fazer o deploy do bundle do job diário (portão → bronze → silver → gold), com a agenda pausada (R7)
+  - Saída: objetos. Resultado: 06/12: fato posição = silver em linhas e saldo em todas as 31 fotos; fato pagamento = silver (199.901 linhas, mesmo valor); membro -1 nas duas dimensões; SCD2 do cliente idempotente (rodou 2 vezes, 29.982 versões, 0 fechadas).
+- [x] **T3.6 · G6** Fazer o deploy do bundle do job diário (portão → bronze → silver → gold), com a agenda pausada (R7)
   conferida no `bundle validate -o json` e a trilha A até o Studio existir (L105, L106).
   - Verificação: run SUCCESS e portão com 100% dos cenários.
-  - Saída: job. Resultado:
+  - Saída: job. Resultado: 06/12: bundle `dominios/piloto_credito/` validado (5 tarefas, sem agenda, tags do perfil `piloto-credito`) e implantado com os nomes por `--var`; run TERMINATED SUCCESS em 4,5 min; a conferência deu os mesmos números da execução pelo warehouse, e a SCD2 seguiu com 29.982 versões. Não há portão de cenários: o piloto não tem regra de cálculo (T3.2).
 
-- [ ] **T3.7** Conferir e declarar as chaves da gold com RELY (`aplicar_rely.py verificar`, depois `aplicar` e `conferir`).
+- [x] **T3.7** Conferir e declarar as chaves da gold com RELY (`aplicar_rely.py verificar`, depois `aplicar` e `conferir`).
   - Verificação: toda PK única e sem nulo; "PK com RELY: N/N". Chave repetida não leva RELY (L100).
   - Só na opção B (D-007): `linhagem_base.py comparar --novo <cat.schema> --existente <cat.schema> --executar`, e cada
     diferença de estrutura ou de total decidida com o dono.
-  - Resultado:
+  - Resultado: 06/12: 5 PK com RELY (uma por tabela da gold) e 7 FK sem RELY, por `40_chaves.sql`; toda PK única e sem nulo antes (CONFERENCIA_E3); recriar 2 vezes deu o mesmo. A opção B não se aplica (D-007).
 
 ## E4 · Qualidade: siga só a trilha escolhida em T0.4
 

@@ -32,6 +32,12 @@ computacao:
       politica: observabilidade
       politica_id: null
       recursos: "os 6 jobs do bundle observabilidade-framework (o código do bundle não está neste repositório, L121)"
+    piloto-credito:
+      # G10 do piloto C08 (D-006), aceito pelo dono em 06/12/2026; cost_center provisório, como o do pos_venda
+      tags: {project: piloto_credito, team: squad-credito-piloto, cost_center: cc-piloto-credito}
+      politica: piloto-credito
+      politica_id: null
+      recursos: "o job do medalhão do piloto C08 (dominios/piloto_credito)"
     plataforma:
       tags: {project: compartilhado, team: plataforma, cost_center: cc-plataforma}
       politica: null               # o warehouse não entra em política de uso, e o Free Edition não deixa pôr tag nele (L116)

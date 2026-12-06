@@ -17,6 +17,36 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: medalhão no workspace (E3), com barreira, quarentena, estrela do desenho 3 e chaves
+- **O que mudou:** com o sim do dono para a E3 (G5):
+  - código novo em `dominios/piloto_credito/`, com o gerador `gerar_medalhao.py`, que lê os catálogos de regras do
+    piloto e gera o SQL das camadas, só com apelidos (R10);
+  - a barreira tira da silver as linhas que reprovam alguma regra de erro e grava cada uma em `dq.quarentena`, com
+    todas as regras que ela reprovou;
+  - os avisos de unicidade viram a deduplicação da silver;
+  - a gold é a estrela do desenho 3, com `dim_cliente` em SCD2, o membro -1 e 5 PKs com RELY e 7 FKs sem RELY.
+- **Por quê:** é a etapa E3 do spec (critérios do SPEC § 6). O gerador é próprio porque a `carga_diaria/` supõe uma
+  base de eventos gerados (D-009).
+- **Onde:**
+  - `dominios/piloto_credito/` (gerador, README, `src/sql/` e `src/rodar_sql.py`);
+  - `specs/piloto_credito/` (TAREFAS, DECISOES D-009, CONFERENCIA_E3 e `e3_layout/`);
+  - o quadro de "Fonte × gerado" do AGENTS.md.
+- **Conferência** (`gerar_medalhao.py conferir`, 0 consultas com erro):
+  - nas 4 bases, origem = silver + quarentena + duplicatas, e as duplicatas descartadas são as esperadas;
+  - a quarentena por regra é igual à prova da T2.3;
+  - o fato de posição bate com a silver em linhas e saldo nas 31 fotos;
+  - o fato de pagamento bate com a silver em 199.901 linhas e no valor;
+  - as 5 chaves são únicas e sem nulo;
+  - rodar de novo as dimensões e as chaves não mudou nada;
+  - `analisar_origens.py` deu só BROADCAST, informativo, nas 3 dimensões;
+  - `testar` deu 12 de 12.
+- **Job (T3.6), depois do G10:**
+  - o dono aceitou o perfil `piloto-credito` em `governanca/tags_obrigatorias.yml` (D-006);
+  - o bundle `dominios/piloto_credito/` foi validado e implantado sem agenda, e os nomes reais só passaram por
+    `--var`;
+  - o run deu SUCCESS em 4,5 min, e a conferência repetiu os mesmos números;
+  - `tags_obrigatorias.py checar` não deu falha.
+
 ### Piloto C08: painel de qualidade por regra e apresentação final no plano (D-008)
 - **O que mudou:** a pedido do dono, o plano do piloto ganhou:
   - na T4A.4, o que o painel mede: % de linhas que atendem e que não atendem cada regra, por base, dimensão e dia,
