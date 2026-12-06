@@ -17,6 +17,37 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: ontologia sem identificadores pessoais (T5.3)
+- **O que mudou:**
+  - `governanca/gerar_ontologia_sql.py` passou a receber `--dominio`. Sem a opção, o pos_venda sai igual. Com
+    `piloto_credito`, o conteúdo vem do novo `dominios/piloto_credito/ontologia_sql.py`, o glossário vem das Pages de
+    `semantica.py`, e o SQL é gravado em `dominios/piloto_credito/src/ontologia/ontologia.sql` com o catálogo como
+    apelido (R10);
+  - o gerador para se alguma coluna de saída estiver em `PROIBIDAS` (CPF, nome, nascimento, renda, `cliente_id`,
+    `registro`, contato);
+  - 6 entidades: cliente, contrato, posição da parcela, pagamento, regra de qualidade e linha barrada; mais as
+    tabelas `entidades`, `relacoes` (5 triplas) e `glossario` (6 termos). Idade e renda só como faixa. O contrato
+    chega ao cliente pela versão atual (`cliente_sk`). A linha barrada não traz o JSON da linha;
+  - `gerar_medalhao.py aplicar ontologia` aplica o arquivo com o nome real;
+  - aplicado no workspace, com o sim do dono; depois, a auditoria e a semântica de novo.
+- **Por quê:** a T5.3 (P17) e a base das metric views da T5.4.
+- **Onde:** `governanca/gerar_ontologia_sql.py`, `governanca/dominios.py`, `dominios/piloto_credito/ontologia_sql.py`
+  (novo), `src/ontologia/ontologia.sql` (gerado), `gerar_medalhao.py`; no workspace, o schema `ontologia` do piloto.
+- **Conferência:**
+  - `cmp` do `ontologia_sql.json` do pos_venda antes e depois: idêntico;
+  - `aplicar ontologia`: 13 de 13 comandos;
+  - `information_schema.columns`: 79 colunas, todas descritas, nenhuma em `PROIBIDAS`;
+  - nenhum valor de texto das entidades é igual a um CPF ou nome da `gold.dim_cliente` (0 linhas), e nenhuma chave
+    de linha barrada tem cara de CPF;
+  - cada entidade tem as mesmas linhas da origem: cliente 29.982, contrato 49.859, posição 597.298, pagamento
+    199.901;
+  - `aplicar_semantica.py` e `auditar_metadados.py`: 31 de 31 Wikis; 31 tabelas e visões com descrição e tags; 315
+    de 315 colunas descritas; 0 coluna pessoal sem tag.
+  - **Achado:** a primeira rodada da semântica não viu o schema novo, porque lê as tabelas da auditoria. Ordem certa:
+    auditoria e depois semântica, como já está na T5.6 do passo a passo.
+  - **Não verificado:** a Genie e as metric views sobre a ontologia (T5.4 e E6).
+- **Docs atualizadas:** TAREFAS (T5.3), 09 (E5), AGENTS (Fonte × gerado), README do piloto.
+
 ### Piloto C08: descrições e tags completas (T5.1 e T5.2, D-011)
 - **O que mudou:**
   - `governanca/aplicar_semantica.py` passou a receber `--dominio`, como a auditoria. O conteúdo de cada domínio

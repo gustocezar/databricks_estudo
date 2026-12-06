@@ -24,6 +24,8 @@ python3 dominios/piloto_credito/gerar_medalhao.py aplicar    # warehouse, na ord
 python3 dominios/piloto_credito/gerar_medalhao.py aplicar regras   # catálogo de regras em {catalogo_piloto}.regras (T4.8; fora do job)
 python3 dominios/piloto_credito/gerar_medalhao.py aplicar triagem  # triagem inicial das falhas plantadas (T4.9; só insere)
 python3 dominios/piloto_credito/gerar_medalhao.py conferir   # grava specs/piloto_credito/CONFERENCIA_E3.md
+python3 governanca/gerar_ontologia_sql.py --dominio piloto_credito   # grava src/ontologia/ontologia.sql (T5.3; sem rede)
+python3 dominios/piloto_credito/gerar_medalhao.py aplicar ontologia  # cria {catalogo_piloto}.ontologia (T5.3; muda o workspace)
 python3 governanca/auditar_metadados.py --dominio piloto_credito   # descrições e tags (T5.1; só lê)
 python3 governanca/aplicar_semantica.py --dominio piloto_credito   # tags, domínio, Pages e Wikis (T5.2; muda o workspace)
 ```

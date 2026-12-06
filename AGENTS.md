@@ -111,7 +111,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 |---|---|
 | `carga_diaria/src/notebooks/*`, `carga_diaria/src/pipeline/transformations/*`, `carga_diaria/src/portao_regras/*` | `carga_diaria/gerar_carga.py` (o portão é cópia de `regras/`) |
 | `medalhao/src/notebooks_sql/*`, `medalhao/src/ldp/transformations/*`, `medalhao/manifest.json` | `medalhao/gerar_sql.py` |
-| `governanca/ontologia.sql`, `governanca/ontologia_sql.json` | `governanca/gerar_ontologia_sql.py` (conceitos em `governanca/ontologia.py`) |
+| `governanca/ontologia.sql`, `governanca/ontologia_sql.json`; com `--dominio piloto_credito`, `dominios/piloto_credito/src/ontologia/ontologia.sql` (com apelido) | `governanca/gerar_ontologia_sql.py` (conceitos em `governanca/ontologia.py`; os do piloto em `dominios/piloto_credito/ontologia_sql.py`) |
 | `governanca/genie/*.json` (espaços, validação, avaliação) | `governanca/genie.py` |
 | `paineis_financeiros/src/*.lvdash.json` | `paineis_financeiros/gerar_paineis.py` |
 | `dqx_studio/painel/src/pos_venda_qualidade.lvdash.json` | `dqx_studio/painel/gerar_painel.py` |

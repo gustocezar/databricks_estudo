@@ -10,6 +10,7 @@ Conteúdo:
 """
 import json
 import pathlib
+import sys
 
 import descricoes_colunas as DC
 import ontologia as O
@@ -23,10 +24,10 @@ def q(t):
     return "'" + str(t).replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
-def view(nome, comentario, colunas, select):
+def view(nome, comentario, colunas, select, s=S):
     """colunas: lista de (nome, descrição|None). A descrição vem do dicionário quando None."""
     cols = ",\n  ".join(f"{c} COMMENT {q(d or DC.D.get(c) or c)}" for c, d in colunas)
-    return f"CREATE OR REPLACE VIEW {S}.{nome} (\n  {cols}\n)\nCOMMENT {q(comentario)}\nAS\n{select.strip()}"
+    return f"CREATE OR REPLACE VIEW {s}.{nome} (\n  {cols}\n)\nCOMMENT {q(comentario)}\nAS\n{select.strip()}"
 
 
 SQL = [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT {q('Pós-venda: camada de ontologia — entidades de negócio, relações, glossário e métricas governadas (metric views). Sem identificadores pessoais.')}"]
@@ -723,7 +724,52 @@ RETURN
   FROM a"""
 SQL.append(FUNCAO_ABC)
 
-if __name__ == "__main__":
+def gerar_dominio(d):
+    """`--dominio <nome>` fora do pos_venda (D-011): entidades, relações e glossário do domínio, com o catálogo como
+    apelido (R10). O conteúdo vem do módulo `ontologia_sql` do domínio; o glossário, das Pages da semântica dele."""
+    import importlib.util
+    import dominios
+    spec = importlib.util.spec_from_file_location(f"ontologia_{d['nome']}", d["ontologia_sql"])
+    M = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(M)
+    sem = dominios.conteudo(d)
+    proibidas = sorted({c for _, _, cols, _ in M.VIEWS for c, _ in cols} & M.PROIBIDAS)
+    if proibidas:   # P17: nenhuma coluna de saída com dado pessoal ou chave natural do cliente
+        sys.exit(f"ontologia com coluna proibida: {proibidas}")
+    sql = [f"CREATE SCHEMA IF NOT EXISTS {M.S} COMMENT {q(f'{M.NOME}: camada de ontologia, com entidades de negócio, relações e glossário. Sem identificadores pessoais.')}"]
+    sql += [view(n, com, cols, sel, s=M.S) for n, com, cols, sel in M.VIEWS]
+    sql.append(f"CREATE OR REPLACE TABLE {M.S}.entidades (entidade STRING COMMENT 'Nome da entidade de negócio', "
+               f"objeto STRING COMMENT 'View da entidade na ontologia', chave STRING COMMENT 'Chave da entidade', "
+               f"descricao STRING COMMENT 'Definição curta', origem STRING COMMENT 'Tabela de origem') "
+               f"COMMENT {q(f'Catálogo das entidades da ontologia do {M.NOME}.')}")
+    sql.append(f"INSERT INTO {M.S}.entidades VALUES " + ", ".join(
+        f"({q(a)}, {q(M.S + '.' + b)}, {q(c)}, {q(e)}, {q(M.C + '.' + o)})" for a, b, c, e, o in M.ENTIDADES))
+    sql.append(f"CREATE OR REPLACE TABLE {M.S}.relacoes (sujeito STRING COMMENT 'Entidade de origem', predicado STRING COMMENT 'Nome da relação entre as duas entidades (predicado)', "
+               f"objeto STRING COMMENT 'Entidade de destino', cardinalidade STRING COMMENT 'Cardinalidade da relação (1:N, N:1, N:N)', chave STRING COMMENT 'Chave da ligação', "
+               f"descricao STRING COMMENT 'Explicação da relação em linguagem de negócio') COMMENT {q(f'Relações entre as entidades do {M.NOME} (triplas sujeito-predicado-objeto).')}")
+    sql.append(f"INSERT INTO {M.S}.relacoes VALUES " + ", ".join("(" + ", ".join(q(x) for x in r) + ")" for r in M.RELACOES))
+    sql.append(f"CREATE OR REPLACE TABLE {M.S}.glossario (termo STRING COMMENT 'Termo de negócio (título da Page)', "
+               f"subdominio STRING COMMENT 'Subdomínio do Discover', definicao STRING COMMENT 'Definição curta', "
+               f"sinonimos ARRAY<STRING> COMMENT 'Sinônimos usados pelas pessoas') "
+               f"COMMENT {q(f'Glossário do {M.NOME}: mesmo conteúdo das Pages do Discover.')}")
+    sql.append(f"INSERT INTO {M.S}.glossario VALUES " + ", ".join(
+        f"({q(p['titulo'])}, {q(sem.SUB[p['sub']]['nome'])}, {q(p['descricao'])}, array({', '.join(q(s) for s in p['sinonimos'])}))"
+        for p in sem.PAGES))
+    if any(";\n\n" in c for c in sql):
+        sys.exit("comando com ';' seguido de linha em branco: o separador dos arquivos .sql quebraria")
+    saida = d["ontologia_saida"]
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    cabecalho = (f"-- GERADO por governanca/gerar_ontologia_sql.py --dominio {d['nome']}: não edite, mude "
+                 f"{d['ontologia_sql'].relative_to(dominios.RAIZ)} e gere de novo.\n"
+                 f"-- {M.C} é apelido (R10): o nome real entra só na execução.\n\n")
+    saida.write_text(cabecalho + ";\n\n".join(sql) + ";\n", encoding="utf-8")
+    print(f"{saida.relative_to(dominios.RAIZ)}: {len(sql)} comandos, {len(M.VIEWS)} entidades, 0 coluna proibida")
+
+
+if __name__ == "__main__" and "--dominio" in sys.argv and sys.argv[sys.argv.index("--dominio") + 1] != "pos_venda":
+    import dominios as _D
+    gerar_dominio(_D.escolher())
+elif __name__ == "__main__":
     (AQUI / "ontologia.sql").write_text(";\n\n".join(SQL) + ";\n", encoding="utf-8")          # para leitura
     (AQUI / "ontologia_sql.json").write_text(json.dumps(SQL, indent=1, ensure_ascii=False), encoding="utf-8")  # para executar
     print(f"ontologia.sql: {len(SQL)} comandos")

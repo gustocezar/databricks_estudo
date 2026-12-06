@@ -35,6 +35,7 @@ SAIDA_SQL = AQUI / "src" / "sql"
 CONFERENCIA = RAIZ / "specs" / "piloto_credito" / "CONFERENCIA_E3.md"
 REGRAS_SQL = AQUI / "src" / "regras" / "catalogo_regras.sql"   # T4.8: fora do job, aplicado com `aplicar regras`
 TRIAGEM_SQL = AQUI / "src" / "regras" / "triagem_inicial.sql"  # T4.9: aplicado com `aplicar triagem`
+ONTOLOGIA_SQL = AQUI / "src" / "ontologia" / "ontologia.sql"  # T5.3: gerado por governanca/gerar_ontologia_sql.py --dominio piloto_credito; `aplicar ontologia`
 PARAMETROS = ["catalogo_piloto", "origem_a", "origem_b", "origem_c", "origem_d"]
 SEP = ";\n\n"   # separador de comandos nos arquivos .sql (nenhum comando tem ";" seguido de linha em branco)
 
@@ -803,6 +804,8 @@ def cmd_aplicar(arquivos):
         alvo = [REGRAS_SQL]
     elif arquivos == ["triagem"]:   # triagem inicial (T4.9): só insere
         alvo = [TRIAGEM_SQL]
+    elif arquivos == ["ontologia"]:  # ontologia (T5.3): views das entidades, relações e glossário
+        alvo = [ONTOLOGIA_SQL]
     elif arquivos:
         alvo = [a for a in alvo if any(a.name.startswith(x) for x in arquivos)]
     falhas = 0

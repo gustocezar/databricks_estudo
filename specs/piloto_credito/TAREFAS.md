@@ -203,9 +203,15 @@
     e nas 22 tabelas e visões principais, 6 Pages e 22 Wikis (`specs/piloto_credito/semantica_aplicada.json`).
     `dado_pessoal` em `cpf`, `nome`, `data_nascimento` e `renda_mensal` (silver, gold e quarentenas do DQX) e em
     `dq.quarentena.registro`. Auditoria: 13 colunas com tag e 0 coluna pessoal sem tag.
-- [ ] **T5.3** Montar a ontologia sem identificadores pessoais (P17).
+- [x] **T5.3** Montar a ontologia sem identificadores pessoais (P17).
   - Verificação: nenhum CPF, nome ou contato nas entidades.
-  - Resultado:
+  - Resultado (06/12/2026): `gerar_ontologia_sql.py --dominio piloto_credito` (conteúdo em
+    `dominios/piloto_credito/ontologia_sql.py`) e `gerar_medalhao.py aplicar ontologia`, 13 de 13 comandos.
+    `{catalogo_piloto}.ontologia` tem 6 entidades (cliente, contrato, posição da parcela, pagamento, regra de qualidade,
+    linha barrada), mais `entidades`, `relacoes` (5) e `glossario` (6). Ligação só por `cliente_sk`; idade e renda
+    só como faixa. No warehouse: 79 colunas, todas descritas, nenhuma em `PROIBIDAS`; nenhum valor de texto igual a um
+    CPF ou nome da gold; mesmas linhas da origem em cada entidade. Depois da semântica: 31 de 31 Wikis, 315 de 315
+    colunas descritas, 0 coluna pessoal sem tag.
 - [ ] **T5.4** Criar as metric views, inclusive a de qualidade (P18, P19). Início e fechamento são calculados no total
   (L86).
   - Verificação: cada métrica bate com um SQL de referência.

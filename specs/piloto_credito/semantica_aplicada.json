@@ -6,34 +6,39 @@
     "qualidade": "domains/a31e2c63-b713-4fa8-9f1a-e12a7224d114"
   },
   "tags": {
-    "schemas|criada": 12,
-    "tables|criada": 130,
-    "columns|criada": 25
+    "schemas|existente": 4,
+    "schemas|atualizada": 8,
+    "tables|atualizada": 108,
+    "tables|existente": 22,
+    "columns|existente": 12,
+    "columns|atualizada": 13,
+    "schemas|criada": 3,
+    "tables|criada": 45
   },
   "pages": [
     [
       "Saldo devedor (piloto)",
-      "criada"
+      "atualizada"
     ],
     [
       "Dias de atraso (piloto)",
-      "criada"
+      "atualizada"
     ],
     [
       "Pagamento e estorno (piloto)",
-      "criada"
+      "atualizada"
     ],
     [
       "Contrato de crédito (piloto)",
-      "criada"
+      "atualizada"
     ],
     [
       "Cliente (piloto)",
-      "criada"
+      "atualizada"
     ],
     [
       "Regra de qualidade (piloto)",
-      "criada"
+      "atualizada"
     ]
   ],
   "wikis": [
@@ -83,6 +88,42 @@
     ],
     [
       "catalogo_piloto.gold.fact_posicao_parcela",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.cliente",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.contrato",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.entidades",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.glossario",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.linha_barrada",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.pagamento",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.posicao_parcela",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.regra_qualidade",
+      "publicada"
+    ],
+    [
+      "catalogo_piloto.ontologia.relacoes",
       "publicada"
     ],
     [
