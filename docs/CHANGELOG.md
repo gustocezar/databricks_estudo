@@ -17,6 +17,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: apresentação para o dono do piloto (T6.4)
+- **O que mudou:** a apresentação "Piloto C08: crédito de ponta a ponta", com 11 slides: o problema e o desenho 3, a
+  descoberta contra o gabarito (10/16, 16/16 e 16/17), o balanço do medalhão, as 15 regras com o que atende e o que
+  não atende, a qualidade em uma página, a carteira em 30/11, as conferências da governança, da Genie e dos painéis,
+  o que o framework mudou e o que falta (E7, E8 e 3 decisões).
+- **Por quê:** a T6.4 (P48, D-008); fecha a E6.
+- **Onde:** artefato privado de slides do dono (nada no workspace); `specs/piloto_credito/TAREFAS.md`.
+- **Conferência:** cada número lido nesta data, só leitura no warehouse: `ds_regras` e `ds_resumo` do painel de
+  qualidade, os datasets do painel de crédito sobre as metric views e as conferências gravadas (`CONFERENCIA_E3`,
+  `CONFERENCIA_T12`, `CONFERENCIA_METRICAS`, `genie/avaliacao.json`); a reprovação de cada regra de erro bate com a
+  quarentena da E3. Cada slide cita a fonte; o dono aprovou a apresentação.
+- **Docs atualizadas:** TAREFAS (T6.4), 09 (E6).
+
 ### Piloto C08: painéis por público, negócio e qualidade (T6.3)
 - **O que mudou:**
   - novo painel de negócio "Piloto C08 · Crédito" (`dominios/piloto_credito/gerar_painel_credito.py`): páginas

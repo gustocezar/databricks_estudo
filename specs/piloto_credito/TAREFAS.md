@@ -297,7 +297,7 @@
     o catálogo do bundle, que fica vazio no Git (R10, L136): no piloto, use `--api`. O Power BI ficou de fora (opcional);
     "painel = BI" não se aplica. A leitura visual dos painéis fica com o dono.
 
-- [ ] **T6.4** Montar a apresentação do piloto, no fechamento (P48, D-008), com os números lidos do painel e das
+- [x] **T6.4** Montar a apresentação do piloto, no fechamento (P48, D-008), com os números lidos do painel e das
   conferências, nunca digitados:
   - o problema e o desenho 3 (ORIGENS);
   - a descoberta contra o gabarito: 16 de 17, e o D6 que o gabarito não listava (CONFERENCIA_T12);
@@ -307,7 +307,13 @@
   - Público: o dono do piloto. Uma por público, como no pos_venda, só se o dono pedir.
   - Verificação: cada número da apresentação tem a fonte citada; cores de `marca.json`; nasce privada, e só o dono
     compartilha.
-  - Resultado:
+  - Resultado (06/12): "Piloto C08: crédito de ponta a ponta", 11 slides, privada, aprovada pelo dono. Números lidos
+    nesta data: o `ds_regras` e o `ds_resumo` do painel de qualidade (15 regras; 99,80% das checagens atendem, 99,66% das
+    linhas sem erro, 2.963 linhas na quarentena), os datasets do painel de crédito sobre as metric views (saldo de
+    R$ 31,19 mi em 30/11, 25,0% em atraso, 15,0% acima de 90 dias; recebimento líquido de R$ 301,49 mi),
+    `CONFERENCIA_E3`, `CONFERENCIA_T12`, `CONFERENCIA_METRICAS`, a avaliação da Genie e as L135 e L136. Cada slide
+    cita a fonte no rodapé; cores do molde, iguais às de `marca.json`. Ao conferir, uma frase foi corrigida: o
+    "9 de 9" são conferências das 4 metric views, não 9 medidas. Não verificado: a leitura por outro público.
 
 ## E7 · Operação, custo e conformidade
 
