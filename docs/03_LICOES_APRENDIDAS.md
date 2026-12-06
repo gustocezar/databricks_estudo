@@ -538,6 +538,17 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   (`governanca/genie.py`, `comparar_linhas` e `USO`; `governanca/genie/avaliacao_v12_0412.log` e
   `avaliacao_v12_0412b.log`)
 
+- **L134** Em 06/12, a pergunta "Qual o saldo em aberto hoje?" passou a chamar a função `curva_abc_corretores` nos
+  2 espaços e devolveu 2.525 corretores em vez de 1 saldo. Os espaços e a função não tinham mudado desde o 30/30 de
+  04/12. Falhou nas 6 tentativas (a rodada inteira e 2 repetições, nos 2 espaços): era regressão, não variação. O parâmetro da função diz "para hoje ou a
+  posição atual, deixe vazio", e o COMMENT só dizia o que ela faz, não para o que ela não serve.
+
+  → descrição de função certificada também é instrução para a Genie: diga para que caso ela serve e para qual não
+  serve, e aponte a fonte certa do caso vizinho ("não serve para o saldo total: esse vem de mv_carteira_em_aberto").
+  Com o COMMENT reescrito, a mesma pergunta acertou 4 de 4, a da curva ABC continuou chamando a função, e o gabarito
+  deu 29/30. A única reprovação, "saldo em cobrança externa por produto hoje", acertou nas 2 repetições: foi variação.
+  (`governanca/gerar_ontologia_sql.py`, `FUNCAO_ABC`; `governanca/genie/avaliacao.json`)
+
 ## Regras de negócio (BDD)
 
 - **L56** A mesma conta (faixa, multa, juros, total) estava escrita como texto SQL na origem, na gold e na barreira → uma

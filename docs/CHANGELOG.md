@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Genie: o saldo de hoje voltou a responder pela metric view (N48, L134)
+- **O que mudou:** o COMMENT da função `pos_venda.ontologia.curva_abc_corretores` passou a dizer para que ela serve
+  (ranking, participação ou classe A/B/C por corretor) e para que não serve (saldo total ou por outra dimensão, que
+  vêm de `mv_carteira_em_aberto`). Só a função foi recriada; os espaços Genie não mudaram.
+- **Por quê:** na avaliação da rotina de domingo, o gabarito caiu de 30/30 (04/12) para 28/30. Nos 2 espaços,
+  "Qual o saldo em aberto hoje?" chamou a função da curva ABC e devolveu 2.525 corretores em vez de 1 saldo. Falhou
+  nas 6 tentativas, então era regressão (critério da L132). Os espaços e a função não tinham mudado desde 04/12.
+- **Onde:** `governanca/gerar_ontologia_sql.py` (`FUNCAO_ABC`), com `ontologia.sql` e `ontologia_sql.json` gerados de
+  novo; no workspace, só o comando da função, aplicado por `governanca/aplicar_sql.py`.
+- **Conferência:**
+  - "Qual o saldo em aberto hoje?": 4 de 4 nas repetições (2 por espaço), pela metric view;
+  - "Quantos corretores fazem 80% do saldo em aberto hoje?" continua chamando a função nos 2 espaços;
+  - `genie.py avaliar`: 29/30. A reprovação, "saldo em cobrança externa por produto hoje" no diretor, veio sem a
+    linha de produto nulo (a Genie filtrou `Produto IS NOT NULL`) e acertou nas 2 repetições: variação;
+  - `governanca/genie/avaliacao.json` guarda a rodada de 29/30.
+- **Docs atualizadas:** lições (L134) · framework (P29: 134 lições) · testado × falta testar (Genie).
+
 ### Rotina de domingo do loop noturno: modelo de dados com a base tuning e ordem fixa (DOM-2026-12-06, N46, N47)
 - **O que mudou:**
   - **N46:** o schema `pos_venda.tuning` (P47) estava fora de qualquer base do modelo de dados, e o `gerar` avisava
@@ -39,7 +56,8 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Docs atualizadas:** modelo de dados (gerado) · Situação (números do modelo) · nenhuma lição nova.
 
 ### Rotina de domingo: sustentação conferida
-- **O que mudou:** nada no código. `sustentacao/gerar_sustentacao.py conferir` rodou na rotina de domingo.
+- **O que mudou:** nada no código. `sustentacao/gerar_sustentacao.py conferir` rodou na rotina de domingo e gravou
+  de novo `sustentacao/conferencia.json`.
 - **Conferência:** `conferência: ok`, com todas as colunas e visões descritas e o alerta respondendo (0 ocorrências
   agora, 21 com a janela de 30 dias). Levou 12 min, pela lentidão da rede com o workspace.
 - **Docs atualizadas:** nenhuma.

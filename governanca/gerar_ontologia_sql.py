@@ -691,7 +691,7 @@ RETURNS TABLE (
   participacao DOUBLE COMMENT 'Participação do corretor no saldo da seleção.',
   participacao_acumulada DOUBLE COMMENT 'Participação acumulada até este corretor, do maior para o menor.',
   classe STRING COMMENT 'A (até 80% do saldo), B (até 95%) ou C (o resto).')
-COMMENT 'Curva ABC dos corretores pelo saldo em aberto de uma foto da carteira, com filtro opcional de regional e produto. Saldo é semiaditivo: a função usa uma foto só. Vendas sem corretor (NAO_INFORMADO) ficam fora.'
+COMMENT 'Curva ABC dos corretores pelo saldo em aberto de uma foto da carteira, com filtro opcional de regional e produto. Use só para ranking, participação ou classe A/B/C por corretor. Não serve para o saldo total nem para o saldo por outra dimensão: esse vem de mv_carteira_em_aberto (e a função deixa de fora as vendas sem corretor). Saldo é semiaditivo: a função usa uma foto só. Vendas sem corretor (NAO_INFORMADO) ficam fora.'
 RETURN
   WITH p AS (
     -- a Genie manda o texto 'NULL' nos opcionais: vazio e 'NULL' valem como sem filtro

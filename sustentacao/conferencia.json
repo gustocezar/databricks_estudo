@@ -1,16 +1,16 @@
 {
- "conferido_em": "2026-12-04",
+ "conferido_em": "2026-12-06",
  "visoes": {
   "config_sustentacao": 1,
   "config_sla": 1,
   "jobs_monitorados": 8,
-  "execucoes_job": 307,
-  "execucoes_tarefa": 443,
-  "atualizacoes_pipeline": 23,
+  "execucoes_job": 322,
+  "execucoes_tarefa": 469,
+  "atualizacoes_pipeline": 24,
   "volume_diario": 236,
-  "volume_execucao": 23,
-  "linha_base": 26,
-  "desvios": 122,
+  "volume_execucao": 24,
+  "linha_base": 27,
+  "desvios": 136,
   "sla_diario": 30,
   "ultima_execucao": 7,
   "matriz_tarefas": 8,
@@ -18,23 +18,23 @@
  },
  "conjuntos_painel": {
   "ds_resumo": 1,
-  "ds_tarefas": 138,
+  "ds_tarefas": 146,
   "ds_base": 10,
-  "ds_volume": 22,
-  "ds_desvios": 22,
+  "ds_volume": 23,
+  "ds_desvios": 24,
   "ds_sla": 30,
-  "ds_pipeline": 22,
+  "ds_pipeline": 23,
   "ds_matriz": 8,
   "ds_ultima": 7,
   "ds_alerta": 0
  },
  "contagens": {
-  "runs_sistema": 307,
-  "runs_visao": 307,
-  "tarefas_sistema": 443,
-  "tarefas_visao": 443,
-  "updates_sistema": 23,
-  "updates_visao": 23,
+  "runs_sistema": 322,
+  "runs_visao": 322,
+  "tarefas_sistema": 469,
+  "tarefas_visao": 469,
+  "updates_sistema": 24,
+  "updates_visao": 24,
   "updates_sem_tarefa": 0,
   "linhas_bronze": 1718895,
   "bronze_volume_diario": 1718895,
@@ -42,8 +42,8 @@
   "linhas_fato": 34026469,
   "fato_volume_diario": 34026469,
   "fato_volume_execucao": 34026469,
-  "execucoes_carga": 23,
-  "sucessos_carga": 22,
+  "execucoes_carga": 24,
+  "sucessos_carga": 23,
   "base_carga": 20,
   "maior_base": 20,
   "desvios_invalidos": 0,
@@ -53,24 +53,24 @@
   "jobs_com_sla": 1,
   "colunas_sem_descricao": 0,
   "visoes_sem_descricao": 0,
-  "alerta_30_dias": 23,
+  "alerta_30_dias": 21,
   "alerta_agora": 0
  },
  "checks": [
   {
    "check": "execuções de job = run_id da tabela de sistema",
    "ok": true,
-   "detalhe": "307 = 307"
+   "detalhe": "322 = 322"
   },
   {
    "check": "execuções de tarefa = run_id da tabela de sistema",
    "ok": true,
-   "detalhe": "443 = 443"
+   "detalhe": "469 = 469"
   },
   {
    "check": "updates do pipeline = update_id da tabela de sistema",
    "ok": true,
-   "detalhe": "23 = 23"
+   "detalhe": "24 = 24"
   },
   {
    "check": "todo update disparado por job tem a tarefa",
@@ -90,7 +90,7 @@
   {
    "check": "linha de base da carga = sucessos (até N)",
    "ok": true,
-   "detalhe": "20 = min(22, 20); maior base 20"
+   "detalhe": "20 = min(23, 20); maior base 20"
   },
   {
    "check": "medianas por tarefa = cálculo direto na tabela de sistema",
@@ -120,37 +120,37 @@
   {
    "check": "alerta: a consulta responde (e com 30 dias acharia ocorrências)",
    "ok": true,
-   "detalhe": "agora 0; com 30 dias 23"
+   "detalhe": "agora 0; com 30 dias 21"
   }
  ],
  "medianas_por_tarefa": [
   {
    "task_key": "dq_metricas",
-   "direto": "34.6",
-   "visao": "34.6",
-   "n": "18",
-   "execucoes_base": "18"
+   "direto": "34.7",
+   "visao": "34.7",
+   "n": "19",
+   "execucoes_base": "19"
   },
   {
    "task_key": "gerar_eventos",
-   "direto": "49.7",
-   "visao": "49.8",
+   "direto": "46.6",
+   "visao": "46.6",
    "n": "20",
    "execucoes_base": "20"
   },
   {
    "task_key": "gold_dimensoes",
-   "direto": "226.2",
-   "visao": "226.1",
+   "direto": "227.2",
+   "visao": "227.3",
    "n": "20",
    "execucoes_base": "20"
   },
   {
    "task_key": "gold_fato_baixa",
    "direto": "23.5",
-   "visao": "23.5",
-   "n": "5",
-   "execucoes_base": "5"
+   "visao": "23.6",
+   "n": "6",
+   "execucoes_base": "6"
   },
   {
    "task_key": "gold_fato_snapshot",
@@ -161,17 +161,17 @@
   },
   {
    "task_key": "ligar_dqx_studio",
-   "direto": "139.5",
-   "visao": "139.5",
-   "n": "13",
-   "execucoes_base": "13"
+   "direto": "125.0",
+   "visao": "125.0",
+   "n": "14",
+   "execucoes_base": "14"
   },
   {
    "task_key": "portao_regras",
-   "direto": "223.9",
-   "visao": "223.9",
-   "n": "14",
-   "execucoes_base": "14"
+   "direto": "224.7",
+   "visao": "224.7",
+   "n": "15",
+   "execucoes_base": "15"
   },
   {
    "task_key": "silver_lakeflow",
@@ -187,8 +187,8 @@
    "job": "pos_venda_carga_diaria",
    "tarefa": "(job inteiro)",
    "execucoes_base": "20",
-   "mediana_min": "15.04",
-   "p95_min": "17.09",
+   "mediana_min": "15.37",
+   "p95_min": "17.15",
    "mediana_setup_s": "0.0",
    "mediana_execucao_s": "0.0",
    "base_suficiente": "true"
@@ -198,7 +198,7 @@
    "job": "pos_venda_carga_silver_lakeflow",
    "tarefa": "(update)",
    "execucoes_base": "20",
-   "mediana_min": "4.6",
+   "mediana_min": "4.88",
    "p95_min": "5.74",
    "mediana_setup_s": null,
    "mediana_execucao_s": null,
@@ -208,11 +208,11 @@
    "tipo": "tarefa",
    "job": "pos_venda_carga_diaria",
    "tarefa": "dq_metricas",
-   "execucoes_base": "18",
+   "execucoes_base": "19",
    "mediana_min": "0.58",
-   "p95_min": "0.66",
+   "p95_min": "0.65",
    "mediana_setup_s": "1.0",
-   "mediana_execucao_s": "32.5",
+   "mediana_execucao_s": "33.0",
    "base_suficiente": "true"
   },
   {
@@ -220,10 +220,10 @@
    "job": "pos_venda_carga_diaria",
    "tarefa": "gerar_eventos",
    "execucoes_base": "20",
-   "mediana_min": "0.83",
+   "mediana_min": "0.78",
    "p95_min": "3.77",
    "mediana_setup_s": "2.0",
-   "mediana_execucao_s": "41.0",
+   "mediana_execucao_s": "41.5",
    "base_suficiente": "true"
   },
   {
@@ -231,21 +231,21 @@
    "job": "pos_venda_carga_diaria",
    "tarefa": "gold_dimensoes",
    "execucoes_base": "20",
-   "mediana_min": "3.77",
+   "mediana_min": "3.79",
    "p95_min": "4.06",
    "mediana_setup_s": "165.0",
-   "mediana_execucao_s": "54.0",
+   "mediana_execucao_s": "56.0",
    "base_suficiente": "true"
   },
   {
    "tipo": "tarefa",
    "job": "pos_venda_carga_diaria",
    "tarefa": "gold_fato_baixa",
-   "execucoes_base": "5",
+   "execucoes_base": "6",
    "mediana_min": "0.39",
    "p95_min": "0.4",
    "mediana_setup_s": "1.0",
-   "mediana_execucao_s": "22.0",
+   "mediana_execucao_s": "21.5",
    "base_suficiente": "true"
   },
   {
@@ -263,21 +263,21 @@
    "tipo": "tarefa",
    "job": "pos_venda_carga_diaria",
    "tarefa": "ligar_dqx_studio",
-   "execucoes_base": "13",
-   "mediana_min": "2.33",
+   "execucoes_base": "14",
+   "mediana_min": "2.08",
    "p95_min": "2.42",
    "mediana_setup_s": "2.0",
-   "mediana_execucao_s": "138.0",
+   "mediana_execucao_s": "123.5",
    "base_suficiente": "true"
   },
   {
    "tipo": "tarefa",
    "job": "pos_venda_carga_diaria",
    "tarefa": "portao_regras",
-   "execucoes_base": "14",
-   "mediana_min": "3.73",
-   "p95_min": "4.11",
-   "mediana_setup_s": "176.0",
+   "execucoes_base": "15",
+   "mediana_min": "3.74",
+   "p95_min": "4.38",
+   "mediana_setup_s": "177.0",
    "mediana_execucao_s": "51.0",
    "base_suficiente": "true"
   },
@@ -302,18 +302,18 @@
    "hora_meta": "06:15",
    "timeout_min": "33.0",
    "timeout_sugerido_min": "35",
-   "job_run_id": "494305738265465",
+   "job_run_id": "1963054118883",
    "gatilho": "CRON",
-   "inicio_local": "2026-12-04T05:00:04.221",
-   "fim_local": "2026-12-04T05:15:48.008",
-   "duracao_min": "15.73",
+   "inicio_local": "2026-12-05T05:00:07.448",
+   "fim_local": "2026-12-05T05:17:36.774",
+   "duracao_min": "17.49",
    "resultado": "SUCCEEDED",
-   "dias_desde_ultima": "0",
+   "dias_desde_ultima": "1",
    "execucoes_base": "20",
-   "mediana_min": "15.04",
-   "p95_min": "17.09",
+   "mediana_min": "15.37",
+   "p95_min": "17.15",
    "base_suficiente": "true",
-   "acima_mediana_min": "0.69",
+   "acima_mediana_min": "2.12",
    "atraso_meta_min": "0.0",
    "folga_projetada_min": "57.9"
   }
@@ -1538,6 +1538,146 @@
    "p95_base_s": "765.3",
    "excesso_s": "63.2",
    "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "job",
+   "tarefa": "(job inteiro)",
+   "inicio_local": "2026-12-05T05:00:07.448",
+   "duracao_s": "1049.3",
+   "mediana_base_s": "902.3",
+   "p95_base_s": "1025.5",
+   "excesso_s": "23.8",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "tarefa",
+   "tarefa": "portao_regras",
+   "inicio_local": "2026-12-05T05:00:07.510",
+   "duracao_s": "287.7",
+   "mediana_base_s": "223.9",
+   "p95_base_s": "246.4",
+   "excesso_s": "41.3",
+   "provavel_causa": "espera por computação (setup)"
+  },
+  {
+   "tipo": "job",
+   "tarefa": "(job inteiro)",
+   "inicio_local": "2026-12-05T06:31:31.050",
+   "duracao_s": "228.6",
+   "mediana_base_s": "141.8",
+   "p95_base_s": "771.3",
+   "excesso_s": "16.0",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "tarefa",
+   "tarefa": "run_task",
+   "inicio_local": "2026-12-05T06:31:31.084",
+   "duracao_s": "228.2",
+   "mediana_base_s": "141.3",
+   "p95_base_s": "770.8",
+   "excesso_s": "16.2",
+   "provavel_causa": "espera por computação (setup)"
+  },
+  {
+   "tipo": "job",
+   "tarefa": "(job inteiro)",
+   "inicio_local": "2026-12-05T06:31:37.120",
+   "duracao_s": "230.2",
+   "mediana_base_s": "141.8",
+   "p95_base_s": "688.2",
+   "excesso_s": "17.6",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "tarefa",
+   "tarefa": "run_task",
+   "inicio_local": "2026-12-05T06:31:37.171",
+   "duracao_s": "229.8",
+   "mediana_base_s": "141.3",
+   "p95_base_s": "687.7",
+   "excesso_s": "17.8",
+   "provavel_causa": "espera por computação (setup)"
+  },
+  {
+   "tipo": "job",
+   "tarefa": "(job inteiro)",
+   "inicio_local": "2026-12-05T06:31:43.395",
+   "duracao_s": "232.3",
+   "mediana_base_s": "141.8",
+   "p95_base_s": "611.9",
+   "excesso_s": "19.7",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "tarefa",
+   "tarefa": "run_task",
+   "inicio_local": "2026-12-05T06:31:43.440",
+   "duracao_s": "231.9",
+   "mediana_base_s": "141.3",
+   "p95_base_s": "611.4",
+   "excesso_s": "19.9",
+   "provavel_causa": "espera por computação (setup)"
+  },
+  {
+   "tipo": "job",
+   "tarefa": "(job inteiro)",
+   "inicio_local": "2026-12-05T06:31:50.553",
+   "duracao_s": "279.1",
+   "mediana_base_s": "156.6",
+   "p95_base_s": "611.9",
+   "excesso_s": "44.3",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "tarefa",
+   "tarefa": "run_task",
+   "inicio_local": "2026-12-05T06:31:50.591",
+   "duracao_s": "278.7",
+   "mediana_base_s": "156.2",
+   "p95_base_s": "611.4",
+   "excesso_s": "44.5",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "job",
+   "tarefa": "(job inteiro)",
+   "inicio_local": "2026-12-05T06:31:56.957",
+   "duracao_s": "280.5",
+   "mediana_base_s": "162.5",
+   "p95_base_s": "611.9",
+   "excesso_s": "36.8",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "tarefa",
+   "tarefa": "run_task",
+   "inicio_local": "2026-12-05T06:31:56.991",
+   "duracao_s": "280.1",
+   "mediana_base_s": "162.1",
+   "p95_base_s": "611.4",
+   "excesso_s": "36.9",
+   "provavel_causa": "espera por computação (setup)"
+  },
+  {
+   "tipo": "job",
+   "tarefa": "(job inteiro)",
+   "inicio_local": "2026-12-05T06:32:00.770",
+   "duracao_s": "287.7",
+   "mediana_base_s": "177.0",
+   "p95_base_s": "611.9",
+   "excesso_s": "22.3",
+   "provavel_causa": "lentidão com o mesmo volume"
+  },
+  {
+   "tipo": "tarefa",
+   "tarefa": "run_task",
+   "inicio_local": "2026-12-05T06:32:00.812",
+   "duracao_s": "287.4",
+   "mediana_base_s": "176.5",
+   "p95_base_s": "611.4",
+   "excesso_s": "22.6",
+   "provavel_causa": "espera por computação (setup)"
   }
  ],
  "volume_por_execucao": [
@@ -1585,7 +1725,7 @@
    "inicio_local": "2026-11-19T01:18:30.945",
    "dias_processados": "7",
    "eventos_gravados": "55616",
-   "linhas_fato_gravadas": "1389161",
+   "linhas_fato_gravadas": "1160717",
    "duracao_min": "13.12",
    "segundos_por_dia_processado": "112.4"
   },
@@ -1715,6 +1855,14 @@
    "eventos_gravados": "0",
    "linhas_fato_gravadas": "227247",
    "duracao_min": "15.73",
+   "segundos_por_dia_processado": null
+  },
+  {
+   "inicio_local": "2026-12-05T05:00:07.448",
+   "dias_processados": null,
+   "eventos_gravados": "0",
+   "linhas_fato_gravadas": "228444",
+   "duracao_min": "17.49",
    "segundos_por_dia_processado": null
   }
  ]
