@@ -66,6 +66,11 @@ if NIVEL not in ("N0", "N1") or not re.fullmatch(r"[A-Za-z0-9_]+\.[A-Za-z0-9_]+"
     sys.exit("--nivel deve ser N0 ou N1, e --schema, catalogo.schema")
 PERFIL = "dbx-workshop"
 DOMINIO = "pos_venda"                     # catálogo do domínio: recebe as regras de tags, LGPD e estrutura
+# outros domínios (D-011, T7.3 do piloto C08): entram pela tag `domain` dos schemas, nunca pelo nome do catálogo, que
+# pode ser real e não vai para o Git (R10). Valores em governanca/dominios.py (tag_domain).
+sys.path.insert(0, str(RAIZ / "governanca"))
+from dominios import DOMINIOS as _DOMINIOS  # noqa: E402
+OUTROS_DOMINIOS = sorted(d["tag_domain"] for n, d in _DOMINIOS.items() if n != DOMINIO and d.get("tag_domain"))
 EXCLUIDOS = ("system", "samples", "__databricks_internal")
 JANELA = 30                               # dias de leitura (lineage) e de Predictive Optimization
 FRESCOR_DIAS = 2                          # ativo com atualizacao=diaria precisa ter sido escrito neste prazo
@@ -268,6 +273,7 @@ ACOES = [
 
 D = {
     "esquema": "Schema do Unity Catalog.",
+    "dominio": "Domínio do schema: pos_venda, ou o valor da tag domain de outro domínio registrado em governanca/dominios.py.",
     "camada": "Camada do fluxo (landing, fonte, bronze, silver, gold, qualidade, ontologia, regras, bi ou monitoramento).",
     "papel": "principal (fluxo diário), legado (medalhão da primeira versão), apoio (monitoramento), interno (tabela de apoio que o Lakeflow cria: __materialization_*, event_log_*; fica fora das regras), não classificado, fora do domínio (outro catálogo) ou plataforma (job ou warehouse).",
     "regra_id": "Código da regra de conformidade (DOC, TAG, LGPD, EST, USO, OTM, PLT).",
@@ -456,6 +462,15 @@ def visoes():
               cols("esquema", "camada", "papel"),
               "SELECT * FROM VALUES\n    " + ",\n    ".join(f"('{e}', '{c}', '{p}')" for e, c, p in CAMADAS) + "\n  AS t(esquema, camada, papel)"))
 
+    V.append(("escopo_dominios", "Schemas que recebem as regras de domínio (tags, LGPD, estrutura, uso): todo o catálogo pos_venda e, nos outros catálogos, os schemas com a tag domain de um domínio registrado em governanca/dominios.py (D-011). O schema de origem, que só se lê (R1), fica fora por não ter a tag.",
+              cols("catalogo", "esquema", "dominio"),
+              f"""SELECT catalog_name, schema_name, '{DOMINIO}'
+FROM system.information_schema.schemata WHERE catalog_name = '{DOMINIO}' AND schema_name <> 'information_schema'
+UNION ALL
+SELECT catalog_name, schema_name, tag_value
+FROM system.information_schema.schema_tags
+WHERE tag_name = 'domain' AND tag_value IN ({lista_sql(OUTROS_DOMINIOS) if OUTROS_DOMINIOS else "''"}) AND catalog_name <> '{DOMINIO}'"""))
+
     linhas = ",\n    ".join(
         f"('{i}', '{q(d)}', '{q(r)}', '{o}', '{q(e)}', {m}, '{s}', '{q(org)}', '{l}', '{q(c)}')"
         for i, d, r, o, e, m, s, org, l, c in REGRAS)
@@ -477,6 +492,7 @@ def visoes():
                    "tem_pk", "fks", "criado_em", "alterado_em", "ultima_escrita", "ultima_leitura", "leituras_30d",
                    "ultima_otimizacao", "otimizacoes_30d"),
               f"""WITH cam AS (SELECT * FROM {S}.config_camadas),
+dom AS (SELECT * FROM {S}.escopo_dominios),
 t AS (
   SELECT table_catalog, table_schema, table_name, table_type, table_owner, comment, created, last_altered
   FROM system.information_schema.tables
@@ -505,7 +521,7 @@ pk AS (
 {CTES_SISTEMA if NIVEL == "N1" else CTES_N0})
 SELECT t.table_catalog, t.table_schema, t.table_name, t.table_type,
   CASE WHEN {INTERNO.format(n="t.table_name")} THEN 'interno'
-       WHEN t.table_catalog = '{DOMINIO}' THEN coalesce(cam.papel, 'não classificado') ELSE 'fora do domínio' END,
+       WHEN dom.catalogo IS NOT NULL THEN coalesce(cam.papel, 'não classificado') ELSE 'fora do domínio' END,
   cam.camada,
   CASE WHEN t.table_owner = 'System user' THEN 'sistema' WHEN t.table_owner LIKE '%@%' THEN 'pessoa' ELSE 'grupo ou service principal' END,
   t.table_owner, t.comment, length(trim(coalesce(t.comment, ''))),
@@ -517,7 +533,8 @@ SELECT t.table_catalog, t.table_schema, t.table_name, t.table_type,
   t.created, t.last_altered, esc.ultima_escrita, lin.ultima_leitura, coalesce(lin.leituras, 0),
   po.ultima_otimizacao, coalesce(po.otimizacoes, 0)
 FROM t
-LEFT JOIN cam ON t.table_catalog = '{DOMINIO}' AND t.table_schema = cam.esquema
+LEFT JOIN dom ON t.table_catalog = dom.catalogo AND t.table_schema = dom.esquema
+LEFT JOIN cam ON dom.catalogo IS NOT NULL AND t.table_schema = cam.esquema
 LEFT JOIN c ON t.table_catalog = c.table_catalog AND t.table_schema = c.table_schema AND t.table_name = c.table_name
 LEFT JOIN tg ON t.table_catalog = tg.catalog_name AND t.table_schema = tg.schema_name AND t.table_name = tg.table_name
 LEFT JOIN ct ON t.table_catalog = ct.catalog_name AND t.table_schema = ct.schema_name AND t.table_name = ct.table_name
@@ -526,31 +543,35 @@ LEFT JOIN lin ON t.table_catalog = lin.cat AND t.table_schema = lin.sch AND t.ta
 LEFT JOIN esc ON t.table_catalog = esc.cat AND t.table_schema = esc.sch AND t.table_name = esc.tab
 LEFT JOIN po ON t.table_catalog = po.catalog_name AND t.table_schema = po.schema_name AND t.table_name = po.table_name"""))
 
-    V.append(("colunas", "Colunas do catálogo pos_venda com descrição, tag dado_pessoal, classes da classificação automática (class.*) e se o nome indica dado pessoal.",
-              cols("esquema", "ativo", "tipo_ativo", "papel", "camada", "coluna", "posicao", "tipo_dado", "descricao", "tamanho_descricao",
+    V.append(("colunas", "Colunas dos schemas do escopo_dominios (o catálogo pos_venda e os schemas dos outros domínios) com descrição, tag dado_pessoal, classes da classificação automática (class.*) e se o nome indica dado pessoal.",
+              cols("catalogo", "esquema", "ativo", "tipo_ativo", "papel", "camada", "coluna", "posicao", "tipo_dado", "descricao", "tamanho_descricao",
                    "dado_pessoal", "classes_automaticas", "nome_sugere_dado_pessoal"),
               f"""WITH cam AS (SELECT * FROM {S}.config_camadas),
+dom AS (SELECT * FROM {S}.escopo_dominios),
 col AS (
-  SELECT table_schema, table_name, column_name, ordinal_position, full_data_type, comment
-  FROM system.information_schema.columns
-  WHERE table_catalog = '{DOMINIO}' AND table_schema <> 'information_schema'),
-t AS (SELECT table_schema, table_name, table_type FROM system.information_schema.tables WHERE table_catalog = '{DOMINIO}'),
+  SELECT c.table_catalog, c.table_schema, c.table_name, c.column_name, c.ordinal_position, c.full_data_type, c.comment
+  FROM system.information_schema.columns c
+  JOIN dom ON c.table_catalog = dom.catalogo AND c.table_schema = dom.esquema),
+t AS (
+  SELECT t.table_catalog, t.table_schema, t.table_name, t.table_type FROM system.information_schema.tables t
+  JOIN dom ON t.table_catalog = dom.catalogo AND t.table_schema = dom.esquema),
 ct AS (
-  SELECT schema_name, table_name, column_name,
-         max(CASE WHEN tag_name = 'dado_pessoal' THEN tag_value END) AS dado_pessoal,
-         array_sort(collect_set(CASE WHEN tag_name LIKE 'class.%' THEN substr(tag_name, 7) END)) AS classes
-  FROM system.information_schema.column_tags
-  WHERE catalog_name = '{DOMINIO}'
+  SELECT x.catalog_name, x.schema_name, x.table_name, x.column_name,
+         max(CASE WHEN x.tag_name = 'dado_pessoal' THEN x.tag_value END) AS dado_pessoal,
+         array_sort(collect_set(CASE WHEN x.tag_name LIKE 'class.%' THEN substr(x.tag_name, 7) END)) AS classes
+  FROM system.information_schema.column_tags x
+  JOIN dom ON x.catalog_name = dom.catalogo AND x.schema_name = dom.esquema
   GROUP BY ALL)
-SELECT col.table_schema, col.table_name, t.table_type,
+SELECT col.table_catalog, col.table_schema, col.table_name, t.table_type,
   CASE WHEN {INTERNO.format(n="col.table_name")} THEN 'interno' ELSE coalesce(cam.papel, 'não classificado') END, cam.camada,
   col.column_name, col.ordinal_position, col.full_data_type, col.comment, length(trim(coalesce(col.comment, ''))),
   ct.dado_pessoal, coalesce(ct.classes, CAST(array() AS ARRAY<STRING>)),
   (lower(col.column_name) RLIKE '{PII}' AND NOT lower(col.column_name) RLIKE '{NAO_PII}')
 FROM col
-LEFT JOIN t ON col.table_schema = t.table_schema AND col.table_name = t.table_name
+LEFT JOIN t ON col.table_catalog = t.table_catalog AND col.table_schema = t.table_schema AND col.table_name = t.table_name
 LEFT JOIN cam ON col.table_schema = cam.esquema
-LEFT JOIN ct ON col.table_schema = ct.schema_name AND col.table_name = ct.table_name AND col.column_name = ct.column_name"""))
+LEFT JOIN ct ON col.table_catalog = ct.catalog_name AND col.table_schema = ct.schema_name AND col.table_name = ct.table_name
+  AND col.column_name = ct.column_name"""))
 
     V.append(("recursos", ("Jobs e warehouses ativos do workspace (versão mais recente em system.lakeflow.jobs e system.compute.warehouses)" if NIVEL == "N1"
                             else "Jobs e warehouses que a identidade enxerga pela API REST (recursos.json, nível N0)") + " com tags, descrição, timeout, agenda e auto-stop. Regras internalizadas do bundle observabilidade-framework.",
@@ -589,25 +610,28 @@ c AS (SELECT * FROM {S}.colunas),
 r AS (SELECT * FROM {S}.recursos),
 cam AS (SELECT * FROM {S}.config_camadas),
 gov AS (SELECT tag, valores FROM {S}.config_tags_governadas WHERE size(valores) > 0),
+dom AS (SELECT * FROM {S}.escopo_dominios),
 stg AS (
-  SELECT schema_name, collect_set(tag_name) AS tags
-  FROM system.information_schema.schema_tags WHERE catalog_name = '{DOMINIO}' GROUP BY ALL),
+  SELECT catalog_name, schema_name, collect_set(tag_name) AS tags
+  FROM system.information_schema.schema_tags GROUP BY ALL),
 sch AS (
   SELECT s.catalog_name AS catalogo, s.schema_name AS esquema, coalesce(cam.papel, 'não classificado') AS papel,
          length(trim(coalesce(s.comment, ''))) AS tamanho_descricao, coalesce(stg.tags, CAST(array() AS ARRAY<STRING>)) AS tags
   FROM system.information_schema.schemata s
+  JOIN dom ON s.catalog_name = dom.catalogo AND s.schema_name = dom.esquema
   LEFT JOIN cam ON s.schema_name = cam.esquema
-  LEFT JOIN stg ON s.schema_name = stg.schema_name
-  WHERE s.catalog_name = '{DOMINIO}' AND s.schema_name NOT IN ('information_schema', 'default')),
-tt AS (
-  SELECT 'tag de ativo' AS objeto, schema_name, table_name, CAST(NULL AS STRING) AS column_name, tag_name, tag_value
-  FROM system.information_schema.table_tags WHERE catalog_name = '{DOMINIO}' AND tag_name IN ({gov_pol})
+  LEFT JOIN stg ON s.catalog_name = stg.catalog_name AND s.schema_name = stg.schema_name
+  WHERE s.schema_name NOT IN ('information_schema', 'default')),
+tt0 AS (
+  SELECT 'tag de ativo' AS objeto, catalog_name, schema_name, table_name, CAST(NULL AS STRING) AS column_name, tag_name, tag_value
+  FROM system.information_schema.table_tags WHERE tag_name IN ({gov_pol})
   UNION ALL
-  SELECT 'tag de coluna', schema_name, table_name, column_name, tag_name, tag_value
-  FROM system.information_schema.column_tags WHERE catalog_name = '{DOMINIO}' AND tag_name IN ({gov_pol})
+  SELECT 'tag de coluna', catalog_name, schema_name, table_name, column_name, tag_name, tag_value
+  FROM system.information_schema.column_tags WHERE tag_name IN ({gov_pol})
   UNION ALL
-  SELECT 'tag de schema', schema_name, NULL, NULL, tag_name, tag_value
-  FROM system.information_schema.schema_tags WHERE catalog_name = '{DOMINIO}' AND tag_name IN ({gov_pol})),
+  SELECT 'tag de schema', catalog_name, schema_name, NULL, NULL, tag_name, tag_value
+  FROM system.information_schema.schema_tags WHERE tag_name IN ({gov_pol})),
+tt AS (SELECT tt0.* FROM tt0 JOIN dom ON tt0.catalog_name = dom.catalogo AND tt0.schema_name = dom.esquema),
 sonda AS (SELECT * FROM {S}.sonda_views WHERE sondado_em = (SELECT max(sondado_em) FROM {S}.sonda_views)),
 base AS (
   SELECT 'DOC01' AS regra_id, 'ativo' AS objeto, catalogo, esquema, ativo, CAST(NULL AS STRING) AS coluna, papel,
@@ -615,13 +639,13 @@ base AS (
   FROM a WHERE papel <> 'interno'
   UNION ALL
   SELECT 'DOC02', 'ativo', catalogo, esquema, ativo, NULL, papel, tamanho_descricao >= {MIN_DESC_ATIVO}, concat(tamanho_descricao, ' caracteres')
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel <> 'interno' AND tamanho_descricao > 0
+  FROM a WHERE papel <> 'fora do domínio' AND papel <> 'interno' AND tamanho_descricao > 0
   UNION ALL
-  SELECT 'DOC03', 'coluna', '{DOMINIO}', esquema, ativo, coluna, papel, tamanho_descricao > 0,
+  SELECT 'DOC03', 'coluna', catalogo, esquema, ativo, coluna, papel, tamanho_descricao > 0,
          CASE WHEN tamanho_descricao > 0 THEN 'tem descrição' ELSE 'sem descrição' END
   FROM c WHERE papel <> 'interno'
   UNION ALL
-  SELECT 'DOC04', 'coluna', '{DOMINIO}', esquema, ativo, coluna, papel, tamanho_descricao >= {MIN_DESC_COLUNA}, concat(tamanho_descricao, ' caracteres')
+  SELECT 'DOC04', 'coluna', catalogo, esquema, ativo, coluna, papel, tamanho_descricao >= {MIN_DESC_COLUNA}, concat(tamanho_descricao, ' caracteres')
   FROM c WHERE papel <> 'interno' AND tamanho_descricao > 0
   UNION ALL
   SELECT 'DOC05', 'schema', catalogo, esquema, NULL, NULL, papel, tamanho_descricao > 0,
@@ -638,7 +662,7 @@ base AS (
          coalesce(concat('atualizacao = ', atualizacao), 'sem a tag')
   FROM a WHERE papel = 'principal'
   UNION ALL
-  SELECT 'TAG03', tt.objeto, '{DOMINIO}', tt.schema_name, tt.table_name, tt.column_name, coalesce(cam.papel, 'não classificado'),
+  SELECT 'TAG03', tt.objeto, tt.catalog_name, tt.schema_name, tt.table_name, tt.column_name, coalesce(cam.papel, 'não classificado'),
          array_contains(gov.valores, tt.tag_value), concat(tt.tag_name, ' = ', coalesce(tt.tag_value, '(vazio)'))
   FROM tt JOIN gov ON tt.tag_name = gov.tag LEFT JOIN cam ON tt.schema_name = cam.esquema
   UNION ALL
@@ -648,55 +672,55 @@ base AS (
               ELSE concat('faltam: ', array_join(array_except(array({lista_sql(TAGS_SCHEMA)}), tags), ', ')) END
   FROM sch WHERE papel = 'principal'
   UNION ALL
-  SELECT 'LGPD01', 'coluna', '{DOMINIO}', esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
+  SELECT 'LGPD01', 'coluna', catalogo, esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
          coalesce(concat('dado_pessoal = ', dado_pessoal), 'o nome indica dado pessoal e não há a tag')
   FROM c WHERE papel IN ('principal', 'legado') AND nome_sugere_dado_pessoal
   UNION ALL
-  SELECT 'LGPD02', 'coluna', '{DOMINIO}', esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
+  SELECT 'LGPD02', 'coluna', catalogo, esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
          concat('classes: ', array_join(classes_automaticas, ', '), CASE WHEN dado_pessoal IS NULL THEN ' (sem dado_pessoal)' ELSE '' END)
   FROM c WHERE papel IN ('principal', 'legado') AND size(classes_automaticas) > 0
   UNION ALL
   SELECT 'LGPD03', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(try_element_at(tags, 'contem_dado_pessoal') = 'sim', false),
          concat(colunas_dado_pessoal, ' coluna(s) com dado_pessoal')
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel IN ('principal', 'legado') AND colunas_dado_pessoal > 0
+  FROM a WHERE papel <> 'fora do domínio' AND papel IN ('principal', 'legado') AND colunas_dado_pessoal > 0
   UNION ALL
   SELECT 'LGPD04', 'ativo', catalogo, esquema, ativo, NULL, papel, colunas_dado_pessoal > 0,
          concat(colunas_dado_pessoal, ' coluna(s) com dado_pessoal')
-  FROM a WHERE catalogo = '{DOMINIO}' AND try_element_at(tags, 'contem_dado_pessoal') = 'sim'
+  FROM a WHERE papel <> 'fora do domínio' AND try_element_at(tags, 'contem_dado_pessoal') = 'sim'
   UNION ALL
   SELECT 'LGPD05', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(try_element_at(tags, 'contem_dado_sensivel') = 'sim', false),
          concat(colunas_sensiveis, ' coluna(s) sensível(is)')
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel IN ('principal', 'legado') AND colunas_sensiveis > 0
+  FROM a WHERE papel <> 'fora do domínio' AND papel IN ('principal', 'legado') AND colunas_sensiveis > 0
   UNION ALL
   SELECT 'EST01', 'ativo', catalogo, esquema, ativo, NULL, papel, tem_pk,
          concat(try_element_at(tags, 'tipo_ativo'), CASE WHEN tem_pk THEN ' com chave primária' ELSE ' sem chave primária' END)
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel = 'principal' AND esquema = 'gold' AND tipo = 'MANAGED'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal' AND esquema = 'gold' AND tipo = 'MANAGED'
     AND try_element_at(tags, 'tipo_ativo') IN ('dimensao', 'fato', 'ponte')
   UNION ALL
   SELECT 'EST02', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(certificacao = 'certified', false), coalesce(certificacao, 'sem certificação')
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel = 'principal' AND esquema IN ('gold', 'ontologia')
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal' AND esquema IN ('gold', 'ontologia')
   UNION ALL
   SELECT 'EST03', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(certificacao = 'deprecated', false), coalesce(certificacao, 'sem certificação')
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel = 'legado'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'legado'
   UNION ALL
   SELECT 'EST04', 'ativo', catalogo, esquema, ativo, NULL, papel, tipo_dono <> 'pessoa', tipo_dono
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel <> 'interno'
+  FROM a WHERE papel <> 'fora do domínio' AND papel <> 'interno'
   UNION ALL
   SELECT 'USO01', 'ativo', catalogo, esquema, ativo, NULL, papel,
          coalesce(ultima_escrita, alterado_em) >= current_timestamp() - INTERVAL {FRESCOR_DIAS} DAYS,
          concat('última escrita: ', date_format(coalesce(ultima_escrita, alterado_em), 'yyyy-MM-dd HH:mm'))
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel = 'principal' AND atualizacao = 'diaria'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal' AND atualizacao = 'diaria'
     AND tipo IN ('MANAGED', 'STREAMING_TABLE', 'MATERIALIZED_VIEW')
   UNION ALL
   SELECT 'USO02', 'ativo', catalogo, esquema, ativo, NULL, papel, leituras_30d > 0, concat(leituras_30d, ' leitura(s) em {JANELA} dias')
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel = 'principal'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal'
   UNION ALL
   SELECT 'USO03', 'view', sonda.catalogo, sonda.esquema, sonda.ativo, NULL, coalesce(a.papel, 'fora do domínio'), sonda.responde,
          CASE WHEN sonda.responde THEN 'responde' ELSE substr(coalesce(sonda.erro, 'erro'), 1, 300) END
   FROM sonda LEFT JOIN a ON sonda.catalogo = a.catalogo AND sonda.esquema = a.esquema AND sonda.ativo = a.ativo
   UNION ALL
   SELECT 'OTM01', 'ativo', catalogo, esquema, ativo, NULL, papel, otimizacoes_30d > 0, concat(otimizacoes_30d, ' operação(ões) em {JANELA} dias')
-  FROM a WHERE catalogo = '{DOMINIO}' AND papel <> 'interno' AND tipo = 'MANAGED'
+  FROM a WHERE papel <> 'fora do domínio' AND papel <> 'interno' AND tipo = 'MANAGED'
     AND coalesce(atualizacao, '') <> 'sob_demanda'   -- tabela que só muda sob demanda não recebe operação (L96)
   UNION ALL
   SELECT 'PLT01', 'job', NULL, NULL, nome, NULL, 'plataforma', {tags_faltando()[0]},
@@ -1012,7 +1036,8 @@ def cmd_conferir():
     print("== contagens")
     r = sql(f"""SELECT
   (SELECT count(*) FROM system.information_schema.tables WHERE {fora('table_catalog')} AND table_schema <> 'information_schema') AS tabelas_uc,
-  (SELECT count(*) FROM system.information_schema.columns WHERE table_catalog = '{DOMINIO}' AND table_schema <> 'information_schema') AS colunas_uc,
+  (SELECT count(*) FROM system.information_schema.columns c JOIN {S}.escopo_dominios d
+     ON c.table_catalog = d.catalogo AND c.table_schema = d.esquema) AS colunas_uc,
   (SELECT count(*) FROM {S}.ativos) AS ativos,
   (SELECT count_if(papel = 'interno') FROM {S}.ativos) AS ativos_internos,
   (SELECT count(*) FROM {S}.colunas) AS colunas,
@@ -1036,7 +1061,7 @@ def cmd_conferir():
         ("inventário tem todo ativo do workspace", n["ativos"] == n["tabelas_uc"], f"{n['ativos']} = {n['tabelas_uc']}"),
         ("DOC01 verifica todo ativo não interno", n["doc01"] == n["ativos"] - n["ativos_internos"],
          f"{n['doc01']} = {n['ativos']} - {n['ativos_internos']} internos"),
-        ("colunas tem toda coluna do pos_venda", n["colunas"] == n["colunas_uc"], f"{n['colunas']} = {n['colunas_uc']}"),
+        ("colunas tem toda coluna do escopo_dominios", n["colunas"] == n["colunas_uc"], f"{n['colunas']} = {n['colunas_uc']}"),
         ("DOC03 verifica toda coluna não interna", n["doc03"] == n["colunas"] - n["colunas_internas"],
          f"{n['doc03']} = {n['colunas']} - {n['colunas_internas']} internas"),
         ("soma por regra = linhas de achados", n["soma_aplicavel"] == n["achados"], f"{n['soma_aplicavel']} = {n['achados']}"),

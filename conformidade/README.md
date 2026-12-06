@@ -24,8 +24,9 @@ alertas SQL). Ela grava apenas no próprio schema.
 | `acoes_observabilidade` | plataforma | as 8 ações de observabilidade, com veredito, execuções, custo em 30 dias e a última sonda |
 | `achados` | análise | uma linha por verificação (objeto × regra); base de todas as outras |
 | `ativos` | análise | inventário de tabelas e views do workspace: descrição, tags, dado pessoal, PK, dono, lineage e Predictive Optimization |
-| `colunas` | análise | colunas do `pos_venda`: descrição, `dado_pessoal`, classes automáticas (`class.*`) e se o nome indica dado pessoal |
+| `colunas` | análise | colunas do escopo (o `pos_venda` e os schemas dos outros domínios): descrição, `dado_pessoal`, classes automáticas (`class.*`) e se o nome indica dado pessoal |
 | `recursos` | análise | jobs, warehouses e alertas SQL com tags, descrição, timeout, auto-stop e disparos por dia |
+| `escopo_dominios` | quem mantém | os schemas que recebem as regras de domínio: todo o `pos_venda` e, nos outros catálogos, os schemas com a tag `domain` de um domínio de `governanca/dominios.py` (T7.3 do piloto C08). O schema de origem, sem a tag, fica fora (R1) |
 | `config_regras`, `config_camadas`, `config_tags_governadas` | quem mantém | o catálogo de regras, o papel de cada schema e os valores permitidos das tags governadas |
 | `mv_conformidade` | Genie e painéis | metric view sobre `achados`: Verificações, Conformes, Pendências e Conformidade (%) |
 | `sonda_views` (tabela) | plataforma | cada view do workspace testada com `DESCRIBE QUERY`, por dia |

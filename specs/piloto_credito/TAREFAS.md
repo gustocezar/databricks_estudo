@@ -325,7 +325,7 @@
     `--dominio`, `jobs repair-run`). Não verificado: as falhas não foram provocadas de propósito; a 16 (a tarefa `dqx`
     regrava as `dqx_quarentena_<base>` com `overwriteSchema` e pode apagar as descrições de coluna) espera a próxima
     execução do job, com auditoria depois. Sem alerta, quem percebe a falha é quem roda o job, até a E8.
-- [ ] **T7.2 · G10** Tags obrigatórias e políticas de uso (P31, P44).
+- [x] **T7.2 · G10** Tags obrigatórias e políticas de uso (P31, P44).
   - Mostre ao dono as tags que já existem nas tabelas e na computação e pergunte quais são obrigatórias (D-006).
   - Grave a resposta e os perfis em `governanca/tags_obrigatorias.yml`; ponha as tags nos `resources/*.yml`, com
     `environment: ${bundle.target}`.
@@ -339,9 +339,21 @@
     schemas do piloto com `domain`, `data_owner` e `subject_area` (consulta ao `information_schema.table_tags`). O
     passo a passo da política `piloto-credito` foi entregue ao dono, que a cria pela tela (L122). Falta: PLT01, TAG01
     e o custo sem dono, que saem da conformidade (T7.3); o ID da política, quando o dono criar.
-- [ ] **T7.3** Rodar a conformidade com histórico (P35, P37).
+  - Fechamento (06/12, pela T7.3): PLT01 conforme no job do piloto; TAG01 36 de 36; custo do piloto com dono no
+    FinOps (`piloto_credito`, US$ 0,45 a preço de lista em 06/12) e CO-03-01b (custo sem dono) em 0,0%. Fica com o
+    dono: criar a política `piloto-credito` pela tela e passar o ID.
+- [x] **T7.3** Rodar a conformidade com histórico (P35, P37).
   - Verificação: regras com meta e sonda das views gravando histórico.
-  - Resultado:
+  - Resultado (06/12): a conformidade só media o catálogo `pos_venda` (L137). Com o sim do dono, o escopo passou a
+    vir da tag `domain` dos schemas (`escopo_dominios`): os 5 schemas do piloto entram, e o de origem fica fora (R1).
+    `politicas`, `alertas`, `aplicar`, `registrar` e `conferir`: conferência ok, 27 regras com histórico de hoje; a
+    sonda gravou 176 views (as 22 que não respondem são as de sempre, `finops.observability` e `workspace.default`).
+    Piloto, por regra (verificados/conformes): DOC01 36/36 no domínio, DOC03 392/392, TAG01 36/36, TAG03 135/135,
+    LGPD01 9/9, LGPD03 4/4, EST01 2/2, USO02 36/36, USO03 15/15; pendências: DOC04 (28 colunas com descrição
+    abaixo de 15 caracteres), EST02 (14 de 19 ativos da gold e da ontologia sem certificação) e EST04 (36 com dono
+    pessoa, como no pós-venda). Pós-venda: as 27 regras iguais à linha de base, fora as diferenças com causa
+    conhecida (a visão nova, `alertas.json` atualizado e o `achados` que estava atrás da decisão das 4 tags no PLT01).
+    O export de históricos troca o catálogo do piloto pelo apelido (2 testes novos).
 - [ ] **T7.5 · G6** (antes do T7.4) Publicar as chaves e ligar o teste diário de unicidade: `modelo_dados.py aplicar` e o
   deploy do job da sonda, com as tarefas `sonda` e `chaves` (P42, L100).
   - Verificação: job SUCCESS; `chaves_unicas` com todas as chaves únicas e nenhum erro.

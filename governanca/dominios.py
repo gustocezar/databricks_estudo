@@ -22,6 +22,8 @@ DOMINIOS = {
     },
     "piloto_credito": {
         "catalogo": None, "apelido": "catalogo_piloto",
+        # valor da tag `domain` dos schemas do domínio: a conformidade acha o catálogo por ela, sem o nome real (T7.3)
+        "tag_domain": "credito_piloto",
         # a origem (schema de origem) só se lê (R1): não entra na auditoria nem recebe tag
         "principais": ["silver", "gold", "dq", "regras", "ontologia"],
         "legado": [],

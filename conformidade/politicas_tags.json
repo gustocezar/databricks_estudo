@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-11-23",
+ "gerado_em": "2026-12-06",
  "politicas": [
   {
    "tag": "contem_dado_pessoal",
@@ -29,6 +29,7 @@
   {
    "tag": "data_owner",
    "valores": [
+    "credito_piloto",
     "financeiro_pos_venda"
    ],
    "descricao": "Responsável (papel) pelo ativo e pelo significado dos dados."
@@ -36,6 +37,7 @@
   {
    "tag": "domain",
    "valores": [
+    "credito_piloto",
     "pos_venda"
    ],
    "descricao": "Domínio de negócio do ativo (chave padrão, sem acento). pos_venda = Pós-venda de seguro de vida."

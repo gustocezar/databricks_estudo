@@ -483,6 +483,17 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   gabarito (pagamento no futuro), só apareceu numa regra do G4.
   (`specs/aplicar-base-bruta/base_ficticia.py`, `specs/piloto_credito/CONFERENCIA_T12.md`)
 
+- **L137** Em 06/12, a T7.3 do piloto C08 ia rodar a conformidade, e ela só media as tabelas do catálogo `pos_venda`:
+  o nome estava fixo no gerador, em 29 pontos. O resultado sairia verde sem olhar uma tabela do piloto. Só as regras de
+  plataforma (jobs, warehouses, alertas) já cobriam o workspace. No mesmo caminho, a sonda das views grava o nome de
+  todo catálogo, e o export semanal de históricos levaria o nome real do catálogo do piloto para o Git (R10).
+
+  → O escopo das regras de domínio sai da tag `domain` dos schemas (visão `escopo_dominios`), nunca do nome do
+  catálogo; o domínio novo entra com `tag_domain` em `governanca/dominios.py`. O export troca o catálogo pelo apelido,
+  achando-o pela mesma tag, sem depender do mapa local. Depois do `aplicar`, as 27 regras do pós-venda deram o mesmo
+  da linha de base, e as diferenças tinham causa conhecida. (`conformidade/gerar_conformidade.py`,
+  `governanca/exportar_historicos.py`)
+
 ## Camada semântica (metric views)
 
 - **L27** O semiaditivo `last` usa o último dia **de cada fatia**: fatias que somem antes do fim do período ficam com o último

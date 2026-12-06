@@ -17,6 +17,32 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Conformidade para todo domínio, pela tag `domain` (T7.3 do piloto C08; L137)
+- **O que mudou:**
+  - a conformidade escolhe os schemas das regras de domínio pela visão nova `escopo_dominios`: todo o `pos_venda` e,
+    nos outros catálogos, os schemas com a tag `domain` de um domínio de `governanca/dominios.py` (`tag_domain`);
+    `colunas` ganhou a coluna `catalogo`; as regras de domínio filtram pelo papel, não pelo nome do catálogo;
+    `squad_por_schema` continua só no pos_venda;
+  - `governanca/exportar_historicos.py` troca o catálogo de outro domínio pelo apelido antes de gravar o CSV (R10),
+    achando-o pela tag, sem o mapa local;
+  - `politicas_tags.json` e `alertas.json` lidos de novo pela API.
+- **Por quê:** a T7.3 rodaria verde sem medir uma tabela do piloto; a sonda já gravava o nome real do catálogo do
+  piloto, que o export semanal levaria ao Git. Escolha do dono: generalizar por tag.
+- **Onde:** `conformidade/` (gerador, SQL N1 e N0, README, JSONs), `governanca/dominios.py`,
+  `governanca/exportar_historicos.py`; no workspace, as visões de `pos_venda.conformidade` recriadas (com o sim do
+  dono) e a sonda e o histórico do dia gravados.
+- **Conferência:**
+  - a consulta do escopo, antes de aplicar: 21 schemas do pos_venda e 5 do piloto, sem o de origem;
+  - `exportar_historicos.py testar`: todos os testes passaram, inclusive os 2 do R10;
+  - `aplicar`, `registrar` (176 views, 22 que não respondem, as de sempre) e `conferir`: conferência ok;
+  - as 27 regras do pós-venda contra a linha de base tirada antes: iguais, fora DOC01 a DOC04 e EST04 (a visão nova
+    `escopo_dominios` e a coluna nova de `colunas`), PLT06 (`alertas.json` atualizado), PLT01 (o `achados` aplicado
+    estava atrás da decisão das 4 tags; agora dá 7 de 14, como o inventário de tags) e USO03 (sonda nova);
+  - piloto: TAG01 36/36, DOC03 392/392, TAG03 135/135, LGPD01 9/9; pendências DOC04 (28), EST02 (14) e EST04 (36);
+  - FinOps: o piloto tem custo com dono (`piloto_credito`) e CO-03-01b em 0,0%.
+- **Docs atualizadas:** lições (L137), framework (contagem de lições), README da conformidade, TAREFAS (T7.2 e
+  T7.3), 09 (E7).
+
 ### Piloto C08: tags obrigatórias conferidas (T7.2, parcial)
 - **O que mudou:** o inventário de tags (`governanca/tags_inventario.json`) gerado de novo, agora com o job do piloto;
   a T7.2 registrada com o que já passou e o que espera o dono.

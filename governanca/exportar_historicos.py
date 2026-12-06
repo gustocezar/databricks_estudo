@@ -11,6 +11,9 @@ Regras (do item N21 e do inventário de 30/11 em noturno/noites/2026-11-30.md):
   (sample_invalid_json, error_summary_json, error_message, checks_json);
 - incremental por dia completo: cada exportação leva os dias de [fim da anterior, hoje), pela coluna de data de cada
   tabela. A primeira leva tudo antes de hoje. Rodar de novo no mesmo dia regrava a mesma pasta (idempotente);
+- o catálogo de outro domínio (schemas com a tag domain de um domínio de governanca/dominios.py que tem apelido) sai
+  com o apelido, nunca com o nome real (R10): a sonda das views e as chaves gravam o nome do catálogo (T7.3 do C08).
+  A troca lê a tag pelo SQL, sem o mapa local, que não existe no clone da tarefa da nuvem;
 - antes de gravar, recusa coluna com tag dado_pessoal, texto com cara de e-mail ou CPF e pasta com 1 MB ou mais;
 - o lote nasce numa pasta .parcial e é conferido lá; só o lote aprovado entra, trocando a pasta inteira. Lote reprovado
   não vira pasta datada, e a próxima exportação continua do mesmo ponto. Troca interrompida devolve o lote antigo
@@ -199,8 +202,28 @@ def manifesto_base(de, hoje):
             "tabelas": {}}
 
 
+def catalogos_com_apelido():
+    """{catálogo real: apelido} dos domínios com apelido, achados pela tag domain dos schemas (sem o mapa local)."""
+    from dominios import DOMINIOS
+    por_tag = {d["tag_domain"]: d["apelido"] for d in DOMINIOS.values() if d.get("tag_domain") and d.get("apelido")}
+    if not por_tag:
+        return {}
+    lista = ", ".join(f"'{x}'" for x in sorted(por_tag))
+    linhas = sql(f"SELECT DISTINCT catalog_name, tag_value FROM system.information_schema.schema_tags "
+                 f"WHERE tag_name = 'domain' AND tag_value IN ({lista})")
+    return {r["catalog_name"]: por_tag[r["tag_value"]] for r in linhas}
+
+
+def trocar_catalogos(texto, troca):
+    """Troca o nome real de cada catálogo pelo apelido, só como palavra inteira (R10)."""
+    for real, apelido in sorted(troca.items(), key=lambda p: -len(p[0])):
+        texto = re.sub(rf"(?<![A-Za-z0-9_]){re.escape(real)}(?![A-Za-z0-9_])", apelido, texto, flags=re.IGNORECASE)
+    return texto
+
+
 def exportar_tabelas(destino, manifesto, de, hoje):
     total = 0
+    troca = catalogos_com_apelido()
     for t, (cols, data, *extra) in TABELAS.items():
         cat, sch, nome = t.split(".")
         tipos = {r["column_name"]: r["data_type"] for r in sql(
@@ -218,7 +241,7 @@ def exportar_tabelas(destino, manifesto, de, hoje):
         w = csv.writer(buf, lineterminator="\n")
         w.writerow(cols)
         w.writerows(valores)
-        texto = buf.getvalue()
+        texto = trocar_catalogos(buf.getvalue(), troca)
         arquivo = destino / f"{nome}.csv"
         arquivo.write_text(texto, encoding="utf-8")
         total += len(texto.encode("utf-8"))
@@ -275,6 +298,13 @@ def cmd_testar():
     from unittest import mock
     g = globals()
     casos = []
+    # R10: o catálogo de outro domínio sai com o apelido, só como palavra inteira
+    troca = {"cat_real_x": "catalogo_piloto"}
+    casos.append(("R10: o catálogo real vira o apelido", trocar_catalogos(
+        "sondado_em,catalogo\n2026-12-06,CAT_REAL_X\nx,cat_real_x.gold.dim\n", troca)
+        == "sondado_em,catalogo\n2026-12-06,catalogo_piloto\nx,catalogo_piloto.gold.dim\n"))
+    casos.append(("R10: parte de outra palavra não muda", trocar_catalogos("cat_real_xyz,a_cat_real_x", troca)
+                  == "cat_real_xyz,a_cat_real_x"))
     with tempfile.TemporaryDirectory() as tmp:
         pasta = pathlib.Path(tmp)
         (pasta / "2026-11-01").mkdir()
@@ -283,7 +313,7 @@ def cmd_testar():
 
         def sql_falso(falhar_em=None):
             def f(s):
-                if "information_schema.column_tags" in s:
+                if "information_schema.column_tags" in s or "information_schema.schema_tags" in s:
                     return []
                 if "information_schema.columns" in s:
                     nome = re.search(r"table_name = '(\w+)'", s).group(1)
@@ -314,7 +344,7 @@ def cmd_testar():
     # N42 (reavaliação de 03/12): troca interrompida, queda no meio da troca e lote reprovado
     def sql_valor(valor):
         def f(s):
-            if "information_schema.column_tags" in s:
+            if "information_schema.column_tags" in s or "information_schema.schema_tags" in s:
                 return []
             if "information_schema.columns" in s:
                 nome = re.search(r"table_name = '(\w+)'", s).group(1)

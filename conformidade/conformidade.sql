@@ -53,6 +53,19 @@ AS SELECT * FROM VALUES
     ('sustentacao', 'monitoramento', 'apoio')
   AS t(esquema, camada, papel);
 
+CREATE OR REPLACE VIEW pos_venda.conformidade.escopo_dominios (
+  catalogo COMMENT 'Catálogo do Unity Catalog.',
+  esquema COMMENT 'Schema do Unity Catalog.',
+  dominio COMMENT 'Domínio do schema: pos_venda, ou o valor da tag domain de outro domínio registrado em governanca/dominios.py.'
+)
+COMMENT 'Schemas que recebem as regras de domínio (tags, LGPD, estrutura, uso): todo o catálogo pos_venda e, nos outros catálogos, os schemas com a tag domain de um domínio registrado em governanca/dominios.py (D-011). O schema de origem, que só se lê (R1), fica fora por não ter a tag.'
+AS SELECT catalog_name, schema_name, 'pos_venda'
+FROM system.information_schema.schemata WHERE catalog_name = 'pos_venda' AND schema_name <> 'information_schema'
+UNION ALL
+SELECT catalog_name, schema_name, tag_value
+FROM system.information_schema.schema_tags
+WHERE tag_name = 'domain' AND tag_value IN ('credito_piloto') AND catalog_name <> 'pos_venda';
+
 CREATE OR REPLACE VIEW pos_venda.conformidade.config_regras (
   regra_id COMMENT 'Código da regra de conformidade (DOC, TAG, LGPD, EST, USO, OTM, PLT).',
   dimensao COMMENT 'Dimensão da regra: documentação, tags governadas, dados pessoais (LGPD), confiança e estrutura, atualização e uso, otimização ou plataforma.',
@@ -106,8 +119,8 @@ AS SELECT * FROM VALUES
     ('contem_dado_pessoal', array('sim'), 'A tabela ou view tem pelo menos uma coluna com dado pessoal (LGPD); veja a tag dado_pessoal nas colunas.'),
     ('contem_dado_sensivel', array('sim'), 'A tabela ou view tem dado pessoal sensível (LGPD, art. 5º, II), como dado de saúde.'),
     ('dado_pessoal', array('sensivel', 'identificacao', 'contato', 'endereco', 'perfil'), 'Coluna com dado pessoal (LGPD), por categoria: identificacao, contato, endereco, perfil ou sensivel (art. 5º, II: dado de saúde). Não mascarado: usado na validação de qualidade.'),
-    ('data_owner', array('financeiro_pos_venda'), 'Responsável (papel) pelo ativo e pelo significado dos dados.'),
-    ('domain', array('pos_venda'), 'Domínio de negócio do ativo (chave padrão, sem acento). pos_venda = Pós-venda de seguro de vida.'),
+    ('data_owner', array('credito_piloto', 'financeiro_pos_venda'), 'Responsável (papel) pelo ativo e pelo significado dos dados.'),
+    ('domain', array('credito_piloto', 'pos_venda'), 'Domínio de negócio do ativo (chave padrão, sem acento). pos_venda = Pós-venda de seguro de vida.'),
     ('subject_area', array('cobranca', 'carteira', 'qualidade'), 'Subdomínio do ativo: cobranca (Cobrança e inadimplência), carteira (Clientes e apólices) ou qualidade (Qualidade de dados).'),
     ('system.certification_status', array('certified', 'deprecated'), 'This tag can be used to show a Databricks object''s quality and lifecycle. Objects can be "certified" or "deprecated".')
   AS t(tag, valores, descricao);
@@ -142,6 +155,7 @@ CREATE OR REPLACE VIEW pos_venda.conformidade.ativos (
 )
 COMMENT 'Inventário de tabelas e views do workspace (menos system e samples) com o que a conformidade mede: descrição, colunas sem descrição, tags, dado pessoal, chave primária, dono, última escrita e leitura (lineage) e Predictive Optimization. Substitui main.observabilidade_dev.vw_inventario_tabelas.'
 AS WITH cam AS (SELECT * FROM pos_venda.conformidade.config_camadas),
+dom AS (SELECT * FROM pos_venda.conformidade.escopo_dominios),
 t AS (
   SELECT table_catalog, table_schema, table_name, table_type, table_owner, comment, created, last_altered
   FROM system.information_schema.tables
@@ -185,7 +199,7 @@ po AS (
   GROUP BY ALL)
 SELECT t.table_catalog, t.table_schema, t.table_name, t.table_type,
   CASE WHEN (startswith(t.table_name, '__materialization') OR startswith(t.table_name, 'event_log_')) THEN 'interno'
-       WHEN t.table_catalog = 'pos_venda' THEN coalesce(cam.papel, 'não classificado') ELSE 'fora do domínio' END,
+       WHEN dom.catalogo IS NOT NULL THEN coalesce(cam.papel, 'não classificado') ELSE 'fora do domínio' END,
   cam.camada,
   CASE WHEN t.table_owner = 'System user' THEN 'sistema' WHEN t.table_owner LIKE '%@%' THEN 'pessoa' ELSE 'grupo ou service principal' END,
   t.table_owner, t.comment, length(trim(coalesce(t.comment, ''))),
@@ -197,7 +211,8 @@ SELECT t.table_catalog, t.table_schema, t.table_name, t.table_type,
   t.created, t.last_altered, esc.ultima_escrita, lin.ultima_leitura, coalesce(lin.leituras, 0),
   po.ultima_otimizacao, coalesce(po.otimizacoes, 0)
 FROM t
-LEFT JOIN cam ON t.table_catalog = 'pos_venda' AND t.table_schema = cam.esquema
+LEFT JOIN dom ON t.table_catalog = dom.catalogo AND t.table_schema = dom.esquema
+LEFT JOIN cam ON dom.catalogo IS NOT NULL AND t.table_schema = cam.esquema
 LEFT JOIN c ON t.table_catalog = c.table_catalog AND t.table_schema = c.table_schema AND t.table_name = c.table_name
 LEFT JOIN tg ON t.table_catalog = tg.catalog_name AND t.table_schema = tg.schema_name AND t.table_name = tg.table_name
 LEFT JOIN ct ON t.table_catalog = ct.catalog_name AND t.table_schema = ct.schema_name AND t.table_name = ct.table_name
@@ -207,6 +222,7 @@ LEFT JOIN esc ON t.table_catalog = esc.cat AND t.table_schema = esc.sch AND t.ta
 LEFT JOIN po ON t.table_catalog = po.catalog_name AND t.table_schema = po.schema_name AND t.table_name = po.table_name;
 
 CREATE OR REPLACE VIEW pos_venda.conformidade.colunas (
+  catalogo COMMENT 'Catálogo do Unity Catalog.',
   esquema COMMENT 'Schema do Unity Catalog.',
   ativo COMMENT 'Tabela, view, metric view, materialized view ou streaming table (ou o nome do job ou warehouse).',
   tipo_ativo COMMENT 'Tipo do ativo que contém a coluna, no Unity Catalog.',
@@ -221,29 +237,33 @@ CREATE OR REPLACE VIEW pos_venda.conformidade.colunas (
   classes_automaticas COMMENT 'Classes da classificação automática do Databricks (tags class.*), sem o prefixo.',
   nome_sugere_dado_pessoal COMMENT 'Verdadeiro quando o nome da coluna indica dado pessoal (mesma regra de governanca/auditar_metadados.py).'
 )
-COMMENT 'Colunas do catálogo pos_venda com descrição, tag dado_pessoal, classes da classificação automática (class.*) e se o nome indica dado pessoal.'
+COMMENT 'Colunas dos schemas do escopo_dominios (o catálogo pos_venda e os schemas dos outros domínios) com descrição, tag dado_pessoal, classes da classificação automática (class.*) e se o nome indica dado pessoal.'
 AS WITH cam AS (SELECT * FROM pos_venda.conformidade.config_camadas),
+dom AS (SELECT * FROM pos_venda.conformidade.escopo_dominios),
 col AS (
-  SELECT table_schema, table_name, column_name, ordinal_position, full_data_type, comment
-  FROM system.information_schema.columns
-  WHERE table_catalog = 'pos_venda' AND table_schema <> 'information_schema'),
-t AS (SELECT table_schema, table_name, table_type FROM system.information_schema.tables WHERE table_catalog = 'pos_venda'),
+  SELECT c.table_catalog, c.table_schema, c.table_name, c.column_name, c.ordinal_position, c.full_data_type, c.comment
+  FROM system.information_schema.columns c
+  JOIN dom ON c.table_catalog = dom.catalogo AND c.table_schema = dom.esquema),
+t AS (
+  SELECT t.table_catalog, t.table_schema, t.table_name, t.table_type FROM system.information_schema.tables t
+  JOIN dom ON t.table_catalog = dom.catalogo AND t.table_schema = dom.esquema),
 ct AS (
-  SELECT schema_name, table_name, column_name,
-         max(CASE WHEN tag_name = 'dado_pessoal' THEN tag_value END) AS dado_pessoal,
-         array_sort(collect_set(CASE WHEN tag_name LIKE 'class.%' THEN substr(tag_name, 7) END)) AS classes
-  FROM system.information_schema.column_tags
-  WHERE catalog_name = 'pos_venda'
+  SELECT x.catalog_name, x.schema_name, x.table_name, x.column_name,
+         max(CASE WHEN x.tag_name = 'dado_pessoal' THEN x.tag_value END) AS dado_pessoal,
+         array_sort(collect_set(CASE WHEN x.tag_name LIKE 'class.%' THEN substr(x.tag_name, 7) END)) AS classes
+  FROM system.information_schema.column_tags x
+  JOIN dom ON x.catalog_name = dom.catalogo AND x.schema_name = dom.esquema
   GROUP BY ALL)
-SELECT col.table_schema, col.table_name, t.table_type,
+SELECT col.table_catalog, col.table_schema, col.table_name, t.table_type,
   CASE WHEN (startswith(col.table_name, '__materialization') OR startswith(col.table_name, 'event_log_')) THEN 'interno' ELSE coalesce(cam.papel, 'não classificado') END, cam.camada,
   col.column_name, col.ordinal_position, col.full_data_type, col.comment, length(trim(coalesce(col.comment, ''))),
   ct.dado_pessoal, coalesce(ct.classes, CAST(array() AS ARRAY<STRING>)),
   (lower(col.column_name) RLIKE '(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|endereco|bairro|cep|data_nascimento|documento|numero$|complemento)' AND NOT lower(col.column_name) RLIKE '(produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|numero_ultimo_endosso|cpf_valido|malformado$|inv.lido$|^taxa )')
 FROM col
-LEFT JOIN t ON col.table_schema = t.table_schema AND col.table_name = t.table_name
+LEFT JOIN t ON col.table_catalog = t.table_catalog AND col.table_schema = t.table_schema AND col.table_name = t.table_name
 LEFT JOIN cam ON col.table_schema = cam.esquema
-LEFT JOIN ct ON col.table_schema = ct.schema_name AND col.table_name = ct.table_name AND col.column_name = ct.column_name;
+LEFT JOIN ct ON col.table_catalog = ct.catalog_name AND col.table_schema = ct.schema_name AND col.table_name = ct.table_name
+  AND col.column_name = ct.column_name;
 
 CREATE OR REPLACE VIEW pos_venda.conformidade.recursos (
   tipo_recurso COMMENT 'job, warehouse ou alerta (alerta SQL).',
@@ -288,7 +308,7 @@ SELECT 'alerta', '250698304652424', '[Observabilidade] Alerta - Jobs com Falha (
   3, 'alerta SQL', TIMESTAMP '2026-07-03 23:43:35'
 UNION ALL
 SELECT 'alerta', '250698304652420', '[Observabilidade] Alerta - Queries Lentas (> 5 min)', NULL, NULL, NULL, true, NULL, false, NULL,
-  24, 'alerta SQL', TIMESTAMP '2026-07-03 23:43:35'
+  4, 'alerta SQL', TIMESTAMP '2026-12-05 20:15:04'
 UNION ALL
 SELECT 'alerta', '250698304652421', '[Observabilidade] Alerta - Recursos sem Tag com Custo Alto', NULL, NULL, NULL, true, NULL, false, NULL,
   1, 'alerta SQL', TIMESTAMP '2026-07-03 23:43:35'
@@ -296,7 +316,7 @@ UNION ALL
 SELECT 'alerta', '3609132029342407', '[Observabilidade] Alerta - Trafego Detectado no Unity AI Gateway', NULL, NULL, NULL, true, NULL, false, NULL,
   1, 'alerta SQL', TIMESTAMP '2026-07-30 19:54:16'
 UNION ALL
-SELECT 'alerta', '3507795912731880', 'pos_venda · Sustentação: SLA ou desvio da carga', NULL, NULL, NULL, true, NULL, true, NULL,
+SELECT 'alerta', '3507795912731880', 'pos_venda · Sustentação: SLA ou desvio da carga', NULL, NULL, NULL, true, NULL, false, NULL,
   1, 'alerta SQL', TIMESTAMP '2026-11-24 19:19:37';
 
 CREATE OR REPLACE VIEW pos_venda.conformidade.achados (
@@ -320,25 +340,28 @@ c AS (SELECT * FROM pos_venda.conformidade.colunas),
 r AS (SELECT * FROM pos_venda.conformidade.recursos),
 cam AS (SELECT * FROM pos_venda.conformidade.config_camadas),
 gov AS (SELECT tag, valores FROM pos_venda.conformidade.config_tags_governadas WHERE size(valores) > 0),
+dom AS (SELECT * FROM pos_venda.conformidade.escopo_dominios),
 stg AS (
-  SELECT schema_name, collect_set(tag_name) AS tags
-  FROM system.information_schema.schema_tags WHERE catalog_name = 'pos_venda' GROUP BY ALL),
+  SELECT catalog_name, schema_name, collect_set(tag_name) AS tags
+  FROM system.information_schema.schema_tags GROUP BY ALL),
 sch AS (
   SELECT s.catalog_name AS catalogo, s.schema_name AS esquema, coalesce(cam.papel, 'não classificado') AS papel,
          length(trim(coalesce(s.comment, ''))) AS tamanho_descricao, coalesce(stg.tags, CAST(array() AS ARRAY<STRING>)) AS tags
   FROM system.information_schema.schemata s
+  JOIN dom ON s.catalog_name = dom.catalogo AND s.schema_name = dom.esquema
   LEFT JOIN cam ON s.schema_name = cam.esquema
-  LEFT JOIN stg ON s.schema_name = stg.schema_name
-  WHERE s.catalog_name = 'pos_venda' AND s.schema_name NOT IN ('information_schema', 'default')),
-tt AS (
-  SELECT 'tag de ativo' AS objeto, schema_name, table_name, CAST(NULL AS STRING) AS column_name, tag_name, tag_value
-  FROM system.information_schema.table_tags WHERE catalog_name = 'pos_venda' AND tag_name IN ('contem_dado_pessoal', 'contem_dado_sensivel', 'dado_pessoal', 'data_owner', 'domain', 'subject_area', 'system.certification_status')
+  LEFT JOIN stg ON s.catalog_name = stg.catalog_name AND s.schema_name = stg.schema_name
+  WHERE s.schema_name NOT IN ('information_schema', 'default')),
+tt0 AS (
+  SELECT 'tag de ativo' AS objeto, catalog_name, schema_name, table_name, CAST(NULL AS STRING) AS column_name, tag_name, tag_value
+  FROM system.information_schema.table_tags WHERE tag_name IN ('contem_dado_pessoal', 'contem_dado_sensivel', 'dado_pessoal', 'data_owner', 'domain', 'subject_area', 'system.certification_status')
   UNION ALL
-  SELECT 'tag de coluna', schema_name, table_name, column_name, tag_name, tag_value
-  FROM system.information_schema.column_tags WHERE catalog_name = 'pos_venda' AND tag_name IN ('contem_dado_pessoal', 'contem_dado_sensivel', 'dado_pessoal', 'data_owner', 'domain', 'subject_area', 'system.certification_status')
+  SELECT 'tag de coluna', catalog_name, schema_name, table_name, column_name, tag_name, tag_value
+  FROM system.information_schema.column_tags WHERE tag_name IN ('contem_dado_pessoal', 'contem_dado_sensivel', 'dado_pessoal', 'data_owner', 'domain', 'subject_area', 'system.certification_status')
   UNION ALL
-  SELECT 'tag de schema', schema_name, NULL, NULL, tag_name, tag_value
-  FROM system.information_schema.schema_tags WHERE catalog_name = 'pos_venda' AND tag_name IN ('contem_dado_pessoal', 'contem_dado_sensivel', 'dado_pessoal', 'data_owner', 'domain', 'subject_area', 'system.certification_status')),
+  SELECT 'tag de schema', catalog_name, schema_name, NULL, NULL, tag_name, tag_value
+  FROM system.information_schema.schema_tags WHERE tag_name IN ('contem_dado_pessoal', 'contem_dado_sensivel', 'dado_pessoal', 'data_owner', 'domain', 'subject_area', 'system.certification_status')),
+tt AS (SELECT tt0.* FROM tt0 JOIN dom ON tt0.catalog_name = dom.catalogo AND tt0.schema_name = dom.esquema),
 sonda AS (SELECT * FROM pos_venda.conformidade.sonda_views WHERE sondado_em = (SELECT max(sondado_em) FROM pos_venda.conformidade.sonda_views)),
 base AS (
   SELECT 'DOC01' AS regra_id, 'ativo' AS objeto, catalogo, esquema, ativo, CAST(NULL AS STRING) AS coluna, papel,
@@ -346,13 +369,13 @@ base AS (
   FROM a WHERE papel <> 'interno'
   UNION ALL
   SELECT 'DOC02', 'ativo', catalogo, esquema, ativo, NULL, papel, tamanho_descricao >= 30, concat(tamanho_descricao, ' caracteres')
-  FROM a WHERE catalogo = 'pos_venda' AND papel <> 'interno' AND tamanho_descricao > 0
+  FROM a WHERE papel <> 'fora do domínio' AND papel <> 'interno' AND tamanho_descricao > 0
   UNION ALL
-  SELECT 'DOC03', 'coluna', 'pos_venda', esquema, ativo, coluna, papel, tamanho_descricao > 0,
+  SELECT 'DOC03', 'coluna', catalogo, esquema, ativo, coluna, papel, tamanho_descricao > 0,
          CASE WHEN tamanho_descricao > 0 THEN 'tem descrição' ELSE 'sem descrição' END
   FROM c WHERE papel <> 'interno'
   UNION ALL
-  SELECT 'DOC04', 'coluna', 'pos_venda', esquema, ativo, coluna, papel, tamanho_descricao >= 15, concat(tamanho_descricao, ' caracteres')
+  SELECT 'DOC04', 'coluna', catalogo, esquema, ativo, coluna, papel, tamanho_descricao >= 15, concat(tamanho_descricao, ' caracteres')
   FROM c WHERE papel <> 'interno' AND tamanho_descricao > 0
   UNION ALL
   SELECT 'DOC05', 'schema', catalogo, esquema, NULL, NULL, papel, tamanho_descricao > 0,
@@ -369,7 +392,7 @@ base AS (
          coalesce(concat('atualizacao = ', atualizacao), 'sem a tag')
   FROM a WHERE papel = 'principal'
   UNION ALL
-  SELECT 'TAG03', tt.objeto, 'pos_venda', tt.schema_name, tt.table_name, tt.column_name, coalesce(cam.papel, 'não classificado'),
+  SELECT 'TAG03', tt.objeto, tt.catalog_name, tt.schema_name, tt.table_name, tt.column_name, coalesce(cam.papel, 'não classificado'),
          array_contains(gov.valores, tt.tag_value), concat(tt.tag_name, ' = ', coalesce(tt.tag_value, '(vazio)'))
   FROM tt JOIN gov ON tt.tag_name = gov.tag LEFT JOIN cam ON tt.schema_name = cam.esquema
   UNION ALL
@@ -379,55 +402,55 @@ base AS (
               ELSE concat('faltam: ', array_join(array_except(array('domain', 'camada'), tags), ', ')) END
   FROM sch WHERE papel = 'principal'
   UNION ALL
-  SELECT 'LGPD01', 'coluna', 'pos_venda', esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
+  SELECT 'LGPD01', 'coluna', catalogo, esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
          coalesce(concat('dado_pessoal = ', dado_pessoal), 'o nome indica dado pessoal e não há a tag')
   FROM c WHERE papel IN ('principal', 'legado') AND nome_sugere_dado_pessoal
   UNION ALL
-  SELECT 'LGPD02', 'coluna', 'pos_venda', esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
+  SELECT 'LGPD02', 'coluna', catalogo, esquema, ativo, coluna, papel, dado_pessoal IS NOT NULL,
          concat('classes: ', array_join(classes_automaticas, ', '), CASE WHEN dado_pessoal IS NULL THEN ' (sem dado_pessoal)' ELSE '' END)
   FROM c WHERE papel IN ('principal', 'legado') AND size(classes_automaticas) > 0
   UNION ALL
   SELECT 'LGPD03', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(try_element_at(tags, 'contem_dado_pessoal') = 'sim', false),
          concat(colunas_dado_pessoal, ' coluna(s) com dado_pessoal')
-  FROM a WHERE catalogo = 'pos_venda' AND papel IN ('principal', 'legado') AND colunas_dado_pessoal > 0
+  FROM a WHERE papel <> 'fora do domínio' AND papel IN ('principal', 'legado') AND colunas_dado_pessoal > 0
   UNION ALL
   SELECT 'LGPD04', 'ativo', catalogo, esquema, ativo, NULL, papel, colunas_dado_pessoal > 0,
          concat(colunas_dado_pessoal, ' coluna(s) com dado_pessoal')
-  FROM a WHERE catalogo = 'pos_venda' AND try_element_at(tags, 'contem_dado_pessoal') = 'sim'
+  FROM a WHERE papel <> 'fora do domínio' AND try_element_at(tags, 'contem_dado_pessoal') = 'sim'
   UNION ALL
   SELECT 'LGPD05', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(try_element_at(tags, 'contem_dado_sensivel') = 'sim', false),
          concat(colunas_sensiveis, ' coluna(s) sensível(is)')
-  FROM a WHERE catalogo = 'pos_venda' AND papel IN ('principal', 'legado') AND colunas_sensiveis > 0
+  FROM a WHERE papel <> 'fora do domínio' AND papel IN ('principal', 'legado') AND colunas_sensiveis > 0
   UNION ALL
   SELECT 'EST01', 'ativo', catalogo, esquema, ativo, NULL, papel, tem_pk,
          concat(try_element_at(tags, 'tipo_ativo'), CASE WHEN tem_pk THEN ' com chave primária' ELSE ' sem chave primária' END)
-  FROM a WHERE catalogo = 'pos_venda' AND papel = 'principal' AND esquema = 'gold' AND tipo = 'MANAGED'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal' AND esquema = 'gold' AND tipo = 'MANAGED'
     AND try_element_at(tags, 'tipo_ativo') IN ('dimensao', 'fato', 'ponte')
   UNION ALL
   SELECT 'EST02', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(certificacao = 'certified', false), coalesce(certificacao, 'sem certificação')
-  FROM a WHERE catalogo = 'pos_venda' AND papel = 'principal' AND esquema IN ('gold', 'ontologia')
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal' AND esquema IN ('gold', 'ontologia')
   UNION ALL
   SELECT 'EST03', 'ativo', catalogo, esquema, ativo, NULL, papel, coalesce(certificacao = 'deprecated', false), coalesce(certificacao, 'sem certificação')
-  FROM a WHERE catalogo = 'pos_venda' AND papel = 'legado'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'legado'
   UNION ALL
   SELECT 'EST04', 'ativo', catalogo, esquema, ativo, NULL, papel, tipo_dono <> 'pessoa', tipo_dono
-  FROM a WHERE catalogo = 'pos_venda' AND papel <> 'interno'
+  FROM a WHERE papel <> 'fora do domínio' AND papel <> 'interno'
   UNION ALL
   SELECT 'USO01', 'ativo', catalogo, esquema, ativo, NULL, papel,
          coalesce(ultima_escrita, alterado_em) >= current_timestamp() - INTERVAL 2 DAYS,
          concat('última escrita: ', date_format(coalesce(ultima_escrita, alterado_em), 'yyyy-MM-dd HH:mm'))
-  FROM a WHERE catalogo = 'pos_venda' AND papel = 'principal' AND atualizacao = 'diaria'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal' AND atualizacao = 'diaria'
     AND tipo IN ('MANAGED', 'STREAMING_TABLE', 'MATERIALIZED_VIEW')
   UNION ALL
   SELECT 'USO02', 'ativo', catalogo, esquema, ativo, NULL, papel, leituras_30d > 0, concat(leituras_30d, ' leitura(s) em 30 dias')
-  FROM a WHERE catalogo = 'pos_venda' AND papel = 'principal'
+  FROM a WHERE papel <> 'fora do domínio' AND papel = 'principal'
   UNION ALL
   SELECT 'USO03', 'view', sonda.catalogo, sonda.esquema, sonda.ativo, NULL, coalesce(a.papel, 'fora do domínio'), sonda.responde,
          CASE WHEN sonda.responde THEN 'responde' ELSE substr(coalesce(sonda.erro, 'erro'), 1, 300) END
   FROM sonda LEFT JOIN a ON sonda.catalogo = a.catalogo AND sonda.esquema = a.esquema AND sonda.ativo = a.ativo
   UNION ALL
   SELECT 'OTM01', 'ativo', catalogo, esquema, ativo, NULL, papel, otimizacoes_30d > 0, concat(otimizacoes_30d, ' operação(ões) em 30 dias')
-  FROM a WHERE catalogo = 'pos_venda' AND papel <> 'interno' AND tipo = 'MANAGED'
+  FROM a WHERE papel <> 'fora do domínio' AND papel <> 'interno' AND tipo = 'MANAGED'
     AND coalesce(atualizacao, '') <> 'sob_demanda'   -- tabela que só muda sob demanda não recebe operação (L96)
   UNION ALL
   SELECT 'PLT01', 'job', NULL, NULL, nome, NULL, 'plataforma', size(array_except(array('project', 'team', 'environment', 'cost_center'), map_keys(coalesce(tags, map_from_arrays(CAST(array() AS ARRAY<STRING>), CAST(array() AS ARRAY<STRING>)))))) = 0,
