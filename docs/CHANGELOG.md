@@ -17,6 +17,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### Base bruta fictícia de crédito para o piloto C08
+- **O que mudou:** a pedido do dono, uma base nova com dados financeiros inventados, para rodar o spec
+  `/aplicar-base-bruta` numa base que não é o pos_venda. São 4 tabelas de um "sistema de origem" de carteira de
+  crédito, sem descrição, sem tag e sem chave declarada:
+  - `origem_a`, cadastro de clientes (30.092 linhas);
+  - `origem_b`, contratos (50.000);
+  - `origem_c`, posição diária das parcelas em aberto, 30 dias (601.228);
+  - `origem_d`, pagamentos (200.196).
+
+  São 16 defeitos plantados, com gabarito: duplicatas (A1, C1, D3), CPF nulo, nascimento no futuro, órfãos (B1, C3),
+  valor negativo, moeda USD, contrato nulo, saldo que não fecha com principal + juros + multa, atraso negativo, data
+  em texto com dois formatos e valor em DOUBLE.
+- **Por quê:** o C08 pede uma base real e nova. Os dados são inventados (hash determinístico sobre `range()`), e o
+  gabarito permite medir o que o framework acha sozinho.
+- **Onde:** `specs/aplicar-base-bruta/base_ficticia.py` (`gerar`, `conferir`, `gabarito`, `testar`); um catálogo novo
+  no workspace. O nome real fica só no mapa local `specs/.local/origens.yml` (R10), e os documentos usam os apelidos.
+- **Conferência:** `base_ficticia.py testar` 9 de 9; `gerar` com as 5 etapas em SUCCEEDED; `conferir` com os 16
+  defeitos dentro do dobro da proporção plantada; `apelidos.py verificar` sem achado.
+- **Docs atualizadas:** backlog (C08: a base existe, falta o G0) · nenhuma lição nova.
+
 ### Descoberta guiada na bronze (N27): rodou, bateu com o modelo e corrigiu 4 defeitos
 - **O que mudou:** `governanca/descobrir_base.py` rodou em `pos_venda.bronze.pagamentos_pendentes_eventos` e
   `pos_venda.fonte.apolices`. A rodada real achou 4 defeitos, cada um corrigido com teste:
