@@ -29,7 +29,7 @@
     consulta do dono, FICHA § Consultas do perfil) estão na ficha: `SHOW GRANTS` não lista o dono, e o dono pode
     conceder (L93).
   - Saída: `CENARIO.md` e FICHA § Permissões. Resultado:
-- [ ] **T0.3 · G1** Decidir catálogo, schemas de destino e pasta do código; nunca o schema da base (R1).
+- [x] **T0.3 · G1** Decidir catálogo, schemas de destino e pasta do código; nunca o schema da base (R1).
   - Verificação: decisão D-001 registrada.
   - Saída: DECISOES. Resultado:
 - [x] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8 e o caminho dos outros blocos.
@@ -47,7 +47,7 @@
 
 ## E1 · Ficha da base
 
-- [ ] **T1.1** Ler a estrutura da base.
+- [x] **T1.1** Ler a estrutura da base.
   - Verificação: `databricks experimental aitools tools discover-schema <tabela> --profile <perfil>` com colunas e
     tipos copiados para a ficha.
   - Saída: FICHA § Colunas. Resultado:
@@ -55,7 +55,7 @@
   (R1, R11). Mostrar ao dono o grão e a chave propostos, a ótica financeira e as perguntas, e esperar as respostas.
   - Verificação: `DESCOBERTA.md` gravado com apelidos; motor da análise decidido (D-005); respostas do dono na FICHA.
   - Saída: DESCOBERTA, FICHA e DECISOES. Resultado:
-- [ ] **T1.2b** Completar o perfil, só com `SELECT` (R1), no que a descoberta não cobriu:
+- [x] **T1.2b** Completar o perfil, só com `SELECT` (R1), no que a descoberta não cobriu:
   - linhas por dia de extração;
   - nulos por coluna;
   - chaves duplicadas;
@@ -63,16 +63,16 @@
   - faixas de datas e valores.
   - Verificação: os números estão na ficha, com a consulta usada.
   - Saída: FICHA § Perfil. Resultado:
-- [ ] **T1.3 · G3** Responder às perguntas da ficha e escolher o perfil pronto (A a E do playbook).
+- [x] **T1.3 · G3** Responder às perguntas da ficha e escolher o perfil pronto (A a E do playbook).
   - Verificação: nenhuma pergunta em branco.
   - Saída: FICHA. Resultado:
 
 ## E2 · Mapeamento
 
-- [ ] **T2.1** Fazer o de-para de cada conceito do modelo (P05).
+- [x] **T2.1** Fazer o de-para de cada conceito do modelo (P05).
   - Verificação: toda linha do MAPEAMENTO tem coluna, derivação ou "não se aplica".
   - Saída: MAPEAMENTO. Resultado:
-- [ ] **T2.2** Definir a chegada dos dados: eventos ou foto completa. Se for foto, usar Auto CDC a partir de snapshot.
+- [x] **T2.2** Definir a chegada dos dados: eventos ou foto completa. Se for foto, usar Auto CDC a partir de snapshot.
   - Verificação: decisão D-003.
   - Saída: DECISOES. Resultado:
 - [ ] **T2.3 · G4** Listar as regras de erro e de aviso, com nome estável (P09), a partir do

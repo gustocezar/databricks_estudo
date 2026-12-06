@@ -17,6 +17,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: destino (G1), ficha da base, respostas do dono (G3), mapeamento e regras (G4)
+- **O que mudou:**
+  - D-001: o destino é o catálogo do piloto, com schemas novos (`silver`, `gold` e `dq`); a origem só é lida;
+  - T1.1 e T1.2b: a ficha ganhou ambiente, permissões (dono do catálogo e do schema), colunas e o perfil
+    complementar. São 30 fotos de cerca de 20 mil linhas, os domínios e as faixas. Um achado fora do gabarito: o estorno
+    vem como valor de `forma_pagamento`;
+  - G3: o dono aceitou as respostas sugeridas às 17 perguntas da descoberta, mais as relações com órfãos (membro não
+    identificado, L87), o estorno como tipo do movimento, o perfil D + C + E e o motor da análise (D-005: script e LLM
+    do agente);
+  - T2.1 e T2.2: o mapeamento de cada conceito do pos_venda para esta base, o de-para de domínios e o D-003: a
+    posição é foto (Auto CDC a partir de snapshot), os cadastros chegam em carga completa e os pagamentos como eventos;
+  - 15 regras de erro e aviso em `MAPEAMENTO.md` (13 das respostas do G3 e 2 novas), aprovadas pelo dono no G4.
+- **Por quê:** C08, o spec numa base nova, etapa a etapa, com os gates do dono.
+- **Onde:** `specs/piloto_credito/` (FICHA, MAPEAMENTO, DECISOES e TAREFAS).
+- **Conferência:** as consultas da T1.2b, só agregados; `apelidos.py verificar` sem achado; a validação da
+  documentação.
+- **Docs atualizadas:** nenhuma fora do piloto.
+
 ### Piloto C08: trilha A do DQX (G2) e descoberta guiada (T1.2) contra o gabarito, de 10 para 16 de 16
 - **O que mudou:**
   - G2: o dono escolheu a trilha A do DQX, como código (D-002);

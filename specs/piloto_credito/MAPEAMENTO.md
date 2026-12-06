@@ -7,31 +7,33 @@
 
 | Conceito | Coluna no pos_venda | Coluna nesta base | Derivação ou decisão | Prática |
 |---|---|---|---|---|
-| chave da pendência | `pendencia_id` | | | P05 |
-| data do evento ou da foto | `data_extracao` | | | P06 |
-| tipo do evento | `tipo_evento` | | | P06 |
-| status | `status_cobranca` | | | P09 |
-| número da apólice e da parcela | `numero_apolice`, `numero_parcela` | | | P05 |
-| vencimento | `data_vencimento` | | | P09 |
-| valor da parcela | `valor_parcela` | | | P20 |
-| multa, juros e total | `valor_multa`, `valor_juros`, `valor_total_pendente` | | | P20 |
-| atraso | `dias_atraso` | | | P20 |
-| baixa | `data_baixa`, `valor_pago` | | | P09 |
-| forma de pagamento | `forma_pagamento` | | | P05 |
-| periodicidade | `periodicidade_pagamento` | | | P05 |
-| motivo da pendência | `motivo_pendencia` | | | P05 |
-| canal de venda | `canal_venda` | | | P05 |
-| produto | `produto_codigo`, `produto_nome` | | | P05 |
-| cliente | `cliente_id` | | | P05, P17 |
-| dado pessoal | `cliente_cpf`, `cliente_nome`, contatos, `cliente_uf`, nascimento | | | P15, P17 |
-| corretor e ponto de venda | `corretor_id`, `ponto_venda_codigo` | | | P05 |
+| chave da pendência | `pendencia_id` | `contrato_id` + `numero_parcela` (`origem_c`) | chave da parcela; o grão da foto é (data_base, contrato_id), uma parcela em aberto por contrato por dia (G3) | P05 |
+| data do evento ou da foto | `data_extracao` | `data_base` (`origem_c`); `data_pagamento` (`origem_d`) | `data_pagamento` é texto: converte dd/MM/yyyy e yyyy-MM-dd para DATE; o resto vai para a quarentena (G3) | P06 |
+| tipo do evento | `tipo_evento` | não há na posição; `forma_pagamento` = `ESTORNO` em `origem_d` | `tipo_movimento` derivado: ESTORNO quando a forma é `ESTORNO`, senão PAGAMENTO (G3) | P06 |
+| status | `status_cobranca` | `status` (`origem_c`) | EM_DIA, ATRASADO, RENEGOCIADO | P09 |
+| número da apólice e da parcela | `numero_apolice`, `numero_parcela` | `contrato_id`, `numero_parcela` | o contrato faz o papel da apólice | P05 |
+| vencimento | `data_vencimento` | `data_vencimento` (`origem_c`) | data futura é normal (parcela por vencer) | P09 |
+| valor da parcela | `valor_parcela` | `valor_parcela` (`origem_b`); `valor_principal` + `valor_juros` (`origem_c`) | — | P20 |
+| multa, juros e total | `valor_multa`, `valor_juros`, `valor_total_pendente` | `valor_multa`, `valor_juros`, `valor_saldo_devedor` (`origem_c`) | saldo = principal + juros + multa; fora disso, erro (G3) | P20 |
+| atraso | `dias_atraso` | `dias_atraso` (`origem_c`) | negativo é erro (G3) | P20 |
+| baixa | `data_baixa`, `valor_pago` | `data_pagamento`, `valor_pago` (`origem_d`) | `valor_pago` vira DECIMAL(18,2); negativo só com `tipo_movimento` = ESTORNO (G3) | P09 |
+| forma de pagamento | `forma_pagamento` | `forma_pagamento` (`origem_d`) | sem o ESTORNO, que vira tipo do movimento | P05 |
+| periodicidade | `periodicidade_pagamento` | — | não se aplica: parcela mensal | P05 |
+| motivo da pendência | `motivo_pendencia` | — | não se aplica: a base não traz motivo | P05 |
+| canal de venda | `canal_venda` | `canal` (`origem_b`) | — | P05 |
+| produto | `produto_codigo`, `produto_nome` | `produto`, `taxa_mensal`, `prazo_meses` (`origem_b`) | produto como atributo do contrato | P05 |
+| cliente | `cliente_id` | `cliente_id` (`origem_a`, `origem_b`) | a silver descarta a duplicata do cadastro; contrato sem cliente vai para o membro não identificado (L87) | P05, P17 |
+| dado pessoal | `cliente_cpf`, `cliente_nome`, contatos, `cliente_uf`, nascimento | `cpf`, `nome`, `data_nascimento`, `uf` (`origem_a`) | tag `dado_pessoal`; a ontologia liga por chave substituta, nunca pelo CPF (perfil E) | P15, P17 |
+| corretor e ponto de venda | `corretor_id`, `ponto_venda_codigo` | — | não se aplica | P05 |
 
 ## De-para de domínios
 
 | Domínio | Valor na base | Variantes vistas no perfil | Valor canônico ou decisão |
 |---|---|---|---|
-| status | | | |
-| tipo do evento | | | |
+| status | `status` | EM_DIA, ATRASADO, RENEGOCIADO | mantém os 3 |
+| tipo do movimento | `forma_pagamento` = `ESTORNO` | 637 linhas, todas com valor negativo | `tipo_movimento` = ESTORNO; a forma fica nula |
+| moeda | `moeda` | BRL 49.906, USD 94 | só BRL; USD é erro |
+| formato de data | `data_pagamento` | dd/MM/yyyy 199.204, yyyy-MM-dd 992 | os dois viram DATE |
 
 ## Regras (erro e aviso)
 
@@ -40,14 +42,21 @@ Nome estável: ele vira o motivo na quarentena e a linha do painel. Ponto de par
 
 | Nome | Criticidade | Coluna | Expressão (TRUE = dado bom) | Origem (barreira, candidata do DQX, negócio) | Aceita? |
 |---|---|---|---|---|---|
-| pendencia_id_nulo | erro | | | barreira | |
-| tipo_evento_invalido | erro | | | barreira | |
-| status_cobranca_invalido | erro | | | barreira | |
-| valor_parcela_nao_positivo | erro | | | barreira | |
-| valor_total_inconsistente | erro | | | barreira | |
-| vencimento_nao_anterior_ao_evento | erro | | | barreira | |
-| atraso_nao_confere_com_as_datas | erro | | | barreira | |
-| valores_fora_da_regra | erro | | | barreira | |
-| baixa_sem_data_ou_valor_pago | erro | | | barreira | |
-| uf_invalida | erro | | | barreira | |
-| cliente_menor_de_idade | erro | | | barreira | |
+| cliente_duplicado | aviso (a silver descarta) | `origem_a.cliente_id` | uma linha por `cliente_id` | negócio (G3) | sim (G3 e G4) |
+| cpf_nulo | aviso | `origem_a.cpf` | `cpf IS NOT NULL` | negócio (G3) | sim (G3 e G4) |
+| nascimento_no_futuro | erro | `origem_a.data_nascimento` | `data_nascimento <= current_date()` | descoberta | sim (G4) |
+| moeda_invalida | erro | `origem_b.moeda` | `moeda = 'BRL'` | negócio (G3) | sim (G3 e G4) |
+| valor_contratado_negativo | erro | `origem_b.valor_contratado` | `valor_contratado > 0` | negócio (G3) | sim (G3 e G4) |
+| contrato_sem_cliente | aviso (membro não identificado) | `origem_b.cliente_id` | existe em `origem_a` | relação (G3, L87) | sim (G3 e G4) |
+| posicao_duplicada | aviso (a silver descarta) | `origem_c` | uma linha por (`data_base`, `contrato_id`) | negócio (G3) | sim (G3 e G4) |
+| contrato_nulo | erro | `origem_c.contrato_id` | `contrato_id IS NOT NULL` | negócio (G3) | sim (G3 e G4) |
+| contrato_inexistente | aviso (membro não identificado) | `origem_c.contrato_id` | existe em `origem_b` | relação (G3, L87) | sim (G3 e G4) |
+| saldo_inconsistente | erro | `origem_c.valor_saldo_devedor` | `abs(valor_saldo_devedor - (valor_principal + valor_juros + valor_multa)) <= 0.01` | negócio (G3) | sim (G3 e G4) |
+| atraso_negativo | erro | `origem_c.dias_atraso` | `dias_atraso >= 0` | negócio (G3) | sim (G3 e G4) |
+| pagamento_duplicado | aviso (a silver descarta) | `origem_d.pagamento_id` | uma linha por `pagamento_id` | negócio (G3) | sim (G3 e G4) |
+| data_pagamento_invalida | erro | `origem_d.data_pagamento` | converte por dd/MM/yyyy ou yyyy-MM-dd | negócio (G3) | sim (G3 e G4) |
+| pagamento_negativo_sem_estorno | erro | `origem_d.valor_pago` | `valor_pago >= 0 OR forma_pagamento = 'ESTORNO'` | negócio (G3) | sim (G3 e G4) |
+| pagamento_no_futuro | erro | `origem_d.data_pagamento` | data convertida `<= current_date()` | candidata (não está no gabarito) | sim (G4) |
+
+As regras de cálculo do pos_venda (faixa de atraso, multa e juros) não se aplicam: aqui a multa e o saldo vêm prontos
+da origem, e a barreira só confere a soma. As 15 regras foram aprovadas pelo dono no G4, no chat, em 06/12/2026. O catálogo com versão e vigência (P41) é o passo seguinte da T2.3.

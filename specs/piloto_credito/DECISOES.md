@@ -8,11 +8,11 @@
 | Id | Data | Gate | Decisão | Alternativa descartada | Origem | Aprovado por |
 |---|---|---|---|---|---|---|
 | D-000 | 06/12/2026 | G0 | 4 bases fictícias (`origem_a` a `origem_d`), desenho 3: dois fatos (posição e pagamento) com clientes e contratos conformados; matriz em ORIGENS.md | desenhos 1 e 2 | SPEC § 10, R9 | dono, no chat |
-| D-001 | | G1 | catálogo, schemas de destino e pasta do código | | P01, R1 | |
+| D-001 | 06/12/2026 | G1 | catálogo `catalogo_piloto`, schemas novos `silver`, `gold` e `dq`; o schema de origem (`schema_origem_piloto`) só é lido (R1); código na pasta do piloto, com os nomes reais só em tempo de execução | outro catálogo | P01, R1 | dono, no chat |
 | D-002 | 06/12/2026 | G2 | trilha A: DQX como código, num job (`dqx_codigo/` como modelo); nunca misturar com o Studio na mesma tabela | trilha B (DQX Studio, já instalado) | P38, SPEC § 8 | dono, no chat |
-| D-003 | | — | chegada dos dados: eventos ou foto completa | | P06 | |
+| D-003 | 06/12/2026 | — | `origem_c` é foto completa diária (Auto CDC a partir de snapshot); `origem_a` e `origem_b`, carga completa (snapshot, SCD2 no cadastro); `origem_d`, eventos (append) | tratar a posição como eventos | P06 | agente, pela T1.2b (30 fotos de ~20 mil linhas) |
 | D-004 | | G7 | meta de acerto da Genie | | P21, P24 | |
-| D-005 | | G3 | motor da análise da base: híbrido (script, Genie e LLM do agente), script e LLM do agente, ou só o script | | SPEC § 13, R11 | |
+| D-005 | 06/12/2026 | G3 | script e LLM do agente | híbrido com a Genie; só o script | SPEC § 13, R11 | dono, no chat |
 | D-006 | | G10 | tags obrigatórias de computação e de tabela, e os perfis de custo (project, team, centro de custo e política de uso) | | P44, `governanca/tags_obrigatorias.yml` | |
 | D-007 | 06/12/2026 | G0 | não se aplica: a linhagem não acha nenhum ativo a jusante nem espaço Genie (LINHAGEM.md), então o modelo nasce do zero | A e B (não há o que avaliar) | SPEC § 14, P45 | evidência da T0.0b |
 
