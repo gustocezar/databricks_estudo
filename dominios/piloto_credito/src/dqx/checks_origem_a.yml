@@ -8,9 +8,24 @@
     arguments:
       columns:
       - cliente_id
+  filter: data_cadastro < DATE'2026-12-06'
   user_metadata:
     regra_id: cliente_duplicado
     versao: '1'
+    titulo: Cada cliente aparece uma vez no cadastro
+    dimensao: unicidade
+    base: origem_a
+- name: cliente_duplicado
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - cliente_id
+  filter: data_cadastro >= DATE'2026-12-06'
+  user_metadata:
+    regra_id: cliente_duplicado
+    versao: '2'
     titulo: Cada cliente aparece uma vez no cadastro
     dimensao: unicidade
     base: origem_a
@@ -20,9 +35,23 @@
     function: is_not_null
     arguments:
       column: cpf
+  filter: data_cadastro < DATE'2026-12-06'
   user_metadata:
     regra_id: cpf_nulo
     versao: '1'
+    titulo: Todo cliente tem CPF
+    dimensao: completude
+    base: origem_a
+- name: cpf_nulo
+  criticality: warn
+  check:
+    function: is_not_null
+    arguments:
+      column: cpf
+  filter: data_cadastro >= DATE'2026-12-06'
+  user_metadata:
+    regra_id: cpf_nulo
+    versao: '2'
     titulo: Todo cliente tem CPF
     dimensao: completude
     base: origem_a

@@ -17,12 +17,45 @@
 | D-007 | 06/12/2026 | G0 | não se aplica: a linhagem não acha nenhum ativo a jusante nem espaço Genie (LINHAGEM.md), então o modelo nasce do zero | A e B (não há o que avaliar) | SPEC § 14, P45 | evidência da T0.0b |
 | D-008 | 06/12/2026 | — | o piloto ganha um painel de qualidade por regra (% que atende e % que não atende, por base, dimensão e dia), sobre `dq_metricas_regras` (T4A.4), e uma apresentação no fechamento (T6.4) | só o painel; nenhum dos dois (o SPEC não pede apresentação) | P12, P48 | dono, no chat |
 | D-009 | 06/12/2026 | G5 | código em `dominios/piloto_credito/` (padrão do SPEC), com gerador próprio; a bronze é a própria origem (só leitura); cada execução reprocessa tudo (INSERT OVERWRITE nas tabelas criadas com comentário, que preserva os metadados) e o SCD2 do cliente vai por MERGE; job sem agenda | copiar e adaptar `carga_diaria/` (pos_venda, uma base, eventos gerados); Auto CDC a partir de snapshot (D-003), que fica para quando a origem receber fotos novas | P05, P06, R1, R7 | agente, com o sim do dono para a E3 |
+| D-010 | 06/12/2026 | — | plano de ação (T4.9): quem age é cadastro (`origem_a`), originação (`origem_b`), cobrança (`origem_c`) e tesouraria (`origem_d`), as duas áreas juntas nas regras entre bases; limite de 1% nos 6 avisos, como versão 2 com vigência a partir de 06/12/2026 (P41); as falhas até 06/12/2026 triadas como `esperado` (defeitos plantados); rito semanal de triagem às segundas de manhã sobre `v_triagem_pendente` | um papel só; limite zero ou nulo; triar como `dado_ruim` ou deixar para o rito; sexta à tarde | P41, 05 · plano de ação | dono, no chat |
 
 ## Plano de ação (T4.9)
 
-| Regra ou achado | Reprovadas | Quem age | Ação | Pronto quando |
-|---|---|---|---|---|
-| | | | | |
+> **Aprovado pelo dono em 06/12/2026 (D-010).** Números da última execução do job (fonte `dqx` da
+> `{catalogo_piloto}.regras.v_falhas_regras`; nas regras de erro, iguais à barreira). Quem age é um papel, nunca uma
+> pessoa. A base é fictícia: cada falha é um defeito plantado pelo gerador (gabarito em MAPEAMENTO), então "corrigir
+> na origem" aqui quer dizer corrigir o gerador ou aceitar o defeito como esperado. O critério de pronto segue o
+> [05](../../docs/05_SKILLS_E_GANHOS.md): a regra volta a zero, ou fica abaixo do limite aceito.
+
+| Regra (base) | Tipo | Reprovadas | Período com falha | Quem age | Ação | Pronto quando |
+|---|---|---|---|---|---|---|
+| `saldo_inconsistente` (origem_c) | erro | 1.758 | 30 dias de nov/2026 | cobrança (dona da posição) | recalcular o saldo na origem (principal + juros + multa) | a barreira não barra mais nenhuma linha por esse motivo |
+| `contrato_nulo` (origem_c) | erro | 642 | 30 dias de nov/2026 | cobrança | preencher o contrato na posição ou tirar a linha da foto | zero barradas |
+| `atraso_negativo` (origem_c) | erro | 302 | 30 dias de nov/2026 | cobrança | corrigir o cálculo dos dias de atraso | zero barradas |
+| `moeda_invalida` (origem_b) | erro | 94 | mai/2024 a out/2026 | originação (dona dos contratos) | corrigir a moeda ou converter para BRL | zero barradas |
+| `valor_contratado_negativo` (origem_b) | erro | 48 | mai/2024 a out/2026 | originação | corrigir o valor na origem | zero barradas |
+| `nascimento_no_futuro` (origem_a) | erro | 19 | dez/2018 a mai/2026 | cadastro | corrigir a data de nascimento | zero barradas |
+| `pagamento_no_futuro` (origem_d) | erro | 100 | 25/12/2026 (1 dia) | tesouraria (dona dos pagamentos) | confirmar se é agendamento ou erro de data; se agendamento, a regra vira versão nova | zero barradas, ou versão nova aprovada |
+| `posicao_duplicada` (origem_c) | aviso | 2.456 linhas (1.228 repetidas) | 30 dias de nov/2026 | cobrança | uma linha por contrato e dia na foto | zero, ou abaixo do limite aceito |
+| `contrato_inexistente` (origem_c) | aviso | 1.770 | 30 dias de nov/2026 | cobrança + originação | achar os contratos que faltam na base de contratos | zero, ou abaixo do limite |
+| `pagamento_duplicado` (origem_d) | aviso | 392 linhas (195 repetidas) | jun a dez/2026 | tesouraria | deduplicar na origem | zero, ou abaixo do limite |
+| `contrato_sem_cliente` (origem_b) | aviso | 205 | mai/2024 a out/2026 | originação + cadastro | cadastrar o cliente ou corrigir o vínculo | zero, ou abaixo do limite |
+| `cliente_duplicado` (origem_a) | aviso | 184 linhas (92 repetidas) | out/2018 a out/2026 | cadastro | unificar o cadastro | zero, ou abaixo do limite |
+| `cpf_nulo` (origem_a) | aviso | 60 | abr/2019 a out/2026 | cadastro | completar o CPF | zero, ou abaixo do limite |
+| `data_pagamento_invalida`, `pagamento_negativo_sem_estorno` (origem_d) | erro | 0 | — | — | nenhuma: continuam medidas com zero (L84) | já está |
+
+**Limite dos avisos:** 1%, como versão 2 de cada aviso, valendo para o dado a partir de 06/12/2026; o dado anterior
+continua julgado pela versão 1 (P41).
+
+**Triagem inicial:** as falhas até 06/12/2026 são defeitos plantados e foram triadas como `esperado`, uma triagem por
+regra (12 regras; `gerar_medalhao.py aplicar triagem`, que só insere). A pauta caiu de 561 para 3 linhas.
+
+**Rito semanal:** segunda de manhã, sobre `{catalogo_piloto}.regras.v_triagem_pendente`. Cada linha recebe uma
+classificação em `triagem_regras` (`dado_ruim`, `regra_errada`, `fora_da_vigencia` ou `esperado`). Pauta do primeiro
+rito, todas da semana de 21/12/2026:
+- `pagamento_no_futuro`: 100 de 100 pagamentos com data de 25/12, nas duas fontes. A tesouraria confirma se é
+  agendamento (vira versão nova da regra) ou erro de data (dado ruim);
+- `pagamento_duplicado` (versão 2): 2 de 100 linhas, 2%, acima do limite de 1%.
 
 ## Bloqueios e lições novas
 

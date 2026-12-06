@@ -16,10 +16,24 @@ regras:
   - versao: 1
     status: aprovada
     vigente_de: null
-    vigente_ate: null
+    vigente_ate: '2026-12-06'
     limite_taxa: null
     motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
     origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_unique
+      arguments:
+        columns:
+        - cliente_id
+  - versao: 2
+    status: aprovada
+    vigente_de: '2026-12-06'
+    vigente_ate: null
+    limite_taxa: 0.01
+    motivo: limite de 1% aceito pelo dono na T4.9; na versão 1 o limite era nulo e qualquer falha pedia triagem
+    origem: specs/piloto_credito/DECISOES.md § Plano de ação (T4.9)
     aprovado_por: dono do projeto
     aprovado_em: '2026-12-06'
     check:
@@ -36,10 +50,23 @@ regras:
   - versao: 1
     status: aprovada
     vigente_de: null
-    vigente_ate: null
+    vigente_ate: '2026-12-06'
     limite_taxa: null
     motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
     origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_not_null
+      arguments:
+        column: cpf
+  - versao: 2
+    status: aprovada
+    vigente_de: '2026-12-06'
+    vigente_ate: null
+    limite_taxa: 0.01
+    motivo: limite de 1% aceito pelo dono na T4.9; na versão 1 o limite era nulo e qualquer falha pedia triagem
+    origem: specs/piloto_credito/DECISOES.md § Plano de ação (T4.9)
     aprovado_por: dono do projeto
     aprovado_em: '2026-12-06'
     check:

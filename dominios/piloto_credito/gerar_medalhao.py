@@ -34,6 +34,7 @@ REGRAS = RAIZ / "specs" / "piloto_credito" / "regras"
 SAIDA_SQL = AQUI / "src" / "sql"
 CONFERENCIA = RAIZ / "specs" / "piloto_credito" / "CONFERENCIA_E3.md"
 REGRAS_SQL = AQUI / "src" / "regras" / "catalogo_regras.sql"   # T4.8: fora do job, aplicado com `aplicar regras`
+TRIAGEM_SQL = AQUI / "src" / "regras" / "triagem_inicial.sql"  # T4.9: aplicado com `aplicar triagem`
 PARAMETROS = ["catalogo_piloto", "origem_a", "origem_b", "origem_c", "origem_d"]
 SEP = ";\n\n"   # separador de comandos nos arquivos .sql (nenhum comando tem ";" seguido de linha em branco)
 
@@ -578,6 +579,32 @@ def sql_regras():
     ] + gc.ddl(gc.multibase(cats), DESTINO_REGRAS)
 
 
+# T4.9 (DECISOES § Plano de ação, aprovado pelo dono em 06/12/2026): quem age em cada base e a triagem inicial
+QUEM_AGE = {"origem_a": "cadastro", "origem_b": "originacao", "origem_c": "cobranca", "origem_d": "tesouraria"}
+TRIAGEM_ATE = "2026-12-06"   # as falhas até esta data do dado são defeitos plantados pelo gerador da base fictícia
+
+
+def sql_triagem():
+    """Triagem inicial: uma linha `esperado` por regra com falha até TRIAGEM_ATE. Só insere (MERGE): rodar de novo não
+    muda uma triagem já gravada, mesmo que o dado mude."""
+    c = "{catalogo_piloto}.regras"
+    dono = "CASE f.base " + " ".join(f"WHEN '{a}' THEN '{q}'" for a, q in QUEM_AGE.items()) + " END"
+    decisao = ("Defeito plantado pelo gerador da base fictícia (gabarito em specs/piloto_credito/MAPEAMENTO.md): "
+               "falha esperada no piloto")
+    acao = "Nenhuma na origem fictícia; com dado real, vale a ação da regra em DECISOES § Plano de ação (T4.9)"
+    return [f"""MERGE INTO {c}.triagem_regras t
+USING (
+  SELECT concat('T-2026-12-06-', f.regra_id) AS triagem_id, f.regra_id, min(f.dia) AS periodo_de,
+         DATE'{TRIAGEM_ATE}' AS periodo_ate, {dono} AS dono
+    FROM {c}.v_falhas_regras f
+   WHERE f.reprovados > 0 AND f.dia <= DATE'{TRIAGEM_ATE}'
+   GROUP BY f.base, f.regra_id) s
+ON t.triagem_id = s.triagem_id
+WHEN NOT MATCHED THEN INSERT (triagem_id, regra_id, versao, periodo_de, periodo_ate, classificacao, decisao, acao, dono, registrado_em)
+VALUES (s.triagem_id, s.regra_id, NULL, s.periodo_de, s.periodo_ate, 'esperado', '{comentario(decisao)}', '{comentario(acao)}',
+        s.dono, current_timestamp())"""]
+
+
 def arquivos_sql():
     regras = carregar_regras()
     return {"00_schemas.sql": sql_schemas(), "10_silver.sql": sql_silver(regras),
@@ -675,6 +702,7 @@ def cmd_gerar():
         (SAIDA_SQL / nome).write_text(texto_sql(cmds), encoding="utf-8")
     REGRAS_SQL.parent.mkdir(parents=True, exist_ok=True)
     REGRAS_SQL.write_text(texto_sql(sql_regras()), encoding="utf-8")
+    TRIAGEM_SQL.write_text(texto_sql(sql_triagem()), encoding="utf-8")
     (AQUI / "src" / "rodar_sql.py").write_text(NOTEBOOK.format(parametros=PARAMETROS, sep=SEP), encoding="utf-8")
     dqx = AQUI / "src" / "dqx"
     dqx.mkdir(exist_ok=True)
@@ -720,6 +748,8 @@ def cmd_aplicar(arquivos):
     alvo = sorted(SAIDA_SQL.glob("*.sql"))
     if arquivos == ["regras"]:      # catálogo de regras (T4.8): fora do job, aplicado à parte, como no pos_venda
         alvo = [REGRAS_SQL]
+    elif arquivos == ["triagem"]:   # triagem inicial (T4.9): só insere
+        alvo = [TRIAGEM_SQL]
     elif arquivos:
         alvo = [a for a in alvo if any(a.name.startswith(x) for x in arquivos)]
     falhas = 0
@@ -790,9 +820,11 @@ SELECT count_if(d.data_sk IS NULL) AS sem_data FROM (SELECT data_sk FROM {g}.fac
     m = "{catalogo_piloto}.dq.dq_metricas_regras"
     ultima = f"(SELECT max_by(execucao_id, executado_em) FROM {m})"
     n_regras = sum(len(v) for v in carregar_regras().values())
+    n_versoes = sum(1 for a in BASES for r in yaml.safe_load((REGRAS / f"{a}.yml").read_text(encoding="utf-8"))["regras"]
+                    for v in r["versoes"] if v["status"] == "aprovada")
     out.append(("E4A · toda regra nas métricas da última execução", f"""
 SELECT base, count(*) AS regras, count_if(reprovadas = 0) AS com_zero, sum(reprovadas) AS reprovadas
-  FROM {m} WHERE execucao_id = {ultima} GROUP BY 1 ORDER BY 1""", f"{n_regras} regras no total, inclusive as com zero"))
+  FROM {m} WHERE execucao_id = {ultima} GROUP BY 1 ORDER BY 1""", f"{n_versoes} versões de {n_regras} regras no total, inclusive as com zero"))
     uniao = "\nUNION ALL\n".join(f"SELECT '{a}' AS base, count(*) AS dqx FROM {c}.dq.dqx_quarentena_{a}" for a in BASES)
     out.append(("E4A · erros do DQX = quarentena da barreira", f"""
 SELECT d.base, d.dqx, b.barreira, d.dqx = b.barreira AS igual
@@ -813,7 +845,7 @@ SELECT base, regra, criticidade, dimensao, linhas_avaliadas, reprovadas,
     dias = "\n  UNION ALL\n  ".join(f"SELECT DISTINCT '{a}' AS base, {dia_do_dado(a)} AS dia FROM {{{a}}}" for a in BASES)
     out.append(("T4.8 · catálogo no Unity Catalog = YAML", f"""
 SELECT base, count(*) AS versoes, count_if(status = 'aprovada') AS aprovadas, count_if(tipo = 'erro') AS erros
-  FROM {r}.catalogo_regras GROUP BY 1 ORDER BY 1""", f"{n_regras} versões aprovadas nas 4 bases, como nos YAML de specs/piloto_credito/regras/"))
+  FROM {r}.catalogo_regras GROUP BY 1 ORDER BY 1""", f"{n_versoes} versões aprovadas ({n_regras} regras) nas 4 bases, como nos YAML de specs/piloto_credito/regras/"))
     out.append(("T4.8 · uma versão aprovada por regra em cada dia da base", f"""
 WITH dias AS (
   {dias}),
@@ -841,13 +873,19 @@ SELECT x.base, x.regra, x.reprovadas AS metricas, coalesce(v.reprovados, -1) AS 
   LEFT JOIN (SELECT base, regra_id AS regra, sum(reprovados) AS reprovados FROM {r}.v_falhas_regras WHERE fonte = 'dqx'
               GROUP BY 1, 2) v USING (base, regra)
  ORDER BY 1, 2""", "igual = true em toda regra, depois de uma execução do job com a tarefa dqx nova (antes, visao = -1)"))
+    out.append(("T4.9 · triagem inicial e pauta do rito", f"""
+SELECT (SELECT count(*) FROM {r}.triagem_regras WHERE triagem_id LIKE 'T-2026-12-06-%') AS triagens_iniciais,
+       (SELECT count(*) FROM {r}.v_triagem_pendente) AS pauta,
+       (SELECT concat_ws(', ', collect_set(regra_id)) FROM {r}.v_triagem_pendente) AS regras_na_pauta""",
+                "uma triagem por regra com falha até 06/12/2026; na pauta, só o que falha depois disso acima do limite"))
     out.append(("T4.8 · versao_vigente e visões respondem", f"""
 SELECT {r}.versao_vigente('cpf_nulo', current_date()) AS cpf_nulo_hoje,
+       {r}.versao_vigente('cpf_nulo', DATE'2026-01-01') AS cpf_nulo_em_2026_01_01,
        {r}.versao_vigente('regra_que_nao_existe', current_date()) AS inexistente,
        (SELECT count(*) FROM {r}.v_triagem_pendente) AS semanas_a_triar,
        (SELECT count(*) FROM {r}.v_retroalimentacao) AS regras_na_retroalimentacao,
        (SELECT count(*) FROM {r}.v_mudancas_regras) AS mudancas, (SELECT count(*) FROM {r}.triagem_regras) AS triagens""",
-                "cpf_nulo_hoje = 1, inexistente nulo; retroalimentação com as 15 regras"))
+                "cpf_nulo_hoje = 2 (limite de 1%, T4.9), em 01/01/2026 = 1; inexistente nulo; retroalimentação com as 15 regras"))
     return out
 
 
@@ -916,13 +954,19 @@ def cmd_testar():
                   and job["tasks"][-1]["depends_on"][0]["task_key"] == sqls[-1]["task_key"], ""))
     todos = {a: checks_dqx(a, regras[a]) for a in BASES}
     n_cat = sum(len(regras[a]) for a in BASES)
-    casos.append(("toda regra do catálogo vira um check do DQX", sum(map(len, todos.values())) == n_cat, n_cat))
+    n_ver = sum(1 for a in BASES for r in yaml.safe_load((REGRAS / f"{a}.yml").read_text(encoding="utf-8"))["regras"]
+                for v in r["versoes"] if v["status"] == "aprovada")
+    casos.append(("toda versão aprovada do catálogo vira um check do DQX", sum(map(len, todos.values())) == n_ver,
+                  f"{n_cat} regras, {n_ver} versões"))
+    tipo = {r["regra_id"]: r["tipo"] for a in BASES for r in regras[a]}
     casos.append(("criticidade igual à do catálogo",
-                  all((c["criticality"] == "error") == (r["tipo"] == "erro") for a in BASES for c, r in zip(todos[a], regras[a])), ""))
+                  all((c["criticality"] == "error") == (tipo[c["name"]] == "erro") for a in BASES for c in todos[a]), ""))
+    casos.append(("versões com vigência viram filtro pela data do dado (P41)",
+                  all(("filter" in c) == (sum(1 for x in todos[a] if x["name"] == c["name"]) > 1) for a in BASES for c in todos[a]), ""))
     fks = [c for a in BASES for c in todos[a] if c["check"]["function"] == "foreign_key"]
-    casos.append(("as 2 regras de relação viram foreign_key com apelido", len(fks) == 2
+    casos.append(("as 2 regras de relação viram foreign_key com apelido", len({c["name"] for c in fks}) == 2
                   and all(re.fullmatch(r"\{origem_[a-d]\}", c["check"]["arguments"]["ref_table"]) for c in fks),
-                  [c["name"] for c in fks]))
+                  sorted({c["name"] for c in fks})))
     casos.append(("expressão do DQX trata nulo como a barreira",
                   all(c["check"]["arguments"]["expression"].startswith("coalesce((") for a in BASES for c in todos[a]
                       if c["check"]["function"] == "sql_expression"), ""))
@@ -938,9 +982,12 @@ def cmd_testar():
     regras_sql = sql_regras()
     casos.append(("catálogo de regras: uma linha por regra e base, schema do piloto (T4.8)",
                   [c.count("('origem_") for c in regras_sql if c.startswith("INSERT INTO {catalogo_piloto}.regras.catalogo_regras")]
-                  == [n_cat], n_cat))
+                  == [n_ver], n_ver))
     casos.append(("catálogo de regras em dia com o gerador",
                   REGRAS_SQL.exists() and REGRAS_SQL.read_text(encoding="utf-8") == texto_sql(regras_sql), "rode `gerar`"))
+    casos.append(("triagem inicial em dia com o gerador e só insere (T4.9)",
+                  TRIAGEM_SQL.exists() and TRIAGEM_SQL.read_text(encoding="utf-8") == texto_sql(sql_triagem())
+                  and "WHEN MATCHED" not in sql_triagem()[0], "rode `gerar`"))
     casos.append(("nenhum nome do pos_venda no catálogo do piloto", "pos_venda" not in "\n".join(regras_sql), ""))
     gerados = [(SAIDA_SQL / n, texto_sql(c)) for n, c in arqs.items()]
     casos.append(("arquivos gerados em dia com o gerador",

@@ -37,9 +37,27 @@
       ref_columns:
       - cliente_id
       ref_table: '{origem_a}'
+  filter: data_contratacao < DATE'2026-12-06'
   user_metadata:
     regra_id: contrato_sem_cliente
     versao: '1'
+    titulo: O cliente do contrato está no cadastro
+    dimensao: consistencia
+    base: origem_b
+- name: contrato_sem_cliente
+  criticality: warn
+  check:
+    function: foreign_key
+    arguments:
+      columns:
+      - cliente_id
+      ref_columns:
+      - cliente_id
+      ref_table: '{origem_a}'
+  filter: data_contratacao >= DATE'2026-12-06'
+  user_metadata:
+    regra_id: contrato_sem_cliente
+    versao: '2'
     titulo: O cliente do contrato está no cadastro
     dimensao: consistencia
     base: origem_b

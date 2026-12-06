@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: plano de ação, limite dos avisos e triagem inicial (T4.9)
+- **O que mudou:**
+  - plano de ação em `specs/piloto_credito/DECISOES.md`, aprovado pelo dono (D-010):
+    - quem age por base: cadastro, originação, cobrança e tesouraria;
+    - para cada regra, a ação e o critério de pronto;
+    - rito semanal de triagem às segundas de manhã;
+  - os 6 avisos ganharam a versão 2, com limite de 1% e vigência a partir de 06/12/2026; a versão 1 fecha nessa data
+    (P41);
+  - triagem inicial `esperado` das falhas plantadas até 06/12/2026 (12 regras), por `gerar_medalhao.py aplicar
+    triagem`, um MERGE que só insere;
+  - o painel do piloto soma as versões de cada regra (uma linha por regra) e conta as regras sem repetir;
+  - testes e conferências do piloto contam versões, não só regras.
+- **Por quê:** a T4.9 pede dono, ação e critério de pronto por regra e o rito semanal; sem limite, os avisos punham
+  561 linhas na pauta, todas de defeitos plantados.
+- **Onde:** os 4 catálogos em `specs/piloto_credito/regras/`, `dominios/piloto_credito/gerar_medalhao.py`,
+  `gerar_painel.py` e os gerados (`src/regras/*.sql`, `src/dqx/checks_*.yml`, o JSON do painel); no workspace,
+  `{catalogo_piloto}.regras.catalogo_regras` (21 versões) e 12 linhas em `triagem_regras`.
+- **Conferência:**
+  - piloto: `testar` 24/24; `aplicar regras` com 12 de 12 comandos SUCCEEDED e `aplicar triagem` SUCCEEDED;
+  - `conferir` sem consulta com erro e nenhuma linha `false`; 21 versões nas 4 bases; nenhum dia × regra sem versão;
+    `versao_vigente('cpf_nulo')` = 2 hoje e 1 em 01/01/2026;
+  - a pauta caiu de 561 para 3 linhas, todas da semana de 21/12: `pagamento_no_futuro` nas duas fontes e
+    `pagamento_duplicado`, com 2% (acima de 1%);
+  - `paineis.py checar`: 0 erros.
+  - **Não verificado:** as métricas do DQX e o painel com as versões 2; esperam um deploy e uma execução do job.
+- **Docs atualizadas:** DECISOES (D-010 e plano), TAREFAS (T4.9), README do piloto, AGENTS (Fonte × gerado), 09 e
+  inventário.
+
 ### Piloto C08: fonte dqx da v_falhas_regras conferida (T4.8)
 - **O que mudou:** deploy do bundle do piloto (15 arquivos enviados, recursos sem mudança) e uma execução do job do
   medalhão, cuja tarefa dqx passou a gravar `dq.dqx_falhas_dia`.

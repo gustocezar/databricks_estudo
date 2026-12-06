@@ -8,9 +8,24 @@
     arguments:
       columns:
       - pagamento_id
+  filter: coalesce(try_to_date(data_pagamento, 'dd/MM/yyyy'), try_to_date(data_pagamento, 'yyyy-MM-dd')) < DATE'2026-12-06'
   user_metadata:
     regra_id: pagamento_duplicado
     versao: '1'
+    titulo: Cada pagamento aparece uma vez
+    dimensao: unicidade
+    base: origem_d
+- name: pagamento_duplicado
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - pagamento_id
+  filter: coalesce(try_to_date(data_pagamento, 'dd/MM/yyyy'), try_to_date(data_pagamento, 'yyyy-MM-dd')) >= DATE'2026-12-06'
+  user_metadata:
+    regra_id: pagamento_duplicado
+    versao: '2'
     titulo: Cada pagamento aparece uma vez
     dimensao: unicidade
     base: origem_d

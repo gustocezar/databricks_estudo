@@ -9,9 +9,25 @@
       columns:
       - data_base
       - contrato_id
+  filter: data_base < DATE'2026-12-06'
   user_metadata:
     regra_id: posicao_duplicada
     versao: '1'
+    titulo: Uma parcela em aberto por contrato por dia
+    dimensao: unicidade
+    base: origem_c
+- name: posicao_duplicada
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - data_base
+      - contrato_id
+  filter: data_base >= DATE'2026-12-06'
+  user_metadata:
+    regra_id: posicao_duplicada
+    versao: '2'
     titulo: Uma parcela em aberto por contrato por dia
     dimensao: unicidade
     base: origem_c
@@ -37,9 +53,27 @@
       ref_columns:
       - contrato_id
       ref_table: '{origem_b}'
+  filter: data_base < DATE'2026-12-06'
   user_metadata:
     regra_id: contrato_inexistente
     versao: '1'
+    titulo: O contrato da posição existe
+    dimensao: consistencia
+    base: origem_c
+- name: contrato_inexistente
+  criticality: warn
+  check:
+    function: foreign_key
+    arguments:
+      columns:
+      - contrato_id
+      ref_columns:
+      - contrato_id
+      ref_table: '{origem_b}'
+  filter: data_base >= DATE'2026-12-06'
+  user_metadata:
+    regra_id: contrato_inexistente
+    versao: '2'
     titulo: O contrato da posição existe
     dimensao: consistencia
     base: origem_c

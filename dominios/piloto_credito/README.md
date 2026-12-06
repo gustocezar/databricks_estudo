@@ -22,6 +22,7 @@ python3 dominios/piloto_credito/gerar_medalhao.py gerar      # grava src/sql/*.s
 python3 dominios/piloto_credito/gerar_medalhao.py testar     # sem rede
 python3 dominios/piloto_credito/gerar_medalhao.py aplicar    # warehouse, na ordem (G5; gasta cota)
 python3 dominios/piloto_credito/gerar_medalhao.py aplicar regras   # catálogo de regras em {catalogo_piloto}.regras (T4.8; fora do job)
+python3 dominios/piloto_credito/gerar_medalhao.py aplicar triagem  # triagem inicial das falhas plantadas (T4.9; só insere)
 python3 dominios/piloto_credito/gerar_medalhao.py conferir   # grava specs/piloto_credito/CONFERENCIA_E3.md
 ```
 

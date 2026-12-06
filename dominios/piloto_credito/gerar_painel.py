@@ -39,13 +39,16 @@ gabarito_sql = "CASE m.regra " + " ".join(f"WHEN '{r}' THEN '{g}' " for r, g in 
 
 DATASETS = [
     {"name": "ds_regras", "displayName": "Última execução, por regra",
-     "queryLines": [ULTIMA, "SELECT m.base, m.regra, ", TIPO, "m.dimensao, m.versao, m.linhas_avaliadas, m.reprovadas, ",
-                    "1 - m.taxa AS pct_atende, m.taxa AS pct_nao_atende, ", gabarito_sql, "m.executado_em ",
-                    "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id"]},
+     # uma linha por regra: as versões da regra (vigência pela data do dado, P41) somam as linhas que cada uma julgou
+     "queryLines": [ULTIMA, "SELECT m.base, m.regra, ", TIPO, "m.dimensao, max(m.versao) AS versao, ",
+                    "sum(m.linhas_avaliadas) AS linhas_avaliadas, sum(m.reprovadas) AS reprovadas, ",
+                    "1 - sum(m.reprovadas) / sum(m.linhas_avaliadas) AS pct_atende, ",
+                    "sum(m.reprovadas) / sum(m.linhas_avaliadas) AS pct_nao_atende, ", gabarito_sql, "max(m.executado_em) AS executado_em ",
+                    "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id GROUP BY ALL"]},
     {"name": "ds_resumo", "displayName": "Última execução, por base",
      "queryLines": [ULTIMA, ", q AS (SELECT origem AS base, count(*) AS linhas_barradas FROM quarentena GROUP BY 1) ",
                     "SELECT m.base, sum(m.linhas_avaliadas) AS checagens, sum(m.reprovadas) AS reprovacoes, ",
-                    "count(*) AS regras, count_if(m.reprovadas > 0) AS regras_com_reprovacao, ",
+                    "count(DISTINCT m.regra) AS regras, count(DISTINCT CASE WHEN m.reprovadas > 0 THEN m.regra END) AS regras_com_reprovacao, ",
                     "max(m.linhas_avaliadas) AS linhas, max(coalesce(q.linhas_barradas, 0)) AS linhas_barradas ",
                     "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id LEFT JOIN q ON q.base = m.base ",
                     "GROUP BY m.base"]},
@@ -103,7 +106,7 @@ LAYOUT = [
                  descricao="Reprovadas / avaliadas, somando as regras de cada célula"),
     P.tabela("tabela_regras", "ds_regras", [
         ("base", "Base", None, None), ("regra", "Regra", None, None), ("tipo", "Tipo", None, None),
-        ("dimensao", "Dimensão", None, None), ("versao", "Versão", None, None),
+        ("dimensao", "Dimensão", None, None), ("versao", "Versão atual", None, None),
         ("linhas_avaliadas", "Avaliadas", None, None), ("reprovadas", "Reprovadas", None, None),
         ("pct_atende", "% que atende", PCT, None), ("pct_nao_atende", "% que não atende", PCT, None),
         ("defeito_plantado", "Defeito plantado (gabarito)", None, None)],

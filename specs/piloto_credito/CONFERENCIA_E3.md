@@ -143,7 +143,7 @@ Esperado: 0.
 
 ## E4A · toda regra nas métricas da última execução
 
-Esperado: 15 regras no total, inclusive as com zero.
+Esperado: 21 versões de 15 regras no total, inclusive as com zero.
 
 | base | regras | com_zero | reprovadas |
 |---|---|---|---|
@@ -203,14 +203,14 @@ Esperado: uma linha por regra; na unicidade, conta todas as linhas do grupo repe
 
 ## T4.8 · catálogo no Unity Catalog = YAML
 
-Esperado: 15 versões aprovadas nas 4 bases, como nos YAML de specs/piloto_credito/regras/.
+Esperado: 21 versões aprovadas (15 regras) nas 4 bases, como nos YAML de specs/piloto_credito/regras/.
 
 | base | versoes | aprovadas | erros |
 |---|---|---|---|
-| origem_a | 3 | 3 | 1 |
-| origem_b | 3 | 3 | 2 |
-| origem_c | 5 | 5 | 3 |
-| origem_d | 4 | 4 | 3 |
+| origem_a | 5 | 5 | 1 |
+| origem_b | 4 | 4 | 2 |
+| origem_c | 7 | 7 | 3 |
+| origem_d | 5 | 5 | 3 |
 
 ## T4.8 · uma versão aprovada por regra em cada dia da base
 
@@ -261,10 +261,18 @@ Esperado: igual = true em toda regra, depois de uma execução do job com a tare
 | origem_d | pagamento_negativo_sem_estorno | 0 | 0 | true |
 | origem_d | pagamento_no_futuro | 100 | 100 | true |
 
+## T4.9 · triagem inicial e pauta do rito
+
+Esperado: uma triagem por regra com falha até 06/12/2026; na pauta, só o que falha depois disso acima do limite.
+
+| triagens_iniciais | pauta | regras_na_pauta |
+|---|---|---|
+| 12 | 3 | pagamento_no_futuro, pagamento_duplicado |
+
 ## T4.8 · versao_vigente e visões respondem
 
-Esperado: cpf_nulo_hoje = 1, inexistente nulo; retroalimentação com as 15 regras.
+Esperado: cpf_nulo_hoje = 2 (limite de 1%, T4.9), em 01/01/2026 = 1; inexistente nulo; retroalimentação com as 15 regras.
 
-| cpf_nulo_hoje | inexistente | semanas_a_triar | regras_na_retroalimentacao | mudancas | triagens |
-|---|---|---|---|---|---|
-| 1 | None | 561 | 15 | 0 | 0 |
+| cpf_nulo_hoje | cpf_nulo_em_2026_01_01 | inexistente | semanas_a_triar | regras_na_retroalimentacao | mudancas | triagens |
+|---|---|---|---|---|---|---|
+| 2 | 1 | None | 3 | 15 | 6 | 12 |

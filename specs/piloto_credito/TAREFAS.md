@@ -175,10 +175,15 @@
     (insumo da T4.9). Depois do deploy e da execução do job (SUCCESS em 6,2 min), a fonte `dqx` da visão = as métricas da
     última execução nas 15 regras, e a triagem passou a 561 semanas × fonte × regra (as duas fontes, erros e avisos).
 
-- [ ] **T4.9** Montar o plano de ação: cada regra com reprovação ganha dono, ação e critério de pronto
+- [x] **T4.9** Montar o plano de ação: cada regra com reprovação ganha dono, ação e critério de pronto
   ([05](../../docs/05_SKILLS_E_GANHOS.md)). Combinar com o dono o rito semanal de triagem sobre `v_triagem_pendente`.
   - Verificação: tabela em DECISOES § Plano de ação; dono e dia do rito registrados.
-  - Resultado:
+  - Resultado (06/12/2026): plano em DECISOES § Plano de ação, aprovado pelo dono (D-010), com 13 regras com
+    reprovação e 2 em zero. Cada regra tem quem age, ação e critério de pronto. O rito é na segunda de manhã.
+    Os 6 avisos ganharam a versão 2 com limite de 1% (vigência a partir de 06/12/2026). As falhas até 06/12 foram
+    triadas como `esperado` (12 triagens), e a pauta caiu de 561 para 3 linhas. `conferir`: 0 consulta com erro e
+    nenhuma linha `false`; `versao_vigente('cpf_nulo')` = 2 hoje e 1 em 01/01/2026. **Falta:** as métricas do DQX e
+    o painel por versão só mudam depois de um deploy e de uma execução do job.
 
 ## E5 · Governança e semântica
 

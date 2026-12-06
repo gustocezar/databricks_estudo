@@ -7,11 +7,13 @@
         "WITH u AS (SELECT max_by(execucao_id, executado_em) AS id FROM dq_metricas_regras) ",
         "SELECT m.base, m.regra, ",
         "CASE m.criticidade WHEN 'error' THEN 'erro' ELSE 'aviso' END AS tipo, ",
-        "m.dimensao, m.versao, m.linhas_avaliadas, m.reprovadas, ",
-        "1 - m.taxa AS pct_atende, m.taxa AS pct_nao_atende, ",
+        "m.dimensao, max(m.versao) AS versao, ",
+        "sum(m.linhas_avaliadas) AS linhas_avaliadas, sum(m.reprovadas) AS reprovadas, ",
+        "1 - sum(m.reprovadas) / sum(m.linhas_avaliadas) AS pct_atende, ",
+        "sum(m.reprovadas) / sum(m.linhas_avaliadas) AS pct_nao_atende, ",
         "CASE m.regra WHEN 'cliente_duplicado' THEN 'A1'  WHEN 'cpf_nulo' THEN 'A2'  WHEN 'nascimento_no_futuro' THEN 'A3'  WHEN 'contrato_sem_cliente' THEN 'B1'  WHEN 'valor_contratado_negativo' THEN 'B2'  WHEN 'moeda_invalida' THEN 'B3'  WHEN 'posicao_duplicada' THEN 'C1'  WHEN 'contrato_nulo' THEN 'C2'  WHEN 'contrato_inexistente' THEN 'C3'  WHEN 'saldo_inconsistente' THEN 'C4'  WHEN 'atraso_negativo' THEN 'C5'  WHEN 'data_pagamento_invalida' THEN 'D1, D2 (os dois formatos convertem)'  WHEN 'pagamento_duplicado' THEN 'D3'  WHEN 'pagamento_negativo_sem_estorno' THEN 'D4 (todo negativo é estorno)'  WHEN 'pagamento_no_futuro' THEN 'D6' END AS defeito_plantado, ",
-        "m.executado_em ",
-        "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id"
+        "max(m.executado_em) AS executado_em ",
+        "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id GROUP BY ALL"
       ]
     },
     {
@@ -21,7 +23,7 @@
         "WITH u AS (SELECT max_by(execucao_id, executado_em) AS id FROM dq_metricas_regras) ",
         ", q AS (SELECT origem AS base, count(*) AS linhas_barradas FROM quarentena GROUP BY 1) ",
         "SELECT m.base, sum(m.linhas_avaliadas) AS checagens, sum(m.reprovadas) AS reprovacoes, ",
-        "count(*) AS regras, count_if(m.reprovadas > 0) AS regras_com_reprovacao, ",
+        "count(DISTINCT m.regra) AS regras, count(DISTINCT CASE WHEN m.reprovadas > 0 THEN m.regra END) AS regras_com_reprovacao, ",
         "max(m.linhas_avaliadas) AS linhas, max(coalesce(q.linhas_barradas, 0)) AS linhas_barradas ",
         "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id LEFT JOIN q ON q.base = m.base ",
         "GROUP BY m.base"
@@ -639,7 +641,7 @@
                   },
                   {
                     "fieldName": "versao",
-                    "displayName": "Versão"
+                    "displayName": "Versão atual"
                   },
                   {
                     "fieldName": "linhas_avaliadas",
