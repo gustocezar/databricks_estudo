@@ -1,0 +1,1222 @@
+{
+ "dq.dq_metricas_regras": {
+  "alimenta": [],
+  "base": "dq",
+  "chave": [
+   "execucao_id",
+   "regra",
+   "versao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 10,
+  "comentario": "Piloto C08: histórico do DQX como código (trilha A), uma linha por execução, base e regra. Base do painel de qualidade por regra (T4A.4) e do plano de ação.",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "regra"
+    ],
+    "colunas_para": [
+     "regra_id"
+    ],
+    "de": "dq.dq_metricas_regras",
+    "frase": "métrica de uma regra do catálogo",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "dq.dqx_falhas_dia": {
+  "alimenta": [
+   "ontologia.qualidade_regra_dia",
+   "regras.v_falhas_regras"
+  ],
+  "base": "dq",
+  "chave": [
+   "execucao_id",
+   "base",
+   "dia",
+   "regra"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 7,
+  "comentario": "Piloto C08: falhas do DQX como código por execução, base, dia do dado e regra. Gravada pela tarefa dqx do job; lida pela regras.v_falhas_regras (T4.8)",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "regra"
+    ],
+    "colunas_para": [
+     "regra_id"
+    ],
+    "de": "dq.dqx_falhas_dia",
+    "frase": "reprovações de uma regra do catálogo",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_a",
+   "origem.origem_b",
+   "origem.origem_c",
+   "origem.origem_d"
+  ]
+ },
+ "dq.dqx_quarentena_origem_a": {
+  "alimenta": [],
+  "base": "dq",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 10,
+  "comentario": "Piloto C08: linhas de origem_a com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_a"
+  ]
+ },
+ "dq.dqx_quarentena_origem_b": {
+  "alimenta": [],
+  "base": "dq",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 12,
+  "comentario": "Piloto C08: linhas de origem_b com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_a",
+   "origem.origem_b"
+  ]
+ },
+ "dq.dqx_quarentena_origem_c": {
+  "alimenta": [],
+  "base": "dq",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 12,
+  "comentario": "Piloto C08: linhas de origem_c com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_b",
+   "origem.origem_c"
+  ]
+ },
+ "dq.dqx_quarentena_origem_d": {
+  "alimenta": [],
+  "base": "dq",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 8,
+  "comentario": "Piloto C08: linhas de origem_d com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_d"
+  ]
+ },
+ "dq.quarentena": {
+  "alimenta": [
+   "ontologia.linha_barrada",
+   "regras.v_falhas_regras"
+  ],
+  "base": "dq",
+  "chave": [
+   "origem",
+   "chave"
+  ],
+  "chave_nota": "não única: uma linha por linha de origem barrada; o contrato nulo da origem_c (contrato_nulo) deixa a chave só com a data, e a origem_d repete um pagamento barrado",
+  "chave_origem": "lógica",
+  "colunas": 6,
+  "comentario": "Piloto C08: linhas barradas pelas regras de erro, uma por linha de origem, com todos os motivos",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_a",
+   "origem.origem_b",
+   "origem.origem_c",
+   "origem.origem_d"
+  ]
+ },
+ "gold.dim_cliente": {
+  "alimenta": [
+   "gold.dim_contrato",
+   "gold.fact_pagamento",
+   "gold.fact_posicao_parcela",
+   "ontologia.cliente",
+   "ontologia.contrato"
+  ],
+  "base": "gold",
+  "chave": [
+   "cliente_sk"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 13,
+  "comentario": "Piloto C08: dimensão conformada de clientes, SCD2 (D-003); a primeira versão vale desde 1900-01-01",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_pagamento",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "cliente_id"
+    ],
+    "colunas_para": [
+     "cliente_id"
+    ],
+    "de": "gold.dim_contrato",
+    "frase": "o contrato liga ao cliente pela chave natural; os fatos usam a versão do dia (cliente_sk)",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
+   },
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "ontologia.cliente",
+    "frase": "a entidade é a dimensão sem dado pessoal",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "silver.cliente"
+  ]
+ },
+ "gold.dim_contrato": {
+  "alimenta": [
+   "gold.fact_pagamento",
+   "gold.fact_posicao_parcela",
+   "ontologia.contrato",
+   "ontologia.pagamento",
+   "ontologia.posicao_parcela"
+  ],
+  "base": "gold",
+  "chave": [
+   "contrato_sk"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 11,
+  "comentario": "Piloto C08: dimensão conformada de contratos, SCD1, com o produto como atributo",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "gold.fact_pagamento",
+    "frase": "contrato_sk aponta para a dimensão",
+    "para": "gold.dim_contrato",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "contrato_sk aponta para a dimensão",
+    "para": "gold.dim_contrato",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "cliente_id"
+    ],
+    "colunas_para": [
+     "cliente_id"
+    ],
+    "de": "gold.dim_contrato",
+    "frase": "o contrato liga ao cliente pela chave natural; os fatos usam a versão do dia (cliente_sk)",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
+   },
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "ontologia.contrato",
+    "frase": "a entidade é a dimensão do contrato",
+    "para": "gold.dim_contrato",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "gold.dim_cliente",
+   "silver.contrato"
+  ]
+ },
+ "gold.dim_data": {
+  "alimenta": [
+   "ontologia.posicao_parcela"
+  ],
+  "base": "gold",
+  "chave": [
+   "data_sk"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 8,
+  "comentario": "Piloto C08: dimensão de datas, do menor ao maior dia usado pelos fatos e pelos contratos",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_pagamento",
+    "frase": "data_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "data_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "vencimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "silver.contrato",
+   "silver.pagamento",
+   "silver.posicao"
+  ]
+ },
+ "gold.fact_pagamento": {
+  "alimenta": [
+   "ontologia.pagamento"
+  ],
+  "base": "gold",
+  "chave": [
+   "pagamento_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 10,
+  "comentario": "Piloto C08: fato transacional dos pagamentos e estornos, uma linha por pagamento",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_pagamento",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "gold.fact_pagamento",
+    "frase": "contrato_sk aponta para a dimensão",
+    "para": "gold.dim_contrato",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_pagamento",
+    "frase": "data_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "gold.dim_cliente",
+   "gold.dim_contrato",
+   "silver.pagamento"
+  ]
+ },
+ "gold.fact_posicao_parcela": {
+  "alimenta": [
+   "ontologia.posicao_parcela"
+  ],
+  "base": "gold",
+  "chave": [
+   "data_base",
+   "contrato_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 14,
+  "comentario": "Piloto C08: fato snapshot diária da posição das parcelas em aberto, uma linha por (data_base, contrato)",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "contrato_sk aponta para a dimensão",
+    "para": "gold.dim_contrato",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "data_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_posicao_parcela",
+    "frase": "vencimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "gold.dim_cliente",
+   "gold.dim_contrato",
+   "silver.posicao"
+  ]
+ },
+ "ontologia.cliente": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 9,
+  "comentario": "Entidade Cliente (tomador de crédito), sem identificadores pessoais: ligue por cliente_sk. Uma linha por versão do cadastro (SCD2); atual = verdadeiro é a versão de hoje.",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "ontologia.cliente",
+    "frase": "a entidade é a dimensão sem dado pessoal",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "ontologia.contrato",
+    "frase": "versão atual do cliente do contrato",
+    "para": "ontologia.cliente",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": [
+   "gold.dim_cliente"
+  ]
+ },
+ "ontologia.contrato": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 10,
+  "comentario": "Entidade Contrato de crédito: produto, canal, valor, taxa, prazo e parcela. O cliente vem pela versão atual (cliente_sk), sem a chave natural.",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "ontologia.contrato",
+    "frase": "a entidade é a dimensão do contrato",
+    "para": "gold.dim_contrato",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "ontologia.contrato",
+    "frase": "versão atual do cliente do contrato",
+    "para": "ontologia.cliente",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "ontologia.posicao_parcela",
+    "frase": "posição de um contrato",
+    "para": "ontologia.contrato",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "ontologia.pagamento",
+    "frase": "pagamento de um contrato",
+    "para": "ontologia.contrato",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": [
+   "gold.dim_cliente",
+   "gold.dim_contrato"
+  ]
+ },
+ "ontologia.entidades": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [
+   "entidade"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 5,
+  "comentario": "Catálogo das entidades da ontologia do Crédito (piloto).",
+  "gerada_por": "governanca/gerar_ontologia_sql.py --dominio piloto_credito (dominios/piloto_credito/ontologia_sql.py)",
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "ontologia.glossario": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [
+   "termo"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 4,
+  "comentario": "Glossário do Crédito (piloto): mesmo conteúdo das Pages do Discover.",
+  "gerada_por": "governanca/gerar_ontologia_sql.py --dominio piloto_credito (dominios/piloto_credito/ontologia_sql.py)",
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "ontologia.linha_barrada": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 5,
+  "comentario": "Entidade Linha barrada: cada linha de origem que uma regra de erro mandou para a quarentena, sem o conteúdo da linha (o JSON da quarentena tem dado pessoal e fica fora da ontologia).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "dq.quarentena"
+  ]
+ },
+ "ontologia.mv_atraso": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 16,
+  "comentario": "Atraso da carteira de crédito por dia: saldo e parcelas em atraso, por faixa. Semiaditivo: use com uma data ou agrupe por data.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "METRIC_VIEW",
+  "vem_de": [
+   "ontologia.posicao_parcela"
+  ]
+ },
+ "ontologia.mv_carteira_em_aberto": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 19,
+  "comentario": "Carteira de crédito em aberto por dia (foto diária). O saldo devedor é SEMIADITIVO: filtre UMA data (ou a foto mais recente) ou agrupe por data; nunca some saldos de dias diferentes.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "METRIC_VIEW",
+  "vem_de": [
+   "ontologia.posicao_parcela"
+  ]
+ },
+ "ontologia.mv_qualidade": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 14,
+  "comentario": "Qualidade do dado do piloto por regra, base e dia do dado, na última execução do DQX como código. Uma checagem é uma linha avaliada por uma regra.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "METRIC_VIEW",
+  "vem_de": [
+   "ontologia.qualidade_regra_dia"
+  ]
+ },
+ "ontologia.mv_recebimentos": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 15,
+  "comentario": "Pagamentos e estornos das parcelas de crédito por data do pagamento. Aditivo no tempo.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "METRIC_VIEW",
+  "vem_de": [
+   "ontologia.pagamento"
+  ]
+ },
+ "ontologia.pagamento": {
+  "alimenta": [
+   "ontologia.mv_recebimentos"
+  ],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 11,
+  "comentario": "Entidade Pagamento: pagamentos (positivos) e estornos (negativos) de cada parcela. Recebimento líquido = soma de valor_pago (aditivo).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "ontologia.pagamento",
+    "frase": "pagamento de um contrato",
+    "para": "ontologia.contrato",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": [
+   "gold.dim_contrato",
+   "gold.fact_pagamento"
+  ]
+ },
+ "ontologia.posicao_parcela": {
+  "alimenta": [
+   "ontologia.mv_atraso",
+   "ontologia.mv_carteira_em_aberto"
+  ],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 19,
+  "comentario": "Posição diária das parcelas em aberto, com rótulos legíveis. SALDO É SEMIADITIVO: some só dentro de um mesmo dia; num período, vale o último dia.",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "contrato_sk"
+    ],
+    "colunas_para": [
+     "contrato_sk"
+    ],
+    "de": "ontologia.posicao_parcela",
+    "frase": "posição de um contrato",
+    "para": "ontologia.contrato",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": [
+   "gold.dim_contrato",
+   "gold.dim_data",
+   "gold.fact_posicao_parcela"
+  ]
+ },
+ "ontologia.qualidade_regra_dia": {
+  "alimenta": [
+   "ontologia.mv_qualidade"
+  ],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 11,
+  "comentario": "Qualidade por regra e dia do dado, na última execução do DQX como código: checagens avaliadas e reprovadas, com tipo, dimensão e dono da regra. Base da metric view de qualidade.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "dq.dqx_falhas_dia",
+   "regras.catalogo_regras"
+  ]
+ },
+ "ontologia.regra_qualidade": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 12,
+  "comentario": "Entidade Regra de qualidade: as versões do catálogo do piloto, com vigência pela data do dado (P41).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "regra_id",
+     "versao"
+    ],
+    "colunas_para": [
+     "regra_id",
+     "versao"
+    ],
+    "de": "ontologia.regra_qualidade",
+    "frase": "a entidade é o catálogo de regras",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": [
+   "regras.catalogo_regras"
+  ]
+ },
+ "ontologia.relacoes": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 6,
+  "comentario": "Relações entre as entidades do Crédito (piloto) (triplas sujeito-predicado-objeto).",
+  "gerada_por": "governanca/gerar_ontologia_sql.py --dominio piloto_credito (dominios/piloto_credito/ontologia_sql.py)",
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "regras.catalogo_regras": {
+  "alimenta": [
+   "ontologia.qualidade_regra_dia",
+   "ontologia.regra_qualidade",
+   "regras.v_falhas_regras",
+   "regras.v_mudancas_regras",
+   "regras.v_retroalimentacao"
+  ],
+  "base": "regras",
+  "chave": [
+   "regra_id",
+   "versao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 19,
+  "comentario": "Catálogo das regras de qualidade do piloto C08 (4 bases, uma regra julga uma base), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/*.yml; não edite aqui.",
+  "gerada_por": "dominios/piloto_credito/gerar_medalhao.py (regras de specs/piloto_credito/regras/*.yml)",
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "regra"
+    ],
+    "colunas_para": [
+     "regra_id"
+    ],
+    "de": "dq.dq_metricas_regras",
+    "frase": "métrica de uma regra do catálogo",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "regra"
+    ],
+    "colunas_para": [
+     "regra_id"
+    ],
+    "de": "dq.dqx_falhas_dia",
+    "frase": "reprovações de uma regra do catálogo",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "regra_id",
+     "versao"
+    ],
+    "colunas_para": [
+     "regra_id",
+     "versao"
+    ],
+    "de": "regras.triagem_regras",
+    "frase": "triagem de uma versão de regra",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   },
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "regra_id",
+     "versao"
+    ],
+    "colunas_para": [
+     "regra_id",
+     "versao"
+    ],
+    "de": "ontologia.regra_qualidade",
+    "frase": "a entidade é o catálogo de regras",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "regras.triagem_regras": {
+  "alimenta": [
+   "regras.v_retroalimentacao",
+   "regras.v_triagem_pendente"
+  ],
+  "base": "regras",
+  "chave": [
+   "triagem_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 10,
+  "comentario": "Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova; dado ruim vira ação no plano.",
+  "gerada_por": "dominios/piloto_credito/gerar_medalhao.py (triagem inicial, T4.9)",
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "regra_id",
+     "versao"
+    ],
+    "colunas_para": [
+     "regra_id",
+     "versao"
+    ],
+    "de": "regras.triagem_regras",
+    "frase": "triagem de uma versão de regra",
+    "para": "regras.catalogo_regras",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "regras.v_falhas_regras"
+  ]
+ },
+ "regras.v_falhas_regras": {
+  "alimenta": [
+   "regras.triagem_regras",
+   "regras.v_retroalimentacao",
+   "regras.v_triagem_pendente"
+  ],
+  "base": "regras",
+  "chave": [
+   "dia",
+   "fonte",
+   "base",
+   "regra_id",
+   "versao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 14,
+  "comentario": "Piloto C08: falhas por base, dia do dado, fonte, regra e versão vigente (P41). Na barreira e no DQX, a linha conta em todas as regras que reprovou; na unicidade, o DQX conta todas as linhas do grupo repetido. Base da triagem e do plano de ação (T4.9).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "dq.dqx_falhas_dia",
+   "dq.quarentena",
+   "origem.origem_a",
+   "origem.origem_b",
+   "origem.origem_c",
+   "origem.origem_d",
+   "regras.catalogo_regras"
+  ]
+ },
+ "regras.v_mudancas_regras": {
+  "alimenta": [],
+  "base": "regras",
+  "chave": [
+   "regra_id",
+   "versao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 8,
+  "comentario": "Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "regras.catalogo_regras"
+  ]
+ },
+ "regras.v_retroalimentacao": {
+  "alimenta": [],
+  "base": "regras",
+  "chave": [
+   "regra_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 17,
+  "comentario": "Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "regras.catalogo_regras",
+   "regras.triagem_regras",
+   "regras.v_falhas_regras",
+   "regras.v_triagem_pendente"
+  ]
+ },
+ "regras.v_triagem_pendente": {
+  "alimenta": [
+   "regras.v_retroalimentacao"
+  ],
+  "base": "regras",
+  "chave": [
+   "semana",
+   "fonte",
+   "regra_id",
+   "versao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 12,
+  "comentario": "O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "regras.triagem_regras",
+   "regras.v_falhas_regras"
+  ]
+ },
+ "silver.cliente": {
+  "alimenta": [
+   "gold.dim_cliente"
+  ],
+  "base": "silver",
+  "chave": [
+   "cliente_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 8,
+  "comentario": "Piloto C08: Clientes aptos (sem regra de erro), uma linha por cliente_id: a duplicata do cadastro sai pela ordem da data de cadastro mais recente",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "cliente_id"
+    ],
+    "colunas_para": [
+     "cliente_id"
+    ],
+    "de": "silver.contrato",
+    "frase": "o contrato é de um cliente do cadastro; sem cliente é aviso (contrato_sem_cliente)",
+    "para": "silver.cliente",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_a"
+  ]
+ },
+ "silver.contrato": {
+  "alimenta": [
+   "gold.dim_contrato",
+   "gold.dim_data"
+  ],
+  "base": "silver",
+  "chave": [
+   "contrato_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 10,
+  "comentario": "Piloto C08: Contratos aptos (moeda BRL e valor contratado positivo), um por contrato_id",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "cliente_id"
+    ],
+    "colunas_para": [
+     "cliente_id"
+    ],
+    "de": "silver.contrato",
+    "frase": "o contrato é de um cliente do cadastro; sem cliente é aviso (contrato_sem_cliente)",
+    "para": "silver.cliente",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "contrato_id"
+    ],
+    "colunas_para": [
+     "contrato_id"
+    ],
+    "de": "silver.posicao",
+    "frase": "a posição é de um contrato; contrato fora do cadastro é aviso (contrato_inexistente)",
+    "para": "silver.contrato",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "contrato_id"
+    ],
+    "colunas_para": [
+     "contrato_id"
+    ],
+    "de": "silver.pagamento",
+    "frase": "o pagamento é de um contrato",
+    "para": "silver.contrato",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_b"
+  ]
+ },
+ "silver.pagamento": {
+  "alimenta": [
+   "gold.dim_data",
+   "gold.fact_pagamento"
+  ],
+  "base": "silver",
+  "chave": [
+   "pagamento_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 7,
+  "comentario": "Piloto C08: Pagamentos e estornos aptos, um por pagamento_id, com a data convertida e o tipo do movimento",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "contrato_id"
+    ],
+    "colunas_para": [
+     "contrato_id"
+    ],
+    "de": "silver.pagamento",
+    "frase": "o pagamento é de um contrato",
+    "para": "silver.contrato",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_d"
+  ]
+ },
+ "silver.posicao": {
+  "alimenta": [
+   "gold.dim_data",
+   "gold.fact_posicao_parcela"
+  ],
+  "base": "silver",
+  "chave": [
+   "data_base",
+   "contrato_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 10,
+  "comentario": "Piloto C08: Posição diária das parcelas em aberto, apta, uma linha por (data_base, contrato_id)",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:0..1",
+    "colunas_de": [
+     "contrato_id"
+    ],
+    "colunas_para": [
+     "contrato_id"
+    ],
+    "de": "silver.posicao",
+    "frase": "a posição é de um contrato; contrato fora do cadastro é aviso (contrato_inexistente)",
+    "para": "silver.contrato",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "origem.origem_c"
+  ]
+ }
+}

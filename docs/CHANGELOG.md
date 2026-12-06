@@ -17,6 +17,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: modelo de dados por domínio (T5.5, P42)
+- **O que mudou:**
+  - `governanca/modelo_dados.py` passou a receber `--dominio`. Sem a opção, o pos_venda fica como antes (mesmo
+    catálogo, consultas sem filtro, mesmos caminhos). Com `piloto_credito`, o conteúdo vem do novo
+    `dominios/piloto_credito/modelo.py` (`BASES`, `CHAVES`, `GERADA_NO_CODIGO`, `RELACOES`), e só os schemas das 5
+    bases do piloto entram;
+  - as tabelas da origem (só leitura, R1) aparecem na linhagem pelo apelido, `origem.origem_a` a `origem_d`. Os
+    documentos e o JSON passam pelos apelidos antes de gravar (R10);
+  - `aplicar` recusa outro domínio, porque a sonda diária das chaves é do pos_venda;
+  - a chave `(origem, chave)` da `dq.quarentena` tem nota de não única. A quarentena guarda cada linha de origem: o
+    contrato nulo da `origem_c` deixa 642 linhas em 30 chaves, e a `origem_d` repete um pagamento barrado.
+- **Por quê:** a T5.5 e as seções "Chave e relacionamentos" e "Linhagem" das Wikis da T5.6.
+- **Onde:** `governanca/modelo_dados.py`, `governanca/dominios.py`, `dominios/piloto_credito/modelo.py` (novo),
+  `specs/piloto_credito/modelo_dados/*.md` e `specs/piloto_credito/modelo_dados.json` (gerados, novos).
+- **Conferência:**
+  - `modelo_dados.py --dominio piloto_credito gerar`: 36 entidades em 5 bases, 20 relacionamentos, 20 com chave;
+    linhagem pela tabela de sistema, com 64 ligações;
+  - `conferir`: 11 de 11 ok. Toda tabela está numa base, o modelo gravado é igual ao Unity Catalog, as 7 FKs da
+    gold estão no modelo, toda tabela do fluxo tem chave e linhagem de entrada, e as chaves são únicas nos dados;
+  - sem `--dominio`, o módulo carrega o catálogo `pos_venda`, filtro vazio, 14 bases e 90 chaves, como antes;
+  - `apelidos.py verificar` sem achado.
+  - **Não verificado:** o `gerar` do pos_venda pelo caminho novo. Ele regravaria `docs/modelo_dados/` com o dado
+    de hoje.
+- **Docs atualizadas:** TAREFAS (T5.5), 09 (E5), AGENTS (Fonte × gerado), README do piloto.
+
 ### Piloto C08: as 4 metric views, conferidas contra SQL de referência (T5.4, D-011)
 - **O que mudou:**
   - `dominios/piloto_credito/ontologia_sql.py` ganhou as 4 metric views que o dono escolheu na D-011:

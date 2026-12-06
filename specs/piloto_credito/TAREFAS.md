@@ -222,14 +222,18 @@
     36 Wikis, 392 de 392 colunas descritas. Não verificado: um grupo que surge no meio do mês, porque a foto tem só
     nov/2026.
 
-- [ ] **T5.5** Gerar o modelo de entidade e relacionamento da base (`modelo_dados.py gerar` e `conferir`, P42).
+- [x] **T5.5** Gerar o modelo de entidade e relacionamento da base (`modelo_dados.py gerar` e `conferir`, P42).
   - Declare em `CHAVES` e `RELACOES` as chaves e os relacionamentos das tabelas sem constraint. Nome de coluna errado
     para o gerador.
   - Verificação: `conferir` sem falha:
     - toda tabela numa base e toda FK no modelo;
     - chave única nos dados;
     - linhagem de entrada, ou o script que gera a tabela.
-  - Resultado:
+  - Resultado (06/12/2026): `modelo_dados.py --dominio piloto_credito gerar` e `conferir`, com o conteúdo em
+    `dominios/piloto_credito/modelo.py`. Saída em `specs/piloto_credito/modelo_dados/` (um documento e um diagrama
+    por base) e `modelo_dados.json`, com apelidos: 36 entidades em 5 bases, 20 relacionamentos, 20 com chave; a
+    origem aparece na linhagem como `origem.origem_a` a `origem_d`. `conferir`: 11 de 11 ok. A chave da
+    `dq.quarentena` não é única de propósito (contrato nulo da `origem_c` e pagamento repetido da `origem_d`).
 - [ ] **T5.6** Publicar a Wiki de todo ativo (`aplicar_semantica.py`).
   - Wiki escrita à mão nas tabelas principais; nas outras, gerada pelo modelo do schema (`WIKI_BASE`).
   - Verificação: "Wikis publicadas: N/N" com N = todos os ativos; uma Wiki lida pela API traz chave, relacionamentos e

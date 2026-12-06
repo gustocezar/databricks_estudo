@@ -225,6 +225,31 @@ RELACOES = [
 ]
 
 
+# ------------------------------------------------------------------------------------------------ domínio (D-011)
+# Sem `--dominio`, o pos_venda, como antes. Num domínio com apelido (R10), o conteúdo (BASES, CHAVES, GERADA_NO_CODIGO,
+# RELACOES) vem do módulo `modelo_conteudo` do registro governanca/dominios.py; só os schemas das bases entram, e as
+# tabelas da origem (só leitura, R1) aparecem na linhagem pelo apelido (`origem.origem_a`). O que vai para o Git passa
+# por `ANON`.
+import dominios  # noqa: E402
+
+DOMINIO = dominios.escolher()
+NOME, ANON, ORIGENS, FILTRO, FILTRO_K, CMD = "pos_venda", (lambda s: s), {}, "", "", ""
+if DOMINIO["nome"] != "pos_venda":
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location(f"modelo_{DOMINIO['nome']}", DOMINIO["modelo_conteudo"])
+    _M = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_M)
+    CAT, NOME, ANON = DOMINIO["catalogo"], DOMINIO["nome"], DOMINIO["anon"]
+    BASES, CHAVES, GERADA_NO_CODIGO, RELACOES = _M.BASES, _M.CHAVES, _M.GERADA_NO_CODIGO, _M.RELACOES
+    DOCS, SAIDA_JSON = DOMINIO["modelo_docs"], DOMINIO["modelo"]
+    _schemas = ", ".join(f"'{s}'" for ss, _, _ in BASES.values() for s in ss)
+    FILTRO, FILTRO_K = f" AND table_schema IN ({_schemas})", f" AND k.table_schema IN ({_schemas})"
+    CMD = f" --dominio {NOME}"
+    import apelidos  # noqa: E402
+    ORIGENS = {real.lower(): apelido for apelido, reais in apelidos.carregar_mapa().items() if apelido.startswith("origem_")
+               for real in reais if real.count(".") == 1}     # schema.tabela real -> apelido
+
+
 def linhas(sql):
     estado, erro, ls = executar(sql)
     if estado != "SUCCEEDED":
@@ -234,18 +259,18 @@ def linhas(sql):
 
 def ler_uc():
     tabelas = linhas(f"""SELECT table_schema s, table_name t, table_type tipo, coalesce(comment, '') comentario
-FROM {CAT}.information_schema.tables WHERE table_schema <> 'information_schema'""")
+FROM {CAT}.information_schema.tables WHERE table_schema <> 'information_schema'{FILTRO}""")
     colunas = linhas(f"""SELECT table_schema s, table_name t, column_name c, data_type d, ordinal_position o
-FROM {CAT}.information_schema.columns WHERE table_schema <> 'information_schema' ORDER BY s, t, o""")
+FROM {CAT}.information_schema.columns WHERE table_schema <> 'information_schema'{FILTRO} ORDER BY s, t, o""")
     pks = linhas(f"""SELECT k.table_schema s, k.table_name t, k.column_name c, k.ordinal_position o
 FROM {CAT}.information_schema.table_constraints tc JOIN {CAT}.information_schema.key_column_usage k
   ON k.constraint_name = tc.constraint_name AND k.constraint_schema = tc.constraint_schema
-WHERE tc.constraint_type = 'PRIMARY KEY' ORDER BY s, t, o""")
+WHERE tc.constraint_type = 'PRIMARY KEY'{FILTRO_K} ORDER BY s, t, o""")
     fks = linhas(f"""SELECT k.table_schema s, k.table_name t, k.column_name c, pk.table_schema ps, pk.table_name pt, pk.column_name pc
 FROM {CAT}.information_schema.referential_constraints rc
 JOIN {CAT}.information_schema.key_column_usage k ON k.constraint_name = rc.constraint_name AND k.constraint_schema = rc.constraint_schema
 JOIN {CAT}.information_schema.key_column_usage pk ON pk.constraint_name = rc.unique_constraint_name
-  AND pk.constraint_schema = rc.unique_constraint_schema AND pk.ordinal_position = k.position_in_unique_constraint""")
+  AND pk.constraint_schema = rc.unique_constraint_schema AND pk.ordinal_position = k.position_in_unique_constraint{FILTRO_K.replace('AND', 'WHERE', 1)}""")
     ont = linhas(f"SELECT sujeito, predicado, objeto, cardinalidade, chave, descricao FROM {CAT}.ontologia.relacoes")
     lin = ler_linhagem(tabelas)
     return tabelas, colunas, pks, fks, ont, lin
@@ -293,12 +318,18 @@ def linhagem_api(tabelas):
 def so_existentes(lin, tabelas):
     """Só as ligações entre tabelas que existem hoje. A tabela de sistema guarda a linhagem de tabelas já apagadas (testes,
     temporárias); a API não as devolve. Sem o filtro, o modelo listava tabela apagada como destino (P43, 28/11)."""
-    existe = {(t["s"], t["t"]) for t in tabelas}
+    existe = {(t["s"], t["t"]) for t in tabelas} | {("origem", a) for a in ORIGENS.values()}
     return [r for r in lin if (r["ss"], r["st"]) in existe and (r["ts"], r["tt"]) in existe]
 
 
 def ler_linhagem(tabelas):
-    return so_existentes(_ler_linhagem(tabelas), tabelas)
+    return so_existentes([apelidar_origem(r) for r in _ler_linhagem(tabelas)], tabelas)
+
+
+def apelidar_origem(r):
+    """Tabela da origem (só leitura, R1) vira `origem.<apelido>` antes de entrar no modelo; no pos_venda não muda nada."""
+    a = ORIGENS.get(f"{r['ss']}.{r['st']}".lower())
+    return {**r, "ss": "origem", "st": a} if a else r
 
 
 def _ler_linhagem(tabelas):
@@ -445,7 +476,7 @@ def doc_base(base, modelo, rel, cols, ont):
     nomes = sorted(n for n, m in modelo.items() if m["base"] == base)
     out = [f"# Base {base} · modelo de entidade e relacionamento",
            "",
-           f"> Gerado por `governanca/modelo_dados.py` a partir do Unity Catalog. Não edite: rode `python3 governanca/modelo_dados.py gerar`.",
+           f"> Gerado por `governanca/modelo_dados.py` a partir do Unity Catalog. Não edite: rode `python3 governanca/modelo_dados.py{CMD} gerar`.",
            f"> Schemas: {', '.join(f'`{CAT}.{s}`' for s in schemas)} · papel: **{papel}**.",
            "", oque, "", "## Diagrama", "",
            "Chave: `PK` (declarada no Unity Catalog ou lógica, ver a tabela abaixo) e `FK` (coluna que aponta para outra entidade).",
@@ -467,7 +498,7 @@ def doc_base(base, modelo, rel, cols, ont):
     else:
         out.append("Sem relacionamento entre entidades: cada objeto é uma visão independente sobre outras bases (veja a linhagem).")
     if base == "ontologia":
-        out += ["", "### Relacionamentos de negócio (`pos_venda.ontologia.relacoes`)", "",
+        out += ["", f"### Relacionamentos de negócio (`{NOME}.ontologia.relacoes`)", "",
                 "| Sujeito | Predicado | Objeto | Cardinalidade | Chave | Descrição |", "|---|---|---|---|---|---|"]
         out += [f"| {r['sujeito']} | {r['predicado']} | {r['objeto']} | {r['cardinalidade']} | `{r['chave']}` | {r['descricao']} |" for r in ont]
     out += ["", "## Linhagem (Unity Catalog, últimos 90 dias)", "", "| Entidade | Vem de | Alimenta |", "|---|---|---|"]
@@ -487,7 +518,7 @@ def doc_indice(modelo, rel, lin):
         if a and b and a != b and not INTERNO.match(r["st"]) and not INTERNO.match(r["tt"]):
             arestas[(a, b)] += 1
     g = ["```mermaid", "flowchart LR"] + [f"  {a} -->|{n}| {b}" for (a, b), n in sorted(arestas.items())] + ["```"]
-    out = ["# Modelo de dados do pos_venda", "",
+    out = [f"# Modelo de dados do {NOME}", "",
            "> Gerado por `governanca/modelo_dados.py` (Unity Catalog: colunas, PK, FK e linhagem entre as tabelas que existem, pela tabela de sistema ou pela API). Não edite.",
            "> Cada base tem o seu modelo de entidade e relacionamento, a lista de entidades com chave e a linhagem.", "",
            "## Bases", "", "| Base | Schemas | Papel | Entidades | Com chave | Relacionamentos |", "|---|---|---|---|---|---|"]
@@ -507,17 +538,19 @@ def cmd_gerar():
         raise SystemExit(f"tabelas fora de qualquer base (ponha o schema em BASES): {sem_base}")
     DOCS.mkdir(parents=True, exist_ok=True)
     for b in BASES:
-        (DOCS / f"{b}.md").write_text(doc_base(b, modelo, rel, cols, ont), encoding="utf-8")
-    (DOCS / "README.md").write_text(doc_indice(modelo, rel, lin), encoding="utf-8")
-    SAIDA_JSON.write_text(json.dumps(modelo, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+        (DOCS / f"{b}.md").write_text(ANON(doc_base(b, modelo, rel, cols, ont)), encoding="utf-8")
+    (DOCS / "README.md").write_text(ANON(doc_indice(modelo, rel, lin)), encoding="utf-8")
+    SAIDA_JSON.write_text(ANON(json.dumps(modelo, ensure_ascii=False, indent=1, sort_keys=True)), encoding="utf-8")
     print(f"{len(modelo)} entidades em {len(BASES)} bases; {len(rel)} relacionamentos; "
-          f"{sum(1 for m in modelo.values() if m['chave'])} com chave; docs/modelo_dados/ e governanca/modelo_dados.json")
+          f"{sum(1 for m in modelo.values() if m['chave'])} com chave; {DOCS.relative_to(RAIZ)}/ e {SAIDA_JSON.relative_to(RAIZ)}")
 
 
 def cmd_conferir():
     tabelas, colunas, pks, fks, ont, lin = ler_uc()
     modelo, rel, cols, ont = montar(tabelas, colunas, pks, fks, ont, lin)
     gravado = json.loads(SAIDA_JSON.read_text(encoding="utf-8"))
+    if NOME != "pos_venda":       # o arquivo foi gravado com apelidos; o modelo de agora, com os nomes reais
+        modelo = json.loads(ANON(json.dumps(modelo, ensure_ascii=False)))
     ok = True
 
     def check(nome, cond, det):
@@ -525,12 +558,12 @@ def cmd_conferir():
         ok &= bool(cond)
         print(f"{'ok   ' if cond else 'FALHA'} {nome}: {det}")
 
-    check("toda tabela do pos_venda numa base", all(m["base"] for m in modelo.values()), f"{len(modelo)} entidades")
+    check(f"toda tabela do {NOME} numa base", all(m["base"] for m in modelo.values()), f"{len(modelo)} entidades")
     check("modelo gravado = Unity Catalog agora", set(gravado) == set(modelo), f"{len(gravado)} gravadas, {len(modelo)} no UC")
     nfk = len({(r["s"], r["t"], r["c"]) for r in fks})
     check("toda FK do Unity Catalog no modelo", sum(1 for r in rel if r["tipo"] == "FK no Unity Catalog") == nfk, f"{nfk} FKs")
     for b in BASES:
-        check(f"documento da base {b}", (DOCS / f"{b}.md").exists(), f"docs/modelo_dados/{b}.md")
+        check(f"documento da base {b}", (DOCS / f"{b}.md").exists(), f"{DOCS.relative_to(RAIZ)}/{b}.md")
     sem_chave = sorted(n for n, m in modelo.items() if m["base"] in ("origem", "bronze", "silver", "gold", "regras")
                        and m["tipo"] not in ("VIEW", "METRIC_VIEW") and not m["chave"])
     check("tabela das bases do fluxo com chave", not sem_chave, f"sem chave: {sem_chave}")
@@ -542,7 +575,7 @@ def cmd_conferir():
         nota = (m.get("chave_nota") or "")
         if m["chave_origem"] in ("PK no Unity Catalog", "lógica", "lógica (espelho da gold)") and "repet" not in nota and "não única" not in nota:
             cs = ", ".join(f"`{c}`" for c in m["chave"])
-            r = linhas(f"SELECT count(*) AS n, count(DISTINCT struct({cs})) AS d FROM {CAT}.{n}")[0]
+            r = linhas(f"SELECT count(*) AS n, count(DISTINCT struct({cs})) AS d FROM {CAT}.{n}")[0]   # n: schema.tabela do domínio
             if r["n"] != r["d"]:
                 repetidas.append(f"{n} ({int(r['n']) - int(r['d'])} repetidas)")
     check("chave (PK do UC e lógica) única nos dados", not repetidas, f"repetidas: {repetidas}" if repetidas else "todas únicas")
@@ -556,6 +589,8 @@ def q(s):
 
 def cmd_aplicar():
     """Publica a lista de chaves para o job diário (conformidade/src/chaves_diarias.py), que testa a unicidade nos dados."""
+    if NOME != "pos_venda":
+        raise SystemExit("aplicar só no pos_venda: a sonda diária das chaves é do pos_venda")
     modelo = json.loads(SAIDA_JSON.read_text(encoding="utf-8"))
     linhas_v = []
     for n, m in sorted(modelo.items()):
@@ -588,6 +623,9 @@ def repr_txt(s):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--dominio" in args:       # já lido por dominios.escolher()
+        i = args.index("--dominio")
+        del args[i:i + 2]
     if "--linhagem" in args:
         i = args.index("--linhagem")
         LINHAGEM = args[i + 1]

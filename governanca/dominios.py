@@ -30,6 +30,9 @@ DOMINIOS = {
         "modelo": RAIZ / "specs" / "piloto_credito" / "modelo_dados.json",
         "semantica_aplicada": RAIZ / "specs" / "piloto_credito" / "semantica_aplicada.json",
         # ontologia (T5.3): conteúdo e o SQL gerado, com o catálogo como apelido
+        # modelo de dados (T5.5): conteúdo e onde os documentos vão, com apelidos
+        "modelo_conteudo": RAIZ / "dominios" / "piloto_credito" / "modelo.py",
+        "modelo_docs": RAIZ / "specs" / "piloto_credito" / "modelo_dados",
         "ontologia_sql": RAIZ / "dominios" / "piloto_credito" / "ontologia_sql.py",
         "ontologia_saida": RAIZ / "dominios" / "piloto_credito" / "src" / "ontologia" / "ontologia.sql",
     },
