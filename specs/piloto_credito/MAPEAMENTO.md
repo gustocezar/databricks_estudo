@@ -60,3 +60,32 @@ Nome estável: ele vira o motivo na quarentena e a linha do painel. Ponto de par
 
 As regras de cálculo do pos_venda (faixa de atraso, multa e juros) não se aplicam: aqui a multa e o saldo vêm prontos
 da origem, e a barreira só confere a soma. As 15 regras foram aprovadas pelo dono no G4, no chat, em 06/12/2026. O catálogo com versão e vigência (P41) é o passo seguinte da T2.3.
+
+## Prova das regras (T2.3, 06/12/2026)
+
+As 15 regras estão em [`regras/`](regras/), um catálogo por base no formato do framework (P41), e os 4 são válidos
+por `validar_catalogo()` de `regras/catalogo/gerar_catalogo.py`. Cada expressão rodou nos dados, só com leitura:
+
+| Base | Regra | Tipo | Reprova | Gabarito |
+|---|---|---|---|---|
+| `origem_a` | cliente_duplicado | aviso | 92 | A1 |
+| `origem_a` | cpf_nulo | aviso | 60 | A2 |
+| `origem_a` | nascimento_no_futuro | erro | 19 | A3 |
+| `origem_b` | moeda_invalida | erro | 94 | B3 |
+| `origem_b` | valor_contratado_negativo | erro | 48 | B2 |
+| `origem_b` | contrato_sem_cliente | aviso | 205 | B1 |
+| `origem_c` | posicao_duplicada | aviso | 1.870 (1.228 duplicatas + 642 nulos) | C1 |
+| `origem_c` | contrato_nulo | erro | 642 | C2 |
+| `origem_c` | contrato_inexistente | aviso | 1.770 | C3 |
+| `origem_c` | saldo_inconsistente | erro | 1.758 | C4 |
+| `origem_c` | atraso_negativo | erro | 302 | C5 |
+| `origem_d` | pagamento_duplicado | aviso | 196 | D3 |
+| `origem_d` | data_pagamento_invalida | erro | 0: os dois formatos convertem (G3) | D1, D2 |
+| `origem_d` | pagamento_negativo_sem_estorno | erro | 0: todo negativo é ESTORNO (G3) | D4 |
+| `origem_d` | pagamento_no_futuro | erro | 100 | D6, que faltava no gabarito |
+
+**Dois ajustes que a prova mostrou:**
+- `to_date` quebra a consulta no formato errado; ficou `try_to_date`;
+- `contrato_inexistente` contava os contratos nulos (2.412). O nulo passou a ser só da `contrato_nulo`.
+
+O D5 (valor em DOUBLE) não vira regra: a silver converte para DECIMAL(18,2), como o dono respondeu no G3.

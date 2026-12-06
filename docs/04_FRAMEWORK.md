@@ -856,6 +856,8 @@ Os outros documentos complementam este:
     faixa. Saída em `specs/ensaio_pos_venda_bronze/DESCOBERTA.md`.
   - piloto C08 (06/12), numa base fictícia de crédito com 16 defeitos plantados e gabarito: G0 (desenho 3), E0 só
     com leitura e T1.2. A descoberta achou 10 de 16 na primeira rodada e 16 de 16 depois das regras novas, sem o ruído
+    (um 17º, que faltava no gabarito, só apareceu numa regra do G4; as 15 regras do G4 rodaram nos dados e batem com
+    o gabarito)
     da primeira (L135, `specs/piloto_credito/CONFERENCIA_T12.md`).
   - **Não verificado:** o spec do G1 em diante no piloto (C08), e com o Copilot; a descoberta pela Genie (N28). A
     análise física das camadas (T0.5, N26) rodou em 05/12: 27 tabelas, 21 recomendações.

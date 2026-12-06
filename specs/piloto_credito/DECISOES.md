@@ -28,3 +28,5 @@
 |---|---|---|---|
 | 06/12/2026 | o catálogo entrou como "outro nome" de `origem_a`, e o CENARIO disse "Destino: `origem_a`" | catálogo e schema ganham apelido próprio no mapa local (`catalogo_piloto`, `schema_origem_piloto`) | T0.0 |
 | 06/12/2026 | a análise física escreve o nome curto (`schema.tabela`), que o mapa só com o nome completo não troca | o mapa local leva também o nome curto de cada tabela em `outros_nomes` | T0.5 |
+| 06/12/2026 | o `gerar_catalogo.py` supõe uma tabela só (`padrao.coluna_data`) e tem os nomes do pos_venda fixos no código (`S`, `BRONZE`, `QUARENTENA`, `DQX_YAML`) | um catálogo por base, no mesmo formato, validado com `validar_catalogo()`; parametrizar o gerador fica para a E3 (o `gerar`, o `aplicar` e o `conferir` precisam do destino) | T2.3 |
+| 06/12/2026 | a regra candidata `pagamento_no_futuro` achou 100 pagamentos no futuro, defeito plantado pelo gerador que faltava no gabarito | o gabarito ganhou o D6, com nota de que entrou depois; a regra nova paga a si mesma | T2.3 |

@@ -54,6 +54,11 @@ DEFEITOS = [
     ("D4", "origem_d", "estorno como valor negativo", 0.003, "SELECT count_if(valor_pago < 0) FROM {d}"),
     ("D5", "origem_d", "valor em DOUBLE (perde centavo)", 1.0,
      "SELECT count(*) FROM {d} WHERE typeof(valor_pago) = 'double'"),
+    # D6 sempre foi plantado (sal 'futuro'), mas faltava no gabarito até 06/12: quem achou foi a regra candidata
+    # pagamento_no_futuro, no G4 do piloto C08
+    ("D6", "origem_d", "data do pagamento no futuro", 0.0005,
+     "SELECT count_if(coalesce(try_to_date(data_pagamento, 'dd/MM/yyyy'), try_to_date(data_pagamento, 'yyyy-MM-dd')) "
+     "> current_date()) FROM {d}"),
 ]
 
 

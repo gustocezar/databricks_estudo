@@ -1,0 +1,107 @@
+# Catálogo das regras de qualidade do piloto C08 (origem_c), no formato de regras/catalogo/catalogo_regras.yml (P41).
+# Um catálogo por base: o gerar_catalogo.py do framework supõe uma tabela só e os nomes do pos_venda (achado do
+# piloto, em DECISOES.md). Validado com validar_catalogo() do framework. {origem_x} é o apelido da outra base,
+# trocado pelo nome real só em tempo de execução (R10). Aprovado pelo dono no G4, em 06/12/2026.
+
+padrao:
+  coluna_data: data_base
+  dono: credito_piloto
+regras:
+- regra_id: posicao_duplicada
+  titulo: Uma parcela em aberto por contrato por dia
+  tipo: aviso
+  area: cobranca
+  dimensao: unicidade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_unique
+      arguments:
+        columns:
+        - data_base
+        - contrato_id
+- regra_id: contrato_nulo
+  titulo: Toda linha da posição tem contrato
+  tipo: erro
+  area: cobranca
+  dimensao: completude
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: 0
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_not_null
+      arguments:
+        column: contrato_id
+- regra_id: contrato_inexistente
+  titulo: O contrato da posição existe
+  tipo: aviso
+  area: cobranca
+  dimensao: consistencia
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: contrato_id IS NULL OR contrato_id IN (SELECT contrato_id FROM {origem_b})
+- regra_id: saldo_inconsistente
+  titulo: O saldo devedor é principal + juros + multa
+  tipo: erro
+  area: cobranca
+  dimensao: consistencia
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: 0
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: abs(valor_saldo_devedor - (valor_principal + valor_juros + valor_multa))
+          <= 0.01
+- regra_id: atraso_negativo
+  titulo: Os dias de atraso não são negativos
+  tipo: erro
+  area: cobranca
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: 0
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: dias_atraso >= 0

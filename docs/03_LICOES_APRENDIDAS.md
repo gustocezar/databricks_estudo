@@ -479,7 +479,8 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   75% das linhas.
 
   → Prove a descoberta numa base que o framework não conhece, com defeitos plantados e um gabarito que o agente não lê
-  antes de rodar, e meça o acerto. Depois de cada falta, uma regra com teste. Na segunda rodada, 16 de 16.
+  antes de rodar, e meça o acerto. Depois de cada falta, uma regra com teste. Na segunda rodada, 16 de 16; um 17º, que faltava no
+  gabarito (pagamento no futuro), só apareceu numa regra do G4.
   (`specs/aplicar-base-bruta/base_ficticia.py`, `specs/piloto_credito/CONFERENCIA_T12.md`)
 
 ## Camada semântica (metric views)

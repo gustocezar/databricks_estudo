@@ -22,7 +22,7 @@
 | D3 pagamento duplicado (196) | `origem_d` | sim | sim | quase-chave `pagamento_id` |
 | D4 estorno negativo (637) | `origem_d` | sim | sim | pergunta de sinal |
 | D5 valor em DOUBLE | `origem_d` | sim | sim | pergunta: DECIMAL na silver |
-| **Total** | | **10 de 16** (+2 parciais) | **16 de 16** | |
+| **Total** | | **10 de 16** (+2 parciais) | **16 de 16** (16 de 17 com o D6, abaixo) | |
 
 **Ruído da primeira rodada, retirado na segunda:**
 - "data de vencimento no futuro" (261.485 linhas): parcela que ainda vai vencer é normal;
@@ -39,3 +39,7 @@
 
 **Fora do alcance da T1.2, de propósito:** a falta de descrição, de tags e de chave declarada, que a descoberta mostra
 com o selo [UC] e cuja cobrança é da conformidade (E7).
+
+**Depois (06/12, T2.3):** o gerador também planta pagamentos com data no futuro (100 linhas), que faltavam no
+gabarito. A descoberta não perguntou por eles; quem achou foi a regra candidata `pagamento_no_futuro`, aprovada no G4.
+O gabarito ganhou o D6. Contra o gabarito completo, a T1.2 fica em 16 de 17.

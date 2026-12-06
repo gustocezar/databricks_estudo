@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: catálogo das 15 regras provado nos dados (T2.3) e o D6 que faltava no gabarito
+- **O que mudou:**
+  - as 15 regras aprovadas no G4 viraram um catálogo por base, em `specs/piloto_credito/regras/`, no formato P41;
+  - cada expressão rodou nos dados, só com leitura, e reprova o que o gabarito plantou (tabela em `MAPEAMENTO.md`);
+  - a prova corrigiu duas regras: `try_to_date` no lugar de `to_date`, e o nulo deixou de contar como contrato
+    inexistente;
+  - a regra candidata `pagamento_no_futuro` achou 100 pagamentos no futuro. O gerador sempre plantou esse defeito,
+    mas ele faltava no gabarito, e entrou como D6, com nota. A descoberta fica em 16 de 17 contra o gabarito
+    completo; os textos que diziam "16 de 16" foram corrigidos.
+- **Achado do framework:** `gerar_catalogo.py` supõe uma tabela só e tem os nomes do pos_venda fixos no código.
+  Parametrizar fica para a E3 (DECISOES).
+- **Onde:** `specs/piloto_credito/` (regras, MAPEAMENTO, DECISOES, TAREFAS, CONFERENCIA_T12);
+  `base_ficticia.py` (D6); L135, P39 e o quadro do testado × pendente.
+- **Conferência:** `validar_catalogo()` válido nos 4; contagens nos dados = gabarito; `base_ficticia.py testar`
+  9 de 9.
+- **Docs atualizadas:** lições (L135) · framework (P39) · testado × pendente.
+
 ### Piloto C08: destino (G1), ficha da base, respostas do dono (G3), mapeamento e regras (G4)
 - **O que mudou:**
   - D-001: o destino é o catálogo do piloto, com schemas novos (`silver`, `gold` e `dq`); a origem só é lida;

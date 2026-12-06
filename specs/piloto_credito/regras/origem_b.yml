@@ -1,0 +1,66 @@
+# Catálogo das regras de qualidade do piloto C08 (origem_b), no formato de regras/catalogo/catalogo_regras.yml (P41).
+# Um catálogo por base: o gerar_catalogo.py do framework supõe uma tabela só e os nomes do pos_venda (achado do
+# piloto, em DECISOES.md). Validado com validar_catalogo() do framework. {origem_x} é o apelido da outra base,
+# trocado pelo nome real só em tempo de execução (R10). Aprovado pelo dono no G4, em 06/12/2026.
+
+padrao:
+  coluna_data: data_contratacao
+  dono: credito_piloto
+regras:
+- regra_id: moeda_invalida
+  titulo: O contrato é em reais
+  tipo: erro
+  area: carteira
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: 0
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: moeda = 'BRL'
+- regra_id: valor_contratado_negativo
+  titulo: O valor contratado é positivo
+  tipo: erro
+  area: carteira
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: 0
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: valor_contratado > 0
+- regra_id: contrato_sem_cliente
+  titulo: O cliente do contrato está no cadastro
+  tipo: aviso
+  area: carteira
+  dimensao: consistencia
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: cliente_id IN (SELECT cliente_id FROM {origem_a})

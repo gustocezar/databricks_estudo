@@ -1,0 +1,67 @@
+# Catálogo das regras de qualidade do piloto C08 (origem_a), no formato de regras/catalogo/catalogo_regras.yml (P41).
+# Um catálogo por base: o gerar_catalogo.py do framework supõe uma tabela só e os nomes do pos_venda (achado do
+# piloto, em DECISOES.md). Validado com validar_catalogo() do framework. {origem_x} é o apelido da outra base,
+# trocado pelo nome real só em tempo de execução (R10). Aprovado pelo dono no G4, em 06/12/2026.
+
+padrao:
+  coluna_data: data_cadastro
+  dono: credito_piloto
+regras:
+- regra_id: cliente_duplicado
+  titulo: Cada cliente aparece uma vez no cadastro
+  tipo: aviso
+  area: carteira
+  dimensao: unicidade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_unique
+      arguments:
+        columns:
+        - cliente_id
+- regra_id: cpf_nulo
+  titulo: Todo cliente tem CPF
+  tipo: aviso
+  area: carteira
+  dimensao: completude
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_not_null
+      arguments:
+        column: cpf
+- regra_id: nascimento_no_futuro
+  titulo: A data de nascimento não está no futuro
+  tipo: erro
+  area: carteira
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: 0
+    motivo: resposta do dono ao G3 e aprovação das regras no G4 (piloto C08)
+    origem: specs/piloto_credito/MAPEAMENTO.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: data_nascimento <= current_date()

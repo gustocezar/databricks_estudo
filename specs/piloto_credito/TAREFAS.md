@@ -75,7 +75,7 @@
 - [x] **T2.2** Definir a chegada dos dados: eventos ou foto completa. Se for foto, usar Auto CDC a partir de snapshot.
   - Verificação: decisão D-003.
   - Saída: DECISOES. Resultado:
-- [ ] **T2.3 · G4** Listar as regras de erro e de aviso, com nome estável (P09), a partir do
+- [x] **T2.3 · G4** Listar as regras de erro e de aviso, com nome estável (P09), a partir do
   [questionário do negócio](../../regras/questionario/QUESTIONARIO_NEGOCIO.md) respondido pela área dona.
   - Use como base as 14 regras de `regras/catalogo/catalogo_regras.yml`.
   - Considere também um aviso de chave repetida (pendência + dia + tipo); o ensaio achou 10.277 na bronze.
