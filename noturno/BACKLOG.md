@@ -9,14 +9,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (24)
+## Em aberto (23)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N48 | A | 1 | em_andamento | Genie: 'saldo em aberto hoje' passou a chamar a curva ABC de corretores (28/30) | achado durante a noite |
-| DOM-2026-12-06 | B | 2 | em_andamento | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | achado durante a noite |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
-| N28 | B | 4 | aberto | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
+| N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -30,6 +28,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C27 | C | 4 | aberto | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | achado durante a noite |
+| C29 | C | 4 | aberto | N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 166 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
@@ -38,7 +37,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (90)
+## Fechados (92)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -46,6 +45,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N37 | feito | Conferência da manhã aprova evidência de outro dia ou incompleta (reavaliação de 04/12, achado 1) | 2026-12-04: Aplicado com o sim do dono: janela do Studio com os dois limites, intervalo da foto contém o dia, contagens inteiras presentes; conferir_dia.py test |
 | N38 | feito | Preflight do loop libera com a carga em TERMINATING, WAITING_FOR_RETRY ou sem fase (reavaliação de 03/12) | 2026-12-04: Aplicado com o sim do dono: só TERMINATED, SKIPPED e INTERNAL_ERROR liberam; execução sem fase vira carga desconhecida (só sem warehouse); noturno.p |
 | N39 | feito | Descoberta dá 1:1 [SQL] a uma relação sem nenhum valor comparável (reavaliação de 03/12) | 2026-12-04: Aplicado com o sim do dono: relação sem valor comparável fica indeterminada e vira pergunta na G3; relatório mostra — em vez de None%; descobrir_bas |
+| N48 | feito | Genie: 'saldo em aberto hoje' passou a chamar a curva ABC de corretores (28/30) | 2026-12-06: COMMENT da função reescrito; saldo de hoje 4/4 nas repetições, curva ABC ainda pela função, gabarito 29/30 com a reprovação restante acertando nas 2 |
 | FT-1e0d9fb6 | descartado | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
@@ -90,6 +90,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-DOC03 | feito | Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição | 2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir |
 | N35 | feito | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | 2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrad |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
+| DOM-2026-12-06 | feito | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | 2026-12-06: modelo_dados gerar e conferir sem falha (N46, N47), sustentação conferir ok, genie avaliar 28/30 → 29/30 (N48); CI success (b5dd892, fee7232) |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |
 | N03 | feito | Paridade do Power BI depois da mudança da entidade Pagamento | 2026-11-30: paridade 21/21 (100%) na foto de 09/01/2027; VALORES_DE_REFERENCIA.md idêntico |
 | N15 | feito | Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade | 2026-11-30: 14/14 regras com dimensão no UC; v_painel_dimensao e 2 widgets publicados; conferir e aplicar_e_testar ok; CI verde |

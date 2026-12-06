@@ -1,34 +1,6 @@
 {
  "itens": [
   {
-   "id": "N48",
-   "titulo": "Genie: 'saldo em aberto hoje' passou a chamar a curva ABC de corretores (28/30)",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 1,
-   "estado": "em_andamento",
-   "como": "Dizer no COMMENT da função curva_abc_corretores (governanca/gerar_ontologia_sql.py) para que ela serve e para que não serve; aplicar só a função; repetir a pergunta e rodar a avaliação inteira (L132)",
-   "conferir": "saldo_hoje acerta nas repetições, a pergunta da curva ABC ainda chama a função e genie.py avaliar volta a 30/30",
-   "tentativas": 1,
-   "criado": "2026-12-06",
-   "atualizado": "2026-12-06",
-   "notas": []
-  },
-  {
-   "id": "DOM-2026-12-06",
-   "titulo": "Rotina de domingo: modelo de dados, sustentação e avaliação da Genie",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "python3 governanca/modelo_dados.py gerar e conferir; python3 sustentacao/gerar_sustentacao.py conferir; python3 governanca/genie.py avaliar",
-   "conferir": "modelo_dados conferir sem divergência, sustentação conferir sem erro, avaliação da Genie gravada e comparada à anterior",
-   "tentativas": 1,
-   "criado": "2026-12-06",
-   "atualizado": "2026-12-06",
-   "notas": []
-  },
-  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -50,13 +22,15 @@
    "origem": "achado durante a noite",
    "classe": "B",
    "prioridade": 4,
-   "estado": "aberto",
+   "estado": "aguardando_dono",
    "como": "No governanca/descobrir_base.py, uma opção --genie <espaco_id>: gerar perguntas exploratórias a partir dos achados (negativos, combinações de status, identidades que não fecham), perguntar à Genie como o genie.py avaliar faz, rodar de novo o SQL que ela gerou, comparar o resultado inteiro e guardar só o agregado com o selo [Genie conferida]; o que não bater vira pergunta ao dono. Testar no espaço analista do pos_venda. Gasta cota da Genie e do warehouse.",
    "conferir": "relatório com respostas [Genie conferida] e as descartadas listadas",
    "tentativas": 0,
    "criado": "2026-12-02",
-   "atualizado": "2026-12-02",
-   "notas": []
+   "atualizado": "2026-12-06",
+   "notas": [
+    "2026-12-06: o roteiro pede testar no espaço analista, cujas fontes são só a gold e a ontologia; a descoberta roda na bronze e no cadastro. Escolha no C29"
+   ]
   },
   {
    "id": "C05",
@@ -263,6 +237,20 @@
    "notas": []
   },
   {
+   "id": "C29",
+   "titulo": "N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Escolher: (A) espaço Genie novo só para a descoberta, com a bronze e o cadastro, fora do grupo da C01; (B) pôr a bronze no espaço analista, o que muda as fontes que o acesso_genie.py repassa ao grupo; (C) limitar o N28 às perguntas que a gold e a ontologia respondem",
+   "conferir": "a opção escolhida registrada no N28",
+   "tentativas": 0,
+   "criado": "2026-12-06",
+   "atualizado": "2026-12-06",
+   "notas": []
+  },
+  {
    "id": "C15",
    "titulo": "Decidir sobre a telemetria da Databricks CLI",
    "origem": "achado durante a noite",
@@ -437,6 +425,22 @@
    "notas": [
     "2026-12-04: Triagem (L41): o ensaio da rodada reproduz no d085108 e o código citado confirma. Aguarda o sim do dono para aplicar.",
     "2026-12-04: Aplicado com o sim do dono: relação sem valor comparável fica indeterminada e vira pergunta na G3; relatório mostra — em vez de None%; descobrir_base.py testar 35 de 35; o ensaio_descoberta_genie.py da rodada de 03/12 falha no assert; SPEC § 13 atualizado."
+   ]
+  },
+  {
+   "id": "N48",
+   "titulo": "Genie: 'saldo em aberto hoje' passou a chamar a curva ABC de corretores (28/30)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Dizer no COMMENT da função curva_abc_corretores (governanca/gerar_ontologia_sql.py) para que ela serve e para que não serve; aplicar só a função; repetir a pergunta e rodar a avaliação inteira (L132)",
+   "conferir": "saldo_hoje acerta nas repetições, a pergunta da curva ABC ainda chama a função e genie.py avaliar volta a 30/30",
+   "tentativas": 1,
+   "criado": "2026-12-06",
+   "atualizado": "2026-12-06",
+   "notas": [
+    "2026-12-06: COMMENT da função reescrito; saldo de hoje 4/4 nas repetições, curva ABC ainda pela função, gabarito 29/30 com a reprovação restante acertando nas 2 repetições; CI success (fee7232)"
    ]
   },
   {
@@ -1149,6 +1153,22 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde"
+   ]
+  },
+  {
+   "id": "DOM-2026-12-06",
+   "titulo": "Rotina de domingo: modelo de dados, sustentação e avaliação da Genie",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "python3 governanca/modelo_dados.py gerar e conferir; python3 sustentacao/gerar_sustentacao.py conferir; python3 governanca/genie.py avaliar",
+   "conferir": "modelo_dados conferir sem divergência, sustentação conferir sem erro, avaliação da Genie gravada e comparada à anterior",
+   "tentativas": 1,
+   "criado": "2026-12-06",
+   "atualizado": "2026-12-06",
+   "notas": [
+    "2026-12-06: modelo_dados gerar e conferir sem falha (N46, N47), sustentação conferir ok, genie avaliar 28/30 → 29/30 (N48); CI success (b5dd892, fee7232)"
    ]
   },
   {
