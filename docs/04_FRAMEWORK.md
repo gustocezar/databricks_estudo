@@ -610,7 +610,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 134 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 135 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
@@ -854,7 +854,10 @@ Os outros documentos complementam este:
     achou 4 defeitos, corrigidos com teste (41 de 41): a candidata à chave saía com um nulo só, a contagem aproximada
     tirava a coluna única, o limite parava nos pares (agora a quase-chave ganha uma coluna) e a data pessoal saía com
     faixa. Saída em `specs/ensaio_pos_venda_bronze/DESCOBERTA.md`.
-  - **Não verificado:** o spec de ponta a ponta numa base real, com o Copilot (C08); a descoberta pela Genie (N28). A
+  - piloto C08 (06/12), numa base fictícia de crédito com 16 defeitos plantados e gabarito: G0 (desenho 3), E0 só
+    com leitura e T1.2. A descoberta achou 10 de 16 na primeira rodada e 16 de 16 depois das regras novas, sem o ruído
+    da primeira (L135, `specs/piloto_credito/CONFERENCIA_T12.md`).
+  - **Não verificado:** o spec do G1 em diante no piloto (C08), e com o Copilot; a descoberta pela Genie (N28). A
     análise física das camadas (T0.5, N26) rodou em 05/12: 27 tabelas, 21 recomendações.
 
 ---

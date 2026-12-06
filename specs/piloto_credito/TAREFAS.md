@@ -32,7 +32,7 @@
 - [ ] **T0.3 · G1** Decidir catálogo, schemas de destino e pasta do código; nunca o schema da base (R1).
   - Verificação: decisão D-001 registrada.
   - Saída: DECISOES. Resultado:
-- [ ] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8 e o caminho dos outros blocos.
+- [x] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8 e o caminho dos outros blocos.
   - Verificação: decisão D-002 com o caminho que o `CENARIO.md` escolheu para cada bloco, ou o motivo para outro.
   - Saída: DECISOES. Resultado:
 - [x] **T0.5** Analisar o layout físico de cada base de origem, só com leitura (SPEC § 12).
@@ -51,7 +51,7 @@
   - Verificação: `databricks experimental aitools tools discover-schema <tabela> --profile <perfil>` com colunas e
     tipos copiados para a ficha.
   - Saída: FICHA § Colunas. Resultado:
-- [ ] **T1.2** Descobrir a base pelos dados (SPEC § 13): `governanca/descobrir_base.py descobrir`, só leitura e só agregados
+- [x] **T1.2** Descobrir a base pelos dados (SPEC § 13): `governanca/descobrir_base.py descobrir`, só leitura e só agregados
   (R1, R11). Mostrar ao dono o grão e a chave propostos, a ótica financeira e as perguntas, e esperar as respostas.
   - Verificação: `DESCOBERTA.md` gravado com apelidos; motor da análise decidido (D-005); respostas do dono na FICHA.
   - Saída: DESCOBERTA, FICHA e DECISOES. Resultado:

@@ -50,8 +50,14 @@ import apelidos  # noqa: E402
 PESSOAL = re.compile(r"(cpf|cnpj|^rg$|_rg$|rg_|nome|e_?mail|telefone|celular|fone|endereco|logradouro|cep|bairro|"
                      r"nascimento|documento|passaporte|^ip_|_ip$|conta_corrente|agencia)", re.I)
 MONETARIA = re.compile(r"(valor|vlr|^vl_|saldo|preco|premio|juros|multa|desconto|total|montante|amount|pago|tarifa|"
-                       r"encargo|comissao|custo|receita|despesa|credito|debito)", re.I)
+                       r"encargo|comissao|custo|receita|despesa|credito|debito|renda|salario)", re.I)
 NAO_MONETARIA = re.compile(r"(pct|percent|perc|aliquota|idade|qtd|quantidade|dias|numero|_id$|_sk$|taxa_juros)", re.I)
+# piloto C08 (06/12): data guardada como texto, contagem que não pode ser negativa e data que é futura por natureza
+DATA_NOME = re.compile(r"(^data_|^dt_|_data$|^data$)", re.I)
+CONTAGEM = re.compile(r"(dias|qtd|quantidade|prazo|idade|meses|^numero_parcela$|parcelas)", re.I)
+FUTURO_OK = re.compile(r"(vencimento|validade|fim|termino|previs|prox|expira)", re.I)
+FORMATOS_DATA = {"yyyy-MM-dd": "^[0-9]{4}-[0-9]{2}-[0-9]{2}", "dd/MM/yyyy": "^[0-9]{2}/[0-9]{2}/[0-9]{4}",
+                 "yyyyMMdd": "^[0-9]{8}$"}
 SALDO = re.compile(r"(saldo|pendente|aberto|exposicao|devedor|balance)", re.I)
 # CPF e CNPJ entram como candidatos: num cadastro, o documento costuma ser a chave. O teste é só count(DISTINCT), nenhum
 # valor sai do Databricks
@@ -134,6 +140,13 @@ def identidades(monetarias):
     return saida[:20]
 
 
+def enxugar_identidades(ident):
+    """Tira a identidade com menos partes quando outra do mesmo total, com essas partes e mais alguma, fecha melhor
+    (saldo = principal + juros em 75% some quando saldo = principal + juros + multa vale em 99,7%; piloto C08)."""
+    return [x for x in ident if not any(y is not x and y["total"] == x["total"] and set(x["partes"]) < set(y["partes"])
+                                        and y["fora"] < x["fora"] for y in ident)]
+
+
 def quase_chave(testes):
     """A combinação mais perto de única: a de menos linhas repetidas, e a menor entre as empatadas."""
     if not testes:
@@ -169,6 +182,21 @@ def perguntas(res):
                  "eventos legítimos?")
     else:
         q.append(f"A chave proposta é ({', '.join(res['chave'])}). Ela representa o negócio, ou é coincidência dos dados?")
+    for c in res.get("colunas") or []:
+        if c["coluna"] in res.get("moeda", []) and len(c.get("dominio") or []) > 1:
+            vals = ", ".join(f"{v} ({q})" for v, q in c["dominio"][:5])
+            q.append(f"`{c['coluna']}` tem {len(c['dominio'])} valores ({vals}): converte para uma moeda só na silver, "
+                     "separa por moeda, ou a outra moeda é erro?")
+        if (CHAVE.search(c["coluna"]) and (c.get("nulos_pct") or 0) > 0 and c["coluna"] not in (res.get("nulos_chave") or {})
+                and c["coluna"] not in (res.get("chave") or [])):
+            q.append(f"`{c['coluna']}` (identificador) tem {c['nulos_pct']}% de nulos: a linha sem ele é aceita, vai para "
+                     "a quarentena, ou é preenchida por outra fonte?")
+    for x in res.get("incoerencias") or []:
+        if "guardada como texto" in x["regra"]:
+            q.append(f"{x['regra']}. Qual formato vale? A silver converte para DATE e manda o que não converte para a "
+                     "quarentena?")
+        elif "negativo" in x["regra"]:
+            q.append(f"{x['regra']}: {x['linhas']} linhas. É erro da origem (quarentena) ou tem significado?")
     for col, nulos in (res.get("nulos_chave") or {}).items():
         q.append(f"`{col}`, da chave, tem {nulos} linha(s) nula(s): a linha sem chave vai para a quarentena, ou a chave é outra?")
     for m in res["monetarias"]:
@@ -218,13 +246,18 @@ def candidatos_relacao(resultados):
         for b in resultados:
             if b is a:
                 continue
-            for pk_b in (tuple(b["chave"]), tuple(b["metadados"].get("pk") or [])):
+            qc = b.get("quase_chave") or {}
+            quase = (tuple(qc.get("colunas") or []) if not b["chave"] and qc.get("repetidas", 0) <= FOLGA_DUPLICATA * (b.get("linhas") or 0)
+                     else ())
+            for pk_b, motivo in ((tuple(b["chave"]), "mesmo nome da chave da outra base"),
+                                 (tuple(b["metadados"].get("pk") or []), "mesmo nome da chave da outra base"),
+                                 (quase, "mesmo nome da quase-chave da outra base (o destino tem duplicata)")):
                 if not pk_b or not set(pk_b) <= cols_a:
                     continue
                 k = (a["tabela"], pk_b, b["tabela"], pk_b)
                 if k not in vistos:
                     vistos.add(k)
-                    saida.append(k + ("mesmo nome da chave da outra base",))
+                    saida.append(k + (motivo,))
     return saida
 
 
@@ -364,6 +397,8 @@ def montar_agregado(tabela, cols, faixas):
                 exprs += [f"CAST(min({nome}) AS STRING) AS min_{i}", f"CAST(max({nome}) AS STRING) AS max_{i}"]
             if eh_monetaria(c["nome"], tipo):
                 exprs += [f"count_if({nome} <> round({nome}, 2)) AS cent_{i}", f"CAST(sum({nome}) AS STRING) AS soma_{i}"]
+        if tipo.startswith("STRING") and DATA_NOME.search(c["nome"]):
+            exprs += [f"count_if({nome} RLIKE '{rx}') AS fmt{j}_{i}" for j, rx in enumerate(FORMATOS_DATA.values())]
         if eh_data(tipo):
             exprs.append(f"count_if({nome} > current_date()) AS fut_{i}")
             if faixas and not pessoal:            # data de nascimento extrema identifica uma pessoa (N27)
@@ -426,7 +461,8 @@ def descobrir_tabela(tabela, faixas, sql):
         r = sql(f"SELECT {exprs} FROM {tabela}")[0]
         ident = [{"total": a, "partes": list(ps), "fora": int(r[f"i_{j}"]), "pct_fora": round(100 * int(r[f"i_{j}"]) / n, 2)}
                  for j, (a, ps) in enumerate(ids)]
-        ident = sorted([x for x in ident if x["pct_fora"] < 50], key=lambda x: x["fora"])[:3]
+        ident = sorted([x for x in ident if x["pct_fora"] < 50], key=lambda x: x["fora"])
+        ident = enxugar_identidades(ident)[:3]
     datas_cols = [c["nome"] for c in cols if eh_data(c["tipo"])]
     incoerencias = []
     emi = [d for d in datas_cols if re.search(r"emissao|contratacao|inicio", d, re.I)]
@@ -435,8 +471,18 @@ def descobrir_tabela(tabela, faixas, sql):
         r = sql(f"SELECT count_if(`{emi[0]}` > `{ven[0]}`) AS x FROM {tabela}")[0]
         incoerencias.append({"regra": f"{emi[0]} depois de {ven[0]}", "linhas": int(r["x"])})
     for i, c in enumerate(cols):
-        if eh_data(c["tipo"]) and int(ag.get(f"fut_{i}") or 0):
+        if eh_data(c["tipo"]) and int(ag.get(f"fut_{i}") or 0) and not FUTURO_OK.search(c["nome"]):
             incoerencias.append({"regra": f"{c['nome']} no futuro (depois de hoje)", "linhas": int(ag[f"fut_{i}"])})
+        if (eh_numero(c["tipo"]) and not eh_monetaria(c["nome"], c["tipo"]) and CONTAGEM.search(c["nome"])
+                and int(ag.get(f"neg_{i}") or 0)):
+            incoerencias.append({"regra": f"{c['nome']} negativo (contagem ou prazo)", "linhas": int(ag[f"neg_{i}"])})
+        fmts = {f: int(ag.get(f"fmt{j}_{i}") or 0) for j, f in enumerate(FORMATOS_DATA)}
+        if any(fmts.values()):
+            achados = ", ".join(f"{q} no formato {f}" for f, q in fmts.items() if q)
+            sem = nao_nulos[c["nome"]] - sum(fmts.values())
+            incoerencias.append({"regra": f"{c['nome']} é data guardada como texto ({c['tipo']}): {achados}"
+                                          + (f", {sem} em nenhum formato conhecido" if sem > 0 else ""),
+                                 "linhas": nao_nulos[c["nome"]], "formatos": sum(1 for q in fmts.values() if q)})
     # domínios: só baixa cardinalidade e nunca dado pessoal
     dom_cols = [c for c in cols if 0 < distintos[c["nome"]] <= MAX_DOMINIO and not eh_pessoal(c["nome"], c["tags"])
                 and not eh_monetaria(c["nome"], c["tipo"]) and not eh_data(c["tipo"])][:15]
@@ -763,6 +809,11 @@ def cmd_testar():
     res_vazio = {"chave": [], "monetarias": [{"coluna": "valor_pago", "tipo": "DOUBLE", "negativos": 3}], "moeda": [],
                  "identidades": [{"total": "valor_total_pendente", "partes": ["valor_parcela", "valor_multa"], "fora": 10,
                                   "pct_fora": 1.0}], "linhas": n, "saldos": ["valor_total_pendente"]}
+    pq_c08 = perguntas(dict(res_vazio, moeda=["moeda"], colunas=[
+        {"coluna": "moeda", "dominio": [("BRL", 99), ("USD", 1)], "nulos_pct": 0},
+        {"coluna": "cpf", "dominio": [], "nulos_pct": 0.2}],
+        incoerencias=[{"regra": "data_pagamento é data guardada como texto (STRING): 9 no formato dd/MM/yyyy", "linhas": 9},
+                      {"regra": "dias_atraso negativo (contagem ou prazo)", "linhas": 3}]))
     casos = [
         ("CPF e e-mail são dado pessoal", eh_pessoal("cliente_cpf") and eh_pessoal("cliente_email") and not eh_pessoal("valor_parcela")),
         ("tag dado_pessoal manda, mesmo sem nome", eh_pessoal("campo_x", ["dado_pessoal"])),
@@ -827,6 +878,27 @@ def cmd_testar():
          refinar(["pendencia_id", "data_extracao"], ["pendencia_id", "data_extracao", "data_emissao", "tipo_evento"],
                  {("pendencia_id", "data_extracao", "data_emissao")})
          == [("pendencia_id", "data_extracao", "tipo_evento")]),
+        ("C08: renda é dinheiro", eh_monetaria("renda_mensal", "DECIMAL(14,2)")),
+        ("C08: data em texto ganha contagem por formato; data de verdade não",
+         "fmt1_0" in montar_agregado("a.b.c", [{"nome": "data_pagamento", "tipo": "STRING", "tags": []}], True)
+         and "fmt0_0" not in montar_agregado("a.b.c", [{"nome": "data_base", "tipo": "DATE", "tags": []}], True)),
+        ("C08: identidade com menos partes sai quando outra, com elas e mais uma, fecha melhor",
+         [x["partes"] for x in enxugar_identidades([{"total": "s", "partes": ["p", "j", "m"], "fora": 10},
+                                                     {"total": "s", "partes": ["p", "j"], "fora": 900},
+                                                     {"total": "s", "partes": ["j", "m", "x"], "fora": 20}])]
+         == [["p", "j", "m"], ["j", "m", "x"]]),
+        ("C08: vencimento no futuro é normal; nascimento no futuro não", FUTURO_OK.search("data_vencimento")
+         and not FUTURO_OK.search("data_nascimento")),
+        ("C08: moeda com mais de um valor, identificador nulo, data em texto e prazo negativo viram pergunta",
+         sum(any(k in p for p in pq_c08) for k in ("converte para uma moeda", "`cpf` (identificador)",
+                                                  "Qual formato vale", "dias_atraso negativo")) == 4),
+        ("C08: a quase-chave do destino (com pouca duplicata) também liga as bases",
+         ("c.s.contratos", ("cliente_id",), "c.s.clientes", ("cliente_id",),
+          "mesmo nome da quase-chave da outra base (o destino tem duplicata)") in candidatos_relacao([
+             {"tabela": "c.s.contratos", "chave": ["contrato_id"], "colunas": [{"coluna": "contrato_id"}, {"coluna": "cliente_id"}],
+              "metadados": {"fks": []}},
+             {"tabela": "c.s.clientes", "chave": [], "linhas": 1000, "quase_chave": {"colunas": ["cliente_id"], "repetidas": 3},
+              "colunas": [{"coluna": "cliente_id"}], "metadados": {"fks": []}}])),
         ("chave com nulos vira pergunta ao dono (N27)",
          any("quarentena" in p for p in perguntas(dict(res_vazio, nulos_chave={"pendencia_id": 2})))),
         ("tabelas citadas na definição, com ou sem crase", tabelas_citadas("SELECT * FROM a.b.c JOIN `d`.`e`.`f` x") == ["a.b.c", "d.e.f"]),

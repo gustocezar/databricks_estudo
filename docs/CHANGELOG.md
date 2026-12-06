@@ -17,6 +17,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: trilha A do DQX (G2) e descoberta guiada (T1.2) contra o gabarito, de 10 para 16 de 16
+- **O que mudou:**
+  - G2: o dono escolheu a trilha A do DQX, como código (D-002);
+  - T1.2: `descobrir_base.py` rodou nas 4 bases fictícias. A primeira rodada achou 10 dos 16 defeitos plantados e
+    fez 2 ruídos. Viraram 7 regras novas, cada uma com teste:
+    - renda e salário são dinheiro;
+    - a data guardada em texto é contada por formato;
+    - contagem e prazo negativos são incoerência;
+    - a data futura por natureza (vencimento) não é incoerência;
+    - a identidade contida numa melhor sai;
+    - a moeda com mais de um valor e o identificador nulo viram pergunta;
+    - a quase-chave do destino, com até 5% de duplicata, liga as bases.
+
+    A segunda rodada achou 16 de 16, sem os ruídos.
+- **Por quê:** o C08 é a prova do spec numa base que o framework não conhece. O gabarito só foi aberto depois da
+  primeira rodada (L135).
+- **Onde:** `governanca/descobrir_base.py`; `specs/piloto_credito/` (DESCOBERTA, descoberta.json, CONFERENCIA_T12,
+  ORIGENS com as relações, DECISOES com o D-002, TAREFAS); L135; P39; quadro do testado × pendente.
+- **Conferência:**
+  - `descobrir_base.py testar`: 47 de 47 (eram 41);
+  - `CONFERENCIA_T12.md`, defeito a defeito: 10 de 16 na primeira rodada, 16 de 16 na segunda;
+  - nenhuma coluna pessoal com domínio ou faixa;
+  - `apelidos.py verificar` sem achado.
+- **Docs atualizadas:** lições (L135) · framework (P39) · testado × pendente (P39 e E1).
+
 ### Piloto C08: G0 aprovado (desenho 3) e etapa E0 só com leitura
 - **O que mudou:**
   - G0: o dono aprovou as 4 bases fictícias e o desenho 3. São dois fatos, a posição diária (`origem_c`) e os

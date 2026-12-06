@@ -38,7 +38,9 @@ foi pago) passam pelo contrato e pela data.
 
 | Origem · coluna | Destino · coluna | Órfãos [SQL] | Cardinalidade [SQL] | Confirmada pelo dono? |
 |---|---|---|---|---|
-| a preencher na T1.2 | | | | |
+| `origem_b` · `cliente_id` | `origem_a` · `cliente_id` | 205 (0,84% dos valores) | N:N pela duplicata do cadastro (N:1 sem ela) | não |
+| `origem_c` · `contrato_id` | `origem_b` · `contrato_id` | 1.695 (7,81% dos valores) | N:1 | não |
+| `origem_d` · `contrato_id` | `origem_b` · `contrato_id` | 0 | N:1 | não |
 
 ## Dimensões conformadas
 

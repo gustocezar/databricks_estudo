@@ -468,6 +468,20 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   um as permissões, e aponta quem tem permissão sem estar no grupo. Para achar um grupo, liste todos e compare o nome
   no código. (`governanca/acesso_genie.py`)
 
+- **L135** Em 06/12, a descoberta guiada (T1.2) rodou no piloto C08, uma base fictícia de crédito com 16 defeitos
+  plantados e gabarito. Na primeira rodada, achou 10. O mesmo script tinha passado no pos_venda no dia anterior, porque
+  a base de origem do framework só tem os defeitos que o framework já procura. Não viu:
+  - o órfão de cliente: o cadastro tinha duplicata, então não tinha chave única para servir de destino;
+  - o prazo negativo: só o dinheiro era checado;
+  - a data guardada em texto, com dois formatos misturados.
+
+  Também fez ruído: chamou de incoerência o vencimento no futuro e perguntou por uma identidade parcial que vale em só
+  75% das linhas.
+
+  → Prove a descoberta numa base que o framework não conhece, com defeitos plantados e um gabarito que o agente não lê
+  antes de rodar, e meça o acerto. Depois de cada falta, uma regra com teste. Na segunda rodada, 16 de 16.
+  (`specs/aplicar-base-bruta/base_ficticia.py`, `specs/piloto_credito/CONFERENCIA_T12.md`)
+
 ## Camada semântica (metric views)
 
 - **L27** O semiaditivo `last` usa o último dia **de cada fatia**: fatias que somem antes do fim do período ficam com o último

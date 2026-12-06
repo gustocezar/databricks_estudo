@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|
 | D-000 | 06/12/2026 | G0 | 4 bases fictícias (`origem_a` a `origem_d`), desenho 3: dois fatos (posição e pagamento) com clientes e contratos conformados; matriz em ORIGENS.md | desenhos 1 e 2 | SPEC § 10, R9 | dono, no chat |
 | D-001 | | G1 | catálogo, schemas de destino e pasta do código | | P01, R1 | |
-| D-002 | | G2 | trilha do DQX: A ou B | | P38, SPEC § 8 | |
+| D-002 | 06/12/2026 | G2 | trilha A: DQX como código, num job (`dqx_codigo/` como modelo); nunca misturar com o Studio na mesma tabela | trilha B (DQX Studio, já instalado) | P38, SPEC § 8 | dono, no chat |
 | D-003 | | — | chegada dos dados: eventos ou foto completa | | P06 | |
 | D-004 | | G7 | meta de acerto da Genie | | P21, P24 | |
 | D-005 | | G3 | motor da análise da base: híbrido (script, Genie e LLM do agente), script e LLM do agente, ou só o script | | SPEC § 13, R11 | |

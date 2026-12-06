@@ -1,0 +1,1373 @@
+{
+ "tabelas": [
+  {
+   "tabela": "origem_a",
+   "linhas": 30092,
+   "colunas": [
+    {
+     "coluna": "cliente_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 29543,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "cpf",
+     "tipo": "STRING",
+     "pessoal": true,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.2,
+     "distintos_aprox": 28309,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "nome",
+     "tipo": "STRING",
+     "pessoal": true,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 397,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "data_nascimento",
+     "tipo": "DATE",
+     "pessoal": true,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 13362,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "uf",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 10,
+     "faixa": null,
+     "dominio": [
+      [
+       "RS",
+       3138
+      ],
+      [
+       "RJ",
+       3075
+      ],
+      [
+       "PR",
+       3027
+      ],
+      [
+       "PE",
+       3000
+      ],
+      [
+       "MG",
+       2999
+      ],
+      [
+       "SP",
+       2996
+      ],
+      [
+       "GO",
+       2981
+      ],
+      [
+       "CE",
+       2980
+      ],
+      [
+       "SC",
+       2973
+      ],
+      [
+       "BA",
+       2923
+      ]
+     ]
+    },
+    {
+     "coluna": "renda_mensal",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 29201,
+     "faixa": [
+      "1500.00",
+      "26498.30"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "data_cadastro",
+     "tipo": "DATE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 2861,
+     "faixa": [
+      "2018-09-14",
+      "2026-11-30"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "segmento",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 3,
+     "faixa": null,
+     "dominio": [
+      [
+       "VAREJO",
+       14987
+      ],
+      [
+       "ALTA_RENDA",
+       7597
+      ],
+      [
+       "SERVIDOR",
+       7508
+      ]
+     ]
+    }
+   ],
+   "chave": [],
+   "testes_chave": [
+    {
+     "colunas": [
+      "cliente_id"
+     ],
+     "distintos": 30000,
+     "repetidas": 92
+    },
+    {
+     "colunas": [
+      "cpf"
+     ],
+     "distintos": 29940,
+     "repetidas": 152
+    },
+    {
+     "colunas": [
+      "cliente_id",
+      "data_cadastro"
+     ],
+     "distintos": 30000,
+     "repetidas": 92
+    },
+    {
+     "colunas": [
+      "cliente_id",
+      "data_nascimento"
+     ],
+     "distintos": 30000,
+     "repetidas": 92
+    },
+    {
+     "colunas": [
+      "cpf",
+      "data_nascimento"
+     ],
+     "distintos": 29940,
+     "repetidas": 152
+    },
+    {
+     "colunas": [
+      "cpf",
+      "data_cadastro"
+     ],
+     "distintos": 29940,
+     "repetidas": 152
+    },
+    {
+     "colunas": [
+      "data_nascimento",
+      "data_cadastro"
+     ],
+     "distintos": 29990,
+     "repetidas": 102
+    },
+    {
+     "colunas": [
+      "cliente_id",
+      "cpf"
+     ],
+     "distintos": 29940,
+     "repetidas": 152
+    },
+    {
+     "colunas": [
+      "cliente_id",
+      "cpf",
+      "data_nascimento"
+     ],
+     "distintos": 29940,
+     "repetidas": 152
+    },
+    {
+     "colunas": [
+      "cliente_id",
+      "cpf",
+      "data_cadastro"
+     ],
+     "distintos": 29940,
+     "repetidas": 152
+    },
+    {
+     "colunas": [
+      "cliente_id",
+      "data_nascimento",
+      "data_cadastro"
+     ],
+     "distintos": 30000,
+     "repetidas": 92
+    },
+    {
+     "colunas": [
+      "cpf",
+      "data_nascimento",
+      "data_cadastro"
+     ],
+     "distintos": 29940,
+     "repetidas": 152
+    }
+   ],
+   "metadados": {
+    "lidos": {
+     "tabela": true,
+     "tags": true,
+     "chaves": true,
+     "linhagem_entrada": true,
+     "linhagem_saida": true,
+     "linhagem_colunas": true
+    },
+    "tipo": "MANAGED",
+    "descricao": null,
+    "tags": {},
+    "pk": [],
+    "fks": [],
+    "definicao_tabelas": [],
+    "origens": [],
+    "escrita_por": [],
+    "consumidores": [],
+    "colunas_origem": {}
+   },
+   "quase_chave": {
+    "colunas": [
+     "cliente_id"
+    ],
+    "distintos": 30000,
+    "repetidas": 92
+   },
+   "grao": "nenhuma combinação é única; a mais perto é (cliente_id), com 92 linhas repetidas: se a repetição for duplicata, esse é o grão (uma linha por cliente_id: cadastro ou fato sem data na chave)",
+   "monetarias": [
+    {
+     "coluna": "renda_mensal",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 0,
+     "centavos_quebrados": 0,
+     "soma": "295388226.70",
+     "saldo": false
+    }
+   ],
+   "identidades": [],
+   "moeda": [],
+   "saldos": [],
+   "incoerencias": [
+    {
+     "regra": "data_nascimento no futuro (depois de hoje)",
+     "linhas": 19
+    }
+   ],
+   "nulos_chave": {},
+   "perguntas": [
+    "Nenhuma combinação é única. (cliente_id) repete em 92 linhas: é duplicata (a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?",
+    "`cpf` (identificador) tem 0.2% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
+    "Não há coluna de moeda. Todos os valores estão em reais?"
+   ]
+  },
+  {
+   "tabela": "origem_b",
+   "linhas": 50000,
+   "colunas": [
+    {
+     "coluna": "contrato_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 47446,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "cliente_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 23626,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "produto",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 4,
+     "faixa": null,
+     "dominio": [
+      [
+       "CONSIGNADO",
+       19898
+      ],
+      [
+       "VEICULO",
+       10095
+      ],
+      [
+       "PESSOAL",
+       10018
+      ],
+      [
+       "CARTAO",
+       9989
+      ]
+     ]
+    },
+    {
+     "coluna": "data_contratacao",
+     "tipo": "DATE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 890,
+     "faixa": [
+      "2024-05-15",
+      "2026-10-31"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "valor_contratado",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 48169,
+     "faixa": [
+      "-74924.43",
+      "80999.04"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "taxa_mensal",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 4,
+     "faixa": [
+      "0.0179",
+      "0.0799"
+     ],
+     "dominio": [
+      [
+       "0.0179",
+       19898
+      ],
+      [
+       "0.0189",
+       10095
+      ],
+      [
+       "0.0459",
+       10018
+      ],
+      [
+       "0.0799",
+       9989
+      ]
+     ]
+    },
+    {
+     "coluna": "prazo_meses",
+     "tipo": "INT",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 4,
+     "faixa": [
+      "12",
+      "84"
+     ],
+     "dominio": [
+      [
+       "84",
+       19898
+      ],
+      [
+       "48",
+       10095
+      ],
+      [
+       "24",
+       10018
+      ],
+      [
+       "12",
+       9989
+      ]
+     ]
+    },
+    {
+     "coluna": "valor_parcela",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 45557,
+     "faixa": [
+      "23.11",
+      "10742.60"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "canal",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 4,
+     "faixa": null,
+     "dominio": [
+      [
+       "AGENCIA",
+       12533
+      ],
+      [
+       "CORRESPONDENTE",
+       12500
+      ],
+      [
+       "APP",
+       12487
+      ],
+      [
+       "INTERNET",
+       12480
+      ]
+     ]
+    },
+    {
+     "coluna": "moeda",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 2,
+     "faixa": null,
+     "dominio": [
+      [
+       "BRL",
+       49906
+      ],
+      [
+       "USD",
+       94
+      ]
+     ]
+    }
+   ],
+   "chave": [
+    "contrato_id"
+   ],
+   "testes_chave": [
+    {
+     "colunas": [
+      "contrato_id"
+     ],
+     "distintos": 50000,
+     "repetidas": 0
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "data_contratacao"
+     ],
+     "distintos": 50000,
+     "repetidas": 0
+    },
+    {
+     "colunas": [
+      "cliente_id",
+      "data_contratacao"
+     ],
+     "distintos": 49942,
+     "repetidas": 58
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "cliente_id"
+     ],
+     "distintos": 50000,
+     "repetidas": 0
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "cliente_id",
+      "data_contratacao"
+     ],
+     "distintos": 50000,
+     "repetidas": 0
+    }
+   ],
+   "metadados": {
+    "lidos": {
+     "tabela": true,
+     "tags": true,
+     "chaves": true,
+     "linhagem_entrada": true,
+     "linhagem_saida": true,
+     "linhagem_colunas": true
+    },
+    "tipo": "MANAGED",
+    "descricao": null,
+    "tags": {},
+    "pk": [],
+    "fks": [],
+    "definicao_tabelas": [],
+    "origens": [],
+    "escrita_por": [],
+    "consumidores": [
+     {
+      "tabela": "origem_c",
+      "entidade": null,
+      "eventos": 1
+     },
+     {
+      "tabela": "origem_d",
+      "entidade": null,
+      "eventos": 1
+     }
+    ],
+    "colunas_origem": {}
+   },
+   "quase_chave": null,
+   "grao": "uma linha por contrato_id: cadastro ou fato sem data na chave",
+   "monetarias": [
+    {
+     "coluna": "valor_contratado",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 48,
+     "zeros": 0,
+     "centavos_quebrados": 0,
+     "soma": "1380894459.07",
+     "saldo": false
+    },
+    {
+     "coluna": "valor_parcela",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 0,
+     "centavos_quebrados": 0,
+     "soma": "77311096.26",
+     "saldo": false
+    }
+   ],
+   "identidades": [],
+   "moeda": [
+    "moeda"
+   ],
+   "saldos": [],
+   "incoerencias": [],
+   "nulos_chave": {},
+   "perguntas": [
+    "A chave proposta é (contrato_id). Ela representa o negócio, ou é coincidência dos dados?",
+    "`moeda` tem 2 valores (BRL (49906), USD (94)): converte para uma moeda só na silver, separa por moeda, ou a outra moeda é erro?",
+    "`valor_contratado` tem 48 valores negativos: é estorno, ajuste ou erro? Qual a convenção de sinal?"
+   ]
+  },
+  {
+   "tabela": "origem_c",
+   "linhas": 601228,
+   "colunas": [
+    {
+     "coluna": "data_base",
+     "tipo": "DATE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 31,
+     "faixa": [
+      "2026-11-01",
+      "2026-11-30"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "contrato_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.contrato_id"
+     ],
+     "nulos_pct": 0.11,
+     "distintos_aprox": 22363,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "numero_parcela",
+     "tipo": "INT",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.prazo_meses",
+      "origem_b.data_contratacao"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 32,
+     "faixa": [
+      "1",
+      "31"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "data_vencimento",
+     "tipo": "DATE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.prazo_meses",
+      "origem_b.data_contratacao"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 612,
+     "faixa": [
+      "2025-05-15",
+      "2027-01-13"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "valor_principal",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.valor_parcela"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 19025,
+     "faixa": [
+      "18.03",
+      "8373.89"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "valor_juros",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.valor_parcela"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 15178,
+     "faixa": [
+      "5.08",
+      "2361.87"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "valor_multa",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.contrato_id",
+      "origem_b.valor_parcela"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 28969,
+     "faixa": [
+      "0.00",
+      "846.61"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "valor_saldo_devedor",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.valor_parcela",
+      "origem_b.contrato_id"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 119725,
+     "faixa": [
+      "23.11",
+      "11553.68"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "dias_atraso",
+     "tipo": "INT",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.contrato_id"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 178,
+     "faixa": [
+      "-3",
+      "179"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "status",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.contrato_id"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 3,
+     "faixa": null,
+     "dominio": [
+      [
+       "EM_DIA",
+       454102
+      ],
+      [
+       "ATRASADO",
+       104724
+      ],
+      [
+       "RENEGOCIADO",
+       42402
+      ]
+     ]
+    }
+   ],
+   "chave": [],
+   "testes_chave": [
+    {
+     "colunas": [
+      "contrato_id",
+      "data_vencimento"
+     ],
+     "distintos": 37748,
+     "repetidas": 563480
+    },
+    {
+     "colunas": [
+      "data_base",
+      "contrato_id"
+     ],
+     "distintos": 599358,
+     "repetidas": 1870
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "numero_parcela"
+     ],
+     "distintos": 37748,
+     "repetidas": 563480
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "numero_parcela",
+      "data_vencimento"
+     ],
+     "distintos": 37748,
+     "repetidas": 563480
+    },
+    {
+     "colunas": [
+      "data_base",
+      "contrato_id",
+      "data_vencimento"
+     ],
+     "distintos": 599358,
+     "repetidas": 1870
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "data_vencimento",
+      "status"
+     ],
+     "distintos": 38642,
+     "repetidas": 562586
+    },
+    {
+     "colunas": [
+      "data_base",
+      "contrato_id",
+      "numero_parcela"
+     ],
+     "distintos": 599358,
+     "repetidas": 1870
+    },
+    {
+     "colunas": [
+      "data_base",
+      "contrato_id",
+      "status"
+     ],
+     "distintos": 599358,
+     "repetidas": 1870
+    },
+    {
+     "colunas": [
+      "data_base",
+      "numero_parcela",
+      "data_vencimento"
+     ],
+     "distintos": 48814,
+     "repetidas": 552414
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "numero_parcela",
+      "status"
+     ],
+     "distintos": 38642,
+     "repetidas": 562586
+    }
+   ],
+   "metadados": {
+    "lidos": {
+     "tabela": true,
+     "tags": true,
+     "chaves": true,
+     "linhagem_entrada": true,
+     "linhagem_saida": true,
+     "linhagem_colunas": true
+    },
+    "tipo": "MANAGED",
+    "descricao": null,
+    "tags": {},
+    "pk": [],
+    "fks": [],
+    "definicao_tabelas": [],
+    "origens": [
+     {
+      "tabela": "origem_b",
+      "entidade": null,
+      "eventos": 1
+     }
+    ],
+    "escrita_por": [],
+    "consumidores": [],
+    "colunas_origem": {
+     "contrato_id": [
+      "origem_b.contrato_id"
+     ],
+     "numero_parcela": [
+      "origem_b.prazo_meses",
+      "origem_b.data_contratacao"
+     ],
+     "data_vencimento": [
+      "origem_b.prazo_meses",
+      "origem_b.data_contratacao"
+     ],
+     "valor_multa": [
+      "origem_b.contrato_id",
+      "origem_b.valor_parcela"
+     ],
+     "status": [
+      "origem_b.contrato_id"
+     ],
+     "valor_juros": [
+      "origem_b.valor_parcela"
+     ],
+     "valor_saldo_devedor": [
+      "origem_b.valor_parcela",
+      "origem_b.contrato_id"
+     ],
+     "valor_principal": [
+      "origem_b.valor_parcela"
+     ],
+     "dias_atraso": [
+      "origem_b.contrato_id"
+     ]
+    }
+   },
+   "quase_chave": {
+    "colunas": [
+     "data_base",
+     "contrato_id"
+    ],
+    "distintos": 599358,
+    "repetidas": 1870
+   },
+   "grao": "nenhuma combinação é única; a mais perto é (data_base, contrato_id), com 1870 linhas repetidas: se a repetição for duplicata, esse é o grão (uma linha por contrato_id em cada data_base: histórico (foto diária ou evento); os saldos se somam só dentro de um mesmo dia)",
+   "monetarias": [
+    {
+     "coluna": "valor_principal",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 0,
+     "centavos_quebrados": 0,
+     "soma": "724554410.27",
+     "saldo": false
+    },
+    {
+     "coluna": "valor_juros",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 0,
+     "centavos_quebrados": 0,
+     "soma": "204361524.79",
+     "saldo": false
+    },
+    {
+     "coluna": "valor_multa",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 454102,
+     "centavos_quebrados": 0,
+     "soma": "11083959.72",
+     "saldo": false
+    },
+    {
+     "coluna": "valor_saldo_devedor",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 0,
+     "centavos_quebrados": 0,
+     "soma": "940017474.78",
+     "saldo": true
+    }
+   ],
+   "identidades": [
+    {
+     "total": "valor_saldo_devedor",
+     "partes": [
+      "valor_principal",
+      "valor_juros",
+      "valor_multa"
+     ],
+     "fora": 1758,
+     "pct_fora": 0.29
+    }
+   ],
+   "moeda": [],
+   "saldos": [
+    "valor_saldo_devedor"
+   ],
+   "incoerencias": [
+    {
+     "regra": "dias_atraso negativo (contagem ou prazo)",
+     "linhas": 302
+    }
+   ],
+   "nulos_chave": {
+    "contrato_id": 642
+   },
+   "perguntas": [
+    "Nenhuma combinação é única. (data_base, contrato_id) repete em 1870 linhas: é duplicata (a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?",
+    "dias_atraso negativo (contagem ou prazo): 302 linhas. É erro da origem (quarentena) ou tem significado?",
+    "`contrato_id`, da chave, tem 642 linha(s) nula(s): a linha sem chave vai para a quarentena, ou a chave é outra?",
+    "Não há coluna de moeda. Todos os valores estão em reais?",
+    "`valor_saldo_devedor` = valor_principal + valor_juros + valor_multa vale em 99.71% das linhas. As outras 1758 são erro ou outra regra?",
+    "valor_saldo_devedor são saldo (posição): confirma que não se somam entre datas?"
+   ]
+  },
+  {
+   "tabela": "origem_d",
+   "linhas": 200196,
+   "colunas": [
+    {
+     "coluna": "pagamento_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 191650,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "contrato_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 46717,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "numero_parcela",
+     "tipo": "INT",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 12,
+     "faixa": [
+      "1",
+      "12"
+     ],
+     "dominio": [
+      [
+       "9",
+       16966
+      ],
+      [
+       "7",
+       16780
+      ],
+      [
+       "12",
+       16757
+      ],
+      [
+       "10",
+       16756
+      ],
+      [
+       "1",
+       16717
+      ],
+      [
+       "5",
+       16710
+      ],
+      [
+       "8",
+       16659
+      ],
+      [
+       "2",
+       16633
+      ],
+      [
+       "6",
+       16626
+      ],
+      [
+       "11",
+       16599
+      ],
+      [
+       "3",
+       16591
+      ],
+      [
+       "4",
+       16402
+      ]
+     ]
+    },
+    {
+     "coluna": "data_pagamento",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 349,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "valor_pago",
+     "tipo": "DOUBLE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [
+      "origem_b.valor_parcela"
+     ],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 182016,
+     "faixa": [
+      "-10438.516051055",
+      "10733.146941704"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "forma_pagamento",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 5,
+     "faixa": null,
+     "dominio": [
+      [
+       "PIX",
+       50060
+      ],
+      [
+       "DEBITO_AUTOMATICO",
+       49984
+      ],
+      [
+       "DESCONTO_FOLHA",
+       49837
+      ],
+      [
+       "BOLETO",
+       49678
+      ],
+      [
+       "ESTORNO",
+       637
+      ]
+     ]
+    }
+   ],
+   "chave": [],
+   "testes_chave": [
+    {
+     "colunas": [
+      "pagamento_id"
+     ],
+     "distintos": 200000,
+     "repetidas": 196
+    },
+    {
+     "colunas": [
+      "pagamento_id",
+      "contrato_id"
+     ],
+     "distintos": 200000,
+     "repetidas": 196
+    },
+    {
+     "colunas": [
+      "pagamento_id",
+      "numero_parcela"
+     ],
+     "distintos": 200000,
+     "repetidas": 196
+    },
+    {
+     "colunas": [
+      "contrato_id",
+      "numero_parcela"
+     ],
+     "distintos": 170075,
+     "repetidas": 30121
+    },
+    {
+     "colunas": [
+      "pagamento_id",
+      "contrato_id",
+      "numero_parcela"
+     ],
+     "distintos": 200000,
+     "repetidas": 196
+    }
+   ],
+   "metadados": {
+    "lidos": {
+     "tabela": true,
+     "tags": true,
+     "chaves": true,
+     "linhagem_entrada": true,
+     "linhagem_saida": true,
+     "linhagem_colunas": true
+    },
+    "tipo": "MANAGED",
+    "descricao": null,
+    "tags": {},
+    "pk": [],
+    "fks": [],
+    "definicao_tabelas": [],
+    "origens": [
+     {
+      "tabela": "origem_b",
+      "entidade": null,
+      "eventos": 1
+     }
+    ],
+    "escrita_por": [],
+    "consumidores": [],
+    "colunas_origem": {
+     "valor_pago": [
+      "origem_b.valor_parcela"
+     ]
+    }
+   },
+   "quase_chave": {
+    "colunas": [
+     "pagamento_id"
+    ],
+    "distintos": 200000,
+    "repetidas": 196
+   },
+   "grao": "nenhuma combinação é única; a mais perto é (pagamento_id), com 196 linhas repetidas: se a repetição for duplicata, esse é o grão (uma linha por pagamento_id: cadastro ou fato sem data na chave)",
+   "monetarias": [
+    {
+     "coluna": "valor_pago",
+     "tipo": "DOUBLE",
+     "nulos": 0,
+     "negativos": 637,
+     "zeros": 0,
+     "centavos_quebrados": 200196,
+     "soma": "3.0191748068201196E8",
+     "saldo": false
+    }
+   ],
+   "identidades": [],
+   "moeda": [],
+   "saldos": [],
+   "incoerencias": [
+    {
+     "regra": "data_pagamento é data guardada como texto (STRING): 992 no formato yyyy-MM-dd, 199204 no formato dd/MM/yyyy",
+     "linhas": 200196,
+     "formatos": 2
+    }
+   ],
+   "nulos_chave": {},
+   "perguntas": [
+    "Nenhuma combinação é única. (pagamento_id) repete em 196 linhas: é duplicata (a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?",
+    "data_pagamento é data guardada como texto (STRING): 992 no formato yyyy-MM-dd, 199204 no formato dd/MM/yyyy. Qual formato vale? A silver converte para DATE e manda o que não converte para a quarentena?",
+    "`valor_pago` tem 637 valores negativos: é estorno, ajuste ou erro? Qual a convenção de sinal?",
+    "`valor_pago` é DOUBLE: pode virar DECIMAL(18,2) na silver, para não perder centavos?",
+    "Não há coluna de moeda. Todos os valores estão em reais?"
+   ]
+  }
+ ],
+ "relacoes": [
+  {
+   "origem": "origem_b",
+   "colunas": [
+    "cliente_id"
+   ],
+   "coluna": "cliente_id",
+   "destino": "origem_a",
+   "colunas_destino": [
+    "cliente_id"
+   ],
+   "coluna_destino": "cliente_id",
+   "motivo": "mesmo nome da quase-chave da outra base (o destino tem duplicata)",
+   "lido": true,
+   "valores": 24446,
+   "orfaos": 205,
+   "pct_orfaos": 0.84,
+   "linhas_por_valor": 2.05,
+   "max_origem": 9,
+   "max_destino": 2,
+   "sem_chave": 0,
+   "cardinalidade": "N:N",
+   "selo": "[SQL]"
+  },
+  {
+   "origem": "origem_c",
+   "colunas": [
+    "contrato_id"
+   ],
+   "coluna": "contrato_id",
+   "destino": "origem_b",
+   "colunas_destino": [
+    "contrato_id"
+   ],
+   "coluna_destino": "contrato_id",
+   "motivo": "mesmo nome da chave da outra base",
+   "lido": true,
+   "valores": 21695,
+   "orfaos": 1695,
+   "pct_orfaos": 7.81,
+   "linhas_por_valor": 27.68,
+   "max_origem": 32,
+   "max_destino": 1,
+   "sem_chave": 642,
+   "cardinalidade": "N:1",
+   "selo": "[SQL]"
+  },
+  {
+   "origem": "origem_d",
+   "colunas": [
+    "contrato_id"
+   ],
+   "coluna": "contrato_id",
+   "destino": "origem_b",
+   "colunas_destino": [
+    "contrato_id"
+   ],
+   "coluna_destino": "contrato_id",
+   "motivo": "mesmo nome da chave da outra base",
+   "lido": true,
+   "valores": 49087,
+   "orfaos": 0,
+   "pct_orfaos": 0.0,
+   "linhas_por_valor": 4.08,
+   "max_origem": 15,
+   "max_destino": 1,
+   "sem_chave": 0,
+   "cardinalidade": "N:1",
+   "selo": "[SQL]"
+  }
+ ]
+}
