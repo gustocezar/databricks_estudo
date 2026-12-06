@@ -17,6 +17,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: painéis por público, negócio e qualidade (T6.3)
+- **O que mudou:**
+  - novo painel de negócio "Piloto C08 · Crédito" (`dominios/piloto_credito/gerar_painel_credito.py`): páginas
+    Carteira e atraso e Recebimentos, uma por fato, e a de filtros; 4 datasets sobre as metric views da ontologia,
+    23 widgets, com o botão Ask Genie no espaço de negócio;
+  - o painel de qualidade por regra passou a abrir o espaço Genie de qualidade;
+  - o recurso `resources/piloto_credito.painel_credito.yml` no bundle do piloto, com o catálogo por `--var` (R10).
+- **Por quê:** a T6.3 (P22, P46), com os públicos da D-012.
+- **Onde:** `dominios/piloto_credito/`; no workspace, 1 painel criado e 1 atualizado pelo bundle do piloto.
+- **Conferência:**
+  - `paineis.py checar --painel Piloto`: 2 painéis, 0 erros, 0 avisos e 0 dicas;
+  - os 4 datasets rodados no warehouse antes do deploy: 510, 99, 1 e 12.483 linhas;
+  - `bundle validate` ok e `bundle deploy -t dev` com o sim do dono;
+  - `paineis.py api --painel Piloto`: 0 erros (o primeiro, logo depois do deploy, deu P01 porque o painel novo ainda
+    não aparecia na listagem; rodado de novo, 0);
+  - `paineis.py conferir --api --executar-widgets --painel Piloto`: 0 erros.
+- **Docs atualizadas:** TAREFAS (T6.3), README do piloto (comandos dos painéis), AGENTS (Fonte × gerado), 09 (E6).
+
 ### Piloto C08: Genie avaliada, 27 de 28 (T6.2); escopo da versão (D-013)
 - **O que mudou:** as 28 perguntas de avaliação dos 2 espaços do piloto rodadas na Genie e comparadas com o gabarito;
   a T6.0 e a T6.1 marcadas como feitas; registrada a D-013 (a versão de entrega fecha com o piloto completo, E6 a E8).

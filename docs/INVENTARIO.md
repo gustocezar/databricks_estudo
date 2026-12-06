@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 17:15. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 18:21. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -29,6 +29,7 @@
 | `dominios/piloto_credito` | `genie_conteudo.py` | Espaços Genie do piloto C08 (T6.1, D-012): negócio (carteira, atraso e recebimentos) e qualidade (regras e donos). |
 | `dominios/piloto_credito` | `gerar_medalhao.py` | Medalhão do piloto C08 (carteira de crédito fictícia), etapa E3 do spec /aplicar-base-bruta. |
 | `dominios/piloto_credito` | `gerar_painel.py` | Painel AI/BI "Piloto C08 · Qualidade por regra" (T4A.4, D-008), sobre dq.dq_metricas_regras e dq.quarentena. |
+| `dominios/piloto_credito` | `gerar_painel_credito.py` | Painel AI/BI "Piloto C08 · Crédito" (T6.3, P22): o público de negócio do piloto, uma página por fato. |
 | `dominios/piloto_credito` | `modelo.py` | Modelo de dados do piloto C08 (T5.5, P42): bases, chaves e relacionamentos lógicos das tabelas sem constraint. |
 | `dominios/piloto_credito` | `ontologia_sql.py` | Ontologia do piloto C08 (T5.3, P17): entidades de negócio sem identificadores pessoais, relações e glossário. |
 | `dominios/piloto_credito` | `semantica.py` | Camada semântica do piloto C08 (crédito, base fictícia): o conteúdo que governanca/aplicar_semantica.py aplica |

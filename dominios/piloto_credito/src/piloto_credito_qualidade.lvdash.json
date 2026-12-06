@@ -826,6 +826,11 @@
         "#e34948"
       ],
       "widgetHeaderAlignment": "LEFT"
+    },
+    "genieSpace": {
+      "isEnabled": true,
+      "enablementMode": "ENABLED",
+      "overrideId": "01f1f1aecc721b4faaa7d91b4365d32c"
     }
   }
 }

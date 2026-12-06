@@ -1,0 +1,1623 @@
+{
+  "datasets": [
+    {
+      "name": "ds_carteira_dia",
+      "displayName": "Carteira e atraso por dia, produto e canal",
+      "queryLines": [
+        "WITH c AS (\n",
+        "  SELECT `Data da foto` AS data, `Foto mais recente` AS atual, `Produto` AS produto, `Canal de venda` AS canal,\n",
+        "         MEASURE(`Saldo devedor`) AS saldo, MEASURE(`Parcelas em aberto`) AS parcelas\n",
+        "  FROM mv_carteira_em_aberto GROUP BY ALL),\n",
+        "a AS (\n",
+        "  SELECT `Data da foto` AS data, `Produto` AS produto, `Canal de venda` AS canal,\n",
+        "         MEASURE(`Saldo em atraso`) AS saldo_atraso, MEASURE(`Saldo acima de 90 dias`) AS saldo_90,\n",
+        "         MEASURE(`Parcelas em atraso`) AS parcelas_atraso\n",
+        "  FROM mv_atraso GROUP BY ALL)\n",
+        "SELECT c.data, c.atual, c.produto, c.canal, c.saldo, c.parcelas,\n",
+        "       coalesce(a.saldo_atraso, 0) AS saldo_atraso, coalesce(a.saldo_90, 0) AS saldo_90,\n",
+        "       coalesce(a.parcelas_atraso, 0) AS parcelas_atraso\n",
+        "FROM c LEFT JOIN a ON a.data = c.data AND a.produto = c.produto AND a.canal = c.canal"
+      ]
+    },
+    {
+      "name": "ds_carteira_atual",
+      "displayName": "Foto mais recente por faixa de atraso, status, produto e canal",
+      "queryLines": [
+        "SELECT `Data da foto` AS data, `Faixa de atraso` AS faixa_atraso, `Status da parcela` AS status,\n",
+        "       `Produto` AS produto, `Canal de venda` AS canal,\n",
+        "       MEASURE(`Saldo devedor`) AS saldo, MEASURE(`Parcelas em aberto`) AS parcelas\n",
+        "FROM mv_carteira_em_aberto WHERE `Foto mais recente` GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "ds_carteira_mes",
+      "displayName": "Abertura, fechamento e variação de cada mês (total da carteira)",
+      "queryLines": [
+        "SELECT `Mês da foto` AS mes, MEASURE(`Saldo de abertura do mês`) AS abertura,\n",
+        "       MEASURE(`Saldo de fechamento do mês`) AS fechamento, MEASURE(`Variação do saldo no mês`) AS variacao,\n",
+        "       MEASURE(`Saldo médio diário`) AS saldo_medio\n",
+        "FROM mv_carteira_em_aberto GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "ds_recebimentos",
+      "displayName": "Recebimentos por dia, mês, forma, tipo, produto e canal",
+      "queryLines": [
+        "SELECT `Data do pagamento` AS dia, `Mês do pagamento` AS mes, `Forma de pagamento` AS forma_pagamento,\n",
+        "       `Tipo de movimento` AS tipo, `Produto` AS produto, `Canal de venda` AS canal,\n",
+        "       MEASURE(`Recebimento líquido`) AS liquido, coalesce(MEASURE(`Valor pago`), 0) AS pago,\n",
+        "       coalesce(MEASURE(`Valor estornado`), 0) AS estornado, MEASURE(`Pagamentos`) AS pagamentos,\n",
+        "       MEASURE(`Estornos`) AS estornos\n",
+        "FROM mv_recebimentos GROUP BY ALL"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "carteira",
+      "displayName": "Carteira e atraso",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "cab_carteira",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Piloto C08 · Carteira de crédito e atraso\n",
+                "\n",
+                "Fato snapshot da posição das parcelas em aberto: saldo devedor, atraso por faixa, produto e canal, e o fechamento de cada mês. O saldo é uma posição diária: aparece por dia ou na **foto mais recente** e nunca se soma entre dias. Base fictícia do piloto C08. Use **Ask Genie** para perguntas fora do painel.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_saldo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "sum(saldo)",
+                      "expression": "SUM(`saldo`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "filters": [
+                    {
+                      "expression": "`atual` = true"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(saldo)",
+                  "displayName": "Saldo devedor",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Saldo devedor",
+                "showDescription": true,
+                "description": "Foto mais recente"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_parcelas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "sum(parcelas)",
+                      "expression": "SUM(`parcelas`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "filters": [
+                    {
+                      "expression": "`atual` = true"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(parcelas)",
+                  "displayName": "Parcelas em aberto",
+                  "format": {
+                    "type": "number",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Parcelas em aberto",
+                "showDescription": true,
+                "description": "Foto mais recente"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pct_atraso",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "pct_atraso",
+                      "expression": "SUM(`saldo_atraso`) / SUM(`saldo`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "filters": [
+                    {
+                      "expression": "`atual` = true"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pct_atraso",
+                  "displayName": "% do saldo em atraso",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% do saldo em atraso",
+                "showDescription": true,
+                "description": "Saldo com 1 dia ou mais de atraso / saldo devedor, na foto mais recente"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pct_90",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "pct_90",
+                      "expression": "SUM(`saldo_90`) / SUM(`saldo`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "filters": [
+                    {
+                      "expression": "`atual` = true"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pct_90",
+                  "displayName": "% do saldo acima de 90 dias",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% do saldo acima de 90 dias",
+                "showDescription": true,
+                "description": "Risco: atraso longo, na foto mais recente"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "saldo_dia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "data",
+                      "expression": "`data`"
+                    },
+                    {
+                      "name": "sum(saldo)",
+                      "expression": "SUM(`saldo`)"
+                    },
+                    {
+                      "name": "sum(saldo_atraso)",
+                      "expression": "SUM(`saldo_atraso`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "data",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Data da foto"
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(saldo)",
+                      "displayName": "Saldo devedor"
+                    },
+                    {
+                      "fieldName": "sum(saldo_atraso)",
+                      "displayName": "Saldo em atraso"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Saldo devedor e saldo em atraso por dia",
+                "showDescription": true,
+                "description": "Cada ponto é a carteira de um dia"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "aging",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_atual",
+                  "fields": [
+                    {
+                      "name": "faixa_atraso",
+                      "expression": "`faixa_atraso`"
+                    },
+                    {
+                      "name": "sum(saldo)",
+                      "expression": "SUM(`saldo`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "faixa_atraso",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Faixa de atraso"
+                },
+                "y": {
+                  "fieldName": "sum(saldo)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Saldo devedor",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Aging hoje",
+                "showDescription": true,
+                "description": "Saldo por faixa de atraso na foto mais recente"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "saldo_produto",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_atual",
+                  "fields": [
+                    {
+                      "name": "produto",
+                      "expression": "`produto`"
+                    },
+                    {
+                      "name": "sum(saldo)",
+                      "expression": "SUM(`saldo`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "produto",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Produto"
+                },
+                "y": {
+                  "fieldName": "sum(saldo)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Saldo devedor",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Saldo devedor por produto hoje"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "pct90_canal",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "canal",
+                      "expression": "`canal`"
+                    },
+                    {
+                      "name": "pct_90",
+                      "expression": "SUM(`saldo_90`) / SUM(`saldo`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "filters": [
+                    {
+                      "expression": "`atual` = true"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "canal",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Canal de venda"
+                },
+                "y": {
+                  "fieldName": "pct_90",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% acima de 90 dias",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% do saldo acima de 90 dias por canal hoje"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tabela_mes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_mes",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "sum(abertura)",
+                      "expression": "SUM(`abertura`)"
+                    },
+                    {
+                      "name": "sum(fechamento)",
+                      "expression": "SUM(`fechamento`)"
+                    },
+                    {
+                      "name": "sum(variacao)",
+                      "expression": "SUM(`variacao`)"
+                    },
+                    {
+                      "name": "sum(saldo_medio)",
+                      "expression": "SUM(`saldo_medio`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "mes",
+                    "displayName": "Mês da foto"
+                  },
+                  {
+                    "fieldName": "sum(abertura)",
+                    "displayName": "Saldo de abertura",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "sum(fechamento)",
+                    "displayName": "Saldo de fechamento",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "sum(variacao)",
+                    "displayName": "Variação no mês",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "sum(saldo_medio)",
+                    "displayName": "Saldo médio diário",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Abertura e fechamento de cada mês",
+                "showDescription": true,
+                "description": "Total da carteira (L86): os filtros de produto e canal não se aplicam aqui. No mês corrente, o fechamento é a foto mais recente"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "tabela_produto_canal",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "produto",
+                      "expression": "`produto`"
+                    },
+                    {
+                      "name": "canal",
+                      "expression": "`canal`"
+                    },
+                    {
+                      "name": "sum(saldo)",
+                      "expression": "SUM(`saldo`)"
+                    },
+                    {
+                      "name": "sum(parcelas)",
+                      "expression": "SUM(`parcelas`)"
+                    },
+                    {
+                      "name": "sum(saldo_atraso)",
+                      "expression": "SUM(`saldo_atraso`)"
+                    },
+                    {
+                      "name": "pct_atraso",
+                      "expression": "SUM(`saldo_atraso`) / SUM(`saldo`)"
+                    },
+                    {
+                      "name": "pct_90",
+                      "expression": "SUM(`saldo_90`) / SUM(`saldo`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "filters": [
+                    {
+                      "expression": "`atual` = true"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "produto",
+                    "displayName": "Produto"
+                  },
+                  {
+                    "fieldName": "canal",
+                    "displayName": "Canal"
+                  },
+                  {
+                    "fieldName": "sum(saldo)",
+                    "displayName": "Saldo devedor",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "sum(parcelas)",
+                    "displayName": "Parcelas"
+                  },
+                  {
+                    "fieldName": "sum(saldo_atraso)",
+                    "displayName": "Saldo em atraso",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_atraso",
+                    "displayName": "% em atraso",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_90",
+                    "displayName": "% acima de 90 dias",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Produto e canal hoje",
+                "showDescription": true,
+                "description": "Foto mais recente"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "recebimentos",
+      "displayName": "Recebimentos",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "cab_recebimentos",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Piloto C08 · Recebimentos\n",
+                "\n",
+                "Fato dos pagamentos: pagamentos e estornos pela data do pagamento. Recebimento líquido = pagamentos menos estornos. Os números do topo somam todo o período; use os filtros para recortar. Base fictícia do piloto C08.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_liquido",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "sum(liquido)",
+                      "expression": "SUM(`liquido`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(liquido)",
+                  "displayName": "Recebimento líquido",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Recebimento líquido",
+                "showDescription": true,
+                "description": "Pagamentos menos estornos"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pago",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "sum(pago)",
+                      "expression": "SUM(`pago`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(pago)",
+                  "displayName": "Valor pago",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Valor pago",
+                "showDescription": true,
+                "description": "Sem descontar os estornos"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_taxa_estorno",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "taxa_estorno",
+                      "expression": "SUM(`estornado`) / SUM(`pago`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "taxa_estorno",
+                  "displayName": "Taxa de estorno",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Taxa de estorno",
+                "showDescription": true,
+                "description": "Valor estornado / valor pago"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_ticket",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "ticket",
+                      "expression": "SUM(`pago`) / SUM(`pagamentos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "ticket",
+                  "displayName": "Ticket médio do pagamento",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ticket médio do pagamento",
+                "showDescription": true,
+                "description": "Valor pago / pagamentos"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "pago_mes_forma",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "sum(pago)",
+                      "expression": "SUM(`pago`)"
+                    },
+                    {
+                      "name": "forma_pagamento",
+                      "expression": "`forma_pagamento`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mês do pagamento"
+                },
+                "y": {
+                  "fieldName": "sum(pago)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Valor pago",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "forma_pagamento",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "BOLETO",
+                        "color": "#2a78d6"
+                      },
+                      {
+                        "value": "DEBITO_AUTOMATICO",
+                        "color": "#eb6834"
+                      },
+                      {
+                        "value": "DESCONTO_FOLHA",
+                        "color": "#1baf7a"
+                      },
+                      {
+                        "value": "PIX",
+                        "color": "#eda100"
+                      }
+                    ]
+                  },
+                  "displayName": "Forma de pagamento"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Valor pago por mês e forma de pagamento"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "liquido_dia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "dia",
+                      "expression": "`dia`"
+                    },
+                    {
+                      "name": "sum(liquido)",
+                      "expression": "SUM(`liquido`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "dia",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Data do pagamento"
+                },
+                "y": {
+                  "fieldName": "sum(liquido)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Recebimento líquido",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Recebimento líquido por dia"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "estorno_mes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "taxa_estorno",
+                      "expression": "SUM(`estornado`) / SUM(`pago`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mês do pagamento"
+                },
+                "y": {
+                  "fieldName": "taxa_estorno",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Taxa de estorno",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Taxa de estorno por mês"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 12,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tabela_recebimentos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "produto",
+                      "expression": "`produto`"
+                    },
+                    {
+                      "name": "canal",
+                      "expression": "`canal`"
+                    },
+                    {
+                      "name": "sum(pago)",
+                      "expression": "SUM(`pago`)"
+                    },
+                    {
+                      "name": "sum(estornado)",
+                      "expression": "SUM(`estornado`)"
+                    },
+                    {
+                      "name": "sum(pagamentos)",
+                      "expression": "SUM(`pagamentos`)"
+                    },
+                    {
+                      "name": "ticket",
+                      "expression": "SUM(`pago`) / SUM(`pagamentos`)"
+                    },
+                    {
+                      "name": "taxa_estorno",
+                      "expression": "SUM(`estornado`) / SUM(`pago`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "produto",
+                    "displayName": "Produto"
+                  },
+                  {
+                    "fieldName": "canal",
+                    "displayName": "Canal"
+                  },
+                  {
+                    "fieldName": "sum(pago)",
+                    "displayName": "Valor pago",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "sum(estornado)",
+                    "displayName": "Valor estornado",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "sum(pagamentos)",
+                    "displayName": "Pagamentos"
+                  },
+                  {
+                    "fieldName": "ticket",
+                    "displayName": "Ticket médio",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "taxa_estorno",
+                    "displayName": "Taxa de estorno",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Recebimentos por produto e canal",
+                "showDescription": true,
+                "description": "Todo o período, ou o recorte dos filtros"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtros",
+      "displayName": "Filtros",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "f_produto",
+            "queries": [
+              {
+                "name": "f_produto_ds_carteira_dia",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "produto",
+                      "expression": "`produto`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_produto_ds_carteira_atual",
+                "query": {
+                  "datasetName": "ds_carteira_atual",
+                  "fields": [
+                    {
+                      "name": "produto",
+                      "expression": "`produto`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_produto_ds_recebimentos",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "produto",
+                      "expression": "`produto`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "produto",
+                    "displayName": "Produto",
+                    "queryName": "f_produto_ds_carteira_dia"
+                  },
+                  {
+                    "fieldName": "produto",
+                    "displayName": "Produto",
+                    "queryName": "f_produto_ds_carteira_atual"
+                  },
+                  {
+                    "fieldName": "produto",
+                    "displayName": "Produto",
+                    "queryName": "f_produto_ds_recebimentos"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Produto"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f_canal",
+            "queries": [
+              {
+                "name": "f_canal_ds_carteira_dia",
+                "query": {
+                  "datasetName": "ds_carteira_dia",
+                  "fields": [
+                    {
+                      "name": "canal",
+                      "expression": "`canal`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_canal_ds_carteira_atual",
+                "query": {
+                  "datasetName": "ds_carteira_atual",
+                  "fields": [
+                    {
+                      "name": "canal",
+                      "expression": "`canal`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_canal_ds_recebimentos",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "canal",
+                      "expression": "`canal`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "canal",
+                    "displayName": "Canal de venda",
+                    "queryName": "f_canal_ds_carteira_dia"
+                  },
+                  {
+                    "fieldName": "canal",
+                    "displayName": "Canal de venda",
+                    "queryName": "f_canal_ds_carteira_atual"
+                  },
+                  {
+                    "fieldName": "canal",
+                    "displayName": "Canal de venda",
+                    "queryName": "f_canal_ds_recebimentos"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Canal de venda"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f_forma",
+            "queries": [
+              {
+                "name": "f_forma_pagamento_ds_recebimentos",
+                "query": {
+                  "datasetName": "ds_recebimentos",
+                  "fields": [
+                    {
+                      "name": "forma_pagamento",
+                      "expression": "`forma_pagamento`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "forma_pagamento",
+                    "displayName": "Forma de pagamento",
+                    "queryName": "f_forma_pagamento_ds_recebimentos"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Forma de pagamento"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F7F8FA",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#2a78d6",
+        "#eb6834",
+        "#1baf7a",
+        "#eda100",
+        "#e87ba4",
+        "#008300",
+        "#6250d6",
+        "#e34948"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    },
+    "genieSpace": {
+      "isEnabled": true,
+      "overrideId": "01f1f1aec9d618b4bb2ecc3efeafbe1a",
+      "enablementMode": "ENABLED"
+    }
+  }
+}

@@ -35,6 +35,11 @@ python3 governanca/genie.py gerar --dominio piloto_credito     # espaços Genie 
 python3 governanca/genie.py validar --dominio piloto_credito   # roda todo SQL de exemplo e de avaliação (warehouse)
 python3 governanca/genie.py criar --dominio piloto_credito     # cria ou atualiza os 2 espaços (G7; muda o workspace)
 python3 governanca/genie.py avaliar --dominio piloto_credito   # perguntas de avaliação à Genie (T6.2; warehouse)
+python3 dominios/piloto_credito/gerar_painel.py           # painel de qualidade por regra (T4A.4; sem rede)
+python3 dominios/piloto_credito/gerar_painel_credito.py   # painel de negócio: carteira, atraso e recebimentos (T6.3; sem rede)
+python3 governanca/paineis.py checar --painel Piloto      # estrutura e boas práticas (sem rede)
+python3 governanca/paineis.py api --painel Piloto         # publicação e deriva, depois do deploy (só API)
+python3 governanca/paineis.py conferir --api --executar-widgets --painel Piloto   # dado e consulta (warehouse; --api: o catálogo vem do deploy, R10)
 ```
 
 A semântica do piloto (subdomínios, Pages, Wikis, tabelas certificadas e colunas pessoais) fica em `semantica.py`;

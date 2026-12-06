@@ -1,0 +1,11 @@
+# GERADO por dominios/piloto_credito/gerar_painel_credito.py: não edite.
+resources:
+  dashboards:
+    piloto_credito_credito:
+      display_name: "Piloto C08 · Crédito (carteira, atraso e recebimentos)"
+      file_path: ../src/piloto_credito_credito.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      # consultas com nomes simples de metric view; o catálogo real só entra no deploy (--var, R10)
+      dataset_catalog: ${var.catalogo_piloto}
+      dataset_schema: ontologia
+      embed_credentials: true

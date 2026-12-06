@@ -280,11 +280,22 @@
     contagem (6). As regras são as mesmas 6 do gabarito: resposta certa em outro formato, causada pela proximidade
     entre o exemplo e a pergunta. Nada mudou no espaço para não ajustar o conteúdo à avaliação; fica anotado para a
     rodada com pessoas. A opção B não se aplica (D-007).
-- [ ] **T6.3 · G6** Fazer o deploy dos painéis por público, com uma página por fato (P22). O Power BI é opcional, com
+- [x] **T6.3 · G6** Fazer o deploy dos painéis por público, com uma página por fato (P22). O Power BI é opcional, com
   paridade (P23).
   - Verificação: `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, cada
     dataset com dado e a consulta de cada widget compilando; painel = BI indicador a indicador.
-  - Resultado:
+  - Resultado (06/12/2026): 2 painéis, um por público, os mesmos das Genies (D-012):
+    - negócio, novo: "Piloto C08 · Crédito" (`gerar_painel_credito.py`), com as páginas Carteira e atraso (fato
+      snapshot da posição) e Recebimentos (fato dos pagamentos), mais a de filtros (produto, canal, forma); 4
+      datasets sobre as metric views da ontologia, 23 widgets, ligado ao espaço Genie de negócio. Saldo por dia ou na
+      foto mais recente; abertura e fechamento do mês no total da carteira (L86), sem os filtros;
+    - qualidade: o painel por regra da T4A.4, agora ligado ao espaço Genie de qualidade (a dica D01 sumiu).
+    Conferência: `checar` 0 erros, 0 avisos e 0 dicas; os 4 datasets novos rodaram no warehouse antes do deploy
+    (510, 99, 1 e 12.483 linhas); `bundle deploy` com o sim do dono (1 painel criado, 1 atualizado); `api` 0 erros
+    (publicados, sem deriva) e `conferir --api --executar-widgets` 0 erros. O primeiro `api` logo depois do deploy deu
+    P01 no painel novo, que ainda não aparecia na listagem do Lakeview; rodado de novo, 0. O `conferir` sem `--api` lê
+    o catálogo do bundle, que fica vazio no Git (R10, L136): no piloto, use `--api`. O Power BI ficou de fora (opcional);
+    "painel = BI" não se aplica. A leitura visual dos painéis fica com o dono.
 
 - [ ] **T6.4** Montar a apresentação do piloto, no fechamento (P48, D-008), com os números lidos do painel e das
   conferências, nunca digitados:

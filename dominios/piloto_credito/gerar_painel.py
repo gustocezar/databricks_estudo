@@ -122,6 +122,11 @@ PAINEL = {"datasets": DATASETS,
           "pages": [{"name": "qualidade_por_regra", "displayName": "Qualidade por regra", "pageType": "PAGE_TYPE_CANVAS",
                      "layout": LAYOUT}],
           "uiSettings": {"theme": M.tema_aibi()}}
+# espaço Genie de qualidade (T6.1, D-012), gravado pelo governanca/genie.py criar: o botão Ask Genie do painel abre nele
+_ESPACOS = RAIZ / "specs" / "piloto_credito" / "genie" / "espacos.json"
+if _ESPACOS.exists() and json.loads(_ESPACOS.read_text(encoding="utf-8")).get("qualidade"):
+    PAINEL["uiSettings"]["genieSpace"] = {"isEnabled": True, "enablementMode": "ENABLED",
+                                          "overrideId": json.loads(_ESPACOS.read_text(encoding="utf-8"))["qualidade"]}
 
 RECURSO_YML = """# GERADO por dominios/piloto_credito/gerar_painel.py: não edite.
 resources:
