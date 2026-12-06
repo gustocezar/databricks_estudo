@@ -325,6 +325,153 @@ def sql_chaves():
     return cmds
 
 
+# ------------------------------------------------------------------------------------- DQX como código (E4A, trilha A)
+
+DQX_VERSAO = "0.17.2"   # a mesma de dqx_codigo/aplicar_dqx.py
+RELACAO = re.compile(r"^(?:(\w+) IS NULL OR )?(\w+) IN \(SELECT (\w+) FROM \{(origem_[a-d])\}\)$")
+
+
+def check_dqx(check):
+    """Traduz o check do catálogo para o DQX com o mesmo sentido da barreira: nulo reprova (coalesce false) e a
+    relação vira foreign_key (o DQX ignora a chave nula, como o `IS NULL OR` da regra aprovada)."""
+    f, a = check["function"], dict(check.get("arguments") or {})
+    if f == "sql_expression":
+        m = RELACAO.match(a["expression"].strip())
+        if m:
+            nulo, col, ref, base = m.groups()
+            if nulo and nulo != col:
+                raise ValueError(f"relação com nulo de outra coluna: {a['expression']}")
+            return {"function": "foreign_key", "arguments": {"columns": [col], "ref_columns": [ref], "ref_table": "{" + base + "}"}}
+        if "SELECT" in a["expression"].upper():
+            raise ValueError(f"subconsulta que o DQX não traduz: {a['expression']}")
+        return {"function": "sql_expression", "arguments": {"expression": f"coalesce(({a['expression']}), false)",
+                                                             "msg": a.get("msg") or f"reprova: {a['expression']}"}}
+    if f in ("is_not_null", "is_unique"):
+        return {"function": f, "arguments": a}
+    raise ValueError(f"função {f} sem tradução para o DQX")
+
+
+def checks_dqx(apelido, regras):
+    coluna_data = BASES[apelido]["data"]
+    data = DATA_PAGAMENTO if apelido == "origem_d" else coluna_data
+    out = []
+    for r in regras:
+        cat = yaml.safe_load((REGRAS / f"{apelido}.yml").read_text(encoding="utf-8"))
+        for v in next(x for x in cat["regras"] if x["regra_id"] == r["regra_id"])["versoes"]:
+            if v["status"] != "aprovada":
+                continue
+            filtro = " AND ".join(x for x in [f"{data} >= DATE'{v['vigente_de']}'" if v.get("vigente_de") else "",
+                                               f"{data} < DATE'{v['vigente_ate']}'" if v.get("vigente_ate") else ""] if x)
+            c = {"name": r["regra_id"], "criticality": "error" if r["tipo"] == "erro" else "warn", "check": check_dqx(v["check"])}
+            if filtro:
+                c["filter"] = filtro
+            c["user_metadata"] = {"regra_id": r["regra_id"], "versao": str(v["versao"]), "titulo": r["titulo"],
+                                  "dimensao": r["dimensao"], "base": apelido}
+            out.append(c)
+    return out
+
+
+def texto_checks(apelido, checks):
+    return ("# GERADO por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/"
+            f"{apelido}.yml: não edite.\n# Checagens do DQX {DQX_VERSAO} (trilha A). {{origem_x}} é apelido: o nome real entra"
+            " na execução (R10).\n\n" + yaml.safe_dump(checks, allow_unicode=True, sort_keys=False, width=120))
+
+
+NOTEBOOK_DQX = '''# Databricks notebook source
+# GERADO por dominios/piloto_credito/gerar_medalhao.py: não edite. Adaptado de dqx_codigo/aplicar_dqx.py (trilha A):
+# avalia as 4 bases de origem com as checagens de src/dqx/checks_<base>.yml e grava, no schema dq do piloto,
+# dqx_quarentena_<base> (linhas com erro) e dq_metricas_regras (uma linha por execução, base e regra, mesmo com zero).
+# A tabela de válidos do modelo não é gravada: a silver já é o dado apto (E3).
+
+# COMMAND ----------
+
+# MAGIC %pip install databricks-labs-dqx=={versao} pyyaml
+
+# COMMAND ----------
+
+dbutils.library.restartPython()  # noqa: F821
+
+# COMMAND ----------
+
+import pathlib, re, uuid
+from datetime import datetime, timezone
+
+import yaml
+from databricks.labs.dqx.engine import DQEngine
+from databricks.sdk import WorkspaceClient
+from pyspark.sql import functions as F
+
+PARAMETROS = {parametros}
+BASES = {bases}
+dbutils.widgets.text("pasta_checks", "")  # noqa: F821
+for p in PARAMETROS:
+    dbutils.widgets.text(p, "")  # noqa: F821
+valores = {{p: dbutils.widgets.get(p).strip() for p in PARAMETROS}}  # noqa: F821
+faltam = [p for p, v in valores.items() if not re.fullmatch(r"[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*", v)]
+if faltam:
+    raise ValueError(f"parâmetros vazios ou inválidos: {{faltam}}")
+DESTINO = valores["catalogo_piloto"] + ".dq"
+pasta = pathlib.Path(dbutils.widgets.get("pasta_checks"))  # noqa: F821
+dq_engine = DQEngine(WorkspaceClient())
+execucao, agora = str(uuid.uuid4()), datetime.now(timezone.utc)
+metricas = []
+
+# COMMAND ----------
+
+for base in BASES:
+    texto = (pasta / f"checks_{{base}}.yml").read_text(encoding="utf-8")
+    for p, v in valores.items():
+        texto = texto.replace("{{" + p + "}}", v)
+    checks = yaml.safe_load(texto)
+    validacao = DQEngine.validate_checks(checks)
+    if validacao.has_errors:
+        raise ValueError(f"{{base}}: checagens inválidas: {{validacao.errors}}")
+    df = spark.table(valores[base])  # noqa: F821
+    avaliado = dq_engine.apply_checks_by_metadata(df, checks)
+    col_erro = next(c for c in ("_errors", "_error") if c in avaliado.columns)
+    col_aviso = next(c for c in ("_warnings", "_warning") if c in avaliado.columns)
+    tem_erro = F.coalesce(F.size(F.col(col_erro)), F.lit(0)) > 0
+    avaliado.where(tem_erro).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{{DESTINO}}.dqx_quarentena_{{base}}")
+    total = df.count()
+    violacoes = (avaliado.select(F.explode(F.concat(F.coalesce(F.col(col_erro), F.array()), F.coalesce(F.col(col_aviso), F.array()))).alias("r"))
+                 .select(F.col("r.name").alias("regra"), F.col("r.user_metadata").getItem("versao").alias("versao"))
+                 .groupBy("regra", "versao").count().collect())
+    contagem = {{(r["regra"], r["versao"]): r["count"] for r in violacoes}}
+    for c in checks:
+        md = c.get("user_metadata") or {{}}
+        avaliadas = df.where(c["filter"]).count() if c.get("filter") else total
+        reprovadas = contagem.get((c["name"], md.get("versao")), 0)
+        metricas.append((execucao, agora, base, c["name"], c.get("criticality", "error"), md.get("dimensao"), md.get("versao"),
+                         avaliadas, reprovadas, reprovadas / avaliadas if avaliadas else None))
+    print(f"{{base}}: {{total}} linhas, {{len(checks)}} checagens")
+
+# COMMAND ----------
+
+esquema = ("execucao_id string, executado_em timestamp, base string, regra string, criticidade string, dimensao string, "
+           "versao string, linhas_avaliadas bigint, reprovadas bigint, taxa double")
+spark.createDataFrame(metricas, esquema).write.mode("append").saveAsTable(f"{{DESTINO}}.dq_metricas_regras")  # noqa: F821
+COMENTARIOS = {{
+    "execucao_id": "Identificador da execução do DQX como código; agrupa as métricas da mesma rodada",
+    "executado_em": "Quando a execução aplicou as checagens (UTC)",
+    "base": "Apelido da base avaliada (origem_a a origem_d); o nome real não entra aqui (R10)",
+    "regra": "Nome estável da regra (P09); nas regras de erro, é o mesmo motivo da dq.quarentena",
+    "criticidade": "error barra a linha na silver; warn deixa entrar e marca",
+    "dimensao": "Dimensão de qualidade da regra no catálogo (unicidade, completude, validade, consistencia, tempestividade)",
+    "versao": "Versão da regra no catálogo (P41)",
+    "linhas_avaliadas": "Linhas avaliadas nesta execução (as da vigência da versão)",
+    "reprovadas": "Linhas que reprovaram a regra; zero aparece para mostrar que foi checada. Na unicidade, todas as linhas do grupo repetido",
+    "taxa": "Reprovadas / avaliadas, entre 0 e 1 (o painel mostra 1 - taxa como o percentual que atende)",
+}}
+alvo = f"{{DESTINO}}.dq_metricas_regras"
+spark.sql(f"COMMENT ON TABLE {{alvo}} IS 'Piloto C08: histórico do DQX como código (trilha A), uma linha por execução, base e regra. Base do painel de qualidade por regra (T4A.4) e do plano de ação.'")  # noqa: F821
+for col, txt in COMENTARIOS.items():
+    spark.sql(f"ALTER TABLE {{alvo}} ALTER COLUMN {{col}} COMMENT '{{txt}}'")  # noqa: F821
+for base in BASES:
+    spark.sql(f"COMMENT ON TABLE {{DESTINO}}.dqx_quarentena_{{base}} IS 'Piloto C08: linhas de {{base}} com ao menos um erro no DQX como código, com cada regra violada. Deve bater com dq.quarentena (barreira).'")  # noqa: F821
+display(spark.table(alvo).where(F.col("execucao_id") == execucao).orderBy("base", "regra"))  # noqa: F821
+'''
+
+
 def arquivos_sql():
     regras = carregar_regras()
     return {"00_schemas.sql": sql_schemas(), "10_silver.sql": sql_silver(regras),
@@ -407,6 +554,9 @@ def yaml_job():
              f"            base_parameters:\n              arquivo: ${{workspace.file_path}}/src/sql/{nome}\n")
         tarefas.append(t)
         anterior = chave
+    tarefas.append(f"        - task_key: dqx\n          depends_on:\n            - task_key: {anterior}\n"
+                   "          notebook_task:\n            notebook_path: ../src/dqx/aplicar_dqx.py\n"
+                   "            base_parameters:\n              pasta_checks: ${workspace.file_path}/src/dqx\n")
     tags = TAGS_JOB or {"project": "a_decidir_g10", "team": "a_decidir_g10", "cost_center": "a_decidir_g10"}
     return JOB % dict(tags, parametros=parametros, tarefas="".join(tarefas).rstrip("\n"))
 
@@ -418,6 +568,13 @@ def cmd_gerar():
     for nome, cmds in arquivos_sql().items():
         (SAIDA_SQL / nome).write_text(texto_sql(cmds), encoding="utf-8")
     (AQUI / "src" / "rodar_sql.py").write_text(NOTEBOOK.format(parametros=PARAMETROS, sep=SEP), encoding="utf-8")
+    dqx = AQUI / "src" / "dqx"
+    dqx.mkdir(exist_ok=True)
+    regras = carregar_regras()
+    for apelido in BASES:
+        (dqx / f"checks_{apelido}.yml").write_text(texto_checks(apelido, checks_dqx(apelido, regras[apelido])), encoding="utf-8")
+    (dqx / "aplicar_dqx.py").write_text(NOTEBOOK_DQX.format(versao=DQX_VERSAO, parametros=PARAMETROS, bases=list(BASES)),
+                                        encoding="utf-8")
     job = AQUI / "resources" / "piloto_credito.job.yml"
     if TAGS_JOB:
         job.parent.mkdir(exist_ok=True)
@@ -518,6 +675,28 @@ SELECT 'pagamento', count_if(contrato_sk = -1), count_if(cliente_sk = -1), count
     out.append(("datas dos fatos na dim_data", f"""
 SELECT count_if(d.data_sk IS NULL) AS sem_data FROM (SELECT data_sk FROM {g}.fact_posicao_parcela UNION ALL SELECT vencimento_sk FROM {g}.fact_posicao_parcela
   UNION ALL SELECT data_sk FROM {g}.fact_pagamento) f LEFT JOIN {g}.dim_data d USING (data_sk)""", "0"))
+    # E4A (trilha A): o DQX na última execução
+    m = "{catalogo_piloto}.dq.dq_metricas_regras"
+    ultima = f"(SELECT max_by(execucao_id, executado_em) FROM {m})"
+    n_regras = sum(len(v) for v in carregar_regras().values())
+    out.append(("E4A · toda regra nas métricas da última execução", f"""
+SELECT base, count(*) AS regras, count_if(reprovadas = 0) AS com_zero, sum(reprovadas) AS reprovadas
+  FROM {m} WHERE execucao_id = {ultima} GROUP BY 1 ORDER BY 1""", f"{n_regras} regras no total, inclusive as com zero"))
+    uniao = "\nUNION ALL\n".join(f"SELECT '{a}' AS base, count(*) AS dqx FROM {c}.dq.dqx_quarentena_{a}" for a in BASES)
+    out.append(("E4A · erros do DQX = quarentena da barreira", f"""
+SELECT d.base, d.dqx, b.barreira, d.dqx = b.barreira AS igual
+  FROM ({uniao}) d
+  JOIN (SELECT origem AS base, count(*) AS barreira FROM {q} GROUP BY 1) b USING (base) ORDER BY 1""",
+                "igual = true nas 4 bases"))
+    out.append(("E4A · reprovadas por regra de erro = barreira", f"""
+SELECT x.base, x.regra, x.reprovadas AS dqx, coalesce(b.linhas, 0) AS barreira, x.reprovadas = coalesce(b.linhas, 0) AS igual
+  FROM (SELECT base, regra, reprovadas FROM {m} WHERE execucao_id = {ultima} AND criticidade = 'error') x
+  LEFT JOIN (SELECT origem AS base, r AS regra, count(*) AS linhas FROM {q} LATERAL VIEW explode(regras) t AS r GROUP BY 1, 2) b
+    USING (base, regra) ORDER BY 1, 2""", "igual = true em toda regra de erro"))
+    out.append(("E4A · percentual que atende cada regra (base do painel, T4A.4)", f"""
+SELECT base, regra, criticidade, dimensao, linhas_avaliadas, reprovadas,
+       round(100 * (1 - taxa), 2) AS pct_atende, round(100 * taxa, 2) AS pct_nao_atende
+  FROM {m} WHERE execucao_id = {ultima} ORDER BY base, regra""", "uma linha por regra; na unicidade, conta todas as linhas do grupo repetido"))
     return out
 
 
@@ -579,8 +758,31 @@ def cmd_testar():
         casos.append(("is_unique não entra na barreira", True, ""))
     casos.append(("o membro -1 existe nas duas dimensões", texto.count(f"'{NAO_IDENTIFICADO}'") >= 2, ""))
     job = yaml.safe_load(yaml_job())["resources"]["jobs"]["piloto_credito_medalhao"]
+    sqls = [t for t in job["tasks"] if "arquivo" in t["notebook_task"]["base_parameters"]]
     casos.append(("o job tem uma tarefa por arquivo, em ordem",
-                  [t["notebook_task"]["base_parameters"]["arquivo"].rsplit("/", 1)[1] for t in job["tasks"]] == list(arqs), list(arqs)))
+                  [t["notebook_task"]["base_parameters"]["arquivo"].rsplit("/", 1)[1] for t in sqls] == list(arqs), list(arqs)))
+    casos.append(("o DQX é a última tarefa (T4A.5)", job["tasks"][-1]["task_key"] == "dqx"
+                  and job["tasks"][-1]["depends_on"][0]["task_key"] == sqls[-1]["task_key"], ""))
+    todos = {a: checks_dqx(a, regras[a]) for a in BASES}
+    n_cat = sum(len(regras[a]) for a in BASES)
+    casos.append(("toda regra do catálogo vira um check do DQX", sum(map(len, todos.values())) == n_cat, n_cat))
+    casos.append(("criticidade igual à do catálogo",
+                  all((c["criticality"] == "error") == (r["tipo"] == "erro") for a in BASES for c, r in zip(todos[a], regras[a])), ""))
+    fks = [c for a in BASES for c in todos[a] if c["check"]["function"] == "foreign_key"]
+    casos.append(("as 2 regras de relação viram foreign_key com apelido", len(fks) == 2
+                  and all(re.fullmatch(r"\{origem_[a-d]\}", c["check"]["arguments"]["ref_table"]) for c in fks),
+                  [c["name"] for c in fks]))
+    casos.append(("expressão do DQX trata nulo como a barreira",
+                  all(c["check"]["arguments"]["expression"].startswith("coalesce((") for a in BASES for c in todos[a]
+                      if c["check"]["function"] == "sql_expression"), ""))
+    try:
+        check_dqx({"function": "sql_expression", "arguments": {"expression": "x IN (SELECT y FROM t WHERE z)"}})
+        casos.append(("subconsulta desconhecida é recusada", False, ""))
+    except ValueError:
+        casos.append(("subconsulta desconhecida é recusada", True, ""))
+    gerados_dqx = [(AQUI / "src" / "dqx" / f"checks_{a}.yml", texto_checks(a, todos[a])) for a in BASES]
+    casos.append(("checks do DQX em dia com o gerador",
+                  all(p.exists() and p.read_text(encoding="utf-8") == t for p, t in gerados_dqx), "rode `gerar`"))
     casos.append(("job sem agenda (roda sob demanda, R7)", "schedule" not in job and "trigger" not in job, ""))
     gerados = [(SAIDA_SQL / n, texto_sql(c)) for n, c in arqs.items()]
     casos.append(("arquivos gerados em dia com o gerador",

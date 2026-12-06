@@ -90,7 +90,7 @@ etapa, o que já foi ensaiado no pos_venda pelo caminho do spec:
 | E1 · Ficha da base | T1.2, descoberta guiada na bronze e no cadastro (N27, 05/12): bateu com o modelo; no piloto C08 (06/12), 16 dos 16 listados (o 17º, fora do gabarito, saiu numa regra do G4) defeitos plantados depois de 7 regras novas (L135) | a descoberta pela Genie, com conferência automática (N28) |
 | E2 · Mapeamento e regras | o questionário do negócio (P41) | as respostas do negócio (C05) |
 | E3 · Medalhão, barreira e cálculo | construído e rodando todo dia; no piloto C08 (06/12), pelo warehouse: balanço origem = silver + quarentena + duplicatas nas 4 bases, fatos = silver, 5 PK com RELY e 7 FK (CONFERENCIA_E3) | T3.7 no pos_venda, `comparar --executar` (cota); no piloto, o job (T3.6) rodou com SUCCESS; falta a agenda, que só liga no G9 |
-| E4 · Qualidade | trilha A num job real (24/11 e 28/11); trilha B é a do pos_venda | nada em aberto |
+| E4 · Qualidade | trilha A num job real (24/11 e 28/11); trilha B é a do pos_venda; no piloto C08 (06/12), trilha A no fim do job, com erros do DQX = quarentena da barreira regra a regra | no piloto: T4A.1 (`DQProfiler`), o painel por regra (T4A.4), o catálogo no workspace (T4.8) e o plano de ação (T4.9) |
 | E5 · Governança, semântica e modelo | rodando no pos_venda | nada em aberto |
 | E6 · Consumo | painéis no `checar`, na `api` e no `conferir` (04/12) | nada em aberto |
 | E7 · Operação, custo e conformidade | rodando no pos_venda; a sonda nova, com a tarefa `contrato`, desde 04/12 | nada em aberto |
@@ -115,7 +115,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P25 | a nota de Domínios pela Discover, que pede `MANAGE DISCOVER` na conta para o service principal (v1.5.2 implantada em 05/12: 95,5 → 84,3, queda de régua) |
 | P26 | os itens 11 e 12 do scanner, que só o Genie Workbench mede (scanner de 05/12: 8/12, avisos de 3 para 1) |
 | P28 | o aviso no dia sem cota (L125) |
-| P39 | o spec do G1 em diante no piloto (C08) e com o Copilot; a descoberta pela Genie (N28). Já rodaram: a análise física (N26) e a descoberta guiada (N27) em 05/12, e o piloto até a E3 em 06/12 (descoberta com 16 de 17 defeitos; as 15 regras batem com o gabarito; medalhão conferido e job com SUCCESS) |
+| P39 | o spec do G1 em diante no piloto (C08) e com o Copilot; a descoberta pela Genie (N28). Já rodaram: a análise física (N26) e a descoberta guiada (N27) em 05/12, e o piloto até a E3 em 06/12 (descoberta com 16 de 17 defeitos; as 15 regras batem com o gabarito; medalhão conferido e job com SUCCESS; DQX como código igual à barreira regra a regra) |
 | P40 | as metas definitivas; o aviso no dia sem cota (L125) |
 | P41 | as respostas do negócio (C05) |
 | P43 | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio |

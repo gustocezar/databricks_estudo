@@ -1,0 +1,45 @@
+# GERADO por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/origem_b.yml: não edite.
+# Checagens do DQX 0.17.2 (trilha A). {origem_x} é apelido: o nome real entra na execução (R10).
+
+- name: moeda_invalida
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((moeda = 'BRL'), false)
+      msg: 'reprova: moeda = ''BRL'''
+  user_metadata:
+    regra_id: moeda_invalida
+    versao: '1'
+    titulo: O contrato é em reais
+    dimensao: validade
+    base: origem_b
+- name: valor_contratado_negativo
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((valor_contratado > 0), false)
+      msg: 'reprova: valor_contratado > 0'
+  user_metadata:
+    regra_id: valor_contratado_negativo
+    versao: '1'
+    titulo: O valor contratado é positivo
+    dimensao: validade
+    base: origem_b
+- name: contrato_sem_cliente
+  criticality: warn
+  check:
+    function: foreign_key
+    arguments:
+      columns:
+      - cliente_id
+      ref_columns:
+      - cliente_id
+      ref_table: '{origem_a}'
+  user_metadata:
+    regra_id: contrato_sem_cliente
+    versao: '1'
+    titulo: O cliente do contrato está no cadastro
+    dimensao: consistencia
+    base: origem_b

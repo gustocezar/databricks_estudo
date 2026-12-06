@@ -1,0 +1,59 @@
+# GERADO por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/origem_d.yml: não edite.
+# Checagens do DQX 0.17.2 (trilha A). {origem_x} é apelido: o nome real entra na execução (R10).
+
+- name: pagamento_duplicado
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - pagamento_id
+  user_metadata:
+    regra_id: pagamento_duplicado
+    versao: '1'
+    titulo: Cada pagamento aparece uma vez
+    dimensao: unicidade
+    base: origem_d
+- name: data_pagamento_invalida
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((coalesce(try_to_date(data_pagamento, 'dd/MM/yyyy'), try_to_date(data_pagamento, 'yyyy-MM-dd'))
+        IS NOT NULL), false)
+      msg: 'reprova: coalesce(try_to_date(data_pagamento, ''dd/MM/yyyy''), try_to_date(data_pagamento, ''yyyy-MM-dd'')) IS
+        NOT NULL'
+  user_metadata:
+    regra_id: data_pagamento_invalida
+    versao: '1'
+    titulo: A data do pagamento é dd/MM/yyyy ou yyyy-MM-dd
+    dimensao: validade
+    base: origem_d
+- name: pagamento_negativo_sem_estorno
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((valor_pago >= 0 OR forma_pagamento = 'ESTORNO'), false)
+      msg: 'reprova: valor_pago >= 0 OR forma_pagamento = ''ESTORNO'''
+  user_metadata:
+    regra_id: pagamento_negativo_sem_estorno
+    versao: '1'
+    titulo: Valor negativo só em estorno
+    dimensao: consistencia
+    base: origem_d
+- name: pagamento_no_futuro
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((coalesce(try_to_date(data_pagamento, 'dd/MM/yyyy'), try_to_date(data_pagamento, 'yyyy-MM-dd'))
+        <= current_date()), false)
+      msg: 'reprova: coalesce(try_to_date(data_pagamento, ''dd/MM/yyyy''), try_to_date(data_pagamento, ''yyyy-MM-dd'')) <=
+        current_date()'
+  user_metadata:
+    regra_id: pagamento_no_futuro
+    versao: '1'
+    titulo: O pagamento não está no futuro
+    dimensao: tempestividade
+    base: origem_d

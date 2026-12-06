@@ -1,0 +1,41 @@
+# GERADO por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/origem_a.yml: não edite.
+# Checagens do DQX 0.17.2 (trilha A). {origem_x} é apelido: o nome real entra na execução (R10).
+
+- name: cliente_duplicado
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - cliente_id
+  user_metadata:
+    regra_id: cliente_duplicado
+    versao: '1'
+    titulo: Cada cliente aparece uma vez no cadastro
+    dimensao: unicidade
+    base: origem_a
+- name: cpf_nulo
+  criticality: warn
+  check:
+    function: is_not_null
+    arguments:
+      column: cpf
+  user_metadata:
+    regra_id: cpf_nulo
+    versao: '1'
+    titulo: Todo cliente tem CPF
+    dimensao: completude
+    base: origem_a
+- name: nascimento_no_futuro
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((data_nascimento <= current_date()), false)
+      msg: 'reprova: data_nascimento <= current_date()'
+  user_metadata:
+    regra_id: nascimento_no_futuro
+    versao: '1'
+    titulo: A data de nascimento não está no futuro
+    dimensao: validade
+    base: origem_a

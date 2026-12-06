@@ -1,0 +1,71 @@
+# GERADO por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/origem_c.yml: não edite.
+# Checagens do DQX 0.17.2 (trilha A). {origem_x} é apelido: o nome real entra na execução (R10).
+
+- name: posicao_duplicada
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - data_base
+      - contrato_id
+  user_metadata:
+    regra_id: posicao_duplicada
+    versao: '1'
+    titulo: Uma parcela em aberto por contrato por dia
+    dimensao: unicidade
+    base: origem_c
+- name: contrato_nulo
+  criticality: error
+  check:
+    function: is_not_null
+    arguments:
+      column: contrato_id
+  user_metadata:
+    regra_id: contrato_nulo
+    versao: '1'
+    titulo: Toda linha da posição tem contrato
+    dimensao: completude
+    base: origem_c
+- name: contrato_inexistente
+  criticality: warn
+  check:
+    function: foreign_key
+    arguments:
+      columns:
+      - contrato_id
+      ref_columns:
+      - contrato_id
+      ref_table: '{origem_b}'
+  user_metadata:
+    regra_id: contrato_inexistente
+    versao: '1'
+    titulo: O contrato da posição existe
+    dimensao: consistencia
+    base: origem_c
+- name: saldo_inconsistente
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((abs(valor_saldo_devedor - (valor_principal + valor_juros + valor_multa)) <= 0.01), false)
+      msg: 'reprova: abs(valor_saldo_devedor - (valor_principal + valor_juros + valor_multa)) <= 0.01'
+  user_metadata:
+    regra_id: saldo_inconsistente
+    versao: '1'
+    titulo: O saldo devedor é principal + juros + multa
+    dimensao: consistencia
+    base: origem_c
+- name: atraso_negativo
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((dias_atraso >= 0), false)
+      msg: 'reprova: dias_atraso >= 0'
+  user_metadata:
+    regra_id: atraso_negativo
+    versao: '1'
+    titulo: Os dias de atraso não são negativos
+    dimensao: validade
+    base: origem_c

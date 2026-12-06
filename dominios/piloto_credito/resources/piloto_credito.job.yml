@@ -62,3 +62,10 @@ resources:
             notebook_path: ../src/rodar_sql.py
             base_parameters:
               arquivo: ${workspace.file_path}/src/sql/40_chaves.sql
+        - task_key: dqx
+          depends_on:
+            - task_key: chaves
+          notebook_task:
+            notebook_path: ../src/dqx/aplicar_dqx.py
+            base_parameters:
+              pasta_checks: ${workspace.file_path}/src/dqx

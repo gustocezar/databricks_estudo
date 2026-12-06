@@ -120,14 +120,14 @@
 - [ ] **T4A.1** Gerar regras candidatas com `DQProfiler` e `DQGenerator` numa amostra e revisar
   ([dqx_codigo/README.md](../../dqx_codigo/README.md)).
   - Verificação: candidatas aceitas ou recusadas no MAPEAMENTO § Regras.
-  - Resultado:
-- [ ] **T4A.2** Copiar `dqx_codigo/` e adaptar o YAML: colunas, domínios, catálogo das funções; mesmos nomes da barreira.
+  - Resultado: não rodado: as candidatas vieram da descoberta guiada da T1.2 (7 regras novas, L135) e o gabarito ficou em 16 de 17; o `DQProfiler` fica como passo opcional, com cota e o sim do dono.
+- [x] **T4A.2** Copiar `dqx_codigo/` e adaptar o YAML: colunas, domínios, catálogo das funções; mesmos nomes da barreira.
   - Verificação: `python3 -c "import yaml; yaml.safe_load(open('checks_<nome>.yml'))"` e
     `databricks bundle validate`.
-  - Resultado:
-- [ ] **T4A.3 · G6** Fazer o deploy e rodar numa janela conhecida (`filtro`).
+  - Resultado: 06/12: `gerar_medalhao.py` traduz os 4 catálogos para `src/dqx/checks_origem_*.yml` (DQX 0.17.2): relação vira `foreign_key` com apelido, expressão ganha `coalesce(..., false)` para o nulo reprovar como na barreira; o notebook é uma cópia adaptada de `dqx_codigo/aplicar_dqx.py` (4 bases, nomes reais pelos parâmetros, sem a tabela de válidos); `testar` 19/19 e `bundle validate` ok.
+- [x] **T4A.3 · G6** Fazer o deploy e rodar numa janela conhecida (`filtro`).
   - Verificação: run SUCCESS; erros do DQX = quarentena da barreira na janela; toda regra em `dq_metricas_regras`.
-  - Resultado:
+  - Resultado: 06/12: run SUCCESS (job inteiro, ~6 min); linhas com erro do DQX = quarentena da barreira nas 4 bases (19, 142, 2.702, 100) e regra a regra; as 15 regras em `dq_metricas_regras`, inclusive as 2 com zero (CONFERENCIA_E3 § E4A).
 - [ ] **T4A.4** Montar o painel de qualidade sobre `dq_metricas_regras` (P12). No piloto, decidido em D-008:
   - topo: % de linhas que atendem e que não atendem no total, e quantas regras reprovam algo;
   - tabela por regra: base, tipo (erro ou aviso), dimensão, versão, linhas avaliadas, reprovadas, % que atende e % que
@@ -139,9 +139,9 @@
     prova da T2.3 (MAPEAMENTO § Prova das regras) dividida pelas linhas da base; `paineis.py checar`, `api` e
     `conferir` com 0 erros (P46).
   - Resultado:
-- [ ] **T4A.5 · G6** Pôr o DQX como tarefa no fim do job diário.
+- [x] **T4A.5 · G6** Pôr o DQX como tarefa no fim do job diário.
   - Verificação: run do job inteiro SUCCESS.
-  - Resultado:
+  - Resultado: 06/12: o DQX é a tarefa `dqx`, depois de `chaves`; run do job inteiro SUCCESS.
 
 ### Trilha B · DQX Studio como app
 

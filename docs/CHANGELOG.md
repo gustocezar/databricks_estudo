@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: DQX como código no fim do job (E4A), com o percentual que atende cada regra
+- **O que mudou:** com o sim do dono para a E4A:
+  - o gerador do piloto traduz os 4 catálogos de regras para checagens do DQX 0.17.2. As 2 regras de relação viram
+    `foreign_key` (com apelido na tabela de referência), e as expressões ganham `coalesce(..., false)`, para o nulo
+    reprovar como na barreira;
+  - a tarefa `dqx` roda no fim do job e grava `dq.dqx_quarentena_<base>` e `dq.dq_metricas_regras` (uma linha por
+    execução, base e regra, com dimensão, linhas avaliadas, reprovadas e taxa);
+  - o notebook é uma cópia adaptada de `dqx_codigo/aplicar_dqx.py`: avalia as 4 bases, recebe os nomes reais pelos
+    parâmetros, guarda a base pelo apelido e não grava a tabela de válidos, porque a silver já é o dado apto.
+- **Por quê:** é a trilha A escolhida no G2 (D-002), e as métricas são a base do painel por regra (T4A.4, D-008).
+- **Onde:** `dominios/piloto_credito/` (gerador, `src/dqx/`, job) e `specs/piloto_credito/` (TAREFAS e
+  CONFERENCIA_E3 § E4A).
+- **Conferência:**
+  - o run do job inteiro deu SUCCESS, em cerca de 6 min;
+  - as linhas com erro do DQX são iguais à quarentena da barreira nas 4 bases (19, 142, 2.702 e 100) e em cada uma
+    das 9 regras de erro;
+  - as 15 regras estão nas métricas, inclusive as 2 com zero;
+  - o % que atende vai de 99,39% (`cliente_duplicado`) a 100% (as 2 regras com zero);
+  - `testar` deu 19 de 19.
+- **Não verificado:**
+  - a T4A.1 (`DQProfiler`), porque as candidatas vieram da descoberta guiada;
+  - o painel por regra (T4A.4), que é a próxima tarefa.
+
 ### Piloto C08: medalhão no workspace (E3), com barreira, quarentena, estrela do desenho 3 e chaves
 - **O que mudou:** com o sim do dono para a E3 (G5):
   - código novo em `dominios/piloto_credito/`, com o gerador `gerar_medalhao.py`, que lê os catálogos de regras do
