@@ -1,0 +1,829 @@
+{
+  "datasets": [
+    {
+      "name": "ds_regras",
+      "displayName": "Última execução, por regra",
+      "queryLines": [
+        "WITH u AS (SELECT max_by(execucao_id, executado_em) AS id FROM dq_metricas_regras) ",
+        "SELECT m.base, m.regra, ",
+        "CASE m.criticidade WHEN 'error' THEN 'erro' ELSE 'aviso' END AS tipo, ",
+        "m.dimensao, m.versao, m.linhas_avaliadas, m.reprovadas, ",
+        "1 - m.taxa AS pct_atende, m.taxa AS pct_nao_atende, ",
+        "CASE m.regra WHEN 'cliente_duplicado' THEN 'A1'  WHEN 'cpf_nulo' THEN 'A2'  WHEN 'nascimento_no_futuro' THEN 'A3'  WHEN 'contrato_sem_cliente' THEN 'B1'  WHEN 'valor_contratado_negativo' THEN 'B2'  WHEN 'moeda_invalida' THEN 'B3'  WHEN 'posicao_duplicada' THEN 'C1'  WHEN 'contrato_nulo' THEN 'C2'  WHEN 'contrato_inexistente' THEN 'C3'  WHEN 'saldo_inconsistente' THEN 'C4'  WHEN 'atraso_negativo' THEN 'C5'  WHEN 'data_pagamento_invalida' THEN 'D1, D2 (os dois formatos convertem)'  WHEN 'pagamento_duplicado' THEN 'D3'  WHEN 'pagamento_negativo_sem_estorno' THEN 'D4 (todo negativo é estorno)'  WHEN 'pagamento_no_futuro' THEN 'D6' END AS defeito_plantado, ",
+        "m.executado_em ",
+        "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id"
+      ]
+    },
+    {
+      "name": "ds_resumo",
+      "displayName": "Última execução, por base",
+      "queryLines": [
+        "WITH u AS (SELECT max_by(execucao_id, executado_em) AS id FROM dq_metricas_regras) ",
+        ", q AS (SELECT origem AS base, count(*) AS linhas_barradas FROM quarentena GROUP BY 1) ",
+        "SELECT m.base, sum(m.linhas_avaliadas) AS checagens, sum(m.reprovadas) AS reprovacoes, ",
+        "count(*) AS regras, count_if(m.reprovadas > 0) AS regras_com_reprovacao, ",
+        "max(m.linhas_avaliadas) AS linhas, max(coalesce(q.linhas_barradas, 0)) AS linhas_barradas ",
+        "FROM dq_metricas_regras m JOIN u ON m.execucao_id = u.id LEFT JOIN q ON q.base = m.base ",
+        "GROUP BY m.base"
+      ]
+    },
+    {
+      "name": "ds_historico",
+      "displayName": "Última execução de cada dia, por regra",
+      "queryLines": [
+        "WITH d AS (SELECT date(executado_em) AS dia, max_by(execucao_id, executado_em) AS id ",
+        "FROM dq_metricas_regras GROUP BY 1) ",
+        "SELECT d.dia, m.base, m.regra, ",
+        "CASE m.criticidade WHEN 'error' THEN 'erro' ELSE 'aviso' END AS tipo, ",
+        "m.dimensao, m.linhas_avaliadas, m.reprovadas ",
+        "FROM dq_metricas_regras m JOIN d ON m.execucao_id = d.id"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "qualidade_por_regra",
+      "displayName": "Qualidade por regra",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Piloto C08 · Qualidade por regra\n",
+                "\n",
+                "Quanto do dado das 4 bases de origem (`origem_a` a `origem_d`) atende cada uma das 15 regras do catálogo do piloto, medido pelo DQX como código no fim do job. **Erro** barra a linha (vai para a quarentena); **aviso** deixa entrar e marca. Nas regras de unicidade, o DQX conta todas as linhas do grupo repetido (2 linhas por duplicata). Base fictícia: cada regra aponta o defeito que o gerador plantou."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_base",
+            "queries": [
+              {
+                "name": "f_base_ds_regras",
+                "query": {
+                  "datasetName": "ds_regras",
+                  "fields": [
+                    {
+                      "name": "base",
+                      "expression": "`base`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_base_ds_resumo",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "base",
+                      "expression": "`base`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_base_ds_historico",
+                "query": {
+                  "datasetName": "ds_historico",
+                  "fields": [
+                    {
+                      "name": "base",
+                      "expression": "`base`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "base",
+                    "displayName": "Base",
+                    "queryName": "f_base_ds_regras"
+                  },
+                  {
+                    "fieldName": "base",
+                    "displayName": "Base",
+                    "queryName": "f_base_ds_resumo"
+                  },
+                  {
+                    "fieldName": "base",
+                    "displayName": "Base",
+                    "queryName": "f_base_ds_historico"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Base"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_tipo",
+            "queries": [
+              {
+                "name": "f_tipo_ds_regras",
+                "query": {
+                  "datasetName": "ds_regras",
+                  "fields": [
+                    {
+                      "name": "tipo",
+                      "expression": "`tipo`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_tipo_ds_historico",
+                "query": {
+                  "datasetName": "ds_historico",
+                  "fields": [
+                    {
+                      "name": "tipo",
+                      "expression": "`tipo`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "tipo",
+                    "displayName": "Tipo da regra",
+                    "queryName": "f_tipo_ds_regras"
+                  },
+                  {
+                    "fieldName": "tipo",
+                    "displayName": "Tipo da regra",
+                    "queryName": "f_tipo_ds_historico"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tipo da regra"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_atende",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "pct_atende_checagens",
+                      "expression": "1 - SUM(`reprovacoes`) / SUM(`checagens`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pct_atende_checagens",
+                  "displayName": "% que atende",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Checagens que atendem",
+                "showDescription": true,
+                "description": "1 − reprovações / checagens, somando todas as regras"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_sem_erro",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "pct_linhas_sem_erro",
+                      "expression": "1 - SUM(`linhas_barradas`) / SUM(`linhas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pct_linhas_sem_erro",
+                  "displayName": "% sem erro",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Linhas sem erro (aptas)",
+                "showDescription": true,
+                "description": "Linhas fora da quarentena / linhas da origem"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_regras",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "sum(regras_com_reprovacao)",
+                      "expression": "SUM(`regras_com_reprovacao`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(regras_com_reprovacao)",
+                  "displayName": "Regras",
+                  "format": {
+                    "type": "number",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Regras que reprovam algo",
+                "showDescription": true,
+                "description": "De 15 regras no catálogo (zero também é medido)"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_quarentena",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_resumo",
+                  "fields": [
+                    {
+                      "name": "sum(linhas_barradas)",
+                      "expression": "SUM(`linhas_barradas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(linhas_barradas)",
+                  "displayName": "Linhas",
+                  "format": {
+                    "type": "number",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Linhas na quarentena",
+                "showDescription": true,
+                "description": "Barradas por ao menos uma regra de erro"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 5,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "nao_atende_por_regra",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_regras",
+                  "fields": [
+                    {
+                      "name": "regra",
+                      "expression": "`regra`"
+                    },
+                    {
+                      "name": "max(pct_nao_atende)",
+                      "expression": "MAX(`pct_nao_atende`)"
+                    },
+                    {
+                      "name": "tipo",
+                      "expression": "`tipo`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "max(pct_nao_atende)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% que não atende",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "regra",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Regra"
+                },
+                "color": {
+                  "fieldName": "tipo",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "erro",
+                        "color": "#d03b3b"
+                      },
+                      {
+                        "value": "aviso",
+                        "color": "#fab219"
+                      }
+                    ]
+                  },
+                  "displayName": "Tipo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% que não atende, por regra",
+                "showDescription": true,
+                "description": "Reprovadas / avaliadas na última execução. Cor = tipo da regra"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "nao_atende_base_dimensao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_regras",
+                  "fields": [
+                    {
+                      "name": "dimensao",
+                      "expression": "`dimensao`"
+                    },
+                    {
+                      "name": "base",
+                      "expression": "`base`"
+                    },
+                    {
+                      "name": "pct_nao_atende_dim",
+                      "expression": "SUM(`reprovadas`) / SUM(`linhas_avaliadas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "dimensao",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Dimensão"
+                },
+                "y": {
+                  "fieldName": "base",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Base"
+                },
+                "color": {
+                  "fieldName": "pct_nao_atende_dim",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "colors": {
+                        "start": "#cde2fb",
+                        "end": "#104281"
+                      }
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% que não atende, por base e dimensão",
+                "showDescription": true,
+                "description": "Reprovadas / avaliadas, somando as regras de cada célula"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "tabela_regras",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_regras",
+                  "fields": [
+                    {
+                      "name": "base",
+                      "expression": "`base`"
+                    },
+                    {
+                      "name": "regra",
+                      "expression": "`regra`"
+                    },
+                    {
+                      "name": "tipo",
+                      "expression": "`tipo`"
+                    },
+                    {
+                      "name": "dimensao",
+                      "expression": "`dimensao`"
+                    },
+                    {
+                      "name": "versao",
+                      "expression": "`versao`"
+                    },
+                    {
+                      "name": "linhas_avaliadas",
+                      "expression": "`linhas_avaliadas`"
+                    },
+                    {
+                      "name": "reprovadas",
+                      "expression": "`reprovadas`"
+                    },
+                    {
+                      "name": "pct_atende",
+                      "expression": "`pct_atende`"
+                    },
+                    {
+                      "name": "pct_nao_atende",
+                      "expression": "`pct_nao_atende`"
+                    },
+                    {
+                      "name": "defeito_plantado",
+                      "expression": "`defeito_plantado`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "base",
+                    "displayName": "Base"
+                  },
+                  {
+                    "fieldName": "regra",
+                    "displayName": "Regra"
+                  },
+                  {
+                    "fieldName": "tipo",
+                    "displayName": "Tipo"
+                  },
+                  {
+                    "fieldName": "dimensao",
+                    "displayName": "Dimensão"
+                  },
+                  {
+                    "fieldName": "versao",
+                    "displayName": "Versão"
+                  },
+                  {
+                    "fieldName": "linhas_avaliadas",
+                    "displayName": "Avaliadas"
+                  },
+                  {
+                    "fieldName": "reprovadas",
+                    "displayName": "Reprovadas"
+                  },
+                  {
+                    "fieldName": "pct_atende",
+                    "displayName": "% que atende",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_nao_atende",
+                    "displayName": "% que não atende",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "defeito_plantado",
+                    "displayName": "Defeito plantado (gabarito)"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cada regra na última execução",
+                "showDescription": true,
+                "description": "Fonte: dq.dq_metricas_regras (tarefa dqx do job do piloto)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "atende_por_dia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_historico",
+                  "fields": [
+                    {
+                      "name": "daily(dia)",
+                      "expression": "DATE_TRUNC(\"DAY\", `dia`)"
+                    },
+                    {
+                      "name": "pct_atende_dia",
+                      "expression": "1 - SUM(`reprovadas`) / SUM(`linhas_avaliadas`)"
+                    },
+                    {
+                      "name": "dimensao",
+                      "expression": "`dimensao`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(dia)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Dia"
+                },
+                "y": {
+                  "fieldName": "pct_atende_dia",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% que atende",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "dimensao",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "completude",
+                        "color": "#2a78d6"
+                      },
+                      {
+                        "value": "validade",
+                        "color": "#1baf7a"
+                      },
+                      {
+                        "value": "consistencia",
+                        "color": "#eda100"
+                      },
+                      {
+                        "value": "unicidade",
+                        "color": "#e87ba4"
+                      },
+                      {
+                        "value": "tempestividade",
+                        "color": "#008300"
+                      }
+                    ]
+                  },
+                  "displayName": "Dimensão"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% que atende, por dia e dimensão",
+                "showDescription": true,
+                "description": "Última execução de cada dia; mostra se o plano de ação (T4.9) faz o percentual subir"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 25,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F7F8FA",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#2a78d6",
+        "#eb6834",
+        "#1baf7a",
+        "#eda100",
+        "#e87ba4",
+        "#008300",
+        "#6250d6",
+        "#e34948"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

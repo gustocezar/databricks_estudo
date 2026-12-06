@@ -493,7 +493,12 @@ def avaliar_publicacao(info, publicado, erro_pub, esperado=None):
         for d in serial.get("datasets", []):
             if d.get("asset_name"):
                 continue
-            if (d.get("catalog"), d.get("schema")) != (esperado.get("catalogo"), esperado.get("schema")):
+            catalogo = esperado.get("catalogo")
+            # catálogo deixado para o deploy (variável sem valor padrão, passada por --var para o nome real ficar fora
+            # do Git, R10): vale qualquer catálogo preenchido, com o schema do bundle
+            if not catalogo and d.get("catalog") and d.get("schema") == esperado.get("schema"):
+                continue
+            if (d.get("catalog"), d.get("schema")) != (catalogo, esperado.get("schema")):
                 r.append(achado("P04", f"dataset {d.get('name')}", f"{d.get('catalog')}.{d.get('schema')}"))
         local = json.loads(pathlib.Path(esperado["arquivo"]).read_text(encoding="utf-8"))
         dif = diferencas(normalizar(local), normalizar(serial))
@@ -940,6 +945,16 @@ def testar():
     cods = {a["codigo"] for a in pub}
     casos.append(("P04 só no dataset de nome simples", [a["onde"] for a in pub if a["codigo"] == "P04"] == ["dataset a"]))
     casos.append(("publicação: credenciais, rascunho novo e dataset sem catálogo", {"P04", "P05", "P06"} <= cods))
+    import tempfile as _tmp
+    with _tmp.TemporaryDirectory() as t:
+        arq = pathlib.Path(t) / "p.lvdash.json"
+        serial = {"datasets": [{"name": "a", "catalog": "real", "schema": "dq", "queryLines": ["SELECT 1 FROM v"]},
+                               {"name": "b", "catalog": "real", "schema": "outro", "queryLines": ["SELECT 1 FROM v"]}]}
+        arq.write_text(json.dumps(serial), encoding="utf-8")
+        pub_var = avaliar_publicacao({**info, "serialized_dashboard": json.dumps(serial)}, {"embed_credentials": True},
+                                     "", {"catalogo": "", "schema": "dq", "arquivo": arq})[0]
+    casos.append(("P04: catálogo deixado para o --var aceita qualquer catálogo, com o schema do bundle",
+                  [a["onde"] for a in pub_var if a["codigo"] == "P04"] == ["dataset b"]))
     cods = {a["codigo"] for a in avaliar_publicacao({**info, "lifecycle_state": "TRASHED"}, None, "não publicado")[0]}
     casos.append(("lixeira e não publicado", {"P02", "P03"} <= cods))
     # registro dos bundles

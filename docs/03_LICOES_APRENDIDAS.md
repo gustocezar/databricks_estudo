@@ -679,6 +679,20 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   verificador, com um caso de teste para cada achado (o `*` não é coluna e compila como `COUNT(*)`; o dataset entra em
   `PODE_FICAR_VAZIO` com o motivo). Nunca mude o painel para calar o erro. (`governanca/paineis.py`)
 
+- **L136** Em 06/12, o primeiro deploy do painel do piloto C08 deu 3 erros e 1 aviso na conferência da publicação
+  (P46):
+  - **P04 era do verificador.** O bundle deixa o catálogo para o `--var`, para o nome real ficar fora do Git (R10). O
+    verificador comparava com o valor padrão da variável, que é vazio, e acusava os 3 datasets, que tinham o catálogo
+    certo;
+  - **P07 era do painel.** O texto do título tinha 2 itens em `lines`, e o Lakeview junta os itens sem separador: o
+    título colou no parágrafo. Com um item só e a quebra dentro, o Lakeview dividiu o texto em 3 itens, e a deriva
+    voltou.
+
+  → Escreva o texto do painel como o Lakeview grava: um item por linha, cada um terminado em `\n`, e uma linha
+  em branco como o item `"\n"`. No verificador, o catálogo deixado para o deploy aceita qualquer catálogo preenchido,
+  com o schema do bundle, e o caso de teste fica junto. (`governanca/paineis.py`,
+  `dominios/piloto_credito/gerar_painel.py`)
+
 ## Avaliação por IA
 
 - **L46** Ferramentas de avaliação contam pilar sem dados como zero, e um app só enxerga o que o service principal dele

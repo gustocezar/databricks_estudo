@@ -5,6 +5,9 @@ bundle:
   name: piloto_credito_medalhao
 
 variables:
+  warehouse_id:
+    description: "SQL warehouse do painel (o único do Free Edition)."
+    default: 5f010b8396e591fb
   catalogo_piloto:
     description: "Catálogo de destino (schemas silver, gold e dq). Vem do mapa local, nunca do Git."
     default: ""

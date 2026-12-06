@@ -17,6 +17,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: painel de qualidade por regra no workspace (T4A.4), conferido e publicado
+- **O que mudou:**
+  - `dominios/piloto_credito/gerar_painel.py` gera o painel "Piloto C08 · Qualidade por regra" e o recurso do
+    bundle, sobre `dq.dq_metricas_regras` e `dq.quarentena`;
+  - no topo, 4 números: % das checagens que atendem, % das linhas sem erro, regras com reprovação e linhas na
+    quarentena;
+  - % que não atende por regra (cor pelo tipo), mapa de calor por base e dimensão, tabela por regra com o defeito
+    plantado do gabarito, e a evolução diária por dimensão;
+  - filtros de base e de tipo;
+  - os helpers e a conferência de estrutura vêm do gerador do painel do pos_venda, e as cores, de `marca.json`
+    (ainda não é a marca da empresa).
+- **Por quê:** D-008, a pedido do dono.
+- **Conferência:**
+  - `paineis.py checar` deu 0 erros e 0 avisos, com a dica D01 (sem Genie, que é a T6.1);
+  - `conferir --executar-widgets` deu 0 erros;
+  - os 4 números do topo foram recalculados à parte: 99,80%, 99,66%, 13 de 15 e 2.963;
+  - `bundle validate` passou.
+- **Deploy, com o sim do dono:**
+  - o painel está publicado, e o `paineis.py api` deu 0 erros e 0 avisos, só com a dica D01;
+  - antes, a publicação acusou 3 P04 e 1 P07 (L136). O P04 era do verificador, que agora aceita o catálogo deixado
+    para o `--var`, com um caso de teste novo (`paineis.py testar` 56/56). O P07 era do painel: o texto do título
+    agora segue o formato que o Lakeview grava.
+- **Não verificado:** a leitura visual do painel no navegador.
+
 ### Piloto C08: DQX como código no fim do job (E4A), com o percentual que atende cada regra
 - **O que mudou:** com o sim do dono para a E4A:
   - o gerador do piloto traduz os 4 catálogos de regras para checagens do DQX 0.17.2. As 2 regras de relação viram

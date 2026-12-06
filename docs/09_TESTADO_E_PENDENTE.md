@@ -92,7 +92,7 @@ etapa, o que já foi ensaiado no pos_venda pelo caminho do spec:
 | E3 · Medalhão, barreira e cálculo | construído e rodando todo dia; no piloto C08 (06/12), pelo warehouse: balanço origem = silver + quarentena + duplicatas nas 4 bases, fatos = silver, 5 PK com RELY e 7 FK (CONFERENCIA_E3) | T3.7 no pos_venda, `comparar --executar` (cota); no piloto, o job (T3.6) rodou com SUCCESS; falta a agenda, que só liga no G9 |
 | E4 · Qualidade | trilha A num job real (24/11 e 28/11); trilha B é a do pos_venda; no piloto C08 (06/12), trilha A no fim do job, com erros do DQX = quarentena da barreira regra a regra | no piloto: T4A.1 (`DQProfiler`), o painel por regra (T4A.4), o catálogo no workspace (T4.8) e o plano de ação (T4.9) |
 | E5 · Governança, semântica e modelo | rodando no pos_venda | nada em aberto |
-| E6 · Consumo | painéis no `checar`, na `api` e no `conferir` (04/12) | nada em aberto |
+| E6 · Consumo | painéis no `checar`, na `api` e no `conferir` (04/12); no piloto C08 (06/12), o painel por regra com 0 erros nos três, depois da L136 | no piloto: a leitura visual do painel, a Genie (T6.1, T6.2) e a apresentação (T6.4) |
 | E7 · Operação, custo e conformidade | rodando no pos_venda; a sonda nova, com a tarefa `contrato`, desde 04/12 | nada em aberto |
 | E8 · Sustentação | rodando desde 24/11 | o aviso no dia sem cota (L125) |
 | Fechamento · agendas | ligadas desde 24/11, com o sim do dono | nada em aberto |

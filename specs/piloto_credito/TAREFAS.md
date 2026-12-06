@@ -128,7 +128,7 @@
 - [x] **T4A.3 · G6** Fazer o deploy e rodar numa janela conhecida (`filtro`).
   - Verificação: run SUCCESS; erros do DQX = quarentena da barreira na janela; toda regra em `dq_metricas_regras`.
   - Resultado: 06/12: run SUCCESS (job inteiro, ~6 min); linhas com erro do DQX = quarentena da barreira nas 4 bases (19, 142, 2.702, 100) e regra a regra; as 15 regras em `dq_metricas_regras`, inclusive as 2 com zero (CONFERENCIA_E3 § E4A).
-- [ ] **T4A.4** Montar o painel de qualidade sobre `dq_metricas_regras` (P12). No piloto, decidido em D-008:
+- [x] **T4A.4** Montar o painel de qualidade sobre `dq_metricas_regras` (P12). No piloto, decidido em D-008:
   - topo: % de linhas que atendem e que não atendem no total, e quantas regras reprovam algo;
   - tabela por regra: base, tipo (erro ou aviso), dimensão, versão, linhas avaliadas, reprovadas, % que atende e % que
     não atende, e o defeito do gabarito que ela pega;
@@ -138,7 +138,7 @@
   - Verificação: todas as consultas testadas no warehouse antes do deploy; o % de cada regra bate com a contagem da
     prova da T2.3 (MAPEAMENTO § Prova das regras) dividida pelas linhas da base; `paineis.py checar`, `api` e
     `conferir` com 0 erros (P46).
-  - Resultado:
+  - Resultado: 06/12, montado e conferido, sem deploy: `gerar_painel.py` (3 datasets, 11 widgets, cores de `marca.json`, que ainda não é a marca da empresa); `paineis.py checar` 0 erros e 0 avisos (dica D01: sem Genie, que é a T6.1); `conferir --executar-widgets` 0 erros (todo dataset com dado e toda consulta compilando); `bundle validate` ok. Topo: 99,80% das checagens atendem, 99,66% das linhas sem erro, 13 de 15 regras reprovam algo, 2.963 linhas na quarentena (19 + 142 + 2.702 + 100). Deploy com o sim do dono: `paineis.py api` deu 0 erros e 0 avisos, depois de 2 correções (L136: o falso P04 do verificador com o catálogo por `--var`, e o texto do título em `lines`, que colava e depois derivava).
 - [x] **T4A.5 · G6** Pôr o DQX como tarefa no fim do job diário.
   - Verificação: run do job inteiro SUCCESS.
   - Resultado: 06/12: o DQX é a tarefa `dqx`, depois de `chaves`; run do job inteiro SUCCESS.

@@ -1,0 +1,11 @@
+# GERADO por dominios/piloto_credito/gerar_painel.py: não edite.
+resources:
+  dashboards:
+    piloto_credito_qualidade:
+      display_name: "Piloto C08 · Qualidade por regra"
+      file_path: ../src/piloto_credito_qualidade.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      # consultas com nomes simples de tabela; o catálogo real só entra no deploy (--var, R10)
+      dataset_catalog: ${var.catalogo_piloto}
+      dataset_schema: dq
+      embed_credentials: true
