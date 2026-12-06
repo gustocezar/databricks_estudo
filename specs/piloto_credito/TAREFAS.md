@@ -182,8 +182,10 @@
     reprovação e 2 em zero. Cada regra tem quem age, ação e critério de pronto. O rito é na segunda de manhã.
     Os 6 avisos ganharam a versão 2 com limite de 1% (vigência a partir de 06/12/2026). As falhas até 06/12 foram
     triadas como `esperado` (12 triagens), e a pauta caiu de 561 para 3 linhas. `conferir`: 0 consulta com erro e
-    nenhuma linha `false`; `versao_vigente('cpf_nulo')` = 2 hoje e 1 em 01/01/2026. **Falta:** as métricas do DQX e
-    o painel por versão só mudam depois de um deploy e de uma execução do job.
+    nenhuma linha `false`; `versao_vigente('cpf_nulo')` = 2 hoje e 1 em 01/01/2026. Depois do deploy e da execução do job
+    (SUCCESS em 6,5 min), o DQX mede 21 versões: as versões 2 dos avisos julgam só o dado a partir de 06/12/2026 (zero
+    linhas nas bases a, b e c; em `pagamento_duplicado`, 2 de 100 linhas). A fonte dqx da visão, somando as versões, é
+    igual às métricas nas 15 regras, e o painel publicado tem 0 erros na `api`.
 
 ## E5 · Governança e semântica
 

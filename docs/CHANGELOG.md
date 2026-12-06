@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: versões 2 dos avisos medidas pelo DQX e painel publicado (T4.9)
+- **O que mudou:**
+  - deploy do bundle do piloto: o painel passou a somar as versões de cada regra, e as checagens do DQX passaram
+    a ter um filtro pela data do dado em cada versão;
+  - uma execução do job;
+  - a conferência "fonte dqx = métricas" passou a somar as versões de cada regra.
+- **Por quê:** fechar o que a T4.9 deixou sem verificar, com o sim do dono.
+- **Onde:** job e painel do piloto no workspace; `dominios/piloto_credito/gerar_medalhao.py` (conferência);
+  `CONFERENCIA_E3.md`.
+- **Conferência:**
+  - job SUCCESS em 6,5 min; o DQX mediu 21 versões;
+  - as versões 2 julgam só o dado a partir de 06/12/2026: zero linhas nas bases a, b e c, e 2 de 100 linhas em
+    `pagamento_duplicado`;
+  - `conferir`:
+    - 0 consulta com erro e nenhuma linha `false`, depois da correção;
+    - fonte dqx = métricas nas 15 regras;
+    - erros do DQX = barreira nas 9 regras de erro;
+    - pauta com 3 linhas;
+  - `paineis.py api`: o painel do piloto com 0 erros e 0 avisos.
+  - Na primeira leitura, 7 linhas `false`: a conferência comparava cada versão com o total da regra (390 + 2 = 392).
+    Corrigida no gerador.
+- **Docs atualizadas:** TAREFAS (T4.9), 09.
+
 ### Piloto C08: plano de ação, limite dos avisos e triagem inicial (T4.9)
 - **O que mudou:**
   - plano de ação em `specs/piloto_credito/DECISOES.md`, aprovado pelo dono (D-010):

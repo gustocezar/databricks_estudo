@@ -147,10 +147,10 @@ Esperado: 21 versões de 15 regras no total, inclusive as com zero.
 
 | base | regras | com_zero | reprovadas |
 |---|---|---|---|
-| origem_a | 3 | 0 | 263 |
-| origem_b | 3 | 0 | 347 |
-| origem_c | 5 | 0 | 6928 |
-| origem_d | 4 | 2 | 492 |
+| origem_a | 5 | 2 | 263 |
+| origem_b | 4 | 1 | 347 |
+| origem_c | 7 | 2 | 6928 |
+| origem_d | 5 | 2 | 492 |
 
 ## E4A · erros do DQX = quarentena da barreira
 
@@ -186,18 +186,24 @@ Esperado: uma linha por regra; na unicidade, conta todas as linhas do grupo repe
 | base | regra | criticidade | dimensao | linhas_avaliadas | reprovadas | pct_atende | pct_nao_atende |
 |---|---|---|---|---|---|---|---|
 | origem_a | cliente_duplicado | warn | unicidade | 30092 | 184 | 99.39 | 0.61 |
+| origem_a | cliente_duplicado | warn | unicidade | 0 | 0 | None | None |
 | origem_a | cpf_nulo | warn | completude | 30092 | 60 | 99.8 | 0.2 |
+| origem_a | cpf_nulo | warn | completude | 0 | 0 | None | None |
 | origem_a | nascimento_no_futuro | error | validade | 30092 | 19 | 99.94 | 0.06 |
 | origem_b | contrato_sem_cliente | warn | consistencia | 50000 | 205 | 99.59 | 0.41 |
+| origem_b | contrato_sem_cliente | warn | consistencia | 0 | 0 | None | None |
 | origem_b | moeda_invalida | error | validade | 50000 | 94 | 99.81 | 0.19 |
 | origem_b | valor_contratado_negativo | error | validade | 50000 | 48 | 99.9 | 0.1 |
 | origem_c | atraso_negativo | error | validade | 601228 | 302 | 99.95 | 0.05 |
 | origem_c | contrato_inexistente | warn | consistencia | 601228 | 1770 | 99.71 | 0.29 |
+| origem_c | contrato_inexistente | warn | consistencia | 0 | 0 | None | None |
 | origem_c | contrato_nulo | error | completude | 601228 | 642 | 99.89 | 0.11 |
 | origem_c | posicao_duplicada | warn | unicidade | 601228 | 2456 | 99.59 | 0.41 |
+| origem_c | posicao_duplicada | warn | unicidade | 0 | 0 | None | None |
 | origem_c | saldo_inconsistente | error | consistencia | 601228 | 1758 | 99.71 | 0.29 |
 | origem_d | data_pagamento_invalida | error | validade | 200196 | 0 | 100.0 | 0.0 |
-| origem_d | pagamento_duplicado | warn | unicidade | 200196 | 392 | 99.8 | 0.2 |
+| origem_d | pagamento_duplicado | warn | unicidade | 200096 | 390 | 99.81 | 0.19 |
+| origem_d | pagamento_duplicado | warn | unicidade | 100 | 2 | 98.0 | 2.0 |
 | origem_d | pagamento_negativo_sem_estorno | error | consistencia | 200196 | 0 | 100.0 | 0.0 |
 | origem_d | pagamento_no_futuro | error | tempestividade | 200196 | 100 | 99.95 | 0.05 |
 
@@ -241,7 +247,7 @@ Esperado: igual = true nas 4 bases; linhas_visao = linhas da origem (balanço).
 
 ## T4.8 · fonte dqx na visão = métricas da última execução
 
-Esperado: igual = true em toda regra, depois de uma execução do job com a tarefa dqx nova (antes, visao = -1).
+Esperado: igual = true em toda regra, somando as versões (antes da tarefa dqx nova, visao = -1).
 
 | base | regra | metricas | visao | igual |
 |---|---|---|---|---|

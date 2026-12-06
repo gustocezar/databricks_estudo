@@ -869,10 +869,10 @@ SELECT v.base, v.reprovados AS visao, coalesce(b.pares, 0) AS quarentena, v.aval
  ORDER BY 1""", "igual = true nas 4 bases; linhas_visao = linhas da origem (balanço)"))
     out.append(("T4.8 · fonte dqx na visão = métricas da última execução", f"""
 SELECT x.base, x.regra, x.reprovadas AS metricas, coalesce(v.reprovados, -1) AS visao, x.reprovadas = v.reprovados AS igual
-  FROM (SELECT base, regra, reprovadas FROM {m} WHERE execucao_id = {ultima}) x
+  FROM (SELECT base, regra, sum(reprovadas) AS reprovadas FROM {m} WHERE execucao_id = {ultima} GROUP BY 1, 2) x
   LEFT JOIN (SELECT base, regra_id AS regra, sum(reprovados) AS reprovados FROM {r}.v_falhas_regras WHERE fonte = 'dqx'
               GROUP BY 1, 2) v USING (base, regra)
- ORDER BY 1, 2""", "igual = true em toda regra, depois de uma execução do job com a tarefa dqx nova (antes, visao = -1)"))
+ ORDER BY 1, 2""", "igual = true em toda regra, somando as versões (antes da tarefa dqx nova, visao = -1)"))
     out.append(("T4.9 · triagem inicial e pauta do rito", f"""
 SELECT (SELECT count(*) FROM {r}.triagem_regras WHERE triagem_id LIKE 'T-2026-12-06-%') AS triagens_iniciais,
        (SELECT count(*) FROM {r}.v_triagem_pendente) AS pauta,
