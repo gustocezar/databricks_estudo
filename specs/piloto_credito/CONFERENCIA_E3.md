@@ -245,21 +245,21 @@ Esperado: igual = true em toda regra, depois de uma execução do job com a tare
 
 | base | regra | metricas | visao | igual |
 |---|---|---|---|---|
-| origem_a | cliente_duplicado | 184 | -1 | None |
-| origem_a | cpf_nulo | 60 | -1 | None |
-| origem_a | nascimento_no_futuro | 19 | -1 | None |
-| origem_b | contrato_sem_cliente | 205 | -1 | None |
-| origem_b | moeda_invalida | 94 | -1 | None |
-| origem_b | valor_contratado_negativo | 48 | -1 | None |
-| origem_c | atraso_negativo | 302 | -1 | None |
-| origem_c | contrato_inexistente | 1770 | -1 | None |
-| origem_c | contrato_nulo | 642 | -1 | None |
-| origem_c | posicao_duplicada | 2456 | -1 | None |
-| origem_c | saldo_inconsistente | 1758 | -1 | None |
-| origem_d | data_pagamento_invalida | 0 | -1 | None |
-| origem_d | pagamento_duplicado | 392 | -1 | None |
-| origem_d | pagamento_negativo_sem_estorno | 0 | -1 | None |
-| origem_d | pagamento_no_futuro | 100 | -1 | None |
+| origem_a | cliente_duplicado | 184 | 184 | true |
+| origem_a | cpf_nulo | 60 | 60 | true |
+| origem_a | nascimento_no_futuro | 19 | 19 | true |
+| origem_b | contrato_sem_cliente | 205 | 205 | true |
+| origem_b | moeda_invalida | 94 | 94 | true |
+| origem_b | valor_contratado_negativo | 48 | 48 | true |
+| origem_c | atraso_negativo | 302 | 302 | true |
+| origem_c | contrato_inexistente | 1770 | 1770 | true |
+| origem_c | contrato_nulo | 642 | 642 | true |
+| origem_c | posicao_duplicada | 2456 | 2456 | true |
+| origem_c | saldo_inconsistente | 1758 | 1758 | true |
+| origem_d | data_pagamento_invalida | 0 | 0 | true |
+| origem_d | pagamento_duplicado | 392 | 392 | true |
+| origem_d | pagamento_negativo_sem_estorno | 0 | 0 | true |
+| origem_d | pagamento_no_futuro | 100 | 100 | true |
 
 ## T4.8 · versao_vigente e visões respondem
 
@@ -267,4 +267,4 @@ Esperado: cpf_nulo_hoje = 1, inexistente nulo; retroalimentação com as 15 regr
 
 | cpf_nulo_hoje | inexistente | semanas_a_triar | regras_na_retroalimentacao | mudancas | triagens |
 |---|---|---|---|---|---|
-| 1 | None | 141 | 15 | 0 | 0 |
+| 1 | None | 561 | 15 | 0 | 0 |

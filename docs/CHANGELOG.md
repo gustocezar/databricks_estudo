@@ -17,6 +17,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: fonte dqx da v_falhas_regras conferida (T4.8)
+- **O que mudou:** deploy do bundle do piloto (15 arquivos enviados, recursos sem mudança) e uma execução do job do
+  medalhão, cuja tarefa dqx passou a gravar `dq.dqx_falhas_dia`.
+- **Por quê:** fechar o que a T4.8 deixou sem verificar (a fonte `dqx` da visão), com o sim do dono.
+- **Onde:** job `piloto_credito_medalhao` no workspace; `{catalogo_piloto}.dq.dqx_falhas_dia`; `CONFERENCIA_E3.md`.
+- **Conferência:** job SUCCESS em 6,2 min; `conferir` sem consulta com erro e nenhuma linha `false`; fonte `dqx` na
+  visão = métricas da última execução nas 15 regras (15 de 15 iguais); barreira = quarentena nas 4 bases; a
+  `v_triagem_pendente` passou de 141 para 561 linhas (as duas fontes, erros e avisos).
+- **Docs atualizadas:** TAREFAS (T4.8), 09.
+
 ### Piloto C08: catálogo de regras no workspace (T4.8), com o gerador do framework parametrizado
 - **O que mudou:**
   - `regras/catalogo/gerar_catalogo.py`: `ddl(cat, destino)` aceita outro schema, outros textos e outro corpo de
