@@ -317,9 +317,14 @@
 
 ## E7 · Operação, custo e conformidade
 
-- [ ] **T7.1** Preencher a matriz de resiliência (P28).
+- [x] **T7.1** Preencher a matriz de resiliência (P28).
   - Verificação: cada falha conhecida tem sinal e ação.
-  - Resultado:
+  - Resultado (06/12): [RESILIENCIA.md](RESILIENCIA.md), com 19 falhas próprias do piloto (job do medalhão, dados da
+    origem, governança, Genie e painéis), cada uma com sinal, ação e o código ou a conferência que mostra o sinal; o que
+    é comum continua na matriz do playbook. Cada comando citado foi conferido no código (`vars`, `testar`, `descobrir`,
+    `--dominio`, `jobs repair-run`). Não verificado: as falhas não foram provocadas de propósito; a 16 (a tarefa `dqx`
+    regrava as `dqx_quarentena_<base>` com `overwriteSchema` e pode apagar as descrições de coluna) espera a próxima
+    execução do job, com auditoria depois. Sem alerta, quem percebe a falha é quem roda o job, até a E8.
 - [ ] **T7.2 · G10** Tags obrigatórias e políticas de uso (P31, P44).
   - Mostre ao dono as tags que já existem nas tabelas e na computação e pergunte quais são obrigatórias (D-006).
   - Grave a resposta e os perfis em `governanca/tags_obrigatorias.yml`; ponha as tags nos `resources/*.yml`, com

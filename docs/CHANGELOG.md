@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Piloto C08: matriz de resiliência (T7.1)
+- **O que mudou:** novo `specs/piloto_credito/RESILIENCIA.md`, com 19 falhas próprias do piloto, cada uma com sinal,
+  ação e onde o sinal foi conferido: as 9 do job do medalhão (cota, deploy sem `--var`, execução travada ou
+  concorrente, falha no meio da fila, a tarefa `dqx` depois da gold, instalação do DQX, checagem inválida), as 5 dos
+  dados da origem e as 5 da governança, da Genie e dos painéis. O que é comum fica na matriz do playbook.
+- **Por quê:** a T7.1 (P28), a primeira da E7.
+- **Onde:** `specs/piloto_credito/RESILIENCIA.md` e `TAREFAS.md`; nada no workspace.
+- **Conferência:** cada sinal e cada comando conferidos no código: a validação dos parâmetros em `rodar_sql.py` e
+  `aplicar_dqx.py`, `timeout_seconds` e `max_concurrent_runs` no job, `gerar_medalhao.py vars` e `testar`,
+  `descobrir_base.py descobrir`, `--dominio` nos scripts de governança, `databricks jobs repair-run`; os números do
+  membro −1 vêm da `CONFERENCIA_E3`. Achado novo, sem prova ainda: a tarefa `dqx` regrava as `dqx_quarentena_<base>`
+  com `overwriteSchema`, o que pode apagar as descrições de coluna (linha 16).
+- **Docs atualizadas:** TAREFAS (T7.1), 09 (E7).
+
 ### Piloto C08: apresentação para o dono do piloto (T6.4)
 - **O que mudou:** a apresentação "Piloto C08: crédito de ponta a ponta", com 11 slides: o problema e o desenho 3, a
   descoberta contra o gabarito (10/16, 16/16 e 16/17), o balanço do medalhão, as 15 regras com o que atende e o que
