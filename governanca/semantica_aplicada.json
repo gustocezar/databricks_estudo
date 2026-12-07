@@ -8,11 +8,10 @@
   "tags": {
     "schemas|existente": 9,
     "schemas|atualizada": 18,
-    "tables|atualizada": 521,
-    "tables|existente": 77,
+    "tables|atualizada": 551,
+    "tables|existente": 82,
     "columns|existente": 560,
-    "columns|atualizada": 540,
-    "tables|criada": 35
+    "columns|atualizada": 540
   },
   "pages": [
     [
@@ -162,6 +161,10 @@
       "publicada"
     ],
     [
+      "pos_venda.conformidade.colunas_foto",
+      "publicada"
+    ],
+    [
       "pos_venda.conformidade.config_camadas",
       "publicada"
     ],
@@ -207,6 +210,14 @@
     ],
     [
       "pos_venda.conformidade.squad_por_schema",
+      "publicada"
+    ],
+    [
+      "pos_venda.conformidade.v_schema_drift",
+      "publicada"
+    ],
+    [
+      "pos_venda.conformidade.v_schema_drift_resumo",
       "publicada"
     ],
     [
@@ -659,6 +670,10 @@
     ],
     [
       "pos_venda.ontologia.v_kpi_paridade",
+      "publicada"
+    ],
+    [
+      "pos_venda.qualidade_central.v_custo",
       "publicada"
     ],
     [

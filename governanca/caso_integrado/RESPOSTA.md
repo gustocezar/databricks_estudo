@@ -49,13 +49,13 @@ Clientes ativos somados por categoria passam do total quando o cliente tem apól
 | C11 | saldo_em_aberto = KPI saldo_em_aberto (ficha P52) | 33.213.719,68 | 33.213.719,68 | ok |
 | C12 | valor_pago = KPI valor_recuperado (ficha P52) | 47.321.709,37 | 47.321.709,37 | ok |
 
-## Achados (não reprovam; cada um com explicação ou hipótese)
+## Achados (não reprovam; a explicação é medida)
 
 | # | O quê | Quantos | Explicação |
 |---|---|---:|---|
-| A1 | baixas de pendência que nunca apareceu numa foto | 372 | 350 têm um evento barrado na quarentena da silver (a entrada NOVA reprovou na barreira, e a baixa passou): a pendência não chegou à foto, o pagamento chegou. 22 sem explicação ainda |
-| A2 | clientes das fatos fora da dim_cliente | 30 | hipótese, não medida: chave digitada errado na NOVA e corrigida depois (I34) |
-| A3 | apólices das fatos fora da dim_apolice | 20 | hipótese, não medida: mesma origem (I34); sem a apólice, o cliente conta como sem apólice ativa |
-| A4 | produtos das fatos fora da dim_produto | 1 | hipótese, não medida: produto novo com cadastro incompleto (I31) ou chave órfã (I34); aparece como FORA DA DIMENSÃO |
+| A1 | baixas de pendência que nunca apareceu numa foto | 372 | 350 com a entrada NOVA barrada na quarentena da silver, e 22 com a NOVA barrada sem id (`pendencia_id_nulo`, I05; achada pela apólice e parcela): a pendência não chegou à foto, o pagamento chegou |
+| A2 | clientes das fatos fora da dim_cliente | 30 | 30 são a chave digitada errado na NOVA e corrigida depois (I34, sufixo -ERR na silver) |
+| A3 | apólices das fatos fora da dim_apolice | 20 | 19 pela mesma causa (I34); sem a apólice, o cliente conta como sem apólice ativa; 1 sem explicação |
+| A4 | produtos das fatos fora da dim_produto | 1 | 1 pela mesma causa (I34); aparece como FORA DA DIMENSÃO |
 
 Fontes: `pos_venda.gold` (fatos `fact_pagamento_pendente_snapshot` e `fact_baixa`; dimensões `dim_apolice`, `dim_cliente`, `dim_produto`), as fichas dos KPIs (`governanca/kpis.py`, P52) e os incidentes de `carga_diaria/gerar_carga.py`.

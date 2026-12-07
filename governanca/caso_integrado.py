@@ -27,6 +27,10 @@ G = "pos_venda.gold"
 FATO = f"{G}.fact_pagamento_pendente_snapshot"
 BAIXA = f"{G}.fact_baixa"
 QUARENTENA = "pos_venda.silver.pendencia_evento_quarentena"
+EVENTO = "pos_venda.silver.pendencia_evento"
+# I34: a chave digitada errado na NOVA ganha o sufixo -ERR; a órfã da fato é o xxhash64 dessa chave. Só o hash e o
+# teste do sufixo saem da silver: nenhum valor de chave natural sai da consulta.
+USO_PERMITIDO = r"xxhash64\(cliente_id\)|cliente_id LIKE '%-ERR'"
 SAIDA = os.path.join(AQUI, "caso_integrado")
 ATIVA = "ATIVA"
 KPIS = {"inadimplentes": "clientes_com_pendencia", "pendencias_em_aberto": "pendencias_em_aberto",
@@ -44,7 +48,11 @@ ab AS (SELECT * FROM {FATO} WHERE data_referencia_sk = (SELECT max(data_referenc
 
 def sql_resposta():
     """Uma linha: a resposta e as conferências da história."""
-    return BASE + f"""
+    return BASE + f""",
+err AS (
+  SELECT DISTINCT 'cliente' AS k, xxhash64(cliente_id) AS sk FROM {EVENTO} WHERE cliente_id LIKE '%-ERR'
+  UNION SELECT DISTINCT 'apolice', xxhash64(numero_apolice) FROM {EVENTO} WHERE numero_apolice LIKE '%-ERR'
+  UNION SELECT DISTINCT 'produto', xxhash64(produto_codigo) FROM {EVENTO} WHERE produto_codigo LIKE '%-ERR')
 SELECT
   (SELECT max(data_referencia_sk) FROM ab) AS data_referencia,
   (SELECT count(*) FROM cli) AS clientes_carteira,
@@ -65,9 +73,19 @@ SELECT
   (SELECT count(*) FROM {BAIXA} b LEFT ANTI JOIN {FATO} f ON f.pendencia_id = b.pendencia_id) AS baixa_sem_foto,
   (SELECT count(*) FROM {BAIXA} b LEFT ANTI JOIN {FATO} f ON f.pendencia_id = b.pendencia_id
      LEFT SEMI JOIN {QUARENTENA} q ON q.pendencia_id = b.pendencia_id) AS baixa_sem_foto_na_quarentena,
+  (SELECT count(*) FROM {BAIXA} b LEFT ANTI JOIN {FATO} f ON f.pendencia_id = b.pendencia_id
+     LEFT ANTI JOIN {QUARENTENA} q ON q.pendencia_id = b.pendencia_id
+     LEFT SEMI JOIN {QUARENTENA} q2 ON q2.pendencia_id IS NULL AND q2.numero_apolice = b.numero_apolice
+       AND q2.numero_parcela = b.numero_parcela) AS baixa_sem_foto_nova_sem_id,
   (SELECT count(*) FROM cli LEFT ANTI JOIN {G}.dim_cliente d USING (cliente_sk)) AS cliente_fora_dim,
+  (SELECT count(*) FROM cli LEFT ANTI JOIN {G}.dim_cliente d USING (cliente_sk)
+     LEFT SEMI JOIN err ON err.sk = cli.cliente_sk AND err.k = 'cliente') AS cliente_fora_dim_i34,
   (SELECT count(DISTINCT apolice_sk) FROM cart LEFT ANTI JOIN {G}.dim_apolice d USING (apolice_sk)) AS apolice_fora_dim,
-  (SELECT count(DISTINCT produto_sk) FROM cart LEFT ANTI JOIN {G}.dim_produto d USING (produto_sk)) AS produto_fora_dim"""
+  (SELECT count(DISTINCT apolice_sk) FROM cart LEFT ANTI JOIN {G}.dim_apolice d USING (apolice_sk)
+     LEFT SEMI JOIN err ON err.sk = cart.apolice_sk AND err.k = 'apolice') AS apolice_fora_dim_i34,
+  (SELECT count(DISTINCT produto_sk) FROM cart LEFT ANTI JOIN {G}.dim_produto d USING (produto_sk)) AS produto_fora_dim,
+  (SELECT count(DISTINCT produto_sk) FROM cart LEFT ANTI JOIN {G}.dim_produto d USING (produto_sk)
+     LEFT SEMI JOIN err ON err.sk = cart.produto_sk AND err.k = 'produto') AS produto_fora_dim_i34"""
 
 
 def sql_por_produto():
@@ -120,19 +138,24 @@ def conferencias(r, por_produto, kpi):
 
 
 def achados(r):
-    """O que não reprova, mas precisa de explicação. Explicação medida aqui ou marcada como hipótese."""
-    q, t = int(r["baixa_sem_foto_na_quarentena"]), int(r["baixa_sem_foto"])
+    """O que não reprova, mas precisa de explicação. Cada explicação é medida na consulta; o resto fica como sem
+    explicação, com o número."""
+    n = lambda c: int(r[c])  # noqa: E731
+    q, z, t = n("baixa_sem_foto_na_quarentena"), n("baixa_sem_foto_nova_sem_id"), n("baixa_sem_foto")
+    resto = lambda total, expl: f"; {total - expl} sem explicação" if total > expl else ""  # noqa: E731
     return [
         ("A1", "baixas de pendência que nunca apareceu numa foto", t,
-         f"{q} têm um evento barrado na quarentena da silver (a entrada NOVA reprovou na barreira, e a baixa passou): "
-         f"a pendência não chegou à foto, o pagamento chegou. {t - q} sem explicação ainda"),
-        ("A2", "clientes das fatos fora da dim_cliente", int(r["cliente_fora_dim"]),
-         "hipótese, não medida: chave digitada errado na NOVA e corrigida depois (I34)"),
-        ("A3", "apólices das fatos fora da dim_apolice", int(r["apolice_fora_dim"]),
-         "hipótese, não medida: mesma origem (I34); sem a apólice, o cliente conta como sem apólice ativa"),
-        ("A4", "produtos das fatos fora da dim_produto", int(r["produto_fora_dim"]),
-         "hipótese, não medida: produto novo com cadastro incompleto (I31) ou chave órfã (I34); aparece como FORA DA "
-         "DIMENSÃO"),
+         f"{q} com a entrada NOVA barrada na quarentena da silver, e {z} com a NOVA barrada sem id (`pendencia_id_nulo`, "
+         f"I05; achada pela apólice e parcela): a pendência não chegou à foto, o pagamento chegou{resto(t, q + z)}"),
+        ("A2", "clientes das fatos fora da dim_cliente", n("cliente_fora_dim"),
+         f"{n('cliente_fora_dim_i34')} são a chave digitada errado na NOVA e corrigida depois (I34, sufixo -ERR na silver)"
+         + resto(n("cliente_fora_dim"), n("cliente_fora_dim_i34"))),
+        ("A3", "apólices das fatos fora da dim_apolice", n("apolice_fora_dim"),
+         f"{n('apolice_fora_dim_i34')} pela mesma causa (I34); sem a apólice, o cliente conta como sem apólice ativa"
+         + resto(n("apolice_fora_dim"), n("apolice_fora_dim_i34"))),
+        ("A4", "produtos das fatos fora da dim_produto", n("produto_fora_dim"),
+         f"{n('produto_fora_dim_i34')} pela mesma causa (I34); aparece como FORA DA DIMENSÃO"
+         + resto(n("produto_fora_dim"), n("produto_fora_dim_i34"))),
     ]
 
 
@@ -167,7 +190,7 @@ def markdown(r, por_produto, conf, ach):
     L += ["", "## Conferências (a conta fecha)", "", "| # | O que confere | Esperado | Obtido | |", "|---|---|---:|---:|---|"]
     for i, desc, e, o, k in conf:
         L.append(f"| {i} | {desc} | {br(e, 2)} | {br(o, 2)} | {'ok' if k else 'FALHA'} |")
-    L += ["", "## Achados (não reprovam; cada um com explicação ou hipótese)", "", "| # | O quê | Quantos | Explicação |", "|---|---|---:|---|"]
+    L += ["", "## Achados (não reprovam; a explicação é medida)", "", "| # | O quê | Quantos | Explicação |", "|---|---|---:|---|"]
     for i, desc, q, exp in ach:
         L.append(f"| {i} | {desc} | {br(q)} | {exp} |")
     L += ["", "Fontes: `pos_venda.gold` (fatos `fact_pagamento_pendente_snapshot` e `fact_baixa`; dimensões `dim_apolice`, "
@@ -211,12 +234,14 @@ def conferir(gravar=False):
 def testar():
     casos = []
     todo = sql_resposta() + sql_por_produto()
-    casos.append(("nenhuma coluna pessoal nas consultas", not re.search(PESSOAIS, todo)))
+    casos.append(("nenhuma coluna pessoal nas consultas, fora o hash e o sufixo do I34",
+                  not re.search(PESSOAIS, re.sub(USO_PERMITIDO, "", todo))))
     casos.append(("saldo só da foto mais recente", "max(data_referencia_sk)" in BASE and "ab AS" in BASE))
     casos.append(("os 4 KPIs têm consulta de referência na ficha", set(kpi_sql()) == set(KPIS)))
     r = {"clientes_carteira": 10, "clientes_ativos": 7, "clientes_sem_apolice_ativa": 3, "inadimplentes": 5,
          "inadimplentes_ativos": 4, "parcelas_pagas": 6, "valor_pago": "60.00", "pendencias_em_aberto": 8,
-         "saldo_em_aberto": "80.10", "aberta_ja_paga": 0, "baixa_em_dobro": 0, "baixa_sem_foto": 1, "baixa_sem_foto_na_quarentena": 1,
+         "saldo_em_aberto": "80.10", "aberta_ja_paga": 0, "baixa_em_dobro": 0, "baixa_sem_foto": 2, "baixa_sem_foto_na_quarentena": 1, "baixa_sem_foto_nova_sem_id": 0,
+         "cliente_fora_dim_i34": 0, "apolice_fora_dim_i34": 0, "produto_fora_dim_i34": 0,
          "cliente_fora_dim": 0, "apolice_fora_dim": 0, "produto_fora_dim": 0, "data_referencia": "20270109",
          "produtos_na_carteira": 2, "produtos_cadastrados": 2}
     pp = [{"categoria": "A", "produtos": 1, "clientes_ativos_somados": 4, "parcelas_pagas": 4, "valor_pago": "40",
@@ -237,6 +262,7 @@ def testar():
     md = markdown(r, pp, conferencias(r, pp, kpi), achados(r))
     casos.append(("o relatório diz que a conta fecha", "**A conta fecha:** sim" in md and "09/01/2027" in md))
     casos.append(("o relatório não tem dado pessoal", not re.search(PESSOAIS, md)))
+    casos.append(("achado sem explicação completa diz quantos faltam", "1 sem explicação" in achados(r)[0][3]))
     falhas = [n for n, ok in casos if not ok]
     for n, ok in casos:
         print(f"{'ok   ' if ok else 'FALHA'} {n}")

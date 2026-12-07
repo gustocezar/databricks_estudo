@@ -177,7 +177,7 @@ CREATE OR REPLACE VIEW pos_venda.qualidade_central.v_custo (
   execucoes COMMENT 'Execuções nos últimos 30 dias.',
   custo_usd COMMENT 'Custo a preço de lista nos últimos 30 dias, em USD (FOCUS ListCost; no Free Edition não há fatura).',
   custo_por_execucao_usd COMMENT 'Custo médio de uma execução, em USD.',
-  linhas_medidas COMMENT 'Linhas que a fonte mede (soma dos avaliados por dia e produto): o que cada execução relê inteiro.',
+  linhas_medidas COMMENT 'Linhas que uma execução mede: na v_falhas, a soma dos avaliados por dia e produto (cada execução relê a base inteira); no DQX Studio, a média de total_rows por validação com sucesso.',
   custo_por_mil_linhas_usd COMMENT 'Custo de uma execução por mil linhas medidas, em USD; nulo sem linhas medidas.',
   inclui_carga COMMENT 'Verdadeiro quando o job também faz a carga: o custo é um teto, não o da qualidade sozinha.',
   observacao COMMENT 'Como ler a linha.'
@@ -185,7 +185,7 @@ CREATE OR REPLACE VIEW pos_venda.qualidade_central.v_custo (
 COMMENT 'Custo da qualidade por domínio e job nos últimos 30 dias (lacunas 9 e 3 da diretoria de dados): execuções, custo a preço de lista e custo por mil linhas medidas. Lê pos_venda.finops.uso_jobs_diario e a v_falhas; não copia dado. Gerado por governanca/qualidade_central.py.'
 AS WITH m AS (
   SELECT * FROM VALUES
-    ('pos_venda', '%dqx-studio-task-runner%', NULL, false, 'DQX Studio (trilha B): os resultados ficam nas tabelas do app, fora da v_falhas_regras; sem linhas medidas aqui'),
+    ('pos_venda', '%dqx-studio-task-runner%', 'dqx_studio', false, 'DQX Studio (trilha B): os resultados ficam nas tabelas do app, fora da v_falhas_regras; as linhas são a média de total_rows por validação com sucesso em main.dqx_studio.dq_validation_runs'),
     ('pos_venda', '%pos_venda_dqx_codigo%', 'dqx_codigo', false, 'DQX como código (trilha A): cada execução relê a bronze inteira'),
     ('piloto_credito', '%piloto_credito_medalhao%', 'dqx', true, 'medalhão do piloto: carga, barreira e DQX no mesmo job; o custo é um teto'),
     ('piloto_sinistros', '%piloto_sinistros_qualidade%', 'dqx', false, 'DQX como código do piloto de sinistros: cada execução relê a base inteira')
@@ -199,6 +199,9 @@ AS WITH m AS (
   SELECT dominio, fonte, sum(av) AS linhas
   FROM (SELECT dominio, produto_dados, fonte, dia, max(avaliados) AS av FROM pos_venda.qualidade_central.v_falhas GROUP BY ALL)
   GROUP BY ALL
+  UNION ALL
+  SELECT 'pos_venda', 'dqx_studio', round(avg(total_rows)) FROM main.dqx_studio.dq_validation_runs
+  WHERE status = 'SUCCESS' AND created_at >= date_sub(current_date(), 30)
 )
 SELECT u.dominio, u.job, u.fonte, coalesce(u.execucoes, 0), round(coalesce(u.custo_usd, 0), 4),
        round(u.custo_usd / nullif(u.execucoes, 0), 4), l.linhas,

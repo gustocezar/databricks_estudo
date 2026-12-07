@@ -17,6 +17,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Achados do caso integrado medidos, linhas do DQX Studio na `v_custo` e rodada de semântica (loop do dia)
+- **O que mudou:**
+  - `governanca/caso_integrado.py`: a causa de cada achado agora é medida na consulta, não escrita à mão. A órfã do
+    I34 é o `xxhash64` de uma chave com sufixo `-ERR` na silver; a NOVA sem id (I05) é achada pela apólice e parcela.
+    Saem só contagens.
+  - `v_custo`: as linhas do DQX Studio vêm de `main.dqx_studio.dq_validation_runs`, pela média de `total_rows` das
+    validações com sucesso em 30 dias.
+  - Semântica aplicada (auditoria antes, L138), incluindo `v_custo`, `colunas_foto`, `v_schema_drift` e
+    `v_schema_drift_resumo`, e de novo depois de recriar a `v_custo` (L31).
+- **Por quê:** fechar o que o caso integrado e a `v_custo` tinham deixado como "não verificado", a pedido do dono ("faça
+  o recomendado").
+- **Onde:** `governanca/caso_integrado.py`, `governanca/caso_integrado/`, `governanca/qualidade_central.py` e o `.sql`
+  gerado; no workspace, só a `v_custo`, as tags e as Wikis.
+- **Conferência:**
+  - `caso_integrado.py testar` 11/11; `conferir` 12/12.
+  - A1: 372 = 350 com a NOVA na quarentena + 22 com a NOVA barrada sem id (`pendencia_id_nulo`).
+  - A2: 30 de 30 pelo I34. A3: 19 de 20 pelo I34. A4: 1 de 1 pelo I34.
+  - `qualidade_central.py testar` ok.
+  - `v_custo`: DQX Studio com 300 execuções, US$ 31,4684, 282.872 linhas por execução, US$ 0,000371 por mil linhas.
+    O total segue US$ 32,1046, igual ao FinOps.
+  - Fonte de linhas: 290 validações com sucesso no app, cada uma com `job_run_id`.
+  - Semântica: 184 de 184 Wikis publicadas.
+- **Não verificado:** a causa de 1 apólice órfã (só tem a NOVA, com número de tamanho normal).
+- **Docs atualizadas:** 09, Situação, relatório do dia.
+
 ### Caso integrado como critério de aceite (pergunta da diretoria respondida da gold, loop do dia)
 - **O que mudou:** `governanca/caso_integrado.py` responde da gold, numa só leitura, quantos clientes estão ativos, em
   quais produtos, quantas parcelas foram pagas e quantos clientes estão inadimplentes hoje. Confere a conta em 12

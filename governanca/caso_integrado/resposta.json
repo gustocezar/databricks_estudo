@@ -17,9 +17,13 @@
   "baixa_em_dobro": "0",
   "baixa_sem_foto": "372",
   "baixa_sem_foto_na_quarentena": "350",
+  "baixa_sem_foto_nova_sem_id": "22",
   "cliente_fora_dim": "30",
+  "cliente_fora_dim_i34": "30",
   "apolice_fora_dim": "20",
-  "produto_fora_dim": "1"
+  "apolice_fora_dim_i34": "19",
+  "produto_fora_dim": "1",
+  "produto_fora_dim_i34": "1"
  },
  "por_categoria": [
   {
@@ -201,25 +205,25 @@
    "id": "A1",
    "descricao": "baixas de pendência que nunca apareceu numa foto",
    "quantidade": 372,
-   "explicacao": "350 têm um evento barrado na quarentena da silver (a entrada NOVA reprovou na barreira, e a baixa passou): a pendência não chegou à foto, o pagamento chegou. 22 sem explicação ainda"
+   "explicacao": "350 com a entrada NOVA barrada na quarentena da silver, e 22 com a NOVA barrada sem id (`pendencia_id_nulo`, I05; achada pela apólice e parcela): a pendência não chegou à foto, o pagamento chegou"
   },
   {
    "id": "A2",
    "descricao": "clientes das fatos fora da dim_cliente",
    "quantidade": 30,
-   "explicacao": "hipótese, não medida: chave digitada errado na NOVA e corrigida depois (I34)"
+   "explicacao": "30 são a chave digitada errado na NOVA e corrigida depois (I34, sufixo -ERR na silver)"
   },
   {
    "id": "A3",
    "descricao": "apólices das fatos fora da dim_apolice",
    "quantidade": 20,
-   "explicacao": "hipótese, não medida: mesma origem (I34); sem a apólice, o cliente conta como sem apólice ativa"
+   "explicacao": "19 pela mesma causa (I34); sem a apólice, o cliente conta como sem apólice ativa; 1 sem explicação"
   },
   {
    "id": "A4",
    "descricao": "produtos das fatos fora da dim_produto",
    "quantidade": 1,
-   "explicacao": "hipótese, não medida: produto novo com cadastro incompleto (I31) ou chave órfã (I34); aparece como FORA DA DIMENSÃO"
+   "explicacao": "1 pela mesma causa (I34); aparece como FORA DA DIMENSÃO"
   }
  ]
 }

@@ -214,8 +214,9 @@ NEGOCIO = {"dominio": "pos_venda", "produto": "eventos_pendencias", "dia": "data
 # fonte da v_falhas que ele mede. inclui_carga: o job faz carga e qualidade juntas, então o custo é um teto, não o da
 # qualidade. Fonte None: o job não grava na v_falhas_regras do domínio (o DQX Studio grava nas tabelas do app).
 CUSTO = [
-    {"dominio": "pos_venda", "job": "%dqx-studio-task-runner%", "fonte": None, "inclui_carga": False,
-     "obs": "DQX Studio (trilha B): os resultados ficam nas tabelas do app, fora da v_falhas_regras; sem linhas medidas aqui"},
+    {"dominio": "pos_venda", "job": "%dqx-studio-task-runner%", "fonte": "dqx_studio", "inclui_carga": False,
+     "obs": "DQX Studio (trilha B): os resultados ficam nas tabelas do app, fora da v_falhas_regras; as linhas são a média "
+            "de total_rows por validação com sucesso em main.dqx_studio.dq_validation_runs"},
     {"dominio": "pos_venda", "job": "%pos_venda_dqx_codigo%", "fonte": "dqx_codigo", "inclui_carga": False,
      "obs": "DQX como código (trilha A): cada execução relê a bronze inteira"},
     {"dominio": "piloto_credito", "job": "%piloto_credito_medalhao%", "fonte": "dqx", "inclui_carga": True,
@@ -224,6 +225,9 @@ CUSTO = [
      "obs": "DQX como código do piloto de sinistros: cada execução relê a base inteira"},
 ]
 JANELA_CUSTO = 30   # dias de execução somados no indicador
+# O DQX Studio grava cada validação (com total_rows e job_run_id) nas tabelas do app, não na v_falhas: as linhas dele
+# vêm daqui. Quem lê a v_custo precisa ler essa tabela de main (o app genie-ontology-readiness não lê a v_custo).
+STUDIO_RUNS = "main.dqx_studio.dq_validation_runs"
 
 
 def sql_custo():
@@ -238,7 +242,7 @@ def sql_custo():
   execucoes COMMENT 'Execuções nos últimos {JANELA_CUSTO} dias.',
   custo_usd COMMENT 'Custo a preço de lista nos últimos {JANELA_CUSTO} dias, em USD (FOCUS ListCost; no Free Edition não há fatura).',
   custo_por_execucao_usd COMMENT 'Custo médio de uma execução, em USD.',
-  linhas_medidas COMMENT 'Linhas que a fonte mede (soma dos avaliados por dia e produto): o que cada execução relê inteiro.',
+  linhas_medidas COMMENT 'Linhas que uma execução mede: na v_falhas, a soma dos avaliados por dia e produto (cada execução relê a base inteira); no DQX Studio, a média de total_rows por validação com sucesso.',
   custo_por_mil_linhas_usd COMMENT 'Custo de uma execução por mil linhas medidas, em USD; nulo sem linhas medidas.',
   inclui_carga COMMENT 'Verdadeiro quando o job também faz a carga: o custo é um teto, não o da qualidade sozinha.',
   observacao COMMENT 'Como ler a linha.'
@@ -257,6 +261,9 @@ AS WITH m AS (
   SELECT dominio, fonte, sum(av) AS linhas
   FROM (SELECT dominio, produto_dados, fonte, dia, max(avaliados) AS av FROM {S}.v_falhas GROUP BY ALL)
   GROUP BY ALL
+  UNION ALL
+  SELECT 'pos_venda', 'dqx_studio', round(avg(total_rows)) FROM {STUDIO_RUNS}
+  WHERE status = 'SUCCESS' AND created_at >= date_sub(current_date(), {JANELA_CUSTO})
 )
 SELECT u.dominio, u.job, u.fonte, coalesce(u.execucoes, 0), round(coalesce(u.custo_usd, 0), 4),
        round(u.custo_usd / nullif(u.execucoes, 0), 4), l.linhas,
@@ -359,8 +366,9 @@ def cmd_testar():
     cu = sql_custo()
     caso("custo: um job por linha do mapa, lido do FinOps, sem copiar", cu.count("', '%") == len(CUSTO)
          and "pos_venda.finops.uso_jobs_diario" in cu and not any(x in cu.upper() for x in ("INSERT ", "MERGE ")))
-    caso("custo: job sem linhas medidas fica sem custo por mil (não divide por zero)", "nullif(l.linhas, 0)" in cu
-         and any(c["fonte"] is None for c in CUSTO))
+    caso("custo: sem linhas medidas, sem custo por mil (não divide por zero)", "nullif(l.linhas, 0)" in cu)
+    caso("custo: as linhas do DQX Studio vêm das validações com sucesso do app", STUDIO_RUNS in cu
+         and "status = 'SUCCESS'" in cu and any(c["fonte"] == "dqx_studio" for c in CUSTO))
     caso("custo: job que também carrega é marcado como teto", any(c["inclui_carga"] for c in CUSTO) and "inclui_carga" in cu)
     caso("custo: só nomes de job sem usuário (o prefixo do target sai)", "regexp_replace(u.job" in cu)
     if falhas:
