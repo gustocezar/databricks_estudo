@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Schema drift: foto diária das colunas e as mudanças de layout na sonda (loop do dia)
+- **O que mudou:** `pos_venda.conformidade.colunas_foto` guarda, uma vez por dia, a foto das colunas de
+  `conformidade.colunas` (os dois catálogos). `v_schema_drift` compara cada foto com a anterior e lista coluna nova,
+  coluna removida, tipo mudado, ativo novo e ativo removido, com `de_fora` para as camadas fonte, landing e bronze
+  (mudança que veio de quem entrega o dado). `v_schema_drift_resumo` conta por dia, tipo e camada. A sonda ganhou a
+  tarefa `drift` (`conformidade/src/schema_drift.py`), que grava a foto e mostra as mudanças do dia.
+- **Por quê:** lacuna "schema drift sem monitoramento" do direcionamento da diretoria, autorizada pelo dono às 08:30.
+- **Onde:** `governanca/schema_drift.py` (`gerar`, `testar`, `aplicar`, `conferir`) e o `.sql` gerado;
+  `conformidade/databricks.yml` (tarefa `drift`); `ci.yml` (`schema_drift.py testar`).
+- **Conferência:** `testar` 10/10 sem rede; `aplicar` criou a tabela, as 2 visões e a primeira foto (07/12: 5.335
+  colunas, 259 ativos = `conformidade.colunas`); prova sintética com uma mudança de cada tipo: as 5 encontradas;
+  `bundle deploy -t dev` (1 recurso mudou); a tarefa `drift` rodada sozinha (run 181842953897570, SUCCESS, 4,0 min),
+  sem foto duplicada no dia.
+- **Não verificado:** a primeira comparação real entre duas fotos, que depende da sonda de 08/12; a Wiki dos 3
+  objetos (na rodada de semântica do fim do loop).
+- **Docs atualizadas:** 09, Situação, AGENTS (fonte × gerado).
+
 ### Custo da qualidade na visão central (lacunas 9 e 3, loop do dia)
 - **O que mudou:** `pos_venda.qualidade_central.v_custo`: para cada job de qualidade de cada domínio, as execuções e o
   custo a preço de lista em 30 dias, o custo por execução, as linhas que a fonte mede e o custo por mil linhas. O mapa

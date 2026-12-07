@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 08:36. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 08:47. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -80,6 +80,7 @@
 | `governanca/ontologia_readiness` | `implantar_app.py` | Implanta o genie-ontology-readiness v1.5.2 (desde 05/12; antes v1.5.0) com histórico no Lakebase (Autoscaling) do projeto do DQX Studio. |
 | `governanca` | `paineis.py` | Validação dos painéis AI/BI (Lakeview): boas práticas, publicação, dado e consulta (P46). |
 | `governanca` | `qualidade_central.py` | Visão central da qualidade (N50): o score e as falhas de todos os domínios num lugar só, com os campos padrão. |
+| `governanca` | `schema_drift.py` | Schema drift: o que mudou no layout das tabelas e visões de um dia para o outro (direcionamento da diretoria de dados). |
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
 | `governanca` | `tags_obrigatorias.py` | Tags obrigatórias de computação e de tabelas (C02, P44). |
 | `medalhao` | `gerar_sql.py` | Gera o SQL do medalhão pos_venda (bronze -> silver -> gold/star schema) nas DUAS abordagens: |
@@ -122,7 +123,7 @@
 | `bronze` | 1 | 0 | 0 | — |
 | `bronze_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |
 | `bronze_sql` | 1 | 0 | 0 | — |
-| `conformidade` | 5 | 13 | 1 | — |
+| `conformidade` | 6 | 15 | 1 | — |
 | `default` | 0 | 0 | 0 | — |
 | `dq` | 1 | 16 | 0 | — |
 | `dqx_codigo` | 3 | 0 | 0 | — |

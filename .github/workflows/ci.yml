@@ -63,6 +63,7 @@ jobs:
           python regras/catalogo/gerar_catalogo.py validar
           python governanca/qualidade_central.py testar
           python governanca/kpis.py testar
+          python governanca/schema_drift.py testar
           python regras/catalogo/eval_vigencia.py testar
           python regras/catalogo/eval_vigencia.py avaliar
       - name: Tags obrigatórias nos bundles (C02, P44, sem rede)

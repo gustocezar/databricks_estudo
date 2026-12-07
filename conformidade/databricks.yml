@@ -56,6 +56,11 @@ resources:
             - task_key: sonda
           notebook_task:
             notebook_path: ./src/kpis_diarios.py   # consultas publicadas por governanca/kpis.py aplicar
+        - task_key: drift      # foto diária das colunas e mudanças de layout (governanca/schema_drift.py)
+          depends_on:
+            - task_key: sonda
+          notebook_task:
+            notebook_path: ./src/schema_drift.py
 
 targets:
   dev:
