@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 22:46. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 22:53. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -19,6 +19,9 @@
 | `analise_independente/rodada_2026-12-05` | `ensaio_conferencia_dia.py` | Reavalia os limites de data, a cobertura das tabelas do Studio e a seleção da carga diária. |
 | `analise_independente/rodada_2026-12-05` | `ensaio_gabarito_e_saldos.py` | Confere o gabarito da Genie e reproduz casos de precisão, chaves nulas e paridade por dia. |
 | `analise_independente/rodada_2026-12-05` | `ensaio_operacao.py` | Reavalia a proteção contra carga ativa, exportações simultâneas e publicação das tabelas de tuning. |
+| `analise_independente/rodada_2026-12-06` | `ensaio_pilotos.py` | Reconta os gabaritos e testa a evidência das tags no E9 e a vigência da consulta do crédito, sem rede. |
+| `analise_independente/rodada_2026-12-06` | `ensaio_plano_modular.py` | Verifica expansão e redução do plano modular e a dependência de uma carga existente. |
+| `analise_independente/rodada_2026-12-06` | `ensaios_anteriores.py` | Repete os ensaios de 05/12 com a nova consulta de tags dos catálogos simulada. |
 | `carga_diaria` | `coerencia_versoes.py` | Coerência das versões (SCD2) gravadas na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
 | `carga_diaria` | `conferir_dia.py` | Conferência da manhã, só leitura: a carga do dia, a coerência das versões (C19) e o DQX Studio (L130). |
 | `carga_diaria/ensaios` | `coerencia_versoes.py` | Ensaio da coerência das versões na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |

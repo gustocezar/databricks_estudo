@@ -17,6 +17,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Reavaliação independente dos pilotos e do planejamento modular
+
+- **O que mudou:** a [rodada de 06/12](../analise_independente/rodada_2026-12-06/README.md) registra o resultado da carga de 05/12, os gabaritos da Genie e novos ensaios para P41, P49 e P50.
+- **Por quê:** verificar se a ampliação de escopo leva todas as tarefas ao plano e se as medidas apresentadas ao dono correspondem aos dados coletados.
+- **Onde:** relatório, três ensaios e saídas na pasta da rodada. A publicação anterior preserva a avaliação de 05/12.
+- **Conferência:** API de Jobs com 34.026.469 fotos e zero versões incoerentes. Avaliações gravadas de 29/30 no pós-venda e 27/28 no crédito. Replanejamento com 24/54 tarefas. No piloto de sinistros, 59 violações correspondem a 34 registros. Os demais resultados constam no [registro](../analise_independente/rodada_2026-12-06/VERIFICACAO.txt).
+- **Docs atualizadas:** índice da análise, Situação, quadro testado × pendente, provas de P41, P49 e P50, inventário e CHANGELOG.
+
 ### P50 provada numa segunda base: piloto de sinistros, só regras e qualidade
 - **O que mudou:** a P50 foi aplicada de ponta a ponta numa segunda base, com um plano parcial.
   - Base: `specs/aplicar-base-bruta/base_ficticia_sinistros.py`, nova base fictícia de sinistros de seguro de vida

@@ -1,5 +1,7 @@
 # Análise independente do projeto de pós-venda
 
+**Rodada de 06/12/2026.** A revisão confirma a carga de 05/12, reconcilia os gabaritos de pós-venda e crédito e reproduz falhas no planejamento modular e nos indicadores dos pilotos. [Ler a rodada de 06/12](rodada_2026-12-06/README.md)
+
 **Rodada de 05/12/2026.** Sete correções confirmadas nos casos originais, C26 ainda aberto e as 30 respostas da Genie conferidas. A pasta inclui os ensaios sobre precisão de taxas, comparação de saldos por data e publicação simultânea de históricos. [Ler a rodada de 05/12](rodada_2026-12-05/README.md)
 
 **Rodada de 04/12/2026.** A v1.1.0 trouxe medições da Gold, do contrato e dos painéis. A revisão repete os seis casos de 03/12 e testa a conferência diária e a republicação do tuning. [Ler a rodada de 04/12](rodada_2026-12-04/README.md)

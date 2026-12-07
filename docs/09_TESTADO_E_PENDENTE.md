@@ -76,8 +76,8 @@ Os cinco buracos que mais importam hoje:
 | Cenário por nível de acesso (P43) | 38 testes sem rede; N0 provado com um service principal de teste, depois apagado | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono |
 | Loop noturno | rodada de 30/11 no Mac; preparo para a nuvem pronto | a tarefa na nuvem: o teste e a troca das tarefas (C23) | dono |
 | Entrega por público (P48) | 31 slides conferidos por script; `validar_docs.py` sem erro | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas |
-| Antes × depois (P49) | `antes_depois.py testar` 7/7 sem rede (06/12, no CI), com plano que deixa módulos de fora; no piloto C08, `gerar` e `checar` com 9 de 9 dimensões medidas | a leitura do slide pela diretoria e pelo cliente; o uso numa segunda base | pessoas |
-| Módulos (P50) | `modulos.py checar` (54 tarefas em 13 módulos) e `testar` 21/21 sem rede (06/12, no CI); `avaliar` no piloto C08 e no ensaio do existente; segunda base de ponta a ponta (piloto de sinistros, só regras e qualidade): deploy e execução do DQX com SUCCESS, 8 de 10 defeitos medidos com o número exato (`gerar_qualidade.py testar` 8/8 no CI) | plano parcial com medalhão; painel de qualidade (T4A.4) e slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono | cota, pessoas |
+| Antes × depois (P49) | `antes_depois.py testar` 7/7 sem rede (06/12, no CI), com plano que deixa módulos de fora; no piloto C08, `gerar` e `checar` com 9 de 9 dimensões medidas. Em 06/12, sinistros mediu uma dimensão das nove e excluiu oito pelo plano. [Auditoria das contagens](../analise_independente/rodada_2026-12-06/README.md) | a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna | pessoas |
+| Módulos (P50) | `modulos.py checar` (54 tarefas em 13 módulos) e `testar` 21/21 sem rede (06/12, no CI); `avaliar` no piloto C08 e no ensaio do existente; segunda base de ponta a ponta (piloto de sinistros, só regras e qualidade): deploy e execução do DQX com SUCCESS, 8 de 10 defeitos medidos com o número exato (`gerar_qualidade.py testar` 8/8 no CI) | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) e slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono | cota, pessoas |
 | CI | varredura, compilação, YAML, testes sem rede e links em todo push | a validação dos bundles e os cenários BDD (C06) | segredos |
 
 ## 2 · Passo a passo do spec (outra base)
@@ -119,14 +119,14 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P28 | o aviso no dia sem cota (L125) |
 | P39 | o spec do G1 em diante no piloto (C08) e com o Copilot; a descoberta pela Genie (N28). Já rodaram: a análise física (N26) e a descoberta guiada (N27) em 05/12, e o piloto até a E3 em 06/12 (descoberta com 16 de 17 defeitos; as 15 regras batem com o gabarito; medalhão conferido e job com SUCCESS; DQX como código igual à barreira regra a regra) |
 | P40 | as metas definitivas; o aviso no dia sem cota (L125) |
-| P41 | as respostas do negócio (C05) |
+| P41 | as respostas do negócio (C05) e a detecção automática de uma regressão isolada em cada ramo da visão de falhas |
 | P43 | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio |
 | P44 | as tags nos 8 jobs e pipelines fora do repositório e as políticas de uso |
 | P45 | a paridade dos números (`comparar --executar`); no pos_venda, também o `--dia` do modelo novo |
 | P47 | o `comparar` antes e depois, se o dono aplicar uma recomendação (o `publicar` com `REPLACE WHERE` passou em 05/12) |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 | P49 | a leitura do slide de antes × depois pela diretoria e pelo cliente; o uso numa segunda base |
-| P50 | plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
+| P50 | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
 
 Das 50 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
 

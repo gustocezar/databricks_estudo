@@ -965,7 +965,8 @@ Os outros documentos complementam este:
     versão. O pós-venda, o ensaio e as 4 bases do piloto passam. O `testar` dá 17 de 17 e pega os 11 defeitos
     plantados, entre eles a versão 2 de uma regra de erro com outra checagem, que a barreira, sem vigência, aplicaria
     a todos os dias.
-  - **Não verificado:** as 7 perguntas do questionário e quem tria as falhas, com o negócio (C05).
+  - Em 06/12 o ensaio independente retirou o filtro de vigência só do ramo DQX. V4 aprovou o SQL alterado, que retornou duas versões para o mesmo dia. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
+  - **Não verificado:** a detecção automática de regressão isolada em cada ramo de V4. Continuam pendentes as 7 perguntas do questionário e quem tria as falhas, com o negócio (C05).
 
 ---
 
@@ -1387,8 +1388,8 @@ Os outros documentos complementam este:
   - no piloto C08, 9 de 9 dimensões medidas dos dois lados, por exemplo: 0 de 34 colunas descritas → 392 de 392; 0 de
     4 bases com chave declarada → 20 tabelas com chave; 0 regras → 15 versionadas; nenhum espaço Genie → 27 de 28
     perguntas certas. `checar` sem falha, e nenhum nome real no resultado;
-  - **Não verificado:** a leitura do slide pela diretoria e pelo cliente; o custo, que a tabela não mede; o uso numa
-    segunda base.
+  - Em 06/12, o quadro da segunda base, sinistros, mediu qualidade e identificou oito dimensões fora do plano. A revisão reconciliou 59 violações em 34 linhas das duas tabelas e reproduziu a subcontagem de tags no E9. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
+  - **Não verificado:** a contagem corrigida de registros distintos e tags de coluna. A leitura do slide pela diretoria e pelo cliente segue pendente. O quadro dispensa a medição de custo.
 
 ### P50 · O framework se aplica por módulos, escolhidos depois de um assessment por módulo
 - **Origem:**
@@ -1434,7 +1435,8 @@ Os outros documentos complementam este:
   - modelo que já existe (ensaio do pós-venda): governança atendida (40 de 40 checagens); com só Genie e sustentação, o
     plano traz modelo de dados e semântica e não refaz o medalhão;
   - `antes_depois.py testar` 7/7, com o caso de plano que deixa módulos de fora;
-  - **Não verificado:** um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
+  - Em 06/12 o ensaio de ampliação de sinistros gravou 24 das 54 tarefas dos 13 módulos. A redução recusada também alterou os dois arquivos do plano. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
+  - **Não verificado:** o replanejamento completo e consistente depois de iniciar um plano parcial, e a confirmação de carga existente para sustentação. Também falta um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
     (T4A.4) e o slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono; o estado de um módulo feito à mão
     sem `[x]` nem evidência, que aparece como `aplicar`.
 
