@@ -1633,6 +1633,22 @@
    ]
   },
   {
+   "id": "N54",
+   "titulo": "Wiki e tags das visões novas (score, qualidade_central)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 6,
+   "estado": "feito",
+   "como": "auditar_metadados e aplicar_semantica completo",
+   "conferir": "Wiki publicada nas visões novas",
+   "tentativas": 1,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: 175/175 Wikis, 8 novas"
+   ]
+  },
+  {
    "id": "C01",
    "titulo": "Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente",
    "origem": "deck: decisões",

@@ -8,11 +8,10 @@
   "tags": {
     "schemas|existente": 9,
     "schemas|atualizada": 18,
-    "tables|atualizada": 496,
-    "tables|existente": 71,
+    "tables|atualizada": 521,
+    "tables|existente": 77,
     "columns|existente": 560,
-    "columns|atualizada": 539,
-    "tables|criada": 20
+    "columns|atualizada": 540
   },
   "pages": [
     [
@@ -174,6 +173,14 @@
       "publicada"
     ],
     [
+      "pos_venda.conformidade.contrato_conferencia",
+      "publicada"
+    ],
+    [
+      "pos_venda.conformidade.escopo_dominios",
+      "publicada"
+    ],
+    [
       "pos_venda.conformidade.historico",
       "publicada"
     ],
@@ -315,6 +322,10 @@
     ],
     [
       "pos_venda.finops.mv_finops_custo",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.mv_finops_uso",
       "publicada"
     ],
     [
@@ -630,6 +641,30 @@
       "publicada"
     ],
     [
+      "pos_venda.qualidade_central.v_falhas",
+      "publicada"
+    ],
+    [
+      "pos_venda.qualidade_central.v_incidentes",
+      "publicada"
+    ],
+    [
+      "pos_venda.qualidade_central.v_qualidade_negocio",
+      "publicada"
+    ],
+    [
+      "pos_venda.qualidade_central.v_reconciliacao",
+      "publicada"
+    ],
+    [
+      "pos_venda.qualidade_central.v_resumo",
+      "publicada"
+    ],
+    [
+      "pos_venda.qualidade_central.v_score",
+      "publicada"
+    ],
+    [
       "pos_venda.regras.catalogo_regras",
       "publicada"
     ],
@@ -647,6 +682,14 @@
     ],
     [
       "pos_venda.regras.v_retroalimentacao",
+      "publicada"
+    ],
+    [
+      "pos_venda.regras.v_score_dimensao",
+      "publicada"
+    ],
+    [
+      "pos_venda.regras.v_score_qualidade",
       "publicada"
     ],
     [
@@ -731,6 +774,18 @@
     ],
     [
       "pos_venda.sustentacao.volume_execucao",
+      "publicada"
+    ],
+    [
+      "pos_venda.tuning.colunas",
+      "publicada"
+    ],
+    [
+      "pos_venda.tuning.recomendacoes",
+      "publicada"
+    ],
+    [
+      "pos_venda.tuning.tabelas",
       "publicada"
     ]
   ]

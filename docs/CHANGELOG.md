@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### noturno: Wiki e tags das visões novas do score e da qualidade central (N54)
+- **O que mudou:** rodada completa de `auditar_metadados.py` e `aplicar_semantica.py` no pos_venda. As 8 visões
+  novas (as 2 do score em `regras` e as 6 de `qualidade_central`) ganharam Wiki e tags. Antes, a auditoria tinha
+  falhado uma vez por leitura incompleta da API e funcionou na segunda tentativa.
+- **Por quê:** fechar o "Não verificado" do N50 (Wiki na próxima rodada completa da semântica).
+- **Onde:** Wiki e tags no Unity Catalog; `governanca/auditoria_metadados.json` e `semantica_aplicada.json`
+  (gerados).
+- **Conferência:**
+  - 175 de 175 Wikis publicadas, com as 8 novas;
+  - 18 Pages atualizadas;
+  - tags: 521 de tabelas e 540 de colunas atualizadas, nenhuma com erro.
+  - Ficou sem verificar: as Wikis das visões do score no catálogo do piloto C08 (só as tags foram aplicadas lá).
+- **Docs atualizadas:** nenhuma além desta entrada.
+
 ### noturno: qualidade por dimensão de negócio no pos_venda (N53, lacuna 8 da diretoria de dados)
 - **O que mudou:** `pos_venda.qualidade_central.v_qualidade_negocio` mostra, por dia, a taxa de barrados de cada
   valor de 5 atributos de negócio: produto, canal de venda, regional do ponto de venda, regional do corretor e

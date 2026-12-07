@@ -41,7 +41,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (99)
+## Fechados (100)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -120,6 +120,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N22 | feito | Curva ABC de corretores pelo saldo em aberto da última foto | 2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada  |
 | N52 | feito | Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6) | 2026-12-07: v_incidentes nos 3 domínios; pos_venda 60 em ação, 9 encerrados |
 | N53 | feito | Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8) | 2026-12-07: 1180/1180 dia×atributo somam; taxas 0,37% a 0,42% |
+| N54 | feito | Wiki e tags das visões novas (score, qualidade_central) | 2026-12-07: 175/175 Wikis, 8 novas |
 | C01 | feito | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | 2026-12-05: 05/12: aplicado pelo grupo genie_pos_venda_leitores (warehouse e espaços); no Unity Catalog, repasse aos membros pelo acesso_genie.py (L133). Falta  |
 | C22 | feito | Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6) | 2026-12-04: 04/12, decisão do dono: não reprocessar 03/12. O bronze (7.767 eventos) e a foto do dia (225.918 linhas) já estavam carregados; faltam só os registr |
 | C25 | feito | Perfil dbx-workshop do Mac sem login: refresh token do OAuth inválido em 03/12 | 2026-12-03: login refeito pelo dono (databricks auth login --profile dbx-workshop); a CLI voltou a ler o workspace (warehouses get, jobs list-runs) |
