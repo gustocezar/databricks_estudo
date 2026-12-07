@@ -17,6 +17,119 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Achados de prioridade 1 das revisões de 05/12 e 06/12 corrigidos (N58, N59, N65 e N66)
+- **O que mudou:**
+  - **N58, `governanca/modulos.py planejar --gravar-tarefas`:**
+    - o `TAREFAS.md` agora parte do modelo do spec, com o cabeçalho e o bloco de cada tarefa que a base já tem
+      (progresso e resultados); antes partia do arquivo já filtrado. A nova função é `_mesclar_com_modelo`, e uma
+      tarefa da base que o modelo não tem vai para o fim, sem sumir;
+    - a recusa (tarefa `[x]` fora do plano) e a checagem "nenhuma tarefa do plano falta" vêm antes de gravar. Ou os
+      três arquivos mudam, ou nenhum muda;
+    - a nota do plano não deixa mais linhas em branco acumulando a cada rodada.
+  - **N59, mesmo script:** medalhão `existente` ou `existente_parcial` sem job nem pipeline ganha
+    `sem_prova: [carga]`. O plano põe a carga da sustentação em `a_confirmar`, que aparece no `PLANO.md` como
+    "Dependências sem prova (o dono confirma antes de seguir)", e não mais em `satisfeito`.
+  - **N65, `carga_diaria/conferir_dia.py`:**
+    - o total do Studio são as tabelas do registro (`dqx_studio/regras/resultados/registro_studio.json`), e não as
+      que vieram na resposta. Ausente ou pausada pede atenção; tabela fora do registro não conta;
+    - no `ler`, entre as execuções que começaram no dia, vale a primeira cujas fotos contêm o dia. Um backfill de
+      outro período, começado depois, não encobre mais a carga do dia.
+  - **N66, `noturno/noturno.py preflight`:** uma segunda consulta, `list-runs --active-only`, acha a carga ativa
+    mesmo com 3 tentativas `SKIPPED` à frente.
+- **Por quê:** pedido do dono ("Sim, corrigir os 4"). Nos quatro casos, uma verificação aprovava sem provar (L119):
+  - o plano dizia 13 módulos e gravava 24 de 54 tarefas;
+  - a carga contava como existente sem job;
+  - a manhã fechava "11 de 11";
+  - o loop rodava com a carga ativa.
+- **Onde:** `governanca/modulos.py`, `carga_diaria/conferir_dia.py`, `noturno/noturno.py`, o backlog (os 4 itens
+  `feito`), o quadro 09 e a Situação.
+- **Conferência:**
+  - `modulos.py testar` 24/24 (3 casos novos: ampliar de 2 para 13 módulos dá todas as tarefas com o `[x]`; a recusa
+    não altera os 3 arquivos; carga sem job fica a confirmar). `modulos.py checar` ok;
+  - `conferir_dia.py testar` 22/22 (4 casos novos: uma das 12 ausente, uma pausada, tabela fora do registro, e o
+    `ler` com backfill posterior, com `_cli` simulado);
+  - `noturno.py testar` ok (caso novo: 3 `SKIPPED` à frente de `RUNNING` bloqueia tudo);
+  - os ensaios das rodadas deixaram de reproduzir:
+    - `ensaio_plano_modular.py` (06/12) dá "13 módulos, 54/54 tarefas, ausentes []" e para no assert do bug, tanto
+      na sustentação quanto na ampliação;
+    - `ensaio_conferencia_dia.py` e o `ensaiar_preflight` de `ensaio_operacao.py` (05/12) param no assert que
+      esperava o bug;
+    - `analise_independente/teste_reaplicacao/testar_planos.py`, da rodada de 07/12, que chegou no rebase: 6 de 6 com
+      o código novo (no `b0baff1`, a rodada registrou 3 de 6). O `testar_observabilidade.py` pede o `duckdb`, que não
+      está instalado aqui, e não rodou;
+  - regerar o plano do piloto de sinistros numa cópia, com o código novo, duas vezes seguidas, dá o mesmo
+    `TAREFAS.md`. Diferenças para o gravado:
+    - a nota do plano sem o `nucleo` (o núcleo está feito e sai da ordem, comportamento anterior);
+    - menos linhas em branco.
+
+    Os arquivos dos pilotos não foram regerados;
+  - `validar_docs.py` ok; `noturno.py checar` sem falha.
+- **Não verificado:** o `conferir_dia.py ler` e o preflight reais contra o workspace. A cota acabou hoje; eles rodam
+  na próxima manhã e na próxima rodada do loop.
+- **Docs atualizadas:** backlog · testado × pendente · Situação · docstring do `conferir_dia.py`
+
+### Revisões independentes de 05/12 e 06/12 e parecer externo: triagem achado por achado, 11 itens e 1 decisão no backlog
+- **O que mudou:**
+  - fiz a triagem dos 5 achados novos da [rodada de 06/12](../analise_independente/rodada_2026-12-06/README.md) e
+    dos 6 limites da [rodada de 05/12](../analise_independente/rodada_2026-12-05/README.md), que também se
+    reproduzem em 06/12 (L41, L71);
+  - rodei os 3 ensaios de 06/12 no `b0baff1` e li o código citado. Os 11 procedem e nenhum estava no backlog;
+  - nenhuma correção foi aplicada: todos ficaram em `aguardando_dono`, para o loop noturno não pegá-los sozinho.
+  - **Prioridade 1** (a verificação aprova sem provar, L119):
+    - **N58, planejador modular:** o `--gravar-tarefas` monta o `TAREFAS.md` a partir do arquivo já filtrado, não do
+      modelo. Por isso, ao ampliar de 2 para 13 módulos, grava 24 de 54 tarefas. Além disso, a recusa (tarefa `[x]`
+      fora do plano) só é checada depois de gravar o `PLANO.md` e o `plano.json` (`governanca/modulos.py`, linhas
+      474 a 484).
+    - **N59, dependência da sustentação:** a carga conta como existente sem job que atualize o dado.
+    - **N65, conferência da manhã:**
+      - compara as tabelas que vieram na resposta, não as 12 esperadas: com uma ausente ou pausada, diz 11 de 11;
+      - um backfill posterior, de outro período, encobre a execução do dia.
+    - **N66, preflight do loop:** três `SKIPPED` mais recentes escondem uma carga `RUNNING`.
+  - **Prioridade 2:**
+    - **N60:** sinistros diz "59 linhas", mas são 59 violações em 34 linhas.
+    - **N61:** o E9 conta só a tag `dado_pessoal` da tabela, não a da coluna (`governanca/antes_depois.py`, linha 154).
+    - **N62:** o V4 aceita uma ocorrência da vigência em qualquer ramo da `v_falhas_regras`
+      (`regras/catalogo/eval_vigencia.py`, linhas 139 a 146).
+    - **N63:** o avaliador da Genie arredonda taxas para 0,01 e aceita 1,49% no lugar de 0,8177%.
+    - **N64:** a paridade da opção B escolhe sozinha a data errada quando a chave tem duas.
+  - **Prioridade 3:**
+    - **N67:** duas exportações de históricos simultâneas geram um lote misto.
+    - **N68:** a publicação do tuning interrompida desalinha as datas do painel.
+  - **C30 (decisão):** o [parecer externo de 07/12](#parecer-externo-de-0712-conferido) apontou o host fixo em
+    `carga_diaria`, `medalhao` e `conformidade/databricks.yml`. Procede. Opções:
+    - (A) host por variável ou pelo perfil do CLI;
+    - (B) manter e documentar no guia 06.
+- **Por quê:** pedido do dono ("Sim, triar agora"). A v1.3.0 fechou em 07/12 com os achados de 06/12 sem triagem, e
+  o parecer externo dizia, sem razão, que eles estavam registrados como abertos.
+- **Onde:** `noturno/itens.json` e `BACKLOG.md` (N58 a N68 e C30), `docs/09_TESTADO_E_PENDENTE.md` ("Em uma página" e
+  a linha do antes × depois) e `docs/README.md` (Situação).
+- **Conferência:**
+  - os 3 ensaios de 06/12 reproduziram todos os casos no `b0baff1`, entre eles:
+    - "13 módulos, 24/54 tarefas" e "Redução recusada: arquivos alterados";
+    - versões `[1]` × `[1, 2]` no V4;
+    - "11 de 11" com uma tabela ausente ou pausada;
+    - a taxa de 1,49% aprovada;
+    - 0 dias divergentes com a data automática, contra 2 com `--dia`;
+  - `backlog gerar` ok; `validar_docs.py` ok; `noturno.py checar` sem falha.
+- **Não verificado:** a correção de cada item, que espera o sim do dono. A árvore ficou limpa depois dos ensaios.
+- **Docs atualizadas:** backlog · testado × pendente · Situação
+
+#### Parecer externo de 07/12, conferido
+O dono trouxe o parecer de outra LLM sobre o `b0baff1`. Conferi cada afirmação no repositório (L41, L71):
+- **Procede:**
+  - os bugs de 06/12 abertos;
+  - a v1.3.0 fechada sem corrigi-los;
+  - o host fixo;
+  - 38,6 mil linhas de Python, 31,5 mil de Markdown e 184 commits;
+  - a maturidade de 2,5 de 3;
+  - 9 KPIs em 5 consumidores.
+- **Não procede:** "o CHANGELOG e o quadro 09 registram os achados como abertos". Até esta triagem, não estavam no
+  backlog nem no quadro.
+- **Exagero:** "137 candidatas do DQProfiler triadas achado por achado". A POC as analisou por tipo, e a triagem das
+  68 continua no N56.
+- **Contagens desatualizadas:** 826 arquivos (são 711 no Git), 35 testes (são 38), 8 de 16 jobs com as tags (são 10
+  de 18 em 07/12) e 7 visões da qualidade central (são 8).
+
 ### Reaplicação independente em dois projetos sintéticos
 
 - **O que mudou e por quê.** A avaliação de 07/12 testa o início de um projeto e a mudança de escopo em locação e energia. Registra os limites da reconciliação, da paridade entre versões de KPI e dos critérios de maturidade antes da adoção em outras bases.

@@ -46,6 +46,14 @@ Os cinco buracos que mais importam hoje:
    - a C26 (evento fora de ordem na gold) foi decidida em 05/12: só o runbook, sem conferência automática. Os outros
      7 achados das revisões de 03/12 e 04/12 foram aplicados em 04/12: N37 a N41, em que uma verificação aprovava sem prova (L119), e N42 e N43, em que uma
      troca em dois passos deixava o dado pela metade (L102).
+   - os 11 achados das rodadas de 05/12 e 06/12 foram triados em 07/12. Os 4 de prioridade 1 (L119) foram
+     corrigidos no mesmo dia, com o sim do dono, e os ensaios das rodadas deixaram de reproduzi-los:
+     - N58 e N59, no planejador modular;
+     - N65, na conferência da manhã;
+     - N66, no preflight do loop.
+     Esperam o sim do dono: N60 a N64 (prioridade 2) e N67 e N68 (prioridade 3). A C30 (host fixo em 3 bundles, do
+     parecer externo de 07/12) é decisão do dono. A conferência da manhã e o preflight corrigidos ainda não rodaram
+     contra o workspace: o `ler` e o `preflight` reais ficam para a próxima manhã e a próxima rodada.
 5. **O que esta máquina não alcança:**
    - o Power BI Desktop (C07);
    - o spec numa base real (C08);
@@ -75,7 +83,7 @@ Os cinco buracos que mais importam hoje:
 | Cenário por nível de acesso (P43) | 38 testes sem rede; N0 provado com um service principal de teste, depois apagado | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono |
 | Loop noturno | rodada de 30/11 no Mac; preparo para a nuvem pronto | a tarefa na nuvem: o teste e a troca das tarefas (C23) | dono |
 | Entrega por público (P48) | 31 slides conferidos por script; `validar_docs.py` sem erro | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas |
-| Antes × depois (P49) | `antes_depois.py testar` 7/7 sem rede (06/12, no CI), com plano que deixa módulos de fora; no piloto C08, `gerar` e `checar` com 9 de 9 dimensões medidas. Em 06/12, sinistros mediu uma dimensão das nove e excluiu oito pelo plano. [Auditoria das contagens](../analise_independente/rodada_2026-12-06/README.md) | a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna | pessoas |
+| Antes × depois (P49) | `antes_depois.py testar` 7/7 sem rede (06/12, no CI), com plano que deixa módulos de fora; no piloto C08, `gerar` e `checar` com 9 de 9 dimensões medidas. Em 06/12, sinistros mediu uma dimensão das nove e excluiu oito pelo plano. [Auditoria das contagens](../analise_independente/rodada_2026-12-06/README.md) | a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna (N60 e N61, triados em 07/12) | pessoas e dono |
 | Módulos (P50) | `modulos.py checar` (54 tarefas em 13 módulos) e `testar` 21/21 sem rede (06/12, no CI); `avaliar` no piloto C08 e no ensaio do existente; segunda base de ponta a ponta (piloto de sinistros, só regras e qualidade): deploy e execução do DQX com SUCCESS, 8 de 10 defeitos medidos com o número exato (`gerar_qualidade.py testar` 8/8 no CI) | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) e slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono | cota, pessoas |
 | Score de qualidade (P51) | `gerar_catalogo.py testar` sem rede (07/12, no CI): nota ponderada, veto, cobertura, `sem_meta` e SQL multibase; os 3 domínios gerados de novo, com os testes deles passando; | aplicado em 07/12 nos 3 domínios, com tags; SQL = Python em 29/12 (98,46, `parcial`); pos_venda todo `parcial`, a origem_e dos sinistros chega a `sem_meta` | um dia `vetado` com dado real; as regras P0 e a meta (dono); a cobertura por base; a política de bloqueio com contingência | dono |
 | Qualidade central (N50 a N53) | `qualidade_central.py testar` no CI; `conferir` em 07/12: central = soma das fontes nos 3 domínios, reconciliação 236/236 dias, negócio 1.180/1.180 dia×atributo, incidentes nos 3 domínios | o `job_run_id`, que as fontes não gravam; a reconciliação financeira na gold e nas etapas dos pilotos; a leitura dos incidentes `em_acao` pelo dono; as Wikis no catálogo do piloto | dono |

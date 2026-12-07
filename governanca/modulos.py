@@ -259,6 +259,10 @@ def avaliar(mods, ev):
                 r.update(estado="existente" if not faltas else "existente_parcial",
                          evidencia=[f"já existem {ex['fatos']} fato(s) e {ex['dimensoes']} dimensão(ões) a partir da base"]
                          + ([f"assessment: {ok} de {tot} checagens"] if tot else []) + faltas[:3])
+                if not ex["jobs"]:
+                    # N59: fato e dimensão existem, mas nada prova que alguém os atualiza; a carga não conta como atendida
+                    r["sem_prova"] = ["carga"]
+                    r["evidencia"].append("nenhum job ou pipeline atualiza o dado: a carga precisa de confirmação")
             else:
                 r.update(estado="aplicar", evidencia=["nenhum fato nem dimensão a partir da base: não há camada de consumo"])
         elif i in ("governanca", "modelo_dados"):
@@ -347,7 +351,7 @@ def planejar(mods, res, escolha):
     for m in mods:
         if m.get("obrigatorio"):
             motivo.setdefault(m["id"], "obrigatório")
-    satisfeito = {}
+    satisfeito, a_confirmar = {}, {}
     fornecedor = {c: m["id"] for m in mods for c in m.get("fornece", [])}
     fila = list(motivo)
     while fila:
@@ -357,6 +361,11 @@ def planejar(mods, res, escolha):
         for c in m.get("requer_capacidade", []):
             f = fornecedor[c]
             if f in motivo:
+                continue
+            if res[f]["estado"] in ("existente", "existente_parcial") and c in res[f].get("sem_prova", []):
+                # N59 (reavaliação de 06/12): o que existe não prova que o dado é atualizado; o dono confirma ou inclui
+                a_confirmar[f"{c} (para {i})"] = (f"{f}: {res[f]['estado']}, mas nenhum job ou pipeline atualiza o dado; "
+                                                  f"confirme a carga ou inclua `{f}` no plano")
                 continue
             if res[f]["estado"] in ("feito", "existente", "existente_parcial"):
                 satisfeito[f"{c} (para {i})"] = f"{f}: {res[f]['estado']}"
@@ -374,7 +383,7 @@ def planejar(mods, res, escolha):
     for i in motivo:
         if i not in plano:
             satisfeito[f"{i} ({motivo[i]})"] = "feito"
-    return {"ordem": ordem(mods, plano), "motivo": motivo, "satisfeito": satisfeito,
+    return {"ordem": ordem(mods, plano), "motivo": motivo, "satisfeito": satisfeito, "a_confirmar": a_confirmar,
             "fora": [m["id"] for m in mods if m["id"] not in plano and not m.get("obrigatorio")]}
 
 
@@ -392,6 +401,9 @@ def doc_plano(mods, res, plano, nome, pasta):
     md += [""]
     if plano["satisfeito"]:
         md += ["**Dependências atendidas sem refazer:**", ""] + [f"- {k}: {v}" for k, v in plano["satisfeito"].items()] + [""]
+    if plano.get("a_confirmar"):
+        md += ["**Dependências sem prova (o dono confirma antes de seguir):**", ""] + \
+              [f"- {k}: {v}" for k, v in plano["a_confirmar"].items()] + [""]
     if plano["fora"]:
         md += ["**Fora do plano:** " + ", ".join(f"`{i}` ({res[i]['estado']})" for i in plano["fora"]) +
                ". O antes × depois mostra essas dimensões como \"fora do plano\".", ""]
@@ -400,11 +412,44 @@ def doc_plano(mods, res, plano, nome, pasta):
     return "\n".join(md)
 
 
+def _mesclar_com_modelo(texto=None):
+    """N58: o modelo do spec dá a estrutura (todas as etapas e tarefas); do TAREFAS.md da base vêm o cabeçalho (antes da
+    primeira etapa) e o bloco de cada tarefa que ele já tem, com o progresso e os resultados. Assim, ampliar um plano
+    filtrado devolve as tarefas que tinham saído, em vez de partir só do que sobrou."""
+    modelo = MODELO_TAREFAS.read_text(encoding="utf-8")
+    if texto is None:
+        return modelo
+    blocos = {t: b for t, _, b, _ in tarefas_do_modelo(texto)}
+    ini_txt = texto.find("\n## ")
+    ini_mod = modelo.find("\n## ")
+    cab = texto[:ini_txt] if ini_txt >= 0 else modelo[:ini_mod]
+    out, pular = [], False
+    for ln in modelo[ini_mod:].splitlines():
+        m = TAREFA.match(ln)
+        if m:
+            pular = False
+            if m["id"] in blocos:
+                out.extend(blocos[m["id"]])
+                pular = True
+                continue
+        elif pular and ln.startswith("  "):
+            continue
+        else:
+            pular = False
+        out.append(ln)
+    # tarefa da base que o modelo não tem (extra do domínio) fica no fim, para não sumir em silêncio
+    extras = [b for t, b in blocos.items() if not any(TAREFA.match(x) and TAREFA.match(x)["id"] == t
+                                                       for x in modelo.splitlines())]
+    if extras:
+        out += ["", "## Tarefas da base fora do modelo", ""] + [ln for b in extras for ln in b]
+    return cab + "\n".join(out) + "\n"
+
+
 def tarefas_do_plano(plano, mods, texto=None):
     """TAREFAS.md só com as tarefas do plano; etapas que ficam vazias saem inteiras. Parte do TAREFAS.md da base, se
     existe (o progresso e os resultados ficam), ou do modelo do spec."""
     manter = {t for m in mods if m["id"] in plano["ordem"] or m.get("obrigatorio") for t in m["tarefas"]}
-    linhas = (texto if texto is not None else MODELO_TAREFAS.read_text(encoding="utf-8")).splitlines()
+    linhas = _mesclar_com_modelo(texto).splitlines()
     out, pular = [], False
     for ln in linhas:
         m = TAREFA.match(ln)
@@ -424,6 +469,7 @@ def tarefas_do_plano(plano, mods, texto=None):
                 continue
         final.append(ln)
     texto = "\n".join(l for l in final if not l.startswith("> **Plano por módulos (P50):**"))
+    texto = re.sub(r"\n{3,}", "\n\n", texto)  # a nota velha sai sem deixar linha em branco acumulando
     nota = ("> **Plano por módulos (P50):** " + ", ".join(plano["ordem"]) +
             ". As tarefas dos outros módulos saíram; veja `PLANO.md`.\n")
     return texto.replace("\n## ", "\n" + nota + "\n## ", 1) + "\n"
@@ -471,18 +517,27 @@ def cmd_planejar(argv):
         plano = planejar(mods, res, escolha)
     except ValueError as e:
         sys.exit(str(e))
-    (pasta / "plano.json").write_text(json.dumps(dict(plano, escolha=escolha, gerado_em=dt.date.today().isoformat()),
-                                                 ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (pasta / "PLANO.md").write_text(doc_plano(mods, res, plano, pasta.name, pasta), encoding="utf-8")
-    print("ordem:", " → ".join(plano["ordem"]))
+    # N58: a recusa vem antes de gravar qualquer arquivo; o plano, o PLANO.md e o TAREFAS.md mudam juntos ou nada muda
+    novo_tarefas = None
     if "--gravar-tarefas" in argv:
         alvo = pasta / "TAREFAS.md"
         atual = alvo.read_text(encoding="utf-8") if alvo.exists() else None
         manter = {t for m in mods if m["id"] in plano["ordem"] or m.get("obrigatorio") for t in m["tarefas"]}
         perde = [t for t, _, _, x in tarefas_do_modelo(atual) if x and t not in manter] if atual else []
         if perde and "--sobrescrever" not in argv:
-            sys.exit(f"TAREFAS.md tem tarefa [x] fora do plano ({', '.join(perde)}): não tiro sem --sobrescrever")
-        alvo.write_text(tarefas_do_plano(plano, mods, atual), encoding="utf-8")
+            sys.exit(f"TAREFAS.md tem tarefa [x] fora do plano ({', '.join(perde)}): não tiro sem --sobrescrever; "
+                     "nenhum arquivo foi alterado")
+        novo_tarefas = tarefas_do_plano(plano, mods, atual)
+        faltam = sorted(manter - {t for t, _, _, _ in tarefas_do_modelo(novo_tarefas)}
+                        & {t for t, _, _, _ in tarefas_do_modelo()})
+        if faltam:
+            sys.exit(f"TAREFAS.md sairia sem tarefas do plano ({', '.join(faltam)}): nenhum arquivo foi alterado")
+    (pasta / "plano.json").write_text(json.dumps(dict(plano, escolha=escolha, gerado_em=dt.date.today().isoformat()),
+                                                 ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (pasta / "PLANO.md").write_text(doc_plano(mods, res, plano, pasta.name, pasta), encoding="utf-8")
+    print("ordem:", " → ".join(plano["ordem"]))
+    if novo_tarefas is not None:
+        alvo.write_text(novo_tarefas, encoding="utf-8")
         print(f"gravado: {_rel(alvo)}")
     print(f"gravado: {_rel(pasta / 'PLANO.md')}")
 
@@ -537,6 +592,12 @@ def cmd_testar(_argv):
         p = planejar(mods, r, ["sustentacao"])
         caso("existente, só sustentação: a carga vem do que existe, sem medalhão no plano",
              "medalhao" not in p["ordem"] and any(k.startswith("carga") for k in p["satisfeito"]))
+        sem_job = copy.deepcopy(r)
+        sem_job["medalhao"]["sem_prova"] = ["carga"]
+        p2 = planejar(mods, sem_job, ["sustentacao"])
+        caso("N59: medalhão existente sem job que atualize o dado: a carga não conta como atendida e fica a confirmar",
+             not any(k.startswith("carga") for k in p2["satisfeito"]) and "carga (para sustentacao)" in p2["a_confirmar"]
+             and "sem prova" in doc_plano(mods, sem_job, p2, "x", ens))
         caso("existente: Genie e painéis já usam a base (existente_parcial)", r["genie"]["estado"] == r["paineis"]["estado"] == "existente_parcial")
         caso("existente sem descoberta: regras e qualidade não avaliados, sem inventar defeito", r["regras"]["estado"] == r["qualidade"]["estado"] == "nao_avaliado")
 
@@ -582,6 +643,31 @@ def cmd_testar(_argv):
         caso("tarefas do plano regras + qualidade: só núcleo, regras, qualidade e antes × depois, na ordem do modelo",
              set(ids) == {t for m in mods if m["id"] in ("nucleo", "regras", "qualidade", "antes_depois") for t in m["tarefas"]}
              and "## E5" not in txt and "## E2" in txt)
+
+        # N58 (reavaliação de 06/12): ampliar um plano filtrado devolve as tarefas que saíram, com o progresso
+        filtrado = tarefas_do_plano(pl, mods, com_x)
+        amplo = {x[0]: x[3] for x in tarefas_do_modelo(tarefas_do_plano(planejar(mods, sub, "todos"), mods, filtrado))}
+        todas = [x[0] for x in tarefas_do_modelo()]
+        caso("N58: ampliar de regras + qualidade para todos grava todas as tarefas do modelo e mantém o [x]",
+             set(amplo) == set(todas) and amplo.get("T0.0") is True and len(amplo) == len(todas))
+
+    # N58: a recusa (tarefa [x] fora do plano) não altera nenhum dos três arquivos
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pathlib.Path(tmp)
+        (t / "modulos.json").write_text(json.dumps({"modulos": {m["id"]: {"estado": "aplicar"} for m in mods}}),
+                                        encoding="utf-8")
+        genie = next(m for m in mods if m["id"] == "genie")["tarefas"][0]
+        base = MODELO_TAREFAS.read_text(encoding="utf-8").replace(f"- [ ] **{genie}", f"- [x] **{genie}", 1)
+        antes = {"TAREFAS.md": base, "PLANO.md": "plano anterior", "plano.json": "{\"anterior\": 1}"}
+        for n, c in antes.items():
+            (t / n).write_text(c, encoding="utf-8")
+        try:
+            cmd_planejar(["--pasta", str(t), "--modulos", "regras", "--gravar-tarefas"])
+            recusou = False
+        except SystemExit as e:
+            recusou = e.code not in (0, None)
+        caso("N58: recusar tirar tarefa [x] não altera TAREFAS.md, PLANO.md nem plano.json",
+             recusou and all((t / n).read_text(encoding="utf-8") == c for n, c in antes.items()))
 
     ok = sum(1 for _, c in casos if c)
     for n, c in casos:

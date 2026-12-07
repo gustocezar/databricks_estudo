@@ -9,12 +9,19 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (36)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N56 | A | 2 | em_andamento | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | pedido do dono no fechamento da v1.3.0 |
 | N57 | A | 2 | aberto | Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central) | achado no fechamento da v1.3.0 |
+| N60 | A | 2 | aguardando_dono | Piloto de sinistros: o quadro diz 59 linhas, mas são 59 violações em 34 linhas distintas | reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md) |
+| N61 | A | 2 | aguardando_dono | Antes × depois (E9): coluna com a tag dado_pessoal aparece como zero marcadas | reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md) |
+| N62 | A | 2 | aguardando_dono | Eval da vigência: o V4 aprova quando o filtro de vigência sai de um só ramo (DQX) da v_falhas_regras | reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md) |
+| N63 | A | 2 | aguardando_dono | Avaliador da Genie aceita 1,49% no lugar de 0,8177% (arredonda frações para 0,01) | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
+| N64 | A | 2 | aguardando_dono | Comparação financeira do spec (opção B): com duas datas na chave, a escolha automática pega a errada e diz 0 dias divergentes | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
+| N67 | A | 3 | aguardando_dono | Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
+| N68 | A | 3 | aguardando_dono | Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
@@ -24,6 +31,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
+| C30 | C | 3 | aguardando_dono | Host do workspace fixo em 3 bundles (carga_diaria, medalhao, conformidade): reaplicar em outro workspace exige editar arquivos | parecer externo de 07/12 (Kimi), conferido no repositório |
 | CF-EST02-fora | C | 3 | aberto | Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
@@ -42,7 +50,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (102)
+## Fechados (106)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -51,6 +59,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N38 | feito | Preflight do loop libera com a carga em TERMINATING, WAITING_FOR_RETRY ou sem fase (reavaliação de 03/12) | 2026-12-04: Aplicado com o sim do dono: só TERMINATED, SKIPPED e INTERNAL_ERROR liberam; execução sem fase vira carga desconhecida (só sem warehouse); noturno.p |
 | N39 | feito | Descoberta dá 1:1 [SQL] a uma relação sem nenhum valor comparável (reavaliação de 03/12) | 2026-12-04: Aplicado com o sim do dono: relação sem valor comparável fica indeterminada e vira pergunta na G3; relatório mostra — em vez de None%; descobrir_bas |
 | N48 | feito | Genie: 'saldo em aberto hoje' passou a chamar a curva ABC de corretores (28/30) | 2026-12-06: COMMENT da função reescrito; saldo de hoje 4/4 nas repetições, curva ABC ainda pela função, gabarito 29/30 com a reprovação restante acertando nas 2 |
+| N58 | feito | Planejador modular: --gravar-tarefas grava 24 de 54 tarefas ao ampliar para 13 módulos, e a recusa já alterou PLANO.md e plano.json | 2026-12-07: 07/12, com o sim do dono: planejar: ampliar parte do modelo do spec com o progresso da base (24/54 → 54/54) e a recusa vem antes de gravar qualquer  |
+| N59 | feito | Planejador modular: a dependência de carga da sustentação conta como atendida sem job ou pipeline que atualize o dado | 2026-12-07: 07/12, com o sim do dono: medalhão existente sem job ou pipeline ganha sem_prova=[carga]; o plano lista a carga em a_confirmar e no PLANO.md (Depend |
+| N65 | feito | Conferência da manhã aprova 11 de 11 quando uma das 12 tabelas do Studio falta ou está pausada | 2026-12-07: 07/12, com o sim do dono: conferir_dia.py: total pelas 12 do registro do Studio (ausente ou pausada = atenção) e o ler escolhe a execução do dia cuj |
+| N66 | feito | Preflight do loop: três tentativas SKIPPED mais recentes escondem uma carga RUNNING e liberam a rodada | 2026-12-07: 07/12, com o sim do dono: preflight: segunda consulta list-runs --active-only; 3 SKIPPED à frente de RUNNING bloqueia; caso novo no noturno.py testa |
 | FT-1e0d9fb6 | descartado | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |

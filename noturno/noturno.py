@@ -207,9 +207,16 @@ def preflight():
         runs, falha = ler_json(["databricks", "jobs", "list-runs", "--job-id", str(jid), "--limit", "3",
                                 "--profile", PERFIL, "-o", "json"])
         runs = runs if isinstance(runs, list) else runs.get("runs", [])
+        # N66 (reavaliação de 05/12): as 3 últimas podem ser tentativas puladas à frente de uma carga ativa; pergunta
+        # também, direto, quais execuções estão ativas
+        ativos, falha_ativos = ler_json(["databricks", "jobs", "list-runs", "--job-id", str(jid), "--active-only",
+                                         "--profile", PERFIL, "-o", "json"])
+        ativos = ativos if isinstance(ativos, list) else ativos.get("runs", [])
+        falha = falha or falha_ativos
         if falha:
             motivos.append(f"{CARGA_DESCONHECIDA}: não consegui ler as execuções do job {jid} ({falha})")
-        fases = [(r.get("state") or {}).get("life_cycle_state") or (r.get("status") or {}).get("state") for r in runs]
+        fases = [(r.get("state") or {}).get("life_cycle_state") or (r.get("status") or {}).get("state")
+                 for r in runs + ativos]
         ativas = sorted({f for f in fases if f and f not in FASES_FINAIS})
         if ativas:
             motivos.append(f"a carga diária está rodando agora ({', '.join(ativas)})")
@@ -960,6 +967,10 @@ def testar_preflight():
                 return 0, "0" if cmd[1] == "rev-list" else "", ""
             if cmd[:3] == ["databricks", "jobs", "list"]:
                 return (0, '[{"job_id": 1}]', "") if jobs_ok else (1, "", "erro de rede")
+            if cmd[:3] == ["databricks", "jobs", "list-runs"] and runs == "pulada_na_frente":
+                if "--active-only" in cmd:
+                    return 0, '[{"run_id": 5, "state": {"life_cycle_state": "RUNNING"}}]', ""
+                return 0, json.dumps([{"run_id": 8 - k, "state": {"life_cycle_state": "SKIPPED"}} for k in range(3)]), ""
             if cmd[:3] == ["databricks", "jobs", "list-runs"]:
                 return {"ativa": (0, '[{"state": {"life_cycle_state": "RUNNING"}}]', ""),
                         "terminando": (0, '[{"state": {"life_cycle_state": "TERMINATING"}}]', ""),
@@ -990,6 +1001,9 @@ def testar_preflight():
                        ("so_status", "só status.state RUNNING")):
         ok, sem_wh, cod, m = cenario(runs=runs)
         casos.append((f"carga em {nome}: bloqueia tudo", not ok and not sem_wh and cod == 1))
+    # reavaliação de 05/12 (N66): três puladas à frente não escondem a carga ativa
+    ok, sem_wh, cod, m = cenario(runs="pulada_na_frente")
+    casos.append(("3 SKIPPED à frente de uma carga RUNNING: bloqueia tudo", not ok and not sem_wh and cod == 1))
     ok, sem_wh, cod, m = cenario(runs="sem_fase")
     casos.append(("execução sem fase: só sem warehouse", not ok and sem_wh and CARGA_DESCONHECIDA in m))
     ok, sem_wh, cod, m = cenario(jobs_ok=False)

@@ -9,8 +9,9 @@ O `ler` junta o que a rotina diária (seção 4 de docs/07_SUSTENTACAO.md) olha 
   - a saída da tarefa gold_fato_snapshot: o campo `versoes` (todas as linhas conferidas e 0 incoerentes depois), com
     as contagens inteiras presentes: campo ausente não é zero medido (L119);
   - a saída da tarefa ligar_dqx_studio: o campo `lakebase` (já ligado, religado ou não conferido) e o estado do app;
-  - a visão de agendamentos do DQX Studio: quantas tabelas rodaram com sucesso entre as 06:30 e a meia-noite do dia
-    (Brasília). A visão só guarda a última avaliação, então avaliação de um dia seguinte não prova o dia pedido. O
+  - a visão de agendamentos do DQX Studio: quantas das tabelas do registro do Studio (as 12 esperadas, não as que
+    vieram na resposta) rodaram com sucesso entre as 06:30 e a meia-noite do dia (Brasília); ausente ou pausada pede
+    atenção (N65). Se mais de uma execução começou no dia, vale a cujas fotos contêm o dia (backfill não encobre). A visão só guarda a última avaliação, então avaliação de um dia seguinte não prova o dia pedido. O
     app `RUNNING` não prova nada (L130): vale a rota de dados.
 Saída 0 quando está tudo certo; 1 quando algum item pede atenção ou falhou, com o runbook ao lado. Os três limites
 acima vieram da reavaliação independente de 04/12 (N37).
@@ -47,8 +48,15 @@ def _quando(texto):
         return None
 
 
-def avaliar(dia, execucao, saidas, agenda, erro_studio=None):
-    """Vereditos puros: [(nível, texto)], nível em ok, atenção, falha. Sem rede, para o teste."""
+def _esperadas():
+    """As tabelas que o Studio tem de avaliar todo dia ({nome: id}), do registro gravado pelo registro_studio.py."""
+    arq = RAIZ / "dqx_studio" / "regras" / "resultados" / "registro_studio.json"
+    return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+
+
+def avaliar(dia, execucao, saidas, agenda, erro_studio=None, esperadas=None):
+    """Vereditos puros: [(nível, texto)], nível em ok, atenção, falha. Sem rede, para o teste. `esperadas` ({nome: id})
+    é o conjunto que o Studio tem de avaliar; sem ele, vale o registro do Studio (N65: a resposta não define o total)."""
     v = []
     snap = saidas.get("gold_fato_snapshot")
     if not execucao:
@@ -108,7 +116,21 @@ def avaliar(dia, execucao, saidas, agenda, erro_studio=None):
     if erro_studio:
         v.append(("atenção", f"Studio: a visão de agendamentos não respondeu ({erro_studio}); runbook 5.7, L130"))
     else:
+        esp = _esperadas() if esperadas is None else dict(esperadas)
+        ids_esp = {i for i in esp.values() if i}
+
+        def e_esperada(x):
+            return x.get("name") in esp or x.get("source_id") in ids_esp
+
+        if esp:
+            agenda = [x for x in agenda if e_esperada(x)]
+            vistas = {n for n, i in esp.items() if any(x.get("name") == n or (i and x.get("source_id") == i) for x in agenda)}
+            faltam = sorted(set(esp) - vistas)
+        else:
+            faltam = []
+        pausadas = [x for x in agenda if x.get("paused")]
         ativas = [x for x in agenda if not x.get("paused")]
+        total = len(esp) or len(ativas)
         corte = dt.datetime.combine(dia, HORA_STUDIO, FUSO)
         fim = dt.datetime.combine(dia + dt.timedelta(days=1), dt.time(0), FUSO)
         quando = {id(x): _quando(x.get("last_run_at")) for x in ativas}
@@ -118,11 +140,13 @@ def avaliar(dia, execucao, saidas, agenda, erro_studio=None):
         if not ativas:
             v.append(("atenção", f"Studio: {len(agenda)} agendamentos, nenhum ativo (pausados?)"))
         else:
-            tudo = len(rodaram) == len(ativas)
+            tudo = len(rodaram) == total and not faltam and not pausadas
             nota = (f"; {len(depois)} já têm avaliação de depois de {dia:%d/%m}, e a visão só guarda a última: o dia "
                     "pedido precisa de outra prova" if depois else "")
+            nota += f"; {len(faltam)} não vieram na resposta" if faltam else ""
+            nota += f"; {len(pausadas)} pausadas" if pausadas else ""
             v.append(("ok" if tudo else "atenção",
-                      f"Studio: {len(rodaram)} de {len(ativas)} tabelas avaliadas com sucesso entre as "
+                      f"Studio: {len(rodaram)} de {total} tabelas avaliadas com sucesso entre as "
                       f"{HORA_STUDIO:%H:%M} e a meia-noite de {dia:%d/%m}" + nota + ("" if tudo else " (runbook 5.7)")))
     return v
 
@@ -143,21 +167,34 @@ def _studio():
         return [], f"{type(e).__name__}: {str(e)[:120]}"
 
 
+def _saidas(run_id):
+    saidas = {}
+    for t in _cli("jobs", "get-run", str(run_id)).get("tasks", []):
+        if t["task_key"] in ("gold_fato_snapshot", "ligar_dqx_studio"):
+            saida = (_cli("jobs", "get-run-output", str(t["run_id"])).get("notebook_output") or {}).get("result")
+            saidas[t["task_key"]] = json.loads(saida) if saida else None
+    return saidas
+
+
 def ler(dia):
     jobs = [j for j in _cli("jobs", "list", "--name", JOB) if j["settings"]["name"] == JOB]
     if not jobs:
         print(f"falha    o job {JOB} não existe neste workspace")
         return 1
+    # N65 (reavaliação de 05/12): um backfill de outro período, começado depois no mesmo dia, não encobre a carga do
+    # dia. Entre as execuções que começaram no dia (da mais nova para a mais antiga), vale a primeira cujas fotos
+    # contêm o dia; sem nenhuma, a mais nova, que o avaliar marca como atenção.
+    do_dia = [r for r in _cli("jobs", "list-runs", "--job-id", str(jobs[0]["job_id"]), "--limit", "10")
+              if dt.datetime.fromtimestamp(r["start_time"] / 1000, FUSO).date() == dia]
     execucao, saidas = None, {}
-    for r in _cli("jobs", "list-runs", "--job-id", str(jobs[0]["job_id"]), "--limit", "10"):
-        if dt.datetime.fromtimestamp(r["start_time"] / 1000, FUSO).date() == dia:
-            execucao = r                              # a lista vem da mais nova para a mais antiga
+    for r in do_dia:
+        s = _saidas(r["run_id"])
+        if execucao is None:
+            execucao, saidas = r, s
+        intervalo = (s.get("gold_fato_snapshot") or {}).get("intervalo") or []
+        if intervalo and _data(intervalo[0]) and _data(intervalo[-1]) and _data(intervalo[0]) <= dia <= _data(intervalo[-1]):
+            execucao, saidas = r, s
             break
-    if execucao:
-        for t in _cli("jobs", "get-run", str(execucao["run_id"])).get("tasks", []):
-            if t["task_key"] in ("gold_fato_snapshot", "ligar_dqx_studio"):
-                saida = (_cli("jobs", "get-run-output", str(t["run_id"])).get("notebook_output") or {}).get("result")
-                saidas[t["task_key"]] = json.loads(saida) if saida else None
     agenda, erro = _studio()
     vereditos = avaliar(dia, execucao, saidas, agenda, erro)
     print(f"Conferência da manhã de {dia:%d/%m/%Y}" + (f" (run {execucao['run_id']})" if execucao else ""))
@@ -204,6 +241,10 @@ def testar():
         ("Studio com 11 de 12", dict(agenda=agenda[1:] + [ontem]), ["ok", "ok", "ok", "atenção"]),
         ("Studio sem banco (503)", dict(agenda=[], erro_studio="RuntimeError: HTTP 503"), ["ok", "ok", "ok", "atenção"]),
         ("agendamentos pausados", dict(agenda=[dict(x, paused=True) for x in agenda]), ["ok", "ok", "ok", "atenção"]),
+        # reavaliação independente de 05/12 (N65): o total é o das tabelas esperadas, não o da resposta
+        ("uma das 12 não veio na resposta", dict(agenda=agenda[1:]), ["ok", "ok", "ok", "atenção"]),
+        ("uma das 12 veio pausada", dict(agenda=agenda[1:] + [dict(agenda[0], paused=True)]), ["ok", "ok", "ok", "atenção"]),
+        ("tabela fora das esperadas não conta", dict(agenda=agenda + [dict(agenda[0], name="outra")]), ["ok"] * 4),
         ("lakebase_endpoint vazio", dict(saidas={"gold_fato_snapshot": snap, "ligar_dqx_studio": dict(lig, lakebase="não conferido (lakebase_endpoint vazio)")}),
          ["ok", "ok", "atenção", "ok"]),
         ("notebook 40 anterior à L130", dict(saidas={"gold_fato_snapshot": snap, "ligar_dqx_studio": {"app": "dqx-studio", "trilha": "B", "antes": "STOPPED", "depois": "ACTIVE"}}),
@@ -213,13 +254,37 @@ def testar():
     falhas = 0
     for nome, mudar, esperado in casos:
         args = dict(dia=dia, execucao=exe, saidas={"gold_fato_snapshot": snap, "ligar_dqx_studio": lig}, agenda=agenda,
-                    erro_studio=None)
+                    erro_studio=None, esperadas={f"t{i}": None for i in range(12)})
         args.update(mudar)
         niveis = [n for n, _ in avaliar(**args)]
         passou = niveis == esperado
         falhas += not passou
         print(f"{'ok   ' if passou else 'FALHA'} {nome}" + ("" if passou else f": veio {niveis}, esperado {esperado}"))
-    print(f"{len(casos) - falhas}/{len(casos)} casos")
+    # N65: no ler, um backfill de outro período começado depois, no mesmo dia, não encobre a carga do dia
+    from unittest.mock import patch
+    antigo = dict(snap, intervalo=["2026-11-01", "2026-11-01"])
+    backfill = dict(exe, run_id=2, start_time=ms + 3_600_000)
+    saida_por_task = {10: snap, 11: lig, 20: antigo, 21: lig}
+
+    def cli(_area, op, *a):
+        if op == "list":
+            return [{"job_id": 1, "settings": {"name": JOB}}]
+        if op == "list-runs":
+            return [backfill, exe]
+        if op == "get-run":
+            return {"tasks": [{"task_key": "gold_fato_snapshot", "run_id": int(a[0]) * 10},
+                              {"task_key": "ligar_dqx_studio", "run_id": int(a[0]) * 10 + 1}]}
+        return {"notebook_output": {"result": json.dumps(saida_por_task[int(a[0])])}}
+    import contextlib
+    import io
+    with patch(__name__ + "._cli", cli), patch(__name__ + "._studio", return_value=(agenda, None)), \
+            patch(__name__ + "._esperadas", return_value={f"t{i}": None for i in range(12)}), \
+            contextlib.redirect_stdout(io.StringIO()) as out:
+        codigo = ler(dia)
+    passou = codigo == 0 and "(run 1)" in out.getvalue()
+    falhas += not passou
+    print(f"{'ok   ' if passou else 'FALHA'} ler: backfill de outro período depois da carga do dia não a encobre")
+    print(f"{len(casos) + 1 - falhas}/{len(casos) + 1} casos")
     return 1 if falhas else 0
 
 

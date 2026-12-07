@@ -34,6 +34,118 @@
    ]
   },
   {
+   "id": "N60",
+   "titulo": "Piloto de sinistros: o quadro diz 59 linhas, mas são 59 violações em 34 linhas distintas",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Corrigir a unidade no texto de specs/piloto_sinistros/TAREFAS.md e no que governanca/antes_depois.py e descobrir_base.py escrevem: contar violações e linhas distintas separadamente quando várias verificações reprovam a mesma linha.",
+   "conferir": "ANTES_DEPOIS.md e TAREFAS.md do piloto dizem 59 violações em 34 linhas; antes_depois.py testar com um caso de duas verificações na mesma linha",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
+   ]
+  },
+  {
+   "id": "N61",
+   "titulo": "Antes × depois (E9): coluna com a tag dado_pessoal aparece como zero marcadas",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Em governanca/antes_depois.py (bloco 5, dado pessoal): somar as tags de coluna (c['tags']) da descoberta, não só as tags da tabela (metadados.tags).",
+   "conferir": "antes_depois.py testar com origem que tem só tag de coluna: 1 marcada; ensaio_pilotos.py da rodada deixa de reproduzir",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
+   ]
+  },
+  {
+   "id": "N62",
+   "titulo": "Eval da vigência: o V4 aprova quando o filtro de vigência sai de um só ramo (DQX) da v_falhas_regras",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Em regras/catalogo/eval_vigencia.py (V4): exigir o predicado de vigência em cada ramo da v_falhas_regras (barreira e DQX), não uma ocorrência no bloco.",
+   "conferir": "eval_vigencia.py testar com o SQL mutado só no ramo DQX: V4 reprova; o SQL atual dos 3 domínios continua aprovando",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
+   ]
+  },
+  {
+   "id": "N63",
+   "titulo": "Avaliador da Genie aceita 1,49% no lugar de 0,8177% (arredonda frações para 0,01)",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Em governanca/genie.py (comparador): tolerância pela unidade da coluna (taxa e percentual com precisão de 4 casas na fração, ou relativa), sem quebrar as 30 respostas gravadas.",
+   "conferir": "genie.py testar com a taxa trocada: reprova; avaliacao.json gravado continua 30 de 30 nas que acertaram",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
+   ]
+  },
+  {
+   "id": "N64",
+   "titulo": "Comparação financeira do spec (opção B): com duas datas na chave, a escolha automática pega a errada e diz 0 dias divergentes",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aguardando_dono",
+   "como": "Em governanca/linhagem_base.py (comparar/sql_paridade): com mais de uma data candidata na chave, exigir --dia (a data da posição) ou a indicação no modelo, em vez de escolher sozinho.",
+   "conferir": "linhagem_base.py testar com chave de duas datas: sem --dia, o comando pede a data; com --dia data_referencia, 2 dias divergentes",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
+   ]
+  },
+  {
+   "id": "N67",
+   "titulo": "Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "aguardando_dono",
+   "como": "Em governanca/exportar_historicos.py: pasta temporária única por execução (tempfile) e trava de arquivo por data; a conferência confere que os 6 CSVs são da mesma execução.",
+   "conferir": "exportar_historicos.py testar com duas exportações simultâneas: cada lote visível tem os 6 arquivos de uma execução só",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
+   ]
+  },
+  {
+   "id": "N68",
+   "titulo": "Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "aguardando_dono",
+   "como": "Em tuning/tuning.py: o painel lê a última coleta completa (presente nas 3 tabelas) ou marca a coleta incompleta; a gravação da coleta nova só conta como publicada quando as 3 tabelas a têm.",
+   "conferir": "tuning.py testar com falha na tabela de colunas numa coleta nova: o painel continua na coleta anterior inteira",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
+   ]
+  },
+  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -179,6 +291,22 @@
     "2026-12-06: 06/12: G2 trilha A; T1.2 com 16 de 16 defeitos (L134); falta o G1 (destino) para a E2 e a E3",
     "2026-12-06: 06/12: G1 e G3 aprovados; E1 completa; T2.1 e T2.2 feitas; falta o G4 (regras) para a E3",
     "2026-12-06: 06/12: G1, G3 e G4 aprovados; E1 completa; E2 sem o catálogo de regras; falta o G5 para a E3"
+   ]
+  },
+  {
+   "id": "C30",
+   "titulo": "Host do workspace fixo em 3 bundles (carga_diaria, medalhao, conformidade): reaplicar em outro workspace exige editar arquivos",
+   "origem": "parecer externo de 07/12 (Kimi), conferido no repositório",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aguardando_dono",
+   "como": "Decidir: (A) host por variável ou só pelo perfil do CLI (DATABRICKS_CONFIG_PROFILE), como já é o warehouse_id dos painéis; (B) manter, porque o Free Edition tem um workspace só, e documentar no guia 06. A exige bundle validate e deploy dos 3 bundles (sim do dono).",
+   "conferir": "grep 'host:' */databricks.yml sem host fixo (A) ou o guia 06 com o passo de troca (B)",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem: procede (host fixo em carga_diaria, medalhao e conformidade/databricks.yml). Decisão do dono."
    ]
   },
   {
@@ -518,6 +646,74 @@
    "atualizado": "2026-12-06",
    "notas": [
     "2026-12-06: COMMENT da função reescrito; saldo de hoje 4/4 nas repetições, curva ABC ainda pela função, gabarito 29/30 com a reprovação restante acertando nas 2 repetições; CI success (fee7232)"
+   ]
+  },
+  {
+   "id": "N58",
+   "titulo": "Planejador modular: --gravar-tarefas grava 24 de 54 tarefas ao ampliar para 13 módulos, e a recusa já alterou PLANO.md e plano.json",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Em governanca/modulos.py (cmd_planejar): montar TAREFAS.md a partir do modelo (specs/aplicar-base-bruta/modelos/TAREFAS.md), levando o progresso [x] do atual, e não a partir do TAREFAS.md já filtrado; validar a recusa (tarefa [x] fora do plano) antes de gravar qualquer arquivo. Invariante: tarefas gravadas = soma das tarefas dos módulos do plano.",
+   "conferir": "modulos.py testar com os dois casos (ampliar de 2 para 13 módulos dá 54/54; recusa não muda nenhum dos 3 arquivos); ensaio_plano_modular.py da rodada passa a falhar nos dois asserts",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 07/12, com o sim do dono: planejar: ampliar parte do modelo do spec com o progresso da base (24/54 → 54/54) e a recusa vem antes de gravar qualquer arquivo; modulos.py testar 21→24 casos (com o N59). O ensaio da rodada deixou de reproduzir."
+   ]
+  },
+  {
+   "id": "N59",
+   "titulo": "Planejador modular: a dependência de carga da sustentação conta como atendida sem job ou pipeline que atualize o dado",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Em governanca/modulos.py (avaliar): quando a evidência diz que nenhum job atualiza o dado, o medalhão não pode satisfazer a dependência 'carga' da sustentação; marcar a dependência como pendente ou pedir confirmação no plano (L119: não aprova o que não prova).",
+   "conferir": "modulos.py testar com evidência sem job: sustentação fica com dependência pendente; o ensaio da rodada deixa de reproduzir",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 07/12, com o sim do dono: medalhão existente sem job ou pipeline ganha sem_prova=[carga]; o plano lista a carga em a_confirmar e no PLANO.md (Dependências sem prova), não em satisfeito; caso novo no testar. O ensaio da rodada deixou de reproduzir."
+   ]
+  },
+  {
+   "id": "N65",
+   "titulo": "Conferência da manhã aprova 11 de 11 quando uma das 12 tabelas do Studio falta ou está pausada",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Em carga_diaria/conferir_dia.py: comparar com o conjunto esperado de 12 tabelas (registro do Studio), não com o que veio na resposta; e escolher a execução da carga cujo intervalo contém o dia pedido, não a mais recente (backfill de outro período encobre o dia).",
+   "conferir": "conferir_dia.py testar com tabela ausente e pausada: atenção; com backfill posterior de outro período: a execução do dia é achada",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 07/12, com o sim do dono: conferir_dia.py: total pelas 12 do registro do Studio (ausente ou pausada = atenção) e o ler escolhe a execução do dia cujas fotos contêm o dia; testar 18→22 casos. O ensaio da rodada deixou de reproduzir."
+   ]
+  },
+  {
+   "id": "N66",
+   "titulo": "Preflight do loop: três tentativas SKIPPED mais recentes escondem uma carga RUNNING e liberam a rodada",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Em noturno/noturno.py (preflight): consultar as execuções ativas diretamente (active_only), não só as 3 últimas.",
+   "conferir": "noturno.py testar com 3 SKIPPED à frente de 1 RUNNING: bloqueia; ensaios_anteriores.py deixa de reproduzir",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 07/12, com o sim do dono: preflight: segunda consulta list-runs --active-only; 3 SKIPPED à frente de RUNNING bloqueia; caso novo no noturno.py testar. O ensaio da rodada deixou de reproduzir."
    ]
   },
   {
