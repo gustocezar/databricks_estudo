@@ -1,9 +1,9 @@
 # Framework · práticas aplicadas no pos_venda, de onde vieram e por quê
 
-> Documento incremental. Última atualização: **03/12/2026**. Cada prática tem um código (`P##`) que não muda.
+> Documento incremental. Última atualização: **06/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **48 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **49 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -37,6 +37,7 @@ Os outros documentos complementam este:
       Painéis em três portões (P46): estrutura e boas práticas, publicação, dado e consulta
    Tuning das tabelas largas (P47): coluna fora da janela de estatística, com o uso medido
      Entrega por público (P48): manual e playbook do cliente e uma apresentação por público
+       Antes × depois (P49): o ganho de cada base, medido só com as evidências das etapas
 ```
 
 ---
@@ -91,6 +92,7 @@ Os outros documentos complementam este:
 | Painel AI/BI novo ou mudado, view que um painel lê mudou, ou painéis que outro time já publicou | P46, P22 |
 | Tabela de origem com mais de 32 colunas, ou consulta lenta que filtra uma coluna do fim da tabela | P47 |
 | Produtos de dados entregues a uma área de negócio, ou públicos diferentes (técnico, quem usa, diretoria) lendo o mesmo projeto | P48, P22 |
+| Fechar a aplicação numa base e mostrar o ganho a quem decide, ou "o que mudou depois do framework?" | P49, P48 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1346,6 +1348,40 @@ Os outros documentos complementam este:
   - `docs/validar_docs.py` sem erro, com a P48 no mapa de gatilhos;
   - **Não verificado:** a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela. Os números são
     dos dados sintéticos e dos documentos de 01 a 03/12.
+
+### P49 · O fechamento de cada base mostra o antes × depois, só com números que as etapas já gravaram
+- **Origem:**
+  - o pedido do dono (06/12), ao rever a apresentação do piloto C08: no fim, mostrar a comparação do antes e do
+    depois, com os ganhos do framework aplicado, e que essa comparação fique no fluxo do framework, não só no slide;
+  - a P48, que pede uma apresentação por público, e a regra das apresentações: cada número sai de um documento do
+    repositório;
+  - a P45, que já compara o modelo novo com o que existia a partir da base (opção B); a P49 compara com a base bruta.
+- **Como aplicamos:**
+  - etapa E9 do [spec](../specs/aplicar-base-bruta/SPEC.md), depois da sustentação: T9.1 gera o antes × depois e
+    T9.2 o leva às apresentações;
+  - `governanca/antes_depois.py gerar --dominio <nome>` monta `specs/<apelido>/ANTES_DEPOIS.md` e
+    `antes_depois.json` sem rede e sem cota. O antes sai da descoberta (E1) e da linhagem (E0); o depois, do modelo de
+    dados e da auditoria de metadados (E5), dos catálogos de regras (E2), da avaliação da Genie e dos painéis (E6) e
+    da conferência da sustentação (E8);
+  - 9 dimensões: base e camadas, chaves, relações, descrição, dado pessoal, qualidade, semântica, consumo e
+    operação. Cada linha cita o arquivo de cada lado; sem o arquivo, a linha diz "não medido";
+  - `checar` refaz a conta e falha se o gravado não bate com as evidências de hoje ou se uma fonte citada sumiu;
+    `testar` roda no CI.
+- **Por quê:**
+  - Quem decide pergunta o que mudou. Sem uma etapa própria, a resposta vira um slide escrito à mão, com número
+    arredondado ou estimado.
+  - Tirar os números das evidências que as etapas já gravam deixa a comparação reproduzível e barata: não gasta cota e
+    pode ser refeita a cada nova base.
+  - Ganho de negócio (tempo poupado, perda evitada) não sai do dado técnico. Fica de fora até o negócio dar o número.
+- **Reaplique quando:** terminar a E8 numa base nova; antes de apresentar a aplicação à diretoria ou ao cliente
+  (P48); quando alguém perguntar o que o framework trouxe para uma base.
+- **Prova (06/12/2026):**
+  - `testar` 6/6 sem rede, inclusive o caso sem nenhuma evidência, em que toda linha diz "não medido";
+  - no piloto C08, 9 de 9 dimensões medidas dos dois lados, por exemplo: 0 de 34 colunas descritas → 392 de 392; 0 de
+    4 bases com chave declarada → 20 tabelas com chave; 0 regras → 15 versionadas; nenhum espaço Genie → 27 de 28
+    perguntas certas. `checar` sem falha, e nenhum nome real no resultado;
+  - **Não verificado:** a leitura do slide pela diretoria e pelo cliente; o custo, que a tabela não mede; o uso numa
+    segunda base.
 
 ---
 

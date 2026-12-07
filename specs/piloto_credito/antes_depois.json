@@ -1,0 +1,69 @@
+{
+  "dominio": "piloto_credito",
+  "gerado_em": "2026-12-06",
+  "linhas": [
+    {
+      "dimensao": "Base e camadas",
+      "antes": "4 bases brutas, 881.516 linhas, sem camada de consumo",
+      "fonte_antes": "specs/piloto_credito/descoberta.json",
+      "depois": "36 ativos em 5 schemas (dq 7, gold 5, ontologia 14, regras 6, silver 4)",
+      "fonte_depois": "specs/piloto_credito/modelo_dados.json"
+    },
+    {
+      "dimensao": "Chaves",
+      "antes": "0 de 4 bases com chave declarada; 1 com chave única achada nos dados",
+      "fonte_antes": "specs/piloto_credito/descoberta.json",
+      "depois": "20 tabelas com chave (6 PK no Unity Catalog, 14 lógicas); 19 devem ser únicas e entram no teste diário da sonda (T7.5)",
+      "fonte_depois": "specs/piloto_credito/modelo_dados.json"
+    },
+    {
+      "dimensao": "Relações",
+      "antes": "3 relações sem FK declarada; 2 com órfãos (origem_b→origem_a 0.84%, origem_c→origem_b 7.81%)",
+      "fonte_antes": "specs/piloto_credito/descoberta.json",
+      "depois": "40 relacionamentos no modelo, 14 como FK no Unity Catalog",
+      "fonte_depois": "specs/piloto_credito/modelo_dados.json"
+    },
+    {
+      "dimensao": "Descrição",
+      "antes": "0 de 4 tabelas e 0 de 34 colunas descritas",
+      "fonte_antes": "specs/piloto_credito/descoberta.json",
+      "depois": "36 de 36 tabelas e 392 de 392 colunas descritas (100%)",
+      "fonte_depois": "specs/piloto_credito/auditoria_metadados.json"
+    },
+    {
+      "dimensao": "Dado pessoal",
+      "antes": "3 colunas com dado pessoal, 0 marcadas",
+      "fonte_antes": "specs/piloto_credito/descoberta.json",
+      "depois": "13 colunas com a tag dado_pessoal; 0 na ontologia",
+      "fonte_depois": "specs/piloto_credito/auditoria_metadados.json"
+    },
+    {
+      "dimensao": "Qualidade",
+      "antes": "3 incoerências achadas na descoberta (200.517 linhas) e 642 chaves nulas, sem regra que barre ou avise",
+      "fonte_antes": "specs/piloto_credito/descoberta.json",
+      "depois": "15 regras versionadas, com vigência e dono (9 de erro, que barram para a quarentena; 6 de aviso)",
+      "fonte_depois": "specs/piloto_credito/regras"
+    },
+    {
+      "dimensao": "Semântica",
+      "antes": "0 entidades e 0 espaços Genie a partir das bases",
+      "fonte_antes": "specs/piloto_credito/linhagem.json",
+      "depois": "4 metric views, 36 Wikis e 6 Pages do glossário",
+      "fonte_depois": "specs/piloto_credito/modelo_dados.json"
+    },
+    {
+      "dimensao": "Consumo",
+      "antes": "0 espaços Genie e nenhum painel sobre as bases",
+      "fonte_antes": "specs/piloto_credito/linhagem.json",
+      "depois": "2 espaços Genie, 27 de 28 perguntas certas na avaliação (96%); 3 painéis AI/BI",
+      "fonte_depois": "specs/piloto_credito/genie/avaliacao.json"
+    },
+    {
+      "dimensao": "Operação",
+      "antes": "nenhum job do domínio; 0 escritas registradas nas bases",
+      "fonte_antes": "specs/piloto_credito/descoberta.json",
+      "depois": "job piloto_credito_medalhao com 5 execuções na linha de base, mediana de 6,21 min, meta às 07:30 e alerta de atraso",
+      "fonte_depois": "specs/piloto_credito/sustentacao_conferencia.json"
+    }
+  ]
+}

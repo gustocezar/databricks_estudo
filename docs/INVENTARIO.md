@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:18. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:33. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -46,6 +46,7 @@
 | `finops` | `gerar_finops.py` | Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.4. |
 | `governanca` | `acesso_genie.py` | Acesso mínimo à Genie por permissões, sem máscara (C01, caminho A, decisão do dono em 05/12/2026). |
 | `governanca` | `analisar_origens.py` | Análise física das bases de origem e das tabelas do medalhão: o que melhorar no layout (só leitura). |
+| `governanca` | `antes_depois.py` | Antes × depois do framework numa base (E9 do spec aplicar-base-bruta, P49). |
 | `governanca` | `apelidos.py` | Apelido genérico de cada base de origem: o nome real nunca vai para o Git. |
 | `governanca` | `aplicar_descricoes.py` | Grava a descrição de cada coluna das camadas principais do pos_venda (dicionário descricoes_colunas.py). |
 | `governanca` | `aplicar_rely.py` | RELY nas 17 chaves primárias da gold, com prova de unicidade e medição antes/depois. |

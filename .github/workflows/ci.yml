@@ -75,7 +75,7 @@ jobs:
         run: python tuning/tuning.py testar
       - name: Detector de cenário (P43, sem rede)
         run: python governanca/cenario.py testar
-      - name: Descoberta, apelidos, cliente SQL, históricos, Genie, loop, versões da fato e contrato ODCS (testes sem rede, L119)
+      - name: Descoberta, apelidos, cliente SQL, históricos, Genie, loop, versões da fato, contrato ODCS e antes × depois (testes sem rede, L119)
         run: |
           python governanca/apelidos.py testar
           python governanca/descobrir_base.py testar
@@ -86,6 +86,7 @@ jobs:
           python noturno/noturno.py testar
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar
+          python governanca/antes_depois.py testar
           python governanca/contratos.py validar
       - name: Tarefa 40 e conferência da manhã (L130, C19, sem rede)
         run: |

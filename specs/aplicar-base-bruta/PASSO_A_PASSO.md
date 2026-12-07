@@ -163,6 +163,13 @@ Recriou uma view? Rode `aplicar_semantica.py` de novo: `CREATE OR REPLACE VIEW` 
 | T8.3 ⛔ G6 | `cd sustentacao && databricks bundle deploy -t dev --profile <perfil> --var="alerta_status=PAUSED"` | painel publicado; alerta **pausado** (R7, L106); até 4 disparos por dia |
 | T8.4 | — (manual a partir de `docs/07_SUSTENTACAO.md`) | runbook por tarefa |
 
+## E9 · Antes × depois (fechamento, P49)
+
+| Passo | Comando | Esperado |
+|---|---|---|
+| T9.1 | `python3 governanca/antes_depois.py gerar --dominio <nome>` e depois `checar` | `ANTES_DEPOIS.md` com 9 de 9 dimensões medidas; sem rede, sem cota |
+| T9.2 | — (slide de antes × depois nas apresentações da P48, a partir de `ANTES_DEPOIS.md`) | cada número do slide está na tabela gerada |
+
 ## Fechamento · agendas, commit e push (T7.4 ⛔ G9)
 
 ```bash

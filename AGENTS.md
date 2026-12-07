@@ -1,7 +1,7 @@
 # AGENTS.md · como uma LLM ou um agente deve ler e mudar este repositório
 
 > Para qualquer LLM ou agente de código (Claude Code, Codex, Cursor e outros). Pessoas: comecem pelo
-> [README](README.md). Última atualização: **04/12/2026**.
+> [README](README.md). Última atualização: **06/12/2026**.
 
 **O que é:** o domínio pós-venda de seguro de vida (parcelas pendentes de pagamento), construído de ponta a ponta no
 **Databricks Free Edition** com dados sintéticos. Tudo é código: scripts Python geram SQL, notebooks, painéis,
@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 48 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 49 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -31,6 +31,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Que caminho cabe no meu acesso (só código, plataforma ou apps), o que falta e a quem pedir; simular tudo em código para subir depois | `python3 governanca/cenario.py detectar` (só leitura; `--nivel-max N0` simula o só código), com a saída em `specs/<nome>/CENARIO.md`; o deste workspace está em [governanca/cenario/](governanca/cenario/CENARIO.md), e a prova com um service principal sem privilégio, em `governanca/cenario/prova_n0/`; os caminhos N0 de cada bloco usam `--nivel N0` (conformidade, sustentação, semântica) ou `--linhagem api` (modelo de dados); P43 |
 | DQX sem o app (sem privilégio no catálogo) ou com o app | trilha A: [dqx_codigo/](dqx_codigo/README.md); trilha B: [dqx_studio/](dqx_studio/README.md); escolha pela etapa 0 do guia 06 (P38) |
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
+| O que mudou numa base depois do framework (antes × depois, ganhos para mostrar a quem decide) | `python3 governanca/antes_depois.py gerar --dominio <nome>` (sem rede), com a saída em `specs/<nome>/ANTES_DEPOIS.md`; o do piloto está em [specs/piloto_credito/ANTES_DEPOIS.md](specs/piloto_credito/ANTES_DEPOIS.md); etapa E9 do spec e P49 |
 | Qual é a versão, o que ela promete, o que estava implantado, o que está planejado para a próxima e como fechar uma nova? | [docs/VERSOES.md](docs/VERSOES.md) |
 | Qual é o estado atual e os números? | Tabela "Situação" de [docs/README.md](docs/README.md), [CHANGELOG](docs/CHANGELOG.md) e [inventário](docs/INVENTARIO.md) |
 | O que o cliente (área dona do dado) recebe, como usa e lê os números, os ritos com o time de dados; que apresentação usar com cada público (cliente, diretoria do cliente, diretoria de dados, time técnico) | [docs/08_MANUAL_DO_CLIENTE.md](docs/08_MANUAL_DO_CLIENTE.md) (manual de uso e playbook; a seção 13 lista as apresentações por título) e a P48 |
@@ -130,6 +131,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `specs/<apelido>/DESCOBERTA.md`, `descoberta.json` (grão, chave e ótica financeira lidos dos dados, só agregados, com apelidos) | `governanca/descobrir_base.py descobrir` |
 | `specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos) | `governanca/analisar_origens.py analisar` (regras e limites no topo do script) |
 | `specs/<apelido>/LINHAGEM.md`, `linhagem.json`, `ASSESSMENT.md`, `assessment.json`, `COMPARACAO.md`, `comparacao.json` (o que já existe a partir da base, com apelidos) e o mapa local `specs/.local/ativos_<apelido>.yml` | `governanca/linhagem_base.py` (`verificar`, `avaliar`, `comparar`; checagens em `checagens()`, padrões de nome no topo) |
+| `specs/<apelido>/ANTES_DEPOIS.md` e `antes_depois.json` (a base bruta como chegou × o que o framework entregou, com a fonte de cada número e apelidos) | `governanca/antes_depois.py gerar --dominio <nome>` (domínios em `DOMINIOS`, dimensões em `linhas()`) |
 | `historicos/AAAA-MM-DD/*` (CSVs semanais dos históricos que o código não recria; são evidência) | `governanca/exportar_historicos.py exportar` (tabelas e colunas na lista `TABELAS`) |
 | `governanca/cenario/**` e `specs/<nome>/CENARIO.md`, `cenario.json` | `governanca/cenario.py detectar`, `provar` ou `reescrever` (blocos e caminhos em `BLOCOS`, capacidades em `CAPACIDADES`); `governanca/cenario/prova_n0/` por `governanca/cenario_prova.py rodar` |
 | `conformidade/conformidade_n0.sql`, `conformidade/recursos.json` | `conformidade/gerar_conformidade.py gerar --nivel N0` e `recursos --nivel N0` (P43) |

@@ -1,6 +1,8 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.6 · 03/12/2026: a análise física das origens (§ 12) ganha o tuning das tabelas largas (P47, T0.6): o uso
+> Versão 2.7 · 06/12/2026: o fechamento ganha a E9, o antes × depois (P49): `governanca/antes_depois.py` compara a
+> base bruta como chegou com o que o framework entregou, só com números das evidências já gravadas, e o resultado vai
+> para as entregas por público. A 2.6, de 03/12/2026: a análise física das origens (§ 12) ganha o tuning das tabelas largas (P47, T0.6): o uso
 > das colunas fora da janela de estatística é medido antes do pedido ao dono. A 2.5, do mesmo dia, exige os painéis
 > validados em três portões (P46): estrutura e boas práticas, publicação, dado e consulta. A 2.4, de 02/12, trouxe a linhagem da base e o que já existe a partir dela (§ 14), com
 > a escolha do dono entre avaliar, gerar novo e comparar, ou seguir do zero (D-007). A 2.3, do mesmo dia, trouxe a descoberta guiada pelos
@@ -43,7 +45,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 ## 2 · Escopo
 
 **Dentro:**
-- as etapas 0 a 8 do guia 06;
+- as etapas 0 a 8 do guia 06 e o fechamento com o antes × depois (E9);
 - a qualidade por uma de duas trilhas: **A**, DQX como código, ou **B**, DQX Studio como app;
 - os registros da base: ficha, mapeamento, decisões e tarefas.
 
@@ -75,6 +77,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | cenário: o caminho de cada bloco e o que falta para o completo | `specs/<apelido>/CENARIO.md` e `cenario.json`, gravados por `governanca/cenario.py detectar` (T0.2) |
 | código da base (geradores, notebooks, bundles, checagens) | a pasta do código novo |
 | objetos no Databricks | só no catálogo e nos schemas de destino |
+| antes × depois: a base como chegou e o que o framework entregou, número a número com a fonte | `specs/<apelido>/ANTES_DEPOIS.md` e `antes_depois.json`, gravados por `governanca/antes_depois.py` (E9) |
 | CHANGELOG e lições novas | `specs/<apelido>/DECISOES.md` (e o CHANGELOG do projeto novo, se houver) |
 
 ## 5 · Restrições (valem em todas as tarefas)
@@ -114,6 +117,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | **E6 · Consumo** | marca da empresa procurada em `docs/marca/` antes de qualquer painel, e cores tiradas de `marca.json` (paleta de séries validada); Genie com perguntas de avaliação e gabarito em SQL, acerto igual ou acima da meta (G7); painéis com 0 erros em `governanca/paineis.py checar`, `api` e `conferir` (cada dataset com dado, a consulta de cada widget compilando); painel e BI batendo indicador a indicador; dimensões do BI com chave única | P21 a P26, P46, L97, L101, L126 |
 | **E7 · Operação** | matriz de resiliência preenchida; tags obrigatórias decididas pelo dono em `tags_obrigatorias.yml` e `tags_obrigatorias.py checar` sem falha; custo com tag de projeto e time; conformidade rodando com histórico; **unicidade das chaves testada todo dia** (job da sonda, tarefa `chaves`), com falha se uma PK do Unity Catalog repetir; CHANGELOG com as conferências; `docs/validar_docs.py` sem falha | P28 a P37, P42, P44, L100 |
 | **E8 · Sustentação** (antes de ligar as agendas, T7.4) | execuções por job, tarefa e pipeline batem com as tabelas de sistema; linha de base com mínimo de execuções ou metas marcadas como provisórias; SLA com hora meta e consumidor; alerta pausado com até 4 disparos por dia; manual com runbook por tarefa | P28, P40 |
+| **E9 · Antes × depois** (fechamento) | `ANTES_DEPOIS.md` gerado e `antes_depois.py checar` sem falha: cada dimensão (base e camadas, chaves, relações, descrição, dado pessoal, qualidade, semântica, consumo, operação) com o antes e o depois medidos e a fonte citada, ou "não medido" com o motivo; o slide de antes × depois das apresentações (P48) usa só esses números | P49, P48 |
 
 ## 7 · Pontos de aprovação humana (gates)
 

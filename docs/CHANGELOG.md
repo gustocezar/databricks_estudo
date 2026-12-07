@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Antes × depois no fluxo do framework (E9, P49)
+- **O que mudou:** o spec ganhou a etapa de fechamento E9, o antes × depois (versão 2.7). O script novo
+  `governanca/antes_depois.py` monta, sem rede e sem cota, a comparação entre a base bruta como chegou e o que o
+  framework entregou. São 9 dimensões, e cada número cita o arquivo de evidência de onde saiu. Sem a evidência, a
+  linha diz "não medido". `checar` refaz a conta, e `testar` entrou no CI. A prática nova é a P49. O piloto C08 ganhou
+  o `ANTES_DEPOIS.md` (T9.1). Pela T9.2, a apresentação do piloto ganhou o slide de antes × depois, e o slide do que
+  falta foi refeito: E7 e E8 já estavam feitas.
+- **Por quê:** pedido do dono, ao rever o deck do piloto: o antes × depois deve estar no fluxo do framework, não só
+  num slide escrito à mão (P48).
+- **Onde:** `governanca/antes_depois.py`; `specs/aplicar-base-bruta/SPEC.md`, `PASSO_A_PASSO.md` e
+  `modelos/TAREFAS.md`; `specs/piloto_credito/ANTES_DEPOIS.md`, `antes_depois.json` e `TAREFAS.md`;
+  `.github/workflows/ci.yml`. Nada mudou no workspace.
+- **Conferência:**
+  - `antes_depois.py testar`: 6/6;
+  - `gerar --dominio piloto_credito`: 9 de 9 dimensões medidas. Exemplos: 0 de 34 colunas descritas → 392 de 392;
+    0 de 4 bases com chave declarada → 20 tabelas com chave, 19 no teste diário (o mesmo número da T7.5);
+    3 incoerências e 642 chaves nulas sem regra → 15 regras versionadas; nenhum espaço Genie → 27 de 28 perguntas
+    certas;
+  - `checar` sem falha; `apelidos.py verificar` sem achado.
+- **Docs atualizadas:** framework (P49, gatilho e mapa) · AGENTS (pergunta e fonte × gerado) · README e docs/README
+  (49 práticas) · VERSOES (a v1.0.0 diz 48 práticas na época) · 09 (bloco e P49).
+
 ### Agenda do piloto C08 ligada (T7.4)
 - **O que mudou:** o job `piloto_credito_medalhao` ganhou a agenda das 07:00 (D-014) no gerador, com `pause_status`
   pela variável `carga_schedule_status` (padrão `PAUSED`, R7); o target `dev` do bundle do piloto liga a agenda e o

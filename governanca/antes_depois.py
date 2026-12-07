@@ -1,0 +1,341 @@
+"""Antes × depois do framework numa base (E9 do spec aplicar-base-bruta, P49).
+
+Monta, sem rede e sem cota, a comparação entre a base bruta como chegou (o antes) e o que o framework entregou a
+partir dela (o depois). Cada número sai de um arquivo que as etapas anteriores já gravaram em `specs/<apelido>/`, e o
+documento cita esse arquivo ao lado do número. Se o arquivo de uma etapa não existe, a linha diz "não medido": o
+script nunca estima nem completa um número.
+
+    python3 governanca/antes_depois.py gerar  --dominio piloto_credito   # grava ANTES_DEPOIS.md e antes_depois.json
+    python3 governanca/antes_depois.py checar --dominio piloto_credito   # o gravado bate com o que as evidências dão hoje
+    python3 governanca/antes_depois.py testar                            # casos sem rede (evidência faltando, sem evidência)
+
+O antes vem da descoberta (E1, `descoberta.json`) e da linhagem (E0, `linhagem.json`); o depois, da auditoria de
+metadados (E5), do modelo de dados (E5), dos catálogos de regras (E2), da avaliação da Genie (E6), dos painéis gerados
+(E6) e da conferência da sustentação (E8). Os arquivos já estão com apelidos (R10); o script não lê o mapa local.
+"""
+import json
+import pathlib
+import sys
+
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
+
+# Pasta das evidências e do código de cada domínio aplicado pelo spec. O pos_venda não passou pelo spec: fica de fora.
+DOMINIOS = {
+    "piloto_credito": {
+        "specs": RAIZ / "specs" / "piloto_credito",
+        "codigo": RAIZ / "dominios" / "piloto_credito",
+        "titulo": "Piloto C08 · carteira de crédito",
+    },
+}
+
+NAO_MEDIDO = "não medido"
+
+
+def _ler(pasta, nome):
+    p = pasta / nome
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+
+
+def _yaml(p):
+    import yaml
+    return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+
+
+def _pct(a, b):
+    return f"{100 * a / b:.0f}%" if b else "0%"
+
+
+def _n(x):
+    return f"{x:,}".replace(",", ".")
+
+
+def linhas(specs, codigo):
+    """Devolve as linhas da comparação: dimensão, antes, depois e o arquivo de cada lado (relativo à raiz)."""
+    rel = lambda p: str(p.relative_to(RAIZ)) if p.is_absolute() and RAIZ in p.parents else str(p)
+    desc = _ler(specs, "descoberta.json")
+    lin = _ler(specs, "linhagem.json")
+    aud = _ler(specs, "auditoria_metadados.json")
+    mod = _ler(specs, "modelo_dados.json")
+    sem = _ler(specs, "semantica_aplicada.json")
+    gen = _ler(specs, "genie/avaliacao.json")
+    sus = _ler(specs, "sustentacao_conferencia.json")
+    f_desc, f_lin = rel(specs / "descoberta.json"), rel(specs / "linhagem.json")
+    f_aud, f_mod = rel(specs / "auditoria_metadados.json"), rel(specs / "modelo_dados.json")
+    out = []
+
+    def linha(dim, antes, f_antes, depois, f_depois):
+        out.append({"dimensao": dim, "antes": antes, "fonte_antes": f_antes if antes != NAO_MEDIDO else None,
+                    "depois": depois, "fonte_depois": f_depois if depois != NAO_MEDIDO else None})
+
+    tabs = (desc or {}).get("tabelas", [])
+    cols = [c for t in tabs for c in t.get("metadados", {}).get("colunas", t.get("colunas", []))
+            if isinstance(c, dict)]
+    # 1 · o que chegou e o que virou
+    if tabs:
+        antes = f"{len(tabs)} bases brutas, {_n(sum(t['linhas'] for t in tabs))} linhas, sem camada de consumo"
+    else:
+        antes = NAO_MEDIDO
+    if mod:
+        por_base = {}
+        for v in mod.values():
+            por_base[v["base"]] = por_base.get(v["base"], 0) + 1
+        depois = (f"{len(mod)} ativos em {len(por_base)} schemas ("
+                  + ", ".join(f"{b} {n}" for b, n in sorted(por_base.items())) + ")")
+    else:
+        depois = NAO_MEDIDO
+    linha("Base e camadas", antes, f_desc, depois, f_mod)
+
+    # 2 · chave declarada
+    if tabs:
+        com_pk = sum(1 for t in tabs if (t.get("metadados") or {}).get("pk"))
+        com_chave = sum(1 for t in tabs if t.get("chave"))
+        antes = f"{com_pk} de {len(tabs)} bases com chave declarada; {com_chave} com chave única achada nos dados"
+    else:
+        antes = NAO_MEDIDO
+    if mod:
+        pk = sum(1 for v in mod.values() if v.get("chave_origem") == "PK no Unity Catalog")
+        logica = sum(1 for v in mod.values() if v.get("chave_origem") == "lógica")
+        unicas = sum(1 for v in mod.values() if v.get("chave_origem")
+                     and not (v.get("chave_nota") or "").startswith("não única"))
+        depois = (f"{pk + logica} tabelas com chave ({pk} PK no Unity Catalog, {logica} lógicas); {unicas} devem ser "
+                  "únicas e entram no teste diário da sonda (T7.5)")
+    else:
+        depois = NAO_MEDIDO
+    linha("Chaves", antes, f_desc, depois, f_mod)
+
+    # 3 · relações
+    rels = (desc or {}).get("relacoes", [])
+    if desc:
+        orf = [r for r in rels if r.get("orfaos")]
+        antes = (f"{len(rels)} relações sem FK declarada; {len(orf)} com órfãos ("
+                 + ", ".join(f"{r['origem']}→{r['destino']} {r['pct_orfaos']}%" for r in orf) + ")") if orf else \
+            f"{len(rels)} relações sem FK declarada"
+    else:
+        antes = NAO_MEDIDO
+    if mod:
+        fk = sum(1 for v in mod.values() for r in v.get("relacoes", []) if r.get("tipo") == "FK no Unity Catalog")
+        todas = sum(len(v.get("relacoes", [])) for v in mod.values())
+        depois = f"{todas} relacionamentos no modelo, {fk} como FK no Unity Catalog"
+    else:
+        depois = NAO_MEDIDO
+    linha("Relações", antes, f_desc, depois, f_mod)
+
+    # 4 · descrição
+    if tabs:
+        t_desc = sum(1 for t in tabs if (t.get("metadados") or {}).get("descricao"))
+        c_desc = sum(1 for c in cols if c.get("descricao"))
+        antes = f"{t_desc} de {len(tabs)} tabelas e {c_desc} de {len(cols)} colunas descritas"
+    else:
+        antes = NAO_MEDIDO
+    if aud:
+        ts = [t for s in aud.get("schemas", []) for t in s.get("tabelas", [])]
+        cs = [c for t in ts for c in t.get("colunas", [])]
+        depois = (f"{sum(1 for t in ts if t.get('comentario'))} de {len(ts)} tabelas e "
+                  f"{sum(1 for c in cs if c.get('comentario'))} de {len(cs)} colunas descritas "
+                  f"({_pct(sum(1 for c in cs if c.get('comentario')), len(cs))})")
+    else:
+        depois = NAO_MEDIDO
+    linha("Descrição", antes, f_desc, depois, f_aud)
+
+    # 5 · dado pessoal
+    if tabs:
+        pes = sum(1 for c in cols if c.get("pessoal"))
+        tag = sum(1 for t in tabs for v in ((t.get("metadados") or {}).get("tags") or {}) if v == "dado_pessoal")
+        antes = f"{pes} colunas com dado pessoal, {tag} marcadas"
+    else:
+        antes = NAO_MEDIDO
+    if aud:
+        cs = [c for s in aud.get("schemas", []) for t in s.get("tabelas", []) for c in t.get("colunas", [])]
+        onto = sum(1 for s in aud.get("schemas", []) if s.get("nome") == "ontologia" for t in s.get("tabelas", [])
+                   for c in t.get("colunas", []) if "dado_pessoal" in (c.get("tags") or {}))
+        depois = (f"{sum(1 for c in cs if 'dado_pessoal' in (c.get('tags') or {}))} colunas com a tag dado_pessoal; "
+                  f"{onto} na ontologia")
+    else:
+        depois = NAO_MEDIDO
+    linha("Dado pessoal", antes, f_desc, depois, f_aud)
+
+    # 6 · qualidade
+    if tabs:
+        inc = [i for t in tabs for i in t.get("incoerencias", [])]
+        nulos = sum(n for t in tabs for n in (t.get("nulos_chave") or {}).values())
+        antes = (f"{len(inc)} incoerências achadas na descoberta ({_n(sum(i.get('linhas', 0) for i in inc))} linhas) "
+                 f"e {_n(nulos)} chaves nulas, sem regra que barre ou avise")
+    else:
+        antes = NAO_MEDIDO
+    ymls = sorted((specs / "regras").glob("*.yml")) if (specs / "regras").exists() else []
+    if ymls:
+        regras = [r for p in ymls for r in (_yaml(p).get("regras") or [])]
+        erro = sum(1 for r in regras if r.get("tipo") == "erro")
+        aviso = sum(1 for r in regras if r.get("tipo") == "aviso")
+        depois = (f"{len(regras)} regras versionadas, com vigência e dono ({erro} de erro, que barram para a "
+                  f"quarentena; {aviso} de aviso)")
+        f_reg = rel(specs / "regras")
+    else:
+        depois, f_reg = NAO_MEDIDO, None
+    linha("Qualidade", antes, f_desc, depois, f_reg)
+
+    # 7 · semântica
+    if lin is not None:
+        antes = f"{len(lin.get('entidades') or {})} entidades e {len(lin.get('genie') or [])} espaços Genie a partir das bases"
+    else:
+        antes = NAO_MEDIDO
+    if mod:
+        mv = sum(1 for v in mod.values() if v.get("tipo") == "METRIC_VIEW")
+        extra = f", {len(sem.get('wikis', []))} Wikis e {len(sem.get('pages', []))} Pages do glossário" if sem else ""
+        depois = f"{mv} metric views{extra}"
+    else:
+        depois = NAO_MEDIDO
+    linha("Semântica", antes, f_lin, depois, f_mod)
+
+    # 8 · consumo
+    paineis = sorted((codigo / "src").glob("*.lvdash.json")) if (codigo / "src").exists() else []
+    paineis += sorted((codigo / "src" / "sustentacao").glob("*.lvdash.json")) if (codigo / "src" / "sustentacao").exists() else []
+    if lin is not None:
+        antes = f"{len(lin.get('genie') or [])} espaços Genie e nenhum painel sobre as bases"
+    else:
+        antes = NAO_MEDIDO
+    if gen:
+        ok = sum(1 for g in gen if g.get("acertou"))
+        espacos = sorted({g.get("espaco") for g in gen})
+        depois = (f"{len(espacos)} espaços Genie, {ok} de {len(gen)} perguntas certas na avaliação ({_pct(ok, len(gen))}); "
+                  f"{len(paineis)} painéis AI/BI")
+        f_gen = rel(specs / "genie" / "avaliacao.json")
+    else:
+        depois, f_gen = NAO_MEDIDO, None
+    linha("Consumo", antes, f_lin, depois, f_gen)
+
+    # 9 · operação
+    if tabs:
+        escritas = sum(len((t.get("metadados") or {}).get("escrita_por") or []) for t in tabs)
+        antes = f"nenhum job do domínio; {escritas} escritas registradas nas bases"
+    else:
+        antes = NAO_MEDIDO
+    if sus and sus.get("linha_base_carga"):
+        lb = next((x for x in sus["linha_base_carga"] if x.get("tarefa") == "(job inteiro)"), sus["linha_base_carga"][0])
+        ult = (sus.get("ultima_execucao_carga") or [{}])[0]
+        depois = (f"job {lb['job']} com {lb['execucoes_base']} execuções na linha de base, mediana de "
+                  f"{lb['mediana_min'].replace('.', ',')} min, meta às {ult.get('hora_meta') or '?'} e alerta de atraso")
+        f_sus = rel(specs / "sustentacao_conferencia.json")
+    else:
+        depois, f_sus = NAO_MEDIDO, None
+    linha("Operação", antes, f_desc, depois, f_sus)
+    return out
+
+
+def documento(nome, titulo, rows, data):
+    medidas = sum(1 for r in rows if r["antes"] != NAO_MEDIDO and r["depois"] != NAO_MEDIDO)
+    md = [f"# Antes × depois do framework · {titulo}", "",
+          f"> Gerado por `governanca/antes_depois.py gerar --dominio {nome}` em {data} (E9, P49). Não edite: rode de",
+          "> novo. Cada número sai do arquivo citado na linha, gravado pelas etapas E0 a E8; \"não medido\" quer dizer que",
+          "> a etapa ainda não gravou a evidência. Só apelidos (R10).", "",
+          f"{medidas} de {len(rows)} dimensões medidas dos dois lados.", "",
+          "| Dimensão | Antes (base bruta) | Depois (com o framework) | Fontes |", "|---|---|---|---|"]
+    for r in rows:
+        fontes = " · ".join(f"`{f}`" for f in (r["fonte_antes"], r["fonte_depois"]) if f) or "—"
+        md.append(f"| {r['dimensao']} | {r['antes']} | {r['depois']} | {fontes} |")
+    md += ["", "## Como ler", "",
+           "- O **antes** é a base como chegou, lida pela descoberta (E1) e pela linhagem (E0), antes de qualquer objeto",
+           "  novo. O **depois** é o que está no catálogo de destino depois da E8.",
+           "- O que esta tabela não mede: custo (veja a FinOps do domínio), tempo de quem analisa e a leitura do cliente.",
+           "  Ganho de negócio entra só com o número do negócio, nunca estimado.",
+           "- Para a apresentação (P48), use esta tabela como fonte do slide de antes × depois e cite este arquivo.", ""]
+    return "\n".join(md)
+
+
+def _dominio(argv):
+    nome = argv[argv.index("--dominio") + 1] if "--dominio" in argv else "piloto_credito"
+    if nome not in DOMINIOS:
+        sys.exit(f"antes × depois vale para domínios aplicados pelo spec: {', '.join(DOMINIOS)} (pedido: {nome})")
+    return nome, DOMINIOS[nome]
+
+
+def cmd_gerar(argv, gravar=True):
+    import datetime
+    nome, d = _dominio(argv)
+    rows = linhas(d["specs"], d["codigo"])
+    data = datetime.date.today().isoformat()
+    js = {"dominio": nome, "gerado_em": data, "linhas": rows}
+    md = documento(nome, d["titulo"], rows, data)
+    if gravar:
+        (d["specs"] / "antes_depois.json").write_text(json.dumps(js, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (d["specs"] / "ANTES_DEPOIS.md").write_text(md, encoding="utf-8")
+        for r in rows:
+            print(f"  {r['dimensao']:<15} {r['antes'][:55]:<55} → {r['depois'][:60]}")
+        print(f"gravado: {(d['specs'] / 'ANTES_DEPOIS.md').relative_to(RAIZ)}")
+    return rows
+
+
+def cmd_checar(argv):
+    nome, d = _dominio(argv)
+    gravado = _ler(d["specs"], "antes_depois.json")
+    if gravado is None:
+        sys.exit("falta antes_depois.json: rode `gerar` (E9)")
+    atual = cmd_gerar(argv, gravar=False)
+    falhas = []
+    if gravado["linhas"] != atual:
+        falhas.append("o antes × depois gravado não bate com as evidências de hoje: rode `gerar` de novo")
+    for r in atual:
+        for f in (r["fonte_antes"], r["fonte_depois"]):
+            if f and not (RAIZ / f).exists():
+                falhas.append(f"fonte citada não existe: {f}")
+    nao = [r["dimensao"] for r in atual if NAO_MEDIDO in (r["antes"], r["depois"])]
+    print(f"{len(atual) - len(nao)} de {len(atual)} dimensões medidas" + (f"; sem medida: {', '.join(nao)}" if nao else ""))
+    for f in falhas:
+        print("FALHA", f)
+    sys.exit(1 if falhas else 0)
+
+
+def cmd_testar(_argv):
+    import tempfile
+    casos = []
+    with tempfile.TemporaryDirectory() as tmp:
+        vazio = pathlib.Path(tmp)
+        rows = linhas(vazio, vazio)
+        casos.append(("sem nenhuma evidência, toda linha diz não medido e não cita fonte",
+                      all(r["antes"] == NAO_MEDIDO and r["depois"] == NAO_MEDIDO and not r["fonte_antes"]
+                          and not r["fonte_depois"] for r in rows)))
+        (vazio / "descoberta.json").write_text(json.dumps({"tabelas": [
+            {"tabela": "origem_x", "linhas": 10, "chave": ["id"], "metadados": {"pk": [], "descricao": None, "tags": {},
+             "escrita_por": [], "colunas": [{"coluna": "id", "descricao": None, "pessoal": False}]},
+             "incoerencias": [{"regra": "r", "linhas": 2}], "nulos_chave": {"id": 1}}],
+            "relacoes": []}), encoding="utf-8")
+        rows = linhas(vazio, vazio)
+        base = next(r for r in rows if r["dimensao"] == "Base e camadas")
+        casos.append(("com só a descoberta, o antes é medido e o depois não", base["antes"].startswith("1 bases")
+                      and base["depois"] == NAO_MEDIDO))
+        chaves = next(r for r in rows if r["dimensao"] == "Chaves")
+        casos.append(("chave achada nos dados não conta como declarada", "0 de 1 bases com chave declarada; 1 com" in chaves["antes"]))
+        qual = next(r for r in rows if r["dimensao"] == "Qualidade")
+        casos.append(("incoerências e chaves nulas somadas no antes", "1 incoerências" in qual["antes"] and "1 chaves nulas" in qual["antes"]))
+    nome, d = "piloto_credito", DOMINIOS["piloto_credito"]
+    if (d["specs"] / "descoberta.json").exists():
+        rows = linhas(d["specs"], d["codigo"])
+        casos.append(("no piloto, as 9 dimensões têm os dois lados medidos",
+                      len(rows) == 9 and all(NAO_MEDIDO not in (r["antes"], r["depois"]) for r in rows)))
+        texto = json.dumps(rows, ensure_ascii=False)
+        try:
+            sys.path.insert(0, str(RAIZ / "governanca"))
+            import apelidos
+            mapa = apelidos.carregar_mapa()
+        except (ImportError, SystemExit, FileNotFoundError):
+            mapa = {}
+        sem_real = apelidos.anonimizar(texto, mapa) == texto if mapa else True
+        casos.append(("no piloto, nenhum nome real aparece (só apelidos; com o mapa local, quando existe)",
+                      "origem_" in texto and sem_real))
+    ok = sum(1 for _, c in casos if c)
+    for nome_caso, c in casos:
+        print(("ok    " if c else "FALHA ") + nome_caso)
+    print(f"{ok}/{len(casos)}")
+    sys.exit(0 if ok == len(casos) else 1)
+
+
+if __name__ == "__main__":
+    cmds = {"gerar": cmd_gerar, "checar": cmd_checar, "testar": cmd_testar}
+    if len(sys.argv) < 2 or sys.argv[1] not in cmds:
+        sys.exit(__doc__)
+    cmds[sys.argv[1]](sys.argv[2:])

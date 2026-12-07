@@ -259,3 +259,15 @@
 - [ ] **T8.4** Escrever o manual de sustentação da base a partir de `docs/07_SUSTENTACAO.md`: catálogo, SLAs, rotina, runbooks, RACI e indicadores.
   - Verificação: cada tarefa do job com runbook; metas da base curta marcadas como provisórias; links resolvem.
   - Resultado:
+
+## E9 · Antes × depois (fechamento, P49)
+
+- [ ] **T9.1** Registrar a base em `DOMINIOS` de `governanca/antes_depois.py` e gerar o antes × depois
+  (`gerar --dominio <nome>`), sem rede e sem cota.
+  - Verificação: `antes_depois.py checar` sem falha; as 9 dimensões medidas dos dois lados, ou o motivo de cada
+    "não medido" anotado aqui; nenhum número fora do que os arquivos citados dão.
+  - Resultado:
+- [ ] **T9.2** Levar o antes × depois às entregas por público (P48): o slide de antes × depois cita
+  `ANTES_DEPOIS.md`, e o que ficou pendente com o dono aparece ao lado.
+  - Verificação: cada número do slide está na tabela gerada; nada de ganho de negócio sem o número do negócio.
+  - Resultado:

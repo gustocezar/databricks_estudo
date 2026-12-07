@@ -408,3 +408,22 @@
   - Resultado (06/12/2026): [SUSTENTACAO.md](SUSTENTACAO.md), com um runbook por tarefa (5.1 a 5.6), mais o do SLA e o
     da chave repetida; as metas vêm de 5 execuções manuais e estão marcadas como provisórias; `validar_docs.py`
     confere os links.
+
+## E9 · Antes × depois (fechamento, P49)
+
+- [x] **T9.1** Registrar a base em `DOMINIOS` de `governanca/antes_depois.py` e gerar o antes × depois
+  (`gerar --dominio <nome>`), sem rede e sem cota.
+  - Verificação: `antes_depois.py checar` sem falha; as 9 dimensões medidas dos dois lados, ou o motivo de cada
+    "não medido" anotado aqui; nenhum número fora do que os arquivos citados dão.
+  - Resultado (06/12/2026, a pedido do dono): [ANTES_DEPOIS.md](ANTES_DEPOIS.md) com 9 de 9 dimensões medidas;
+    `checar` sem falha; só apelidos. Por exemplo: 0 de 34 colunas descritas → 392 de 392; 0 de 4 bases com chave
+    declarada → 20 tabelas com chave, 19 no teste diário; nenhuma regra → 15 versionadas (9 de erro, 6 de aviso);
+    nenhum espaço Genie → 2 espaços com 27 de 28 perguntas certas e 3 painéis.
+- [x] **T9.2** Levar o antes × depois às entregas por público (P48): o slide de antes × depois cita
+  `ANTES_DEPOIS.md`, e o que ficou pendente com o dono aparece ao lado.
+  - Verificação: cada número do slide está na tabela gerada; nada de ganho de negócio sem o número do negócio.
+  - Resultado (06/12/2026, a pedido do dono): a apresentação "Piloto C08: crédito de ponta a ponta" ganhou o slide
+    "Das 4 bases brutas a um domínio governado", com as 9 dimensões e os números de `ANTES_DEPOIS.md`, que ele cita no
+    rodapé. O slide seguinte, do que falta, foi refeito: E0 a E9 feitas, a conferência da primeira manhã (07/12) e as
+    3 decisões do dono. São 12 slides, e a apresentação continua privada. A tela foi conferida numa cópia local com o
+    CSS da apresentação: nada sobrepõe o rodapé e não há texto abaixo de 24 px.
