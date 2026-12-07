@@ -45,7 +45,7 @@ textos não vale e vai para o relatório.
 4. **Itens**, um de cada vez, até 8 por noite ou até 20 minutos antes do prazo:
    1. marcar como em andamento;
    2. fazer;
-   3. conferir pelo critério do item e por `noturno.py checar`, que roda as mesmas verificações do CI;
+   3. conferir pelo critério do item e por `noturno.py checar`, que roda as mesmas verificações do CI (os testes sem rede vêm do próprio `ci.yml`);
    4. registrar no CHANGELOG e nas docs, como manda o AGENTS.md;
    5. fazer commit e push, esperar o CI e marcar como feito.
 5. **Relatório** em `noites/AAAA-MM-DD.md`, com commit e push, e um resumo curto que chega como notificação no app.

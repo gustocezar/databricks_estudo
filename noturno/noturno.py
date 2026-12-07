@@ -996,11 +996,33 @@ def testar_preflight():
     casos.append(("job da carga ilegível: só sem warehouse", not ok and sem_wh and CARGA_DESCONHECIDA in m))
     ok, sem_wh, cod, m = cenario(runs="falha", sujo=" M x.py")
     casos.append(("desconhecido mais clone sujo: bloqueia tudo", not ok and not sem_wh))
+    exemplo = ("      - run: python a.py testar\n          python a.py testar\n          python3 b/c.py validar\n"
+               "          python d.py aplicar\n          python e.py testar --rede\n")
+    casos.append(("testes do CI: lê run e bloco, sem repetir, e ignora aplicar e testes com argumento",
+                  testes_do_ci(exemplo) == [("a.py", "testar"), ("b/c.py", "validar")]))
+    reais = testes_do_ci()
+    casos.append(("testes do CI reais: o checar roda o modulos.py testar e o catálogo de regras",
+                  ("governanca/modulos.py", "testar") in reais and ("regras/catalogo/gerar_catalogo.py", "validar") in reais))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)
     print("todos os testes passaram" if not falhas else f"{falhas} teste(s) falharam")
     return 1 if falhas else 0
+
+
+TESTE_CI = re.compile(r"^\s*(?:run:\s*)?python3? ([\w./-]+\.py) (testar|validar|checar)\s*$")
+
+
+def testes_do_ci(texto=None):
+    """Os testes sem rede do CI (script e ação), na ordem do ci.yml e sem repetir."""
+    if texto is None:
+        texto = (RAIZ / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    vistos = []
+    for linha in texto.splitlines():
+        m = TESTE_CI.match(linha)
+        if m and m.groups() not in vistos:
+            vistos.append(m.groups())
+    return vistos
 
 
 def checar(bundles=False, bdd=False):
@@ -1027,15 +1049,13 @@ def checar(bundles=False, bdd=False):
         "        erros.append(f'{p}: {x}')\n"
         "print(chr(10).join(erros) or 'YAML ok')\n"
         "sys.exit(1 if erros else 0)\n")])
-    passo("catálogo de regras: testar", [sys.executable, "regras/catalogo/gerar_catalogo.py", "testar"])
-    passo("catálogo de regras: validar", [sys.executable, "regras/catalogo/gerar_catalogo.py", "validar"])
-    passo("detector de cenário: testar", [sys.executable, "governanca/cenario.py", "testar"])
-    passo("apelidos das bases: testar", [sys.executable, "governanca/apelidos.py", "testar"])
-    passo("descoberta da base: testar", [sys.executable, "governanca/descobrir_base.py", "testar"])
-    passo("cliente SQL (páginas do resultado): testar", [sys.executable, "governanca/sql_util.py", "testar"])
-    passo("exportação dos históricos: testar", [sys.executable, "governanca/exportar_historicos.py", "testar"])
-    passo("comparador da Genie: testar", [sys.executable, "governanca/genie.py", "testar"])
-    passo("preflight do loop: testar", [sys.executable, "noturno/noturno.py", "testar"])
+    # os testes sem rede vêm do próprio CI, para o checar não ficar atrás dele (em 07/12 faltavam 16 de 27,
+    # e o modulos.py testar só falhou no CI)
+    testes = testes_do_ci()
+    if not testes:
+        passos.append(("testes sem rede do CI", False, "nenhum teste encontrado em .github/workflows/ci.yml"))
+    for script, acao in testes:
+        passo(f"{script} {acao}", [sys.executable, script, acao])
     # nome real de base de trabalho nunca vai para o Git; o mapa local fica em specs/.local/ (fora do Git)
     passo("nomes reais das bases fora do Git", [sys.executable, "governanca/apelidos.py", "verificar"])
     passo("documentação consistente", [sys.executable, "docs/validar_docs.py"])

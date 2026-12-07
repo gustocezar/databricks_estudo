@@ -13,8 +13,8 @@ autonomia descrita nele e aqui.
    - nunca `--force`, nunca reescrever história, nunca apagar branch;
    - se o push no `main` for recusado, não force nem contorne: faça push do mesmo commit numa branch
      `noturno/AAAA-MM-DD`, siga nela até o fim da noite e diga no relatório que o merge espera o dono.
-2. **Antes de cada push:** `python3 noturno/noturno.py checar` sem nenhuma falha. A checagem inclui a varredura L70,
-   então nada de token, e-mail, caminho local ou dado de cliente em arquivo.
+2. **Antes de cada push:** `python3 noturno/noturno.py checar` sem nenhuma falha. A checagem inclui a varredura L70
+   e todos os testes sem rede do CI, lidos do próprio `ci.yml` (desde 07/12). Então nada de token, e-mail, caminho local ou dado de cliente em arquivo.
 3. **Depois de cada push:** espere o CI com `gh run watch <id> --exit-status --interval 30`. O intervalo de 30
    segundos poupa a cota de 5.000 chamadas por hora da API do GitHub, que é dividida com as outras ferramentas. Se o
    CI falhar, tente uma correção. Se continuar falhando, reverta o seu commit com `git revert`, faça push e marque o

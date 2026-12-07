@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### O `noturno.py checar` roda os mesmos testes sem rede do CI
+- **O que mudou:** o `checar` lê os testes sem rede do `.github/workflows/ci.yml` (linhas `python <script>.py
+  testar|validar|checar`) em vez de manter uma lista própria. Agora roda 28 testes; antes rodava 11.
+- **Por quê:** a lista própria tinha ficado para trás. O push da T7.4 (7c8516b) passou no `checar` e falhou no CI, no
+  `governanca/modulos.py testar`. Pedido do dono depois do relatório da noite.
+- **Onde:** `noturno/noturno.py` (`testes_do_ci` e `checar`), `noturno/PROMPT.md`, `noturno/README.md` e o
+  relatório da noite.
+- **Conferência:**
+  - `noturno.py testar`: todos passaram, com 2 casos novos: o leitor do CI (lê `run:` e bloco, sem repetir, e ignora
+    `aplicar` e teste com argumento) e o CI real (contém o `modulos.py testar`);
+  - `noturno.py checar`: 28 testes do CI e as outras checagens, todos ok, cada teste em até 1 s.
+- **Não verificado:** a execução na tarefa agendada da nuvem; ela usa o mesmo `checar`, então roda na próxima noite.
+- **Docs atualizadas:** PROMPT e README do noturno.
+
 ### noturno: conferência da manhã do piloto C08 e T7.4 fechada
 - **O que mudou:** a T7.4 do piloto C08 foi marcada como feita, depois da primeira execução da agenda.
 - **Por quê:** o deploy de 06/12 ligou a agenda e o alerta, mas a execução real, o SLA e o alerta ficaram sem
