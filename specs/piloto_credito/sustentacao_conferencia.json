@@ -1,0 +1,328 @@
+{
+ "conferido_em": "2026-12-06",
+ "visoes": {
+  "config_atribuicao": 1,
+  "config_sustentacao": 1,
+  "config_sla": 1,
+  "jobs_monitorados": 1,
+  "execucoes_job": 5,
+  "execucoes_tarefa": 29,
+  "atualizacoes_pipeline": 0,
+  "volume_diario": 3001,
+  "volume_execucao": 5,
+  "linha_base": 7,
+  "desvios": 0,
+  "sla_diario": 30,
+  "ultima_execucao": 1,
+  "matriz_tarefas": 6,
+  "alerta_sustentacao": 1
+ },
+ "conjuntos_painel": {
+  "ds_resumo": 1,
+  "ds_tarefas": 29,
+  "ds_base": 7,
+  "ds_volume": 5,
+  "ds_desvios": 0,
+  "ds_sla": 30,
+  "ds_matriz": 6,
+  "ds_ultima": 1,
+  "ds_alerta": 1
+ },
+ "contagens": {
+  "runs_sistema": 5,
+  "runs_visao": 5,
+  "tarefas_sistema": 29,
+  "tarefas_visao": 29,
+  "updates_sistema": 0,
+  "updates_visao": 0,
+  "updates_sem_tarefa": 0,
+  "execucoes_carga": 5,
+  "sucessos_carga": 5,
+  "base_carga": 5,
+  "maior_base": 5,
+  "desvios_invalidos": 0,
+  "tarefas_carga": 6,
+  "tarefas_na_matriz": 6,
+  "linhas_sla": 30,
+  "jobs_com_sla": 1,
+  "colunas_sem_descricao": 0,
+  "visoes_sem_descricao": 0,
+  "alerta_30_dias": 30,
+  "alerta_agora": 1,
+  "fato de posição: volume por dia = tabela": [
+   597298,
+   597298
+  ],
+  "origens: linhas da última execução com volume = soma das 4 origens": [
+   881516,
+   881516
+  ],
+  "origens: volume por dia (última avaliação) = soma das 4 origens": [
+   881516,
+   881516
+  ]
+ },
+ "checks": [
+  {
+   "check": "execuções de job = run_id da tabela de sistema",
+   "ok": true,
+   "detalhe": "5 = 5"
+  },
+  {
+   "check": "execuções de tarefa = run_id da tabela de sistema",
+   "ok": true,
+   "detalhe": "29 = 29"
+  },
+  {
+   "check": "updates do pipeline = update_id da tabela de sistema",
+   "ok": true,
+   "detalhe": "0 = 0"
+  },
+  {
+   "check": "todo update disparado por job tem a tarefa",
+   "ok": true,
+   "detalhe": "0 sem tarefa"
+  },
+  {
+   "check": "fato de posição: volume por dia = tabela",
+   "ok": true,
+   "detalhe": "597298 = 597298"
+  },
+  {
+   "check": "origens: linhas da última execução com volume = soma das 4 origens",
+   "ok": true,
+   "detalhe": "881516 = 881516"
+  },
+  {
+   "check": "origens: volume por dia (última avaliação) = soma das 4 origens",
+   "ok": true,
+   "detalhe": "881516 = 881516"
+  },
+  {
+   "check": "linha de base da carga = sucessos (até N)",
+   "ok": true,
+   "detalhe": "5 = min(5, 20); maior base 5"
+  },
+  {
+   "check": "medianas por tarefa = cálculo direto na tabela de sistema",
+   "ok": true,
+   "detalhe": "6 tarefas comparadas"
+  },
+  {
+   "check": "desvios só com base suficiente e acima do limite",
+   "ok": true,
+   "detalhe": "0 fora da regra"
+  },
+  {
+   "check": "toda tarefa da carga tem sintoma e ação na matriz",
+   "ok": true,
+   "detalhe": "6 de 6"
+  },
+  {
+   "check": "SLA: um dia por linha no calendário",
+   "ok": true,
+   "detalhe": "30 = 30 × 1"
+  },
+  {
+   "check": "toda coluna e toda visão descritas",
+   "ok": true,
+   "detalhe": "0 colunas e 0 visões sem descrição"
+  },
+  {
+   "check": "alerta: a consulta responde (e com 30 dias acharia ocorrências)",
+   "ok": true,
+   "detalhe": "agora 1; com 30 dias 30"
+  }
+ ],
+ "medianas_por_tarefa": [
+  {
+   "task_key": "chaves",
+   "direto": "25.1",
+   "visao": "25.1",
+   "n": "5",
+   "execucoes_base": "5"
+  },
+  {
+   "task_key": "dqx",
+   "direto": "94.0",
+   "visao": "94.0",
+   "n": "4",
+   "execucoes_base": "4"
+  },
+  {
+   "task_key": "gold_dimensoes",
+   "direto": "21.8",
+   "visao": "21.8",
+   "n": "5",
+   "execucoes_base": "5"
+  },
+  {
+   "task_key": "gold_fatos",
+   "direto": "12.9",
+   "visao": "12.9",
+   "n": "5",
+   "execucoes_base": "5"
+  },
+  {
+   "task_key": "schemas",
+   "direto": "181.4",
+   "visao": "181.4",
+   "n": "5",
+   "execucoes_base": "5"
+  },
+  {
+   "task_key": "silver",
+   "direto": "31.4",
+   "visao": "31.4",
+   "n": "5",
+   "execucoes_base": "5"
+  }
+ ],
+ "linha_base_carga": [
+  {
+   "tipo": "job",
+   "job": "piloto_credito_medalhao",
+   "tarefa": "(job inteiro)",
+   "execucoes_base": "5",
+   "mediana_min": "6.21",
+   "p95_min": "6.68",
+   "mediana_setup_s": "0.0",
+   "mediana_execucao_s": "0.0",
+   "base_suficiente": "true"
+  },
+  {
+   "tipo": "tarefa",
+   "job": "piloto_credito_medalhao",
+   "tarefa": "chaves",
+   "execucoes_base": "5",
+   "mediana_min": "0.42",
+   "p95_min": "0.46",
+   "mediana_setup_s": "1.0",
+   "mediana_execucao_s": "23.0",
+   "base_suficiente": "true"
+  },
+  {
+   "tipo": "tarefa",
+   "job": "piloto_credito_medalhao",
+   "tarefa": "dqx",
+   "execucoes_base": "4",
+   "mediana_min": "1.57",
+   "p95_min": "2.1",
+   "mediana_setup_s": "2.0",
+   "mediana_execucao_s": "91.5",
+   "base_suficiente": "false"
+  },
+  {
+   "tipo": "tarefa",
+   "job": "piloto_credito_medalhao",
+   "tarefa": "gold_dimensoes",
+   "execucoes_base": "5",
+   "mediana_min": "0.36",
+   "p95_min": "0.37",
+   "mediana_setup_s": "1.0",
+   "mediana_execucao_s": "20.0",
+   "base_suficiente": "true"
+  },
+  {
+   "tipo": "tarefa",
+   "job": "piloto_credito_medalhao",
+   "tarefa": "gold_fatos",
+   "execucoes_base": "5",
+   "mediana_min": "0.22",
+   "p95_min": "0.23",
+   "mediana_setup_s": "1.0",
+   "mediana_execucao_s": "11.0",
+   "base_suficiente": "true"
+  },
+  {
+   "tipo": "tarefa",
+   "job": "piloto_credito_medalhao",
+   "tarefa": "schemas",
+   "execucoes_base": "5",
+   "mediana_min": "3.02",
+   "p95_min": "3.19",
+   "mediana_setup_s": "165.0",
+   "mediana_execucao_s": "10.0",
+   "base_suficiente": "true"
+  },
+  {
+   "tipo": "tarefa",
+   "job": "piloto_credito_medalhao",
+   "tarefa": "silver",
+   "execucoes_base": "5",
+   "mediana_min": "0.52",
+   "p95_min": "0.65",
+   "mediana_setup_s": "1.0",
+   "mediana_execucao_s": "30.0",
+   "base_suficiente": "true"
+  }
+ ],
+ "ultima_execucao_carga": [
+  {
+   "job_id": "948192785120025",
+   "job": "piloto_credito_medalhao",
+   "hora_agenda": null,
+   "agenda_pausada": null,
+   "hora_meta": "07:30",
+   "timeout_min": "60.0",
+   "timeout_sugerido_min": "14",
+   "job_run_id": "414414994659837",
+   "gatilho": "ONETIME",
+   "inicio_local": "2026-12-06T15:35:15.079",
+   "fim_local": "2026-12-06T15:41:58.857",
+   "duracao_min": "6.73",
+   "resultado": "SUCCEEDED",
+   "dias_desde_ultima": "0",
+   "execucoes_base": "5",
+   "mediana_min": "6.21",
+   "p95_min": "6.68",
+   "base_suficiente": "true",
+   "acima_mediana_min": "0.52",
+   "atraso_meta_min": null,
+   "folga_projetada_min": null
+  }
+ ],
+ "desvios": [],
+ "volume_por_execucao": [
+  {
+   "inicio_local": "2026-12-06T13:58:48.273",
+   "dias_processados": null,
+   "eventos_gravados": "0",
+   "linhas_fato_gravadas": null,
+   "duracao_min": "4.53",
+   "segundos_por_dia_processado": null
+  },
+  {
+   "inicio_local": "2026-12-06T14:18:06.291",
+   "dias_processados": null,
+   "eventos_gravados": "0",
+   "linhas_fato_gravadas": null,
+   "duracao_min": "5.80",
+   "segundos_por_dia_processado": null
+  },
+  {
+   "inicio_local": "2026-12-06T14:55:13.281",
+   "dias_processados": null,
+   "eventos_gravados": "881516",
+   "linhas_fato_gravadas": null,
+   "duracao_min": "6.20",
+   "segundos_por_dia_processado": null
+  },
+  {
+   "inicio_local": "2026-12-06T15:14:07.097",
+   "dias_processados": null,
+   "eventos_gravados": "881516",
+   "linhas_fato_gravadas": null,
+   "duracao_min": "6.48",
+   "segundos_por_dia_processado": null
+  },
+  {
+   "inicio_local": "2026-12-06T15:35:15.079",
+   "dias_processados": null,
+   "eventos_gravados": "881516",
+   "linhas_fato_gravadas": null,
+   "duracao_min": "6.73",
+   "segundos_por_dia_processado": null
+  }
+ ]
+}

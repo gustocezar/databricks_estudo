@@ -17,6 +17,32 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Sustentação do piloto C08 (E8: T8.1 a T8.4; D-014)
+- **O que mudou:**
+  - `sustentacao/gerar_sustentacao.py` aceita `--dominio` (D-011): o conteúdo do domínio vem de
+    `dominios/piloto_credito/sustentacao.py` (job, meta das 07:30, as 6 tarefas da matriz, volume e textos); a
+    atribuição do job vem de uma `config_atribuicao` própria; as saídas vão para `dominios/piloto_credito/` com
+    apelidos (R10); o `aplicar` copia as tags do schema `silver` do domínio, com `camada = sustentacao`;
+  - o bundle do piloto ganhou o painel "Piloto C08 · Sustentação" e o alerta das 07:35, com a variável `alerta_status`
+    (padrão `PAUSED`, R7);
+  - o manual de sustentação do piloto (`specs/piloto_credito/SUSTENTACAO.md`), com runbook por tarefa.
+- **Por quê:** a E8 vem antes de ligar a agenda (T7.4). Escolha do dono (D-014): schema próprio no catálogo do piloto
+  e agenda às 07:00, com meta provisória às 07:30.
+- **Onde:** `sustentacao/`, `governanca/dominios.py`, `dominios/piloto_credito/` (módulo, SQL, painel, bundle),
+  `specs/piloto_credito/`; no workspace (com o sim do dono), o schema `sustentacao` do piloto com 15 visões, o painel e
+  o alerta pausado.
+- **Conferência:**
+  - `gerar` do pós-venda: SQL, painel e bundle idênticos aos do Git;
+  - `--dominio piloto_credito testar`: 15 visões e 9 conjuntos ok, sem criar objeto;
+  - `aplicar` e `conferir`: ok; execuções 5 = 5 e tarefas 29 = 29 contra `system.lakeflow`; fato 597.298 = 597.298;
+    origens 881.516 = soma das 4; medianas iguais ao cálculo direto; 6 de 6 tarefas na matriz; 0 colunas sem
+    descrição;
+  - `bundle validate` e `deploy`: painel e alerta criados; o alerta `PAUSED` pela API.
+- **Não verificado:** a linha de base tem só 5 execuções manuais; o SLA e o alerta, só depois do T7.4; o alerta nunca
+  disparou de verdade.
+- **Docs atualizadas:** D-014, TAREFAS (T8.1 a T8.4), RESILIENCIA, 09 (E8), AGENTS (fonte × gerado), README da
+  sustentação, manual novo do piloto.
+
 ### Teste diário das chaves também para o piloto C08 (T7.5)
 - **O que mudou:**
   - `governanca/modelo_dados.py aplicar` aceita `--dominio`: em vez de `CREATE OR REPLACE`, cria a tabela se faltar e

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 20:45. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:12. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -33,6 +33,7 @@
 | `dominios/piloto_credito` | `modelo.py` | Modelo de dados do piloto C08 (T5.5, P42): bases, chaves e relacionamentos lógicos das tabelas sem constraint. |
 | `dominios/piloto_credito` | `ontologia_sql.py` | Ontologia do piloto C08 (T5.3, P17): entidades de negócio sem identificadores pessoais, relações e glossário. |
 | `dominios/piloto_credito` | `semantica.py` | Camada semântica do piloto C08 (crédito, base fictícia): o conteúdo que governanca/aplicar_semantica.py aplica |
+| `dominios/piloto_credito` | `sustentacao.py` | Sustentação do piloto C08 (T8.1, P40): o que muda em `sustentacao/gerar_sustentacao.py --dominio piloto_credito`. |
 | `dqx_codigo` | `aplicar_dqx.py` | DQX como código: checagens em tabela, sem app |
 | `dqx_studio/demo` | `resumo_evolucao.py` | Monta a evolucao semana a semana a partir do historico do DQX Studio (execucoes com TODAS as linhas das janelas). |
 | `dqx_studio/painel` | `aplicar_e_testar.py` | Cria as views do painel (views_painel.sql) e testa cada consulta do painel como o AI/BI vai executá-la. |

@@ -174,6 +174,22 @@ O deploy criou o painel, publicado, e o alerta, pausado: `PAUSED`, às 06:20, Am
 schema entrou como "apoio" sem pendência nova. As 14 visões só aparecem em EST04 (dono pessoa), como todo ativo do
 Free Edition.
 
+## Outro domínio (`--dominio`, D-011)
+
+O mesmo gerador mede o job de outro domínio, num schema `sustentacao` do catálogo dele. O job, a meta, a matriz, o
+volume e os textos do painel vêm de `dominios/<nome>/sustentacao.py`. O SQL, o painel e o bundle vão para
+`dominios/<nome>/` com o catálogo como apelido (R10). A atribuição do job vem de uma `config_atribuicao` própria, sem a
+FinOps. Só no N1.
+
+```bash
+python3 sustentacao/gerar_sustentacao.py --dominio piloto_credito testar     # sem criar nada
+python3 sustentacao/gerar_sustentacao.py --dominio piloto_credito aplicar    # schema com as tags do domínio + visões
+python3 sustentacao/gerar_sustentacao.py --dominio piloto_credito conferir   # -> specs/piloto_credito/sustentacao_conferencia.json
+```
+
+O piloto C08 (06/12/2026): 15 visões, `conferir` ok, painel e alerta pausado pelo bundle do piloto. O manual está em
+[specs/piloto_credito/SUSTENTACAO.md](../specs/piloto_credito/SUSTENTACAO.md).
+
 ## Sem tabela de sistema (N0, P43)
 
 Para quem não tem grant em `system.lakeflow` nem a FinOps, `--nivel N0` mede os mesmos tempos pela API REST:

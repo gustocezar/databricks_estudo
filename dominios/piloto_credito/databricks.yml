@@ -23,6 +23,9 @@ variables:
   origem_d:
     description: "Tabela de origem dos pagamentos."
     default: ""
+  alerta_status:
+    description: "Agenda do alerta de sustentação (resources/piloto_credito.sustentacao.yml). Nasce pausada (R7); ligar é decisão do dono."
+    default: PAUSED
 
 include:
   - resources/*.yml

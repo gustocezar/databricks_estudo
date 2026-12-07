@@ -377,15 +377,28 @@
 
 ## E8 · Sustentação (faça antes do T7.4, que liga as agendas)
 
-- [ ] **T8.1** Adaptar `sustentacao/gerar_sustentacao.py` (job da carga, pipeline, `SLA`, `TAREFAS`, tabelas de volume) e rodar `testar` (P40).
+- [x] **T8.1** Adaptar `sustentacao/gerar_sustentacao.py` (job da carga, pipeline, `SLA`, `TAREFAS`, tabelas de volume) e rodar `testar` (P40).
   - Verificação: `testar` passa sem criar objeto.
-  - Resultado:
-- [ ] **T8.2 · G5** Aplicar as visões de sustentação e rodar `conferir`.
+  - Resultado (06/12/2026): o gerador aceita `--dominio piloto_credito` (D-011, D-014); o conteúdo do piloto (job,
+    meta, as 6 tarefas da matriz, volume e textos do painel) está em `dominios/piloto_credito/sustentacao.py`. A
+    atribuição do job vem de uma `config_atribuicao` própria, porque a FinOps reconhece o piloto pela tag; o volume por
+    execução são as linhas das 4 origens lidas pelo DQX (`dq.dqx_falhas_dia`); sem pipeline, `atualizacoes_pipeline`
+    fica vazia e o painel não tem o gráfico dele. `testar`: 15 visões e 9 conjuntos do painel ok, sem criar objeto. A
+    saída do pós-venda continuou idêntica.
+- [x] **T8.2 · G5** Aplicar as visões de sustentação e rodar `conferir`.
   - Verificação: execuções e updates = tabelas de sistema; volume por execução = tabelas; toda coluna descrita.
-  - Resultado:
-- [ ] **T8.3 · G6** Implantar o painel e o alerta de sustentação, com o alerta pausado.
+  - Resultado (06/12/2026, com o sim do dono): `aplicar` criou o schema `sustentacao` com as tags do `silver` (inclusive
+    `domain`) e `camada = sustentacao`, e as 15 visões. `conferir`: ok em todas as checagens. Execuções 5 = 5 e
+    tarefas 29 = 29 contra `system.lakeflow`; updates 0 = 0; fato de posição 597.298 = 597.298; origens lidas na
+    última execução 881.516 = soma das 4 origens; medianas iguais ao cálculo direto nas 6 tarefas; 6 de 6 tarefas na
+    matriz; 0 colunas sem descrição. Conferência em `specs/piloto_credito/sustentacao_conferencia.json`.
+- [x] **T8.3 · G6** Implantar o painel e o alerta de sustentação, com o alerta pausado.
   - Verificação: `bundle validate` ok; alerta PAUSED; até 4 disparos por dia (PLT06).
-  - Resultado:
-- [ ] **T8.4** Escrever o manual de sustentação da base a partir de `docs/07_SUSTENTACAO.md`: catálogo, SLAs, rotina, runbooks, RACI e indicadores.
+  - Resultado (06/12/2026, com o sim do dono): `bundle validate` ok; o deploy criou o painel "Piloto C08 ·
+    Sustentação" (9 conjuntos) e o alerta, `PAUSED` pela API, 1 disparo por dia às 07:35 (variável `alerta_status`,
+    padrão `PAUSED`, R7).
+- [x] **T8.4** Escrever o manual de sustentação da base a partir de `docs/07_SUSTENTACAO.md`: catálogo, SLAs, rotina, runbooks, RACI e indicadores.
   - Verificação: cada tarefa do job com runbook; metas da base curta marcadas como provisórias; links resolvem.
-  - Resultado:
+  - Resultado (06/12/2026): [SUSTENTACAO.md](SUSTENTACAO.md), com um runbook por tarefa (5.1 a 5.6), mais o do SLA e o
+    da chave repetida; as metas vêm de 5 execuções manuais e estão marcadas como provisórias; `validar_docs.py`
+    confere os links.

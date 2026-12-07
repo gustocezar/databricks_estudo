@@ -33,6 +33,11 @@ Nível de acesso (P43):
                          mexe no painel nem no bundle.
     python3 sustentacao/gerar_sustentacao.py coletar_api --nivel N0 --schema <cat.schema>
     python3 sustentacao/gerar_sustentacao.py comparar --schema <cat.schema do N0>   # N0 = N1, execução por execução
+
+Domínio (D-011, D-014):
+    --dominio piloto_credito   o mesmo gerador para o job de outro domínio, no schema `sustentacao` do catálogo dele; o
+                               job, a meta, a matriz, o volume e os textos vêm de dominios/<nome>/sustentacao.py. O SQL, o
+                               painel e o bundle vão para dominios/<nome>/ com o catálogo como apelido (R10). Só no N1.
 """
 import datetime
 import json
@@ -55,8 +60,19 @@ def _opcao(nome, padrao):
     return padrao
 
 
+DOM_NOME = _opcao("--dominio", "pos_venda")
+DOM = DC = None
+if DOM_NOME != "pos_venda":                 # D-011: o conteúdo do domínio vem de dominios/<nome>/sustentacao.py
+    import importlib.util
+    import dominios  # noqa: E402
+    DOM = dominios.escolher(["--dominio", DOM_NOME])
+    _spec = importlib.util.spec_from_file_location(f"sustentacao_{DOM_NOME}", DOM["sustentacao_conteudo"])
+    DC = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(DC)
 NIVEL = _opcao("--nivel", "N1")          # N1: system.lakeflow e FinOps; N0: API REST (P43)
-S = _opcao("--schema", "pos_venda.sustentacao")
+S = _opcao("--schema", f"{DOM['catalogo']}.sustentacao" if DOM else "pos_venda.sustentacao")
+if DOM and NIVEL != "N1":
+    sys.exit("--dominio só no N1 por enquanto")
 if NIVEL not in ("N0", "N1") or not re.fullmatch(r"[A-Za-z0-9_]+\.[A-Za-z0-9_]+", S):
     sys.exit("--nivel deve ser N0 ou N1, e --schema, catalogo.schema")
 CAT_S, ESQ = S.split(".")
@@ -151,6 +167,30 @@ TAREFAS = [
      "Matriz do playbook: App do Studio parado; Lakebase do DQX Studio desligado; L85"),
 ]
 
+# saídas e nomes do pos_venda; num domínio, trocados pelos do módulo dele (D-014)
+PAINEL = AQUI / "src" / "pos_venda_sustentacao.lvdash.json"
+SAIDA_SQL = AQUI / "sustentacao.sql"
+SAIDA_YML = AQUI / "resources" / "sustentacao.yml"
+CONFERENCIA = AQUI / "conferencia.json"
+ATRIB = "pos_venda.finops.config_atribuicao"
+PAINEL_NOME = "pos_venda · Sustentação"
+ALERTA_RESUMO = "Sustentação do pos_venda: SLA estourado ou desvio de duração"
+ALERTA_HORA = "06:20"
+ESQUEMA_COMENTARIO = ("Sustentação dos jobs e pipelines diários do pos_venda: execuções por job, tarefa e pipeline, linha "
+                      "de base, desvios, SLA, volume e matriz de resiliência. Gerado por sustentacao/gerar_sustentacao.py.")
+ANON = (lambda t: t)
+if DOM:
+    PROJETO, CARGA, PIPELINE_CARGA, JOBS_COM_VOLUME = DC.PROJETO, DC.CARGA, "", DC.JOBS_COM_VOLUME
+    SLA, TAREFAS, ALERTA_CRON, ALERTA_NOME = DC.SLA, DC.TAREFAS, DC.ALERTA_CRON, DC.ALERTA_NOME
+    ALERTA_HORA, ALERTA_RESUMO, PAINEL_NOME, ESQUEMA_COMENTARIO = DC.ALERTA_HORA, DC.ALERTA_RESUMO, DC.PAINEL_NOME, DC.ESQUEMA_COMENTARIO
+    _PASTA = RAIZ / "dominios" / DOM_NOME
+    PAINEL = _PASTA / "src" / "sustentacao" / f"{DOM_NOME}_sustentacao.lvdash.json"
+    SAIDA_SQL = _PASTA / "src" / "sustentacao" / "sustentacao.sql"
+    SAIDA_YML = _PASTA / "resources" / f"{DOM_NOME}.sustentacao.yml"
+    CONFERENCIA = RAIZ / "specs" / DOM_NOME / "sustentacao_conferencia.json"
+    ATRIB = f"{S}.config_atribuicao"
+    ANON = DOM["anon"]
+
 
 def q(s):
     return s.replace("'", "''")
@@ -179,7 +219,8 @@ D = {   # mesmo nome, mesma descrição em todas as visões
     "janela_alerta_h": "Horas para trás em que o alerta procura desvios.",
     "min_excesso_alerta_s": "Segundos acima do limite para o desvio entrar no alerta (abaixo disso, ou explicado por volume, fica só no painel).",
     "dias_sla": "Dias do calendário do SLA (sla_diario).",
-    "projeto": "Projeto dono do job ou do pipeline, pela atribuição da FinOps (pos_venda.finops.config_atribuicao).",
+    "projeto": (f"Projeto dono do job ou do pipeline, pela atribuição ({ATRIB})." if DOM else
+                "Projeto dono do job ou do pipeline, pela atribuição da FinOps (pos_venda.finops.config_atribuicao)."),
     "agenda_alerta": "Agenda (cron Quartz, horário de Brasília) do alerta SQL de sustentação.",
     "job": "Nome do job (sem o prefixo [dev usuário] do bundle).",
     "job_id": "Identificador do job.",
@@ -293,6 +334,8 @@ def cols(*nomes, extra=None):
 # ------------------------------------------------------------------------------------------------ visões
 def visoes():
     V = _visoes()
+    if DOM:
+        return visoes_dominio(V)
     if NIVEL == "N1":
         return V
     troca = [("system.lakeflow.", f"{S}.api_"), ("pos_venda.finops.config_atribuicao", f"{S}.config_atribuicao_n0"),
@@ -308,6 +351,27 @@ def visoes():
              cols("tipo_recurso", "padrao", "projeto", "ordem",
                   extra={"tipo_recurso": "job ou pipeline.", "padrao": "Padrão do nome (LIKE).", "ordem": "Prioridade: a regra de menor ordem vence.",
                          "projeto": "Projeto dono do job ou do pipeline (no N0, pela lista ATRIBUICAO_N0, sem a FinOps)."}),
+             f"SELECT * FROM VALUES\n    {regras}\n  AS t(tipo_recurso, padrao, projeto, ordem)")] + novo
+
+
+def visoes_dominio(V):
+    """Num domínio: a atribuição sai da FinOps do pos_venda e vem de uma visão própria; o volume vem do módulo do domínio."""
+    jobs_vol = ", ".join(f"'{q(j)}'" for j in JOBS_COM_VOLUME)
+    vol = {n: v for n, v in zip(("volume_diario", "volume_execucao"), DC.visoes_volume(S, DOM["catalogo"], cols, jobs_vol))}
+    novo = []
+    for nome, comentario, colunas, consulta in V:
+        if nome in vol:
+            novo.append(vol[nome])
+            continue
+        consulta = consulta.replace("pos_venda.finops.config_atribuicao", ATRIB)
+        comentario = (comentario.replace("do projeto pos_venda (atribuição da FinOps)", f"do projeto {PROJETO} (config_atribuicao)")
+                      .replace("da carga diária", "do job do medalhão"))
+        novo.append((nome, comentario, colunas, consulta))
+    regras = ",\n    ".join(f"('{t}', '{p}', '{PROJETO}', {o})" for t, p, o in DC.ATRIBUICAO)
+    return [("config_atribuicao", f"Atribuição de jobs e pipelines ao projeto {PROJETO} (ATRIBUICAO em dominios/{DOM_NOME}/sustentacao.py); a primeira regra que casar vale.",
+             cols("tipo_recurso", "padrao", "projeto", "ordem",
+                  extra={"tipo_recurso": "job ou pipeline.", "padrao": "Padrão do nome (LIKE).", "ordem": "Prioridade: a regra de menor ordem vence.",
+                         "projeto": f"Projeto dono do job ou do pipeline ({PROJETO})."}),
              f"SELECT * FROM VALUES\n    {regras}\n  AS t(tipo_recurso, padrao, projeto, ordem)")] + novo
 
 
@@ -581,8 +645,7 @@ WHERE d.inicio_local >= timestampadd(HOUR, -{janela_h}, {AGORA})
   AND d.excesso_s >= {MIN_EXCESSO_ALERTA_S} AND d.provavel_causa NOT LIKE 'volume maior%'"""
 
 
-ESQUEMA = (f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Sustentação dos jobs e pipelines diários do pos_venda: execuções por job, tarefa e "
-           f"pipeline, linha de base, desvios, SLA, volume e matriz de resiliência. Gerado por sustentacao/gerar_sustentacao.py.'")
+ESQUEMA = f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT '{q(ESQUEMA_COMENTARIO)}'"
 
 
 def ddl(nome, comentario, colunas, consulta):
@@ -602,7 +665,6 @@ def sql(s, exigir=True):
 
 
 # ------------------------------------------------------------------------------------------------ painel AI/BI
-PAINEL = AQUI / "src" / "pos_venda_sustentacao.lvdash.json"
 # Okabe-Ito (seguro para daltonismo); cores semânticas fixas à parte
 sys.path.insert(0, str(RAIZ / "docs" / "marca"))
 import marca as M  # noqa: E402  fonte única das cores (docs/marca/marca.json); ainda não é a marca da empresa
@@ -683,6 +745,11 @@ def dispersao(nome, ds, x, y, cor, titulo, p, x_rotulo, y_rotulo, descricao=None
 
 
 def datasets_painel():
+    ds = _datasets_painel()
+    return [d for d in ds if not (DOM and d[0] == "ds_pipeline")]
+
+
+def _datasets_painel():
     c, pl = q(CARGA), q(PIPELINE_CARGA)
     return [
         ("ds_resumo", "Resumo da carga diária", f"""SELECT
@@ -714,6 +781,7 @@ FROM sla_diario ORDER BY dia DESC"""),
         ("ds_pipeline", "Updates do pipeline", f"""SELECT date_format(inicio_local, 'yyyy-MM-dd HH:mm') AS update_local, round(espera_s / 60, 2) AS espera_min, duracao_min,
   resultado, refresh_completo
 FROM atualizacoes_pipeline WHERE pipeline = '{pl}' ORDER BY update_local"""),
+    ] + [
         ("ds_matriz", "Matriz por tarefa", """SELECT ordem, tarefa, mediana_min, p95_min, ultima_situacao, sintoma_falha, acao_falha, sintoma_lentidao, acao_lentidao, referencia
 FROM matriz_tarefas ORDER BY ordem"""),
         ("ds_ultima", "Última execução por job", """SELECT job, inicio_local, duracao_min, resultado, gatilho, mediana_min, p95_min, acima_mediana_min, hora_agenda,
@@ -728,9 +796,10 @@ def painel():
     linhas = lambda s: [l + "\n" for l in s.split("\n")]  # noqa: E731
     ds = [{"name": n, "displayName": d, "queryLines": linhas(s)} for n, d, s in datasets_painel()]
     hm = SLA[0][1]
+    TX = DC.painel_textos(N_BASE, MIN_BASE, FATOR_MEDIANA, hm) if DOM else {}
     L = [
-        texto("titulo", ["## Sustentação · tempo de execução da carga diária"], pos(0, 0, 12, 1)),
-        texto("subtitulo", [
+        texto("titulo", [TX.get("titulo", "## Sustentação · tempo de execução da carga diária")], pos(0, 0, 12, 1)),
+        texto("subtitulo", [TX["subtitulo"]] if DOM else [
             f"Execuções, tarefas e updates do pipeline a partir de `system.lakeflow`. Linha de base: mediana e p95 das últimas {N_BASE} execuções "
             f"com sucesso (mínimo {MIN_BASE}). Desvio: acima do p95 ou de {FATOR_MEDIANA} vez a mediana. Meta: a carga termina até {hm} "
             f"(horário de Brasília), antes da avaliação do DQX Studio às 06:30. **Histórico curto:** as agendas estão pausadas e as "
@@ -743,7 +812,7 @@ def painel():
                  "Meta menos a hora da agenda menos o p95. Vale para quando a agenda for ligada."),
         contador("k_desvios", "ds_resumo", "desvios_30d", "Desvios em 30 dias", pos(8, 3, 2, 3)),
         contador("k_alerta", "ds_resumo", "ocorrencias_alerta", "Ocorrências para o alerta", pos(10, 3, 2, 3),
-                 descricao=f"SLA estourado hoje ou desvio da carga nas últimas {JANELA_ALERTA_H} h, {MIN_EXCESSO_ALERTA_S} s ou mais acima do limite e sem ser volume. É o que o alerta das 06:20 avisa."),
+                 descricao=TX.get("k_alerta") or f"SLA estourado hoje ou desvio da carga nas últimas {JANELA_ALERTA_H} h, {MIN_EXCESSO_ALERTA_S} s ou mais acima do limite e sem ser volume. É o que o alerta das {ALERTA_HORA} avisa."),
         barras_empilhadas("g_tarefas", "ds_tarefas", "execucao", "duracao_min", "tarefa", "Duração por tarefa em cada execução da carga",
                           pos(0, 6, 12, 6), "Execução (início, horário de Brasília)", "Minutos",
                           "Barras empilhadas: cada cor é uma tarefa. Tarefas puladas (SKIPPED) ficam de fora."),
@@ -753,8 +822,8 @@ def painel():
                                       ("base_vale", "Base vale?", None)],
                "Linha de base", pos(0, 12, 6, 7), "Setup = subida da computação; execução = o código. Separar os dois mostra se a demora é espera ou trabalho."),
         dispersao("g_volume", "ds_volume", "eventos_gravados", "duracao_min", "intervalo", "Volume × duração da carga", pos(6, 12, 6, 7),
-                  "Eventos gravados no bronze", "Duração (min)",
-                  "Cada ponto é uma execução com sucesso. Se a duração não sobe com o volume, o tempo é fixo (setup e subida do pipeline)."),
+                  TX.get("volume_x", "Eventos gravados no bronze"), "Duração (min)",
+                  TX.get("volume_desc", "Cada ponto é uma execução com sucesso. Se a duração não sobe com o volume, o tempo é fixo (setup e subida do pipeline).")),
         tabela("t_desvios", "ds_desvios", [("inicio_local", "Início", None), ("tipo", "Tipo", None), ("tarefa", "Tarefa", None),
                                             ("duracao_min", "Duração (min)", MIN), ("mediana_min", "Mediana (min)", MIN), ("p95_min", "p95 (min)", MIN),
                                             ("excesso_min", "Passou do limite (min)", MIN), ("acima_mediana_pct", "Acima da mediana (%)", MIN),
@@ -763,10 +832,12 @@ def painel():
         tabela("t_sla", "ds_sla", [("dia", "Dia", None), ("situacao", "Situação", None), ("hora_agenda", "Agenda", None), ("hora_meta", "Meta", None),
                                     ("execucoes_agenda", "Da agenda", None), ("execucoes_manuais", "Manuais", None),
                                     ("fim_agenda_local", "Fim (agenda)", None), ("atraso_min", "Atraso (min)", MIN)],
-               "SLA dia a dia", pos(0, 24, 6, 7), "Só a execução da agenda conta para o SLA. Com a agenda pausada, a situação é 'agenda pausada'."),
+               "SLA dia a dia", pos(0, 24, 12 if DOM else 6, 7), "Só a execução da agenda conta para o SLA. Com a agenda pausada, a situação é 'agenda pausada'."),
+    ] + ([] if DOM else [
         barras_agrupadas("g_pipeline", "ds_pipeline", "update_local", [("espera_min", "Espera antes do update"), ("duracao_min", "Update")],
                          "Pipeline da silver: espera e update", pos(6, 24, 6, 7), "Update (início)",
                          "Espera = da tarefa silver_lakeflow começar até o update começar (subida da computação do pipeline)."),
+    ]) + [
         tabela("t_matriz", "ds_matriz", [("ordem", "#", None), ("tarefa", "Tarefa", None), ("mediana_min", "Mediana (min)", MIN),
                                           ("p95_min", "p95 (min)", MIN), ("ultima_situacao", "Última", None), ("sintoma_falha", "Sintoma de falha", None),
                                           ("acao_falha", "Ação na falha", None), ("sintoma_lentidao", "Lentidão: o que é normal", None),
@@ -841,26 +912,32 @@ def conferir_painel(p):
 # ------------------------------------------------------------------------------------------------ bundle (painel + alerta)
 def bundle_yml():
     hm = SLA[0][1]
-    return f"""# Gerado por sustentacao/gerar_sustentacao.py: não edite à mão.
+    cab = (f"# Gerado por sustentacao/gerar_sustentacao.py --dominio {DOM_NOME}: não edite à mão.\n"
+           "# O catálogo real só entra no deploy (--var catalogo_piloto, R10); o alerta nasce pausado (R7)."
+           if DOM else "# Gerado por sustentacao/gerar_sustentacao.py: não edite à mão.")
+    cat = "${var.catalogo_piloto}" if DOM else CAT_S
+    chave = f"{DOM_NOME}_" if DOM else ""
+    arquivo = f"../src/sustentacao/{PAINEL.name}" if DOM else f"../src/{PAINEL.name}"
+    return f"""{cab}
 resources:
   dashboards:
-    painel_sustentacao:
-      display_name: "pos_venda · Sustentação"
-      file_path: ../src/pos_venda_sustentacao.lvdash.json
+    {chave}painel_sustentacao:
+      display_name: "{PAINEL_NOME}"
+      file_path: {arquivo}
       warehouse_id: ${{var.warehouse_id}}
       # as consultas usam nomes simples de view; catálogo e schema vêm daqui
-      dataset_catalog: pos_venda
+      dataset_catalog: {cat}
       dataset_schema: {ESQ}
       embed_credentials: true
 
   alerts:
-    alerta_sustentacao:
+    {chave}alerta_sustentacao:
       display_name: "{ALERTA_NOME}"
-      custom_summary: "Sustentação do pos_venda: SLA estourado ou desvio de duração"
+      custom_summary: "{ALERTA_RESUMO}"
       custom_description: >-
-        A carga diária passou da meta das {hm} (horário de Brasília) ou alguma execução passou do normal
-        (acima do p95 ou de {FATOR_MEDIANA} vez a mediana). Veja {S}.alerta_sustentacao e a página Sustentação do painel.
-      query_text: "SELECT count(*) AS ocorrencias FROM {S}.alerta_sustentacao"
+        {f"O job {CARGA}" if DOM else "A carga diária"} passou da meta das {hm} (horário de Brasília) ou alguma execução passou do normal
+        (acima do p95 ou de {FATOR_MEDIANA} vez a mediana). Veja {cat}.{ESQ}.alerta_sustentacao e a página Sustentação do painel.
+      query_text: "SELECT count(*) AS ocorrencias FROM {cat}.{ESQ}.alerta_sustentacao"
       warehouse_id: ${{var.warehouse_id}}
       evaluation:
         comparison_operator: GREATER_THAN
@@ -876,7 +953,7 @@ resources:
           subscriptions:
             - user_email: ${{workspace.current_user.userName}}
       schedule:
-        # 1 disparo por dia (regra PLT06: até 4), depois da meta e antes da avaliação do DQX Studio às 06:30
+        # 1 disparo por dia (regra PLT06: até 4), depois da meta{"" if DOM else " e antes da avaliação do DQX Studio às 06:30"}
         quartz_cron_schedule: "{ALERTA_CRON}"
         timezone_id: {FUSO}
         pause_status: ${{var.alerta_status}}
@@ -892,17 +969,18 @@ def cmd_gerar():
         (AQUI / "sustentacao_n0.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
         print(f"sustentacao/sustentacao_n0.sql (N0, {S}): schema + {len(API_TABELAS)} tabelas api_* + {len(V)} visões")
         return V
-    (AQUI / "sustentacao.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
+    SAIDA_SQL.parent.mkdir(parents=True, exist_ok=True)
+    SAIDA_SQL.write_text(ANON(";\n\n".join(partes) + ";\n"), encoding="utf-8")
     p = painel()
     erros = conferir_painel(p)
     if erros:
         sys.exit("painel com problema:\n  " + "\n  ".join(erros))
-    PAINEL.parent.mkdir(exist_ok=True)
-    PAINEL.write_text(json.dumps(p, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    (AQUI / "resources").mkdir(exist_ok=True)
-    (AQUI / "resources" / "sustentacao.yml").write_text(bundle_yml(), encoding="utf-8")
-    print(f"sustentacao/sustentacao.sql: schema + {len(V)} visões; painel com {len(p['datasets'])} conjuntos e "
-          f"{len(p['pages'][0]['layout'])} widgets (estrutura ok); resources/sustentacao.yml (painel + alerta)")
+    PAINEL.parent.mkdir(parents=True, exist_ok=True)
+    PAINEL.write_text(ANON(json.dumps(p, ensure_ascii=False, indent=1) + "\n"), encoding="utf-8")
+    SAIDA_YML.parent.mkdir(exist_ok=True)
+    SAIDA_YML.write_text(ANON(bundle_yml()), encoding="utf-8")
+    print(f"{SAIDA_SQL.relative_to(RAIZ)}: schema + {len(V)} visões; painel com {len(p['datasets'])} conjuntos e "
+          f"{len(p['pages'][0]['layout'])} widgets (estrutura ok); {SAIDA_YML.relative_to(RAIZ)} (painel + alerta)")
     return V
 
 
@@ -950,6 +1028,13 @@ def cmd_testar():
 def cmd_aplicar():
     V = cmd_gerar()
     sql(ESQUEMA)
+    if DOM:     # as mesmas tags dos schemas do domínio (domain, a do catálogo), com a camada própria (G10, T7.3)
+        modelo = DOM["principais"][0]
+        tags = [(r["tag_name"], r["tag_value"]) for r in sql(
+            f"SELECT tag_name, tag_value FROM {CAT_S}.information_schema.schema_tags WHERE schema_name = '{modelo}'")
+            if r["tag_name"] != "camada"] + [("camada", DC.CAMADA)]
+        sql(f"ALTER SCHEMA {S} SET TAGS (" + ", ".join(f"'{q(k)}' = '{q(v or '')}'" for k, v in tags) + ")")
+        print(f"tags do schema: {len(tags)} (as do {modelo}, com camada = {DC.CAMADA})")
     if NIVEL == "N0":
         for n, c in API_TABELAS:          # as visões leem as tabelas api_*: criadas vazias se coletar_api não rodou
             sql(ddl_api(n, c).replace("CREATE OR REPLACE TABLE", "CREATE TABLE IF NOT EXISTS"))
@@ -1164,6 +1249,20 @@ SELECT (SELECT count(*) FROM a) AS n1, (SELECT count(*) FROM b) AS n0, (SELECT c
 TOLERANCIA_S = 5
 
 
+def volume_dominio(n):
+    """Num domínio, as contagens de volume vêm do módulo dele (a fato e as origens, lidas pelo nome real só aqui)."""
+    import apelidos
+    mapa = apelidos.carregar_mapa()
+    origens = [mapa[a][0] for a in sorted(mapa) if a.startswith("origem_")]
+    out = []
+    for nome, consulta in DC.conferir_volume(S, DOM["catalogo"], origens):
+        r = sql(consulta)[0]
+        a, b = (int(r[k]) if r[k] is not None else None for k in ("a", "b"))
+        n[nome] = [a, b]
+        out.append((nome, a is not None and a == b, f"{a} = {b}"))
+    return out
+
+
 def cmd_conferir():
     V = visoes()
     erros = 0
@@ -1179,7 +1278,7 @@ def cmd_conferir():
     print("== cada conjunto do painel responde (com catálogo e schema do bundle, como no painel)")
     conjuntos = {}
     for nome, _, consulta in datasets_painel():
-        estado, erro, linhas = executar(consulta, catalogo="pos_venda", schema=ESQ)
+        estado, erro, linhas = executar(consulta, catalogo=CAT_S, schema=ESQ)
         conjuntos[nome] = len(linhas) if estado == "SUCCEEDED" else None
         erros += estado != "SUCCEEDED"
         print(f"  {'ok  ' if estado == 'SUCCEEDED' else 'ERRO'}  {nome:24} {conjuntos[nome] if estado == 'SUCCEEDED' else erro[:200]}")
@@ -1195,13 +1294,13 @@ SELECT
   (SELECT count(DISTINCT update_id) FROM system.lakeflow.pipeline_update_timeline WHERE pipeline_id IN (SELECT pipeline_id FROM p)) AS updates_sistema,
   (SELECT count(*) FROM {S}.atualizacoes_pipeline) AS updates_visao,
   (SELECT count(*) FROM {S}.atualizacoes_pipeline WHERE gatilho = 'JOB_TASK' AND job_run_id IS NULL) AS updates_sem_tarefa,
-  (SELECT count(*) FROM {BRONZE}) AS linhas_bronze,
+{"" if DOM else f"""  (SELECT count(*) FROM {BRONZE}) AS linhas_bronze,
   (SELECT sum(eventos_bronze) FROM {S}.volume_diario) AS bronze_volume_diario,
   (SELECT sum(eventos_gravados) FROM {S}.volume_execucao) AS bronze_volume_execucao,
   (SELECT count(*) FROM {FATO}) AS linhas_fato,
   (SELECT sum(linhas_fato) FROM {S}.volume_diario) AS fato_volume_diario,
   (SELECT sum(linhas_fato_gravadas) FROM {S}.volume_execucao) AS fato_volume_execucao,
-  (SELECT count(*) FROM {S}.execucoes_job WHERE job = '{c}') AS execucoes_carga,
+"""}  (SELECT count(*) FROM {S}.execucoes_job WHERE job = '{c}') AS execucoes_carga,
   (SELECT count(*) FROM {S}.execucoes_job WHERE job = '{c}' AND sucesso) AS sucessos_carga,
   (SELECT execucoes_base FROM {S}.linha_base WHERE tipo = 'job' AND job = '{c}') AS base_carga,
   (SELECT max(execucoes_base) FROM {S}.linha_base) AS maior_base,
@@ -1211,8 +1310,8 @@ SELECT
      WHERE t.job = '{c}') AS tarefas_na_matriz,
   (SELECT count(*) FROM {S}.sla_diario) AS linhas_sla,
   (SELECT count(*) FROM {S}.jobs_monitorados WHERE hora_meta IS NOT NULL AND NOT apagado) AS jobs_com_sla,
-  (SELECT count(*) FROM pos_venda.information_schema.columns WHERE table_schema = '{ESQ}' AND (comment IS NULL OR comment = '')) AS colunas_sem_descricao,
-  (SELECT count(*) FROM pos_venda.information_schema.tables WHERE table_schema = '{ESQ}' AND (comment IS NULL OR comment = '')) AS visoes_sem_descricao""")[0]
+  (SELECT count(*) FROM {CAT_S}.information_schema.columns WHERE table_schema = '{ESQ}' AND (comment IS NULL OR comment = '')) AS colunas_sem_descricao,
+  (SELECT count(*) FROM {CAT_S}.information_schema.tables WHERE table_schema = '{ESQ}' AND (comment IS NULL OR comment = '')) AS visoes_sem_descricao""")[0]
     n = {k: (int(v) if v is not None else None) for k, v in r.items()}
     # a mediana da linha de base é a mesma calculada direto na tabela de sistema (últimas N com sucesso)
     m = sql(f"""WITH t AS (
@@ -1233,10 +1332,12 @@ GROUP BY u.task_key, b.mediana_s, b.execucoes_base""")
         ("execuções de tarefa = run_id da tabela de sistema", n["tarefas_visao"] == n["tarefas_sistema"], f"{n['tarefas_visao']} = {n['tarefas_sistema']}"),
         ("updates do pipeline = update_id da tabela de sistema", n["updates_visao"] == n["updates_sistema"], f"{n['updates_visao']} = {n['updates_sistema']}"),
         ("todo update disparado por job tem a tarefa", n["updates_sem_tarefa"] == 0, f"{n['updates_sem_tarefa']} sem tarefa"),
+    ] + (volume_dominio(n) if DOM else [
         ("bronze: volume por dia = volume por execução = tabela", n["linhas_bronze"] == n["bronze_volume_diario"] == n["bronze_volume_execucao"],
          f"{n['linhas_bronze']} = {n['bronze_volume_diario']} = {n['bronze_volume_execucao']}"),
         ("fato: volume por dia = volume por execução = tabela", n["linhas_fato"] == n["fato_volume_diario"] == n["fato_volume_execucao"],
          f"{n['linhas_fato']} = {n['fato_volume_diario']} = {n['fato_volume_execucao']}"),
+    ]) + [
         ("linha de base da carga = sucessos (até N)", n["base_carga"] == min(n["sucessos_carga"], N_BASE) and n["maior_base"] <= N_BASE,
          f"{n['base_carga']} = min({n['sucessos_carga']}, {N_BASE}); maior base {n['maior_base']}"),
         ("medianas por tarefa = cálculo direto na tabela de sistema", medianas_iguais, f"{len(m)} tarefas comparadas"),
@@ -1258,11 +1359,11 @@ FROM {S}.linha_base WHERE job IN ('{c}', '{q(PIPELINE_CARGA)}') ORDER BY tipo, t
     desv = sql(f"SELECT tipo, tarefa, inicio_local, duracao_s, mediana_base_s, p95_base_s, excesso_s, provavel_causa FROM {S}.desvios ORDER BY inicio_local")
     vol = sql(f"""SELECT inicio_local, dias_processados, eventos_gravados, linhas_fato_gravadas, duracao_min, segundos_por_dia_processado
 FROM {S}.volume_execucao WHERE sucesso ORDER BY inicio_local""")
-    (AQUI / "conferencia.json").write_text(json.dumps({
+    CONFERENCIA.write_text(ANON(json.dumps({
         "conferido_em": datetime.date.today().isoformat(), "visoes": contagem, "conjuntos_painel": conjuntos, "contagens": n,
         "checks": [{"check": nome, "ok": bool(o), "detalhe": d} for nome, o, d in checks],
         "medianas_por_tarefa": m, "linha_base_carga": base, "ultima_execucao_carga": resumo, "desvios": desv, "volume_por_execucao": vol},
-        ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
+        ensure_ascii=False, indent=1, default=str) + "\n"), encoding="utf-8")
     print("conferência:", "ok" if not erros else f"{erros} problema(s)")
     return erros
 

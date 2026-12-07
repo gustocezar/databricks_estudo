@@ -40,6 +40,8 @@ DOMINIOS = {
         # Genie (T6.1): conteúdo dos espaços e onde os arquivos vão, com apelidos
         "genie": RAIZ / "dominios" / "piloto_credito" / "genie_conteudo.py",
         "genie_saida": RAIZ / "specs" / "piloto_credito" / "genie",
+        # sustentação (T8.1, D-014): job, meta, matriz e volume; as visões no schema `sustentacao` do catálogo
+        "sustentacao_conteudo": RAIZ / "dominios" / "piloto_credito" / "sustentacao.py",
     },
 }
 

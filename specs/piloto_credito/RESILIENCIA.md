@@ -48,7 +48,8 @@ nada, e por isso a resposta padrão a uma falha no meio é rodar o job de novo o
 
 ## O que esta matriz não cobre ainda
 
-- **O aviso de falha.** Sem agenda e sem alerta, quem percebe uma falha é quem roda o job. O alerta de sustentação
-  (T8.3) e, se o dono aprovar, o alerta de qualidade entram na E8, antes de ligar as agendas (T7.4).
+- **O aviso de falha.** O alerta de sustentação do piloto existe desde a T8.3 (07:35), mas fica pausado até o T7.4.
+  Até lá, quem percebe uma falha é quem roda o job. O alerta de qualidade só entra se o dono aprovar. Os runbooks
+  estão no [manual de sustentação](SUSTENTACAO.md).
 - **O dia sem cota com o job agendado.** No pós-venda, nem a carga nem o alerta rodam, e nada registra falha (L125). Vale o
   mesmo aqui depois do T7.4; a rotina diária do manual de sustentação (T8.4) cobre o caso.
