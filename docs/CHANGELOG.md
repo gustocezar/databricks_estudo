@@ -17,6 +17,41 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Completude por coluna crítica (N56, primeira parte)
+- **O que mudou:**
+  - `pos_venda.qualidade_central.v_completude`: a taxa de preenchimento por tabela, coluna crítica e dia. Cobre 6
+    tabelas e 53 colunas: o evento da bronze e, na gold, as 2 fatos e as dimensões de cliente, apólice e produto.
+  - Vazio conta como não preenchido.
+  - Coluna que só existe em parte das linhas só conta nessas linhas. Exemplo: `data_baixa` e `valor_pago` só
+    contam nos eventos de baixa.
+  - A visão só traz nomes e contagens, sem valor de coluna.
+  - `auditar_metadados.py` agora repete a chamada quando a resposta da API chega cortada (`IncompleteRead`). Antes,
+    o script caía.
+- **Por quê:** pedido do dono no fechamento da v1.3.0. Hoje a completude é medida por 4 das 15 regras; a visão mede a
+  coluna.
+- **Onde:** `governanca/qualidade_central.py` (`COMPLETUDE`, `sql_completude`), `governanca/qualidade_central.sql`,
+  `governanca/auditar_metadados.py`, a visão nova no workspace.
+- **Conferência:**
+  - `qualidade_central.py testar`: 4 casos novos, todos os testes passaram.
+  - `conferir`: 12/12. Na última foto, `canal_ultimo_contato` tem 265.252 de 265.252 linhas preenchidas, igual à
+    contagem direta.
+  - O que falta preencher no último dia de cada tabela:
+    - `dim_cliente`: 4.337 celulares e 3.587 e-mails (96% e 97% preenchidos), 46 nascimentos e 31 CPFs;
+    - `dim_produto`: 1 produto sem nome, categoria e cobertura (o "SEM CATEGORIA" do caso integrado);
+    - `dim_apolice`: 40 sem status, 23 sem data de emissão e 15 sem início de vigência;
+    - na foto de 09/01/2027: 73 pendências sem `numero_apolice` e 21 sem vencimento, valor e dias de atraso;
+    - no evento da bronze do último dia: 175 sem e-mail, 50 sem nascimento e 22 sem produto.
+
+    A causa de cada lacuna ainda não foi medida e não está escrita aqui.
+  - `auditar_metadados.py` com a correção: 82 de 82 tabelas principais com descrição.
+- **Não verificado:**
+  - A Wiki e as tags da visão. A cota diária do warehouse acabou depois da auditoria; a descrição da visão já está no
+    catálogo.
+  - A contagem distinta de tabela e coluna lida na visão deu 55, e o código tem 53.
+  - Ligar a taxa ao score de completude e triar as 68 candidatas do DQProfiler (o resto do N56).
+- **Docs atualizadas:** `docs/09_TESTADO_E_PENDENTE.md`, `docs/README.md` (Situação), `AGENTS.md` (onde está e fonte ×
+  gerado), backlog (N56 em andamento).
+
 ### Versão v1.3.0 fechada (observabilidade e qualidade de dados)
 - **O que mudou:** a seção da v1.3.0 em `docs/VERSOES.md`, no lugar da "próxima versão": os 9 pontos e os extras do
   direcionamento da diretoria de dados, o que mudou no workspace, os critérios de aceite e as limitações. Entraram no

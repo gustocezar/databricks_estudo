@@ -8,6 +8,7 @@ requisições); falha de leitura aparece como "não lida", nunca como "sem tag".
   python3 auditar_metadados.py --dominio piloto_credito   -> outro domínio (governanca/dominios.py); grava com apelidos
 """
 import concurrent.futures as cf
+import http.client
 import json
 import pathlib
 import re
@@ -48,7 +49,8 @@ def get(caminho, params=None, tentativas=5):
                 time.sleep(2 * (i + 1))
                 continue
             return {"_erro": e.code}
-        except (urllib.error.URLError, TimeoutError):
+        except (urllib.error.URLError, TimeoutError, http.client.IncompleteRead):
+            # IncompleteRead: a resposta em blocos veio cortada (07/12, na lista de tabelas); a chamada se repete.
             time.sleep(2 * (i + 1))
     return {"_erro": "rede"}
 

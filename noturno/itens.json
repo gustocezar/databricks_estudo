@@ -6,14 +6,15 @@
    "origem": "pedido do dono no fechamento da v1.3.0",
    "classe": "A",
    "prioridade": 2,
-   "estado": "aberto",
+   "estado": "em_andamento",
    "como": "visão de preenchimento (nulos e vazios por coluna e dia) nas colunas críticas do contrato da gold e da bronze; ligar à dimensão completude do score; usar as 68 candidatas de não nulo do DQProfiler como lista inicial, com triagem",
    "conferir": "taxa por coluna = contagem direta; score de completude com mais de 4 regras; candidatas triadas",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-12-07",
    "atualizado": "2026-12-07",
    "notas": [
-    "2026-12-07: hoje a completude do pos_venda é medida por 4 de 15 regras (pendencia_id_nulo, baixa_sem_data_ou_valor_pago, email_ausente, forma_pagamento_ausente); score do último dia 100 (barreira) e 99 (dqx_codigo); o monitor de anomalia mede só contagem de linhas, ainda Unknown"
+    "2026-12-07: hoje a completude do pos_venda é medida por 4 de 15 regras (pendencia_id_nulo, baixa_sem_data_ou_valor_pago, email_ausente, forma_pagamento_ausente); score do último dia 100 (barreira) e 99 (dqx_codigo); o monitor de anomalia mede só contagem de linhas, ainda Unknown",
+    "2026-12-07: v_completude aplicada em pos_venda.qualidade_central: 6 tabelas da bronze e da gold, 53 colunas críticas no código (a contagem distinta lida na visão deu 55, a conferir), de 19/05/2026 a 09/01/2027; conferir 12/12 (canal_ultimo_contato 265.252/265.252 = contagem direta). Falta: Wiki e tags da visão (cota esgotada no dia), ligar ao score de completude e triar as 68 candidatas do DQProfiler"
    ]
   },
   {

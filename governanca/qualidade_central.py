@@ -16,6 +16,7 @@ gravarem (Não verificado da P51).
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -296,10 +297,80 @@ SELECT '{n['dominio']}' AS dominio, '{n['produto']}' AS produto_dados, o.dia, o.
 FROM o LEFT JOIN b ON b.dia = o.dia AND b.atributo = o.atributo AND b.valor = o.valor"""
 
 
+# Completude por coluna (N56, pedido do dono no fechamento da v1.3.0): a taxa de preenchimento das colunas críticas, por
+# tabela e dia. A dimensão completude do score mede poucas regras; esta visão mede a coluna. Crítica = chave, medida ou
+# atributo que regra, KPI, painel ou Genie leem. "condicao": a coluna só conta nas linhas em que deveria existir.
+# Sem dia na tabela (dimensão), o dia é o da consulta. Só contagens: nenhum valor sai daqui.
+COMPLETUDE = [
+    {"produto": "eventos_pendencias", "camada": "bronze", "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+     "dia": "data_extracao",
+     "colunas": ["pendencia_id", "tipo_evento", "numero_apolice", "numero_parcela", "cliente_id", "produto_codigo",
+                 "data_vencimento", "valor_parcela", "valor_total_pendente", "status_cobranca", "forma_pagamento",
+                 "canal_venda", "cliente_cpf", "cliente_data_nascimento", "cliente_email"],
+     "condicao": {"data_baixa": "tipo_evento = 'BAIXA'", "valor_pago": "tipo_evento = 'BAIXA'"}},
+    {"produto": "carteira_em_aberto", "camada": "gold", "tabela": "pos_venda.gold.fact_pagamento_pendente_snapshot",
+     "dia": "to_date(CAST(data_referencia_sk AS STRING), 'yyyyMMdd')",
+     "colunas": ["cliente_sk", "apolice_sk", "produto_sk", "corretor_sk", "ponto_venda_sk", "forma_pagamento_sk",
+                 "status_cobranca_sk", "motivo_pendencia_sk", "faixa_atraso_sk", "data_vencimento_sk", "numero_apolice",
+                 "valor_parcela", "valor_total_pendente", "dias_atraso", "canal_ultimo_contato"]},
+    {"produto": "recuperacao", "camada": "gold", "tabela": "pos_venda.gold.fact_baixa",
+     "dia": "to_date(CAST(data_baixa_sk AS STRING), 'yyyyMMdd')",
+     "colunas": ["cliente_sk", "apolice_sk", "produto_sk", "forma_pagamento_sk", "data_vencimento_sk", "valor_pago",
+                 "dias_atraso_na_baixa"]},
+    {"produto": "cadastro_cliente", "camada": "gold", "tabela": "pos_venda.gold.dim_cliente", "dia": None,
+     "colunas": ["cliente_cpf", "cliente_data_nascimento", "cliente_faixa_etaria", "cliente_sexo", "cliente_uf",
+                 "cliente_email", "cliente_celular"]},
+    {"produto": "cadastro_apolice", "camada": "gold", "tabela": "pos_venda.gold.dim_apolice", "dia": None,
+     "colunas": ["status_apolice", "data_emissao", "data_inicio_vigencia", "valor_premio_periodico", "capital_segurado_total"]},
+    {"produto": "cadastro_produto", "camada": "gold", "tabela": "pos_venda.gold.dim_produto", "dia": None,
+     "colunas": ["produto_nome", "categoria_produto", "ramo", "cobertura_principal_codigo"]},
+]
+
+
+def _preenchida(c):
+    return f"coalesce(trim(CAST({c} AS STRING)), '') <> ''"
+
+
+def _sql_completude_tabela(t):
+    cols = [(c, None) for c in t["colunas"]] + list(t.get("condicao", {}).items())
+    dia = t["dia"] or "current_date()"
+    aggs = []
+    for i, (c, cond) in enumerate(cols):
+        base = cond or "true"
+        aggs.append(f"count_if({base}) AS l{i}, count_if({base} AND {_preenchida(c)}) AS p{i}")
+    def lit(v):
+        return "CAST(NULL AS STRING)" if v is None else "'" + v.replace("'", "\\'") + "'"
+    pares = ", ".join(f"'{c}', {lit(cond)}, l{i}, p{i}" for i, (c, cond) in enumerate(cols))
+    return (f"SELECT 'pos_venda' AS dominio, '{t['produto']}' AS produto_dados, '{t['camada']}' AS camada, "
+            f"'{t['tabela']}' AS tabela, dia, coluna, condicao, linhas, preenchidas\n"
+            f"FROM (SELECT {dia} AS dia, {', '.join(aggs)} FROM {t['tabela']} GROUP BY 1)\n"
+            f"LATERAL VIEW stack({len(cols)}, {pares}) s AS coluna, condicao, linhas, preenchidas")
+
+
+def sql_completude():
+    corpo = "\nUNION ALL\n".join(_sql_completude_tabela(t) for t in COMPLETUDE)
+    return f"""CREATE OR REPLACE VIEW {S}.v_completude (
+  dominio COMMENT 'Domínio dono da tabela.',
+  produto_dados COMMENT 'Produto de dados medido.',
+  camada COMMENT 'Camada da tabela (bronze ou gold).',
+  tabela COMMENT 'Tabela medida (catálogo.schema.tabela).',
+  dia COMMENT 'Dia do dado (extração na bronze, foto ou baixa na gold); nas dimensões, o dia da consulta.',
+  coluna COMMENT 'Coluna crítica: chave, medida ou atributo que regra, KPI, painel ou Genie leem.',
+  condicao COMMENT 'Quando a coluna só existe em parte das linhas (por exemplo, só nas baixas), a condição; nula quando vale para todas.',
+  linhas COMMENT 'Linhas do dia em que a coluna deveria estar preenchida.',
+  preenchidas COMMENT 'Linhas com a coluna preenchida (não nula e não vazia).',
+  taxa_preenchimento COMMENT 'Preenchidas divididas por linhas; nula sem linhas.'
+)
+COMMENT 'Completude por coluna crítica (N56): a taxa de preenchimento por tabela, coluna e dia, na bronze e na gold do pos_venda. Só contagens, sem valor de coluna. Gerado por governanca/qualidade_central.py.'
+AS SELECT *, preenchidas / nullif(linhas, 0) AS taxa_preenchimento FROM (
+{corpo}
+)"""
+
+
 def comandos():
     return [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visão central da qualidade de todos os domínios (N50): score e falhas "
             "com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.'",
-            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes(), sql_negocio(), sql_custo()]
+            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes(), sql_negocio(), sql_custo(), sql_completude()]
 
 
 def nomes_reais():
@@ -371,6 +442,15 @@ def cmd_testar():
          and "status = 'SUCCESS'" in cu and any(c["fonte"] == "dqx_studio" for c in CUSTO))
     caso("custo: job que também carrega é marcado como teto", any(c["inclui_carga"] for c in CUSTO) and "inclui_carga" in cu)
     caso("custo: só nomes de job sem usuário (o prefixo do target sai)", "regexp_replace(u.job" in cu)
+    co = sql_completude()
+    ncols = sum(len(t["colunas"]) + len(t.get("condicao", {})) for t in COMPLETUDE)
+    caso("completude: uma passada por tabela, uma linha por coluna crítica", co.count("UNION ALL") == len(COMPLETUDE) - 1
+         and sum(int(x) for x in re.findall(r"stack\((\d+),", co)) == ncols)
+    caso("completude: vazio conta como não preenchido", "trim(CAST(" in co and "<> ''" in co)
+    caso("completude: coluna condicional só conta nas linhas em que deveria existir",
+         "count_if(tipo_evento = 'BAIXA') AS" in co and "'tipo_evento = \\'BAIXA\\''" in co)
+    caso("completude: só nomes de coluna e contagens, sem valor", "SELECT *, preenchidas / nullif(linhas, 0)" in co
+         and not re.search(r"collect_|first\(|max\(|min\(", co))
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
     print("todos os testes passaram")
@@ -437,6 +517,21 @@ def cmd_conferir():
         ok &= igual
     else:
         print("FALHA v_custo:", er[:200])
+        ok = False
+    st, er, linhas = sql_util.executar(
+        f"WITH v AS (SELECT linhas, preenchidas FROM {S}.v_completude WHERE tabela = 'pos_venda.gold.fact_pagamento_pendente_snapshot' "
+        "AND coluna = 'canal_ultimo_contato' AND dia = (SELECT max(dia) FROM " + S + ".v_completude WHERE camada = 'gold' "
+        "AND produto_dados = 'carteira_em_aberto')), d AS (SELECT count(*) AS linhas, count_if(coalesce(trim(canal_ultimo_contato), '') <> '') "
+        "AS preenchidas FROM pos_venda.gold.fact_pagamento_pendente_snapshot WHERE data_referencia_sk = (SELECT max(data_referencia_sk) "
+        "FROM pos_venda.gold.fact_pagamento_pendente_snapshot)) SELECT v.linhas AS vl, v.preenchidas AS vp, d.linhas AS dl, "
+        "d.preenchidas AS dp FROM v, d")
+    if st == "SUCCEEDED" and linhas:
+        x = linhas[0]
+        igual = (x["vl"], x["vp"]) == (x["dl"], x["dp"])
+        print(f"{'ok   ' if igual else 'FALHA'} v_completude: canal_ultimo_contato na última foto {x['vp']}/{x['vl']} = contagem direta {x['dp']}/{x['dl']}")
+        ok &= igual
+    else:
+        print("FALHA v_completude:", er[:200])
         ok = False
     st, er, linhas = sql_util.executar(f"SELECT count(*) AS n FROM {S}.v_resumo")
     print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_resumo responde: {linhas[0]['n'] if linhas else er[:200]} linhas")
