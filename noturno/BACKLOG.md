@@ -9,10 +9,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (26)
+## Em aberto (28)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N56 | A | 2 | aberto | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | pedido do dono no fechamento da v1.3.0 |
+| N57 | A | 2 | aberto | Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central) | achado no fechamento da v1.3.0 |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |

@@ -1,6 +1,38 @@
 {
  "itens": [
   {
+   "id": "N56",
+   "titulo": "Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12)",
+   "origem": "pedido do dono no fechamento da v1.3.0",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "visão de preenchimento (nulos e vazios por coluna e dia) nas colunas críticas do contrato da gold e da bronze; ligar à dimensão completude do score; usar as 68 candidatas de não nulo do DQProfiler como lista inicial, com triagem",
+   "conferir": "taxa por coluna = contagem direta; score de completude com mais de 4 regras; candidatas triadas",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: hoje a completude do pos_venda é medida por 4 de 15 regras (pendencia_id_nulo, baixa_sem_data_ou_valor_pago, email_ausente, forma_pagamento_ausente); score do último dia 100 (barreira) e 99 (dqx_codigo); o monitor de anomalia mede só contagem de linhas, ainda Unknown"
+   ]
+  },
+  {
+   "id": "N57",
+   "titulo": "Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central)",
+   "origem": "achado no fechamento da v1.3.0",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "conferir a dimensão gravada no catálogo de regras de cada piloto (contrato_nulo, cpf_nulo, cpf_segurado_nulo) contra o YAML e a v_score_dimensao do piloto",
+   "conferir": "v_score do piloto_credito e do piloto_sinistros sem completude em dimensoes_sem_regra",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: piloto_credito (barreira e dqx) e piloto_sinistros (dqx) listam completude em dimensoes_sem_regra, mas origem_a, origem_c e origem_e têm regra de completude"
+   ]
+  },
+  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",

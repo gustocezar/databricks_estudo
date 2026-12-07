@@ -23,19 +23,77 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
-## Próxima versão (planejada) · critérios de aceite
+## v1.3.0 · 07/12/2026 · observabilidade e qualidade de dados (direcionamento da diretoria de dados)
 
-Registrado em 07/12/2026, a pedido do dono (direcionamento da diretoria de dados). A versão só fecha se, além dos
-passos acima:
+Versão menor sobre a v1.2.0. Leva para o framework os 9 pontos e os extras do direcionamento da diretoria de dados
+sobre observabilidade e qualidade de dados, com 2 práticas novas (P51 e P52). Não muda o contrato da gold nem o layout
+dos bundles. Fechada a pedido do dono ("Sim, fechar hoje").
 
-- **Caso integrado:** `python3 governanca/caso_integrado.py conferir --gravar` responde da gold a pergunta da
-  diretoria (clientes ativos, produtos, parcelas pagas e inadimplentes), e a conta fecha nas 12 conferências: as
-  partes somam o todo e os números são os das fichas dos KPIs (P52). Cada achado tem a explicação escrita. A resposta
-  fica em [governanca/caso_integrado/RESPOSTA.md](../governanca/caso_integrado/RESPOSTA.md).
-- **Mesmo KPI, mesmo número:** a `v_kpi_divergencias` vazia na última sonda.
-- **Schema drift:** as mudanças de `v_schema_drift` desde a versão anterior explicadas (ou nenhuma).
+### O que entra, ponto a ponto do direcionamento
 
-O número e a tag continuam com o dono.
+| # | Ponto | Resultado | Onde |
+|---|---|---|---|
+| 1 | Dimensões de qualidade | 12 dimensões no catálogo de regras (eram 5) | P51, `regras/catalogo/gerar_catalogo.py` |
+| 2 | Severidade P0 a P3 | campo opcional no catálogo; sem ele, erro = P1 e aviso = P2 | P51 |
+| 3 | Data Quality Score | score por dimensão, com veto da regra crítica e cobertura (dimensão sem regra é desconhecida, não saudável) | P51, `v_score_qualidade`, `v_score_dimensao` |
+| 4 | Visão central de observabilidade | score, falhas, resumo e custo dos 3 domínios num schema só, com domínio, produto de dados, ambiente e severidade | `pos_venda.qualidade_central`; central = soma das fontes, domínio a domínio |
+| 5 | Reconciliação contínua | origem = válidos + quarentena por dia, com histórico; e a conta do caso integrado na gold | `v_reconciliacao` (236/236 dias), `governanca/caso_integrado.py` |
+| 6 | Observabilidade semântica | ficha de 9 KPIs e paridade diária em 5 consumidores (gold, metric view, painel, Power BI e Genie) | P52, tarefa `kpis` da sonda |
+| 7 | Ciclo de incidente | estado e recorrência sobre a triagem, sem gravar nela | `v_incidentes` |
+| 8 | Qualidade por dimensão de negócio | taxa de barrados por produto, canal, regionais e sistema de origem | `v_qualidade_negocio` |
+| 9 | FinOps da qualidade | custo por job e por mil linhas medidas, inclusive do DQX Studio; a validação incremental ficou como proposta | `v_custo`, `docs/propostas/2026-12-07_validacao_incremental.md` |
+| extra | Profiling e anomalia | POC do `DQProfiler` (137 candidatas triadas); monitor de anomalia ligado na gold | `dqx_codigo/poc/RESULTADO.md` |
+| extra | Schema drift | foto diária das colunas e as mudanças de um dia para o outro, na sonda | `pos_venda.conformidade.v_schema_drift` |
+| extra | Caso integrado | a pergunta da diretoria respondida da gold, como critério de aceite | `governanca/caso_integrado/RESPOSTA.md` |
+| extra | Matriz RACI | já existia no manual do cliente | `docs/08_MANUAL_DO_CLIENTE.md` |
+
+### O que mudou no workspace
+
+- Schema `pos_venda.qualidade_central` com 7 visões (score, falhas, resumo, reconciliação, incidentes, negócio e
+  custo).
+- Em `pos_venda.ontologia`: `kpi_fichas`, `kpi_consultas`, `kpi_paridade`, `v_kpi_paridade` e `v_kpi_divergencias`.
+- Em `pos_venda.conformidade`: `colunas_foto`, `v_schema_drift` e `v_schema_drift_resumo`.
+- A sonda das 06:45 ganhou as tarefas `kpis` e `drift`. O último deploy do bundle da conformidade é do 9eabd31, com
+  as mudanças que entraram no d998b89.
+- Monitor de anomalia do Data Quality Monitoring no schema `pos_venda.gold`, a única agenda nova, com o sim do dono.
+- Wikis e tags de todos os objetos novos (184/184 Wikis).
+
+### Critérios de aceite (registrados em 07/12, antes do fechamento)
+
+| Critério | Resultado no fechamento |
+|---|---|
+| Caso integrado: a conta fecha nas 12 conferências, e cada achado tem a explicação | 12/12; 92.884 clientes ativos de 107.878, 22 produtos, 384.241 parcelas pagas, 91.805 inadimplentes, iguais às fichas dos KPIs; todos os achados com a causa medida |
+| Mesmo KPI, mesmo número: `v_kpi_divergencias` vazia na última sonda | vazia; 76/76 conferências iguais em 07/12 |
+| Schema drift: as mudanças desde a versão anterior explicadas, ou nenhuma | nenhuma, porque ainda há uma só foto (veja as limitações) |
+
+### Como foi conferida
+
+- `docs/validar_docs.py`, os 31 `testar` do CI (`noturno.py checar`, 37/37 ok) e `governanca/apelidos.py verificar`,
+  na máquina local antes do commit.
+- `governanca/paineis.py api`: 13 painéis, 0 erros e 0 avisos.
+- `governanca/tags_obrigatorias.py inventario`: **10 de 18** jobs e pipelines com as 4 tags (eram 8 de 16).
+- O commit do último deploy de cada bundle do projeto, lido no `metadata.json` do estado do bundle no workspace.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+Continuam as da v1.2.0, menos as que esta versão fechou. O [quadro](09_TESTADO_E_PENDENTE.md) traz o detalhe.
+
+- **Schema drift:** a primeira comparação real entre duas fotos só existe depois da sonda de 08/12. O critério de
+  aceite passou sem mudança para explicar.
+- **Monitor de anomalia:** a frequência das varreduras, o custo diário e o primeiro alerta depois do treino ainda não
+  foram vistos. A completude dele está `Unknown` (`RECENTLY_CREATED`).
+- **Completude (pedido do dono no fechamento):** a dimensão é medida, mas estreita. No pós-venda, 4 das 15 regras;
+  score do último dia 100 na barreira e 99 no DQX como código. Falta a taxa de preenchimento por coluna crítica
+  (N56). Nos pilotos, a completude aparece sem regra no score, embora o YAML tenha regra de completude (N57).
+- **`job_run_id`:** o DQX Studio já grava; as fontes da `v_falhas` ainda não.
+- **Decisões do dono:**
+  - quais regras são P0 e a meta do score;
+  - validação incremental, CDF na bronze e frequência do DQX Studio;
+  - portal em Apps (última vaga de app);
+  - as candidatas do profiler, que vão para o questionário do negócio (C05).
+- O resto segue como na v1.2.0: CI sem segredos (C06), Genie com pessoas reais, `MANAGE DISCOVER`, dia sem cota,
+  Power BI Desktop (C07) e uma base real (C08).
 
 ## v1.2.0 · 05/12/2026 · Genie pronta para pessoas
 

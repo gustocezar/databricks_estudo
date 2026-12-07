@@ -17,6 +17,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Versão v1.3.0 fechada (observabilidade e qualidade de dados)
+- **O que mudou:** a seção da v1.3.0 em `docs/VERSOES.md`, no lugar da "próxima versão": os 9 pontos e os extras do
+  direcionamento da diretoria de dados, o que mudou no workspace, os critérios de aceite e as limitações. Entraram no
+  backlog N56 (completude como taxa de preenchimento por coluna crítica, pedido do dono no fechamento) e N57 (nos
+  pilotos, a completude aparece sem regra no score, embora o YAML tenha regra).
+- **Por quê:** pedido do dono ("Sim, fechar hoje"), e a pergunta dele sobre completude como indicador de qualidade.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md` (versionamento), `noturno/itens.json` e `BACKLOG.md`.
+- **Conferência:**
+  - `validar_docs.py` ok; `noturno.py checar` 37/37 (os 31 `testar` do CI); `apelidos.py verificar` ok.
+  - `paineis.py api`: 13 painéis, 0 erros e 0 avisos.
+  - `tags_obrigatorias.py inventario`: 10 de 18 jobs e pipelines com as 4 tags.
+  - Commit do último deploy de cada bundle lido no `metadata.json` do workspace.
+  - Critérios de aceite: caso integrado 12/12; `v_kpi_divergencias` vazia (76/76); schema drift sem mudança.
+  - Completude hoje: 4 das 15 regras do pós-venda; score do último dia 100 (barreira) e 99 (DQX como código).
+- **Não verificado:** a primeira comparação real do schema drift (08/12) e o custo e a frequência do monitor de
+  anomalia.
+- **Docs atualizadas:** VERSOES, Situação (versionamento), backlog.
+
 ### Monitor de anomalia na gold e a última apólice órfã explicada (loop do dia)
 - **O que mudou:**
   - Monitor de anomalia do Data Quality Monitoring ligado no schema `pos_venda.gold`, com o sim do dono. É a única

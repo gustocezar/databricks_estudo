@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-06",
+ "gerado_em": "2026-12-07",
  "obrigatorias": [
   "project",
   "team",
@@ -7,6 +7,22 @@
   "cost_center"
  ],
  "recursos": [
+  {
+   "tipo": "job",
+   "id": "1108036977931647",
+   "nome": "piloto_sinistros_qualidade",
+   "gerido_por": "bundle piloto_sinistros_qualidade",
+   "perfil": "piloto-sinistros",
+   "faltam": [],
+   "fora_do_perfil": [],
+   "tags": {
+    "cost_center": "cc-piloto-sinistros",
+    "environment": "dev",
+    "project": "piloto_sinistros",
+    "team": "squad-sinistros-piloto"
+   },
+   "politica_efetiva": null
+  },
   {
    "tipo": "job",
    "id": "948192785120025",
