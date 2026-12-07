@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **06/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **49 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **50 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -38,6 +38,7 @@ Os outros documentos complementam este:
    Tuning das tabelas largas (P47): coluna fora da janela de estatística, com o uso medido
      Entrega por público (P48): manual e playbook do cliente e uma apresentação por público
        Antes × depois (P49): o ganho de cada base, medido só com as evidências das etapas
+     Módulos (P50): um, alguns ou todos, escolhidos depois de um assessment por módulo
 ```
 
 ---
@@ -93,6 +94,7 @@ Os outros documentos complementam este:
 | Tabela de origem com mais de 32 colunas, ou consulta lenta que filtra uma coluna do fim da tabela | P47 |
 | Produtos de dados entregues a uma área de negócio, ou públicos diferentes (técnico, quem usa, diretoria) lendo o mesmo projeto | P48, P22 |
 | Fechar a aplicação numa base e mostrar o ganho a quem decide, ou "o que mudou depois do framework?" | P49, P48 |
+| Aplicar só parte do framework (só regras, só governança, só sustentação sobre o que já existe) ou "o que esta base precisa?" | P50, P45, P43 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1387,6 +1389,46 @@ Os outros documentos complementam este:
     perguntas certas. `checar` sem falha, e nenhum nome real no resultado;
   - **Não verificado:** a leitura do slide pela diretoria e pelo cliente; o custo, que a tabela não mede; o uso numa
     segunda base.
+
+### P50 · O framework se aplica por módulos, escolhidos depois de um assessment por módulo
+- **Origem:**
+  - o pedido do dono (06/12): modularizar o framework para aplicar só um módulo, alguns ou todos, depois de passar
+    por um assessment;
+  - a P45, que já avalia o que existe a partir da base, e a P43, que escolhe o caminho de cada bloco pelo acesso: as
+    duas dizem o que a base tem, mas o spec só se aplicava inteiro.
+- **Como aplicamos:**
+  - o spec se divide em 13 módulos num catálogo só, `specs/aplicar-base-bruta/modulos.yml`: tarefas, práticas,
+    dependências entre módulos, capacidades (`tabelas` e `carga`, que vêm do medalhão ou do que já existe) e as
+    dimensões do antes × depois que medem cada módulo. O núcleo (E0 e E1) e o antes × depois são obrigatórios;
+  - `governanca/modulos.py checar` (no CI) confere que cada tarefa do modelo está em um módulo só, que as dependências
+    existem sem ciclo e que as práticas existem;
+  - `avaliar --pasta specs/<apelido>`, sem rede: lê as evidências do núcleo e o progresso de `TAREFAS.md` e dá a cada
+    módulo um estado (`feito`, `em_andamento`, `existente`, `existente_parcial`, `aplicar`, `opcional` ou
+    `nao_avaliado`), com a evidência. Grava `MODULOS.md`; com `--so-nucleo`, mostra o que teria recomendado no começo;
+  - `planejar` (G11, escolha do dono): `--modulos a,b`, `--recomendados` ou `--todos`. Puxa as dependências, pula as que
+    já estão feitas ou atendidas pelo que existe e grava `PLANO.md`; com `--gravar-tarefas`, o `TAREFAS.md` da base fica
+    só com as tarefas do plano, com o progresso guardado;
+  - o antes × depois (P49) lê o `plano.json` e mostra a dimensão de um módulo deixado de fora como "fora do plano".
+- **Por quê:**
+  - Nem toda base precisa de tudo: uma que já tem medalhão e Genie pode precisar só de regras versionadas e
+    sustentação. Aplicar o spec inteiro refaz o que existe e gasta cota.
+  - Com dependências declaradas, escolher só a Genie não esquece a semântica nem as chaves que ela pede; e uma
+    dependência já atendida pelo existente não se refaz.
+  - O assessment sai das evidências que o núcleo já grava: não gasta cota e se refaz a cada etapa.
+- **Reaplique quando:** terminar o núcleo numa base nova; quando o dono pedir só uma parte do framework; quando já
+  existir modelo a partir da base (P45, opção A); ao retomar uma base pela metade (os módulos `em_andamento` dizem o
+  que falta).
+- **Prova (06/12/2026):**
+  - `modulos.py checar`: 13 módulos cobrem as 54 tarefas do modelo, cada uma uma vez; `testar` 19/19 sem rede, com
+    tarefa repetida, tarefa sem módulo, ciclo e prática inexistente recusados;
+  - piloto C08 hoje: 11 módulos feitos e 2 em andamento (falta a T4A.1, não rodada por decisão, e a T7.4, que fecha
+    com a primeira manhã); no começo (`--so-nucleo`), regras, medalhão, qualidade, governança, modelo de dados,
+    semântica, operação e sustentação para aplicar, e Genie e painéis opcionais;
+  - modelo que já existe (ensaio do pós-venda): governança atendida (40 de 40 checagens); com só Genie e sustentação, o
+    plano traz modelo de dados e semântica e não refaz o medalhão;
+  - `antes_depois.py testar` 7/7, com o caso de plano que deixa módulos de fora;
+  - **Não verificado:** um plano parcial aplicado de ponta a ponta numa segunda base; a leitura do `MODULOS.md` pelo
+    dono; o estado de um módulo feito à mão sem `[x]` nem evidência, que aparece como `aplicar`.
 
 ---
 

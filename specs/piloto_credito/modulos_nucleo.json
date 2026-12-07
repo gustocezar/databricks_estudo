@@ -1,0 +1,107 @@
+{
+  "gerado_em": "2026-12-06",
+  "so_nucleo": true,
+  "existente": {
+    "fatos": 0,
+    "dimensoes": 0,
+    "metric_views": 0,
+    "jobs": 0,
+    "paineis": 0,
+    "genie": 0
+  },
+  "modulos": {
+    "nucleo": {
+      "estado": "feito",
+      "evidencia": [
+        "ORIGENS, descoberta, linhagem e cenário gravados"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "layout": {
+      "estado": "opcional",
+      "evidencia": [
+        "nenhuma tabela com mais de 32 colunas; análise física ainda não gravada"
+      ],
+      "recomendacao": "opcional: escolha do dono"
+    },
+    "regras": {
+      "estado": "aplicar",
+      "evidencia": [
+        "3 incoerência(s)",
+        "642 chave(s) nula(s)",
+        "2 relação(ões) com órfãos"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "medalhao": {
+      "estado": "aplicar",
+      "evidencia": [
+        "nenhum fato nem dimensão a partir da base: não há camada de consumo"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "qualidade": {
+      "estado": "aplicar",
+      "evidencia": [
+        "mede as regras a cada execução; segue o módulo de regras"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "governanca": {
+      "estado": "aplicar",
+      "evidencia": [
+        "0 de 34 colunas descritas na origem; 3 com dado pessoal"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "modelo_dados": {
+      "estado": "aplicar",
+      "evidencia": [
+        "0 de 4 bases com chave declarada; o modelo novo precisa de chave provada"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "semantica": {
+      "estado": "aplicar",
+      "evidencia": [
+        "nenhuma metric view nem ontologia a partir da base"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "genie": {
+      "estado": "opcional",
+      "evidencia": [
+        "nenhum espaço Genie usa a base"
+      ],
+      "recomendacao": "opcional: escolha do dono"
+    },
+    "paineis": {
+      "estado": "opcional",
+      "evidencia": [
+        "nenhum painel lê a base"
+      ],
+      "recomendacao": "opcional: escolha do dono"
+    },
+    "operacao": {
+      "estado": "aplicar",
+      "evidencia": [
+        "resiliência, tags de custo e conformidade valem para todo produto que entra em produção"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "sustentacao": {
+      "estado": "aplicar",
+      "evidencia": [
+        "nenhum job atualiza o dado; vem junto com o medalhão"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "antes_depois": {
+      "estado": "aplicar",
+      "evidencia": [
+        "fecha qualquer plano (E9)"
+      ],
+      "recomendacao": "aplicar"
+    }
+  }
+}

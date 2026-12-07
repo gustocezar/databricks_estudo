@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:40. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:54. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -66,6 +66,7 @@
 | `governanca` | `gerar_ontologia_sql.py` | Gera ontologia.sql: a camada de ontologia (pos_venda.ontologia) e as metric views financeiras. |
 | `governanca` | `linhagem_base.py` | Linhagem da base escolhida e o que já existe a partir dela, antes de construir (G0, SPEC § 14, P45). |
 | `governanca` | `modelo_dados.py` | Modelo de entidade e relacionamento (ER) e linhagem de cada base do pos_venda, gerado do Unity Catalog. |
+| `governanca` | `modulos.py` | Aplicar o framework por módulos, depois de um assessment (P50). |
 | `governanca` | `ontologia.py` | Ontologia do domínio Pós-venda (seguro de vida): fonte única do conhecimento de negócio. |
 | `governanca/ontologia_readiness` | `avaliar.py` | Avaliação de prontidão para a Genie Ontology (app genie-ontology-readiness v1.5.2 desde 05/12), gravada no histórico. |
 | `governanca/ontologia_readiness` | `implantar_app.py` | Implanta o genie-ontology-readiness v1.5.2 (desde 05/12; antes v1.5.0) com histórico no Lakebase (Autoscaling) do projeto do DQX Studio. |

@@ -28,7 +28,10 @@ seguindo o contrato [specs/aplicar-base-bruta/SPEC.md](../../specs/aplicar-base-
    - anote o resultado na linha "Resultado";
    - só então marque `[x]`.
 6. Numa tarefa com **G#**, pare antes de executar. Mostre o que vai fazer e o que já foi decidido, e espere a aprovação.
-7. Ao fim de cada etapa (E0 a E8), mostre o critério de aceite do SPEC § 6 e diga se passou.
+7. Depois da T1.3, rode `python3 governanca/modulos.py avaliar --pasta specs/<apelido>`, mostre o `MODULOS.md` e pergunte
+   quais módulos entram: um, alguns, os recomendados ou todos (G11, SPEC § 15). Com a resposta, rode `planejar
+   --gravar-tarefas` e registre a escolha em DECISOES.md. Não escolha módulos sozinho.
+8. Ao fim de cada etapa (E0 a E9), mostre o critério de aceite do SPEC § 6 e diga se passou.
 
 Regras do SPEC § 5, sempre:
 - não escreva na base bruta (R1);

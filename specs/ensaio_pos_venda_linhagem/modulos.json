@@ -1,0 +1,109 @@
+{
+  "gerado_em": "2026-12-06",
+  "so_nucleo": false,
+  "existente": {
+    "fatos": 2,
+    "dimensoes": 7,
+    "metric_views": 4,
+    "jobs": 7,
+    "paineis": 2,
+    "genie": 3
+  },
+  "modulos": {
+    "nucleo": {
+      "estado": "aplicar",
+      "evidencia": [
+        "falta: ORIGENS.md, descoberta.json, cenario.json"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "layout": {
+      "estado": "nao_avaliado",
+      "evidencia": [
+        "sem descoberta dos dados: rode `descobrir_base.py descobrir` (T1.2)"
+      ],
+      "recomendacao": "gravar a evidência e avaliar de novo"
+    },
+    "regras": {
+      "estado": "nao_avaliado",
+      "evidencia": [
+        "sem descoberta dos dados: rode `descobrir_base.py descobrir` (T1.2)",
+        "o existente não mostra regras versionadas (P41): pergunte ao dono"
+      ],
+      "recomendacao": "gravar a evidência e avaliar de novo"
+    },
+    "medalhao": {
+      "estado": "existente_parcial",
+      "evidencia": [
+        "já existem 2 fato(s) e 7 dimensão(ões) a partir da base",
+        "assessment: 4 de 7 checagens",
+        "história das mudanças (SCD2) [hipótese] (P06)"
+      ],
+      "recomendacao": "aplicar sobre o que existe, só o que falta"
+    },
+    "qualidade": {
+      "estado": "nao_avaliado",
+      "evidencia": [
+        "sem descoberta dos dados: rode `descobrir_base.py descobrir` (T1.2)"
+      ],
+      "recomendacao": "gravar a evidência e avaliar de novo"
+    },
+    "governanca": {
+      "estado": "existente",
+      "evidencia": [
+        "assessment do existente: 40 de 40 checagens"
+      ],
+      "recomendacao": "reaproveitar o que existe"
+    },
+    "modelo_dados": {
+      "estado": "existente_parcial",
+      "evidencia": [
+        "assessment do existente: 22 de 23 checagens",
+        "FKs declaradas para as dimensões (P08)"
+      ],
+      "recomendacao": "aplicar sobre o que existe, só o que falta"
+    },
+    "semantica": {
+      "estado": "existente_parcial",
+      "evidencia": [
+        "4 metric view(s) já existem a partir da base"
+      ],
+      "recomendacao": "aplicar sobre o que existe, só o que falta"
+    },
+    "genie": {
+      "estado": "existente_parcial",
+      "evidencia": [
+        "3 espaço(s) Genie já usam a base; avalie com gabarito (P24)"
+      ],
+      "recomendacao": "aplicar sobre o que existe, só o que falta"
+    },
+    "paineis": {
+      "estado": "existente_parcial",
+      "evidencia": [
+        "2 painel(éis) já leem a base; valide nos 3 portões (P46)"
+      ],
+      "recomendacao": "aplicar sobre o que existe, só o que falta"
+    },
+    "operacao": {
+      "estado": "aplicar",
+      "evidencia": [
+        "resiliência, tags de custo e conformidade valem para todo produto que entra em produção"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "sustentacao": {
+      "estado": "existente_parcial",
+      "evidencia": [
+        "7 job(s) ou pipeline(s) já escrevem a partir da base; sem SLA medido pelo framework (P40)"
+      ],
+      "recomendacao": "aplicar sobre o que existe, só o que falta"
+    },
+    "antes_depois": {
+      "estado": "aplicar",
+      "evidencia": [
+        "fecha qualquer plano (E9)"
+      ],
+      "recomendacao": "aplicar"
+    }
+  }
+}

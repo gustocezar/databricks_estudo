@@ -17,6 +17,35 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Framework por módulos, com assessment e plano (P50)
+- **O que mudou:** o spec aplicar-base-bruta passa a se aplicar por módulos.
+  - `specs/aplicar-base-bruta/modulos.yml` divide as 54 tarefas do modelo em 13 módulos (núcleo, layout, regras,
+    medalhão, qualidade, governança, modelo de dados, semântica, Genie, painéis, operação, sustentação e antes ×
+    depois), com práticas, dependências, capacidades (`tabelas` e `carga`, do medalhão ou do que já existe) e as trilhas
+    A e B da qualidade como alternativas.
+  - `governanca/modulos.py`: `checar` confere o catálogo; `avaliar` dá a cada módulo um estado a partir das evidências
+    e do progresso, sem rede; `planejar` monta o plano com um, alguns ou todos os módulos e as dependências, e com
+    `--gravar-tarefas` filtra o `TAREFAS.md` da base, guardando o progresso.
+  - `antes_depois.py` lê o `plano.json`: a dimensão de módulo deixado de fora aparece como "fora do plano".
+  - Spec 2.8: § 15, gate G11 (escolha dos módulos), passo 4 de "Como começar", linha das saídas; passo a passo, modelo
+    de tarefas e prompt do agente com a escolha depois da T1.3.
+- **Por quê:** pedido do dono, para aplicar só um módulo, alguns ou todos depois de um assessment. Uma base que já tem
+  medalhão e Genie não precisa refazer tudo, e escolher só uma parte não pode esquecer o que ela pede.
+- **Onde:** `specs/aplicar-base-bruta/` (`modulos.yml`, `SPEC.md`, `PASSO_A_PASSO.md`, `modelos/TAREFAS.md`),
+  `governanca/modulos.py`, `governanca/antes_depois.py`, `.github/prompts/aplicar-base-bruta.prompt.md`, CI;
+  gerados `specs/piloto_credito/MODULOS.md`, `MODULOS_NUCLEO.md` (e os `.json`) e
+  `specs/ensaio_pos_venda_linhagem/MODULOS.md` e `PLANO.md` (e os `.json`). Nada no workspace.
+- **Conferência:**
+  - `modulos.py checar`: 13 módulos, 54 tarefas, catálogo ok; `testar` 19/19;
+  - piloto C08: 11 módulos feitos, qualidade em andamento (falta a T4A.1) e sustentação em andamento (falta a T7.4);
+    com `--so-nucleo`, 8 módulos para aplicar e Genie, painéis e layout opcionais;
+  - ensaio do existente: governança `existente` (40 de 40 checagens), medalhão e modelo de dados parciais, regras e
+    qualidade não avaliados (sem descoberta); o plano só com Genie e sustentação fica núcleo → modelo de dados →
+    semântica → Genie → sustentação → antes × depois, sem o medalhão;
+  - `antes_depois.py testar` 7/7 e `checar` no piloto com 9 de 9 dimensões (sem `plano.json`, nada muda).
+- **Docs atualizadas:** framework (P50, mapa de gatilhos, diagrama, 50 práticas) · README, AGENTS (pergunta e fonte ×
+  gerado) · docs/README (Situação, 50 provas) · 09 (bloco e P50) · inventário.
+
 ### Eval da vigência das regras (P41)
 - **O que mudou:** o script novo `regras/catalogo/eval_vigencia.py` confere, sem rede, que cada linha é julgada pela
   versão da regra que vale na data do dado. Ele testa uma linha sintética em cada fronteira de versão, em quatro

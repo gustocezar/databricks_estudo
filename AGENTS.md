@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 49 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 50 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -32,6 +32,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | DQX sem o app (sem privilégio no catálogo) ou com o app | trilha A: [dqx_codigo/](dqx_codigo/README.md); trilha B: [dqx_studio/](dqx_studio/README.md); escolha pela etapa 0 do guia 06 (P38) |
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
 | O que mudou numa base depois do framework (antes × depois, ganhos para mostrar a quem decide) | `python3 governanca/antes_depois.py gerar --dominio <nome>` (sem rede), com a saída em `specs/<nome>/ANTES_DEPOIS.md`; o do piloto está em [specs/piloto_credito/ANTES_DEPOIS.md](specs/piloto_credito/ANTES_DEPOIS.md); etapa E9 do spec e P49 |
+| Aplicar só um módulo, alguns ou todos; o que esta base precisa; o que falta numa base pela metade | `python3 governanca/modulos.py avaliar --pasta specs/<apelido>` (sem rede) e `planejar` (`--modulos a,b`, `--recomendados` ou `--todos`; G11), com os módulos em `specs/aplicar-base-bruta/modulos.yml`; SPEC § 15 e P50 |
 | Qual é a versão, o que ela promete, o que estava implantado, o que está planejado para a próxima e como fechar uma nova? | [docs/VERSOES.md](docs/VERSOES.md) |
 | Qual é o estado atual e os números? | Tabela "Situação" de [docs/README.md](docs/README.md), [CHANGELOG](docs/CHANGELOG.md) e [inventário](docs/INVENTARIO.md) |
 | O que o cliente (área dona do dado) recebe, como usa e lê os números, os ritos com o time de dados; que apresentação usar com cada público (cliente, diretoria do cliente, diretoria de dados, time técnico) | [docs/08_MANUAL_DO_CLIENTE.md](docs/08_MANUAL_DO_CLIENTE.md) (manual de uso e playbook; a seção 13 lista as apresentações por título) e a P48 |
@@ -133,6 +134,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos) | `governanca/analisar_origens.py analisar` (regras e limites no topo do script) |
 | `specs/<apelido>/LINHAGEM.md`, `linhagem.json`, `ASSESSMENT.md`, `assessment.json`, `COMPARACAO.md`, `comparacao.json` (o que já existe a partir da base, com apelidos) e o mapa local `specs/.local/ativos_<apelido>.yml` | `governanca/linhagem_base.py` (`verificar`, `avaliar`, `comparar`; checagens em `checagens()`, padrões de nome no topo) |
 | `specs/<apelido>/ANTES_DEPOIS.md` e `antes_depois.json` (a base bruta como chegou × o que o framework entregou, com a fonte de cada número e apelidos) | `governanca/antes_depois.py gerar --dominio <nome>` (domínios em `DOMINIOS`, dimensões em `linhas()`) |
+| `specs/<apelido>/MODULOS.md`, `modulos.json` (com `--so-nucleo`, `MODULOS_NUCLEO.md` e `modulos_nucleo.json`), `PLANO.md`, `plano.json` e, com `--gravar-tarefas`, o `TAREFAS.md` filtrado pelo plano | `governanca/modulos.py` (`avaliar` e `planejar`; módulos, dependências e alternativas em `specs/aplicar-base-bruta/modulos.yml`) |
 | `historicos/AAAA-MM-DD/*` (CSVs semanais dos históricos que o código não recria; são evidência) | `governanca/exportar_historicos.py exportar` (tabelas e colunas na lista `TABELAS`) |
 | `governanca/cenario/**` e `specs/<nome>/CENARIO.md`, `cenario.json` | `governanca/cenario.py detectar`, `provar` ou `reescrever` (blocos e caminhos em `BLOCOS`, capacidades em `CAPACIDADES`); `governanca/cenario/prova_n0/` por `governanca/cenario_prova.py rodar` |
 | `conformidade/conformidade_n0.sql`, `conformidade/recursos.json` | `conformidade/gerar_conformidade.py gerar --nivel N0` e `recursos --nivel N0` (P43) |

@@ -67,6 +67,9 @@
   - Verificação: nenhuma pergunta em branco.
   - Saída: FICHA. Resultado:
 
+> **Escolha dos módulos (G11, SPEC § 15):** rode `governanca/modulos.py avaliar` e, com a escolha do dono, `planejar
+> --gravar-tarefas`. Este arquivo fica só com as tarefas dos módulos escolhidos; sem escolha, vale o spec inteiro.
+
 ## E2 · Mapeamento
 
 - [ ] **T2.1** Fazer o de-para de cada conceito do modelo (P05).

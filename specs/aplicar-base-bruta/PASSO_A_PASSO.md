@@ -56,6 +56,13 @@ Esperado: perfil válido; `.venv` com `databricks-sdk` e `behave`. Os scripts qu
 | T1.2b | as consultas da FICHA § Consultas do perfil (modelo do pos_venda), no que a descoberta não cobriu | linhas por dia, faixas que o dono pedir |
 | T1.3 ⛔ G3 | — | ficha sem pergunta em branco e perfil (A a E) escolhido |
 
+### Escolha dos módulos (⛔ G11, SPEC § 15, P50)
+
+| Passo | Comando | Esperado |
+|---|---|---|
+| assessment | `python3 governanca/modulos.py avaliar --pasta specs/<apelido>` (sem rede) | `MODULOS.md`: o estado de cada módulo com a evidência e os recomendados |
+| plano ⛔ G11 | `python3 governanca/modulos.py planejar --pasta specs/<apelido> --modulos <a,b>` (ou `--recomendados`, ou `--todos`) `--gravar-tarefas` | `PLANO.md` com os módulos, o motivo de cada um e o que ficou de fora; `TAREFAS.md` só com as tarefas do plano; a escolha em DECISOES.md |
+
 ## E2 · Mapeamento e regras do negócio
 
 | Passo | Comando | Esperado |

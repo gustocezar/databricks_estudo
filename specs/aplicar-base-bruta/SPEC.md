@@ -1,6 +1,8 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.7 · 06/12/2026: o fechamento ganha a E9, o antes × depois (P49): `governanca/antes_depois.py` compara a
+> Versão 2.8 · 06/12/2026: o framework se aplica por módulos (§ 15, P50). Depois do núcleo, um assessment por módulo
+> (`governanca/modulos.py avaliar`) diz o que a base precisa e o que já existe; o dono escolhe um, alguns ou todos os
+> módulos (G11), e o plano traz as dependências e só as tarefas deles. A 2.7, do mesmo dia: o fechamento ganha a E9, o antes × depois (P49): `governanca/antes_depois.py` compara a
 > base bruta como chegou com o que o framework entregou, só com números das evidências já gravadas, e o resultado vai
 > para as entregas por público. A 2.6, de 03/12/2026: a análise física das origens (§ 12) ganha o tuning das tabelas largas (P47, T0.6): o uso
 > das colunas fora da janela de estatística é medido antes do pedido ao dono. A 2.5, do mesmo dia, exige os painéis
@@ -25,9 +27,14 @@
 3. Crie a pasta com o apelido do conjunto, copiando os modelos:
    `mkdir -p specs/<apelido> && cp specs/aplicar-base-bruta/modelos/*.md specs/<apelido>/`. Os links dos modelos valem a
    partir dessa pasta.
-4. Siga `specs/<apelido>/TAREFAS.md` de cima para baixo. Cada tarefa tem verificação e saída, e as marcadas com **G** param
+4. **Depois do núcleo (E0 e E1), escolha os módulos (§ 15, G11).** Rode
+   `python3 governanca/modulos.py avaliar --pasta specs/<apelido>`, leia o `MODULOS.md` e escolha um, alguns ou todos
+   os módulos: `planejar --pasta specs/<apelido> --modulos regras,qualidade` (ou `--recomendados`, ou `--todos`) com
+   `--gravar-tarefas`. O `TAREFAS.md` fica só com as tarefas do plano, com o progresso do núcleo. Sem escolha, vale
+   `--todos`, o spec inteiro.
+5. Siga `specs/<apelido>/TAREFAS.md` de cima para baixo. Cada tarefa tem verificação e saída, e as marcadas com **G** param
    para aprovação. O comando de cada tarefa está no [passo a passo](PASSO_A_PASSO.md).
-5. No VS Code, o prompt `/aplicar-base-bruta` faz isso por você. Para retomar, rode o prompt de novo: o agente continua
+6. No VS Code, o prompt `/aplicar-base-bruta` faz isso por você. Para retomar, rode o prompt de novo: o agente continua
    da primeira tarefa sem `[x]`.
 
 ## 1 · Objetivo
@@ -78,6 +85,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | código da base (geradores, notebooks, bundles, checagens) | a pasta do código novo |
 | objetos no Databricks | só no catálogo e nos schemas de destino |
 | antes × depois: a base como chegou e o que o framework entregou, número a número com a fonte | `specs/<apelido>/ANTES_DEPOIS.md` e `antes_depois.json`, gravados por `governanca/antes_depois.py` (E9) |
+| assessment por módulo e plano (módulos escolhidos, dependências, o que ficou de fora) | `specs/<apelido>/MODULOS.md`, `modulos.json`, `PLANO.md` e `plano.json`, gravados por `governanca/modulos.py` (§ 15, G11) |
 | CHANGELOG e lições novas | `specs/<apelido>/DECISOES.md` (e o CHANGELOG do projeto novo, se houver) |
 
 ## 5 · Restrições (valem em todas as tarefas)
@@ -134,6 +142,7 @@ Cada passo tem critério de pronto conferível e aprovação humana nos pontos q
 | **G8** | instalar app, criar service principal ou projeto Lakebase (trilha B) |
 | **G9** | ligar agendas ou fazer commit e push |
 | **G10** | fixar as tags obrigatórias de computação e de tabela e os perfis de custo (P44), antes do primeiro deploy |
+| **G11** | escolher os módulos que entram (§ 15), depois do assessment por módulo; a escolha fica em DECISOES.md |
 
 ## 8 · Regra de escolha da trilha do DQX (G2)
 
@@ -425,3 +434,72 @@ Diferença não é erro por si: você decide, par a par, qual lado está certo, 
 
 **Pronto quando:** `LINHAGEM.md` está gravado e, se há modelo, você escolheu A, B ou C em D-007, com o
 `ASSESSMENT.md` (A) ou a comparação marcada para o E3 e o E6 (B).
+
+## 15 · Módulos: aplicar um, alguns ou todos depois do assessment (P50)
+
+O spec se divide em 13 módulos, num catálogo só: [`modulos.yml`](modulos.yml). Cada tarefa do
+[modelo](modelos/TAREFAS.md) pertence a um módulo, e `governanca/modulos.py checar` confere isso no CI (toda tarefa em
+um módulo só, dependências que existem e sem ciclo, práticas que existem).
+
+| Módulo | Tarefas | Requer |
+|---|---|---|
+| `nucleo` (sempre) | T0.0 a T0.3, T1.1 a T1.3 | — |
+| `layout` | T0.5, T0.6 | núcleo |
+| `regras` | T2.3, T4.8, T4.9 | núcleo |
+| `medalhao` | T2.1, T2.2, T3.1 a T3.7 | núcleo, regras |
+| `qualidade` | T0.4, trilha A (T4A) ou B (T4B) | regras |
+| `governanca` | T5.1, T5.2 | núcleo e tabelas |
+| `modelo_dados` | T5.5, T7.5 | núcleo e tabelas |
+| `semantica` | T5.3, T5.4, T5.6 | governança, modelo de dados |
+| `genie` | T6.1, T6.2 | semântica |
+| `paineis` | T6.0, T6.3 | núcleo e tabelas |
+| `operacao` | T7.1 a T7.3 | núcleo e tabelas |
+| `sustentacao` | T8.1 a T8.4, T7.4 | núcleo e carga |
+| `antes_depois` (sempre) | T9.1, T9.2 | núcleo |
+
+`tabelas` (camada de consumo com chave) e `carga` (job que atualiza o dado) vêm do medalhão **ou** de um modelo que já
+existe a partir da base (§ 14). Por isso dá para aplicar só a governança ou só a sustentação sobre o que já existe, sem
+refazer o medalhão.
+
+**Assessment por módulo (`avaliar`).** Sem rede e sem cota: lê o que o núcleo gravou (descoberta, linhagem, assessment
+do existente, cenário) e o progresso de `TAREFAS.md`. Cada módulo recebe um estado, com a evidência:
+
+| Estado | Quando | O que fazer |
+|---|---|---|
+| `feito` | as tarefas do módulo estão `[x]` (na qualidade, basta uma trilha inteira) | nada |
+| `em_andamento` | parte das tarefas `[x]` | terminar as que faltam, listadas |
+| `existente` | o modelo que já existe atende às checagens do módulo | reaproveitar |
+| `existente_parcial` | existe, com falta listada | aplicar só o que falta |
+| `aplicar` | a evidência pede (defeito, coluna sem descrição, sem chave, sem camada de consumo) | aplicar |
+| `opcional` | nada na evidência pede | escolha do dono |
+| `nao_avaliado` | falta a evidência | gravar a evidência que o detalhe aponta e avaliar de novo |
+
+**Plano (`planejar`, G11).** O dono escolhe `--modulos a,b`, `--recomendados` (os de estado `aplicar`,
+`existente_parcial` e `em_andamento`) ou `--todos`. O plano junta o núcleo e o antes × depois, puxa as dependências (um
+módulo `feito` ou `existente` satisfaz a dependência sem entrar no plano) e ordena pela ordem das tarefas. Grava
+`PLANO.md` e `plano.json`, com o motivo de cada módulo (escolhido, obrigatório ou dependência de outro) e o que ficou de
+fora. Com `--gravar-tarefas`, o `TAREFAS.md` fica só com as tarefas do plano e guarda o progresso; tirar uma tarefa já
+`[x]` só com `--sobrescrever`.
+
+**Efeito no fechamento.** O antes × depois (E9) lê o `plano.json`: a dimensão de um módulo deixado de fora aparece como
+"fora do plano", e não como falta nem como ganho.
+
+**O que não muda.** O G0 e o G3 continuam no núcleo; cada tarefa mantém a verificação e o gate; regras de erro vêm antes
+da barreira; agendas só depois da sustentação (R7). O assessment recomenda, e quem escolhe é o dono.
+
+**Prova (06/12/2026).**
+- Piloto C08 hoje ([`MODULOS.md`](../piloto_credito/MODULOS.md)): 11 módulos feitos; qualidade em andamento (falta a
+  T4A.1, que o piloto não rodou por decisão registrada) e sustentação em andamento (falta a T7.4, que fecha com a primeira
+  manhã).
+- Piloto como estava depois do núcleo (`avaliar --so-nucleo`, [`MODULOS_NUCLEO.md`](../piloto_credito/MODULOS_NUCLEO.md)):
+  regras, medalhão, qualidade, governança (0 de 34 colunas descritas, 3 com dado pessoal), modelo de dados (0 de 4 bases
+  com chave declarada), semântica, operação e sustentação para aplicar; Genie e painéis opcionais (o dono os quis).
+- Modelo que já existe (ensaio do pós-venda, [`MODULOS.md`](../ensaio_pos_venda_linhagem/MODULOS.md) e
+  [`PLANO.md`](../ensaio_pos_venda_linhagem/PLANO.md)): governança atendida (40 de 40 checagens), medalhão e modelo de
+  dados parciais; só Genie e sustentação, o plano traz modelo de dados e semântica e **não** refaz o medalhão, porque a
+  carga e as tabelas vêm do que existe.
+- `modulos.py testar`: 18 de 18, sem rede.
+
+**Limites.** O estado vem de arquivos: um módulo feito à mão, sem `[x]` nem evidência, aparece como `aplicar`. O
+assessment do existente cobre as práticas P05 a P08, P13 a P16 e P42; para regras, Genie e painéis existentes ele só
+diz que existem, e a qualidade deles se mede nas tarefas do módulo (gabarito da Genie, três portões dos painéis).

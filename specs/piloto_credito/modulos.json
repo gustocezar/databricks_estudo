@@ -1,0 +1,105 @@
+{
+  "gerado_em": "2026-12-06",
+  "so_nucleo": false,
+  "existente": {
+    "fatos": 0,
+    "dimensoes": 0,
+    "metric_views": 0,
+    "jobs": 0,
+    "paineis": 0,
+    "genie": 0
+  },
+  "modulos": {
+    "nucleo": {
+      "estado": "feito",
+      "evidencia": [
+        "9 de 9 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "layout": {
+      "estado": "feito",
+      "evidencia": [
+        "2 de 2 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "regras": {
+      "estado": "feito",
+      "evidencia": [
+        "3 de 3 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "medalhao": {
+      "estado": "feito",
+      "evidencia": [
+        "9 de 9 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "qualidade": {
+      "estado": "em_andamento",
+      "evidencia": [
+        "5 de 6 tarefas [x]; falta T4A.1"
+      ],
+      "recomendacao": "terminar as tarefas que faltam"
+    },
+    "governanca": {
+      "estado": "feito",
+      "evidencia": [
+        "2 de 2 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "modelo_dados": {
+      "estado": "feito",
+      "evidencia": [
+        "2 de 2 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "semantica": {
+      "estado": "feito",
+      "evidencia": [
+        "3 de 3 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "genie": {
+      "estado": "feito",
+      "evidencia": [
+        "2 de 2 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "paineis": {
+      "estado": "feito",
+      "evidencia": [
+        "2 de 2 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "operacao": {
+      "estado": "feito",
+      "evidencia": [
+        "3 de 3 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "sustentacao": {
+      "estado": "em_andamento",
+      "evidencia": [
+        "4 de 5 tarefas [x]; falta T7.4"
+      ],
+      "recomendacao": "terminar as tarefas que faltam"
+    },
+    "antes_depois": {
+      "estado": "feito",
+      "evidencia": [
+        "2 de 2 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    }
+  }
+}

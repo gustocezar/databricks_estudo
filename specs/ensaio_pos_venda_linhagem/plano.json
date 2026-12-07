@@ -1,0 +1,37 @@
+{
+  "ordem": [
+    "nucleo",
+    "modelo_dados",
+    "semantica",
+    "genie",
+    "sustentacao",
+    "antes_depois"
+  ],
+  "motivo": {
+    "sustentacao": "escolhido",
+    "genie": "escolhido",
+    "nucleo": "obrigatório",
+    "antes_depois": "obrigatório",
+    "semantica": "dependência de genie",
+    "modelo_dados": "dependência de semantica"
+  },
+  "satisfeito": {
+    "carga (para sustentacao)": "medalhao: existente_parcial",
+    "governanca (para semantica)": "existente",
+    "tabelas (para modelo_dados)": "medalhao: existente_parcial"
+  },
+  "fora": [
+    "layout",
+    "regras",
+    "medalhao",
+    "qualidade",
+    "governanca",
+    "paineis",
+    "operacao"
+  ],
+  "escolha": [
+    "sustentacao",
+    "genie"
+  ],
+  "gerado_em": "2026-12-06"
+}

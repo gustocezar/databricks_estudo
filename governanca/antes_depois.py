@@ -29,6 +29,7 @@ DOMINIOS = {
 }
 
 NAO_MEDIDO = "não medido"
+FORA_DO_PLANO = "fora do plano (P50)"
 
 
 def _ler(pasta, nome):
@@ -224,16 +225,28 @@ def linhas(specs, codigo):
     else:
         depois, f_sus = NAO_MEDIDO, None
     linha("Operação", antes, f_desc, depois, f_sus)
+    # 10 · plano por módulos (P50): a dimensão de um módulo que o dono deixou fora não conta como ganho nem como falta
+    plano = _ler(specs, "plano.json")
+    if plano:
+        sys.path.insert(0, str(RAIZ / "governanca"))
+        import modulos
+        mods = {m["id"]: m for m in modulos.carregar()}
+        dentro = {d for i in plano.get("ordem", []) for d in mods[i].get("antes_depois", [])}
+        fora = {d for i in plano.get("fora", []) for d in mods[i].get("antes_depois", [])} - dentro
+        for r in out:
+            if r["dimensao"] in fora:
+                r.update(depois=FORA_DO_PLANO, fonte_depois=rel(specs / "plano.json"))
     return out
 
 
 def documento(nome, titulo, rows, data):
-    medidas = sum(1 for r in rows if r["antes"] != NAO_MEDIDO and r["depois"] != NAO_MEDIDO)
+    medidas = sum(1 for r in rows if r["antes"] != NAO_MEDIDO and r["depois"] not in (NAO_MEDIDO, FORA_DO_PLANO))
+    fora = sum(1 for r in rows if r["depois"] == FORA_DO_PLANO)
     md = [f"# Antes × depois do framework · {titulo}", "",
           f"> Gerado por `governanca/antes_depois.py gerar --dominio {nome}` em {data} (E9, P49). Não edite: rode de",
           "> novo. Cada número sai do arquivo citado na linha, gravado pelas etapas E0 a E8; \"não medido\" quer dizer que",
           "> a etapa ainda não gravou a evidência. Só apelidos (R10).", "",
-          f"{medidas} de {len(rows)} dimensões medidas dos dois lados.", "",
+          f"{medidas} de {len(rows)} dimensões medidas dos dois lados" + (f"; {fora} fora do plano por módulos (`plano.json`, P50)" if fora else "") + ".", "",
           "| Dimensão | Antes (base bruta) | Depois (com o framework) | Fontes |", "|---|---|---|---|"]
     for r in rows:
         fontes = " · ".join(f"`{f}`" for f in (r["fonte_antes"], r["fonte_depois"]) if f) or "—"
@@ -312,6 +325,12 @@ def cmd_testar(_argv):
         casos.append(("chave achada nos dados não conta como declarada", "0 de 1 bases com chave declarada; 1 com" in chaves["antes"]))
         qual = next(r for r in rows if r["dimensao"] == "Qualidade")
         casos.append(("incoerências e chaves nulas somadas no antes", "1 incoerências" in qual["antes"] and "1 chaves nulas" in qual["antes"]))
+        (vazio / "plano.json").write_text(json.dumps({"ordem": ["nucleo", "regras", "antes_depois"],
+                                                      "fora": ["medalhao", "governanca", "genie", "paineis"]}), encoding="utf-8")
+        rows = {r["dimensao"]: r for r in linhas(vazio, vazio)}
+        casos.append(("com plano por módulos, a dimensão de módulo fora do plano diz fora do plano e a do plano não",
+                      rows["Descrição"]["depois"] == rows["Consumo"]["depois"] == FORA_DO_PLANO
+                      and rows["Qualidade"]["depois"] != FORA_DO_PLANO and rows["Chaves"]["depois"] == NAO_MEDIDO))
     nome, d = "piloto_credito", DOMINIOS["piloto_credito"]
     if (d["specs"] / "descoberta.json").exists():
         rows = linhas(d["specs"], d["codigo"])

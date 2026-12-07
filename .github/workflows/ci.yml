@@ -89,6 +89,8 @@ jobs:
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar
           python governanca/antes_depois.py testar
+          python governanca/modulos.py checar
+          python governanca/modulos.py testar
           python governanca/contratos.py validar
       - name: Tarefa 40 e conferência da manhã (L130, C19, sem rede)
         run: |
