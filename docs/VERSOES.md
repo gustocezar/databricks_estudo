@@ -23,6 +23,23 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## Próxima versão (planejada) · v1.4.0 · governança e consumo · critérios de aceite
+
+Versão menor sobre a v1.3.0, com fechamento planejado para 08/12, a pedido do dono ("Amanhã, completa"). Entram:
+
+- o módulo de governança e consumo (P53): o guia de 8 pilares e o medidor de maturidade;
+- a completude por coluna crítica (`v_completude`, primeira parte do N56).
+
+Não muda o contrato da gold nem o layout dos bundles.
+
+| Critério | Como se confere |
+|---|---|
+| A `v_completude` com Wiki e tags, e a diferença entre as 55 colunas lidas na visão e as 53 do código explicada (ou corrigida) | `auditar_metadados.py`, depois `aplicar_semantica.py`; consulta por tabela e coluna na visão; `qualidade_central.py conferir` |
+| Schema drift: a primeira comparação real entre duas fotos, com cada mudança explicada ou nenhuma | `v_schema_drift` depois da sonda de 08/12 às 06:45 |
+| Mesmo KPI, mesmo número na primeira execução agendada da tarefa `kpis` | `v_kpi_divergencias` vazia depois da sonda de 08/12 |
+| O quadro de maturidade refeito no dia do fechamento, com o nível de cada pilar e o que falta para subir | `maturidade.py avaliar` |
+| O rito de fechamento completo, da seção "Como fechar uma versão" | os 5 passos; a tag e a release com o sim do dono |
+
 ## v1.3.0 · 07/12/2026 · observabilidade e qualidade de dados (direcionamento da diretoria de dados)
 
 Versão menor sobre a v1.2.0. Leva para o framework os 9 pontos e os extras do direcionamento da diretoria de dados

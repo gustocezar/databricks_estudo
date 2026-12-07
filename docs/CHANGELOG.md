@@ -17,6 +17,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### v1.4.0 planejada, com critérios de aceite
+- **O que mudou:** a seção da próxima versão em `docs/VERSOES.md`: v1.4.0 (governança e consumo), com 5 critérios de
+  aceite escritos antes do fechamento.
+- **Por quê:** o dono escolheu fechar a versão em 08/12, completa, e não hoje com limitações.
+- **Onde:** `docs/VERSOES.md`.
+- **Conferência:** `validar_docs.py` ok.
+- **Docs atualizadas:** `docs/VERSOES.md`.
+
 ### Módulo de governança e consumo, com a maturidade medida por pilar (P53)
 - **O que mudou:**
   - `docs/10_GOVERNANCA_E_CONSUMO.md`: um guia que junta 8 pilares (catálogo, metadados e acesso; modelo de dados e
