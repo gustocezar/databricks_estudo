@@ -1,20 +1,6 @@
 {
  "itens": [
   {
-   "id": "CF-USO02",
-   "titulo": "Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): Confirmar se o ativo ainda tem consumidor; sem consumidor, marcar como deprecated.. Exemplo: v_score_dimensao. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": []
-  },
-  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -1180,6 +1166,22 @@
    ]
   },
   {
+   "id": "N55",
+   "titulo": "Custo da qualidade e proposta de validação incremental (lacuna 9 da diretoria de dados)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 7,
+   "estado": "feito",
+   "como": "ler o custo dos jobs de qualidade na finops e escrever a proposta",
+   "conferir": "proposta com o custo medido e a fonte",
+   "tentativas": 1,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: proposta escrita; Studio 31,47 US$/30d vs carga 3,22"
+   ]
+  },
+  {
    "id": "CF-DOC03",
    "titulo": "Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição",
    "origem": "pos_venda.conformidade.pendencias",
@@ -1549,6 +1551,22 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT ON COLUMN; 0 colunas abaixo de 15 caracteres na information_schema; a sonda das 06:45 confirma"
+   ]
+  },
+  {
+   "id": "CF-USO02",
+   "titulo": "Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): Confirmar se o ativo ainda tem consumidor; sem consumidor, marcar como deprecated.. Exemplo: v_score_dimensao. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: a regra USO02 não tem pendência em pos_venda.conformidade.pendencias em 07/12 01:35"
    ]
   },
   {

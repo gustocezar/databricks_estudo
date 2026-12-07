@@ -9,11 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (27)
+## Em aberto (26)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| CF-USO02 | B | 4 | aberto | Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
@@ -41,7 +40,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (100)
+## Fechados (102)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -92,6 +91,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | N25 | feito | P19 no framework: incluir as médias móveis da recuperação | 2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha |
 | N44 | feito | validar_docs.py e o laço de links do checar ignoram .claude/ (worktrees locais) | 2026-12-05: commit 5671928, CI success: checar sem falha no clone do Mac com a worktree local presente |
+| N55 | feito | Custo da qualidade e proposta de validação incremental (lacuna 9 da diretoria de dados) | 2026-12-07: proposta escrita; Studio 31,47 US$/30d vs carga 3,22 |
 | CF-DOC03 | feito | Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição | 2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir |
 | N35 | feito | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | 2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrad |
 | N49 | feito | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | 2026-12-07: chaves únicas (conferir); 137 + 22 publicadas |
@@ -115,6 +115,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N34 | feito | Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19) | 2026-12-04: 04/12, com o sim do dono: gerar_sustentacao.py aplicar (só matriz_tarefas recriada, 30 s) e conferir ok em 811 s: 307 execuções de job, 443 de taref |
 | N51 | feito | Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4) | 2026-12-07: 236/236 dias fecham em linhas e valor |
 | CF-DOC04 | feito | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | 2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT  |
+| CF-USO02 | feito | Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias | 2026-12-07: a regra USO02 não tem pendência em pos_venda.conformidade.pendencias em 07/12 01:35 |
 | N12 | feito | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | 2026-12-01: mv_finops_uso aplicada; perguntas 393 = 393 (pessoas + automação), aberturas 5.497 = 5.497, custo da Genie igual às visões uso_* |
 | N13 | descartado | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | 2026-12-02: 02/12, decisão do dono: descartado enquanto o workspace for Free Edition. O metastore é da Databricks (System user) e ninguém no workspace concede C |
 | N22 | feito | Curva ABC de corretores pelo saldo em aberto da última foto | 2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada  |

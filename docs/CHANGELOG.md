@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### noturno: custo da qualidade medido e proposta de validação incremental (N55, lacuna 9 da diretoria de dados)
+- **O que mudou:** nova proposta em [docs/propostas/2026-12-07_validacao_incremental.md](propostas/2026-12-07_validacao_incremental.md),
+  com o custo dos jobs de qualidade nos últimos 30 dias e 4 caminhos para baixá-lo. Nada mudou no workspace.
+- **Por quê:** o material pede validação incremental e o custo da qualidade como indicador.
+- **Onde:** `docs/propostas/`.
+- **Conferência:** leitura de `pos_venda.finops.uso_jobs_diario` (30 dias):
+  - DQX Studio: 31,47 US$ em 288 execuções;
+  - sonda: 2,83 US$;
+  - DQX como código: 0,12 US$;
+  - a carga, para comparar: 3,22 US$.
+
+  A qualidade custa quase 10 vezes a carga.
+- **Docs atualizadas:** proposta nova.
+
 ### noturno: Wiki e tags das visões novas do score e da qualidade central (N54)
 - **O que mudou:** rodada completa de `auditar_metadados.py` e `aplicar_semantica.py` no pos_venda. As 8 visões
   novas (as 2 do score em `regras` e as 6 de `qualidade_central`) ganharam Wiki e tags. Antes, a auditoria tinha
