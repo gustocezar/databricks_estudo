@@ -1492,7 +1492,8 @@ Os outros documentos complementam este:
     `pos_venda.qualidade_central`, com domínio, produto de dados, ambiente e severidade. `conferir`: a visão central
     é igual à soma das fontes nos 3 domínios (falhas 2.701, 18.007 e 7.368; score 243, 8.222 e 1.237). A `v_resumo`
     traz 12 produtos e fontes, nenhum certificável e nenhum vetado. As chaves das visões do score estão no modelo de
-    dados (N49);
+    dados (N49). A `v_custo` (07/12, lacunas 9 e 3) dá o custo de cada job de qualidade em 30 dias e o custo por mil
+    linhas medidas; a soma bate com o FinOps (US$ 32,10 em 310 execuções);
   - **Não verificado:** o `job_run_id` na visão central, que as fontes ainda não gravam; um dia `vetado` com dado real, porque nenhuma regra é P0 ainda; a escolha das regras P0 e da
     meta, que é do dono; a cobertura medida por base (hoje a lista de dimensões esperadas vale para o domínio
     inteiro, e uma base sem data de entrega nunca terá tempestividade); a política de bloqueio com contingência para

@@ -210,6 +210,60 @@ NEGOCIO = {"dominio": "pos_venda", "produto": "eventos_pendencias", "dia": "data
            "atributos": ["produto_nome", "canal_venda", "ponto_venda_regional", "corretor_regional", "sistema_origem"]}
 
 
+# jobs de qualidade de cada domínio (lacunas 9 e 3): o padrão do nome do job em pos_venda.finops.uso_jobs_diario e a
+# fonte da v_falhas que ele mede. inclui_carga: o job faz carga e qualidade juntas, então o custo é um teto, não o da
+# qualidade. Fonte None: o job não grava na v_falhas_regras do domínio (o DQX Studio grava nas tabelas do app).
+CUSTO = [
+    {"dominio": "pos_venda", "job": "%dqx-studio-task-runner%", "fonte": None, "inclui_carga": False,
+     "obs": "DQX Studio (trilha B): os resultados ficam nas tabelas do app, fora da v_falhas_regras; sem linhas medidas aqui"},
+    {"dominio": "pos_venda", "job": "%pos_venda_dqx_codigo%", "fonte": "dqx_codigo", "inclui_carga": False,
+     "obs": "DQX como código (trilha A): cada execução relê a bronze inteira"},
+    {"dominio": "piloto_credito", "job": "%piloto_credito_medalhao%", "fonte": "dqx", "inclui_carga": True,
+     "obs": "medalhão do piloto: carga, barreira e DQX no mesmo job; o custo é um teto"},
+    {"dominio": "piloto_sinistros", "job": "%piloto_sinistros_qualidade%", "fonte": "dqx", "inclui_carga": False,
+     "obs": "DQX como código do piloto de sinistros: cada execução relê a base inteira"},
+]
+JANELA_CUSTO = 30   # dias de execução somados no indicador
+
+
+def sql_custo():
+    def lit(v):
+        return "NULL" if v is None else ("true" if v is True else "false" if v is False else "'" + str(v).replace("'", "\\'") + "'")
+    mapa = ",\n    ".join(f"({lit(c['dominio'])}, {lit(c['job'])}, {lit(c['fonte'])}, {lit(c['inclui_carga'])}, {lit(c['obs'])})"
+                          for c in CUSTO)
+    return f"""CREATE OR REPLACE VIEW {S}.v_custo (
+  dominio COMMENT 'Domínio dono do job de qualidade.',
+  job COMMENT 'Job de qualidade, sem o prefixo do target.',
+  fonte COMMENT 'Fonte da v_falhas que o job mede; nula quando o job não grava lá.',
+  execucoes COMMENT 'Execuções nos últimos {JANELA_CUSTO} dias.',
+  custo_usd COMMENT 'Custo a preço de lista nos últimos {JANELA_CUSTO} dias, em USD (FOCUS ListCost; no Free Edition não há fatura).',
+  custo_por_execucao_usd COMMENT 'Custo médio de uma execução, em USD.',
+  linhas_medidas COMMENT 'Linhas que a fonte mede (soma dos avaliados por dia e produto): o que cada execução relê inteiro.',
+  custo_por_mil_linhas_usd COMMENT 'Custo de uma execução por mil linhas medidas, em USD; nulo sem linhas medidas.',
+  inclui_carga COMMENT 'Verdadeiro quando o job também faz a carga: o custo é um teto, não o da qualidade sozinha.',
+  observacao COMMENT 'Como ler a linha.'
+)
+COMMENT 'Custo da qualidade por domínio e job nos últimos {JANELA_CUSTO} dias (lacunas 9 e 3 da diretoria de dados): execuções, custo a preço de lista e custo por mil linhas medidas. Lê pos_venda.finops.uso_jobs_diario e a v_falhas; não copia dado. Gerado por governanca/qualidade_central.py.'
+AS WITH m AS (
+  SELECT * FROM VALUES
+    {mapa}
+  AS t(dominio, padrao, fonte, inclui_carga, observacao)
+), u AS (
+  SELECT m.dominio, regexp_replace(u.job, '^\\\\[[^]]*\\\\] ', '') AS job, m.fonte, m.inclui_carga, m.observacao,
+         sum(u.execucoes) AS execucoes, sum(u.custo_lista_usd) AS custo_usd
+  FROM m LEFT JOIN pos_venda.finops.uso_jobs_diario u ON u.job LIKE m.padrao AND u.dia >= date_sub(current_date(), {JANELA_CUSTO})
+  GROUP BY ALL
+), l AS (
+  SELECT dominio, fonte, sum(av) AS linhas
+  FROM (SELECT dominio, produto_dados, fonte, dia, max(avaliados) AS av FROM {S}.v_falhas GROUP BY ALL)
+  GROUP BY ALL
+)
+SELECT u.dominio, u.job, u.fonte, coalesce(u.execucoes, 0), round(coalesce(u.custo_usd, 0), 4),
+       round(u.custo_usd / nullif(u.execucoes, 0), 4), l.linhas,
+       round(u.custo_usd / nullif(u.execucoes, 0) / nullif(l.linhas, 0) * 1000, 6), u.inclui_carga, u.observacao
+FROM u LEFT JOIN l ON l.dominio = u.dominio AND l.fonte = u.fonte"""
+
+
 def sql_negocio():
     n = NEGOCIO
     pares = ", ".join(f"'{a}', coalesce(cast({a} AS STRING), '(vazio)')" for a in n["atributos"])
@@ -238,7 +292,7 @@ FROM o LEFT JOIN b ON b.dia = o.dia AND b.atributo = o.atributo AND b.valor = o.
 def comandos():
     return [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visão central da qualidade de todos os domínios (N50): score e falhas "
             "com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.'",
-            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes(), sql_negocio()]
+            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes(), sql_negocio(), sql_custo()]
 
 
 def nomes_reais():
@@ -300,8 +354,15 @@ def cmd_testar():
     caso("negócio: nenhum atributo com dado pessoal (cliente_, corretor_nome, documento)",
          not any(a.startswith("cliente_") or a in ("corretor_nome", "corretor_documento", "corretor_id") for a in NEGOCIO["atributos"]))
     caso("negócio: nulo vira (vazio), para os avaliados somarem o total do dia", "'(vazio)'" in ng and f"stack({len(NEGOCIO['atributos'])}," in ng)
-    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 6
+    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 7
          and sql_resumo() in SQL.read_text(encoding="utf-8"))
+    cu = sql_custo()
+    caso("custo: um job por linha do mapa, lido do FinOps, sem copiar", cu.count("', '%") == len(CUSTO)
+         and "pos_venda.finops.uso_jobs_diario" in cu and not any(x in cu.upper() for x in ("INSERT ", "MERGE ")))
+    caso("custo: job sem linhas medidas fica sem custo por mil (não divide por zero)", "nullif(l.linhas, 0)" in cu
+         and any(c["fonte"] is None for c in CUSTO))
+    caso("custo: job que também carrega é marcado como teto", any(c["inclui_carga"] for c in CUSTO) and "inclui_carga" in cu)
+    caso("custo: só nomes de job sem usuário (o prefixo do target sai)", "regexp_replace(u.job" in cu)
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
     print("todos os testes passaram")
@@ -354,6 +415,20 @@ def cmd_conferir():
         ok &= x["n"] == x["batem"]
     else:
         print("FALHA v_qualidade_negocio:", er[:200])
+        ok = False
+    filtro = " OR ".join(f"job LIKE '{c['job']}'" for c in CUSTO)
+    st, er, linhas = sql_util.executar(
+        f"SELECT (SELECT round(sum(custo_usd), 4) FROM {S}.v_custo) AS central, (SELECT sum(execucoes) FROM {S}.v_custo) AS ex_c, "
+        f"(SELECT round(sum(custo_lista_usd), 4) FROM pos_venda.finops.uso_jobs_diario WHERE dia >= date_sub(current_date(), {JANELA_CUSTO}) "
+        f"AND ({filtro})) AS finops, (SELECT sum(execucoes) FROM pos_venda.finops.uso_jobs_diario WHERE dia >= "
+        f"date_sub(current_date(), {JANELA_CUSTO}) AND ({filtro})) AS ex_f")
+    if st == "SUCCEEDED":
+        x = linhas[0]
+        igual = abs(float(x["central"] or 0) - float(x["finops"] or 0)) < 0.001 and x["ex_c"] == x["ex_f"]
+        print(f"{'ok   ' if igual else 'FALHA'} v_custo: {x['central']} USD em {x['ex_c']} execuções = FinOps {x['finops']} em {x['ex_f']}")
+        ok &= igual
+    else:
+        print("FALHA v_custo:", er[:200])
         ok = False
     st, er, linhas = sql_util.executar(f"SELECT count(*) AS n FROM {S}.v_resumo")
     print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_resumo responde: {linhas[0]['n'] if linhas else er[:200]} linhas")

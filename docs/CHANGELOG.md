@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Custo da qualidade na visão central (lacunas 9 e 3, loop do dia)
+- **O que mudou:** `pos_venda.qualidade_central.v_custo`: para cada job de qualidade de cada domínio, as execuções e o
+  custo a preço de lista em 30 dias, o custo por execução, as linhas que a fonte mede e o custo por mil linhas. O mapa
+  dos jobs está em `CUSTO` (`governanca/qualidade_central.py`). Um job que também faz a carga (o medalhão do C08) fica
+  marcado como teto (`inclui_carga`).
+- **Por quê:** item 1 da proposta de validação incremental (N55) e o custo pedido para a visão central (lacuna 3),
+  autorizados pelo dono às 08:30.
+- **Onde:** `governanca/qualidade_central.py` e o `.sql` gerado; no workspace, só a visão nova (as outras 6 não foram
+  recriadas, para não perder tags e Wiki, L31).
+- **Conferência:** `testar` com 4 casos novos; `conferir`: a `v_custo` soma US$ 32,1046 em 310 execuções, igual ao
+  `finops.uso_jobs_diario` nos mesmos jobs. Por mil linhas medidas: DQX como código do pós-venda US$ 0,000829
+  (49.972 linhas), sinistros US$ 0,000959 (65.081), C08 até US$ 0,000085 (881.516, com a carga).
+- **Achado:** o DQX Studio, que é 98% do custo (US$ 31,47 em 300 execuções), não tem linhas medidas na visão central:
+  os resultados dele ficam nas tabelas do app, fora da `v_falhas_regras` do pós-venda. O custo dele aparece, o
+  benefício não.
+- **Não verificado:** o `job_run_id`, que nenhuma fonte grava ainda; as linhas do DQX Studio; a Wiki da `v_custo` (na
+  rodada de semântica do fim do loop).
+- **Docs atualizadas:** P51 (prova), 09, proposta N55.
+
 ### Tarefa `kpis` da sonda rodada sozinha (P52)
 - **O que mudou:** nada no código; a tarefa nova da sonda rodou uma vez, a pedido do dono, antes da agenda.
 - **Por quê:** conferir o notebook no Databricks antes da primeira execução das 06:45 de 08/12.

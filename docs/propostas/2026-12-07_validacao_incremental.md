@@ -24,7 +24,7 @@ O que isso diz:
 
 ## O que propomos
 
-1. **Indicador de custo da qualidade**, na visão central (`pos_venda.qualidade_central`): custo por dia e por mil
+1. **Indicador de custo da qualidade** (feito em 07/12, `pos_venda.qualidade_central.v_custo`; veja o CHANGELOG), na visão central (`pos_venda.qualidade_central`): custo por dia e por mil
    linhas avaliadas, por domínio, juntando `finops.uso_jobs_diario` com as linhas avaliadas de `v_falhas`. Só código e
    leitura. É o próximo passo natural, e o loop pode fazê-lo numa noite.
 2. **Validação incremental no DQX como código (trilha A).** Avaliar só o dia novo do dado (`data_extracao` da carga)

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 08:29. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 08:36. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -133,7 +133,7 @@
 | `gold_sql` | 14 | 0 | 0 | — |
 | `landing` | 1 | 0 | 0 | — |
 | `ontologia` | 4 | 14 | 4 | — |
-| `qualidade_central` | 0 | 6 | 0 | — |
+| `qualidade_central` | 0 | 7 | 0 | — |
 | `regras` | 2 | 6 | 0 | — |
 | `silver` | 0 | 0 | 0 | STREAMING_TABLE 4 |
 | `silver_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |

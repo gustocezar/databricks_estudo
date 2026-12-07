@@ -169,3 +169,38 @@ b AS (SELECT data_extracao AS dia, atributo, valor, count(*) AS barrados, mode(m
 SELECT 'pos_venda' AS dominio, 'eventos_pendencias' AS produto_dados, o.dia, o.atributo, o.valor, o.avaliados,
        coalesce(b.barrados, 0) AS barrados, coalesce(b.barrados, 0) / o.avaliados AS taxa_barrados, b.regra_mais_frequente
 FROM o LEFT JOIN b ON b.dia = o.dia AND b.atributo = o.atributo AND b.valor = o.valor;
+
+CREATE OR REPLACE VIEW pos_venda.qualidade_central.v_custo (
+  dominio COMMENT 'Domínio dono do job de qualidade.',
+  job COMMENT 'Job de qualidade, sem o prefixo do target.',
+  fonte COMMENT 'Fonte da v_falhas que o job mede; nula quando o job não grava lá.',
+  execucoes COMMENT 'Execuções nos últimos 30 dias.',
+  custo_usd COMMENT 'Custo a preço de lista nos últimos 30 dias, em USD (FOCUS ListCost; no Free Edition não há fatura).',
+  custo_por_execucao_usd COMMENT 'Custo médio de uma execução, em USD.',
+  linhas_medidas COMMENT 'Linhas que a fonte mede (soma dos avaliados por dia e produto): o que cada execução relê inteiro.',
+  custo_por_mil_linhas_usd COMMENT 'Custo de uma execução por mil linhas medidas, em USD; nulo sem linhas medidas.',
+  inclui_carga COMMENT 'Verdadeiro quando o job também faz a carga: o custo é um teto, não o da qualidade sozinha.',
+  observacao COMMENT 'Como ler a linha.'
+)
+COMMENT 'Custo da qualidade por domínio e job nos últimos 30 dias (lacunas 9 e 3 da diretoria de dados): execuções, custo a preço de lista e custo por mil linhas medidas. Lê pos_venda.finops.uso_jobs_diario e a v_falhas; não copia dado. Gerado por governanca/qualidade_central.py.'
+AS WITH m AS (
+  SELECT * FROM VALUES
+    ('pos_venda', '%dqx-studio-task-runner%', NULL, false, 'DQX Studio (trilha B): os resultados ficam nas tabelas do app, fora da v_falhas_regras; sem linhas medidas aqui'),
+    ('pos_venda', '%pos_venda_dqx_codigo%', 'dqx_codigo', false, 'DQX como código (trilha A): cada execução relê a bronze inteira'),
+    ('piloto_credito', '%piloto_credito_medalhao%', 'dqx', true, 'medalhão do piloto: carga, barreira e DQX no mesmo job; o custo é um teto'),
+    ('piloto_sinistros', '%piloto_sinistros_qualidade%', 'dqx', false, 'DQX como código do piloto de sinistros: cada execução relê a base inteira')
+  AS t(dominio, padrao, fonte, inclui_carga, observacao)
+), u AS (
+  SELECT m.dominio, regexp_replace(u.job, '^\\[[^]]*\\] ', '') AS job, m.fonte, m.inclui_carga, m.observacao,
+         sum(u.execucoes) AS execucoes, sum(u.custo_lista_usd) AS custo_usd
+  FROM m LEFT JOIN pos_venda.finops.uso_jobs_diario u ON u.job LIKE m.padrao AND u.dia >= date_sub(current_date(), 30)
+  GROUP BY ALL
+), l AS (
+  SELECT dominio, fonte, sum(av) AS linhas
+  FROM (SELECT dominio, produto_dados, fonte, dia, max(avaliados) AS av FROM pos_venda.qualidade_central.v_falhas GROUP BY ALL)
+  GROUP BY ALL
+)
+SELECT u.dominio, u.job, u.fonte, coalesce(u.execucoes, 0), round(coalesce(u.custo_usd, 0), 4),
+       round(u.custo_usd / nullif(u.execucoes, 0), 4), l.linhas,
+       round(u.custo_usd / nullif(u.execucoes, 0) / nullif(l.linhas, 0) * 1000, 6), u.inclui_carga, u.observacao
+FROM u LEFT JOIN l ON l.dominio = u.dominio AND l.fonte = u.fonte;
