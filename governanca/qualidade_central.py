@@ -432,7 +432,8 @@ def cmd_testar():
     caso("negócio: nenhum atributo com dado pessoal (cliente_, corretor_nome, documento)",
          not any(a.startswith("cliente_") or a in ("corretor_nome", "corretor_documento", "corretor_id") for a in NEGOCIO["atributos"]))
     caso("negócio: nulo vira (vazio), para os avaliados somarem o total do dia", "'(vazio)'" in ng and f"stack({len(NEGOCIO['atributos'])}," in ng)
-    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 7
+    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW")
+         == sum(c.count("CREATE OR REPLACE VIEW") for c in comandos())
          and sql_resumo() in SQL.read_text(encoding="utf-8"))
     cu = sql_custo()
     caso("custo: um job por linha do mapa, lido do FinOps, sem copiar", cu.count("', '%") == len(CUSTO)
