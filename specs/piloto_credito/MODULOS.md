@@ -1,6 +1,6 @@
 # Assessment por módulo · piloto_credito
 
-> Gerado por `governanca/modulos.py avaliar` em 2026-12-06 (P50), sem rede: só as evidências da pasta e o progresso de TAREFAS.md. Não edite: rode de novo.
+> Gerado por `governanca/modulos.py avaliar` em 2026-12-07 (P50), sem rede: só as evidências da pasta e o progresso de TAREFAS.md. Não edite: rode de novo.
 
 O que já existe a partir da base: 0 fato(s), 0 dimensão(ões), 0 metric view(s), 0 job(s) ou pipeline(s), 0 painel(éis) e 0 espaço(s) Genie.
 
@@ -17,10 +17,10 @@ O que já existe a partir da base: 0 fato(s), 0 dimensão(ões), 0 metric view(s
 | Genie por público, com avaliação (`genie`) | feito | 2 de 2 tarefas [x] em TAREFAS.md | nada a fazer |
 | Painéis por público (`paineis`) | feito | 2 de 2 tarefas [x] em TAREFAS.md | nada a fazer |
 | Resiliência, tags de custo e conformidade (`operacao`) | feito | 3 de 3 tarefas [x] em TAREFAS.md | nada a fazer |
-| Sustentação e agendas (`sustentacao`) | em_andamento | 4 de 5 tarefas [x]; falta T7.4 | terminar as tarefas que faltam |
+| Sustentação e agendas (`sustentacao`) | feito | 5 de 5 tarefas [x] em TAREFAS.md | nada a fazer |
 | Antes × depois (`antes_depois`) | feito | 2 de 2 tarefas [x] em TAREFAS.md | nada a fazer |
 
-**Recomendados:** qualidade, sustentacao. Para planejar só eles:
+**Recomendados:** qualidade. Para planejar só eles:
 
     python3 governanca/modulos.py planejar --pasta specs/piloto_credito --recomendados
 

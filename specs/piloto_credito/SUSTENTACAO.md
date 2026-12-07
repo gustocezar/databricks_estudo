@@ -9,7 +9,7 @@
 > `dominios/piloto_credito/sustentacao.py`). A matriz de falhas está em [RESILIENCIA.md](RESILIENCIA.md).
 
 **Provisório.** A agenda das 07:00 e o alerta das 07:35 estão ligados desde 06/12/2026 (T7.4); a primeira execução da
-agenda é a de 07/12. A linha de base começou com **5 execuções manuais** de 06/12/2026,
+agenda, a de 07/12, terminou no prazo (fim às 07:06, meta às 07:30), e o alerta ficou `OK`. A linha de base começou com **5 execuções manuais** de 06/12/2026,
 o mínimo para ela valer. Toda meta marcada com **(provisório)** é um ponto de partida: revise depois de 20 execuções da
 agenda (D-014).
 

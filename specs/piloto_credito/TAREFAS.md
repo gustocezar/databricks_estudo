@@ -367,7 +367,7 @@
     - achado no pós-venda: `conformidade.colunas` deu 114 repetidas, porque a T7.3 pôs o catálogo do piloto na
       visão e a chave declarada não tinha `catalogo`. Com a chave corrigida e publicada de novo (sim do dono), a
       segunda execução deu 125 de 125 no pós-venda e 19 de 19 no piloto, sem erro.
-- [ ] **T7.4 · G9** Ligar as agendas e fazer commit e push, com varredura (R6).
+- [x] **T7.4 · G9** Ligar as agendas e fazer commit e push, com varredura (R6).
   - Verificação:
     - varredura limpa;
     - `gerar_catalogo.py testar` e `validar` ok;
@@ -380,6 +380,11 @@
     `gerar_medalhao.py testar`: 26 de 26 (o caso "job sem agenda" virou "agenda pela variável, pausada no bundle");
     `gerar_catalogo.py testar` e `validar` ok; `validar_docs.py`: 7 variáveis `*_status`, todas pausadas no bundle. A
     primeira execução da agenda é a de 07/12, às 07:00.
+  - Conferência da manhã (07/12/2026, 07:42, só leitura, loop da madrugada): a execução da agenda (`PERIODIC`) começou
+    às 07:00:06 e terminou em SUCCESS em 6,4 min; `sustentacao.sla_diario` do dia: 1 execução da agenda, fim às 07:06,
+    atraso 0, "no prazo"; o alerta das 07:35 avaliou e ficou `OK` (nenhuma ocorrência, sem disparo); a sonda das 06:45
+    (SUCCESS, 11,7 min) testou 21 de 21 chaves únicas do piloto, com as 2 do score (N49), e 127 de 127 no pós-venda, sem
+    erro; as 4 `dqx_quarentena_<base>` e a `dq.quarentena` têm descrição.
 
 ## E8 · Sustentação (faça antes do T7.4, que liga as agendas)
 

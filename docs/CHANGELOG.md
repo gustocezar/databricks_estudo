@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### noturno: conferência da manhã do piloto C08 e T7.4 fechada
+- **O que mudou:** a T7.4 do piloto C08 foi marcada como feita, depois da primeira execução da agenda.
+- **Por quê:** o deploy de 06/12 ligou a agenda e o alerta, mas a execução real, o SLA e o alerta ficaram sem
+  conferência; o plano da madrugada (fase 3) marcou a leitura para as 07:40.
+- **Onde:** `specs/piloto_credito/TAREFAS.md` (T7.4), `SUSTENTACAO.md`, `MODULOS.md` (gerado), quadro 09 e o
+  relatório da noite. Nada mudou no workspace.
+- **Conferência (07:42, só leitura):**
+  - job `piloto_credito_medalhao`: execução `PERIODIC` às 07:00:06, SUCCESS, 6,4 min;
+  - `sustentacao.sla_diario` do piloto: 1 execução da agenda, fim às 07:06, atraso 0, "no prazo";
+  - alerta das 07:35: `ACTIVE`, `UNPAUSED`, avaliado, estado `OK` (nenhuma ocorrência);
+  - sonda das 06:45: SUCCESS em 11,7 min; `conformidade.chaves_unicas` de hoje com 21 de 21 únicas no piloto (as 19 de
+    antes e as 2 do score, N49) e 127 de 127 no pós-venda, sem erro;
+  - as 4 `dqx_quarentena_<base>` e a `dq.quarentena` com descrição.
+- **Não verificado:** o primeiro disparo real do alerta (não houve ocorrência); a revisão das metas provisórias espera
+  20 execuções da agenda.
+- **Docs atualizadas:** TAREFAS, SUSTENTACAO e MODULOS do piloto, 09 e `noturno/noites/2026-12-07.md`.
+
 ### noturno: custo da qualidade medido e proposta de validação incremental (N55, lacuna 9 da diretoria de dados)
 - **O que mudou:** nova proposta em [docs/propostas/2026-12-07_validacao_incremental.md](propostas/2026-12-07_validacao_incremental.md),
   com o custo dos jobs de qualidade nos últimos 30 dias e 4 caminhos para baixá-lo. Nada mudou no workspace.
