@@ -12,7 +12,7 @@
 | [silver](silver.md) | silver | principal | 4 | 4 | 4 |
 | [gold](gold.md) | gold | principal | 20 | 20 | 36 |
 | [ontologia](ontologia.md) | ontologia | principal | 17 | 13 | 8 |
-| [regras](regras.md) | regras | principal | 6 | 6 | 5 |
+| [regras](regras.md) | regras | principal | 8 | 8 | 6 |
 | [dq](dq.md) | dq | principal | 17 | 13 | 7 |
 | [bi](bi.md) | bi | principal | 8 | 5 | 12 |
 | [dqx_codigo](dqx_codigo.md) | dqx_codigo | apoio | 3 | 3 | 1 |

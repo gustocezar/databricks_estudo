@@ -10,7 +10,7 @@
 | [silver](silver.md) | silver | principal | 4 | 4 | 3 |
 | [gold](gold.md) | gold | principal | 5 | 5 | 8 |
 | [dq](dq.md) | dq | principal | 7 | 3 | 2 |
-| [regras](regras.md) | regras | principal | 6 | 6 | 1 |
+| [regras](regras.md) | regras | principal | 8 | 8 | 1 |
 | [ontologia](ontologia.md) | ontologia | principal | 14 | 2 | 6 |
 
 ## Linhagem entre as bases

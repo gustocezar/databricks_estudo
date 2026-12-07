@@ -865,7 +865,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 19,
+  "colunas": 21,
   "comentario": "Catálogo das regras de qualidade do piloto C08 (4 bases, uma regra julga uma base), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/*.yml; não edite aqui.",
   "gerada_por": "dominios/piloto_credito/gerar_medalhao.py (regras de specs/piloto_credito/regras/*.yml)",
   "relacoes": [
@@ -1033,6 +1033,41 @@
    "regras.v_falhas_regras",
    "regras.v_triagem_pendente"
   ]
+ },
+ "regras.v_score_dimensao": {
+  "alimenta": [],
+  "base": "regras",
+  "chave": [
+   "base",
+   "dia",
+   "fonte",
+   "dimensao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 9,
+  "comentario": "Data Quality Score por dia, fonte e dimensão (P51). Dimensão esperada sem regra aparece como desconhecido, não como saudável. Gerado por dominios/piloto_credito/gerar_medalhao.py a partir de specs/piloto_credito/regras/*.yml; não edite aqui.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": []
+ },
+ "regras.v_score_qualidade": {
+  "alimenta": [],
+  "base": "regras",
+  "chave": [
+   "base",
+   "dia",
+   "fonte"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 10,
+  "comentario": "Data Quality Score por dia e fonte (P51): nota ponderada pela severidade, cobertura das dimensões esperadas e veto da regra crítica. Status certificavel só com cobertura completa, sem veto e com meta aprovada.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": []
  },
  "regras.v_triagem_pendente": {
   "alimenta": [

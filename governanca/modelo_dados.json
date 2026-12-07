@@ -5396,7 +5396,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 18,
+  "colunas": 20,
   "comentario": "Catálogo das regras de qualidade do pos_venda, com versão e vigência pela data do dado (P41). Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_regras.yml; não edite aqui.",
   "gerada_por": null,
   "relacoes": [
@@ -5671,6 +5671,71 @@
    "regras.v_falhas_regras",
    "regras.v_triagem_pendente"
   ]
+ },
+ "regras.v_score_dimensao": {
+  "alimenta": [],
+  "base": "regras",
+  "chave": [
+   "dia",
+   "fonte",
+   "dimensao"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 8,
+  "comentario": "Data Quality Score por dia, fonte e dimensão (P51). Dimensão esperada sem regra aparece como desconhecido, não como saudável. Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_regras.yml; não edite aqui.",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "dia",
+     "fonte"
+    ],
+    "colunas_para": [
+     "dia",
+     "fonte"
+    ],
+    "de": "regras.v_score_dimensao",
+    "frase": "a nota de cada dimensão compõe a nota do dia (P51)",
+    "para": "regras.v_score_qualidade",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": []
+ },
+ "regras.v_score_qualidade": {
+  "alimenta": [],
+  "base": "regras",
+  "chave": [
+   "dia",
+   "fonte"
+  ],
+  "chave_nota": null,
+  "chave_origem": "lógica",
+  "colunas": 9,
+  "comentario": "Data Quality Score por dia e fonte (P51): nota ponderada pela severidade, cobertura das dimensões esperadas e veto da regra crítica. Status certificavel só com cobertura completa, sem veto e com meta aprovada.",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "dia",
+     "fonte"
+    ],
+    "colunas_para": [
+     "dia",
+     "fonte"
+    ],
+    "de": "regras.v_score_dimensao",
+    "frase": "a nota de cada dimensão compõe a nota do dia (P51)",
+    "para": "regras.v_score_qualidade",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": []
  },
  "regras.v_triagem_pendente": {
   "alimenta": [

@@ -19,7 +19,7 @@ erDiagram
     string titulo
     string tipo
     string area
-    string mais_13_colunas "veja a Wiki"
+    string mais_15_colunas "veja a Wiki"
   }
   regras__triagem_regras {
     string triagem_id PK
@@ -57,6 +57,24 @@ erDiagram
     long versoes
     string mais_11_colunas "veja a Wiki"
   }
+  regras__v_score_dimensao {
+    string base PK
+    date dia PK
+    string fonte PK
+    string dimensao PK
+    boolean esperada
+    double score
+    string mais_3_colunas "veja a Wiki"
+  }
+  regras__v_score_qualidade {
+    string base PK
+    date dia PK
+    string fonte PK
+    double score
+    long regras_avaliadas
+    double cobertura
+    string mais_4_colunas "veja a Wiki"
+  }
   regras__v_triagem_pendente {
     date semana PK
     string fonte PK
@@ -76,11 +94,13 @@ erDiagram
 
 | Entidade | Tipo | Chave | Colunas | Descrição |
 |---|---|---|---|---|
-| `regras.catalogo_regras` | managed | `regra_id`, `versao` (PK no Unity Catalog) | 19 | Catálogo das regras de qualidade do piloto C08 (4 bases, uma regra julga uma base), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_cr |
+| `regras.catalogo_regras` | managed | `regra_id`, `versao` (PK no Unity Catalog) | 21 | Catálogo das regras de qualidade do piloto C08 (4 bases, uma regra julga uma base), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_cr |
 | `regras.triagem_regras` | managed | `triagem_id` (lógica) | 10 | Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova;  |
 | `regras.v_falhas_regras` | view | `dia`, `fonte`, `base`, `regra_id`, `versao` (lógica) | 14 | Piloto C08: falhas por base, dia do dado, fonte, regra e versão vigente (P41). Na barreira e no DQX, a linha conta em todas as regras que reprovou; na unicidade |
 | `regras.v_mudancas_regras` | view | `regra_id`, `versao` (lógica) | 8 | Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação. |
 | `regras.v_retroalimentacao` | view | `regra_id` (lógica) | 17 | Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso posi |
+| `regras.v_score_dimensao` | view | `base`, `dia`, `fonte`, `dimensao` (lógica) | 9 | Data Quality Score por dia, fonte e dimensão (P51). Dimensão esperada sem regra aparece como desconhecido, não como saudável. Gerado por dominios/piloto_credito |
+| `regras.v_score_qualidade` | view | `base`, `dia`, `fonte` (lógica) | 10 | Data Quality Score por dia e fonte (P51): nota ponderada pela severidade, cobertura das dimensões esperadas e veto da regra crítica. Status certificavel só com  |
 | `regras.v_triagem_pendente` | view | `semana`, `fonte`, `regra_id`, `versao` (lógica) | 12 | O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras. |
 
 ## Relacionamentos
@@ -101,4 +121,6 @@ erDiagram
 | `regras.v_falhas_regras` | `dq.dqx_falhas_dia`, `dq.quarentena`, `origem.origem_a`, `origem.origem_b`, `origem.origem_c`, `origem.origem_d`, `regras.catalogo_regras` | `regras.triagem_regras`, `regras.v_retroalimentacao`, `regras.v_triagem_pendente` |
 | `regras.v_mudancas_regras` | `regras.catalogo_regras` | — |
 | `regras.v_retroalimentacao` | `regras.catalogo_regras`, `regras.triagem_regras`, `regras.v_falhas_regras`, `regras.v_triagem_pendente` | — |
+| `regras.v_score_dimensao` | — | — |
+| `regras.v_score_qualidade` | — | — |
 | `regras.v_triagem_pendente` | `regras.triagem_regras`, `regras.v_falhas_regras` | `regras.v_retroalimentacao` |

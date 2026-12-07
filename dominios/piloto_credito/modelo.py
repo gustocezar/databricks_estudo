@@ -37,6 +37,8 @@ CHAVES = {
     "regras.v_triagem_pendente": (["semana", "fonte", "regra_id", "versao"], None),
     "regras.v_mudancas_regras": (["regra_id", "versao"], None),
     "regras.v_retroalimentacao": (["regra_id"], None),
+    "regras.v_score_dimensao": (["base", "dia", "fonte", "dimensao"], None),
+    "regras.v_score_qualidade": (["base", "dia", "fonte"], None),
     "ontologia.entidades": (["entidade"], None),
     "ontologia.glossario": (["termo"], None),
 }
