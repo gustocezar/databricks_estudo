@@ -1,5 +1,6 @@
 # GERADO por dominios/piloto_credito/gerar_medalhao.py: não edite.
-# Medalhão do piloto C08: silver (barreira + quarentena) -> dimensões -> fatos. Sem agenda: roda sob demanda (R7).
+# Medalhão do piloto C08: silver (barreira + quarentena) -> dimensões -> fatos. Agenda às 07:00 (D-014), que nasce
+# pausada (R7): o target dev deste workspace a liga (T7.4, L106).
 resources:
   jobs:
     piloto_credito_medalhao:
@@ -17,6 +18,10 @@ resources:
       performance_target: STANDARD
       max_concurrent_runs: 1
       timeout_seconds: 3600
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"     # todo dia às 07:00; meta às 07:30 (D-014)
+        timezone_id: America/Sao_Paulo
+        pause_status: ${var.carga_schedule_status}
       parameters:
         - name: catalogo_piloto
           default: ${var.catalogo_piloto}

@@ -703,7 +703,8 @@ for i, cmd in enumerate(c.strip().rstrip(";") for c in corpo.split({sep!r}) if c
 '''
 
 JOB = """# GERADO por dominios/piloto_credito/gerar_medalhao.py: não edite.
-# Medalhão do piloto C08: silver (barreira + quarentena) -> dimensões -> fatos. Sem agenda: roda sob demanda (R7).
+# Medalhão do piloto C08: silver (barreira + quarentena) -> dimensões -> fatos. Agenda às 07:00 (D-014), que nasce
+# pausada (R7): o target dev deste workspace a liga (T7.4, L106).
 resources:
   jobs:
     piloto_credito_medalhao:
@@ -721,6 +722,10 @@ resources:
       performance_target: STANDARD
       max_concurrent_runs: 1
       timeout_seconds: 3600
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"     # todo dia às 07:00; meta às 07:30 (D-014)
+        timezone_id: America/Sao_Paulo
+        pause_status: ${var.carga_schedule_status}
       parameters:
 %(parametros)s
       tasks:
@@ -1034,7 +1039,9 @@ def cmd_testar():
     gerados_dqx = [(AQUI / "src" / "dqx" / f"checks_{a}.yml", texto_checks(a, todos[a])) for a in BASES]
     casos.append(("checks do DQX em dia com o gerador",
                   all(p.exists() and p.read_text(encoding="utf-8") == t for p, t in gerados_dqx), "rode `gerar`"))
-    casos.append(("job sem agenda (roda sob demanda, R7)", "schedule" not in job and "trigger" not in job, ""))
+    casos.append(("agenda das 07:00 pela variável, que nasce pausada no bundle (R7, D-014)",
+                  job.get("schedule", {}).get("quartz_cron_expression") == "0 0 7 * * ?"
+                  and job["schedule"].get("pause_status") == "${var.carga_schedule_status}" and "trigger" not in job, ""))
     regras_sql = sql_regras()
     casos.append(("catálogo de regras: uma linha por regra e base, schema do piloto (T4.8)",
                   [c.count("('origem_") for c in regras_sql if c.startswith("INSERT INTO {catalogo_piloto}.regras.catalogo_regras")]

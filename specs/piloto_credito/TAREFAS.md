@@ -373,7 +373,13 @@
     - `gerar_catalogo.py testar` e `validar` ok;
     - `docs/validar_docs.py` com "documentação ok";
     - CHANGELOG com as conferências.
-  - Resultado:
+  - Resultado (06/12/2026, com o sim do dono, depois da E8): a agenda do job às 07:00 (D-014) entrou no gerador
+    (`gerar_medalhao.py`), com `pause_status` pela variável `carga_schedule_status`, que nasce `PAUSED` (R7); o target
+    `dev` liga a agenda e o alerta de sustentação juntos (L106). `bundle validate` mostrou os dois `UNPAUSED`; o deploy
+    atualizou o job e o alerta, e a API confirma `UNPAUSED` (job `0 0 7 * * ?`, alerta `0 35 7 * * ?`, America/Sao_Paulo).
+    `gerar_medalhao.py testar`: 26 de 26 (o caso "job sem agenda" virou "agenda pela variável, pausada no bundle");
+    `gerar_catalogo.py testar` e `validar` ok; `validar_docs.py`: 7 variáveis `*_status`, todas pausadas no bundle. A
+    primeira execução da agenda é a de 07/12, às 07:00.
 
 ## E8 · Sustentação (faça antes do T7.4, que liga as agendas)
 

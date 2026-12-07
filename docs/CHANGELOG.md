@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Agenda do piloto C08 ligada (T7.4)
+- **O que mudou:** o job `piloto_credito_medalhao` ganhou a agenda das 07:00 (D-014) no gerador, com `pause_status`
+  pela variável `carga_schedule_status` (padrão `PAUSED`, R7); o target `dev` do bundle do piloto liga a agenda e o
+  alerta de sustentação das 07:35 juntos (L106). O teste do gerador que exigia "job sem agenda" passou a exigir a
+  agenda pela variável.
+- **Por quê:** fecha a E7 depois da E8, como manda o spec; decisão do dono (G9).
+- **Onde:** `dominios/piloto_credito/gerar_medalhao.py`, `databricks.yml` e `resources/piloto_credito.job.yml`
+  (gerado); no workspace, o job e o alerta atualizados pelo deploy.
+- **Conferência:** `bundle validate -t dev`: os dois `UNPAUSED`; deploy: 2 recursos alterados, 0 apagados; API: job
+  `0 0 7 * * ?` e alerta `0 35 7 * * ?`, America/Sao_Paulo, `UNPAUSED`; `gerar_medalhao.py testar` 26 de 26;
+  `gerar_catalogo.py testar` e `validar` ok; `validar_docs.py` ok (7 variáveis `*_status`, todas pausadas no bundle).
+- **Não verificado:** a primeira execução da agenda (07/12, 07:00), o SLA do dia e o primeiro disparo real do alerta.
+- **Docs atualizadas:** TAREFAS (T7.4), manual de sustentação e matriz do piloto, 09, AGENTS (decisões).
+
 ### Sustentação do piloto C08 (E8: T8.1 a T8.4; D-014)
 - **O que mudou:**
   - `sustentacao/gerar_sustentacao.py` aceita `--dominio` (D-011): o conteúdo do domínio vem de

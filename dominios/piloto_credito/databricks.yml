@@ -23,6 +23,9 @@ variables:
   origem_d:
     description: "Tabela de origem dos pagamentos."
     default: ""
+  carga_schedule_status:
+    description: "Agenda do job do medalhão (07:00). Nasce pausada (R7); ligar é decisão do dono (G9)."
+    default: PAUSED
   alerta_status:
     description: "Agenda do alerta de sustentação (resources/piloto_credito.sustentacao.yml). Nasce pausada (R7); ligar é decisão do dono."
     default: PAUSED
@@ -33,3 +36,8 @@ include:
 targets:
   dev:
     default: true
+    # escolha do dono para ESTE workspace (T7.4, 06/12/2026): a agenda do job e o alerta de sustentação ligados juntos.
+    # Num workspace novo, apague este bloco ou passe --var, e confira o valor resolvido com `bundle validate -o json` (R7, L106)
+    variables:
+      carga_schedule_status: UNPAUSED   # para pausar: --var="carga_schedule_status=PAUSED"
+      alerta_status: UNPAUSED           # para pausar: --var="alerta_status=PAUSED"

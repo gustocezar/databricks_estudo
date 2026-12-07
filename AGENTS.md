@@ -78,7 +78,8 @@ Não reabra estas decisões sem pedido do dono do projeto.
   alerta de sustentação dispara às 06:20 (meta de término às 06:15). A sonda da conformidade roda às 06:45 (desde
   26/11). O medalhão da primeira versão continua pausado. Pausar de novo também é decisão do dono
   (`carga_schedule_status`, `registro_studio.py pausar`, `alerta_status`, `sonda_status`). Os bundles nascem pausados
-  (R7); as agendas ligadas e a trilha B deste workspace ficam no bloco `variables` do target `dev` (L106).
+  (R7); as agendas ligadas e a trilha B deste workspace ficam no bloco `variables` do target `dev` (L106). O piloto
+  C08 roda às 07:00, com o alerta de sustentação às 07:35 e meta às 07:30, ligados em 06/12 (T7.4, D-014).
 - **Regra de qualidade vale pela data do dado (P41).** Mudou a regra, nasce uma versão nova no catálogo, com vigência,
   motivo, origem e aprovação do dono. Nunca reescreva nem apague uma versão aprovada: o dado antigo continua sendo
   julgado por ela. Versão de ensaio é fictícia e fica só em `regras/catalogo/ensaio/`.

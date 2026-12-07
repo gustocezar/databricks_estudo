@@ -8,7 +8,8 @@
 > piloto_credito` ([README da sustentação](../../sustentacao/README.md); conteúdo do piloto em
 > `dominios/piloto_credito/sustentacao.py`). A matriz de falhas está em [RESILIENCIA.md](RESILIENCIA.md).
 
-**Provisório.** A agenda das 07:00 só liga no T7.4. Até lá, a linha de base vem de **5 execuções manuais** de 06/12/2026,
+**Provisório.** A agenda das 07:00 e o alerta das 07:35 estão ligados desde 06/12/2026 (T7.4); a primeira execução da
+agenda é a de 07/12. A linha de base começou com **5 execuções manuais** de 06/12/2026,
 o mínimo para ela valer. Toda meta marcada com **(provisório)** é um ponto de partida: revise depois de 20 execuções da
 agenda (D-014).
 
@@ -16,7 +17,7 @@ agenda (D-014).
 
 ## 1 · Catálogo do que roda
 
-**Cadeia diária** (horário de Brasília; a agenda liga no T7.4):
+**Cadeia diária** (horário de Brasília; ligada desde 06/12/2026, T7.4):
 
 ```
 07:00 piloto_credito_medalhao ─► schemas ─► silver ─► gold_dimensoes ─► gold_fatos ─► chaves ─► dqx
@@ -28,11 +29,11 @@ agenda (D-014).
 
 | O que | Tipo | Agenda | Dono | Depende de | Se falhar |
 |---|---|---|---|---|---|
-| `piloto_credito_medalhao` | job (6 tarefas, serverless) | 07:00 a partir do T7.4; hoje sob demanda | squad crédito piloto | as 4 origens (só leitura, R1); deploy com os nomes reais (`gerar_medalhao.py vars`) | sem foto do dia: painéis e Genie mostram a execução anterior |
+| `piloto_credito_medalhao` | job (6 tarefas, serverless) | 07:00, **ligada** desde 06/12 (T7.4) | squad crédito piloto | as 4 origens (só leitura, R1); deploy com os nomes reais (`gerar_medalhao.py vars`) | sem foto do dia: painéis e Genie mostram a execução anterior |
 | "Piloto C08 · Crédito" e "Piloto C08 · Qualidade por regra" | painéis AI/BI | leem na abertura | squad crédito piloto | gold, ontologia, `dq` e `regras` | números da execução anterior |
 | "Piloto C08 · Sustentação" | painel AI/BI | lê na abertura | squad crédito piloto | `catalogo_piloto.sustentacao` | sem visão de tempo e SLA |
 | 2 espaços Genie (negócio e qualidade) | Genie | sob demanda | squad crédito piloto | ontologia do piloto e as 4 metric views | respostas com a execução anterior |
-| "Piloto C08 · Sustentação: SLA ou desvio do medalhão" | alerta SQL | 07:35, 1 vez por dia; **pausado** até o T7.4 | squad crédito piloto | `alerta_sustentacao` | ninguém é avisado do atraso |
+| "Piloto C08 · Sustentação: SLA ou desvio do medalhão" | alerta SQL | 07:35, 1 vez por dia; **ligado** desde 06/12 (T7.4) | squad crédito piloto | `alerta_sustentacao` | ninguém é avisado do atraso |
 | tarefa `chaves` de `pos_venda_conformidade_sonda` | job do pós-venda | 06:45, ligada | squad pós-venda (a sonda é compartilhada) | `pos_venda.conformidade.chaves_declaradas` | PK do piloto repetida passa sem aviso |
 
 O inventário vivo é `catalogo_piloto.sustentacao.jobs_monitorados`.
@@ -41,7 +42,7 @@ O inventário vivo é `catalogo_piloto.sustentacao.jobs_monitorados`.
 
 | Meta | Valor | Como medir | Situação em 06/12 |
 |---|---|---|---|
-| Job terminado | até **07:30** **(provisório)**, com início às 07:00 | `sustentacao.sla_diario` (só a execução da agenda conta) | sem agenda: o calendário mostra "sem execução da agenda" até o T7.4 |
+| Job terminado | até **07:30** **(provisório)**, com início às 07:00 | `sustentacao.sla_diario` (só a execução da agenda conta) | agenda ligada em 06/12; os dias antes dela aparecem como "sem execução da agenda" |
 | Duração do job | mediana de 6,21 min; p95 de 6,68 min **(provisório)** | `sustentacao.linha_base` (tipo job) | 5 execuções manuais com sucesso |
 | Folga projetada | 30 − 6,68 ≈ 23 min **(provisório)** | `sustentacao.ultima_execucao.folga_projetada_min` | calculada quando a agenda existir |
 | Timeout do job | sugerido 14 min (2 × p95, PLT03) **(provisório)** | `sustentacao.ultima_execucao.timeout_sugerido_min` | o job tem 60 min; revise com 20 execuções da agenda |
@@ -178,9 +179,9 @@ linha 17 da [matriz](RESILIENCIA.md).
 5. `conferir` do que mudou; registre no CHANGELOG.
 6. Commit e push com aprovação, depois da varredura e de `governanca/apelidos.py verificar` (R10).
 
-**Ligar a agenda (T7.4, G9):** o job e o alerta de sustentação juntos. O alerta sem a agenda acusa "sem execução da
-agenda" todo dia, e a agenda sem o alerta deixa o atraso sem aviso. O alerta liga com
-`--var="alerta_status=UNPAUSED"`.
+**Agenda e alerta (T7.4, G9):** ligados juntos em 06/12/2026 pelo bloco `variables` do target `dev` (L106). Para pausar,
+o deploy com `--var="carga_schedule_status=PAUSED"` e `--var="alerta_status=PAUSED"`, também juntos: o alerta sem a agenda acusa "sem execução da
+agenda" todo dia, e a agenda sem o alerta deixa o atraso sem aviso.
 
 **Rollback:** `git revert`, `gerar` e o deploy de novo; as visões com o `aplicar` do commit anterior; os dados, rodando
 o job (seção 6); a agenda, com o deploy `PAUSED`.

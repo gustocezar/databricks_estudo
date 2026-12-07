@@ -2,8 +2,8 @@
 
 > T7.1 (P28). Parte da [matriz do playbook](../../docs/02_PLAYBOOK.md#matriz-de-resiliência), que continua valendo
 > para o que é comum (cota, token, rede, view recriada), e acrescenta as falhas próprias do piloto C08. Só apelidos
-> aqui (R10). Escrita em 06/12/2026, com o job `piloto_credito_medalhao` sem agenda (R7): as agendas ligam só no T7.4,
-> depois da E8.
+> aqui (R10). Escrita em 06/12/2026, com o job `piloto_credito_medalhao` ainda sem agenda; a agenda das 07:00 e o alerta das 07:35
+> foram ligados no mesmo dia, no T7.4, depois da E8.
 >
 > Cada linha diz o **sinal** (onde a falha aparece) e a **ação**. A coluna **Conferido em** aponta o código ou a
 > conferência que mostra que o sinal existe. "Não verificado" quer dizer que a falha não foi provocada de propósito.
@@ -48,8 +48,8 @@ nada, e por isso a resposta padrão a uma falha no meio é rodar o job de novo o
 
 ## O que esta matriz não cobre ainda
 
-- **O aviso de falha.** O alerta de sustentação do piloto existe desde a T8.3 (07:35), mas fica pausado até o T7.4.
-  Até lá, quem percebe uma falha é quem roda o job. O alerta de qualidade só entra se o dono aprovar. Os runbooks
+- **O aviso de qualidade.** O alerta de sustentação do piloto (07:35) avisa atraso e lentidão desde o T7.4; o alerta
+  de qualidade só entra se o dono aprovar. Os runbooks
   estão no [manual de sustentação](SUSTENTACAO.md).
 - **O dia sem cota com o job agendado.** No pós-venda, nem a carga nem o alerta rodam, e nada registra falha (L125). Vale o
-  mesmo aqui depois do T7.4; a rotina diária do manual de sustentação (T8.4) cobre o caso.
+  mesmo aqui; a rotina diária do manual de sustentação (T8.4) cobre o caso.
