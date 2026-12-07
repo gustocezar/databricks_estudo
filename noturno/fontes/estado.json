@@ -1,6 +1,6 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-12-06",
+  "plugin:databricks": "2026-12-07",
   "cli:databricks": "2026-12-05",
   "repo:genie-ontology-readiness": "2026-12-05",
   "repo:regulatory_data_governance": "2026-11-29",
@@ -102,8 +102,8 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "6aff81d0d365f186d91582327fd4f91d3d8ce021",
-   "data": "2026-12-05T07:18:30Z",
+   "marcador": "817dda892c9370475b30545375668fff3be1cf4a",
+   "data": "2026-12-06T07:43:40Z",
    "mensagem": "chore: self-heal manifest.json + bundle from source",
    "instalado": {
     "versao": "0.2.28",

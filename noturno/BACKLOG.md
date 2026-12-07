@@ -9,35 +9,44 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (23)
+## Em aberto (32)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N49 | B | 1 | aberto | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | achado durante a noite |
+| N50 | B | 2 | aberto | Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3) | achado durante a noite |
+| N51 | B | 3 | aberto | Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4) | achado durante a noite |
+| CF-USO02 | B | 4 | aberto | Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
+| N52 | B | 4 | aberto | Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6) | achado durante a noite |
+| N53 | B | 5 | aberto | Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
-| CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 60 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
+| CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
+| CF-EST02-fora | C | 3 | aberto | Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
-| CF-PLT06-fora | C | 3 | aberto | Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C27 | C | 4 | aberto | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | achado durante a noite |
 | C29 | C | 4 | aberto | N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
-| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 166 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-DOC04-fora | C | 5 | aberto | Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
+| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 169 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-USO02-fora | C | 5 | aberto | Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (92)
+## Fechados (94)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -49,6 +58,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | FT-1e0d9fb6 | descartado | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
+| FT-9db02e93 | feito | Fonte mudou: plugin:databricks (6aff81d0d365f186d91582327fd4f91d3d8ce021 → 817dda892c9370475b30545375668fff3be1cf4a) | 2026-12-07: veredito registrar: só tira da skill databricks-pipelines uma regra de terminologia (dry run); não muda comando nem prática do projeto |
 | FT-c31d0651 | descartado | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a193cc1a15078596 → 200:aaa358e419c2a247) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-cda5ac65 | descartado | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → 421d2599644c33d4) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-e43a904d | descartado | Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
@@ -127,6 +137,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C20 | feito | Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel "pos_venda · Tuning e performance" | 2026-12-04: 04/12, com o sim do dono: tuning.py publicar --ensaio (3 tabelas, 240 colunas, 3 recomendações em pos_venda.tuning) e deploy do bundle tuning; o pai |
 | CF-EST03-dono | feito | Conformidade EST03 (média): 32 pendência(s) (decisão do dono: C04: destino das tabelas legadas): Ativo legado marcado como deprecated | 2026-12-02: sumiu de conformidade.pendencias |
 | CF-PLT01-fora | feito | Conformidade PLT01 (média): 1 pendência(s) fora do pos_venda: Job com as tags project e team | 2026-12-01: sumiu de conformidade.pendencias |
+| CF-PLT06-fora | feito | Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia | 2026-12-07: sumiu de conformidade.pendencias |
 | C09 | feito | Tags de custo no job do DQX Studio (PLT01), gerido pelo app | 2026-11-30: aplicado em 30/11 à tarde, com o sim do dono: project=pos_venda, team=squad-pos-venda e descrição no job dqx-studio-task-runner, mantendo as 3 tags  |
 | C13 | feito | Decidir se o catálogo ganha regras de unicidade e de tempestividade | 2026-12-04: 04/12: a regra de unicidade evento_repetido está aplicada e conferida no workspace (N32); a tempestividade fica no SLA da sustentação, como decidido |
 | C17 | feito | Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida) | 2026-12-05: 05/12: v1.5.2 implantada; 95,5 -> 84,3, queda toda de régua (Domínios fora sem MANAGE DISCOVER, Métricas #156, Genie #158) |

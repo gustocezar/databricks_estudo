@@ -1,6 +1,62 @@
 {
  "itens": [
   {
+   "id": "N49",
+   "titulo": "Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "CHAVES e RELACOES em governanca/modelo_dados.py; gerar e aplicar",
+   "conferir": "modelo_dados.py gerar com as 2 visões; teste das chaves",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
+   "id": "N50",
+   "titulo": "Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "gerador novo com teste sem rede; visões num schema de leitura",
+   "conferir": "contagem da visão = soma das fontes",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
+   "id": "N51",
+   "titulo": "Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "visão diária no schema de regras ou sustentação",
+   "conferir": "a conta fecha nos dias da conferência",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
+   "id": "CF-USO02",
+   "titulo": "Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Como corrigir (da regra): Confirmar se o ativo ainda tem consumidor; sem consumidor, marcar como deprecated.. Exemplo: v_score_dimensao. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -31,6 +87,34 @@
    "notas": [
     "2026-12-06: o roteiro pede testar no espaço analista, cujas fontes são só a gold e a ontologia; a descoberta roda na bronze e no cadastro. Escolha no C29"
    ]
+  },
+  {
+   "id": "N52",
+   "titulo": "Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "visão sobre v_triagem_pendente e triagem_regras",
+   "conferir": "estados e recorrência testados sem rede",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
+   "id": "N53",
+   "titulo": "Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 5,
+   "estado": "aberto",
+   "como": "visão por atributo da bronze",
+   "conferir": "taxa por atributo soma ao total do dia",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
   },
   {
    "id": "C05",
@@ -97,7 +181,7 @@
   },
   {
    "id": "CF-DOC01-fora",
-   "titulo": "Conformidade DOC01 (alta): 60 pendência(s) fora do pos_venda: Ativo com descrição",
+   "titulo": "Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 2,
@@ -149,6 +233,20 @@
    ]
   },
   {
+   "id": "CF-EST02-fora",
+   "titulo": "Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Como corrigir (da regra): Depois da conferência: SET TAGS (system.certification_status = certified).. Exemplo: mv_carteira_em_aberto. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
    "id": "CF-PLT03-fora",
    "titulo": "Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido",
    "origem": "pos_venda.conformidade.pendencias",
@@ -162,22 +260,6 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: timeouts propostos (3 vezes a maior duração em 60 dias) no pedido noturno/rascunhos/C03_pedido_observabilidade.md."
-   ]
-  },
-  {
-   "id": "CF-PLT06-fora",
-   "titulo": "Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): Espaçar a agenda do alerta (ou pausar no Free Edition); juntar condições parecidas num alerta só.. Exemplo: [Observabilidade] Alerta - Queries Lentas (> 5 min). Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-11-29",
-   "atualizado": "2026-11-30",
-   "notas": [
-    "2026-11-30: pedido pronto em noturno/rascunhos/C03_pedido_observabilidade.md: os alertas do bundle custaram US$ 97,99 em 30 dias, 43% do warehouse."
    ]
   },
   {
@@ -271,8 +353,22 @@
    ]
   },
   {
+   "id": "CF-DOC04-fora",
+   "titulo": "Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "aberto",
+   "como": "Como corrigir (da regra): Completar a descrição: significado, unidade e origem.. Exemplo: cliente. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
    "id": "CF-EST04-dono",
-   "titulo": "Conformidade EST04 (baixa): 166 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
+   "titulo": "Conformidade EST04 (baixa): 169 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 5,
@@ -282,6 +378,34 @@
    "tentativas": 0,
    "criado": "2026-11-29",
    "atualizado": "2026-11-29",
+   "notas": []
+  },
+  {
+   "id": "CF-EST04-fora",
+   "titulo": "Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "aberto",
+   "como": "Como corrigir (da regra): ALTER TABLE ... OWNER TO `grupo` (o criador é o primeiro dono).. Exemplo: sla_diario. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": []
+  },
+  {
+   "id": "CF-USO02-fora",
+   "titulo": "Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "aberto",
+   "como": "Como corrigir (da regra): Confirmar se o ativo ainda tem consumidor; sem consumidor, marcar como deprecated.. Exemplo: v_score_qualidade. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
    "notas": []
   },
   {
@@ -493,6 +617,22 @@
    "atualizado": "2026-11-29",
    "notas": [
     "2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; atualizar o plugin é o PLG (C)"
+   ]
+  },
+  {
+   "id": "FT-9db02e93",
+   "titulo": "Fonte mudou: plugin:databricks (6aff81d0d365f186d91582327fd4f91d3d8ce021 → 817dda892c9370475b30545375668fff3be1cf4a)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: veredito registrar: só tira da skill databricks-pipelines uma regra de terminologia (dry run); não muda comando nem prática do projeto"
    ]
   },
   {
@@ -1765,6 +1905,23 @@
     "2026-11-30: comando pronto em noturno/rascunhos/C02_C09_PLT05_tags.md (C09).",
     "2026-11-30: tags aplicadas pela API em 30/11 (C09); falta a system.lakeflow.jobs registrar a mudança.",
     "2026-12-01: sumiu de conformidade.pendencias"
+   ]
+  },
+  {
+   "id": "CF-PLT06-fora",
+   "titulo": "Conformidade PLT06 (média): 1 pendência(s) fora do pos_venda: Alerta SQL com até 4 disparos por dia",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): Espaçar a agenda do alerta (ou pausar no Free Edition); juntar condições parecidas num alerta só.. Exemplo: [Observabilidade] Alerta - Queries Lentas (> 5 min). Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-11-30: pedido pronto em noturno/rascunhos/C03_pedido_observabilidade.md: os alertas do bundle custaram US$ 97,99 em 30 dias, 43% do warehouse.",
+    "2026-12-07: sumiu de conformidade.pendencias"
    ]
   },
   {
