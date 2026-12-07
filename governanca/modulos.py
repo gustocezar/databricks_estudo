@@ -514,11 +514,10 @@ def cmd_testar(_argv):
     pil = RAIZ / "specs" / "piloto_credito"
     if (pil / "descoberta.json").exists():
         r_fim = avaliar(mods, evidencias(pil))
-        caso("piloto hoje: 11 módulos feitos; qualidade e sustentação em andamento, com a T4A.1 e a T7.4 abertas",
-             sum(1 for m in mods if r_fim[m["id"]]["estado"] == "feito") == 11
-             and r_fim["qualidade"]["estado"] == r_fim["sustentacao"]["estado"] == "em_andamento"
-             and "T4A.1" in r_fim["qualidade"]["evidencia"][0] and "T4B" not in r_fim["qualidade"]["evidencia"][0]
-             and "T7.4" in r_fim["sustentacao"]["evidencia"][0])
+        caso("piloto hoje: 12 módulos feitos (a T7.4 fechou em 07/12); só a qualidade em andamento, com a T4A.1 aberta",
+             sum(1 for m in mods if r_fim[m["id"]]["estado"] == "feito") == 12
+             and r_fim["qualidade"]["estado"] == "em_andamento" and r_fim["sustentacao"]["estado"] == "feito"
+             and "T4A.1" in r_fim["qualidade"]["evidencia"][0] and "T4B" not in r_fim["qualidade"]["evidencia"][0])
         r_ini = avaliar(mods, evidencias(pil, so_nucleo=True))
         caso("piloto no começo: núcleo feito e governança, regras, medalhão e modelo de dados para aplicar",
              r_ini["nucleo"]["estado"] == "feito" and all(r_ini[i]["estado"] == "aplicar" for i in ("governanca", "regras", "medalhao", "modelo_dados")))

@@ -21,15 +21,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **O que mudou:** a T7.4 do piloto C08 foi marcada como feita, depois da primeira execução da agenda.
 - **Por quê:** o deploy de 06/12 ligou a agenda e o alerta, mas a execução real, o SLA e o alerta ficaram sem
   conferência; o plano da madrugada (fase 3) marcou a leitura para as 07:40.
-- **Onde:** `specs/piloto_credito/TAREFAS.md` (T7.4), `SUSTENTACAO.md`, `MODULOS.md` (gerado), quadro 09 e o
-  relatório da noite. Nada mudou no workspace.
+- **Onde:** `specs/piloto_credito/TAREFAS.md` (T7.4), `SUSTENTACAO.md`, `MODULOS.md` (gerado), quadro 09, o
+  relatório da noite e o caso "piloto hoje" de `governanca/modulos.py testar` (agora 12 módulos feitos). Nada mudou
+  no workspace.
 - **Conferência (07:42, só leitura):**
   - job `piloto_credito_medalhao`: execução `PERIODIC` às 07:00:06, SUCCESS, 6,4 min;
   - `sustentacao.sla_diario` do piloto: 1 execução da agenda, fim às 07:06, atraso 0, "no prazo";
   - alerta das 07:35: `ACTIVE`, `UNPAUSED`, avaliado, estado `OK` (nenhuma ocorrência);
   - sonda das 06:45: SUCCESS em 11,7 min; `conformidade.chaves_unicas` de hoje com 21 de 21 únicas no piloto (as 19 de
     antes e as 2 do score, N49) e 127 de 127 no pós-venda, sem erro;
-  - as 4 `dqx_quarentena_<base>` e a `dq.quarentena` com descrição.
+  - as 4 `dqx_quarentena_<base>` e a `dq.quarentena` com descrição;
+  - `modulos.py testar` 21 de 21. O primeiro push falhou no CI nesse caso, que ainda esperava a T7.4 aberta: o
+    `noturno.py checar` não roda o `modulos.py testar`.
 - **Não verificado:** o primeiro disparo real do alerta (não houve ocorrência); a revisão das metas provisórias espera
   20 execuções da agenda.
 - **Docs atualizadas:** TAREFAS, SUSTENTACAO e MODULOS do piloto, 09 e `noturno/noites/2026-12-07.md`.
