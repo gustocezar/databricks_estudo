@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### P51 aplicada nos três domínios, com tags, e o `--so-tags` que regravava o registro (L138)
+- **O que mudou:**
+  - com o sim do dono, `gerar_catalogo.py aplicar` no pos_venda e `aplicar regras` nos pilotos C08 e de sinistros.
+    Todos os comandos passaram, e as visões `v_score_dimensao` e `v_score_qualidade` existem nos três;
+  - tags nas visões novas: no pos_venda e no C08, `auditar_metadados.py` e depois `aplicar_semantica.py --so-tags`.
+    O piloto de sinistros não tem o módulo de governança no plano e ficou sem tags;
+  - `aplicar_semantica.py --so-tags` não regrava mais `semantica_aplicada.json`. A rodada só de tags apagava do
+    registro o domínio, os subdomínios e as Wikis; o arquivo foi restaurado do Git.
+- **Por quê:** levar a P51 ao workspace e ler a nota real de um dia.
+- **Onde:**
+  - `pos_venda.regras`, `regras` e `sinistros_regras` do catálogo do piloto;
+  - `governanca/aplicar_semantica.py`;
+  - `governanca/auditoria_metadados.json` e `specs/piloto_credito/auditoria_metadados.json` (gerados).
+- **Conferência:**
+  - pos_venda: a barreira tem 236 dias com nota entre 99,08 e 100 (média 99,97) e cobertura 0,6; o DQX como código
+    tem 7 dias, entre 98,46 e 99,50, com cobertura 0,8. Todos estão `parcial`, e nenhuma regra é P0. Em 29/12, a conta
+    em SQL bateu com a de `calcular_score()`: 98,46, cobertura 0,8, `parcial`. `conferir` ok. As duas visões têm as 5
+    tags do schema;
+  - C08: as 8 combinações de base e fonte estão `parcial`, com cobertura de 0,2 a 0,8; as visões têm 5 tags;
+  - sinistros: a origem_e tem cobertura 1 e fica `sem_meta` (605 dias, média 98,80); a origem_f tem 0,8 (sem
+    completude) e fica `parcial`.
+- **Docs atualizadas:** framework (prova da P51), lições (L138), 09, docs/README e README do catálogo.
+
 ### P51: dimensões novas, severidade P0 a P3 e Data Quality Score
 - **O que mudou:**
   - `regras/catalogo/gerar_catalogo.py` passou a aceitar 12 dimensões (as 5 originais e mais 7) e o campo

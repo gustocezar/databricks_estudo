@@ -403,6 +403,10 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 - **L21** `CREATE OR REPLACE TABLE ... AS SELECT` mantém descrições e tags; `CREATE OR REPLACE VIEW` apaga tags, tags de
   coluna e Wiki (descrições de `SELECT *` sobrevivem por herança) → views recriadas por job passam por
   `garantir_view`, que só recria se a definição mudou e devolve a governança. (`carga_diaria/views_preservadas.py`)
+- **L138** View nova não recebe tags só com `aplicar_semantica.py`: o plano de tags sai da auditoria gravada
+  (`auditoria_metadados.json`), então rode `auditar_metadados.py` antes. E o `--so-tags` regravava
+  `semantica_aplicada.json` sem domínio, subdomínios e Wikis. Desde 07/12, uma rodada só de tags mantém o registro.
+  (`governanca/aplicar_semantica.py`; P51, CHANGELOG de 07/12)
 - **L22** Tags de coluna de view não podem ser gravadas por SQL → use a API de entity tag assignments.
 - **L23** Views com colunas calculadas não herdam descrição → descreva por código depois de criar. (`dqx_studio/painel/descricoes_painel.py`)
 - **L24** Tags com acento funcionam, mas SQL exige o nome exato e a API pede `%2F` para a barra do subdomínio.

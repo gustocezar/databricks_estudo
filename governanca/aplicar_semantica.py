@@ -431,8 +431,12 @@ def main():
         for n, r in relatorio["wikis"]:
             if r != "publicada":
                 print("  ", r, n)
-    DOMINIO["semantica_aplicada"].write_text(DOMINIO["anon"](json.dumps(relatorio, indent=2, ensure_ascii=False, default=str)),
-                                             encoding="utf-8")
+    if "--so-tags" in sys.argv:
+        # o registro descreve a aplicação inteira (domínio, Pages e Wikis): uma rodada só de tags não o regrava (L138)
+        print(f"   --so-tags: {DOMINIO['semantica_aplicada'].name} mantido (registro da aplicação completa)")
+    else:
+        DOMINIO["semantica_aplicada"].write_text(
+            DOMINIO["anon"](json.dumps(relatorio, indent=2, ensure_ascii=False, default=str)), encoding="utf-8")
     sys.exit(1 if erros else 0)
 
 

@@ -91,8 +91,10 @@ campos opcionais: `dimensoes_esperadas` (padrão: as 5 originais) e `meta_score`
 | `v_score_qualidade` | nota do dia, cobertura, dimensões sem regra, regras P0 violadas e status (`vetado`, `parcial`, `sem_meta`, `certificavel`, `abaixo_da_meta`) |
 
 A nota é 100 × Σ peso × (1 − taxa) ÷ Σ peso, com peso 4, 3, 2 e 1 de P0 a P3. Uma regra P0 acima do limite aceito
-veta o dia, mesmo com nota alta. No pos_venda, hoje: nenhuma regra P0 (é decisão do dono) e tempestividade sem regra,
-então o status esperado é `parcial`. As visões ainda não foram aplicadas no workspace.
+veta o dia, mesmo com nota alta. Aplicadas em 07/12. No pos_venda: nenhuma regra P0 (é decisão do dono). A barreira
+tem 236 dias com nota média de 99,97 e cobertura 0,6; o DQX como código tem 7 dias, entre 98,46 e 99,50, com
+cobertura 0,8. Todos os dias estão `parcial`, porque tempestividade não tem regra (e, na barreira, unicidade também
+não).
 
 ## Regra `evento_repetido`: proposta e aprovada em 02/12/2026
 

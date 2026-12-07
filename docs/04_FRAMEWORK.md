@@ -616,7 +616,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 137 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 138 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
@@ -1479,9 +1479,17 @@ Os outros documentos complementam este:
     nula como `sem_meta`, P0 em aviso e severidade fora da lista recusados, e o SQL multibase juntando pela base;
   - `validar`, `eval_vigencia.py testar` 17/17, `gerar_medalhao.py testar` 26/26 e `gerar_qualidade.py testar` 8/8
     continuam passando, com o SQL dos três domínios gerado de novo;
-  - **Não verificado:** as visões no workspace (o `aplicar` gasta cota e espera o sim do dono); a sintaxe do SQL novo
-    num warehouse; a nota real de um dia; a escolha das regras P0 e da meta, que são do dono; a política de bloqueio
-    com contingência para carga regulatória, que o material também pede.
+  - aplicado em 07/12, com o sim do dono, nos três domínios, sem erro. No pos_venda, a barreira tem 236 dias com nota
+    entre 99,08 e 100 (média 99,97) e cobertura 0,6 (sem unicidade nem tempestividade). O DQX como código tem 7 dias,
+    entre 98,46 e 99,50, com cobertura 0,8. Todos os dias estão `parcial`. Em 29/12, a conta em SQL bateu com a de
+    `calcular_score()`: 98,46, cobertura 0,8, `parcial`. `conferir` ok, e as duas visões com as 5 tags do schema;
+  - no piloto C08, as 8 combinações de base e fonte estão `parcial` (cobertura de 0,2 a 0,8). No de sinistros, a
+    origem_e chegou à cobertura 1 e ficou `sem_meta` (605 dias, média 98,80): é o primeiro caso que passa da
+    cobertura e para na falta de meta, como foi desenhado;
+  - **Não verificado:** um dia `vetado` com dado real, porque nenhuma regra é P0 ainda; a escolha das regras P0 e da
+    meta, que é do dono; a cobertura medida por base (hoje a lista de dimensões esperadas vale para o domínio
+    inteiro, e uma base sem data de entrega nunca terá tempestividade); a política de bloqueio com contingência para
+    carga regulatória; as chaves das visões novas no modelo de dados (P42).
 
 ---
 
