@@ -204,8 +204,8 @@ Continuam as da v1.0.0, menos as que esta versão fechou: os deploys pendentes, 
 ## v1.0.0 · 04/12/2026 · caso de referência pos_venda
 
 Primeira versão marcada. Fecha o caso de referência: o domínio pós-venda de seguro de vida, construído de ponta a
-ponta no Databricks Free Edition com dados sintéticos. Traz o framework com 48 práticas, de P01 a P48, as lições L01 a L130 e a trilha das
-fases 0 a 30.
+ponta no Databricks Free Edition com dados sintéticos. Traz o framework com 48 práticas, de P01 a P48, as lições L01 a L130 e a trilha até a
+fase 30.
 
 **Veredito:** madura como caso de referência, mas ainda não provada como framework reaplicável. O spec nunca rodou
 numa base real (C08). Essa prova fica para uma versão seguinte.

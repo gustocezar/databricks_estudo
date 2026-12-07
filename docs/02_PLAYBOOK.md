@@ -1,6 +1,6 @@
 # Playbook · domínio de dados com qualidade, governança e IA no Databricks
 
-> Documento incremental. Última atualização: **03/12/2026**. Cada módulo tem um **critério de saída** verificável;
+> Documento incremental. Última atualização: **07/12/2026**. Cada módulo tem um **critério de saída** verificável;
 > quando o projeto mudar, atualize o módulo afetado e registre no [CHANGELOG](CHANGELOG.md).
 
 Este playbook transforma o que foi feito no pos_venda num **framework reaproveitável**. Ele serve para duas coisas:
@@ -31,6 +31,14 @@ Este playbook transforma o que foi feito no pos_venda num **framework reaproveit
 Responda para cada base (tabela, sistema de origem ou domínio). As respostas escolhem os módulos e os parâmetros.
 As perguntas de acesso (pode conceder no catálogo, há vaga de app, lê as tabelas de sistema) o detector de cenário
 responde sozinho, só com leitura: `python3 governanca/cenario.py detectar` (P43).
+
+Antes de construir, mais três perguntas:
+- **O que já existe a partir da base?** `governanca/linhagem_base.py verificar` segue a linhagem só pela API. O dono
+  escolhe avaliar o que existe, gerar novo e comparar, ou recomeçar (P45).
+- **Que partes do framework esta base precisa?** `governanca/modulos.py avaliar` e `planejar` escolhem um, alguns ou
+  todos os módulos do spec (P50).
+- **Como o dono vai ver o ganho?** O antes × depois sai das etapas, sem número escrito à mão
+  (`governanca/antes_depois.py`, P49).
 
 | Pergunta | Respostas possíveis | O que muda no desenho |
 |---|---|---|
@@ -142,6 +150,13 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
   - o YAML do DQX é gerado do catálogo;
   - a triagem semanal (`v_triagem_pendente`) decide se a falha é dado ruim ou regra errada;
   - rode o modo `ensaio` antes de mudar uma regra.
+- **Nota diária e completude (P51, N56):**
+  - toda regra tem dimensão e severidade (P0 a P3), e a nota do dia tem veto da regra crítica;
+  - a completude se mede de dois jeitos: por regra, no score, e por coluna crítica, na `v_completude` (taxa de
+    preenchimento por tabela, coluna e dia);
+  - a visão central (`governanca/qualidade_central.py`) junta todos os domínios: score, falhas, reconciliação,
+    incidentes, qualidade por atributo, custo e completude;
+  - critério de saída: `qualidade_central.py conferir` sem falha e as 5 dimensões esperadas do score com regra.
 
 ### M6 · Governança
 
@@ -169,6 +184,14 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
      - `aplicar_semantica.py` publica a Wiki de **todo** ativo: escrita à mão onde existe (`W`), gerada por modelo de
        schema (`WIKI_BASE`) nas outras;
      - toda Wiki ganha a chave, os relacionamentos e a linhagem.
+  9. **tags obrigatórias de custo (P44):** o dono decide a lista. Ela fica em `governanca/tags_obrigatorias.yml`, é
+     travada no CI (`tags_obrigatorias.py checar`) e medida na conformidade (`inventario`);
+  10. **contrato e layout:**
+      - o contrato ODCS da gold (`governanca/contratos.py`) diz colunas, chave, relações, dado pessoal, dono e prazo,
+        e a tarefa `contrato` da sonda confere tudo todo dia;
+      - a tarefa `drift` tira a foto das colunas e acusa mudança de layout (`governanca/schema_drift.py`);
+  11. **acesso de quem consome:** permissões mínimas por grupo, só nas fontes dos espaços Genie
+      (`governanca/acesso_genie.py`, C01).
 - **Critério de saída:**
   - auditoria com 100% de descrição nas camadas principais;
   - **0 PII sem tag em todos os schemas**, 0 tags não lidas e toda tabela principal com `domain` e `data_owner`;
@@ -185,9 +208,12 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
   1. schema de ontologia com entidades sem identificadores, relações e glossário;
   2. metric views por assunto, com descrição em **todo** campo e sinônimos;
   3. padrões do perfil (uc-semantics-patterns): semiaditivo `last`/`first`, `offset` para mês anterior, `cumulative` para MTD/YTD, `RANK()` para ranking;
-  4. meses e semanas como `date`.
+  4. meses e semanas como `date`;
+  5. **ficha de cada KPI e paridade (P52):** a ficha tem definição, fórmula, unidade, aditividade, dono, versão e
+     consumidores (`governanca/kpis.py`). Uma consulta por consumidor (gold, metric view, painel, Power BI e Genie)
+     é comparada todo dia pela tarefa `kpis` da sonda.
 - **Modelo:** `governanca/gerar_ontologia_sql.py` (dicionário `DESCR` injeta descrições no YAML).
-- **Critério de saída:** cada medida nova conferida contra SQL escrito à mão (no pos_venda: 64 de 64 combinações produto × mês).
+- **Critério de saída:** cada medida nova conferida contra SQL escrito à mão (no pos_venda: 64 de 64 combinações produto × mês); `kpis.py conferir` sem divergência e `v_kpi_divergencias` vazia.
 - **Armadilhas:** semiaditivo é por fatia; ranking não combina com medidas de janela; recriar metric view apaga tags e Wiki
   (rode `aplicar_semantica.py` depois).
 
@@ -201,6 +227,10 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
 - **Marca:** antes de qualquer painel, relatório ou apresentação, procure a marca da empresa em
   [docs/marca/](marca/README.md). As cores do projeto saem de `docs/marca/marca.json`, e paleta nova de séries só entra
   depois do validador (L97).
+- **Entrega por público (P48):** cada público recebe o que usa:
+  - o time técnico: a documentação, com o guia 10 para governança e consumo;
+  - o cliente: o [manual e playbook](08_MANUAL_DO_CLIENTE.md);
+  - cada público: a sua apresentação.
 - **Modelo:** `governanca/genie.py`, `paineis_financeiros/gerar_paineis.py`, `paineis_financeiros/powerbi/gerar_powerbi.py`.
 - **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%.
 - **Armadilhas:** gabarito desatualizado reprova resposta certa; mês incompleto distorce variação de fluxo (compare só meses completos); texto de painel ou instrução com data fixa ("foto de 24/12") envelhece com a carga diária: diga "foto mais recente"; no Power BI o saldo semiaditivo precisa de medida com último dia do contexto (não `SUM`).
@@ -218,11 +248,15 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
   6. histórico das avaliações no Lakebase: `implantar_app.py` (database própria no projeto Lakebase existente, versão
      fixa do app) e `avaliar.py rodar <rótulo>` antes e depois de cada mudança de governança, para comparar no app;
   7. régua de 12 itens do Genie Workbench sem o app (`genie-agent-scanner`, só leitura) e auditoria Power BI on Databricks
-     (`pba`), com triagem: aprovação sem dado de entrada não é aprovação (L71, L73).
+     (`pba`), com triagem: aprovação sem dado de entrada não é aprovação (L71, L73);
+  8. **maturidade da governança e do consumo (P53):** `governanca/maturidade.py avaliar` mede os 8 pilares do
+     [guia 10](10_GOVERNANCA_E_CONSUMO.md) de 0 a 3, só com evidências gravadas, e diz o que falta para subir;
+  9. **fechamento da base:** o antes × depois (P49) e, no pós-venda, o caso integrado (a pergunta da diretoria
+     respondida da gold, com as conferências).
 - **Modelo:** `governanca/genie/avaliacao_boas_praticas/`, `governanca/ontologia_readiness/` (`RESULTADO.md`, `implantar_app.py`, `avaliar.py`),
   `governanca/genie/scanner/TRIAGEM.md`, `paineis_financeiros/powerbi/auditoria/README.md`.
 - **Critério de saída:** triagem registrada; achados que procedem aplicados ou justificados; prontidão ≥ 90 ou lacunas
-  justificadas (no pos_venda: 92,7).
+  justificadas (no pos_venda: 94,7 em 26/11); o quadro de maturidade refeito, com o motivo de todo pilar abaixo do nível 3.
 
 ### M10 · Regras de negócio testadas (BDD)
 

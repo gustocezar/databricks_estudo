@@ -1,6 +1,6 @@
 # Trilha de aprendizagem · pos_venda
 
-> Documento incremental. Cada fase nova entra no fim, com a mesma estrutura. Última atualização: **24/11/2026**.
+> Documento incremental. Cada fase nova entra no fim, com a mesma estrutura. Última atualização: **07/12/2026**.
 > Mudanças pontuais vão para o [CHANGELOG](CHANGELOG.md); regras gerais que surgirem viram itens nas
 > [lições aprendidas](03_LICOES_APRENDIDAS.md) e passos no [playbook](02_PLAYBOOK.md).
 
@@ -17,6 +17,10 @@ base, use o [playbook](02_PLAYBOOK.md); esta trilha é para entender o porquê.
                          ontologia + metric views ─► Genie (analista e diretor) ─► painéis financeiros
                                      │
                          padrões semânticos, avaliação da Genie, metadados resilientes
+                                     │
+     conformidade, FinOps, sustentação ─► regras com vigência ─► reaplicação por módulos e pilotos
+                                     │
+     score diário, mesmo KPI em todo lugar, qualidade central ─► governança e consumo com maturidade medida
 ```
 
 | Fase | Tema | Pasta principal |
@@ -45,6 +49,17 @@ base, use o [playbook](02_PLAYBOOK.md); esta trilha é para entender o porquê.
 | 21 | Projeto versionado no GitHub | `.gitignore`, `README.md` |
 | 22 | Auditorias externas e RELY nas chaves | `paineis_financeiros/powerbi/auditoria/`, `governanca/genie/scanner/`, `governanca/aplicar_rely.py` |
 | 23 | Custo e uso no padrão FOCUS (FinOps) | `finops/` |
+| 24 | Conformidade dos dados e observabilidade do workspace | `conformidade/` |
+| 25 | Catálogo de exemplos de qualidade pelo fluxo normal | `dqx_studio/demo/` |
+| 26 | Reconferência com os dados novos e guia para outra base | `docs/06_GUIA_BASE_BRUTA.md`, `dqx_codigo/` |
+| 27 | Sustentação: tempo de execução dos jobs diários | `sustentacao/` |
+| 28 | Operação ligada: agendas, timeouts, CI e ensaio do spec | `carga_diaria/resources/`, `.github/workflows/` |
+| 29 | Regras com vigência, questionário do negócio e triagem | `regras/catalogo/`, `regras/questionario/` |
+| 30 | Validação do projeto: modelo de dados, Wikis, apps e documentação | `governanca/modelo_dados.py`, `docs/modelo_dados/` |
+| 31 | Reaplicação: acesso, linhagem, tags, módulos e pilotos | `governanca/cenario.py`, `governanca/modulos.py`, `dominios/` |
+| 32 | Painéis em três portões, tuning, entrega por público e versões | `governanca/paineis/`, `tuning/`, `docs/VERSOES.md` |
+| 33 | Observabilidade e qualidade de dados para a diretoria | `governanca/qualidade_central.py`, `governanca/kpis.py` |
+| 34 | Governança e consumo num módulo só, com a maturidade medida | `docs/10_GOVERNANCA_E_CONSUMO.md`, `governanca/maturidade.py` |
 
 ---
 
@@ -825,3 +840,136 @@ um pedido do dono: toda base precisa de modelo de entidade e relacionamento, de 
 - Número repetido em vários documentos se confere por script (L99).
 - App parado no Free Edition volta com a última implantação; espere o start terminar (L98).
 - Chave declarada com RELY se reconfere depois de carga grande, e dimensão de BI se testa como única (L100, L101).
+
+## Fase 31 · Reaplicação em outra base: acesso, linhagem, tags, módulos e pilotos
+
+**Objetivo:** fazer o framework caber em quem tem menos acesso, em base que já tem modelo e em quem quer só uma parte,
+e provar isso em bases que não são o pós-venda.
+
+**O que fizemos (28/11 a 06/12/2026):**
+- **Cenário por nível de acesso (P43).** `governanca/cenario.py detectar` diz o que o acesso permite: N0 (só código),
+  N1 (plataforma) ou N2 (apps). Cada um dos 13 blocos tem um caminho só por código. A prova rodou com um service
+  principal sem privilégio (`governanca/cenario/prova_n0/`).
+- **Tags obrigatórias (P44).** O dono escolheu `project`, `team`, `environment` e `cost_center` na computação. A
+  lista fica num arquivo só (`governanca/tags_obrigatorias.yml`), travada no CI e medida na conformidade.
+- **O que já existe a partir da base (P45).** `governanca/linhagem_base.py verificar` segue a linhagem só pela API.
+  O dono escolhe avaliar o que existe, gerar novo e comparar, ou recomeçar (D-007).
+- **Antes × depois (P49) e módulos (P50).** O fechamento de cada base mostra o ganho só com números que as etapas
+  gravaram (`governanca/antes_depois.py`). O spec virou 13 módulos (`specs/aplicar-base-bruta/modulos.yml`),
+  escolhidos depois de um assessment por módulo (`governanca/modulos.py avaliar` e `planejar`).
+- **Dois pilotos.**
+  - O C08, uma base fictícia de crédito, passou pelo spec inteiro, com agenda própria às 07:00 desde 06/12 (T7.4).
+  - O de sinistros ficou só com regras e qualidade: a prova de que o framework se aplica por módulo.
+
+**Onde está:** `governanca/cenario.py`, `governanca/tags_obrigatorias.yml`, `governanca/linhagem_base.py`,
+`governanca/antes_depois.py`, `governanca/modulos.py`, `dominios/piloto_credito/`, `dominios/piloto_sinistros/`,
+`specs/piloto_credito/`.
+
+**Como conferir:** `python3 governanca/modulos.py avaliar --pasta specs/piloto_credito` e
+`python3 governanca/antes_depois.py gerar --dominio piloto_credito`, ambos sem rede.
+
+**O que aprendemos:**
+- Quem não pode conceder privilégio ainda aplica o framework, desde que cada bloco tenha o caminho só por código
+  (P43, P38).
+- Conformidade presa a um catálogo não mede outro domínio; ela passou a seguir a tag `domain` (L137).
+- O primeiro deploy de painel numa base nova acha erros que o gerador não acha (L136).
+
+## Fase 32 · Painéis em três portões, tuning, entrega por público e versões
+
+**Objetivo:** só chamar de pronto o que foi publicado e conferido, e entregar a cada público o que ele usa.
+
+**O que fizemos (02 a 05/12/2026):**
+- **Painéis em três portões (P46).** `governanca/paineis.py` faz três conferências:
+  - `checar`: estrutura e boas práticas, sem rede;
+  - `api`: publicação;
+  - `conferir`: dado e consulta.
+
+  Na primeira rodada, a `api` com `--todos` validou os 44 painéis do workspace.
+- **Tuning das tabelas largas (P47).** `tuning/tuning.py` acha a coluna fora da janela de estatística. Ela só ganha
+  estatística com o uso medido e o sim do dono.
+- **Entrega por público (P48).** Cada público tem a sua entrega:
+  - o manual e playbook do cliente ([08](08_MANUAL_DO_CLIENTE.md));
+  - uma apresentação por público;
+  - a Wiki para todos.
+- **Genie para pessoas (v1.2).** O dono abriu a Genie com permissões, sem máscara (C01), pelo grupo
+  `genie_pos_venda_leitores`. A configuração ficou mais curta.
+- **Versões.** v1.0.0 e v1.1.0 em 04/12 e v1.2.0 em 05/12, com tag, release e as limitações de cada uma
+  ([VERSOES](VERSOES.md)).
+- **Loop noturno na nuvem (C23).** Desde 03/12, a tarefa agendada roda no clone que recebe do GitHub.
+
+**Onde está:** `governanca/paineis/`, `tuning/`, [08_MANUAL_DO_CLIENTE.md](08_MANUAL_DO_CLIENTE.md),
+`governanca/acesso_genie.py`, [VERSOES.md](VERSOES.md), `noturno/`.
+
+**Como conferir:** `python3 governanca/paineis.py checar` (sem rede) e `python3 governanca/paineis.py api` (só API).
+
+**O que aprendemos:**
+- O contrato de quem gera um painel não garante o que está publicado (L126, L128, L131).
+- O Free Edition não cria grupo da conta: as permissões se repassam aos membros (L133).
+- A cota acaba e não diz quando volta. O loop precisa parar com segurança (L124, L125), e na nuvem perde o que o Mac
+  dava de graça (L129).
+
+## Fase 33 · Observabilidade e qualidade de dados para a diretoria
+
+**Objetivo:** responder ao direcionamento da diretoria de dados com números que fecham: uma nota por dia, o mesmo KPI
+em todo lugar, a reconciliação, o custo da qualidade e a pergunta "quantos clientes, produtos, pagos e inadimplentes".
+
+**O que fizemos (06 e 07/12/2026):**
+- **Uma nota de qualidade por dia (P51).** A nota tem 12 dimensões, severidade de P0 a P3, veto da regra crítica e
+  cobertura das dimensões.
+- **Mesmo KPI, mesmo número (P52).** Há 9 fichas de KPI e a paridade diária entre gold, metric view, painel, Power
+  BI e Genie: 38 de 38 iguais, conferidas pela tarefa `kpis` da sonda.
+- **Qualidade central.** `pos_venda.qualidade_central` junta os 3 domínios:
+  - score e falhas;
+  - reconciliação de bronze contra silver mais quarentena (236 de 236 dias fecham);
+  - incidentes;
+  - qualidade por atributo de negócio;
+  - custo por mil linhas medidas.
+- **Schema drift.** A sonda tira uma foto diária das colunas (`v_schema_drift`).
+- **Caso integrado.** A pergunta da diretoria foi respondida da gold, com 12 de 12 conferências. A causa de cada
+  achado foi medida: as órfãs vêm dos incidentes I34 e I19.
+- **POC de profiling e monitor de anomalia.** O DQProfiler deu 137 candidatas, todas triadas e nenhuma aceita. O
+  monitor do Data Quality Monitoring ficou ligado na gold.
+- **v1.3.0** fechada em 07/12.
+
+**Onde está:** `regras/catalogo/gerar_catalogo.py`, `governanca/kpis.py`, `governanca/qualidade_central.py`,
+`governanca/schema_drift.py`, `governanca/caso_integrado.py`, `dqx_codigo/poc/`.
+
+**Como conferir:** `python3 governanca/kpis.py conferir`, `python3 governanca/qualidade_central.py conferir` e
+`python3 governanca/caso_integrado.py conferir`, todos com cota.
+
+**O que aprendemos:**
+- A explicação de um achado se mede, não se escreve: a primeira, "pago antes da primeira foto", estava errada.
+- Parar o processo local não cancela a consulta no warehouse (L139).
+- O schema do monitor de anomalia só aparece depois da primeira varredura (L140).
+- View nova só recebe tags depois de uma auditoria nova (L138).
+
+## Fase 34 · Governança e consumo num módulo só, com a maturidade medida
+
+**Objetivo:** juntar num lugar governança, completude, métricas, ontologia, painéis e apps, e dizer em que ponto cada
+um está sem escrever estado à mão.
+
+**O que fizemos (07/12/2026):**
+- **Completude por coluna crítica (N56, primeira parte).** `pos_venda.qualidade_central.v_completude` mede a taxa de
+  preenchimento de 53 colunas críticas em 6 tabelas da bronze e da gold, todo dia. A conferência deu 12 de 12.
+- **Guia de governança e consumo** ([10](10_GOVERNANCA_E_CONSUMO.md)). São 8 pilares, cada um com:
+  - o que existe;
+  - como aplicar e conferir;
+  - as armadilhas;
+  - os critérios.
+- **Medidor de maturidade (P53).** `governanca/maturidade.py avaliar` mede cada pilar de 0 a 3, sem rede, só com
+  evidências gravadas. No primeiro quadro:
+  - modelo de dados, métricas, ontologia, painéis e operação no nível 3;
+  - catálogo e Genie e apps no nível 2;
+  - qualidade e completude no nível 1, porque falta regra de tempestividade.
+- **v1.4.0** planejada para 08/12, com 5 critérios de aceite.
+
+**Onde está:** [10_GOVERNANCA_E_CONSUMO.md](10_GOVERNANCA_E_CONSUMO.md), `governanca/maturidade.py`,
+`governanca/maturidade/MATURIDADE.md`, `governanca/qualidade_central.py` (`COMPLETUDE`).
+
+**Como conferir:** `python3 governanca/maturidade.py avaliar` e `testar`, sem rede.
+
+**O que aprendemos:**
+- Um quadro escrito à mão envelhece no dia seguinte. O que lê as evidências mostra a data da fonte (P53).
+- Heurística de dado pessoal por nome de coluna erra para os dois lados. A coluna `nome` sozinha era nome de KPI, e
+  o medidor achou os 3 falsos positivos na primeira rodada.
+- Completude por regra e completude por coluna se completam: a taxa por coluna mostra o que nenhuma regra cobre.

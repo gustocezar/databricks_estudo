@@ -1,9 +1,9 @@
 # Framework · práticas aplicadas no pos_venda, de onde vieram e por quê
 
-> Documento incremental. Última atualização: **06/12/2026**. Cada prática tem um código (`P##`) que não muda.
+> Documento incremental. Última atualização: **07/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **53 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **53 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 34 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -48,14 +48,22 @@ Os outros documentos complementam este:
 
 ## Como usar num case parecido
 
-1. **Perfil da base.** Responda às 9 perguntas do [Passo 0 do playbook](02_PLAYBOOK.md#passo-0--perfil-da-base): como
+1. **Perfil da base.** Responda às perguntas do [Passo 0 do playbook](02_PLAYBOOK.md#passo-0--perfil-da-base): como
    os dados chegam, o que muda no tempo, a natureza das medidas, dado pessoal, quem consome, regulação e onde roda.
-2. **Escolha as práticas** pelo [mapa de gatilhos](#mapa-de-gatilhos) abaixo. Cada resposta do perfil aponta para as
-   práticas que valem.
-3. **Construa na ordem das camadas**, usando os módulos do playbook (M1 a M13). Não avance sem o critério de saída do
-   módulo.
-4. **Avalie com réguas de fora** (P24 a P26) e faça a triagem de cada achado antes de mudar qualquer coisa.
-5. **Registre:** CHANGELOG, trilha, lições e a situação de cada acelerador (P27, P29).
+2. **Veja o acesso e o que já existe.** O detector de cenário diz se o acesso é só código, plataforma ou apps (P43).
+   A linhagem da base mostra o modelo que já existe, e o dono escolhe avaliar, comparar ou recomeçar (P45).
+3. **Escolha os módulos e as práticas.** O assessment por módulo diz o que a base precisa, e o plano respeita as
+   dependências (P50). O [mapa de gatilhos](#mapa-de-gatilhos) abaixo aponta as práticas que valem para cada resposta
+   do perfil.
+4. **Construa na ordem das camadas**, usando os módulos do playbook (M1 a M13). Não avance sem o critério de saída do
+   módulo. Para governança, completude, métricas, ontologia, painéis e apps, o [guia 10](10_GOVERNANCA_E_CONSUMO.md)
+   junta tudo por pilar.
+5. **Avalie com réguas de fora** (P24 a P26) e faça a triagem de cada achado antes de mudar qualquer coisa.
+6. **Feche a base com números gravados:**
+   - o antes × depois (P49);
+   - a maturidade de cada pilar (P53);
+   - a versão, com os critérios de aceite ([VERSOES](VERSOES.md)).
+7. **Registre:** CHANGELOG, trilha, lições e a situação de cada acelerador (P27, P29).
 
 ## Mapa de gatilhos
 
@@ -1334,7 +1342,7 @@ Os outros documentos complementam este:
 
   | Público | Entrega |
   |---|---|
-  | Time técnico (engenharia, analytics, sustentação) | [AGENTS.md](../AGENTS.md), os documentos 01 a 07, a Wiki dos ativos e a apresentação "Pós-venda: apresentação para o time técnico" (11 slides) |
+  | Time técnico (engenharia, analytics, sustentação) | [AGENTS.md](../AGENTS.md), os documentos 01 a 07 e o [guia 10](10_GOVERNANCA_E_CONSUMO.md) (desde 07/12), a Wiki dos ativos e a apresentação "Pós-venda: apresentação para o time técnico" (11 slides) |
   | Cliente: quem usa os produtos de dados | o [manual e playbook do cliente](08_MANUAL_DO_CLIENTE.md), o glossário (18 Pages do domínio Pós-venda) e a apresentação "Pós-venda: seus produtos de dados" (11 slides) |
   | Diretoria do cliente | a apresentação "Pós-venda: visão para a diretoria" (9 slides): o que a área ganha, por que confiar, quanto custa e três decisões |
   | Diretoria de dados | a apresentação "Pós-venda: entrega final", que já existia |

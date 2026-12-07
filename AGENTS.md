@@ -1,7 +1,7 @@
 # AGENTS.md · como uma LLM ou um agente deve ler e mudar este repositório
 
 > Para qualquer LLM ou agente de código (Claude Code, Codex, Cursor e outros). Pessoas: comecem pelo
-> [README](README.md). Última atualização: **06/12/2026**.
+> [README](README.md). Última atualização: **07/12/2026**.
 
 **O que é:** o domínio pós-venda de seguro de vida (parcelas pendentes de pagamento), construído de ponta a ponta no
 **Databricks Free Edition** com dados sintéticos. Tudo é código: scripts Python geram SQL, notebooks, painéis,
@@ -16,8 +16,10 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 53 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
-6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
-7. O README da pasta que você vai ler ou mudar.
+6. [docs/10_GOVERNANCA_E_CONSUMO.md](docs/10_GOVERNANCA_E_CONSUMO.md): governança e consumo em 8 pilares, com a maturidade
+   medida em [governanca/maturidade/MATURIDADE.md](governanca/maturidade/MATURIDADE.md).
+7. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
+8. O README da pasta que você vai ler ou mudar.
 
 ## Onde está cada resposta
 

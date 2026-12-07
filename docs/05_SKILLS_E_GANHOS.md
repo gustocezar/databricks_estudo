@@ -216,5 +216,5 @@ Use as skills nesta ordem. Cada uma abre uma camada, e o critério de saída de 
 
 - [ai-dev-kit](https://github.com/databricks-solutions/ai-dev-kit) (databricks-solutions), origem das skills.
 - [OPCOES_PARA_LLM.md](../referencias/databricks_solutions/OPCOES_PARA_LLM.md), opção 3: ai-dev-kit.
-- [Framework](04_FRAMEWORK.md) (P##), [trilha](01_TRILHA_DE_APRENDIZAGEM.md) (fases 0 a 30) e
+- [Framework](04_FRAMEWORK.md) (P##), [trilha](01_TRILHA_DE_APRENDIZAGEM.md) (fases 0 a 34) e
   [CHANGELOG](CHANGELOG.md), para os números.

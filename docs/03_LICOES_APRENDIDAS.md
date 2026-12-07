@@ -1,7 +1,7 @@
 # Lições aprendidas · pos_venda
 
 > Documento incremental. Cada lição tem um código (`L##`) que não muda, para ser citada no playbook, no CHANGELOG e em
-> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **03/12/2026**.
+> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **07/12/2026**.
 
 Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra está aplicada.
 

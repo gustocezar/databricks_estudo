@@ -17,6 +17,40 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Documentação narrativa em dia: trilha, playbook e fluxo do framework
+- **O que mudou:**
+  - **Trilha:** 4 fases novas (31 a 34), de 28/11 a 07/12:
+    - 31: reaplicação (P43, P44, P45, P49, P50 e os pilotos);
+    - 32: painéis em três portões, tuning, entrega por público e versões (P46 a P48);
+    - 33: observabilidade e qualidade para a diretoria (P51, P52, qualidade central, schema drift, caso integrado);
+    - 34: governança e consumo (P53, `v_completude`).
+
+    A tabela de fases, que parava na 23, foi até a 34, e o diagrama do início ganhou as etapas novas.
+  - **Playbook:**
+    - o Passo 0 pergunta o que já existe (P45), que módulos a base precisa (P50) e como o dono vai ver o ganho (P49);
+    - a M5 ganhou a nota diária e a completude (P51, N56);
+    - a M6 ganhou as tags obrigatórias (P44), o contrato, o schema drift e o acesso;
+    - a M7 ganhou a ficha e a paridade dos KPIs (P52);
+    - a M8 ganhou a entrega por público (P48);
+    - a M9 ganhou a maturidade (P53) e o fechamento da base;
+    - a prontidão citada passou a 94,7 (26/11).
+  - **Framework:** o "Como usar num case parecido" passou de 5 para 7 passos: acesso e o que já existe, módulos,
+    guia 10 e o fechamento com antes × depois, maturidade e versão.
+  - **Índices:**
+    - o AGENTS ganhou o guia 10 na ordem de leitura;
+    - o docs/README passou a 53 provas e 25 práticas com pendência;
+    - a entrega do time técnico (P48) passou a incluir o guia 10;
+    - as datas de última atualização de AGENTS, framework, lições, playbook e trilha foram para 07/12.
+  - A v1.0.0 em VERSOES diz "a trilha até a fase 30", em vez de "fases 0 a 30". O fato é o mesmo, mas a forma antiga
+    o validador cobrava como contagem atual.
+- **Por quê:** pergunta do dono, que quis saber se a documentação estava atualizada. A trilha parava em 26/11, e o
+  playbook em 03/12, sem as práticas P43 a P53.
+- **Onde:** `docs/01_TRILHA_DE_APRENDIZAGEM.md`, `docs/02_PLAYBOOK.md`, `docs/04_FRAMEWORK.md`,
+  `docs/03_LICOES_APRENDIDAS.md`, `AGENTS.md`, `README.md`, `docs/README.md`, `docs/05_SKILLS_E_GANHOS.md`,
+  `docs/VERSOES.md`.
+- **Conferência:** `validar_docs.py` ok, com 35 fases (0 a 34), 53 práticas, 140 lições, links e contagens.
+- **Docs atualizadas:** trilha (fases 31 a 34), playbook (Passo 0, M5 a M9), framework (fluxo), índices.
+
 ### v1.4.0 planejada, com critérios de aceite
 - **O que mudou:** a seção da próxima versão em `docs/VERSOES.md`: v1.4.0 (governança e consumo), com 5 critérios de
   aceite escritos antes do fechamento.
