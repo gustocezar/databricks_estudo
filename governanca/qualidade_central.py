@@ -202,10 +202,43 @@ FROM inc
 WINDOW w AS (PARTITION BY dominio, produto_dados, fonte, regra_id ORDER BY semana)"""
 
 
+# qualidade por dimensão de negócio (N53, lacuna 8): a taxa de barrados por atributo de negócio, para quem não conhece
+# a tabela. Só atributos sem dado pessoal (ontologia sem identificador pessoal): produto, canal, regionais e sistema.
+NEGOCIO = {"dominio": "pos_venda", "produto": "eventos_pendencias", "dia": "data_extracao",
+           "origem": "pos_venda.bronze.pagamentos_pendentes_eventos", "barrados": "pos_venda.silver.pendencia_evento_quarentena",
+           "motivo": "motivo_rejeicao",
+           "atributos": ["produto_nome", "canal_venda", "ponto_venda_regional", "corretor_regional", "sistema_origem"]}
+
+
+def sql_negocio():
+    n = NEGOCIO
+    pares = ", ".join(f"'{a}', coalesce(cast({a} AS STRING), '(vazio)')" for a in n["atributos"])
+    expl = f"stack({len(n['atributos'])}, {pares}) t AS atributo, valor"
+    return f"""CREATE OR REPLACE VIEW {S}.v_qualidade_negocio (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados medido.',
+  dia COMMENT 'Dia do dado.',
+  atributo COMMENT 'Atributo de negócio: {", ".join(n["atributos"])}. Sem dado pessoal.',
+  valor COMMENT 'Valor do atributo; (vazio) quando nulo.',
+  avaliados COMMENT 'Registros do dia com esse valor na origem.',
+  barrados COMMENT 'Registros do dia com esse valor barrados pela qualidade (quarentena).',
+  taxa_barrados COMMENT 'Barrados dividido por avaliados.',
+  regra_mais_frequente COMMENT 'A regra que mais barrou registros com esse valor no dia; nula sem barrados.'
+)
+COMMENT 'Qualidade por dimensão de negócio (N53, lacuna 8 da diretoria de dados): a taxa de barrados por produto, canal, regional e sistema de origem, por dia. Em cada atributo, os avaliados somam o total do dia.'
+AS WITH o AS (SELECT {n['dia']} AS dia, atributo, valor, count(*) AS avaliados
+              FROM {n['origem']} LATERAL VIEW {expl} GROUP BY 1, 2, 3),
+b AS (SELECT {n['dia']} AS dia, atributo, valor, count(*) AS barrados, mode({n['motivo']}) AS regra_mais_frequente
+      FROM {n['barrados']} LATERAL VIEW {expl} GROUP BY 1, 2, 3)
+SELECT '{n['dominio']}' AS dominio, '{n['produto']}' AS produto_dados, o.dia, o.atributo, o.valor, o.avaliados,
+       coalesce(b.barrados, 0) AS barrados, coalesce(b.barrados, 0) / o.avaliados AS taxa_barrados, b.regra_mais_frequente
+FROM o LEFT JOIN b ON b.dia = o.dia AND b.atributo = o.atributo AND b.valor = o.valor"""
+
+
 def comandos():
     return [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visão central da qualidade de todos os domínios (N50): score e falhas "
             "com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.'",
-            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes()]
+            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes(), sql_negocio()]
 
 
 def nomes_reais():
@@ -263,7 +296,11 @@ def cmd_testar():
          and "incidentes_anteriores" in inc and "<= 28" in inc)
     caso("incidentes: encerrado por correção só com a semana seguinte de fato seguinte",
          "semana_seguinte = date_add(semana, 7) AND dias_acima_seguinte = 0" in inc)
-    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 5
+    ng = sql_negocio()
+    caso("negócio: nenhum atributo com dado pessoal (cliente_, corretor_nome, documento)",
+         not any(a.startswith("cliente_") or a in ("corretor_nome", "corretor_documento", "corretor_id") for a in NEGOCIO["atributos"]))
+    caso("negócio: nulo vira (vazio), para os avaliados somarem o total do dia", "'(vazio)'" in ng and f"stack({len(NEGOCIO['atributos'])}," in ng)
+    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 6
          and sql_resumo() in SQL.read_text(encoding="utf-8"))
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
@@ -307,6 +344,17 @@ def cmd_conferir():
     print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_incidentes: "
           + ("; ".join(f"{x['dominio']} {x['estado']} {x['n']} (reincidentes {x['reinc']})" for x in linhas) if linhas else er[:200]))
     ok &= st == "SUCCEEDED"
+    st, er, linhas = sql_util.executar(
+        f"WITH a AS (SELECT dia, atributo, sum(avaliados) AS av, sum(barrados) AS ba FROM {S}.v_qualidade_negocio GROUP BY 1, 2), "
+        f"r AS (SELECT dia, sum(linhas_origem) AS o, sum(linhas_barradas) AS q FROM {S}.v_reconciliacao WHERE dominio = 'pos_venda' GROUP BY 1) "
+        "SELECT count(*) AS n, count_if(a.av = r.o AND a.ba = r.q) AS batem FROM a JOIN r USING (dia)")
+    if st == "SUCCEEDED":
+        x = linhas[0]
+        print(f"{'ok   ' if x['n'] == x['batem'] else 'FALHA'} v_qualidade_negocio: {x['batem']} de {x['n']} dia×atributo somam a origem e a quarentena")
+        ok &= x["n"] == x["batem"]
+    else:
+        print("FALHA v_qualidade_negocio:", er[:200])
+        ok = False
     st, er, linhas = sql_util.executar(f"SELECT count(*) AS n FROM {S}.v_resumo")
     print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_resumo responde: {linhas[0]['n'] if linhas else er[:200]} linhas")
     sys.exit(0 if ok and st == "SUCCEEDED" else 1)

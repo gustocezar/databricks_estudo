@@ -47,20 +47,6 @@
    ]
   },
   {
-   "id": "N53",
-   "titulo": "Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 5,
-   "estado": "aberto",
-   "como": "visão por atributo da bronze",
-   "conferir": "taxa por atributo soma ao total do dia",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": []
-  },
-  {
    "id": "C05",
    "titulo": "Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana",
    "origem": "deck: decisões",
@@ -1628,6 +1614,22 @@
    "atualizado": "2026-12-07",
    "notas": [
     "2026-12-07: v_incidentes nos 3 domínios; pos_venda 60 em ação, 9 encerrados"
+   ]
+  },
+  {
+   "id": "N53",
+   "titulo": "Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 5,
+   "estado": "feito",
+   "como": "visão por atributo da bronze",
+   "conferir": "taxa por atributo soma ao total do dia",
+   "tentativas": 1,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: 1180/1180 dia×atributo somam; taxas 0,37% a 0,42%"
    ]
   },
   {

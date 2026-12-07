@@ -149,3 +149,23 @@ SELECT dominio, produto_dados, fonte, regra_id, severidade, semana, dias_acima, 
        coalesce(datediff(semana, lag(semana) OVER w) <= 28, false) AS reincidente
 FROM inc
 WINDOW w AS (PARTITION BY dominio, produto_dados, fonte, regra_id ORDER BY semana);
+
+CREATE OR REPLACE VIEW pos_venda.qualidade_central.v_qualidade_negocio (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados medido.',
+  dia COMMENT 'Dia do dado.',
+  atributo COMMENT 'Atributo de negócio: produto_nome, canal_venda, ponto_venda_regional, corretor_regional, sistema_origem. Sem dado pessoal.',
+  valor COMMENT 'Valor do atributo; (vazio) quando nulo.',
+  avaliados COMMENT 'Registros do dia com esse valor na origem.',
+  barrados COMMENT 'Registros do dia com esse valor barrados pela qualidade (quarentena).',
+  taxa_barrados COMMENT 'Barrados dividido por avaliados.',
+  regra_mais_frequente COMMENT 'A regra que mais barrou registros com esse valor no dia; nula sem barrados.'
+)
+COMMENT 'Qualidade por dimensão de negócio (N53, lacuna 8 da diretoria de dados): a taxa de barrados por produto, canal, regional e sistema de origem, por dia. Em cada atributo, os avaliados somam o total do dia.'
+AS WITH o AS (SELECT data_extracao AS dia, atributo, valor, count(*) AS avaliados
+              FROM pos_venda.bronze.pagamentos_pendentes_eventos LATERAL VIEW stack(5, 'produto_nome', coalesce(cast(produto_nome AS STRING), '(vazio)'), 'canal_venda', coalesce(cast(canal_venda AS STRING), '(vazio)'), 'ponto_venda_regional', coalesce(cast(ponto_venda_regional AS STRING), '(vazio)'), 'corretor_regional', coalesce(cast(corretor_regional AS STRING), '(vazio)'), 'sistema_origem', coalesce(cast(sistema_origem AS STRING), '(vazio)')) t AS atributo, valor GROUP BY 1, 2, 3),
+b AS (SELECT data_extracao AS dia, atributo, valor, count(*) AS barrados, mode(motivo_rejeicao) AS regra_mais_frequente
+      FROM pos_venda.silver.pendencia_evento_quarentena LATERAL VIEW stack(5, 'produto_nome', coalesce(cast(produto_nome AS STRING), '(vazio)'), 'canal_venda', coalesce(cast(canal_venda AS STRING), '(vazio)'), 'ponto_venda_regional', coalesce(cast(ponto_venda_regional AS STRING), '(vazio)'), 'corretor_regional', coalesce(cast(corretor_regional AS STRING), '(vazio)'), 'sistema_origem', coalesce(cast(sistema_origem AS STRING), '(vazio)')) t AS atributo, valor GROUP BY 1, 2, 3)
+SELECT 'pos_venda' AS dominio, 'eventos_pendencias' AS produto_dados, o.dia, o.atributo, o.valor, o.avaliados,
+       coalesce(b.barrados, 0) AS barrados, coalesce(b.barrados, 0) / o.avaliados AS taxa_barrados, b.regra_mais_frequente
+FROM o LEFT JOIN b ON b.dia = o.dia AND b.atributo = o.atributo AND b.valor = o.valor;

@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### noturno: qualidade por dimensão de negócio no pos_venda (N53, lacuna 8 da diretoria de dados)
+- **O que mudou:** `pos_venda.qualidade_central.v_qualidade_negocio` mostra, por dia, a taxa de barrados de cada
+  valor de 5 atributos de negócio: produto, canal de venda, regional do ponto de venda, regional do corretor e
+  sistema de origem. Mostra também a regra que mais barrou. Nenhum atributo tem dado pessoal: o nome e o documento
+  do corretor e os campos `cliente_*` ficaram de fora.
+- **Por quê:** a falha só se lia por base, regra e dia; o material pede a leitura por parceiro, corretor e produto,
+  para quem não conhece a tabela.
+- **Onde:** `governanca/qualidade_central.py` e `.sql` (gerado).
+- **Conferência:**
+  - `testar`: todos os casos, 2 deles novos;
+  - `conferir`: 1.180 de 1.180 combinações de dia e atributo (236 dias × 5) somam a origem e a quarentena da
+    reconciliação;
+  - a primeira tentativa falhou na sintaxe do `LATERAL VIEW stack`, corrigida antes do commit;
+  - leitura: a taxa vai de 0,37% a 0,42% em todos os atributos (pior valor: regional Centro-Oeste, 0,418%). A base
+    sintética espalha os defeitos por igual, então ainda não há concentração para mostrar.
+- **Docs atualizadas:** nenhuma além desta entrada.
+
 ### noturno: ciclo de incidente de qualidade sobre a triagem (N52, lacuna 6 da diretoria de dados)
 - **O que mudou:** `pos_venda.qualidade_central.v_incidentes` trata como incidente cada semana em que uma regra
   passou do limite aceito, nos 3 domínios. O estado vem da triagem que já existe (P41), sem gravar nada:
