@@ -17,6 +17,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Tarefa `kpis` da sonda rodada sozinha (P52)
+- **O que mudou:** nada no código; a tarefa nova da sonda rodou uma vez, a pedido do dono, antes da agenda.
+- **Por quê:** conferir o notebook no Databricks antes da primeira execução das 06:45 de 08/12.
+- **Onde:** job `pos_venda_conformidade_sonda`, só a tarefa `kpis` (`run-now` com `only`); histórico em
+  `pos_venda.ontologia.kpi_paridade`.
+- **Conferência:** execução SUCCESS em 5,6 min, as outras 3 tarefas `DISABLED`; o histórico ganhou uma conferência
+  com 38 de 38 iguais e 0 erro; `v_kpi_paridade` 38 `igual`; `v_kpi_divergencias` vazia.
+- **Não verificado:** a primeira execução pela agenda (08/12, 06:45), junto com as outras tarefas da sonda.
+- **Docs atualizadas:** P52 no framework e 09.
+
 ### Mesmo KPI, mesmo número: ficha do KPI e paridade diária entre os consumidores (P52, lacuna 5)
 - **O que mudou:**
   - `governanca/kpis.py` (novo): ficha de 9 KPIs (definição, fórmula, unidade, aditividade, contexto, medida, dono,

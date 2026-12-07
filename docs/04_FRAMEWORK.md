@@ -1535,8 +1535,9 @@ Os outros documentos complementam este:
   - aplicado com o sim do dono: as 4 visões e a tabela criadas; `conferir --gravar` deu **38 de 38 iguais** à
     referência (saldo de R$ 33.213.719,68 e 265.252 pendências nos 5 consumidores; taxa de barrados de 0,39% nos 4);
     `v_kpi_divergencias` vazia; Wiki das 5 publicadas (180 de 180);
-  - deploy da sonda: a tarefa `kpis` está no job, com a agenda das 06:45 `UNPAUSED`.
-  - **Não verificado:** a primeira execução da tarefa `kpis` na sonda (08/12, 06:45); o Power BI Desktop em si (a
+  - deploy da sonda: a tarefa `kpis` está no job, com a agenda das 06:45 `UNPAUSED`. Execução só da tarefa (`run-now`
+    com `only`, a pedido do dono): SUCCESS em 5,6 min, 38 de 38 iguais gravadas no histórico, sem erro;
+  - **Não verificado:** a primeira execução da tarefa `kpis` pela agenda (08/12, 06:45); o Power BI Desktop em si (a
     consulta usa a lógica DAX sobre `pos_venda.bi`, e o desktop continua na C07); a resposta da Genie, que continua
     julgada contra o gabarito pelo `genie.py avaliar`, fora da rotina diária; os KPIs dos pilotos; as chaves de
     `kpi_paridade` no modelo de dados (P42).
