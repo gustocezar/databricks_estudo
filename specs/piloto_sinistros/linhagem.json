@@ -1,0 +1,32 @@
+{
+ "gerado_em": "2026-12-06",
+ "profundidade": 6,
+ "fontes": [
+  "origem_e",
+  "origem_f"
+ ],
+ "resumo": {},
+ "nos": {
+  "origem_e": {
+   "nivel": 0,
+   "tipo": "",
+   "pais": [],
+   "papel": "fonte",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  },
+  "origem_f": {
+   "nivel": 0,
+   "tipo": "",
+   "pais": [],
+   "papel": "fonte",
+   "selo": "[UC]",
+   "pk": [],
+   "fks": 0
+  }
+ },
+ "entidades": {},
+ "genie": [],
+ "opcoes": []
+}

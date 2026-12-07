@@ -1,0 +1,574 @@
+{
+ "tabelas": [
+  {
+   "tabela": "origem_e",
+   "linhas": 40076,
+   "colunas": [
+    {
+     "coluna": "sinistro_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 37888,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "apolice_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 31559,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "cpf_segurado",
+     "tipo": "STRING",
+     "pessoal": true,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.27,
+     "distintos_aprox": 38043,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "nome_beneficiario",
+     "tipo": "STRING",
+     "pessoal": true,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 397,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "data_ocorrencia",
+     "tipo": "DATE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 568,
+     "faixa": [
+      "2025-02-09",
+      "2027-02-05"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "data_aviso",
+     "tipo": "DATE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 639,
+     "faixa": [
+      "2025-01-31",
+      "2027-03-16"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "causa",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 5,
+     "faixa": null,
+     "dominio": [
+      [
+       "NATURAL",
+       19911
+      ],
+      [
+       "INVALIDEZ",
+       6727
+      ],
+      [
+       "DOENCA_GRAVE",
+       6688
+      ],
+      [
+       "ACIDENTE",
+       6671
+      ],
+      [
+       "NAO_INFORMADA",
+       79
+      ]
+     ]
+    },
+    {
+     "coluna": "valor_reclamado",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 41408,
+     "faixa": [
+      "0.00",
+      "499965.70"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "status",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 4,
+     "faixa": null,
+     "dominio": [
+      [
+       "APROVADO",
+       15880
+      ],
+      [
+       "ABERTO",
+       8180
+      ],
+      [
+       "EM_ANALISE",
+       8053
+      ],
+      [
+       "NEGADO",
+       7963
+      ]
+     ]
+    },
+    {
+     "coluna": "uf",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 10,
+     "faixa": null,
+     "dominio": [
+      [
+       "RS",
+       4111
+      ],
+      [
+       "PE",
+       4068
+      ],
+      [
+       "PR",
+       4039
+      ],
+      [
+       "MG",
+       4027
+      ],
+      [
+       "RJ",
+       4017
+      ],
+      [
+       "SC",
+       3996
+      ],
+      [
+       "CE",
+       3980
+      ],
+      [
+       "SP",
+       3978
+      ],
+      [
+       "GO",
+       3945
+      ],
+      [
+       "BA",
+       3915
+      ]
+     ]
+    }
+   ],
+   "chave": [],
+   "testes_chave": [
+    {
+     "colunas": [
+      "sinistro_id"
+     ],
+     "distintos": 40000,
+     "repetidas": 76
+    },
+    {
+     "colunas": [
+      "cpf_segurado"
+     ],
+     "distintos": 39891,
+     "repetidas": 185
+    },
+    {
+     "colunas": [
+      "sinistro_id",
+      "data_aviso"
+     ],
+     "distintos": 40000,
+     "repetidas": 76
+    },
+    {
+     "colunas": [
+      "sinistro_id",
+      "data_ocorrencia"
+     ],
+     "distintos": 40000,
+     "repetidas": 76
+    },
+    {
+     "colunas": [
+      "apolice_id",
+      "data_aviso"
+     ],
+     "distintos": 39984,
+     "repetidas": 92
+    },
+    {
+     "colunas": [
+      "apolice_id",
+      "data_ocorrencia"
+     ],
+     "distintos": 39990,
+     "repetidas": 86
+    },
+    {
+     "colunas": [
+      "data_ocorrencia",
+      "data_aviso"
+     ],
+     "distintos": 19714,
+     "repetidas": 20362
+    },
+    {
+     "colunas": [
+      "sinistro_id",
+      "apolice_id"
+     ],
+     "distintos": 40000,
+     "repetidas": 76
+    },
+    {
+     "colunas": [
+      "sinistro_id",
+      "status"
+     ],
+     "distintos": 40000,
+     "repetidas": 76
+    },
+    {
+     "colunas": [
+      "apolice_id",
+      "status"
+     ],
+     "distintos": 37629,
+     "repetidas": 2447
+    },
+    {
+     "colunas": [
+      "cpf_segurado",
+      "data_aviso"
+     ],
+     "distintos": 39891,
+     "repetidas": 185
+    },
+    {
+     "colunas": [
+      "cpf_segurado",
+      "data_ocorrencia"
+     ],
+     "distintos": 39891,
+     "repetidas": 185
+    },
+    {
+     "colunas": [
+      "sinistro_id",
+      "cpf_segurado"
+     ],
+     "distintos": 39891,
+     "repetidas": 185
+    }
+   ],
+   "metadados": {
+    "lidos": {
+     "tabela": true,
+     "tags": true,
+     "chaves": true,
+     "linhagem_entrada": true,
+     "linhagem_saida": true,
+     "linhagem_colunas": true
+    },
+    "tipo": "MANAGED",
+    "descricao": null,
+    "tags": {},
+    "pk": [],
+    "fks": [],
+    "definicao_tabelas": [],
+    "origens": [],
+    "escrita_por": [],
+    "consumidores": [],
+    "colunas_origem": {}
+   },
+   "quase_chave": {
+    "colunas": [
+     "sinistro_id"
+    ],
+    "distintos": 40000,
+    "repetidas": 76
+   },
+   "grao": "nenhuma combinação é única; a mais perto é (sinistro_id), com 76 linhas repetidas: se a repetição for duplicata, esse é o grão (uma linha por sinistro_id: cadastro ou fato sem data na chave)",
+   "monetarias": [
+    {
+     "coluna": "valor_reclamado",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 39,
+     "centavos_quebrados": 0,
+     "soma": "6924334796.65",
+     "saldo": false
+    }
+   ],
+   "identidades": [],
+   "moeda": [],
+   "saldos": [],
+   "incoerencias": [
+    {
+     "regra": "data_ocorrencia no futuro (depois de hoje)",
+     "linhas": 25
+    },
+    {
+     "regra": "data_aviso no futuro (depois de hoje)",
+     "linhas": 25
+    }
+   ],
+   "nulos_chave": {},
+   "perguntas": [
+    "Nenhuma combinação é única. (sinistro_id) repete em 76 linhas: é duplicata (a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?",
+    "`cpf_segurado` (identificador) tem 0.27% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
+    "Não há coluna de moeda. Todos os valores estão em reais?"
+   ]
+  },
+  {
+   "tabela": "origem_f",
+   "linhas": 25005,
+   "colunas": [
+    {
+     "coluna": "indenizacao_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 24224,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "sinistro_id",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 18351,
+     "faixa": null,
+     "dominio": []
+    },
+    {
+     "coluna": "data_pagamento",
+     "tipo": "DATE",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 653,
+     "faixa": [
+      "2025-02-24",
+      "2027-05-06"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "valor_pago",
+     "tipo": "DECIMAL",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 27246,
+     "faixa": [
+      "5014.05",
+      "620157.39"
+     ],
+     "dominio": []
+    },
+    {
+     "coluna": "forma_pagamento",
+     "tipo": "STRING",
+     "pessoal": false,
+     "descricao": null,
+     "origem": [],
+     "nulos_pct": 0.0,
+     "distintos_aprox": 3,
+     "faixa": null,
+     "dominio": [
+      [
+       "PIX",
+       12530
+      ],
+      [
+       "CHEQUE",
+       6327
+      ],
+      [
+       "TED",
+       6148
+      ]
+     ]
+    }
+   ],
+   "chave": [],
+   "testes_chave": [
+    {
+     "colunas": [
+      "indenizacao_id"
+     ],
+     "distintos": 24975,
+     "repetidas": 30
+    },
+    {
+     "colunas": [
+      "indenizacao_id",
+      "data_pagamento"
+     ],
+     "distintos": 24975,
+     "repetidas": 30
+    },
+    {
+     "colunas": [
+      "sinistro_id",
+      "data_pagamento"
+     ],
+     "distintos": 24838,
+     "repetidas": 167
+    },
+    {
+     "colunas": [
+      "indenizacao_id",
+      "sinistro_id"
+     ],
+     "distintos": 24975,
+     "repetidas": 30
+    },
+    {
+     "colunas": [
+      "indenizacao_id",
+      "sinistro_id",
+      "data_pagamento"
+     ],
+     "distintos": 24975,
+     "repetidas": 30
+    }
+   ],
+   "metadados": {
+    "lidos": {
+     "tabela": true,
+     "tags": true,
+     "chaves": true,
+     "linhagem_entrada": true,
+     "linhagem_saida": true,
+     "linhagem_colunas": true
+    },
+    "tipo": "MANAGED",
+    "descricao": null,
+    "tags": {},
+    "pk": [],
+    "fks": [],
+    "definicao_tabelas": [],
+    "origens": [],
+    "escrita_por": [],
+    "consumidores": [],
+    "colunas_origem": {}
+   },
+   "quase_chave": {
+    "colunas": [
+     "indenizacao_id"
+    ],
+    "distintos": 24975,
+    "repetidas": 30
+   },
+   "grao": "nenhuma combinação é única; a mais perto é (indenizacao_id), com 30 linhas repetidas: se a repetição for duplicata, esse é o grão (uma linha por indenizacao_id: cadastro ou fato sem data na chave)",
+   "monetarias": [
+    {
+     "coluna": "valor_pago",
+     "tipo": "DECIMAL",
+     "nulos": 0,
+     "negativos": 0,
+     "zeros": 0,
+     "centavos_quebrados": 0,
+     "soma": "3251194762.38",
+     "saldo": false
+    }
+   ],
+   "identidades": [],
+   "moeda": [],
+   "saldos": [],
+   "incoerencias": [
+    {
+     "regra": "data_pagamento no futuro (depois de hoje)",
+     "linhas": 9
+    }
+   ],
+   "nulos_chave": {},
+   "perguntas": [
+    "Nenhuma combinação é única. (indenizacao_id) repete em 30 linhas: é duplicata (a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?",
+    "Não há coluna de moeda. Todos os valores estão em reais?"
+   ]
+  }
+ ],
+ "relacoes": [
+  {
+   "origem": "origem_f",
+   "colunas": [
+    "sinistro_id"
+   ],
+   "coluna": "sinistro_id",
+   "destino": "origem_e",
+   "colunas_destino": [
+    "sinistro_id"
+   ],
+   "coluna_destino": "sinistro_id",
+   "motivo": "mesmo nome da quase-chave da outra base (o destino tem duplicata)",
+   "lido": true,
+   "valores": 18558,
+   "orfaos": 68,
+   "pct_orfaos": 0.37,
+   "linhas_por_valor": 1.35,
+   "max_origem": 5,
+   "max_destino": 2,
+   "sem_chave": 0,
+   "cardinalidade": "N:N",
+   "selo": "[SQL]"
+  }
+ ]
+}

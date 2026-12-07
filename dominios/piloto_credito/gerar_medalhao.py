@@ -373,7 +373,7 @@ def sql_chaves():
 # ------------------------------------------------------------------------------------- DQX como código (E4A, trilha A)
 
 DQX_VERSAO = "0.17.2"   # a mesma de dqx_codigo/aplicar_dqx.py
-RELACAO = re.compile(r"^(?:(\w+) IS NULL OR )?(\w+) IN \(SELECT (\w+) FROM \{(origem_[a-d])\}\)$")
+RELACAO = re.compile(r"^(?:(\w+) IS NULL OR )?(\w+) IN \(SELECT (\w+) FROM \{(origem_[a-z])\}\)$")
 
 
 def check_dqx(check):

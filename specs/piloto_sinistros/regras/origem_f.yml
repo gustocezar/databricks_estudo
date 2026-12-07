@@ -1,0 +1,84 @@
+# Catálogo das regras de qualidade do piloto de sinistros (origem_f), no formato de regras/catalogo/catalogo_regras.yml (P41).
+# Aprovado pelo dono no G4, em 06/12/2026 (as 12, como propostas). {origem_x} é o apelido da outra base (R10).
+
+padrao:
+  coluna_data: data_pagamento
+  dono: sinistros_piloto
+regras:
+- regra_id: indenizacao_duplicada
+  titulo: Cada indenização aparece uma vez
+  tipo: aviso
+  area: cobranca
+  dimensao: unicidade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: indenizacao_id repete em 30 linhas (pergunta 1 do G3)'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_unique
+      arguments:
+        columns:
+        - indenizacao_id
+- regra_id: indenizacao_sem_sinistro
+  titulo: A indenização é de um sinistro avisado
+  tipo: erro
+  area: cobranca
+  dimensao: consistencia
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: 0,37% de sinistro_id sem aviso (relação [SQL])'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: sinistro_id IN (SELECT sinistro_id FROM {origem_e})
+- regra_id: pagamento_no_futuro
+  titulo: O pagamento não está no futuro
+  tipo: erro
+  area: cobranca
+  dimensao: tempestividade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: incoerência data_pagamento no futuro (9 linhas)'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: data_pagamento <= current_date()
+- regra_id: forma_pagamento_fora_do_dominio
+  titulo: A forma de pagamento está no domínio
+  tipo: aviso
+  area: cobranca
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: domínio de forma_pagamento lido nos dados'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: forma_pagamento IN ('PIX', 'TED', 'CHEQUE')

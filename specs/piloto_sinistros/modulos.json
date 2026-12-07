@@ -1,0 +1,105 @@
+{
+  "gerado_em": "2026-12-06",
+  "so_nucleo": false,
+  "existente": {
+    "fatos": 0,
+    "dimensoes": 0,
+    "metric_views": 0,
+    "jobs": 0,
+    "paineis": 0,
+    "genie": 0
+  },
+  "modulos": {
+    "nucleo": {
+      "estado": "feito",
+      "evidencia": [
+        "9 de 9 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "layout": {
+      "estado": "opcional",
+      "evidencia": [
+        "nenhuma tabela com mais de 32 colunas; análise física ainda não gravada"
+      ],
+      "recomendacao": "opcional: escolha do dono"
+    },
+    "regras": {
+      "estado": "feito",
+      "evidencia": [
+        "3 de 3 tarefas [x] em TAREFAS.md"
+      ],
+      "recomendacao": "nada a fazer"
+    },
+    "medalhao": {
+      "estado": "aplicar",
+      "evidencia": [
+        "nenhum fato nem dimensão a partir da base: não há camada de consumo"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "qualidade": {
+      "estado": "em_andamento",
+      "evidencia": [
+        "4 de 6 tarefas [x]; falta T4A.1, T4A.4"
+      ],
+      "recomendacao": "terminar as tarefas que faltam"
+    },
+    "governanca": {
+      "estado": "aplicar",
+      "evidencia": [
+        "0 de 15 colunas descritas na origem; 2 com dado pessoal"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "modelo_dados": {
+      "estado": "aplicar",
+      "evidencia": [
+        "0 de 2 bases com chave declarada; o modelo novo precisa de chave provada"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "semantica": {
+      "estado": "aplicar",
+      "evidencia": [
+        "nenhuma metric view nem ontologia a partir da base"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "genie": {
+      "estado": "opcional",
+      "evidencia": [
+        "nenhum espaço Genie usa a base"
+      ],
+      "recomendacao": "opcional: escolha do dono"
+    },
+    "paineis": {
+      "estado": "opcional",
+      "evidencia": [
+        "nenhum painel lê a base"
+      ],
+      "recomendacao": "opcional: escolha do dono"
+    },
+    "operacao": {
+      "estado": "aplicar",
+      "evidencia": [
+        "resiliência, tags de custo e conformidade valem para todo produto que entra em produção"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "sustentacao": {
+      "estado": "aplicar",
+      "evidencia": [
+        "nenhum job atualiza o dado; vem junto com o medalhão"
+      ],
+      "recomendacao": "aplicar"
+    },
+    "antes_depois": {
+      "estado": "em_andamento",
+      "evidencia": [
+        "1 de 2 tarefas [x]; falta T9.2"
+      ],
+      "recomendacao": "terminar as tarefas que faltam"
+    }
+  }
+}

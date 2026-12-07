@@ -41,7 +41,7 @@
       "dimensao": "Qualidade",
       "antes": "3 incoerências achadas na descoberta (200.517 linhas) e 642 chaves nulas, sem regra que barre ou avise",
       "fonte_antes": "specs/piloto_credito/descoberta.json",
-      "depois": "15 regras versionadas, com vigência e dono (9 de erro, que barram para a quarentena; 6 de aviso)",
+      "depois": "15 regras versionadas, com vigência e dono (9 de erro, que mandam a linha para a quarentena; 6 de aviso)",
       "fonte_depois": "specs/piloto_credito/regras"
     },
     {

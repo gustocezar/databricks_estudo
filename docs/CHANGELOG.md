@@ -17,6 +17,41 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### P50 provada numa segunda base: piloto de sinistros, só regras e qualidade
+- **O que mudou:** a P50 foi aplicada de ponta a ponta numa segunda base, com um plano parcial.
+  - Base: `specs/aplicar-base-bruta/base_ficticia_sinistros.py`, nova base fictícia de sinistros de seguro de vida
+    (origem_e avisos, 40.076 linhas; origem_f indenizações, 25.005), com 10 defeitos plantados e gabarito.
+  - Núcleo: linhagem (nada existe a partir das bases), cenário e descoberta. Assessment e plano: o dono escolheu só regras
+    e qualidade (G11), e o plano ficou núcleo → regras → qualidade → antes × depois.
+  - G3 e G4 com o dono: 12 regras (5 de erro, 7 de aviso); ficaram de fora 2 comparações entre tabelas.
+  - `dominios/piloto_sinistros/gerar_qualidade.py`: catálogo de regras com vigência em `sinistros_regras` (a
+    `v_falhas_regras` só da fonte DQX, sem barreira), checagens do DQX com o filtro da vigência, um job que só roda o
+    DQX (sem agenda) e a triagem inicial.
+  - `antes_depois.py` ganhou o domínio `piloto_sinistros`, lê a medida do DQX (`qualidade_conferencia.json`) e, no
+    `checar`, separa as dimensões fora do plano das medidas.
+  - `modulos.py`: o núcleo com arquivos, mas sem `[x]`, fica `em_andamento` (antes ficava `feito`), e as tarefas dos
+    módulos obrigatórios ficam sempre no `TAREFAS.md` do plano (antes, o núcleo "feito" saía junto com as tarefas dele).
+  - `gerar_medalhao.py` (piloto C08): a relação aceita `origem_e` em diante (o regex era `origem_[a-d]`); os arquivos
+    gerados do piloto não mudaram.
+- **Por quê:** o "não verificado" da P50 era um plano parcial aplicado de ponta a ponta numa segunda base. A base e os
+  módulos foram escolha do dono (G0, G11).
+- **Onde:** `specs/aplicar-base-bruta/base_ficticia_sinistros.py`, `specs/piloto_sinistros/`, `dominios/piloto_sinistros/`,
+  `governanca/modulos.py`, `governanca/antes_depois.py`, `governanca/tags_obrigatorias.yml` (perfil `piloto-sinistros`,
+  G10), CI. No workspace, com o sim do dono: o schema da base e as 2 tabelas, os schemas `sinistros_regras` e
+  `sinistros_dq`, o catálogo de regras, o job `piloto_sinistros_qualidade` (deploy e uma execução) e a triagem. Nenhuma
+  agenda ligada.
+- **Conferência:**
+  - `base_ficticia_sinistros.py conferir`: os 10 defeitos dentro da faixa plantada;
+  - job do DQX: SUCCESS em cerca de 5,5 min; `conferir --gravar`: 10 das 12 regras reprovaram linhas e 2 ficaram em zero;
+  - gabarito × regras: 8 dos 10 defeitos medidos com o número exato (na unicidade, o DQX conta as duas linhas do par);
+    F2 e F3 ficaram de fora no G4;
+  - `antes_depois.py checar --dominio piloto_sinistros`: 1 de 9 medidas e 8 fora do plano; `checar` no piloto C08
+    sem falha (o texto da Qualidade passou a servir às duas bases);
+  - `modulos.py testar` 21/21, `gerar_qualidade.py testar` 8/8, `base_ficticia_sinistros.py testar` 10/10,
+    `gerar_medalhao.py testar` 26/26, `bundle validate` ok, `tags_obrigatorias.py checar` sem falha.
+- **Docs atualizadas:** framework (P50, prova e não verificado) · SPEC § 15 (prova e "sem medalhão") · 09 · docs/README
+  (Situação) · AGENTS (fonte × gerado) · `specs/piloto_sinistros/README.md` · inventário.
+
 ### Framework por módulos, com assessment e plano (P50)
 - **O que mudou:** o spec aplicar-base-bruta passa a se aplicar por módulos.
   - `specs/aplicar-base-bruta/modulos.yml` divide as 54 tarefas do modelo em 13 módulos (núcleo, layout, regras,

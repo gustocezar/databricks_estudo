@@ -77,7 +77,7 @@ Os cinco buracos que mais importam hoje:
 | Loop noturno | rodada de 30/11 no Mac; preparo para a nuvem pronto | a tarefa na nuvem: o teste e a troca das tarefas (C23) | dono |
 | Entrega por público (P48) | 31 slides conferidos por script; `validar_docs.py` sem erro | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas |
 | Antes × depois (P49) | `antes_depois.py testar` 7/7 sem rede (06/12, no CI), com plano que deixa módulos de fora; no piloto C08, `gerar` e `checar` com 9 de 9 dimensões medidas | a leitura do slide pela diretoria e pelo cliente; o uso numa segunda base | pessoas |
-| Módulos (P50) | `modulos.py checar` (54 tarefas em 13 módulos) e `testar` 19/19 sem rede (06/12, no CI); `avaliar` no piloto C08 (hoje e `--so-nucleo`) e no ensaio do existente; `planejar` no ensaio | um plano parcial aplicado de ponta a ponta numa segunda base; a leitura do `MODULOS.md` pelo dono | segunda base, pessoas |
+| Módulos (P50) | `modulos.py checar` (54 tarefas em 13 módulos) e `testar` 21/21 sem rede (06/12, no CI); `avaliar` no piloto C08 e no ensaio do existente; segunda base de ponta a ponta (piloto de sinistros, só regras e qualidade): deploy e execução do DQX com SUCCESS, 8 de 10 defeitos medidos com o número exato (`gerar_qualidade.py testar` 8/8 no CI) | plano parcial com medalhão; painel de qualidade (T4A.4) e slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono | cota, pessoas |
 | CI | varredura, compilação, YAML, testes sem rede e links em todo push | a validação dos bundles e os cenários BDD (C06) | segredos |
 
 ## 2 · Passo a passo do spec (outra base)
@@ -126,7 +126,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P47 | o `comparar` antes e depois, se o dono aplicar uma recomendação (o `publicar` com `REPLACE WHERE` passou em 05/12) |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 | P49 | a leitura do slide de antes × depois pela diretoria e pelo cliente; o uso numa segunda base |
-| P50 | um plano parcial aplicado de ponta a ponta numa segunda base; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
+| P50 | plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
 
 Das 50 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
 

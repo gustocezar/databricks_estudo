@@ -1,0 +1,31 @@
+{
+  "ordem": [
+    "nucleo",
+    "regras",
+    "qualidade",
+    "antes_depois"
+  ],
+  "motivo": {
+    "regras": "escolhido",
+    "qualidade": "escolhido",
+    "nucleo": "obrigatório",
+    "antes_depois": "obrigatório"
+  },
+  "satisfeito": {},
+  "fora": [
+    "layout",
+    "medalhao",
+    "governanca",
+    "modelo_dados",
+    "semantica",
+    "genie",
+    "paineis",
+    "operacao",
+    "sustentacao"
+  ],
+  "escolha": [
+    "regras",
+    "qualidade"
+  ],
+  "gerado_em": "2026-12-06"
+}

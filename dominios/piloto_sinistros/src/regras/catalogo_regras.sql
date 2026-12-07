@@ -1,0 +1,189 @@
+-- GERADO por dominios/piloto_sinistros/gerar_qualidade.py: não edite, mude o gerador e rode `gerar`.
+-- {catalogo_piloto}, {origem_e} e {origem_f} são apelidos (R10): o nome real entra só na execução.
+
+CREATE SCHEMA IF NOT EXISTS {catalogo_piloto}.sinistros_regras COMMENT 'Piloto de sinistros (P50): catálogo das regras de qualidade com versão e vigência e triagem das falhas (T4.8)';
+
+CREATE SCHEMA IF NOT EXISTS {catalogo_piloto}.sinistros_dq COMMENT 'Piloto de sinistros (P50): resultados do DQX como código (trilha A): métricas por regra, falhas por dia do dado e quarentena das regras de erro';
+
+CREATE TABLE IF NOT EXISTS {catalogo_piloto}.sinistros_dq.dqx_falhas_dia (
+  execucao_id STRING COMMENT 'Execução do DQX como código; agrupa as linhas da mesma rodada',
+  executado_em TIMESTAMP COMMENT 'Quando a execução aplicou as checagens (UTC)',
+  base STRING COMMENT 'Apelido da base avaliada (origem_e ou origem_f; R10)',
+  dia DATE COMMENT 'Dia do dado (coluna_data do catálogo da base): decide a versão vigente da regra (P41)',
+  regra STRING COMMENT 'Nome estável da regra (P09)',
+  avaliadas BIGINT COMMENT 'Linhas da base nesse dia',
+  reprovadas BIGINT COMMENT 'Linhas do dia que reprovaram a regra; zero aparece. Na unicidade, todas as linhas do grupo'
+) COMMENT 'Piloto de sinistros (P50): falhas do DQX por execução, base, dia do dado e regra. Lida pela sinistros_regras.v_falhas_regras (T4.8)';
+
+CREATE OR REPLACE TABLE {catalogo_piloto}.sinistros_regras.catalogo_regras (
+  base STRING NOT NULL COMMENT 'Base (tabela de origem, por apelido) que a regra julga.',
+  regra_id STRING NOT NULL COMMENT 'Nome estável da regra: é o motivo de rejeição na quarentena e o nome da checagem no DQX.',
+  versao INT NOT NULL COMMENT 'Número da versão da regra (1, 2, ...). Versão aprovada nunca é reescrita nem apagada.',
+  titulo STRING COMMENT 'A regra em linguagem de negócio, como respondida no questionário.',
+  tipo STRING COMMENT 'erro (reprova a linha e o manda para a quarentena) ou aviso (a linha fica marcada).',
+  area STRING COMMENT 'Área de negócio da regra (mesmos valores de subject_area): cobranca, carteira ou qualidade.',
+  dimensao STRING COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade. É da regra, não da versão.',
+  dono STRING COMMENT 'Área dona da regra: aprova versões novas e responde pela triagem das falhas.',
+  coluna_data STRING COMMENT 'Coluna do dado que decide a versão vigente (a data do dado, não a da execução).',
+  status STRING COMMENT 'proposta (ainda não vale), aprovada (vale na sua vigência) ou recusada.',
+  vigente_de DATE COMMENT 'Primeiro dia do dado em que a versão vale (inclusive); nulo = desde sempre.',
+  vigente_ate DATE COMMENT 'Dia do dado em que a versão deixa de valer (exclusive); nulo = sem fim.',
+  limite_taxa DOUBLE COMMENT 'Taxa de reprovação que o negócio aceita sem abrir ação; 0 = qualquer falha pede ação; nulo = ainda não definido.',
+  funcao STRING COMMENT 'Função de checagem do DQX usada pela versão (is_not_null, sql_expression...).',
+  argumentos STRING COMMENT 'Argumentos da checagem em JSON; em sql_expression, a expressão que dá TRUE no dado bom.',
+  motivo STRING COMMENT 'Por que a versão existe ou o que mudou em relação à versão anterior.',
+  origem STRING COMMENT 'De onde veio a versão: código, pergunta do questionário, triagem ou decisão registrada.',
+  aprovado_por STRING COMMENT 'Papel de quem aprovou a versão (área ou cargo; nunca o e-mail da pessoa).',
+  aprovado_em DATE COMMENT 'Dia em que a versão foi aprovada ou registrada no catálogo.',
+  CONSTRAINT catalogo_regras_pk PRIMARY KEY (regra_id, versao)
+)
+COMMENT 'Catálogo das regras de qualidade do piloto de sinistros (2 bases, só regras e qualidade, P50), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_sinistros/gerar_qualidade.py a partir de specs/piloto_sinistros/regras/*.yml; não edite aqui.';
+
+INSERT INTO {catalogo_piloto}.sinistros_regras.catalogo_regras VALUES
+('origem_e', 'aviso_duplicado', 1, 'Cada sinistro aparece uma vez', 'aviso', 'carteira', 'unicidade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'is_unique', '{"columns": ["sinistro_id"]}', 'descoberta: sinistro_id repete em 76 linhas (pergunta 1 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'cpf_segurado_nulo', 1, 'O aviso traz o CPF do segurado', 'aviso', 'carteira', 'completude', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'is_not_null', '{"column": "cpf_segurado"}', 'descoberta: 0,27% de nulos num identificador (pergunta 2 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'ocorrencia_no_futuro', 1, 'A ocorrência não está no futuro', 'erro', 'carteira', 'tempestividade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_ocorrencia <= current_date()"}', 'descoberta: incoerência data_ocorrencia no futuro (25 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'aviso_no_futuro', 1, 'O aviso não está no futuro', 'erro', 'carteira', 'tempestividade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_aviso <= current_date()"}', 'descoberta: incoerência data_aviso no futuro (25 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'causa_fora_do_dominio', 1, 'A causa está no domínio', 'aviso', 'carteira', 'validade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "causa IN (''NATURAL'', ''ACIDENTE'', ''INVALIDEZ'', ''DOENCA_GRAVE'')"}', 'descoberta: domínio de causa com NAO_INFORMADA em 79 linhas', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'status_fora_do_dominio', 1, 'O status está no domínio', 'aviso', 'carteira', 'validade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "status IN (''ABERTO'', ''EM_ANALISE'', ''APROVADO'', ''NEGADO'')"}', 'descoberta: domínio de status lido nos dados', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'valor_reclamado_nao_positivo', 1, 'O valor reclamado é maior que zero', 'erro', 'carteira', 'validade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "valor_reclamado > 0"}', 'descoberta: 39 valores reclamados iguais a zero', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'aviso_antes_da_ocorrencia', 1, 'O aviso não vem antes da ocorrência', 'aviso', 'carteira', 'consistencia', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_aviso >= data_ocorrencia"}', 'candidata do agente pela ordem natural das datas; a descoberta não testa ordem entre colunas', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'indenizacao_duplicada', 1, 'Cada indenização aparece uma vez', 'aviso', 'cobranca', 'unicidade', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'is_unique', '{"columns": ["indenizacao_id"]}', 'descoberta: indenizacao_id repete em 30 linhas (pergunta 1 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'indenizacao_sem_sinistro', 1, 'A indenização é de um sinistro avisado', 'erro', 'cobranca', 'consistencia', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "sinistro_id IN (SELECT sinistro_id FROM {origem_e})"}', 'descoberta: 0,37% de sinistro_id sem aviso (relação [SQL])', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'pagamento_no_futuro', 1, 'O pagamento não está no futuro', 'erro', 'cobranca', 'tempestividade', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_pagamento <= current_date()"}', 'descoberta: incoerência data_pagamento no futuro (9 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'forma_pagamento_fora_do_dominio', 1, 'A forma de pagamento está no domínio', 'aviso', 'cobranca', 'validade', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "forma_pagamento IN (''PIX'', ''TED'', ''CHEQUE'')"}', 'descoberta: domínio de forma_pagamento lido nos dados', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06');
+
+CREATE TABLE IF NOT EXISTS {catalogo_piloto}.sinistros_regras.triagem_regras (
+  triagem_id STRING NOT NULL COMMENT 'Identificador da triagem, por exemplo T-2026-11-30-01.',
+  regra_id STRING NOT NULL COMMENT 'Regra triada (regra_id do catálogo).',
+  versao INT COMMENT 'Versão triada; nula vale para todas as versões no período.',
+  periodo_de DATE NOT NULL COMMENT 'Primeiro dia do dado coberto pela triagem (inclusive).',
+  periodo_ate DATE NOT NULL COMMENT 'Último dia do dado coberto pela triagem (inclusive).',
+  classificacao STRING NOT NULL COMMENT 'dado_ruim (corrigir na origem), regra_errada (nova versão), fora_da_vigencia (versão errada aplicada) ou esperado (falha conhecida e aceita).',
+  decisao STRING COMMENT 'O que foi decidido, em uma frase de negócio.',
+  acao STRING COMMENT 'Ação do plano de ação, ou a pergunta do questionário que vai gerar a nova versão.',
+  dono STRING COMMENT 'Área responsável pela ação (nunca o e-mail da pessoa).',
+  registrado_em TIMESTAMP COMMENT 'Quando a triagem foi registrada.'
+)
+COMMENT 'Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova; dado ruim vira ação no plano.';
+
+ALTER TABLE {catalogo_piloto}.sinistros_regras.triagem_regras DROP CONSTRAINT IF EXISTS classificacao_valida;
+
+ALTER TABLE {catalogo_piloto}.sinistros_regras.triagem_regras ADD CONSTRAINT classificacao_valida CHECK (classificacao IN ('dado_ruim', 'regra_errada', 'fora_da_vigencia', 'esperado'));
+
+CREATE OR REPLACE FUNCTION {catalogo_piloto}.sinistros_regras.versao_vigente(
+  regra STRING COMMENT 'regra_id do catálogo, por exemplo aviso_duplicado',
+  dia DATE COMMENT 'data do dado (coluna_data do catálogo da base)')
+RETURNS INT
+COMMENT 'Versão aprovada da regra que vale para o dado do dia informado (P41); nula quando a regra não vale nesse dia.'
+RETURN (SELECT max(c.versao) FROM {catalogo_piloto}.sinistros_regras.catalogo_regras c
+        WHERE c.regra_id = regra AND c.status = 'aprovada'
+          AND dia >= coalesce(c.vigente_de, DATE'0001-01-01') AND dia < coalesce(c.vigente_ate, DATE'9999-12-31'));
+
+CREATE OR REPLACE VIEW {catalogo_piloto}.sinistros_regras.v_falhas_regras (
+  base COMMENT 'Base de origem (apelido) que a regra julga.',
+  dia COMMENT 'Dia do dado (coluna_data do catálogo da base).',
+  fonte COMMENT 'dqx (última execução do DQX como código, erros e avisos). Sem barreira neste plano (P50).',
+  regra_id COMMENT 'Nome estável da regra.',
+  versao COMMENT 'Versão vigente no dia do dado, pelo catálogo.',
+  titulo COMMENT 'A regra em linguagem de negócio.',
+  tipo COMMENT 'erro (reprova a linha) ou aviso (só marca).',
+  dimensao COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.',
+  dono COMMENT 'Área dona da regra.',
+  limite_taxa COMMENT 'Taxa de reprovação aceita pelo negócio; nulo = ainda não definida.',
+  avaliados COMMENT 'Linhas do dia avaliadas pelo DQX.',
+  reprovados COMMENT 'Linhas do dia reprovadas pela regra; zero aparece, para mostrar que a regra foi checada (L84).',
+  taxa COMMENT 'Reprovados dividido por avaliados, entre 0 e 1.',
+  acima_do_limite COMMENT 'Verdadeiro quando a taxa passa do limite aceito (limite nulo conta como zero).'
+)
+COMMENT 'Piloto de sinistros (P50, só regras e qualidade): falhas por base, dia do dado, regra e versão vigente (P41), da última execução do DQX. Base da triagem (T4.9).'
+AS WITH dqx AS (SELECT f.base, f.dia, f.regra AS regra_id, f.avaliadas, f.reprovadas
+        FROM {catalogo_piloto}.sinistros_dq.dqx_falhas_dia f
+        JOIN (SELECT base, max_by(execucao_id, executado_em) AS id FROM {catalogo_piloto}.sinistros_dq.dqx_falhas_dia GROUP BY 1) u
+          ON f.base = u.base AND f.execucao_id = u.id),
+dqx_dias AS (SELECT DISTINCT base, dia, avaliadas AS avaliados FROM dqx),
+base AS (
+  SELECT d.base, d.dia, 'dqx' AS fonte, c.regra_id, c.versao, c.titulo, c.tipo, c.dimensao, c.dono, c.limite_taxa,
+         d.avaliados, coalesce(x.reprovadas, 0) AS reprovados
+  FROM dqx_dias d JOIN {catalogo_piloto}.sinistros_regras.catalogo_regras c ON c.base = d.base AND c.status = 'aprovada' AND d.dia >= coalesce(c.vigente_de, DATE'0001-01-01') AND d.dia < coalesce(c.vigente_ate, DATE'9999-12-31')
+  LEFT JOIN dqx x ON x.base = d.base AND x.dia = d.dia AND x.regra_id = c.regra_id)
+SELECT base, dia, fonte, regra_id, versao, titulo, tipo, dimensao, dono, limite_taxa, avaliados, reprovados,
+       reprovados / avaliados AS taxa, reprovados / avaliados > coalesce(limite_taxa, 0) AS acima_do_limite
+FROM base;
+
+CREATE OR REPLACE VIEW {catalogo_piloto}.sinistros_regras.v_triagem_pendente (
+  semana COMMENT 'Segunda-feira da semana do dado.',
+  fonte COMMENT 'dqx (DQX como código; sem barreira neste plano).',
+  regra_id COMMENT 'Nome estável da regra.',
+  versao COMMENT 'Versão vigente no dado da semana.',
+  titulo COMMENT 'A regra em linguagem de negócio.',
+  tipo COMMENT 'erro (reprova a linha) ou aviso (a linha fica marcada).',
+  dono COMMENT 'Área que precisa triar.',
+  avaliados COMMENT 'Linhas da semana avaliados pela fonte.',
+  reprovados COMMENT 'Linhas da semana reprovados pela regra.',
+  taxa COMMENT 'Reprovados dividido por avaliados na semana.',
+  limite_taxa COMMENT 'Taxa aceita pelo negócio; nulo = ainda não definida (pergunta B3 do questionário).',
+  dias_com_falha COMMENT 'Dias da semana com ao menos uma reprovação.'
+)
+COMMENT 'O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras.'
+AS SELECT date_trunc('WEEK', f.dia)::DATE AS semana, f.fonte, f.regra_id, f.versao, f.titulo, f.tipo, f.dono,
+       sum(f.avaliados) AS avaliados, sum(f.reprovados) AS reprovados, sum(f.reprovados) / sum(f.avaliados) AS taxa,
+       max(f.limite_taxa) AS limite_taxa, count_if(f.reprovados > 0) AS dias_com_falha
+FROM {catalogo_piloto}.sinistros_regras.v_falhas_regras f
+WHERE NOT EXISTS (SELECT 1 FROM {catalogo_piloto}.sinistros_regras.triagem_regras t
+                  WHERE t.regra_id = f.regra_id AND (t.versao IS NULL OR t.versao = f.versao)
+                    AND f.dia BETWEEN t.periodo_de AND t.periodo_ate)
+GROUP BY ALL
+HAVING sum(f.reprovados) / sum(f.avaliados) > coalesce(max(f.limite_taxa), 0);
+
+CREATE OR REPLACE VIEW {catalogo_piloto}.sinistros_regras.v_mudancas_regras (
+  regra_id COMMENT 'Nome estável da regra.',
+  versao COMMENT 'Versão que começou a valer.',
+  mudou_em COMMENT 'Primeiro dia do dado julgado pela versão nova: a marca no eixo do tempo dos painéis.',
+  titulo COMMENT 'A regra em linguagem de negócio.',
+  motivo COMMENT 'O que mudou em relação à versão anterior.',
+  origem COMMENT 'De onde veio a mudança: pergunta do questionário, triagem ou decisão.',
+  aprovado_por COMMENT 'Papel de quem aprovou a versão.',
+  aprovado_em COMMENT 'Dia da aprovação.'
+)
+COMMENT 'Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação.'
+AS SELECT regra_id, versao, vigente_de AS mudou_em, titulo, motivo, origem, aprovado_por, aprovado_em
+FROM {catalogo_piloto}.sinistros_regras.catalogo_regras WHERE status = 'aprovada' AND vigente_de IS NOT NULL;
+
+CREATE OR REPLACE VIEW {catalogo_piloto}.sinistros_regras.v_retroalimentacao (
+  regra_id COMMENT 'Nome estável da regra.',
+  titulo COMMENT 'A regra em linguagem de negócio.',
+  tipo COMMENT 'erro (reprova a linha) ou aviso (a linha fica marcada).',
+  dimensao COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade.',
+  dono COMMENT 'Área dona da regra.',
+  versoes COMMENT 'Versões aprovadas da regra até hoje.',
+  versao_atual COMMENT 'Versão aprovada mais recente.',
+  reprovados COMMENT 'Reprovações em todas as fontes e versões.',
+  dias_com_falha COMMENT 'Dias do dado com ao menos uma reprovação.',
+  semanas_pendentes COMMENT 'Semanas acima do limite que ainda não foram triadas.',
+  triagens COMMENT 'Triagens registradas para a regra.',
+  dado_ruim COMMENT 'Triagens que apontaram dado ruim (ação na origem).',
+  regra_errada COMMENT 'Triagens que apontaram a regra errada (falso positivo; gera versão nova).',
+  fora_da_vigencia COMMENT 'Triagens em que a versão aplicada não era a do período.',
+  esperado COMMENT 'Triagens de falha conhecida e aceita.',
+  taxa_falso_positivo COMMENT 'regra_errada dividido por triagens: quanto a regra acusa sem razão.',
+  ultima_triagem COMMENT 'Quando a regra foi triada pela última vez.'
+)
+COMMENT 'Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.'
+AS WITH c AS (SELECT regra_id, max_by(titulo, versao) AS titulo, max_by(tipo, versao) AS tipo,
+                     max_by(dimensao, versao) AS dimensao, max_by(dono, versao) AS dono,
+                     count(*) AS versoes, max(versao) AS versao_atual
+              FROM {catalogo_piloto}.sinistros_regras.catalogo_regras WHERE status = 'aprovada' GROUP BY 1),
+f AS (SELECT regra_id, sum(reprovados) AS reprovados, count(DISTINCT CASE WHEN reprovados > 0 THEN dia END) AS dias_com_falha
+      FROM {catalogo_piloto}.sinistros_regras.v_falhas_regras GROUP BY 1),
+p AS (SELECT regra_id, count(*) AS semanas_pendentes FROM {catalogo_piloto}.sinistros_regras.v_triagem_pendente GROUP BY 1),
+t AS (SELECT regra_id, count(*) AS triagens, count_if(classificacao = 'dado_ruim') AS dado_ruim,
+             count_if(classificacao = 'regra_errada') AS regra_errada, count_if(classificacao = 'fora_da_vigencia') AS fora_da_vigencia,
+             count_if(classificacao = 'esperado') AS esperado, max(registrado_em) AS ultima_triagem
+      FROM {catalogo_piloto}.sinistros_regras.triagem_regras GROUP BY 1)
+SELECT c.regra_id, c.titulo, c.tipo, c.dimensao, c.dono, c.versoes, c.versao_atual, coalesce(f.reprovados, 0) AS reprovados,
+       coalesce(f.dias_com_falha, 0) AS dias_com_falha, coalesce(p.semanas_pendentes, 0) AS semanas_pendentes,
+       coalesce(t.triagens, 0) AS triagens, coalesce(t.dado_ruim, 0) AS dado_ruim, coalesce(t.regra_errada, 0) AS regra_errada,
+       coalesce(t.fora_da_vigencia, 0) AS fora_da_vigencia, coalesce(t.esperado, 0) AS esperado,
+       t.regra_errada / t.triagens AS taxa_falso_positivo, t.ultima_triagem
+FROM c LEFT JOIN f USING (regra_id) LEFT JOIN p USING (regra_id) LEFT JOIN t USING (regra_id);

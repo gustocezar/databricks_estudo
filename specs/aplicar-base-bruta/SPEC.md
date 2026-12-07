@@ -498,7 +498,15 @@ da barreira; agendas só depois da sustentação (R7). O assessment recomenda, e
   [`PLANO.md`](../ensaio_pos_venda_linhagem/PLANO.md)): governança atendida (40 de 40 checagens), medalhão e modelo de
   dados parciais; só Genie e sustentação, o plano traz modelo de dados e semântica e **não** refaz o medalhão, porque a
   carga e as tabelas vêm do que existe.
-- `modulos.py testar`: 18 de 18, sem rede.
+- Segunda base, de ponta a ponta ([`specs/piloto_sinistros/`](../piloto_sinistros/README.md)): base fictícia de
+  sinistros; só regras e qualidade (G11). O plano ficou núcleo → regras → qualidade → antes × depois; 12 regras no
+  G4, catálogo com vigência e o DQX num job próprio, sem medalhão e sem agenda. 8 dos 10 defeitos plantados medidos com
+  o número exato; o antes × depois mede a Qualidade e marca as outras 8 dimensões como "fora do plano".
+- `modulos.py testar`: 21 de 21, sem rede.
+
+**Sem medalhão.** A trilha A do DQX roda direto sobre a base bruta, num job só dela (T4A.5 adaptada), e a
+`v_falhas_regras` lê só o DQX: sem barreira, a regra de erro manda a linha para a quarentena do DQX, mas não a tira de
+nenhuma camada. O modelo é `dominios/piloto_sinistros/gerar_qualidade.py`.
 
 **Limites.** O estado vem de arquivos: um módulo feito à mão, sem `[x]` nem evidência, aparece como `aplicar`. O
 assessment do existente cobre as práticas P05 a P08, P13 a P16 e P42; para regras, Genie e painéis existentes ele só

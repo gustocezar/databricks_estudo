@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:54. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 22:25. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -34,6 +34,7 @@
 | `dominios/piloto_credito` | `ontologia_sql.py` | Ontologia do piloto C08 (T5.3, P17): entidades de negócio sem identificadores pessoais, relações e glossário. |
 | `dominios/piloto_credito` | `semantica.py` | Camada semântica do piloto C08 (crédito, base fictícia): o conteúdo que governanca/aplicar_semantica.py aplica |
 | `dominios/piloto_credito` | `sustentacao.py` | Sustentação do piloto C08 (T8.1, P40): o que muda em `sustentacao/gerar_sustentacao.py --dominio piloto_credito`. |
+| `dominios/piloto_sinistros` | `gerar_qualidade.py` | Piloto de sinistros: só os módulos regras + qualidade (P50), sobre a base bruta, sem medalhão. |
 | `dqx_codigo` | `aplicar_dqx.py` | DQX como código: checagens em tabela, sem app |
 | `dqx_studio/demo` | `resumo_evolucao.py` | Monta a evolucao semana a semana a partir do historico do DQX Studio (execucoes com TODAS as linhas das janelas). |
 | `dqx_studio/painel` | `aplicar_e_testar.py` | Cria as views do painel (views_painel.sql) e testa cada consulta do painel como o AI/BI vai executá-la. |
@@ -88,6 +89,7 @@
 | `regras` | `paridade.py` | Paridade: as funções de regra devolvem exatamente o que o pipeline já gravou? |
 | `regras` | `uc.py` | Cliente mínimo da Statement Execution API (SDK do Databricks), usado pelas funções, pelos cenários e pela paridade. |
 | `specs/aplicar-base-bruta` | `base_ficticia.py` | Base bruta fictícia de carteira de crédito, para ensaiar o spec /aplicar-base-bruta numa base que não é o pos_venda. |
+| `specs/aplicar-base-bruta` | `base_ficticia_sinistros.py` | Segunda base bruta fictícia, de sinistros de seguro de vida, para provar a P50 (framework por módulos) numa base que |
 | `sustentacao` | `gerar_sustentacao.py` | Sustentação: tempo de execução dos jobs e pipelines diários do pos_venda, no schema pos_venda.sustentacao. |
 | `tuning` | `tuning.py` | Tuning e performance das tabelas largas (P47): colunas depois da janela de estatística do Delta. |
 
@@ -96,6 +98,7 @@
 | `pos_venda_carga_diaria` | `carga_diaria/databricks.yml` |
 | `pos_venda_conformidade` | `conformidade/databricks.yml` |
 | `piloto_credito_medalhao` | `dominios/piloto_credito/databricks.yml` |
+| `piloto_sinistros_qualidade` | `dominios/piloto_sinistros/databricks.yml` |
 | `dqx_codigo` | `dqx_codigo/databricks.yml` |
 | `pos_venda_painel_qualidade` | `dqx_studio/painel/databricks.yml` |
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |

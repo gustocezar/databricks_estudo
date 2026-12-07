@@ -1,0 +1,106 @@
+# GERADO por dominios/piloto_sinistros/gerar_qualidade.py a partir de specs/piloto_sinistros/regras/origem_e.yml: não edite.
+# Checagens do DQX 0.17.2 (trilha A). {origem_x} é apelido: o nome real entra na execução (R10).
+
+- name: aviso_duplicado
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - sinistro_id
+  user_metadata:
+    regra_id: aviso_duplicado
+    versao: '1'
+    titulo: Cada sinistro aparece uma vez
+    dimensao: unicidade
+    base: origem_e
+- name: cpf_segurado_nulo
+  criticality: warn
+  check:
+    function: is_not_null
+    arguments:
+      column: cpf_segurado
+  user_metadata:
+    regra_id: cpf_segurado_nulo
+    versao: '1'
+    titulo: O aviso traz o CPF do segurado
+    dimensao: completude
+    base: origem_e
+- name: ocorrencia_no_futuro
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((data_ocorrencia <= current_date()), false)
+      msg: 'reprova: data_ocorrencia <= current_date()'
+  user_metadata:
+    regra_id: ocorrencia_no_futuro
+    versao: '1'
+    titulo: A ocorrência não está no futuro
+    dimensao: tempestividade
+    base: origem_e
+- name: aviso_no_futuro
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((data_aviso <= current_date()), false)
+      msg: 'reprova: data_aviso <= current_date()'
+  user_metadata:
+    regra_id: aviso_no_futuro
+    versao: '1'
+    titulo: O aviso não está no futuro
+    dimensao: tempestividade
+    base: origem_e
+- name: causa_fora_do_dominio
+  criticality: warn
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((causa IN ('NATURAL', 'ACIDENTE', 'INVALIDEZ', 'DOENCA_GRAVE')), false)
+      msg: 'reprova: causa IN (''NATURAL'', ''ACIDENTE'', ''INVALIDEZ'', ''DOENCA_GRAVE'')'
+  user_metadata:
+    regra_id: causa_fora_do_dominio
+    versao: '1'
+    titulo: A causa está no domínio
+    dimensao: validade
+    base: origem_e
+- name: status_fora_do_dominio
+  criticality: warn
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((status IN ('ABERTO', 'EM_ANALISE', 'APROVADO', 'NEGADO')), false)
+      msg: 'reprova: status IN (''ABERTO'', ''EM_ANALISE'', ''APROVADO'', ''NEGADO'')'
+  user_metadata:
+    regra_id: status_fora_do_dominio
+    versao: '1'
+    titulo: O status está no domínio
+    dimensao: validade
+    base: origem_e
+- name: valor_reclamado_nao_positivo
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((valor_reclamado > 0), false)
+      msg: 'reprova: valor_reclamado > 0'
+  user_metadata:
+    regra_id: valor_reclamado_nao_positivo
+    versao: '1'
+    titulo: O valor reclamado é maior que zero
+    dimensao: validade
+    base: origem_e
+- name: aviso_antes_da_ocorrencia
+  criticality: warn
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((data_aviso >= data_ocorrencia), false)
+      msg: 'reprova: data_aviso >= data_ocorrencia'
+  user_metadata:
+    regra_id: aviso_antes_da_ocorrencia
+    versao: '1'
+    titulo: O aviso não vem antes da ocorrência
+    dimensao: consistencia
+    base: origem_e

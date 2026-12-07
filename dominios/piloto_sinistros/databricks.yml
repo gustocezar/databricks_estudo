@@ -1,0 +1,24 @@
+# Piloto de sinistros (P50): só os módulos regras + qualidade, sobre a base bruta fictícia de sinistros.
+# O job roda só o DQX (trilha A), sem agenda (a sustentação ficou fora do plano, specs/piloto_sinistros/PLANO.md).
+# Os nomes reais (catálogo e bases) não ficam no Git (R10): o deploy passa com --var, a partir do mapa local:
+#   databricks bundle deploy -t dev --profile dbx-workshop $(python3 gerar_qualidade.py vars)
+bundle:
+  name: piloto_sinistros_qualidade
+
+variables:
+  catalogo_piloto:
+    description: "Catálogo de destino (schemas sinistros_regras e sinistros_dq). Vem do mapa local, nunca do Git."
+    default: ""
+  origem_e:
+    description: "Tabela de origem dos avisos de sinistro (catalogo.schema.tabela)."
+    default: ""
+  origem_f:
+    description: "Tabela de origem das indenizações pagas."
+    default: ""
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true

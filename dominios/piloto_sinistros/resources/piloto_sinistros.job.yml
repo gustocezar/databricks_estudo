@@ -1,0 +1,33 @@
+# GERADO por dominios/piloto_sinistros/gerar_qualidade.py: não edite.
+# Piloto de sinistros (P50, só regras e qualidade): o job roda só o DQX sobre a base bruta. Sem agenda: a sustentação
+# ficou fora do plano (PLANO.md), e o job roda à mão, com o sim do dono (G6).
+resources:
+  jobs:
+    piloto_sinistros_qualidade:
+      name: piloto_sinistros_qualidade
+      description: >-
+        Piloto de sinistros (base fictícia, P50): aplica as regras aprovadas no G4 com o DQX como código (trilha A),
+        cada versão só no período de vigência pela data do dado (P41), e grava métricas por regra, falhas por dia e a
+        quarentena das regras de erro em sinistros_dq.
+      tags:
+        project: piloto_sinistros
+        team: squad-sinistros-piloto
+        environment: ${bundle.target}
+        cost_center: cc-piloto-sinistros
+        dominio: piloto_sinistros
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        - name: catalogo_piloto
+          default: ${var.catalogo_piloto}
+        - name: origem_e
+          default: ${var.origem_e}
+        - name: origem_f
+          default: ${var.origem_f}
+      tasks:
+        - task_key: dqx
+          notebook_task:
+            notebook_path: ../src/dqx/aplicar_dqx.py
+            base_parameters:
+              pasta_checks: ${workspace.file_path}/src/dqx

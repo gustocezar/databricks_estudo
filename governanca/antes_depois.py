@@ -26,6 +26,11 @@ DOMINIOS = {
         "codigo": RAIZ / "dominios" / "piloto_credito",
         "titulo": "Piloto C08 · carteira de crédito",
     },
+    "piloto_sinistros": {
+        "specs": RAIZ / "specs" / "piloto_sinistros",
+        "codigo": RAIZ / "dominios" / "piloto_sinistros",
+        "titulo": "Piloto de sinistros · só regras e qualidade (P50)",
+    },
 }
 
 NAO_MEDIDO = "não medido"
@@ -173,9 +178,15 @@ def linhas(specs, codigo):
         regras = [r for p in ymls for r in (_yaml(p).get("regras") or [])]
         erro = sum(1 for r in regras if r.get("tipo") == "erro")
         aviso = sum(1 for r in regras if r.get("tipo") == "aviso")
-        depois = (f"{len(regras)} regras versionadas, com vigência e dono ({erro} de erro, que barram para a "
+        depois = (f"{len(regras)} regras versionadas, com vigência e dono ({erro} de erro, que mandam a linha para a "
                   f"quarentena; {aviso} de aviso)")
         f_reg = rel(specs / "regras")
+        med = _ler(specs, "qualidade_conferencia.json")
+        if med and med.get("regras"):
+            rs = med["regras"]
+            depois += (f"; medidas a cada execução: {sum(1 for r in rs if r['reprovadas'])} de {len(rs)} reprovaram linhas "
+                       f"na execução de {med['executado_em'][:10]} ({sum(1 for r in rs if not r['reprovadas'])} em zero)")
+            f_reg = rel(specs / "qualidade_conferencia.json")
     else:
         depois, f_reg = NAO_MEDIDO, None
     linha("Qualidade", antes, f_desc, depois, f_reg)
@@ -297,7 +308,9 @@ def cmd_checar(argv):
             if f and not (RAIZ / f).exists():
                 falhas.append(f"fonte citada não existe: {f}")
     nao = [r["dimensao"] for r in atual if NAO_MEDIDO in (r["antes"], r["depois"])]
-    print(f"{len(atual) - len(nao)} de {len(atual)} dimensões medidas" + (f"; sem medida: {', '.join(nao)}" if nao else ""))
+    fora = [r["dimensao"] for r in atual if r["depois"] == FORA_DO_PLANO]
+    print(f"{len(atual) - len(nao) - len(fora)} de {len(atual)} dimensões medidas" + (f"; sem medida: {', '.join(nao)}" if nao else "")
+          + (f"; fora do plano (P50): {', '.join(fora)}" if fora else ""))
     for f in falhas:
         print("FALHA", f)
     sys.exit(1 if falhas else 0)

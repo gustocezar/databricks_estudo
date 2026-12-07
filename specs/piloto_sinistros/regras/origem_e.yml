@@ -1,0 +1,161 @@
+# Catálogo das regras de qualidade do piloto de sinistros (origem_e), no formato de regras/catalogo/catalogo_regras.yml (P41).
+# Aprovado pelo dono no G4, em 06/12/2026 (as 12, como propostas). {origem_x} é o apelido da outra base (R10).
+
+padrao:
+  coluna_data: data_aviso
+  dono: sinistros_piloto
+regras:
+- regra_id: aviso_duplicado
+  titulo: Cada sinistro aparece uma vez
+  tipo: aviso
+  area: carteira
+  dimensao: unicidade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: sinistro_id repete em 76 linhas (pergunta 1 do G3)'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_unique
+      arguments:
+        columns:
+        - sinistro_id
+- regra_id: cpf_segurado_nulo
+  titulo: O aviso traz o CPF do segurado
+  tipo: aviso
+  area: carteira
+  dimensao: completude
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: 0,27% de nulos num identificador (pergunta 2 do G3)'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: is_not_null
+      arguments:
+        column: cpf_segurado
+- regra_id: ocorrencia_no_futuro
+  titulo: A ocorrência não está no futuro
+  tipo: erro
+  area: carteira
+  dimensao: tempestividade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: incoerência data_ocorrencia no futuro (25 linhas)'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: data_ocorrencia <= current_date()
+- regra_id: aviso_no_futuro
+  titulo: O aviso não está no futuro
+  tipo: erro
+  area: carteira
+  dimensao: tempestividade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: incoerência data_aviso no futuro (25 linhas)'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: data_aviso <= current_date()
+- regra_id: causa_fora_do_dominio
+  titulo: A causa está no domínio
+  tipo: aviso
+  area: carteira
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: domínio de causa com NAO_INFORMADA em 79 linhas'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: causa IN ('NATURAL', 'ACIDENTE', 'INVALIDEZ', 'DOENCA_GRAVE')
+- regra_id: status_fora_do_dominio
+  titulo: O status está no domínio
+  tipo: aviso
+  area: carteira
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: domínio de status lido nos dados'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: status IN ('ABERTO', 'EM_ANALISE', 'APROVADO', 'NEGADO')
+- regra_id: valor_reclamado_nao_positivo
+  titulo: O valor reclamado é maior que zero
+  tipo: erro
+  area: carteira
+  dimensao: validade
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: 'descoberta: 39 valores reclamados iguais a zero'
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: valor_reclamado > 0
+- regra_id: aviso_antes_da_ocorrencia
+  titulo: O aviso não vem antes da ocorrência
+  tipo: aviso
+  area: carteira
+  dimensao: consistencia
+  versoes:
+  - versao: 1
+    status: aprovada
+    vigente_de: null
+    vigente_ate: null
+    limite_taxa: null
+    motivo: candidata do agente pela ordem natural das datas; a descoberta não testa
+      ordem entre colunas
+    origem: specs/piloto_sinistros/DESCOBERTA.md
+    aprovado_por: dono do projeto
+    aprovado_em: '2026-12-06'
+    check:
+      function: sql_expression
+      arguments:
+        expression: data_aviso >= data_ocorrencia

@@ -1,0 +1,58 @@
+# GERADO por dominios/piloto_sinistros/gerar_qualidade.py a partir de specs/piloto_sinistros/regras/origem_f.yml: não edite.
+# Checagens do DQX 0.17.2 (trilha A). {origem_x} é apelido: o nome real entra na execução (R10).
+
+- name: indenizacao_duplicada
+  criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+      - indenizacao_id
+  user_metadata:
+    regra_id: indenizacao_duplicada
+    versao: '1'
+    titulo: Cada indenização aparece uma vez
+    dimensao: unicidade
+    base: origem_f
+- name: indenizacao_sem_sinistro
+  criticality: error
+  check:
+    function: foreign_key
+    arguments:
+      columns:
+      - sinistro_id
+      ref_columns:
+      - sinistro_id
+      ref_table: '{origem_e}'
+  user_metadata:
+    regra_id: indenizacao_sem_sinistro
+    versao: '1'
+    titulo: A indenização é de um sinistro avisado
+    dimensao: consistencia
+    base: origem_f
+- name: pagamento_no_futuro
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((data_pagamento <= current_date()), false)
+      msg: 'reprova: data_pagamento <= current_date()'
+  user_metadata:
+    regra_id: pagamento_no_futuro
+    versao: '1'
+    titulo: O pagamento não está no futuro
+    dimensao: tempestividade
+    base: origem_f
+- name: forma_pagamento_fora_do_dominio
+  criticality: warn
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((forma_pagamento IN ('PIX', 'TED', 'CHEQUE')), false)
+      msg: 'reprova: forma_pagamento IN (''PIX'', ''TED'', ''CHEQUE'')'
+  user_metadata:
+    regra_id: forma_pagamento_fora_do_dominio
+    versao: '1'
+    titulo: A forma de pagamento está no domínio
+    dimensao: validade
+    base: origem_f

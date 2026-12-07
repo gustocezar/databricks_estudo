@@ -1419,16 +1419,24 @@ Os outros documentos complementam este:
   existir modelo a partir da base (P45, opção A); ao retomar uma base pela metade (os módulos `em_andamento` dizem o
   que falta).
 - **Prova (06/12/2026):**
-  - `modulos.py checar`: 13 módulos cobrem as 54 tarefas do modelo, cada uma uma vez; `testar` 19/19 sem rede, com
+  - `modulos.py checar`: 13 módulos cobrem as 54 tarefas do modelo, cada uma uma vez; `testar` 21/21 sem rede, com
     tarefa repetida, tarefa sem módulo, ciclo e prática inexistente recusados;
+  - segunda base, de ponta a ponta (06/12, [`specs/piloto_sinistros/`](../specs/piloto_sinistros/README.md)): base
+    fictícia de sinistros com 10 defeitos plantados; o dono escolheu só regras e qualidade (G11). Núcleo, assessment,
+    plano (núcleo → regras → qualidade → antes × depois), 12 regras aprovadas no G4, catálogo com vigência, job do DQX
+    sem medalhão e sem agenda (SUCCESS) e triagem. 8 dos 10 defeitos medidos com o número exato do gabarito; os 2 de
+    fora comparam duas tabelas por linha. O antes × depois mede a Qualidade e mostra as outras 8 dimensões "fora do
+    plano". A rodada achou duas falhas do próprio `modulos.py` (núcleo dado como feito só pelos arquivos; tarefas do
+    núcleo tiradas do plano), corrigidas e com teste;
   - piloto C08 hoje: 11 módulos feitos e 2 em andamento (falta a T4A.1, não rodada por decisão, e a T7.4, que fecha
     com a primeira manhã); no começo (`--so-nucleo`), regras, medalhão, qualidade, governança, modelo de dados,
     semântica, operação e sustentação para aplicar, e Genie e painéis opcionais;
   - modelo que já existe (ensaio do pós-venda): governança atendida (40 de 40 checagens); com só Genie e sustentação, o
     plano traz modelo de dados e semântica e não refaz o medalhão;
   - `antes_depois.py testar` 7/7, com o caso de plano que deixa módulos de fora;
-  - **Não verificado:** um plano parcial aplicado de ponta a ponta numa segunda base; a leitura do `MODULOS.md` pelo
-    dono; o estado de um módulo feito à mão sem `[x]` nem evidência, que aparece como `aplicar`.
+  - **Não verificado:** um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
+    (T4A.4) e o slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono; o estado de um módulo feito à mão
+    sem `[x]` nem evidência, que aparece como `aplicar`.
 
 ---
 

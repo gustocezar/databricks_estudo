@@ -1,0 +1,102 @@
+{
+  "fonte": "sinistros_dq.dq_metricas_regras, última execução",
+  "executado_em": "2026-12-07T01:20:36.201Z",
+  "regras": [
+    {
+      "base": "origem_e",
+      "regra": "aviso_antes_da_ocorrencia",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 172
+    },
+    {
+      "base": "origem_e",
+      "regra": "aviso_duplicado",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 152
+    },
+    {
+      "base": "origem_e",
+      "regra": "aviso_no_futuro",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 25
+    },
+    {
+      "base": "origem_e",
+      "regra": "causa_fora_do_dominio",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 79
+    },
+    {
+      "base": "origem_e",
+      "regra": "cpf_segurado_nulo",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 109
+    },
+    {
+      "base": "origem_e",
+      "regra": "ocorrencia_no_futuro",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 25
+    },
+    {
+      "base": "origem_e",
+      "regra": "status_fora_do_dominio",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_e",
+      "regra": "valor_reclamado_nao_positivo",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 40076,
+      "reprovadas": 39
+    },
+    {
+      "base": "origem_f",
+      "regra": "forma_pagamento_fora_do_dominio",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 25005,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_f",
+      "regra": "indenizacao_duplicada",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 25005,
+      "reprovadas": 60
+    },
+    {
+      "base": "origem_f",
+      "regra": "indenizacao_sem_sinistro",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 25005,
+      "reprovadas": 68
+    },
+    {
+      "base": "origem_f",
+      "regra": "pagamento_no_futuro",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 25005,
+      "reprovadas": 9
+    }
+  ]
+}

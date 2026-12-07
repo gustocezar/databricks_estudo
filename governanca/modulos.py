@@ -219,8 +219,10 @@ def avaliar(mods, ev):
             r.update(estado="em_andamento", evidencia=[f"{prog['feitas']} de {prog['total']} tarefas [x]; falta {', '.join(prog['falta'])}"])
         elif i == "nucleo":
             falta = [n for n in ("ORIGENS.md", "descoberta.json", "linhagem.json", "cenario.json") if not ev.get(n)]
-            r.update(estado="aplicar" if falta else "feito",
-                     evidencia=[f"falta: {', '.join(falta)}" if falta else "ORIGENS, descoberta, linhagem e cenário gravados"])
+            abertas = prog["falta"] if prog else []
+            r.update(estado="aplicar" if falta else "em_andamento" if abertas else "feito",
+                     evidencia=[f"falta: {', '.join(falta)}" if falta else "ORIGENS, descoberta, linhagem e cenário gravados"]
+                     + ([f"tarefas sem [x]: {', '.join(abertas)} (o G0 e o G3 são do dono)"] if abertas and not falta else []))
         elif not tabs and not ev.get("linhagem.json"):
             r.update(estado="nao_avaliado", evidencia=["sem descoberta nem linhagem: rode o núcleo (T0.0b e T1.2)"])
         elif i in ("layout", "regras", "qualidade", "governanca") and not tabs and not (i == "governanca" and tem_modelo):
@@ -373,7 +375,7 @@ def planejar(mods, res, escolha):
         if i not in plano:
             satisfeito[f"{i} ({motivo[i]})"] = "feito"
     return {"ordem": ordem(mods, plano), "motivo": motivo, "satisfeito": satisfeito,
-            "fora": [m["id"] for m in mods if m["id"] not in plano]}
+            "fora": [m["id"] for m in mods if m["id"] not in plano and not m.get("obrigatorio")]}
 
 
 def doc_plano(mods, res, plano, nome, pasta):
@@ -401,7 +403,7 @@ def doc_plano(mods, res, plano, nome, pasta):
 def tarefas_do_plano(plano, mods, texto=None):
     """TAREFAS.md só com as tarefas do plano; etapas que ficam vazias saem inteiras. Parte do TAREFAS.md da base, se
     existe (o progresso e os resultados ficam), ou do modelo do spec."""
-    manter = {t for m in mods if m["id"] in plano["ordem"] for t in m["tarefas"]}
+    manter = {t for m in mods if m["id"] in plano["ordem"] or m.get("obrigatorio") for t in m["tarefas"]}
     linhas = (texto if texto is not None else MODELO_TAREFAS.read_text(encoding="utf-8")).splitlines()
     out, pular = [], False
     for ln in linhas:
@@ -476,7 +478,7 @@ def cmd_planejar(argv):
     if "--gravar-tarefas" in argv:
         alvo = pasta / "TAREFAS.md"
         atual = alvo.read_text(encoding="utf-8") if alvo.exists() else None
-        manter = {t for m in mods if m["id"] in plano["ordem"] for t in m["tarefas"]}
+        manter = {t for m in mods if m["id"] in plano["ordem"] or m.get("obrigatorio") for t in m["tarefas"]}
         perde = [t for t, _, _, x in tarefas_do_modelo(atual) if x and t not in manter] if atual else []
         if perde and "--sobrescrever" not in argv:
             sys.exit(f"TAREFAS.md tem tarefa [x] fora do plano ({', '.join(perde)}): não tiro sem --sobrescrever")
@@ -544,6 +546,15 @@ def cmd_testar(_argv):
          progresso(alt, {"A1": False, "A2": False, "B1": True, "C": True})["falta"] == []
          and progresso(alt, {"A1": True, "A2": False, "B1": False, "C": True})["falta"] == ["A2"])
 
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pathlib.Path(tmp)
+        for n in ("ORIGENS.md", "descoberta.json", "linhagem.json", "cenario.json"):
+            (t / n).write_text("{\"ok\": 1}" if n.endswith(".json") else "x", encoding="utf-8")
+        (t / "TAREFAS.md").write_text(MODELO_TAREFAS.read_text(encoding="utf-8"), encoding="utf-8")
+        rn = avaliar(mods, evidencias(t))["nucleo"]
+        caso("núcleo com os arquivos gravados mas sem [x] fica em andamento (o G0 e o G3 são do dono), não feito",
+             rn["estado"] == "em_andamento" and "T1.3" in " ".join(rn["evidencia"]))
+
     # sem evidência: não avalia
     with tempfile.TemporaryDirectory() as tmp:
         r = avaliar(mods, evidencias(pathlib.Path(tmp)))
@@ -564,6 +575,11 @@ def cmd_testar(_argv):
         com_x = MODELO_TAREFAS.read_text(encoding="utf-8").replace("- [ ] **T0.0 ", "- [x] **T0.0 ", 1)
         ids_x = {t[0]: t[3] for t in tarefas_do_modelo(tarefas_do_plano(pl, mods, com_x))}
         caso("tarefas do plano partem do TAREFAS.md da base: o [x] do núcleo fica", ids_x.get("T0.0") is True and ids_x.get("T2.3") is False)
+        sub_f = dict(sub, nucleo={"estado": "feito"})
+        pl_f = planejar(mods, sub_f, ["regras"])
+        ids_f = {t[0] for t in tarefas_do_modelo(tarefas_do_plano(pl_f, mods))}
+        caso("núcleo feito sai do plano, mas as tarefas dele ficam no TAREFAS.md e ele não conta como fora do plano",
+             "nucleo" not in pl_f["ordem"] and "T1.3" in ids_f and "nucleo" not in pl_f["fora"])
         caso("tarefas do plano regras + qualidade: só núcleo, regras, qualidade e antes × depois, na ordem do modelo",
              set(ids) == {t for m in mods if m["id"] in ("nucleo", "regras", "qualidade", "antes_depois") for t in m["tarefas"]}
              and "## E5" not in txt and "## E2" in txt)

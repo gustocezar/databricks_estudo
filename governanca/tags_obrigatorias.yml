@@ -38,6 +38,12 @@ computacao:
       politica: piloto-credito
       politica_id: null
       recursos: "o job do medalhão do piloto C08 (dominios/piloto_credito)"
+    piloto-sinistros:
+      # G10 do piloto de sinistros (prova da P50), aceito pelo dono em 06/12/2026; cost_center provisório
+      tags: {project: piloto_sinistros, team: squad-sinistros-piloto, cost_center: cc-piloto-sinistros}
+      politica: null               # sem política de uso: o job roda à mão, sem agenda (sustentação fora do plano)
+      politica_id: null
+      recursos: "o job do DQX do piloto de sinistros (dominios/piloto_sinistros)"
     plataforma:
       tags: {project: compartilhado, team: plataforma, cost_center: cc-plataforma}
       politica: null               # o warehouse não entra em política de uso, e o Free Edition não deixa pôr tag nele (L116)
