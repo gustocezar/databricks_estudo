@@ -47,20 +47,6 @@
    ]
   },
   {
-   "id": "N52",
-   "titulo": "Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "visão sobre v_triagem_pendente e triagem_regras",
-   "conferir": "estados e recorrência testados sem rede",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": []
-  },
-  {
    "id": "N53",
    "titulo": "Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8)",
    "origem": "achado durante a noite",
@@ -1626,6 +1612,22 @@
    "atualizado": "2026-12-01",
    "notas": [
     "2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada na Genie depois do incidente L118"
+   ]
+  },
+  {
+   "id": "N52",
+   "titulo": "Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "visão sobre v_triagem_pendente e triagem_regras",
+   "conferir": "estados e recorrência testados sem rede",
+   "tentativas": 1,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: v_incidentes nos 3 domínios; pos_venda 60 em ação, 9 encerrados"
    ]
   },
   {

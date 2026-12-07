@@ -107,3 +107,45 @@ SELECT 'pos_venda' AS dominio, 'eventos_pendencias' AS produto_dados, 'bronze �
 FROM (SELECT data_extracao AS dia, count(*) AS n, sum(valor_total_pendente) AS v FROM pos_venda.bronze.pagamentos_pendentes_eventos GROUP BY 1) o
 LEFT JOIN (SELECT data_extracao AS dia, count(*) AS n, sum(valor_total_pendente) AS v FROM pos_venda.silver.pendencia_evento GROUP BY 1) a ON a.dia = o.dia
 LEFT JOIN (SELECT data_extracao AS dia, count(*) AS n, sum(valor_total_pendente) AS v FROM pos_venda.silver.pendencia_evento_quarentena GROUP BY 1) b ON b.dia = o.dia);
+
+CREATE OR REPLACE VIEW pos_venda.qualidade_central.v_incidentes (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados em que a regra falhou.',
+  fonte COMMENT 'Quem mediu.',
+  regra_id COMMENT 'Regra que passou do limite aceito.',
+  severidade COMMENT 'P0 a P3 da regra (P51).',
+  semana COMMENT 'Segunda-feira da semana do dado com a falha: o incidente.',
+  dias_acima COMMENT 'Dias da semana acima do limite aceito.',
+  reprovados COMMENT 'Registros reprovados na semana.',
+  classificacao COMMENT 'Classificação da triagem que cobre a semana; nula quando ninguém triou.',
+  estado COMMENT 'detectado (sem triagem), em_acao (triado como dado_ruim ou regra_errada e ainda acima do limite na semana seguinte) ou encerrado (aceito, fora da vigência ou corrigido).',
+  incidentes_anteriores COMMENT 'Quantas semanas anteriores a mesma regra, produto e fonte passaram do limite.',
+  reincidente COMMENT 'Verdadeiro quando o incidente anterior da mesma regra, produto e fonte foi há até 4 semanas.'
+)
+COMMENT 'Ciclo de incidente de qualidade (N52, lacuna 6 da diretoria de dados): uma linha por semana em que a regra passou do limite, com o estado tirado da triagem (P41) e a recorrência. Só lê: a triagem continua sendo gravada pelo dono em triagem_regras.'
+AS WITH sem AS (
+  SELECT dominio, produto_dados, fonte, regra_id, max(severidade) AS severidade, date_trunc('WEEK', dia)::DATE AS semana,
+         count_if(acima_do_limite) AS dias_acima, sum(reprovados) AS reprovados
+  FROM pos_venda.qualidade_central.v_falhas GROUP BY dominio, produto_dados, fonte, regra_id, date_trunc('WEEK', dia)::DATE),
+seq AS (
+  SELECT *, lead(dias_acima) OVER w AS dias_acima_seguinte, lead(semana) OVER w AS semana_seguinte FROM sem
+  WINDOW w AS (PARTITION BY dominio, produto_dados, fonte, regra_id ORDER BY semana)),
+tri AS (SELECT 'pos_venda' AS dominio, regra_id, periodo_de, periodo_ate, classificacao, registrado_em FROM pos_venda.regras.triagem_regras
+UNION ALL
+SELECT 'piloto_credito' AS dominio, regra_id, periodo_de, periodo_ate, classificacao, registrado_em FROM {catalogo_piloto}.regras.triagem_regras
+UNION ALL
+SELECT 'piloto_sinistros' AS dominio, regra_id, periodo_de, periodo_ate, classificacao, registrado_em FROM {catalogo_piloto}.sinistros_regras.triagem_regras),
+inc AS (
+  SELECT s.*, (SELECT max_by(t.classificacao, t.registrado_em) FROM tri t
+               WHERE t.dominio = s.dominio AND t.regra_id = s.regra_id
+                 AND t.periodo_de <= date_add(s.semana, 6) AND t.periodo_ate >= s.semana) AS classificacao
+  FROM seq s WHERE s.dias_acima > 0)
+SELECT dominio, produto_dados, fonte, regra_id, severidade, semana, dias_acima, reprovados, classificacao,
+       CASE WHEN classificacao IS NULL THEN 'detectado'
+            WHEN classificacao IN ('esperado', 'fora_da_vigencia') THEN 'encerrado'
+            WHEN semana_seguinte = date_add(semana, 7) AND dias_acima_seguinte = 0 THEN 'encerrado'
+            ELSE 'em_acao' END AS estado,
+       row_number() OVER w - 1 AS incidentes_anteriores,
+       coalesce(datediff(semana, lag(semana) OVER w) <= 28, false) AS reincidente
+FROM inc
+WINDOW w AS (PARTITION BY dominio, produto_dados, fonte, regra_id ORDER BY semana);

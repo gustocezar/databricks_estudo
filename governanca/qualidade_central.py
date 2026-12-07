@@ -155,10 +155,57 @@ AS SELECT *, diferenca_linhas = 0 AND diferenca_valor = 0 AS fecha FROM (
 """ + "\nUNION ALL\n".join(partes) + ")"
 
 
+# ciclo de incidente (N52, lacuna 6): cada semana em que uma regra passou do limite aceito é um incidente. O estado sai
+# da triagem que já existe (P41), sem gravar nada: detectado (sem triagem) → em_acao (dado_ruim ou regra_errada, e a
+# semana seguinte ainda acima do limite) → encerrado (falha aceita ou fora da vigência; ou corrigida: a semana
+# seguinte voltou ao limite). As etapas notificar, conter e validar do material ficam com os ritos do manual (P48).
+def sql_incidentes():
+    triagens = "\nUNION ALL\n".join(
+        f"SELECT '{d['dominio']}' AS dominio, regra_id, periodo_de, periodo_ate, classificacao, registrado_em "
+        f"FROM {d['schema']}.triagem_regras" for d in DOMINIOS)
+    return f"""CREATE OR REPLACE VIEW {S}.v_incidentes (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados em que a regra falhou.',
+  fonte COMMENT 'Quem mediu.',
+  regra_id COMMENT 'Regra que passou do limite aceito.',
+  severidade COMMENT 'P0 a P3 da regra (P51).',
+  semana COMMENT 'Segunda-feira da semana do dado com a falha: o incidente.',
+  dias_acima COMMENT 'Dias da semana acima do limite aceito.',
+  reprovados COMMENT 'Registros reprovados na semana.',
+  classificacao COMMENT 'Classificação da triagem que cobre a semana; nula quando ninguém triou.',
+  estado COMMENT 'detectado (sem triagem), em_acao (triado como dado_ruim ou regra_errada e ainda acima do limite na semana seguinte) ou encerrado (aceito, fora da vigência ou corrigido).',
+  incidentes_anteriores COMMENT 'Quantas semanas anteriores a mesma regra, produto e fonte passaram do limite.',
+  reincidente COMMENT 'Verdadeiro quando o incidente anterior da mesma regra, produto e fonte foi há até 4 semanas.'
+)
+COMMENT 'Ciclo de incidente de qualidade (N52, lacuna 6 da diretoria de dados): uma linha por semana em que a regra passou do limite, com o estado tirado da triagem (P41) e a recorrência. Só lê: a triagem continua sendo gravada pelo dono em triagem_regras.'
+AS WITH sem AS (
+  SELECT dominio, produto_dados, fonte, regra_id, max(severidade) AS severidade, date_trunc('WEEK', dia)::DATE AS semana,
+         count_if(acima_do_limite) AS dias_acima, sum(reprovados) AS reprovados
+  FROM {S}.v_falhas GROUP BY dominio, produto_dados, fonte, regra_id, date_trunc('WEEK', dia)::DATE),
+seq AS (
+  SELECT *, lead(dias_acima) OVER w AS dias_acima_seguinte, lead(semana) OVER w AS semana_seguinte FROM sem
+  WINDOW w AS (PARTITION BY dominio, produto_dados, fonte, regra_id ORDER BY semana)),
+tri AS ({triagens}),
+inc AS (
+  SELECT s.*, (SELECT max_by(t.classificacao, t.registrado_em) FROM tri t
+               WHERE t.dominio = s.dominio AND t.regra_id = s.regra_id
+                 AND t.periodo_de <= date_add(s.semana, 6) AND t.periodo_ate >= s.semana) AS classificacao
+  FROM seq s WHERE s.dias_acima > 0)
+SELECT dominio, produto_dados, fonte, regra_id, severidade, semana, dias_acima, reprovados, classificacao,
+       CASE WHEN classificacao IS NULL THEN 'detectado'
+            WHEN classificacao IN ('esperado', 'fora_da_vigencia') THEN 'encerrado'
+            WHEN semana_seguinte = date_add(semana, 7) AND dias_acima_seguinte = 0 THEN 'encerrado'
+            ELSE 'em_acao' END AS estado,
+       row_number() OVER w - 1 AS incidentes_anteriores,
+       coalesce(datediff(semana, lag(semana) OVER w) <= 28, false) AS reincidente
+FROM inc
+WINDOW w AS (PARTITION BY dominio, produto_dados, fonte, regra_id ORDER BY semana)"""
+
+
 def comandos():
     return [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visão central da qualidade de todos os domínios (N50): score e falhas "
             "com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.'",
-            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao()]
+            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes()]
 
 
 def nomes_reais():
@@ -209,7 +256,14 @@ def cmd_testar():
          and all(x["origem"] in rc and x["aceitos"] in rc and x["barrados"] in rc for x in RECONCILIACOES))
     caso("reconciliação: dia sem aceitas nem barradas conta como zero, não some",
          "FROM (SELECT" in rc and "LEFT JOIN (SELECT" in rc and "coalesce(a.n, 0)" in rc)
-    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 4
+    inc = sql_incidentes()
+    caso("incidentes: triagem dos 3 domínios, sem gravar", all(d["schema"] + ".triagem_regras" in inc for d in DOMINIOS)
+         and not any(x in inc.upper() for x in ("INSERT ", "MERGE ", "UPDATE ")))
+    caso("incidentes: os 3 estados e a recorrência", all(f"'{e}'" in inc for e in ("detectado", "em_acao", "encerrado"))
+         and "incidentes_anteriores" in inc and "<= 28" in inc)
+    caso("incidentes: encerrado por correção só com a semana seguinte de fato seguinte",
+         "semana_seguinte = date_add(semana, 7) AND dias_acima_seguinte = 0" in inc)
+    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 5
          and sql_resumo() in SQL.read_text(encoding="utf-8"))
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
@@ -248,6 +302,11 @@ def cmd_conferir():
     else:
         print("FALHA v_reconciliacao:", er[:200])
         ok = False
+    st, er, linhas = sql_util.executar(f"SELECT dominio, estado, count(*) AS n, count_if(reincidente) AS reinc FROM {S}.v_incidentes "
+                                       "GROUP BY ALL ORDER BY 1, 2")
+    print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_incidentes: "
+          + ("; ".join(f"{x['dominio']} {x['estado']} {x['n']} (reincidentes {x['reinc']})" for x in linhas) if linhas else er[:200]))
+    ok &= st == "SUCCEEDED"
     st, er, linhas = sql_util.executar(f"SELECT count(*) AS n FROM {S}.v_resumo")
     print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_resumo responde: {linhas[0]['n'] if linhas else er[:200]} linhas")
     sys.exit(0 if ok and st == "SUCCEEDED" else 1)

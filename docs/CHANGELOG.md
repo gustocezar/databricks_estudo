@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### noturno: ciclo de incidente de qualidade sobre a triagem (N52, lacuna 6 da diretoria de dados)
+- **O que mudou:** `pos_venda.qualidade_central.v_incidentes` trata como incidente cada semana em que uma regra
+  passou do limite aceito, nos 3 domínios. O estado vem da triagem que já existe (P41), sem gravar nada:
+  - `detectado`: sem triagem;
+  - `em_acao`: triado como dado ruim ou regra errada, e ainda acima do limite na semana seguinte;
+  - `encerrado`: aceito, fora da vigência, ou corrigido (a semana seguinte voltou ao limite).
+
+  A visão também conta a recorrência: incidentes anteriores e reincidência em até 4 semanas. As etapas notificar,
+  conter e validar do material ficam com os ritos do manual do cliente (P48).
+- **Por quê:** a triagem classificava, mas não acompanhava o estado nem a recorrência.
+- **Onde:** `governanca/qualidade_central.py` e `.sql` (gerado).
+- **Conferência:**
+  - `testar`: todos os casos, 3 deles novos;
+  - `conferir`:
+    - pos_venda: 60 incidentes em ação (38 reincidentes) e 9 encerrados;
+    - piloto C08: 3 detectados e 558 encerrados;
+    - sinistros: 20 detectados e 326 encerrados.
+
+    No pos_venda, nenhum detectado sem triagem, o mesmo que a `v_triagem_pendente` vazia.
+  - Ficou sem verificar: a leitura do estado `em_acao` pelo dono; as definições de semana com falha são diferentes
+    (aqui, qualquer dia acima do limite; na `v_triagem_pendente`, a taxa da semana).
+- **Docs atualizadas:** nenhuma além desta entrada.
+
 ### noturno: reconciliação recorrente da barreira do pos_venda (N51, lacuna 4 da diretoria de dados)
 - **O que mudou:** `pos_venda.qualidade_central.v_reconciliacao` confere, por dia do dado, que as linhas da origem
   são as aceitas mais as barradas, em linhas e em valor (`valor_total_pendente`). A primeira etapa reconciliada é a do
