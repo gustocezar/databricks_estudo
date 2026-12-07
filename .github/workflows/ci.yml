@@ -34,11 +34,14 @@ jobs:
       - name: Varredura de segredos, e-mails e caminhos locais (L70)
         run: |
           set -e
-          if git grep -nIE 'dapi[0-9a-f]{20,}|ghp_[A-Za-z0-9]{20,}|/Users/[A-Za-z]|/private/tmp|[A-Za-z0-9._%+-]+@gmail\.com' \
-               -- ':!referencias' ':!dqx_studio/regras/resultados' ':!.github/workflows/ci.yml'; then
+          if git grep -nIE 'dapi[0-9a-f]{20,}|ghp_[A-Za-z0-9]{20,}|/Users/[A-Za-z]|/private/tmp|[A-Za-z0-9._%+-]+@(gmail|hotmail|outlook|yahoo|uol|bol|terra|icloud|live|msn)\.(com|com\.br)' \
+               -- ':!referencias' ':!.github/workflows/ci.yml'; then
             echo "::error::Achado na varredura: remova antes de enviar."
             exit 1
           fi
+          # C31: amostras do DQX sem e-mail de provedor real, CPF com dígito válido nem caminho local
+          python dqx_studio/regras/anonimizar_amostras.py testar
+          python dqx_studio/regras/anonimizar_amostras.py checar
       - name: Scripts Python compilam
         run: python -m compileall -q -x '(\.venv|node_modules|__pycache__)' .
       - name: YAML legíveis

@@ -7,6 +7,37 @@ Unity Catalog, ontologia com metric views, Genie para o financeiro, painéis AI/
 Os dados de clientes são **sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen)
 (semente fixa em `01_gerar_one_table.py`).
 
+## Fluxo do framework
+
+Os 7 passos para levar o framework a uma base nova, com o ciclo que vale em toda mudança. O detalhe de cada passo
+está em [Como usar num case parecido](docs/04_FRAMEWORK.md#como-usar-num-case-parecido). Os passos com **G#** param e
+pedem o sim do dono antes de seguir.
+
+```mermaid
+flowchart TD
+    P1["1 · Perfil da base<br/>Passo 0 do playbook: como chega, o que muda,<br/>medidas, dado pessoal, quem consome"]
+    P2["2 · Acesso e o que já existe<br/>cenário só código, plataforma ou apps (P43)<br/>linhagem da base (P45)"]
+    Q{"Já existe modelo<br/>a partir da base?"}
+    P3["3 · Módulos e práticas<br/>assessment e plano por módulos (P50)<br/>mapa de gatilhos · G11"]
+    P4["4 · Construir por camadas<br/>módulos M1 a M13 do playbook<br/>critério de saída em cada um"]
+    P5["5 · Réguas de fora<br/>avaliação independente (P24 a P26)<br/>triagem achado por achado"]
+    P6["6 · Fechar com números gravados<br/>antes × depois (P49) · maturidade (P53)<br/>versão com critérios de aceite"]
+    P7["7 · Registrar<br/>CHANGELOG · trilha · lições · situação"]
+
+    P1 --> P2 --> Q
+    Q -- "sim: avaliar ou comparar (G0)" --> P3
+    Q -- "não: recomeçar" --> P3
+    P3 --> P4 --> P5 --> P6 --> P7
+    P5 -- "achado procede" --> P4
+    P7 -. "próxima base ou próxima versão" .-> P1
+
+    subgraph ciclo ["Em toda mudança (passo 4)"]
+        direction LR
+        C1["mudar a fonte<br/>(o gerador)"] --> C2["gerar"] --> C3["aplicar<br/>(com o sim do dono)"] --> C4["conferir"] --> C5["testar sem rede<br/>(CI em todo push)"]
+    end
+    P4 -.- ciclo
+```
+
 ## Para LLMs e agentes
 
 Se você é uma LLM ou um agente lendo este repositório, siga o **[AGENTS.md](AGENTS.md)**. Ele traz:

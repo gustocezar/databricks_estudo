@@ -17,6 +17,63 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Amostras do DQX sem dado de aparência pessoal e varredura do CI sem exclusão (C31, parte A)
+- **O que mudou:**
+  - **Novo `dqx_studio/regras/anonimizar_amostras.py`** (`aplicar`, `checar`, `testar`): mascara com `***`, nas
+    amostras de linhas inválidas do dry-run, as colunas de nome, CPF, RG, e-mail, celular, telefone, endereço, CEP,
+    nascimento e documento do corretor. Contagens, regras, `_errors`, `_warnings` e `error_summary` ficam como vieram.
+    Nos logs da pasta, o caminho local vira `<local>`.
+  - **Amostras regeradas:** `pos_venda.bronze.pagamentos_pendentes_eventos.json`, `pos_venda.gold.dim_cliente.json`,
+    `pos_venda.silver.pendencia_atual.json` e o caminho em `execucao_replay2.log`. Os outros 41 arquivos da pasta não
+    mudaram. Os originais ficam fora do Git, em `specs/.local/originais/dqx_resultados/`.
+  - **`carregar_regras.py`** grava o resultado do dry-run já mascarado, então a próxima execução não traz de volta.
+  - **CI (L70):** a varredura deixou de excluir `dqx_studio/regras/resultados`, procura e-mail em 10 provedores (antes
+    só `@gmail.com`) e roda `anonimizar_amostras.py testar` e `checar`.
+- **Por quê:** o dono escolheu "tirar e regerar" na C31. O repositório é público, e as amostras sintéticas tinham
+  formato real (e-mail de provedor real, CPF com dígito válido). A causa é o gerador `01_gerar_one_table.py`, que
+  continua igual: trocá-lo pede regerar os dados no workspace, com cota e o sim do dono.
+- **Onde:** `dqx_studio/regras/anonimizar_amostras.py`, `carregar_regras.py`, `resultados/` (4 arquivos),
+  `.github/workflows/ci.yml`, `noturno/itens.json` e `BACKLOG.md` (C31).
+- **Conferência:**
+  - `anonimizar_amostras.py testar`: 9/9 casos;
+  - `checar`: 49 achados antes, 0 depois;
+  - a nova expressão da varredura do CI rodada à mão com `git grep`: 0 achados;
+  - CPF com dígito válido em todo o repositório: só os de teste dos cenários BDD (`12345678909`, `98765432100`) e
+    um número de 11 dígitos sem relação com CPF num relatório de rodada.
+  - `validar_docs.py` ok, `apelidos.py verificar` ok e `noturno.py checar` com 40 passos ok (a varredura acusou os
+    próprios casos de teste do script; agora eles montam o e-mail e o caminho aos pedaços).
+- **Não verificado:**
+  - as versões antigas continuam no histórico do Git; reescrevê-lo é decisão do dono (C31);
+  - o host, o id do warehouse e o prefixo `[dev <usuário>]` de `finops/ativos.json` seguem com a C30.
+- **Docs atualizadas:** quadro testado × falta testar (linha do CI) · backlog
+
+### Fluxo do framework desenhado no README e varredura de anonimização do repositório público
+- **O que mudou:**
+  - **README:** nova seção "Fluxo do framework", com um diagrama mermaid dos 7 passos de
+    [Como usar num case parecido](04_FRAMEWORK.md#como-usar-num-case-parecido):
+    - a bifurcação "já existe modelo?" (P45);
+    - a volta da triagem para a construção;
+    - o laço para a próxima base ou versão;
+    - o ciclo de toda mudança: mudar a fonte, gerar, aplicar, conferir e testar sem rede.
+
+    O diagrama usa o tema padrão do GitHub, sem cor própria; ainda não há marca (`docs/marca/`).
+  - **Backlog:** a varredura que o dono pediu ("está tudo anonimizado e genérico no GitHub?") virou a decisão C31.
+- **Por quê:** pedidos do dono. A varredura do CI (L70) exclui `dqx_studio/regras/resultados` e só procura e-mail
+  `@gmail.com`, então não via esses casos.
+- **Onde:** `README.md`, `noturno/itens.json` e `BACKLOG.md` (C31).
+- **Conferência:**
+  - `git grep` em todo o repositório:
+    - sem token;
+    - nenhum nome real de base (`apelidos.py verificar` ok);
+    - 23 e-mails distintos em provedores reais, 3 CPFs com dígito verificador válido e nomes de clientes, todos nas
+      amostras de `dqx_studio/regras/resultados` (dados sintéticos, mas com formato real);
+    - o caminho local com o nome do usuário em `execucao_replay2.log`;
+    - o prefixo `[dev <usuário>]` em `finops/ativos.json`;
+    - o host do workspace em 14 arquivos e o id do warehouse em 43;
+  - `validar_docs.py` ok.
+- **Não verificado:** a renderização do diagrama no GitHub, que só aparece depois do push.
+- **Docs atualizadas:** README · backlog
+
 ### Achados de prioridade 1 das revisões de 05/12 e 06/12 corrigidos (N58, N59, N65 e N66)
 - **O que mudou:**
   - **N58, `governanca/modulos.py planejar --gravar-tarefas`:**

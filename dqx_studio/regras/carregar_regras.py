@@ -16,6 +16,7 @@ import urllib.error
 import urllib.request
 
 import definir_regras as dr
+from anonimizar_amostras import anonimizar  # C31: amostras do dry-run saem mascaradas
 
 AQUI = pathlib.Path(__file__).resolve().parent
 PROFILE = "dbx-workshop"
@@ -142,7 +143,7 @@ def dryrun():
             if estado in ("TERMINATED", "SKIPPED", "INTERNAL_ERROR", "SUCCESS", "FAILED", "CANCELED") or (s or {}).get("result_state"):
                 st2, res = api("GET", f"/api/v1/dryrun/runs/{rid}/results")
                 resultados[fq] = {"status": s, "resultado": res if st2 == 200 else {"http": st2, "corpo": res}}
-                (AQUI / "resultados" / f"{fq}.json").write_text(json.dumps(resultados[fq], indent=2, ensure_ascii=False), encoding="utf-8")
+                (AQUI / "resultados" / f"{fq}.json").write_text(json.dumps(anonimizar(resultados[fq]), indent=2, ensure_ascii=False), encoding="utf-8")
                 r = resultados[fq]["resultado"]
                 print(f"  concluido {fq}: estado={estado}/{(s or {}).get('result_state')} total={r.get('total_rows')} validas={r.get('valid_rows')} "
                       f"erro={r.get('error_rows')} aviso={r.get('warning_rows')}")

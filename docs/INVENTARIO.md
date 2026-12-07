@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 16:18. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 17:02. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -50,6 +50,7 @@
 | `dqx_studio/painel` | `aplicar_e_testar.py` | Cria as views do painel (views_painel.sql) e testa cada consulta do painel como o AI/BI vai executá-la. |
 | `dqx_studio/painel` | `descricoes_painel.py` | Descrição das colunas das views do painel de qualidade (pos_venda.dq.v_painel_*). |
 | `dqx_studio/painel` | `gerar_painel.py` | Gera o painel AI/BI "pos_venda · Qualidade de dados" (src/pos_venda_qualidade.lvdash.json). |
+| `dqx_studio/regras` | `anonimizar_amostras.py` | Anonimiza as amostras de linhas que o DQX Studio devolve no dry-run (C31). |
 | `dqx_studio/regras` | `carregar_regras.py` | Carrega as regras de definir_regras.py no DQX Studio pela API e, opcionalmente, roda um dry run em cada tabela. |
 | `dqx_studio/regras` | `definir_regras.py` | Regras de qualidade (DQX) do dominio pos_venda: bronze, silver e gold (star schema). |
 | `dqx_studio/regras` | `registro_studio.py` | Leva as regras do pos_venda para o Registro de Regras e as Tabelas Monitoradas do DQX Studio (o que o menu do app mostra). |

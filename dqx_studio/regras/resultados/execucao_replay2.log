@@ -60,16 +60,16 @@ socket.gaierror: [Errno 8] nodename nor servname provided, or not known
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-  File "/Users/augustosilva/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/rodar_ciclos.py", line 144, in <module>
+  File "<local>/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/rodar_ciclos.py", line 144, in <module>
     executar_studio(n, alvos, amostra=0, arquivo="studio_completo" + ("_" + "_".join(so) if so else ""), espera=3600)
     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/augustosilva/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/rodar_ciclos.py", line 96, in executar_studio
+  File "<local>/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/rodar_ciclos.py", line 96, in executar_studio
     st, s = cr.api("GET", f"/api/v1/dryrun/runs/{rid}/status")
             ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/augustosilva/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/carregar_regras.py", line 39, in api
+  File "<local>/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/carregar_regras.py", line 39, in api
     st, r = _api(metodo, caminho, corpo, timeout)
             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/augustosilva/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/carregar_regras.py", line 54, in _api
+  File "<local>/Library/Application Support/Claude/scratch-workspaces/3a6da6c4-83f5-4190-9b16-b5aeccfa8165/e4928533-c7b6-45d2-bb7d-5bea0942a9a2/scratch-2026-11-18-c6f80e/pos_venda/dqx_studio/regras/carregar_regras.py", line 54, in _api
     with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
          ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 187, in urlopen
