@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 15:45. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 16:00. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -22,6 +22,9 @@
 | `analise_independente/rodada_2026-12-06` | `ensaio_pilotos.py` | Reconta os gabaritos e testa a evidência das tags no E9 e a vigência da consulta do crédito, sem rede. |
 | `analise_independente/rodada_2026-12-06` | `ensaio_plano_modular.py` | Verifica expansão e redução do plano modular e a dependência de uma carga existente. |
 | `analise_independente/rodada_2026-12-06` | `ensaios_anteriores.py` | Repete os ensaios de 05/12 com a nova consulta de tags dos catálogos simulada. |
+| `analise_independente/teste_reaplicacao` | `testar_observabilidade.py` | Exercita o SQL de reconciliação e paridade e os critérios de maturidade com evidência local. |
+| `analise_independente/teste_reaplicacao` | `testar_planos.py` | Testa a CLI do P50 em projetos temporários. Uso: python3 -B analise_independente/teste_reaplicacao/testar_planos.py |
+| `analise_independente/teste_reaplicacao` | `testar_qualidade.py` | Dois catálogos inéditos, com dados e gabaritos sintéticos. Rode com python3 e PyYAML. |
 | `carga_diaria` | `coerencia_versoes.py` | Coerência das versões (SCD2) gravadas na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
 | `carga_diaria` | `conferir_dia.py` | Conferência da manhã, só leitura: a carga do dia, a coerência das versões (C19) e o DQX Studio (L130). |
 | `carga_diaria/ensaios` | `coerencia_versoes.py` | Ensaio da coerência das versões na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
@@ -182,4 +185,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 07/12/2026 14:19: 82 tabelas e views nas camadas principais, 2202 de 2202 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 07/12/2026 15:52: 82 tabelas e views nas camadas principais, 2202 de 2202 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

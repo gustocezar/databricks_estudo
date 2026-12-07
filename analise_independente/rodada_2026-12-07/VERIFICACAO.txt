@@ -1,0 +1,309 @@
+Verificação offline do projeto · b0baff18d961d28f72f2b382072ad13790f3d275
+
+Fonte dos comandos: .github/workflows/ci.yml, job verificacoes.
+Clone Git local descartável, limpo no início. Python 3.12.13, Darwin arm64, SQLite 3.50.4, PyYAML 6.0.3, jsonschema 4.26.0.
+Arquivos versionados: 123 Python, 43 .yml e 164 Markdown incluídos na checagem de links.
+Execução local com as dependências disponíveis e índice de pacotes desativado. Os serviços Databricks não foram acessados.
+Etapas com run: 13. Comandos do CI: 39. Comandos com retorno zero: 39.
+As contagens por suíte vêm das marcas de caso 'ok' ou do total explícito de casos na saída do comando testar.
+
+Job verificacoes
+
+Varredura de segredos, e-mails e caminhos locais (L70)
+$ git grep -nIE [padrão e exclusões L70 do workflow]
+Saída 0.
+Sem achados.
+
+Scripts Python compilam
+$ python -m compileall -q -x '(\.venv|node_modules|__pycache__)' .
+Saída 0.
+
+YAML legíveis
+$ pip install --quiet pyyaml "jsonschema==4.26.0" (índice desativado, dependências já instaladas)
+Saída 0.
+$ python - [bloco Python do workflow para leitura dos YAML]
+Saída 0.
+YAML ok
+
+Catálogo de regras com vigência (P41, sem rede)
+$ python regras/catalogo/gerar_catalogo.py testar
+Saída 0 · 39 casos aprovados.
+todos os testes passaram
+$ python regras/catalogo/gerar_catalogo.py validar
+Saída 0.
+catálogo válido: 15 regras, 15 versões; YAML do DQX em dia; ensaio válido
+$ python governanca/qualidade_central.py testar
+Saída 0 · 26 casos aprovados.
+todos os testes passaram
+$ python governanca/kpis.py testar
+Saída 0 · 19 casos aprovados.
+19/19
+$ python governanca/schema_drift.py testar
+Saída 0 · 10 casos aprovados.
+10/10
+$ python governanca/caso_integrado.py testar
+Saída 0 · 11 casos aprovados.
+11/11 casos
+$ python governanca/maturidade.py testar
+Saída 0 · 10 casos aprovados.
+todos os testes passaram
+$ python regras/catalogo/eval_vigencia.py testar
+Saída 0 · 17 casos aprovados.
+17/17
+$ python regras/catalogo/eval_vigencia.py avaliar
+Saída 0.
+== piloto_credito: ok
+eval de vigência: ok
+
+Tags obrigatórias nos bundles (C02, P44, sem rede)
+$ python governanca/tags_obrigatorias.py testar
+Saída 0 · 12 casos aprovados.
+12/12 ok
+$ python governanca/tags_obrigatorias.py checar
+Saída 0.
+aviso: a política piloto-credito (perfil piloto-credito) ainda não tem politica_id; o vínculo não é exigido
+10 recursos de bundle; 0 falha(s)
+
+Linhagem da base e o que já existe (P45, sem rede)
+$ python governanca/linhagem_base.py testar
+Saída 0 · 34 casos aprovados.
+
+aprovado: 0 falha(s)
+
+Painéis AI/BI, estrutura e boas práticas (P46, sem rede)
+$ python governanca/paineis.py testar
+Saída 0 · 56 casos aprovados.
+56/56 testes passaram
+$ python governanca/paineis.py checar
+Saída 0.
+
+  total: 8 painel(is) · erros 0 · avisos 0 · dicas 12
+
+Tuning e performance das tabelas largas (P47, sem rede)
+$ python tuning/tuning.py testar
+Saída 0 · 40 casos aprovados.
+40/40 testes passaram
+
+Detector de cenário (P43, sem rede)
+$ python governanca/cenario.py testar
+Saída 0 · 38 casos aprovados.
+
+todos os testes passaram
+
+Descoberta, apelidos, cliente SQL, históricos, Genie, loop, versões da fato, contrato ODCS e antes × depois (testes sem rede, L119)
+$ python governanca/apelidos.py testar
+Saída 0 · 6 casos aprovados.
+todos os testes passaram
+$ python governanca/descobrir_base.py testar
+Saída 0 · 47 casos aprovados.
+todos os testes passaram
+$ python governanca/sql_util.py testar
+Saída 0 · 5 casos aprovados.
+todos os testes passaram
+$ python governanca/exportar_historicos.py testar
+Saída 0 · 10 casos aprovados.
+<temporário>/2026-12-02: 0.8 kB
+todos os testes passaram
+$ python governanca/genie.py testar
+Saída 0 · 31 casos aprovados.
+todos os testes passaram
+$ python governanca/acesso_genie.py testar
+Saída 0 · 12 casos aprovados.
+testar ok: 12 casos
+$ python noturno/noturno.py testar
+Saída 0 · 20 casos aprovados.
+todos os testes passaram
+todos os testes da nuvem passaram
+$ python carga_diaria/ensaios/coerencia_versoes.py testar
+Saída 0 · 14 casos aprovados.
+
+aprovado: 0 falha(s)
+$ python governanca/contratos.py testar
+Saída 0 · 47 casos aprovados.
+
+aprovado: 0 falha(s)
+$ python governanca/antes_depois.py testar
+Saída 0 · 7 casos aprovados.
+7/7
+$ python governanca/modulos.py checar
+Saída 0.
+13 módulos, 54 tarefas do modelo
+catálogo de módulos ok
+$ python governanca/modulos.py testar
+Saída 0 · 21 casos aprovados.
+21/21
+$ python specs/aplicar-base-bruta/base_ficticia_sinistros.py testar
+Saída 0 · 10 casos aprovados.
+todos os testes passaram
+$ python dominios/piloto_sinistros/gerar_qualidade.py testar
+Saída 0 · 8 casos aprovados.
+8/8
+$ python governanca/contratos.py validar
+Saída 0.
+válido (contratos/pos_venda_gold.odcs.yaml); esquema oficial: aprovado
+
+Tarefa 40 e conferência da manhã (L130, C19, sem rede)
+$ python carga_diaria/ensaios/ligar_dqx_studio.py testar
+Saída 0 · 17 casos aprovados.
+11/11 casos
+tarefa 40 ok
+$ python carga_diaria/conferir_dia.py testar
+Saída 0 · 18 casos aprovados.
+18/18 casos
+
+Documentação consistente (contagens, P## e L##, gatilhos, CHANGELOG)
+$ python docs/validar_docs.py
+Saída 0.
+
+documentação ok
+
+Links relativos da documentação resolvem
+$ python - [bloco Python do workflow para links relativos]
+Saída 0.
+links ok
+
+Controles de 06/12
+
+ensaios_anteriores
+$ python analise_independente/rodada_2026-12-06/ensaios_anteriores.py
+Saída 0.
+Preflight bloqueou três fases ativas e restringiu a fase ausente ao modo sem warehouse.
+Com três SKIPPED mais recentes que uma RUNNING, o preflight liberou a rodada.
+Exportações simultâneas: a primeira retornou 0, a segunda FileNotFoundError.
+O diretório publicado tinha 1 CSV da primeira e 5 da segunda; conferir retornou 0.
+Tuning: falha e repetição da coleta original conservaram 3 tabelas, 240 colunas e 3 recomendações.
+Últimas datas após interrupção de uma nova coleta (tabelas, colunas, recomendações): 2026-12-05 2026-12-04 2026-12-04
+Duas tentativas completas alinharam as datas e contagens, preservando a coleta anterior.
+controle positivo: as 12 avaliaram no dia | ('ok', 'ok', 'ok', 'ok') | Studio: 12 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+só houve avaliação no dia seguinte | ('ok', 'ok', 'ok', 'atenção') | Studio: 0 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12; 12 já têm avaliação de depois de 05/12, e a visão só guarda a última: o dia pedido precisa de outra prova (runbook 5.7)
+a execução reprocessou 01/11 | ('atenção', 'ok', 'ok', 'ok') | Studio: 12 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+faltam as contagens da fato | ('ok', 'atenção', 'ok', 'ok') | Studio: 12 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+controle negativo: uma das 12 aparece com falha | ('ok', 'ok', 'ok', 'atenção') | Studio: 11 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12 (runbook 5.7)
+uma das 12 tabelas não veio na resposta | ('ok', 'ok', 'ok', 'ok') | Studio: 11 de 11 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+uma das 12 tabelas veio pausada | ('ok', 'ok', 'ok', 'ok') | Studio: 11 de 11 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+Carga diária sozinha: saída 0. Com backfill posterior: saída 1.
+Taxa alterada ainda aprovada: {'semana': '2026-11-30', 'taxa_original': '0.008177095098260673', 'taxa_alterada': '0.0149', 'aprovada': True}
+Paridade com data automática e com referência explícita: {'automatico': {'dias_divergentes': 0, 'ultima_posicao': {'dia': '2026-11-15', 'existente': {'linhas': 2, 'chaves': 2, 'soma_saldo': 150}, 'novo': {'linhas': 2, 'chaves': 2, 'soma_saldo': 150}}}, 'dia_explicito': {'dias_divergentes': 2, 'ultima_posicao': {'dia': '2026-12-02', 'existente': {'linhas': 1, 'chaves': 1, 'soma_saldo': 50}, 'novo': {'linhas': 1, 'chaves': 1, 'soma_saldo': 100}}}}
+Baixa retroativa: {'dias_esperados': [20261201], 'dias_apos_repor_so_o_dia_2': [20261201, 20261203, 20261204], 'linhas_incoerentes_no_portao': 0, 'dias_apos_repor_do_dia_2_ao_4': [20261201]}
+
+ensaio_pilotos
+$ python analise_independente/rodada_2026-12-06/ensaio_pilotos.py
+Saída 0.
+{
+  "pos_venda": {
+    "acertos": {
+      "analista": 14,
+      "diretor": 15
+    },
+    "perguntas": 30,
+    "cortadas": 0
+  },
+  "credito": {
+    "acertos": {
+      "negocio": 15,
+      "qualidade": 12
+    },
+    "perguntas": 28,
+    "cortadas": 0
+  },
+  "sinistros": {
+    "ocorrencias": 59,
+    "contagens": {
+      "data_ocorrencia": 25,
+      "data_aviso": 25,
+      "data_pagamento": 9
+    },
+    "linhas_distintas_nas_duas_tabelas": 34,
+    "ultimo_aviso_normal_possivel": "2026-09-15",
+    "primeiro_aviso_e4_possivel": "2027-01-26"
+  },
+  "tags": {
+    "tags_de_coluna_na_fonte": 1,
+    "antes_no_e9": "1 colunas com dado pessoal, 0 marcadas"
+  },
+  "vigencia": {
+    "aprovacao_v4_original_e_mutada": [
+      true,
+      true
+    ],
+    "versoes_no_dia_original_e_mutada": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  }
+}
+
+ensaio_plano_modular
+$ python analise_independente/rodada_2026-12-06/ensaio_plano_modular.py
+Saída 0.
+Sem job ou pipeline: ['nenhum job atualiza o dado; vem junto com o medalhão'] {'carga (para sustentacao)': 'medalhao: existente_parcial'}
+ordem: nucleo → regras → qualidade → layout → medalhao → governanca → modelo_dados → semantica → paineis → genie → operacao → sustentacao → antes_depois
+gravado: <temporário>
+gravado: <temporário>
+Ampliação: 13 módulos, 24/54 tarefas, ausentes ['T0.5', 'T0.6', 'T2.1', 'T2.2', 'T3.1', 'T3.2', 'T3.3', 'T3.4', 'T3.5', 'T3.6', 'T3.7', 'T5.1', 'T5.2', 'T5.3', 'T5.4', 'T5.5', 'T5.6', 'T6.0', 'T6.1', 'T6.2', 'T6.3', 'T7.1', 'T7.2', 'T7.3', 'T7.4', 'T7.5', 'T8.1', 'T8.2', 'T8.3', 'T8.4']
+ordem: regras → antes_depois
+Redução recusada: arquivos alterados ['PLANO.md', 'plano.json']
+
+Bundles (8 pastas), BDD contra o Unity Catalog e deploy não integram o job verificacoes. O job bundles depende de segredos do workspace e o deploy é manual.
+
+Cópia limpa de b0baff18d961d28f72f2b382072ad13790f3d275 · Python 3.12.13
+$ python noturno/noturno.py checar
+Código de saída 0
+ok    varredura L70 (sem achados)
+ok    scripts Python compilam
+ok    YAML legíveis
+ok    regras/catalogo/gerar_catalogo.py testar
+ok    regras/catalogo/gerar_catalogo.py validar
+ok    governanca/qualidade_central.py testar
+ok    governanca/kpis.py testar
+ok    governanca/schema_drift.py testar
+ok    governanca/caso_integrado.py testar
+ok    governanca/maturidade.py testar
+ok    regras/catalogo/eval_vigencia.py testar
+ok    governanca/tags_obrigatorias.py testar
+ok    governanca/tags_obrigatorias.py checar
+ok    governanca/linhagem_base.py testar
+ok    governanca/paineis.py testar
+ok    governanca/paineis.py checar
+ok    tuning/tuning.py testar
+ok    governanca/cenario.py testar
+ok    governanca/apelidos.py testar
+ok    governanca/descobrir_base.py testar
+ok    governanca/sql_util.py testar
+ok    governanca/exportar_historicos.py testar
+ok    governanca/genie.py testar
+ok    governanca/acesso_genie.py testar
+ok    noturno/noturno.py testar
+ok    carga_diaria/ensaios/coerencia_versoes.py testar
+ok    governanca/contratos.py testar
+ok    governanca/antes_depois.py testar
+ok    governanca/modulos.py checar
+ok    governanca/modulos.py testar
+ok    specs/aplicar-base-bruta/base_ficticia_sinistros.py testar
+ok    dominios/piloto_sinistros/gerar_qualidade.py testar
+ok    governanca/contratos.py validar
+ok    carga_diaria/ensaios/ligar_dqx_studio.py testar
+ok    carga_diaria/conferir_dia.py testar
+ok    nomes reais das bases fora do Git
+ok    documentação consistente
+ok    links relativos resolvem
+
+Ensaios independentes da rodada de 07/12
+
+testar_planos.py — 6 casos, 3 aprovações, 3 falhas (código 1).
+  Passaram o plano inicial e o isolamento das pastas, o diagnóstico e a redução permitida com progresso preservado.
+  Falharam a ampliação para 54 tarefas (24 presentes), a redução recusada (dois arquivos alterados) e a repetição sem mudança de bytes.
+testar_qualidade.py — código 0. Locação: 12 julgamentos, quatro reprovações esperadas. Energia: 12 julgamentos, três reprovações esperadas. Seis notas diárias bateram.
+testar_observabilidade.py — 4 casos, 4 falhas (código 1). DuckDB 1.4.4 e critérios Python locais.
+  Dia adicional do destino: a consulta devolveu só o primeiro dia, sem diferença.
+  KPI na versão 2 com conferência da versão 1: 'igual'. Esperado: 'sem_conferencia'.
+  Uma regra P0 válida e aprovada: o critério informou zero versões com P0.
+  Uma comparação preservada das 38: o critério de paridade permaneceu atendido.
+antes_depois.py checar --dominio piloto_credito — código 1. Nove dimensões medidas, três diferentes do quadro salvo.
+antes_depois.py checar --dominio piloto_sinistros — código 0. Uma dimensão medida e oito fora do plano.
+antes_depois.py gerar --dominio locacao e --dominio energia — cada comando retornou 1. Os dois nomes ficam fora do cadastro E9 nesta versão.

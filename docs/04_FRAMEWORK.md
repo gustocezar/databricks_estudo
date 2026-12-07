@@ -1403,6 +1403,7 @@ Os outros documentos complementam este:
     4 bases com chave declarada → 20 tabelas com chave; 0 regras → 15 versionadas; nenhum espaço Genie → 27 de 28
     perguntas certas. `checar` sem falha, e nenhum nome real no resultado;
   - Em 06/12, o quadro da segunda base, sinistros, mediu qualidade e identificou oito dimensões fora do plano. A revisão reconciliou 59 violações em 34 linhas das duas tabelas e reproduziu a subcontagem de tags no E9. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
+  - Em 07/12, `checar` detectou no crédito três dimensões desatualizadas. O mesmo comando aprovou o quadro de sinistros. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
   - **Não verificado:** a contagem corrigida de registros distintos e tags de coluna. A leitura do slide pela diretoria e pelo cliente segue pendente. O quadro dispensa a medição de custo.
 
 ### P50 · O framework se aplica por módulos, escolhidos depois de um assessment por módulo
@@ -1450,7 +1451,8 @@ Os outros documentos complementam este:
     plano traz modelo de dados e semântica e não refaz o medalhão;
   - `antes_depois.py testar` 7/7, com o caso de plano que deixa módulos de fora;
   - Em 06/12 o ensaio de ampliação de sinistros gravou 24 das 54 tarefas dos 13 módulos. A redução recusada também alterou os dois arquivos do plano. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
-  - **Não verificado:** o replanejamento completo e consistente depois de iniciar um plano parcial, e a confirmação de carga existente para sustentação. Também falta um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
+  - Em 07/12, duas pastas sintéticas iniciaram com 24 e 54 tarefas. A redução permitida preservou o progresso. A expansão voltou a omitir 30 tarefas. A repetição do plano acrescentou uma linha em branco. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
+  - **Não verificado:** a repetição sem alteração de arquivo, o replanejamento completo e consistente depois de iniciar um plano parcial, e a confirmação de carga existente para sustentação. Também falta um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
     (T4A.4) e o slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono; o estado de um módulo feito à mão
     sem `[x]` nem evidência, que aparece como `aplicar`.
 
@@ -1504,7 +1506,8 @@ Os outros documentos complementam este:
     traz 12 produtos e fontes, nenhum certificável e nenhum vetado. As chaves das visões do score estão no modelo de
     dados (N49). A `v_custo` (07/12, lacunas 9 e 3) dá o custo de cada job de qualidade em 30 dias e o custo por mil
     linhas medidas; a soma bate com o FinOps (US$ 32,10 em 310 execuções);
-  - **Não verificado:** o `job_run_id` na visão central, que as fontes ainda não gravam; um dia `vetado` com dado real, porque nenhuma regra é P0 ainda; a escolha das regras P0 e da
+  - Em 07/12, locação e energia acertaram os 24 julgamentos e as seis notas em ensaio local. Na reconciliação central, um dia só no destino ficou fora do resultado. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
+  - **Não verificado:** a reconciliação corrigida para datas exclusivas do destino. Seguem pendentes o `job_run_id` na visão central, que as fontes ainda não gravam; um dia `vetado` com dado real, porque nenhuma regra é P0 ainda; a escolha das regras P0 e da
     meta, que é do dono; a cobertura medida por base (hoje a lista de dimensões esperadas vale para o domínio
     inteiro, e uma base sem data de entrega nunca terá tempestividade); a política de bloqueio com contingência para
     carga regulatória; as chaves das visões novas no modelo de dados (P42).
@@ -1548,7 +1551,8 @@ Os outros documentos complementam este:
     `v_kpi_divergencias` vazia; Wiki das 5 publicadas (180 de 180);
   - deploy da sonda: a tarefa `kpis` está no job, com a agenda das 06:45 `UNPAUSED`. Execução só da tarefa (`run-now`
     com `only`, a pedido do dono): SUCCESS em 5,6 min, 38 de 38 iguais gravadas no histórico, sem erro;
-  - **Não verificado:** a primeira execução da tarefa `kpis` pela agenda (08/12, 06:45); o Power BI Desktop em si (a
+  - Em 07/12, a visão executada localmente aceitou a medição da v1 para uma ficha v2 sem medição própria. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
+  - **Não verificado:** a separação das medições por versão depois da correção. Seguem pendentes a primeira execução da tarefa `kpis` pela agenda (08/12, 06:45); o Power BI Desktop em si (a
     consulta usa a lógica DAX sobre `pos_venda.bi`, e o desktop continua na C07); a resposta da Genie, que continua
     julgada contra o gabarito pelo `genie.py avaliar`, fora da rotina diária; os KPIs dos pilotos; as chaves de
     `kpi_paridade` no modelo de dados (P42).
@@ -1582,7 +1586,8 @@ Os outros documentos complementam este:
     qualidade e completude no 1, porque falta regra de tempestividade;
   - o primeiro `avaliar` achou 3 falsos positivos de dado pessoal (a coluna `nome` das visões de KPI). A heurística
     da auditoria deixou de marcar `nome` sozinho, e a auditoria refeita passou;
-  - **Não verificado:** o medidor numa segunda base (os critérios leem as fontes do pós-venda); a leitura do quadro
+  - Em 07/12, uma comparação aprovada bastou para atender ao critério de paridade de 38 pares. O critério de regra crítica também informou zero para um catálogo válido com P0. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
+  - **Não verificado:** a cobertura integral dos pares de KPI e a contagem de P0 depois da correção. Seguem pendentes o medidor numa segunda base (os critérios leem as fontes do pós-venda); a leitura do quadro
     pela diretoria.
 
 ---

@@ -17,6 +17,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Reaplicação independente em dois projetos sintéticos
+
+- **O que mudou e por quê.** A avaliação de 07/12 testa o início de um projeto e a mudança de escopo em locação e energia. Registra os limites da reconciliação, da paridade entre versões de KPI e dos critérios de maturidade antes da adoção em outras bases.
+- **Onde.** [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md) e [ensaios reproduzíveis](../analise_independente/teste_reaplicacao/README.md).
+- **Conferência.** Na base `b0baff1`, os 39 comandos do CI local passaram. Os dois catálogos acertaram os 24 julgamentos e as seis notas. Dos seis casos independentes do planejador, três passaram. Os quatro casos de observabilidade reproduziram falhas. O E9 de sinistros passou no `checar` e o de crédito apontou três dimensões desatualizadas. O inventário foi regenerado com leitura de metadados.
+- **Docs atualizadas.** Índice de análises, situação do projeto, provas das práticas P49 a P53 e quadro testado × falta testar.
+
 ### Manual de sustentação (07) e manual do cliente (08) em dia
 - **O que mudou:**
   - **07:**

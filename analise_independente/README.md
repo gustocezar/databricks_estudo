@@ -1,5 +1,7 @@
 # Análise independente do projeto de pós-venda
 
+**Rodada de 07/12/2026.** Locação e energia exercitam os módulos fora dos pilotos existentes. A revisão traz os testes de reaplicação e os resultados da reconciliação, do versionamento de KPIs e da maturidade. [Ler a rodada de 07/12](rodada_2026-12-07/README.md)
+
 **Rodada de 06/12/2026.** A revisão confirma a carga de 05/12, reconcilia os gabaritos de pós-venda e crédito e reproduz falhas no planejamento modular e nos indicadores dos pilotos. [Ler a rodada de 06/12](rodada_2026-12-06/README.md)
 
 **Rodada de 05/12/2026.** Sete correções confirmadas nos casos originais, C26 ainda aberto e as 30 respostas da Genie conferidas. A pasta inclui os ensaios sobre precisão de taxas, comparação de saldos por data e publicação simultânea de históricos. [Ler a rodada de 05/12](rodada_2026-12-05/README.md)

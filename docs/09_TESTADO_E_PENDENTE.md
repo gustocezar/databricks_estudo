@@ -1,8 +1,7 @@
 # Testado × falta testar · o que já foi provado e o que ainda não
 
 > Para quem precisa saber até onde confiar em cada bloco antes de usar, demonstrar ou reaplicar.
-> **Última atualização:** 04/12/2026 (os 5 itens de cota rodados com o sim do dono; triagem das revisões de
-> 03/12 e 04/12).
+> **Última atualização:** 07/12/2026 (reaplicação em locação e energia e testes independentes das práticas P49 a P53).
 >
 > Fontes: o campo **Não verificado** de cada prova do [framework](04_FRAMEWORK.md), a tabela "Situação" de
 > [docs/README.md](README.md), o [backlog](../noturno/BACKLOG.md) e o [CHANGELOG](CHANGELOG.md).
@@ -89,6 +88,8 @@ Os cinco buracos que mais importam hoje:
 | Mesmo KPI, mesmo número (P52) | `kpis.py testar` sem rede (07/12, no CI): 19 casos; `conferir --gravar` em 07/12: 38 de 38 consultas iguais à referência em 9 KPIs e 5 consumidores (gold, metric view, painel, Power BI pela lógica DAX, gabarito da Genie); `v_kpi_divergencias` vazia; Wiki das 5 novas; tarefa `kpis` na sonda pelo deploy e rodada sozinha em 07/12 (SUCCESS, 38 de 38) | a primeira execução pela agenda (08/12, 06:45); o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
 | CI | varredura, compilação, YAML, testes sem rede e links em todo push | a validação dos bundles e os cenários BDD (C06) | segredos |
 
+Em 07/12, dois projetos sintéticos passaram nos 24 julgamentos de regras e nas seis notas diárias. O planejador passou em três de seis casos. A reconciliação omitiu um dia só no destino, a paridade de KPI reutilizou a medição da versão anterior e dois critérios de maturidade divergiram dos gabaritos. O E9 do crédito sinalizou três dimensões desatualizadas. Evidências na [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
+
 ## 2 · Passo a passo do spec (outra base)
 
 O [spec](../specs/aplicar-base-bruta/SPEC.md) e o [passo a passo](../specs/aplicar-base-bruta/PASSO_A_PASSO.md) saíram
@@ -134,11 +135,11 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P45 | a paridade dos números (`comparar --executar`); no pos_venda, também o `--dia` do modelo novo |
 | P47 | o `comparar` antes e depois, se o dono aplicar uma recomendação (o `publicar` com `REPLACE WHERE` passou em 05/12) |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
-| P49 | a leitura do slide de antes × depois pela diretoria e pelo cliente; o uso numa segunda base |
-| P50 | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
-| P51 | um dia `vetado` com dado real; a escolha das regras P0 e da meta pelo dono; a cobertura por base; a política de bloqueio com contingência |
-| P52 | a primeira execução da tarefa `kpis` pela agenda (08/12); o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
-| P53 | o medidor numa segunda base; a leitura do quadro de maturidade pela diretoria |
+| P49 | a leitura do slide pela diretoria e pelo cliente, a contagem corrigida de registros distintos e tags de coluna e a atualização do quadro do crédito |
+| P50 | repetição sem mudança de arquivo, replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
+| P51 | a reconciliação corrigida para datas exclusivas do destino, um dia `vetado` com dado real; a escolha das regras P0 e da meta pelo dono; a cobertura por base; a política de bloqueio com contingência |
+| P52 | a separação por versão depois da correção, a primeira execução da tarefa `kpis` pela agenda (08/12); o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
+| P53 | a cobertura dos pares de KPI e a contagem de regras P0 depois da correção, o medidor numa segunda base; a leitura do quadro de maturidade pela diretoria |
 
 Das 53 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
 
