@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **06/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **51 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **52 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -40,6 +40,7 @@ Os outros documentos complementam este:
        Antes × depois (P49): o ganho de cada base, medido só com as evidências das etapas
      Módulos (P50): um, alguns ou todos, escolhidos depois de um assessment por módulo
   Score de qualidade (P51): dimensões, severidade P0 a P3, veto da regra crítica e cobertura
+  Mesmo KPI, mesmo número (P52): ficha do KPI e paridade diária entre todo consumidor
 ```
 
 ---
@@ -97,6 +98,7 @@ Os outros documentos complementam este:
 | Fechar a aplicação numa base e mostrar o ganho a quem decide, ou "o que mudou depois do framework?" | P49, P48 |
 | Aplicar só parte do framework (só regras, só governança, só sustentação sobre o que já existe) ou "o que esta base precisa?" | P50, P45, P43 |
 | Uma nota de qualidade por dia para a diretoria; regra que não cabe nas 5 dimensões; regra crítica que deve impedir a certificação | P51, P41 |
+| O mesmo KPI aparece na Genie, num painel e no Power BI, e alguém pergunta por que os números não batem; KPI sem definição, dono ou versão | P52, P17, P23 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1495,6 +1497,49 @@ Os outros documentos complementam este:
     meta, que é do dono; a cobertura medida por base (hoje a lista de dimensões esperadas vale para o domínio
     inteiro, e uma base sem data de entrega nunca terá tempestividade); a política de bloqueio com contingência para
     carga regulatória; as chaves das visões novas no modelo de dados (P42).
+
+### P52 · Mesmo KPI, mesmo número: a ficha do KPI e a paridade diária entre todo consumidor
+- **Origem:**
+  - o direcionamento da diretoria de dados (06/12/2026), lacuna 5: observabilidade semântica, para que o mesmo
+    indicador dê o mesmo número em todo lugar onde é consumido, com definição, fórmula, dono, versão e testes;
+  - a paridade do Power BI com o painel (`gerar_powerbi.py referencia`, P23), que já comparava 23 indicadores, mas à mão
+    e sem histórico;
+  - o gabarito da Genie (P19), que julga a resposta da Genie mas não confere se o próprio gabarito bate com a gold.
+- **Como aplicamos:**
+  - `governanca/kpis.py` tem a ficha de 9 KPIs (saldo, pendências, % acima de 60 dias, ticket, multa e juros,
+    clientes, recuperado, taxa de recuperação e taxa de barrados): definição, fórmula, unidade, aditividade, contexto,
+    medida governada, dono (`RESPONSAVEL` da ontologia), versão e consumidores. `gerar` escreve
+    `governanca/kpis/FICHAS.md`, `kpis.json` e `governanca/kpis.sql`;
+  - cada KPI tem uma consulta por consumidor, no mesmo contexto (a foto mais recente para o saldo semiaditivo): a
+    **gold** (a referência), a **metric view**, o **painel AI/BI** (o dataset publicado, tirado do `gerar_paineis.py`),
+    o **Power BI** (a lógica DAX sobre `pos_venda.bi`) e a **Genie** (o gabarito da pergunta, tirado do `genie.py`).
+    Sem gold simples, a referência é a metric view. São 38 consultas;
+  - a tolerância é por unidade: meio centavo em R$, nenhuma em contagem e 1e-6 em percentual (as visões `bi` guardam a
+    razão com 6 casas), mais 1e-9 relativo;
+  - em `pos_venda.ontologia`: `kpi_fichas`, `kpi_consultas`, o histórico `kpi_paridade` e as visões `v_kpi_paridade`
+    (última conferência; KPI sem conferência é `sem_conferencia`, não saudável) e `v_kpi_divergencias`;
+  - a sonda diária (06:45) ganhou a tarefa `kpis` (`conformidade/src/kpis_diarios.py`), que lê as consultas
+    publicadas, grava o histórico e falha se um consumidor divergir ou der erro.
+- **Por quê:**
+  - Cada consumidor tem o seu cálculo: a medida da metric view, o SQL do dataset, o DAX, o SQL do gabarito. Um ajuste
+    num deles muda o número só ali, e ninguém percebe até a diretoria ver dois valores na mesma reunião.
+  - Comparar todo dia com a gold pega a divergência no dia em que ela nasce, com o consumidor e a diferença.
+  - A ficha dá a cada KPI uma definição e um dono, e a versão permite mudar a definição sem perder o histórico.
+- **Reaplique quando:** um KPI for consumido em mais de um lugar (Genie, painel, Power BI, planilha); quando uma
+  definição mudar; quando alguém perguntar por que os números não batem.
+- **Prova (07/12/2026):**
+  - `kpis.py testar`, sem rede (no CI e no `noturno.py checar`): 19 casos, com as fichas completas, o dataset do
+    painel e o gabarito da Genie encontrados nos geradores, a medida existente na metric view, a foto filtrada em todo
+    consumidor do saldo, nenhuma coluna pessoal, a tolerância por unidade (o percentual com 6 casas passa e meio ponto
+    percentual não) e a DDL sem `DROP`;
+  - aplicado com o sim do dono: as 4 visões e a tabela criadas; `conferir --gravar` deu **38 de 38 iguais** à
+    referência (saldo de R$ 33.213.719,68 e 265.252 pendências nos 5 consumidores; taxa de barrados de 0,39% nos 4);
+    `v_kpi_divergencias` vazia; Wiki das 5 publicadas (180 de 180);
+  - deploy da sonda: a tarefa `kpis` está no job, com a agenda das 06:45 `UNPAUSED`.
+  - **Não verificado:** a primeira execução da tarefa `kpis` na sonda (08/12, 06:45); o Power BI Desktop em si (a
+    consulta usa a lógica DAX sobre `pos_venda.bi`, e o desktop continua na C07); a resposta da Genie, que continua
+    julgada contra o gabarito pelo `genie.py avaliar`, fora da rotina diária; os KPIs dos pilotos; as chaves de
+    `kpi_paridade` no modelo de dados (P42).
 
 ---
 

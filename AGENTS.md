@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 51 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 52 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -46,6 +46,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Contrato de dados: o que a gold promete (colunas, chave, relações, dado pessoal, dono, prazo e as regras que provam) | [contratos/README.md](contratos/README.md) e `contratos/pos_venda_gold.odcs.yaml` (ODCS v3.1.0) |
 | Tags obrigatórias (computação e tabelas), perfis de custo, políticas de uso serverless e como alterar | [governanca/TAGS_OBRIGATORIAS.md](governanca/TAGS_OBRIGATORIAS.md) e `governanca/tags_obrigatorias.yml` (fonte única do CI e da conformidade); P44 |
 | Métrica, KPI ou camada semântica | `governanca/ontologia.py` e `governanca/gerar_ontologia_sql.py` (metric views) |
+| Definição, dono e versão de um KPI; o mesmo KPI dá o mesmo número na Genie, no painel e no Power BI? | [governanca/kpis/FICHAS.md](governanca/kpis/FICHAS.md), `python3 governanca/kpis.py conferir` (warehouse) e as visões `pos_venda.ontologia.v_kpi_paridade` e `v_kpi_divergencias`, gravadas pela sonda das 06:45 (tarefa `kpis`); P52 |
 | Fatos e dimensões da gold: saldo (fato snapshot) ou recuperação (fato das baixas); atributo de hoje ou do dia (SCD2, tipo 7) | `carga_diaria/gerar_carga.py` (notebooks 20, 30 e 35), P05, P07 e L111; o modelo em [docs/modelo_dados/gold.md](docs/modelo_dados/gold.md) |
 | Genie | `governanca/genie.py` e [governanca/genie/scanner/TRIAGEM.md](governanca/genie/scanner/TRIAGEM.md) |
 | Painel AI/BI segue as boas práticas, está publicado, tem dado e a consulta não dá erro? | `python3 governanca/paineis.py checar` (sem rede, no CI), `api` (publicação, sem warehouse; `--todos` para o workspace inteiro) e `conferir` (warehouse, com o sim do dono); relatórios em [governanca/paineis/](governanca/paineis/API.md); P46 e L126 |
@@ -146,6 +147,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `finops/finops.sql`, `finops/ativos.json`, `finops/conferencia.json` e as visões de `pos_venda.finops` | `finops/gerar_finops.py` (regras de atribuição na lista `REGRAS`) |
 | `conformidade/conformidade.sql`, `politicas_tags.json`, `alertas.json`, `conferencia.json` e os objetos de `pos_venda.conformidade` | `conformidade/gerar_conformidade.py` (regras em `REGRAS`, papel dos schemas em `CAMADAS`, avaliação em `ACOES`) |
 | `sustentacao/sustentacao.sql`, `sustentacao/src/pos_venda_sustentacao.lvdash.json`, `sustentacao/resources/sustentacao.yml`, `sustentacao/conferencia.json` e as visões de `pos_venda.sustentacao`; com `--dominio piloto_credito`, `dominios/piloto_credito/src/sustentacao/*`, `resources/piloto_credito.sustentacao.yml` e `specs/piloto_credito/sustentacao_conferencia.json` (com apelidos; conteúdo em `dominios/piloto_credito/sustentacao.py`) | `sustentacao/gerar_sustentacao.py` (meta em `SLA`, matriz em `TAREFAS`, parâmetros no topo) |
+| `governanca/kpis.sql`, `governanca/kpis/FICHAS.md`, `kpis.json` e `PARIDADE.md` e os objetos `kpi_*` de `pos_venda.ontologia` | `governanca/kpis.py` (`gerar`, `aplicar`, `conferir`; fichas e consultas em `kpis()`, tolerância em `TOLERANCIA`) |
 | `governanca/qualidade_central.sql` e as visões de `pos_venda.qualidade_central` (score e falhas de todos os domínios, com apelidos) | `governanca/qualidade_central.py` (domínios em `DOMINIOS`) |
 | `governanca/acesso_genie.json` (permissões mínimas do grupo da Genie, C01) | `governanca/acesso_genie.py gerar` (fontes lidas dos espaços gerados por `genie.py`) |
 | `governanca/auditoria_metadados.json`, `governanca/semantica_aplicada.json`, `governanca/rely/*.json`; com `--dominio`, `specs/<domínio>/auditoria_metadados.json` e `semantica_aplicada.json` (com apelidos) | `auditar_metadados.py`, `aplicar_semantica.py`, `aplicar_rely.py` (domínios em `governanca/dominios.py`; o conteúdo semântico do piloto em `dominios/piloto_credito/semantica.py`) |

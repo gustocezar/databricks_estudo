@@ -51,6 +51,11 @@ resources:
             - task_key: sonda
           notebook_task:
             notebook_path: ./src/contrato_diario.py   # gerado por governanca/contratos.py gerar: não edite
+        - task_key: kpis       # mesmo KPI, mesmo número em gold, metric view, painel, Power BI e Genie (P52)
+          depends_on:
+            - task_key: sonda
+          notebook_task:
+            notebook_path: ./src/kpis_diarios.py   # consultas publicadas por governanca/kpis.py aplicar
 
 targets:
   dev:

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "saldo_em_aberto",
+    "nome": "Saldo em aberto",
+    "unidade": "BRL",
+    "aditividade": "semiaditivo",
+    "contexto": "foto mais recente (o último dia da carteira)",
+    "definicao": "Quanto os clientes devem hoje: parcelas pendentes mais multa e juros, na foto do dia.",
+    "formula": "soma de valor_total_pendente na foto mais recente; nunca some dias diferentes",
+    "medida": [
+      "mv_carteira_em_aberto",
+      "Saldo em aberto"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "powerbi",
+      "genie"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "pendencias_em_aberto",
+    "nome": "Pendências em aberto",
+    "unidade": "quantidade",
+    "aditividade": "semiaditivo",
+    "contexto": "foto mais recente (o último dia da carteira)",
+    "definicao": "Parcelas pendentes na foto do dia.",
+    "formula": "contagem de linhas da fato na foto mais recente",
+    "medida": [
+      "mv_carteira_em_aberto",
+      "Pendências em aberto"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "powerbi",
+      "genie"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "pct_saldo_acima_60_dias",
+    "nome": "Percentual do saldo acima de 60 dias",
+    "unidade": "percentual",
+    "aditividade": "não aditivo (razão)",
+    "contexto": "foto mais recente (o último dia da carteira)",
+    "definicao": "Indicador de risco: parte do saldo com mais de 60 dias de atraso.",
+    "formula": "saldo com dias_atraso > 60 dividido pelo saldo em aberto, na foto mais recente",
+    "medida": [
+      "mv_carteira_em_aberto",
+      "Percentual do saldo acima de 60 dias"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "powerbi",
+      "genie"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "ticket_medio_pendencia",
+    "nome": "Ticket médio da pendência",
+    "unidade": "BRL",
+    "aditividade": "não aditivo (razão)",
+    "contexto": "foto mais recente (o último dia da carteira)",
+    "definicao": "Valor médio de uma pendência em aberto.",
+    "formula": "saldo em aberto dividido por pendências em aberto, na foto mais recente",
+    "medida": [
+      "mv_carteira_em_aberto",
+      "Ticket médio da pendência"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "powerbi"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "multa_juros_em_aberto",
+    "nome": "Multa e juros em aberto",
+    "unidade": "BRL",
+    "aditividade": "semiaditivo",
+    "contexto": "foto mais recente (o último dia da carteira)",
+    "definicao": "Encargos por atraso acumulados nas pendências em aberto.",
+    "formula": "soma de valor_multa + valor_juros na foto mais recente",
+    "medida": [
+      "mv_carteira_em_aberto",
+      "Multa e juros em aberto"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "powerbi"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "clientes_com_pendencia",
+    "nome": "Clientes com pendência",
+    "unidade": "quantidade",
+    "aditividade": "não aditivo (contagem distinta)",
+    "contexto": "foto mais recente (o último dia da carteira)",
+    "definicao": "Clientes com ao menos uma pendência em aberto, pela chave substituta (sem dado pessoal).",
+    "formula": "contagem distinta de cliente_sk na foto mais recente",
+    "medida": [
+      "mv_carteira_em_aberto",
+      "Clientes com pendência"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "genie"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "valor_recuperado",
+    "nome": "Valor recuperado",
+    "unidade": "BRL",
+    "aditividade": "aditivo",
+    "contexto": "todo o período",
+    "definicao": "Quanto foi pago nas baixas de pendências.",
+    "formula": "soma de valor_pago das baixas",
+    "medida": [
+      "mv_recuperacao",
+      "Valor recuperado"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "powerbi"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "taxa_recuperacao",
+    "nome": "Taxa de recuperação",
+    "unidade": "percentual",
+    "aditividade": "não aditivo (razão)",
+    "contexto": "todo o período (todas as safras)",
+    "definicao": "Parte das pendências que entraram e já foram pagas.",
+    "formula": "pendências pagas da safra dividido por pendências que entraram",
+    "medida": [
+      "mv_safra_recuperacao",
+      "Taxa de recuperação"
+    ],
+    "referencia": "metric_view",
+    "consumidores": [
+      "metric_view",
+      "painel",
+      "powerbi"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  },
+  {
+    "id": "taxa_barrados",
+    "nome": "Taxa de barrados",
+    "unidade": "percentual",
+    "aditividade": "não aditivo (razão)",
+    "contexto": "todo o período",
+    "definicao": "Parte dos eventos do sistema de origem que a barreira de qualidade segurou.",
+    "formula": "eventos barrados dividido por eventos recebidos",
+    "medida": [
+      "mv_qualidade_dados",
+      "Taxa de barrados"
+    ],
+    "referencia": "gold",
+    "consumidores": [
+      "gold",
+      "metric_view",
+      "painel",
+      "powerbi"
+    ],
+    "versao": 1,
+    "desde": "2026-12-07"
+  }
+]

@@ -757,6 +757,18 @@ _ONT = [  # objeto, subdomínio (None = domínio todo), descrição, tipo, entid
     ("mv_qualidade_dados", "qualidade", "Metric view da qualidade diária: recebidos, barrados, taxa de barrados e avisos.", "metrica", None,
      ["Regra de erro e regra de aviso", "Quarentena (dado não apto)"],
      "SELECT `Semana`, MEASURE(`Taxa de barrados`) FROM pos_venda.ontologia.mv_qualidade_dados GROUP BY ALL ORDER BY ALL"),
+    # observabilidade semântica (P52): ficha do KPI e paridade diária entre os consumidores, por governanca/kpis.py
+    ("kpi_fichas", None, "Fichas dos KPIs: definição, fórmula, unidade, aditividade, contexto, dono, versão e consumidores conferidos.",
+     "catalogo_ontologia", None, ["Saldo em aberto da carteira"], "SELECT kpi, nome, versao, dono, referencia FROM pos_venda.ontologia.kpi_fichas"),
+    ("kpi_consultas", None, "Consulta de cada KPI em cada consumidor (gold, metric view, painel, Power BI e Genie), lida pela sonda diária.",
+     "catalogo_ontologia", None, ["Saldo em aberto da carteira"], "SELECT kpi, consumidor, referencia FROM pos_venda.ontologia.kpi_consultas"),
+    ("kpi_paridade", None, "Histórico diário da paridade dos KPIs: o valor de cada consumidor, a referência e se ficou igual.",
+     "catalogo_ontologia", None, ["Saldo em aberto da carteira"],
+     "SELECT date(verificado_em), count_if(igual), count(*) FROM pos_venda.ontologia.kpi_paridade GROUP BY 1 ORDER BY 1 DESC"),
+    ("v_kpi_paridade", None, "Última conferência de cada KPI em cada consumidor, com situação igual, diferente, erro ou sem_conferencia.",
+     "catalogo_ontologia", None, ["Saldo em aberto da carteira"], "SELECT * FROM pos_venda.ontologia.v_kpi_paridade ORDER BY kpi, consumidor"),
+    ("v_kpi_divergencias", None, "KPIs que hoje não dão o mesmo número em todo consumidor; vazia quando está tudo igual.",
+     "catalogo_ontologia", None, ["Saldo em aberto da carteira"], "SELECT * FROM pos_venda.ontologia.v_kpi_divergencias"),
 ]
 for _n, _sub, _desc, _tipo, _ent, _pages, _ex in _ONT:
     _mv = _n.startswith("mv_")

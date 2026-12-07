@@ -80,6 +80,7 @@ Os cinco buracos que mais importam hoje:
 | Módulos (P50) | `modulos.py checar` (54 tarefas em 13 módulos) e `testar` 21/21 sem rede (06/12, no CI); `avaliar` no piloto C08 e no ensaio do existente; segunda base de ponta a ponta (piloto de sinistros, só regras e qualidade): deploy e execução do DQX com SUCCESS, 8 de 10 defeitos medidos com o número exato (`gerar_qualidade.py testar` 8/8 no CI) | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) e slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono | cota, pessoas |
 | Score de qualidade (P51) | `gerar_catalogo.py testar` sem rede (07/12, no CI): nota ponderada, veto, cobertura, `sem_meta` e SQL multibase; os 3 domínios gerados de novo, com os testes deles passando; | aplicado em 07/12 nos 3 domínios, com tags; SQL = Python em 29/12 (98,46, `parcial`); pos_venda todo `parcial`, a origem_e dos sinistros chega a `sem_meta` | um dia `vetado` com dado real; as regras P0 e a meta (dono); a cobertura por base; a política de bloqueio com contingência | dono |
 | Qualidade central (N50 a N53) | `qualidade_central.py testar` no CI; `conferir` em 07/12: central = soma das fontes nos 3 domínios, reconciliação 236/236 dias, negócio 1.180/1.180 dia×atributo, incidentes nos 3 domínios | o `job_run_id`, que as fontes não gravam; a reconciliação financeira na gold e nas etapas dos pilotos; a leitura dos incidentes `em_acao` pelo dono; as Wikis no catálogo do piloto | dono |
+| Mesmo KPI, mesmo número (P52) | `kpis.py testar` sem rede (07/12, no CI): 19 casos; `conferir --gravar` em 07/12: 38 de 38 consultas iguais à referência em 9 KPIs e 5 consumidores (gold, metric view, painel, Power BI pela lógica DAX, gabarito da Genie); `v_kpi_divergencias` vazia; Wiki das 5 novas; tarefa `kpis` na sonda pelo deploy | a primeira execução na sonda (08/12, 06:45); o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
 | CI | varredura, compilação, YAML, testes sem rede e links em todo push | a validação dos bundles e os cenários BDD (C06) | segredos |
 
 ## 2 · Passo a passo do spec (outra base)
@@ -130,8 +131,9 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P49 | a leitura do slide de antes × depois pela diretoria e pelo cliente; o uso numa segunda base |
 | P50 | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
 | P51 | um dia `vetado` com dado real; a escolha das regras P0 e da meta pelo dono; a cobertura por base; a política de bloqueio com contingência |
+| P52 | a primeira execução da tarefa `kpis` na sonda (08/12); o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
 
-Das 51 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
+Das 52 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
 
 ## 4 · Como manter
 

@@ -17,6 +17,33 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Mesmo KPI, mesmo número: ficha do KPI e paridade diária entre os consumidores (P52, lacuna 5)
+- **O que mudou:**
+  - `governanca/kpis.py` (novo): ficha de 9 KPIs (definição, fórmula, unidade, aditividade, contexto, medida, dono,
+    versão) e uma consulta por consumidor (gold, metric view, painel AI/BI, Power BI pela lógica DAX, gabarito da Genie),
+    38 no total, com tolerância por unidade. Gera `governanca/kpis.sql`, `governanca/kpis/FICHAS.md` e `kpis.json`;
+  - em `pos_venda.ontologia`: `kpi_fichas`, `kpi_consultas`, o histórico `kpi_paridade`, `v_kpi_paridade` e
+    `v_kpi_divergencias`, com Wiki (`governanca/ontologia.py`);
+  - a sonda diária ganhou a tarefa `kpis` (`conformidade/src/kpis_diarios.py`, `conformidade/databricks.yml`);
+  - `kpis.py testar` no CI (e, pelo `ci.yml`, no `noturno.py checar`); P52 no framework.
+- **Por quê:** lacuna 5 do direcionamento da diretoria de dados. A paridade do Power BI com o painel existia, mas à mão
+  e sem histórico; o gabarito da Genie nunca era comparado com a gold. Pedido do dono ("Sim, item 5").
+- **Onde:** os arquivos acima; no workspace, os 5 objetos em `pos_venda.ontologia` e o job da sonda.
+- **Conferência:**
+  - `kpis.py testar`: 19 de 19;
+  - `aplicar`: 5 de 5 SUCCEEDED;
+  - `conferir --gravar`: 38 de 38 iguais à referência (saldo R$ 33.213.719,68, 265.252 pendências, 91.805 clientes,
+    recuperado R$ 47.321.709,37, taxa de barrados 0,39%), histórico gravado e `v_kpi_divergencias` vazia. A primeira
+    versão usava a tolerância absoluta de 0,005 do `gerar_powerbi.py referencia`, que num percentual aceitaria meio
+    ponto; passou a ser por unidade (o Power BI guarda a razão com 6 casas, diferença de 3,4e-7);
+  - `bundle validate`: as 4 tarefas, agenda `UNPAUSED`; `bundle deploy`: 1 recurso alterado; a API mostra a tarefa
+    `kpis` no job das 06:45;
+  - `auditar_metadados.py` e `aplicar_semantica.py`: 180 de 180 Wikis publicadas.
+- **Não verificado:** a primeira execução da tarefa `kpis` na sonda (08/12, 06:45); o Power BI Desktop (C07); a
+  resposta da Genie fora do `genie.py avaliar`; os KPIs dos pilotos; as chaves de `kpi_paridade` no modelo de dados.
+- **Docs atualizadas:** framework (P52 e contagem), 09, Situação, README, AGENTS (onde está a resposta e fonte ×
+  gerado).
+
 ### O `noturno.py checar` roda os mesmos testes sem rede do CI
 - **O que mudou:** o `checar` lê os testes sem rede do `.github/workflows/ci.yml` (linhas `python <script>.py
   testar|validar|checar`) em vez de manter uma lista própria. Agora roda 28 testes; antes rodava 11.

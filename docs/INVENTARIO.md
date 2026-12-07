@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 07:58. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 08:17. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -71,6 +71,7 @@
 | `governanca/genie/avaliacao_boas_praticas` | `rodar.py` | Uso: rodar.py <repo> <base> <endpoint> <espaco>:<bench 0/1> [...] |
 | `governanca` | `genie.py` | Espaços Genie do domínio Pós-venda: analista financeiro e diretor financeiro. |
 | `governanca` | `gerar_ontologia_sql.py` | Gera ontologia.sql: a camada de ontologia (pos_venda.ontologia) e as metric views financeiras. |
+| `governanca` | `kpis.py` | Observabilidade semântica (lacuna 5 da diretoria de dados): o mesmo KPI dá o mesmo número em todo consumidor. |
 | `governanca` | `linhagem_base.py` | Linhagem da base escolhida e o que já existe a partir dela, antes de construir (G0, SPEC § 14, P45). |
 | `governanca` | `modelo_dados.py` | Modelo de entidade e relacionamento (ER) e linhagem de cada base do pos_venda, gerado do Unity Catalog. |
 | `governanca` | `modulos.py` | Aplicar o framework por módulos, depois de um assessment (P50). |
@@ -131,7 +132,7 @@
 | `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |
 | `gold_sql` | 14 | 0 | 0 | — |
 | `landing` | 1 | 0 | 0 | — |
-| `ontologia` | 3 | 10 | 4 | — |
+| `ontologia` | 4 | 14 | 4 | — |
 | `qualidade_central` | 0 | 6 | 0 | — |
 | `regras` | 2 | 6 | 0 | — |
 | `silver` | 0 | 0 | 0 | STREAMING_TABLE 4 |
@@ -177,4 +178,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 07/12/2026 01:28: 77 tabelas e views nas camadas principais, 2154 de 2154 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 07/12/2026 08:13: 82 tabelas e views nas camadas principais, 2202 de 2202 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

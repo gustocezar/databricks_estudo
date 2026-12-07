@@ -11,7 +11,8 @@
     "tables|atualizada": 521,
     "tables|existente": 77,
     "columns|existente": 560,
-    "columns|atualizada": 540
+    "columns|atualizada": 540,
+    "tables|criada": 35
   },
   "pages": [
     [
@@ -601,6 +602,18 @@
       "publicada"
     ],
     [
+      "pos_venda.ontologia.kpi_consultas",
+      "publicada"
+    ],
+    [
+      "pos_venda.ontologia.kpi_fichas",
+      "publicada"
+    ],
+    [
+      "pos_venda.ontologia.kpi_paridade",
+      "publicada"
+    ],
+    [
       "pos_venda.ontologia.mv_carteira_em_aberto",
       "publicada"
     ],
@@ -638,6 +651,14 @@
     ],
     [
       "pos_venda.ontologia.relacoes",
+      "publicada"
+    ],
+    [
+      "pos_venda.ontologia.v_kpi_divergencias",
+      "publicada"
+    ],
+    [
+      "pos_venda.ontologia.v_kpi_paridade",
       "publicada"
     ],
     [
