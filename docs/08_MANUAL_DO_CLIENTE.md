@@ -3,7 +3,7 @@
 > **Para quem:** a área dona do dado, o financeiro do pós-venda de seguro de vida. Vale para analistas, gestores e
 > diretoria. No [contrato de dados](../contratos/README.md), o dono é a equipe `financeiro_pos_venda`.
 >
-> **Última atualização:** 03/12/2026.
+> **Última atualização:** 07/12/2026.
 >
 > **Dados:** 100% sintéticos. Nenhum cliente é real.
 >
@@ -20,7 +20,7 @@
 | Que perguntas os dados respondem? | carteira em aberto, recuperação, safras e qualidade dos dados ([seção 2](#2--os-quatro-fatos-e-o-que-cada-um-responde)) |
 | Quando o dado do dia chega? | a carga começa às 05:00, e a meta é terminar até as 06:15 (horário de Brasília). Antes disso, você vê o dia anterior ([seção 5](#5--quando-o-dado-chega)) |
 | Posso somar o saldo de vários dias? | **não**. O saldo é a foto de um dia; para um período, use o saldo do último dia ou a média diária ([seção 3](#3--como-ler-os-números)) |
-| Como sei que o número é confiável? | barreira de qualidade todo dia, Genie conferida em 30 de 30 perguntas (01/12), Power BI igual ao painel em 23 de 23 números e um contrato que diz o que a gold promete ([seção 4](#4--por-que-confiar-e-até-onde)) |
+| Como sei que o número é confiável? | barreira de qualidade todo dia, nota de qualidade diária, o mesmo KPI conferido todo dia em todos os lugares (38 de 38 iguais em 07/12), Genie conferida em 30 de 30 perguntas, Power BI igual ao painel em 23 de 23 números e um contrato que diz o que a gold promete ([seção 4](#4--por-que-confiar-e-até-onde)) |
 | Qual é o meu papel? | dizer o que é dado certo, triar as falhas toda semana e aprovar cada mudança de regra ([Parte 2](#parte-2--playbook-como-trabalhamos-juntos)) |
 | Algo parece errado. E agora? | mande ao squad pós-venda o que viu, onde e a data da foto ([seção 11](#11--como-reportar-um-problema)) |
 
@@ -86,12 +86,24 @@ Estas regras valem para os painéis, a Genie e o Power BI. Cada uma tem uma Page
 - **Barreira diária.** 15 regras em vigor: 11 barram o evento e 4 deixam entrar com aviso
   ([catálogo de regras](../regras/catalogo/README.md)). O evento barrado fica em quarentena e não entra nos números.
 - **Avaliação contínua.** O DQX Studio avalia 12 tabelas todo dia às 06:30.
+- **Nota de qualidade diária.** Cada domínio tem uma nota de 0 a 100 por dia, com severidade de P0 a P3; uma falha
+  em regra crítica veta a nota do dia (P51), mas ainda não há regra crítica (P0) aprovada pelo dono. Todos os domínios aparecem juntos em `pos_venda.qualidade_central`.
+- **Completude por coluna.** Desde 07/12, a taxa de preenchimento de cada coluna crítica é medida por tabela e por
+  dia (`qualidade_central.v_completude`). A primeira medição mostrou lacunas em celular e e-mail de clientes e em
+  algumas pendências sem número de apólice ou sem valor; as causas ainda estão em análise.
+- **O mesmo KPI em todo lugar.** Cada KPI tem uma ficha com definição, dono e versão
+  ([fichas](../governanca/kpis/FICHAS.md)) e é conferido todo dia às 06:45 na Genie, nos painéis e no Power BI. Em
+  07/12, 38 de 38 conferências deram o mesmo número (P52).
 - **Genie conferida.** Acertou 30 de 30 perguntas de avaliação em 01/12, comparando o resultado inteiro, não só o
   total.
 - **Power BI igual ao painel.** 23 de 23 números iguais na foto de 09/01/2027 (paridade de 01/12).
+- **A conta fecha.** A pergunta "quantos clientes ativos, em quais produtos, quantas parcelas pagas e quantos
+  inadimplentes" é respondida da gold e conferida em 12 pontos: 12 de 12 em 07/12
+  ([resposta](../governanca/caso_integrado/RESPOSTA.md)).
 - **Contrato da gold.** Promete 17 tabelas, 213 colunas e 87 regras, com o horário de entrega
   ([contratos/](../contratos/README.md)).
-- **Glossário completo.** Toda coluna principal tem descrição (2.120 de 2.120), e todo ativo tem Wiki (160 de 160).
+- **Glossário completo.** Toda tabela, visão e coluna do catálogo tem descrição (3.927 colunas na auditoria de
+  07/12), e todo ativo tem Wiki (184 de 184 em 07/12).
 
 **Os limites:**
 - **Os dados são sintéticos.** As proporções mostram o que a camada semântica responde, não um resultado de negócio.
@@ -111,10 +123,11 @@ Horário de Brasília:
 06:15  meta: carga terminada (SLA do contrato)
 06:20  alerta para o time de dados, se a carga atrasou ou demorou mais que o normal
 06:30  o DQX Studio avalia a qualidade da foto do dia
-06:45  a sonda confere as views e as chaves
+06:45  a sonda confere as views, as chaves, o contrato da gold, o mesmo KPI em todo lugar e as mudanças de layout
 ```
 
-- **A conferência diária do contrato** está pronta no código e entra na sonda quando o dono autorizar o deploy.
+- **A conferência diária do contrato** roda na sonda das 06:45: se a gold quebrar uma promessa, o time de dados sabe
+  no mesmo dia.
 - **Antes das 06:15**, os painéis e a Genie mostram o dia anterior.
 - **De 25 a 29/11**, a carga terminou no prazo nas 5 execuções agendadas ([sustentação](07_SUSTENTACAO.md)).
 - **Os números de hoje não mudaram?** Talvez a carga tenha atrasado ou não tenha rodado.
@@ -232,6 +245,9 @@ A decisão entre máscara e permissões antes de abrir a Genie (C01) foi tomada 
 | O modelo de dados | [modelo de dados](modelo_dados/README.md) |
 | Como o dia a dia é sustentado | [manual de sustentação](07_SUSTENTACAO.md) |
 | O que já foi testado e o que falta | [quadro testado × falta testar](09_TESTADO_E_PENDENTE.md) |
+| A definição, o dono e a versão de cada KPI | [fichas dos KPIs](../governanca/kpis/FICHAS.md) |
+| A pergunta da diretoria respondida e conferida | [caso integrado](../governanca/caso_integrado/RESPOSTA.md) |
+| Governança e consumo num lugar só, com o nível de cada pilar | [guia 10](10_GOVERNANCA_E_CONSUMO.md) e o [quadro de maturidade](../governanca/maturidade/MATURIDADE.md) |
 
 **Apresentações, no Claude (privadas; o dono compartilha):**
 

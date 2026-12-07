@@ -1,15 +1,15 @@
 # Manual de sustentação · pos_venda
 
-> Documento incremental. Última atualização: **24/11/2026**. É o manual de quem mantém o domínio funcionando no dia a
+> Documento incremental. Última atualização: **07/12/2026**. É o manual de quem mantém o domínio funcionando no dia a
 > dia: o que roda, as metas, onde olhar, a rotina, o que fazer quando algo falha e como mudar sem quebrar.
 > A prática é a [P40](04_FRAMEWORK.md#p40--tempo-de-execução-com-linha-de-base-desvio-sla-e-volume-a-partir-das-tabelas-de-sistema),
 > o módulo é o [M13](02_PLAYBOOK.md#m13--sustentação-tempo-de-execução-linha-de-base-e-sla) e os números vêm de
 > `pos_venda.sustentacao` ([README](../sustentacao/README.md)).
 
-**Agendas ligadas em 24/11/2026** (carga 05:00, Studio 06:30, alerta 06:20). **Provisório:** até a linha de base
-acumular execuções da agenda, ela vem de 13 execuções manuais da carga, de 19 a
-23/11, com intervalos de 1 a 184 dias. Toda meta marcada com **(provisório)** vale como ponto de partida. Revise
-depois de 20 execuções da agenda.
+**Agendas ligadas em 24/11/2026** (carga 05:00, Studio 06:30, alerta 06:20), a sonda em 26/11 e o piloto C08 em 06/12.
+**Provisório:** em 06/12, a linha de base da carga chegou a 20 execuções (`base_suficiente`), mas parte delas ainda
+são as manuais de 19 a 23/11, com intervalos de 1 a 184 dias. Toda meta marcada com **(provisório)** vale como ponto
+de partida. Revise depois de 20 execuções **da agenda**.
 
 ---
 
@@ -23,8 +23,10 @@ depois de 20 execuções da agenda.
 06:15 meta: carga terminada (SLA)
 06:20 alerta de sustentação (SLA estourado ou desvio)
 06:30 DQX Studio avalia 12 tabelas (agendamentos do Studio)
-06:45 sonda da conformidade (views do workspace e histórico do dia)
+06:45 sonda da conformidade: sonda ─► chaves ─► contrato ─► kpis ─► drift
+07:00 piloto C08 (piloto_credito_medalhao); meta 07:30; alerta do piloto 07:35
 depois painéis AI/BI, Genie e Power BI leem a gold, a ontologia, as metric views e o schema bi
+noite  loop noturno (tarefa agendada da nuvem, 00:30 a 04:15): só código, docs e geradores, no teto do plano
 ```
 
 | O que | Tipo | Agenda | Dono | Depende de | Se falhar |
@@ -43,7 +45,11 @@ depois painéis AI/BI, Genie e Power BI leem a gold, a ontologia, as metric view
 | "pos_venda · Sustentação" | painel AI/BI | lê na abertura | squad pós-venda | `pos_venda.sustentacao` | sem visão de tempo e SLA |
 | Pós-venda · Analista financeiro e Diretor financeiro | espaços Genie | sob demanda | squad pós-venda | metric views e ontologia | respostas com o dia anterior |
 | "pos_venda · Sustentação: SLA ou desvio da carga" | alerta SQL | 06:20, 1 vez por dia, **ligado** desde 24/11 | squad pós-venda | `alerta_sustentacao` | ninguém é avisado do atraso |
-| `pos_venda_conformidade_sonda` | job (3 tarefas, serverless): `sonda`, `chaves` e `contrato` | 06:45, **ligada** desde 26/11; timeout de 40 min | squad pós-venda | visões de `pos_venda.conformidade` (criadas pelo `aplicar` local) e `chaves_declaradas` (de `modelo_dados.py aplicar`) | sem histórico do dia; USO03 fica com a sonda anterior; a tarefa `chaves` **falha** quando uma PK do Unity Catalog repete (RELY falso, L100): corrija o grão no gerador e rode `aplicar_rely.py aplicar`; a tarefa `contrato` **falha** quando o Unity Catalog quebra a promessa do contrato da gold (runbook 5.13) |
+| `pos_venda_conformidade_sonda` | job (5 tarefas, serverless): `sonda`, `chaves`, `contrato`, `kpis` e `drift` | 06:45, **ligada** desde 26/11; timeout de 40 min | squad pós-venda | visões de `pos_venda.conformidade` (criadas pelo `aplicar` local), `chaves_declaradas` (de `modelo_dados.py aplicar`), objetos `kpi_*` de `pos_venda.ontologia` (de `kpis.py aplicar`) e `colunas_foto` (de `schema_drift.py`) | sem histórico do dia; USO03 fica com a sonda anterior; a tarefa `chaves` **falha** quando uma PK do Unity Catalog repete (RELY falso, L100): corrija o grão no gerador e rode `aplicar_rely.py aplicar`; a tarefa `contrato` **falha** quando o Unity Catalog quebra a promessa do contrato da gold (runbook 5.13); `kpis` grava a paridade (runbook 5.14) e `drift` grava a foto das colunas (runbook 5.15) |
+| `piloto_credito_medalhao` (piloto C08) | job do domínio piloto | 07:00, **ligada** desde 06/12 (D-014); meta 07:30 | squad pós-venda | bases do piloto (apelidos) | sem foto do piloto; a primeira execução da agenda (07/12) terminou às 07:06, no prazo |
+| alerta de sustentação do piloto | alerta SQL | 07:35, **ligado** desde 06/12 | squad pós-venda | `sustentacao` do piloto | atraso do piloto sem aviso |
+| monitor de anomalia (Data Quality Monitoring) | monitor da plataforma no schema `pos_venda.gold` | gerenciada pela plataforma, desde 07/12 | squad pós-venda | tabelas da gold | sem aviso de frescor ou completude fora do padrão (runbook 5.17) |
+| loop noturno | tarefa agendada da nuvem ([noturno/](../noturno/README.md)) | 00:30 a 04:15 | dono do projeto | GitHub e teto de cota do plano | nada no fluxo diário; o backlog não anda |
 | 5 alertas `[Observabilidade]` | alertas SQL (jobs ocultos, L79) | de 4 vezes por dia (queries lentas, desde 02/12) a 1 vez por dia | dono do bundle `observabilidade-framework` | tabelas de sistema | só leitura para o pós-venda |
 
 O inventário vivo dos jobs do projeto é `pos_venda.sustentacao.jobs_monitorados`. A lista completa de objetos fica no
@@ -54,25 +60,25 @@ O inventário vivo dos jobs do projeto é `pos_venda.sustentacao.jobs_monitorado
 | Meta | Valor | Como medir | Situação |
 |---|---|---|---|
 | Carga terminada | até **06:15** (antes do Studio às 06:30) | `sustentacao.sla_diario` (só a execução da agenda conta, L91) | no prazo todos os dias de 25 a 29/11 (5 de 5 execuções da agenda) |
-| Duração da carga | mediana de 14,83 min; p95 de 16,94 min **(provisório)** | `sustentacao.linha_base` (tipo job) | 18 execuções com sucesso em 30/11 (em 24/11: 14,53 e 16,05 min, com 12) |
+| Duração da carga | mediana de 15,37 min; p95 de 17,15 min **(provisório)** | `sustentacao.linha_base` (tipo job) | 20 execuções na base em 06/12 (em 30/11: 14,83 e 16,94 min, com 18; em 24/11: 14,53 e 16,05, com 12); a última, de 05/12, levou 17,49 min, com folga projetada de 57,9 min até a meta |
 | Duração por tarefa | ver a tabela abaixo **(provisório)** | `sustentacao.linha_base` (tipo tarefa) | desvio = acima do p95 ou de 1,5 vez a mediana |
 | Frescor | tabela com `atualizacao=diaria` escrita nos últimos 2 dias | regra USO01 em `conformidade.boas_praticas_dados` | atende desde que a agenda foi ligada: USO01 sem pendência em 26/11 |
 | Disponibilidade do Studio | app `RUNNING` e "Application startup complete" antes das 06:30 | `databricks apps get dqx-studio`; tarefa `ligar_dqx_studio` | o app para após 24 h no Free Edition |
-| Timeout do job | 2 vezes o p95 (33 min) **(provisório)** | `sustentacao.ultima_execucao.timeout_sugerido_min`; regra PLT03 | 33 min no job desde 24/11; em 30/11 a sugestão subiu para 34 min (item N19) |
+| Timeout do job | 2 vezes o p95 **(provisório)** | `sustentacao.ultima_execucao.timeout_sugerido_min`; regra PLT03 | 33 min no job desde 24/11; a sugestão subiu para 34 min em 30/11 e para 35 min em 06/12 (item N19) |
 
 | Tarefa | Mediana (min) | p95 (min) | Em 24/11 (mediana · p95) | Setup normal |
 |---|---|---|---|---|
-| `portao_regras` | 3,71 | 3,89 | 3,59 · 3,73 | cerca de 3 min (primeira tarefa) |
-| `gerar_eventos` | 1,73 | 3,92 | 3,05 · 4,37 | poucos segundos depois do portão |
-| `silver_lakeflow` | 5,80 | 7,39 | 6,81 · 7,39 | cerca de 1,5 min até o update |
-| `gold_dimensoes` | 3,71 | 4,13 | 3,65 · 4,17 | cerca de 2,5 min (depois do pipeline) |
-| `gold_fato_snapshot` | 0,41 | 1,39 | 0,40 · 2,09 | segundos |
-| `gold_fato_baixa` | 0,41 | 0,41 | não existia | segundos; só 1 execução na base (desde 28/11) |
-| `dq_metricas` | 0,55 | 0,66 | 0,39 · 0,65 | segundos |
-| `ligar_dqx_studio` | 2,33 | 2,43 | 0,11 · 2,11 | 2,3 min quando o app estava parado, o que agora é o normal |
+| `portao_regras` | 3,74 | 4,38 | 3,59 · 3,73 | cerca de 3 min (primeira tarefa) |
+| `gerar_eventos` | 0,78 | 3,77 | 3,05 · 4,37 | poucos segundos depois do portão |
+| `silver_lakeflow` | 5,47 | 7,39 | 6,81 · 7,39 | cerca de 1,5 min até o update |
+| `gold_dimensoes` | 3,79 | 4,06 | 3,65 · 4,17 | cerca de 2,5 min (depois do pipeline) |
+| `gold_fato_snapshot` | 0,41 | 0,70 | 0,40 · 2,09 | segundos |
+| `gold_fato_baixa` | 0,39 | 0,40 | não existia | segundos; 6 execuções na base (desde 28/11) |
+| `dq_metricas` | 0,58 | 0,65 | 0,39 · 0,65 | segundos |
+| `ligar_dqx_studio` | 2,08 | 2,42 | 0,11 · 2,11 | 2,3 min quando o app estava parado, o que agora é o normal |
 
-Valores de `sustentacao.linha_base` em 30/11/2026 (até 18 execuções por tarefa), todos **(provisório)**. O que mudou
-desde 24/11: o `ligar_dqx_studio` passou a levar 2,3 min quase todo dia, porque o app para depois de 24 h e a tarefa
+Valores de `sustentacao.linha_base` em 06/12/2026 (de 6 a 20 execuções por tarefa, em `sustentacao/conferencia.json`), todos
+**(provisório)**. O pipeline `silver_lakeflow` tem mediana de 4,88 min e p95 de 5,74 min no update. O que mudou desde 24/11: o `ligar_dqx_studio` passou a levar 2,3 min quase todo dia, porque o app para depois de 24 h e a tarefa
 o liga de novo; o `gerar_eventos` caiu, provavelmente porque as cargas da agenda não acham dia novo (as fotos já vão até 09/01/2027).
 Na semana de 23 a 29/11, os desvios da carga passaram do p95 por menos de 1 min, abaixo do piso de ruído do alerta. A duração não
 acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
@@ -88,6 +94,11 @@ acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
 | O dado está em dia e governado? | `conformidade.pendencias` (USO01, TAG, DOC, LGPD, PLT) | — |
 | A qualidade do dia está boa? | painel "pos_venda · Qualidade de dados"; `gold.dq_qualidade_diaria`, `gold.dq_barrados_por_motivo_dia`, `gold.dq_fato_orfas_diarias`; DQX Studio | — |
 | Jobs com falha no workspace, custo alto, recursos sem tag | os 5 alertas `[Observabilidade]` | o dono do bundle `observabilidade-framework` |
+| Qual é a nota de qualidade de cada domínio? Que coluna crítica está vazia? | `pos_venda.qualidade_central`: `v_score`, `v_falhas`, `v_resumo`, `v_incidentes`, `v_custo` e `v_completude` (preenchimento por tabela, coluna e dia, N56) | — |
+| O mesmo KPI dá o mesmo número na Genie, no painel e no Power BI? | `pos_venda.ontologia.v_kpi_divergencias` (vazia é o normal) e `v_kpi_paridade`, gravadas pela tarefa `kpis` da sonda; [fichas](../governanca/kpis/FICHAS.md) | — |
+| O layout de alguma tabela mudou de um dia para o outro? | `pos_venda.conformidade.v_schema_drift` e `v_schema_drift_resumo`, a partir da foto da tarefa `drift` | — |
+| A gold saiu do padrão de frescor ou completude? | monitor de anomalia do schema `pos_venda.gold`; `system.data_quality_monitoring.table_results` | quem criou o monitor |
+| Em que nível está cada pilar de governança e consumo? | [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), por `python3 governanca/maturidade.py avaliar` (sem rede) | — |
 
 ## 4 · Rotina
 
@@ -103,7 +114,10 @@ acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
 3. No painel de qualidade, conferir que a foto do dia apareceu e que os barrados por motivo estão no padrão.
 4. Conferir que o DQX Studio avaliou as 12 tabelas depois das 06:30. O app `RUNNING` não basta: com o Lakebase
    desligado, ele aparece `RUNNING` e não avalia nada (L130).
-5. Se algo estiver fora, ir ao runbook da seção 5 e registrar no CHANGELOG.
+5. Depois das 06:45, conferir que a sonda terminou com sucesso, que `ontologia.v_kpi_divergencias` está vazia e
+   o que apareceu em `conformidade.v_schema_drift` para o dia (runbooks 5.14 e 5.15).
+6. Depois das 07:30, conferir o SLA do piloto C08 na `sla_diario` do piloto.
+7. Se algo estiver fora, ir ao runbook da seção 5 e registrar no CHANGELOG.
 
 **Semanal:**
 - Rodar `python3 conformidade/gerar_conformidade.py registrar` e `conferir`, e ler `pendencias`.
@@ -111,6 +125,8 @@ acompanha o volume: 184 dias levaram 14,5 min, e 1 dia, cerca de 14 (L89).
   agenda, tirar o **(provisório)** das metas.
 - Abrir `finops.uso_jobs_diario`: falhas e custo das falhas na semana.
 - Conferir os disparos dos alertas (PLT06) e o custo da origem "Alerta SQL" em `finops.uso_consultas_diario`.
+- Ler `qualidade_central.v_completude` da semana: coluna crítica com taxa caindo pede o runbook 5.16.
+- Rodar `python3 governanca/maturidade.py avaliar` (sem rede) e ver se algum pilar desceu de nível (P53).
 
 **Mensal:**
 - Reconferir a Genie: `python3 governanca/genie.py avaliar` (meta: todas certas, 30/30 desde 01/12; gasta cota).
@@ -269,6 +285,57 @@ Formato de cada runbook: **sintoma → onde ver → diagnóstico → ação → 
 
 Aviso (coluna, FK ou tag nova) não falha a tarefa: gere o contrato de novo quando for conveniente.
 
+### 5.14 KPI divergente entre consumidores (tarefa `kpis` da sonda, P52)
+
+**Sintoma:** `pos_venda.ontologia.v_kpi_divergencias` tem linha depois das 06:45.
+
+1. Veja a `situacao` de cada linha: `diferente` (o consumidor deu outro número), `erro` (a consulta falhou) ou
+   `sem_conferencia` (o KPI não foi conferido no consumidor).
+2. `diferente`: compare a consulta do consumidor com a [ficha do KPI](../governanca/kpis/FICHAS.md). A causa costuma
+   estar na definição que só um lado mudou (metric view, painel, Genie ou Power BI). Corrija a fonte do lado errado e
+   gere de novo; nunca ajuste a referência para bater.
+3. `erro`: rode `python3 governanca/kpis.py conferir` (warehouse) e leia a mensagem. Se for cota, é o runbook 5.2.
+4. `sem_conferencia`: a tarefa não rodou ou o KPI é novo; confira a execução da sonda.
+
+**Como confirmar:** `kpis.py conferir` com todos iguais e a visão vazia na sonda seguinte.
+
+### 5.15 Mudança de layout (schema drift)
+
+**Sintoma:** `pos_venda.conformidade.v_schema_drift` tem linhas no dia.
+
+1. `de_fora = true` (camada que recebe a origem): a mudança não veio de um deploy nosso. Confira com a origem e veja
+   se o contrato da gold (runbook 5.13) ou o portão foram afetados.
+2. `de_fora = false`: confira se houve deploy ou `aplicar` no dia (CHANGELOG). Se houve, é esperado; se não houve,
+   descubra quem mudou o objeto.
+3. `ativo_removido` ou `coluna_removida` numa visão que alimenta painel ou Genie: confira os consumidores (P46, P52).
+
+**Como confirmar:** a próxima foto não traz a mudança de novo, e a sonda segue com sucesso.
+
+### 5.16 Completude de coluna crítica caiu
+
+**Sintoma:** em `pos_venda.qualidade_central.v_completude`, a `taxa_preenchimento` de uma coluna crítica caiu em
+relação aos dias anteriores.
+
+1. Veja a camada: se caiu na bronze, o dado já chegou assim da origem; se só na gold, a causa está na carga.
+2. Confira se alguma regra do catálogo cobre a coluna (`regras/catalogo/README.md`). Se não cobre e a coluna importa
+   para um KPI, proponha a regra ao dono do dado (P41); não crie regra sem o sim dele.
+3. Na gold, confira o dia na quarentena e as órfãs (runbooks 5.5 e 5.6).
+
+**Como confirmar:** a taxa volta ao padrão no dia seguinte ou a causa fica registrada no CHANGELOG. A causa das
+lacunas da última medição (celular e e-mail na `dim_cliente`, apólice e valor na foto) ainda não foi medida.
+
+### 5.17 Alerta do monitor de anomalia na gold
+
+**Sintoma:** o monitor do Data Quality Monitoring marca uma tabela da gold fora do padrão de frescor ou completude.
+
+1. Leia `system.data_quality_monitoring.table_results` da tabela e do dia.
+2. Frescor: é o runbook 5.3 (carga não rodou). Completude: é o runbook 5.16.
+3. Logo depois de criado, o monitor fica em treino (`Training`), e a completude aparece como `Unknown`; isso não é
+   alerta.
+
+**Como confirmar:** a próxima varredura do monitor volta a `Healthy`. A frequência das varreduras e o custo diário do
+monitor ainda não foram conferidos.
+
 ## 6 · Reprocessamento
 
 - **Intervalo:** o job recebe `data_inicio` e `data_fim`. Sem parâmetros, usa o dia da execução. Para refazer um dia ou
@@ -319,8 +386,8 @@ Aviso (coluna, FK ou tag nova) não falha a tarefa: gere o contrato de novo quan
 5. `aplicar` e `conferir` do módulo. Registrar no [CHANGELOG](CHANGELOG.md) com a conferência.
 6. Commit e push com aprovação, depois da varredura de token, e-mail e caminho local (L70).
 
-**Ligar as agendas** (decisão do dono, G9). Neste workspace, o target `dev` já liga as três, e `bundle deploy -t dev` sem
-`--var` as mantém ligadas (L106). Num workspace novo, com o bloco `variables` do target apagado, ligue com:
+**Ligar as agendas** (decisão do dono, G9). Neste workspace, o target `dev` já liga a carga, o alerta e a sonda, e
+`bundle deploy -t dev` sem `--var` as mantém ligadas (L106). Num workspace novo, com o bloco `variables` do target apagado, ligue com:
 - carga: `cd carga_diaria && databricks bundle deploy -t dev --var="carga_schedule_status=UNPAUSED"`;
 - Studio: `cd dqx_studio/regras && python3 registro_studio.py ligar`;
 - alerta de sustentação: `cd sustentacao && databricks bundle deploy -t dev --var="alerta_status=UNPAUSED"`.
@@ -372,8 +439,8 @@ diz quem seria em produção.
 
 | Indicador | Definição | Fonte | Hoje |
 |---|---|---|---|
-| % de dias no SLA | dias "no prazo" ÷ dias com execução da agenda | `sustentacao.sla_diario` | sem dado (agenda pausada) |
-| Falhas | execuções com falha por semana | `finops.uso_jobs_diario` | 1 cancelada (pelo usuário) em 13 execuções da carga |
+| % de dias no SLA | dias "no prazo" ÷ dias com execução da agenda | `sustentacao.sla_diario` | 5 de 5 de 25 a 29/11; o piloto C08, 1 de 1 em 07/12; recalcule na conferência semanal |
+| Falhas | execuções com falha por semana | `finops.uso_jobs_diario` | 23 com sucesso em 24 execuções da carga (06/12, `sustentacao/conferencia.json`) |
 | Tempo para resolver | fim da execução com falha → fim da próxima com sucesso | `sustentacao.execucoes_job` | sem incidente real ainda |
 | Custo das falhas | custo a preço de lista das execuções com falha | `finops.uso_jobs_diario` | ver a visão |
 | Frescor | % das tabelas diárias escritas em 2 dias (USO01) | `conformidade.boas_praticas_dados` | depende da agenda |

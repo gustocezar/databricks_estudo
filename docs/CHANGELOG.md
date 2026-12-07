@@ -17,6 +17,39 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Manual de sustentação (07) e manual do cliente (08) em dia
+- **O que mudou:**
+  - **07:**
+    - a sonda com 5 tarefas (`kpis` e `drift`);
+    - no catálogo do que roda: o piloto C08 (07:00, meta 07:30, alerta 07:35), o monitor de anomalia da gold e o loop
+      noturno;
+    - a linha de base de 06/12 (carga com mediana de 15,37 min e p95 de 17,15 min, 20 execuções; timeout sugerido
+      de 35 min), mantida como **(provisório)** porque parte da base ainda é manual;
+    - "Onde olhar" com `qualidade_central` (inclusive `v_completude`), `v_kpi_divergencias`, `v_schema_drift`, o
+      monitor e a maturidade;
+    - na rotina, a leitura da sonda e do piloto na diária e a da completude e da maturidade na semanal;
+    - runbooks novos: 5.14 (KPI divergente), 5.15 (schema drift), 5.16 (completude caiu) e 5.17 (monitor de anomalia);
+    - na seção 10, o SLA e as falhas deixaram de dizer "agenda pausada".
+  - **08:**
+    - em "Por que confiar", entraram a nota diária (P51, ainda sem regra P0 aprovada), a completude por coluna, o mesmo
+      KPI em todo lugar (38 de 38) e o caso integrado (12 de 12);
+    - o glossário passou para 184 Wikis, com toda coluna descrita;
+    - a conferência do contrato saiu de "quando o dono autorizar", porque já roda na sonda;
+    - a seção 13 ganhou as fichas dos KPIs, o caso integrado e o guia 10.
+- **Por quê:** pedido do dono ("Sim, revise"). Os dois documentos estavam com datas de 24/11 e 03/12 e não mostravam as
+  peças de 04 a 07/12.
+- **Onde:** `docs/07_SUSTENTACAO.md` e `docs/08_MANUAL_DO_CLIENTE.md`.
+- **Conferência:** todos os números vêm de arquivos gravados:
+  - `sustentacao/conferencia.json` (06/12);
+  - `governanca/kpis/PARIDADE.md` e `governanca/caso_integrado/RESPOSTA.md` (07/12);
+  - `governanca/auditoria_metadados.json` (185 objetos e 3.927 colunas, todos descritos);
+  - as entradas de 07/12 deste CHANGELOG (Wikis 184 de 184, monitor, piloto às 07:06 no prazo).
+
+  `validar_docs.py` ok; `noturno.py checar` sem falha. Nada mudou no workspace.
+- **Não verificado:** o % de dias no SLA desde 30/11 (fica para a conferência semanal); a frequência e o custo do
+  monitor.
+- **Docs atualizadas:** 07, 08 e o inventário.
+
 ### Documentação narrativa em dia: trilha, playbook e fluxo do framework
 - **O que mudou:**
   - **Trilha:** 4 fases novas (31 a 34), de 28/11 a 07/12:
