@@ -76,6 +76,24 @@ Ela entra no `user_metadata` do DQX, na coluna `dimensao` de `catalogo_regras`, 
 na nota por dimensão do painel de qualidade (`pos_venda.dq.v_painel_dimensao`, desde 30/11). Nenhuma regra em vigor
 cobre unicidade nem tempestividade. Hoje a duplicata fica no DQX Studio e o frescor na sustentação.
 
+## Dimensões novas, severidade e score (07/12/2026, P51)
+
+Desde 07/12, o validador aceita 12 dimensões: as 5 de cima e integridade, volume, reconciliação, estabilidade,
+acurácia, conformidade e consistência semântica. Nenhuma regra aprovada mudou de dimensão.
+
+Cada regra pode declarar `severidade`: P0 (crítica, só em regra de erro), P1, P2 ou P3. Sem declaração, vale a
+derivada do tipo (erro = P1, aviso = P2), e `catalogo_regras.severidade_origem` mostra isso. No `padrao`, dois
+campos opcionais: `dimensoes_esperadas` (padrão: as 5 originais) e `meta_score` (nula = sem meta aprovada).
+
+| Visão | O que mostra |
+|---|---|
+| `v_score_dimensao` | nota de 0 a 100 por dia, fonte e dimensão; dimensão esperada sem regra = `desconhecido` |
+| `v_score_qualidade` | nota do dia, cobertura, dimensões sem regra, regras P0 violadas e status (`vetado`, `parcial`, `sem_meta`, `certificavel`, `abaixo_da_meta`) |
+
+A nota é 100 × Σ peso × (1 − taxa) ÷ Σ peso, com peso 4, 3, 2 e 1 de P0 a P3. Uma regra P0 acima do limite aceito
+veta o dia, mesmo com nota alta. No pos_venda, hoje: nenhuma regra P0 (é decisão do dono) e tempestividade sem regra,
+então o status esperado é `parcial`. As visões ainda não foram aplicadas no workspace.
+
 ## Regra `evento_repetido`: proposta e aprovada em 02/12/2026
 
 Item C13, a pedido do dono: uma regra de **aviso** da dimensão **unicidade**.

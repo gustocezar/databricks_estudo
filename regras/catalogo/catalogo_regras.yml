@@ -18,7 +18,10 @@
 # tipo: erro (barra o evento; vai para a quarentena) | aviso (o evento entra marcado)
 # dimensao: completude | validade | consistencia | unicidade | tempestividade. A dimensão de qualidade da regra
 #   (padrão dimensao_r18 do regulatory_data_governance), aprovada pelo dono em 29/11/2026 (item C12 do loop
-#   noturno). É da regra, não da versão: classificar não cria versão nova.
+#   noturno). É da regra, não da versão: classificar não cria versão nova. Desde 07/12 (P51), também integridade,
+#   volume, reconciliacao, estabilidade, acuracia, conformidade e consistencia_semantica.
+# severidade (opcional, P51): P0 crítica (só em erro; violada, veta o score do dia) | P1 | P2 | P3. Sem ela, erro = P1
+#   e aviso = P2. padrao.dimensoes_esperadas e padrao.meta_score (opcionais) alimentam a cobertura e o status do score.
 # limite_taxa: taxa de reprovação que o negócio aceita sem abrir ação (0 = qualquer falha pede ação; null = sem limite)
 # check: o formato do DQX (function + arguments); a expressão dá TRUE quando o dado está bom.
 # As 11 regras de erro são as da barreira do pipeline (carga_diaria/gerar_carga.py, MOTIVO_REJEICAO), com os mesmos

@@ -15,6 +15,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 07/12/2026
+
+### P51: dimensões novas, severidade P0 a P3 e Data Quality Score
+- **O que mudou:**
+  - `regras/catalogo/gerar_catalogo.py` passou a aceitar 12 dimensões (as 5 originais e mais 7) e o campo
+    `severidade` (P0 a P3; P0 só em regra de erro). Sem severidade declarada, vale a derivada do tipo (erro = P1,
+    aviso = P2).
+  - `catalogo_regras` ganhou `severidade` e `severidade_origem`. Foram criadas as visões `v_score_dimensao` e
+    `v_score_qualidade`, com nota ponderada, veto da regra crítica, cobertura das dimensões esperadas e status.
+  - `calcular_score()` faz a mesma conta em Python, para os testes.
+  - O SQL do catálogo foi gerado de novo para o pos_venda e para os pilotos C08 e de sinistros.
+- **Por quê:** é o primeiro item das lacunas tiradas do direcionamento da diretoria de dados (dimensões e severidade,
+  depois o score). Também resolve a regra de integridade do piloto de sinistros, que teve de entrar como consistência.
+- **Onde:**
+  - `regras/catalogo/gerar_catalogo.py`, `catalogo_regras.yml` (cabeçalho) e `catalogo_regras.sql`;
+  - `dominios/piloto_credito/src/regras/catalogo_regras.sql` e `dominios/piloto_sinistros/src/regras/catalogo_regras.sql`
+    (gerados).
+- **Conferência:**
+  - `gerar_catalogo.py testar`: todos os casos passaram, 16 deles novos;
+  - `validar` ok;
+  - `eval_vigencia.py testar` 17/17, `gerar_medalhao.py testar` 26/26 e `gerar_qualidade.py testar` 8/8.
+  - Nada foi aplicado no workspace: o `aplicar` espera o sim do dono.
+- **Docs atualizadas:** framework (P51, diagrama, gatilho, contagem 51), README, AGENTS, docs/README, 09, README do
+  catálogo e inventário.
+
 ## 06/12/2026
 
 ### Reavaliação independente dos pilotos e do planejamento modular

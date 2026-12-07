@@ -78,6 +78,7 @@ Os cinco buracos que mais importam hoje:
 | Entrega por público (P48) | 31 slides conferidos por script; `validar_docs.py` sem erro | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas |
 | Antes × depois (P49) | `antes_depois.py testar` 7/7 sem rede (06/12, no CI), com plano que deixa módulos de fora; no piloto C08, `gerar` e `checar` com 9 de 9 dimensões medidas. Em 06/12, sinistros mediu uma dimensão das nove e excluiu oito pelo plano. [Auditoria das contagens](../analise_independente/rodada_2026-12-06/README.md) | a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna | pessoas |
 | Módulos (P50) | `modulos.py checar` (54 tarefas em 13 módulos) e `testar` 21/21 sem rede (06/12, no CI); `avaliar` no piloto C08 e no ensaio do existente; segunda base de ponta a ponta (piloto de sinistros, só regras e qualidade): deploy e execução do DQX com SUCCESS, 8 de 10 defeitos medidos com o número exato (`gerar_qualidade.py testar` 8/8 no CI) | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) e slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono | cota, pessoas |
+| Score de qualidade (P51) | `gerar_catalogo.py testar` sem rede (07/12, no CI): nota ponderada, veto, cobertura, `sem_meta` e SQL multibase; os 3 domínios gerados de novo, com os testes deles passando | `aplicar` das visões e a nota real de um dia; a escolha das regras P0 e da meta pelo dono; a política de bloqueio com contingência | cota, dono |
 | CI | varredura, compilação, YAML, testes sem rede e links em todo push | a validação dos bundles e os cenários BDD (C06) | segredos |
 
 ## 2 · Passo a passo do spec (outra base)
@@ -127,8 +128,9 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 | P49 | a leitura do slide de antes × depois pela diretoria e pelo cliente; o uso numa segunda base |
 | P50 | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
+| P51 | as visões do score aplicadas e a nota real de um dia; a escolha das regras P0 e da meta pelo dono; a política de bloqueio com contingência |
 
-Das 50 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
+Das 51 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
 
 ## 4 · Como manter
 

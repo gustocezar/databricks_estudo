@@ -42,8 +42,19 @@ PERFIL = "dbx-workshop"
 TIPOS = {"erro": "error", "aviso": "warn"}
 AREAS = {"cobranca", "carteira", "qualidade"}               # valores da tag governada subject_area
 STATUS = {"proposta", "aprovada", "recusada"}
-# dimensão de qualidade de cada regra (padrão dimensao_r18 do regulatory_data_governance; aprovada pelo dono em 29/11)
-DIMENSOES = ("completude", "validade", "consistencia", "unicidade", "tempestividade")
+# dimensão de qualidade de cada regra (padrão dimensao_r18 do regulatory_data_governance; aprovada pelo dono em 29/11).
+# As 5 primeiras são as originais e o padrão de `padrao.dimensoes_esperadas` (o denominador da cobertura do score). As
+# outras 7 vêm do direcionamento da diretoria de dados (06/12/2026), para a regra que não cabia nas 5 (por exemplo, a
+# indenização sem sinistro, que é integridade): aceitar a dimensão não reclassifica nenhuma regra aprovada.
+DIMENSOES = ("completude", "validade", "consistencia", "unicidade", "tempestividade",
+             "integridade", "volume", "reconciliacao", "estabilidade", "acuracia", "conformidade", "consistencia_semantica")
+DIMENSOES_ESPERADAS = DIMENSOES[:5]
+# severidade da regra (P0 a P3) e o peso dela no Data Quality Score. P0 é a regra crítica: violada acima do limite,
+# veta a certificação do dia, mesmo com score alto. Sem severidade declarada, vale a derivada do tipo (erro = P1,
+# aviso = P2) e a coluna severidade_origem diz isso; declarar P0 é decisão do dono, regra a regra.
+SEVERIDADES = {"P0": "critica", "P1": "alta", "P2": "media", "P3": "baixa"}
+PESOS = {"P0": 4, "P1": 3, "P2": 2, "P3": 1}
+SEVERIDADE_DO_TIPO = {"erro": "P1", "aviso": "P2"}
 CLASSIFICACOES = ("dado_ruim", "regra_errada", "fora_da_vigencia", "esperado")
 INICIO, FIM = "DATE'0001-01-01'", "DATE'9999-12-31'"
 
@@ -85,6 +96,50 @@ def aprovadas(regra):
     return sorted((v for v in regra["versoes"] if v.get("status") == "aprovada"), key=lambda v: v["versao"])
 
 
+def severidade(regra):
+    """(severidade, origem): a declarada no catálogo ou a derivada do tipo."""
+    if regra.get("severidade"):
+        return regra["severidade"], "declarada"
+    return SEVERIDADE_DO_TIPO.get(regra.get("tipo"), "P2"), "derivada do tipo"
+
+
+def esperadas(cat):
+    return tuple((cat.get("padrao") or {}).get("dimensoes_esperadas") or DIMENSOES_ESPERADAS)
+
+
+def calcular_score(linhas, sev, dims_esperadas=DIMENSOES_ESPERADAS, meta=None):
+    """Data Quality Score de um dia e uma fonte, em Python: a mesma conta da visão v_score_qualidade (testada sem rede).
+
+    linhas: [{regra_id, dimensao, taxa, acima_do_limite}] de v_falhas_regras; sev: {regra_id: P0..P3}.
+    Score = 100 × Σ peso × (1 − taxa) / Σ peso. Dimensão esperada sem regra avaliada é 'desconhecido', nunca saudável.
+    """
+    por_dim = {}
+    for x in linhas:
+        por_dim.setdefault(x["dimensao"], []).append(x)
+
+    def nota(xs):
+        w = sum(PESOS[sev[x["regra_id"]]] for x in xs)
+        return round(100 * sum(PESOS[sev[x["regra_id"]]] * (1 - x["taxa"]) for x in xs) / w, 2) if w else None
+
+    dims = {d: (nota(por_dim[d]) if d in por_dim else None) for d in dict.fromkeys((*dims_esperadas, *por_dim))}
+    monitoradas = [d for d in dims_esperadas if d in por_dim]
+    vetos = sorted(x["regra_id"] for x in linhas if sev[x["regra_id"]] == "P0" and x["acima_do_limite"])
+    cobertura = round(len(monitoradas) / len(dims_esperadas), 4)
+    score = nota(linhas)
+    if not linhas:
+        status = "desconhecido"
+    elif vetos:
+        status = "vetado"
+    elif cobertura < 1:
+        status = "parcial"
+    elif meta is None:
+        status = "sem_meta"
+    else:
+        status = "certificavel" if score >= meta else "abaixo_da_meta"
+    return {"score": score, "cobertura": cobertura, "dimensoes": dims,
+            "sem_regra": [d for d in dims_esperadas if d not in por_dim], "vetos": vetos, "status": status}
+
+
 def nomes_da_barreira(caminho=BARREIRA):
     texto = pathlib.Path(caminho).read_text(encoding="utf-8")
     bloco = texto.split('MOTIVO_REJEICAO = f"""CASE', 1)[1].split("END\"\"\"", 1)[0]
@@ -111,6 +166,11 @@ def validar_catalogo(cat, nomes_barreira=None):
             e.append(f"{rid}: area fora de {sorted(AREAS)}")
         if r.get("dimensao") not in DIMENSOES:
             e.append(f"{rid}: dimensao fora de {list(DIMENSOES)}")
+        sev = r.get("severidade")
+        if sev is not None and sev not in SEVERIDADES:
+            e.append(f"{rid}: severidade fora de {list(SEVERIDADES)}")
+        if sev == "P0" and r.get("tipo") != "erro":
+            e.append(f"{rid}: severidade P0 (crítica) só em regra de erro: a regra crítica barra o dado")
         if not (r.get("titulo") or "").strip():
             e.append(f"{rid}: titulo (a regra em linguagem de negócio) vazio")
         vs = r.get("versoes") or []
@@ -143,6 +203,13 @@ def validar_catalogo(cat, nomes_barreira=None):
             if data(a.get("vigente_ate")) is None or data(b.get("vigente_de")) != data(a.get("vigente_ate")):
                 e.append(f"{rid}: v{b['versao']} precisa começar exatamente onde v{a['versao']} termina "
                          f"(sem buraco e sem sobreposição): {a.get('vigente_ate')} → {b.get('vigente_de')}")
+    pad = cat.get("padrao") or {}
+    esp = pad.get("dimensoes_esperadas")
+    if esp is not None and (not esp or any(x not in DIMENSOES for x in esp) or len(set(esp)) != len(esp)):
+        e.append(f"padrao.dimensoes_esperadas: lista sem repetição, dentro de {list(DIMENSOES)}")
+    meta = pad.get("meta_score")
+    if meta is not None and not (0 <= float(meta) <= 100):
+        e.append("padrao.meta_score entre 0 e 100 (nulo = sem meta aprovada)")
     if nomes_barreira is not None:
         erros_cat = {r["regra_id"] for r in cat.get("regras") or [] if r.get("tipo") == "erro" and aprovadas(r)}
         if erros_cat != nomes_barreira:
@@ -243,7 +310,7 @@ def ddl(cat, destino=None):
             ck = v["check"]
             linhas.append("(" + ", ".join(lit(x) for x in (
                 *((r["base"],) if d["multibase"] else ()),
-                r["regra_id"], v["versao"], r["titulo"], r["tipo"], r["area"], r["dimensao"], r.get("dono", dono),
+                r["regra_id"], v["versao"], r["titulo"], r["tipo"], r["area"], r["dimensao"], *severidade(r), r.get("dono", dono),
                 r.get("coluna_data", col), v["status"],
                 v.get("vigente_de"), v.get("vigente_ate"),
                 None if v.get("limite_taxa") is None else float(v["limite_taxa"]),
@@ -260,7 +327,9 @@ def ddl(cat, destino=None):
   titulo STRING COMMENT 'A regra em linguagem de negócio, como respondida no questionário.',
   tipo STRING COMMENT 'erro (barra o evento e o manda para a quarentena) ou aviso (o evento entra marcado).',
   area STRING COMMENT 'Área de negócio da regra (mesmos valores de subject_area): cobranca, carteira ou qualidade.',
-  dimensao STRING COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade. É da regra, não da versão.',
+  dimensao STRING COMMENT 'Dimensão de qualidade da regra ({", ".join(DIMENSOES)}). É da regra, não da versão.',
+  severidade STRING COMMENT 'P0 (crítica: violada acima do limite, veta a certificação do dia), P1 (alta), P2 (média) ou P3 (baixa). É o peso da regra no score (4, 3, 2 e 1).',
+  severidade_origem STRING COMMENT 'declarada (o dono classificou a regra) ou derivada do tipo (erro = P1, aviso = P2, enquanto o dono não classifica).',
   dono STRING COMMENT 'Área dona da regra: aprova versões novas e responde pela triagem das falhas.',
   coluna_data STRING COMMENT 'Coluna do dado que decide a versão vigente (a data do dado, não a da execução).',
   status STRING COMMENT 'proposta (ainda não vale), aprovada (vale na sua vigência) ou recusada.',
@@ -412,10 +481,74 @@ SELECT c.regra_id, c.titulo, c.tipo, c.dimensao, c.dono, c.versoes, c.versao_atu
        coalesce(t.fora_da_vigencia, 0) AS fora_da_vigencia, coalesce(t.esperado, 0) AS esperado,
        t.regra_errada / t.triagens AS taxa_falso_positivo, t.ultima_triagem
 FROM c LEFT JOIN f USING (regra_id) LEFT JOIN p USING (regra_id) LEFT JOIN t USING (regra_id)""",
-    ]
+    ] + sql_score(S, cat, d)
     for de, para in d["termos"]:   # vocabulário do domínio (por exemplo, evento → linha)
         cmds = [c.replace(de, para) for c in cmds]
     return cmds
+
+
+def sql_score(S, cat, d):  # noqa: N803
+    """Visões do Data Quality Score (por dimensão e geral), sobre v_falhas_regras e a severidade do catálogo."""
+    esp = esperadas(cat)
+    arr = "array(" + ", ".join(f"'{x}'" for x in esp) + ")"
+    meta = (cat.get("padrao") or {}).get("meta_score")
+    meta = "CAST(NULL AS DOUBLE)" if meta is None else f"CAST({float(meta)} AS DOUBLE)"
+    b, bc, on = ("base, ", "  base COMMENT 'Base de origem (apelido) que a regra julga.',\n", " AND c.base = f.base") if d["multibase"] \
+        else ("", "", "")
+    peso = "CASE c.severidade " + " ".join(f"WHEN '{k}' THEN {v}" for k, v in PESOS.items()) + " END"
+    f = (f"f AS (SELECT {''.join('f.' + x for x in [b] if x)}f.dia, f.fonte, f.regra_id, f.dimensao, f.taxa, f.acima_do_limite, "
+         f"c.severidade, {peso} AS peso\n"
+         f"           FROM {S}.v_falhas_regras f\n"
+         f"           JOIN (SELECT DISTINCT {b}regra_id, severidade FROM {S}.catalogo_regras) c ON c.regra_id = f.regra_id{on})")
+    nota = "round(100 * sum(peso * (1 - taxa)) / sum(peso), 2)"
+    veto = "severidade = 'P0' AND acima_do_limite"
+    return [
+        f"""CREATE OR REPLACE VIEW {S}.v_score_dimensao (
+{bc}  dia COMMENT 'Dia do dado.',
+  fonte COMMENT 'Fonte da medição, a mesma de v_falhas_regras.',
+  dimensao COMMENT 'Dimensão de qualidade.',
+  esperada COMMENT 'Verdadeiro quando a dimensão é esperada para o domínio (padrao.dimensoes_esperadas do catálogo).',
+  score COMMENT 'Nota de 0 a 100: média de (1 - taxa de reprovação) das regras da dimensão, com peso pela severidade (P0 = 4, P1 = 3, P2 = 2, P3 = 1). Nula quando nenhuma regra mede a dimensão.',
+  regras COMMENT 'Regras avaliadas na dimensão nesse dia e fonte.',
+  regras_criticas_violadas COMMENT 'Regras P0 da dimensão acima do limite aceito.',
+  status COMMENT 'medido, vetado (regra crítica violada) ou desconhecido (dimensão esperada sem regra: não conta como saudável).'
+)
+COMMENT 'Data Quality Score por dia, fonte e dimensão (P51). Dimensão esperada sem regra aparece como desconhecido, não como saudável. Gerado por {d["gerado"]}; não edite aqui.'
+AS WITH {f},
+chaves AS (SELECT DISTINCT {b}dia, fonte FROM f),
+grade AS (SELECT k.*, e.dimensao FROM chaves k CROSS JOIN (SELECT explode({arr}) AS dimensao) e
+          UNION SELECT DISTINCT {b}dia, fonte, dimensao FROM f),
+m AS (SELECT {b}dia, fonte, dimensao, {nota} AS score, count(*) AS regras,
+             array_sort(collect_set(CASE WHEN {veto} THEN regra_id END)) AS criticas
+      FROM f GROUP BY ALL)
+SELECT {''.join('g.' + x for x in [b] if x)}g.dia, g.fonte, g.dimensao, array_contains({arr}, g.dimensao) AS esperada, m.score,
+       coalesce(m.regras, 0) AS regras, coalesce(m.criticas, array()) AS regras_criticas_violadas,
+       CASE WHEN m.regras IS NULL THEN 'desconhecido' WHEN size(m.criticas) > 0 THEN 'vetado' ELSE 'medido' END AS status
+FROM grade g LEFT JOIN m ON {"m.base = g.base AND " if d["multibase"] else ""}m.dia = g.dia AND m.fonte = g.fonte AND m.dimensao = g.dimensao""",
+        f"""CREATE OR REPLACE VIEW {S}.v_score_qualidade (
+{bc}  dia COMMENT 'Dia do dado.',
+  fonte COMMENT 'Fonte da medição, a mesma de v_falhas_regras.',
+  score COMMENT 'Data Quality Score de 0 a 100: média de (1 - taxa de reprovação) de todas as regras avaliadas, com peso pela severidade (P0 = 4, P1 = 3, P2 = 2, P3 = 1).',
+  regras_avaliadas COMMENT 'Regras avaliadas no dia e na fonte.',
+  cobertura COMMENT 'Fração das dimensões esperadas medidas por ao menos uma regra (0 a 1).',
+  dimensoes_sem_regra COMMENT 'Dimensões esperadas sem nenhuma regra: o que está desconhecido, não saudável.',
+  regras_criticas_violadas COMMENT 'Regras P0 acima do limite aceito: vetam a certificação, mesmo com score alto.',
+  meta_score COMMENT 'Meta aprovada pelo dono (padrao.meta_score do catálogo); nula enquanto não houver meta.',
+  status COMMENT 'vetado (regra crítica violada), parcial (cobertura abaixo de 1), sem_meta, certificavel ou abaixo_da_meta, nessa ordem de precedência.'
+)
+COMMENT 'Data Quality Score por dia e fonte (P51): nota ponderada pela severidade, cobertura das dimensões esperadas e veto da regra crítica. Status certificavel só com cobertura completa, sem veto e com meta aprovada.'
+AS WITH {f}
+SELECT {b}dia, fonte, {nota} AS score, count(*) AS regras_avaliadas,
+       size(array_intersect(collect_set(dimensao), {arr})) / {len(esp)} AS cobertura,
+       array_sort(array_except({arr}, collect_set(dimensao))) AS dimensoes_sem_regra,
+       array_sort(collect_set(CASE WHEN {veto} THEN regra_id END)) AS regras_criticas_violadas,
+       {meta} AS meta_score,
+       CASE WHEN count_if({veto}) > 0 THEN 'vetado'
+            WHEN size(array_except({arr}, collect_set(dimensao))) > 0 THEN 'parcial'
+            WHEN {meta} IS NULL THEN 'sem_meta'
+            WHEN {nota} >= {meta} THEN 'certificavel' ELSE 'abaixo_da_meta' END AS status
+FROM f GROUP BY ALL""",
+    ]
 
 
 # ------------------------------------------------------------------------------------------------ comandos
@@ -613,6 +746,57 @@ def cmd_testar():
     caso("YAML do DQX gerado = arquivo em dqx_codigo", DQX_YAML.read_text(encoding="utf-8") == yaml_dqx(base, "catalogo_regras.yml"))
     antes = [{k: c[k] for k in ("name", "criticality", "check")} for c in checks_dqx(base)]
     caso("produção: 15 checagens (14 + evento_repetido, C13), nenhuma com filtro", len(antes) == 15 and all("filter" not in c for c in checks_dqx(base)))
+
+    # dimensões, severidade e Data Quality Score (P51)
+    sev_ok = copy.deepcopy(base)
+    sev_ok["regras"][0].update(dimensao="integridade", severidade="P0")
+    caso("aceita as dimensões novas e P0 em regra de erro", sev_ok["regras"][0]["tipo"] == "erro" and not validar_catalogo(sev_ok))
+    p0_aviso = copy.deepcopy(base)
+    next(r for r in p0_aviso["regras"] if r["tipo"] == "aviso")["severidade"] = "P0"
+    caso("reprova P0 em regra de aviso", any("P0" in e for e in validar_catalogo(p0_aviso)))
+    sev_ruim = copy.deepcopy(base)
+    sev_ruim["regras"][0]["severidade"] = "P5"
+    caso("reprova severidade fora de P0 a P3", any("severidade fora" in e for e in validar_catalogo(sev_ruim)))
+    pad_ruim = copy.deepcopy(base)
+    pad_ruim["padrao"].update(dimensoes_esperadas=["completude", "precisao"], meta_score=120)
+    er = validar_catalogo(pad_ruim)
+    caso("reprova dimensão esperada fora da lista e meta acima de 100",
+         any("dimensoes_esperadas" in e for e in er) and any("meta_score" in e for e in er))
+    caso("sem severidade declarada: erro = P1, aviso = P2, com a origem",
+         {severidade(r) for r in base["regras"]} == {("P1", "derivada do tipo"), ("P2", "derivada do tipo")})
+    caso("dimensões aprovadas não mudaram com a lista nova", all(r["dimensao"] in DIMENSOES_ESPERADAS for r in base["regras"]))
+
+    sev = {"a": "P0", "b": "P1", "c": "P2", "d": "P3", "e": "P1"}
+
+    def lin(rid, dim, taxa, acima=None):
+        return {"regra_id": rid, "dimensao": dim, "taxa": taxa, "acima_do_limite": taxa > 0 if acima is None else acima}
+    todas = [lin("a", "completude", 0), lin("b", "validade", 0.1), lin("c", "consistencia", 0.5),
+             lin("d", "unicidade", 1.0), lin("e", "tempestividade", 0)]
+    r = calcular_score(todas, sev)
+    # pesos 4+3+2+1+3 = 13; Σ peso×(1−taxa) = 4 + 2,7 + 1 + 0 + 3 = 10,7 → 82,31
+    caso("score ponderado pela severidade (10,7 / 13 = 82,31)", r["score"] == 82.31 and r["cobertura"] == 1)
+    caso("cobertura completa sem meta = sem_meta (meta não aprovada não vira número)", r["status"] == "sem_meta")
+    caso("com meta: certificável ou abaixo da meta",
+         calcular_score(todas, sev, meta=80)["status"] == "certificavel" and calcular_score(todas, sev, meta=90)["status"] == "abaixo_da_meta")
+    vet = [dict(x) for x in todas]
+    vet[0].update(taxa=0.001, acima_do_limite=True)
+    rv = calcular_score(vet, sev, meta=50)
+    caso("regra crítica violada veta, mesmo com score alto", rv["status"] == "vetado" and rv["vetos"] == ["a"] and rv["score"] > 80)
+    caso("P0 dentro do limite aceito não veta",
+         calcular_score([lin("a", "completude", 0.01, acima=False)] + todas[1:], sev, meta=50)["status"] == "certificavel")
+    sem_temp = calcular_score(todas[:4], sev, meta=50)
+    caso("dimensão esperada sem regra = desconhecido e status parcial",
+         sem_temp["dimensoes"]["tempestividade"] is None and sem_temp["sem_regra"] == ["tempestividade"]
+         and sem_temp["cobertura"] == 0.8 and sem_temp["status"] == "parcial")
+    caso("dimensão nova medida entra no score sem mudar a cobertura",
+         calcular_score(todas + [lin("e", "integridade", 0)], sev)["cobertura"] == 1)
+    caso("dia sem avaliação = desconhecido", calcular_score([], sev)["status"] == "desconhecido")
+    sql = "\n".join(ddl(base))
+    caso("SQL: catálogo com severidade e as duas visões do score",
+         "severidade_origem STRING" in sql and "v_score_dimensao" in sql and "v_score_qualidade" in sql
+         and "'derivada do tipo'" in sql and "WHEN 'P0' THEN 4" in sql)
+    mb = "\n".join(ddl(multibase({"origem_x": base}), dict(POS_VENDA, multibase=True)))
+    caso("SQL multibase: o score agrupa e junta pela base", "c.base = f.base" in mb and "SELECT base, dia, fonte" in mb)
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
     print("todos os testes passaram")

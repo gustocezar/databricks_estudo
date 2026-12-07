@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **06/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **50 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **51 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -39,6 +39,7 @@ Os outros documentos complementam este:
      Entrega por público (P48): manual e playbook do cliente e uma apresentação por público
        Antes × depois (P49): o ganho de cada base, medido só com as evidências das etapas
      Módulos (P50): um, alguns ou todos, escolhidos depois de um assessment por módulo
+  Score de qualidade (P51): dimensões, severidade P0 a P3, veto da regra crítica e cobertura
 ```
 
 ---
@@ -95,6 +96,7 @@ Os outros documentos complementam este:
 | Produtos de dados entregues a uma área de negócio, ou públicos diferentes (técnico, quem usa, diretoria) lendo o mesmo projeto | P48, P22 |
 | Fechar a aplicação numa base e mostrar o ganho a quem decide, ou "o que mudou depois do framework?" | P49, P48 |
 | Aplicar só parte do framework (só regras, só governança, só sustentação sobre o que já existe) ou "o que esta base precisa?" | P50, P45, P43 |
+| Uma nota de qualidade por dia para a diretoria; regra que não cabe nas 5 dimensões; regra crítica que deve impedir a certificação | P51, P41 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1439,6 +1441,47 @@ Os outros documentos complementam este:
   - **Não verificado:** o replanejamento completo e consistente depois de iniciar um plano parcial, e a confirmação de carga existente para sustentação. Também falta um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
     (T4A.4) e o slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono; o estado de um módulo feito à mão
     sem `[x]` nem evidência, que aparece como `aplicar`.
+
+---
+
+### P51 · Uma nota de qualidade por dia, com severidade, veto da regra crítica e cobertura das dimensões
+- **Origem:**
+  - o direcionamento da diretoria de dados (estratégia de observabilidade e qualidade, recebida em 06/12/2026), que
+    pede mais dimensões de qualidade, severidade em 4 níveis, um Data Quality Score ponderado, o veto da regra crítica
+    e o ativo não monitorado contado como desconhecido, não como saudável;
+  - o piloto de sinistros (P50), em que a regra de integridade (indenização sem sinistro avisado) teve de entrar como
+    consistência, porque o validador só aceitava 5 dimensões;
+  - P41 (catálogo com versão e vigência), sobre o qual a nota é calculada.
+- **Como aplicamos:**
+  - `regras/catalogo/gerar_catalogo.py` aceita 12 dimensões: as 5 originais e integridade, volume, reconciliação,
+    estabilidade, acurácia, conformidade e consistência semântica. Nenhuma regra aprovada foi reclassificada;
+  - cada regra pode declarar `severidade` (P0 crítica, P1 alta, P2 média, P3 baixa). P0 só em regra de erro. Sem
+    declaração, vale a derivada do tipo (erro = P1, aviso = P2), e a coluna `severidade_origem` diz isso;
+  - o `padrao` do catálogo pode ter `dimensoes_esperadas` (o denominador da cobertura; padrão, as 5 originais) e
+    `meta_score` (nula enquanto o dono não aprova uma);
+  - duas visões novas no schema de regras de cada domínio, geradas pelo mesmo `ddl()` (pos_venda e os dois pilotos):
+    `v_score_dimensao` (nota por dia, fonte e dimensão; dimensão esperada sem regra = `desconhecido`) e
+    `v_score_qualidade` (nota do dia, cobertura, dimensões sem regra, regras críticas violadas e status);
+  - nota = 100 × Σ peso × (1 − taxa) ÷ Σ peso, com peso 4, 3, 2 e 1 de P0 a P3. Status, nessa ordem: `vetado` (P0 acima
+    do limite aceito), `parcial` (cobertura abaixo de 1), `sem_meta`, `certificavel` ou `abaixo_da_meta`;
+  - `calcular_score()` faz a mesma conta em Python, para testar sem rede.
+- **Por quê:**
+  - Quem decide quer um número por dia, mas uma média esconde a falha que importa: a regra crítica veta, mesmo com nota
+    alta.
+  - Uma dimensão sem regra não pode parecer saudável. A cobertura mostra o que ninguém mede.
+  - A meta da diretoria (98% e outras) é uma proposta. Enquanto o dono não aprova, o status diz `sem_meta` em vez de
+    julgar com um número que ninguém aprovou.
+- **Reaplique quando:** o catálogo de regras de uma base estiver aprovado (G4); quando a diretoria pedir uma nota;
+  quando uma regra nova não couber nas 5 dimensões.
+- **Prova (07/12/2026):**
+  - `gerar_catalogo.py testar`, sem rede (no CI): 16 casos novos, com a nota ponderada (10,7 ÷ 13 = 82,31), o veto com
+    nota acima de 80, P0 dentro do limite sem veto, dimensão sem regra como `desconhecido` e status `parcial`, meta
+    nula como `sem_meta`, P0 em aviso e severidade fora da lista recusados, e o SQL multibase juntando pela base;
+  - `validar`, `eval_vigencia.py testar` 17/17, `gerar_medalhao.py testar` 26/26 e `gerar_qualidade.py testar` 8/8
+    continuam passando, com o SQL dos três domínios gerado de novo;
+  - **Não verificado:** as visões no workspace (o `aplicar` gasta cota e espera o sim do dono); a sintaxe do SQL novo
+    num warehouse; a nota real de um dia; a escolha das regras P0 e da meta, que são do dono; a política de bloqueio
+    com contingência para carga regulatória, que o material também pede.
 
 ---
 

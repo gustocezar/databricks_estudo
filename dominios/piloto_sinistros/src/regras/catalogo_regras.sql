@@ -22,7 +22,9 @@ CREATE OR REPLACE TABLE {catalogo_piloto}.sinistros_regras.catalogo_regras (
   titulo STRING COMMENT 'A regra em linguagem de negócio, como respondida no questionário.',
   tipo STRING COMMENT 'erro (reprova a linha e o manda para a quarentena) ou aviso (a linha fica marcada).',
   area STRING COMMENT 'Área de negócio da regra (mesmos valores de subject_area): cobranca, carteira ou qualidade.',
-  dimensao STRING COMMENT 'Dimensão de qualidade da regra: completude, validade, consistencia, unicidade ou tempestividade. É da regra, não da versão.',
+  dimensao STRING COMMENT 'Dimensão de qualidade da regra (completude, validade, consistencia, unicidade, tempestividade, integridade, volume, reconciliacao, estabilidade, acuracia, conformidade, consistencia_semantica). É da regra, não da versão.',
+  severidade STRING COMMENT 'P0 (crítica: violada acima do limite, veta a certificação do dia), P1 (alta), P2 (média) ou P3 (baixa). É o peso da regra no score (4, 3, 2 e 1).',
+  severidade_origem STRING COMMENT 'declarada (o dono classificou a regra) ou derivada do tipo (erro = P1, aviso = P2, enquanto o dono não classifica).',
   dono STRING COMMENT 'Área dona da regra: aprova versões novas e responde pela triagem das falhas.',
   coluna_data STRING COMMENT 'Coluna do dado que decide a versão vigente (a data do dado, não a da execução).',
   status STRING COMMENT 'proposta (ainda não vale), aprovada (vale na sua vigência) ou recusada.',
@@ -40,18 +42,18 @@ CREATE OR REPLACE TABLE {catalogo_piloto}.sinistros_regras.catalogo_regras (
 COMMENT 'Catálogo das regras de qualidade do piloto de sinistros (2 bases, só regras e qualidade, P50), com versão e vigência pela data do dado (P41). Gerado por dominios/piloto_sinistros/gerar_qualidade.py a partir de specs/piloto_sinistros/regras/*.yml; não edite aqui.';
 
 INSERT INTO {catalogo_piloto}.sinistros_regras.catalogo_regras VALUES
-('origem_e', 'aviso_duplicado', 1, 'Cada sinistro aparece uma vez', 'aviso', 'carteira', 'unicidade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'is_unique', '{"columns": ["sinistro_id"]}', 'descoberta: sinistro_id repete em 76 linhas (pergunta 1 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_e', 'cpf_segurado_nulo', 1, 'O aviso traz o CPF do segurado', 'aviso', 'carteira', 'completude', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'is_not_null', '{"column": "cpf_segurado"}', 'descoberta: 0,27% de nulos num identificador (pergunta 2 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_e', 'ocorrencia_no_futuro', 1, 'A ocorrência não está no futuro', 'erro', 'carteira', 'tempestividade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_ocorrencia <= current_date()"}', 'descoberta: incoerência data_ocorrencia no futuro (25 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_e', 'aviso_no_futuro', 1, 'O aviso não está no futuro', 'erro', 'carteira', 'tempestividade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_aviso <= current_date()"}', 'descoberta: incoerência data_aviso no futuro (25 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_e', 'causa_fora_do_dominio', 1, 'A causa está no domínio', 'aviso', 'carteira', 'validade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "causa IN (''NATURAL'', ''ACIDENTE'', ''INVALIDEZ'', ''DOENCA_GRAVE'')"}', 'descoberta: domínio de causa com NAO_INFORMADA em 79 linhas', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_e', 'status_fora_do_dominio', 1, 'O status está no domínio', 'aviso', 'carteira', 'validade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "status IN (''ABERTO'', ''EM_ANALISE'', ''APROVADO'', ''NEGADO'')"}', 'descoberta: domínio de status lido nos dados', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_e', 'valor_reclamado_nao_positivo', 1, 'O valor reclamado é maior que zero', 'erro', 'carteira', 'validade', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "valor_reclamado > 0"}', 'descoberta: 39 valores reclamados iguais a zero', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_e', 'aviso_antes_da_ocorrencia', 1, 'O aviso não vem antes da ocorrência', 'aviso', 'carteira', 'consistencia', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_aviso >= data_ocorrencia"}', 'candidata do agente pela ordem natural das datas; a descoberta não testa ordem entre colunas', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_f', 'indenizacao_duplicada', 1, 'Cada indenização aparece uma vez', 'aviso', 'cobranca', 'unicidade', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'is_unique', '{"columns": ["indenizacao_id"]}', 'descoberta: indenizacao_id repete em 30 linhas (pergunta 1 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_f', 'indenizacao_sem_sinistro', 1, 'A indenização é de um sinistro avisado', 'erro', 'cobranca', 'consistencia', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "sinistro_id IN (SELECT sinistro_id FROM {origem_e})"}', 'descoberta: 0,37% de sinistro_id sem aviso (relação [SQL])', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_f', 'pagamento_no_futuro', 1, 'O pagamento não está no futuro', 'erro', 'cobranca', 'tempestividade', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_pagamento <= current_date()"}', 'descoberta: incoerência data_pagamento no futuro (9 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
-('origem_f', 'forma_pagamento_fora_do_dominio', 1, 'A forma de pagamento está no domínio', 'aviso', 'cobranca', 'validade', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "forma_pagamento IN (''PIX'', ''TED'', ''CHEQUE'')"}', 'descoberta: domínio de forma_pagamento lido nos dados', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06');
+('origem_e', 'aviso_duplicado', 1, 'Cada sinistro aparece uma vez', 'aviso', 'carteira', 'unicidade', 'P2', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'is_unique', '{"columns": ["sinistro_id"]}', 'descoberta: sinistro_id repete em 76 linhas (pergunta 1 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'cpf_segurado_nulo', 1, 'O aviso traz o CPF do segurado', 'aviso', 'carteira', 'completude', 'P2', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'is_not_null', '{"column": "cpf_segurado"}', 'descoberta: 0,27% de nulos num identificador (pergunta 2 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'ocorrencia_no_futuro', 1, 'A ocorrência não está no futuro', 'erro', 'carteira', 'tempestividade', 'P1', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_ocorrencia <= current_date()"}', 'descoberta: incoerência data_ocorrencia no futuro (25 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'aviso_no_futuro', 1, 'O aviso não está no futuro', 'erro', 'carteira', 'tempestividade', 'P1', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_aviso <= current_date()"}', 'descoberta: incoerência data_aviso no futuro (25 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'causa_fora_do_dominio', 1, 'A causa está no domínio', 'aviso', 'carteira', 'validade', 'P2', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "causa IN (''NATURAL'', ''ACIDENTE'', ''INVALIDEZ'', ''DOENCA_GRAVE'')"}', 'descoberta: domínio de causa com NAO_INFORMADA em 79 linhas', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'status_fora_do_dominio', 1, 'O status está no domínio', 'aviso', 'carteira', 'validade', 'P2', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "status IN (''ABERTO'', ''EM_ANALISE'', ''APROVADO'', ''NEGADO'')"}', 'descoberta: domínio de status lido nos dados', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'valor_reclamado_nao_positivo', 1, 'O valor reclamado é maior que zero', 'erro', 'carteira', 'validade', 'P1', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "valor_reclamado > 0"}', 'descoberta: 39 valores reclamados iguais a zero', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_e', 'aviso_antes_da_ocorrencia', 1, 'O aviso não vem antes da ocorrência', 'aviso', 'carteira', 'consistencia', 'P2', 'derivada do tipo', 'sinistros_piloto', 'data_aviso', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_aviso >= data_ocorrencia"}', 'candidata do agente pela ordem natural das datas; a descoberta não testa ordem entre colunas', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'indenizacao_duplicada', 1, 'Cada indenização aparece uma vez', 'aviso', 'cobranca', 'unicidade', 'P2', 'derivada do tipo', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'is_unique', '{"columns": ["indenizacao_id"]}', 'descoberta: indenizacao_id repete em 30 linhas (pergunta 1 do G3)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'indenizacao_sem_sinistro', 1, 'A indenização é de um sinistro avisado', 'erro', 'cobranca', 'consistencia', 'P1', 'derivada do tipo', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "sinistro_id IN (SELECT sinistro_id FROM {origem_e})"}', 'descoberta: 0,37% de sinistro_id sem aviso (relação [SQL])', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'pagamento_no_futuro', 1, 'O pagamento não está no futuro', 'erro', 'cobranca', 'tempestividade', 'P1', 'derivada do tipo', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "data_pagamento <= current_date()"}', 'descoberta: incoerência data_pagamento no futuro (9 linhas)', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06'),
+('origem_f', 'forma_pagamento_fora_do_dominio', 1, 'A forma de pagamento está no domínio', 'aviso', 'cobranca', 'validade', 'P2', 'derivada do tipo', 'sinistros_piloto', 'data_pagamento', 'aprovada', NULL, NULL, NULL, 'sql_expression', '{"expression": "forma_pagamento IN (''PIX'', ''TED'', ''CHEQUE'')"}', 'descoberta: domínio de forma_pagamento lido nos dados', 'specs/piloto_sinistros/DESCOBERTA.md', 'dono do projeto', DATE'2026-12-06');
 
 CREATE TABLE IF NOT EXISTS {catalogo_piloto}.sinistros_regras.triagem_regras (
   triagem_id STRING NOT NULL COMMENT 'Identificador da triagem, por exemplo T-2026-11-30-01.',
@@ -187,3 +189,56 @@ SELECT c.regra_id, c.titulo, c.tipo, c.dimensao, c.dono, c.versoes, c.versao_atu
        coalesce(t.fora_da_vigencia, 0) AS fora_da_vigencia, coalesce(t.esperado, 0) AS esperado,
        t.regra_errada / t.triagens AS taxa_falso_positivo, t.ultima_triagem
 FROM c LEFT JOIN f USING (regra_id) LEFT JOIN p USING (regra_id) LEFT JOIN t USING (regra_id);
+
+CREATE OR REPLACE VIEW {catalogo_piloto}.sinistros_regras.v_score_dimensao (
+  base COMMENT 'Base de origem (apelido) que a regra julga.',
+  dia COMMENT 'Dia do dado.',
+  fonte COMMENT 'Fonte da medição, a mesma de v_falhas_regras.',
+  dimensao COMMENT 'Dimensão de qualidade.',
+  esperada COMMENT 'Verdadeiro quando a dimensão é esperada para o domínio (padrao.dimensoes_esperadas do catálogo).',
+  score COMMENT 'Nota de 0 a 100: média de (1 - taxa de reprovação) das regras da dimensão, com peso pela severidade (P0 = 4, P1 = 3, P2 = 2, P3 = 1). Nula quando nenhuma regra mede a dimensão.',
+  regras COMMENT 'Regras avaliadas na dimensão nesse dia e fonte.',
+  regras_criticas_violadas COMMENT 'Regras P0 da dimensão acima do limite aceito.',
+  status COMMENT 'medido, vetado (regra crítica violada) ou desconhecido (dimensão esperada sem regra: não conta como saudável).'
+)
+COMMENT 'Data Quality Score por dia, fonte e dimensão (P51). Dimensão esperada sem regra aparece como desconhecido, não como saudável. Gerado por dominios/piloto_sinistros/gerar_qualidade.py a partir de specs/piloto_sinistros/regras/*.yml; não edite aqui.'
+AS WITH f AS (SELECT f.base, f.dia, f.fonte, f.regra_id, f.dimensao, f.taxa, f.acima_do_limite, c.severidade, CASE c.severidade WHEN 'P0' THEN 4 WHEN 'P1' THEN 3 WHEN 'P2' THEN 2 WHEN 'P3' THEN 1 END AS peso
+           FROM {catalogo_piloto}.sinistros_regras.v_falhas_regras f
+           JOIN (SELECT DISTINCT base, regra_id, severidade FROM {catalogo_piloto}.sinistros_regras.catalogo_regras) c ON c.regra_id = f.regra_id AND c.base = f.base),
+chaves AS (SELECT DISTINCT base, dia, fonte FROM f),
+grade AS (SELECT k.*, e.dimensao FROM chaves k CROSS JOIN (SELECT explode(array('completude', 'validade', 'consistencia', 'unicidade', 'tempestividade')) AS dimensao) e
+          UNION SELECT DISTINCT base, dia, fonte, dimensao FROM f),
+m AS (SELECT base, dia, fonte, dimensao, round(100 * sum(peso * (1 - taxa)) / sum(peso), 2) AS score, count(*) AS regras,
+             array_sort(collect_set(CASE WHEN severidade = 'P0' AND acima_do_limite THEN regra_id END)) AS criticas
+      FROM f GROUP BY ALL)
+SELECT g.base, g.dia, g.fonte, g.dimensao, array_contains(array('completude', 'validade', 'consistencia', 'unicidade', 'tempestividade'), g.dimensao) AS esperada, m.score,
+       coalesce(m.regras, 0) AS regras, coalesce(m.criticas, array()) AS regras_criticas_violadas,
+       CASE WHEN m.regras IS NULL THEN 'desconhecido' WHEN size(m.criticas) > 0 THEN 'vetado' ELSE 'medido' END AS status
+FROM grade g LEFT JOIN m ON m.base = g.base AND m.dia = g.dia AND m.fonte = g.fonte AND m.dimensao = g.dimensao;
+
+CREATE OR REPLACE VIEW {catalogo_piloto}.sinistros_regras.v_score_qualidade (
+  base COMMENT 'Base de origem (apelido) que a regra julga.',
+  dia COMMENT 'Dia do dado.',
+  fonte COMMENT 'Fonte da medição, a mesma de v_falhas_regras.',
+  score COMMENT 'Data Quality Score de 0 a 100: média de (1 - taxa de reprovação) de todas as regras avaliadas, com peso pela severidade (P0 = 4, P1 = 3, P2 = 2, P3 = 1).',
+  regras_avaliadas COMMENT 'Regras avaliadas no dia e na fonte.',
+  cobertura COMMENT 'Fração das dimensões esperadas medidas por ao menos uma regra (0 a 1).',
+  dimensoes_sem_regra COMMENT 'Dimensões esperadas sem nenhuma regra: o que está desconhecido, não saudável.',
+  regras_criticas_violadas COMMENT 'Regras P0 acima do limite aceito: vetam a certificação, mesmo com score alto.',
+  meta_score COMMENT 'Meta aprovada pelo dono (padrao.meta_score do catálogo); nula enquanto não houver meta.',
+  status COMMENT 'vetado (regra crítica violada), parcial (cobertura abaixo de 1), sem_meta, certificavel ou abaixo_da_meta, nessa ordem de precedência.'
+)
+COMMENT 'Data Quality Score por dia e fonte (P51): nota ponderada pela severidade, cobertura das dimensões esperadas e veto da regra crítica. Status certificavel só com cobertura completa, sem veto e com meta aprovada.'
+AS WITH f AS (SELECT f.base, f.dia, f.fonte, f.regra_id, f.dimensao, f.taxa, f.acima_do_limite, c.severidade, CASE c.severidade WHEN 'P0' THEN 4 WHEN 'P1' THEN 3 WHEN 'P2' THEN 2 WHEN 'P3' THEN 1 END AS peso
+           FROM {catalogo_piloto}.sinistros_regras.v_falhas_regras f
+           JOIN (SELECT DISTINCT base, regra_id, severidade FROM {catalogo_piloto}.sinistros_regras.catalogo_regras) c ON c.regra_id = f.regra_id AND c.base = f.base)
+SELECT base, dia, fonte, round(100 * sum(peso * (1 - taxa)) / sum(peso), 2) AS score, count(*) AS regras_avaliadas,
+       size(array_intersect(collect_set(dimensao), array('completude', 'validade', 'consistencia', 'unicidade', 'tempestividade'))) / 5 AS cobertura,
+       array_sort(array_except(array('completude', 'validade', 'consistencia', 'unicidade', 'tempestividade'), collect_set(dimensao))) AS dimensoes_sem_regra,
+       array_sort(collect_set(CASE WHEN severidade = 'P0' AND acima_do_limite THEN regra_id END)) AS regras_criticas_violadas,
+       CAST(NULL AS DOUBLE) AS meta_score,
+       CASE WHEN count_if(severidade = 'P0' AND acima_do_limite) > 0 THEN 'vetado'
+            WHEN size(array_except(array('completude', 'validade', 'consistencia', 'unicidade', 'tempestividade'), collect_set(dimensao))) > 0 THEN 'parcial'
+            WHEN CAST(NULL AS DOUBLE) IS NULL THEN 'sem_meta'
+            WHEN round(100 * sum(peso * (1 - taxa)) / sum(peso), 2) >= CAST(NULL AS DOUBLE) THEN 'certificavel' ELSE 'abaixo_da_meta' END AS status
+FROM f GROUP BY ALL;

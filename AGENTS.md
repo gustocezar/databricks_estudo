@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 50 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 51 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -41,6 +41,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Regra de cálculo (faixa, multa, juros, total, CPF) | [regras/README.md](regras/README.md), `regras/funcoes.py` e os cenários em `regras/features/` |
 | A regra só vale no seu período de vigência? (eval no catálogo, no DQX, na barreira e na visão de falhas) | `python3 regras/catalogo/eval_vigencia.py avaliar` e `testar` (sem rede, no CI); [regras/catalogo/README.md](regras/catalogo/README.md), seção "Eval da vigência"; P41 |
 | Regra de qualidade (o que barra ou avisa), versão e vigência, o que o negócio aceita, triagem das falhas, falso positivo | [regras/catalogo/README.md](regras/catalogo/README.md), o [questionário do negócio](regras/questionario/QUESTIONARIO_NEGOCIO.md) e as visões de `pos_venda.regras` (`v_falhas_regras`, `v_triagem_pendente`, `v_mudancas_regras`, `v_retroalimentacao`); P41 |
+| Nota de qualidade (Data Quality Score), severidade P0 a P3, veto da regra crítica, cobertura das dimensões | `regras/catalogo/gerar_catalogo.py` (`DIMENSOES`, `SEVERIDADES`, `calcular_score`) e as visões `v_score_qualidade` e `v_score_dimensao` do schema de regras de cada domínio; P51 |
 | Modelo de dados: entidades, chaves, relacionamentos e linhagem de cada base; o que diz a Wiki de um ativo | [docs/modelo_dados/](docs/modelo_dados/README.md) (um documento e um diagrama por base), gerado por `governanca/modelo_dados.py`; P42 |
 | Contrato de dados: o que a gold promete (colunas, chave, relações, dado pessoal, dono, prazo e as regras que provam) | [contratos/README.md](contratos/README.md) e `contratos/pos_venda_gold.odcs.yaml` (ODCS v3.1.0) |
 | Tags obrigatórias (computação e tabelas), perfis de custo, políticas de uso serverless e como alterar | [governanca/TAGS_OBRIGATORIAS.md](governanca/TAGS_OBRIGATORIAS.md) e `governanca/tags_obrigatorias.yml` (fonte única do CI e da conformidade); P44 |
