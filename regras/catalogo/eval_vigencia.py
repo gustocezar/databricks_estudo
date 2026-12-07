@@ -1,0 +1,335 @@
+"""Eval da vigência das regras (P41): cada linha é julgada pela versão da regra que vale na data do dado.
+
+Sem rede e sem cota. Para cada conjunto de regras (o pós-venda, o ensaio fictício e as 4 bases do piloto C08), confere
+o que cada parte do fluxo faz com a vigência, numa linha sintética em cada fronteira de versão (o dia antes da troca, o
+dia da troca, e os extremos do tempo):
+
+  V1 · catálogo     em cada dia, exatamente uma versão aprovada por regra (sem buraco nem sobreposição);
+  V2 · DQX          o arquivo de checagens que o job lê aplica, em cada dia, só a checagem da versão daquele dia: o
+                    `filter` está na coluna de data do catálogo, com início inclusive e fim exclusive, e o conteúdo da
+                    checagem é o da versão;
+  V3 · barreira     a barreira da silver não lê a vigência: ela aplica uma versão só a todos os dias. Isso só é certo
+                    se todas as versões aprovadas da regra julgam igual (mesma checagem e mesmo tipo). Se uma versão
+                    nova muda a checagem, a eval falha até a barreira ler a vigência (regras/catalogo/README, Limites);
+  V4 · visões       a visão de falhas escolhe a versão (e o limite aceito) pela data do dado, não pela data da execução.
+
+    python3 regras/catalogo/eval_vigencia.py avaliar     # os conjuntos reais; sai com erro se um conjunto de produção falha
+    python3 regras/catalogo/eval_vigencia.py testar      # mutações: a eval tem de pegar cada defeito plantado
+
+O ensaio fictício (`regras/catalogo/ensaio/`) muda a checagem da periodicidade a partir de 05/01/2027. Ela é um aviso:
+fica fora da barreira e só o DQX a decide, pelo `filter` da vigência. Por isso o ensaio passa nos quatro.
+"""
+import copy
+import datetime as dt
+import pathlib
+import re
+import sys
+
+import yaml
+
+AQUI = pathlib.Path(__file__).resolve().parent
+RAIZ = AQUI.parents[1]
+sys.path.insert(0, str(AQUI))
+sys.path.insert(0, str(RAIZ / "dominios" / "piloto_credito"))
+
+import gerar_catalogo as gc  # noqa: E402
+
+PILOTO_REGRAS = RAIZ / "specs" / "piloto_credito" / "regras"
+PILOTO_DQX = RAIZ / "dominios" / "piloto_credito" / "src" / "dqx"
+PILOTO_SQL = RAIZ / "dominios" / "piloto_credito" / "src" / "regras" / "catalogo_regras.sql"
+MIN, MAX = dt.date(1900, 1, 1), dt.date(2999, 12, 31)
+FILTRO = re.compile(r"^(?P<col>.+?) (?P<op>>=|<) DATE'(?P<d>\d{4}-\d{2}-\d{2})'$")
+# a visão de falhas casa o dia do dado com a vigência da versão (gerar_catalogo.ddl)
+VIGENCIA_SQL = re.compile(r"dia >= coalesce\(c\.vigente_de, [^)]+\) AND d\.dia < coalesce\(c\.vigente_ate, [^)]+\)")
+
+
+def _d(x):
+    return gc.data(x)
+
+
+def aprovadas(regra):
+    return sorted((v for v in regra["versoes"] if v.get("status") == "aprovada"), key=lambda v: v["versao"])
+
+
+def versao_no_dia(regra, dia):
+    """As versões aprovadas que valem no dia (de inclusive, até exclusive)."""
+    return [v for v in aprovadas(regra)
+            if (_d(v.get("vigente_de")) or dt.date.min) <= dia < (_d(v.get("vigente_ate")) or dt.date.max)]
+
+
+def dias_de_prova(cat):
+    """Uma linha sintética por fronteira: o dia antes da troca, o dia da troca e os extremos do tempo."""
+    dias = {MIN, MAX}
+    for r in cat["regras"]:
+        for v in aprovadas(r):
+            for b in (_d(v.get("vigente_de")), _d(v.get("vigente_ate"))):
+                if b:
+                    dias |= {b - dt.timedelta(days=1), b}
+    return sorted(dias)
+
+
+def aplica(filtro, coluna, dia):
+    """Diz se o `filter` do DQX deixa a checagem rodar numa linha do dia. Só aceita o formato que os geradores gravam:
+    `<coluna de data> >= DATE'..'` e `< DATE'..'`, unidos por AND; qualquer outro vira erro de formato."""
+    if not filtro:
+        return True, None
+    ok = True
+    for parte in filtro.split(" AND "):
+        m = FILTRO.match(parte.strip())
+        if not m:
+            return None, f"filtro fora do formato da vigência: {filtro}"
+        if m["col"] != coluna:
+            return None, f"filtro em outra coluna ({m['col']}), não na data do dado ({coluna})"
+        lim = dt.date.fromisoformat(m["d"])
+        ok &= dia >= lim if m["op"] == ">=" else dia < lim
+    return ok, None
+
+
+def avaliar(conj):
+    """Roda V1 a V4 num conjunto. Devolve a lista de (código, ok, detalhe)."""
+    res = []
+    for base, b in conj["bases"].items():
+        cat, dias = b["catalogo"], dias_de_prova(b["catalogo"])
+        # V1 · catálogo
+        ruins = [(r["regra_id"], d.isoformat(), len(versao_no_dia(r, d))) for r in cat["regras"] if aprovadas(r)
+                 for d in dias if len(versao_no_dia(r, d)) != 1]
+        res.append(("V1", base, not ruins, f"{len(dias)} dias de prova" if not ruins else f"regra × dia sem uma versão só: {ruins[:3]}"))
+        # V2 · DQX
+        por_nome = {}
+        for c in b["dqx"]:
+            por_nome.setdefault(c["name"], []).append(c)
+        esperado = {(c["name"], c["user_metadata"]["versao"]): c for c in b["dqx_esperado"]}
+        erros = []
+        for r in cat["regras"]:
+            if not aprovadas(r):
+                continue
+            for d in dias:
+                rodam = []
+                for c in por_nome.get(r["regra_id"], []):
+                    ok, e = aplica(c.get("filter"), b["coluna_data"], d)
+                    if e:
+                        erros.append(f"{r['regra_id']}: {e}")
+                    elif ok:
+                        rodam.append(c)
+                certa = versao_no_dia(r, d)
+                if len(rodam) != 1:
+                    erros.append(f"{r['regra_id']} em {d}: {len(rodam)} checagens rodam")
+                elif certa and rodam[0]["user_metadata"]["versao"] != str(certa[0]["versao"]):
+                    erros.append(f"{r['regra_id']} em {d}: roda a versão {rodam[0]['user_metadata']['versao']}, vale a {certa[0]['versao']}")
+                elif certa:
+                    esp = esperado.get((r["regra_id"], str(certa[0]["versao"])))
+                    if esp is None or {k: rodam[0][k] for k in ("criticality", "check")} != {k: esp[k] for k in ("criticality", "check")}:
+                        erros.append(f"{r['regra_id']} em {d}: a checagem do arquivo não é a da versão {certa[0]['versao']}")
+        erros = sorted(set(erros))
+        res.append(("V2", base, not erros, f"{len(b['dqx'])} checagens × {len(dias)} dias" if not erros else "; ".join(erros[:3])))
+        # V3 · barreira (sem vigência: só é certa se as versões julgam igual)
+        difs = []
+        for r in cat["regras"]:
+            if r["regra_id"] not in b["barreira"]:
+                continue
+            vs = aprovadas(r)
+            if len({yaml.safe_dump(v["check"], sort_keys=True) for v in vs}) > 1:
+                difs.append(f"{r['regra_id']}: {len(vs)} versões com checagens diferentes, e a barreira aplica uma só a todos os dias")
+            usada = b["barreira"][r["regra_id"]]
+            if usada is not None and vs and usada != vs[-1]["check"]:
+                difs.append(f"{r['regra_id']}: a barreira não usa a checagem da versão atual")
+        multi = sum(1 for r in cat["regras"] if r["regra_id"] in b["barreira"] and len(aprovadas(r)) > 1)
+        res.append(("V3", base, not difs, f"{len(b['barreira'])} regras na barreira, {multi} com mais de uma versão, todas julgando igual"
+                    if not difs else "; ".join(difs[:3])))
+    # V4 · visões: a versão e o limite saem da data do dado
+    for nome, sql in conj["sql"].items():
+        t = sql.read_text(encoding="utf-8") if isinstance(sql, pathlib.Path) else sql
+        bloco = t.split("v_falhas_regras", 1)[1] if "v_falhas_regras" in t else ""
+        res.append(("V4", nome, bool(VIGENCIA_SQL.search(bloco)),
+                    "v_falhas_regras casa o dia do dado com a vigência" if VIGENCIA_SQL.search(bloco)
+                    else "v_falhas_regras não escolhe a versão pela data do dado"))
+    return res
+
+
+# --------------------------------------------------------------------------------------------------------- conjuntos
+def conj_pos_venda(ensaio=False):
+    cat = gc.carregar(sobrepor=gc.ENSAIO if ensaio else None)
+    arq = gc.DQX_ENSAIO if ensaio else gc.DQX_YAML
+    erros = {r["regra_id"] for r in cat["regras"] if r["tipo"] == "erro"} & gc.nomes_da_barreira()
+    return {"nome": "pos_venda (ensaio fictício)" if ensaio else "pos_venda", "producao": not ensaio,
+            "bases": {"pendencias": {"catalogo": cat, "coluna_data": cat["padrao"]["coluna_data"],
+                                     "dqx": yaml.safe_load(arq.read_text(encoding="utf-8")),
+                                     "dqx_esperado": gc.checks_dqx(cat),
+                                     # a barreira do pós-venda é SQL escrito à mão (MOTIVO_REJEICAO): só os nomes
+                                     "barreira": {n: None for n in erros}}},
+            "sql": {"pos_venda.regras": gc.SQL}}
+
+
+def conj_piloto(mutar=None):
+    import gerar_medalhao as gm
+    bases = {}
+    for ap in gm.BASES:
+        cat = yaml.safe_load((PILOTO_REGRAS / f"{ap}.yml").read_text(encoding="utf-8"))
+        if mutar:
+            mutar(ap, cat)
+        # a barreira lê o catálogo como carregar_regras(): a versão sem fim; erros e avisos de unicidade
+        atuais = [dict(r, check=v["check"]) for r in cat["regras"]
+                  for v in [x for x in r["versoes"] if x["status"] == "aprovada" and not x.get("vigente_ate")][:1]]
+        erros, _ = gm.barreira(atuais)
+        usadas = {r["regra_id"]: r["check"] for r in atuais
+                  if r["regra_id"] in {e for e, _ in erros}
+                  or (r["tipo"] == "aviso" and r["check"]["function"] == "is_unique")}
+        arq = PILOTO_DQX / f"checks_origem_{ap[-1]}.yml"
+        bases[ap] = {"catalogo": cat, "coluna_data": gm.DATA_PAGAMENTO if ap == "origem_d" else gm.BASES[ap]["data"],
+                     "dqx": yaml.safe_load(arq.read_text(encoding="utf-8")) if not mutar else _dqx_piloto(gm, ap, cat),
+                     "dqx_esperado": _dqx_piloto(gm, ap, cat), "barreira": usadas}
+    return {"nome": "piloto_credito", "producao": True, "bases": bases, "sql": {"piloto_credito.regras": PILOTO_SQL}}
+
+
+def _dqx_piloto(gm, ap, cat):
+    """As checagens que gerar_medalhao.py grava para a base, a partir de um catálogo (real ou mutado)."""
+    regras = [r for r in cat["regras"] if aprovadas(r)]
+    orig = gm.REGRAS
+    with _catalogo_temporario(ap, cat) as pasta:
+        gm.REGRAS = pasta
+        try:
+            return gm.checks_dqx(ap, regras)
+        finally:
+            gm.REGRAS = orig
+
+
+class _catalogo_temporario:
+    def __init__(self, ap, cat):
+        import tempfile
+        self.tmp, self.ap, self.cat = tempfile.TemporaryDirectory(), ap, cat
+
+    def __enter__(self):
+        p = pathlib.Path(self.tmp.name)
+        (p / f"{self.ap}.yml").write_text(yaml.safe_dump(self.cat, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        return p
+
+    def __exit__(self, *a):
+        self.tmp.cleanup()
+
+
+def conjuntos():
+    return [conj_pos_venda(), conj_pos_venda(ensaio=True), conj_piloto()]
+
+
+# ---------------------------------------------------------------------------------------------------------- comandos
+def cmd_avaliar():
+    falha_prod = 0  # todo conjunto é de produção, menos o ensaio fictício
+    for conj in conjuntos():
+        res = avaliar(conj)
+        ok = all(r[2] for r in res)
+        rot = "ok" if ok else ("FALHA" if conj["producao"] else "falha no ensaio (não barra a produção)")
+        print(f"== {conj['nome']}: {rot}")
+        for cod, alvo, bom, det in res:
+            print(f"  {'ok   ' if bom else 'FALHA'} {cod} {alvo:<20} {det}")
+        falha_prod += conj["producao"] and not ok
+    print("eval de vigência:", "ok" if not falha_prod else f"{falha_prod} conjunto(s) de produção com falha")
+    sys.exit(1 if falha_prod else 0)
+
+
+def cmd_testar():
+    casos = []
+
+    def caso(nome, cond):
+        casos.append((nome, cond))
+
+    def falhas(conj, cod):
+        return [r for r in avaliar(conj) if r[0] == cod and not r[2]]
+
+    # 1 · os conjuntos reais
+    pv, ens, pil = conjuntos()
+    caso("pós-venda: V1 a V4 ok", all(r[2] for r in avaliar(pv)))
+    caso("piloto: V1 a V4 ok nas 4 bases", all(r[2] for r in avaliar(pil)))
+    caso("ensaio fictício: V1 a V4 ok (a periodicidade é aviso, decidida só pelo DQX com a vigência)",
+         all(r[2] for r in avaliar(ens)))
+    caso("ensaio fictício: a periodicidade tem 2 versões com checagens diferentes e entra na prova do DQX",
+         len({str(v["check"]) for r in ens["bases"]["pendencias"]["catalogo"]["regras"]
+              if r["regra_id"] == "periodicidade_fora_do_dominio" for v in aprovadas(r)}) == 2)
+
+    erro_v2 = copy.deepcopy(pv)
+    r = next(x for x in erro_v2["bases"]["pendencias"]["catalogo"]["regras"] if x["regra_id"] == "uf_invalida")
+    v2 = copy.deepcopy(r["versoes"][-1])
+    r["versoes"][-1]["vigente_ate"] = dt.date(2027, 1, 5)
+    v2.update(versao=v2["versao"] + 1, vigente_de=dt.date(2027, 1, 5), vigente_ate=None,
+              check={"function": "sql_expression", "arguments": {"expression": "uf IS NOT NULL"}})
+    r["versoes"].append(v2)
+    caso("mutação no pós-venda: regra de erro ganha versão 2 com outra checagem → V3 falha (a barreira não lê a vigência)",
+         [x[1] for x in falhas(erro_v2, "V3")] == ["pendencias"] and "uf_invalida" in falhas(erro_v2, "V3")[0][3])
+    caso("piloto: 6 regras com 2 versões entram na prova",
+         sum(len(aprovadas(r)) > 1 for b in pil["bases"].values() for r in b["catalogo"]["regras"]) == 6)
+
+    # 2 · mutações: cada defeito plantado tem de ser pego
+    def mut_checagem(ap, cat):
+        if ap == "origem_c":
+            r = next(x for x in cat["regras"] if x["regra_id"] == "posicao_duplicada")
+            r["versoes"][1]["check"] = {"function": "is_unique", "arguments": {"columns": ["data_base", "contrato_id", "numero_parcela"]}}
+    caso("mutação: versão 2 muda a checagem de uma regra que a barreira aplica → V3 falha",
+         [r[1] for r in falhas(conj_piloto(mut_checagem), "V3")] == ["origem_c"])
+
+    def mut_aviso_simples(ap, cat):
+        if ap == "origem_a":
+            r = next(x for x in cat["regras"] if x["regra_id"] == "cpf_nulo")
+            r["versoes"][1]["check"] = {"function": "sql_expression", "arguments": {"expression": "cpf IS NOT NULL AND length(cpf) = 11"}}
+    caso("mutação: aviso fora da barreira muda a checagem → só o DQX decide, e ele segue a vigência (V2 e V3 ok)",
+         not falhas(conj_piloto(mut_aviso_simples), "V3") and not falhas(conj_piloto(mut_aviso_simples), "V2"))
+
+    def mut_sobreposicao(ap, cat):
+        if ap == "origem_a":
+            next(x for x in cat["regras"] if x["regra_id"] == "cpf_nulo")["versoes"][1]["vigente_de"] = "2026-12-05"
+    caso("mutação: versões sobrepostas no catálogo → V1 falha", bool(falhas(conj_piloto(mut_sobreposicao), "V1")))
+
+    def mut_buraco(ap, cat):
+        if ap == "origem_b":
+            next(x for x in cat["regras"] if x["regra_id"] == "contrato_sem_cliente")["versoes"][1]["vigente_de"] = "2026-12-08"
+    caso("mutação: buraco entre versões → V1 falha", bool(falhas(conj_piloto(mut_buraco), "V1")))
+
+    def dqx(alterar):
+        c = copy.deepcopy(pil)
+        alterar(c["bases"]["origem_a"]["dqx"])
+        return falhas(c, "V2")
+
+    def sem_filtro(lst):
+        for c in lst:
+            if c["name"] == "cpf_nulo":
+                c.pop("filter", None)
+    caso("mutação: arquivo do DQX sem o filtro da vigência → V2 falha (duas versões no mesmo dia)", bool(dqx(sem_filtro)))
+
+    def fronteira(lst):
+        for c in lst:
+            if c["name"] == "cpf_nulo" and c.get("filter", "").startswith("data_cadastro <"):
+                c["filter"] = "data_cadastro < DATE'2026-12-07'"
+    caso("mutação: fim da versão 1 um dia depois → V2 falha na fronteira", bool(dqx(fronteira)))
+
+    def troca_versao(lst):
+        for c in lst:
+            if c["name"] == "cpf_nulo":
+                c["user_metadata"]["versao"] = "2" if c["user_metadata"]["versao"] == "1" else "1"
+    caso("mutação: versões trocadas no user_metadata → V2 falha", bool(dqx(troca_versao)))
+
+    def outra_coluna(lst):
+        for c in lst:
+            if c["name"] == "cpf_nulo" and c.get("filter"):
+                c["filter"] = c["filter"].replace("data_cadastro", "data_nascimento")
+    caso("mutação: filtro na coluna errada (não na data do dado) → V2 falha", bool(dqx(outra_coluna)))
+
+    def checagem_velha(lst):
+        for c in lst:
+            if c["name"] == "cpf_nulo" and c["user_metadata"]["versao"] == "2":
+                c["check"] = {"function": "is_not_null", "arguments": {"column": "nome"}}
+    caso("mutação: checagem do arquivo diferente da versão → V2 falha", bool(dqx(checagem_velha)))
+
+    sem_vig = copy.deepcopy(pv)
+    sem_vig["sql"] = {"visao sem vigência": "CREATE VIEW v_falhas_regras AS SELECT * FROM f JOIN catalogo_regras c ON c.regra_id = f.regra_id"}
+    caso("mutação: visão de falhas que não olha a data do dado → V4 falha", bool(falhas(sem_vig, "V4")))
+
+    caso("formato: filtro com OR é recusado, não interpretado", aplica("d >= DATE'2026-01-01' OR d < DATE'2025-01-01'", "d", MIN)[1] is not None)
+
+    ok = sum(1 for _, c in casos if c)
+    for nome, c in casos:
+        print(("ok    " if c else "FALHA ") + nome)
+    print(f"{ok}/{len(casos)}")
+    sys.exit(0 if ok == len(casos) else 1)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "avaliar"
+    {"avaliar": cmd_avaliar, "testar": cmd_testar}.get(cmd, lambda: sys.exit(__doc__))()

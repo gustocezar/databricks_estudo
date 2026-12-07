@@ -958,6 +958,11 @@ Os outros documentos complementam este:
     - Os eventos com erro foram 3.388, igual à quarentena da barreira (L95).
   - **Triagem:** a primeira leitura achou 69 semanas × regra para triar e 7 perguntas em aberto para o dono.
   - **Workspace (04/12):** a regra `evento_repetido` (unicidade, aviso) aplicada e o `conferir` 13 de 13, com o catálogo do Unity Catalog igual ao YAML (15 versões) (N32).
+  - **Eval da vigência (06/12):** `regras/catalogo/eval_vigencia.py` roda sem rede, em todo push. Ela confere o
+    catálogo (V1), o DQX (V2), a barreira (V3) e a visão de falhas (V4), com uma linha sintética em cada fronteira de
+    versão. O pós-venda, o ensaio e as 4 bases do piloto passam. O `testar` dá 17 de 17 e pega os 11 defeitos
+    plantados, entre eles a versão 2 de uma regra de erro com outra checagem, que a barreira, sem vigência, aplicaria
+    a todos os dias.
   - **Não verificado:** as 7 perguntas do questionário e quem tria as falhas, com o negócio (C05).
 
 ---

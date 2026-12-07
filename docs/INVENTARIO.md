@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:33. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 06/12/2026 21:40. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -77,6 +77,7 @@
 | `paineis_financeiros` | `gerar_paineis.py` | Gera os painéis AI/BI de KPIs financeiros do Pós-venda a partir das metric views (pos_venda.ontologia.mv_*). |
 | `paineis_financeiros/powerbi/auditoria` | `pba_oauth.py` | Roda o powerbi-analyzer (pba) com um perfil OAuth do Databricks CLI. |
 | `paineis_financeiros/powerbi` | `gerar_powerbi.py` | Opção Power BI dos painéis financeiros do Pós-venda (para comparar com os painéis AI/BI do Databricks). |
+| `regras/catalogo` | `eval_vigencia.py` | Eval da vigência das regras (P41): cada linha é julgada pela versão da regra que vale na data do dado. |
 | `regras/catalogo/features` | `environment.py` | Ganchos do behave do catálogo: reaproveita o cliente `uc` de regras/ e confere que o catálogo existe. |
 | `regras/catalogo/features/steps` | `catalogo_steps.py` | Passos do catálogo de regras: frase de negócio → um SELECT no warehouse → conferência. |
 | `regras/catalogo` | `gerar_catalogo.py` | Catálogo de regras com versão e vigência (P41): valida, gera o YAML do DQX e os objetos de triagem, aplica e confere. |

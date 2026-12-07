@@ -17,6 +17,33 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 06/12/2026
 
+### Eval da vigência das regras (P41)
+- **O que mudou:** o script novo `regras/catalogo/eval_vigencia.py` confere, sem rede, que cada linha é julgada pela
+  versão da regra que vale na data do dado. Ele testa uma linha sintética em cada fronteira de versão, em quatro
+  partes do fluxo:
+  - V1, o catálogo: uma versão por regra em cada dia;
+  - V2, o arquivo do DQX: só a checagem da versão do dia roda, com o `filter` na coluna de data, o início inclusive e
+    o fim exclusive, e a checagem é a daquela versão;
+  - V3, a barreira: como não lê a vigência, ela só pode aplicar regras cujas versões julgam igual;
+  - V4, `v_falhas_regras`: a versão e o limite vêm da data do dado.
+
+  O `testar` planta 11 defeitos e um caso de controle. As duas checagens rodam no CI, e o spec passa a pedir a eval
+  no G4.
+- **Por quê:** pergunta do dono: existe eval de que a regra só vale no seu período? Existiam a validação do catálogo,
+  os filtros do DQX e um ensaio feito uma vez (26/11). Nenhuma checagem recorrente cobria a barreira: no piloto, ela
+  usa só a versão atual (`carregar_regras`), e uma versão 2 com outra checagem passaria sem aviso.
+- **Onde:** `regras/catalogo/eval_vigencia.py` e o README; `.github/workflows/ci.yml`; a prova da P41 no framework;
+  `AGENTS.md`; o critério da E2 no spec; o documento 09. Nada mudou no workspace.
+- **Conferência:**
+  - `avaliar`: pós-venda, ensaio fictício e piloto C08 com V1 a V4 ok. No piloto, as 6 regras com 2 versões são
+    avisos em que só o limite muda. No ensaio, a periodicidade muda de checagem, mas é aviso, e o DQX aplica a
+    versão do dia;
+  - `testar`: 17 de 17. A eval pega a versão 2 de uma regra de erro com outra checagem, no pós-venda e no piloto, o
+    fim de versão deslocado um dia, o filtro ausente, o filtro na coluna errada, as versões trocadas e a visão sem a
+    data do dado.
+- **Docs atualizadas:** framework (prova da P41) · README do catálogo (seção "Eval da vigência" e "Limites") ·
+  AGENTS · SPEC (critério da E2) · 09.
+
 ### Antes × depois no fluxo do framework (E9, P49)
 - **O que mudou:** o spec ganhou a etapa de fechamento E9, o antes × depois (versão 2.7). O script novo
   `governanca/antes_depois.py` monta, sem rede e sem cota, a comparação entre a base bruta como chegou e o que o

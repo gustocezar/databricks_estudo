@@ -35,6 +35,7 @@ questionário do negócio ──► catalogo_regras.yml (versão, vigência, don
 |---|---|
 | [catalogo_regras.yml](catalogo_regras.yml) | **a fonte**: 15 regras em vigor, cada uma com versões: 11 erros da barreira e 4 avisos (o `evento_repetido`, de unicidade, aprovado em 02/12) |
 | [gerar_catalogo.py](gerar_catalogo.py) | valida, testa, gera o YAML do DQX e o SQL, aplica, confere e compara o ensaio |
+| [eval_vigencia.py](eval_vigencia.py) | eval sem rede: cada linha é julgada pela versão do dia dela, no catálogo, no DQX, na barreira e na visão de falhas (pós-venda, ensaio e piloto C08) |
 | [catalogo_regras.sql](catalogo_regras.sql) | gerado: tabelas, função e visões em `pos_venda.regras` |
 | [ensaio/vigencia_periodicidade.yml](ensaio/vigencia_periodicidade.yml) | ensaio **fictício**: `QUINZENAL` aceita a partir de 05/01/2027 |
 | [features/](features/catalogo_regras.feature) | 8 cenários BDD do catálogo, fora do portão da carga |
@@ -102,6 +103,7 @@ Desde 02/12, o `validar` aceita regra só com versão `proposta` (ou `recusada`)
 
 ```bash
 python3 regras/catalogo/gerar_catalogo.py validar
+python3 regras/catalogo/eval_vigencia.py avaliar
 python3 regras/catalogo/gerar_catalogo.py aplicar
 python3 regras/catalogo/gerar_catalogo.py conferir
 cd regras && .venv/bin/behave catalogo/features
@@ -114,6 +116,42 @@ O `validar` recusa:
 - regra de erro diferente da barreira.
 
 O `conferir` garante que, em cada dia da base, cada regra tem exatamente uma versão.
+
+## Eval da vigência (06/12/2026)
+
+O `eval_vigencia.py` confere, sem rede e em todo push (CI), que a regra só vale no seu período. Ele testa uma linha
+sintética em cada fronteira de versão: o dia antes da troca, o dia da troca e os extremos do tempo. Roda em três
+conjuntos: o pós-venda, o ensaio fictício e as 4 bases do piloto C08.
+
+| Código | Parte do fluxo | O que precisa valer |
+|---|---|---|
+| V1 | catálogo | em cada dia, exatamente uma versão aprovada por regra |
+| V2 | arquivo do DQX que o job lê | em cada dia, roda só a checagem da versão do dia: `filter` na coluna de data do catálogo, início inclusive e fim exclusive, e a checagem é a daquela versão |
+| V3 | barreira da silver | a barreira não lê a vigência e aplica uma versão a todos os dias. Isso só passa se todas as versões aprovadas de uma regra que ela aplica julgam igual |
+| V4 | `v_falhas_regras` | a versão, e com ela o limite aceito, sai da data do dado, não da data da execução |
+
+O `testar` planta 11 defeitos (e um caso de controle, que não pode falhar) e confere que a eval pega cada um. Exemplos:
+- versões sobrepostas e buraco entre versões;
+- arquivo do DQX sem o filtro;
+- fim da versão 1 um dia depois;
+- versões trocadas no `user_metadata`;
+- filtro na coluna errada;
+- checagem diferente da versão;
+- visão que não olha a data;
+- versão 2 de uma regra de erro com outra checagem, no pós-venda e no piloto.
+
+Resultado de 06/12/2026, com 17 de 17 no `testar`:
+
+| Conjunto | Regras com mais de uma versão | V1 a V4 |
+|---|---|---|
+| pós-venda | nenhuma | ok |
+| ensaio fictício | periodicidade (aviso; a checagem muda em 05/01/2027) | ok: é aviso, e o DQX aplica a versão do dia |
+| piloto C08 | 6 avisos (só o limite muda em 06/12/2026) | ok nas 4 bases |
+
+```bash
+python3 regras/catalogo/eval_vigencia.py avaliar
+python3 regras/catalogo/eval_vigencia.py testar
+```
 
 ## Ensaio de vigência (26/11/2026)
 
@@ -170,7 +208,8 @@ As perguntas em aberto para o dono estão no fim do [questionário](../questiona
 - **A barreira do pipeline ainda não lê a vigência.**
   - Ela tem a versão 1 de cada regra escrita no SQL (`MOTIVO_REJEICAO`), e o `validar` confere que os nomes batem.
   - Quando uma regra de erro ganhar versão 2, a barreira terá de usar a mesma vigência, com paridade antes da troca
-    (L56). Isso fica como próximo passo.
+    (L56). Isso fica como próximo passo. Até lá, o V3 da eval de vigência barra no CI a versão 2 que mudar a checagem
+    de uma regra que a barreira aplica: vale para o pós-venda e para o piloto (erros e avisos de unicidade).
 - **Contagem diferente nas duas fontes.**
   - Na barreira, o evento barrado conta só no primeiro motivo da ordem.
   - No DQX, ele conta em todas as regras que violou. Por isso `v_falhas_regras` separa as fontes.
