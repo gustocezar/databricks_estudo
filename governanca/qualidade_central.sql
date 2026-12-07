@@ -82,3 +82,28 @@ SELECT dominio, produto_dados, fonte, max_by(dia, -n) AS ultimo_dia, max_by(scor
        max_by(status, -n) AS status, count(*) AS dias_medidos, count_if(status = 'vetado') AS dias_vetados,
        round(avg(CASE WHEN n <= 30 THEN score END), 2) AS score_medio_30d
 FROM r GROUP BY dominio, produto_dados, fonte;
+
+CREATE OR REPLACE VIEW pos_venda.qualidade_central.v_reconciliacao (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados reconciliado.',
+  etapa COMMENT 'Passagem reconciliada: de onde para onde o dado vai.',
+  dia COMMENT 'Dia do dado.',
+  linhas_origem COMMENT 'Linhas do dia na origem da etapa.',
+  linhas_aceitas COMMENT 'Linhas do dia que passaram.',
+  linhas_barradas COMMENT 'Linhas do dia barradas (quarentena).',
+  diferenca_linhas COMMENT 'Origem menos aceitas menos barradas: zero quando nada se perdeu nem duplicou.',
+  valor_origem COMMENT 'Soma do valor do dia na origem.',
+  valor_destino COMMENT 'Soma do valor das aceitas e das barradas.',
+  diferenca_valor COMMENT 'Valor da origem menos o do destino, arredondado a centavos: zero quando a conta fecha.',
+  fecha COMMENT 'Verdadeiro quando as duas diferenças são zero.'
+)
+COMMENT 'Reconciliação recorrente por dia do dado (N51, lacuna 4 da diretoria de dados): origem = aceitas + barradas, em linhas e em valor. Atualiza a cada consulta, sobre as tabelas de cada etapa; o histórico é o de todos os dias da origem.'
+AS SELECT *, diferenca_linhas = 0 AND diferenca_valor = 0 AS fecha FROM (
+SELECT 'pos_venda' AS dominio, 'eventos_pendencias' AS produto_dados, 'bronze → silver + quarentena' AS etapa, o.dia,
+       o.n AS linhas_origem, coalesce(a.n, 0) AS linhas_aceitas, coalesce(b.n, 0) AS linhas_barradas,
+       o.n - coalesce(a.n, 0) - coalesce(b.n, 0) AS diferenca_linhas,
+       o.v AS valor_origem, coalesce(a.v, 0) + coalesce(b.v, 0) AS valor_destino,
+       round(coalesce(o.v, 0) - coalesce(a.v, 0) - coalesce(b.v, 0), 2) AS diferenca_valor
+FROM (SELECT data_extracao AS dia, count(*) AS n, sum(valor_total_pendente) AS v FROM pos_venda.bronze.pagamentos_pendentes_eventos GROUP BY 1) o
+LEFT JOIN (SELECT data_extracao AS dia, count(*) AS n, sum(valor_total_pendente) AS v FROM pos_venda.silver.pendencia_evento GROUP BY 1) a ON a.dia = o.dia
+LEFT JOIN (SELECT data_extracao AS dia, count(*) AS n, sum(valor_total_pendente) AS v FROM pos_venda.silver.pendencia_evento_quarentena GROUP BY 1) b ON b.dia = o.dia);

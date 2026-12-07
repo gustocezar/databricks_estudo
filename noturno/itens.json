@@ -1,20 +1,6 @@
 {
  "itens": [
   {
-   "id": "N51",
-   "titulo": "Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "visão diária no schema de regras ou sustentação",
-   "conferir": "a conta fecha nos dias da conferência",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": []
-  },
-  {
    "id": "CF-USO02",
    "titulo": "Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias",
    "origem": "pos_venda.conformidade.pendencias",
@@ -1559,6 +1545,22 @@
    "atualizado": "2026-12-04",
    "notas": [
     "2026-12-04: 04/12, com o sim do dono: gerar_sustentacao.py aplicar (só matriz_tarefas recriada, 30 s) e conferir ok em 811 s: 307 execuções de job, 443 de tarefa e 23 updates iguais às tabelas de sistema; 8 de 8 tarefas da carga com sintoma e ação; a gold_fato_snapshot na matriz com a conferência das versões (C19)."
+   ]
+  },
+  {
+   "id": "N51",
+   "titulo": "Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "visão diária no schema de regras ou sustentação",
+   "conferir": "a conta fecha nos dias da conferência",
+   "tentativas": 1,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: 236/236 dias fecham em linhas e valor"
    ]
   },
   {

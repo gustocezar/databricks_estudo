@@ -115,10 +115,50 @@ SELECT dominio, produto_dados, fonte, max_by(dia, -n) AS ultimo_dia, max_by(scor
 FROM r GROUP BY dominio, produto_dados, fonte"""
 
 
+# reconciliação recorrente (N51, lacuna 4): origem = aceitos + barrados, por dia do dado, em linhas e em valor.
+# Cada entrada é um ponto de passagem de um domínio; o pos_venda é o primeiro (bronze → silver + quarentena).
+RECONCILIACOES = [
+    {"dominio": "pos_venda", "produto": "eventos_pendencias", "etapa": "bronze → silver + quarentena", "dia": "data_extracao",
+     "valor": "valor_total_pendente", "origem": "pos_venda.bronze.pagamentos_pendentes_eventos",
+     "aceitos": "pos_venda.silver.pendencia_evento", "barrados": "pos_venda.silver.pendencia_evento_quarentena"},
+]
+
+
+def sql_reconciliacao():
+    partes = []
+    for r in RECONCILIACOES:
+        c = lambda t: f"SELECT {r['dia']} AS dia, count(*) AS n, sum({r['valor']}) AS v FROM {t} GROUP BY 1"  # noqa: E731
+        partes.append(f"""SELECT '{r['dominio']}' AS dominio, '{r['produto']}' AS produto_dados, '{r['etapa']}' AS etapa, o.dia,
+       o.n AS linhas_origem, coalesce(a.n, 0) AS linhas_aceitas, coalesce(b.n, 0) AS linhas_barradas,
+       o.n - coalesce(a.n, 0) - coalesce(b.n, 0) AS diferenca_linhas,
+       o.v AS valor_origem, coalesce(a.v, 0) + coalesce(b.v, 0) AS valor_destino,
+       round(coalesce(o.v, 0) - coalesce(a.v, 0) - coalesce(b.v, 0), 2) AS diferenca_valor
+FROM ({c(r['origem'])}) o
+LEFT JOIN ({c(r['aceitos'])}) a ON a.dia = o.dia
+LEFT JOIN ({c(r['barrados'])}) b ON b.dia = o.dia""")
+    return f"""CREATE OR REPLACE VIEW {S}.v_reconciliacao (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados reconciliado.',
+  etapa COMMENT 'Passagem reconciliada: de onde para onde o dado vai.',
+  dia COMMENT 'Dia do dado.',
+  linhas_origem COMMENT 'Linhas do dia na origem da etapa.',
+  linhas_aceitas COMMENT 'Linhas do dia que passaram.',
+  linhas_barradas COMMENT 'Linhas do dia barradas (quarentena).',
+  diferenca_linhas COMMENT 'Origem menos aceitas menos barradas: zero quando nada se perdeu nem duplicou.',
+  valor_origem COMMENT 'Soma do valor do dia na origem.',
+  valor_destino COMMENT 'Soma do valor das aceitas e das barradas.',
+  diferenca_valor COMMENT 'Valor da origem menos o do destino, arredondado a centavos: zero quando a conta fecha.',
+  fecha COMMENT 'Verdadeiro quando as duas diferenças são zero.'
+)
+COMMENT 'Reconciliação recorrente por dia do dado (N51, lacuna 4 da diretoria de dados): origem = aceitas + barradas, em linhas e em valor. Atualiza a cada consulta, sobre as tabelas de cada etapa; o histórico é o de todos os dias da origem.'
+AS SELECT *, diferenca_linhas = 0 AND diferenca_valor = 0 AS fecha FROM (
+""" + "\nUNION ALL\n".join(partes) + ")"
+
+
 def comandos():
     return [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visão central da qualidade de todos os domínios (N50): score e falhas "
             "com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.'",
-            sql_falhas(), sql_score(), sql_resumo()]
+            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao()]
 
 
 def nomes_reais():
@@ -164,7 +204,12 @@ def cmd_testar():
     tudo = f + s + r
     caso("só apelido no SQL (R10)", "{catalogo_piloto}" in f and (apelidos.anonimizar(tudo, mapa) == tudo if mapa else True))
     caso("nada apaga dado", not any(x in (f + s + r).upper() for x in ("DROP ", "DELETE ", "TRUNCATE ")))
-    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 3
+    rc = sql_reconciliacao()
+    caso("reconciliação: linhas e valor, com origem = aceitas + barradas", "diferenca_linhas = 0 AND diferenca_valor = 0" in rc
+         and all(x["origem"] in rc and x["aceitos"] in rc and x["barrados"] in rc for x in RECONCILIACOES))
+    caso("reconciliação: dia sem aceitas nem barradas conta como zero, não some",
+         "FROM (SELECT" in rc and "LEFT JOIN (SELECT" in rc and "coalesce(a.n, 0)" in rc)
+    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 4
          and sql_resumo() in SQL.read_text(encoding="utf-8"))
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
@@ -194,6 +239,15 @@ def cmd_conferir():
             c, n = linhas[0]["central"], linhas[0]["fonte"]
             print(f"{'ok   ' if c == n else 'FALHA'} {visao} {d['dominio']}: central {c} = fonte {n}")
             ok &= c == n
+    st, er, linhas = sql_util.executar(f"SELECT count(*) AS dias, count_if(fecha) AS fecham, min(dia) AS de, max(dia) AS ate "
+                                       f"FROM {S}.v_reconciliacao")
+    if st == "SUCCEEDED":
+        x = linhas[0]
+        print(f"{'ok   ' if x['dias'] == x['fecham'] else 'AVISO'} v_reconciliacao: {x['fecham']} de {x['dias']} dias fecham "
+              f"({x['de']} a {x['ate']})")
+    else:
+        print("FALHA v_reconciliacao:", er[:200])
+        ok = False
     st, er, linhas = sql_util.executar(f"SELECT count(*) AS n FROM {S}.v_resumo")
     print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_resumo responde: {linhas[0]['n'] if linhas else er[:200]} linhas")
     sys.exit(0 if ok and st == "SUCCEEDED" else 1)

@@ -17,6 +17,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### noturno: reconciliação recorrente da barreira do pos_venda (N51, lacuna 4 da diretoria de dados)
+- **O que mudou:** `pos_venda.qualidade_central.v_reconciliacao` confere, por dia do dado, que as linhas da origem
+  são as aceitas mais as barradas, em linhas e em valor (`valor_total_pendente`). A primeira etapa reconciliada é a do
+  pos_venda: bronze → silver (`pendencia_evento`) + quarentena. Outras etapas entram como uma linha nova em
+  `RECONCILIACOES` de `governanca/qualidade_central.py`.
+- **Por quê:** a conta "origem = silver + quarentena" só era feita uma vez, na conferência da E3; o material pede que
+  ela seja recorrente e também em valor.
+- **Onde:** `governanca/qualidade_central.py` e `.sql` (gerado).
+- **Conferência:**
+  - `testar`: todos os casos, 2 deles novos;
+  - `conferir`: 236 de 236 dias fecham, de 19/05/2026 a 09/01/2027, com diferença zero em linhas e em valor;
+  - total: 1.718.895 linhas na bronze = 1.712.183 na silver + 6.712 na quarentena.
+  - Ficou sem verificar: a reconciliação financeira na gold (saldo da fato × silver) e as etapas dos pilotos.
+- **Docs atualizadas:** nenhuma além desta entrada.
+
 ### noturno: visão central da qualidade de todos os domínios (N50, lacuna 3 da diretoria de dados)
 - **O que mudou:** `governanca/qualidade_central.py` cria `pos_venda.qualidade_central` com 3 visões, sem copiar dado:
   - `v_falhas`: a união das `v_falhas_regras` dos 3 domínios;

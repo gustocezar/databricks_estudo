@@ -9,11 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (30)
+## Em aberto (29)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N51 | B | 3 | aberto | Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4) | achado durante a noite |
 | CF-USO02 | B | 4 | aberto | Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
@@ -44,7 +43,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (96)
+## Fechados (97)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -116,6 +115,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N26 | feito | Análise física das camadas do pos_venda com o analisar_origens.py | 2026-12-05: 05/12: 27 tabelas, 21 recomendações; triagem no CHANGELOG: BROADCAST e ARQUIVOS sem ação nesta escala; SKIPPING na silver depende do tuning uso |
 | N27 | feito | Descoberta guiada pelos dados na bronze do pos_venda (descobrir_base.py) | 2026-12-05: 05/12: rodou na bronze e no cadastro, bateu com o modelo; 4 defeitos corrigidos com teste (41/41) |
 | N34 | feito | Sustentação: aplicar a matriz com a linha da gold_fato_snapshot (C19) | 2026-12-04: 04/12, com o sim do dono: gerar_sustentacao.py aplicar (só matriz_tarefas recriada, 30 s) e conferir ok em 811 s: 307 execuções de job, 443 de taref |
+| N51 | feito | Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4) | 2026-12-07: 236/236 dias fecham em linhas e valor |
 | CF-DOC04 | feito | Conformidade DOC04 (baixa): 41 pendência(s): Descrição da coluna com ao menos 15 caracteres | 2026-11-30: 41 descrições curtas corrigidas na fonte (finops, descricoes_colunas, gerar_powerbi, descricoes_painel, gerar_ontologia_sql) e gravadas com COMMENT  |
 | N12 | feito | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | 2026-12-01: mv_finops_uso aplicada; perguntas 393 = 393 (pessoas + automação), aberturas 5.497 = 5.497, custo da Genie igual às visões uso_* |
 | N13 | descartado | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | 2026-12-02: 02/12, decisão do dono: descartado enquanto o workspace for Free Edition. O metastore é da Databricks (System user) e ninguém no workspace concede C |
