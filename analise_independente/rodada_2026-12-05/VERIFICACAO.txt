@@ -1,0 +1,157 @@
+Rodada independente de 05/12/2026, horário de Brasília
+Código do projeto: eb0d6491a95930d74adef38ff5c92832a9a05c24 (main)
+As saídas das suítes estão resumidas. Nos três ensaios independentes a saída é integral.
+Os ensaios usam arquivos públicos, dados simulados e SQLite. O valor 0 confirma a reprodução do comportamento descrito.
+
+Consulta via API de Jobs: 05/12/2026 00:34 -03 | agenda 0 0 5 * * ? America/Sao_Paulo UNPAUSED | execuções iniciadas em 05/12: 0
+Consulta de metadados do job pos_venda_carga_diaria com jobs list e jobs list-runs a partir da meia-noite de Brasília.
+
+$ python3 -B carga_diaria/conferir_dia.py testar
+Saída 0. 18/18 casos (18 verificações com marca ok.)
+
+$ python3 -B carga_diaria/ensaios/coerencia_versoes.py testar
+Saída 0. aprovado: 0 falha(s) (14 verificações com marca ok.)
+
+$ python3 -B noturno/noturno.py testar
+Saída 0. todos os testes da nuvem passaram (18 verificações com marca ok.)
+
+$ python3 -B governanca/descobrir_base.py testar
+Saída 0. todos os testes passaram (35 verificações com marca ok.)
+
+$ python3 -B governanca/genie.py testar
+Saída 0. todos os testes passaram (30 verificações com marca ok.)
+
+$ python3 -B governanca/genie.py reavaliar
+Saída 0. RESULTADO: 30/30 respostas iguais pela comparação de linhas; 0 gravada(s) cortada(s)
+
+$ python3 -B governanca/linhagem_base.py testar
+Saída 0. aprovado: 0 falha(s) (34 verificações com marca ok.)
+
+$ python3 -B governanca/exportar_historicos.py testar
+Saída 0. todos os testes passaram (8 verificações com marca ok.)
+
+$ python3 -B governanca/exportar_historicos.py conferir
+Saída 0. conferência de 2026-12-01: 808.4 kB, ok
+
+$ python3 -B governanca/sql_util.py testar
+Saída 0. todos os testes passaram (5 verificações com marca ok.)
+
+$ python3 -B tuning/tuning.py testar
+Saída 0. 39/39 testes passaram (39 verificações com marca ok.)
+
+$ python3 -B docs/validar_docs.py
+Saída 0. documentação ok
+
+$ python3 -B analise_independente/rodada_2026-12-05/ensaio_conferencia_dia.py
+Saída 0.
+controle positivo: as 12 avaliaram no dia | ('ok', 'ok', 'ok', 'ok') | Studio: 12 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+só houve avaliação no dia seguinte | ('ok', 'ok', 'ok', 'atenção') | Studio: 0 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12; 12 já têm avaliação de depois de 05/12, e a visão só guarda a última: o dia pedido precisa de outra prova (runbook 5.7)
+a execução reprocessou 01/11 | ('atenção', 'ok', 'ok', 'ok') | Studio: 12 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+faltam as contagens da fato | ('ok', 'atenção', 'ok', 'ok') | Studio: 12 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+controle negativo: uma das 12 aparece com falha | ('ok', 'ok', 'ok', 'atenção') | Studio: 11 de 12 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12 (runbook 5.7)
+uma das 12 tabelas não veio na resposta | ('ok', 'ok', 'ok', 'ok') | Studio: 11 de 11 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+uma das 12 tabelas veio pausada | ('ok', 'ok', 'ok', 'ok') | Studio: 11 de 11 tabelas avaliadas com sucesso entre as 06:30 e a meia-noite de 05/12
+Carga diária sozinha: saída 0. Com backfill posterior: saída 1.
+
+$ python3 -B analise_independente/rodada_2026-12-05/ensaio_gabarito_e_saldos.py
+Saída 0.
+{
+  "gabarito": {
+    "perguntas": 30,
+    "gravacoes_cortadas": 0,
+    "por_espaco": {
+      "analista": 14,
+      "diretor": 16
+    },
+    "linhas_esperadas": 110,
+    "linhas_obtidas": 109
+  },
+  "troca_de_medidas": {
+    "pergunta": "Quantas pendências e quantos clientes estão em aberto hoje?",
+    "esperado": {
+      "pendencias": "265252",
+      "clientes": "91805"
+    },
+    "alterada": {
+      "pendencias_em_aberto": "91805",
+      "clientes_com_pendencia": "265252"
+    },
+    "original_aprovada": true,
+    "troca_aprovada": false
+  },
+  "origem_sem_chave": {
+    "valores": 0,
+    "sem_chave": 2,
+    "max_origem": 0,
+    "max_destino": 1,
+    "cardinalidade": "indeterminada",
+    "selo": "[SQL]",
+    "perguntas_g3": [
+      "Nenhum valor de `cliente` em c.s.pagamentos pôde ser comparado com c.s.cadastro (2 linha(s) com a chave vazia), então a cardinalidade ficou indeterminada: a chave vem vazia na origem, a carga ainda não a preenche, ou a ligação é por outra coluna?"
+    ]
+  },
+  "taxa": {
+    "semana": "2026-11-30",
+    "taxa_original": "0.008177095098260673",
+    "taxa_alterada": "0.0149",
+    "aprovada": true
+  },
+  "grao": {
+    "automatico": {
+      "dias_divergentes": 0,
+      "ultima_posicao": {
+        "dia": "2026-11-15",
+        "existente": {
+          "linhas": 2,
+          "chaves": 2,
+          "soma_saldo": 150
+        },
+        "novo": {
+          "linhas": 2,
+          "chaves": 2,
+          "soma_saldo": 150
+        }
+      }
+    },
+    "dia_explicito": {
+      "dias_divergentes": 2,
+      "ultima_posicao": {
+        "dia": "2026-12-02",
+        "existente": {
+          "linhas": 1,
+          "chaves": 1,
+          "soma_saldo": 50
+        },
+        "novo": {
+          "linhas": 1,
+          "chaves": 1,
+          "soma_saldo": 100
+        }
+      }
+    }
+  },
+  "baixa_retroativa": {
+    "dias_esperados": [
+      20261201
+    ],
+    "dias_apos_repor_so_o_dia_2": [
+      20261201,
+      20261203,
+      20261204
+    ],
+    "linhas_incoerentes_no_portao": 0,
+    "dias_apos_repor_do_dia_2_ao_4": [
+      20261201
+    ]
+  }
+}
+
+$ python3 -B analise_independente/rodada_2026-12-05/ensaio_operacao.py
+Saída 0.
+Preflight bloqueou três fases ativas e restringiu a fase ausente ao modo sem warehouse.
+Com três SKIPPED mais recentes que uma RUNNING, o preflight liberou a rodada.
+Exportações simultâneas: a primeira retornou 0, a segunda FileNotFoundError.
+O diretório publicado tinha 1 CSV da primeira e 5 da segunda; conferir retornou 0.
+Tuning: falha e repetição da coleta original conservaram 3 tabelas, 240 colunas e 3 recomendações.
+Últimas datas após interrupção de uma nova coleta (tabelas, colunas, recomendações): 2026-12-05 2026-12-04 2026-12-04
+Duas tentativas completas alinharam as datas e contagens, preservando a coleta anterior.

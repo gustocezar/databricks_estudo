@@ -799,6 +799,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 05/12/2026
 
+### Reavaliação independente das correções N37 a N43
+
+- **O que mudou:** a [rodada de 05/12](../analise_independente/rodada_2026-12-05/README.md) verifica os oito casos da revisão anterior no commit `eb0d649`. N37 a N43 resolvem os contraexemplos originais. A baixa retroativa continua reproduzível e registrada em C26.
+- **Por quê:** conferir de forma independente o gabarito dos dois espaços Genie e o comportamento das correções quando variam datas, precisão numérica, cobertura dos agendamentos e simultaneidade de publicação.
+- **Onde:** relatório, três ensaios e saídas na pasta da rodada.
+- **Conferência:** os três ensaios passaram. As 30 respostas gravadas coincidiram com o esperado nas colunas correspondentes. Entre os casos novos, o avaliador aceitou uma taxa de 1,49% para 0,8177% esperado e duas exportações simultâneas produziram um lote misto aprovado. A API de Jobs confirmou a agenda da carga antes das 05:00. [Registro](../analise_independente/rodada_2026-12-05/VERIFICACAO.txt)
+- **Docs atualizadas:** índice da análise independente, Situação, inventário e CHANGELOG.
+
 ### Base bruta fictícia de crédito para o piloto C08
 - **O que mudou:** a pedido do dono, uma base nova com dados financeiros inventados, para rodar o spec
   `/aplicar-base-bruta` numa base que não é o pos_venda. São 4 tabelas de um "sistema de origem" de carteira de
