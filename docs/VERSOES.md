@@ -23,6 +23,20 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## Próxima versão (planejada) · critérios de aceite
+
+Registrado em 07/12/2026, a pedido do dono (direcionamento da diretoria de dados). A versão só fecha se, além dos
+passos acima:
+
+- **Caso integrado:** `python3 governanca/caso_integrado.py conferir --gravar` responde da gold a pergunta da
+  diretoria (clientes ativos, produtos, parcelas pagas e inadimplentes), e a conta fecha nas 12 conferências: as
+  partes somam o todo e os números são os das fichas dos KPIs (P52). Cada achado tem a explicação escrita. A resposta
+  fica em [governanca/caso_integrado/RESPOSTA.md](../governanca/caso_integrado/RESPOSTA.md).
+- **Mesmo KPI, mesmo número:** a `v_kpi_divergencias` vazia na última sonda.
+- **Schema drift:** as mudanças de `v_schema_drift` desde a versão anterior explicadas (ou nenhuma).
+
+O número e a tag continuam com o dono.
+
 ## v1.2.0 · 05/12/2026 · Genie pronta para pessoas
 
 Versão menor sobre a v1.1.0, planejada em 04/12. Ajusta os 2 espaços Genie pela régua do scanner sem perder acertos,

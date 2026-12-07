@@ -1,0 +1,225 @@
+{
+ "resposta": {
+  "data_referencia": "20270109",
+  "clientes_carteira": "107878",
+  "clientes_ativos": "92884",
+  "clientes_sem_apolice_ativa": "14994",
+  "apolices": "160744",
+  "produtos_na_carteira": "22",
+  "produtos_cadastrados": "21",
+  "parcelas_pagas": "384241",
+  "valor_pago": "47321709.37",
+  "inadimplentes": "91805",
+  "inadimplentes_ativos": "79868",
+  "pendencias_em_aberto": "265252",
+  "saldo_em_aberto": "33213719.68",
+  "aberta_ja_paga": "0",
+  "baixa_em_dobro": "0",
+  "baixa_sem_foto": "372",
+  "baixa_sem_foto_na_quarentena": "350",
+  "cliente_fora_dim": "30",
+  "apolice_fora_dim": "20",
+  "produto_fora_dim": "1"
+ },
+ "por_categoria": [
+  {
+   "categoria": "TEMPORARIO",
+   "produtos": "6",
+   "clientes_ativos_somados": "59292",
+   "parcelas_pagas": "192833",
+   "valor_pago": "17945915.09",
+   "pendencias_em_aberto": "132627",
+   "saldo_em_aberto": "12599394.17"
+  },
+  {
+   "categoria": "VITALICIO",
+   "produtos": "2",
+   "clientes_ativos_somados": "12324",
+   "parcelas_pagas": "38490",
+   "valor_pago": "7872615.83",
+   "pendencias_em_aberto": "26761",
+   "saldo_em_aberto": "5538504.31"
+  },
+  {
+   "categoria": "FAMILIAR",
+   "produtos": "2",
+   "clientes_ativos_somados": "16936",
+   "parcelas_pagas": "53136",
+   "valor_pago": "6818452.71",
+   "pendencias_em_aberto": "36844",
+   "saldo_em_aberto": "4778456.23"
+  },
+  {
+   "categoria": "DOENCAS_GRAVES",
+   "produtos": "2",
+   "clientes_ativos_somados": "9996",
+   "parcelas_pagas": "30536",
+   "valor_pago": "4776762.47",
+   "pendencias_em_aberto": "20851",
+   "saldo_em_aberto": "3345652.30"
+  },
+  {
+   "categoria": "PREMIUM",
+   "produtos": "2",
+   "clientes_ativos_somados": "8770",
+   "parcelas_pagas": "26987",
+   "valor_pago": "3814136.93",
+   "pendencias_em_aberto": "18560",
+   "saldo_em_aberto": "2660079.52"
+  },
+  {
+   "categoria": "RESGATAVEL",
+   "produtos": "3",
+   "clientes_ativos_somados": "6407",
+   "parcelas_pagas": "19514",
+   "valor_pago": "3595059.42",
+   "pendencias_em_aberto": "13476",
+   "saldo_em_aberto": "2467210.25"
+  },
+  {
+   "categoria": "RENDA",
+   "produtos": "3",
+   "clientes_ativos_somados": "7615",
+   "parcelas_pagas": "22732",
+   "valor_pago": "2497473.11",
+   "pendencias_em_aberto": "16111",
+   "saldo_em_aberto": "1820729.86"
+  },
+  {
+   "categoria": "SEM CATEGORIA",
+   "produtos": "1",
+   "clientes_ativos_somados": "29",
+   "parcelas_pagas": "13",
+   "valor_pago": "1293.81",
+   "pendencias_em_aberto": "22",
+   "saldo_em_aberto": "3693.04"
+  },
+  {
+   "categoria": "FORA DA DIMENSÃO",
+   "produtos": "1",
+   "clientes_ativos_somados": "2",
+   "parcelas_pagas": "0",
+   "valor_pago": "0.00",
+   "pendencias_em_aberto": "0",
+   "saldo_em_aberto": "0.00"
+  }
+ ],
+ "kpis": {
+  "inadimplentes": "91805",
+  "pendencias_em_aberto": "265252",
+  "saldo_em_aberto": "33213719.68",
+  "valor_pago": "47321709.37"
+ },
+ "conferencias": [
+  {
+   "id": "C1",
+   "descricao": "clientes ativos + sem apólice ativa = clientes da carteira",
+   "esperado": 107878.0,
+   "obtido": 107878.0,
+   "ok": true
+  },
+  {
+   "id": "C2",
+   "descricao": "inadimplentes ativos cabem nos inadimplentes",
+   "esperado": 91805.0,
+   "obtido": 91805.0,
+   "ok": true
+  },
+  {
+   "id": "C3",
+   "descricao": "soma por categoria das parcelas pagas = total",
+   "esperado": 384241.0,
+   "obtido": 384241.0,
+   "ok": true
+  },
+  {
+   "id": "C4",
+   "descricao": "soma por categoria do valor pago = total",
+   "esperado": 47321709.37,
+   "obtido": 47321709.37,
+   "ok": true
+  },
+  {
+   "id": "C5",
+   "descricao": "soma por categoria das pendências em aberto = total",
+   "esperado": 265252.0,
+   "obtido": 265252.0,
+   "ok": true
+  },
+  {
+   "id": "C6",
+   "descricao": "soma por categoria do saldo em aberto = total",
+   "esperado": 33213719.68,
+   "obtido": 33213719.68,
+   "ok": true
+  },
+  {
+   "id": "C7",
+   "descricao": "nenhuma pendência em aberto na foto já foi paga",
+   "esperado": 0.0,
+   "obtido": 0.0,
+   "ok": true
+  },
+  {
+   "id": "C8",
+   "descricao": "nenhuma parcela paga duas vezes",
+   "esperado": 0.0,
+   "obtido": 0.0,
+   "ok": true
+  },
+  {
+   "id": "C9",
+   "descricao": "inadimplentes = KPI clientes_com_pendencia (ficha P52)",
+   "esperado": 91805.0,
+   "obtido": 91805.0,
+   "ok": true
+  },
+  {
+   "id": "C10",
+   "descricao": "pendencias_em_aberto = KPI pendencias_em_aberto (ficha P52)",
+   "esperado": 265252.0,
+   "obtido": 265252.0,
+   "ok": true
+  },
+  {
+   "id": "C11",
+   "descricao": "saldo_em_aberto = KPI saldo_em_aberto (ficha P52)",
+   "esperado": 33213719.68,
+   "obtido": 33213719.68,
+   "ok": true
+  },
+  {
+   "id": "C12",
+   "descricao": "valor_pago = KPI valor_recuperado (ficha P52)",
+   "esperado": 47321709.37,
+   "obtido": 47321709.37,
+   "ok": true
+  }
+ ],
+ "achados": [
+  {
+   "id": "A1",
+   "descricao": "baixas de pendência que nunca apareceu numa foto",
+   "quantidade": 372,
+   "explicacao": "350 têm um evento barrado na quarentena da silver (a entrada NOVA reprovou na barreira, e a baixa passou): a pendência não chegou à foto, o pagamento chegou. 22 sem explicação ainda"
+  },
+  {
+   "id": "A2",
+   "descricao": "clientes das fatos fora da dim_cliente",
+   "quantidade": 30,
+   "explicacao": "hipótese, não medida: chave digitada errado na NOVA e corrigida depois (I34)"
+  },
+  {
+   "id": "A3",
+   "descricao": "apólices das fatos fora da dim_apolice",
+   "quantidade": 20,
+   "explicacao": "hipótese, não medida: mesma origem (I34); sem a apólice, o cliente conta como sem apólice ativa"
+  },
+  {
+   "id": "A4",
+   "descricao": "produtos das fatos fora da dim_produto",
+   "quantidade": 1,
+   "explicacao": "hipótese, não medida: produto novo com cadastro incompleto (I31) ou chave órfã (I34); aparece como FORA DA DIMENSÃO"
+  }
+ ]
+}

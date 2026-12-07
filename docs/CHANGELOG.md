@@ -17,6 +17,47 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Caso integrado como critério de aceite (pergunta da diretoria respondida da gold, loop do dia)
+- **O que mudou:** `governanca/caso_integrado.py` responde da gold, numa só leitura, quantos clientes estão ativos, em
+  quais produtos, quantas parcelas foram pagas e quantos clientes estão inadimplentes hoje. Confere a conta em 12
+  pontos: as partes somam o todo, a história não se contradiz e os números são os das fichas dos KPIs (P52). O que não
+  reprova vira achado, com a explicação medida ou marcada como hipótese. A resposta fica em
+  `governanca/caso_integrado/RESPOSTA.md` e `resposta.json`. O critério entrou na próxima versão (`docs/VERSOES.md`).
+- **Por quê:** lacuna "caso integrado como critério de aceite" do direcionamento da diretoria, autorizada pelo dono às
+  08:30.
+- **Onde:** `governanca/caso_integrado.py` (`testar`, `conferir --gravar`), `governanca/caso_integrado/`,
+  `docs/VERSOES.md`, `ci.yml`.
+- **Conferência:** `testar` 10/10 sem rede; `conferir` 12/12 na foto de 09/01/2027:
+  - clientes: 92.884 ativos de 107.878 na carteira;
+  - produtos: 22 com parcela (21 cadastrados);
+  - parcelas pagas: 384.241, R$ 47.321.709,37;
+  - inadimplentes: 91.805 clientes (79.868 com apólice ativa), 265.252 pendências, R$ 33.213.719,68, iguais aos KPIs.
+- **Achados:**
+  - 372 baixas de pendência que nunca apareceu numa foto. 350 delas têm a entrada barrada na quarentena da silver: a
+    pendência não chegou à foto e o pagamento chegou. As outras 22 continuam sem explicação.
+  - 30 clientes, 20 apólices e 1 produto das fatos estão fora das dimensões (hipótese: I34 e I31).
+  - 1 produto cadastrado não tem categoria.
+
+  A primeira explicação do A1 ("paga antes da primeira foto") estava errada: a consulta mostrou que nenhuma baixa é
+  anterior à primeira foto. Foi trocada pela medida.
+- **Não verificado:** a origem das 22 baixas restantes e das chaves órfãs.
+- **Docs atualizadas:** VERSOES (próxima versão), 09, Situação, AGENTS (fonte × gerado e onde está), lições (L139).
+
+### POC de profiling e anomalia (item 7 do direcionamento, T4A.1, loop do dia)
+- **O que mudou:** uma execução avulsa, sem agenda, do `DQProfiler` e do `DQGenerator` (databricks-labs-dqx 0.17.2)
+  numa amostra de 2% da bronze de eventos, sem as 14 colunas de dado pessoal; e a leitura, só pela API, do Data
+  Quality Monitoring no Free Edition. Nada gravado em tabela; nenhuma regra entrou no catálogo.
+- **Por quê:** item 7 do direcionamento da diretoria, com o sim do dono para a cota (08:30).
+- **Onde:** `dqx_codigo/poc/` (`perfil_amostra.py`, `candidatas.json`, `RESULTADO.md`); no workspace, o notebook na
+  pasta do usuário e o run 253204401942045.
+- **Conferência:** run SUCCESS; 34.308 linhas, 83 colunas, 137 perfis e 137 candidatas em 81 colunas, todas `error`,
+  em 102 s de perfil. Triagem: 5 colunas viraram lista de um só valor e as faixas de data e valor são o mínimo e o
+  máximo da amostra, então nenhuma entra sem o questionário. `data-quality get-monitor` responde;
+  `list-monitor` não é atendido no Free Edition.
+- **Não verificado:** o monitor de anomalia criado de fato. Ele roda numa agenda da plataforma, e agenda nova fica
+  com o dono.
+- **Docs atualizadas:** 09, `dqx_codigo/poc/RESULTADO.md`.
+
 ### Schema drift: foto diária das colunas e as mudanças de layout na sonda (loop do dia)
 - **O que mudou:** `pos_venda.conformidade.colunas_foto` guarda, uma vez por dia, a foto das colunas de
   `conformidade.colunas` (os dois catálogos). `v_schema_drift` compara cada foto com a anterior e lista coluna nova,

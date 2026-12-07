@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 08:47. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 09:14. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -42,6 +42,7 @@
 | `dominios/piloto_credito` | `sustentacao.py` | Sustentação do piloto C08 (T8.1, P40): o que muda em `sustentacao/gerar_sustentacao.py --dominio piloto_credito`. |
 | `dominios/piloto_sinistros` | `gerar_qualidade.py` | Piloto de sinistros: só os módulos regras + qualidade (P50), sobre a base bruta, sem medalhão. |
 | `dqx_codigo` | `aplicar_dqx.py` | DQX como código: checagens em tabela, sem app |
+| `dqx_codigo/poc` | `perfil_amostra.py` | POC: regras candidatas do DQProfiler numa amostra (T4A.1, item 7 do direcionamento) |
 | `dqx_studio/demo` | `resumo_evolucao.py` | Monta a evolucao semana a semana a partir do historico do DQX Studio (execucoes com TODAS as linhas das janelas). |
 | `dqx_studio/painel` | `aplicar_e_testar.py` | Cria as views do painel (views_painel.sql) e testa cada consulta do painel como o AI/BI vai executá-la. |
 | `dqx_studio/painel` | `descricoes_painel.py` | Descrição das colunas das views do painel de qualidade (pos_venda.dq.v_painel_*). |
@@ -60,6 +61,7 @@
 | `governanca` | `aplicar_semantica.py` | Aplica a camada semântica do domínio Pós-venda no Unity Catalog (Discover), a partir de ontologia.py. |
 | `governanca` | `aplicar_sql.py` | Executa uma lista de comandos SQL (arquivo .json com lista de strings) no warehouse do projeto. |
 | `governanca` | `auditar_metadados.py` | Audita os metadados do catálogo de um domínio (padrão pos_venda) no Unity Catalog: descrições (tabelas e colunas) e tags (catálogo, |
+| `governanca` | `caso_integrado.py` | Caso integrado: a pergunta da diretoria respondida da gold, com a conta que fecha entre as partes. |
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |
 | `governanca` | `cenario_prova.py` | Prova do N0 (P43): roda o detector de cenário com a identidade de um service principal de teste, sem admin. |
 | `governanca` | `contratos.py` | Contrato de dados ODCS v3.1.0 da gold do pos_venda (estrela: fatos, dimensões e ponte). |

@@ -1,0 +1,1072 @@
+{
+ "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+ "fracao": 0.02,
+ "linhas_amostra": 34308,
+ "colunas_perfiladas": 83,
+ "colunas_fora_dado_pessoal": 14,
+ "perfis": 137,
+ "candidatas": [
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "pendencia_id",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "data_extracao",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_extracao",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2026-05-21",
+    "max_limit": "2026-11-18"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "sistema_origem",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "sistema_origem",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'CORE_VIDA'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "numero_apolice",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "numero_parcela",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "numero_parcela",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "1",
+    "max_limit": "84"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "competencia",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "competencia",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'2026-08'\", \"'2026-06'\", \"'2026-09'\", \"'2026-05'\", \"'2026-10'\", \"'2026-07'\", \""
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "data_vencimento",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_vencimento",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2026-05-18",
+    "max_limit": "2026-11-14"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "data_geracao_cobranca",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_geracao_cobranca",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2026-05-08",
+    "max_limit": "2026-11-04"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "dias_atraso",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "dias_atraso",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[2, 7, 4, 3, 9, 6, 5, 10, 8]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "dias_atraso",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2",
+    "max_limit": "10"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "faixa_atraso",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "faixa_atraso",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'01_1_A_15'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "valor_parcela",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "valor_parcela",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "5.06",
+    "max_limit": "671.0710989491449"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "valor_multa",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "valor_multa",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "0.10",
+    "max_limit": "13.421801278486285"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "valor_juros",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "valor_juros",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "0.00",
+    "max_limit": "1.3540262561235212"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "valor_total_pendente",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "valor_total_pendente",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "5.16",
+    "max_limit": "685.7030959021599"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "status_cobranca",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "status_cobranca",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'EM_COBRANCA'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "motivo_pendencia",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "tentativas_cobranca",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "tentativas_cobranca",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[2, 3]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "tentativas_cobranca",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2",
+    "max_limit": "3"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "data_ultima_tentativa",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_ultima_tentativa",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2026-05-18",
+    "max_limit": "2026-11-16"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "canal_ultimo_contato",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "canal_ultimo_contato",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'TELEFONE'\", \"'CARTA'\", \"'EMAIL'\", \"'WHATSAPP'\", \"'SMS'\", \"'NENHUM'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "parcela_afetada_por_endosso",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "ramo",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "ramo",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'VIDA_INDIVIDUAL'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "status_apolice",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "status_apolice",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'ATIVA'\", \"'SUSPENSA'\", \"'REDUZIDA'\", \"'CANCELADA_INADIMPLENCIA'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "produto_codigo",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "produto_codigo",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'VID-ESS'\", \"'VID-FAM'\", \"'VID-PRE'\", \"'VID-REN'\", \"'VID-COM'\", \"'VID-DGR'\", \""
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "produto_nome",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "produto_nome",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'Vida Essencial'\", \"'Vida Familia'\", \"'Vida Premium'\", \"'Vida Renda Protegida'"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "categoria_produto",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "categoria_produto",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'TEMPORARIO'\", \"'FAMILIAR'\", \"'PREMIUM'\", \"'RENDA'\", \"'DOENCAS_GRAVES'\", \"'VIT"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "canal_venda",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "canal_venda",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'BANCASSURANCE'\", \"'DIGITAL'\", \"'CORRETOR'\", \"'TELEVENDAS'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "data_emissao",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_emissao",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2019-10-29",
+    "max_limit": "2026-10-08"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "data_inicio_vigencia",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_inicio_vigencia",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2019-10-29",
+    "max_limit": "2026-10-08"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "data_fim_vigencia_atual",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_fim_vigencia_atual",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2026-11-19",
+    "max_limit": "2027-11-17"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "dia_vencimento",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "dia_vencimento",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "1",
+    "max_limit": "28"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "periodicidade_pagamento",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "periodicidade_pagamento",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'MENSAL'\", \"'TRIMESTRAL'\", \"'ANUAL'\", \"'SEMESTRAL'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "meses_periodicidade",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "meses_periodicidade",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[12, 3, 6, 1]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "meses_periodicidade",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "1",
+    "max_limit": "5"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "forma_pagamento",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "forma_pagamento",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'CARTAO_CREDITO'\", \"'DEBITO_CONTA'\", \"'PIX_AUTOMATICO'\", \"'BOLETO'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "valor_premio_periodico",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "valor_premio_periodico",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "5.06",
+    "max_limit": "671.0710989491449"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "capital_segurado_principal",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "capital_segurado_principal",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "50000.00",
+    "max_limit": "706780.3653460655"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "capital_segurado_total",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "capital_segurado_total",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "50000.00",
+    "max_limit": "1274325.6293658018"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cobertura_principal_codigo",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "cobertura_principal_codigo",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'MORTE'\", \"'DIT'\", \"'DGR'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cobertura_principal_nome",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "cobertura_principal_nome",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'Morte (natural ou acidental)'\", \"'Diaria por Incapacidade Temporaria'\", \"'Doe"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "possui_ipta",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "possui_ifpd",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "possui_doencas_graves",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "possui_dit",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "possui_assistencia_funeral",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "qtd_coberturas",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "qtd_coberturas",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[2, 4, 3, 5, 1]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "qtd_coberturas",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "1",
+    "max_limit": "5"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "qtd_endossos",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "qtd_endossos",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[2, 3, 1, 0]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "qtd_endossos",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "0",
+    "max_limit": "3"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "numero_ultimo_endosso",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "tipo_ultimo_endosso",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "tipo_ultimo_endosso",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'EXCLUSAO_COBERTURA'\", \"'INCLUSAO_COBERTURA'\", \"'ALTERACAO_CAPITAL'\", \"'ALTERA"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "data_ultimo_endosso",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2020-12-22",
+    "max_limit": "2026-11-11"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "qtd_beneficiarios",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "qtd_beneficiarios",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[2, 4, 3, 1]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "qtd_beneficiarios",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "1",
+    "max_limit": "4"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "parentesco_beneficiario_principal",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "parentesco_beneficiario_principal",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'CONJUGE'\", \"'FILHO'\", \"'OUTROS'\", \"'IRMAO'\", \"'PAIS'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "ponto_venda_codigo",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "ponto_venda_nome",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "ponto_venda_tipo",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "ponto_venda_tipo",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'AGENCIA_BANCARIA'\", \"'PLATAFORMA_DIGITAL'\", \"'ESCRITORIO_CORRETOR'\", \"'CENTRA"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "ponto_venda_cidade",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "ponto_venda_uf",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "ponto_venda_regional",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "ponto_venda_regional",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'SUDESTE'\", \"'NORDESTE'\", \"'SUL'\", \"'CENTRO-OESTE'\", \"'NORTE'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "corretor_id",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "corretor_nome",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "corretor_tipo_pessoa",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "corretor_tipo_pessoa",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'PJ'\", \"'PF'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "corretor_documento",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "corretor_registro_susep",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "corretor_regional",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "corretor_regional",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'CENTRO-OESTE'\", \"'SUDESTE'\", \"'SUL'\", \"'NORDESTE'\", \"'NORTE'\"]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "corretor_comissao_pct",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "0.05",
+    "max_limit": "0.30"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "corretor_status",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "corretor_status",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'ATIVO'\", \"'INATIVO'\", \"'SUSPENSO'\"]"
+   }
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "corretor_data_credenciamento",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2006-12-16",
+    "max_limit": "2026-09-10"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "cliente_data_nascimento",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "cliente_data_nascimento",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "1953-06-07",
+    "max_limit": "2006-02-17"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_sexo",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "cliente_sexo",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'F'\", \"'M'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_estado_civil",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "cliente_estado_civil",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'SOLTEIRO'\", \"'UNIAO_ESTAVEL'\", \"'CASADO'\", \"'DIVORCIADO'\", \"'VIUVO'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_logradouro",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_numero",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_empty",
+   "coluna": "cliente_complemento",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_bairro",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_cep",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_cidade",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_uf",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_endereco_completo",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_renda_faixa",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "cliente_renda_faixa",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'ATE_3_SM'\", \"'3_A_6_SM'\", \"'6_A_10_SM'\", \"'ACIMA_20_SM'\", \"'10_A_20_SM'\"]"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "cliente_profissao",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "cliente_fumante",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_not_null",
+   "coluna": "cliente_data_cadastro",
+   "criticidade": "error",
+   "argumentos": {}
+  },
+  {
+   "funcao": "is_in_range",
+   "coluna": "cliente_data_cadastro",
+   "criticidade": "error",
+   "argumentos": {
+    "min_limit": "2019-10-10",
+    "max_limit": "2026-08-14"
+   }
+  },
+  {
+   "funcao": "is_not_null_and_not_empty",
+   "coluna": "tipo_evento",
+   "criticidade": "error",
+   "argumentos": {
+    "trim_strings": "True"
+   }
+  },
+  {
+   "funcao": "is_in_list",
+   "coluna": "tipo_evento",
+   "criticidade": "error",
+   "argumentos": {
+    "allowed": "[\"'ATUALIZACAO'\"]"
+   }
+  }
+ ],
+ "segundos_perfil": 102.0
+}
