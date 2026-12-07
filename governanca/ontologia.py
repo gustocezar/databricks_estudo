@@ -784,7 +784,8 @@ for _n, _sub, _desc, _tipo, _ent, _pages, _ex in _ONT:
 
 # ===================================================================================================== TAGS
 CAMADA_SCHEMA = {"landing": "landing", "fonte": "fonte", "bronze": "bronze", "silver": "silver", "gold": "gold", "dq": "qualidade",
-                 "ontologia": "ontologia", "regras": "regras", "bi": "bi"}
+                 "ontologia": "ontologia", "regras": "regras", "bi": "bi",
+                 "qualidade_central": "qualidade"}
 CERTIFICADAS = [f"{CAT}.gold.{t}" for t in [
     "fact_pagamento_pendente_snapshot", "dim_cliente", "dim_apolice", "dim_produto", "dim_cobertura", "bridge_apolice_cobertura",
     "dim_corretor", "dim_ponto_venda", "dim_periodicidade", "dim_forma_pagamento", "dim_status_cobranca", "dim_motivo_pendencia",
@@ -847,7 +848,7 @@ VALORES_DOMINIO_PADRAO = {"domain": [DOMINIO_PADRAO], "subject_area": list(SUB),
 
 # Subdomínio dos ativos da camada principal sem subdomínio na Wiki (ou sem Wiki): visões de apoio do painel de qualidade (dq),
 # extratos do Power BI (bi) e metadados da ontologia. Sem isso, a regra TAG01 da conformidade acusa subject_area.
-SUB_SEM_WIKI = {"dq": "qualidade", "bi": "cobranca", "ontologia": "cobranca"}
+SUB_SEM_WIKI = {"dq": "qualidade", "bi": "cobranca", "ontologia": "cobranca", "qualidade_central": "qualidade"}
 SUB_SEM_WIKI_TABELA = {"bi.qualidade_diaria": "qualidade", "bi.produto": "carteira", "bi.canal_venda": "carteira"}
 SUB_SEM_WIKI["regras"] = "qualidade"     # catálogo de regras, triagem e visões de retroalimentação (P41)
 
@@ -894,7 +895,7 @@ WIKI_BASE = {
                         qualidade="gerar_sustentacao.py conferir (13 checagens).",
                         pode="Responder por que a carga demorou e se o SLA das 06:15 foi cumprido.",
                         nao_pode="Tratar a linha de base com poucas execuções como meta definitiva."),
-    "qualidade_central": dict(sub=None, proposito="Score e falhas de regra de todos os domínios num lugar só, com domínio, produto de dados, ambiente e severidade (N50, P51).",
+    "qualidade_central": dict(sub=None, proposito="Score, falhas, reconciliação, incidentes, custo e completude por coluna crítica de todos os domínios num lugar só, com domínio, produto de dados, ambiente e severidade (N50, N56, P51).",
                               atualizacao="Visões sobre as visões de regras de cada domínio: atualizam a cada consulta.",
                               qualidade="governanca/qualidade_central.py conferir (central = soma das fontes, domínio a domínio).",
                               pode="Comparar a qualidade dos produtos de dados e ver o último dia de cada um.",
@@ -907,6 +908,22 @@ WIKI_BASE_PADRAO = dict(sub=None, proposito="Ativo do domínio pós-venda.", atu
 
 # Frequência declarada (tag atualizacao) das tabelas que não são escritas pela carga diária: só mudam quando a ontologia
 # ou o catálogo de regras mudam. Com "diaria", a regra USO01 da conformidade acusaria falta de frescor (26/11).
+wiki("qualidade_central.v_completude", "qualidade",
+     "Completude por coluna crítica (N56): taxa de preenchimento por tabela, coluna e dia, na bronze e na gold.",
+     "Mostrar quanto de cada coluna crítica chega preenchido. Crítica é a chave, a medida ou o atributo que uma regra, "
+     "um KPI, um painel ou a Genie leem. Complementa a dimensão completude do score, que só mede as poucas regras de "
+     "completude do catálogo.",
+     "1 linha por tabela × coluna × dia: 6 tabelas e 55 pares tabela-coluna (53 colunas que valem em todas as linhas e "
+     "2 condicionais, data_baixa e valor_pago, que só contam nos eventos de baixa). Nas dimensões, o dia é o da consulta.",
+     "Visão sobre as tabelas: recalcula a cada consulta. Colunas em COMPLETUDE de governanca/qualidade_central.py.",
+     "Vazio conta como não preenchido. Só contagens, sem valor de coluna. A causa de cada lacuna não está na visão.",
+     "Achar a coluna que chega vazia, por tabela e dia, e acompanhar a tendência.",
+     "Ler a taxa como nota de qualidade da tabela (é por coluna) ou somar linhas de colunas diferentes.",
+     "SELECT tabela, coluna, condicao, linhas, preenchidas, taxa_preenchimento FROM pos_venda.qualidade_central.v_completude "
+     "WHERE dia = (SELECT max(dia) FROM pos_venda.qualidade_central.v_completude) ORDER BY taxa_preenchimento",
+     ["Regra de erro e regra de aviso"], "metrica_qualidade")
+
+
 ATUALIZACAO_TABELA = {"ontologia.entidades": "sob_demanda", "ontologia.glossario": "sob_demanda",
                       "ontologia.relacoes": "sob_demanda", "regras.catalogo_regras": "sob_demanda",
                       "regras.triagem_regras": "sob_demanda"}

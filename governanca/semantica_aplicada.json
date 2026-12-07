@@ -11,7 +11,9 @@
     "tables|atualizada": 551,
     "tables|existente": 82,
     "columns|existente": 560,
-    "columns|atualizada": 540
+    "columns|atualizada": 540,
+    "schemas|criada": 3,
+    "tables|criada": 41
   },
   "pages": [
     [
@@ -670,6 +672,10 @@
     ],
     [
       "pos_venda.ontologia.v_kpi_paridade",
+      "publicada"
+    ],
+    [
+      "pos_venda.qualidade_central.v_completude",
       "publicada"
     ],
     [

@@ -17,6 +17,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### `v_completude` com Wiki e tags, e as 55 colunas explicadas (critério da v1.4.0)
+- **O que mudou:**
+  - **55 × 53 colunas:** não é erro. A lista `COMPLETUDE` tem 53 colunas que valem em todas as linhas e mais 2
+    condicionais (`data_baixa` e `valor_pago`, só nos eventos de baixa): 55 pares tabela-coluna distintos, o que a
+    visão mostra. A entrada "Completude por coluna crítica" contou só as 53.
+  - **Schema `qualidade_central` na semântica:** entrou nos schemas principais do domínio (`governanca/dominios.py`),
+    com camada `qualidade` e subdomínio Qualidade de dados (`governanca/ontologia.py`). Antes, as 8 visões dele ficavam
+    sem tag e com a Wiki genérica, que nem citava a completude.
+  - **Wiki escrita à mão da `v_completude`:** grão (os 55 pares), atualização, qualidade, o que pode, o que não pode e
+    a consulta de exemplo; a Wiki base do schema passou a citar reconciliação, incidentes, custo e completude.
+- **Por quê:** primeiro critério de aceite da v1.4.0 ([VERSOES](VERSOES.md)); aplicado com o sim do dono ("Sim,
+  aplicar").
+- **Onde:** `governanca/dominios.py`, `governanca/ontologia.py`, `governanca/semantica_aplicada.json` e as tags e
+  Wikis do workspace.
+- **Conferência:**
+  - plano de tags simulado sem rede antes de aplicar: 44 tags novas no `qualidade_central`;
+  - `aplicar_semantica.py` (só API, sem warehouse): schemas 3 criadas, tabelas 41 criadas, o resto existente ou
+    atualizado; 185/185 Wikis publicadas;
+  - pela API: a `v_completude` com as 6 tags (subdomínio, `domain`, `data_owner`, `subject_area`,
+    `tipo_ativo=metrica_qualidade`, `atualizacao=diaria`) e a Wiki `PUBLISHED`, com o grão dos 55 pares;
+  - `qualidade_central.py testar`, `maturidade.py testar` e `noturno.py checar` sem falha.
+- **Não verificado:** a auditoria completa (`auditar_metadados.py` usa o warehouse; fica para a próxima rodada com
+  cota) e o quadro de maturidade refeito, que é do fechamento de 08/12.
+- **Docs atualizadas:** quadro testado × falta testar, `docs/README.md` (Situação), guia 10 (lacunas).
+
 ### Amostras do DQX sem dado de aparência pessoal e varredura do CI sem exclusão (C31, parte A)
 - **O que mudou:**
   - **Novo `dqx_studio/regras/anonimizar_amostras.py`** (`aplicar`, `checar`, `testar`): mascara com `***`, nas

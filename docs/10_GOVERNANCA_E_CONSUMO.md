@@ -705,7 +705,6 @@ nível. Em 07/12, as lacunas eram estas:
 
 | Lacuna | Pilar | Quem destrava |
 |---|---|---|
-| Wiki e tags da `v_completude` | 3 | cota (08/12) |
 | completude ligada ao score e triagem das 68 candidatas do DQProfiler (N56) | 3 | time de dados |
 | completude dos pilotos fora do score (N57) | 3 | time de dados |
 | nenhuma regra de tempestividade, uma das 5 dimensões esperadas do score | 3 | dono (o que é "chegou a tempo") |

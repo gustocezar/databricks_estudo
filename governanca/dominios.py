@@ -13,7 +13,8 @@ DOMINIOS = {
     "pos_venda": {
         "catalogo": "pos_venda", "apelido": None,
         # camadas do fluxo diário (o que a ontologia e a Genie vão usar) x legado (medalhão estático da primeira versão)
-        "principais": ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi"],
+        "principais": ["landing", "fonte", "bronze", "silver", "gold", "dq", "ontologia", "regras", "bi",
+                       "qualidade_central"],   # v1.4.0: a visão central entra na semântica (Wiki e tags)
         "legado": ["bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp"],
         "auditoria": RAIZ / "governanca" / "auditoria_metadados.json",
         "semantica": RAIZ / "governanca" / "ontologia.py",            # conteúdo do aplicar_semantica.py
