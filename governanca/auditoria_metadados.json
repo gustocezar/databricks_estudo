@@ -4129,7 +4129,7 @@
               "tipo": "string",
               "comentario": "Nome do job, do warehouse ou do alerta (sem o prefixo de desenvolvimento do bundle).",
               "tags": {},
-              "pii": true
+              "pii": false
             },
             {
               "nome": "tags",
@@ -13027,7 +13027,7 @@
               "tipo": "string",
               "comentario": "Nome do ativo como aparece no workspace.",
               "tags": {},
-              "pii": true
+              "pii": false
             }
           ]
         },
@@ -21701,7 +21701,7 @@
               "tipo": "string",
               "comentario": "Nome de negócio (o mesmo da medida).",
               "tags": {},
-              "pii": true
+              "pii": false
             },
             {
               "nome": "versao",
@@ -23301,7 +23301,7 @@
               "tipo": "string",
               "comentario": "Nome de negócio.",
               "tags": {},
-              "pii": true
+              "pii": false
             },
             {
               "nome": "consumidor",
@@ -23380,7 +23380,7 @@
               "tipo": "string",
               "comentario": "Nome de negócio.",
               "tags": {},
-              "pii": true
+              "pii": false
             },
             {
               "nome": "consumidor",

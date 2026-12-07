@@ -34,7 +34,9 @@ PII = re.compile(r"(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logra
                  r"documento|numero$|complemento)")
 NAO_PII = re.compile(r"(produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|"
                      r"_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|"
-                     r"numero_ultimo_endosso|cpf_valido)")
+                     r"numero_ultimo_endosso|cpf_valido|^nome$)")
+# `nome` sozinho é nome de recurso ou de KPI (conformidade.recursos, finops.config_ativos, ontologia.kpi_*); nome de
+# pessoa vem sempre com prefixo (cliente_nome, corretor_nome). Conferido em 07/12 nas 5 colunas `nome` do workspace.
 
 
 def get(caminho, params=None, tentativas=5):

@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **06/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **52 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
+Este framework reúne as **53 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 30 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -41,6 +41,7 @@ Os outros documentos complementam este:
      Módulos (P50): um, alguns ou todos, escolhidos depois de um assessment por módulo
   Score de qualidade (P51): dimensões, severidade P0 a P3, veto da regra crítica e cobertura
   Mesmo KPI, mesmo número (P52): ficha do KPI e paridade diária entre todo consumidor
+  Governança e consumo (P53): 8 pilares num módulo só, com a maturidade medida pelas evidências gravadas
 ```
 
 ---
@@ -99,6 +100,7 @@ Os outros documentos complementam este:
 | Aplicar só parte do framework (só regras, só governança, só sustentação sobre o que já existe) ou "o que esta base precisa?" | P50, P45, P43 |
 | Uma nota de qualidade por dia para a diretoria; regra que não cabe nas 5 dimensões; regra crítica que deve impedir a certificação | P51, P41 |
 | O mesmo KPI aparece na Genie, num painel e no Power BI, e alguém pergunta por que os números não batem; KPI sem definição, dono ou versão | P52, P17, P23 |
+| "Onde estamos em governança?"; módulo único de governança, completude, métricas, ontologia, painéis e apps; maturidade por pilar | P53, P50, P49 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1542,6 +1544,38 @@ Os outros documentos complementam este:
     consulta usa a lógica DAX sobre `pos_venda.bi`, e o desktop continua na C07); a resposta da Genie, que continua
     julgada contra o gabarito pelo `genie.py avaliar`, fora da rotina diária; os KPIs dos pilotos; as chaves de
     `kpi_paridade` no modelo de dados (P42).
+
+### P53 · Governança e consumo num módulo só, com a maturidade medida por pilar a partir das evidências gravadas
+- **Origem:**
+  - o pedido do dono em 07/12/2026: um módulo profundo e detalhado com governança, completude dos dados, métricas,
+    ontologia, painéis e apps;
+  - o antes × depois (P49), que já usava só números gravados pelas etapas, sem escrever estado à mão (L99).
+- **Como aplicamos:**
+  - [docs/10_GOVERNANCA_E_CONSUMO.md](10_GOVERNANCA_E_CONSUMO.md) junta 8 pilares: catálogo, modelo de dados, qualidade
+    e completude, métricas, ontologia, painéis, Genie e apps, e operação. Cada pilar tem pergunta, o que existe, como
+    funciona, como aplicar e conferir, as armadilhas (`L##`) e os critérios;
+  - `governanca/maturidade.py avaliar`, sem rede, mede cada pilar em 4 níveis (0 ausente, 1 existe, 2 medido, 3
+    gerido). Cada critério lê uma fonte que uma etapa já gravou (auditoria, conferências, paridade, avaliação da
+    Genie, relatórios dos painéis, backlog) e cita a fonte com a data. Critério sem fonte não conta como atendido;
+  - o pilar fica no maior nível com todos os critérios dele e dos de baixo atendidos, e o quadro
+    `governanca/maturidade/MATURIDADE.md` diz o que falta para subir.
+- **Por quê:**
+  - Governança espalhada em 25 práticas não responde "onde estamos?" sem uma leitura de horas.
+  - Um quadro escrito à mão envelhece no dia seguinte. Um medidor que lê as evidências envelhece só quando a
+    conferência envelhece, e a data da fonte mostra isso.
+  - O nível que só sobe com o de baixo inteiro evita maquiar a média: painel bonito sem catálogo descrito continua no
+    nível do catálogo.
+- **Reaplique quando:** a diretoria perguntar o estado da governança; antes de fechar uma versão; ao aplicar o
+  framework em outra base, depois do assessment dos módulos (P50).
+- **Prova (07/12/2026):**
+  - `maturidade.py testar`, sem rede (no CI): 10 casos, com a regra do nível, os 8 pilares com critério nos níveis
+    1 a 3, todo critério medido sem erro de código e o quadro sem e-mail nem caminho local;
+  - `avaliar`: modelo de dados, métricas, ontologia, painéis e operação no nível 3; catálogo e Genie e apps no 2;
+    qualidade e completude no 1, porque falta regra de tempestividade;
+  - o primeiro `avaliar` achou 3 falsos positivos de dado pessoal (a coluna `nome` das visões de KPI). A heurística
+    da auditoria deixou de marcar `nome` sozinho, e a auditoria refeita passou;
+  - **Não verificado:** o medidor numa segunda base (os critérios leem as fontes do pós-venda); a leitura do quadro
+    pela diretoria.
 
 ---
 

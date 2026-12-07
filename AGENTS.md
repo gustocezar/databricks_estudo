@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 52 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 53 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/CHANGELOG.md](docs/CHANGELOG.md): o que mudou e como foi conferido, do mais recente para o mais antigo.
@@ -33,6 +33,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
 | O que mudou numa base depois do framework (antes × depois, ganhos para mostrar a quem decide) | `python3 governanca/antes_depois.py gerar --dominio <nome>` (sem rede), com a saída em `specs/<nome>/ANTES_DEPOIS.md`; o do piloto está em [specs/piloto_credito/ANTES_DEPOIS.md](specs/piloto_credito/ANTES_DEPOIS.md); etapa E9 do spec e P49 |
 | Aplicar só um módulo, alguns ou todos; o que esta base precisa; o que falta numa base pela metade | `python3 governanca/modulos.py avaliar --pasta specs/<apelido>` (sem rede) e `planejar` (`--modulos a,b`, `--recomendados` ou `--todos`; G11), com os módulos em `specs/aplicar-base-bruta/modulos.yml`; SPEC § 15 e P50 |
+| Governança e consumo num lugar só (catálogo, modelo de dados, qualidade e completude, métricas, ontologia, painéis, Genie e apps, operação); em que nível está cada pilar e o que falta para subir | [docs/10_GOVERNANCA_E_CONSUMO.md](docs/10_GOVERNANCA_E_CONSUMO.md) e o quadro [governanca/maturidade/MATURIDADE.md](governanca/maturidade/MATURIDADE.md), por `python3 governanca/maturidade.py avaliar` (sem rede); P53 |
 | Qual é a versão, o que ela promete, o que estava implantado, o que está planejado para a próxima e como fechar uma nova? | [docs/VERSOES.md](docs/VERSOES.md) |
 | Quantos clientes ativos, produtos, parcelas pagas e inadimplentes, e a conta fecha? (caso integrado, critério de aceite da próxima versão) | [governanca/caso_integrado/RESPOSTA.md](governanca/caso_integrado/RESPOSTA.md), por `python3 governanca/caso_integrado.py conferir --gravar` (warehouse) |
 | Qual é o estado atual e os números? | Tabela "Situação" de [docs/README.md](docs/README.md), [CHANGELOG](docs/CHANGELOG.md) e [inventário](docs/INVENTARIO.md) |
@@ -151,6 +152,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `governanca/caso_integrado/RESPOSTA.md` e `resposta.json` (a pergunta da diretoria respondida da gold, com as conferências e os achados; só chaves substitutas e contagens) | `governanca/caso_integrado.py conferir --gravar` (conferências em `conferencias()`, achados em `achados()`) |
 | `sustentacao/sustentacao.sql`, `sustentacao/src/pos_venda_sustentacao.lvdash.json`, `sustentacao/resources/sustentacao.yml`, `sustentacao/conferencia.json` e as visões de `pos_venda.sustentacao`; com `--dominio piloto_credito`, `dominios/piloto_credito/src/sustentacao/*`, `resources/piloto_credito.sustentacao.yml` e `specs/piloto_credito/sustentacao_conferencia.json` (com apelidos; conteúdo em `dominios/piloto_credito/sustentacao.py`) | `sustentacao/gerar_sustentacao.py` (meta em `SLA`, matriz em `TAREFAS`, parâmetros no topo) |
 | `governanca/kpis.sql`, `governanca/kpis/FICHAS.md`, `kpis.json` e `PARIDADE.md` e os objetos `kpi_*` de `pos_venda.ontologia` | `governanca/kpis.py` (`gerar`, `aplicar`, `conferir`; fichas e consultas em `kpis()`, tolerância em `TOLERANCIA`) |
+| `governanca/maturidade/MATURIDADE.md` e `maturidade.json` (nível de cada pilar do módulo de governança e consumo, só com evidências gravadas) | `governanca/maturidade.py avaliar` (pilares e critérios em `PILARES`) |
 | `governanca/qualidade_central.sql` e as visões de `pos_venda.qualidade_central` (score e falhas de todos os domínios, com apelidos) | `governanca/qualidade_central.py` (domínios em `DOMINIOS`, custo em `CUSTO`, colunas críticas da `v_completude` em `COMPLETUDE`) |
 | `governanca/acesso_genie.json` (permissões mínimas do grupo da Genie, C01) | `governanca/acesso_genie.py gerar` (fontes lidas dos espaços gerados por `genie.py`) |
 | `governanca/auditoria_metadados.json`, `governanca/semantica_aplicada.json`, `governanca/rely/*.json`; com `--dominio`, `specs/<domínio>/auditoria_metadados.json` e `semantica_aplicada.json` (com apelidos) | `auditar_metadados.py`, `aplicar_semantica.py`, `aplicar_rely.py` (domínios em `governanca/dominios.py`; o conteúdo semântico do piloto em `dominios/piloto_credito/semantica.py`) |

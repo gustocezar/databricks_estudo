@@ -17,6 +17,39 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Módulo de governança e consumo, com a maturidade medida por pilar (P53)
+- **O que mudou:**
+  - `docs/10_GOVERNANCA_E_CONSUMO.md`: um guia que junta 8 pilares (catálogo, metadados e acesso; modelo de dados e
+    contratos; qualidade e completude; métricas e KPIs; ontologia e semântica; painéis e BI; Genie e apps; operação).
+    Cada pilar tem pergunta, o que existe, como funciona, como aplicar e conferir, armadilhas (`L##`) e critérios. O
+    guia também traz o diagrama de como os pilares se ligam, a rotina diária, os papéis e as lacunas.
+  - `governanca/maturidade.py` (`avaliar` e `testar`, sem rede): mede cada pilar em 4 níveis (0 ausente, 1 existe,
+    2 medido, 3 gerido), só com o que as etapas já gravaram. Cada critério cita a fonte e a data. Gera
+    `governanca/maturidade/MATURIDADE.md` e `maturidade.json`.
+  - P53 no framework, com gatilho no mapa; as contagens passam a 53 práticas.
+  - A heurística de dado pessoal da auditoria deixou de marcar a coluna `nome` sozinha. As 5 colunas com esse nome no
+    workspace são nomes de recurso ou de KPI; nome de pessoa vem com prefixo (`cliente_nome`, `corretor_nome`).
+- **Por quê:** pedido do dono, que quer um módulo profundo e detalhado com governança, completude, métricas,
+  ontologia, painéis e apps. O dono escolheu o escopo guia mais medidor.
+- **Onde:** `docs/10_GOVERNANCA_E_CONSUMO.md`, `governanca/maturidade.py`, `governanca/maturidade/`,
+  `governanca/auditar_metadados.py`, `governanca/auditoria_metadados.json`, `.github/workflows/ci.yml` e
+  `docs/04_FRAMEWORK.md`.
+- **Conferência:**
+  - `maturidade.py testar`: 10 casos.
+  - `avaliar` deu modelo de dados, métricas, ontologia, painéis e operação no nível 3; catálogo e Genie e apps no
+    nível 2; qualidade e completude no nível 1.
+  - O que segura cada pilar:
+    - qualidade: nenhuma regra de tempestividade, uma das 5 dimensões esperadas;
+    - catálogo: 10 de 18 jobs e pipelines com as tags obrigatórias e DOC01 em 78,7%;
+    - Genie e apps: o scanner em 8 de 12.
+  - O primeiro `avaliar` deu catálogo no nível 0, por 3 colunas `nome` das visões de KPI marcadas como dado pessoal.
+    Eram falsos positivos: depois da correção, a auditoria refeita (só API) passou.
+  - `validar_docs.py` ok.
+- **Não verificado:** o medidor numa segunda base (os critérios leem as fontes do pós-venda); a leitura do quadro
+  pela diretoria.
+- **Docs atualizadas:** framework (P53, gatilho e contagens), `README.md`, `docs/README.md` (documentos e Situação),
+  `AGENTS.md` (onde está e fonte × gerado), `docs/09_TESTADO_E_PENDENTE.md`.
+
 ### Completude por coluna crítica (N56, primeira parte)
 - **O que mudou:**
   - `pos_venda.qualidade_central.v_completude`: a taxa de preenchimento por tabela, coluna crítica e dia. Cobre 6

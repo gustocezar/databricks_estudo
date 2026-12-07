@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 11:34. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 14:23. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -75,6 +75,7 @@
 | `governanca` | `gerar_ontologia_sql.py` | Gera ontologia.sql: a camada de ontologia (pos_venda.ontologia) e as metric views financeiras. |
 | `governanca` | `kpis.py` | Observabilidade semântica (lacuna 5 da diretoria de dados): o mesmo KPI dá o mesmo número em todo consumidor. |
 | `governanca` | `linhagem_base.py` | Linhagem da base escolhida e o que já existe a partir dela, antes de construir (G0, SPEC § 14, P45). |
+| `governanca` | `maturidade.py` | Medidor de maturidade do módulo de governança e consumo (docs/10_GOVERNANCA_E_CONSUMO.md, P53). |
 | `governanca` | `modelo_dados.py` | Modelo de entidade e relacionamento (ER) e linhagem de cada base do pos_venda, gerado do Unity Catalog. |
 | `governanca` | `modulos.py` | Aplicar o framework por módulos, depois de um assessment (P50). |
 | `governanca` | `ontologia.py` | Ontologia do domínio Pós-venda (seguro de vida): fonte única do conhecimento de negócio. |
@@ -176,9 +177,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 07/12/2026 11:32: 82 tabelas e views nas camadas principais, 2202 de 2202 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 07/12/2026 14:19: 82 tabelas e views nas camadas principais, 2202 de 2202 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

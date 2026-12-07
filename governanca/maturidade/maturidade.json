@@ -1,0 +1,377 @@
+[
+ {
+  "id": "catalogo",
+  "nome": "Catálogo, metadados e acesso",
+  "praticas": "P13, P14, P15, P16, P44; C01",
+  "pergunta": "Todo ativo se explica sozinho, o dado pessoal está marcado e só quem deve lê?",
+  "nivel": 2,
+  "rotulo": "medido",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "tabelas e visões principais descritas",
+    "ok": true,
+    "evidencia": "82 de 82 tabelas e visões principais com descrição",
+    "fonte": "governanca/auditoria_metadados.json"
+   },
+   {
+    "nivel": 1,
+    "criterio": "dado pessoal marcado por tag",
+    "ok": true,
+    "evidencia": "273 de 273 colunas de dado pessoal com a tag dado_pessoal",
+    "fonte": "governanca/auditoria_metadados.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "colunas principais descritas",
+    "ok": true,
+    "evidencia": "2202 de 2202 colunas principais com descrição",
+    "fonte": "governanca/auditoria_metadados.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "Wikis publicadas",
+    "ok": true,
+    "evidencia": "184 de 184 Wikis publicadas",
+    "fonte": "governanca/semantica_aplicada.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "permissões mínimas da Genie geradas",
+    "ok": true,
+    "evidencia": "grupo genie_pos_venda_leitores: 15 permissões mínimas, só as fontes dos espaços",
+    "fonte": "governanca/acesso_genie.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "tags obrigatórias em todo job e pipeline",
+    "ok": false,
+    "evidencia": "10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-07)",
+    "fonte": "governanca/tags_inventario.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "descrição na meta no workspace inteiro (DOC01)",
+    "ok": false,
+    "evidencia": "DOC01 (tabela descrita) 78.7% no workspace inteiro, meta 100.0% (em 2026-12-06)",
+    "fonte": "conformidade/conferencia.json"
+   }
+  ],
+  "para_subir": [
+   "tags obrigatórias em todo job e pipeline",
+   "descrição na meta no workspace inteiro (DOC01)"
+  ]
+ },
+ {
+  "id": "modelo",
+  "nome": "Modelo de dados e contratos",
+  "praticas": "P05, P08, P42; contrato ODCS",
+  "pergunta": "Cada ativo tem chave, relação e uma promessa escrita que se confere todo dia?",
+  "nivel": 3,
+  "rotulo": "gerido",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "ativos da gold com chave declarada",
+    "ok": true,
+    "evidencia": "20 de 20 ativos da gold com chave declarada",
+    "fonte": "governanca/modelo_dados.json"
+   },
+   {
+    "nivel": 1,
+    "criterio": "contrato da gold com dono e prazo",
+    "ok": true,
+    "evidencia": "contrato ODCS v3.1.0 da gold com dono (team) e prazo (slaProperties)",
+    "fonte": "contratos/pos_venda_gold.odcs.yaml"
+   },
+   {
+    "nivel": 2,
+    "criterio": "unicidade e contrato conferidos na sonda",
+    "ok": true,
+    "evidencia": "sonda diária das 06:45 com teste de chaves e do contrato",
+    "fonte": "conformidade/databricks.yml"
+   },
+   {
+    "nivel": 3,
+    "criterio": "mudança de layout vigiada todo dia",
+    "ok": true,
+    "evidencia": "sonda diária das 06:45 com foto das colunas (schema drift)",
+    "fonte": "conformidade/databricks.yml"
+   }
+  ],
+  "para_subir": []
+ },
+ {
+  "id": "qualidade",
+  "nome": "Qualidade e completude",
+  "praticas": "P09, P11, P41, P51; N56, N57",
+  "pergunta": "Sabemos o que é dado certo, medimos todo dia e a completude se mede por coluna?",
+  "nivel": 1,
+  "rotulo": "existe",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "regras com versão, vigência, motivo e aprovação",
+    "ok": true,
+    "evidencia": "15 regras, 15 de 15 versões com vigência, motivo, origem e aprovação",
+    "fonte": "regras/catalogo/catalogo_regras.yml"
+   },
+   {
+    "nivel": 1,
+    "criterio": "completude por coluna crítica",
+    "ok": true,
+    "evidencia": "v_completude: 6 tabelas e 53 colunas críticas da bronze e da gold (N56)",
+    "fonte": "governanca/qualidade_central.py"
+   },
+   {
+    "nivel": 2,
+    "criterio": "as dimensões esperadas do score têm regra",
+    "ok": false,
+    "evidencia": "as 5 dimensões esperadas do score com regra; falta tempestividade; completude em 4 de 15 regras",
+    "fonte": "regras/catalogo/catalogo_regras.yml"
+   },
+   {
+    "nivel": 3,
+    "criterio": "completude por coluna ligada ao score",
+    "ok": false,
+    "evidencia": "N56 (completude no score): em_andamento",
+    "fonte": "noturno/itens.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "completude dos pilotos contada no score",
+    "ok": false,
+    "evidencia": "N57 (pilotos): aberto",
+    "fonte": "noturno/itens.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "regra crítica (P0) declarada pelo dono",
+    "ok": false,
+    "evidencia": "0 versões de regra com severidade P0 declarada pelo dono (veto do dia, P51)",
+    "fonte": "regras/catalogo/catalogo_regras.yml"
+   }
+  ],
+  "para_subir": [
+   "as dimensões esperadas do score têm regra"
+  ]
+ },
+ {
+  "id": "metricas",
+  "nome": "Métricas e KPIs",
+  "praticas": "P18, P19, P52",
+  "pergunta": "Cada KPI tem ficha, dono e versão, e dá o mesmo número em todo consumidor?",
+  "nivel": 3,
+  "rotulo": "gerido",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "metric views como fonte das métricas",
+    "ok": true,
+    "evidencia": "4 metric views na ontologia",
+    "fonte": "governanca/ontologia.sql"
+   },
+   {
+    "nivel": 1,
+    "criterio": "fichas de KPI completas e com dono",
+    "ok": true,
+    "evidencia": "9 fichas de KPI, 9 com definição, fórmula, aditividade, versão e consumidores; 9 com dono",
+    "fonte": "governanca/kpis/kpis.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "paridade do KPI entre os consumidores",
+    "ok": true,
+    "evidencia": "38 comparações KPI × consumidor iguais, 0 diferentes (em 07/12/2026)",
+    "fonte": "governanca/kpis/PARIDADE.md"
+   },
+   {
+    "nivel": 2,
+    "criterio": "a pergunta da diretoria fecha (caso integrado)",
+    "ok": true,
+    "evidencia": "caso integrado: 12 de 12 conferências fecham",
+    "fonte": "governanca/caso_integrado/resposta.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "paridade conferida todo dia",
+    "ok": true,
+    "evidencia": "sonda diária das 06:45 com paridade dos KPIs",
+    "fonte": "conformidade/databricks.yml"
+   }
+  ],
+  "para_subir": []
+ },
+ {
+  "id": "ontologia",
+  "nome": "Ontologia e semântica",
+  "praticas": "P17, P25",
+  "pergunta": "As entidades se ligam sem identificador pessoal e a base está pronta para a ontologia?",
+  "nivel": 3,
+  "rotulo": "gerido",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "entidades ligadas por chave substituta",
+    "ok": true,
+    "evidencia": "a ontologia liga as entidades por cliente_sk; cliente_id fora de comentário: 0",
+    "fonte": "governanca/ontologia.sql"
+   },
+   {
+    "nivel": 2,
+    "criterio": "prontidão medida, nota 80 ou mais",
+    "ok": true,
+    "evidencia": "prontidão da ontologia 94.7 (Ontology-ready), 5 avaliações, a última em 2026-11-26; meta 80.0",
+    "fonte": "governanca/ontologia_readiness/avaliacao_pos_venda_5.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "prontidão 90 ou mais, com histórico",
+    "ok": true,
+    "evidencia": "prontidão da ontologia 94.7 (Ontology-ready), 5 avaliações, a última em 2026-11-26; meta 90.0",
+    "fonte": "governanca/ontologia_readiness/avaliacao_pos_venda_5.json"
+   }
+  ],
+  "para_subir": []
+ },
+ {
+  "id": "paineis",
+  "nome": "Painéis e BI",
+  "praticas": "P22, P23, P46",
+  "pergunta": "Os painéis seguem a marca, estão publicados, têm dado e batem com os KPIs?",
+  "nivel": 3,
+  "rotulo": "gerido",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "painéis gerados por código, com a marca",
+    "ok": true,
+    "evidencia": "8 painéis gerados por código; cores de docs/marca/marca.json",
+    "fonte": "*.lvdash.json"
+   },
+   {
+    "nivel": 1,
+    "criterio": "projeto Power BI gerado e auditado",
+    "ok": true,
+    "evidencia": "projeto Power BI gerado por código, com auditoria e paridade na ficha dos KPIs",
+    "fonte": "paineis_financeiros/powerbi/auditoria/README.md"
+   },
+   {
+    "nivel": 2,
+    "criterio": "estrutura e boas práticas (checar)",
+    "ok": true,
+    "evidencia": "checar: 5 painéis, 0 erros (em 2026-12-03)",
+    "fonte": "governanca/paineis/checar.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "publicação (api)",
+    "ok": true,
+    "evidencia": "api: 5 painéis, 0 erros (em 2026-12-04)",
+    "fonte": "governanca/paineis/api.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "dado e consultas sem erro (conferir)",
+    "ok": true,
+    "evidencia": "conferir: 5 painéis, 0 erros (em 2026-12-04)",
+    "fonte": "governanca/paineis/conferir.json"
+   }
+  ],
+  "para_subir": []
+ },
+ {
+  "id": "genie_apps",
+  "nome": "Genie e apps",
+  "praticas": "P21, P24, P26, P38",
+  "pergunta": "A Genie acerta as perguntas de cada público e os apps cabem no limite, com dono e custo?",
+  "nivel": 2,
+  "rotulo": "medido",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "espaços Genie por público",
+    "ok": true,
+    "evidencia": "2 espaços Genie por público (analista, diretor)",
+    "fonte": "governanca/genie/espacos.json"
+   },
+   {
+    "nivel": 1,
+    "criterio": "apps no limite do Free Edition",
+    "ok": true,
+    "evidencia": "2 apps no workspace (dqx-studio, genie-ontology-readiness), limite de 3",
+    "fonte": "governanca/tags_inventario.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "Genie com 90% de acerto ou mais",
+    "ok": true,
+    "evidencia": "avaliação da Genie: 29 de 30 perguntas certas contra o gabarito SQL (meta 90%)",
+    "fonte": "governanca/genie/avaliacao.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "apps com as tags obrigatórias",
+    "ok": true,
+    "evidencia": "2 de 2 apps com as tags obrigatórias",
+    "fonte": "governanca/tags_inventario.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "boas práticas da Genie prontas no scanner",
+    "ok": false,
+    "evidencia": "scanner de boas práticas da Genie: 8/12 Not Ready; 8/12 Not Ready",
+    "fonte": "governanca/genie/scanner/TRIAGEM.md"
+   }
+  ],
+  "para_subir": [
+   "boas práticas da Genie prontas no scanner"
+  ]
+ },
+ {
+  "id": "operacao",
+  "nome": "Operação: conformidade, custo e sustentação",
+  "praticas": "P28, P30, P35, P37, P40",
+  "pergunta": "Sabemos se as regras continuam valendo, quanto custa e se a carga chega no prazo?",
+  "nivel": 3,
+  "rotulo": "gerido",
+  "criterios": [
+   {
+    "nivel": 1,
+    "criterio": "conformidade conferida",
+    "ok": true,
+    "evidencia": "conformidade: 9 de 9 conferências ok (em 2026-12-06)",
+    "fonte": "conformidade/conferencia.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "custo (FOCUS) conferido",
+    "ok": true,
+    "evidencia": "FinOps: 10 de 10 conferências ok",
+    "fonte": "finops/conferencia.json"
+   },
+   {
+    "nivel": 2,
+    "criterio": "sustentação conferida",
+    "ok": true,
+    "evidencia": "sustentação: 13 de 13 conferências ok (em 2026-12-06)",
+    "fonte": "sustentacao/conferencia.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "sonda em dia e toda regra com dado",
+    "ok": true,
+    "evidencia": "histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 340 pendências abertas",
+    "fonte": "conformidade/conferencia.json"
+   },
+   {
+    "nivel": 3,
+    "criterio": "SLA com alerta",
+    "ok": true,
+    "evidencia": "1 job com SLA, alerta de sustentação disparado 21 vezes em 30 dias",
+    "fonte": "sustentacao/conferencia.json"
+   }
+  ],
+  "para_subir": []
+ }
+]
