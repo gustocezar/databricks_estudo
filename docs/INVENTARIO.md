@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 07/12/2026 00:49. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 07/12/2026 01:17. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -78,6 +78,7 @@
 | `governanca/ontologia_readiness` | `avaliar.py` | Avaliação de prontidão para a Genie Ontology (app genie-ontology-readiness v1.5.2 desde 05/12), gravada no histórico. |
 | `governanca/ontologia_readiness` | `implantar_app.py` | Implanta o genie-ontology-readiness v1.5.2 (desde 05/12; antes v1.5.0) com histórico no Lakebase (Autoscaling) do projeto do DQX Studio. |
 | `governanca` | `paineis.py` | Validação dos painéis AI/BI (Lakeview): boas práticas, publicação, dado e consulta (P46). |
+| `governanca` | `qualidade_central.py` | Visão central da qualidade (N50): o score e as falhas de todos os domínios num lugar só, com os campos padrão. |
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
 | `governanca` | `tags_obrigatorias.py` | Tags obrigatórias de computação e de tabelas (C02, P44). |
 | `medalhao` | `gerar_sql.py` | Gera o SQL do medalhão pos_venda (bronze -> silver -> gold/star schema) nas DUAS abordagens: |
@@ -131,6 +132,7 @@
 | `gold_sql` | 14 | 0 | 0 | — |
 | `landing` | 1 | 0 | 0 | — |
 | `ontologia` | 3 | 10 | 4 | — |
+| `qualidade_central` | 0 | 3 | 0 | — |
 | `regras` | 2 | 6 | 0 | — |
 | `silver` | 0 | 0 | 0 | STREAMING_TABLE 4 |
 | `silver_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |

@@ -1,34 +1,6 @@
 {
  "itens": [
   {
-   "id": "N49",
-   "titulo": "Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 1,
-   "estado": "aberto",
-   "como": "CHAVES e RELACOES em governanca/modelo_dados.py; gerar e aplicar",
-   "conferir": "modelo_dados.py gerar com as 2 visões; teste das chaves",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": []
-  },
-  {
-   "id": "N50",
-   "titulo": "Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "gerador novo com teste sem rede; visões num schema de leitura",
-   "conferir": "contagem da visão = soma das fontes",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": []
-  },
-  {
    "id": "N51",
    "titulo": "Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4)",
    "origem": "achado durante a noite",
@@ -1284,6 +1256,22 @@
    ]
   },
   {
+   "id": "N49",
+   "titulo": "Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "CHAVES e RELACOES em governanca/modelo_dados.py; gerar e aplicar",
+   "conferir": "modelo_dados.py gerar com as 2 visões; teste das chaves",
+   "tentativas": 1,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: chaves únicas (conferir); 137 + 22 publicadas"
+   ]
+  },
+  {
    "id": "CF-DOC02",
    "titulo": "Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres",
    "origem": "pos_venda.conformidade.pendencias",
@@ -1409,6 +1397,22 @@
    "atualizado": "2026-12-04",
    "notas": [
     "2026-12-04: 04/12, com o sim do dono: uso --ensaio --executar em 9 s (30 dias, 3 tabelas com consulta); recomendar: 3 recomendações (alta 2, média 1), todas T2 conferir a otimização preditiva; ordinal_position começa em 0 em pos_venda.information_schema (L127). publicar e deploy seguem no C20."
+   ]
+  },
+  {
+   "id": "N50",
+   "titulo": "Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "gerador novo com teste sem rede; visões num schema de leitura",
+   "conferir": "contagem da visão = soma das fontes",
+   "tentativas": 1,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: central = soma das fontes nos 3 domínios; v_resumo 12 linhas"
    ]
   },
   {

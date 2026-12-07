@@ -50,7 +50,8 @@ AS SELECT * FROM VALUES
     ('finops', 'monitoramento', 'apoio'),
     ('conformidade', 'monitoramento', 'apoio'),
     ('dqx_codigo', 'qualidade', 'apoio'),
-    ('sustentacao', 'monitoramento', 'apoio')
+    ('sustentacao', 'monitoramento', 'apoio'),
+    ('qualidade_central', 'qualidade', 'apoio')
   AS t(esquema, camada, papel);
 
 CREATE OR REPLACE VIEW pos_venda.conformidade.escopo_dominios (

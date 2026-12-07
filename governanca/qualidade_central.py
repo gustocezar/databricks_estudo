@@ -1,0 +1,204 @@
+"""Visão central da qualidade (N50): o score e as falhas de todos os domínios num lugar só, com os campos padrão.
+
+Lacuna 3 do direcionamento da diretoria de dados (06/12/2026): hoje cada domínio tem o seu schema de regras
+(pos_venda.regras, regras e sinistros_regras do catálogo do piloto). Este gerador junta as visões de cada um,
+sem copiar dado, em `pos_venda.qualidade_central`, com os campos que o material pede para toda medição: domínio,
+produto de dados, ambiente, fonte, dia, regra, versão, dimensão e severidade.
+
+    python3 governanca/qualidade_central.py gerar      # sem rede: escreve governanca/qualidade_central.sql (com apelidos)
+    python3 governanca/qualidade_central.py testar     # sem rede
+    python3 governanca/qualidade_central.py aplicar    # cota: cria o schema e as visões (nomes reais só na execução, R10)
+    python3 governanca/qualidade_central.py conferir   # cota: cada visão central = soma das fontes, domínio a domínio
+
+O identificador da execução (job_run_id) não está nas visões de falhas dos domínios; ele fica para quando as fontes o
+gravarem (Não verificado da P51).
+"""
+from __future__ import annotations
+
+import pathlib
+import sys
+
+AQUI = pathlib.Path(__file__).resolve().parent
+RAIZ = AQUI.parent
+sys.path.insert(0, str(AQUI))
+
+SQL = AQUI / "qualidade_central.sql"
+S = "pos_venda.qualidade_central"
+AMBIENTE = "dev"   # o target dos bundles deste workspace
+PARAMETROS = ["catalogo_piloto"]
+
+# domínio → schema de regras e o produto de dados (a base). Sem coluna base, o produto é fixo.
+DOMINIOS = [
+    {"dominio": "pos_venda", "schema": "pos_venda.regras", "base": None, "produto": "eventos_pendencias"},
+    {"dominio": "piloto_credito", "schema": "{catalogo_piloto}.regras", "base": "base", "produto": None},
+    {"dominio": "piloto_sinistros", "schema": "{catalogo_piloto}.sinistros_regras", "base": "base", "produto": None},
+]
+
+
+def _produto(d, alias):
+    return f"{alias}.{d['base']}" if d["base"] else f"'{d['produto']}'"
+
+
+def sql_falhas():
+    partes = []
+    for d in DOMINIOS:
+        on_base = f" AND c.base = f.{d['base']}" if d["base"] else ""
+        partes.append(
+            f"SELECT '{d['dominio']}' AS dominio, {_produto(d, 'f')} AS produto_dados, '{AMBIENTE}' AS ambiente, f.dia, f.fonte,\n"
+            f"       f.regra_id, f.versao, f.dimensao, c.severidade, f.dono, f.avaliados, f.reprovados, f.taxa, f.acima_do_limite\n"
+            f"FROM {d['schema']}.v_falhas_regras f\n"
+            f"JOIN (SELECT DISTINCT {d['base'] + ', ' if d['base'] else ''}regra_id, severidade FROM {d['schema']}.catalogo_regras) c\n"
+            f"  ON c.regra_id = f.regra_id{on_base}")
+    return f"""CREATE OR REPLACE VIEW {S}.v_falhas (
+  dominio COMMENT 'Domínio dono do produto de dados (pos_venda, piloto_credito, piloto_sinistros).',
+  produto_dados COMMENT 'Produto de dados medido: a base de origem, por apelido nos pilotos (R10).',
+  ambiente COMMENT 'Ambiente da medição (target dos bundles).',
+  dia COMMENT 'Dia do dado: decide a versão vigente da regra (P41).',
+  fonte COMMENT 'Quem mediu: barreira, dqx ou dqx_codigo, conforme o domínio.',
+  regra_id COMMENT 'Nome estável da regra.',
+  versao COMMENT 'Versão vigente no dia do dado.',
+  dimensao COMMENT 'Dimensão de qualidade da regra.',
+  severidade COMMENT 'P0 a P3 (P51); derivada do tipo enquanto o dono não classifica.',
+  dono COMMENT 'Área dona da regra.',
+  avaliados COMMENT 'Registros do dia avaliados pela fonte.',
+  reprovados COMMENT 'Registros do dia reprovados pela regra; zero aparece.',
+  taxa COMMENT 'Reprovados dividido por avaliados.',
+  acima_do_limite COMMENT 'Verdadeiro quando a taxa passa do limite aceito pelo negócio.'
+)
+COMMENT 'Visão central das falhas de regra de todos os domínios (N50, lacuna 3 da diretoria de dados): a união das v_falhas_regras de cada domínio, com domínio, produto de dados, ambiente e severidade. Não copia dado. Gerado por governanca/qualidade_central.py.'
+AS """ + "\nUNION ALL\n".join(partes)
+
+
+def sql_score():
+    partes = []
+    for d in DOMINIOS:
+        partes.append(
+            f"SELECT '{d['dominio']}' AS dominio, {_produto(d, 's')} AS produto_dados, '{AMBIENTE}' AS ambiente, s.dia, s.fonte,\n"
+            f"       s.score, s.regras_avaliadas, s.cobertura, s.dimensoes_sem_regra, s.regras_criticas_violadas, s.meta_score, s.status\n"
+            f"FROM {d['schema']}.v_score_qualidade s")
+    return f"""CREATE OR REPLACE VIEW {S}.v_score (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados medido (a base, por apelido nos pilotos).',
+  ambiente COMMENT 'Ambiente da medição.',
+  dia COMMENT 'Dia do dado.',
+  fonte COMMENT 'Quem mediu.',
+  score COMMENT 'Data Quality Score de 0 a 100, ponderado pela severidade (P51).',
+  regras_avaliadas COMMENT 'Regras avaliadas no dia e na fonte.',
+  cobertura COMMENT 'Fração das dimensões esperadas medidas (0 a 1).',
+  dimensoes_sem_regra COMMENT 'Dimensões esperadas sem regra: desconhecidas, não saudáveis.',
+  regras_criticas_violadas COMMENT 'Regras P0 acima do limite: vetam a certificação.',
+  meta_score COMMENT 'Meta aprovada pelo dono; nula enquanto não houver.',
+  status COMMENT 'vetado, parcial, sem_meta, certificavel ou abaixo_da_meta.'
+)
+COMMENT 'Visão central do Data Quality Score de todos os domínios (N50): a união das v_score_qualidade, com domínio, produto de dados e ambiente. Gerado por governanca/qualidade_central.py.'
+AS """ + "\nUNION ALL\n".join(partes)
+
+
+def sql_resumo():
+    return f"""CREATE OR REPLACE VIEW {S}.v_resumo (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados medido.',
+  fonte COMMENT 'Quem mediu.',
+  ultimo_dia COMMENT 'Último dia do dado com medição.',
+  score COMMENT 'Score do último dia.',
+  cobertura COMMENT 'Cobertura do último dia.',
+  status COMMENT 'Status do último dia.',
+  dias_medidos COMMENT 'Dias com medição.',
+  dias_vetados COMMENT 'Dias com regra crítica violada.',
+  score_medio_30d COMMENT 'Média do score nos 30 últimos dias medidos do produto e da fonte.'
+)
+COMMENT 'Uma linha por domínio, produto de dados e fonte: a foto do último dia e o histórico curto (N50). É a entrada para quem decide.'
+AS WITH r AS (SELECT *, row_number() OVER (PARTITION BY dominio, produto_dados, fonte ORDER BY dia DESC) AS n FROM {S}.v_score)
+SELECT dominio, produto_dados, fonte, max_by(dia, -n) AS ultimo_dia, max_by(score, -n) AS score, max_by(cobertura, -n) AS cobertura,
+       max_by(status, -n) AS status, count(*) AS dias_medidos, count_if(status = 'vetado') AS dias_vetados,
+       round(avg(CASE WHEN n <= 30 THEN score END), 2) AS score_medio_30d
+FROM r GROUP BY dominio, produto_dados, fonte"""
+
+
+def comandos():
+    return [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visão central da qualidade de todos os domínios (N50): score e falhas "
+            "com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.'",
+            sql_falhas(), sql_score(), sql_resumo()]
+
+
+def nomes_reais():
+    import apelidos
+    mapa = apelidos.carregar_mapa()
+    if not (mapa.get("catalogo_piloto") or [None])[0]:
+        sys.exit("o mapa local não tem catalogo_piloto (SPEC § 11)")
+    return {p: mapa[p][0] for p in PARAMETROS}
+
+
+def substituir(cmd, nomes):
+    for p, v in nomes.items():
+        cmd = cmd.replace("{" + p + "}", v)
+    return cmd
+
+
+def cmd_gerar():
+    SQL.write_text("-- Gerado por governanca/qualidade_central.py. Não edite. {catalogo_piloto} vem do mapa local (R10).\n\n"
+                   + ";\n\n".join(comandos()) + ";\n", encoding="utf-8")
+    print("escrito", SQL.relative_to(RAIZ))
+
+
+def cmd_testar():
+    falhas = 0
+
+    def caso(nome, cond):
+        nonlocal falhas
+        falhas += not cond
+        print(f"{'ok   ' if cond else 'FALHA'} {nome}")
+
+    f, s, r = sql_falhas(), sql_score(), sql_resumo()
+    caso("falhas: um SELECT por domínio", f.count("UNION ALL") == len(DOMINIOS) - 1)
+    caso("score: um SELECT por domínio", s.count("UNION ALL") == len(DOMINIOS) - 1)
+    caso("cada domínio lê o próprio schema", all(d["schema"] + ".v_falhas_regras" in f and d["schema"] + ".v_score_qualidade" in s
+                                                  for d in DOMINIOS))
+    caso("severidade junta pela base nos domínios multibase", f.count("AND c.base = f.base") == 2)
+    caso("pos_venda tem produto fixo, sem coluna base", "'eventos_pendencias' AS produto_dados" in f)
+    caso("campos padrão nas três visões", all(x in f for x in ("dominio", "produto_dados", "ambiente", "severidade"))
+         and all(x in s for x in ("dominio", "produto_dados", "ambiente", "status")))
+    caso("resumo pega o último dia por produto e fonte", "PARTITION BY dominio, produto_dados, fonte ORDER BY dia DESC" in r)
+    import apelidos
+    mapa = apelidos.carregar_mapa()   # no CI, sem o mapa local, vale só o apelido no texto
+    tudo = f + s + r
+    caso("só apelido no SQL (R10)", "{catalogo_piloto}" in f and (apelidos.anonimizar(tudo, mapa) == tudo if mapa else True))
+    caso("nada apaga dado", not any(x in (f + s + r).upper() for x in ("DROP ", "DELETE ", "TRUNCATE ")))
+    caso("arquivo gerado em dia", SQL.exists() and SQL.read_text(encoding="utf-8").count("CREATE OR REPLACE VIEW") == 3
+         and sql_resumo() in SQL.read_text(encoding="utf-8"))
+    if falhas:
+        sys.exit(f"{falhas} teste(s) falharam")
+    print("todos os testes passaram")
+
+
+def cmd_aplicar():
+    import sql_util
+    nomes = nomes_reais()
+    cmds = [substituir(c, nomes) for c in comandos()]
+    sys.exit(1 if sql_util.executar_lista(cmds, rotulo=lambda x: " ".join(x.split()[:5])[:70].replace(nomes["catalogo_piloto"], "{catalogo_piloto}")) else 0)
+
+
+def cmd_conferir():
+    import sql_util
+    nomes = nomes_reais()
+    ok = True
+    for visao, fonte in (("v_falhas", "v_falhas_regras"), ("v_score", "v_score_qualidade")):
+        for d in DOMINIOS:
+            q = (f"SELECT (SELECT count(*) FROM {S}.{visao} WHERE dominio = '{d['dominio']}') AS central, "
+                 f"(SELECT count(*) FROM {substituir(d['schema'], nomes)}.{fonte}) AS fonte")
+            st, er, linhas = sql_util.executar(q)
+            if st != "SUCCEEDED":
+                print(f"FALHA {visao} {d['dominio']}: {er[:200]}")
+                ok = False
+                continue
+            c, n = linhas[0]["central"], linhas[0]["fonte"]
+            print(f"{'ok   ' if c == n else 'FALHA'} {visao} {d['dominio']}: central {c} = fonte {n}")
+            ok &= c == n
+    st, er, linhas = sql_util.executar(f"SELECT count(*) AS n FROM {S}.v_resumo")
+    print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_resumo responde: {linhas[0]['n'] if linhas else er[:200]} linhas")
+    sys.exit(0 if ok and st == "SUCCEEDED" else 1)
+
+
+if __name__ == "__main__":
+    {"gerar": cmd_gerar, "testar": cmd_testar, "aplicar": cmd_aplicar, "conferir": cmd_conferir}[
+        sys.argv[1] if len(sys.argv) > 1 else "testar"]()

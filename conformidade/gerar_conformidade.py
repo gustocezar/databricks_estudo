@@ -99,6 +99,7 @@ CAMADAS = [
     ("finops", "monitoramento", "apoio"), ("conformidade", "monitoramento", "apoio"),
     ("dqx_codigo", "qualidade", "apoio"),   # DQX como código (trilha A, P38): válidos, quarentena e métricas por regra
     ("sustentacao", "monitoramento", "apoio"),   # tempo de execução, linha de base, desvios e SLA dos jobs diários (P40)
+    ("qualidade_central", "qualidade", "apoio"),   # score e falhas de todos os domínios num lugar só (N50, P51)
 ]
 
 # regra de governanca/auditar_metadados.py: nome de coluna que indica dado pessoal, e as exceções; aqui, mais as

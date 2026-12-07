@@ -9,12 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (32)
+## Em aberto (30)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N49 | B | 1 | aberto | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | achado durante a noite |
-| N50 | B | 2 | aberto | Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3) | achado durante a noite |
 | N51 | B | 3 | aberto | Reconciliação recorrente no pos_venda: origem = válidos + quarentena por dia, com histórico (lacuna 4) | achado durante a noite |
 | CF-USO02 | B | 4 | aberto | Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
@@ -46,7 +44,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (94)
+## Fechados (96)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -99,6 +97,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N44 | feito | validar_docs.py e o laço de links do checar ignoram .claude/ (worktrees locais) | 2026-12-05: commit 5671928, CI success: checar sem falha no clone do Mac com a worktree local presente |
 | CF-DOC03 | feito | Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição | 2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir |
 | N35 | feito | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | 2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrad |
+| N49 | feito | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | 2026-12-07: chaves únicas (conferir); 137 + 22 publicadas |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
 | DOM-2026-12-06 | feito | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | 2026-12-06: modelo_dados gerar e conferir sem falha (N46, N47), sustentação conferir ok, genie avaliar 28/30 → 29/30 (N48); CI success (b5dd892, fee7232) |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |
@@ -107,6 +106,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N32 | feito | Aplicar e conferir o catálogo de regras com a evento_repetido aprovada (C13) | 2026-12-04: 04/12, com o sim do dono: gerar_catalogo.py aplicar (20 s) e conferir 13/13; evento_repetido v1 aprovada (unicidade, aviso) no Unity Catalog; coment |
 | N33 | feito | Contrato da gold: ler pelo warehouse e comparar com a leitura pela API | 2026-12-04: 04/12, com o sim do dono: contratos.py ler (warehouse, 12 s) difere da leitura pela API só no tipo de 40 colunas (LONG no information_schema, BIGINT |
 | N36 | feito | Tuning (P47): medir o uso das colunas fora da janela nas 3 origens e recomendar | 2026-12-04: 04/12, com o sim do dono: uso --ensaio --executar em 9 s (30 dias, 3 tabelas com consulta); recomendar: 3 recomendações (alta 2, média 1), todas T2  |
+| N50 | feito | Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3) | 2026-12-07: central = soma das fontes nos 3 domínios; v_resumo 12 linhas |
 | N04 | feito | Conferir a FinOps, que não roda o conferir desde 23/11 | 2026-11-30: conferir da FinOps ok em 30/11: 19 visões respondem, base FOCUS = billing (31.481 linhas), custo US$ 1.406,92 igual em funcionalidade, projeto e rat |
 | N09 | feito | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | 2026-11-30: modelo_dados gerar, aplicar e conferir em 30/11: 161 entidades, 126 relacionamentos, 131 chaves (121 testadas por dia); conferir 19 ok, 0 falha |
 | N11 | feito | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | 2026-11-30: médias móveis de 7 e 30 dias na mv_recuperacao (trailing, sem a própria data): iguais ao SQL direto em 3 datas; medidas antigas iguais antes e depoi |

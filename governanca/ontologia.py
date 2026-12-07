@@ -882,6 +882,11 @@ WIKI_BASE = {
                         qualidade="gerar_sustentacao.py conferir (13 checagens).",
                         pode="Responder por que a carga demorou e se o SLA das 06:15 foi cumprido.",
                         nao_pode="Tratar a linha de base com poucas execuções como meta definitiva."),
+    "qualidade_central": dict(sub=None, proposito="Score e falhas de regra de todos os domínios num lugar só, com domínio, produto de dados, ambiente e severidade (N50, P51).",
+                              atualizacao="Visões sobre as visões de regras de cada domínio: atualizam a cada consulta.",
+                              qualidade="governanca/qualidade_central.py conferir (central = soma das fontes, domínio a domínio).",
+                              pode="Comparar a qualidade dos produtos de dados e ver o último dia de cada um.",
+                              nao_pode="Ler o score sem a cobertura: dimensão sem regra é desconhecida, não saudável."),
     **{s: _LEGADO for s in ("bronze_sql", "silver_sql", "gold_sql", "bronze_ldp", "silver_ldp", "gold_ldp")},
 }
 WIKI_BASE_PADRAO = dict(sub=None, proposito="Ativo do domínio pós-venda.", atualizacao="Veja a linhagem abaixo.",

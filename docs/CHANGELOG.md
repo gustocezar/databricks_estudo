@@ -17,6 +17,42 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### noturno: visão central da qualidade de todos os domínios (N50, lacuna 3 da diretoria de dados)
+- **O que mudou:** `governanca/qualidade_central.py` cria `pos_venda.qualidade_central` com 3 visões, sem copiar dado:
+  - `v_falhas`: a união das `v_falhas_regras` dos 3 domínios;
+  - `v_score`: a união das `v_score_qualidade`;
+  - `v_resumo`: o último dia de cada produto e fonte.
+
+  As visões levam os campos padrão do material: domínio, produto de dados, ambiente, fonte, dia, regra, versão,
+  dimensão e severidade. O schema entrou na conformidade como apoio (`CAMADAS`) e na ontologia (modelo da Wiki).
+  O `testar` entrou no CI.
+- **Por quê:** antes, cada domínio tinha o seu schema de resultados, e não havia onde comparar os produtos de dados.
+- **Onde:** `governanca/qualidade_central.py` e `.sql` (gerado), `conformidade/gerar_conformidade.py` e
+  `conformidade.sql`, `governanca/ontologia.py`, `.github/workflows/ci.yml` e AGENTS.md.
+- **Conferência:**
+  - `testar` 10/10 sem rede;
+  - `aplicar`: schema e 3 visões criados;
+  - `conferir`: a visão central é igual à soma das fontes em cada domínio (falhas 2.701, 18.007 e 7.368; score 243,
+    8.222 e 1.237);
+  - `v_resumo`: 12 produtos e fontes, nenhum certificável e nenhum vetado;
+  - `gerar_conformidade.py aplicar`: só a `config_camadas` foi recriada.
+  - Ficou sem verificar: o `job_run_id`, que as fontes não gravam; a Wiki das visões novas, que sai na próxima
+    rodada completa do `aplicar_semantica.py`.
+- **Docs atualizadas:** framework (prova da P51) e AGENTS.
+
+### noturno: chaves das visões do score no modelo de dados (N49, P42)
+- **O que mudou:** `v_score_dimensao` (dia, fonte, dimensão) e `v_score_qualidade` (dia, fonte) entraram em `CHAVES`
+  e `RELACOES` do modelo de dados, no pos_venda e no piloto C08 (com a base na chave). Os documentos do modelo foram
+  gerados de novo, e as chaves foram publicadas em `pos_venda.conformidade.chaves_declaradas`.
+- **Por quê:** item "Não verificado" da P51; sem a chave, o teste diário de unicidade não cobre as visões novas.
+- **Onde:** `governanca/modelo_dados.py`, `dominios/piloto_credito/modelo.py`, `docs/modelo_dados/`,
+  `specs/piloto_credito/modelo_dados/` e os `modelo_dados.json` (gerados).
+- **Conferência:**
+  - `modelo_dados.py conferir`: todas as chaves únicas nos dados, inclusive as duas novas;
+  - `aplicar`: 137 chaves do pos_venda (127 testadas por dia) e 22 do piloto (21 testadas por dia).
+  - O teste diário de chaves do piloto passa de 19 para 21 a partir da próxima sonda.
+- **Docs atualizadas:** modelo de dados (gerado).
+
 ### P51 aplicada nos três domínios, com tags, e o `--so-tags` que regravava o registro (L138)
 - **O que mudou:**
   - com o sim do dono, `gerar_catalogo.py aplicar` no pos_venda e `aplicar regras` nos pilotos C08 e de sinistros.

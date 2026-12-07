@@ -1486,7 +1486,12 @@ Os outros documentos complementam este:
   - no piloto C08, as 8 combinações de base e fonte estão `parcial` (cobertura de 0,2 a 0,8). No de sinistros, a
     origem_e chegou à cobertura 1 e ficou `sem_meta` (605 dias, média 98,80): é o primeiro caso que passa da
     cobertura e para na falta de meta, como foi desenhado;
-  - **Não verificado:** um dia `vetado` com dado real, porque nenhuma regra é P0 ainda; a escolha das regras P0 e da
+  - visão central (07/12, N50): `governanca/qualidade_central.py` junta o score e as falhas dos 3 domínios em
+    `pos_venda.qualidade_central`, com domínio, produto de dados, ambiente e severidade. `conferir`: a visão central
+    é igual à soma das fontes nos 3 domínios (falhas 2.701, 18.007 e 7.368; score 243, 8.222 e 1.237). A `v_resumo`
+    traz 12 produtos e fontes, nenhum certificável e nenhum vetado. As chaves das visões do score estão no modelo de
+    dados (N49);
+  - **Não verificado:** o `job_run_id` na visão central, que as fontes ainda não gravam; um dia `vetado` com dado real, porque nenhuma regra é P0 ainda; a escolha das regras P0 e da
     meta, que é do dono; a cobertura medida por base (hoje a lista de dimensões esperadas vale para o domínio
     inteiro, e uma base sem data de entrega nunca terá tempestividade); a política de bloqueio com contingência para
     carga regulatória; as chaves das visões novas no modelo de dados (P42).
