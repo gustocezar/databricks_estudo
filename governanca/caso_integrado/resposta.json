@@ -22,6 +22,7 @@
   "cliente_fora_dim_i34": "30",
   "apolice_fora_dim": "20",
   "apolice_fora_dim_i34": "19",
+  "apolice_fora_dim_i19": "1",
   "produto_fora_dim": "1",
   "produto_fora_dim_i34": "1"
  },
@@ -217,7 +218,7 @@
    "id": "A3",
    "descricao": "apólices das fatos fora da dim_apolice",
    "quantidade": 20,
-   "explicacao": "19 pela mesma causa (I34); sem a apólice, o cliente conta como sem apólice ativa; 1 sem explicação"
+   "explicacao": "19 pela mesma causa (I34) e 1 por uma atualização sem número de apólice que passou a barreira (I19: o estado atual ficou sem apólice); sem a apólice, o cliente conta como sem apólice ativa"
   },
   {
    "id": "A4",

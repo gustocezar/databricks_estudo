@@ -55,7 +55,7 @@ Clientes ativos somados por categoria passam do total quando o cliente tem apól
 |---|---|---:|---|
 | A1 | baixas de pendência que nunca apareceu numa foto | 372 | 350 com a entrada NOVA barrada na quarentena da silver, e 22 com a NOVA barrada sem id (`pendencia_id_nulo`, I05; achada pela apólice e parcela): a pendência não chegou à foto, o pagamento chegou |
 | A2 | clientes das fatos fora da dim_cliente | 30 | 30 são a chave digitada errado na NOVA e corrigida depois (I34, sufixo -ERR na silver) |
-| A3 | apólices das fatos fora da dim_apolice | 20 | 19 pela mesma causa (I34); sem a apólice, o cliente conta como sem apólice ativa; 1 sem explicação |
+| A3 | apólices das fatos fora da dim_apolice | 20 | 19 pela mesma causa (I34) e 1 por uma atualização sem número de apólice que passou a barreira (I19: o estado atual ficou sem apólice); sem a apólice, o cliente conta como sem apólice ativa |
 | A4 | produtos das fatos fora da dim_produto | 1 | 1 pela mesma causa (I34); aparece como FORA DA DIMENSÃO |
 
 Fontes: `pos_venda.gold` (fatos `fact_pagamento_pendente_snapshot` e `fact_baixa`; dimensões `dim_apolice`, `dim_cliente`, `dim_produto`), as fichas dos KPIs (`governanca/kpis.py`, P52) e os incidentes de `carga_diaria/gerar_carga.py`.

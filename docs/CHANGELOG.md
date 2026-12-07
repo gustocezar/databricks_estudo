@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### Monitor de anomalia na gold e a última apólice órfã explicada (loop do dia)
+- **O que mudou:**
+  - Monitor de anomalia do Data Quality Monitoring ligado no schema `pos_venda.gold`, com o sim do dono. É a única
+    agenda nova do dia, gerenciada pela plataforma.
+  - `governanca/caso_integrado.py` mede a causa da última apólice órfã: o I19. A pendência entrou com a apólice certa;
+    uma atualização sem número passou pela barreira; o estado atual ficou sem apólice, e a `dim_apolice`, que nasce
+    dele, não tem a chave das fotos anteriores.
+- **Por quê:** pedido do dono ("Sim, na gold"; "faça o recomendado").
+- **Onde:** no workspace, o monitor do schema; `governanca/caso_integrado.py` e `governanca/caso_integrado/`,
+  `dqx_codigo/poc/RESULTADO.md`.
+- **Conferência:**
+  - `create-monitor` ok; a primeira varredura (71652682838733) terminou com SUCCESS em cerca de 9 minutos.
+  - `system.data_quality_monitoring.table_results` tem 20 tabelas da gold em `Training`: frescor `Healthy`, completude
+    `Unknown` (`RECENTLY_CREATED`).
+  - `caso_integrado.py testar` 11/11; `conferir` 12/12; A3 = 19 (I34) + 1 (I19); todos os achados têm causa medida.
+- **Não verificado:** a frequência das próximas varreduras, o custo diário do monitor (aparece no FinOps no dia
+  seguinte) e o primeiro alerta depois do treino.
+- **Docs atualizadas:** lições (L140), 09, Situação, `RESULTADO.md` da POC.
+
 ### Achados do caso integrado medidos, linhas do DQX Studio na `v_custo` e rodada de semântica (loop do dia)
 - **O que mudou:**
   - `governanca/caso_integrado.py`: a causa de cada achado agora é medida na consulta, não escrita à mão. A órfã do

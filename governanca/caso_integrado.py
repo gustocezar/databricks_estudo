@@ -28,6 +28,7 @@ FATO = f"{G}.fact_pagamento_pendente_snapshot"
 BAIXA = f"{G}.fact_baixa"
 QUARENTENA = "pos_venda.silver.pendencia_evento_quarentena"
 EVENTO = "pos_venda.silver.pendencia_evento"
+ATUAL = "pos_venda.silver.pendencia_atual"
 # I34: a chave digitada errado na NOVA ganha o sufixo -ERR; a órfã da fato é o xxhash64 dessa chave. Só o hash e o
 # teste do sufixo saem da silver: nenhum valor de chave natural sai da consulta.
 USO_PERMITIDO = r"xxhash64\(cliente_id\)|cliente_id LIKE '%-ERR'"
@@ -52,7 +53,13 @@ def sql_resposta():
 err AS (
   SELECT DISTINCT 'cliente' AS k, xxhash64(cliente_id) AS sk FROM {EVENTO} WHERE cliente_id LIKE '%-ERR'
   UNION SELECT DISTINCT 'apolice', xxhash64(numero_apolice) FROM {EVENTO} WHERE numero_apolice LIKE '%-ERR'
-  UNION SELECT DISTINCT 'produto', xxhash64(produto_codigo) FROM {EVENTO} WHERE produto_codigo LIKE '%-ERR')
+  UNION SELECT DISTINCT 'produto', xxhash64(produto_codigo) FROM {EVENTO} WHERE produto_codigo LIKE '%-ERR'),
+nula AS (
+  -- I19: uma atualização chega sem número de apólice e passa a barreira; o estado atual fica sem apólice, a
+  -- dim_apolice nasce do estado atual e a chave das fotos anteriores fica órfã
+  SELECT DISTINCT xxhash64(e.numero_apolice) AS sk FROM {EVENTO} e
+  JOIN {ATUAL} a ON a.pendencia_id = e.pendencia_id AND a.numero_apolice IS NULL
+  WHERE e.numero_apolice IS NOT NULL AND e.numero_apolice NOT LIKE '%-ERR')
 SELECT
   (SELECT max(data_referencia_sk) FROM ab) AS data_referencia,
   (SELECT count(*) FROM cli) AS clientes_carteira,
@@ -83,6 +90,9 @@ SELECT
   (SELECT count(DISTINCT apolice_sk) FROM cart LEFT ANTI JOIN {G}.dim_apolice d USING (apolice_sk)) AS apolice_fora_dim,
   (SELECT count(DISTINCT apolice_sk) FROM cart LEFT ANTI JOIN {G}.dim_apolice d USING (apolice_sk)
      LEFT SEMI JOIN err ON err.sk = cart.apolice_sk AND err.k = 'apolice') AS apolice_fora_dim_i34,
+  (SELECT count(DISTINCT apolice_sk) FROM cart LEFT ANTI JOIN {G}.dim_apolice d USING (apolice_sk)
+     LEFT ANTI JOIN err ON err.sk = cart.apolice_sk AND err.k = 'apolice'
+     LEFT SEMI JOIN nula ON nula.sk = cart.apolice_sk) AS apolice_fora_dim_i19,
   (SELECT count(DISTINCT produto_sk) FROM cart LEFT ANTI JOIN {G}.dim_produto d USING (produto_sk)) AS produto_fora_dim,
   (SELECT count(DISTINCT produto_sk) FROM cart LEFT ANTI JOIN {G}.dim_produto d USING (produto_sk)
      LEFT SEMI JOIN err ON err.sk = cart.produto_sk AND err.k = 'produto') AS produto_fora_dim_i34"""
@@ -151,8 +161,9 @@ def achados(r):
          f"{n('cliente_fora_dim_i34')} são a chave digitada errado na NOVA e corrigida depois (I34, sufixo -ERR na silver)"
          + resto(n("cliente_fora_dim"), n("cliente_fora_dim_i34"))),
         ("A3", "apólices das fatos fora da dim_apolice", n("apolice_fora_dim"),
-         f"{n('apolice_fora_dim_i34')} pela mesma causa (I34); sem a apólice, o cliente conta como sem apólice ativa"
-         + resto(n("apolice_fora_dim"), n("apolice_fora_dim_i34"))),
+         f"{n('apolice_fora_dim_i34')} pela mesma causa (I34) e {n('apolice_fora_dim_i19')} por uma atualização sem número "
+         "de apólice que passou a barreira (I19: o estado atual ficou sem apólice); sem a apólice, o cliente conta como "
+         "sem apólice ativa" + resto(n("apolice_fora_dim"), n("apolice_fora_dim_i34") + n("apolice_fora_dim_i19"))),
         ("A4", "produtos das fatos fora da dim_produto", n("produto_fora_dim"),
          f"{n('produto_fora_dim_i34')} pela mesma causa (I34); aparece como FORA DA DIMENSÃO"
          + resto(n("produto_fora_dim"), n("produto_fora_dim_i34"))),
@@ -241,7 +252,7 @@ def testar():
     r = {"clientes_carteira": 10, "clientes_ativos": 7, "clientes_sem_apolice_ativa": 3, "inadimplentes": 5,
          "inadimplentes_ativos": 4, "parcelas_pagas": 6, "valor_pago": "60.00", "pendencias_em_aberto": 8,
          "saldo_em_aberto": "80.10", "aberta_ja_paga": 0, "baixa_em_dobro": 0, "baixa_sem_foto": 2, "baixa_sem_foto_na_quarentena": 1, "baixa_sem_foto_nova_sem_id": 0,
-         "cliente_fora_dim_i34": 0, "apolice_fora_dim_i34": 0, "produto_fora_dim_i34": 0,
+         "cliente_fora_dim_i34": 0, "apolice_fora_dim_i34": 0, "apolice_fora_dim_i19": 0, "produto_fora_dim_i34": 0,
          "cliente_fora_dim": 0, "apolice_fora_dim": 0, "produto_fora_dim": 0, "data_referencia": "20270109",
          "produtos_na_carteira": 2, "produtos_cadastrados": 2}
     pp = [{"categoria": "A", "produtos": 1, "clientes_ativos_somados": 4, "parcelas_pagas": 4, "valor_pago": "40",

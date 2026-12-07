@@ -198,6 +198,11 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   e deixou a conferência seguinte na fila (PENDING por mais de 10 minutos). Cancele pela API
   (`/api/2.0/sql/statements/<id>/cancel`, achando o id em `/api/2.0/sql/history/queries` com `RUNNING` e `QUEUED`) e
   prefira `LEFT ANTI JOIN` a `NOT IN`. (`governanca/caso_integrado.py`; CHANGELOG de 07/12)
+- **L140** O schema `system.data_quality_monitoring` só aparece depois da primeira varredura de um monitor. Em 07/12,
+  antes de ligar o monitor de anomalia na gold, ele não estava em `system-schemas list` e não tinha tabela; concluí
+  que o resultado não seria legível por código, e estava errado. A varredura criou `table_results`. Ligue o monitor,
+  espere a primeira varredura e só então decida se o resultado entra na visão central. (`dqx_codigo/poc/RESULTADO.md`;
+  CHANGELOG de 07/12)
 
 ## Custo e FinOps
 

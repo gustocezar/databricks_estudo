@@ -35,12 +35,20 @@ Conclusão: o profiler acelera a T4A.1 numa base nova (inventário de colunas, n
 candidata passa pela triagem e pelo questionário antes de entrar no catálogo, como versão `proposta`. Nenhuma entrou
 hoje.
 
-## Data Quality Monitoring (anomalia e profiling gerenciados): API presente, não ligado
+## Data Quality Monitoring (anomalia gerenciada): ligado na gold em 07/12, com o sim do dono
 
-- `databricks data-quality get-monitor` e `quality-monitors get` respondem no Free Edition ("monitor não encontrado"
-  numa tabela da gold); `data-quality list-monitor` não é atendido ("Could not handle RPC").
-- **Não foi criado.** O monitor de anomalia de um schema varre as tabelas sozinho, numa agenda gerenciada pela
-  plataforma, e o de profiling cria tabelas de métricas e um painel. O plano do dia proíbe agenda nova; ligar é decisão
-  do dono (cota diária e mais um consumidor do serverless).
-- Para provar: `data-quality create-monitor schema <schema_id>` com `anomaly_detection_config` num schema pequeno (por
-  exemplo `pos_venda.gold`), conferir a primeira varredura e apagar o monitor se não compensar.
+- **Criado no Free Edition:** `data-quality create-monitor` com `object_type` `schema`, o `schema_id` de
+  `pos_venda.gold` e `anomaly_detection_config` vazio, tudo no `--json` (com `--json`, o CLI não aceita argumento
+  posicional). Não aparece como job do workspace.
+- **Primeira varredura:** começou sozinha (gatilho `MANUAL`, execução 71652682838733) e terminou com `SUCCESS` em cerca
+  de 9 minutos. `data-quality list-monitor` continua sem resposta; `get-monitor`, `list-refresh` e `get-refresh`
+  respondem.
+- **Resultado legível por código:** a varredura criou `system.data_quality_monitoring.table_results`. Antes dela, o
+  schema não aparecia em `system-schemas list` nem tinha tabela (L140). Uma linha por tabela, com `status`,
+  `freshness`, `completeness`, `downstream_impact` e `root_cause_analysis`.
+- **O que disse em 07/12:** as 20 tabelas da gold em `Training`; o frescor está `Healthy` em todas e já prevê o próximo
+  commit de cada uma (por exemplo, a fato da carteira em 09/12). A completude está `Unknown` (`RECENTLY_CREATED`): ela
+  precisa de histórico de contagem de linhas.
+- **Falta ver:** se a varredura se repete sozinha e com que frequência, o custo diário (o FinOps só mostra no dia
+  seguinte) e o primeiro alerta real depois do treino.
+- **Para desligar:** `databricks data-quality delete-monitor schema <schema_id>`; não apaga dado do pos_venda.
