@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Sonda de 08/12 pela agenda: KPIs e schema drift conferidos (N74, loop noturno)
+- **O que mudou:** só documentação. A execução das 06:45 do `pos_venda_conformidade_sonda` (run 1117741561476186,
+  `PERIODIC`, 06:45 às 06:56) foi a primeira pela agenda com as tarefas `kpis` e `drift`, e as duas saíram do campo
+  **Não verificado** do quadro 09.
+- **Por quê:** as duas eram pendências do quadro e critérios de aceite da próxima versão (`docs/VERSOES.md`).
+- **Onde:** `docs/09_TESTADO_E_PENDENTE.md` (linhas da P52 e do schema drift) e a Situação em `docs/README.md`.
+- **Conferência:** as 5 tarefas da execução em SUCCESS (`jobs get-run`); `ontologia.kpi_paridade` de 08/12: 38 de 38
+  iguais à referência, `v_kpi_divergencias` vazia; `conformidade.colunas_foto` com 5.335 colunas em 07/12 e 5.345 em
+  08/12; `v_schema_drift` com 3 mudanças, nenhuma de fora do domínio: `qualidade_central.v_custo.linhas_medidas`
+  (bigint para double) e `custo_por_mil_linhas_usd` (decimal(35,6) para double), da mudança do custo do DQX Studio
+  de 07/12, e a `v_completude` nova (N56).
+- **Docs atualizadas:** quadro 09 e Situação. A marcação dos critérios em `docs/VERSOES.md` fica para o rito de
+  fechamento, que é do dono.
+
 ### Fonte única da regra de nome de dado pessoal (N73, loop noturno)
 - **O que mudou:** o padrão de nome de coluna com dado pessoal (`PII`) e as exceções (`NAO_PII`) saíram das duas
   cópias e foram para `governanca/padroes_pii.py`, sem efeito na importação. `auditar_metadados.py` usa as exceções
