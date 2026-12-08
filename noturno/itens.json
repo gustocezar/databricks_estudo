@@ -18,6 +18,34 @@
    ]
   },
   {
+   "id": "CF-LGPD01",
+   "titulo": "Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "Como corrigir (da regra): SET TAGS (dado_pessoal = identificacao, contato, endereco, perfil ou sensivel).. Exemplo: v_kpi_paridade. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": []
+  },
+  {
+   "id": "HIST-2026-50",
+   "titulo": "Exportar os históricos da semana",
+   "origem": "historicos/",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
+   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": []
+  },
+  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -128,6 +156,20 @@
     "2026-12-07: achados, todos em pastas que a varredura do CI exclui ou fora do padrão dela: 23 e-mails distintos em provedores reais (gmail, hotmail, yahoo, outlook, icloud), 3 CPFs com dígito verificador válido e nomes de clientes em amostras JSON de dqx_studio/regras/resultados (dados sintéticos do gerador, mas com formato real); o caminho local com o nome do usuário em execucao_replay2.log; o prefixo '[dev <usuário>]' em finops/ativos.json; o host do workspace em 14 arquivos e o id do warehouse em 43. Sem token e sem nome real de base (apelidos verificar ok).",
     "2026-12-07: 2026-12-07: parte A feita com o sim do dono ('Sim, tirar e regerar'): as 3 amostras JSON do dry-run saíram mascaradas (nome, CPF, RG, e-mail, telefone, endereço, CEP, nascimento e documento do corretor viram ***; contagens, regras e motivos ficam) e o caminho local do execucao_replay2.log virou <local>, por dqx_studio/regras/anonimizar_amostras.py aplicar; originais em specs/.local/originais/dqx_r"
    ]
+  },
+  {
+   "id": "C32",
+   "titulo": "Confirmar a credencial embutida (embed_credentials) nos painéis publicados",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "O plugin Databricks v0.2.64 (skill databricks-aibi-dashboards) passou a pedir o sim do usuário antes de publicar com --embed-credentials, porque quem vê o painel lê dados sem acesso à tabela. O projeto exige a credencial embutida (regra P05 de governanca/paineis.py; sustentacao.yml com embed_credentials: true). O dono decide: manter (e registrar o sim) ou publicar como cada leitor.",
+   "conferir": "A decisão registrada no CHANGELOG e, se mudar, a regra P05 e os bundles ajustados com paineis.py checar sem falha",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": []
   },
   {
    "id": "CF-DOC01-fora",
@@ -334,7 +376,7 @@
   },
   {
    "id": "CF-EST04-dono",
-   "titulo": "Conformidade EST04 (baixa): 169 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
+   "titulo": "Conformidade EST04 (baixa): 185 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 5,
@@ -354,20 +396,6 @@
    "prioridade": 5,
    "estado": "aberto",
    "como": "Como corrigir (da regra): ALTER TABLE ... OWNER TO `grupo` (o criador é o primeiro dono).. Exemplo: sla_diario. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": []
-  },
-  {
-   "id": "CF-USO02-fora",
-   "titulo": "Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "C",
-   "prioridade": 5,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): Confirmar se o ativo ainda tem consumidor; sem consumidor, marcar como deprecated.. Exemplo: v_score_qualidade. Corrija pelo gerador do projeto, nunca à mão no workspace.",
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-12-07",
@@ -2397,6 +2425,22 @@
     "2026-11-30: o Free Edition recusa editar warehouse ('not available to free users'), e nada mudou (L116). A PLT05 só passa num workspace pago; decidir se a regra conta como 'não se aplica' no Free Edition.",
     "2026-12-01: proposta de tirar a PLT05 no Free Edition (opção A) em noturno/rascunhos/C04_C13_C15_C16_PLT05.md.",
     "2026-12-02: sumiu de conformidade.pendencias"
+   ]
+  },
+  {
+   "id": "CF-USO02-fora",
+   "titulo": "Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): Confirmar se o ativo ainda tem consumidor; sem consumidor, marcar como deprecated.. Exemplo: v_score_qualidade. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: sumiu de conformidade.pendencias"
    ]
   }
  ]

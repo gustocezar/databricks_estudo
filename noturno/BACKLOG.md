@@ -9,11 +9,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (29)
+## Em aberto (31)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N56 | A | 2 | em_andamento | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | pedido do dono no fechamento da v1.3.0 |
+| CF-LGPD01 | B | 1 | aberto | Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal | pos_venda.conformidade.pendencias |
+| HIST-2026-50 | B | 3 | aberto | Exportar os históricos da semana | historicos/ |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
@@ -21,6 +23,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C31 | C | 2 | aguardando_dono | Repositório público com dado de aparência pessoal e identificadores fora da varredura do CI (varredura de 07/12) | varredura do repositório público pedida pelo dono em 07/12 |
+| C32 | C | 2 | aberto | Confirmar a credencial embutida (embed_credentials) nos painéis publicados | achado durante a noite |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
@@ -34,16 +37,15 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C29 | C | 4 | aberto | N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-DOC04-fora | C | 5 | aberto | Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
-| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 169 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 185 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
-| CF-USO02-fora | C | 5 | aberto | Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (118)
+## Fechados (119)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -165,3 +167,4 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C18 | descartado | Privilégio CREATE EXTERNAL METADATA no metastore, para registrar a linhagem externa (N13) | 2026-12-02: 02/12, decisão do dono: sem como conceder no Free Edition (metastore da Databricks); junto com o N13. |
 | CF-PLT02-fora | feito | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | 2026-12-01: sumiu de conformidade.pendencias |
 | CF-PLT05-fora | feito | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | 2026-12-02: sumiu de conformidade.pendencias |
+| CF-USO02-fora | feito | Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias | 2026-12-08: sumiu de conformidade.pendencias |
