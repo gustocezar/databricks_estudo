@@ -17,6 +17,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Triagem da rodada de 08/12 e do parecer externo: N75 (tuning com várias bases) e N76 (tarefa própria no plano)
+- **O que mudou:**
+  - **N75:** o painel do tuning passa a filtrar o par coleta e base. `COMPLETAS` lista os pares publicados por
+    inteiro, `ULTIMAS` pega a última coleta inteira de cada base e os 5 datasets usam `(coleta, base) IN (...)`, sem
+    subconsulta correlacionada (L142). A evolução mostra só os pares inteiros. Painel regerado.
+  - **N76:** `governanca/modulos.py` guarda sempre a tarefa que a base acrescentou ao `TAREFAS.md` fora do modelo do
+    spec (`tarefas_proprias` e `manter_no_plano`), ao filtrar, ao ampliar e na checagem que recusa tirar tarefa `[x]`.
+  - testes novos: `tuning.py testar` (várias bases no mesmo dia, 43/43) e `modulos.py testar` (tarefa própria, 25/25).
+- **Por quê:** a [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md) reproduziu os dois casos no
+  `3f6239d`, e o dono mandou triar e corrigir. O parecer externo de 08/12 (outra LLM, colado pelo dono) foi triado
+  achado por achado (L41): as suítes que ele cita conferem aqui (ensaios de 06/12 não reproduzem; reaplicação 6/6,
+  OK e 4/4; `modulos` 24/24 antes desta mudança; `padroes_pii` 12/12), mas o "zero bugs conhecidos" não cobria estes
+  dois casos e 4 contagens estavam erradas (728 arquivos, não 843; 1 commit depois da v1.4.1, não 4; 19 commits de
+  `dce93cf` a `3f6239d`, não 17; a v1.4.1 é `9b9ae2c`, não `d61a851`). Lição nova L143.
+- **Onde:** `tuning/tuning.py`, `tuning/src/pos_venda_tuning.lvdash.json`, `governanca/modulos.py`,
+  `noturno/itens.json` (N75 e N76).
+- **Conferência:**
+  - `ensaio_multibase.py` 2/2 (antes, 2 falhas);
+  - `tuning.py testar` 43/43, `modulos.py testar` 25/25, `paineis.py checar` 8 painéis com 0 erros;
+  - `paineis.py conferir --painel tuning` no arquivo do repositório: 0 erros no warehouse (só leitura);
+  - suíte de reaplicação: planos 6/6, qualidade OK, observabilidade 4/4.
+  - **Não verificado:** o deploy do painel corrigido (espera o dono; o publicado segue na versão anterior, certa com
+    uma base só) e o painel com várias bases publicadas de verdade no workspace.
+- **Docs atualizadas:** lições (L143) · framework (P47, P50 e a contagem de lições) · quadro 09 · Situação · inventário
+
 ### Reavaliação independente após as correções de reaplicação
 
 - **O que mudou e por quê.** Os ensaios de locação e energia foram repetidos na `main` em `3f6239d`. Novos casos exercitam tarefas do domínio e publicações do tuning por base.

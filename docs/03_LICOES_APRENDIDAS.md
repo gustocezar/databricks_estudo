@@ -215,6 +215,11 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   deploy. Troque a correlacionada por contagens agregadas com `LEFT JOIN` e `coalesce`. E rode o
   `paineis.py conferir --painel <nome>` no arquivo do repositório antes do deploy, não só depois.
   (CHANGELOG de 08/12; `tuning/tuning.py`)
+- **L143** A marca de "publicado por inteiro" vale para a chave inteira, não para parte dela. A tabela `publicacoes`
+  do tuning tinha coleta e base, mas o painel escolhia só a data: a marca de uma base liberava, no mesmo dia, as
+  linhas incompletas de outra. O mesmo vale para o que o framework não conhece: a tarefa que a base acrescentou ao
+  `TAREFAS.md` sobrevivia à mesclagem e caía no filtro seguinte, com código 0. Teste o selo com duas bases e o
+  plano com uma tarefa de fora do modelo. (rodada de 08/12; N75 e N76)
 
 ## Custo e FinOps
 

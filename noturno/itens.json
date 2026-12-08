@@ -629,6 +629,22 @@
    ]
   },
   {
+   "id": "N75",
+   "titulo": "Tuning com várias bases: o painel lê só os pares coleta e base publicados por inteiro",
+   "origem": "reavaliação independente de 08/12 (rodada_2026-12-08)",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Na rodada de 08/12, a marca de publicação de uma base liberava no mesmo dia as linhas incompletas de outra (resumo de 1 para 2 tabelas e de 20 para 110 colunas fora). Trocar o filtro só pela data por (coleta, base) IN a última coleta inteira de cada base, sem subconsulta correlacionada (L142).",
+   "conferir": "ensaio_multibase.py passa; tuning.py testar com o caso de várias bases; paineis.py conferir --painel tuning sem erro no warehouse",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: painel filtra o par coleta e base; ensaio_multibase 2/2; tuning testar 43/43; conferir no warehouse 0 erros; deploy espera o dono"
+   ]
+  },
+  {
    "id": "FT-1e0d9fb6",
    "titulo": "Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z)",
    "origem": "noturno/fontes/mudancas.json",
@@ -1020,6 +1036,22 @@
    "notas": [
     "2026-12-07: Triagem (L41, L71): reproduz no código atual (ac821df), confirmado na leitura do gerador; o ensaio testar_observabilidade.py da rodada pede duckdb, que não está instalado aqui. Aguarda o sim do dono para corrigir.",
     "2026-12-07: 2026-12-07: maturidade.py c_regra_p0 usa gerar_catalogo.severidade nas regras aprovadas; regra P0 declarada na regra atende. Quadro refeito: 0 regras P0 (nenhuma declarada pelo dono, C05)."
+   ]
+  },
+  {
+   "id": "N76",
+   "titulo": "Planejador: tarefa própria da base fica no TAREFAS.md ao filtrar e ao ampliar o plano",
+   "origem": "reavaliação independente de 08/12 (rodada_2026-12-08)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Na rodada de 08/12, ampliar o plano para todos os módulos apagou a T9.9 da locação e o gabarito, com código 0: a mesclagem guardava a tarefa extra e o filtro do plano a tirava. Tarefa fora do modelo do spec entra sempre no conjunto que o plano mantém.",
+   "conferir": "ensaio_multibase.py passa; modulos.py testar com o caso N76",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: tarefa própria fica ao filtrar e ampliar; ensaio_multibase 2/2; modulos testar 25/25"
    ]
   },
   {

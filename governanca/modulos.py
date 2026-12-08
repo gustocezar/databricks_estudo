@@ -445,10 +445,25 @@ def _mesclar_com_modelo(texto=None):
     return cab + "\n".join(out) + "\n"
 
 
+def tarefas_proprias(texto):
+    """N76: tarefas que a base acrescentou ao TAREFAS.md e que o modelo do spec não tem. Nenhum módulo as conhece, então
+    nenhum plano as tira: ficam sempre, com o gabarito e o progresso."""
+    if not texto:
+        return set()
+    do_modelo = {t for t, _, _, _ in tarefas_do_modelo()}
+    return {t for t, _, _, _ in tarefas_do_modelo(texto)} - do_modelo
+
+
+def manter_no_plano(plano, mods, texto=None):
+    """Tarefas que o TAREFAS.md guarda: as dos módulos do plano e dos obrigatórios, mais as próprias da base (N76)."""
+    return {t for m in mods if m["id"] in plano["ordem"] or m.get("obrigatorio") for t in m["tarefas"]} \
+        | tarefas_proprias(texto)
+
+
 def tarefas_do_plano(plano, mods, texto=None):
     """TAREFAS.md só com as tarefas do plano; etapas que ficam vazias saem inteiras. Parte do TAREFAS.md da base, se
-    existe (o progresso e os resultados ficam), ou do modelo do spec."""
-    manter = {t for m in mods if m["id"] in plano["ordem"] or m.get("obrigatorio") for t in m["tarefas"]}
+    existe (o progresso e os resultados ficam), ou do modelo do spec. Tarefa própria da base fica sempre (N76)."""
+    manter = manter_no_plano(plano, mods, texto)
     linhas = _mesclar_com_modelo(texto).splitlines()
     out, pular = [], False
     for ln in linhas:
@@ -522,7 +537,7 @@ def cmd_planejar(argv):
     if "--gravar-tarefas" in argv:
         alvo = pasta / "TAREFAS.md"
         atual = alvo.read_text(encoding="utf-8") if alvo.exists() else None
-        manter = {t for m in mods if m["id"] in plano["ordem"] or m.get("obrigatorio") for t in m["tarefas"]}
+        manter = manter_no_plano(plano, mods, atual)
         perde = [t for t, _, _, x in tarefas_do_modelo(atual) if x and t not in manter] if atual else []
         if perde and "--sobrescrever" not in argv:
             sys.exit(f"TAREFAS.md tem tarefa [x] fora do plano ({', '.join(perde)}): não tiro sem --sobrescrever; "
@@ -650,6 +665,15 @@ def cmd_testar(_argv):
         todas = [x[0] for x in tarefas_do_modelo()]
         caso("N58: ampliar de regras + qualidade para todos grava todas as tarefas do modelo e mantém o [x]",
              set(amplo) == set(todas) and amplo.get("T0.0") is True and len(amplo) == len(todas))
+
+        # N76 (reavaliação de 08/12): tarefa própria da base, com gabarito, sobrevive ao filtrar e ao ampliar
+        propria = "- [ ] **T9.9 Conferir devolução por contrato**\n  - Gabarito próprio da base.\n"
+        com_propria = com_x + "\n## Aceite da base\n\n" + propria
+        filtrado_p = tarefas_do_plano(pl, mods, com_propria)
+        amplo_p = tarefas_do_plano(planejar(mods, sub, "todos"), mods, filtrado_p)
+        caso("N76: tarefa própria da base (fora do modelo) fica, com o gabarito, ao filtrar e ao ampliar o plano",
+             propria in filtrado_p and propria in amplo_p and tarefas_proprias(amplo_p) == {"T9.9"}
+             and {x[0] for x in tarefas_do_modelo(amplo_p)} == set(todas) | {"T9.9"})
 
     # N58: a recusa (tarefa [x] fora do plano) não altera nenhum dos três arquivos
     with tempfile.TemporaryDirectory() as tmp:

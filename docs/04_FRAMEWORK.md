@@ -628,7 +628,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 142 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 143 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
@@ -1322,7 +1322,7 @@ Os outros documentos complementam este:
     coleta como estava; com o `DELETE` antes do `INSERT`, uma falha no `INSERT` das colunas deixava 0 de 240.
   - **Republicação no Delta (05/12):** `publicar --ensaio` com o `REPLACE WHERE` sobre a coleta de 04/12, que já
     estava gravada: continuam 3 tabelas, 240 colunas e 3 recomendações, sem duplicar.
-  - Em 08/12, a publicação parcial de outra base no mesmo dia alterou o resumo do painel no ensaio local. Segue pendente a verificação do isolamento das bases após a correção. [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md).
+  - Em 08/12, a publicação parcial de outra base no mesmo dia alterou o resumo do painel no ensaio local ([rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md)). Corrigido no mesmo dia (N75): o painel filtra o par coleta e base, cada base na sua última coleta inteira; o `ensaio_multibase.py` passa, o `tuning.py testar` ganhou o caso de várias bases e o `paineis.py conferir` deu 0 erros no warehouse (L143).
   - **Não verificado:** o `comparar` antes e depois, que só roda se o dono aplicar uma recomendação.
 
 
@@ -1453,7 +1453,7 @@ Os outros documentos complementam este:
   - `antes_depois.py testar` 7/7, com o caso de plano que deixa módulos de fora;
   - Em 06/12 o ensaio de ampliação de sinistros gravou 24 das 54 tarefas dos 13 módulos. A redução recusada também alterou os dois arquivos do plano. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
   - Em 07/12, duas pastas sintéticas iniciaram com 24 e 54 tarefas. A redução permitida preservou o progresso. A expansão voltou a omitir 30 tarefas. A repetição do plano acrescentou uma linha em branco. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
-  - Em 08/12, passaram os seis testes de planos sobre os módulos do catálogo. Uma tarefa própria de locação desapareceu ao ampliar o plano. Segue pendente comprovar a preservação após a correção. [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md).
+  - Em 08/12, passaram os seis testes de planos sobre os módulos do catálogo. Uma tarefa própria de locação desapareceu ao ampliar o plano ([rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md)). Corrigido no mesmo dia (N76): tarefa fora do modelo do spec fica sempre, com o gabarito; o `ensaio_multibase.py` passa e o `modulos.py testar` ganhou o caso (25/25).
   - **Não verificado:** a repetição sem alteração de arquivo, o replanejamento completo e consistente depois de iniciar um plano parcial, e a confirmação de carga existente para sustentação. Também falta um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
     (T4A.4) e o slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono; o estado de um módulo feito à mão
     sem `[x]` nem evidência, que aparece como `aplicar`.

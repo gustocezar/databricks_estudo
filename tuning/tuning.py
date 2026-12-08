@@ -871,16 +871,22 @@ def _filtro(nome, coluna, datasets, titulo, p):
             "position": p}
 
 
-# última coleta publicada por inteiro (N68): está em publicacoes e as contagens batem com as 3 tabelas. Uma publicação
-# que parou no meio (coleta nova só em tabelas, por exemplo) não muda o que o painel mostra: ele fica na coleta anterior
+# coleta publicada por inteiro (N68): está em publicacoes e as contagens batem com as 3 tabelas. Uma publicação que
+# parou no meio (coleta nova só em tabelas, por exemplo) não muda o que o painel mostra: ele fica na coleta anterior.
+# N75 (reavaliação de 08/12): a chave é o par coleta e base, não só a data. Com várias bases, a marca de uma base não
+# libera as linhas de outra no mesmo dia, e cada base aparece na sua última coleta inteira.
 # Sem subconsulta correlacionada: no warehouse, a correlacionada dentro da subconsulta escalar do resumo dá INTERNAL_ERROR
 # no otimizador do Spark (08/12, L142). As contagens vêm agregadas e o LEFT JOIN com coalesce aceita a coleta com 0 linhas.
-COMPLETA = """(SELECT max(p.coleta) FROM publicacoes p
+COMPLETAS = """(SELECT p.coleta, p.base FROM publicacoes p
   LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base
   LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base
   LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base
   WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))"""
-ULTIMA = "coleta = " + COMPLETA.replace("{", "{{").replace("}", "}}")
+# última coleta inteira de cada base
+ULTIMAS = "(SELECT max(u.coleta) AS coleta, u.base FROM " + COMPLETAS + " u GROUP BY u.base)"
+# a coleta mais recente mostrada (para o teste)
+COMPLETA = "(SELECT max(coleta) FROM " + ULTIMAS + " m)"
+ULTIMA = "(coleta, base) IN (SELECT coleta, base FROM " + ULTIMAS.replace("{", "{{").replace("}", "}}") + " x)"
 DATASETS = [
     ("ds_resumo", "Resumo da última coleta", f"""SELECT
   (SELECT count(*) FROM tabelas WHERE {ULTIMA.format(t='tabelas')}) AS tabelas_largas,
@@ -904,7 +910,7 @@ WHERE {ULTIMA.format(t='tabelas')}
 ORDER BY colunas_fora DESC, tabela"""),
     ("ds_evolucao", "Poda das consultas que filtram coluna fora da janela, por coleta", """SELECT coleta, tabela, poda_filtra_fora_pct, p95_filtra_fora_s
 FROM tabelas
-WHERE poda_filtra_fora_pct IS NOT NULL AND coleta <= """ + COMPLETA + """
+WHERE poda_filtra_fora_pct IS NOT NULL AND (coleta, base) IN (SELECT coleta, base FROM """ + COMPLETAS + """ e)
 ORDER BY coleta, tabela"""),
 ]
 
@@ -1153,6 +1159,27 @@ def testar():
         con.close()
     ok(f"painel: coleta nova que para em qualquer das {len(nova)} instruções (colunas incluída) fica na coleta anterior "
        "inteira; a que termina troca (N68)", all(vistos) and colunas_falhou and antes[1][0][0][0] > 0)
+    # N75 (reavaliação de 08/12): várias bases no mesmo banco; a chave da coleta inteira é o par coleta e base
+    mb = sqlite3.connect(":memory:")
+    mb.executescript("""
+        CREATE TABLE publicacoes(coleta, base, tabelas, colunas, recomendacoes);
+        CREATE TABLE tabelas(coleta, base, colunas_fora, fora_usadas, poda_filtra_fora_pct, tabela, p95_filtra_fora_s);
+        CREATE TABLE colunas(coleta, base);
+        CREATE TABLE recomendacoes(coleta, base, prioridade);
+        INSERT INTO publicacoes VALUES ('2026-12-08', 'a', 1, 1, 1), ('2026-12-01', 'b', 1, 0, 0);
+        INSERT INTO tabelas VALUES ('2026-12-08', 'a', 20, 3, 50, 't1', 1), ('2026-12-01', 'b', 5, 1, 40, 't2', 1);
+        INSERT INTO colunas VALUES ('2026-12-08', 'a');
+        INSERT INTO recomendacoes VALUES ('2026-12-08', 'a', 'alta');""")
+    q_res = next(q for n, _, q in DATASETS if n == "ds_resumo")
+    q_evo = next(q for n, _, q in DATASETS if n == "ds_evolucao")
+    controle = mb.execute(q_res).fetchone()
+    mb.execute("INSERT INTO tabelas VALUES ('2026-12-08', 'b', 90, 9, 10, 't3', 1)")   # b começa a coleta nova e para
+    parcial = mb.execute(q_res).fetchone()
+    evo = mb.execute(q_evo).fetchall()
+    mb.close()
+    ok("painel: com várias bases, cada uma aparece na sua última coleta inteira e a coleta parcial de outra base no mesmo "
+       "dia não entra no resumo nem na evolução (N75)", controle == (2, 25, 4, 1) and parcial == controle
+       and sorted(r[1] for r in evo) == ["t1", "t2"])
     # relatório e painel
     md = relatorio(inv, uso, {"recomendacoes": recs})
     ok("relatório com as seções", all(x in md for x in ("## Resumo", "## Uso medido", "## Recomendações", "## Limites")))
