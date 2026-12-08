@@ -27,9 +27,10 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** workspace (arquivos dos dois bundles); `governanca/deriva/DERIVA.md` e `deriva.json` regravados.
 - **Conferência:** `deriva_deploy.py verificar --gravar`: 10 bundles, **0 com deriva** (os dois pilotos no deploy
   `a0750ff`); `paineis.py api --painel Piloto`: 3 painéis, 0 erros.
-  - **Não verificado:** o deploy troca o arquivo, não a tabela. O catálogo de regras do piloto de crédito é recriado
-    na próxima execução do job (agenda das 07:00); o de sinistros não tem agenda e espera uma execução à mão, que gasta
-    cota e pede o sim do dono.
+  - correção da nota anterior: nenhum job recria o catálogo de regras dos pilotos; ele sai do `aplicar regras` de
+    `gerar_medalhao.py` e `gerar_qualidade.py`, no warehouse. Pelo `information_schema`, as duas tabelas
+    `catalogo_regras` já têm as 21 colunas da P51, `severidade` incluída. Só a cópia do arquivo no bundle estava
+    atrasada, e a tabela nunca esteve. Por isso o job de sinistros não rodou: não mudaria nada e gastaria cota.
 - **Docs atualizadas:** CHANGELOG · quadro 09
 
 ### Resiliência do framework: as barreiras que aplicamos aos dados, aplicadas ao próprio código (N77 a N80)
