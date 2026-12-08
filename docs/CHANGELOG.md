@@ -17,6 +17,43 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Triagem da rodada de 08/12 (fluxo e valor): N81 a N84 corrigidos
+- **O que mudou:** os três limites da tabela de aceite da [rodada](../analise_independente/rodada_2026-12-08_fluxo_e_valor/README.md)
+  procedem e se reproduzem com a contraprova da `VERIFICACAO.md`; a triagem achou um quarto, da própria N79. Os quatro
+  foram corrigidos:
+  - **N81**, `governanca/antes_depois.py checar`: o E9 só fecha se toda dimensão do plano foi medida ou tem exceção
+    aprovada pelo dono em `specs/<base>/excecoes_e9.yml` (dimensão, motivo, quem aprovou e data). Dimensão fora do
+    plano (P50) continua aceita;
+  - **N82**, `governanca/deriva_deploy.py`: compara sempre a cópia do workspace de cada arquivo que roda, mesmo quando
+    o commit do deploy é o de hoje (deploy de árvore suja ou edição à mão mantêm o commit). Falha de leitura sai 2,
+    "não verificado"; bundle sem deploy sai 1, salvo se listado em `NAO_IMPLANTADOS` com o motivo (hoje vazio);
+  - **N84**, `governanca/deriva_deploy.py`: o que roda inclui os arquivos citados nos YAML do bundle, sem contar os
+    comentários; antes, o `dqx_codigo/aplicar_dqx.py` e o `checks_pendencias.yml` ficavam fora da comparação;
+  - **N83**, `governanca/regressao_ensaios.py`: além do desfecho do arquivo, cada ensaio roda cenário por cenário
+    (cada comando do main, desdobrando with, for e if, e cada chamada do main às funções do ensaio), num processo
+    próprio, como `__main__`. A linha de base de 76 cenários fica em `governanca/regressao_ensaios.json`, que só muda
+    com `--gravar`. Cenário de reprodução com asserção que passa precisa de motivo (`PASSAM_DE_PROPOSITO`, hoje 8:
+    a baixa retroativa da C26, um controle e seis constatações). Os ensaios do revisor não foram editados;
+  - observação da rodada sobre locação e energia: o diagnóstico do `modulos.py` não vê regra de negócio. Não é
+    defeito (a descoberta só acha defeito de estrutura); o texto da evidência passou a dizer isso e a mandar perguntar
+    ao dono.
+- **Por quê:** fechamento do E9 sem medição, deploy dado como em dia sem ler o arquivo e regressão escondida atrás da
+  primeira asserção deixariam passar exatamente o que essas barreiras existem para barrar.
+- **Onde:** `governanca/antes_depois.py`, `governanca/deriva_deploy.py`, `governanca/regressao_ensaios.py` e
+  `regressao_ensaios.json`, `governanca/modulos.py`; `governanca/deriva/` regravado; backlog N81 a N84.
+- **Conferência:**
+  - `antes_depois.py testar` 15/15; `checar`: crédito 9/9 e sinistros 1 + 8 fora do plano saem 0; a pasta vazia da
+    contraprova sai 1, com 9 falhas;
+  - `deriva_deploy.py testar` 17/17, com a contraprova da rodada sem rede (cópia divergente no mesmo commit sai 1, sem
+    deploy sai 1, falha de leitura sai 2); `verificar --gravar` pela API: 10 bundles, 98 arquivos que rodam lidos e
+    iguais ao Git, 0 com deriva;
+  - `regressao_ensaios.py testar` 15/15 (entre eles, a contraprova: o segundo cenário roda depois da asserção do
+    primeiro; e a falha de uma função dentro de um teste do unittest não é engolida); `rodar` 15/15 arquivos e 76
+    cenários com o desfecho esperado, em duas rodadas;
+  - `modulos.py testar` 25/25 e `checar` ok.
+  - **Não verificado:** a exceção do E9 com um caso real (nenhuma base tem dimensão de fora hoje).
+- **Docs atualizadas:** CHANGELOG · quadro 09 · Situação · backlog
+
 ### Avaliação independente do fluxo de adoção, resiliência e valor
 
 - **O que mudou e por quê.** A revisão da `main` em `a75ccf9` acompanha o caminho da descoberta ao aceite, verifica as correções de multibase e avalia o valor já demonstrado pelos pilotos.

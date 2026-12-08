@@ -40,7 +40,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (133)
+## Fechados (137)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -59,6 +59,9 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N77 | feito | Contagens das docs lidas da fonte (regras e avisos do catálogo) | 2026-12-08: validar_docs confere as contagens de regras contra o catálogo (CHANGELOG 08/12) |
 | N78 | feito | Todo ativo que o código cria está na auditoria de metadados (Wiki não fica de fora) | 2026-12-08: aplicar_semantica para com auditoria atrasada (CHANGELOG 08/12) |
 | N80 | feito | Ensaios de regressão da revisão independente no CI | 2026-12-08: regressao_ensaios.py rodar no CI: 15/15 com o desfecho esperado (CHANGELOG 08/12) |
+| N81 | feito | E9 fecha sem medição | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
+| N82 | feito | Deriva do deploy confia no commit | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
+| N84 | feito | Deriva não vê arquivo fora de src | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
 | FT-1e0d9fb6 | descartado | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
@@ -86,6 +89,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N72 | feito | Maturidade: regra P0 declarada na regra não é vista (o critério procura a severidade nas versões) | 2026-12-07: 2026-12-07: maturidade.py c_regra_p0 usa gerar_catalogo.severidade nas regras aprovadas; regra P0 declarada na regra atende. Quadro refeito: 0 regra |
 | N76 | feito | Planejador: tarefa própria da base fica no TAREFAS.md ao filtrar e ao ampliar o plano | 2026-12-08: tarefa própria fica ao filtrar e ampliar; ensaio_multibase 2/2; modulos testar 25/25 |
 | N79 | feito | Deriva entre o deploy e o commit de cada bundle | 2026-12-08: deriva_deploy.py verificar: 2 pilotos com deriva, deploy pede o sim do dono (CHANGELOG 08/12) |
+| N83 | feito | Regressão para na primeira asserção | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
 | CL-56ea315f | descartado | CHANGELOG de 03/12/2026: rodar o `uso --executar` quando a cota voltar; depois, `recomendar`, `publicar` e o deploy | 2026-12-03: coberto por N36 e C20, registrados a pedido do dono |

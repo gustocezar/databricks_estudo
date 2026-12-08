@@ -6,7 +6,8 @@ documento cita esse arquivo ao lado do número. Se o arquivo de uma etapa não e
 script nunca estima nem completa um número.
 
     python3 governanca/antes_depois.py gerar  --dominio piloto_credito   # grava ANTES_DEPOIS.md e antes_depois.json
-    python3 governanca/antes_depois.py checar --dominio piloto_credito   # o gravado bate com o que as evidências dão hoje
+    python3 governanca/antes_depois.py checar --dominio piloto_credito   # o gravado bate com as evidências de hoje e
+                                                                         # toda dimensão do plano foi medida (N81)
     python3 governanca/antes_depois.py testar                            # casos sem rede (evidência faltando, sem evidência)
 
 O antes vem da descoberta (E1, `descoberta.json`) e da linhagem (E0, `linhagem.json`); o depois, da auditoria de
@@ -303,6 +304,29 @@ def cmd_gerar(argv, gravar=True):
     return rows
 
 
+CAMPOS_EXCECAO = ("dimensao", "motivo", "aprovado_por", "data")
+
+
+def excecoes_e9(pasta):
+    """Dimensões que o dono aceitou fechar sem medição (N81), em `specs/<base>/excecoes_e9.yml`: lista de itens com
+    dimensao, motivo, aprovado_por e data. Sem o arquivo, nenhuma exceção."""
+    arq = pathlib.Path(pasta) / "excecoes_e9.yml"
+    if not arq.exists():
+        return []
+    import yaml
+    return yaml.safe_load(arq.read_text(encoding="utf-8")) or []
+
+
+def sem_cobertura(nao_medidas, excecoes):
+    """N81: o E9 só fecha se toda dimensão do plano foi medida ou tem exceção aprovada, com os quatro campos."""
+    falhas = [f"exceção incompleta (faltam {', '.join(c for c in CAMPOS_EXCECAO if not e.get(c))}): {e.get('dimensao', '?')}"
+              for e in excecoes if not all(e.get(c) for c in CAMPOS_EXCECAO)]
+    aceitas = {e["dimensao"] for e in excecoes if all(e.get(c) for c in CAMPOS_EXCECAO)}
+    falhas += [f"dimensão do plano sem medição e sem exceção aprovada pelo dono: {d}" for d in nao_medidas
+               if d not in aceitas]
+    return falhas
+
+
 def cmd_checar(argv):
     nome, d = _dominio(argv)
     gravado = _ler(d["specs"], "antes_depois.json")
@@ -318,6 +342,7 @@ def cmd_checar(argv):
                 falhas.append(f"fonte citada não existe: {f}")
     nao = [r["dimensao"] for r in atual if NAO_MEDIDO in (r["antes"], r["depois"])]
     fora = [r["dimensao"] for r in atual if r["depois"] == FORA_DO_PLANO]
+    falhas += sem_cobertura(nao, excecoes_e9(d["specs"]))
     print(f"{len(atual) - len(nao) - len(fora)} de {len(atual)} dimensões medidas" + (f"; sem medida: {', '.join(nao)}" if nao else "")
           + (f"; fora do plano (P50): {', '.join(fora)}" if fora else ""))
     for f in falhas:
@@ -385,6 +410,12 @@ def cmd_testar(_argv):
         sem_real = apelidos.anonimizar(texto, mapa) == texto if mapa else True
         casos.append(("no piloto, nenhum nome real aparece (só apelidos; com o mapa local, quando existe)",
                       "origem_" in texto and sem_real))
+    ex = {"dimensao": "Consumo", "motivo": "sem painel nesta fase", "aprovado_por": "dono", "data": "2026-12-08"}
+    casos.append(("N81: dimensão sem medição e sem exceção falha o fechamento",
+                  sem_cobertura(["Consumo"], []) == ["dimensão do plano sem medição e sem exceção aprovada pelo dono: Consumo"]))
+    casos.append(("N81: exceção aprovada com os quatro campos libera a dimensão", sem_cobertura(["Consumo"], [ex]) == []))
+    casos.append(("N81: exceção sem aprovação não vale", len(sem_cobertura(["Consumo"], [{**ex, "aprovado_por": ""}])) == 2))
+    casos.append(("N81: tudo medido fecha", sem_cobertura([], []) == []))
     ok = sum(1 for _, c in casos if c)
     for nome_caso, c in casos:
         print(("ok    " if c else "FALHA ") + nome_caso)

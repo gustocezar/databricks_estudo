@@ -249,7 +249,8 @@ def avaliar(mods, ev):
                          evidencia=[f"{len(ev['regras'])} catálogo(s) de regras na pasta"] + sinais)
             else:
                 r.update(estado="aplicar" if sinais else "opcional",
-                         evidencia=(sinais or ["a descoberta não achou defeito"]) + (["o existente não mostra regras versionadas (P41): pergunte ao dono"] if tem_modelo else []))
+                         evidencia=(sinais or ["a descoberta não achou defeito de estrutura (incoerência, chave nula, órfão); regra de negócio "
+                                             "(prazo, faixa, valor permitido) ela não vê: pergunte ao dono antes de deixar de fora"]) + (["o existente não mostra regras versionadas (P41): pergunte ao dono"] if tem_modelo else []))
         elif i == "qualidade":
             r.update(estado="aplicar" if res.get("regras", {}).get("estado") in ("aplicar", "feito", "existente_parcial") else "opcional",
                      evidencia=["mede as regras a cada execução; segue o módulo de regras"])
