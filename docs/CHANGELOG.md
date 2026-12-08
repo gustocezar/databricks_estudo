@@ -17,6 +17,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Versão v1.5.0 fechada (barreiras que provam) e triagem da 5ª edição do Kimi
+- **O que mudou:** seção da v1.5.0 em `docs/VERSOES.md`, com o que entrou desde a v1.4.2 (N56, regra de
+  tempestividade, C32, N77 a N84 e as revisões de 08/12). O dono pediu "v1.4.3"; pela regra da página, blocos novos
+  pedem versão menor, e o dono escolheu v1.5.0.
+- **Triagem da 5ª edição do Kimi** (análise local, fora do repositório; commit avaliado `e942299`): confere em quase
+  tudo (218 commits, 40.252 linhas de Python, 7 releases, tags 10 de 18, 38/38 KPIs, maturidade 2,625). Não
+  procedem: "852 arquivos" (são 737 versionados; o número conta o disco do clone) e "Catálogo e Genie no nível 2"
+  (são 3 pilares no nível 2: Qualidade e completude também). Desatualizados: os 3 limites que ela dá como abertos
+  foram corrigidos no `8278aec` (N81 a N84), e a recomendação de travar na `v1.4.2` passa a ser a v1.5.0, que já
+  traz os gates corrigidos. Ressalva: o reprocessamento da C26 é passo manual do runbook (opção A), não proteção
+  automática.
+- **Por quê:** a recomendação de reuso das revisões é travar numa tag; a última tag tinha os gates fracos.
+- **Onde:** `docs/VERSOES.md`; tag `v1.5.0` e release no GitHub.
+- **Conferência:** `validar_docs.py` ok; `noturno.py checar` 44/44; `apelidos.py verificar` sem nome real;
+  `paineis.py api` 8 painéis, 0 erros; `tags_obrigatorias.py inventario` 10 de 18; `deriva_deploy.py verificar`
+  0 com deriva em 10 bundles (98 arquivos lidos).
+- **Docs atualizadas:** versões · CHANGELOG · Situação
+
 ### Triagem da rodada de 08/12 (fluxo e valor): N81 a N84 corrigidos
 - **O que mudou:** os três limites da tabela de aceite da [rodada](../analise_independente/rodada_2026-12-08_fluxo_e_valor/README.md)
   procedem e se reproduzem com a contraprova da `VERIFICACAO.md`; a triagem achou um quarto, da própria N79. Os quatro

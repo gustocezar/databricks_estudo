@@ -23,6 +23,56 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.5.0 · 08/12/2026 · barreiras que provam: o framework aplica a si a resiliência que aplica aos dados
+
+Versão menor sobre a v1.4.2: entram blocos novos (a nota de preenchimento e dois verificadores no CI). Não muda o
+contrato da gold, o layout dos bundles nem o spec. Fechada a pedido do dono ("Sim, fechar a v1.4.3"; o número passou
+a v1.5.0 pela regra desta página, com o sim do dono). A pergunta que a motivou: "o framework tem toda a resiliência
+que estamos aplicando nos dados?".
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Nota de preenchimento por produto de dados (N56) | `v_nota_preenchimento`: média simples das colunas críticas por tabela e dia, com a versão da conta | `governanca/qualidade_central.py` |
+| Regra de tempestividade | aviso `baixa_informada_no_prazo`, versão 1 aprovada pelo dono; o catálogo passa a 17 regras (11 erros e 6 avisos) e o pilar "Qualidade e completude" sobe ao nível 2 | `regras/catalogo/catalogo_regras.yml` e gerados |
+| Credencial embutida nos painéis (C32) | decisão do dono registrada: vale para todos os painéis, sem perguntar a cada publicação | `AGENTS.md` |
+| Contagens das docs conferidas (N77) | toda frase que afirma o tamanho do catálogo de regras é conferida contra o YAML | `docs/validar_docs.py` |
+| Auditoria em dia antes da semântica (N78) | `aplicar_semantica.py` para se uma tabela do catálogo está fora da auditoria (era o caso da `tuning.publicacoes` sem Wiki) | `governanca/aplicar_semantica.py` |
+| Deriva do deploy (N79, N82, N84) | compara a cópia do workspace de cada arquivo que roda com o Git, sempre, inclusive os citados nos YAML do bundle; falha de leitura sai "não verificado"; bundle sem deploy falha | `governanca/deriva_deploy.py` |
+| Regressão dos ensaios no CI (N80, N83) | os 15 ensaios da revisão independente rodam por arquivo e por cenário (76), com o desfecho esperado de cada um; cenário de reprodução que passa precisa de motivo | `governanca/regressao_ensaios.py` e `.json`, `.github/workflows/ci.yml` |
+| E9 só fecha com medição (N81) | dimensão do plano sem medição falha o fechamento, salvo exceção aprovada pelo dono | `governanca/antes_depois.py` |
+| Revisões de 08/12 | a rodada "fluxo e valor" (3 limites, triados como N81 a N83, mais o N84 achado na triagem) e a 5ª edição do Kimi (confere, mas avaliou o commit de antes da correção) | `analise_independente/rodada_2026-12-08_fluxo_e_valor/`, CHANGELOG |
+
+### O que mudou no workspace
+
+- `pos_venda.qualidade_central.v_nota_preenchimento` criada, com Wiki e tags (semântica 187/187).
+- Catálogo de regras reaplicado com a `baixa_informada_no_prazo` (17 versões no Unity Catalog, iguais ao YAML) e o
+  bundle `dqx_codigo` implantado com as 17 checagens (`metadata.json` em `a7191d5`).
+- Os dois pilotos implantados de novo (`a0750ff`): a cópia do `catalogo_regras.sql` era de antes da P51; as tabelas
+  já estavam na P51.
+
+### Como foi conferida
+
+- `docs/validar_docs.py`, os `testar` do CI (`noturno.py checar`, 44/44 ok) e `governanca/apelidos.py verificar`.
+- `governanca/regressao_ensaios.py rodar`: 15/15 arquivos e 76 cenários com o desfecho esperado, também no CI.
+- `governanca/deriva_deploy.py verificar`: 10 bundles, 98 arquivos que rodam lidos e iguais ao Git, 0 com deriva.
+- `governanca/paineis.py api`: 8 painéis, 0 erros e 0 avisos.
+- `governanca/tags_obrigatorias.py inventario`: 10 de 18, igual à v1.4.2.
+- `qualidade_central.py conferir` (nota = média das taxas em cada produto) e `gerar_catalogo.py conferir` 13/13.
+- O commit do último deploy de cada bundle, no `metadata.json`: carga diária `631618e`, conformidade `9eabd31`,
+  piloto de crédito `a0750ff`, piloto de sinistros `a0750ff`, DQX como código `a7191d5`, painel de qualidade
+  `d1f925d`, medalhão `5519b76`, painéis financeiros `a5a89ff`, sustentação `52c9625` e tuning `5237d58`; nos que
+  ficaram para trás, só mudou o que não roda (docs e geradores).
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+As da v1.4.2. Também ficam sem prova: a falha medida da `baixa_informada_no_prazo` e da `ponto_venda_sem_codigo`
+(pedem uma execução do job do DQX como código, que gasta cota); a exceção do E9 com um caso real; e o nível 3 do
+pilar de qualidade, que pede uma regra P0 escolhida pelo dono. Três ensaios históricos estão obsoletos e não protegem
+mais nada (o motivo está no manifesto). A adoção por pessoas e o ganho financeiro continuam sem medição.
+
 ## v1.4.2 · 08/12/2026 · reaplicação com várias bases e regra do ponto de venda
 
 Versão de correção sobre a v1.4.1. Não muda o que a v1.4.0 prometeu: corrige os 2 defeitos que a reavaliação
@@ -65,7 +115,7 @@ As da v1.4.1. Também ficam sem prova a falha medida da `ponto_venda_sem_codigo`
 como código, que gasta cota) e o painel do tuning com várias bases publicadas de verdade no workspace (o N75 foi
 provado em SQLite e com a consulta no warehouse de uma base só).
 
-*Depois desta versão (08/12): a nota de preenchimento (N56) foi implementada e aplicada (`v_nota_preenchimento`).*
+*Depois desta versão (08/12): a nota de preenchimento (N56) foi implementada e aplicada (`v_nota_preenchimento`); entrou na v1.5.0.*
 
 ## v1.4.1 · 08/12/2026 · correções do painel do tuning e das varreduras
 
