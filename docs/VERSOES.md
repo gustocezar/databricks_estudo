@@ -73,6 +73,8 @@ As da v1.4.2. Também ficam sem prova: a falha medida da `baixa_informada_no_pra
 pilar de qualidade, que pede uma regra P0 escolhida pelo dono. Três ensaios históricos estão obsoletos e não protegem
 mais nada (o motivo está no manifesto). A adoção por pessoas e o ganho financeiro continuam sem medição.
 
+*Depois desta versão (08/12): as duas regras foram medidas pelo job do DQX como código: `ponto_venda_sem_codigo` 29 (todas do I38) e `baixa_informada_no_prazo` 0, porque o dado sintético não tem baixa atrasada.*
+
 ## v1.4.2 · 08/12/2026 · reaplicação com várias bases e regra do ponto de venda
 
 Versão de correção sobre a v1.4.1. Não muda o que a v1.4.0 prometeu: corrige os 2 defeitos que a reavaliação

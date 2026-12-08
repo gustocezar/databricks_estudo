@@ -17,6 +17,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### As duas regras novas medidas pelo DQX como código
+- **O que mudou:** uma execução do job `pos_venda_dqx_codigo` (sob demanda, com o sim do dono, cerca de 7 minutos no
+  serverless) sobre a bronze inteira: 17 regras, 1.718.895 linhas avaliadas, métricas em
+  `pos_venda.dqx_codigo.dq_metricas_regras`.
+- **Por quê:** a v1.5.0 declarou sem prova a falha medida da `ponto_venda_sem_codigo` (C33) e da
+  `baixa_informada_no_prazo`.
+- **Onde:** workspace (uma execução do job; nenhum objeto mudou de definição).
+- **Conferência:**
+  - `ponto_venda_sem_codigo`: **29** reprovadas = contagem direta de `ponto_venda_codigo IS NULL` na bronze; as 29
+    são do incidente I38 (`ponto_venda_nome = 'PONTO SEM CODIGO'`), todas em 09/01/2027, a janela S8 do gerador;
+  - `baixa_informada_no_prazo`: **0** reprovadas = contagem direta: as 388.083 baixas com data têm
+    `datediff(data_extracao, data_baixa) = 0`, e as 431 sem data passam pela regra (são da `baixa_sem_data_ou_valor_pago`,
+    que mede 431). A regra está certa, mas o dado sintético não tem o caso: nenhum incidente planta baixa atrasada;
+  - as outras 15 regras na mesma execução, entre elas `evento_repetido` 20.546 e `email_ausente` 48.703.
+  - **Não verificado:** a `baixa_informada_no_prazo` disparando num caso real; pede um incidente novo no gerador da
+    carga (muda o dado sintético, decisão do dono).
+- **Docs atualizadas:** CHANGELOG · quadro 09 · versões (nota depois da v1.5.0)
+
 ### Versão v1.5.0 fechada (barreiras que provam) e triagem da 5ª edição do Kimi
 - **O que mudou:** seção da v1.5.0 em `docs/VERSOES.md`, com o que entrou desde a v1.4.2 (N56, regra de
   tempestividade, C32, N77 a N84 e as revisões de 08/12). O dono pediu "v1.4.3"; pela regra da página, blocos novos
