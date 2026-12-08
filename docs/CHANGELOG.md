@@ -17,6 +17,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Tuning publicado e painel do N68 implantado, com a correção do INTERNAL_ERROR (L142)
+- **O que mudou:**
+  - `tuning.py publicar --ensaio` gravou a coleta de 04/12 e, pela primeira vez, `pos_venda.tuning.publicacoes`;
+  - deploy do bundle `tuning` com o painel do N68;
+  - a consulta `ds_resumo` do painel publicado falhou no warehouse com `INTERNAL_ERROR` do otimizador do Spark. A coleta
+    inteira (`COMPLETA`) passou a sair de contagens agregadas com `LEFT JOIN` e `coalesce`, sem subconsulta
+    correlacionada, e foi implantada de novo;
+  - teste novo em `tuning.py testar`, que reprova a subconsulta correlacionada; lição L142.
+- **Por quê:** pedido do dono ("Sim, publicar"), a pendência do N68 que ficou fora da v1.4.0. O teste do N68 rodava
+  em SQLite, que aceita a consulta que o warehouse não aceita.
+- **Onde:** `tuning/tuning.py`, `tuning/src/pos_venda_tuning.lvdash.json`, `tuning/README.md`; no workspace,
+  `pos_venda.tuning.*` e o painel "pos_venda · Tuning e performance".
+- **Conferência:**
+  - `publicacoes` com a coleta de 04/12: 3 tabelas, 240 colunas e 3 recomendações, iguais às contagens das 3 tabelas;
+  - `bundle plan`: só o painel muda;
+  - depois do primeiro deploy, `paineis.py conferir --api --painel tuning` com 1 erro (C01, `ds_resumo`);
+  - depois da correção:
+    - `tuning.py testar` 42/42, com a simulação do N68 em SQLite;
+    - o teste novo reprova a consulta antiga;
+    - `conferir --painel tuning` no arquivo do repositório e, depois do segundo deploy, no painel publicado: 0 erros;
+  - `paineis.py api`: o painel do tuning sem deriva. O aviso que sobra é de uma cópia antiga em `.claude/worktrees/`,
+    que a varredura ainda lê (N44).
+- **Docs atualizadas:** lições (L142), README do tuning, quadro 09 e VERSOES (nota depois da v1.4.0), inventário.
+
 ### Versão v1.4.0 fechada (governança e consumo)
 - **O que mudou:**
   - a seção da v1.4.0 em `docs/VERSOES.md`, no lugar da "próxima versão": o que entra, o que mudou no workspace, os 5

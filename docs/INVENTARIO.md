@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 08/12/2026 09:39. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 08/12/2026 10:00. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -148,7 +148,7 @@
 | `silver_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |
 | `silver_sql` | 1 | 0 | 0 | — |
 | `sustentacao` | 0 | 14 | 0 | — |
-| `tuning` | 3 | 0 | 0 | — |
+| `tuning` | 4 | 0 | 0 | — |
 
 ### Painéis AI/BI
 

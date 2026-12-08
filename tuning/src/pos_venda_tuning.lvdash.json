@@ -6,21 +6,25 @@
       "queryLines": [
         "SELECT\n",
         "  (SELECT count(*) FROM tabelas WHERE coleta = (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))) AS tabelas_largas,\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))) AS tabelas_largas,\n",
         "  (SELECT coalesce(sum(colunas_fora), 0) FROM tabelas WHERE coleta = (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))) AS colunas_fora,\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))) AS colunas_fora,\n",
         "  (SELECT coalesce(sum(fora_usadas), 0) FROM tabelas WHERE coleta = (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))) AS fora_usadas,\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))) AS fora_usadas,\n",
         "  (SELECT count(*) FROM recomendacoes WHERE coleta = (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base)) AND prioridade = 'alta') AS recomendacoes_altas\n"
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0)) AND prioridade = 'alta') AS recomendacoes_altas\n"
       ]
     },
     {
@@ -31,9 +35,10 @@
         "  filtro, juncao, agrupamento, consultas, pontuacao\n",
         "FROM colunas\n",
         "WHERE coleta = (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base)) AND NOT na_janela AND pontuacao > 0\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0)) AND NOT na_janela AND pontuacao > 0\n",
         "ORDER BY pontuacao DESC\n",
         "LIMIT 15\n"
       ]
@@ -45,9 +50,10 @@
         "SELECT prioridade, tabela, regra, acao, motivo, colunas\n",
         "FROM recomendacoes\n",
         "WHERE coleta = (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))\n",
         "ORDER BY CASE prioridade WHEN 'alta' THEN 0 WHEN 'media' THEN 1 WHEN 'baixa' THEN 2 WHEN 'a_medir' THEN 3 ELSE 4 END, tabela\n"
       ]
     },
@@ -59,9 +65,10 @@
         "  consultas, consultas_filtra_fora, poda_filtra_fora_pct, poda_demais_pct, p95_filtra_fora_s\n",
         "FROM tabelas\n",
         "WHERE coleta = (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))\n",
         "ORDER BY colunas_fora DESC, tabela\n"
       ]
     },
@@ -72,9 +79,10 @@
         "SELECT coleta, tabela, poda_filtra_fora_pct, p95_filtra_fora_s\n",
         "FROM tabelas\n",
         "WHERE poda_filtra_fora_pct IS NOT NULL AND coleta <= (SELECT max(p.coleta) FROM publicacoes p\n",
-        "  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)\n",
-        "    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base\n",
+        "  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base\n",
+        "  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))\n",
         "ORDER BY coleta, tabela\n"
       ]
     }

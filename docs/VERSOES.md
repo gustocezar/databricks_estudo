@@ -78,6 +78,7 @@ completude passou a ter taxa por coluna crítica. O [quadro](09_TESTADO_E_PENDEN
 
 - **Painel do tuning:** o código novo (N68) lê a tabela `pos_venda.tuning.publicacoes`, que ainda não existe. Primeiro
   `tuning.py publicar --ensaio`, depois o deploy do bundle; até lá, o painel publicado segue a versão anterior.
+  *Depois desta versão (08/12):* publicado e implantado, com a correção do `INTERNAL_ERROR` (L142) fora da tag.
 - **Completude no score:** a taxa por coluna ainda não entra na nota de completude (P51). A regra da conta (média,
   menor coluna ou peso) é escolha do dono (N56).
 - **Qualidade e completude no nível 1 da maturidade:** falta regra para as dimensões esperadas do score.

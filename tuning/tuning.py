@@ -873,10 +873,13 @@ def _filtro(nome, coluna, datasets, titulo, p):
 
 # última coleta publicada por inteiro (N68): está em publicacoes e as contagens batem com as 3 tabelas. Uma publicação
 # que parou no meio (coleta nova só em tabelas, por exemplo) não muda o que o painel mostra: ele fica na coleta anterior
+# Sem subconsulta correlacionada: no warehouse, a correlacionada dentro da subconsulta escalar do resumo dá INTERNAL_ERROR
+# no otimizador do Spark (08/12, L142). As contagens vêm agregadas e o LEFT JOIN com coalesce aceita a coleta com 0 linhas.
 COMPLETA = """(SELECT max(p.coleta) FROM publicacoes p
-  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)
-    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)
-    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))"""
+  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM tabelas GROUP BY coleta, base) a ON a.coleta = p.coleta AND a.base = p.base
+  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM colunas GROUP BY coleta, base) c ON c.coleta = p.coleta AND c.base = p.base
+  LEFT JOIN (SELECT coleta, base, count(*) AS n FROM recomendacoes GROUP BY coleta, base) r ON r.coleta = p.coleta AND r.base = p.base
+  WHERE p.tabelas = coalesce(a.n, 0) AND p.colunas = coalesce(c.n, 0) AND p.recomendacoes = coalesce(r.n, 0))"""
 ULTIMA = "coleta = " + COMPLETA.replace("{", "{{").replace("}", "}}")
 DATASETS = [
     ("ds_resumo", "Resumo da última coleta", f"""SELECT
@@ -1118,6 +1121,8 @@ def testar():
         resultados.append(contagens(con) == inicial and all(inicial))
         con.close()
     ok(f"publicar: falha em qualquer das {len(sqls)} instruções da republicação não esvazia a coleta (N43)", all(resultados))
+    ok("painel: a coleta inteira sai sem subconsulta correlacionada (INTERNAL_ERROR no warehouse, L142)",
+       not re.search(r"\(SELECT count\(\*\) FROM \w+ \w+ WHERE \w+\.coleta = p\.coleta", COMPLETA))
     # N68: coleta nova que para no meio (falha em qualquer instrução, inclusive na tabela de colunas): o painel continua
     # inteiro na coleta anterior; só a publicação que chega ao fim troca a coleta mostrada
     nova = sql_publicar(inv, uso, {"recomendacoes": recs[:1]}, "2026-12-04")

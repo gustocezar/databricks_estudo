@@ -209,6 +209,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   achar a causa, a coluna foi renomeada para `nome_kpi`, que o padrão `(^|_)nome($|_)` também pega. Confira o padrão
   contra o nome novo antes de renomear, e guarde a regra num módulo só (`governanca/padroes_pii.py`), com um teste que
   reprova a cópia. (CHANGELOG de 08/12; N73)
+- **L142** Consulta que passa no SQLite pode falhar no warehouse. A coleta inteira do painel do tuning (N68) usava
+  subconsultas escalares correlacionadas, dentro da subconsulta escalar de cada contador do resumo. O teste em SQLite
+  passou, mas no warehouse a consulta deu `INTERNAL_ERROR` no otimizador do Spark, e o painel publicado quebrou no
+  deploy. Troque a correlacionada por contagens agregadas com `LEFT JOIN` e `coalesce`. E rode o
+  `paineis.py conferir --painel <nome>` no arquivo do repositório antes do deploy, não só depois.
+  (CHANGELOG de 08/12; `tuning/tuning.py`)
 
 ## Custo e FinOps
 
