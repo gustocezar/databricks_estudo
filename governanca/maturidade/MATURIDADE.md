@@ -27,7 +27,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | 1 | tabelas e visões principais descritas | sim | 82 de 82 tabelas e visões principais com descrição | `governanca/auditoria_metadados.json` |
 | 1 | dado pessoal marcado por tag | sim | 273 de 273 colunas de dado pessoal com a tag dado_pessoal | `governanca/auditoria_metadados.json` |
 | 2 | colunas principais descritas | sim | 2202 de 2202 colunas principais com descrição | `governanca/auditoria_metadados.json` |
-| 2 | Wikis publicadas | sim | 184 de 184 Wikis publicadas | `governanca/semantica_aplicada.json` |
+| 2 | Wikis publicadas | sim | 185 de 185 Wikis publicadas | `governanca/semantica_aplicada.json` |
 | 2 | permissões mínimas da Genie geradas | sim | grupo genie_pos_venda_leitores: 15 permissões mínimas, só as fontes dos espaços | `governanca/acesso_genie.json` |
 | 3 | tags obrigatórias em todo job e pipeline | não | 10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-07) | `governanca/tags_inventario.json` |
 | 3 | descrição na meta no workspace inteiro (DOC01) | não | DOC01 (tabela descrita) 78.7% no workspace inteiro, meta 100.0% (em 2026-12-06) | `conformidade/conferencia.json` |
@@ -53,8 +53,8 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | 1 | completude por coluna crítica | sim | v_completude: 6 tabelas e 53 colunas críticas da bronze e da gold (N56) | `governanca/qualidade_central.py` |
 | 2 | as dimensões esperadas do score têm regra | não | as 5 dimensões esperadas do score com regra; falta tempestividade; completude em 4 de 15 regras | `regras/catalogo/catalogo_regras.yml` |
 | 3 | completude por coluna ligada ao score | não | N56 (completude no score): em_andamento | `noturno/itens.json` |
-| 3 | completude dos pilotos contada no score | não | N57 (pilotos): aberto | `noturno/itens.json` |
-| 3 | regra crítica (P0) declarada pelo dono | não | 0 versões de regra com severidade P0 declarada pelo dono (veto do dia, P51) | `regras/catalogo/catalogo_regras.yml` |
+| 3 | completude dos pilotos contada no score | sim | N57 (pilotos): feito | `noturno/itens.json` |
+| 3 | regra crítica (P0) declarada pelo dono | não | 0 regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51) | `regras/catalogo/catalogo_regras.yml` |
 
 ## Métricas e KPIs
 
@@ -64,7 +64,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 |---|---|---|---|---|
 | 1 | metric views como fonte das métricas | sim | 4 metric views na ontologia | `governanca/ontologia.sql` |
 | 1 | fichas de KPI completas e com dono | sim | 9 fichas de KPI, 9 com definição, fórmula, aditividade, versão e consumidores; 9 com dono | `governanca/kpis/kpis.json` |
-| 2 | paridade do KPI entre os consumidores | sim | 38 comparações KPI × consumidor iguais, 0 diferentes (em 07/12/2026) | `governanca/kpis/PARIDADE.md` |
+| 2 | paridade do KPI entre os consumidores | sim | 38 de 38 pares KPI × consumidor iguais, 0 diferentes (em 07/12/2026) | `governanca/kpis/PARIDADE.md` |
 | 2 | a pergunta da diretoria fecha (caso integrado) | sim | caso integrado: 12 de 12 conferências fecham | `governanca/caso_integrado/resposta.json` |
 | 3 | paridade conferida todo dia | sim | sonda diária das 06:45 com paridade dos KPIs | `conformidade/databricks.yml` |
 

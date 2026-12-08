@@ -17,6 +17,67 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### N69 a N72 corrigidos (revisão de 07/12)
+- **O que mudou:**
+  - **N69:** `v_kpi_paridade` (`governanca/kpis.py`) pega a última medição por KPI, consumidor e **versão** e junta
+    pela versão da consulta. Uma versão nova sem medição própria aparece como `sem_conferencia`, e por isso também em
+    `v_kpi_divergencias`.
+  - **N70:** `v_reconciliacao` (`governanca/qualidade_central.py`) parte da união dos dias de origem, aceitos e
+    barrados. Um dia que só existe no destino aparece e não fecha.
+  - **N71:** o critério de paridade da maturidade compara os 38 pares esperados (fichas × consumidores) com os iguais
+    gravados e diz quantos faltam.
+  - **N72:** o critério de regra P0 lê a severidade na regra aprovada, pelo mesmo `severidade()` do gerador e do
+    score.
+  - Gerados de novo: `governanca/kpis.sql`, `governanca/qualidade_central.sql` e o quadro de maturidade (38 de 38
+    pares; 0 regras P0, porque o dono ainda não declarou nenhuma; a completude dos pilotos passa a "sim" com o N57
+    fechado).
+- **Por quê:** o dono aprovou ("Sim, corrigir").
+- **Onde:** `governanca/kpis.py`, `qualidade_central.py`, `maturidade.py` e os gerados acima, backlog.
+- **Conferência:**
+  - `kpis.py testar` 20/20;
+  - `qualidade_central.py testar` ok, com o caso novo em SQLite (dia só no destino: -1 linha, -10 de valor, sem
+    fechar);
+  - `maturidade.py testar` ok, com 4 casos novos (o quadro gravado cobre os pares; com um par só, "faltam 37 de 38";
+    o catálogo real sem P0; uma regra P0 aprovada atende);
+  - `noturno.py checar` sem falha.
+- **Aplicado no workspace** com o sim do dono ("Sim, aplicar"): só as duas visões mudadas (`v_kpi_paridade` e
+  `v_reconciliacao`), recriadas pelo SQL gerado; depois, `aplicar_semantica.py` (185/185 Wikis). Conferido:
+  - `v_kpi_paridade`: 38 de 38 pares `igual`, porque as medições gravadas são todas da versão 1, a atual;
+  - `v_reconciliacao`: 236 de 236 dias fecham, e nenhum dia só no destino;
+  - pela API, as duas visões com Wiki `PUBLISHED` e as tags de volta (7 e 5).
+- **Não verificado:**
+  - o caso de N69 se testa pela forma do SQL, porque o `QUALIFY` não roda em SQLite e o `testar_observabilidade.py`
+    da rodada pede `duckdb`.
+- **Docs atualizadas:** quadro testado × falta testar · maturidade · backlog
+
+### Revisão independente de 07/12 (locação e energia) triada: 4 itens no backlog
+- **O que mudou:** cada achado da [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md) foi conferido
+  no código atual (`ac821df`), antes de qualquer correção (L41, L71):
+
+  | Achado da revisão | Triagem | Backlog |
+  |---|---|---|
+  | Alta · mudança de escopo perde tarefas e a recusa muda 2 dos 3 arquivos | já corrigido (N58 e N59): `testar_planos.py` 6/6 | — |
+  | Baixa · repetir o plano acrescenta linha em branco | já corrigido (N58): o mesmo ensaio passa | — |
+  | Alta · KPI em v2 aparece `igual` pela medição da v1 | procede: `v_kpi_paridade` não particiona nem junta pela versão | N69 (prioridade 1) |
+  | Alta · dia só no destino some da reconciliação | procede: `sql_reconciliacao` parte das datas da origem com LEFT JOIN | N70 (prioridade 1) |
+  | Média · paridade da maturidade aprova com 1 par | procede: `c_paridade` só conta "sim" e "não" | N71 (prioridade 2) |
+  | Média · P0 da regra invisível à maturidade | procede: `c_regra_p0` lê a severidade nas versões, e o catálogo a guarda na regra | N72 (prioridade 2) |
+
+  Fora da tabela de achados:
+  - o quadro antes × depois do crédito, envelhecido segundo a revisão, já foi regerado hoje (38 ativos, 22 tabelas
+    com chave e 413 colunas);
+  - os pedidos de `--dominio` com nome novo, recusados no E9 e nos KPIs, são o limite esperado: o guia 10 manda
+    cadastrar as fontes do projeto novo no gerador.
+- **Por quê:** pedido do dono ("Sim, triar").
+- **Onde:** `noturno/itens.json` e `BACKLOG.md` (N69 a N72), `docs/09_TESTADO_E_PENDENTE.md`.
+- **Conferência:**
+  - `testar_planos.py` 6/6 e `testar_qualidade.py` sem erro no código atual;
+  - os 4 achados que procedem foram lidos no SQL e no código gerados;
+  - `noturno.py checar` sem falha.
+- **Não verificado:** `testar_observabilidade.py`, que reproduz N69 a N72 em DuckDB, não rodou aqui, porque o
+  `duckdb` não está instalado. Instalá-lo é baixar um pacote, e isso pede o sim do dono.
+- **Docs atualizadas:** quadro testado × falta testar · backlog
+
 ### N57 sem defeito e N60 a N64 corrigidos (achados das revisões de 05 e 06/12)
 - **O que mudou:**
   - **N57 (sem defeito):** a completude aparece em `dimensoes_sem_regra` só onde a base e a fonte não têm regra

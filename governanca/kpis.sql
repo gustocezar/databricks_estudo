@@ -183,14 +183,14 @@ CREATE OR REPLACE VIEW pos_venda.ontologia.v_kpi_paridade (
   verificado_em COMMENT 'Última conferência.', valor COMMENT 'Valor do consumidor.', valor_referencia COMMENT 'Valor de referência.',
   diferenca COMMENT 'Diferença para a referência.', igual COMMENT 'Dentro da tolerância.', erro COMMENT 'Erro da consulta.',
   situacao COMMENT 'igual, diferente, erro ou sem_conferencia.')
-COMMENT 'Última conferência de cada KPI em cada consumidor (P52). Um KPI sem conferência aparece como sem_conferencia, não como saudável.'
+COMMENT 'Última conferência de cada KPI em cada consumidor, na versão atual da ficha (P52). Um KPI sem conferência da versão atual aparece como sem_conferencia, não como saudável: a medição de uma versão anterior não vale para a nova (N69).'
 AS WITH u AS (
-  SELECT * FROM pos_venda.ontologia.kpi_paridade QUALIFY row_number() OVER (PARTITION BY kpi, consumidor ORDER BY verificado_em DESC) = 1
+  SELECT * FROM pos_venda.ontologia.kpi_paridade QUALIFY row_number() OVER (PARTITION BY kpi, consumidor, versao ORDER BY verificado_em DESC) = 1
 )
 SELECT c.kpi, f.nome, c.consumidor, u.verificado_em, u.valor, u.valor_referencia, u.diferenca, u.igual, u.erro,
        CASE WHEN u.kpi IS NULL THEN 'sem_conferencia' WHEN u.erro IS NOT NULL THEN 'erro' WHEN u.igual THEN 'igual' ELSE 'diferente' END
 FROM pos_venda.ontologia.kpi_consultas c JOIN pos_venda.ontologia.kpi_fichas f ON f.kpi = c.kpi
-LEFT JOIN u ON u.kpi = c.kpi AND u.consumidor = c.consumidor;
+LEFT JOIN u ON u.kpi = c.kpi AND u.consumidor = c.consumidor AND u.versao = c.versao;
 
 CREATE OR REPLACE VIEW pos_venda.ontologia.v_kpi_divergencias (
   kpi COMMENT 'Identificador do KPI.', nome COMMENT 'Nome de negócio.', consumidor COMMENT 'Consumidor que diverge.',

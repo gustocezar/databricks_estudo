@@ -220,14 +220,14 @@ COMMENT 'Histórico da paridade dos KPIs entre os consumidores (P52): uma linha 
   verificado_em COMMENT 'Última conferência.', valor COMMENT 'Valor do consumidor.', valor_referencia COMMENT 'Valor de referência.',
   diferenca COMMENT 'Diferença para a referência.', igual COMMENT 'Dentro da tolerância.', erro COMMENT 'Erro da consulta.',
   situacao COMMENT 'igual, diferente, erro ou sem_conferencia.')
-COMMENT 'Última conferência de cada KPI em cada consumidor (P52). Um KPI sem conferência aparece como sem_conferencia, não como saudável.'
+COMMENT 'Última conferência de cada KPI em cada consumidor, na versão atual da ficha (P52). Um KPI sem conferência da versão atual aparece como sem_conferencia, não como saudável: a medição de uma versão anterior não vale para a nova (N69).'
 AS WITH u AS (
-  SELECT * FROM {S}.kpi_paridade QUALIFY row_number() OVER (PARTITION BY kpi, consumidor ORDER BY verificado_em DESC) = 1
+  SELECT * FROM {S}.kpi_paridade QUALIFY row_number() OVER (PARTITION BY kpi, consumidor, versao ORDER BY verificado_em DESC) = 1
 )
 SELECT c.kpi, f.nome, c.consumidor, u.verificado_em, u.valor, u.valor_referencia, u.diferenca, u.igual, u.erro,
        CASE WHEN u.kpi IS NULL THEN 'sem_conferencia' WHEN u.erro IS NOT NULL THEN 'erro' WHEN u.igual THEN 'igual' ELSE 'diferente' END
 FROM {S}.kpi_consultas c JOIN {S}.kpi_fichas f ON f.kpi = c.kpi
-LEFT JOIN u ON u.kpi = c.kpi AND u.consumidor = c.consumidor""",
+LEFT JOIN u ON u.kpi = c.kpi AND u.consumidor = c.consumidor AND u.versao = c.versao""",
         f"""CREATE OR REPLACE VIEW {S}.v_kpi_divergencias (
   kpi COMMENT 'Identificador do KPI.', nome COMMENT 'Nome de negócio.', consumidor COMMENT 'Consumidor que diverge.',
   verificado_em COMMENT 'Última conferência.', valor COMMENT 'Valor do consumidor.', valor_referencia COMMENT 'Valor de referência.',
@@ -281,6 +281,9 @@ def cmd_testar():
     ks = kpis()
     ids = [k["id"] for k in ks]
     casos.append(("ids únicos", len(ids) == len(set(ids))))
+    vp = next(x for x in ddl() if x.startswith(f"CREATE OR REPLACE VIEW {S}.v_kpi_paridade ("))
+    casos.append(("paridade pela versão atual: a medição da v1 não vale para a v2 (N69)",
+                  "PARTITION BY kpi, consumidor, versao" in vp and "u.versao = c.versao" in vp))
     casos.append(("toda ficha completa", all(all(k.get(c) for c in ("nome", "definicao", "formula", "unidade", "aditividade",
                                                                        "contexto", "medida")) for k in ks)))
     casos.append(("todo KPI com referência e ao menos 2 outros consumidores",

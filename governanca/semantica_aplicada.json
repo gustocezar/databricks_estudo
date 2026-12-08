@@ -6,14 +6,12 @@
     "qualidade": "domains/97350464-a64b-4d22-bf71-12ddc5c52b59"
   },
   "tags": {
-    "schemas|existente": 9,
-    "schemas|atualizada": 18,
-    "tables|atualizada": 551,
-    "tables|existente": 82,
+    "schemas|existente": 10,
+    "schemas|atualizada": 20,
+    "tables|atualizada": 584,
+    "tables|existente": 90,
     "columns|existente": 560,
-    "columns|atualizada": 540,
-    "schemas|criada": 3,
-    "tables|criada": 41
+    "columns|atualizada": 540
   },
   "pages": [
     [

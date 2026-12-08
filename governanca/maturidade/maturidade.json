@@ -32,7 +32,7 @@
     "nivel": 2,
     "criterio": "Wikis publicadas",
     "ok": true,
-    "evidencia": "184 de 184 Wikis publicadas",
+    "evidencia": "185 de 185 Wikis publicadas",
     "fonte": "governanca/semantica_aplicada.json"
    },
    {
@@ -140,15 +140,15 @@
    {
     "nivel": 3,
     "criterio": "completude dos pilotos contada no score",
-    "ok": false,
-    "evidencia": "N57 (pilotos): aberto",
+    "ok": true,
+    "evidencia": "N57 (pilotos): feito",
     "fonte": "noturno/itens.json"
    },
    {
     "nivel": 3,
     "criterio": "regra crítica (P0) declarada pelo dono",
     "ok": false,
-    "evidencia": "0 versões de regra com severidade P0 declarada pelo dono (veto do dia, P51)",
+    "evidencia": "0 regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51)",
     "fonte": "regras/catalogo/catalogo_regras.yml"
    }
   ],
@@ -182,7 +182,7 @@
     "nivel": 2,
     "criterio": "paridade do KPI entre os consumidores",
     "ok": true,
-    "evidencia": "38 comparações KPI × consumidor iguais, 0 diferentes (em 07/12/2026)",
+    "evidencia": "38 de 38 pares KPI × consumidor iguais, 0 diferentes (em 07/12/2026)",
     "fonte": "governanca/kpis/PARIDADE.md"
    },
    {

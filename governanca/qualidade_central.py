@@ -129,14 +129,17 @@ def sql_reconciliacao():
     partes = []
     for r in RECONCILIACOES:
         c = lambda t: f"SELECT {r['dia']} AS dia, count(*) AS n, sum({r['valor']}) AS v FROM {t} GROUP BY 1"  # noqa: E731
-        partes.append(f"""SELECT '{r['dominio']}' AS dominio, '{r['produto']}' AS produto_dados, '{r['etapa']}' AS etapa, o.dia,
-       o.n AS linhas_origem, coalesce(a.n, 0) AS linhas_aceitas, coalesce(b.n, 0) AS linhas_barradas,
-       o.n - coalesce(a.n, 0) - coalesce(b.n, 0) AS diferenca_linhas,
-       o.v AS valor_origem, coalesce(a.v, 0) + coalesce(b.v, 0) AS valor_destino,
+        # N70: os dias vêm dos três lados; um dia que só existe no destino (aceito ou barrado sem origem) aparece
+        partes.append(f"""SELECT '{r['dominio']}' AS dominio, '{r['produto']}' AS produto_dados, '{r['etapa']}' AS etapa, d.dia,
+       coalesce(o.n, 0) AS linhas_origem, coalesce(a.n, 0) AS linhas_aceitas, coalesce(b.n, 0) AS linhas_barradas,
+       coalesce(o.n, 0) - coalesce(a.n, 0) - coalesce(b.n, 0) AS diferenca_linhas,
+       coalesce(o.v, 0) AS valor_origem, coalesce(a.v, 0) + coalesce(b.v, 0) AS valor_destino,
        round(coalesce(o.v, 0) - coalesce(a.v, 0) - coalesce(b.v, 0), 2) AS diferenca_valor
-FROM ({c(r['origem'])}) o
-LEFT JOIN ({c(r['aceitos'])}) a ON a.dia = o.dia
-LEFT JOIN ({c(r['barrados'])}) b ON b.dia = o.dia""")
+FROM (SELECT {r['dia']} AS dia FROM {r['origem']} UNION SELECT {r['dia']} FROM {r['aceitos']}
+      UNION SELECT {r['dia']} FROM {r['barrados']}) d
+LEFT JOIN ({c(r['origem'])}) o ON o.dia = d.dia
+LEFT JOIN ({c(r['aceitos'])}) a ON a.dia = d.dia
+LEFT JOIN ({c(r['barrados'])}) b ON b.dia = d.dia""")
     return f"""CREATE OR REPLACE VIEW {S}.v_reconciliacao (
   dominio COMMENT 'Domínio dono do produto de dados.',
   produto_dados COMMENT 'Produto de dados reconciliado.',
@@ -151,7 +154,7 @@ LEFT JOIN ({c(r['barrados'])}) b ON b.dia = o.dia""")
   diferenca_valor COMMENT 'Valor da origem menos o do destino, arredondado a centavos: zero quando a conta fecha.',
   fecha COMMENT 'Verdadeiro quando as duas diferenças são zero.'
 )
-COMMENT 'Reconciliação recorrente por dia do dado (N51, lacuna 4 da diretoria de dados): origem = aceitas + barradas, em linhas e em valor. Atualiza a cada consulta, sobre as tabelas de cada etapa; o histórico é o de todos os dias da origem.'
+COMMENT 'Reconciliação recorrente por dia do dado (N51, lacuna 4 da diretoria de dados): origem = aceitas + barradas, em linhas e em valor. Atualiza a cada consulta, sobre as tabelas de cada etapa; o histórico é o de todos os dias da origem e do destino: o dia que só aparece no destino não fecha (N70).'
 AS SELECT *, diferenca_linhas = 0 AND diferenca_valor = 0 AS fecha FROM (
 """ + "\nUNION ALL\n".join(partes) + ")"
 
@@ -402,6 +405,20 @@ def cmd_testar():
         print(f"{'ok   ' if cond else 'FALHA'} {nome}")
 
     f, s, r = sql_falhas(), sql_score(), sql_resumo()
+    import sqlite3
+    with sqlite3.connect(":memory:") as db:   # N70: dia só no destino aparece e não fecha
+        rc = RECONCILIACOES[0]
+        nomes = {rc[k]: k for k in ("origem", "aceitos", "barrados")}
+        for t in nomes.values():
+            db.execute(f"CREATE TABLE {t} ({rc['dia']} TEXT, {rc['valor']} REAL)")
+        db.executemany("INSERT INTO origem VALUES (?, ?)", [("2026-12-06", 100)])
+        db.executemany("INSERT INTO aceitos VALUES (?, ?)", [("2026-12-06", 100), ("2026-12-07", 10)])
+        corpo = sql_reconciliacao().split("\nAS ", 1)[1]
+        for real, t in sorted(nomes.items(), key=lambda kv: -len(kv[0])):   # o nome mais longo primeiro
+            corpo = corpo.replace(real, t)
+        lin = db.execute(f"SELECT dia, diferenca_linhas, diferenca_valor, fecha FROM ({corpo}) ORDER BY dia").fetchall()
+    caso("reconciliação: dia só no destino aparece com -1 linha, -10 de valor e sem fechar (N70)",
+         lin == [("2026-12-06", 0, 0, 1), ("2026-12-07", -1, -10, 0)])
     caso("falhas: um SELECT por domínio", f.count("UNION ALL") == len(DOMINIOS) - 1)
     caso("score: um SELECT por domínio", s.count("UNION ALL") == len(DOMINIOS) - 1)
     caso("cada domínio lê o próprio schema", all(d["schema"] + ".v_falhas_regras" in f and d["schema"] + ".v_score_qualidade" in s

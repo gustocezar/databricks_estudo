@@ -228,8 +228,12 @@ def c_regra_p0():
     c = _regras()
     if c is None:
         return _sem(f)
-    n = sum(1 for r in c["regras"] for v in r["versoes"] if v.get("severidade") == "P0")
-    return n > 0, f"{n} versões de regra com severidade P0 declarada pelo dono (veto do dia, P51)", f
+    # N72: a severidade fica na regra (o mesmo formato do gerador e do score), e só a regra aprovada conta
+    import importlib
+    sys.path.insert(0, str(RAIZ / "regras" / "catalogo"))
+    gc = importlib.import_module("gerar_catalogo")
+    n = sum(1 for r in c["regras"] if gc.aprovadas(r) and gc.severidade(r) == ("P0", "declarada"))
+    return n > 0, f"{n} regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51)", f
 
 
 def c_metric_views():
@@ -258,7 +262,15 @@ def c_paridade():
         return _sem(f)
     sim, nao = t.count("| sim |"), t.count("| não |")
     data = re.search(r"em (\d{2}/\d{2}/\d{4})", t)
-    return sim > 0 and nao == 0, f"{sim} comparações KPI × consumidor iguais, {nao} diferentes (em {data.group(1) if data else '?'})", f
+    # N71: os pares esperados (fichas × consumidores) têm de estar todos medidos e iguais, não só um
+    ks = _json("governanca/kpis/kpis.json") or []
+    esperados = {(k["id"], c) for k in ks for c in k.get("consumidores", [])}
+    iguais = set(re.findall(r"^\| (\w+) \| (\w+) \|.*\| sim \|\s*$", t, re.M))
+    faltam = sorted(esperados - iguais)
+    ok = bool(esperados) and not faltam and nao == 0
+    falta = f"; faltam {len(faltam)} de {len(esperados)} pares ({', '.join(f'{a}×{b}' for a, b in faltam[:3])}{'…' if len(faltam) > 3 else ''})" if faltam else ""
+    return ok, (f"{len(esperados & iguais)} de {len(esperados)} pares KPI × consumidor iguais, {nao} diferentes "
+                f"(em {data.group(1) if data else '?'}){falta}"), f
 
 
 def c_caso_integrado():
@@ -549,6 +561,29 @@ def cmd_testar():
     caso("todo critério mede sem erro de código", all(not c["evidencia"].startswith("erro ao medir") for p in ps for c in p["criterios"]))
     caso("toda evidência cita a fonte", all(c["fonte"] for p in ps for c in p["criterios"]))
     md = markdown(ps)
+    import tempfile, shutil, yaml
+    global RAIZ
+    raiz_real = RAIZ
+    with tempfile.TemporaryDirectory() as tmp:
+        RAIZ = pathlib.Path(tmp)
+        shutil.copytree(raiz_real / "governanca/kpis", RAIZ / "governanca/kpis")
+        par = RAIZ / "governanca/kpis/PARIDADE.md"
+        linhas = par.read_text(encoding="utf-8").splitlines()
+        caso("paridade: o quadro gravado cobre os pares esperados (N71)", bool(c_paridade()[0]))
+        i = next(n for n, l in enumerate(linhas) if "| sim |" in l)
+        par.write_text("\n".join(linhas[:i + 1]) + "\n", encoding="utf-8")
+        ok, ev, _ = c_paridade()
+        caso("paridade: com um par só, não atende e diz quantos faltam (N71)", ok is False and "faltam 37 de 38" in ev)
+        (RAIZ / "regras/catalogo").mkdir(parents=True)
+        sys.path.insert(0, str(raiz_real / "regras" / "catalogo"))
+        import gerar_catalogo as gc
+        cat = gc.carregar(raiz_real / "regras/catalogo/catalogo_regras.yml")
+        caso("P0: catálogo real sem P0 declarada não atende (N72)", c_regra_p0()[0] in (None, False))
+        regra = next(r for r in cat["regras"] if r["tipo"] == "erro" and gc.aprovadas(r))
+        regra["severidade"] = "P0"
+        (RAIZ / "regras/catalogo/catalogo_regras.yml").write_text(yaml.safe_dump(cat, allow_unicode=True), encoding="utf-8")
+        caso("P0: regra aprovada com severidade P0 na regra atende (N72)", c_regra_p0()[0] is True)
+    RAIZ = raiz_real
     caso("quadro sem e-mail nem caminho local", not re.search(r"[\w.]+@[\w.]+\.\w+|/Users/|/home/", md))
     # só a forma: o nível muda quando uma conferência ou o backlog mudam, e o quadro se refaz com `avaliar`
     caso("quadro gravado com os 8 pilares", (PASTA / "MATURIDADE.md").exists()
