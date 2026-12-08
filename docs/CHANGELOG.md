@@ -15,6 +15,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 08/12/2026
+
+### Históricos da semana 50 exportados (HIST-2026-50, loop noturno)
+- **O que mudou:** a exportação semanal gravou `historicos/2026-12-08/` (6 CSVs e o manifesto assinado), com os dias
+  desde a pasta de 01/12: 1.043 linhas de `chaves_unicas`, 163 de `historico`, 1.474 de `sonda_views`, 0 de
+  `triagem_regras`, 240 de `dq_metrics` e 120 de `dq_validation_runs`.
+- **Por quê:** essas tabelas não nascem de gerador; a cópia semanal no Git é a evidência que sobrevive ao workspace
+  (N21).
+- **Onde:** `historicos/2026-12-08/`.
+- **Conferência:** `python3 governanca/exportar_historicos.py conferir`: 471,1 kB (abaixo de 1 MB), ok; varredura L70
+  e `apelidos.py verificar` no `noturno.py checar`, sem falha.
+- **Docs atualizadas:** nenhuma.
+
 ## 07/12/2026
 
 ### N67 e N68 corrigidos (exportação de históricos e painel do tuning)
