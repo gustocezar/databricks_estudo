@@ -17,6 +17,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Versão v1.4.2 fechada (reaplicação com várias bases e regra do ponto de venda)
+- **O que mudou:** seção da v1.4.2 em `docs/VERSOES.md` e a linha de versionamento da Situação. A versão reúne a regra
+  C33, a rodada de 08/12 e as correções N75 e N76, com o painel do tuning implantado.
+- **Por quê:** a v1.4.1 não tinha as correções da reavaliação de 08/12; quem reaplica usa a tag mais recente como
+  ponto de corte. Pedido do dono.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md`; tag `v1.4.2` e release no GitHub.
+- **Conferência:** `validar_docs` ok; `noturno.py checar` 41/41; `apelidos.py verificar` sem nome real;
+  `paineis.py api` 8 painéis, 0 erros e 0 avisos; `tags_obrigatorias.py inventario` 10 de 18; o `metadata.json` de
+  cada bundle do projeto lido pela API (lista na seção da versão).
+- **Docs atualizadas:** versões · Situação · inventário
+
 ### Triagem da rodada de 08/12 e do parecer externo: N75 (tuning com várias bases) e N76 (tarefa própria no plano)
 - **O que mudou:**
   - **N75:** o painel do tuning passa a filtrar o par coleta e base. `COMPLETAS` lista os pares publicados por

@@ -23,6 +23,48 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.4.2 · 08/12/2026 · reaplicação com várias bases e regra do ponto de venda
+
+Versão de correção sobre a v1.4.1. Não muda o que a v1.4.0 prometeu: corrige os 2 defeitos que a reavaliação
+independente de 08/12 reproduziu na v1.4.1 e cobre com regra um incidente que não tinha nenhuma. Fechada a pedido do
+dono ("Fechar a v1.4.2").
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Tuning com várias bases (N75, L143) | o painel lê só os pares coleta e base publicados por inteiro, cada base na sua última coleta inteira, sem subconsulta correlacionada (L142); a coleta parcial de outra base no mesmo dia não entra no resumo nem na evolução | `tuning/tuning.py` |
+| Tarefa própria no plano (N76, L143) | a tarefa que a base acrescenta ao `TAREFAS.md` fora do modelo do spec fica, com o gabarito, ao filtrar e ao ampliar o plano | `governanca/modulos.py` |
+| Regra do ponto de venda sem código (C33, incidente I38) | aviso `ponto_venda_sem_codigo` (completude), versão 1 aprovada pelo dono; o catálogo passa a 16 regras | `regras/catalogo/catalogo_regras.yml` e gerados |
+| Reavaliação independente de 08/12 | a rodada e o `ensaio_multibase.py`, que reprova a v1.4.1 e aprova esta versão | `analise_independente/rodada_2026-12-08/` |
+
+### O que mudou no workspace
+
+- Catálogo de regras reaplicado com a versão 1 da `ponto_venda_sem_codigo` (16 versões no Unity Catalog, iguais ao
+  YAML) e semântica reaplicada (185/185 Wikis).
+- Bundle `dqx_codigo` com o YAML novo. O `metadata.json` registra `9b9ae2c`, porque o deploy veio antes do commit
+  `3f6239d`; o YAML implantado é idêntico ao desse commit.
+- Painel "pos_venda · Tuning e performance" com o filtro por par coleta e base (`metadata.json` em `5237d58`).
+
+### Como foi conferida
+
+- `docs/validar_docs.py`, os `testar` do CI (`noturno.py checar`, 41/41 ok) e `governanca/apelidos.py verificar`.
+- `ensaio_multibase.py` 2/2 e a suíte de reaplicação (planos 6/6, qualidade, observabilidade 4/4).
+- `governanca/paineis.py api`: 8 painéis, 0 erros e 0 avisos; `conferir --api --painel tuning`: 0 erros.
+- `regras/catalogo/gerar_catalogo.py conferir`: 13/13.
+- `governanca/tags_obrigatorias.py inventario`: 10 de 18, igual à v1.4.1.
+- O commit do último deploy de cada bundle do projeto, no `metadata.json`: tuning `5237d58`, DQX como código
+  `9b9ae2c` (conteúdo de `3f6239d`), carga diária `631618e`, conformidade `9eabd31`, sustentação `52c9625`, medalhão
+  `5519b76`, painéis financeiros `a5a89ff`, painel de qualidade `d1f925d`, piloto de crédito `d8e0a64` e piloto de
+  sinistros `66636de`.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+As da v1.4.1. Também ficam sem prova a falha medida da `ponto_venda_sem_codigo` (pede uma execução do job do DQX
+como código, que gasta cota) e o painel do tuning com várias bases publicadas de verdade no workspace (o N75 foi
+provado em SQLite e com a consulta no warehouse de uma base só).
+
 ## v1.4.1 · 08/12/2026 · correções do painel do tuning e das varreduras
 
 Versão de correção sobre a v1.4.0. Não muda o que a v1.4.0 prometeu: fecha a limitação do painel do tuning e corrige
