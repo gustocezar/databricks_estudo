@@ -6,8 +6,8 @@ Gerado por `python3 governanca/deriva_deploy.py verificar --gravar` (só leitura
 |---|---|---|---|
 | `carga_diaria` | `631618e` | em dia (deploy feito antes do commit) | - |
 | `conformidade` | `9eabd31` | em dia no que roda (docs ou gerador mudaram) | `conferencia.json`, `conformidade.sql`, `conformidade_n0.sql`, `gerar_conformidade.py` |
-| `dominios/piloto_credito` | `d8e0a64` | deriva | `gerar_medalhao.py`, `modelo.py`, `src/regras/catalogo_regras.sql` |
-| `dominios/piloto_sinistros` | `66636de` | deriva | `gerar_qualidade.py`, `src/regras/catalogo_regras.sql` |
+| `dominios/piloto_credito` | `a0750ff` | em dia | - |
+| `dominios/piloto_sinistros` | `a0750ff` | em dia | - |
 | `dqx_codigo` | `a7191d5` | em dia no que roda (docs ou gerador mudaram) | `README.md` |
 | `dqx_studio/painel` | `d1f925d` | em dia no que roda (docs ou gerador mudaram) | `README.md`, `descricoes_painel.py` |
 | `medalhao` | `5519b76` | em dia | - |

@@ -17,6 +17,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Deploy dos dois pilotos: a deriva achada pela N79 zerada
+- **O que mudou:** `bundle deploy -t dev` de `dominios/piloto_credito` (17 arquivos enviados, 5 recursos sem mudança)
+  e de `dominios/piloto_sinistros` (7 arquivos, 1 recurso sem mudança), com os nomes reais passados por `vars` (R10).
+  Antes, os geradores rodaram de novo e não mudaram nada no Git; a agenda do piloto de crédito continua `UNPAUSED`
+  (D-014).
+- **Por quê:** o `deriva_deploy.py verificar` achou os dois pilotos com o `src/regras/catalogo_regras.sql` de antes da
+  P51 (sem severidade nem as dimensões novas). Deploy com o sim do dono em 08/12.
+- **Onde:** workspace (arquivos dos dois bundles); `governanca/deriva/DERIVA.md` e `deriva.json` regravados.
+- **Conferência:** `deriva_deploy.py verificar --gravar`: 10 bundles, **0 com deriva** (os dois pilotos no deploy
+  `a0750ff`); `paineis.py api --painel Piloto`: 3 painéis, 0 erros.
+  - **Não verificado:** o deploy troca o arquivo, não a tabela. O catálogo de regras do piloto de crédito é recriado
+    na próxima execução do job (agenda das 07:00); o de sinistros não tem agenda e espera uma execução à mão, que gasta
+    cota e pede o sim do dono.
+- **Docs atualizadas:** CHANGELOG · quadro 09
+
 ### Resiliência do framework: as barreiras que aplicamos aos dados, aplicadas ao próprio código (N77 a N80)
 - **O que mudou:** quatro barreiras novas, uma por falha que já aconteceu no projeto:
   - **N77**, `docs/validar_docs.py`: toda frase das docs que afirma o tamanho do catálogo de regras ("17 regras",

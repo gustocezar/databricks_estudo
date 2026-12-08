@@ -21,23 +21,16 @@
   {
     "pasta": "dominios/piloto_credito",
     "bundle": "piloto_credito_medalhao",
-    "commit": "d8e0a64",
-    "situacao": "deriva",
-    "arquivos": [
-      "gerar_medalhao.py",
-      "modelo.py",
-      "src/regras/catalogo_regras.sql"
-    ]
+    "commit": "a0750ff",
+    "situacao": "em dia",
+    "arquivos": []
   },
   {
     "pasta": "dominios/piloto_sinistros",
     "bundle": "piloto_sinistros_qualidade",
-    "commit": "66636de",
-    "situacao": "deriva",
-    "arquivos": [
-      "gerar_qualidade.py",
-      "src/regras/catalogo_regras.sql"
-    ]
+    "commit": "a0750ff",
+    "situacao": "em dia",
+    "arquivos": []
   },
   {
     "pasta": "dqx_codigo",
