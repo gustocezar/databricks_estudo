@@ -17,6 +17,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### C32: painéis continuam com a credencial embutida (decisão do dono)
+- **O que mudou:** decisão registrada nas "Decisões já tomadas" do `AGENTS.md` e C32 fechada no backlog. Nenhum painel
+  nem regra mudou.
+- **Por quê:** o plugin Databricks passou a pedir o sim do usuário antes de publicar com `--embed-credentials`. O dono
+  escolheu manter a credencial embutida em todos os painéis do projeto, como a regra P05 de `governanca/paineis.py` já
+  exige; o sim vale para as próximas publicações.
+- **Onde:** `AGENTS.md`, `noturno/itens.json`, `noturno/BACKLOG.md`.
+- **Conferência:** `validar_docs` ok; `paineis.py api` segue com 8 painéis, 0 erros e 0 avisos (a P05 confere a
+  credencial embutida pela API).
+- **Docs atualizadas:** AGENTS.md (decisões) · inventário
+
 ### Versão v1.4.2 fechada (reaplicação com várias bases e regra do ponto de venda)
 - **O que mudou:** seção da v1.4.2 em `docs/VERSOES.md` e a linha de versionamento da Situação. A versão reúne a regra
   C33, a rodada de 08/12 e as correções N75 e N76, com o painel do tuning implantado.

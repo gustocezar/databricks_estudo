@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (27)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -20,7 +20,6 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C31 | C | 2 | aguardando_dono | Repositório público com dado de aparência pessoal e identificadores fora da varredura do CI (varredura de 07/12) | varredura do repositório público pedida pelo dono em 07/12 |
-| C32 | C | 2 | aberto | Confirmar a credencial embutida (embed_credentials) nos painéis publicados | achado durante a noite |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
@@ -42,7 +41,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (127)
+## Fechados (128)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -156,6 +155,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C21 | feito | Painéis (P46): rodar o conferir (dado e consulta no warehouse) nos 5 painéis do repositório | 2026-12-04: 04/12, com o sim do dono: paineis.py conferir nos 5 painéis (39 datasets, 38 com dado, 122 widgets compilados), 0 erros; a primeira rodada deu 2 fal |
 | C26 | feito | Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12) | 2026-12-05: 05/12: dono escolheu a opção A (só o runbook, 07_SUSTENTACAO); sem B nem C |
 | C28 | feito | Alerta [Observabilidade] Queries Lentas quebrado: corrigir ou pausar (bundle observabilidade-framework, só leitura) | 2026-12-05: 05/12: avaliação das 18:20 em OK (antes ERROR) |
+| C32 | feito | Confirmar a credencial embutida (embed_credentials) nos painéis publicados | 2026-12-08: dono decidiu manter a credencial embutida em todos os painéis (P05); registrado no AGENTS.md |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |
 | C03 | feito | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | 2026-12-02: 02/12: feito a pedido do dono, pela API: alerta de queries lentas a cada 6 horas (00:20, 06:20, 12:20, 18:20) com janela de 6 horas; rightsizing com |
 | C04 | feito | Tabelas legadas: marcar como depreciadas ou apagar | 2026-12-02: 02/12, opção A com o sim do dono: os 32 legados com system.certification_status = deprecated pelo aplicar_semantica.py; EST03 em 100%; nada apagado |

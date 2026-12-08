@@ -117,20 +117,6 @@
    ]
   },
   {
-   "id": "C32",
-   "titulo": "Confirmar a credencial embutida (embed_credentials) nos painéis publicados",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "O plugin Databricks v0.2.64 (skill databricks-aibi-dashboards) passou a pedir o sim do usuário antes de publicar com --embed-credentials, porque quem vê o painel lê dados sem acesso à tabela. O projeto exige a credencial embutida (regra P05 de governanca/paineis.py; sustentacao.yml com embed_credentials: true). O dono decide: manter (e registrar o sim) ou publicar como cada leitor.",
-   "conferir": "A decisão registrada no CHANGELOG e, se mudar, a regra P05 e os bundles ajustados com paineis.py checar sem falha",
-   "tentativas": 0,
-   "criado": "2026-12-08",
-   "atualizado": "2026-12-08",
-   "notas": []
-  },
-  {
    "id": "CF-DOC01-fora",
    "titulo": "Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
@@ -2241,6 +2227,22 @@
     "2026-12-05: 05/12 diagnóstico pela API: estado ERROR; a consulta usa colunas que não existem em system.query.history (duration_ms e status). Conserto: total_duration_ms e execution_status. O bundle não está no repositório; um bundle deploy dele desfaz mudança pela API (L121). Opções: o dono corrige no bundle, ou autoriza o conserto pela API, ou pausa.",
     "2026-12-05: 05/12: consulta corrigida pela API a pedido do dono (total_duration_ms, execution_status); falta ver o estado OK depois da avaliação das 18:20",
     "2026-12-05: 05/12: avaliação das 18:20 em OK (antes ERROR)"
+   ]
+  },
+  {
+   "id": "C32",
+   "titulo": "Confirmar a credencial embutida (embed_credentials) nos painéis publicados",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "O plugin Databricks v0.2.64 (skill databricks-aibi-dashboards) passou a pedir o sim do usuário antes de publicar com --embed-credentials, porque quem vê o painel lê dados sem acesso à tabela. O projeto exige a credencial embutida (regra P05 de governanca/paineis.py; sustentacao.yml com embed_credentials: true). O dono decide: manter (e registrar o sim) ou publicar como cada leitor.",
+   "conferir": "A decisão registrada no CHANGELOG e, se mudar, a regra P05 e os bundles ajustados com paineis.py checar sem falha",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: dono decidiu manter a credencial embutida em todos os painéis (P05); registrado no AGENTS.md"
    ]
   },
   {

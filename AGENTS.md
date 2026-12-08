@@ -79,6 +79,10 @@ Não reabra estas decisões sem pedido do dono do projeto.
   permissões sem máscara (C01, caminho A): quem usa a Genie entra no grupo `genie_pos_venda_leitores`, que lê só
   as fontes dos espaços. No Unity Catalog, `governanca/acesso_genie.py aplicar` repassa as permissões aos membros
   (o Free Edition não cria grupo da conta, L133).
+- **Painéis publicados com a credencial embutida (`embed_credentials`).** Quem vê o painel lê o dado pela credencial
+  de quem publicou, sem acesso à tabela. O dono confirmou em 08/12 (C32), depois que o plugin Databricks passou a pedir
+  esse sim: vale para todos os painéis do projeto, e a regra P05 de `governanca/paineis.py` continua exigindo. Não
+  pergunte de novo a cada publicação.
 - **Ontologia sem identificadores pessoais.** As entidades se ligam por `cliente_sk`, nunca por `cliente_id`.
 - **Saldo é semiaditivo.** Nunca some saldos de dias diferentes; vale o último dia do contexto.
 - **`RELY` só nas chaves primárias da gold.** As chaves estrangeiras ficam sem `RELY`: a de forma de pagamento tem
