@@ -28,7 +28,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 DOMINIO = dominios.escolher()           # --dominio <nome> (padrão pos_venda); D-011 do piloto C08
 O = dominios.conteudo(DOMINIO)
 PERFIL, HOST = "dbx-workshop", "https://dbc-15c48c79-7aa2.cloud.databricks.com"
-CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
+CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem" if pathlib.Path("/etc/ssl/cert.pem").exists() else None)
 PRINCIPAIS, LEGADO = DOMINIO["principais"], DOMINIO["legado"]   # legado: medalhão antigo, dado pessoal e deprecated
 # Dado pessoal fora do catálogo do domínio (L55: a marcação segue o dado). A quarentena do DQX Studio guarda a linha
 # inteira de cada evento reprovado, com CPF e e-mail, na row_data. Decisão do dono em 02/12/2026 (item C16): só a tag,

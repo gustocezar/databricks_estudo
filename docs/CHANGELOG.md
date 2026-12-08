@@ -47,8 +47,9 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     `dominios/piloto_credito` (deploy `d8e0a64`) e `dominios/piloto_sinistros` (deploy `66636de`) estão com o
     `src/regras/catalogo_regras.sql` de antes da P51 (sem `severidade` nem as dimensões novas). Pede `bundle deploy`
     dos dois, com o sim do dono;
-  - **Não verificado:** a barreira da N78 só roda na próxima aplicação da semântica com rede; o passo novo do CI só
-    roda no próximo push.
+  - o primeiro CI (`fa3fcb2`) caiu no `aplicar_semantica.py testar`: o módulo carregava o certificado `/etc/ssl/cert.pem`,
+    que só existe no macOS, ao ser importado. Agora usa o padrão do sistema quando o arquivo não existe;
+  - **Não verificado:** a barreira da N78 só roda na próxima aplicação da semântica com rede.
 - **Docs atualizadas:** CHANGELOG · quadro 09 · Situação (`docs/README.md`) · backlog
 
 ### Regra de tempestividade: baixa informada no prazo (aprovada pelo dono)
