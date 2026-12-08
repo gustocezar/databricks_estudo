@@ -46,7 +46,7 @@
     "nivel": 3,
     "criterio": "tags obrigatórias em todo job e pipeline",
     "ok": false,
-    "evidencia": "10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-07)",
+    "evidencia": "10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-08)",
     "fonte": "governanca/tags_inventario.json"
    },
    {
@@ -113,7 +113,7 @@
     "nivel": 1,
     "criterio": "regras com versão, vigência, motivo e aprovação",
     "ok": true,
-    "evidencia": "15 regras, 15 de 15 versões com vigência, motivo, origem e aprovação",
+    "evidencia": "16 regras, 16 de 16 versões com vigência, motivo, origem e aprovação",
     "fonte": "regras/catalogo/catalogo_regras.yml"
    },
    {
@@ -127,7 +127,7 @@
     "nivel": 2,
     "criterio": "as dimensões esperadas do score têm regra",
     "ok": false,
-    "evidencia": "as 5 dimensões esperadas do score com regra; falta tempestividade; completude em 4 de 15 regras",
+    "evidencia": "as 5 dimensões esperadas do score com regra; falta tempestividade; completude em 5 de 16 regras",
     "fonte": "regras/catalogo/catalogo_regras.yml"
    },
    {

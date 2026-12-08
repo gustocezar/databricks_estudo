@@ -292,3 +292,25 @@ regras:
         aprovado_por: dono do projeto
         aprovado_em: 2026-12-02
         check: {"function": "is_unique", "arguments": {"columns": ["pendencia_id", "tipo_evento", "data_extracao"]}}
+
+  # Proposta em 08/12/2026 (item C33 do loop noturno, da triagem das candidatas do DQProfiler em
+  # dqx_codigo/poc/TRIAGEM_COMPLETUDE.md) e aprovada pelo dono no mesmo dia, como aviso. Vale desde sempre, como as
+  # outras versões 1: o incidente I38 existe em toda a história e a regra só avisa. Entra no DQX como código; não entra
+  # na barreira. Na gold o vazio some: a fato guarda xxhash64(ponto_venda_codigo) e a dimensão mostra
+  # "PONTO SEM CODIGO". Medido na bronze em 08/12: 29 eventos sem código no último dia (7.756 linhas).
+  - regra_id: ponto_venda_sem_codigo
+    titulo: "A pendência tem o código do ponto de venda"
+    tipo: aviso
+    area: carteira
+    dimensao: completude
+    versoes:
+      - versao: 1
+        status: aprovada
+        vigente_de: null
+        vigente_ate: null
+        limite_taxa: null
+        motivo: "o incidente I38 (ponto de venda sem código) não tinha regra, e a gold não enxerga o vazio (C33)"
+        origem: "decisão do dono em 08/12/2026 (C33): aviso, proposto e aprovado no mesmo dia"
+        aprovado_por: dono do projeto
+        aprovado_em: 2026-12-08
+        check: {"function": "is_not_null", "arguments": {"column": "ponto_venda_codigo"}}

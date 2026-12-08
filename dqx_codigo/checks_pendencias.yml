@@ -258,3 +258,18 @@
     vigente_de: ''
     vigente_ate: ''
 
+- name: ponto_venda_sem_codigo
+  criticality: warn
+  check:
+    function: is_not_null
+    arguments:
+      column: ponto_venda_codigo
+  user_metadata:
+    regra_id: ponto_venda_sem_codigo
+    versao: '1'
+    titulo: A pendência tem o código do ponto de venda
+    dono: financeiro_pos_venda
+    dimensao: completude
+    vigente_de: ''
+    vigente_ate: ''
+

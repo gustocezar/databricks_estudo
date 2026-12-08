@@ -200,20 +200,6 @@
    ]
   },
   {
-   "id": "C33",
-   "titulo": "Regra para o ponto de venda sem código (incidente I38), hoje sem regra no catálogo",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "A triagem de 08/12 (dqx_codigo/poc/TRIAGEM_COMPLETUDE.md) achou 29 eventos do último dia com ponto_venda_codigo vazio, do I38. A gold não vê: a fato guarda xxhash64 do nulo e a dimensão recebe PONTO SEM CODIGO. O dono decide se nasce uma versão de regra (aviso ou erro) no catálogo (P41) e se o I38 entra no roteiro do DQX.",
-   "conferir": "versão aprovada no catálogo e a regra com exemplos no histórico, ou a decisão de não ter regra no CHANGELOG",
-   "tentativas": 0,
-   "criado": "2026-12-08",
-   "atualizado": "2026-12-08",
-   "notas": []
-  },
-  {
    "id": "CF-EST02-fora",
    "titulo": "Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado",
    "origem": "pos_venda.conformidade.pendencias",
@@ -2321,6 +2307,23 @@
    "atualizado": "2026-12-04",
    "notas": [
     "2026-12-04: 04/12, com o sim do dono: tuning.py publicar --ensaio (3 tabelas, 240 colunas, 3 recomendações em pos_venda.tuning) e deploy do bundle tuning; o painel publicado, sem erro nem deriva no paineis.py api"
+   ]
+  },
+  {
+   "id": "C33",
+   "titulo": "Regra para o ponto de venda sem código (incidente I38), hoje sem regra no catálogo",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "A triagem de 08/12 (dqx_codigo/poc/TRIAGEM_COMPLETUDE.md) achou 29 eventos do último dia com ponto_venda_codigo vazio, do I38. A gold não vê: a fato guarda xxhash64 do nulo e a dimensão recebe PONTO SEM CODIGO. O dono decide se nasce uma versão de regra (aviso ou erro) no catálogo (P41) e se o I38 entra no roteiro do DQX.",
+   "conferir": "versão aprovada no catálogo e a regra com exemplos no histórico, ou a decisão de não ter regra no CHANGELOG",
+   "tentativas": 1,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: regra ponto_venda_sem_codigo aprovada como aviso pelo dono e criada no catálogo (validar 16 regras, testar ok); falta aplicar no workspace com o sim do dono",
+    "2026-12-08: aplicada: conferir 13/13 (16 versões = YAML), deploy do dqx_codigo com o YAML novo; a falha medida espera uma execução do job do DQX como código"
    ]
   },
   {

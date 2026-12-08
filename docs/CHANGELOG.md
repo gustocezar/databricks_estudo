@@ -17,6 +17,37 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Regra de aviso para o ponto de venda sem código (C33, incidente I38)
+- **O que mudou:**
+  - regra nova `ponto_venda_sem_codigo` no catálogo: aviso, completude, versão 1 desde sempre, `limite_taxa` nulo
+    como os outros avisos de completude, aprovada pelo dono em 08/12;
+  - checagem `is_not_null` em `ponto_venda_codigo`, porque o I38 grava nulo;
+  - gerados de novo o YAML do DQX como código, o do ensaio e o `catalogo_regras.sql`;
+  - os testes de contagem do catálogo passam a esperar completude 5 e 16 checagens.
+- **Por quê:** resposta do dono à C33 ("Aviso"). O I38 não tinha regra, e a gold não enxerga o vazio: a fato guarda
+  `xxhash64` do código, e a dimensão mostra "PONTO SEM CODIGO". Como aviso, o evento continua entrando, e a falha vai
+  para a triagem.
+- **Onde:**
+  - `regras/catalogo/catalogo_regras.yml` (fonte), `catalogo_regras.sql` e `gerar_catalogo.py` (testes);
+  - `dqx_codigo/checks_pendencias.yml` e `dqx_codigo/ensaio/checks_ensaio_vigencia.yml`;
+  - as contagens em `docs/README.md`, no manual do cliente, em `dqx_codigo/README.md` e em `regras/catalogo/README.md`;
+  - `governanca/maturidade/`.
+- **Conferência:**
+  - `gerar_catalogo.py validar`: 16 regras e 16 versões, YAML do DQX em dia;
+  - `testar` sem falha;
+  - `eval_vigencia.py testar` 20/20;
+  - `noturno.py checar` sem falha;
+  - `maturidade.py avaliar`: qualidade e completude seguem no nível 1, porque falta regra de tempestividade.
+  - aplicado com o sim do dono ("Sim, tudo"):
+    - `gerar_catalogo.py aplicar` sem falha;
+    - `conferir` 13/13: 16 versões no Unity Catalog = 16 no YAML; falhas da barreira = quarentena (6.712);
+      DQX = válidos + quarentena (49.972);
+    - semântica reaplicada (L31): 185/185 Wikis publicadas, e a Wiki da `v_falhas_regras` recriada está `PUBLISHED` pela API;
+    - deploy do bundle `dqx_codigo`: o YAML implantado é idêntico ao do repositório, com a regra nova; o job não muda.
+  - Não verificado: a falha medida da regra. O job do DQX como código roda sob demanda e não foi executado.
+- **Docs atualizadas:** Situação, manual do cliente, READMEs do catálogo e do DQX como código, quadro 09, backlog (C33)
+  e inventário.
+
 ### Versão v1.4.1 fechada (correções do painel do tuning e das varreduras)
 - **O que mudou:** a seção da v1.4.1 em `docs/VERSOES.md`, com os 3 commits depois da v1.4.0: o painel do tuning
   publicado e corrigido (L142), as worktrees fora das varreduras (N44) e a conta da nota de completude (N56). Também a
