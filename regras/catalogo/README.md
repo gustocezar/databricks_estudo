@@ -33,7 +33,7 @@ questionário do negócio ──► catalogo_regras.yml (versão, vigência, don
 
 | Arquivo | O que é |
 |---|---|
-| [catalogo_regras.yml](catalogo_regras.yml) | **a fonte**: 16 regras, cada uma com versões: 11 erros da barreira e 5 avisos (o `evento_repetido`, de unicidade, aprovado em 02/12, e o `ponto_venda_sem_codigo`, do I38, aprovado em 08/12) |
+| [catalogo_regras.yml](catalogo_regras.yml) | **a fonte**: 17 regras, cada uma com versões: 11 erros da barreira e 6 avisos (o `evento_repetido`, de unicidade, aprovado em 02/12, o `ponto_venda_sem_codigo`, do I38, e o `baixa_informada_no_prazo`, de tempestividade, aprovados em 08/12) |
 | [gerar_catalogo.py](gerar_catalogo.py) | valida, testa, gera o YAML do DQX e o SQL, aplica, confere e compara o ensaio |
 | [eval_vigencia.py](eval_vigencia.py) | eval sem rede: cada linha é julgada pela versão do dia dela, no catálogo, no DQX, na barreira e na visão de falhas (pós-venda, ensaio e piloto C08) |
 | [catalogo_regras.sql](catalogo_regras.sql) | gerado: tabelas, função e visões em `pos_venda.regras` |

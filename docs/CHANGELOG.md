@@ -17,6 +17,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Regra de tempestividade: baixa informada no prazo (aprovada pelo dono)
+- **O que mudou:** regra nova `baixa_informada_no_prazo` no catálogo: aviso, dimensão tempestividade, área cobrança,
+  versão 1 desde sempre, `limite_taxa` nulo, aprovada pelo dono em 08/12. A baixa tem de chegar até 1 dia depois de
+  acontecer (`datediff(data_extracao, data_baixa)` entre 0 e 1); outros eventos e baixa sem data passam. Testes de
+  contagem do catálogo ajustados para 17 checagens e tempestividade 1.
+- **Por quê:** a dimensão tempestividade, uma das 5 esperadas do score, não tinha regra, e isso travava o pilar
+  "Qualidade e completude" no nível 1 da maturidade. Entre as duas propostas (baixa no prazo e evento no lote do dia),
+  o dono aprovou a baixa no prazo, porque baixa informada tarde atrasa a recuperação e infla a carteira em aberto.
+- **Onde:** `regras/catalogo/catalogo_regras.yml` e `gerar_catalogo.py` (testes); gerados `dqx_codigo/checks_pendencias.yml`,
+  o ensaio e `catalogo_regras.sql`; no workspace, `pos_venda.regras` reaplicado, a semântica reaplicada e o bundle
+  `dqx_codigo` implantado (com o sim do dono).
+- **Conferência:**
+  - `gerar_catalogo.py testar` e `validar` (17 regras, 17 versões); `eval_vigencia.py testar` 20/20; `checar` 41/41;
+  - `aplicar`: 12 comandos `SUCCEEDED` (o classificador de permissões do modo automático barrou as duas primeiras
+    tentativas; passou na terceira, com o sim do dono, sem mudar permissão nenhuma);
+  - `conferir` 13/13: 17 versões no Unity Catalog = YAML; 17 de 17 regras com dimensão; falhas da barreira =
+    quarentena (6.712); DQX = válidos + quarentena (49.972);
+  - `aplicar_semantica.py` 187/187; a Wiki da `v_falhas_regras` recriada está `PUBLISHED`;
+  - deploy do `dqx_codigo`: o `checks_pendencias.yml` no workspace é idêntico ao do repositório e traz a regra nova;
+  - `maturidade.py avaliar`: "Qualidade e completude" sobe do nível 1 para o **2 (medido)**; para o 3, falta uma regra
+    P0 declarada pelo dono.
+  - **Não verificado:** a falha medida da regra (pede uma execução do DQX como código, que gasta cota). Nos dados
+    sintéticos, a data da baixa nasce igual à da extração, então a regra deve medir 0 até um incidente atrasar baixas.
+- **Docs atualizadas:** Situação · manual do cliente · READMEs do DQX como código e do catálogo · maturidade · inventário
+
 ### N56: nota de preenchimento por produto de dados (média das colunas)
 - **O que mudou:**
   - visão nova `pos_venda.qualidade_central.v_nota_preenchimento`: por domínio, produto de dados, camada e dia, a média

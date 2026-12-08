@@ -715,9 +715,10 @@ def cmd_testar():
     caso("toda regra tem dimensão válida", all(r.get("dimensao") in DIMENSOES for r in base["regras"]))
     caso("user_metadata leva a dimensão", all(c["user_metadata"]["dimensao"] in DIMENSOES for c in checks_dqx(base)))
     vigor = [r for r in base["regras"] if aprovadas(r)]
-    caso("dimensões aprovadas (29/11, C13 em 02/12 e C33 em 08/12): completude 5, validade 6, consistência 4, unicidade 1",
+    caso("dimensões aprovadas (29/11, C13 em 02/12, C33 e tempestividade em 08/12): completude 5, validade 6, "
+         "consistência 4, unicidade 1, tempestividade 1",
          sorted((d, sum(r["dimensao"] == d for r in vigor)) for d in {r["dimensao"] for r in vigor})
-         == [("completude", 5), ("consistencia", 4), ("unicidade", 1), ("validade", 6)])
+         == [("completude", 5), ("consistencia", 4), ("tempestividade", 1), ("unicidade", 1), ("validade", 6)])
     so_proposta = copy.deepcopy(base)
     so_proposta["regras"].append({"regra_id": "regra_de_teste", "titulo": "Teste", "tipo": "aviso", "area": "qualidade",
                                   "dimensao": "unicidade", "versoes": [{"versao": 1, "status": "proposta",
@@ -745,7 +746,8 @@ def cmd_testar():
          any("só no catálogo" in e for e in validar_catalogo(base, nomes_da_barreira() - {"uf_invalida"})))
     caso("YAML do DQX gerado = arquivo em dqx_codigo", DQX_YAML.read_text(encoding="utf-8") == yaml_dqx(base, "catalogo_regras.yml"))
     antes = [{k: c[k] for k in ("name", "criticality", "check")} for c in checks_dqx(base)]
-    caso("produção: 16 checagens (14 + evento_repetido, C13, + ponto_venda_sem_codigo, C33), nenhuma com filtro", len(antes) == 16 and all("filter" not in c for c in checks_dqx(base)))
+    caso("produção: 17 checagens (14 + evento_repetido, C13, + ponto_venda_sem_codigo, C33, + baixa_informada_no_prazo), "
+         "nenhuma com filtro", len(antes) == 17 and all("filter" not in c for c in checks_dqx(base)))
 
     # dimensões, severidade e Data Quality Score (P51)
     sev_ok = copy.deepcopy(base)

@@ -83,7 +83,7 @@ Estas regras valem para os painéis, a Genie e o Power BI. Cada uma tem uma Page
 ### 4 · Por que confiar, e até onde
 
 **O que protege o número:**
-- **Barreira diária.** 16 regras: 11 barram o evento e 5 deixam entrar com aviso (a 16ª, o ponto de venda sem código, aprovada em 08/12)
+- **Barreira diária.** 17 regras: 11 barram o evento e 6 deixam entrar com aviso (o ponto de venda sem código e a baixa informada no prazo foram aprovados em 08/12)
   ([catálogo de regras](../regras/catalogo/README.md)). O evento barrado fica em quarentena e não entra nos números.
 - **Avaliação contínua.** O DQX Studio avalia 12 tabelas todo dia às 06:30.
 - **Nota de qualidade diária.** Cada domínio tem uma nota de 0 a 100 por dia, com severidade de P0 a P3; uma falha

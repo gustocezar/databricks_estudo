@@ -106,14 +106,14 @@
   "nome": "Qualidade e completude",
   "praticas": "P09, P11, P41, P51; N56, N57",
   "pergunta": "Sabemos o que é dado certo, medimos todo dia e a completude se mede por coluna?",
-  "nivel": 1,
-  "rotulo": "existe",
+  "nivel": 2,
+  "rotulo": "medido",
   "criterios": [
    {
     "nivel": 1,
     "criterio": "regras com versão, vigência, motivo e aprovação",
     "ok": true,
-    "evidencia": "16 regras, 16 de 16 versões com vigência, motivo, origem e aprovação",
+    "evidencia": "17 regras, 17 de 17 versões com vigência, motivo, origem e aprovação",
     "fonte": "regras/catalogo/catalogo_regras.yml"
    },
    {
@@ -126,8 +126,8 @@
    {
     "nivel": 2,
     "criterio": "as dimensões esperadas do score têm regra",
-    "ok": false,
-    "evidencia": "as 5 dimensões esperadas do score com regra; falta tempestividade; completude em 5 de 16 regras",
+    "ok": true,
+    "evidencia": "as 5 dimensões esperadas do score com regra; completude em 5 de 17 regras",
     "fonte": "regras/catalogo/catalogo_regras.yml"
    },
    {
@@ -153,7 +153,7 @@
    }
   ],
   "para_subir": [
-   "as dimensões esperadas do score têm regra"
+   "regra crítica (P0) declarada pelo dono"
   ]
  },
  {

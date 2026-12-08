@@ -314,3 +314,24 @@ regras:
         aprovado_por: dono do projeto
         aprovado_em: 2026-12-08
         check: {"function": "is_not_null", "arguments": {"column": "ponto_venda_codigo"}}
+
+  # Proposta em 08/12/2026 para a dimensão tempestividade, que não tinha regra (quadro de maturidade, nível 2 do pilar
+  # de qualidade), e aprovada pelo dono no mesmo dia como aviso. Vale desde sempre, como as outras versões 1. Entra no
+  # DQX como código; não entra na barreira. Nos dados sintéticos de 08/12, a data da baixa nasce igual à da extração
+  # (carga_diaria/gerar_carga.py), então a regra mede 0 falhas até um incidente atrasar baixas.
+  - regra_id: baixa_informada_no_prazo
+    titulo: "A baixa chega até 1 dia depois de acontecer"
+    tipo: aviso
+    area: cobranca
+    dimensao: tempestividade
+    versoes:
+      - versao: 1
+        status: aprovada
+        vigente_de: null
+        vigente_ate: null
+        limite_taxa: null
+        motivo: "a dimensão tempestividade não tinha regra; baixa informada tarde atrasa a recuperação e infla a carteira em aberto"
+        origem: "decisão do dono em 08/12/2026: aviso, proposto e aprovado no mesmo dia"
+        aprovado_por: dono do projeto
+        aprovado_em: 2026-12-08
+        check: {"function": "sql_expression", "arguments": {"expression": "coalesce(tipo_evento <> 'BAIXA' OR datediff(data_extracao, data_baixa) BETWEEN 0 AND 1, true)", "msg": "baixa informada mais de 1 dia depois de acontecer"}}

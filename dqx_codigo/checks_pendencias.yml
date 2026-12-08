@@ -273,3 +273,19 @@
     vigente_de: ''
     vigente_ate: ''
 
+- name: baixa_informada_no_prazo
+  criticality: warn
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce(tipo_evento <> 'BAIXA' OR datediff(data_extracao, data_baixa) BETWEEN 0 AND 1, true)
+      msg: baixa informada mais de 1 dia depois de acontecer
+  user_metadata:
+    regra_id: baixa_informada_no_prazo
+    versao: '1'
+    titulo: A baixa chega até 1 dia depois de acontecer
+    dono: financeiro_pos_venda
+    dimensao: tempestividade
+    vigente_de: ''
+    vigente_ate: ''
+
