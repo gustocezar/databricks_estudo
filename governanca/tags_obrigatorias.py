@@ -75,7 +75,8 @@ def recursos_dos_bundles():
         arquivos = subprocess.run(["git", "ls-files", "*databricks.yml", "*resources/*.yml"], cwd=RAIZ,
                                   capture_output=True, text=True, check=True).stdout.split()
     except (OSError, subprocess.CalledProcessError):
-        arquivos = [str(a.relative_to(RAIZ)) for a in list(RAIZ.rglob("databricks.yml")) + list(RAIZ.rglob("resources/*.yml"))]
+        arquivos = [str(a.relative_to(RAIZ)) for a in list(RAIZ.rglob("databricks.yml")) + list(RAIZ.rglob("resources/*.yml"))
+                    if ".claude" not in a.relative_to(RAIZ).parts]   # sem as worktrees de outras sessões (N44)
     for a in sorted(set(arquivos)):
         doc = yaml.safe_load((RAIZ / a).read_text(encoding="utf-8")) or {}
         for tipo in ("jobs", "pipelines"):

@@ -17,6 +17,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Worktrees de outras sessões fora da varredura dos painéis, das tags e do checar (N44, segunda parte)
+- **O que mudou:**
+  - `governanca/paineis.py`: `.claude` entrou no `IGNORAR`. O registro dos bundles e os painéis soltos deixam de ler
+    as cópias em `.claude/worktrees/`;
+  - teste novo em `paineis.py testar`: uma cópia do bundle numa worktree falsa não entra no registro;
+  - no `tags_obrigatorias.py`, o caminho sem git também pula `.claude`;
+  - no `noturno.py checar`, a compilação e a leitura dos YAML também pulam `.claude`.
+- **Por quê:** pedido do dono ("Sim, corrigir o N44"). O N44 de 05/12 tirou as worktrees só da documentação e do laço
+  de links. Em 08/12, o `paineis.py api` acusou deriva no painel do tuning a partir de uma cópia antiga em
+  `.claude/worktrees/`, fora do Git.
+- **Onde:** `governanca/paineis.py`, `governanca/tags_obrigatorias.py`, `noturno/noturno.py`.
+- **Conferência:**
+  - `paineis.py testar` 57/57; com o `IGNORAR` antigo, o caso novo dá ERRO;
+  - `paineis.py api`: 8 painéis, 0 erros e 0 avisos. Os "13 painéis" registrados na conferência da v1.3.0 e da v1.4.0
+    contavam 5 cópias da worktree local; o histórico fica como estava;
+  - `tags_obrigatorias.py testar` 12/12; `noturno.py checar` 41/41.
+- **Docs atualizadas:** quadro 09 (painéis) e backlog (N44).
+
 ### Tuning publicado e painel do N68 implantado, com a correção do INTERNAL_ERROR (L142)
 - **O que mudou:**
   - `tuning.py publicar --ensaio` gravou a coleta de 04/12 e, pela primeira vez, `pos_venda.tuning.publicacoes`;

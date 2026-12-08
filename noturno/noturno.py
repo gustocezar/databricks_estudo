@@ -1050,12 +1050,12 @@ def checar(bundles=False, bdd=False):
     passo("varredura L70 (sem achados)", ["git", "grep", "--untracked", "-nIE", VARREDURA, "--", ":!referencias",
                                           ":!dqx_studio/regras/resultados", ":!.github/workflows/ci.yml"],
           ok_se_zero=False)
-    passo("scripts Python compilam", [sys.executable, "-m", "compileall", "-q", "-x", r"(\.venv|node_modules|__pycache__)", "."])
+    passo("scripts Python compilam", [sys.executable, "-m", "compileall", "-q", "-x", r"(\.venv|node_modules|__pycache__|\.claude)", "."])
     passo("YAML legíveis", [sys.executable, "-c", (
         "import pathlib, sys, yaml\n"
         "erros = []\n"
         "for p in pathlib.Path('.').rglob('*.yml'):\n"
-        "    if {'.venv', 'node_modules'} & set(p.parts):\n"
+        "    if {'.venv', 'node_modules', '.claude'} & set(p.parts):\n"
         "        continue\n"
         "    try:\n"
         "        yaml.safe_load(p.read_text(encoding='utf-8'))\n"

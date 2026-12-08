@@ -1516,9 +1516,10 @@
    "conferir": "checar sem falha no clone do Mac com uma worktree em .claude/worktrees/",
    "tentativas": 1,
    "criado": "2026-12-05",
-   "atualizado": "2026-12-05",
+   "atualizado": "2026-12-08",
    "notas": [
-    "2026-12-05: commit 5671928, CI success: checar sem falha no clone do Mac com a worktree local presente"
+    "2026-12-05: commit 5671928, CI success: checar sem falha no clone do Mac com a worktree local presente",
+    "2026-12-08: 2026-12-08: segunda parte, paineis.py, tags_obrigatorias.py e checar sem .claude; paineis.py testar 57/57"
    ]
   },
   {

@@ -45,7 +45,8 @@ import marca as M  # noqa: E402  fonte única das cores (docs/marca/marca.json)
 from sql_util import PERFIL, CotaEsgotada, executar  # noqa: E402
 
 SAIDA = RAIZ / "governanca" / "paineis"
-IGNORAR = {".git", ".databricks", ".venv", "node_modules", "referencias", "__pycache__"}
+# .claude: as worktrees de outras sessões (.claude/worktrees/, fora do Git) são cópias antigas, não painéis deste clone (N44)
+IGNORAR = {".git", ".databricks", ".claude", ".venv", "node_modules", "referencias", "__pycache__"}
 
 # versão de cada tipo de widget (skill databricks-aibi-dashboards 0.2.28, índice de widgets): versão errada quebra o widget
 VERSOES = {"counter": 2, "table": 2, "bar": 3, "line": 3, "pie": 3, "area": 3, "scatter": 3, "heatmap": 3, "histogram": 3,
@@ -971,6 +972,11 @@ def testar():
         casos.append(("registro lê o bundle e resolve variáveis do target dev",
                        len(reg) == 1 and reg[0]["warehouse"] == "abc" and reg[0]["catalogo"] == "c2" and reg[0]["schema"] == "s"
                        and reg[0]["arquivo"].name == "p.lvdash.json"))
+        copia = t / ".claude" / "worktrees" / "w" / "b"          # N44: worktree de outra sessão, cópia do mesmo bundle
+        (copia / "resources").mkdir(parents=True)
+        for rel in ("databricks.yml", "resources/p.yml"):
+            (copia / rel).write_text((t / "b" / rel).read_text(encoding="utf-8"), encoding="utf-8")
+        casos.append(("registro ignora a cópia do bundle numa worktree em .claude/worktrees/ (N44)", len(registro(t)) == 1))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)
