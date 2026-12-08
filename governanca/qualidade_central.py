@@ -309,7 +309,11 @@ COMPLETUDE = [
      "dia": "data_extracao",
      "colunas": ["pendencia_id", "tipo_evento", "numero_apolice", "numero_parcela", "cliente_id", "produto_codigo",
                  "data_vencimento", "valor_parcela", "valor_total_pendente", "status_cobranca", "forma_pagamento",
-                 "canal_venda", "cliente_cpf", "cliente_data_nascimento", "cliente_email"],
+                 "canal_venda", "cliente_cpf", "cliente_data_nascimento", "cliente_email",
+                 # 08/12, triagem das candidatas do DQProfiler (dqx_codigo/poc/TRIAGEM_COMPLETUDE.md): chaves da fato por
+                 # xxhash64, em que o vazio só aparece aqui (I38), o eixo do dia, o KPI de multa e juros e o sistema
+                 "ponto_venda_codigo", "motivo_pendencia", "periodicidade_pagamento", "valor_multa", "valor_juros",
+                 "sistema_origem", "data_extracao"],
      "condicao": {"data_baixa": "tipo_evento = 'BAIXA'", "valor_pago": "tipo_evento = 'BAIXA'"}},
     {"produto": "carteira_em_aberto", "camada": "gold", "tabela": "pos_venda.gold.fact_pagamento_pendente_snapshot",
      "dia": "to_date(CAST(data_referencia_sk AS STRING), 'yyyyMMdd')",

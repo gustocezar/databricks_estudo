@@ -314,7 +314,7 @@ A completude se mede de dois jeitos, que se completam:
   regras do pós-venda: `pendencia_id_nulo`, `baixa_sem_data_ou_valor_pago`, `email_ausente` e
   `forma_pagamento_ausente`.
 - **Por coluna (`v_completude`):** a taxa de preenchimento de cada coluna crítica, todo dia, sem precisar de regra.
-  São 53 colunas em 6 tabelas: o evento da bronze e, na gold, as 2 fatos e as dimensões de cliente, apólice e
+  São 60 colunas em 6 tabelas (7 da bronze entraram em 08/12 pela triagem das candidatas do DQProfiler): o evento da bronze e, na gold, as 2 fatos e as dimensões de cliente, apólice e
   produto. Valor vazio conta como não preenchido. Coluna condicional, como `data_baixa` e `valor_pago` (que só
   existem no evento de baixa), só conta nas linhas em que deveria existir.
 

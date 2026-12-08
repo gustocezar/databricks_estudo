@@ -17,6 +17,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Sete colunas críticas novas na completude da bronze (N56, terceira parte, loop noturno)
+- **O que mudou:** o evento da bronze ganhou 7 colunas críticas na `v_completude`: `ponto_venda_codigo`,
+  `motivo_pendencia`, `periodicidade_pagamento`, `valor_multa`, `valor_juros`, `sistema_origem` e `data_extracao`.
+  A visão passa de 55 para 62 pares tabela-coluna.
+- **Por quê:** são as 7 propostas da triagem das candidatas do DQProfiler (entrada abaixo). Três delas viram chave da
+  fato por `xxhash64`, e o vazio só aparece na bronze; é o caso do I38.
+- **Onde:** `governanca/qualidade_central.py` (`COMPLETUDE`), `governanca/qualidade_central.sql`; as 8 visões de
+  `pos_venda.qualidade_central`, recriadas pelo `aplicar`.
+- **Conferência:** `qualidade_central.py testar` sem falha; `conferir` 12/12 (central = fontes nos 3 domínios,
+  reconciliação 236/236, `v_custo` = FinOps); na `v_completude`, 62 pares, e no último dia da bronze (7.756 linhas)
+  `ponto_venda_codigo` com 29 vazios, igual à contagem direta da triagem, e as outras 6 com 0; rodada completa de
+  `aplicar_semantica.py` depois do `aplicar`, para devolver Wiki e tags (L31).
+- **Docs atualizadas:** Situação, `docs/10_GOVERNANCA_E_CONSUMO.md` e quadro 09. Falta do N56: a ligação à nota de
+  completude (P51).
+
 ### Triagem das 68 candidatas de não nulo do DQProfiler (N56, segunda parte, loop noturno)
 - **O que mudou:** [dqx_codigo/poc/TRIAGEM_COMPLETUDE.md](../dqx_codigo/poc/TRIAGEM_COMPLETUDE.md) cruza as 68
   candidatas da POC de 07/12 com as colunas críticas da `v_completude` e mede os vazios das que não estão na bronze:
