@@ -17,6 +17,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Timeout da carga diária de 33 para 35 min (N19, loop noturno)
+- **O que mudou:** `timeout_seconds` do job `pos_venda_carga_diaria` passou de 1.980 para 2.100 s, com deploy do bundle
+  `carga_diaria` no target `dev`.
+- **Por quê:** o gatilho do N19 venceu: o p95 do job está acima de 16,5 min há mais de uma semana (17,15 min em 20
+  execuções, de 19/11 a 08/12; máximo de 17,49 min), e a sustentação sugere 35 min (2 × p95, regra PLT03).
+- **Onde:** `carga_diaria/resources/carga_diaria.job.yml`; job `pos_venda_carga_diaria` no workspace.
+- **Conferência:** `bundle plan`: 1 recurso alterado, 0 criados e 0 apagados; depois do deploy, `jobs get` mostra
+  `timeout_seconds` 2.100, a agenda igual (`0 0 5 * * ?`, America/Sao_Paulo, UNPAUSED) e as 8 tarefas.
+- **Docs atualizadas:** Situação (`docs/README.md`) e a tabela de metas de `docs/07_SUSTENTACAO.md`.
+
 ### Históricos da semana 50 exportados (HIST-2026-50, loop noturno)
 - **O que mudou:** a exportação semanal gravou `historicos/2026-12-08/` (6 CSVs e o manifesto assinado), com os dias
   desde a pasta de 01/12: 1.043 linhas de `chaves_unicas`, 163 de `historico`, 1.474 de `sonda_views`, 0 de

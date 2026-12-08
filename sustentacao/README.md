@@ -149,7 +149,7 @@ Valores calculados direto em `system.lakeflow.job_task_run_timeline`.
 - **Carga inteira:**
   - a mediana é de 14,53 min e o p95, de 16,05 min (12 execuções com sucesso);
   - a folga projetada até 06:15 é de 59,0 min, para a agenda das 05:00;
-  - o timeout sugerido é de 33 min, e hoje o job não tem timeout (PLT03).
+  - o timeout sugerido era de 33 min, e o job não tinha timeout (PLT03); desde 08/12 ele tem 35 min (N19).
 - **Pipeline da silver:** o update tem mediana de 5,21 min e p95 de 5,75 min.
 - **Desvios:** 50 no total, dos quais 40 vêm do task runner do DQX Studio, que roda sob demanda. Os 10 da carga são, em
   geral, poucos segundos acima de um p95 que, com poucas execuções, fica no máximo. O caso real é de 22/11, às 11:40:

@@ -64,7 +64,7 @@ O inventário vivo dos jobs do projeto é `pos_venda.sustentacao.jobs_monitorado
 | Duração por tarefa | ver a tabela abaixo **(provisório)** | `sustentacao.linha_base` (tipo tarefa) | desvio = acima do p95 ou de 1,5 vez a mediana |
 | Frescor | tabela com `atualizacao=diaria` escrita nos últimos 2 dias | regra USO01 em `conformidade.boas_praticas_dados` | atende desde que a agenda foi ligada: USO01 sem pendência em 26/11 |
 | Disponibilidade do Studio | app `RUNNING` e "Application startup complete" antes das 06:30 | `databricks apps get dqx-studio`; tarefa `ligar_dqx_studio` | o app para após 24 h no Free Edition |
-| Timeout do job | 2 vezes o p95 **(provisório)** | `sustentacao.ultima_execucao.timeout_sugerido_min`; regra PLT03 | 33 min no job desde 24/11; a sugestão subiu para 34 min em 30/11 e para 35 min em 06/12 (item N19) |
+| Timeout do job | 2 vezes o p95 **(provisório)** | `sustentacao.ultima_execucao.timeout_sugerido_min`; regra PLT03 | 33 min no job de 24/11 a 07/12; a sugestão subiu para 34 min em 30/11 e para 35 min em 06/12; **35 min no job desde 08/12** (p95 de 17,15 min em 20 execuções, item N19) |
 
 | Tarefa | Mediana (min) | p95 (min) | Em 24/11 (mediana · p95) | Setup normal |
 |---|---|---|---|---|

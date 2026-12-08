@@ -17,7 +17,7 @@ resources:
         aidevkit_project: ai-dev-kit
       performance_target: STANDARD
       max_concurrent_runs: 1
-      timeout_seconds: 1980    # 2 × p95 da carga (sustentacao.ultima_execucao.timeout_sugerido_min = 33) (PLT03, P40)
+      timeout_seconds: 2100    # 2 × p95 da carga (sustentacao.linha_base.timeout_sugerido_min = 35 em 08/12, p95 17,15 min) (PLT03, P40)
       parameters:
         - name: data_inicio
           default: "{{job.start_time.iso_date}}"
