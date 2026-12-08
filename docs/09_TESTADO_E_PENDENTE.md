@@ -53,7 +53,7 @@ Os cinco buracos que mais importam hoje:
      - N66, no preflight do loop.
      Na mesma tarde, com o sim do dono, N60 a N64 também foram corrigidos (contagem de violações × linhas, tags de
      coluna no antes × depois, V4 por ramo, fração com 4 algarismos na Genie e `--dia` com duas datas na chave), e o
-     N57 se mostrou sem defeito (o score é por base e fonte). Esperam o sim do dono: N67 e N68 (prioridade 3). A revisão de 07/12 (locação e energia) foi triada no mesmo dia: dos
+     N57 se mostrou sem defeito (o score é por base e fonte). N67 e N68 (prioridade 3) foram corrigidos no mesmo dia, com o sim do dono, só no código: a exportação de históricos tem trava, pasta parcial única e lote assinado (`exportar_historicos.py testar` 14/14; o caso das duas exportações juntas falha no código antigo), e o painel do tuning só mostra coleta publicada por inteiro (`tuning.py testar` 41/41). Falta, com o sim do dono, o `publicar` do tuning (cria `pos_venda.tuning.publicacoes`) antes do deploy do painel, e a próxima exportação semanal real. A revisão de 07/12 (locação e energia) foi triada no mesmo dia: dos
      6 achados, os 2 do planejador já não se reproduzem (`testar_planos.py` 6/6 depois do N58 e do N59) e 4 viraram
      N69 a N72 (versão do KPI e reconciliação com prioridade 1; paridade e P0 na maturidade com prioridade 2), corrigidos no
      mesmo dia com o sim do dono e aplicados (`v_kpi_paridade` 38 de 38 iguais; `v_reconciliacao` 236 de 236 dias

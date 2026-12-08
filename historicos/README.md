@@ -46,6 +46,12 @@ o histórico se perde junto. Uma vez por semana, o script grava aqui um CSV de c
     sai depois que o novo entrou;
   - se a troca para no meio, o lote antigo volta. Se nem isso der, o `conferir` reprova, e o próximo `exportar`
     devolve o lote antigo antes de tudo.
+- **Uma exportação por vez (N67, desde 07/12):**
+  - a trava `historicos/.exportar.trava` (fora do Git) segura a recuperação, a data de retomada, a gravação e a troca.
+    Duas exportações juntas esperam uma pela outra;
+  - cada execução grava na sua própria pasta `.AAAA-MM-DD.<sufixo>.parcial/`, de nome único;
+  - o manifesto leva o id da execução e o sha256 de cada CSV. O `conferir` reprova o lote com CSV de outra execução ou
+    fora do manifesto. As pastas de antes de 07/12 não têm assinatura e continuam valendo pelas linhas e colunas.
 - **Limite:** menos de 1 MB por pasta. A primeira, com todo o histórico, tem 808 kB. Lote acima do limite é reprovado
   e não vira pasta datada: a próxima exportação continua do mesmo ponto. Se uma semana passar de 1 MB, o dono decide
   entre tirar colunas e exportar mais vezes.

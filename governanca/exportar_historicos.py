@@ -17,7 +17,10 @@ Regras (do item N21 e do inventário de 30/11 em noturno/noites/2026-11-30.md):
 - antes de gravar, recusa coluna com tag dado_pessoal, texto com cara de e-mail ou CPF e pasta com 1 MB ou mais;
 - o lote nasce numa pasta .parcial e é conferido lá; só o lote aprovado entra, trocando a pasta inteira. Lote reprovado
   não vira pasta datada, e a próxima exportação continua do mesmo ponto. Troca interrompida devolve o lote antigo
-  (N42, L102, L119).
+  (N42, L102, L119);
+- uma exportação por vez: a trava historicos/.exportar.trava segura a recuperação, o cálculo da retomada, a gravação e a
+  troca; cada execução grava na sua própria pasta .parcial (nome único) e assina o lote no manifesto (id da execução e
+  sha256 de cada CSV). O conferir reprova lote cujos CSVs não são os da execução do manifesto (N67).
 
 Uso:
   python3 governanca/exportar_historicos.py exportar      # grava historicos/<hoje>/ e o manifesto
@@ -26,12 +29,15 @@ Uso:
 import contextlib
 import csv
 import datetime
+import hashlib
 import io
 import json
 import shutil
 import pathlib
 import re
 import sys
+import tempfile
+import uuid
 
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
@@ -164,10 +170,34 @@ def publicar(parcial, destino):
     shutil.rmtree(anterior, ignore_errors=True)
 
 
+@contextlib.contextmanager
+def trava():
+    """Uma exportação por vez no repositório (N67). A trava cobre a recuperação (que apaga pastas .parcial), a data de
+    retomada (lida do último lote) e a troca; duas exportações juntas esperam uma pela outra em vez de misturar lotes."""
+    PASTA.mkdir(parents=True, exist_ok=True)
+    with open(PASTA / ".exportar.trava", "a+") as f:
+        try:
+            import fcntl
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+        except ImportError:   # Windows
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
+        yield
+
+
+def assinatura(arquivo):
+    return hashlib.sha256(arquivo.read_bytes()).hexdigest()
+
+
 def cmd_exportar(hoje=None):
     validar_lista()
     checar_tags()
-    PASTA.mkdir(parents=True, exist_ok=True)
+    with trava():
+        return _exportar(hoje)
+
+
+def _exportar(hoje):
     recuperar()
     hoje = hoje or datetime.date.today()
     anteriores = [p for p in pastas() if p.name < hoje.isoformat()]
@@ -175,9 +205,8 @@ def cmd_exportar(hoje=None):
     destino = PASTA / hoje.isoformat()
     # grava numa pasta temporária e confere lá: uma falha no meio (página do resultado que não veio, cota) ou um lote
     # reprovado não deixa lote misturado nem manifesto novo, e a data de retomada não avança (02/12, achado 4; N42)
-    parcial = PASTA / f".{hoje.isoformat()}.parcial"
-    shutil.rmtree(parcial, ignore_errors=True)
-    parcial.mkdir(parents=True)
+    # nome único por execução: duas exportações nunca gravam na mesma pasta (N67)
+    parcial = pathlib.Path(tempfile.mkdtemp(prefix=f".{hoje.isoformat()}.", suffix=".parcial", dir=PASTA))
     try:
         total = exportar_tabelas(parcial, manifesto_base(de, hoje), de, hoje)
         tamanho, erros = conferir_pasta(parcial)
@@ -197,7 +226,8 @@ def cmd_exportar(hoje=None):
 
 
 def manifesto_base(de, hoje):
-    return {"gerado_por": "governanca/exportar_historicos.py", "de": de, "ate_exclusivo": hoje.isoformat(),
+    return {"gerado_por": "governanca/exportar_historicos.py", "execucao": uuid.uuid4().hex, "de": de,
+            "ate_exclusivo": hoje.isoformat(),
             "regra": "dias completos de [de, ate_exclusivo) pela coluna de data; de = null na primeira exportação",
             "tabelas": {}}
 
@@ -246,7 +276,7 @@ def exportar_tabelas(destino, manifesto, de, hoje):
         arquivo.write_text(texto, encoding="utf-8")
         total += len(texto.encode("utf-8"))
         manifesto["tabelas"][t] = {"arquivo": arquivo.name, "linhas": len(linhas), "coluna_data": data, "colunas": cols,
-                                   "filtro": " AND ".join(extra) or None}
+                                   "filtro": " AND ".join(extra) or None, "sha256": assinatura(arquivo)}
         print(f"{len(linhas):6} linhas  {nome}")
     (destino / "manifesto.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return total
@@ -261,8 +291,17 @@ def conferir_pasta(p):
         erros.append(f"{p.name.strip('.').removesuffix('.parcial')}: {tamanho} bytes, acima de {LIMITE_BYTES}")
     if set(m["tabelas"]) != set(TABELAS):
         erros.append("o manifesto não tem as 6 tabelas da lista")
+    # N67: os CSVs são os da execução do manifesto (lotes anteriores ao N67 não têm assinatura e ficam como estão)
+    assinados = [i for i in m["tabelas"].values() if "sha256" in i]
+    if assinados and (not m.get("execucao") or len(assinados) != len(m["tabelas"])):
+        erros.append("manifesto com assinatura pela metade: não dá para provar que os CSVs são de uma execução só")
+    sobras = sorted({f.name for f in p.glob("*.csv")} - {i["arquivo"] for i in m["tabelas"].values()})
+    if sobras:
+        erros.append(f"CSVs fora do manifesto: {sobras}")
     for t, info in m["tabelas"].items():
         f = p / info["arquivo"]
+        if "sha256" in info and assinatura(f) != info["sha256"]:
+            erros.append(f"{f.name}: não é o CSV da execução {m.get('execucao')} do manifesto (lote misturado)")
         cab, *linhas = list(csv.reader(io.StringIO(f.read_text(encoding="utf-8"))))
         if len(linhas) != info["linhas"]:
             erros.append(f"{f.name}: {len(linhas)} linhas no CSV, {info['linhas']} no manifesto")
@@ -362,6 +401,9 @@ def cmd_testar():
         textos = [a.read_text(encoding="utf-8") for a in (pasta / dia.isoformat()).glob("*.csv")]
         return sum("novo" in x for x in textos), sum("antigo" in x for x in textos)
 
+    def escondidas(pasta):   # sobras .parcial e .anterior; a trava fica de propósito
+        return [x for x in pasta.glob(".*") if x.name != ".exportar.trava"]
+
     substituir = pathlib.Path.replace
     dia = datetime.date(2026, 12, 3)
     with tempfile.TemporaryDirectory() as tmp:
@@ -380,7 +422,7 @@ def cmd_testar():
                 except OSError:
                     parou = True
             casos.append(("N42: regravação interrompida na troca devolve o lote antigo inteiro, sem lote misturado",
-                          parou and lote(dia) == (0, len(TABELAS)) and not list(pasta.glob(".*"))))
+                          parou and lote(dia) == (0, len(TABELAS)) and not escondidas(pasta)))
 
             movidos = []
 
@@ -402,7 +444,7 @@ def cmd_testar():
             seguinte, depois = dia + datetime.timedelta(days=1), dia + datetime.timedelta(days=2)
             grande = exportar(seguinte, "a " * 8500)
             casos.append(("N42: a próxima exportação devolve o lote antigo antes de tudo",
-                          lote(dia) == (0, len(TABELAS)) and not list(pasta.glob(".*"))))
+                          lote(dia) == (0, len(TABELAS)) and not escondidas(pasta)))
             casos.append(("N42: lote acima de 1 MB devolve 1, não vira pasta datada nem ponto de retomada",
                           grande == 1 and not (pasta / seguinte.isoformat()).exists()
                           and [x.name for x in pastas()] == [dia.isoformat()]))
@@ -410,6 +452,66 @@ def cmd_testar():
             m = json.loads((pasta / depois.isoformat() / "manifesto.json").read_text())
             casos.append(("N42: depois do lote reprovado, a retomada continua do último lote aprovado",
                           m["de"] == dia.isoformat() and m["ate_exclusivo"] == depois.isoformat()))
+    # N67: duas exportações simultâneas do mesmo dia; cada lote visível tem os 6 CSVs de uma execução só
+    import threading
+    import time
+    vistos = []
+
+    def sql_por_thread(s):
+        if "information_schema.column_tags" in s or "information_schema.schema_tags" in s:
+            return []
+        if "information_schema.columns" in s:
+            nome = re.search(r"table_name = '(\w+)'", s).group(1)
+            t = next(x for x in TABELAS if x.endswith("." + nome))
+            return [{"column_name": c, "data_type": "STRING"} for c in TABELAS[t][0]]
+        t = next(x for x in TABELAS if f"FROM {x} " in s)
+        time.sleep(0.02)   # dá tempo da outra execução entrar no meio
+        if (pasta / dia.isoformat()).exists():   # o que um leitor vê enquanto as duas rodam
+            vistos.append(lote_unico(pasta / dia.isoformat()))
+        return [dict.fromkeys(TABELAS[t][0], threading.current_thread().name)]
+
+    def lote_unico(p):
+        try:
+            nomes = {a.read_text(encoding="utf-8").splitlines()[1].split(",")[0] for a in p.glob("*.csv")}
+            return len(list(p.glob("*.csv"))) == len(TABELAS) and len(nomes) == 1
+        except (FileNotFoundError, IndexError):
+            return True   # a pasta trocou durante a leitura: o leitor relê
+
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = pathlib.Path(tmp)
+        with mock.patch.dict(g, {"PASTA": pasta, "sql": sql_por_thread}), contextlib.redirect_stdout(io.StringIO()):
+            g["cmd_exportar"](dia)   # um lote antigo já publicado, que as duas vão regravar
+            falhas_fio = []
+
+            def rodar():
+                try:
+                    falhas_fio.append(g["cmd_exportar"](dia))
+                except BaseException as erro:   # noqa: BLE001 (a falha de uma das duas é o que o teste procura)
+                    falhas_fio.append(erro)
+            fios = [threading.Thread(target=rodar, name=n) for n in ("execA", "execB")]
+            for f in fios:
+                f.start()
+            for f in fios:
+                f.join()
+            conferiu = g["cmd_conferir"]()
+        final = pasta / dia.isoformat()
+        m = json.loads((final / "manifesto.json").read_text())
+        casos.append(("N67: duas exportações juntas: o lote final tem os 6 CSVs de uma execução só e o conferir aprova",
+                      falhas_fio == [0, 0] and lote_unico(final) and conferiu == 0 and not escondidas(pasta)
+                      and len({i["sha256"] for i in m["tabelas"].values()}) == len(TABELAS)))
+        casos.append(("N67: durante as duas exportações, todo lote visível era de uma execução só",
+                      bool(vistos) and all(vistos)))
+        # CSV de outra execução no lote (o que acontecia com a pasta .parcial de nome fixo): o conferir reprova
+        outro = final / m["tabelas"][next(iter(TABELAS))]["arquivo"]
+        outro.write_text(outro.read_text(encoding="utf-8").replace("execA", "execX").replace("execB", "execX"),
+                         encoding="utf-8")
+        with mock.patch.dict(g, {"PASTA": pasta}):
+            _, erros = g["conferir_pasta"](final)
+        casos.append(("N67: CSV de outra execução no lote, com as mesmas linhas e colunas: o conferir reprova",
+                      any("lote misturado" in e for e in erros)))
+        (final / "sobra.csv").write_text("a\n1\n", encoding="utf-8")
+        _, erros = g["conferir_pasta"](final)
+        casos.append(("N67: CSV fora do manifesto: o conferir reprova", any("fora do manifesto" in e for e in erros)))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)

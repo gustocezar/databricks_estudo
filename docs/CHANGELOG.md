@@ -17,6 +17,43 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### N67 e N68 corrigidos (exportação de históricos e painel do tuning)
+- **O que mudou:**
+  - **N67, `governanca/exportar_historicos.py`:**
+    - uma exportação por vez: a trava `historicos/.exportar.trava` cobre a recuperação, a data de retomada, a gravação
+      e a troca;
+    - cada execução grava na sua própria pasta `.AAAA-MM-DD.<sufixo>.parcial` (`tempfile.mkdtemp`). Antes, o nome era
+      fixo e duas execuções do mesmo dia gravavam e apagavam a mesma pasta;
+    - o manifesto leva o id da execução e o sha256 de cada CSV. O `conferir` reprova CSV de outra execução e CSV fora
+      do manifesto. As pastas de antes do N67 não têm assinatura e seguem valendo pelas linhas e colunas.
+  - **N68, `tuning/tuning.py`:**
+    - o `publicar` grava por último `pos_venda.tuning.publicacoes` (coleta, base e as linhas de cada tabela);
+    - o painel só mostra a última coleta dali cujas contagens batem com as 3 tabelas. Uma coleta nova que para no
+      meio deixa o painel inteiro na anterior. A evolução da poda também para nessa coleta;
+    - gerado de novo: `tuning/src/pos_venda_tuning.lvdash.json` (P46 sem erro nem aviso; a dica D01 já existia).
+- **Por quê:** o dono aprovou ("N67 e N68"), depois da triagem da reavaliação de 05/12.
+- **Onde:** `governanca/exportar_historicos.py`, `historicos/README.md`, `.gitignore`, `tuning/tuning.py`,
+  `tuning/README.md`, o painel gerado, backlog.
+- **Conferência:**
+  - `exportar_historicos.py testar` 14/14, com 4 casos novos:
+    - duas exportações simultâneas do mesmo dia (duas threads): as duas terminam, o lote final tem os 6 CSVs de uma
+      execução só e o `conferir` aprova;
+    - todo lote visível durante as duas era de uma execução só;
+    - CSV de outra execução, com as mesmas linhas e colunas, é reprovado;
+    - CSV fora do manifesto é reprovado.
+  - Contraprova: com a pasta `.parcial` de nome fixo e sem trava (o código antigo), 2 desses casos falham. Sem a trava,
+    mas com a pasta única, os 4 passam nesse ensaio: a trava cobre a corrida que ele não força (a recuperação de uma
+    execução apagando a pasta parcial da outra).
+  - `exportar_historicos.py conferir` na pasta real de 01/12: ok (sem assinatura, como esperado).
+  - `tuning.py testar` 41/41. O caso novo, em SQLite, publica a coleta 03/12 inteira e repete a coleta 04/12 parando
+    em cada uma das 17 instruções, a da tabela de colunas incluída. Até a marca em `publicacoes`, o painel (resumo,
+    tabelas e recomendações) fica igual, na coleta 03/12. Depois da marca, mostra a 04/12 inteira. Contraprova: com a
+    consulta antiga (`max(coleta)` de cada tabela), o caso falha.
+- **Não aplicado no workspace** (pede o sim do dono): o `publicar` do tuning cria `publicacoes` e precisa rodar
+  **antes** do deploy do bundle `tuning`, porque o painel novo lê essa tabela.
+- **Não verificado:** a trava no Windows (`msvcrt`) e a próxima exportação semanal real.
+- **Docs atualizadas:** `historicos/README.md` · `tuning/README.md` · quadro testado × falta testar · backlog
+
 ### N69 a N72 corrigidos (revisão de 07/12)
 - **O que mudou:**
   - **N69:** `v_kpi_paridade` (`governanca/kpis.py`) pega a última medição por KPI, consumidor e **versão** e junta

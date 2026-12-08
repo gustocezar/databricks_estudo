@@ -9,13 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (31)
+## Em aberto (29)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N56 | A | 2 | em_andamento | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | pedido do dono no fechamento da v1.3.0 |
-| N67 | A | 3 | aguardando_dono | Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
-| N68 | A | 3 | aguardando_dono | Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
@@ -45,7 +43,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (116)
+## Fechados (118)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -106,6 +104,8 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N42 | feito | Exportação de históricos: lote misturado após interrupção e retomada depois de lote reprovado (reavaliação de 03/12) | 2026-12-04: 04/12, com o sim do dono: o lote é conferido na pasta .parcial e entra trocando a pasta inteira (o antigo vai para .anterior e volta se a troca para |
 | N43 | feito | Tuning: republicar a mesma coleta apaga as colunas antes de inserir (reavaliação de 04/12, achado 2) | 2026-12-04: 04/12, com o sim do dono: sql_publicar grava cada tabela com INSERT ... REPLACE WHERE a coleta (DELETE só quando não há linhas). testar 39/39, com a |
 | N47 | feito | Modelo de dados: ordem dos relacionamentos muda a cada geração | 2026-12-06: FKs ordenadas no montar; gerar duas vezes seguidas deu arquivos idênticos; CI success (b5dd892) |
+| N67 | feito | Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado | 2026-12-07: 2026-12-07: corrigido com o sim do dono: trava, pasta parcial única e lote assinado (id da execução e sha256); testar 14/14, e o caso das duas expor |
+| N68 | feito | Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel | 2026-12-07: 2026-12-07: corrigido com o sim do dono só no código: publicacoes gravada por último e o painel só mostra coleta inteira; testar 41/41. Falta, com o |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | N25 | feito | P19 no framework: incluir as médias móveis da recuperação | 2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha |

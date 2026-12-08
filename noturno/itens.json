@@ -18,38 +18,6 @@
    ]
   },
   {
-   "id": "N67",
-   "titulo": "Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado",
-   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "Em governanca/exportar_historicos.py: pasta temporária única por execução (tempfile) e trava de arquivo por data; a conferência confere que os 6 CSVs são da mesma execução.",
-   "conferir": "exportar_historicos.py testar com duas exportações simultâneas: cada lote visível tem os 6 arquivos de uma execução só",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
-   ]
-  },
-  {
-   "id": "N68",
-   "titulo": "Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel",
-   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "Em tuning/tuning.py: o painel lê a última coleta completa (presente nas 3 tabelas) ou marca a coleta incompleta; a gravação da coleta nova só conta como publicada quando as 3 tabelas a têm.",
-   "conferir": "tuning.py testar com falha na tabela de colunas numa coleta nova: o painel continua na coleta anterior inteira",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
-   ]
-  },
-  {
    "id": "N19",
    "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
    "origem": "achado durante a noite",
@@ -1421,6 +1389,40 @@
    "atualizado": "2026-12-06",
    "notas": [
     "2026-12-06: FKs ordenadas no montar; gerar duas vezes seguidas deu arquivos idênticos; CI success (b5dd892)"
+   ]
+  },
+  {
+   "id": "N67",
+   "titulo": "Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em governanca/exportar_historicos.py: pasta temporária única por execução (tempfile) e trava de arquivo por data; a conferência confere que os 6 CSVs são da mesma execução.",
+   "conferir": "exportar_historicos.py testar com duas exportações simultâneas: cada lote visível tem os 6 arquivos de uma execução só",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 2026-12-07: corrigido com o sim do dono: trava, pasta parcial única e lote assinado (id da execução e sha256); testar 14/14, e o caso das duas exportações juntas falha no código antigo."
+   ]
+  },
+  {
+   "id": "N68",
+   "titulo": "Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em tuning/tuning.py: o painel lê a última coleta completa (presente nas 3 tabelas) ou marca a coleta incompleta; a gravação da coleta nova só conta como publicada quando as 3 tabelas a têm.",
+   "conferir": "tuning.py testar com falha na tabela de colunas numa coleta nova: o painel continua na coleta anterior inteira",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 2026-12-07: corrigido com o sim do dono só no código: publicacoes gravada por último e o painel só mostra coleta inteira; testar 41/41. Falta, com o sim do dono, publicar (cria a tabela) antes do deploy do painel."
    ]
   },
   {

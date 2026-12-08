@@ -659,6 +659,10 @@ TABELAS_UC = {
                 "consultas BIGINT, filtro BIGINT, juncao BIGINT, agrupamento BIGINT, pontuacao BIGINT"),
     "recomendacoes": ("Recomendações de tuning por tabela, para o dono decidir (P47). O SQL sugerido fica no repositório ou na pasta local.",
                       "coleta DATE, base STRING, tabela STRING, regra STRING, prioridade STRING, acao STRING, motivo STRING, colunas STRING"),
+    # gravada por último: a coleta só conta como publicada quando as 3 tabelas acima já a têm (N68)
+    "publicacoes": ("Coletas publicadas por inteiro, com as linhas gravadas em cada tabela. O painel só mostra a última coleta "
+                    "daqui cujas contagens batem com as 3 tabelas (N68, P47).",
+                    "coleta DATE, base STRING, tabelas INT, colunas INT, recomendacoes INT"),
 }
 
 # descrição de cada coluna das tabelas de TABELAS_UC (regra DOC03 da conformidade): gravada por publicar e por descrever
@@ -698,6 +702,10 @@ DESCRICOES_UC = {
                       "acao": "O que o dono da tabela deve fazer.",
                       "motivo": "Por que a recomendação existe, com os números medidos.",
                       "colunas": "Colunas envolvidas na recomendação, separadas por vírgula."},
+    "publicacoes": {"coleta": _COMUNS["coleta"], "base": _COMUNS["base"],
+                    "tabelas": "Linhas gravadas em tabelas para esta coleta e base.",
+                    "colunas": "Linhas gravadas em colunas para esta coleta e base.",
+                    "recomendacoes": "Linhas gravadas em recomendacoes para esta coleta e base."},
 }
 
 
@@ -742,7 +750,8 @@ def linhas_publicar(inv, uso, recs, coleta):
                          pontuacao(x) if uso else None])
     rs = [[coleta, base, r["tabela"], r["regra"], r["prioridade"], r["acao"], r["motivo"], ", ".join(r["colunas"])]
           for r in (recs or {}).get("recomendacoes", [])]
-    return {"tabelas": tabs, "colunas": cols, "recomendacoes": rs}
+    return {"tabelas": tabs, "colunas": cols, "recomendacoes": rs,
+            "publicacoes": [[coleta, base, len(tabs), len(cols), len(rs)]]}
 
 
 def sql_publicar(inv, uso, recs, coleta):
@@ -862,7 +871,13 @@ def _filtro(nome, coluna, datasets, titulo, p):
             "position": p}
 
 
-ULTIMA = "coleta = (SELECT max(coleta) FROM {t})"
+# última coleta publicada por inteiro (N68): está em publicacoes e as contagens batem com as 3 tabelas. Uma publicação
+# que parou no meio (coleta nova só em tabelas, por exemplo) não muda o que o painel mostra: ele fica na coleta anterior
+COMPLETA = """(SELECT max(p.coleta) FROM publicacoes p
+  WHERE p.tabelas = (SELECT count(*) FROM tabelas x WHERE x.coleta = p.coleta AND x.base = p.base)
+    AND p.colunas = (SELECT count(*) FROM colunas x WHERE x.coleta = p.coleta AND x.base = p.base)
+    AND p.recomendacoes = (SELECT count(*) FROM recomendacoes x WHERE x.coleta = p.coleta AND x.base = p.base))"""
+ULTIMA = "coleta = " + COMPLETA.replace("{", "{{").replace("}", "}}")
 DATASETS = [
     ("ds_resumo", "Resumo da última coleta", f"""SELECT
   (SELECT count(*) FROM tabelas WHERE {ULTIMA.format(t='tabelas')}) AS tabelas_largas,
@@ -886,7 +901,7 @@ WHERE {ULTIMA.format(t='tabelas')}
 ORDER BY colunas_fora DESC, tabela"""),
     ("ds_evolucao", "Poda das consultas que filtram coluna fora da janela, por coleta", """SELECT coleta, tabela, poda_filtra_fora_pct, p95_filtra_fora_s
 FROM tabelas
-WHERE poda_filtra_fora_pct IS NOT NULL
+WHERE poda_filtra_fora_pct IS NOT NULL AND coleta <= """ + COMPLETA + """
 ORDER BY coleta, tabela"""),
 ]
 
@@ -1053,13 +1068,13 @@ def testar():
     # publicar
     sqls = sql_publicar(inv, uso, {"recomendacoes": recs}, "2026-12-03")
     ok("publicar: idempotente por coleta, com tags", any(x.startswith("INSERT INTO pos_venda.tuning.tabelas REPLACE WHERE coleta = DATE'2026-12-03'") for x in sqls)
-       and sum("SET TAGS" in x for x in sqls) == 3 and not any("CREATE OR REPLACE" in x for x in sqls))
+       and sum("SET TAGS" in x for x in sqls) == len(TABELAS_UC) == 4 and not any("CREATE OR REPLACE" in x for x in sqls))
     ok("publicar: uma escrita por tabela, sem DELETE antes do INSERT (N43)",
        all(sum(x.startswith((f"INSERT INTO pos_venda.tuning.{n} ", f"DELETE FROM pos_venda.tuning.{n} ")) for x in sqls) == 1
            for n in TABELAS_UC) and not any(x.startswith("DELETE") for x in sqls))
     ok("publicar e descrever: toda coluna de TABELAS_UC tem descrição (DOC03)",
        all([c.split()[0] for c in TABELAS_UC[n][1].split(", ")] == list(DESCRICOES_UC[n]) for n in TABELAS_UC)
-       and sum(x.startswith("ALTER TABLE pos_venda.tuning.") and " ALTER COLUMN " in x for x in sqls) == 3)
+       and sum(x.startswith("ALTER TABLE pos_venda.tuning.") and " ALTER COLUMN " in x for x in sqls) == len(TABELAS_UC))
     # N43 (reavaliação de 04/12): republicar a mesma coleta e falhar em qualquer instrução nunca deixa a coleta sem
     # linhas. O SQLite faz o papel do Delta: cada instrução é um commit, e o REPLACE WHERE vira apagar e inserir na
     # mesma transação
@@ -1103,6 +1118,36 @@ def testar():
         resultados.append(contagens(con) == inicial and all(inicial))
         con.close()
     ok(f"publicar: falha em qualquer das {len(sqls)} instruções da republicação não esvazia a coleta (N43)", all(resultados))
+    # N68: coleta nova que para no meio (falha em qualquer instrução, inclusive na tabela de colunas): o painel continua
+    # inteiro na coleta anterior; só a publicação que chega ao fim troca a coleta mostrada
+    nova = sql_publicar(inv, uso, {"recomendacoes": recs[:1]}, "2026-12-04")
+    consultas = {n: q for n, _, q in DATASETS if n in ("ds_resumo", "ds_tabelas", "ds_recomendacoes")}
+
+    def visto(con):
+        coleta = con.execute("SELECT " + COMPLETA).fetchone()[0]
+        return coleta, tuple(tuple(con.execute(q).fetchall()) for q in consultas.values())
+
+    vistos, colunas_falhou = [], False
+    for k in range(len(nova) + 1):
+        con, rodar = banco_simulado()
+        for s in sqls:
+            rodar(s)
+        antes = visto(con)
+        parou = False
+        for i, s in enumerate(nova):
+            if rodar(s, falhar=i == k)[0] != "SUCCEEDED":
+                parou = True
+                colunas_falhou |= s.startswith("INSERT INTO pos_venda.tuning.colunas ")
+                break
+        depois = visto(con)
+        marcou = any(x.startswith("INSERT INTO pos_venda.tuning.publicacoes ") for x in nova[:k])
+        if parou and not marcou:
+            vistos.append(depois == antes and antes[0] == "2026-12-03")
+        else:   # chegou à marca (só faltaram tags ou descrições, que não mudam dado): a coleta nova aparece inteira
+            vistos.append(depois[0] == "2026-12-04" and depois != antes)
+        con.close()
+    ok(f"painel: coleta nova que para em qualquer das {len(nova)} instruções (colunas incluída) fica na coleta anterior "
+       "inteira; a que termina troca (N68)", all(vistos) and colunas_falhou and antes[1][0][0][0] > 0)
     # relatório e painel
     md = relatorio(inv, uso, {"recomendacoes": recs})
     ok("relatório com as seções", all(x in md for x in ("## Resumo", "## Uso medido", "## Recomendações", "## Limites")))

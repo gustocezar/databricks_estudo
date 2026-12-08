@@ -30,3 +30,4 @@ specs/.local/
 
 # exportação de históricos interrompida (governanca/exportar_historicos.py grava aqui e move no fim)
 historicos/.*.parcial/
+historicos/.exportar.trava
