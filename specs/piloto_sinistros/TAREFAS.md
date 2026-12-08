@@ -47,7 +47,7 @@
 - [x] **T1.2** Descobrir a base pelos dados (SPEC § 13): `governanca/descobrir_base.py descobrir`, só leitura e só agregados
   (R1, R11). Mostrar ao dono o grão e a chave propostos, a ótica financeira e as perguntas, e esperar as respostas.
   - Verificação: `DESCOBERTA.md` gravado com apelidos; motor da análise decidido (D-005); respostas do dono na FICHA.
-  - Saída: DESCOBERTA, FICHA e DECISOES. Resultado: `descobrir_base.py descobrir`: 40.076 e 25.005 linhas; quase-chave sinistro_id (76 repetidas) e indenizacao_id (30); 3 incoerências de data no futuro (59 linhas); relação origem_f→origem_e com 0,37% de órfãos; 2 colunas de dado pessoal. A 1ª rodada achou datas legítimas no futuro, um defeito do gerador, corrigido e regerado antes do G3.
+  - Saída: DESCOBERTA, FICHA e DECISOES. Resultado: `descobrir_base.py descobrir`: 40.076 e 25.005 linhas; quase-chave sinistro_id (76 repetidas) e indenizacao_id (30); 3 incoerências de data no futuro (59 violações em 34 linhas distintas: as 25 de ocorrência e as 25 de aviso caem nas mesmas linhas de origem_e, mais 9 pagamentos de origem_f; N60); relação origem_f→origem_e com 0,37% de órfãos; 2 colunas de dado pessoal. A 1ª rodada achou datas legítimas no futuro, um defeito do gerador, corrigido e regerado antes do G3.
 - [x] **T1.2b** Completar o perfil, só com `SELECT` (R1), no que a descoberta não cobriu:
   - linhas por dia de extração;
   - nulos por coluna;

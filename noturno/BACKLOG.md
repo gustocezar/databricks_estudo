@@ -9,17 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (37)
+## Em aberto (31)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N56 | A | 2 | em_andamento | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | pedido do dono no fechamento da v1.3.0 |
-| N57 | A | 2 | aberto | Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central) | achado no fechamento da v1.3.0 |
-| N60 | A | 2 | aguardando_dono | Piloto de sinistros: o quadro diz 59 linhas, mas são 59 violações em 34 linhas distintas | reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md) |
-| N61 | A | 2 | aguardando_dono | Antes × depois (E9): coluna com a tag dado_pessoal aparece como zero marcadas | reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md) |
-| N62 | A | 2 | aguardando_dono | Eval da vigência: o V4 aprova quando o filtro de vigência sai de um só ramo (DQX) da v_falhas_regras | reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md) |
-| N63 | A | 2 | aguardando_dono | Avaliador da Genie aceita 1,49% no lugar de 0,8177% (arredonda frações para 0,01) | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
-| N64 | A | 2 | aguardando_dono | Comparação financeira do spec (opção B): com duas datas na chave, a escolha automática pega a errada e diz 0 dias divergentes | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
 | N67 | A | 3 | aguardando_dono | Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
 | N68 | A | 3 | aguardando_dono | Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel | reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12 |
 | N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
@@ -51,7 +45,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (106)
+## Fechados (112)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -80,6 +74,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N41 | feito | Comparação financeira do spec (opção B) soma saldo de dias diferentes (reavaliação de 03/12) | 2026-12-04: 04/12, com o sim do dono: a fato snapshot compara por dia em linhagem_base.py comparar; dimensão e ponte seguem com uma linha; dia da foto sem o mes |
 | N45 | feito | Rodar o scanner da Genie depois da v1.2 e atualizar a TRIAGEM (P26) | 2026-12-05: 05/12: 8/12 nos 2 espaços, avisos de 3 para 1 (itens 4 e 7 limpos); TRIAGEM e P26 atualizados |
 | N46 | feito | Modelo de dados: schema tuning fora de qualquer base | 2026-12-06: base tuning com 3 chaves lógicas; modelo_dados conferir sem falha (166 entidades, chaves únicas); CI success (b5dd892) |
+| N57 | feito | Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central) | 2026-12-07: 2026-12-07: sem defeito. Lido na visão central (consulta no warehouse, última data por base e fonte): a completude só aparece em dimensoes_sem_regra |
+| N60 | feito | Piloto de sinistros: o quadro diz 59 linhas, mas são 59 violações em 34 linhas distintas | 2026-12-07: 2026-12-07: descobrir_base.py mede linhas_com_incoerencia (count_if da união das condições) à parte das violações; antes_depois.py escreve 'X violaç |
+| N61 | feito | Antes × depois (E9): coluna com a tag dado_pessoal aparece como zero marcadas | 2026-12-07: 2026-12-07: descobrir_base.py grava as tags de cada coluna no perfil; antes_depois.py conta as colunas com a tag dado_pessoal (antes contava tag de  |
+| N62 | feito | Eval da vigência: o V4 aprova quando o filtro de vigência sai de um só ramo (DQX) da v_falhas_regras | 2026-12-07: 2026-12-07: eval_vigencia.py V4 exige o predicado de vigência em cada ramo da v_falhas_regras que lê o catálogo (ramos_falhas), não uma ocorrência n |
+| N63 | feito | Avaliador da Genie aceita 1,49% no lugar de 0,8177% (arredonda frações para 0,01) | 2026-12-07: 2026-12-07: genie.py _valor compara fração (/x/<1) com 4 algarismos significativos; 1 para cima segue com 2 casas. 0,0149 no lugar de 0,008177 repro |
+| N64 | feito | Comparação financeira do spec (opção B): com duas datas na chave, a escolha automática pega a errada e diz 0 dias divergentes | 2026-12-07: 2026-12-07: linhagem_base.py dia_da_foto com mais de uma data em comum na chave devolve pendência pedindo --dia, em vez de pegar a primeira; com --d |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
 | CL-56ea315f | descartado | CHANGELOG de 03/12/2026: rodar o `uso --executar` quando a cota voltar; depois, `recomendar`, `publicar` e o deploy | 2026-12-03: coberto por N36 e C20, registrados a pedido do dono |

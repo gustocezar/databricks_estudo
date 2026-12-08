@@ -151,8 +151,11 @@ def linhas(specs, codigo):
     # 5 · dado pessoal
     if tabs:
         pes = sum(1 for c in cols if c.get("pessoal"))
-        tag = sum(1 for t in tabs for v in ((t.get("metadados") or {}).get("tags") or {}) if v == "dado_pessoal")
-        antes = f"{pes} colunas com dado pessoal, {tag} marcadas"
+        ctag = [c for t in tabs for c in t.get("colunas", [])]   # o perfil da coluna traz as tags (N61)
+        if any("tags" in c for c in ctag):   # N61: a tag dado_pessoal é de coluna, não da tabela
+            antes = f"{pes} colunas com dado pessoal, {sum(1 for c in ctag if 'dado_pessoal' in (c.get('tags') or []))} marcadas"
+        else:
+            antes = f"{pes} colunas com dado pessoal; a marcação por tag não foi lida nessa descoberta"
     else:
         antes = NAO_MEDIDO
     if aud:
@@ -169,7 +172,13 @@ def linhas(specs, codigo):
     if tabs:
         inc = [i for t in tabs for i in t.get("incoerencias", [])]
         nulos = sum(n for t in tabs for n in (t.get("nulos_chave") or {}).values())
-        antes = (f"{len(inc)} incoerências achadas na descoberta ({_n(sum(i.get('linhas', 0) for i in inc))} linhas) "
+        viol = _n(sum(i.get("linhas", 0) for i in inc))
+        com_inc = [t for t in tabs if t.get("incoerencias")]
+        if all("linhas_com_incoerencia" in t for t in com_inc):   # N60: violações não são linhas
+            distintas = f"{viol} violações em {_n(sum(t['linhas_com_incoerencia'] for t in com_inc))} linhas distintas"
+        else:
+            distintas = f"{viol} violações; as linhas distintas não foram medidas nessa descoberta"
+        antes = (f"{len(inc)} incoerências achadas na descoberta ({distintas}) "
                  f"e {_n(nulos)} chaves nulas, sem regra que barre ou avise")
     else:
         antes = NAO_MEDIDO
@@ -338,6 +347,23 @@ def cmd_testar(_argv):
         casos.append(("chave achada nos dados não conta como declarada", "0 de 1 bases com chave declarada; 1 com" in chaves["antes"]))
         qual = next(r for r in rows if r["dimensao"] == "Qualidade")
         casos.append(("incoerências e chaves nulas somadas no antes", "1 incoerências" in qual["antes"] and "1 chaves nulas" in qual["antes"]))
+        pes = next(r for r in rows if r["dimensao"] == "Dado pessoal")
+        casos.append(("descoberta antiga, sem tags de coluna: o antes não inventa zero marcadas (N61)",
+                      "não foi lida" in pes["antes"]))
+        casos.append(("sem a contagem de linhas distintas, o antes diz violações e que as linhas não foram medidas (N60)",
+                      "2 violações; as linhas distintas não foram medidas" in qual["antes"]))
+        d = json.loads((vazio / "descoberta.json").read_text(encoding="utf-8"))
+        d["tabelas"][0]["incoerencias"].append({"regra": "s", "linhas": 2})
+        d["tabelas"][0]["linhas_com_incoerencia"] = 2   # as duas regras nas mesmas 2 linhas
+        (vazio / "descoberta.json").write_text(json.dumps(d), encoding="utf-8")
+        qual2 = next(r for r in linhas(vazio, vazio) if r["dimensao"] == "Qualidade")
+        casos.append(("duas regras nas mesmas linhas: 4 violações em 2 linhas distintas (N60)",
+                      "4 violações em 2 linhas distintas" in qual2["antes"]))
+        d["tabelas"][0]["colunas"] = [{"coluna": "campo_x", "pessoal": False, "tags": ["dado_pessoal"]},
+                                      {"coluna": "id", "pessoal": False, "tags": []}]
+        (vazio / "descoberta.json").write_text(json.dumps(d), encoding="utf-8")
+        pes2 = next(r for r in linhas(vazio, vazio) if r["dimensao"] == "Dado pessoal")
+        casos.append(("coluna com a tag dado_pessoal só na coluna conta 1 marcada (N61)", "1 marcadas" in pes2["antes"]))
         (vazio / "plano.json").write_text(json.dumps({"ordem": ["nucleo", "regras", "antes_depois"],
                                                       "fora": ["medalhao", "governanca", "genie", "paineis"]}), encoding="utf-8")
         rows = {r["dimensao"]: r for r in linhas(vazio, vazio)}

@@ -1,19 +1,19 @@
 {
   "dominio": "piloto_credito",
-  "gerado_em": "2026-12-06",
+  "gerado_em": "2026-12-07",
   "linhas": [
     {
       "dimensao": "Base e camadas",
       "antes": "4 bases brutas, 881.516 linhas, sem camada de consumo",
       "fonte_antes": "specs/piloto_credito/descoberta.json",
-      "depois": "36 ativos em 5 schemas (dq 7, gold 5, ontologia 14, regras 6, silver 4)",
+      "depois": "38 ativos em 5 schemas (dq 7, gold 5, ontologia 14, regras 8, silver 4)",
       "fonte_depois": "specs/piloto_credito/modelo_dados.json"
     },
     {
       "dimensao": "Chaves",
       "antes": "0 de 4 bases com chave declarada; 1 com chave única achada nos dados",
       "fonte_antes": "specs/piloto_credito/descoberta.json",
-      "depois": "20 tabelas com chave (6 PK no Unity Catalog, 14 lógicas); 19 devem ser únicas e entram no teste diário da sonda (T7.5)",
+      "depois": "22 tabelas com chave (6 PK no Unity Catalog, 16 lógicas); 21 devem ser únicas e entram no teste diário da sonda (T7.5)",
       "fonte_depois": "specs/piloto_credito/modelo_dados.json"
     },
     {
@@ -27,19 +27,19 @@
       "dimensao": "Descrição",
       "antes": "0 de 4 tabelas e 0 de 34 colunas descritas",
       "fonte_antes": "specs/piloto_credito/descoberta.json",
-      "depois": "36 de 36 tabelas e 392 de 392 colunas descritas (100%)",
+      "depois": "38 de 38 tabelas e 413 de 413 colunas descritas (100%)",
       "fonte_depois": "specs/piloto_credito/auditoria_metadados.json"
     },
     {
       "dimensao": "Dado pessoal",
-      "antes": "3 colunas com dado pessoal, 0 marcadas",
+      "antes": "3 colunas com dado pessoal; a marcação por tag não foi lida nessa descoberta",
       "fonte_antes": "specs/piloto_credito/descoberta.json",
       "depois": "13 colunas com a tag dado_pessoal; 0 na ontologia",
       "fonte_depois": "specs/piloto_credito/auditoria_metadados.json"
     },
     {
       "dimensao": "Qualidade",
-      "antes": "3 incoerências achadas na descoberta (200.517 linhas) e 642 chaves nulas, sem regra que barre ou avise",
+      "antes": "3 incoerências achadas na descoberta (200.517 violações; as linhas distintas não foram medidas nessa descoberta) e 642 chaves nulas, sem regra que barre ou avise",
       "fonte_antes": "specs/piloto_credito/descoberta.json",
       "depois": "15 regras versionadas, com vigência e dono (9 de erro, que mandam a linha para a quarentena; 6 de aviso)",
       "fonte_depois": "specs/piloto_credito/regras"

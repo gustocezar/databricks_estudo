@@ -18,102 +18,6 @@
    ]
   },
   {
-   "id": "N57",
-   "titulo": "Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central)",
-   "origem": "achado no fechamento da v1.3.0",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "conferir a dimensão gravada no catálogo de regras de cada piloto (contrato_nulo, cpf_nulo, cpf_segurado_nulo) contra o YAML e a v_score_dimensao do piloto",
-   "conferir": "v_score do piloto_credito e do piloto_sinistros sem completude em dimensoes_sem_regra",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: piloto_credito (barreira e dqx) e piloto_sinistros (dqx) listam completude em dimensoes_sem_regra, mas origem_a, origem_c e origem_e têm regra de completude"
-   ]
-  },
-  {
-   "id": "N60",
-   "titulo": "Piloto de sinistros: o quadro diz 59 linhas, mas são 59 violações em 34 linhas distintas",
-   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Corrigir a unidade no texto de specs/piloto_sinistros/TAREFAS.md e no que governanca/antes_depois.py e descobrir_base.py escrevem: contar violações e linhas distintas separadamente quando várias verificações reprovam a mesma linha.",
-   "conferir": "ANTES_DEPOIS.md e TAREFAS.md do piloto dizem 59 violações em 34 linhas; antes_depois.py testar com um caso de duas verificações na mesma linha",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
-   ]
-  },
-  {
-   "id": "N61",
-   "titulo": "Antes × depois (E9): coluna com a tag dado_pessoal aparece como zero marcadas",
-   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Em governanca/antes_depois.py (bloco 5, dado pessoal): somar as tags de coluna (c['tags']) da descoberta, não só as tags da tabela (metadados.tags).",
-   "conferir": "antes_depois.py testar com origem que tem só tag de coluna: 1 marcada; ensaio_pilotos.py da rodada deixa de reproduzir",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
-   ]
-  },
-  {
-   "id": "N62",
-   "titulo": "Eval da vigência: o V4 aprova quando o filtro de vigência sai de um só ramo (DQX) da v_falhas_regras",
-   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Em regras/catalogo/eval_vigencia.py (V4): exigir o predicado de vigência em cada ramo da v_falhas_regras (barreira e DQX), não uma ocorrência no bloco.",
-   "conferir": "eval_vigencia.py testar com o SQL mutado só no ramo DQX: V4 reprova; o SQL atual dos 3 domínios continua aprovando",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
-   ]
-  },
-  {
-   "id": "N63",
-   "titulo": "Avaliador da Genie aceita 1,49% no lugar de 0,8177% (arredonda frações para 0,01)",
-   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Em governanca/genie.py (comparador): tolerância pela unidade da coluna (taxa e percentual com precisão de 4 casas na fração, ou relativa), sem quebrar as 30 respostas gravadas.",
-   "conferir": "genie.py testar com a taxa trocada: reprova; avaliacao.json gravado continua 30 de 30 nas que acertaram",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
-   ]
-  },
-  {
-   "id": "N64",
-   "titulo": "Comparação financeira do spec (opção B): com duas datas na chave, a escolha automática pega a errada e diz 0 dias divergentes",
-   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Em governanca/linhagem_base.py (comparar/sql_paridade): com mais de uma data candidata na chave, exigir --dia (a data da posição) ou a indicação no modelo, em vez de escolher sozinho.",
-   "conferir": "linhagem_base.py testar com chave de duas datas: sem --dia, o comando pede a data; com --dia data_referencia, 2 dias divergentes",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir."
-   ]
-  },
-  {
    "id": "N67",
    "titulo": "Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado",
    "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
@@ -989,6 +893,108 @@
    "atualizado": "2026-12-06",
    "notas": [
     "2026-12-06: base tuning com 3 chaves lógicas; modelo_dados conferir sem falha (166 entidades, chaves únicas); CI success (b5dd892)"
+   ]
+  },
+  {
+   "id": "N57",
+   "titulo": "Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central)",
+   "origem": "achado no fechamento da v1.3.0",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "conferir a dimensão gravada no catálogo de regras de cada piloto (contrato_nulo, cpf_nulo, cpf_segurado_nulo) contra o YAML e a v_score_dimensao do piloto",
+   "conferir": "v_score do piloto_credito e do piloto_sinistros sem completude em dimensoes_sem_regra",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: piloto_credito (barreira e dqx) e piloto_sinistros (dqx) listam completude em dimensoes_sem_regra, mas origem_a, origem_c e origem_e têm regra de completude",
+    "2026-12-07: 2026-12-07: sem defeito. Lido na visão central (consulta no warehouse, última data por base e fonte): a completude só aparece em dimensoes_sem_regra onde não há regra dela — origem_a na barreira (cpf_nulo é aviso; a barreira só mede erro), origem_b, origem_d e origem_f (sem regra de completude no YAML). Onde há regra ela é medida: origem_a/dqx, origem_c (barreira e dqx) e origem_e (dqx). O achado "
+   ]
+  },
+  {
+   "id": "N60",
+   "titulo": "Piloto de sinistros: o quadro diz 59 linhas, mas são 59 violações em 34 linhas distintas",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Corrigir a unidade no texto de specs/piloto_sinistros/TAREFAS.md e no que governanca/antes_depois.py e descobrir_base.py escrevem: contar violações e linhas distintas separadamente quando várias verificações reprovam a mesma linha.",
+   "conferir": "ANTES_DEPOIS.md e TAREFAS.md do piloto dizem 59 violações em 34 linhas; antes_depois.py testar com um caso de duas verificações na mesma linha",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 2026-12-07: descobrir_base.py mede linhas_com_incoerencia (count_if da união das condições) à parte das violações; antes_depois.py escreve 'X violações em Y linhas distintas' e, em descoberta antiga, 'linhas distintas não medidas'. TAREFAS.md do piloto: 59 violações em 34 linhas distintas. ANTES_DEPOIS regerado sem rede (a descoberta do piloto é anterior ao campo; regerá-la pede warehouse). Testes"
+   ]
+  },
+  {
+   "id": "N61",
+   "titulo": "Antes × depois (E9): coluna com a tag dado_pessoal aparece como zero marcadas",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em governanca/antes_depois.py (bloco 5, dado pessoal): somar as tags de coluna (c['tags']) da descoberta, não só as tags da tabela (metadados.tags).",
+   "conferir": "antes_depois.py testar com origem que tem só tag de coluna: 1 marcada; ensaio_pilotos.py da rodada deixa de reproduzir",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 2026-12-07: descobrir_base.py grava as tags de cada coluna no perfil; antes_depois.py conta as colunas com a tag dado_pessoal (antes contava tag de tabela com valor dado_pessoal: sempre 0). Descoberta antiga sem as tags diz 'marcação por tag não lida', não 0. ensaio_pilotos.py de 06/12 deixa de reproduzir (falha no assert do defeito)."
+   ]
+  },
+  {
+   "id": "N62",
+   "titulo": "Eval da vigência: o V4 aprova quando o filtro de vigência sai de um só ramo (DQX) da v_falhas_regras",
+   "origem": "reavaliação independente de 06/12 (analise_independente/rodada_2026-12-06/README.md)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em regras/catalogo/eval_vigencia.py (V4): exigir o predicado de vigência em cada ramo da v_falhas_regras (barreira e DQX), não uma ocorrência no bloco.",
+   "conferir": "eval_vigencia.py testar com o SQL mutado só no ramo DQX: V4 reprova; o SQL atual dos 3 domínios continua aprovando",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 2026-12-07: eval_vigencia.py V4 exige o predicado de vigência em cada ramo da v_falhas_regras que lê o catálogo (ramos_falhas), não uma ocorrência no bloco. Mutação só no ramo DQX do piloto reprova e aponta o ramo 2; pós-venda (2 ramos), crédito (2) e sinistros (1) aprovam. testar 20/20."
+   ]
+  },
+  {
+   "id": "N63",
+   "titulo": "Avaliador da Genie aceita 1,49% no lugar de 0,8177% (arredonda frações para 0,01)",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em governanca/genie.py (comparador): tolerância pela unidade da coluna (taxa e percentual com precisão de 4 casas na fração, ou relativa), sem quebrar as 30 respostas gravadas.",
+   "conferir": "genie.py testar com a taxa trocada: reprova; avaliacao.json gravado continua 30 de 30 nas que acertaram",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 2026-12-07: genie.py _valor compara fração (|x|<1) com 4 algarismos significativos; 1 para cima segue com 2 casas. 0,0149 no lugar de 0,008177 reprova; as 30 respostas do pós-venda e as 28 do crédito gravadas mantêm o mesmo veredito. Não verificado: Genie que arredonda a taxa na resposta (0,0082) agora reprova — conferir na próxima avaliação com cota."
+   ]
+  },
+  {
+   "id": "N64",
+   "titulo": "Comparação financeira do spec (opção B): com duas datas na chave, a escolha automática pega a errada e diz 0 dias divergentes",
+   "origem": "reavaliação independente de 05/12 (analise_independente/rodada_2026-12-05/README.md), reproduzida de novo em 06 e 07/12",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em governanca/linhagem_base.py (comparar/sql_paridade): com mais de uma data candidata na chave, exigir --dia (a data da posição) ou a indicação no modelo, em vez de escolher sozinho.",
+   "conferir": "linhagem_base.py testar com chave de duas datas: sem --dia, o comando pede a data; com --dia data_referencia, 2 dias divergentes",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-07",
+   "notas": [
+    "2026-12-07: Triagem (L41, L71): o ensaio da rodada reproduz no b0baff1 e o código citado confirma. Aguarda o sim do dono para corrigir.",
+    "2026-12-07: 2026-12-07: linhagem_base.py dia_da_foto com mais de uma data em comum na chave devolve pendência pedindo --dia, em vez de pegar a primeira; com --dia data_referencia agrega pela posição. testar com os 2 casos novos; o ensaio de 05/12 deixa de achar 0 dias divergentes no automático."
    ]
   },
   {

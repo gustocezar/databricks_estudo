@@ -522,8 +522,12 @@ def dia_da_foto(comuns, pk_e, pk_n, dia=None):
         return de, dn or de, None
     datas = [c for c in comuns if DATA_GRAO.search(c)]
     na_chave = [c for c in datas if c in pk_e or c in pk_n]
-    if na_chave:
+    if len(na_chave) == 1:
         return na_chave[0], na_chave[0], None
+    if len(na_chave) > 1:   # N64: com duas datas na chave, a primeira pode ser a de vencimento, não a da posição
+        return None, None, (f"fato com foto por dia, mas a chave tem {len(na_chave)} datas em comum "
+                            f"({', '.join(na_chave)}) e o dia da posição não se escolhe sozinho; rode de novo com "
+                            "--dia <coluna do existente>:<coluna do novo>")
     # a data da chave declara o dia da foto: se ela falta num lado, outra data em comum não a substitui
     chave_com_data = [c for c in dict.fromkeys(list(pk_e) + list(pk_n)) if DATA_GRAO.search(c)]
     saldo = [c for c in comuns if SALDO.search(c) and MONETARIA.search(c)]
@@ -851,6 +855,15 @@ def cmd_testar():
          "GROUP BY dt" in sql_paridade("a", "b", ["dt", "saldo", "id"], ["id"], [])[0])
     caso("dimensão com data na chave não agrega por dia",
          "GROUP BY" not in sql_paridade("a", "b", ["data_sk", "ano"], ["data_sk"], [], papel="dimensao")[0])
+    # N64: duas datas em comum na chave (vencimento e referência): sem --dia, pede a data; com --dia, usa a da posição
+    comuns_2 = ["data_vencimento", "data_referencia", "contrato_id", "saldo_devedor"]
+    pk_2 = ["data_vencimento", "data_referencia", "contrato_id"]
+    de2, dn2, pend2 = dia_da_foto(comuns_2, pk_2, pk_2)
+    caso("chave com duas datas: o dia não se escolhe sozinho e o comando pede --dia (N64)",
+         de2 is None and dn2 is None and pend2 and "--dia" in pend2 and "2 datas" in pend2)
+    caso("chave com duas datas e --dia data_referencia: agrega pela data da posição (N64)",
+         dia_da_foto(comuns_2, pk_2, pk_2, dia="data_referencia:data_referencia")[:2] == ("data_referencia", "data_referencia")
+         and "GROUP BY data_referencia" in " ".join(sql_paridade("e", "n", comuns_2, pk_2, pk_2, dia="data_referencia:data_referencia")))
     # o caso do pos_venda: o existente tem data_referencia_sk na chave, o novo não tem a coluna
     comuns_pv = ["data_emissao_apolice_sk", "data_vencimento_sk", "pendencia_id", "valor_total_pendente"]
     _, _, pend = dia_da_foto(comuns_pv, ["data_referencia_sk", "pendencia_id"], [])

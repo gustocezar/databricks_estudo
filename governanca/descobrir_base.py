@@ -470,12 +470,15 @@ def descobrir_tabela(tabela, faixas, sql):
     if emi and ven and n:
         r = sql(f"SELECT count_if(`{emi[0]}` > `{ven[0]}`) AS x FROM {tabela}")[0]
         incoerencias.append({"regra": f"{emi[0]} depois de {ven[0]}", "linhas": int(r["x"])})
+    conds = [f"`{emi[0]}` > `{ven[0]}`"] if incoerencias else []   # N60: a mesma linha pode violar várias regras
     for i, c in enumerate(cols):
         if eh_data(c["tipo"]) and int(ag.get(f"fut_{i}") or 0) and not FUTURO_OK.search(c["nome"]):
+            conds.append(f"`{c['nome']}` > current_date()")
             incoerencias.append({"regra": f"{c['nome']} no futuro (depois de hoje)", "linhas": int(ag[f"fut_{i}"])})
         if (eh_numero(c["tipo"]) and not eh_monetaria(c["nome"], c["tipo"]) and CONTAGEM.search(c["nome"])
                 and int(ag.get(f"neg_{i}") or 0)):
             incoerencias.append({"regra": f"{c['nome']} negativo (contagem ou prazo)", "linhas": int(ag[f"neg_{i}"])})
+            conds.append(f"`{c['nome']}` < 0")
         fmts = {f: int(ag.get(f"fmt{j}_{i}") or 0) for j, f in enumerate(FORMATOS_DATA)}
         if any(fmts.values()):
             achados = ", ".join(f"{q} no formato {f}" for f, q in fmts.items() if q)
@@ -483,6 +486,10 @@ def descobrir_tabela(tabela, faixas, sql):
             incoerencias.append({"regra": f"{c['nome']} é data guardada como texto ({c['tipo']}): {achados}"
                                           + (f", {sem} em nenhum formato conhecido" if sem > 0 else ""),
                                  "linhas": nao_nulos[c["nome"]], "formatos": sum(1 for q in fmts.values() if q)})
+            conds.append(f"`{c['nome']}` IS NOT NULL")
+    # violações (soma por regra) × linhas distintas: duas regras na mesma linha contam 2 violações e 1 linha (N60)
+    linhas_inc = (int(sql(f"SELECT count_if({' OR '.join(f'({x})' for x in conds)}) AS x FROM {tabela}")[0]["x"])
+                  if conds and n else 0)
     # domínios: só baixa cardinalidade e nunca dado pessoal
     dom_cols = [c for c in cols if 0 < distintos[c["nome"]] <= MAX_DOMINIO and not eh_pessoal(c["nome"], c["tags"])
                 and not eh_monetaria(c["nome"], c["tipo"]) and not eh_data(c["tipo"])][:15]
@@ -495,6 +502,7 @@ def descobrir_tabela(tabela, faixas, sql):
     colunas = []
     for i, c in enumerate(cols):
         colunas.append({"coluna": c["nome"], "tipo": c["tipo"], "pessoal": eh_pessoal(c["nome"], c["tags"]),
+                        "tags": sorted(c["tags"]),   # N61: a marcação de dado pessoal fica na coluna
                         "descricao": c.get("descricao"), "origem": meta["colunas_origem"].get(c["nome"], []),
                         "nulos_pct": round(100 * (n - nao_nulos[c["nome"]]) / n, 2) if n else None,
                         "distintos_aprox": distintos[c["nome"]],
@@ -504,7 +512,7 @@ def descobrir_tabela(tabela, faixas, sql):
     res = {"tabela": tabela, "linhas": n, "colunas": colunas, "chave": chave, "testes_chave": testes, "metadados": meta,
            "quase_chave": qc, "grao": texto_grao(chave, tipos, qc), "monetarias": monetarias, "identidades": ident,
            "moeda": [c["nome"] for c in cols if MOEDA.search(c["nome"])], "saldos": [m["coluna"] for m in monetarias if m["saldo"]],
-           "incoerencias": incoerencias,
+           "incoerencias": incoerencias, "linhas_com_incoerencia": linhas_inc,
            "nulos_chave": {c: n - nao_nulos[c] for c in (chave or (qc or {}).get("colunas") or []) if nao_nulos[c] < n}}
     res["perguntas"] = perguntas(res)
     return res
@@ -742,6 +750,8 @@ def teste_local():
          sum(("valor_pago" in q) for q in ev["perguntas"]) == 2),
         ("local: emissão depois do vencimento em 4 linhas",
          any(x["linhas"] == 4 and "emissao" in x["regra"] for x in ev["incoerencias"])),
+        ("local: linhas distintas com incoerência medidas à parte das violações (N60)",
+         0 < ev["linhas_com_incoerencia"] <= sum(x["linhas"] for x in ev["incoerencias"])),
         ("local: relação eventos → clientes com 4 valores órfãos e N:1",
          r_cli.get("orfaos") == 4 and r_cli.get("cardinalidade") == "N:1"),
         ("local: domínio do status com as contagens", dict(status["dominio"]).get("PAGA") == 402),

@@ -85,6 +85,26 @@ def aplica(filtro, coluna, dia):
     return ok, None
 
 
+def ramos_falhas(t):
+    """Cada ramo da v_falhas_regras que lê o catálogo, com a cláusula ON e se ela traz a vigência (N62).
+
+    Uma ocorrência da vigência no bloco não basta: com dois ramos (barreira e DQX), o ramo sem o filtro julgaria o dia
+    por todas as versões aprovadas.
+    """
+    m = re.search(r"CREATE OR REPLACE VIEW \S*v_falhas_regras\b", t)
+    if not m:
+        return []
+    fim = t.find("CREATE OR REPLACE", m.end())
+    visao = t[m.end():fim if fim >= 0 else len(t)]
+    ramos = []
+    for j in re.finditer(r"JOIN \S*catalogo_regras c ON ", visao):
+        resto = visao[j.end():]
+        corte = min([k for k in (resto.find(x) for x in ("LEFT JOIN", "UNION ALL", "\n)", "\nSELECT")) if k >= 0] or [len(resto)])
+        clausula = resto[:corte]
+        ramos.append((clausula.strip(), bool(VIGENCIA_SQL.search(clausula))))
+    return ramos
+
+
 def avaliar(conj):
     """Roda V1 a V4 num conjunto. Devolve a lista de (código, ok, detalhe)."""
     res = []
@@ -139,10 +159,13 @@ def avaliar(conj):
     # V4 · visões: a versão e o limite saem da data do dado
     for nome, sql in conj["sql"].items():
         t = sql.read_text(encoding="utf-8") if isinstance(sql, pathlib.Path) else sql
-        bloco = t.split("v_falhas_regras", 1)[1] if "v_falhas_regras" in t else ""
-        res.append(("V4", nome, bool(VIGENCIA_SQL.search(bloco)),
-                    "v_falhas_regras casa o dia do dado com a vigência" if VIGENCIA_SQL.search(bloco)
-                    else "v_falhas_regras não escolhe a versão pela data do dado"))
+        ramos = ramos_falhas(t)
+        sem = [i + 1 for i, (_, ok) in enumerate(ramos) if not ok]
+        ok = bool(ramos) and not sem
+        res.append(("V4", nome, ok,
+                    f"v_falhas_regras casa o dia do dado com a vigência nos {len(ramos)} ramos" if ok
+                    else "v_falhas_regras sem ramo que leia o catálogo" if not ramos
+                    else f"v_falhas_regras não escolhe a versão pela data do dado no(s) ramo(s) {sem} de {len(ramos)}"))
     return res
 
 
@@ -320,6 +343,16 @@ def cmd_testar():
     sem_vig = copy.deepcopy(pv)
     sem_vig["sql"] = {"visao sem vigência": "CREATE VIEW v_falhas_regras AS SELECT * FROM f JOIN catalogo_regras c ON c.regra_id = f.regra_id"}
     caso("mutação: visão de falhas que não olha a data do dado → V4 falha", bool(falhas(sem_vig, "V4")))
+    t_pil = PILOTO_SQL.read_text(encoding="utf-8")
+    pred = " AND d.dia >= coalesce(c.vigente_de, DATE'0001-01-01') AND d.dia < coalesce(c.vigente_ate, DATE'9999-12-31')"
+    ancora = "FROM dqx_dias d JOIN {catalogo_piloto}.regras.catalogo_regras c ON c.base = d.base AND c.status = 'aprovada'"
+    caso("piloto: a v_falhas_regras tem 2 ramos que leem o catálogo, os 2 com a vigência (N62)",
+         [ok for _, ok in ramos_falhas(t_pil)] == [True, True])
+    t_sin = (RAIZ / "dominios" / "piloto_sinistros" / "src" / "regras" / "catalogo_regras.sql").read_text(encoding="utf-8")
+    caso("sinistros: o único ramo (DQX) da v_falhas_regras traz a vigência (N62)", [ok for _, ok in ramos_falhas(t_sin)] == [True])
+    so_dqx = {"bases": {}, "sql": {"credito": t_pil.replace(ancora + pred, ancora)}}
+    caso("mutação: vigência só no ramo da barreira, fora do ramo DQX → V4 falha e aponta o ramo 2 (N62)",
+         t_pil.count(ancora + pred) == 1 and "ramo(s) [2]" in (falhas(so_dqx, "V4") or [("", "", False, "")])[0][3])
 
     caso("formato: filtro com OR é recusado, não interpretado", aplica("d >= DATE'2026-01-01' OR d < DATE'2025-01-01'", "d", MIN)[1] is not None)
 

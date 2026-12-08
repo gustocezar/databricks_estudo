@@ -489,9 +489,12 @@ def _valor(v):
     if v is None:
         return None
     try:
-        return round(float(v), 2)
+        f = float(v)
     except (TypeError, ValueError):
         return str(v).strip().casefold()
+    # N63: fração (taxa, percentual em 0 a 1) com 4 algarismos significativos; com 2 casas fixas, 0,0149 e 0,0082
+    # viravam 0,01 e passavam por iguais. Valor de 1 para cima segue com 2 casas (dinheiro, contagem).
+    return float(f"{f:.4g}") if abs(f) < 1 else round(f, 2)
 
 
 PALAVRAS_VAZIAS = {"de", "da", "do", "das", "dos", "com", "em", "e", "a", "o", "no", "na", "por", "para"}
@@ -624,6 +627,11 @@ def testar():
         ("linha toda nula é ignorada e contada",
          comparar_linhas(esperado + [{"canal": None, "saldo": None}], esperado) == (True, "", 1)),
         ("sem linha esperada não passa", not comparar_linhas([], [])[0]),
+        ("taxa trocada: 0,0149 no lugar de 0,008177 reprova (N63)",
+         not comparar_linhas([{"taxa": "0.008177095098260673"}], [{"taxa": "0.0149"}])[0]),
+        ("a mesma taxa com outra precisão de ponto flutuante passa (N63)",
+         comparar_linhas([{"taxa": "0.008177095098260673"}], [{"taxa": 0.0081770951}])[0]),
+        ("dinheiro segue com 2 casas (N63)", comparar_linhas([{"saldo": "1234.561"}], [{"saldo": 1234.559}])[0]),
         ("o emparelhamento não se prende à primeira linha que cabe",
          comparar_linhas([{"a": 1}, {"a": 1, "b": 2}], [{"a": 1, "b": 2}, {"a": 1, "c": 3}])[0]),
         # reavaliação de 03/12 (N40): duas medidas trocadas na mesma linha

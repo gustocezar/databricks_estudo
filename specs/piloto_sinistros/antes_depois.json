@@ -1,6 +1,6 @@
 {
   "dominio": "piloto_sinistros",
-  "gerado_em": "2026-12-06",
+  "gerado_em": "2026-12-07",
   "linhas": [
     {
       "dimensao": "Base e camadas",
@@ -32,14 +32,14 @@
     },
     {
       "dimensao": "Dado pessoal",
-      "antes": "2 colunas com dado pessoal, 0 marcadas",
+      "antes": "2 colunas com dado pessoal; a marcação por tag não foi lida nessa descoberta",
       "fonte_antes": "specs/piloto_sinistros/descoberta.json",
       "depois": "fora do plano (P50)",
       "fonte_depois": "specs/piloto_sinistros/plano.json"
     },
     {
       "dimensao": "Qualidade",
-      "antes": "3 incoerências achadas na descoberta (59 linhas) e 0 chaves nulas, sem regra que barre ou avise",
+      "antes": "3 incoerências achadas na descoberta (59 violações; as linhas distintas não foram medidas nessa descoberta) e 0 chaves nulas, sem regra que barre ou avise",
       "fonte_antes": "specs/piloto_sinistros/descoberta.json",
       "depois": "12 regras versionadas, com vigência e dono (5 de erro, que mandam a linha para a quarentena; 7 de aviso); medidas a cada execução: 10 de 12 reprovaram linhas na execução de 2026-12-07 (2 em zero)",
       "fonte_depois": "specs/piloto_sinistros/qualidade_conferencia.json"

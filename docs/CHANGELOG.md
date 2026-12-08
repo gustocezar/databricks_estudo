@@ -17,6 +17,49 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 07/12/2026
 
+### N57 sem defeito e N60 a N64 corrigidos (achados das revisões de 05 e 06/12)
+- **O que mudou:**
+  - **N57 (sem defeito):** a completude aparece em `dimensoes_sem_regra` só onde a base e a fonte não têm regra
+    dela. Na barreira da origem_a, `cpf_nulo` é aviso, e a barreira só mede erro. As origens b, d e f não têm regra de
+    completude no YAML. O achado leu o domínio inteiro, e o score é por base e fonte. Dar regra de completude às
+    bases b, d e f é pergunta de negócio.
+  - **N60:** `descobrir_base.py` mede `linhas_com_incoerencia` (linhas distintas que violam ao menos uma condição),
+    à parte das violações. `antes_depois.py` escreve "X violações em Y linhas distintas". Em descoberta antiga, sem o
+    campo, escreve que as linhas distintas não foram medidas. O `TAREFAS.md` de sinistros passa a dizer 59 violações
+    em 34 linhas.
+  - **N61:** a descoberta grava as tags de cada coluna. O antes × depois conta as colunas com a tag `dado_pessoal`
+    (antes, procurava tag de tabela com valor `dado_pessoal` e dava sempre 0). Descoberta antiga diz que a marcação
+    não foi lida, em vez de 0.
+  - **N62:** o V4 do `eval_vigencia.py` exige a vigência em cada ramo da `v_falhas_regras` que lê o catálogo
+    (`ramos_falhas`), não uma ocorrência no bloco.
+  - **N63:** o comparador da Genie (`genie.py`, `_valor`) compara fração (abaixo de 1) com 4 algarismos
+    significativos; de 1 para cima, segue com 2 casas.
+  - **N64:** `linhagem_base.py` (`dia_da_foto`) com mais de uma data em comum na chave pede `--dia`, em vez de pegar
+    a primeira.
+- **Por quê:** o dono aprovou ("N57 e N60 a N64"). Os achados vieram das revisões independentes de 05 e 06/12, já
+  triados (L41, L71).
+- **Onde:** `governanca/descobrir_base.py`, `antes_depois.py`, `genie.py`, `linhagem_base.py`,
+  `regras/catalogo/eval_vigencia.py`, `specs/piloto_sinistros/TAREFAS.md`, `ANTES_DEPOIS.md` e `antes_depois.json`
+  dos 2 pilotos (regerados sem rede), backlog.
+- **Conferência:**
+  - N57: uma consulta só de leitura na `qualidade_central` (última data por domínio, base e fonte): a lista de
+    dimensões medidas e a de sem regra fecham com o YAML de cada base;
+  - testes sem rede: `antes_depois.py` 11/11, `descobrir_base.py` ok, `eval_vigencia.py` 20/20 (o pós-venda,
+    o crédito e sinistros aprovam o V4; a mutação só no ramo DQX reprova e aponta o ramo 2), `genie.py` ok,
+    `linhagem_base.py` ok, com 2 casos novos;
+  - as respostas gravadas da Genie mantêm o veredito: 29 de 30 no pós-venda e 27 de 28 no crédito;
+  - os ensaios das rodadas deixam de reproduzir:
+    - `ensaio_pilotos.py` de 06/12 falha no assert do defeito das tags;
+    - o `verificar_taxa` de 05/12 dá `aprovada: False`;
+    - o `verificar_grao` não acha mais 0 dias divergentes no automático;
+  - `noturno.py checar` sem falha.
+- **Não verificado:**
+  - o "34 linhas distintas" do `ANTES_DEPOIS.md` de sinistros: a descoberta gravada é anterior ao campo novo, e
+    regerá-la pede warehouse; por isso ele diz "não medidas";
+  - uma Genie que arredonde a taxa na resposta (por exemplo, 0,0082) agora reprova: conferir na próxima avaliação
+    com cota.
+- **Docs atualizadas:** quadro testado × falta testar · backlog
+
 ### `v_completude` com Wiki e tags, e as 55 colunas explicadas (critério da v1.4.0)
 - **O que mudou:**
   - **55 × 53 colunas:** não é erro. A lista `COMPLETUDE` tem 53 colunas que valem em todas as linhas e mais 2
