@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Triagem das 68 candidatas de não nulo do DQProfiler (N56, segunda parte, loop noturno)
+- **O que mudou:** [dqx_codigo/poc/TRIAGEM_COMPLETUDE.md](../dqx_codigo/poc/TRIAGEM_COMPLETUDE.md) cruza as 68
+  candidatas da POC de 07/12 com as colunas críticas da `v_completude` e mede os vazios das que não estão na bronze:
+  12 já são críticas na bronze, 13 já são medidas na gold, 7 são propostas para a bronze, 24 são descritivas ou
+  derivadas e 12 são cadastro com dado pessoal (pergunta para o negócio).
+- **Por quê:** era a segunda parte do N56; a candidata do perfil não vira regra sem triagem (L41, L71).
+- **Achado:** `ponto_venda_codigo` tem 29 vazios no último dia (09/01/2027), todos do incidente sintético I38. A gold
+  não enxerga a lacuna, porque a fato guarda `xxhash64` do código (que não é nulo para um nulo) e a dimensão recebe
+  "PONTO SEM CODIGO"; não há regra no catálogo para ele. Virou o item C33 (regra nova é aprovação do dono, P41).
+- **Onde:** `dqx_codigo/poc/TRIAGEM_COMPLETUDE.md` (novo); nada mudou no workspace.
+- **Conferência:** uma consulta de contagens na bronze (último dia, 7.756 linhas; histórico, 1.718.895 linhas), sem
+  valor de coluna; as razões das propostas conferidas em `carga_diaria/gerar_carga.py` (as chaves por `xxhash64` da
+  fato das baixas; `faixa_atraso_sk` vem de `dias_atraso` pela função de `regras/`, e por isso a `faixa_atraso` da
+  bronze ficou em "derivada") e em `governanca/kpis.py` (multa e juros no KPI).
+- **Docs atualizadas:** quadro 09 (linha da completude). Falta do N56: as 7 propostas no `COMPLETUDE` e a ligação à
+  nota de completude (P51).
+
 ### Sonda de 08/12 pela agenda: KPIs e schema drift conferidos (N74, loop noturno)
 - **O que mudou:** só documentação. A execução das 06:45 do `pos_venda_conformidade_sonda` (run 1117741561476186,
   `PERIODIC`, 06:45 às 06:56) foi a primeira pela agenda com as tarefas `kpis` e `drift`, e as duas saíram do campo
