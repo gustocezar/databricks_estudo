@@ -17,6 +17,40 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Resiliência do framework: as barreiras que aplicamos aos dados, aplicadas ao próprio código (N77 a N80)
+- **O que mudou:** quatro barreiras novas, uma por falha que já aconteceu no projeto:
+  - **N77**, `docs/validar_docs.py`: toda frase das docs que afirma o tamanho do catálogo de regras ("17 regras",
+    "11 erros", "6 avisos") é conferida contra `catalogo_regras.yml` (só versões aprovadas); CHANGELOG, VERSOES,
+    históricos e a revisão independente ficam de fora, porque registram o passado;
+  - **N78**, `governanca/aplicar_semantica.py`: antes de aplicar, lista pela API as tabelas e visões dos schemas
+    auditados e para com "auditoria atrasada (N78)" se alguma não está em `auditoria_metadados.json`. Foi o que deixou
+    a `tuning.publicacoes` sem Wiki do N68 até 08/12; `testar` com 3 casos;
+  - **N79**, `governanca/deriva_deploy.py` (novo): lê o commit do último deploy de cada bundle
+    (`state/metadata.json`), lista o que mudou na pasta desde então e compara a cópia do workspace com o Git. Só conta
+    como deriva o que roda (`src/`, `resources/`, `databricks.yml`); README e gerador diferentes aparecem, mas não
+    falham. Um deploy feito antes do commit não é deriva. `verificar --gravar` (só API) e `testar` (10 casos);
+  - **N80**, `governanca/regressao_ensaios.py` (novo): roda os 15 ensaios de `analise_independente/` com o desfecho
+    esperado de cada um num manifesto: "corrigido" (o ensaio de reprodução falha na asserção do defeito), "passa"
+    (unittest) ou "obsoleto" (quebra por outra exceção, porque o código que sondava mudou de forma; o motivo fica no
+    manifesto). O CI falha se um desfecho muda ou se aparece ensaio fora do manifesto.
+- **Por quê:** pergunta do dono em 08/12 ("o framework tem toda a resiliência que estamos aplicando nos dados?"). Os
+  dados têm regra versionada, barreira e conferência; o código tinha quatro lacunas que já tinham custado retrabalho.
+- **Onde:** `docs/validar_docs.py`, `governanca/aplicar_semantica.py`, `governanca/deriva_deploy.py`,
+  `governanca/regressao_ensaios.py`, `.github/workflows/ci.yml` (passo "Resiliência do framework"), gerados
+  `governanca/deriva/DERIVA.md` e `deriva.json`; backlog N77 a N80 marcados como feitos.
+- **Conferência:**
+  - `validar_docs.py`: 4 frases com contagem de regras, todas certas; com o manual dizendo 16, falhou como devia
+    (revertido);
+  - `aplicar_semantica.py testar` 3/3; `deriva_deploy.py testar` 10/10; `regressao_ensaios.py testar` 9/9 e `rodar`
+    15/15 (12 corrigidos ou passando (8 + 4), 3 obsoletos com motivo, igual em duas rodadas seguidas);
+  - `deriva_deploy.py verificar --gravar`: 8 de 10 bundles em dia no que roda; **2 com deriva real**: os pilotos
+    `dominios/piloto_credito` (deploy `d8e0a64`) e `dominios/piloto_sinistros` (deploy `66636de`) estão com o
+    `src/regras/catalogo_regras.sql` de antes da P51 (sem `severidade` nem as dimensões novas). Pede `bundle deploy`
+    dos dois, com o sim do dono;
+  - **Não verificado:** a barreira da N78 só roda na próxima aplicação da semântica com rede; o passo novo do CI só
+    roda no próximo push.
+- **Docs atualizadas:** CHANGELOG · quadro 09 · Situação (`docs/README.md`) · backlog
+
 ### Regra de tempestividade: baixa informada no prazo (aprovada pelo dono)
 - **O que mudou:** regra nova `baixa_informada_no_prazo` no catálogo: aviso, dimensão tempestividade, área cobrança,
   versão 1 desde sempre, `limite_taxa` nulo, aprovada pelo dono em 08/12. A baixa tem de chegar até 1 dia depois de

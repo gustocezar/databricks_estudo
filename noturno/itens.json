@@ -612,6 +612,54 @@
    ]
   },
   {
+   "id": "N77",
+   "titulo": "Contagens das docs lidas da fonte (regras e avisos do catálogo)",
+   "origem": "pergunta do dono em 08/12: o framework tem a resiliência que aplicamos aos dados?",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "O validar_docs confere lições e fases, mas não o número de regras: em 08/12 o catálogo foi a 17 regras e o checar passou com 4 documentos dizendo 16. Ler as contagens do catalogo_regras.yml e reprovar o documento desatualizado.",
+   "conferir": "validar_docs reprova uma contagem errada de propósito e passa com as atuais",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: validar_docs confere as contagens de regras contra o catálogo (CHANGELOG 08/12)"
+   ]
+  },
+  {
+   "id": "N78",
+   "titulo": "Todo ativo que o código cria está na auditoria de metadados (Wiki não fica de fora)",
+   "origem": "pergunta do dono em 08/12: o framework tem a resiliência que aplicamos aos dados?",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "A lista do aplicar_semantica vem do auditoria_metadados.json; a tuning.publicacoes (N68) ficou sem Wiki até 08/12 porque a auditoria era anterior. Teste sem rede: toda tabela ou visão pos_venda criada por CREATE no código está na auditoria, salvo exceção declarada.",
+   "conferir": "teste reprova uma tabela fora da auditoria; passa com a auditoria atual",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: aplicar_semantica para com auditoria atrasada (CHANGELOG 08/12)"
+   ]
+  },
+  {
+   "id": "N80",
+   "titulo": "Ensaios de regressão da revisão independente no CI",
+   "origem": "pergunta do dono em 08/12: o framework tem a resiliência que aplicamos aos dados?",
+   "classe": "A",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Os ensaios corrigidos (06/12 e 08/12) e a suíte de reaplicação só rodam à mão, e os antigos terminam em AssertionError quando o bug não volta. Um executor no CI roda cada ensaio com o resultado esperado explícito e falha só quando um bug corrigido volta ou o ensaio quebra por outro motivo.",
+   "conferir": "executor no ci.yml; passa hoje; reprova quando um bug volta (simulado)",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: regressao_ensaios.py rodar no CI: 15/15 com o desfecho esperado (CHANGELOG 08/12)"
+   ]
+  },
+  {
    "id": "FT-1e0d9fb6",
    "titulo": "Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z)",
    "origem": "noturno/fontes/mudancas.json",
@@ -1040,6 +1088,22 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-08: tarefa própria fica ao filtrar e ampliar; ensaio_multibase 2/2; modulos testar 25/25"
+   ]
+  },
+  {
+   "id": "N79",
+   "titulo": "Deriva entre o deploy e o commit de cada bundle",
+   "origem": "pergunta do dono em 08/12: o framework tem a resiliência que aplicamos aos dados?",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "O commit do último deploy (metadata.json) só é lido no fechamento de versão, à mão. Checagem só de leitura pela API: compara o commit implantado com o repositório e, quando a pasta mudou depois, compara os arquivos implantados com os do repositório (deploy antes do commit não é deriva).",
+   "conferir": "verificar lista os bundles em dia; testar sem rede no CI",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: deriva_deploy.py verificar: 2 pilotos com deriva, deploy pede o sim do dono (CHANGELOG 08/12)"
    ]
   },
   {

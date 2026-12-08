@@ -354,8 +354,44 @@ def aplicar_wikis(audit, simular=False):
 
 
 # ---------------------------------------------------------------------------------------------------- principal
+def fora_da_auditoria(vivas, audit):
+    """N78: tabelas e schemas que existem no catálogo e não estão na auditoria. A lista das Wikis e das tags vem da
+    auditoria; sem esta barreira, a tabela nova fica sem Wiki em silêncio (a tuning.publicacoes, do N68 até 08/12)."""
+    conhecidas = {t["nome"] for s in audit["schemas"] for t in s["tabelas"]}
+    schemas = {s["nome"] for s in audit["schemas"]}
+    return sorted({f"{s}.*" for s in vivas if s not in schemas} |
+                  {t for s, ts in vivas.items() if s in schemas for t in ts if t not in conhecidas})
+
+
+def checar_auditoria(audit):
+    cat = audit["catalogo"]["nome"]
+    nomes = [x["name"] for x in paginar("/api/2.1/unity-catalog/schemas", "schemas", {"catalog_name": cat})
+             if x["name"] not in ("information_schema", "default")]
+    alvo = {s["nome"] for s in audit["schemas"]}
+    vivas = {s: [t["full_name"] for t in paginar("/api/2.1/unity-catalog/tables", "tables",
+                                                 {"catalog_name": cat, "schema_name": s, "max_results": 50})]
+             for s in nomes if s in alvo or not DOMINIO["apelido"]}
+    faltam = fora_da_auditoria(vivas, audit)
+    if faltam:
+        sys.exit(f"auditoria atrasada (N78): {len(faltam)} ativo(s) do catálogo fora de auditoria_metadados.json "
+                 f"({', '.join(faltam[:5])}). Rode governanca/auditar_metadados.py e aplique de novo.")
+    print(f"== auditoria em dia (N78): {sum(len(v) for v in vivas.values())} tabelas e visões em {len(vivas)} schemas")
+
+
+def testar():
+    audit = {"schemas": [{"nome": "a", "tabelas": [{"nome": "c.a.t1"}]}]}
+    casos = [("auditoria em dia passa", fora_da_auditoria({"a": ["c.a.t1"]}, audit) == []),
+             ("tabela nova fora da auditoria é achada", fora_da_auditoria({"a": ["c.a.t1", "c.a.t2"]}, audit) == ["c.a.t2"]),
+             ("schema novo fora da auditoria é achado", fora_da_auditoria({"a": ["c.a.t1"], "b": ["c.b.x"]}, audit) == ["b.*"])]
+    for n, ok in casos:
+        print(("ok    " if ok else "FALHA ") + n)
+    sys.exit(0 if all(ok for _, ok in casos) else 1)
+
+
 def main():
     audit = json.loads(DOMINIO["real"](DOMINIO["auditoria"].read_text(encoding="utf-8")))
+    if not SIMULAR:
+        checar_auditoria(audit)
     sub_tag = {k: f"{O.DOMINIO['tag_key']}/{v['nome']}" for k, v in O.SUB.items()}
     relatorio = {}
 
@@ -441,4 +477,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "testar" in sys.argv[1:2]:
+        testar()
     main()

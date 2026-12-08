@@ -1,0 +1,102 @@
+[
+  {
+    "pasta": "carga_diaria",
+    "bundle": "pos_venda_carga_diaria",
+    "commit": "631618e",
+    "situacao": "em dia (deploy feito antes do commit)",
+    "arquivos": []
+  },
+  {
+    "pasta": "conformidade",
+    "bundle": "pos_venda_conformidade",
+    "commit": "9eabd31",
+    "situacao": "em dia no que roda (docs ou gerador mudaram)",
+    "arquivos": [
+      "conferencia.json",
+      "conformidade.sql",
+      "conformidade_n0.sql",
+      "gerar_conformidade.py"
+    ]
+  },
+  {
+    "pasta": "dominios/piloto_credito",
+    "bundle": "piloto_credito_medalhao",
+    "commit": "d8e0a64",
+    "situacao": "deriva",
+    "arquivos": [
+      "gerar_medalhao.py",
+      "modelo.py",
+      "src/regras/catalogo_regras.sql"
+    ]
+  },
+  {
+    "pasta": "dominios/piloto_sinistros",
+    "bundle": "piloto_sinistros_qualidade",
+    "commit": "66636de",
+    "situacao": "deriva",
+    "arquivos": [
+      "gerar_qualidade.py",
+      "src/regras/catalogo_regras.sql"
+    ]
+  },
+  {
+    "pasta": "dqx_codigo",
+    "bundle": "dqx_codigo",
+    "commit": "a7191d5",
+    "situacao": "em dia no que roda (docs ou gerador mudaram)",
+    "arquivos": [
+      "README.md"
+    ]
+  },
+  {
+    "pasta": "dqx_studio/painel",
+    "bundle": "pos_venda_painel_qualidade",
+    "commit": "d1f925d",
+    "situacao": "em dia no que roda (docs ou gerador mudaram)",
+    "arquivos": [
+      "README.md",
+      "descricoes_painel.py"
+    ]
+  },
+  {
+    "pasta": "medalhao",
+    "bundle": "pos_venda_medalhao",
+    "commit": "5519b76",
+    "situacao": "em dia",
+    "arquivos": []
+  },
+  {
+    "pasta": "paineis_financeiros",
+    "bundle": "pos_venda_paineis_financeiros",
+    "commit": "a5a89ff",
+    "situacao": "em dia no que roda (docs ou gerador mudaram)",
+    "arquivos": [
+      "README.md",
+      "powerbi/README.md",
+      "powerbi/VALORES_DE_REFERENCIA.md",
+      "powerbi/gerar_powerbi.py",
+      "powerbi/projeto/pos_venda_diretoria.Report/definition/pages/p03_recuperao/page.json",
+      "powerbi/projeto/pos_venda_diretoria.Report/definition/pages/p03_recuperao/visuals/v09_linechart/visual.json",
+      "powerbi/projeto/pos_venda_negocio.Report/definition/pages/p02_recuperao/page.json",
+      "powerbi/projeto/pos_venda_negocio.Report/definition/pages/p02_recuperao/visuals/v10_linechart/visual.json"
+    ]
+  },
+  {
+    "pasta": "sustentacao",
+    "bundle": "pos_venda_sustentacao",
+    "commit": "52c9625",
+    "situacao": "em dia no que roda (docs ou gerador mudaram)",
+    "arquivos": [
+      "README.md",
+      "conferencia.json",
+      "gerar_sustentacao.py"
+    ]
+  },
+  {
+    "pasta": "tuning",
+    "bundle": "pos_venda_tuning",
+    "commit": "5237d58",
+    "situacao": "em dia",
+    "arquivos": []
+  }
+]

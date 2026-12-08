@@ -23,6 +23,36 @@ def local(p):
 CAMPOS_P = ("**Origem:**", "**Como aplicamos:**", "**Por quê:**", "**Reaplique quando:**", "**Prova")
 
 
+# N77: frases que afirmam o tamanho do catálogo de regras; cada grupo é (total, erros, avisos) ou só o total. A fonte é
+# regras/catalogo/catalogo_regras.yml (regras com versão aprovada). CHANGELOG e VERSOES guardam os números de cada dia.
+FRASES_REGRAS = [
+    (r"catálogo com (\d+) regras", ("total",)),
+    (r"\*\*a fonte\*\*: (\d+) regras, cada uma com versões: (\d+) erros da barreira e (\d+) avisos", ("total", "erros", "avisos")),
+    (r"(\d+) regras: (\d+) barram o evento e (\d+) deixam entrar com aviso", ("total", "erros", "avisos")),
+    (r"(\d+) checagens, as (\d+) regras de erro da barreira do pipeline, com os mesmos nomes, e (\d+) avisos",
+     ("total", "erros", "avisos")),
+]
+
+
+def contagem_regras():
+    """(total, erros, avisos) das regras com versão aprovada no catálogo."""
+    import yaml
+    cat = yaml.safe_load((RAIZ / "regras" / "catalogo" / "catalogo_regras.yml").read_text(encoding="utf-8"))
+    vigor = [r for r in cat["regras"] if any(v.get("status") == "aprovada" for v in r["versoes"])]
+    return {"total": len(vigor), "erros": sum(r["tipo"] == "erro" for r in vigor),
+            "avisos": sum(r["tipo"] == "aviso" for r in vigor)}
+
+
+def afirmacoes_de_regras(texto, real):
+    """As frases de FRASES_REGRAS do texto que não batem com a contagem real."""
+    erradas = []
+    for padrao, campos in FRASES_REGRAS:
+        for m in re.finditer(padrao, texto):
+            if any(int(v) != real[c] for v, c in zip(m.groups(), campos)):
+                erradas.append(m.group(0)[:70])
+    return erradas
+
+
 def mds():
     for p in RAIZ.rglob("*.md"):
         if not any(x in p.parts for x in FORA) and not local(p):
@@ -96,6 +126,22 @@ def main():
             if (int(a), int(b)) != (0, max(fases)) and int(a) == 0:
                 afirma.append(f"{rel}: fases {a} a {b}")
     check("contagens afirmadas = contagens reais", not afirma, "; ".join(afirma[:6]))
+
+    # N77: o tamanho do catálogo de regras afirmado nas docs = o do catalogo_regras.yml
+    real = contagem_regras()
+    check("o detector de contagem de regras acha a frase errada e aceita a certa",
+          afirmacoes_de_regras("catálogo com 3 regras", real) and not afirmacoes_de_regras(f"catálogo com {real['total']} regras", real)
+          and afirmacoes_de_regras(f"{real['total']} regras: {real['erros']} barram o evento e 0 deixam entrar com aviso", real))
+    regras_erradas, frases = [], 0
+    for p in mds():
+        if p.name in ("CHANGELOG.md", "VERSOES.md") or "historicos" in p.parts or "analise_independente" in p.parts:
+            continue
+        t = p.read_text(encoding="utf-8")
+        frases += sum(len(re.findall(x, t)) for x, _ in FRASES_REGRAS)
+        regras_erradas += [f"{p.relative_to(RAIZ)}: {e}" for e in afirmacoes_de_regras(t, real)]
+    check("tamanho do catálogo de regras afirmado = catalogo_regras.yml (N77)", not regras_erradas and frases > 0,
+          "; ".join(regras_erradas[:4]) if regras_erradas else
+          f"{frases} frases; {real['total']} regras, {real['erros']} erros, {real['avisos']} avisos")
 
     # referências P## e L## citadas existem
     ruins = []

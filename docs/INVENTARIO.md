@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 08/12/2026 18:02. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 08/12/2026 18:16. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -70,6 +70,7 @@
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |
 | `governanca` | `cenario_prova.py` | Prova do N0 (P43): roda o detector de cenário com a identidade de um service principal de teste, sem admin. |
 | `governanca` | `contratos.py` | Contrato de dados ODCS v3.1.0 da gold do pos_venda (estrela: fatos, dimensões e ponte). |
+| `governanca` | `deriva_deploy.py` | Deriva do deploy (N79): o que está no workspace é o que está no Git? |
 | `governanca` | `descobrir_base.py` | Descoberta guiada pelos dados: grão, chave e ótica financeira de cada base de origem (só leitura). |
 | `governanca` | `descricoes_colunas.py` | Descrições de coluna do domínio Pós-venda (uma por nome de coluna, com exceções por tabela). |
 | `governanca` | `dominios.py` | Domínios que os scripts de governança da E5 atendem (D-011 do piloto C08): catálogo, camadas e onde gravam. |
@@ -89,6 +90,7 @@
 | `governanca` | `padroes_pii.py` | Fonte única da regra de nome de coluna que indica dado pessoal (LGPD, P15), item N73 do loop noturno. |
 | `governanca` | `paineis.py` | Validação dos painéis AI/BI (Lakeview): boas práticas, publicação, dado e consulta (P46). |
 | `governanca` | `qualidade_central.py` | Visão central da qualidade (N50): o score e as falhas de todos os domínios num lugar só, com os campos padrão. |
+| `governanca` | `regressao_ensaios.py` | Ensaios de regressão (N80): os ensaios da revisão independente rodam no CI com o desfecho esperado de cada um. |
 | `governanca` | `schema_drift.py` | Schema drift: o que mudou no layout das tabelas e visões de um dia para o outro (direcionamento da diretoria de dados). |
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
 | `governanca` | `tags_obrigatorias.py` | Tags obrigatórias de computação e de tabelas (C02, P44). |

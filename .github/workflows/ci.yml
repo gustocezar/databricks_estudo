@@ -107,6 +107,13 @@ jobs:
         run: |
           python carga_diaria/ensaios/ligar_dqx_studio.py testar
           python carga_diaria/conferir_dia.py testar
+      - name: Resiliência do framework (N78, N79, N80, sem rede)
+        run: |
+          python governanca/aplicar_semantica.py testar
+          python governanca/deriva_deploy.py testar
+          python governanca/regressao_ensaios.py testar
+          pip install --quiet duckdb   # o teste de reaplicação da revisão independente usa duckdb
+          python governanca/regressao_ensaios.py rodar
       - name: Documentação consistente (contagens, P## e L##, gatilhos, CHANGELOG)
         run: python docs/validar_docs.py
       - name: Links relativos da documentação resolvem
