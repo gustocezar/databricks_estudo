@@ -9,57 +9,29 @@
    "estado": "em_andamento",
    "como": "visão de preenchimento (nulos e vazios por coluna e dia) nas colunas críticas do contrato da gold e da bronze; ligar à dimensão completude do score; usar as 68 candidatas de não nulo do DQProfiler como lista inicial, com triagem",
    "conferir": "taxa por coluna = contagem direta; score de completude com mais de 4 regras; candidatas triadas",
-   "tentativas": 1,
+   "tentativas": 4,
    "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
+   "atualizado": "2026-12-08",
    "notas": [
     "2026-12-07: hoje a completude do pos_venda é medida por 4 de 15 regras (pendencia_id_nulo, baixa_sem_data_ou_valor_pago, email_ausente, forma_pagamento_ausente); score do último dia 100 (barreira) e 99 (dqx_codigo); o monitor de anomalia mede só contagem de linhas, ainda Unknown",
-    "2026-12-07: v_completude aplicada em pos_venda.qualidade_central: 6 tabelas da bronze e da gold, 53 colunas críticas no código (a contagem distinta lida na visão deu 55, a conferir), de 19/05/2026 a 09/01/2027; conferir 12/12 (canal_ultimo_contato 265.252/265.252 = contagem direta). Falta: Wiki e tags da visão (cota esgotada no dia), ligar ao score de completude e triar as 68 candidatas do DQProfiler"
+    "2026-12-07: v_completude aplicada em pos_venda.qualidade_central: 6 tabelas da bronze e da gold, 53 colunas críticas no código (a contagem distinta lida na visão deu 55, a conferir), de 19/05/2026 a 09/01/2027; conferir 12/12 (canal_ultimo_contato 265.252/265.252 = contagem direta). Falta: Wiki e tags da visão (cota esgotada no dia), ligar ao score de completude e triar as 68 candidatas do DQProfiler",
+    "2026-12-08: 08/12: 68 candidatas triadas em dqx_codigo/poc/TRIAGEM_COMPLETUDE.md (12 já críticas, 13 na gold, 7 a propor, 24 descritivas ou derivadas, 12 cadastro pessoal); I38 sem regra virou C33. Falta: as 7 no COMPLETUDE e a ligação ao score",
+    "2026-12-08: 08/12: as 7 propostas da triagem entraram no COMPLETUDE (62 pares; ponto_venda_codigo com 29 vazios = contagem direta; conferir 12/12; CI success 9253c29). Falta: ligar a taxa à nota de completude (P51)"
    ]
   },
   {
-   "id": "CF-LGPD01",
-   "titulo": "Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "B",
-   "prioridade": 1,
-   "estado": "aberto",
-   "como": "Como corrigir (da regra): SET TAGS (dado_pessoal = identificacao, contato, endereco, perfil ou sensivel).. Exemplo: v_kpi_paridade. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 0,
-   "criado": "2026-12-08",
-   "atualizado": "2026-12-08",
-   "notas": []
-  },
-  {
-   "id": "HIST-2026-50",
-   "titulo": "Exportar os históricos da semana",
-   "origem": "historicos/",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
-   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
-   "tentativas": 0,
-   "criado": "2026-12-08",
-   "atualizado": "2026-12-08",
-   "notas": []
-  },
-  {
-   "id": "N19",
-   "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
+   "id": "N74",
+   "titulo": "Registrar as primeiras execuções pela agenda da sonda de 08/12 (KPIs e schema drift)",
    "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "aguardando_gatilho",
-   "como": "Com o p95 da carga em 16,94 min (30/11), timeout_sugerido_min = 34. Se o p95 seguir acima de 16,5 min por mais uma semana, suba timeout_seconds para 2040 em carga_diaria/resources/carga_diaria.job.yml e faça bundle deploy -t dev, conferindo com bundle validate -o json que a agenda segue a do target dev.",
-   "conferir": "PLT03 sem pendência e timeout do job = 2 vezes o p95",
-   "tentativas": 0,
-   "criado": "2026-11-30",
-   "atualizado": "2026-12-01",
-   "notas": [
-    "2026-12-01: 01/12: p95 da carga em 16,91 min (2º dia acima de 16,5; sugestão 34 min). O item pede uma semana acima: gatilho em 07/12. Reabrir então se o p95 seguir acima de 16,5 min."
-   ]
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "em_andamento",
+   "como": "Ler a execução das 06:45 do job pos_venda_conformidade_sonda, kpi_paridade de 08/12 e v_schema_drift, e tirar os dois do campo Não verificado do quadro 09.",
+   "conferir": "quadro 09 com a data e os números; CHANGELOG",
+   "tentativas": 1,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": []
   },
   {
    "id": "N28",
@@ -239,6 +211,20 @@
    "notas": [
     "2026-12-07: Triagem: procede (host fixo em carga_diaria, medalhao e conformidade/databricks.yml). Decisão do dono."
    ]
+  },
+  {
+   "id": "C33",
+   "titulo": "Regra para o ponto de venda sem código (incidente I38), hoje sem regra no catálogo",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "A triagem de 08/12 (dqx_codigo/poc/TRIAGEM_COMPLETUDE.md) achou 29 eventos do último dia com ponto_venda_codigo vazio, do I38. A gold não vê: a fato guarda xxhash64 do nulo e a dimensão recebe PONTO SEM CODIGO. O dono decide se nasce uma versão de regra (aviso ou erro) no catálogo (P41) e se o I38 entra no roteiro do DQX.",
+   "conferir": "versão aprovada no catálogo e a regra com exemplos no histórico, ou a decisão de não ter regra no CHANGELOG",
+   "tentativas": 0,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": []
   },
   {
    "id": "CF-EST02-fora",
@@ -1454,6 +1440,22 @@
    ]
   },
   {
+   "id": "N73",
+   "titulo": "Uma fonte só para a regra de nome de dado pessoal (PII e NAO_PII)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "A regra está copiada em governanca/auditar_metadados.py (re) e em conformidade/gerar_conformidade.py (RLIKE), e as cópias se separaram (^nome$ só na auditoria; CF-LGPD01 de 08/12). Mover os dois padrões para um módulo sem efeito na importação (por exemplo governanca/padroes_pii.py), importar nos dois e pôr no CI um teste que compara as cópias.",
+   "conferir": "os dois scripts com o mesmo padrão; teste sem rede no ci.yml; conformidade gerar sem diferença no SQL",
+   "tentativas": 1,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: governanca/padroes_pii.py importado pelos 2 scripts; SQL da conformidade idêntico; auditoria com as mesmas 418 colunas; teste 12/12 no CI; CI success (c86bad8)"
+   ]
+  },
+  {
    "id": "N07",
    "titulo": "Avaliar o regulatory_data_governance (só os padrões) para P11 e P14",
    "origem": "opcoes.json: aplicar a seguir",
@@ -1547,6 +1549,22 @@
    "atualizado": "2026-12-05",
    "notas": [
     "2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir da conformidade não terminou (rede lenta) e a pendência sai na próxima coleta"
+   ]
+  },
+  {
+   "id": "CF-LGPD01",
+   "titulo": "Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): SET TAGS (dado_pessoal = identificacao, contato, endereco, perfil ou sensivel).. Exemplo: v_kpi_paridade. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 1,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: regra NAO_PII da conformidade alinhada à auditoria (^nome$); pendencias sem LGPD, 551 colunas com nome de dado pessoal e 0 sem tag; conferir ok; CI success (cadffdc)"
    ]
   },
   {
@@ -1725,6 +1743,22 @@
    "atualizado": "2026-12-07",
    "notas": [
     "2026-12-07: central = soma das fontes nos 3 domínios; v_resumo 12 linhas"
+   ]
+  },
+  {
+   "id": "HIST-2026-50",
+   "titulo": "Exportar os históricos da semana",
+   "origem": "historicos/",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
+   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
+   "tentativas": 1,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: historicos/2026-12-08 com 6 CSVs (3.040 linhas), 471 kB, conferir ok; CI success (631618e)"
    ]
   },
   {
@@ -1952,6 +1986,23 @@
    "notas": [
     "2026-12-01: 01/12: sem CREATE_EXTERNAL_METADATA no metastore (databricks grants get-effective metastore); a lista de metadados externos está vazia. Virou o C18.",
     "2026-12-02: 02/12, decisão do dono: descartado enquanto o workspace for Free Edition. O metastore é da Databricks (System user) e ninguém no workspace concede CREATE_EXTERNAL_METADATA (C18). A origem externa está em docs/modelo_dados/origem.md e os relatórios Power BI no README do Power BI. Num workspace pago, volta a aberto."
+   ]
+  },
+  {
+   "id": "N19",
+   "titulo": "Timeout da carga: a sugestão subiu de 33 para 34 min",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Com o p95 da carga em 16,94 min (30/11), timeout_sugerido_min = 34. Se o p95 seguir acima de 16,5 min por mais uma semana, suba timeout_seconds para 2040 em carga_diaria/resources/carga_diaria.job.yml e faça bundle deploy -t dev, conferindo com bundle validate -o json que a agenda segue a do target dev.",
+   "conferir": "PLT03 sem pendência e timeout do job = 2 vezes o p95",
+   "tentativas": 1,
+   "criado": "2026-11-30",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-01: 01/12: p95 da carga em 16,91 min (2º dia acima de 16,5; sugestão 34 min). O item pede uma semana acima: gatilho em 07/12. Reabrir então se o p95 seguir acima de 16,5 min.",
+    "2026-12-08: timeout 1980 -> 2100 s (2 x p95 de 17,15 min), deploy com a agenda igual (05:00, UNPAUSED); CI success (113bec8)"
    ]
   },
   {

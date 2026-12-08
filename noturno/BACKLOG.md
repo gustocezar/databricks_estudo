@@ -9,14 +9,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (31)
+## Em aberto (30)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N56 | A | 2 | em_andamento | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | pedido do dono no fechamento da v1.3.0 |
-| CF-LGPD01 | B | 1 | aberto | Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal | pos_venda.conformidade.pendencias |
-| HIST-2026-50 | B | 3 | aberto | Exportar os históricos da semana | historicos/ |
-| N19 | B | 4 | aguardando_gatilho | Timeout da carga: a sugestão subiu de 33 para 34 min | achado durante a noite |
+| N74 | A | 3 | em_andamento | Registrar as primeiras execuções pela agenda da sonda de 08/12 (KPIs e schema drift) | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
@@ -28,6 +26,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
 | C30 | C | 3 | aguardando_dono | Host do workspace fixo em 3 bundles (carga_diaria, medalhao, conformidade): reaplicar em outro workspace exige editar arquivos | parecer externo de 07/12 (Kimi), conferido no repositório |
+| C33 | C | 3 | aberto | Regra para o ponto de venda sem código (incidente I38), hoje sem regra no catálogo | achado durante a noite |
 | CF-EST02-fora | C | 3 | aberto | Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
@@ -45,7 +44,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (119)
+## Fechados (123)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -108,12 +107,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N47 | feito | Modelo de dados: ordem dos relacionamentos muda a cada geração | 2026-12-06: FKs ordenadas no montar; gerar duas vezes seguidas deu arquivos idênticos; CI success (b5dd892) |
 | N67 | feito | Exportação de históricos: duas execuções da mesma data no mesmo clone geram lote misto, aprovado | 2026-12-07: 2026-12-07: corrigido com o sim do dono: trava, pasta parcial única e lote assinado (id da execução e sha256); testar 14/14, e o caso das duas expor |
 | N68 | feito | Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel | 2026-12-07: 2026-12-07: corrigido com o sim do dono só no código: publicacoes gravada por último e o painel só mostra coleta inteira; testar 41/41. Falta, com o |
+| N73 | feito | Uma fonte só para a regra de nome de dado pessoal (PII e NAO_PII) | 2026-12-08: governanca/padroes_pii.py importado pelos 2 scripts; SQL da conformidade idêntico; auditoria com as mesmas 418 colunas; teste 12/12 no CI; CI succes |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | N25 | feito | P19 no framework: incluir as médias móveis da recuperação | 2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha |
 | N44 | feito | validar_docs.py e o laço de links do checar ignoram .claude/ (worktrees locais) | 2026-12-05: commit 5671928, CI success: checar sem falha no clone do Mac com a worktree local presente |
 | N55 | feito | Custo da qualidade e proposta de validação incremental (lacuna 9 da diretoria de dados) | 2026-12-07: proposta escrita; Studio 31,47 US$/30d vs carga 3,22 |
 | CF-DOC03 | feito | Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição | 2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir |
+| CF-LGPD01 | feito | Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal | 2026-12-08: regra NAO_PII da conformidade alinhada à auditoria (^nome$); pendencias sem LGPD, 551 colunas com nome de dado pessoal e 0 sem tag; conferir ok; CI  |
 | N35 | feito | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | 2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrad |
 | N49 | feito | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | 2026-12-07: chaves únicas (conferir); 137 + 22 publicadas |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
@@ -125,6 +126,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N33 | feito | Contrato da gold: ler pelo warehouse e comparar com a leitura pela API | 2026-12-04: 04/12, com o sim do dono: contratos.py ler (warehouse, 12 s) difere da leitura pela API só no tipo de 40 colunas (LONG no information_schema, BIGINT |
 | N36 | feito | Tuning (P47): medir o uso das colunas fora da janela nas 3 origens e recomendar | 2026-12-04: 04/12, com o sim do dono: uso --ensaio --executar em 9 s (30 dias, 3 tabelas com consulta); recomendar: 3 recomendações (alta 2, média 1), todas T2  |
 | N50 | feito | Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3) | 2026-12-07: central = soma das fontes nos 3 domínios; v_resumo 12 linhas |
+| HIST-2026-50 | feito | Exportar os históricos da semana | 2026-12-08: historicos/2026-12-08 com 6 CSVs (3.040 linhas), 471 kB, conferir ok; CI success (631618e) |
 | N04 | feito | Conferir a FinOps, que não roda o conferir desde 23/11 | 2026-11-30: conferir da FinOps ok em 30/11: 19 visões respondem, base FOCUS = billing (31.481 linhas), custo US$ 1.406,92 igual em funcionalidade, projeto e rat |
 | N09 | feito | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | 2026-11-30: modelo_dados gerar, aplicar e conferir em 30/11: 161 entidades, 126 relacionamentos, 131 chaves (121 testadas por dia); conferir 19 ok, 0 falha |
 | N11 | feito | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | 2026-11-30: médias móveis de 7 e 30 dias na mv_recuperacao (trailing, sem a própria data): iguais ao SQL direto em 3 datas; medidas antigas iguais antes e depoi |
@@ -139,6 +141,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-USO02 | feito | Conformidade USO02 (baixa): 2 pendência(s): Ativo da camada principal lido nos últimos 30 dias | 2026-12-07: a regra USO02 não tem pendência em pos_venda.conformidade.pendencias em 07/12 01:35 |
 | N12 | feito | Metric view de uso da Genie e dos painéis, separando avaliação automática de pergunta de pessoa (proposta 6) | 2026-12-01: mv_finops_uso aplicada; perguntas 393 = 393 (pessoas + automação), aberturas 5.497 = 5.497, custo da Genie igual às visões uso_* |
 | N13 | descartado | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | 2026-12-02: 02/12, decisão do dono: descartado enquanto o workspace for Free Edition. O metastore é da Databricks (System user) e ninguém no workspace concede C |
+| N19 | feito | Timeout da carga: a sugestão subiu de 33 para 34 min | 2026-12-08: timeout 1980 -> 2100 s (2 x p95 de 17,15 min), deploy com a agenda igual (05:00, UNPAUSED); CI success (113bec8) |
 | N22 | feito | Curva ABC de corretores pelo saldo em aberto da última foto | 2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada  |
 | N52 | feito | Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6) | 2026-12-07: v_incidentes nos 3 domínios; pos_venda 60 em ação, 9 encerrados |
 | N53 | feito | Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8) | 2026-12-07: 1180/1180 dia×atributo somam; taxas 0,37% a 0,42% |
