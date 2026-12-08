@@ -11,7 +11,7 @@
     "nivel": 1,
     "criterio": "tabelas e visões principais descritas",
     "ok": true,
-    "evidencia": "90 de 90 tabelas e visões principais com descrição",
+    "evidencia": "91 de 91 tabelas e visões principais com descrição",
     "fonte": "governanca/auditoria_metadados.json"
    },
    {
@@ -25,14 +25,14 @@
     "nivel": 2,
     "criterio": "colunas principais descritas",
     "ok": true,
-    "evidencia": "2291 de 2291 colunas principais com descrição",
+    "evidencia": "2300 de 2300 colunas principais com descrição",
     "fonte": "governanca/auditoria_metadados.json"
    },
    {
     "nivel": 2,
     "criterio": "Wikis publicadas",
     "ok": true,
-    "evidencia": "185 de 185 Wikis publicadas",
+    "evidencia": "187 de 187 Wikis publicadas",
     "fonte": "governanca/semantica_aplicada.json"
    },
    {
@@ -133,8 +133,8 @@
    {
     "nivel": 3,
     "criterio": "completude por coluna ligada ao score",
-    "ok": false,
-    "evidencia": "N56 (completude no score): em_andamento",
+    "ok": true,
+    "evidencia": "N56 (completude no score): feito",
     "fonte": "noturno/itens.json"
    },
    {

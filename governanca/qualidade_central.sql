@@ -248,3 +248,21 @@ SELECT 'pos_venda' AS dominio, 'cadastro_produto' AS produto_dados, 'gold' AS ca
 FROM (SELECT current_date() AS dia, count_if(true) AS l0, count_if(true AND coalesce(trim(CAST(produto_nome AS STRING)), '') <> '') AS p0, count_if(true) AS l1, count_if(true AND coalesce(trim(CAST(categoria_produto AS STRING)), '') <> '') AS p1, count_if(true) AS l2, count_if(true AND coalesce(trim(CAST(ramo AS STRING)), '') <> '') AS p2, count_if(true) AS l3, count_if(true AND coalesce(trim(CAST(cobertura_principal_codigo AS STRING)), '') <> '') AS p3 FROM pos_venda.gold.dim_produto GROUP BY 1)
 LATERAL VIEW stack(4, 'produto_nome', CAST(NULL AS STRING), l0, p0, 'categoria_produto', CAST(NULL AS STRING), l1, p1, 'ramo', CAST(NULL AS STRING), l2, p2, 'cobertura_principal_codigo', CAST(NULL AS STRING), l3, p3) s AS coluna, condicao, linhas, preenchidas
 );
+
+CREATE OR REPLACE VIEW pos_venda.qualidade_central.v_nota_preenchimento (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados medido.',
+  camada COMMENT 'Camada da tabela (bronze ou gold).',
+  dia COMMENT 'Dia do dado, como na v_completude.',
+  colunas COMMENT 'Colunas críticas do produto na v_completude.',
+  colunas_medidas COMMENT 'Colunas com linhas no dia; as outras ficam fora da média.',
+  nota_preenchimento COMMENT 'Nota de 0 a 100: média simples das taxas de preenchimento das colunas medidas, cada coluna com o mesmo peso.',
+  menor_taxa COMMENT 'A menor taxa de preenchimento entre as colunas medidas, para achar a coluna que puxa a nota.',
+  versao_conta COMMENT 'Versão da conta da nota (P51); muda se a conta mudar.'
+)
+COMMENT 'Nota de preenchimento por produto de dados e dia (N56): a média simples das taxas das colunas críticas da v_completude. Não substitui a nota das regras de completude do score. Gerado por governanca/qualidade_central.py.'
+AS SELECT dominio, produto_dados, camada, dia, count(*) AS colunas, count(taxa_preenchimento) AS colunas_medidas,
+  round(100 * avg(taxa_preenchimento), 2) AS nota_preenchimento, min(taxa_preenchimento) AS menor_taxa,
+  'v1: média simples das colunas críticas (dono, 08/12/2026)' AS versao_conta
+FROM pos_venda.qualidade_central.v_completude
+GROUP BY dominio, produto_dados, camada, dia;

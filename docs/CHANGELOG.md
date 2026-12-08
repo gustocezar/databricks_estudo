@@ -17,6 +17,32 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### N56: nota de preenchimento por produto de dados (média das colunas)
+- **O que mudou:**
+  - visão nova `pos_venda.qualidade_central.v_nota_preenchimento`: por domínio, produto de dados, camada e dia, a média
+    simples das taxas de preenchimento das colunas críticas da `v_completude` (0 a 100), com as colunas medidas, a
+    menor taxa e a versão da conta (`versao_conta`, P51). Coluna sem linha no dia fica fora da média;
+  - a mesma conta em Python (`nota_preenchimento`), com 4 testes sem rede, e uma checagem nova no `conferir`;
+  - Wiki da visão em `governanca/ontologia.py`. Com a auditoria refeita, a Wiki da `pos_venda.tuning.publicacoes`
+    (criada no N68 e fora da auditoria até hoje) também saiu.
+- **Por quê:** pedido do dono (07/12), com a conta que ele escolheu em 08/12 ("Média das colunas"). A nota das regras
+  de completude do score não mudou: a nova fica ao lado dela.
+- **Onde:** `governanca/qualidade_central.py` e `.sql`, `governanca/ontologia.py`, `governanca/auditoria_metadados.json`,
+  `governanca/semantica_aplicada.json`, `governanca/maturidade/`; no workspace, as visões de `qualidade_central`
+  recriadas (com o sim do dono) e a semântica reaplicada.
+- **Conferência:**
+  - `qualidade_central.py testar`: todos os testes, incluindo uma coluna vazia e uma cheia dando 50 e a visão igual
+    ao Python em SQLite;
+  - `aplicar`: as 9 visões `SUCCEEDED`; `aplicar_semantica.py`: 187/187 Wikis (as 2 novas inclusas); a Wiki da
+    `v_nota_preenchimento` está `PUBLISHED` pela API;
+  - `conferir`: as checagens de antes seguem ok, e a nota do último dia = a média das taxas lidas na `v_completude`
+    nos 6 produtos (`cadastro_apolice` 99,99; `cadastro_cliente` 98,94; `cadastro_produto` 96,43;
+    `carteira_em_aberto` 100; `eventos_pendencias` 99,85 com 24 taxas; `recuperacao` 100);
+  - `maturidade.py avaliar`: o pilar de qualidade segue no nível 1, porque o critério do nível 2 (as dimensões
+    esperadas do score com regra) ainda falha; o critério da N56 no nível 3 passou a contar.
+  - **Não verificado:** a nota lida por quem decide (nenhum painel nem espaço da Genie a mostra ainda).
+- **Docs atualizadas:** quadro 09 · Situação · versões (nota depois da v1.4.2) · inventário
+
 ### C32: painéis continuam com a credencial embutida (decisão do dono)
 - **O que mudou:** decisão registrada nas "Decisões já tomadas" do `AGENTS.md` e C32 fechada no backlog. Nenhum painel
   nem regra mudou.

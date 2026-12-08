@@ -9,11 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (27)
+## Em aberto (26)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N56 | A | 2 | em_andamento | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | pedido do dono no fechamento da v1.3.0 |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
@@ -41,7 +40,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (128)
+## Fechados (129)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -73,6 +72,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N41 | feito | Comparação financeira do spec (opção B) soma saldo de dias diferentes (reavaliação de 03/12) | 2026-12-04: 04/12, com o sim do dono: a fato snapshot compara por dia em linhagem_base.py comparar; dimensão e ponte seguem com uma linha; dia da foto sem o mes |
 | N45 | feito | Rodar o scanner da Genie depois da v1.2 e atualizar a TRIAGEM (P26) | 2026-12-05: 05/12: 8/12 nos 2 espaços, avisos de 3 para 1 (itens 4 e 7 limpos); TRIAGEM e P26 atualizados |
 | N46 | feito | Modelo de dados: schema tuning fora de qualquer base | 2026-12-06: base tuning com 3 chaves lógicas; modelo_dados conferir sem falha (166 entidades, chaves únicas); CI success (b5dd892) |
+| N56 | feito | Completude como indicador: taxa de preenchimento por coluna crítica da gold e da bronze, além das 4 regras de hoje (pedido do dono, 07/12) | 2026-12-08: v_nota_preenchimento aplicada (média das colunas, versao_conta v1); conferir: nota do último dia = média das taxas nos 6 produtos; Wiki publicada; t |
 | N57 | feito | Pilotos com regra de completude no YAML e a dimensão aparece sem regra no score (v_score da visão central) | 2026-12-07: 2026-12-07: sem defeito. Lido na visão central (consulta no warehouse, última data por base e fonte): a completude só aparece em dimensoes_sem_regra |
 | N60 | feito | Piloto de sinistros: o quadro diz 59 linhas, mas são 59 violações em 34 linhas distintas | 2026-12-07: 2026-12-07: descobrir_base.py mede linhas_com_incoerencia (count_if da união das condições) à parte das violações; antes_depois.py escreve 'X violaç |
 | N61 | feito | Antes × depois (E9): coluna com a tag dado_pessoal aparece como zero marcadas | 2026-12-07: 2026-12-07: descobrir_base.py grava as tags de cada coluna no perfil; antes_depois.py conta as colunas com a tag dado_pessoal (antes contava tag de  |

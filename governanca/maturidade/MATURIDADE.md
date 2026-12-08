@@ -24,10 +24,10 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | tabelas e visões principais descritas | sim | 90 de 90 tabelas e visões principais com descrição | `governanca/auditoria_metadados.json` |
+| 1 | tabelas e visões principais descritas | sim | 91 de 91 tabelas e visões principais com descrição | `governanca/auditoria_metadados.json` |
 | 1 | dado pessoal marcado por tag | sim | 273 de 273 colunas de dado pessoal com a tag dado_pessoal | `governanca/auditoria_metadados.json` |
-| 2 | colunas principais descritas | sim | 2291 de 2291 colunas principais com descrição | `governanca/auditoria_metadados.json` |
-| 2 | Wikis publicadas | sim | 185 de 185 Wikis publicadas | `governanca/semantica_aplicada.json` |
+| 2 | colunas principais descritas | sim | 2300 de 2300 colunas principais com descrição | `governanca/auditoria_metadados.json` |
+| 2 | Wikis publicadas | sim | 187 de 187 Wikis publicadas | `governanca/semantica_aplicada.json` |
 | 2 | permissões mínimas da Genie geradas | sim | grupo genie_pos_venda_leitores: 15 permissões mínimas, só as fontes dos espaços | `governanca/acesso_genie.json` |
 | 3 | tags obrigatórias em todo job e pipeline | não | 10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-08) | `governanca/tags_inventario.json` |
 | 3 | descrição na meta no workspace inteiro (DOC01) | não | DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08) | `conformidade/conferencia.json` |
@@ -52,7 +52,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | 1 | regras com versão, vigência, motivo e aprovação | sim | 16 regras, 16 de 16 versões com vigência, motivo, origem e aprovação | `regras/catalogo/catalogo_regras.yml` |
 | 1 | completude por coluna crítica | sim | v_completude: 6 tabelas e 60 colunas críticas da bronze e da gold (N56) | `governanca/qualidade_central.py` |
 | 2 | as dimensões esperadas do score têm regra | não | as 5 dimensões esperadas do score com regra; falta tempestividade; completude em 5 de 16 regras | `regras/catalogo/catalogo_regras.yml` |
-| 3 | completude por coluna ligada ao score | não | N56 (completude no score): em_andamento | `noturno/itens.json` |
+| 3 | completude por coluna ligada ao score | sim | N56 (completude no score): feito | `noturno/itens.json` |
 | 3 | completude dos pilotos contada no score | sim | N57 (pilotos): feito | `noturno/itens.json` |
 | 3 | regra crítica (P0) declarada pelo dono | não | 0 regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51) | `regras/catalogo/catalogo_regras.yml` |
 

@@ -922,6 +922,19 @@ wiki("qualidade_central.v_completude", "qualidade",
      "SELECT tabela, coluna, condicao, linhas, preenchidas, taxa_preenchimento FROM pos_venda.qualidade_central.v_completude "
      "WHERE dia = (SELECT max(dia) FROM pos_venda.qualidade_central.v_completude) ORDER BY taxa_preenchimento",
      ["Regra de erro e regra de aviso"], "metrica_qualidade")
+wiki("qualidade_central.v_nota_preenchimento", "qualidade",
+     "Nota de preenchimento por produto de dados e dia (N56): média simples das taxas das colunas críticas.",
+     "Dar uma nota de 0 a 100 ao preenchimento de cada produto de dados, com a conta escolhida pelo dono em 08/12 "
+     "(média das colunas). Fica ao lado da nota das regras de completude do score, sem substituí-la (P51).",
+     "1 linha por domínio × produto de dados × camada × dia, a partir da v_completude.",
+     "Visão sobre a v_completude: recalcula a cada consulta. Conta em nota_preenchimento de governanca/qualidade_central.py.",
+     "Cada coluna pesa igual; coluna sem linha no dia fica fora da média. A versão da conta vem em versao_conta.",
+     "Comparar o preenchimento dos produtos de dados e achar, pela menor taxa, a coluna que puxa a nota.",
+     "Somar ou fazer média de notas de produtos diferentes, ou ler esta nota como o Data Quality Score.",
+     "SELECT produto_dados, camada, nota_preenchimento, menor_taxa, colunas_medidas FROM "
+     "pos_venda.qualidade_central.v_nota_preenchimento WHERE dia = (SELECT max(dia) FROM "
+     "pos_venda.qualidade_central.v_completude) ORDER BY nota_preenchimento",
+     ["Regra de erro e regra de aviso"], "metrica_qualidade")
 
 
 ATUALIZACAO_TABELA = {"ontologia.entidades": "sob_demanda", "ontologia.glossario": "sob_demanda",

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 08/12/2026 17:18. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 08/12/2026 17:43. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -143,7 +143,7 @@
 | `gold_sql` | 14 | 0 | 0 | — |
 | `landing` | 1 | 0 | 0 | — |
 | `ontologia` | 4 | 14 | 4 | — |
-| `qualidade_central` | 0 | 8 | 0 | — |
+| `qualidade_central` | 0 | 9 | 0 | — |
 | `regras` | 2 | 6 | 0 | — |
 | `silver` | 0 | 0 | 0 | STREAMING_TABLE 4 |
 | `silver_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |
@@ -188,4 +188,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 08/12/2026 09:07: 90 tabelas e views nas camadas principais, 2291 de 2291 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 08/12/2026 17:36: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

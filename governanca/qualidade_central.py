@@ -374,10 +374,46 @@ AS SELECT *, preenchidas / nullif(linhas, 0) AS taxa_preenchimento FROM (
 )"""
 
 
+# Nota de preenchimento (N56, conta escolhida pelo dono em 08/12, "Média das colunas"): por produto de dados e dia, a
+# média simples das taxas de preenchimento das colunas críticas da v_completude, cada coluna com o mesmo peso. A
+# condicional já conta só nas linhas em que deveria existir; coluna sem linha no dia (taxa nula) fica fora da média. A
+# nota das regras de completude (v_score_qualidade) não muda: esta é outra medida, ao lado dela (P51).
+CONTA_PREENCHIMENTO = "v1: média simples das colunas críticas (dono, 08/12/2026)"
+
+
+def nota_preenchimento(taxas):
+    """Mesma conta da v_nota_preenchimento, em Python (testada sem rede): 100 × média das taxas não nulas, 2 casas."""
+    medidas = [t for t in taxas if t is not None]
+    return round(100 * sum(medidas) / len(medidas), 2) if medidas else None
+
+
+def _sql_nota_corpo(fonte):
+    return (f"SELECT dominio, produto_dados, camada, dia, count(*) AS colunas, count(taxa_preenchimento) AS colunas_medidas,\n"
+            f"  round(100 * avg(taxa_preenchimento), 2) AS nota_preenchimento, min(taxa_preenchimento) AS menor_taxa,\n"
+            f"  '{CONTA_PREENCHIMENTO}' AS versao_conta\n"
+            f"FROM {fonte}\nGROUP BY dominio, produto_dados, camada, dia")
+
+
+def sql_nota_preenchimento():
+    return f"""CREATE OR REPLACE VIEW {S}.v_nota_preenchimento (
+  dominio COMMENT 'Domínio dono do produto de dados.',
+  produto_dados COMMENT 'Produto de dados medido.',
+  camada COMMENT 'Camada da tabela (bronze ou gold).',
+  dia COMMENT 'Dia do dado, como na v_completude.',
+  colunas COMMENT 'Colunas críticas do produto na v_completude.',
+  colunas_medidas COMMENT 'Colunas com linhas no dia; as outras ficam fora da média.',
+  nota_preenchimento COMMENT 'Nota de 0 a 100: média simples das taxas de preenchimento das colunas medidas, cada coluna com o mesmo peso.',
+  menor_taxa COMMENT 'A menor taxa de preenchimento entre as colunas medidas, para achar a coluna que puxa a nota.',
+  versao_conta COMMENT 'Versão da conta da nota (P51); muda se a conta mudar.'
+)
+COMMENT 'Nota de preenchimento por produto de dados e dia (N56): a média simples das taxas das colunas críticas da v_completude. Não substitui a nota das regras de completude do score. Gerado por governanca/qualidade_central.py.'
+AS {_sql_nota_corpo(S + ".v_completude")}"""
+
+
 def comandos():
     return [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visão central da qualidade de todos os domínios (N50): score e falhas "
             "com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.'",
-            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes(), sql_negocio(), sql_custo(), sql_completude()]
+            sql_falhas(), sql_score(), sql_resumo(), sql_reconciliacao(), sql_incidentes(), sql_negocio(), sql_custo(), sql_completude(), sql_nota_preenchimento()]
 
 
 def nomes_reais():
@@ -478,6 +514,22 @@ def cmd_testar():
          "count_if(tipo_evento = 'BAIXA') AS" in co and "'tipo_evento = \\'BAIXA\\''" in co)
     caso("completude: só nomes de coluna e contagens, sem valor", "SELECT *, preenchidas / nullif(linhas, 0)" in co
          and not re.search(r"collect_|first\(|max\(|min\(", co))
+    caso("nota de preenchimento: uma coluna vazia e uma cheia dão 50 (N56)", nota_preenchimento([0.0, 1.0]) == 50.0)
+    caso("nota de preenchimento: coluna sem linha no dia fica fora; sem coluna medida, sem nota",
+         nota_preenchimento([1.0, None, 0.5]) == 75.0 and nota_preenchimento([None]) is None)
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.executescript("""CREATE TABLE vc(dominio, produto_dados, camada, dia, coluna, taxa_preenchimento);
+        INSERT INTO vc VALUES ('d','p','gold','2026-12-08','a',0.0), ('d','p','gold','2026-12-08','b',1.0),
+          ('d','p','gold','2026-12-08','c',NULL), ('d','q','bronze','2026-12-08','a',0.9), ('d','q','bronze','2026-12-08','b',0.6);""")
+    linhas = {r[1]: r for r in db.execute(_sql_nota_corpo("vc"))}
+    db.close()
+    caso("nota de preenchimento: a visão dá a mesma conta do Python, por produto e dia, com a versão da conta",
+         linhas["p"][4:7] == (3, 2, nota_preenchimento([0.0, 1.0, None])) and linhas["q"][6] == nota_preenchimento([0.9, 0.6])
+         and linhas["p"][8] == CONTA_PREENCHIMENTO and set(linhas) == {"p", "q"})
+    np_sql = sql_nota_preenchimento()
+    caso("nota de preenchimento: lê só a v_completude, sem valor de coluna e sem mexer na nota das regras",
+         f"FROM {S}.v_completude" in np_sql and "v_score" not in np_sql and not re.search(r"collect_|first\(", np_sql))
     if falhas:
         sys.exit(f"{falhas} teste(s) falharam")
     print("todos os testes passaram")
@@ -559,6 +611,24 @@ def cmd_conferir():
         ok &= igual
     else:
         print("FALHA v_completude:", er[:200])
+        ok = False
+    # N56: a nota do último dia de cada produto = a média das taxas lidas na v_completude, calculada aqui
+    st, er, linhas = sql_util.executar(
+        f"SELECT c.produto_dados, c.taxa_preenchimento, n.nota_preenchimento FROM {S}.v_completude c "
+        f"JOIN {S}.v_nota_preenchimento n ON n.dominio = c.dominio AND n.produto_dados = c.produto_dados "
+        f"AND n.camada = c.camada AND n.dia = c.dia "
+        f"WHERE c.dia = (SELECT max(dia) FROM {S}.v_completude x WHERE x.produto_dados = c.produto_dados)")
+    if st == "SUCCEEDED" and linhas:
+        por = {}
+        for x in linhas:
+            por.setdefault(x["produto_dados"], ([], float(x["nota_preenchimento"]) if x["nota_preenchimento"] is not None else None))[0].append(
+                float(x["taxa_preenchimento"]) if x["taxa_preenchimento"] is not None else None)
+        for prod, (taxas, nota) in sorted(por.items()):
+            igual = nota == nota_preenchimento(taxas)
+            print(f"{'ok   ' if igual else 'FALHA'} v_nota_preenchimento: {prod} no último dia {nota} = média de {len(taxas)} taxas {nota_preenchimento(taxas)}")
+            ok &= igual
+    else:
+        print("FALHA v_nota_preenchimento:", er[:200])
         ok = False
     st, er, linhas = sql_util.executar(f"SELECT count(*) AS n FROM {S}.v_resumo")
     print(f"{'ok   ' if st == 'SUCCEEDED' else 'FALHA'} v_resumo responde: {linhas[0]['n'] if linhas else er[:200]} linhas")

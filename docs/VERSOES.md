@@ -65,6 +65,8 @@ As da v1.4.1. Também ficam sem prova a falha medida da `ponto_venda_sem_codigo`
 como código, que gasta cota) e o painel do tuning com várias bases publicadas de verdade no workspace (o N75 foi
 provado em SQLite e com a consulta no warehouse de uma base só).
 
+*Depois desta versão (08/12): a nota de preenchimento (N56) foi implementada e aplicada (`v_nota_preenchimento`).*
+
 ## v1.4.1 · 08/12/2026 · correções do painel do tuning e das varreduras
 
 Versão de correção sobre a v1.4.0. Não muda o que a v1.4.0 prometeu: fecha a limitação do painel do tuning e corrige
