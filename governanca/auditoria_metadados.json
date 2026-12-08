@@ -10,9 +10,9 @@
       "grupo": "principal",
       "comentario": "Extratos agregados das metric views de pos_venda.ontologia para ferramentas de BI externas (Power BI). Mesmos números dos painéis AI/BI.",
       "tags": {
-        "Pós-venda": "",
+        "domain": "pos_venda",
         "camada": "bi",
-        "domain": "pos_venda"
+        "Pós-venda": ""
       },
       "tabelas": [
         {
@@ -20,11 +20,11 @@
           "tipo": "VIEW",
           "comentario": "Calendário contínuo dos anos com dados (dimensão de datas do Power BI).",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
+            "subject_area": "cobranca",
             "domain": "pos_venda",
-            "subject_area": "cobranca"
+            "Pós-venda/Cobrança e inadimplência": "",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -62,11 +62,11 @@
           "tipo": "VIEW",
           "comentario": "Canais de venda (dimensão do Power BI).",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
             "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "carteira"
+            "Pós-venda/Clientes e apólices": "",
+            "subject_area": "carteira",
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -83,11 +83,11 @@
           "tipo": "VIEW",
           "comentario": "Carteira em aberto por dia, produto, canal, faixa, status, grupo do motivo e forma, calculada pela metric view mv_carteira_em_aberto. Saldos são SEMIADITIVOS: some dentro de um dia, nunca entre dias.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
+            "subject_area": "cobranca",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "cobranca"
+            "atualizacao": "diaria",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -190,8 +190,8 @@
           "tags": {
             "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
             "subject_area": "cobranca"
           },
           "colunas": [
@@ -217,10 +217,10 @@
           "comentario": "Produtos de seguro de vida (dimensão do Power BI).",
           "tags": {
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "carteira"
+            "subject_area": "carteira",
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -246,9 +246,9 @@
           "tags": {
             "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -321,11 +321,11 @@
           "tipo": "VIEW",
           "comentario": "Recuperação (baixas) por dia da baixa, produto, canal, forma e faixa de atraso na baixa, calculada pela metric view mv_recuperacao. Aditiva no tempo.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
+            "subject_area": "cobranca",
             "domain": "pos_venda",
-            "subject_area": "cobranca"
+            "atualizacao": "diaria",
+            "Pós-venda/Cobrança e inadimplência": ""
           },
           "colunas": [
             {
@@ -391,11 +391,11 @@
           "tipo": "VIEW",
           "comentario": "Safras de entrada por produto, canal e forma, calculadas pela metric view mv_safra_recuperacao.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Cobrança e inadimplência": "",
             "domain": "pos_venda",
-            "subject_area": "cobranca"
+            "subject_area": "cobranca",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -463,8 +463,8 @@
       "grupo": "principal",
       "comentario": "pos_venda - bronze",
       "tags": {
-        "Pós-venda": "",
         "camada": "bronze",
+        "Pós-venda": "",
         "domain": "pos_venda"
       },
       "tabelas": [
@@ -473,15 +473,15 @@
           "tipo": "MANAGED",
           "comentario": "Bronze: eventos diarios de pendencias de pagamento (seguro de vida) recebidos do sistema de origem. Append-only.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "entidade": "evento_cobranca",
+            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "tipo_ativo": "evento",
+            "contem_dado_sensivel": "sim",
+            "atualizacao": "diaria",
             "subject_area": "cobranca",
-            "tipo_ativo": "evento"
+            "contem_dado_pessoal": "sim",
+            "entidade": "evento_cobranca"
           },
           "colunas": [
             {
@@ -905,9 +905,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
+                "dado_pessoal": "identificacao",
                 "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cnpj": ""
               },
               "pii": true
             },
@@ -968,8 +968,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -978,8 +978,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -988,8 +988,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -1018,8 +1018,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -1038,8 +1038,8 @@
               "tipo": "string",
               "comentario": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -1048,8 +1048,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -1058,8 +1058,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -1068,8 +1068,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -1078,8 +1078,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -1118,8 +1118,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -1128,8 +1128,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -1138,8 +1138,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -1254,9 +1254,9 @@
           "tipo": "MATERIALIZED_VIEW",
           "comentario": "Bronze: copia fiel da one-table de pagamentos pendentes (seguro de vida) com metadados de ingestao.",
           "tags": {
+            "system.certification_status": "deprecated",
             "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
-            "system.certification_status": "deprecated"
+            "contem_dado_sensivel": "sim"
           },
           "colunas": [
             {
@@ -1663,8 +1663,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -1743,8 +1743,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -1753,8 +1753,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -1773,8 +1773,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -1783,8 +1783,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -1793,8 +1793,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -1813,8 +1813,8 @@
               "tipo": "string",
               "comentario": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -1843,8 +1843,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -1853,8 +1853,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -1863,8 +1863,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -1873,8 +1873,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -1883,8 +1883,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -1913,8 +1913,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -1930,8 +1930,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -1940,8 +1940,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -2015,9 +2015,9 @@
           "tipo": "MANAGED",
           "comentario": "Bronze: copia fiel da one-table de pagamentos pendentes (seguro de vida) com metadados de ingestao.",
           "tags": {
+            "system.certification_status": "deprecated",
             "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
-            "system.certification_status": "deprecated"
+            "contem_dado_sensivel": "sim"
           },
           "colunas": [
             {
@@ -2424,8 +2424,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -2554,8 +2554,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -2624,8 +2624,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -2634,8 +2634,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -2664,8 +2664,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -2691,8 +2691,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -2711,8 +2711,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -4460,8 +4460,8 @@
       "comentario": "pos_venda - janelas e metricas de qualidade de dados (DQX)",
       "tags": {
         "Pós-venda": "",
-        "camada": "qualidade",
-        "domain": "pos_venda"
+        "domain": "pos_venda",
+        "camada": "qualidade"
       },
       "tabelas": [
         {
@@ -4469,11 +4469,11 @@
           "tipo": "MANAGED",
           "comentario": "Janela de avaliacao do DQX Studio: intervalo de dias que as views pos_venda.dq.v_*_janela expoem.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
             "subject_area": "qualidade",
+            "atualizacao": "diaria",
+            "Pós-venda/Qualidade de dados": "",
+            "data_owner": "financeiro_pos_venda",
             "tipo_ativo": "controle"
           },
           "colunas": [
@@ -4512,14 +4512,14 @@
           "tipo": "VIEW",
           "comentario": "Bronze: eventos dos ultimos 7 dias carregados (janela usada pelo DQX Studio).",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "contem_dado_pessoal": "sim",
             "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "Pós-venda/Qualidade de dados": "",
+            "tipo_ativo": "janela",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -4943,9 +4943,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
+                "dado_pessoal": "identificacao",
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -4996,8 +4996,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -5016,8 +5016,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -5036,8 +5036,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -5056,8 +5056,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -5066,8 +5066,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -5126,8 +5126,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -5156,8 +5156,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -5176,8 +5176,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -5193,8 +5193,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -5203,8 +5203,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -5213,8 +5213,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -5223,8 +5223,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -5284,14 +5284,14 @@
           "tipo": "VIEW",
           "comentario": "Bronze: todos os eventos recebidos na janela de avaliacao (aptos e nao aptos).",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
+            "Pós-venda/Qualidade de dados": "",
+            "contem_dado_pessoal": "sim",
             "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "atualizacao": "diaria",
+            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "janela",
+            "contem_dado_sensivel": "sim"
           },
           "colunas": [
             {
@@ -5698,8 +5698,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -5715,9 +5715,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
+                "dado_pessoal": "identificacao",
                 "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cnpj": ""
               },
               "pii": true
             },
@@ -5768,8 +5768,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -5778,8 +5778,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -5798,8 +5798,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -5818,8 +5818,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -5828,8 +5828,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -5858,8 +5858,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -5878,8 +5878,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -5918,8 +5918,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -5948,8 +5948,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -5965,8 +5965,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -5985,8 +5985,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -5995,8 +5995,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -6056,12 +6056,12 @@
           "tipo": "VIEW",
           "comentario": "Gold (fato historica): fotos diarias dos ultimos 7 dias.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "tipo_ativo": "janela",
             "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Qualidade de dados": ""
           },
           "colunas": [
             {
@@ -6267,12 +6267,12 @@
           "tipo": "VIEW",
           "comentario": "Gold (fato historica): fotos diarias da janela de avaliacao.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "tipo_ativo": "janela",
+            "Pós-venda/Qualidade de dados": "",
             "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -6478,11 +6478,11 @@
           "tipo": "VIEW",
           "comentario": "Painel de qualidade: eventos barrados na silver por dia, motivo da rejeição e tipo de evento, com a semana da simulação.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade",
+            "atualizacao": "diaria",
+            "Pós-venda/Qualidade de dados": ""
           },
           "colunas": [
             {
@@ -6549,10 +6549,10 @@
           "comentario": "Painel de qualidade: métricas diárias (recebidos, barrados, avisos) e linhas órfãs da fato, com a semana da simulação.",
           "tags": {
             "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "subject_area": "qualidade",
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -6696,10 +6696,10 @@
           "comentario": "Painel de qualidade: nota por dimensão de qualidade (completude, validade, consistencia...) por dia e fonte, a partir das falhas por regra do catálogo (pos_venda.regras.v_falhas_regras). Nota = 1 - reprovados / checagens. Na barreira só entram as regras de erro e cada evento barrado conta no primeiro motivo.",
           "tags": {
             "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "subject_area": "qualidade",
+            "atualizacao": "diaria",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -6765,12 +6765,12 @@
           "tipo": "VIEW",
           "comentario": "Painel de qualidade: eventos barrados antes da silver (quarentena), com o motivo e os dados do cliente.",
           "tags": {
+            "subject_area": "qualidade",
             "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "data_owner": "financeiro_pos_venda",
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -6928,8 +6928,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -6976,8 +6976,8 @@
           "tags": {
             "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
             "subject_area": "qualidade"
           },
           "colunas": [
@@ -7079,11 +7079,11 @@
           "tipo": "VIEW",
           "comentario": "Painel de qualidade: regras violadas por semana e camada nas execuções completas do DQX Studio.",
           "tags": {
+            "subject_area": "qualidade",
             "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -7170,12 +7170,12 @@
           "tipo": "VIEW",
           "comentario": "Painel de qualidade: linhas que o DQX Studio reprovou (regra de erro) nas execuções completas, com a regra e a mensagem.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
             "data_owner": "financeiro_pos_venda",
+            "contem_dado_pessoal": "sim",
+            "atualizacao": "diaria",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "subject_area": "qualidade",
+            "Pós-venda/Qualidade de dados": ""
           },
           "colunas": [
             {
@@ -7272,14 +7272,14 @@
           "tipo": "VIEW",
           "comentario": "Quarentena: eventos NAO aptos barrados antes da silver na janela de avaliacao, com o motivo da rejeicao.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "tipo_ativo": "janela",
             "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "contem_dado_sensivel": "sim",
+            "Pós-venda/Qualidade de dados": "",
+            "contem_dado_pessoal": "sim",
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -7704,8 +7704,8 @@
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -7766,8 +7766,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -7776,8 +7776,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -7806,8 +7806,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -7826,8 +7826,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -7846,8 +7846,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -7856,8 +7856,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -7866,8 +7866,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -7876,8 +7876,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -7886,8 +7886,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -7916,8 +7916,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -7936,8 +7936,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -7963,8 +7963,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -8058,13 +8058,13 @@
           "tipo": "VIEW",
           "comentario": "Silver: eventos que passaram na barreira de qualidade e entraram na silver na janela de avaliacao.",
           "tags": {
+            "subject_area": "qualidade",
+            "contem_dado_pessoal": "sim",
+            "data_owner": "financeiro_pos_venda",
             "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade",
             "tipo_ativo": "janela"
           },
           "colunas": [
@@ -8472,8 +8472,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -8489,9 +8489,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
+                "dado_pessoal": "identificacao",
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -8542,8 +8542,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -8552,8 +8552,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -8562,8 +8562,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -8572,8 +8572,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -8602,8 +8602,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -8632,8 +8632,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -8642,8 +8642,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -8652,8 +8652,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -8672,8 +8672,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -8682,8 +8682,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -8739,8 +8739,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -8759,8 +8759,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -8769,8 +8769,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -8872,14 +8872,14 @@
           "tipo": "VIEW",
           "comentario": "Silver historica (SCD2): versoes iniciadas na janela de avaliacao.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "tipo_ativo": "janela",
+            "contem_dado_sensivel": "sim",
+            "atualizacao": "diaria",
             "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "contem_dado_pessoal": "sim",
+            "Pós-venda/Qualidade de dados": "",
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -9286,8 +9286,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -9303,9 +9303,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
                 "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cnpj": ""
               },
               "pii": true
             },
@@ -9366,8 +9366,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -9386,8 +9386,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -9396,8 +9396,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -9406,8 +9406,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -9416,8 +9416,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -9426,8 +9426,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -9456,8 +9456,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -9466,8 +9466,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -9476,8 +9476,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -9486,8 +9486,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -9496,8 +9496,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -9506,8 +9506,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -9516,8 +9516,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -9526,8 +9526,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -9553,8 +9553,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -9563,8 +9563,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -9573,8 +9573,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -9583,8 +9583,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -9700,14 +9700,14 @@
           "tipo": "VIEW",
           "comentario": "Silver (estado atual): pendencias com evento nos ultimos 7 dias.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "tipo_ativo": "janela",
             "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
+            "contem_dado_pessoal": "sim",
+            "Pós-venda/Qualidade de dados": "",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -10114,8 +10114,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -10131,9 +10131,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
+                "dado_pessoal": "identificacao",
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -10184,8 +10184,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -10194,8 +10194,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -10204,8 +10204,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -10214,8 +10214,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -10244,8 +10244,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -10254,8 +10254,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -10284,8 +10284,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -10294,8 +10294,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -10304,8 +10304,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -10381,8 +10381,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -10401,8 +10401,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -10411,8 +10411,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -10514,14 +10514,14 @@
           "tipo": "VIEW",
           "comentario": "Silver historica (SCD2): versoes iniciadas nos ultimos 7 dias.",
           "tags": {
+            "domain": "pos_venda",
+            "contem_dado_pessoal": "sim",
             "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
+            "tipo_ativo": "janela",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "qualidade",
-            "tipo_ativo": "janela"
+            "contem_dado_sensivel": "sim",
+            "subject_area": "qualidade"
           },
           "colunas": [
             {
@@ -10928,8 +10928,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -10946,8 +10946,8 @@
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -10998,8 +10998,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -11008,8 +11008,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -11028,8 +11028,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -11058,8 +11058,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -11068,8 +11068,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -11128,8 +11128,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -11138,8 +11138,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -11158,8 +11158,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -11178,8 +11178,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -11205,8 +11205,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -11215,8 +11215,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -11414,9 +11414,9 @@
           "tipo": "MANAGED",
           "comentario": "Linhas de pos_venda.bronze.pagamentos_pendentes_eventos com ao menos um erro nas checagens do DQX como código; cada regra violada em _errors. Gerada por dqx_codigo/aplicar_dqx.py.",
           "tags": {
-            "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
             "data_owner": "financeiro_pos_venda",
+            "contem_dado_pessoal": "sim",
             "domain": "pos_venda",
             "subject_area": "cobranca"
           },
@@ -12171,11 +12171,11 @@
           "tipo": "MANAGED",
           "comentario": "Linhas de pos_venda.bronze.pagamentos_pendentes_eventos sem erro nas checagens do DQX como código; avisos na coluna _warnings. Gerada por dqx_codigo/aplicar_dqx.py.",
           "tags": {
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
+            "subject_area": "cobranca",
             "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "cobranca"
+            "contem_dado_pessoal": "sim",
+            "contem_dado_sensivel": "sim"
           },
           "colunas": [
             {
@@ -15123,8 +15123,8 @@
       "comentario": "pos_venda - fonte",
       "tags": {
         "Pós-venda": "",
-        "camada": "fonte",
-        "domain": "pos_venda"
+        "domain": "pos_venda",
+        "camada": "fonte"
       },
       "tabelas": [
         {
@@ -15132,15 +15132,15 @@
           "tipo": "MANAGED",
           "comentario": "Cadastro de apolices do sistema de origem simulado (apolice, cliente, corretor, ponto de venda). Base do gerador diario de pendencias.",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
             "atualizacao": "carga_unica",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
+            "tipo_ativo": "cadastro_fonte",
+            "Pós-venda/Clientes e apólices": "",
             "data_owner": "financeiro_pos_venda",
+            "contem_dado_sensivel": "sim",
+            "subject_area": "carteira",
             "domain": "pos_venda",
             "entidade": "apolice",
-            "subject_area": "carteira",
-            "tipo_ativo": "cadastro_fonte"
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -15425,8 +15425,8 @@
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -15477,8 +15477,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -15507,8 +15507,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -15537,8 +15537,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -15547,8 +15547,8 @@
               "tipo": "string",
               "comentario": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -15557,8 +15557,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -15567,8 +15567,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -15577,8 +15577,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -15587,8 +15587,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -15597,8 +15597,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -15607,8 +15607,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -15617,8 +15617,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -15627,8 +15627,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -15637,8 +15637,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -15684,8 +15684,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -15694,8 +15694,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -15743,9 +15743,9 @@
       "grupo": "principal",
       "comentario": "pos_venda - gold",
       "tags": {
-        "Pós-venda": "",
         "camada": "gold",
-        "domain": "pos_venda"
+        "domain": "pos_venda",
+        "Pós-venda": ""
       },
       "tabelas": [
         {
@@ -15754,13 +15754,13 @@
           "comentario": "Ponte N:N entre apolice e cobertura, com papel (principal/adicional) e capital da cobertura. PK composta.",
           "tags": {
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "ponte",
             "domain": "pos_venda",
-            "entidade": "cobertura",
-            "subject_area": "carteira",
             "system.certification_status": "certified",
-            "tipo_ativo": "ponte"
+            "atualizacao": "diaria",
+            "subject_area": "carteira",
+            "entidade": "cobertura",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -15799,13 +15799,13 @@
           "comentario": "Dimensao apolice de vida (vigencia, capital, premio, endossos, beneficiarios).",
           "tags": {
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "apolice",
             "subject_area": "carteira",
+            "entidade": "apolice",
+            "atualizacao": "diaria",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "dimensao",
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -15969,14 +15969,14 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "apolice",
-            "subject_area": "carteira",
+            "tipo_ativo": "dimensao",
+            "atualizacao": "diaria",
+            "Pós-venda/Clientes e apólices": "",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "data_owner": "financeiro_pos_venda",
+            "subject_area": "carteira",
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -16175,13 +16175,13 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id).",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
             "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "atualizacao": "diaria",
             "entidade": "cliente",
+            "Pós-venda/Clientes e apólices": "",
+            "data_owner": "financeiro_pos_venda",
+            "contem_dado_sensivel": "sim",
+            "domain": "pos_venda",
             "subject_area": "carteira",
             "system.certification_status": "certified",
             "tipo_ativo": "dimensao"
@@ -16206,8 +16206,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -16216,8 +16216,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -16243,8 +16243,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -16263,8 +16263,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -16283,8 +16283,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -16333,8 +16333,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -16353,8 +16353,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -16383,8 +16383,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -16403,8 +16403,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -16469,16 +16469,16 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).",
           "tags": {
+            "tipo_ativo": "dimensao",
+            "contem_dado_pessoal": "sim",
             "Pós-venda/Clientes e apólices": "",
             "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "cliente",
             "subject_area": "carteira",
+            "domain": "pos_venda",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "contem_dado_sensivel": "sim"
           },
           "colunas": [
             {
@@ -16500,8 +16500,8 @@
               "tipo": "string",
               "comentario": "Faixa etária do cliente (preferir a idade exata em análises agregadas).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -16510,8 +16510,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -16530,8 +16530,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -16560,8 +16560,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -16608,13 +16608,13 @@
           "comentario": "Dimensao cobertura (catalogo fixo de coberturas de vida).",
           "tags": {
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "cobertura",
             "subject_area": "carteira",
+            "tipo_ativo": "dimensao",
+            "domain": "pos_venda",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "entidade": "cobertura",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -16653,14 +16653,14 @@
           "comentario": "Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (digital e televendas).",
           "tags": {
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "corretor",
-            "subject_area": "carteira",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "subject_area": "carteira",
+            "data_owner": "financeiro_pos_venda",
+            "entidade": "corretor",
+            "contem_dado_pessoal": "sim",
+            "tipo_ativo": "dimensao",
+            "domain": "pos_venda",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -16699,9 +16699,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
+                "dado_pessoal": "identificacao",
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -16747,14 +16747,14 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
+            "subject_area": "cobranca",
             "domain": "pos_venda",
             "entidade": "data",
-            "subject_area": "cobranca",
+            "atualizacao": "diaria",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "tipo_ativo": "dimensao",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -16863,13 +16863,13 @@
           "comentario": "Dimensao faixa de atraso (catalogo fixo, ordenado).",
           "tags": {
             "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "faixa_atraso",
+            "tipo_ativo": "dimensao",
             "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "atualizacao": "diaria",
+            "entidade": "faixa_atraso",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -16921,14 +16921,14 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao forma de pagamento (catalogo fixo).",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "forma_pagamento",
-            "subject_area": "carteira",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria",
+            "subject_area": "carteira",
+            "domain": "pos_venda",
+            "tipo_ativo": "dimensao",
+            "Pós-venda/Clientes e apólices": "",
+            "entidade": "forma_pagamento"
           },
           "colunas": [
             {
@@ -16959,14 +16959,14 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao motivo da pendencia (catalogo fixo, com agrupamento).",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "motivo_pendencia",
             "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "tipo_ativo": "dimensao",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "entidade": "motivo_pendencia",
+            "data_owner": "financeiro_pos_venda",
+            "domain": "pos_venda",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -16998,13 +16998,13 @@
           "comentario": "Dimensao periodicidade de pagamento do premio (catalogo fixo).",
           "tags": {
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
             "entidade": "periodicidade",
-            "subject_area": "carteira",
+            "atualizacao": "diaria",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "dimensao",
+            "subject_area": "carteira"
           },
           "colunas": [
             {
@@ -17042,14 +17042,14 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao ponto de venda (escritorio, agencia bancaria, plataforma digital, televendas).",
           "tags": {
+            "system.certification_status": "certified",
+            "tipo_ativo": "dimensao",
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria",
             "domain": "pos_venda",
             "entidade": "ponto_venda",
-            "subject_area": "carteira",
-            "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "subject_area": "carteira"
           },
           "colunas": [
             {
@@ -17115,14 +17115,14 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao produto de seguro de vida.",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "produto",
             "subject_area": "carteira",
+            "tipo_ativo": "dimensao",
+            "domain": "pos_venda",
+            "Pós-venda/Clientes e apólices": "",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -17181,14 +17181,14 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao status de cobranca (ciclo de vida da pendencia, incluindo PAGA).",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "dimensao",
             "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Cobrança e inadimplência": "",
             "entidade": "status_cobranca",
-            "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "dimensao"
+            "atualizacao": "diaria",
+            "subject_area": "cobranca"
           },
           "colunas": [
             {
@@ -17233,13 +17233,13 @@
           "tipo": "MANAGED",
           "comentario": "Eventos barrados na silver (quarentena) por dia, motivo da rejeicao e tipo de evento.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "subject_area": "qualidade",
+            "atualizacao": "diaria",
+            "tipo_ativo": "metrica_qualidade",
+            "domain": "pos_venda",
             "system.certification_status": "certified",
-            "tipo_ativo": "metrica_qualidade"
+            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Qualidade de dados": ""
           },
           "colunas": [
             {
@@ -17291,13 +17291,13 @@
           "tipo": "MANAGED",
           "comentario": "Fato historica: linhas por foto diaria e quantas ficaram sem dimensao de forma de pagamento (dado nao cadastrado que vazou para a gold).",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade",
             "system.certification_status": "certified",
-            "tipo_ativo": "metrica_qualidade"
+            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade",
+            "Pós-venda/Qualidade de dados": "",
+            "tipo_ativo": "metrica_qualidade",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -17335,13 +17335,13 @@
           "tipo": "MANAGED",
           "comentario": "Qualidade diaria do fluxo bronze > silver: recebidos, aptos, barrados e metricas de aviso (valores e percentuais).",
           "tags": {
+            "tipo_ativo": "metrica_qualidade",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade",
             "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "qualidade",
-            "system.certification_status": "certified",
-            "tipo_ativo": "metrica_qualidade"
+            "system.certification_status": "certified"
           },
           "colunas": [
             {
@@ -17498,14 +17498,14 @@
           "tipo": "MANAGED",
           "comentario": "Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "tipo_ativo": "fato",
             "entidade": "pagamento",
+            "domain": "pos_venda",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "data_owner": "financeiro_pos_venda",
             "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "fato"
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -17676,14 +17676,14 @@
           "tipo": "MANAGED",
           "comentario": "Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "entidade": "pendencia",
+            "tipo_ativo": "fato",
             "subject_area": "cobranca",
+            "data_owner": "financeiro_pos_venda",
+            "entidade": "pendencia",
             "system.certification_status": "certified",
-            "tipo_ativo": "fato"
+            "Pós-venda/Cobrança e inadimplência": "",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -18113,9 +18113,9 @@
           "tipo": "MATERIALIZED_VIEW",
           "comentario": "Dimensao cliente (dados cadastrais padronizados). Chave substituta: xxhash64(cliente_id).",
           "tags": {
-            "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
-            "system.certification_status": "deprecated"
+            "system.certification_status": "deprecated",
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -18137,8 +18137,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -18147,8 +18147,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -18164,8 +18164,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -18194,8 +18194,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -18214,8 +18214,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -18244,8 +18244,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -18274,8 +18274,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -18294,8 +18294,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -18334,8 +18334,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -18354,8 +18354,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -18371,8 +18371,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -18438,8 +18438,8 @@
           "tipo": "MATERIALIZED_VIEW",
           "comentario": "Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (canais digital e televendas).",
           "tags": {
-            "contem_dado_pessoal": "sim",
-            "system.certification_status": "deprecated"
+            "system.certification_status": "deprecated",
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -18461,8 +18461,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -18478,8 +18478,8 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
                 "class.br_cpf": "",
+                "class.br_cnpj": "",
                 "dado_pessoal": "identificacao"
               },
               "pii": true
@@ -19409,8 +19409,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -19439,8 +19439,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -19449,8 +19449,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -19479,8 +19479,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -19489,8 +19489,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -19499,8 +19499,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -19519,8 +19519,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -19529,8 +19529,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -19539,8 +19539,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -19559,8 +19559,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -19569,8 +19569,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -19589,8 +19589,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -19599,8 +19599,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -19626,8 +19626,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -19683,8 +19683,8 @@
           "tipo": "MANAGED",
           "comentario": "Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (canais digital e televendas).",
           "tags": {
-            "contem_dado_pessoal": "sim",
-            "system.certification_status": "deprecated"
+            "system.certification_status": "deprecated",
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -19723,9 +19723,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
+                "dado_pessoal": "identificacao",
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -20395,9 +20395,9 @@
       "grupo": "principal",
       "comentario": "Zona de pouso: extracao one-table do core de vida",
       "tags": {
-        "Pós-venda": "",
+        "domain": "pos_venda",
         "camada": "landing",
-        "domain": "pos_venda"
+        "Pós-venda": ""
       },
       "tabelas": [
         {
@@ -20406,13 +20406,13 @@
           "comentario": "One table sintetica de pagamentos pendentes de seguro de vida (dominio pos_venda). Grao: 1 parcela pendente por linha. Gerada com dbldatagen; contem defeitos de qualidade propositais quando injetar_defeitos=true.",
           "tags": {
             "Pós-venda/Cobrança e inadimplência": "",
+            "entidade": "pendencia",
             "atualizacao": "carga_unica",
             "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
+            "subject_area": "cobranca",
             "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "entidade": "pendencia",
-            "subject_area": "cobranca",
             "tipo_ativo": "one_table"
           },
           "colunas": [
@@ -20837,9 +20837,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
                 "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cnpj": ""
               },
               "pii": true
             },
@@ -20910,8 +20910,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -20930,8 +20930,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -20970,8 +20970,8 @@
               "tipo": "string",
               "comentario": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -20980,8 +20980,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -20990,8 +20990,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -21000,8 +21000,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -21020,8 +21020,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -21040,8 +21040,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -21050,8 +21050,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -21070,8 +21070,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -21087,8 +21087,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -21097,8 +21097,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -21138,8 +21138,8 @@
       "grupo": "principal",
       "comentario": "Pós-venda: camada de ontologia — entidades de negócio, relações, glossário e métricas governadas (metric views). Sem identificadores pessoais.",
       "tags": {
-        "Pós-venda": "",
         "camada": "ontologia",
+        "Pós-venda": "",
         "domain": "pos_venda"
       },
       "tabelas": [
@@ -21148,14 +21148,14 @@
           "tipo": "VIEW",
           "comentario": "Entidade Apólice de seguro de vida (contrato): status, vigência, capital, prêmio, coberturas e endossos.",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "apolice",
-            "subject_area": "carteira",
             "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "Pós-venda/Clientes e apólices": "",
+            "tipo_ativo": "entidade",
+            "atualizacao": "diaria",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
+            "entidade": "apolice",
+            "subject_area": "carteira"
           },
           "colunas": [
             {
@@ -21271,13 +21271,13 @@
           "comentario": "Relação Apólice tem Cobertura (N:N), com papel PRINCIPAL/ADICIONAL e capital.",
           "tags": {
             "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "entidade": "cobertura",
             "subject_area": "carteira",
+            "tipo_ativo": "entidade",
             "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "data_owner": "financeiro_pos_venda",
+            "entidade": "cobertura",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -21329,14 +21329,14 @@
           "tipo": "VIEW",
           "comentario": "Entidade Cliente (segurado pagador), sem identificadores pessoais: use cliente_sk para ligar.",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
+            "entidade": "cliente",
+            "system.certification_status": "certified",
             "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "entidade": "cliente",
-            "subject_area": "carteira",
-            "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "tipo_ativo": "entidade",
+            "atualizacao": "diaria",
+            "Pós-venda/Clientes e apólices": "",
+            "subject_area": "carteira"
           },
           "colunas": [
             {
@@ -21381,13 +21381,13 @@
           "tipo": "VIEW",
           "comentario": "Entidade Corretor (sem nome e documento): SUSEP, regional, comissão e status. NAO_INFORMADO = venda sem corretor.",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "corretor",
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria",
+            "domain": "pos_venda",
             "subject_area": "carteira",
             "system.certification_status": "certified",
+            "Pós-venda/Clientes e apólices": "",
             "tipo_ativo": "entidade"
           },
           "colunas": [
@@ -21447,13 +21447,13 @@
           "tipo": "MANAGED",
           "comentario": "Catálogo das entidades da ontologia do Pós-venda.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "sob_demanda",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "catalogo_ontologia"
+            "data_owner": "financeiro_pos_venda",
+            "domain": "pos_venda",
+            "atualizacao": "sob_demanda",
+            "tipo_ativo": "catalogo_ontologia",
+            "Pós-venda/Cobrança e inadimplência": ""
           },
           "colunas": [
             {
@@ -21498,14 +21498,14 @@
           "tipo": "VIEW",
           "comentario": "Entidade Evento de cobrança (NOVA, ATUALIZACAO, BAIXA) apto, deduplicado por pendência, dia e tipo.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
+            "tipo_ativo": "entidade",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "evento_cobranca",
-            "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "entidade": "evento_cobranca",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "domain": "pos_venda",
+            "atualizacao": "diaria",
+            "subject_area": "cobranca"
           },
           "colunas": [
             {
@@ -21578,13 +21578,13 @@
           "tipo": "MANAGED",
           "comentario": "Glossário do Pós-venda: mesmo conteúdo das Pages do Discover (domínio Pós-venda).",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "sob_demanda",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "subject_area": "cobranca",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
             "system.certification_status": "certified",
-            "tipo_ativo": "catalogo_ontologia"
+            "atualizacao": "sob_demanda",
+            "tipo_ativo": "catalogo_ontologia",
+            "Pós-venda/Cobrança e inadimplência": ""
           },
           "colunas": [
             {
@@ -21622,12 +21622,12 @@
           "tipo": "VIEW",
           "comentario": "Consultas de cada KPI por consumidor, lidas pela tarefa kpis da sonda diária (P52). Gerado por governanca/kpis.py.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "cobranca",
             "system.certification_status": "certified",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "subject_area": "cobranca",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
             "tipo_ativo": "catalogo_ontologia"
           },
           "colunas": [
@@ -21680,13 +21680,13 @@
           "tipo": "VIEW",
           "comentario": "Fichas dos KPIs (observabilidade semântica, P52): definição, fórmula, dono, versão e consumidores. Gerado por governanca/kpis.py.",
           "tags": {
+            "tipo_ativo": "catalogo_ontologia",
+            "domain": "pos_venda",
             "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "catalogo_ontologia"
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -21794,13 +21794,13 @@
           "tipo": "MANAGED",
           "comentario": "Histórico da paridade dos KPIs entre os consumidores (P52): uma linha por KPI, consumidor e conferência. Gravado pela sonda diária e por governanca/kpis.py conferir --gravar.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
+            "system.certification_status": "certified",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "catalogo_ontologia",
             "domain": "pos_venda",
             "subject_area": "cobranca",
-            "system.certification_status": "certified",
-            "tipo_ativo": "catalogo_ontologia"
+            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Cobrança e inadimplência": ""
           },
           "colunas": [
             {
@@ -21873,14 +21873,14 @@
           "tipo": "METRIC_VIEW",
           "comentario": "Carteira de pendências em aberto por dia (foto diária). O saldo é SEMIADITIVO: filtre UMA data de referência (ou a foto mais recente / fim de mês) ou agrupe por data; nunca some saldos de dias diferentes.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "pendencia",
-            "subject_area": "cobranca",
+            "tipo_ativo": "metrica",
             "system.certification_status": "certified",
-            "tipo_ativo": "metrica"
+            "domain": "pos_venda",
+            "atualizacao": "diaria",
+            "subject_area": "cobranca",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -22164,12 +22164,12 @@
           "comentario": "Qualidade diária dos dados que chegam do sistema de origem: recebidos, barrados e avisos.",
           "tags": {
             "Pós-venda/Qualidade de dados": "",
+            "tipo_ativo": "metrica",
             "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "subject_area": "qualidade",
-            "system.certification_status": "certified",
-            "tipo_ativo": "metrica"
+            "domain": "pos_venda",
+            "system.certification_status": "certified"
           },
           "colunas": [
             {
@@ -22284,14 +22284,14 @@
           "tipo": "METRIC_VIEW",
           "comentario": "Pagamentos (baixas) das pendências: valor recuperado por data da baixa. Aditivo no tempo.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
+            "tipo_ativo": "metrica",
+            "entidade": "pagamento",
+            "domain": "pos_venda",
             "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "pagamento",
-            "subject_area": "cobranca",
+            "Pós-venda/Cobrança e inadimplência": "",
             "system.certification_status": "certified",
-            "tipo_ativo": "metrica"
+            "subject_area": "cobranca"
           },
           "colunas": [
             {
@@ -22469,14 +22469,14 @@
           "tipo": "METRIC_VIEW",
           "comentario": "Safras de entrada das pendências e quanto delas já foi pago. Compare safras de mesma idade (safras recentes tiveram menos tempo).",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "pendencia",
-            "subject_area": "cobranca",
             "system.certification_status": "certified",
-            "tipo_ativo": "metrica"
+            "tipo_ativo": "metrica",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria",
+            "subject_area": "cobranca",
+            "Pós-venda/Cobrança e inadimplência": ""
           },
           "colunas": [
             {
@@ -22584,14 +22584,14 @@
           "tipo": "VIEW",
           "comentario": "Entidade Pagamento (baixa): 1 linha por pendência paga, da fato gold.fact_baixa com as dimensões conformadas. Base do valor recuperado.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
+            "domain": "pos_venda",
             "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "pagamento",
-            "subject_area": "cobranca",
+            "Pós-venda/Cobrança e inadimplência": "",
             "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "tipo_ativo": "entidade",
+            "subject_area": "cobranca"
           },
           "colunas": [
             {
@@ -22713,14 +22713,14 @@
           "tipo": "VIEW",
           "comentario": "Entidade Pendência (1 linha por pendência, estado atual): entrada, status, baixa e safra. Base da taxa de recuperação.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "pendencia",
             "subject_area": "cobranca",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "tipo_ativo": "entidade",
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria",
+            "entidade": "pendencia",
             "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -22870,14 +22870,14 @@
           "tipo": "VIEW",
           "comentario": "Entidade Ponto de venda e canal de venda.",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "ponto_venda",
+            "atualizacao": "diaria",
+            "tipo_ativo": "entidade",
             "subject_area": "carteira",
+            "entidade": "ponto_venda",
+            "domain": "pos_venda",
             "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "Pós-venda/Clientes e apólices": ""
           },
           "colunas": [
             {
@@ -22945,12 +22945,12 @@
           "tags": {
             "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
             "entidade": "pendencia",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
             "subject_area": "cobranca",
-            "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "tipo_ativo": "entidade",
+            "system.certification_status": "certified"
           },
           "colunas": [
             {
@@ -23170,14 +23170,14 @@
           "tipo": "VIEW",
           "comentario": "Entidade Produto de seguro de vida (8 produtos) e cobertura principal.",
           "tags": {
-            "Pós-venda/Clientes e apólices": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "system.certification_status": "certified",
             "entidade": "produto",
             "subject_area": "carteira",
-            "system.certification_status": "certified",
-            "tipo_ativo": "entidade"
+            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "entidade",
+            "Pós-venda/Clientes e apólices": "",
+            "domain": "pos_venda",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -23222,13 +23222,13 @@
           "tipo": "MANAGED",
           "comentario": "Relações entre as entidades do Pós-venda (triplas sujeito-predicado-objeto).",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "sob_demanda",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
+            "tipo_ativo": "catalogo_ontologia",
             "subject_area": "cobranca",
+            "Pós-venda/Cobrança e inadimplência": "",
             "system.certification_status": "certified",
-            "tipo_ativo": "catalogo_ontologia"
+            "domain": "pos_venda",
+            "atualizacao": "sob_demanda",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -23280,13 +23280,13 @@
           "tipo": "VIEW",
           "comentario": "KPIs que hoje não dão o mesmo número em todo consumidor (P52): o que a sonda acusa. Vazia quando está tudo igual.",
           "tags": {
+            "system.certification_status": "certified",
+            "domain": "pos_venda",
+            "tipo_ativo": "catalogo_ontologia",
+            "subject_area": "cobranca",
             "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "cobranca",
-            "system.certification_status": "certified",
-            "tipo_ativo": "catalogo_ontologia"
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -23357,15 +23357,15 @@
         {
           "nome": "pos_venda.ontologia.v_kpi_paridade",
           "tipo": "VIEW",
-          "comentario": "Última conferência de cada KPI em cada consumidor (P52). Um KPI sem conferência aparece como sem_conferencia, não como saudável.",
+          "comentario": "Última conferência de cada KPI em cada consumidor, na versão atual da ficha (P52). Um KPI sem conferência da versão atual aparece como sem_conferencia, não como saudável: a medição de uma versão anterior não vale para a nova (N69).",
           "tags": {
             "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
             "subject_area": "cobranca",
-            "system.certification_status": "certified",
-            "tipo_ativo": "catalogo_ontologia"
+            "tipo_ativo": "catalogo_ontologia",
+            "system.certification_status": "certified"
           },
           "colunas": [
             {
@@ -23444,15 +23444,26 @@
     },
     {
       "nome": "qualidade_central",
-      "grupo": "outro",
+      "grupo": "principal",
       "comentario": "Visão central da qualidade de todos os domínios (N50): score e falhas com os campos padrão, lidos das visões de regras de cada domínio, sem copiar dado.",
-      "tags": {},
+      "tags": {
+        "domain": "pos_venda",
+        "camada": "qualidade",
+        "Pós-venda": ""
+      },
       "tabelas": [
         {
           "nome": "pos_venda.qualidade_central.v_completude",
           "tipo": "VIEW",
           "comentario": "Completude por coluna crítica (N56): a taxa de preenchimento por tabela, coluna e dia, na bronze e na gold do pos_venda. Só contagens, sem valor de coluna. Gerado por governanca/qualidade_central.py.",
-          "tags": {},
+          "tags": {
+            "Pós-venda/Qualidade de dados": "",
+            "atualizacao": "diaria",
+            "domain": "pos_venda",
+            "tipo_ativo": "metrica_qualidade",
+            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade"
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -23530,7 +23541,13 @@
           "nome": "pos_venda.qualidade_central.v_custo",
           "tipo": "VIEW",
           "comentario": "Custo da qualidade por domínio e job nos últimos 30 dias (lacunas 9 e 3 da diretoria de dados): execuções, custo a preço de lista e custo por mil linhas medidas. Lê pos_venda.finops.uso_jobs_diario e a v_falhas; não copia dado. Gerado por governanca/qualidade_central.py.",
-          "tags": {},
+          "tags": {
+            "atualizacao": "diaria",
+            "domain": "pos_venda",
+            "Pós-venda/Qualidade de dados": "",
+            "subject_area": "qualidade",
+            "data_owner": "financeiro_pos_venda"
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -23608,7 +23625,13 @@
           "nome": "pos_venda.qualidade_central.v_falhas",
           "tipo": "VIEW",
           "comentario": "Visão central das falhas de regra de todos os domínios (N50, lacuna 3 da diretoria de dados): a união das v_falhas_regras de cada domínio, com domínio, produto de dados, ambiente e severidade. Não copia dado. Gerado por governanca/qualidade_central.py.",
-          "tags": {},
+          "tags": {
+            "data_owner": "financeiro_pos_venda",
+            "domain": "pos_venda",
+            "subject_area": "qualidade",
+            "Pós-venda/Qualidade de dados": "",
+            "atualizacao": "diaria"
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -23714,7 +23737,13 @@
           "nome": "pos_venda.qualidade_central.v_incidentes",
           "tipo": "VIEW",
           "comentario": "Ciclo de incidente de qualidade (N52, lacuna 6 da diretoria de dados): uma linha por semana em que a regra passou do limite, com o estado tirado da triagem (P41) e a recorrência. Só lê: a triagem continua sendo gravada pelo dono em triagem_regras.",
-          "tags": {},
+          "tags": {
+            "Pós-venda/Qualidade de dados": "",
+            "domain": "pos_venda",
+            "atualizacao": "diaria",
+            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade"
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -23806,7 +23835,13 @@
           "nome": "pos_venda.qualidade_central.v_qualidade_negocio",
           "tipo": "VIEW",
           "comentario": "Qualidade por dimensão de negócio (N53, lacuna 8 da diretoria de dados): a taxa de barrados por produto, canal, regional e sistema de origem, por dia. Em cada atributo, os avaliados somam o total do dia.",
-          "tags": {},
+          "tags": {
+            "atualizacao": "diaria",
+            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade",
+            "domain": "pos_venda",
+            "Pós-venda/Qualidade de dados": ""
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -23876,8 +23911,14 @@
         {
           "nome": "pos_venda.qualidade_central.v_reconciliacao",
           "tipo": "VIEW",
-          "comentario": "Reconciliação recorrente por dia do dado (N51, lacuna 4 da diretoria de dados): origem = aceitas + barradas, em linhas e em valor. Atualiza a cada consulta, sobre as tabelas de cada etapa; o histórico é o de todos os dias da origem.",
-          "tags": {},
+          "comentario": "Reconciliação recorrente por dia do dado (N51, lacuna 4 da diretoria de dados): origem = aceitas + barradas, em linhas e em valor. Atualiza a cada consulta, sobre as tabelas de cada etapa; o histórico é o de todos os dias da origem e do destino: o dia que só aparece no destino não fecha (N70).",
+          "tags": {
+            "domain": "pos_venda",
+            "subject_area": "qualidade",
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria",
+            "Pós-venda/Qualidade de dados": ""
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -23969,7 +24010,13 @@
           "nome": "pos_venda.qualidade_central.v_resumo",
           "tipo": "VIEW",
           "comentario": "Uma linha por domínio, produto de dados e fonte: a foto do último dia e o histórico curto (N50). É a entrada para quem decide.",
-          "tags": {},
+          "tags": {
+            "Pós-venda/Qualidade de dados": "",
+            "atualizacao": "diaria",
+            "subject_area": "qualidade",
+            "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda"
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -24047,7 +24094,13 @@
           "nome": "pos_venda.qualidade_central.v_score",
           "tipo": "VIEW",
           "comentario": "Visão central do Data Quality Score de todos os domínios (N50): a união das v_score_qualidade, com domínio, produto de dados e ambiente. Gerado por governanca/qualidade_central.py.",
-          "tags": {},
+          "tags": {
+            "Pós-venda/Qualidade de dados": "",
+            "data_owner": "financeiro_pos_venda",
+            "atualizacao": "diaria",
+            "subject_area": "qualidade",
+            "domain": "pos_venda"
+          },
           "colunas": [
             {
               "nome": "dominio",
@@ -24142,9 +24195,9 @@
       "grupo": "principal",
       "comentario": "Regras de negócio do pós-venda (seguro de vida) como funções SQL: faixa de atraso, multa, juros, total pendente e CPF válido. Fonte única das regras, testada por cenários BDD em português (pos_venda/regras).",
       "tags": {
+        "domain": "pos_venda",
         "Pós-venda": "",
-        "camada": "regras",
-        "domain": "pos_venda"
+        "camada": "regras"
       },
       "tabelas": [
         {
@@ -24152,11 +24205,11 @@
           "tipo": "MANAGED",
           "comentario": "Catálogo das regras de qualidade do pos_venda, com versão e vigência pela data do dado (P41). Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_regras.yml; não edite aqui.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
+            "subject_area": "qualidade",
             "atualizacao": "sob_demanda",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "Pós-venda/Qualidade de dados": "",
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -24306,11 +24359,11 @@
           "tipo": "MANAGED",
           "comentario": "Triagem das falhas de regra: cada semana com falha recebe uma classificação e uma ação. Fecha o ciclo de retroalimentação (P41): regra errada vira versão nova; dado ruim vira ação no plano.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "sob_demanda",
+            "subject_area": "qualidade",
             "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "Pós-venda/Qualidade de dados": "",
+            "atualizacao": "sob_demanda"
           },
           "colunas": [
             {
@@ -24390,11 +24443,11 @@
           "tipo": "VIEW",
           "comentario": "Falhas por dia, fonte, regra e versão vigente (P41). Na barreira, cada evento barrado conta só no primeiro motivo; no DQX, em todas as regras que violou. Base da triagem e da retroalimentação.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
+            "subject_area": "qualidade",
+            "Pós-venda/Qualidade de dados": "",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -24495,11 +24548,11 @@
           "tipo": "VIEW",
           "comentario": "Mudanças de regra no tempo (P41): uma linha por versão com início de vigência. Os painéis marcam essas datas para explicar saltos na taxa de reprovação.",
           "tags": {
+            "subject_area": "qualidade",
             "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -24566,10 +24619,10 @@
           "comentario": "Indicadores da retroalimentação por regra (P41): quanto falha, quanto falta triar, o que a triagem concluiu e a taxa de falso positivo. Uma regra com falso positivo alto volta para o questionário.",
           "tags": {
             "Pós-venda/Qualidade de dados": "",
+            "subject_area": "qualidade",
             "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -24698,11 +24751,11 @@
           "tipo": "VIEW",
           "comentario": "Data Quality Score por dia, fonte e dimensão (P51). Dimensão esperada sem regra aparece como desconhecido, não como saudável. Gerado por regras/catalogo/gerar_catalogo.py a partir de catalogo_regras.yml; não edite aqui.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
             "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "Pós-venda/Qualidade de dados": ""
           },
           "colunas": [
             {
@@ -24768,11 +24821,11 @@
           "tipo": "VIEW",
           "comentario": "Data Quality Score por dia e fonte (P51): nota ponderada pela severidade, cobertura das dimensões esperadas e veto da regra crítica. Status certificavel só com cobertura completa, sem veto e com meta aprovada.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
-            "atualizacao": "diaria",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "subject_area": "qualidade",
+            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Qualidade de dados": "",
+            "atualizacao": "diaria"
           },
           "colunas": [
             {
@@ -24845,11 +24898,11 @@
           "tipo": "VIEW",
           "comentario": "O que falta triar (P41): semanas em que a regra passou do limite aceito e nenhuma triagem cobre o período. Cada linha pede uma classificação em triagem_regras.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
             "atualizacao": "diaria",
+            "Pós-venda/Qualidade de dados": "",
+            "subject_area": "qualidade",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -24945,9 +24998,9 @@
       "grupo": "principal",
       "comentario": "pos_venda - silver",
       "tags": {
-        "Pós-venda": "",
+        "domain": "pos_venda",
         "camada": "silver",
-        "domain": "pos_venda"
+        "Pós-venda": ""
       },
       "tabelas": [
         {
@@ -24955,16 +25008,16 @@
           "tipo": "STREAMING_TABLE",
           "comentario": "Silver estado atual: 1 linha por pendencia_id com o ultimo estado conhecido (SCD1). Base das dimensoes da gold.",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
+            "system.certification_status": "certified",
             "domain": "pos_venda",
             "entidade": "pendencia",
+            "atualizacao": "diaria",
+            "data_owner": "financeiro_pos_venda",
+            "tipo_ativo": "estado_atual",
+            "Pós-venda/Cobrança e inadimplência": "",
+            "contem_dado_sensivel": "sim",
             "subject_area": "cobranca",
-            "system.certification_status": "certified",
-            "tipo_ativo": "estado_atual"
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -25371,8 +25424,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -25461,8 +25514,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -25481,8 +25534,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -25491,8 +25544,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -25511,8 +25564,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -25521,8 +25574,8 @@
               "tipo": "string",
               "comentario": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -25541,8 +25594,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -25581,8 +25634,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -25591,8 +25644,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -25601,8 +25654,8 @@
               "tipo": "string",
               "comentario": "Bairro do cliente. Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -25638,8 +25691,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -25668,8 +25721,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -25771,16 +25824,16 @@
           "tipo": "STREAMING_TABLE",
           "comentario": "Silver: todos os eventos de pendencia recebidos (append), com CPF/RG/telefone/CEP/UF padronizados e flags de qualidade (dq_*).",
           "tags": {
+            "data_owner": "financeiro_pos_venda",
             "Pós-venda/Cobrança e inadimplência": "",
             "atualizacao": "diaria",
+            "tipo_ativo": "evento",
+            "entidade": "evento_cobranca",
+            "system.certification_status": "certified",
             "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
-            "entidade": "evento_cobranca",
-            "subject_area": "cobranca",
-            "system.certification_status": "certified",
-            "tipo_ativo": "evento"
+            "subject_area": "cobranca"
           },
           "colunas": [
             {
@@ -26204,9 +26257,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
+                "dado_pessoal": "identificacao",
                 "class.br_cnpj": "",
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -26287,8 +26340,8 @@
               "tipo": "int",
               "comentario": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
               "tags": {
-                "class.age": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.age": ""
               },
               "pii": false
             },
@@ -26317,8 +26370,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -26347,8 +26400,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -26367,8 +26420,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -26377,8 +26430,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -26397,8 +26450,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -26407,8 +26460,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -26427,8 +26480,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -26437,8 +26490,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -26454,8 +26507,8 @@
               "tipo": "string",
               "comentario": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -26464,8 +26517,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -26587,15 +26640,15 @@
           "tipo": "STREAMING_TABLE",
           "comentario": "Quarentena: eventos do bronze que violaram uma regra de erro e foram barrados antes da silver. Guarda a linha original e o motivo da rejeicao.",
           "tags": {
-            "Pós-venda/Qualidade de dados": "",
+            "tipo_ativo": "quarentena",
             "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "evento_cobranca",
             "subject_area": "qualidade",
-            "tipo_ativo": "quarentena"
+            "domain": "pos_venda",
+            "Pós-venda/Qualidade de dados": "",
+            "entidade": "evento_cobranca",
+            "contem_dado_sensivel": "sim",
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -27002,8 +27055,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -27072,8 +27125,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -27082,8 +27135,8 @@
               "tipo": "string",
               "comentario": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
               "tags": {
-                "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cpf": ""
               },
               "pii": true
             },
@@ -27092,8 +27145,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -27112,8 +27165,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -27132,8 +27185,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -27172,8 +27225,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -27182,8 +27235,8 @@
               "tipo": "string",
               "comentario": "UF emissora do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -27192,8 +27245,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -27202,8 +27255,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -27242,8 +27295,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -27252,8 +27305,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -27289,8 +27342,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -27299,8 +27352,8 @@
               "tipo": "boolean",
               "comentario": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
               "tags": {
-                "class.health_data": "",
-                "dado_pessoal": "sensivel"
+                "dado_pessoal": "sensivel",
+                "class.health_data": ""
               },
               "pii": false
             },
@@ -27374,16 +27427,16 @@
           "tipo": "STREAMING_TABLE",
           "comentario": "Silver historica (SCD2): uma linha por versao da pendencia. Uma nova versao nasce quando o status de cobranca muda ou a parcela e paga. __START_AT/__END_AT = vigencia [inicio, fim).",
           "tags": {
-            "Pós-venda/Cobrança e inadimplência": "",
-            "atualizacao": "diaria",
-            "contem_dado_pessoal": "sim",
-            "contem_dado_sensivel": "sim",
-            "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "entidade": "pendencia",
+            "tipo_ativo": "historico",
             "subject_area": "cobranca",
+            "entidade": "pendencia",
             "system.certification_status": "certified",
-            "tipo_ativo": "historico"
+            "atualizacao": "diaria",
+            "contem_dado_sensivel": "sim",
+            "domain": "pos_venda",
+            "contem_dado_pessoal": "sim",
+            "data_owner": "financeiro_pos_venda",
+            "Pós-venda/Cobrança e inadimplência": ""
           },
           "colunas": [
             {
@@ -27790,8 +27843,8 @@
               "tipo": "string",
               "comentario": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -27807,9 +27860,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
                 "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cnpj": ""
               },
               "pii": true
             },
@@ -27860,8 +27913,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -27930,8 +27983,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -27950,8 +28003,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -27960,8 +28013,8 @@
               "tipo": "string",
               "comentario": "Órgão emissor do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -27980,8 +28033,8 @@
               "tipo": "date",
               "comentario": "Data de emissão do RG.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -28010,8 +28063,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -28040,8 +28093,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -28067,8 +28120,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -28212,9 +28265,9 @@
           "tipo": "MATERIALIZED_VIEW",
           "comentario": "Silver: 1 linha por pendencia_id, sem duplicatas, com CPF/RG/telefone/CEP/UF padronizados e flags de qualidade (dq_*).",
           "tags": {
-            "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
-            "system.certification_status": "deprecated"
+            "system.certification_status": "deprecated",
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -28638,9 +28691,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
                 "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_cnpj": ""
               },
               "pii": true
             },
@@ -28691,8 +28744,8 @@
               "tipo": "string",
               "comentario": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
               "tags": {
-                "class.name": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.name": ""
               },
               "pii": true
             },
@@ -28711,8 +28764,8 @@
               "tipo": "date",
               "comentario": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
               "tags": {
-                "class.date_of_birth": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.date_of_birth": ""
               },
               "pii": true
             },
@@ -28751,8 +28804,8 @@
               "tipo": "string",
               "comentario": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
               "tags": {
-                "class.email_address": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.email_address": ""
               },
               "pii": true
             },
@@ -28761,8 +28814,8 @@
               "tipo": "string",
               "comentario": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -28771,8 +28824,8 @@
               "tipo": "string",
               "comentario": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
               "tags": {
-                "class.phone_number": "",
-                "dado_pessoal": "contato"
+                "dado_pessoal": "contato",
+                "class.phone_number": ""
               },
               "pii": true
             },
@@ -28781,8 +28834,8 @@
               "tipo": "string",
               "comentario": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
               "tags": {
-                "class.br_rg": "",
-                "dado_pessoal": "identificacao"
+                "dado_pessoal": "identificacao",
+                "class.br_rg": ""
               },
               "pii": true
             },
@@ -28831,8 +28884,8 @@
               "tipo": "string",
               "comentario": "Número do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -28861,8 +28914,8 @@
               "tipo": "string",
               "comentario": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": true
             },
@@ -28871,8 +28924,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -29015,9 +29068,9 @@
           "tipo": "MANAGED",
           "comentario": "Silver: 1 linha por pendencia_id, sem duplicatas, com CPF/RG/telefone/CEP/UF padronizados e flags de qualidade (dq_*).",
           "tags": {
-            "contem_dado_pessoal": "sim",
             "contem_dado_sensivel": "sim",
-            "system.certification_status": "deprecated"
+            "system.certification_status": "deprecated",
+            "contem_dado_pessoal": "sim"
           },
           "colunas": [
             {
@@ -29441,9 +29494,9 @@
               "tipo": "string",
               "comentario": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
               "tags": {
-                "class.br_cnpj": "",
+                "dado_pessoal": "identificacao",
                 "class.br_cpf": "",
-                "dado_pessoal": "identificacao"
+                "class.br_cnpj": ""
               },
               "pii": true
             },
@@ -29534,8 +29587,8 @@
               "tipo": "string",
               "comentario": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
               "tags": {
-                "class.gender": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.gender": ""
               },
               "pii": false
             },
@@ -29544,8 +29597,8 @@
               "tipo": "string",
               "comentario": "Estado civil do cliente. Dado pessoal (class.marital_status).",
               "tags": {
-                "class.marital_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.marital_status": ""
               },
               "pii": false
             },
@@ -29624,8 +29677,8 @@
               "tipo": "string",
               "comentario": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -29644,8 +29697,8 @@
               "tipo": "string",
               "comentario": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
               "tags": {
-                "class.street_address": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.street_address": ""
               },
               "pii": true
             },
@@ -29674,8 +29727,8 @@
               "tipo": "string",
               "comentario": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
               "tags": {
-                "class.location": "",
-                "dado_pessoal": "endereco"
+                "dado_pessoal": "endereco",
+                "class.location": ""
               },
               "pii": false
             },
@@ -29701,8 +29754,8 @@
               "tipo": "string",
               "comentario": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
               "tags": {
-                "class.compensation": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.compensation": ""
               },
               "pii": false
             },
@@ -29711,8 +29764,8 @@
               "tipo": "string",
               "comentario": "Profissão do cliente. Dado pessoal (class.employment_status).",
               "tags": {
-                "class.employment_status": "",
-                "dado_pessoal": "perfil"
+                "dado_pessoal": "perfil",
+                "class.employment_status": ""
               },
               "pii": false
             },
@@ -31401,8 +31454,8 @@
           "tipo": "MANAGED",
           "comentario": "Colunas das tabelas largas: posição, se tem estatística e uso em filtro, junção e agrupamento, por coleta (P47).",
           "tags": {
-            "data_owner": "financeiro_pos_venda",
             "domain": "pos_venda",
+            "data_owner": "financeiro_pos_venda",
             "subject_area": "qualidade"
           },
           "colunas": [
@@ -31497,9 +31550,9 @@
           "tipo": "MANAGED",
           "comentario": "Recomendações de tuning por tabela, para o dono decidir (P47). O SQL sugerido fica no repositório ou na pasta local.",
           "tags": {
+            "subject_area": "qualidade",
             "data_owner": "financeiro_pos_venda",
-            "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "domain": "pos_venda"
           },
           "colunas": [
             {
@@ -31565,9 +31618,9 @@
           "tipo": "MANAGED",
           "comentario": "Tabelas largas: janela de estatística do Delta, colunas fora dela e poda das consultas, por coleta (P47).",
           "tags": {
-            "data_owner": "financeiro_pos_venda",
+            "subject_area": "qualidade",
             "domain": "pos_venda",
-            "subject_area": "qualidade"
+            "data_owner": "financeiro_pos_venda"
           },
           "colunas": [
             {
@@ -31687,5 +31740,5 @@
       ]
     }
   ],
-  "tags_lidas_por": "api_rest"
+  "tags_lidas_por": "information_schema"
 }

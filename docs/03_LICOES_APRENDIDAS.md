@@ -203,6 +203,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   que o resultado não seria legível por código, e estava errado. A varredura criou `table_results`. Ligue o monitor,
   espere a primeira varredura e só então decida se o resultado entra na visão central. (`dqx_codigo/poc/RESULTADO.md`;
   CHANGELOG de 07/12)
+- **L141** Regra copiada em dois scripts se separa. O padrão de nome de coluna com dado pessoal vivia em
+  `auditar_metadados.py` (re) e em `gerar_conformidade.py` (RLIKE), com o comentário "mesma regra". Em 07/12, a
+  exceção `^nome$` entrou só na auditoria; em 08/12, a LGPD01 acusou o nome dos KPIs como dado pessoal. Antes de
+  achar a causa, a coluna foi renomeada para `nome_kpi`, que o padrão `(^|_)nome($|_)` também pega. Confira o padrão
+  contra o nome novo antes de renomear, e guarde a regra num módulo só (`governanca/padroes_pii.py`), com um teste que
+  reprova a cópia. (CHANGELOG de 08/12; N73)
 
 ## Custo e FinOps
 

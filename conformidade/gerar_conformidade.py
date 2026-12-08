@@ -49,6 +49,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 sys.path.insert(0, str(RAIZ / "governanca"))
 from sql_util import CotaEsgotada, executar  # noqa: E402
+import padroes_pii  # noqa: E402
 
 def _opcao(nome, padrao):
     """Opção de linha de comando lida antes das constantes, porque o schema entra nelas."""
@@ -102,15 +103,10 @@ CAMADAS = [
     ("qualidade_central", "qualidade", "apoio"),   # score e falhas de todos os domínios num lugar só (N50, P51)
 ]
 
-# regra de governanca/auditar_metadados.py: nome de coluna que indica dado pessoal, e as exceções; aqui, mais as
-# exceções dos nomes de métrica da ontologia ("CPF inválido", "CEP malformado", "Taxa de ...")
-PII = (r"(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|endereco|bairro|cep|data_nascimento|"
-       r"documento|numero$|complemento)")
-NAO_PII = (r"(produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|"
-           r"_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|numero_ultimo_endosso|cpf_valido|"
-           r"malformado$|inv.lido$|^taxa |^nome$)")
-# `^nome$` como em governanca/auditar_metadados.py: `nome` sozinho é nome de recurso ou de KPI (ontologia.kpi_*), não de
-# pessoa, que vem sempre com prefixo (cliente_nome, corretor_nome). As duas cópias tinham se separado (08/12, CF-LGPD01)
+# nome de coluna que indica dado pessoal e as exceções: fonte única em governanca/padroes_pii.py, a mesma de
+# governanca/auditar_metadados.py (N73); aqui, mais as exceções dos nomes de métrica da ontologia ("CPF inválido",
+# "CEP malformado", "Taxa de ...")
+PII, NAO_PII = padroes_pii.PII, padroes_pii.nao_pii(ontologia=True)
 # tabelas de apoio que o Lakeflow cria sozinho: não são ativos de negócio e ficam fora das regras
 INTERNO = "(startswith({n}, '__materialization') OR startswith({n}, 'event_log_'))"
 

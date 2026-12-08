@@ -66,6 +66,7 @@ jobs:
           python regras/catalogo/gerar_catalogo.py validar
           python governanca/qualidade_central.py testar
           python governanca/kpis.py testar
+          python governanca/padroes_pii.py testar
           python governanca/schema_drift.py testar
           python governanca/caso_integrado.py testar
           python governanca/maturidade.py testar

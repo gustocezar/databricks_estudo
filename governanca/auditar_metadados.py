@@ -21,6 +21,7 @@ import urllib.request
 
 AQUI = pathlib.Path(__file__).resolve().parent
 import dominios  # noqa: E402
+import padroes_pii  # noqa: E402
 
 DOMINIO = dominios.escolher()
 PERFIL, HOST, CAT = "dbx-workshop", "https://dbc-15c48c79-7aa2.cloud.databricks.com", DOMINIO["catalogo"]
@@ -29,14 +30,9 @@ TOKEN = json.loads(subprocess.check_output(["databricks", "auth", "token", "--pr
 
 # camadas do fluxo diário (o que a ontologia e a Genie vão usar) x legado: por domínio, em governanca/dominios.py
 PRINCIPAIS, LEGADO = DOMINIO["principais"], DOMINIO["legado"]
-# colunas com dado pessoal (LGPD) — candidatas a tag de classificação
-PII = re.compile(r"(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|endereco|bairro|cep|data_nascimento|"
-                 r"documento|numero$|complemento)")
-NAO_PII = re.compile(r"(produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|"
-                     r"_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|"
-                     r"numero_ultimo_endosso|cpf_valido|^nome$)")
-# `nome` sozinho é nome de recurso ou de KPI (conformidade.recursos, finops.config_ativos, ontologia.kpi_*); nome de
-# pessoa vem sempre com prefixo (cliente_nome, corretor_nome). Conferido em 07/12 nas 5 colunas `nome` do workspace.
+# colunas com dado pessoal (LGPD) — candidatas a tag de classificação. O padrão e as exceções têm fonte única em
+# governanca/padroes_pii.py, a mesma da regra LGPD01 da conformidade (N73)
+PII, NAO_PII = re.compile(padroes_pii.PII), re.compile(padroes_pii.NAO_PII)
 
 
 def get(caminho, params=None, tentativas=5):

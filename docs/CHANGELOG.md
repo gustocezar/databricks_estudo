@@ -17,6 +17,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Fonte única da regra de nome de dado pessoal (N73, loop noturno)
+- **O que mudou:** o padrão de nome de coluna com dado pessoal (`PII`) e as exceções (`NAO_PII`) saíram das duas
+  cópias e foram para `governanca/padroes_pii.py`, sem efeito na importação. `auditar_metadados.py` usa as exceções
+  base; `gerar_conformidade.py` usa `nao_pii(ontologia=True)`, com as exceções a mais dos nomes de métrica. O
+  `padroes_pii.py testar` (12 casos, sem rede) entrou no CI e reprova script que volte a copiar o padrão.
+- **Por quê:** as cópias se separaram e geraram o falso positivo da LGPD01 de hoje (L141).
+- **Onde:** `governanca/padroes_pii.py` (novo), `governanca/auditar_metadados.py`, `conformidade/gerar_conformidade.py`,
+  `.github/workflows/ci.yml`; `governanca/auditoria_metadados.json` gerado de novo.
+- **Conferência:** `conformidade.sql` e `conformidade_n0.sql` gerados de novo sem nenhuma diferença (a visão do
+  workspace não precisou ser recriada); `auditar_metadados.py`: 418 colunas com nome de dado pessoal, as mesmas de
+  antes, e 0 sem tag nas principais; `padroes_pii.py testar` 12/12; `noturno.py checar` sem falha.
+- **Docs atualizadas:** lições (L141).
+
 ### LGPD01: o nome do KPI deixou de contar como dado pessoal (CF-LGPD01, loop noturno)
 - **O que mudou:** a regra de nome de coluna com dado pessoal da conformidade ganhou a exceção `^nome$`, que a
   auditoria de metadados (`governanca/auditar_metadados.py`) já tinha desde 07/12. A `conformidade_n0.sql`, que estava
