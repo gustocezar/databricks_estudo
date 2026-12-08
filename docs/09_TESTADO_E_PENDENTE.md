@@ -57,7 +57,7 @@ Os cinco buracos que mais importam hoje:
      6 achados, os 2 do planejador já não se reproduzem (`testar_planos.py` 6/6 depois do N58 e do N59) e 4 viraram
      N69 a N72 (versão do KPI e reconciliação com prioridade 1; paridade e P0 na maturidade com prioridade 2), corrigidos no
      mesmo dia com o sim do dono e aplicados (`v_kpi_paridade` 38 de 38 iguais; `v_reconciliacao` 236 de 236 dias
-     fechando). Em 08/12, `testar_observabilidade.py` passou 4/4 em DuckDB. O teste de planejamento passou 6/6. A [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md) reproduziu dois casos adicionais: perda de uma tarefa própria e inclusão de uma coleta incompleta de outra base na mesma data. Triados no mesmo dia como N76 e N75 e corrigidos com o sim do dono: o `ensaio_multibase.py` passa 2/2, `modulos.py testar` 25/25, `tuning.py testar` 43/43 e `paineis.py conferir --painel tuning` 0 erros no warehouse; o painel do tuning no workspace segue na versão anterior até o deploy, que espera o dono. A C30 (host fixo em 3 bundles, do
+     fechando). Em 08/12, `testar_observabilidade.py` passou 4/4 em DuckDB. O teste de planejamento passou 6/6. A [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md) reproduziu dois casos adicionais: perda de uma tarefa própria e inclusão de uma coleta incompleta de outra base na mesma data. Triados no mesmo dia como N76 e N75 e corrigidos com o sim do dono: o `ensaio_multibase.py` passa 2/2, `modulos.py testar` 25/25, `tuning.py testar` 43/43 e `paineis.py conferir --painel tuning` 0 erros no warehouse; o deploy do painel saiu com o sim do dono (`5237d58`; `api` e `conferir --api` com 0 erros). A C30 (host fixo em 3 bundles, do
      parecer externo de 07/12) é decisão do dono. A conferência da manhã e o preflight corrigidos ainda não rodaram
      contra o workspace: o `ler` e o `preflight` reais ficam para a próxima manhã e a próxima rodada.
 5. **O que esta máquina não alcança:**
@@ -147,7 +147,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P43 | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio |
 | P44 | as tags nos 8 jobs e pipelines fora do repositório e as políticas de uso |
 | P45 | a paridade dos números (`comparar --executar`); no pos_venda, também o `--dia` do modelo novo |
-| P47 | o `comparar` antes e depois, se o dono aplicar uma recomendação (o `publicar` com `REPLACE WHERE` passou em 05/12); o painel com várias bases publicadas de verdade no workspace (N75 provado em SQLite e com a consulta no warehouse de uma base só) e o deploy do painel corrigido |
+| P47 | o `comparar` antes e depois, se o dono aplicar uma recomendação (o `publicar` com `REPLACE WHERE` passou em 05/12); o painel com várias bases publicadas de verdade no workspace (N75 provado em SQLite e com a consulta no warehouse de uma base só) |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 | P49 | a leitura do slide pela diretoria e pelo cliente, a contagem corrigida de registros distintos e tags de coluna e a atualização do quadro do crédito |
 | P50 | repetição sem mudança de arquivo, replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |

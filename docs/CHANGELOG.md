@@ -38,8 +38,10 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - `tuning.py testar` 43/43, `modulos.py testar` 25/25, `paineis.py checar` 8 painéis com 0 erros;
   - `paineis.py conferir --painel tuning` no arquivo do repositório: 0 erros no warehouse (só leitura);
   - suíte de reaplicação: planos 6/6, qualidade OK, observabilidade 4/4.
-  - **Não verificado:** o deploy do painel corrigido (espera o dono; o publicado segue na versão anterior, certa com
-    uma base só) e o painel com várias bases publicadas de verdade no workspace.
+  - deploy do bundle do tuning com o sim do dono (1 painel alterado; `metadata.json` com `5237d58`; publicado às
+    16:43): `paineis.py api --painel tuning` e `conferir --api --painel tuning` com 0 erros, e o rascunho no workspace
+    tem o filtro `(coleta, base) IN`.
+  - **Não verificado:** o painel com várias bases publicadas de verdade no workspace.
 - **Docs atualizadas:** lições (L143) · framework (P47, P50 e a contagem de lições) · quadro 09 · Situação · inventário
 
 ### Reavaliação independente após as correções de reaplicação

@@ -641,7 +641,8 @@
    "criado": "2026-12-08",
    "atualizado": "2026-12-08",
    "notas": [
-    "2026-12-08: painel filtra o par coleta e base; ensaio_multibase 2/2; tuning testar 43/43; conferir no warehouse 0 erros; deploy espera o dono"
+    "2026-12-08: painel filtra o par coleta e base; ensaio_multibase 2/2; tuning testar 43/43; conferir no warehouse 0 erros; deploy espera o dono",
+    "2026-12-08: deploy do bundle do tuning com o sim do dono; metadata 5237d58; api e conferir --api com 0 erros"
    ]
   },
   {
