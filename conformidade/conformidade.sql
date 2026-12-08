@@ -259,7 +259,7 @@ SELECT col.table_catalog, col.table_schema, col.table_name, t.table_type,
   CASE WHEN (startswith(col.table_name, '__materialization') OR startswith(col.table_name, 'event_log_')) THEN 'interno' ELSE coalesce(cam.papel, 'não classificado') END, cam.camada,
   col.column_name, col.ordinal_position, col.full_data_type, col.comment, length(trim(coalesce(col.comment, ''))),
   ct.dado_pessoal, coalesce(ct.classes, CAST(array() AS ARRAY<STRING>)),
-  (lower(col.column_name) RLIKE '(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|endereco|bairro|cep|data_nascimento|documento|numero$|complemento)' AND NOT lower(col.column_name) RLIKE '(produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|numero_ultimo_endosso|cpf_valido|malformado$|inv.lido$|^taxa )')
+  (lower(col.column_name) RLIKE '(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|endereco|bairro|cep|data_nascimento|documento|numero$|complemento)' AND NOT lower(col.column_name) RLIKE '(produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|numero_ultimo_endosso|cpf_valido|malformado$|inv.lido$|^taxa |^nome$)')
 FROM col
 LEFT JOIN t ON col.table_catalog = t.table_catalog AND col.table_schema = t.table_schema AND col.table_name = t.table_name
 LEFT JOIN cam ON col.table_schema = cam.esquema

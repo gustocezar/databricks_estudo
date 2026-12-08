@@ -108,7 +108,9 @@ PII = (r"(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|ende
        r"documento|numero$|complemento)")
 NAO_PII = (r"(produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|"
            r"_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|numero_ultimo_endosso|cpf_valido|"
-           r"malformado$|inv.lido$|^taxa )")
+           r"malformado$|inv.lido$|^taxa |^nome$)")
+# `^nome$` como em governanca/auditar_metadados.py: `nome` sozinho é nome de recurso ou de KPI (ontologia.kpi_*), não de
+# pessoa, que vem sempre com prefixo (cliente_nome, corretor_nome). As duas cópias tinham se separado (08/12, CF-LGPD01)
 # tabelas de apoio que o Lakeflow cria sozinho: não são ativos de negócio e ficam fora das regras
 INTERNO = "(startswith({n}, '__materialization') OR startswith({n}, 'event_log_'))"
 

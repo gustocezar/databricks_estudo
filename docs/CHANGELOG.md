@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### LGPD01: o nome do KPI deixou de contar como dado pessoal (CF-LGPD01, loop noturno)
+- **O que mudou:** a regra de nome de coluna com dado pessoal da conformidade ganhou a exceção `^nome$`, que a
+  auditoria de metadados (`governanca/auditar_metadados.py`) já tinha desde 07/12. A `conformidade_n0.sql`, que estava
+  atrasada (sem o schema `qualidade_central`), foi gerada de novo junto.
+- **Por quê:** a LGPD01 acusou 3 pendências altas na coluna `nome` de `ontologia.kpi_fichas`, `v_kpi_paridade` e
+  `v_kpi_divergencias` (P52), que guarda o nome de negócio do KPI, não o de uma pessoa. As duas cópias da regra tinham
+  se separado. Antes de achar a causa, a coluna foi renomeada para `nome_kpi` e aplicada, mas o padrão
+  `(^|_)nome($|_)` também casa com `nome_kpi`; a renomeação foi desfeita e as visões, reaplicadas com `nome`.
+- **Onde:** `conformidade/gerar_conformidade.py` (`NAO_PII`), `conformidade/conformidade.sql` e `conformidade_n0.sql`;
+  no workspace, a visão `pos_venda.conformidade.colunas` (recriada) e as 4 visões de KPI de `pos_venda.ontologia`
+  (reaplicadas duas vezes por `governanca/kpis.py aplicar`).
+- **Conferência:** `conformidade.pendencias` sem nenhuma LGPD (antes, 3 na LGPD01); `conformidade.colunas`: 551
+  colunas com nome de dado pessoal, 0 sem a tag nas camadas principal e legado; `v_kpi_divergencias` vazia; duas
+  rodadas completas de `aplicar_semantica.py` (185 de 185 Wikis publicadas), para devolver Wiki e tags às visões
+  recriadas (L31). A fonte única das duas cópias ficou no item N73.
+- **Docs atualizadas:** nenhuma (o número de regras e a Situação não mudam).
+
 ### Timeout da carga diária de 33 para 35 min (N19, loop noturno)
 - **O que mudou:** `timeout_seconds` do job `pos_venda_carga_diaria` passou de 1.980 para 2.100 s, com deploy do bundle
   `carga_diaria` no target `dev`.
