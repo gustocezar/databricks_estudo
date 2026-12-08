@@ -17,6 +17,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Reavaliação independente após as correções de reaplicação
+
+- **O que mudou e por quê.** Os ensaios de locação e energia foram repetidos na `main` em `3f6239d`. Novos casos exercitam tarefas do domínio e publicações do tuning por base.
+- **Onde.** [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md) e [ensaio multibase](../analise_independente/rodada_2026-12-08/ensaio_multibase.py).
+- **Conferência.** `noturno.py checar` 41/41. Planejamento 6/6, observabilidade 4/4 em DuckDB, regras 24/24 e notas 6/6. Os dois E9 e o lote de históricos passaram. Dois casos novos falharam: o plano removeu uma tarefa de locação e o tuning incluiu no resumo uma tabela de coleta ainda incompleta.
+- **Docs atualizadas.** Índice de análises, situação, quadro testado × falta testar, práticas P47 e P50 e inventário.
+
 ### Regra de aviso para o ponto de venda sem código (C33, incidente I38)
 - **O que mudou:**
   - regra nova `ponto_venda_sem_codigo` no catálogo: aviso, completude, versão 1 desde sempre, `limite_taxa` nulo

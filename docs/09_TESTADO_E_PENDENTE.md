@@ -57,7 +57,7 @@ Os cinco buracos que mais importam hoje:
      6 achados, os 2 do planejador já não se reproduzem (`testar_planos.py` 6/6 depois do N58 e do N59) e 4 viraram
      N69 a N72 (versão do KPI e reconciliação com prioridade 1; paridade e P0 na maturidade com prioridade 2), corrigidos no
      mesmo dia com o sim do dono e aplicados (`v_kpi_paridade` 38 de 38 iguais; `v_reconciliacao` 236 de 236 dias
-     fechando). O ensaio `testar_observabilidade.py` não rodou aqui (pede `duckdb`). A C30 (host fixo em 3 bundles, do
+     fechando). Em 08/12, `testar_observabilidade.py` passou 4/4 em DuckDB. O teste de planejamento passou 6/6. A [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md) reproduziu dois casos adicionais: perda de uma tarefa própria e inclusão de uma coleta incompleta de outra base na mesma data. A C30 (host fixo em 3 bundles, do
      parecer externo de 07/12) é decisão do dono. A conferência da manhã e o preflight corrigidos ainda não rodaram
      contra o workspace: o `ler` e o `preflight` reais ficam para a próxima manhã e a próxima rodada.
 5. **O que esta máquina não alcança:**
@@ -150,7 +150,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P47 | o `comparar` antes e depois, se o dono aplicar uma recomendação (o `publicar` com `REPLACE WHERE` passou em 05/12) |
 | P48 | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela |
 | P49 | a leitura do slide pela diretoria e pelo cliente, a contagem corrigida de registros distintos e tags de coluna e a atualização do quadro do crédito |
-| P50 | repetição sem mudança de arquivo, replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
+| P50 | preservar tarefa própria na ampliação depois da correção e repetição sem mudança de arquivo, replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel (T4A.4) e slide (T9.2) do piloto de sinistros; a leitura do `MODULOS.md` pelo dono; módulo feito à mão sem `[x]` nem evidência aparece como `aplicar` |
 | P51 | a reconciliação corrigida para datas exclusivas do destino, um dia `vetado` com dado real; a escolha das regras P0 e da meta pelo dono; a cobertura por base; a política de bloqueio com contingência |
 | P52 | a separação por versão depois da correção; o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
 | P53 | a cobertura dos pares de KPI e a contagem de regras P0 depois da correção, o medidor numa segunda base; a leitura do quadro de maturidade pela diretoria |

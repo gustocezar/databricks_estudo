@@ -1,0 +1,60 @@
+Base avaliada: 3f6239d5196a7629fd0ef71070b5ebc285442240
+Python 3.14.7, PyYAML 6.0.3, DuckDB 1.4.4. Ensaios sem Databricks.
+CI da base: execução 48077632521, verificacoes aprovada, validação de bundles e BDD pulados.
+
+testar_planos.py: 6/6, código 0.
+testar_qualidade.py: 24/24 julgamentos, 6/6 notas, código 0.
+testar_observabilidade.py: 4/4, código 0.
+modulos.py testar: 24/24. eval_vigencia.py testar: 20/20.
+antes_depois.py checar --dominio piloto_credito: 9/9 medidas, código 0.
+antes_depois.py checar --dominio piloto_sinistros: 1 medida, 8 fora do plano, código 0.
+exportar_historicos.py conferir: lote 2026-12-08, 471.1 kB, código 0.
+
+ensaio_multibase.py: 2 casos, 2 falhas esperadas na versão avaliada, código 1.
+- Resumo de tuning (tabelas, colunas fora, fora usadas, recomendações altas).
+  Publicação completa de locação: (1, 20, 3, 1).
+  Uma tabela de energia inserida no mesmo dia, sem marca de publicação: (2, 110, 12, 1).
+- Tarefa local T9.9 e seu gabarito presentes antes da expansão. A CLI retorna zero e os remove do arquivo.
+
+noturno.py checar: 41/41, código 0
+ok    varredura L70 (sem achados)
+ok    scripts Python compilam
+ok    YAML legíveis
+ok    dqx_studio/regras/anonimizar_amostras.py testar
+ok    dqx_studio/regras/anonimizar_amostras.py checar
+ok    regras/catalogo/gerar_catalogo.py testar
+ok    regras/catalogo/gerar_catalogo.py validar
+ok    governanca/qualidade_central.py testar
+ok    governanca/kpis.py testar
+ok    governanca/padroes_pii.py testar
+ok    governanca/schema_drift.py testar
+ok    governanca/caso_integrado.py testar
+ok    governanca/maturidade.py testar
+ok    regras/catalogo/eval_vigencia.py testar
+ok    governanca/tags_obrigatorias.py testar
+ok    governanca/tags_obrigatorias.py checar
+ok    governanca/linhagem_base.py testar
+ok    governanca/paineis.py testar
+ok    governanca/paineis.py checar
+ok    tuning/tuning.py testar
+ok    governanca/cenario.py testar
+ok    governanca/apelidos.py testar
+ok    governanca/descobrir_base.py testar
+ok    governanca/sql_util.py testar
+ok    governanca/exportar_historicos.py testar
+ok    governanca/genie.py testar
+ok    governanca/acesso_genie.py testar
+ok    noturno/noturno.py testar
+ok    carga_diaria/ensaios/coerencia_versoes.py testar
+ok    governanca/contratos.py testar
+ok    governanca/antes_depois.py testar
+ok    governanca/modulos.py checar
+ok    governanca/modulos.py testar
+ok    specs/aplicar-base-bruta/base_ficticia_sinistros.py testar
+ok    dominios/piloto_sinistros/gerar_qualidade.py testar
+ok    governanca/contratos.py validar
+ok    carga_diaria/ensaios/ligar_dqx_studio.py testar
+ok    carga_diaria/conferir_dia.py testar
+ok    nomes reais das bases fora do Git
+ok    documentação consistente
+ok    links relativos resolvem

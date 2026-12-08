@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 08/12/2026 11:06. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 08/12/2026 12:32. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -22,6 +22,7 @@
 | `analise_independente/rodada_2026-12-06` | `ensaio_pilotos.py` | Reconta os gabaritos e testa a evidência das tags no E9 e a vigência da consulta do crédito, sem rede. |
 | `analise_independente/rodada_2026-12-06` | `ensaio_plano_modular.py` | Verifica expansão e redução do plano modular e a dependência de uma carga existente. |
 | `analise_independente/rodada_2026-12-06` | `ensaios_anteriores.py` | Repete os ensaios de 05/12 com a nova consulta de tags dos catálogos simulada. |
+| `analise_independente/rodada_2026-12-08` | `ensaio_multibase.py` | Testa a preservação de tarefas próprias e o isolamento das coletas de tuning por base. |
 | `analise_independente/teste_reaplicacao` | `testar_observabilidade.py` | Exercita o SQL de reconciliação e paridade e os critérios de maturidade com evidência local. |
 | `analise_independente/teste_reaplicacao` | `testar_planos.py` | Testa a CLI do P50 em projetos temporários. Uso: python3 -B analise_independente/teste_reaplicacao/testar_planos.py |
 | `analise_independente/teste_reaplicacao` | `testar_qualidade.py` | Dois catálogos inéditos, com dados e gabaritos sintéticos. Rode com python3 e PyYAML. |
@@ -182,9 +183,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 08/12/2026 09:07: 90 tabelas e views nas camadas principais, 2291 de 2291 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 08/12/2026 12:31: 90 tabelas e views nas camadas principais, 2291 de 2291 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
