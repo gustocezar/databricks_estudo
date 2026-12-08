@@ -1405,6 +1405,7 @@ Os outros documentos complementam este:
     perguntas certas. `checar` sem falha, e nenhum nome real no resultado;
   - Em 06/12, o quadro da segunda base, sinistros, mediu qualidade e identificou oito dimensões fora do plano. A revisão reconciliou 59 violações em 34 linhas das duas tabelas e reproduziu a subcontagem de tags no E9. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
   - Em 07/12, `checar` detectou no crédito três dimensões desatualizadas. O mesmo comando aprovou o quadro de sinistros. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
+  - Em 08/12, um projeto sintético vazio gerou E9 e recebeu código 0 em `checar` com 0 de 9 dimensões medidas. Falta comprovar o aceite de entrega com as dimensões previstas no escopo. [avaliação de adoção](../analise_independente/rodada_2026-12-08_fluxo_e_valor/README.md).
   - **Não verificado:** a contagem corrigida de registros distintos e tags de coluna. A leitura do slide pela diretoria e pelo cliente segue pendente. O quadro dispensa a medição de custo.
 
 ### P50 · O framework se aplica por módulos, escolhidos depois de um assessment por módulo

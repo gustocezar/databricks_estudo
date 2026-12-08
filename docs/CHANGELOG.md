@@ -17,6 +17,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Avaliação independente do fluxo de adoção, resiliência e valor
+
+- **O que mudou e por quê.** A revisão da `main` em `a75ccf9` acompanha o caminho da descoberta ao aceite, verifica as correções de multibase e avalia o valor já demonstrado pelos pilotos.
+- **Onde.** [avaliação de adoção](../analise_independente/rodada_2026-12-08_fluxo_e_valor/README.md) e [verificações reproduzíveis](../analise_independente/rodada_2026-12-08_fluxo_e_valor/VERIFICACAO.md).
+- **Conferência.** `noturno.py checar` 44/44. O manifesto obteve 15/15 desfechos, três obsoletos. Os ensaios de planos, qualidade, observabilidade e multibase passaram. As contraprovas mostraram aceite de E9 com 0 de 9 dimensões medidas, deriva ignorada quando os commits coincidem e encerramento de um ensaio composto na primeira asserção. Inventário regenerado.
+- **Docs atualizadas.** Índice de análises, situação, prática P49 e quadro testado × falta testar.
+
 ### Deploy dos dois pilotos: a deriva achada pela N79 zerada
 - **O que mudou:** `bundle deploy -t dev` de `dominios/piloto_credito` (17 arquivos enviados, 5 recursos sem mudança)
   e de `dominios/piloto_sinistros` (7 arquivos, 1 recurso sem mudança), com os nomes reais passados por `vars` (R10).
