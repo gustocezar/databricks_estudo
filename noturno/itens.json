@@ -7,16 +7,17 @@
    "classe": "A",
    "prioridade": 2,
    "estado": "em_andamento",
-   "como": "visão de preenchimento (nulos e vazios por coluna e dia) nas colunas críticas do contrato da gold e da bronze; ligar à dimensão completude do score; usar as 68 candidatas de não nulo do DQProfiler como lista inicial, com triagem",
-   "conferir": "taxa por coluna = contagem direta; score de completude com mais de 4 regras; candidatas triadas",
-   "tentativas": 4,
+   "como": "visão de preenchimento (nulos e vazios por coluna e dia) nas colunas críticas do contrato da gold e da bronze; ligar à dimensão completude do score; usar as 68 candidatas de não nulo do DQProfiler como lista inicial, com triagem; falta só a ligação ao score, com a conta escolhida pelo dono em 08/12 (\"Média das colunas\"): nota de preenchimento = média simples das taxa_preenchimento das colunas críticas da v_completude no dia, cada coluna com o mesmo peso (a condicional já conta só nas linhas em que deveria existir), por produto de dados; mesma conta em Python (testada sem rede) e na visão, sem mudar a nota das regras de completude, e com a versão da conta registrada (P51)",
+   "conferir": "taxa por coluna = contagem direta; score de completude com mais de 4 regras; candidatas triadas; a nota de preenchimento do último dia = média das taxas lidas na v_completude, calculada à mão; teste sem rede com uma coluna vazia e uma cheia dando 50",
+   "tentativas": 5,
    "criado": "2026-12-07",
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-07: hoje a completude do pos_venda é medida por 4 de 15 regras (pendencia_id_nulo, baixa_sem_data_ou_valor_pago, email_ausente, forma_pagamento_ausente); score do último dia 100 (barreira) e 99 (dqx_codigo); o monitor de anomalia mede só contagem de linhas, ainda Unknown",
     "2026-12-07: v_completude aplicada em pos_venda.qualidade_central: 6 tabelas da bronze e da gold, 53 colunas críticas no código (a contagem distinta lida na visão deu 55, a conferir), de 19/05/2026 a 09/01/2027; conferir 12/12 (canal_ultimo_contato 265.252/265.252 = contagem direta). Falta: Wiki e tags da visão (cota esgotada no dia), ligar ao score de completude e triar as 68 candidatas do DQProfiler",
     "2026-12-08: 08/12: 68 candidatas triadas em dqx_codigo/poc/TRIAGEM_COMPLETUDE.md (12 já críticas, 13 na gold, 7 a propor, 24 descritivas ou derivadas, 12 cadastro pessoal); I38 sem regra virou C33. Falta: as 7 no COMPLETUDE e a ligação ao score",
-    "2026-12-08: 08/12: as 7 propostas da triagem entraram no COMPLETUDE (62 pares; ponto_venda_codigo com 29 vazios = contagem direta; conferir 12/12; CI success 9253c29). Falta: ligar a taxa à nota de completude (P51)"
+    "2026-12-08: 08/12: as 7 propostas da triagem entraram no COMPLETUDE (62 pares; ponto_venda_codigo com 29 vazios = contagem direta; conferir 12/12; CI success 9253c29). Falta: ligar a taxa à nota de completude (P51)",
+    "2026-12-08: o dono escolheu a conta da nota de completude: média simples das colunas críticas (\"Média das colunas\")"
    ]
   },
   {
@@ -1519,7 +1520,7 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-05: commit 5671928, CI success: checar sem falha no clone do Mac com a worktree local presente",
-    "2026-12-08: 2026-12-08: segunda parte, paineis.py, tags_obrigatorias.py e checar sem .claude; paineis.py testar 57/57"
+    "2026-12-08: segunda parte, paineis.py, tags_obrigatorias.py e checar sem .claude; paineis.py testar 57/57"
    ]
   },
   {

@@ -17,6 +17,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Conta da nota de completude escolhida pelo dono: média das colunas (N56)
+- **O que mudou:** o item N56 do backlog registra a escolha do dono para ligar a `v_completude` ao score (P51). A
+  nota de preenchimento é a média simples das taxas das colunas críticas do dia, cada coluna com o mesmo peso, por
+  produto de dados. A mesma conta vale em Python, com teste sem rede, e na visão, e a nota das regras de completude não
+  muda.
+- **Por quê:** pergunta do relatório da noite de 08/12; resposta do dono: "Média das colunas". Das 3 opções, é a mais
+  suave: uma coluna vazia pesa pouco, ao contrário da menor coluna.
+- **Onde:** `noturno/itens.json` (N56: como, conferir e nota).
+- **Conferência:** `noturno.py checar` sem falha; nada muda no código nem no workspace até a implementação.
+- **Docs atualizadas:** backlog.
+
 ### Worktrees de outras sessões fora da varredura dos painéis, das tags e do checar (N44, segunda parte)
 - **O que mudou:**
   - `governanca/paineis.py`: `.claude` entrou no `IGNORAR`. O registro dos bundles e os painéis soltos deixam de ler
