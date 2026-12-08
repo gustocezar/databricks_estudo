@@ -17,6 +17,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Versão v1.4.1 fechada (correções do painel do tuning e das varreduras)
+- **O que mudou:** a seção da v1.4.1 em `docs/VERSOES.md`, com os 3 commits depois da v1.4.0: o painel do tuning
+  publicado e corrigido (L142), as worktrees fora das varreduras (N44) e a conta da nota de completude (N56). Também a
+  linha de versionamento da Situação.
+- **Por quê:** pedido do dono ("quero fechar a versão"). É uma versão de correção: nenhum desses commits muda o que a
+  v1.4.0 prometeu.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md`.
+- **Conferência:** `noturno.py checar` 41/41, `validar_docs.py` ok, `apelidos.py verificar` sem nome real;
+  `paineis.py api` com 8 painéis, 0 erros e 0 avisos; `tags_obrigatorias.py inventario` 10 de 18; o `metadata.json`
+  do bundle do tuning com `d61a851` e conteúdo igual ao `d785450`.
+- **Docs atualizadas:** VERSOES, Situação e inventário.
+
 ### Conta da nota de completude escolhida pelo dono: média das colunas (N56)
 - **O que mudou:** o item N56 do backlog registra a escolha do dono para ligar a `v_completude` ao score (P51). A
   nota de preenchimento é a média simples das taxas das colunas críticas do dia, cada coluna com o mesmo peso, por

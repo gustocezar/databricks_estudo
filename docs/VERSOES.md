@@ -23,6 +23,40 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.4.1 · 08/12/2026 · correções do painel do tuning e das varreduras
+
+Versão de correção sobre a v1.4.0. Não muda o que a v1.4.0 prometeu: fecha a limitação do painel do tuning e corrige
+2 defeitos achados no mesmo dia. Fechada a pedido do dono ("quero fechar a versão").
+
+### O que entra
+
+| Correção | Resultado | Onde |
+|---|---|---|
+| Painel do tuning (N68, L142) | `publicar` gravou `pos_venda.tuning.publicacoes`; o painel só mostra a coleta publicada por inteiro. A consulta da coleta inteira saiu da subconsulta correlacionada, que dava `INTERNAL_ERROR` no warehouse, para contagens agregadas com `LEFT JOIN` | `tuning/tuning.py`, lição L142 |
+| Worktrees fora das varreduras (N44, segunda parte) | `paineis.py`, `tags_obrigatorias.py` e o `checar` não leem as cópias em `.claude/worktrees/`; a deriva falsa do tuning sumiu | `governanca/paineis.py`, `governanca/tags_obrigatorias.py`, `noturno/noturno.py` |
+| Conta da nota de completude (N56) | a escolha do dono, "Média das colunas", registrada no backlog para a implementação | `noturno/itens.json` |
+
+### O que mudou no workspace
+
+- `pos_venda.tuning.publicacoes` criada, com a coleta de 04/12 republicada (3 tabelas, 240 colunas e 3 recomendações).
+- Painel "pos_venda · Tuning e performance" com a consulta nova. O `metadata.json` do bundle registra `d61a851`,
+  porque o deploy veio antes do commit `d785450`; o conteúdo implantado é o desse commit (sem deriva pela API, e nada
+  em `tuning/` mudou depois).
+
+### Como foi conferida
+
+- `docs/validar_docs.py`, os `testar` do CI (`noturno.py checar`, 41/41 ok) e `governanca/apelidos.py verificar`.
+- `governanca/paineis.py api`: 8 painéis, 0 erros e 0 avisos. A v1.4.0 registrou 13 porque contava 5 cópias da
+  worktree local (N44).
+- `paineis.py conferir --api --painel tuning`: 0 erros no painel publicado.
+- `governanca/tags_obrigatorias.py inventario`: 10 de 18, igual à v1.4.0.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+As da v1.4.0, menos a do painel do tuning. A nota de completude ainda não está implementada (N56): a conta foi
+escolhida, e a implementação fica para o loop noturno.
+
 ## v1.4.0 · 08/12/2026 · governança e consumo
 
 Versão menor sobre a v1.3.0. Entra o módulo de governança e consumo (P53): o guia de 8 pilares
