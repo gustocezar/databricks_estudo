@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Versão v1.4.0 fechada (governança e consumo)
+- **O que mudou:**
+  - a seção da v1.4.0 em `docs/VERSOES.md`, no lugar da "próxima versão": o que entra, o que mudou no workspace, os 5
+    critérios de aceite com o resultado, a conferência e as limitações;
+  - a Wiki da `v_completude` dizia 55 pares tabela-coluna; desde a terceira parte do N56 são 62 (60 colunas e 2
+    condicionais). O texto foi corrigido em `governanca/ontologia.py` e reaplicado;
+  - teste novo em `qualidade_central.py testar`: a Wiki da visão tem de dizer o número atual de tabelas, pares e
+    colunas da lista `COMPLETUDE`.
+- **Por quê:** pedido do dono ("Fechar a v1.4.0"). O primeiro critério pede a `v_completude` com Wiki, e a Wiki
+  estava atrasada em relação ao código.
+- **Onde:** `docs/VERSOES.md`, `governanca/ontologia.py`, `governanca/qualidade_central.py`,
+  `governanca/maturidade/`, `governanca/tags_inventario.json`, `governanca/semantica_aplicada.json`; no workspace, as
+  Wikis e tags reaplicadas por `aplicar_semantica.py`.
+- **Conferência:**
+  - o teste novo falha com o texto antigo da Wiki e passa com o novo;
+  - `aplicar_semantica.py` completo: 185/185 Wikis publicadas; a Wiki da `v_completude`, lida pela API, está `PUBLISHED` com "6 tabelas e 62 pares tabela-coluna (60 colunas…";
+  - `maturidade.py avaliar`: os mesmos níveis de 07/12 (5 pilares no 3, 2 no 2, qualidade e completude no 1);
+  - `paineis.py api`: 13 painéis, 0 erros e 1 aviso, a deriva esperada do painel do tuning até o deploy do N68;
+  - `tags_obrigatorias.py inventario`: 10 de 18;
+  - o commit do último deploy de cada bundle lido no `metadata.json` do estado;
+  - `noturno.py checar` 41/41 e `apelidos.py verificar` sem nome real.
+- **Docs atualizadas:** VERSOES, Situação (versionamento), quadro 09 (completude) e inventário.
+
 ### Sete colunas críticas novas na completude da bronze (N56, terceira parte, loop noturno)
 - **O que mudou:** o evento da bronze ganhou 7 colunas críticas na `v_completude`: `ponto_venda_codigo`,
   `motivo_pendencia`, `periodicidade_pagamento`, `valor_multa`, `valor_juros`, `sistema_origem` e `data_extracao`.

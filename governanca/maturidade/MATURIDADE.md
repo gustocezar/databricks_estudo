@@ -24,13 +24,13 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | tabelas e visões principais descritas | sim | 82 de 82 tabelas e visões principais com descrição | `governanca/auditoria_metadados.json` |
+| 1 | tabelas e visões principais descritas | sim | 90 de 90 tabelas e visões principais com descrição | `governanca/auditoria_metadados.json` |
 | 1 | dado pessoal marcado por tag | sim | 273 de 273 colunas de dado pessoal com a tag dado_pessoal | `governanca/auditoria_metadados.json` |
-| 2 | colunas principais descritas | sim | 2202 de 2202 colunas principais com descrição | `governanca/auditoria_metadados.json` |
+| 2 | colunas principais descritas | sim | 2291 de 2291 colunas principais com descrição | `governanca/auditoria_metadados.json` |
 | 2 | Wikis publicadas | sim | 185 de 185 Wikis publicadas | `governanca/semantica_aplicada.json` |
 | 2 | permissões mínimas da Genie geradas | sim | grupo genie_pos_venda_leitores: 15 permissões mínimas, só as fontes dos espaços | `governanca/acesso_genie.json` |
 | 3 | tags obrigatórias em todo job e pipeline | não | 10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-07) | `governanca/tags_inventario.json` |
-| 3 | descrição na meta no workspace inteiro (DOC01) | não | DOC01 (tabela descrita) 78.7% no workspace inteiro, meta 100.0% (em 2026-12-06) | `conformidade/conferencia.json` |
+| 3 | descrição na meta no workspace inteiro (DOC01) | não | DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08) | `conformidade/conferencia.json` |
 
 ## Modelo de dados e contratos
 
@@ -50,7 +50,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
 | 1 | regras com versão, vigência, motivo e aprovação | sim | 15 regras, 15 de 15 versões com vigência, motivo, origem e aprovação | `regras/catalogo/catalogo_regras.yml` |
-| 1 | completude por coluna crítica | sim | v_completude: 6 tabelas e 53 colunas críticas da bronze e da gold (N56) | `governanca/qualidade_central.py` |
+| 1 | completude por coluna crítica | sim | v_completude: 6 tabelas e 60 colunas críticas da bronze e da gold (N56) | `governanca/qualidade_central.py` |
 | 2 | as dimensões esperadas do score têm regra | não | as 5 dimensões esperadas do score com regra; falta tempestividade; completude em 4 de 15 regras | `regras/catalogo/catalogo_regras.yml` |
 | 3 | completude por coluna ligada ao score | não | N56 (completude no score): em_andamento | `noturno/itens.json` |
 | 3 | completude dos pilotos contada no score | sim | N57 (pilotos): feito | `noturno/itens.json` |
@@ -108,8 +108,8 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | conformidade conferida | sim | conformidade: 9 de 9 conferências ok (em 2026-12-06) | `conformidade/conferencia.json` |
+| 1 | conformidade conferida | sim | conformidade: 9 de 9 conferências ok (em 2026-12-08) | `conformidade/conferencia.json` |
 | 2 | custo (FOCUS) conferido | sim | FinOps: 10 de 10 conferências ok | `finops/conferencia.json` |
 | 2 | sustentação conferida | sim | sustentação: 13 de 13 conferências ok (em 2026-12-06) | `sustentacao/conferencia.json` |
-| 3 | sonda em dia e toda regra com dado | sim | histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 340 pendências abertas | `conformidade/conferencia.json` |
+| 3 | sonda em dia e toda regra com dado | sim | histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 389 pendências abertas | `conformidade/conferencia.json` |
 | 3 | SLA com alerta | sim | 1 job com SLA, alerta de sustentação disparado 21 vezes em 30 dias | `sustentacao/conferencia.json` |

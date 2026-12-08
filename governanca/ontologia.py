@@ -913,7 +913,7 @@ wiki("qualidade_central.v_completude", "qualidade",
      "Mostrar quanto de cada coluna crítica chega preenchido. Crítica é a chave, a medida ou o atributo que uma regra, "
      "um KPI, um painel ou a Genie leem. Complementa a dimensão completude do score, que só mede as poucas regras de "
      "completude do catálogo.",
-     "1 linha por tabela × coluna × dia: 6 tabelas e 55 pares tabela-coluna (53 colunas que valem em todas as linhas e "
+     "1 linha por tabela × coluna × dia: 6 tabelas e 62 pares tabela-coluna (60 colunas que valem em todas as linhas e "
      "2 condicionais, data_baixa e valor_pago, que só contam nos eventos de baixa). Nas dimensões, o dia é o da consulta.",
      "Visão sobre as tabelas: recalcula a cada consulta. Colunas em COMPLETUDE de governanca/qualidade_central.py.",
      "Vazio conta como não preenchido. Só contagens, sem valor de coluna. A causa de cada lacuna não está na visão.",

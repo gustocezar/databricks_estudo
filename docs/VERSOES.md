@@ -23,22 +23,69 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
-## Próxima versão (planejada) · v1.4.0 · governança e consumo · critérios de aceite
+## v1.4.0 · 08/12/2026 · governança e consumo
 
-Versão menor sobre a v1.3.0, com fechamento planejado para 08/12, a pedido do dono ("Amanhã, completa"). Entram:
+Versão menor sobre a v1.3.0. Entra o módulo de governança e consumo (P53): o guia de 8 pilares
+([10_GOVERNANCA_E_CONSUMO](10_GOVERNANCA_E_CONSUMO.md)) e o medidor de maturidade, que só aprova o que tem evidência
+gravada. Entra também a completude por coluna crítica (`v_completude`, N56). Não muda o contrato da gold nem o layout
+dos bundles. Fechada a pedido do dono ("Fechar a v1.4.0").
 
-- o módulo de governança e consumo (P53): o guia de 8 pilares e o medidor de maturidade;
-- a completude por coluna crítica (`v_completude`, primeira parte do N56).
+### O que entra
 
-Não muda o contrato da gold nem o layout dos bundles.
+| Bloco | Resultado | Onde |
+|---|---|---|
+| Governança e consumo (P53) | 8 pilares, cada um com nível de 0 a 4 e o que falta para subir | `docs/10_GOVERNANCA_E_CONSUMO.md`, `governanca/maturidade.py` |
+| Completude por coluna crítica (N56) | taxa de preenchimento por tabela, coluna e dia: 6 tabelas e 62 pares (60 colunas e 2 condicionais), 7 delas da triagem das candidatas do DQProfiler | `pos_venda.qualidade_central.v_completude`, `dqx_codigo/poc/TRIAGEM_COMPLETUDE.md` |
+| Regra de dado pessoal numa fonte só (N73, L141) | auditoria e conformidade importam a mesma regra; o nome dos KPIs deixou de ser falso positivo | `governanca/padroes_pii.py` |
+| Correções das revisões de 05 a 07/12 | N60 a N64, N67 a N72 e os 4 achados de prioridade 1 | entradas de 07/12 do [CHANGELOG](CHANGELOG.md) |
+| Exportação de históricos (N67) | trava por clone, pasta parcial única e lote assinado por sha256 | `governanca/exportar_historicos.py` |
+| Painel do tuning (N68) | só mostra a coleta inteira, pela tabela `publicacoes` | `tuning/tuning.py` (deploy pendente, veja as limitações) |
+| Amostras do DQX | anonimizadas; a varredura do CI ficou sem exclusão | `dqx_studio/regras/anonimizar_amostras.py` |
 
-| Critério | Como se confere |
+### O que mudou no workspace
+
+- Schema `pos_venda.qualidade_central`: `v_completude` (8 visões no total), com Wiki e tags.
+- Carga diária com timeout de 35 min (era 33, N19).
+- Visões de KPI recriadas sem mudar o nome das colunas (CF-LGPD01).
+- Wikis e tags reaplicadas no fechamento, com a Wiki da `v_completude` no grão de 62 pares.
+- Nenhuma agenda nova; as agendas seguem as da v1.3.0.
+
+### Critérios de aceite (registrados em 07/12, antes do fechamento)
+
+| Critério | Resultado no fechamento |
 |---|---|
-| A `v_completude` com Wiki e tags, e a diferença entre as 55 colunas lidas na visão e as 53 do código explicada (ou corrigida) | `auditar_metadados.py`, depois `aplicar_semantica.py`; consulta por tabela e coluna na visão; `qualidade_central.py conferir` |
-| Schema drift: a primeira comparação real entre duas fotos, com cada mudança explicada ou nenhuma | `v_schema_drift` depois da sonda de 08/12 às 06:45 |
-| Mesmo KPI, mesmo número na primeira execução agendada da tarefa `kpis` | `v_kpi_divergencias` vazia depois da sonda de 08/12 |
-| O quadro de maturidade refeito no dia do fechamento, com o nível de cada pilar e o que falta para subir | `maturidade.py avaliar` |
-| O rito de fechamento completo, da seção "Como fechar uma versão" | os 5 passos; a tag e a release com o sim do dono |
+| A `v_completude` com Wiki e tags, e a diferença entre as 55 colunas lidas na visão e as 53 do código explicada (ou corrigida) | explicada em 07/12: 53 colunas e 2 condicionais = 55 pares. Hoje são 62 pares (60 e 2). A Wiki ainda dizia 55 e foi corrigida no fechamento, com um teste que barra a Wiki atrasada |
+| Schema drift: a primeira comparação real entre duas fotos, com cada mudança explicada ou nenhuma | sonda de 08/12: de 5.335 para 5.345 colunas, 3 mudanças, todas explicadas pelo CHANGELOG de 07/12 |
+| Mesmo KPI, mesmo número na primeira execução agendada da tarefa `kpis` | 38 de 38 iguais; `v_kpi_divergencias` vazia |
+| O quadro de maturidade refeito no dia do fechamento | [MATURIDADE](../governanca/maturidade/MATURIDADE.md) de 08/12: 5 pilares no nível 3 (gerido), 2 no nível 2 (medido) e qualidade e completude no nível 1 (existe) |
+| O rito de fechamento completo | os 5 passos abaixo; a tag e a release com o sim do dono |
+
+### Como foi conferida
+
+- `docs/validar_docs.py`, os `testar` do CI (`noturno.py checar`, 41/41 ok) e `governanca/apelidos.py verificar`,
+  na máquina local antes do commit.
+- `governanca/paineis.py api`: 13 painéis, 0 erros e 1 aviso, a deriva esperada do painel do tuning (N68).
+- `governanca/tags_obrigatorias.py inventario`: **10 de 18** jobs e pipelines com as 4 tags, igual à v1.3.0.
+- O commit do último deploy de cada bundle, no `metadata.json` do estado do bundle no workspace: carga diária no
+  631618e (o deploy do timeout, feito antes do commit 113bec8), conformidade no 9eabd31, sustentação no 52c9625,
+  tuning, medalhão e DQX como código no 5519b76.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+Continuam as da v1.3.0, menos as que esta versão fechou: o schema drift já teve a primeira comparação real, e a
+completude passou a ter taxa por coluna crítica. O [quadro](09_TESTADO_E_PENDENTE.md) traz o detalhe.
+
+- **Painel do tuning:** o código novo (N68) lê a tabela `pos_venda.tuning.publicacoes`, que ainda não existe. Primeiro
+  `tuning.py publicar --ensaio`, depois o deploy do bundle; até lá, o painel publicado segue a versão anterior.
+- **Completude no score:** a taxa por coluna ainda não entra na nota de completude (P51). A regra da conta (média,
+  menor coluna ou peso) é escolha do dono (N56).
+- **Qualidade e completude no nível 1 da maturidade:** falta regra para as dimensões esperadas do score.
+- **Decisões do dono abertas nesta versão:**
+  - a credencial embutida nos painéis publicados (C32);
+  - a regra para o ponto de venda sem código, o I38 (C33).
+- O resto segue como na v1.3.0: CI sem segredos (C06), Genie com pessoas reais (D05), Power BI Desktop (C07) e uma
+  base real (C08).
 
 ## v1.3.0 · 07/12/2026 · observabilidade e qualidade de dados (direcionamento da diretoria de dados)
 

@@ -11,7 +11,7 @@
     "nivel": 1,
     "criterio": "tabelas e visões principais descritas",
     "ok": true,
-    "evidencia": "82 de 82 tabelas e visões principais com descrição",
+    "evidencia": "90 de 90 tabelas e visões principais com descrição",
     "fonte": "governanca/auditoria_metadados.json"
    },
    {
@@ -25,7 +25,7 @@
     "nivel": 2,
     "criterio": "colunas principais descritas",
     "ok": true,
-    "evidencia": "2202 de 2202 colunas principais com descrição",
+    "evidencia": "2291 de 2291 colunas principais com descrição",
     "fonte": "governanca/auditoria_metadados.json"
    },
    {
@@ -53,7 +53,7 @@
     "nivel": 3,
     "criterio": "descrição na meta no workspace inteiro (DOC01)",
     "ok": false,
-    "evidencia": "DOC01 (tabela descrita) 78.7% no workspace inteiro, meta 100.0% (em 2026-12-06)",
+    "evidencia": "DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08)",
     "fonte": "conformidade/conferencia.json"
    }
   ],
@@ -120,7 +120,7 @@
     "nivel": 1,
     "criterio": "completude por coluna crítica",
     "ok": true,
-    "evidencia": "v_completude: 6 tabelas e 53 colunas críticas da bronze e da gold (N56)",
+    "evidencia": "v_completude: 6 tabelas e 60 colunas críticas da bronze e da gold (N56)",
     "fonte": "governanca/qualidade_central.py"
    },
    {
@@ -340,7 +340,7 @@
     "nivel": 1,
     "criterio": "conformidade conferida",
     "ok": true,
-    "evidencia": "conformidade: 9 de 9 conferências ok (em 2026-12-06)",
+    "evidencia": "conformidade: 9 de 9 conferências ok (em 2026-12-08)",
     "fonte": "conformidade/conferencia.json"
    },
    {
@@ -361,7 +361,7 @@
     "nivel": 3,
     "criterio": "sonda em dia e toda regra com dado",
     "ok": true,
-    "evidencia": "histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 340 pendências abertas",
+    "evidencia": "histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 389 pendências abertas",
     "fonte": "conformidade/conferencia.json"
    },
    {

@@ -20,20 +20,6 @@
    ]
   },
   {
-   "id": "N74",
-   "titulo": "Registrar as primeiras execuções pela agenda da sonda de 08/12 (KPIs e schema drift)",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "em_andamento",
-   "como": "Ler a execução das 06:45 do job pos_venda_conformidade_sonda, kpi_paridade de 08/12 e v_schema_drift, e tirar os dois do campo Não verificado do quadro 09.",
-   "conferir": "quadro 09 com a data e os números; CHANGELOG",
-   "tentativas": 1,
-   "criado": "2026-12-08",
-   "atualizado": "2026-12-08",
-   "notas": []
-  },
-  {
    "id": "N28",
    "titulo": "Descoberta pela Genie com conferência automática (selo [Genie conferida])",
    "origem": "achado durante a noite",
@@ -1453,6 +1439,22 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-08: governanca/padroes_pii.py importado pelos 2 scripts; SQL da conformidade idêntico; auditoria com as mesmas 418 colunas; teste 12/12 no CI; CI success (c86bad8)"
+   ]
+  },
+  {
+   "id": "N74",
+   "titulo": "Registrar as primeiras execuções pela agenda da sonda de 08/12 (KPIs e schema drift)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Ler a execução das 06:45 do job pos_venda_conformidade_sonda, kpi_paridade de 08/12 e v_schema_drift, e tirar os dois do campo Não verificado do quadro 09.",
+   "conferir": "quadro 09 com a data e os números; CHANGELOG",
+   "tentativas": 1,
+   "criado": "2026-12-08",
+   "atualizado": "2026-12-08",
+   "notas": [
+    "2026-12-08: sonda de 08/12 registrada (6cdb2ac) e usada como critério no fechamento da v1.4.0"
    ]
   },
   {

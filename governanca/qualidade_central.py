@@ -468,6 +468,11 @@ def cmd_testar():
     ncols = sum(len(t["colunas"]) + len(t.get("condicao", {})) for t in COMPLETUDE)
     caso("completude: uma passada por tabela, uma linha por coluna crítica", co.count("UNION ALL") == len(COMPLETUDE) - 1
          and sum(int(x) for x in re.findall(r"stack\((\d+),", co)) == ncols)
+    import ontologia   # a Wiki escrita à mão diz quantos pares a visão tem; não pode ficar para trás (v1.4.0)
+    grao = ontologia.W["pos_venda.qualidade_central.v_completude"]["grao"]
+    nfixas = sum(len(t["colunas"]) for t in COMPLETUDE)
+    caso("completude: a Wiki da visão diz o número atual de tabelas, pares e colunas",
+         f"{len(COMPLETUDE)} tabelas e {ncols} pares" in grao and f"({nfixas} colunas" in grao)
     caso("completude: vazio conta como não preenchido", "trim(CAST(" in co and "<> ''" in co)
     caso("completude: coluna condicional só conta nas linhas em que deveria existir",
          "count_if(tipo_evento = 'BAIXA') AS" in co and "'tipo_evento = \\'BAIXA\\''" in co)
