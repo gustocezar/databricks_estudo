@@ -2,7 +2,8 @@
 
 Visões de custo e de uso do workspace no schema **`pos_venda.finops`**, todas geradas por
 [`gerar_finops.py`](gerar_finops.py). A base segue a especificação
-[FinOps FOCUS 1.4](https://focus.finops.org/what-is-focus/) ([especificação](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec)). As outras visões respondem a perguntas diferentes:
+[FinOps FOCUS 1.4](https://focus.finops.org/what-is-focus/) ([especificação](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec)). A FOCUS 1.5 saiu em 03/12/2026; o que ela muda nesta base está em
+[FOCUS_1_5.md](FOCUS_1_5.md). As outras visões respondem a perguntas diferentes:
 
 - quanto custa cada funcionalidade do Databricks;
 - de quem é cada custo;

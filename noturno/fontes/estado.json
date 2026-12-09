@@ -1,10 +1,10 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-12-08",
+  "plugin:databricks": "2026-12-09",
   "cli:databricks": "2026-12-05",
-  "repo:genie-ontology-readiness": "2026-12-08",
+  "repo:genie-ontology-readiness": "2026-12-09",
   "repo:regulatory_data_governance": "2026-11-29",
-  "repo:technical-services-solutions": "2026-12-08",
+  "repo:technical-services-solutions": "2026-12-09",
   "repo:ai-dev-kit": "2026-12-05",
   "repo:uc-semantics-patterns": "2026-12-01",
   "repo:power-bi-on-databricks-quickstarts": "2026-11-29",
@@ -65,7 +65,7 @@
   "link:https://docs.databricks.com/aws/en/tables/constraints": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/udf/unity-catalog": "2026-12-05",
   "link:https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot": "2026-11-29",
-  "link:https://focus.finops.org/what-is-focus/": "2026-12-05",
+  "link:https://focus.finops.org/what-is-focus/": "2026-12-09",
   "link:https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec": "2026-11-29",
   "link:https://github.com/databricks-solutions/agentic-bdd-uc-functions": "2026-11-29",
   "link:https://github.com/databricks-solutions/cloud-infra-costs": "2026-11-29",
@@ -102,9 +102,9 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "fec92cd76335e4dcfb1d4a15f0776d7541c2ce6e",
-   "data": "2026-12-08T08:23:23Z",
-   "mensagem": "chore(release): v0.2.64",
+   "marcador": "0e2ba76082ef4423626c0639863568f6e508065b",
+   "data": "2026-12-08T14:37:44Z",
+   "mensagem": "chore(release): v0.2.66",
    "instalado": {
     "versao": "0.2.28",
     "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
@@ -123,7 +123,7 @@
   "repo:genie-ontology-readiness": {
    "tipo": "acelerador",
    "nome": "genie-ontology-readiness",
-   "marcador": "2026-12-07T17:12:31Z",
+   "marcador": "2026-12-08T16:26:36Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P25",
@@ -141,7 +141,7 @@
   "repo:technical-services-solutions": {
    "tipo": "acelerador",
    "nome": "technical-services-solutions",
-   "marcador": "2026-12-07T22:12:49Z",
+   "marcador": "2026-12-08T21:46:54Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P26",
@@ -1299,14 +1299,15 @@
     "Benefits for FinOps Tooling Vendors",
     "Benefits for FinOps Practitioners and their organizations",
     "Specification Releases",
-    "FOCUS 1.4 (latest)",
+    "FOCUS 1.5 (latest)",
+    "FOCUS 1.4",
     "FOCUS 1.3",
     "FOCUS 1.2",
     "FOCUS 1.1",
     "Learn more about FOCUS"
    ],
    "url": "https://focus.finops.org/what-is-focus/",
-   "marcador": "200:3f28af025c725cc4"
+   "marcador": "200:544a887642e3c5a8"
   },
   "link:https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec": {
    "tipo": "pagina",

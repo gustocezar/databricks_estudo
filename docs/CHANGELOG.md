@@ -15,6 +15,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 09/12/2026
+
+### FOCUS 1.5 avaliada contra a base FOCUS 1.4 da FinOps (noturno, N85)
+- **O que mudou:** novo `finops/FOCUS_1_5.md`, com as diferenças entre a FOCUS 1.4 e a 1.5 no dataset Cost and
+  Usage e o que a migração de `focus_custo_uso` exigiria; link no `finops/README.md`. Nada mudou no workspace.
+- **Por quê:** o vigia das fontes viu a página da FOCUS trocar "FOCUS 1.4 (latest)" por "FOCUS 1.5 (latest)"
+  (release `v1.5` de 03/12). A base do projeto segue a 1.4 (P30).
+- **Onde:** `finops/FOCUS_1_5.md`, `finops/README.md`; itens N86 (migração, classe B) e C34 (atribuição por quem
+  rodou, decisão do dono) no backlog do noturno.
+- **Conferência:** listas de colunas das tags `v1.4` (65) e `v1.5` (69) do `FOCUS_Spec` por `gh api`: 4 colunas novas,
+  todas condicionais, nenhuma removida ou renomeada; os 19 valores de `ServiceCategory` iguais; `noturno.py checar`
+  sem falha.
+- **Docs atualizadas:** nenhuma além da FinOps
+
 ## 08/12/2026
 
 ### Versão v1.5.1 fechada (as regras novas medidas)

@@ -1,6 +1,20 @@
 {
  "itens": [
   {
+   "id": "N85",
+   "titulo": "FOCUS 1.5 publicada em 03/12: avaliar o que muda em focus_custo_uso (base FOCUS 1.4)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "em_andamento",
+   "como": "Comparar as colunas e os valores permitidos da 1.4 e da 1.5 pelo gh api no repositório FOCUS_Spec (só leitura), sem rodar nada; registrar em finops/ o que muda e o que a migração exige (colunas novas, renomeadas, obrigatórias); a migração em si, que recria as visões, fica como item B separado",
+   "conferir": "documento de avaliação no repositório com a lista de diferenças e a fonte de cada uma; checar sem falha",
+   "tentativas": 1,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
    "id": "N28",
    "titulo": "Descoberta pela Genie com conferência automática (selo [Genie conferida])",
    "origem": "achado durante a noite",
@@ -15,6 +29,20 @@
    "notas": [
     "2026-12-06: o roteiro pede testar no espaço analista, cujas fontes são só a gold e a ontologia; a descoberta roda na bronze e no cadastro. Escolha no C29"
    ]
+  },
+  {
+   "id": "N86",
+   "titulo": "Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "aberto",
+   "como": "Seguir finops/FOCUS_1_5.md: em gerar_finops.py, as colunas AllocatedServiceName, PrincipalId, CredentialId e RequesterDetails como NULL com comentário, e o texto da versão; depois gerar, aplicar e conferir (warehouse); P30 e README citando a 1.5",
+   "conferir": "conferir da FinOps sem divergência, 69 colunas FOCUS em focus_custo_uso e os mesmos totais de custo de antes",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
   },
   {
    "id": "C05",
@@ -286,6 +314,20 @@
    ]
   },
   {
+   "id": "C34",
+   "titulo": "FOCUS 1.5: atribuir o custo a quem rodou (PrincipalId com run_as, que é e-mail) ou deixar a atribuição por solicitante fora",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "aberto",
+   "como": "Decisão do dono: a FOCUS 1.5 tem a condição Includes Requester Attribution; preencher PrincipalId e RequesterDetails traria e-mail (dado pessoal) para a base de custo; sem isso as colunas ficam NULL (N86)",
+   "conferir": "decisão registrada no CHANGELOG e em finops/FOCUS_1_5.md",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
    "id": "CF-DOC04-fora",
    "titulo": "Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres",
    "origem": "pos_venda.conformidade.pendencias",
@@ -301,7 +343,7 @@
   },
   {
    "id": "CF-EST04-dono",
-   "titulo": "Conformidade EST04 (baixa): 185 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
+   "titulo": "Conformidade EST04 (baixa): 187 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal",
    "origem": "pos_venda.conformidade.pendencias",
    "classe": "C",
    "prioridade": 5,

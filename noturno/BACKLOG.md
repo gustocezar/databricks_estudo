@@ -9,11 +9,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (26)
+## Em aberto (29)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| N85 | A | 3 | em_andamento | FOCUS 1.5 publicada em 03/12: avaliar o que muda em focus_custo_uso (base FOCUS 1.4) | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
+| N86 | B | 4 | aberto | Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -31,8 +33,9 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C27 | C | 4 | aberto | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | achado durante a noite |
 | C29 | C | 4 | aberto | N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
+| C34 | C | 5 | aberto | FOCUS 1.5: atribuir o custo a quem rodou (PrincipalId com run_as, que é e-mail) ou deixar a atribuição por solicitante fora | achado durante a noite |
 | CF-DOC04-fora | C | 5 | aberto | Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
-| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 185 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 187 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | D01 | D | 3 | aguardando_gatilho | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | pendências do framework |
