@@ -17,20 +17,6 @@
    ]
   },
   {
-   "id": "N86",
-   "titulo": "Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL)",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "em_andamento",
-   "como": "Seguir finops/FOCUS_1_5.md: em gerar_finops.py, as colunas AllocatedServiceName, PrincipalId, CredentialId e RequesterDetails como NULL com comentário, e o texto da versão; depois gerar, aplicar e conferir (warehouse); P30 e README citando a 1.5",
-   "conferir": "conferir da FinOps sem divergência, 69 colunas FOCUS em focus_custo_uso e os mesmos totais de custo de antes",
-   "tentativas": 1,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": []
-  },
-  {
    "id": "C05",
    "titulo": "Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana",
    "origem": "deck: decisões",
@@ -2217,6 +2203,22 @@
    "atualizado": "2026-12-07",
    "notas": [
     "2026-12-07: v_incidentes nos 3 domínios; pos_venda 60 em ação, 9 encerrados"
+   ]
+  },
+  {
+   "id": "N86",
+   "titulo": "Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL)",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Seguir finops/FOCUS_1_5.md: em gerar_finops.py, as colunas AllocatedServiceName, PrincipalId, CredentialId e RequesterDetails como NULL com comentário, e o texto da versão; depois gerar, aplicar e conferir (warehouse); P30 e README citando a 1.5",
+   "conferir": "conferir da FinOps sem divergência, 69 colunas FOCUS em focus_custo_uso e os mesmos totais de custo de antes",
+   "tentativas": 1,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": [
+    "2026-12-09: focus_custo_uso com 69 colunas FOCUS (4 novas NULL); conferir da FinOps ok, custo US$ 1.589,03 = billing; CI success"
    ]
   },
   {

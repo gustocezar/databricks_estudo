@@ -9,12 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (27)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
-| N86 | B | 4 | em_andamento | Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -42,7 +41,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (138)
+## Fechados (139)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -155,6 +154,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N19 | feito | Timeout da carga: a sugestão subiu de 33 para 34 min | 2026-12-08: timeout 1980 -> 2100 s (2 x p95 de 17,15 min), deploy com a agenda igual (05:00, UNPAUSED); CI success (113bec8) |
 | N22 | feito | Curva ABC de corretores pelo saldo em aberto da última foto | 2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada  |
 | N52 | feito | Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6) | 2026-12-07: v_incidentes nos 3 domínios; pos_venda 60 em ação, 9 encerrados |
+| N86 | feito | Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL) | 2026-12-09: focus_custo_uso com 69 colunas FOCUS (4 novas NULL); conferir da FinOps ok, custo US$ 1.589,03 = billing; CI success |
 | N53 | feito | Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8) | 2026-12-07: 1180/1180 dia×atributo somam; taxas 0,37% a 0,42% |
 | N54 | feito | Wiki e tags das visões novas (score, qualidade_central) | 2026-12-07: 175/175 Wikis, 8 novas |
 | C01 | feito | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | 2026-12-05: 05/12: aplicado pelo grupo genie_pos_venda_leitores (warehouse e espaços); no Unity Catalog, repasse aos membros pelo acesso_genie.py (L133). Falta  |
