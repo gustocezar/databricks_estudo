@@ -296,7 +296,7 @@ Os outros documentos complementam este:
   6. catálogo de erros e avisos: voltam os incidentes e entram os que faltavam para cada regra de origem;
   7. catálogo de vazamentos: cadastro ruim, código novo e chave corrigida depois chegam às dimensões e à fato.
 
-  Os 38 incidentes (I01 a I38) vivem no gerador de eventos (`carga_diaria/gerar_carga.py`) e entram pelo fluxo normal:
+  Os 39 incidentes (I01 a I39) vivem no gerador de eventos (`carga_diaria/gerar_carga.py`) e entram pelo fluxo normal:
   bronze, barreira, silver, dimensões e fato.
 - **Por quê:** um dia sem incidente prova que a regra não reprova evento bom, não que ela pega erro.
 - **Reaplique quando:** a qualidade precisa ser demonstrada ou homologada.

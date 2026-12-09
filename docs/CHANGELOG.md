@@ -17,6 +17,39 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 08/12/2026
 
+### Versão v1.5.1 fechada (as regras novas medidas)
+- **O que mudou:** a seção da v1.5.1 em `docs/VERSOES.md`, a linha de versionamento em `docs/README.md`, a tag
+  anotada `v1.5.1` e a release no GitHub.
+- **Por quê:** pedido do dono ("Depois fechar a v1.5.1"): a v1.5.0 deixou sem prova a falha medida das duas regras
+  novas, e as duas entradas abaixo a fecham.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md`, tag e release.
+- **Conferência:** o rito de `VERSOES.md`: `validar_docs.py` ok, `noturno.py checar` 44/44, `apelidos.py verificar`
+  ok, `deriva_deploy.py verificar` (10 bundles, 0 com deriva), `paineis.py api` (8 painéis, 0 erros), tags 10 de
+  18; a tag só depois do CI verde.
+- **Docs atualizadas:** versões · situação
+
+### Incidente I39: baixa informada tarde, para o aviso de tempestividade
+- **O que mudou:** o gerador de eventos ganhou o incidente I39 num dia novo, 10/01/2027 (janela `S9`): cerca de 2% das
+  baixas do dia chegam com `data_baixa` 2 a 5 dias antes da `data_extracao`. O I39 entrou no fim de `JANELAS`, então
+  os sais dos 38 incidentes anteriores não mudam, e a taxa é 0 fora do dia, então os dias já carregados não mudam.
+- **Por quê:** a `baixa_informada_no_prazo` mediu 0 porque a data da baixa nascia igual à da extração; uma regra que
+  nunca dispara não prova que pega o erro (P10). O dia é novo porque a carga ignora dias que já estão no bronze.
+- **Onde:** `carga_diaria/gerar_carga.py` (gerado: `src/notebooks/10_gerar_eventos.py`), `carga_diaria/README.md`,
+  comentário da regra em `regras/catalogo/catalogo_regras.yml` (o SQL gerado não muda), `docs/04_FRAMEWORK.md`
+  (39 incidentes).
+- **Conferência (sem rede):** a expressão gerada de `data_baixa`, com a regra, avaliada no duckdb: baixa com I39 vira
+  08/01 (u = 0) ou 05/01 (u = 0,99) e reprova; baixa sem I39 fica 10/01 e passa; NOVA com I39 fica nula e passa;
+  baixa com I10 fica nula e passa (é da `baixa_sem_data_ou_valor_pago`). Sal do I38 continua 437; o do I39 é 438;
+  a taxa do I39 é 0,02 só em 10/01. `gerar_catalogo.py testar` ok.
+- **Conferência (no workspace, com o sim do dono):** deploy do bundle `carga_diaria` (22 arquivos, nenhum recurso
+  mudou), carga do dia (`--params data_inicio=2027-01-10,data_fim=2027-01-10`, todas as tarefas ok: 1.847 baixas no
+  dia, bronze com 1.726.990 linhas; a tarefa final ligou o app `dqx-studio`, como em toda carga) e uma execução do
+  `pos_venda_dqx_codigo` (run 552526142192206, cerca de 7 minutos). `baixa_informada_no_prazo`: **36** reprovadas no
+  DQX = **36** na contagem direta da bronze, todas em 10/01/2027 (1,9% das baixas do dia, atraso de 2 a 5 dias);
+  09/01 e os dias anteriores continuam com 0. Na mesma execução: `ponto_venda_sem_codigo` 29 (igual),
+  `baixa_sem_data_ou_valor_pago` 431 (igual) e `evento_repetido` 20.636.
+- **Docs atualizadas:** framework (P10, contagem) · README da carga · quadro testado × pendente · situação
+
 ### As duas regras novas medidas pelo DQX como código
 - **O que mudou:** uma execução do job `pos_venda_dqx_codigo` (sob demanda, com o sim do dono, cerca de 7 minutos no
   serverless) sobre a bronze inteira: 17 regras, 1.718.895 linhas avaliadas, métricas em

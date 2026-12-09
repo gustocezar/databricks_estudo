@@ -25,7 +25,10 @@ fonte.apolices ──► [1] gerar eventos ──► bronze.pagamentos_pendentes
 - cerca de 0,5% das linhas chegam duplicadas (defeito proposital, tratado na silver);
 - de 27/11/2026 a 08/01/2027, incidentes programados (I01 a I34, em `JANELAS` e `mod` no `gerar_carga.py`) injetam um
   defeito por regra de qualidade. Os erros vão para a quarentena; os vazamentos chegam às dimensões e à fato. O
-  roteiro está em [dqx_studio/demo/ROTEIRO.md](../dqx_studio/demo/ROTEIRO.md).
+  roteiro está em [dqx_studio/demo/ROTEIRO.md](../dqx_studio/demo/ROTEIRO.md). Depois vêm dias avulsos para as
+  regras que ainda não tinham exemplo: 09/01/2027 (I35 a I38) e 10/01/2027 (I39, cerca de 2% das baixas informadas
+  2 a 5 dias depois de acontecer, para o aviso `baixa_informada_no_prazo`). Um dia avulso só entra no bronze quando a
+  carga roda para ele (`--params data_inicio=...,data_fim=...`).
 
 O gerador é determinístico (hash) e idempotente: dias já carregados no bronze são ignorados.
 

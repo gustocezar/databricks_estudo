@@ -23,6 +23,46 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.5.1 · 08/12/2026 · as regras novas medidas: o aviso de tempestividade dispara de verdade
+
+Versão de correção sobre a v1.5.0: fecha as provas que ela deixou em aberto, sem prática nova e sem mudar o contrato
+da gold, o layout dos bundles nem o spec. Fechada a pedido do dono ("Depois fechar a v1.5.1").
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| As duas regras novas medidas | uma execução do DQX como código: `ponto_venda_sem_codigo` 29 (todas do I38) e `baixa_informada_no_prazo` 0, iguais à contagem direta | CHANGELOG de 08/12 |
+| Incidente I39 (P10) | dia novo, 10/01/2027: cerca de 2% das baixas chegam 2 a 5 dias depois de acontecer; os sais e os dias anteriores não mudam; o gerador passa a 39 incidentes | `carga_diaria/gerar_carga.py` e o notebook gerado |
+| A regra de tempestividade dispara | `baixa_informada_no_prazo`: 36 reprovadas no DQX = 36 na contagem direta, todas do I39 | workspace, CHANGELOG |
+
+### O que mudou no workspace
+
+- Bundle `carga_diaria` implantado com o I39 e o dia 10/01/2027 carregado (bronze com 1.726.990 linhas; dimensões, as
+  duas fatos e as métricas de qualidade em dia). A tarefa final da carga ligou o app `dqx-studio`, como em toda carga.
+- Duas execuções do `pos_venda_dqx_codigo` (antes e depois do I39), com as métricas em
+  `pos_venda.dqx_codigo.dq_metricas_regras`.
+
+### Como foi conferida
+
+- Sem rede: a expressão gerada da `data_baixa` com a regra, no duckdb (baixa com I39 reprova; sem I39, NOVA e baixa
+  com I10 passam); `gerar_catalogo.py testar`; `docs/validar_docs.py`; `noturno.py checar` (44/44) e
+  `governanca/apelidos.py verificar`.
+- No workspace: contagem direta na bronze (36 baixas com mais de 1 dia de atraso, todas em 10/01; 0 em 09/01) igual
+  à do DQX (run 552526142192206).
+- `governanca/deriva_deploy.py verificar`: 10 bundles, 98 arquivos que rodam iguais ao Git, 0 com deriva.
+- `governanca/paineis.py api`: 8 painéis, 0 erros e 0 avisos. `governanca/tags_obrigatorias.py inventario`: 10 de
+  18, igual à v1.5.0.
+- O deploy da carga foi feito antes do commit desta versão: o `metadata.json` aponta `4d6fb3c`, mas a deriva compara
+  o conteúdo, e a cópia do workspace é igual ao Git.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+As da v1.5.0, menos a falha medida das duas regras novas, que agora tem prova. O I39 é dado sintético: prova que a
+regra pega a baixa tardia, não quanto atraso existe numa base real. Continuam sem prova: a exceção do E9 com um caso
+real, o nível 3 do pilar de qualidade (regra P0 escolhida pelo dono), a adoção por pessoas e o ganho financeiro.
+
 ## v1.5.0 · 08/12/2026 · barreiras que provam: o framework aplica a si a resiliência que aplica aos dados
 
 Versão menor sobre a v1.4.2: entram blocos novos (a nota de preenchimento e dois verificadores no CI). Não muda o

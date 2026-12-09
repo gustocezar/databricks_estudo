@@ -318,7 +318,8 @@ regras:
   # Proposta em 08/12/2026 para a dimensão tempestividade, que não tinha regra (quadro de maturidade, nível 2 do pilar
   # de qualidade), e aprovada pelo dono no mesmo dia como aviso. Vale desde sempre, como as outras versões 1. Entra no
   # DQX como código; não entra na barreira. Nos dados sintéticos de 08/12, a data da baixa nasce igual à da extração
-  # (carga_diaria/gerar_carga.py), então a regra mede 0 falhas até um incidente atrasar baixas.
+  # (carga_diaria/gerar_carga.py), então a regra mede 0 falhas até um incidente atrasar baixas: o I39, no dia
+  # 10/01/2027, atrasa cerca de 2% das baixas em 2 a 5 dias.
   - regra_id: baixa_informada_no_prazo
     titulo: "A baixa chega até 1 dia depois de acontecer"
     tipo: aviso

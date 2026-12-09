@@ -234,6 +234,12 @@ JANELAS.update({
     "I37": [(*S8, 0.003)],                  # produto sem codigo (chega a dim_produto como PRODUTO SEM CODIGO)
     "I38": [(*S8, 0.003)],                  # ponto de venda sem codigo (chega a dim_ponto_venda como PONTO SEM CODIGO)
 })
+# Dia 10/01/2027: baixa informada tarde, para a regra de tempestividade (baixa_informada_no_prazo), que media 0
+# porque a data da baixa nascia igual a da extracao. Dia novo: os ja carregados no bronze sao ignorados.
+S9 = ("2027-01-10", "2027-01-10")
+JANELAS.update({
+    "I39": [(*S9, 0.02)],                   # baixa que chega 2 a 5 dias depois de acontecer (aviso; passa a barreira)
+})
 ORDEM_INC = list(JANELAS)
 
 
@@ -346,6 +352,7 @@ mod("produto_codigo", "ap_I37", "CAST(NULL AS STRING)")
 mod("produto_nome", "ap_I37", "'PRODUTO SEM CODIGO'")
 mod("ponto_venda_codigo", "ap_I38", "CAST(NULL AS STRING)")
 mod("ponto_venda_nome", "ap_I38", "'PONTO SEM CODIGO'")
+mod("data_baixa", "ap_I39 AND tipo_evento = 'BAIXA'", "date_sub(data_extracao, 2 + CAST(floor(u_v * 4) AS INT))")
 FLAGS_SQL = (",\n    " + FLAGS) if INCIDENTES_ON else ""
 saida = ",\n  ".join(f"{MOD[c]} AS {c}" if (INCIDENTES_ON and c in MOD) else c for c in OUT_COLS)
 TAXA_DUP = f"(0.005 + {taxa('I02')})" if INCIDENTES_ON else "0.005"
