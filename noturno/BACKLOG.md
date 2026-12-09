@@ -9,13 +9,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (29)
+## Em aberto (28)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N85 | A | 3 | em_andamento | FOCUS 1.5 publicada em 03/12: avaliar o que muda em focus_custo_uso (base FOCUS 1.4) | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
-| N86 | B | 4 | aberto | Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL) | achado durante a noite |
+| N86 | B | 4 | em_andamento | Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL) | achado durante a noite |
 | C05 | C | 1 | aguardando_dono | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -43,7 +42,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (137)
+## Fechados (138)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -119,6 +118,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N68 | feito | Tuning: publicação interrompida de coleta nova deixa resumo, colunas e recomendações em datas diferentes no painel | 2026-12-07: 2026-12-07: corrigido com o sim do dono só no código: publicacoes gravada por último e o painel só mostra coleta inteira; testar 41/41. Falta, com o |
 | N73 | feito | Uma fonte só para a regra de nome de dado pessoal (PII e NAO_PII) | 2026-12-08: governanca/padroes_pii.py importado pelos 2 scripts; SQL da conformidade idêntico; auditoria com as mesmas 418 colunas; teste 12/12 no CI; CI succes |
 | N74 | feito | Registrar as primeiras execuções pela agenda da sonda de 08/12 (KPIs e schema drift) | 2026-12-08: sonda de 08/12 registrada (6cdb2ac) e usada como critério no fechamento da v1.4.0 |
+| N85 | feito | FOCUS 1.5 publicada em 03/12: avaliar o que muda em focus_custo_uso (base FOCUS 1.4) | 2026-12-09: finops/FOCUS_1_5.md: 4 colunas condicionais novas na 1.5 (69 × 65), nenhuma removida, ServiceCategory igual; checar 0 falhas e CI success |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | N25 | feito | P19 no framework: incluir as médias móveis da recuperação | 2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha |

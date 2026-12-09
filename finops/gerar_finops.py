@@ -1,7 +1,7 @@
-"""Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.4.
+"""Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.5.
 
 Grupos de visões:
-- base FOCUS 1.4 (`focus_custo_uso`): o dataset Cost and Usage da especificação FinOps FOCUS, a partir de
+- base FOCUS 1.5 (`focus_custo_uso`): o dataset Cost and Usage da especificação FinOps FOCUS, a partir de
   system.billing.usage e system.billing.list_prices, mais colunas `x_` do projeto (projeto, time, BRL, funcionalidade);
 - custo por funcionalidade do Databricks, custo SQL por consulta e custo por projeto;
 - uso: painéis, Genie (UI × API), consultas e jobs;
@@ -10,7 +10,8 @@ Grupos de visões:
 - metric views `mv_finops_custo` e `mv_finops_uso` (uso da Genie e dos painéis, N12).
 
 Origem: a base FOCUS adapta `focus/focus_query_1_4.sql` do repositório databricks-solutions/cloud-infra-costs
-(commit 70905cf). Diferenças: só `list_prices` (Free Edition), BilledCost = 0 enquanto não houver fatura (a
+(commit 70905cf), escrita para a FOCUS 1.4; desde 09/12/2026 a base segue a FOCUS 1.5, que só acrescenta 4 colunas
+condicionais, aqui NULL (finops/FOCUS_1_5.md). Diferenças: só `list_prices` (Free Edition), BilledCost = 0 enquanto não houver fatura (a
 especificação exige o valor faturado), ResourceId da Genie = espaço, e as colunas `x_`. O custo por consulta segue
 o rateio por tempo de execução de databricks-solutions/dbx-adoption-monitor (02_dbsql_cost_per_query.sql).
 
@@ -100,71 +101,75 @@ def q(s):
 
 # ------------------------------------------------------------------------------------------------ descrições
 FOCUS_DESCR = {
-    "AllocatedMethodId": "FOCUS 1.4 (condicional): método de alocação; não disponível nas tabelas de sistema (NULL).",
-    "AllocatedMethodDetails": "FOCUS 1.4 (recomendada): detalhes da alocação; não disponível (NULL).",
-    "AllocatedResourceId": "FOCUS 1.4 (condicional): recurso que recebeu a alocação; não disponível (NULL).",
-    "AllocatedResourceName": "FOCUS 1.4 (condicional): nome do recurso que recebeu a alocação; não disponível (NULL).",
-    "AllocatedTags": "FOCUS 1.4 (condicional): tags do recurso alocado; não disponível (NULL).",
-    "AvailabilityZone": "FOCUS 1.4 (recomendada): zona de disponibilidade; não disponível (NULL).",
-    "BilledCost": "FOCUS 1.4 (obrigatória): custo faturado, em BillingCurrency. 0 no Free Edition, que não emite fatura; a especificação exige o valor faturado, não estimado.",
-    "BillingAccountId": "FOCUS 1.4 (obrigatória): conta Databricks (account_id).",
-    "BillingAccountName": "FOCUS 1.4 (obrigatória): nome da conta; as tabelas de sistema não trazem, então repete o account_id.",
-    "BillingAccountType": "FOCUS 1.4 (condicional): tipo da conta de cobrança; não disponível (NULL).",
-    "BillingCurrency": "FOCUS 1.4 (obrigatória): moeda de cobrança (USD, a moeda dos preços de lista).",
-    "BillingPeriodEnd": "FOCUS 1.4 (obrigatória): fim exclusivo do período de cobrança (primeiro dia do mês seguinte).",
-    "BillingPeriodStart": "FOCUS 1.4 (obrigatória): início do período de cobrança (primeiro dia do mês).",
-    "CapacityReservationId": "FOCUS 1.4 (condicional): reserva de capacidade; não se aplica (NULL).",
-    "CapacityReservationStatus": "FOCUS 1.4 (condicional): situação da reserva de capacidade; não se aplica (NULL).",
-    "ChargeCategory": "FOCUS 1.4 (obrigatória): categoria da cobrança; sempre Usage (consumo).",
-    "ChargeClass": "FOCUS 1.4 (obrigatória, aceita nulo): Correction só para correções de período fechado; NULL aqui.",
-    "ChargeDescription": "FOCUS 1.4 (obrigatória): descrição da cobrança (o SKU).",
-    "ChargeFrequency": "FOCUS 1.4 (recomendada): frequência da cobrança; sempre Usage-Based.",
-    "ChargePeriodEnd": "FOCUS 1.4 (obrigatória): fim da janela de consumo (usage_end_time).",
-    "ChargePeriodStart": "FOCUS 1.4 (obrigatória): início da janela de consumo (usage_start_time).",
-    "CommitmentDiscountCategory": "FOCUS 1.4 (condicional): categoria do desconto por compromisso; não disponível (NULL).",
-    "CommitmentDiscountId": "FOCUS 1.4 (condicional): desconto por compromisso; não disponível (NULL).",
-    "CommitmentDiscountName": "FOCUS 1.4 (condicional): nome do desconto por compromisso; não disponível (NULL).",
-    "CommitmentDiscountQuantity": "FOCUS 1.4 (condicional): quantidade do compromisso; não disponível (NULL).",
-    "CommitmentDiscountStatus": "FOCUS 1.4 (condicional): situação do compromisso; não disponível (NULL).",
-    "CommitmentDiscountType": "FOCUS 1.4 (condicional): tipo do compromisso; não disponível (NULL).",
-    "CommitmentDiscountUnit": "FOCUS 1.4 (condicional): unidade do compromisso; não disponível (NULL).",
-    "CommitmentProgramEligibilityDetails": "FOCUS 1.4 (condicional): elegibilidade a programas de compromisso; não disponível (NULL).",
-    "ConsumedQuantity": "FOCUS 1.4 (condicional): quantidade consumida, na ConsumedUnit (DBU, DSU, GB).",
-    "ConsumedUnit": "FOCUS 1.4 (condicional): unidade consumida (DBU, DSU ou GB).",
-    "ContractApplied": "FOCUS 1.4 (condicional): contrato aplicado; não disponível (NULL).",
-    "ContractedCost": "FOCUS 1.4 (obrigatória): custo após desconto negociado = ListCost × (1 − desconto global da configuração).",
-    "ContractedUnitPrice": "FOCUS 1.4 (condicional): preço unitário após desconto negociado, em USD.",
-    "EffectiveCost": "FOCUS 1.4 (obrigatória): custo efetivo amortizado; igual ao ContractedCost (sem descontos por compromisso).",
-    "HostProviderName": "FOCUS 1.4 (obrigatória): nuvem que hospeda o recurso (ex.: Amazon Web Services).",
-    "InvoiceDetailId": "FOCUS 1.4 (condicional): item da fatura; não disponível (NULL).",
-    "InvoiceId": "FOCUS 1.4 (condicional): fatura; não disponível (NULL).",
-    "InvoiceIssuerName": "FOCUS 1.4 (obrigatória): emissor da fatura (Databricks).",
-    "ListCost": "FOCUS 1.4 (obrigatória): custo a preço de lista em USD = quantidade × preço de lista vigente no consumo. É a medida usada nas visões de custo.",
-    "ListUnitPrice": "FOCUS 1.4 (condicional): preço de lista unitário em USD (system.billing.list_prices); NULL quando o SKU não tem preço (ex.: GENIE_FREE_USAGE).",
-    "PricingCategory": "FOCUS 1.4 (condicional): categoria de preço; Standard.",
-    "PricingCurrency": "FOCUS 1.4 (condicional): moeda do preço (USD).",
-    "PricingCurrencyContractedUnitPrice": "FOCUS 1.4 (condicional): preço contratado na moeda do preço.",
-    "PricingCurrencyEffectiveCost": "FOCUS 1.4 (condicional): custo efetivo na moeda do preço.",
-    "PricingCurrencyListUnitPrice": "FOCUS 1.4 (condicional): preço de lista na moeda do preço.",
-    "PricingQuantity": "FOCUS 1.4 (obrigatória): quantidade precificada (igual à consumida).",
-    "PricingUnit": "FOCUS 1.4 (obrigatória): unidade de preço (DBU, DSU ou GB).",
-    "RegionId": "FOCUS 1.4 (condicional): região do metastore.",
-    "RegionName": "FOCUS 1.4 (condicional): nome da região do metastore.",
-    "ResourceId": "FOCUS 1.4 (condicional): recurso que gerou o consumo (job, pipeline, warehouse, app, espaço Genie, projeto Lakebase, endpoint) ou o produto.",
-    "ResourceName": "FOCUS 1.4 (condicional): nome do recurso; cai no id quando o nome não existe.",
-    "ResourceType": "FOCUS 1.4 (condicional): tipo do recurso (Job, SQL Warehouse, Application, Genie Agent...).",
-    "ServiceCategory": "FOCUS 1.4 (obrigatória): categoria do serviço, nos valores da especificação (Analytics, Databases, Storage...).",
-    "ServiceName": "FOCUS 1.4 (obrigatória): serviço Databricks (billing_origin_product).",
-    "ServiceProviderName": "FOCUS 1.4 (obrigatória): provedor do serviço (Databricks).",
-    "ServiceSubcategory": "FOCUS 1.4 (recomendada): subcategoria do serviço.",
-    "SkuId": "FOCUS 1.4 (condicional): SKU.",
-    "SkuMeter": "FOCUS 1.4 (condicional): medidor do SKU (usage_type).",
-    "SkuPriceDetails": "FOCUS 1.4 (condicional): características do produto (product_features) em JSON, com prefixo x_.",
-    "SkuPriceId": "FOCUS 1.4 (condicional): identificador do preço (o SKU).",
-    "SubAccountId": "FOCUS 1.4 (condicional): workspace.",
-    "SubAccountName": "FOCUS 1.4 (condicional): nome do workspace.",
-    "SubAccountType": "FOCUS 1.4 (condicional): tipo da subconta (Workspace).",
-    "Tags": "FOCUS 1.4 (condicional): tags do consumo (custom_tags).",
+    "AllocatedMethodId": "FOCUS 1.5 (condicional): método de alocação; não disponível nas tabelas de sistema (NULL).",
+    "AllocatedMethodDetails": "FOCUS 1.5 (recomendada): detalhes da alocação; não disponível (NULL).",
+    "AllocatedResourceId": "FOCUS 1.5 (condicional): recurso que recebeu a alocação; não disponível (NULL).",
+    "AllocatedResourceName": "FOCUS 1.5 (condicional): nome do recurso que recebeu a alocação; não disponível (NULL).",
+    "AllocatedServiceName": "FOCUS 1.5 (condicional, nova na 1.5): serviço que recebeu a alocação; NULL, porque não há alocação dividida (AllocatedMethodId é NULL).",
+    "AllocatedTags": "FOCUS 1.5 (condicional): tags do recurso alocado; não disponível (NULL).",
+    "AvailabilityZone": "FOCUS 1.5 (recomendada): zona de disponibilidade; não disponível (NULL).",
+    "BilledCost": "FOCUS 1.5 (obrigatória): custo faturado, em BillingCurrency. 0 no Free Edition, que não emite fatura; a especificação exige o valor faturado, não estimado.",
+    "BillingAccountId": "FOCUS 1.5 (obrigatória): conta Databricks (account_id).",
+    "BillingAccountName": "FOCUS 1.5 (obrigatória): nome da conta; as tabelas de sistema não trazem, então repete o account_id.",
+    "BillingAccountType": "FOCUS 1.5 (condicional): tipo da conta de cobrança; não disponível (NULL).",
+    "BillingCurrency": "FOCUS 1.5 (obrigatória): moeda de cobrança (USD, a moeda dos preços de lista).",
+    "BillingPeriodEnd": "FOCUS 1.5 (obrigatória): fim exclusivo do período de cobrança (primeiro dia do mês seguinte).",
+    "BillingPeriodStart": "FOCUS 1.5 (obrigatória): início do período de cobrança (primeiro dia do mês).",
+    "CapacityReservationId": "FOCUS 1.5 (condicional): reserva de capacidade; não se aplica (NULL).",
+    "CapacityReservationStatus": "FOCUS 1.5 (condicional): situação da reserva de capacidade; não se aplica (NULL).",
+    "ChargeCategory": "FOCUS 1.5 (obrigatória): categoria da cobrança; sempre Usage (consumo).",
+    "ChargeClass": "FOCUS 1.5 (obrigatória, aceita nulo): Correction só para correções de período fechado; NULL aqui.",
+    "ChargeDescription": "FOCUS 1.5 (obrigatória): descrição da cobrança (o SKU).",
+    "ChargeFrequency": "FOCUS 1.5 (recomendada): frequência da cobrança; sempre Usage-Based.",
+    "ChargePeriodEnd": "FOCUS 1.5 (obrigatória): fim da janela de consumo (usage_end_time).",
+    "ChargePeriodStart": "FOCUS 1.5 (obrigatória): início da janela de consumo (usage_start_time).",
+    "CommitmentDiscountCategory": "FOCUS 1.5 (condicional): categoria do desconto por compromisso; não disponível (NULL).",
+    "CommitmentDiscountId": "FOCUS 1.5 (condicional): desconto por compromisso; não disponível (NULL).",
+    "CommitmentDiscountName": "FOCUS 1.5 (condicional): nome do desconto por compromisso; não disponível (NULL).",
+    "CommitmentDiscountQuantity": "FOCUS 1.5 (condicional): quantidade do compromisso; não disponível (NULL).",
+    "CommitmentDiscountStatus": "FOCUS 1.5 (condicional): situação do compromisso; não disponível (NULL).",
+    "CommitmentDiscountType": "FOCUS 1.5 (condicional): tipo do compromisso; não disponível (NULL).",
+    "CommitmentDiscountUnit": "FOCUS 1.5 (condicional): unidade do compromisso; não disponível (NULL).",
+    "CommitmentProgramEligibilityDetails": "FOCUS 1.5 (condicional): elegibilidade a programas de compromisso; não disponível (NULL).",
+    "ConsumedQuantity": "FOCUS 1.5 (condicional): quantidade consumida, na ConsumedUnit (DBU, DSU, GB).",
+    "ConsumedUnit": "FOCUS 1.5 (condicional): unidade consumida (DBU, DSU ou GB).",
+    "ContractApplied": "FOCUS 1.5 (condicional): contrato aplicado; não disponível (NULL).",
+    "ContractedCost": "FOCUS 1.5 (obrigatória): custo após desconto negociado = ListCost × (1 − desconto global da configuração).",
+    "ContractedUnitPrice": "FOCUS 1.5 (condicional): preço unitário após desconto negociado, em USD.",
+    "CredentialId": "FOCUS 1.5 (condicional, nova na 1.5): credencial usada no consumo; as tabelas de sistema não trazem (NULL).",
+    "EffectiveCost": "FOCUS 1.5 (obrigatória): custo efetivo amortizado; igual ao ContractedCost (sem descontos por compromisso).",
+    "HostProviderName": "FOCUS 1.5 (obrigatória): nuvem que hospeda o recurso (ex.: Amazon Web Services).",
+    "InvoiceDetailId": "FOCUS 1.5 (condicional): item da fatura; não disponível (NULL).",
+    "InvoiceId": "FOCUS 1.5 (condicional): fatura; não disponível (NULL).",
+    "InvoiceIssuerName": "FOCUS 1.5 (obrigatória): emissor da fatura (Databricks).",
+    "ListCost": "FOCUS 1.5 (obrigatória): custo a preço de lista em USD = quantidade × preço de lista vigente no consumo. É a medida usada nas visões de custo.",
+    "ListUnitPrice": "FOCUS 1.5 (condicional): preço de lista unitário em USD (system.billing.list_prices); NULL quando o SKU não tem preço (ex.: GENIE_FREE_USAGE).",
+    "PricingCategory": "FOCUS 1.5 (condicional): categoria de preço; Standard.",
+    "PricingCurrency": "FOCUS 1.5 (condicional): moeda do preço (USD).",
+    "PricingCurrencyContractedUnitPrice": "FOCUS 1.5 (condicional): preço contratado na moeda do preço.",
+    "PricingCurrencyEffectiveCost": "FOCUS 1.5 (condicional): custo efetivo na moeda do preço.",
+    "PricingCurrencyListUnitPrice": "FOCUS 1.5 (condicional): preço de lista na moeda do preço.",
+    "PricingQuantity": "FOCUS 1.5 (obrigatória): quantidade precificada (igual à consumida).",
+    "PricingUnit": "FOCUS 1.5 (obrigatória): unidade de preço (DBU, DSU ou GB).",
+    "PrincipalId": "FOCUS 1.5 (condicional, nova na 1.5): quem pediu o consumo; NULL enquanto o dono não decide a atribuição por solicitante (C34). Quem executou está em x_ExecutadoPor.",
+    "RegionId": "FOCUS 1.5 (condicional): região do metastore.",
+    "RegionName": "FOCUS 1.5 (condicional): nome da região do metastore.",
+    "RequesterDetails": "FOCUS 1.5 (condicional, nova na 1.5): detalhes de quem pediu, em JSON; NULL porque PrincipalId e CredentialId são NULL.",
+    "ResourceId": "FOCUS 1.5 (condicional): recurso que gerou o consumo (job, pipeline, warehouse, app, espaço Genie, projeto Lakebase, endpoint) ou o produto.",
+    "ResourceName": "FOCUS 1.5 (condicional): nome do recurso; cai no id quando o nome não existe.",
+    "ResourceType": "FOCUS 1.5 (condicional): tipo do recurso (Job, SQL Warehouse, Application, Genie Agent...).",
+    "ServiceCategory": "FOCUS 1.5 (obrigatória): categoria do serviço, nos valores da especificação (Analytics, Databases, Storage...).",
+    "ServiceName": "FOCUS 1.5 (obrigatória): serviço Databricks (billing_origin_product).",
+    "ServiceProviderName": "FOCUS 1.5 (obrigatória): provedor do serviço (Databricks).",
+    "ServiceSubcategory": "FOCUS 1.5 (recomendada): subcategoria do serviço.",
+    "SkuId": "FOCUS 1.5 (condicional): SKU.",
+    "SkuMeter": "FOCUS 1.5 (condicional): medidor do SKU (usage_type).",
+    "SkuPriceDetails": "FOCUS 1.5 (condicional): características do produto (product_features) em JSON, com prefixo x_.",
+    "SkuPriceId": "FOCUS 1.5 (condicional): identificador do preço (o SKU).",
+    "SubAccountId": "FOCUS 1.5 (condicional): workspace.",
+    "SubAccountName": "FOCUS 1.5 (condicional): nome do workspace.",
+    "SubAccountType": "FOCUS 1.5 (condicional): tipo da subconta (Workspace).",
+    "Tags": "FOCUS 1.5 (condicional): tags do consumo (custom_tags).",
     "x_DataUso": "Coluna própria: dia do consumo (usage_date).",
     "x_Funcionalidade": "Coluna própria: funcionalidade do Databricks em português (SQL warehouse, Jobs, Genie, Lakebase...).",
     "x_Serverless": "Coluna própria: verdadeiro quando o consumo é serverless (product_features.is_serverless).",
@@ -354,6 +359,7 @@ SELECT
   CAST(NULL AS STRING) AS AllocatedMethodDetails,
   CAST(NULL AS STRING) AS AllocatedResourceId,
   CAST(NULL AS STRING) AS AllocatedResourceName,
+  CAST(NULL AS STRING) AS AllocatedServiceName,
   CAST(NULL AS STRING) AS AllocatedTags,
   CAST(NULL AS STRING) AS AvailabilityZone,
   CAST(CASE WHEN cfg.faturado THEN coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) ELSE 0 END AS DECIMAL(30, 15)) AS BilledCost,
@@ -384,6 +390,7 @@ SELECT
   CAST(NULL AS STRING) AS ContractApplied,
   CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS ContractedCost,
   CAST(r.preco * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS ContractedUnitPrice,
+  CAST(NULL AS STRING) AS CredentialId,
   CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS EffectiveCost,
   CASE r.cloud WHEN 'AWS' THEN 'Amazon Web Services' WHEN 'AZURE' THEN 'Microsoft Azure' WHEN 'GCP' THEN 'Google Cloud Platform' ELSE r.cloud END AS HostProviderName,
   CAST(NULL AS STRING) AS InvoiceDetailId,
@@ -398,8 +405,10 @@ SELECT
   CAST(r.preco AS DECIMAL(30, 15)) AS PricingCurrencyListUnitPrice,
   CAST(r.usage_quantity AS DECIMAL(30, 15)) AS PricingQuantity,
   r.usage_unit AS PricingUnit,
+  CAST(NULL AS STRING) AS PrincipalId,
   split(current_metastore(), ':')[1] AS RegionId,
   split(current_metastore(), ':')[1] AS RegionName,
+  CAST(NULL AS STRING) AS RequesterDetails,
   CASE
     WHEN r.billing_origin_product = 'JOBS' THEN coalesce(r.job_id, r.billing_origin_product)
     WHEN r.billing_origin_product = 'DLT' THEN coalesce(r.dlt_pipeline_id, r.billing_origin_product)
@@ -482,7 +491,7 @@ FROM r
 CROSS JOIN cfg
 LEFT JOIN a ON a.record_id = r.record_id"""
     colunas_focus = list(FOCUS_DESCR)
-    V.append(("focus_custo_uso", "Dataset FOCUS 1.4 Cost and Usage do workspace (system.billing.usage × list_prices), com colunas x_ de funcionalidade, projeto, time e reais. Base de todas as visões de custo. Adaptado de databricks-solutions/cloud-infra-costs.",
+    V.append(("focus_custo_uso", "Dataset FOCUS 1.5 Cost and Usage do workspace (system.billing.usage × list_prices), com colunas x_ de funcionalidade, projeto, time e reais. Base de todas as visões de custo. Adaptado de databricks-solutions/cloud-infra-costs.",
               cols(*colunas_focus), focus_sql))
 
     V.append(("custo_sql_por_consulta", "Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como 'Warehouse ocioso'.",
@@ -848,7 +857,7 @@ linhas AS (
   UNION ALL SELECT 'PAINEL-PUBLICADO', 'Consumo pelo painel publicado', 'dbx-adoption-monitor', 'squad',
     '% das aberturas no rascunho (edição) em vez do publicado', round(pn.pct_rascunho, 1), '<= 30%', coalesce(pn.pct_rascunho, 0) <= 30,
     'Aberturas no rascunho são edição; consumo de negócio é o publicado.', 'Compartilhar o link publicado com o negócio.' FROM pn
-  UNION ALL SELECT 'FOCUS-PRECO', 'Todo consumo com preço de lista', 'FOCUS 1.4 (ListCost)', 'plataforma',
+  UNION ALL SELECT 'FOCUS-PRECO', 'Todo consumo com preço de lista', 'FOCUS 1.5 (ListCost)', 'plataforma',
     '% das linhas pagas sem preço de lista', round(t.pct_sem_preco, 2), '0%', coalesce(t.pct_sem_preco, 0) = 0,
     'Linha sem preço some do custo; GENIE_FREE_USAGE é gratuito e fica fora da conta.', 'Conferir SKUs novos em system.billing.list_prices.' FROM t)
 SELECT codigo, pratica, fonte, publico, metrica, valor, meta,
@@ -863,7 +872,7 @@ LANGUAGE YAML
 AS $$
 version: 1.1
 source: {S}.focus_custo_uso
-comment: "Custo do workspace no padrão FOCUS 1.4. Use Custo de lista (USD ou BRL) para comparar: no Free Edition o custo faturado é 0. Quantidade consumida mistura unidades (DBU, DSU, GB): filtre a unidade antes de somar."
+comment: "Custo do workspace no padrão FOCUS 1.5. Use Custo de lista (USD ou BRL) para comparar: no Free Edition o custo faturado é 0. Quantidade consumida mistura unidades (DBU, DSU, GB): filtre a unidade antes de somar."
 dimensions:
   - name: Mês
     expr: "CAST(BillingPeriodStart AS DATE)"
@@ -1029,7 +1038,7 @@ def cmd_ativos():
 
 def cmd_gerar():
     V = visoes()
-    partes = [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.4): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'"]
+    partes = [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.5): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'"]
     partes += [ddl(*v) for v in V] + [MV, MV_USO]
     (AQUI / "finops.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
     print(f"finops/finops.sql: schema + {len(V)} visões + 2 metric views")
@@ -1047,7 +1056,7 @@ def cmd_aplicar(nomes=()):
     desconhecidas = sorted(set(nomes) - {v[0] for v in V} - {"mv_finops_custo", "mv_finops_uso"})
     if desconhecidas:
         sys.exit(f"visões desconhecidas: {desconhecidas}")
-    sql(f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.4): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'")
+    sql(f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.5): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'")
     api = vp.api_cli(PERFIL)
     for nome, comentario, colunas, consulta in V:
         if nomes and nome not in nomes:

@@ -1,20 +1,6 @@
 {
  "itens": [
   {
-   "id": "N85",
-   "titulo": "FOCUS 1.5 publicada em 03/12: avaliar o que muda em focus_custo_uso (base FOCUS 1.4)",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "em_andamento",
-   "como": "Comparar as colunas e os valores permitidos da 1.4 e da 1.5 pelo gh api no repositório FOCUS_Spec (só leitura), sem rodar nada; registrar em finops/ o que muda e o que a migração exige (colunas novas, renomeadas, obrigatórias); a migração em si, que recria as visões, fica como item B separado",
-   "conferir": "documento de avaliação no repositório com a lista de diferenças e a fonte de cada uma; checar sem falha",
-   "tentativas": 1,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": []
-  },
-  {
    "id": "N28",
    "titulo": "Descoberta pela Genie com conferência automática (selo [Genie conferida])",
    "origem": "achado durante a noite",
@@ -36,10 +22,10 @@
    "origem": "achado durante a noite",
    "classe": "B",
    "prioridade": 4,
-   "estado": "aberto",
+   "estado": "em_andamento",
    "como": "Seguir finops/FOCUS_1_5.md: em gerar_finops.py, as colunas AllocatedServiceName, PrincipalId, CredentialId e RequesterDetails como NULL com comentário, e o texto da versão; depois gerar, aplicar e conferir (warehouse); P30 e README citando a 1.5",
    "conferir": "conferir da FinOps sem divergência, 69 colunas FOCUS em focus_custo_uso e os mesmos totais de custo de antes",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-12-09",
    "atualizado": "2026-12-09",
    "notas": []
@@ -1632,6 +1618,22 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-08: sonda de 08/12 registrada (6cdb2ac) e usada como critério no fechamento da v1.4.0"
+   ]
+  },
+  {
+   "id": "N85",
+   "titulo": "FOCUS 1.5 publicada em 03/12: avaliar o que muda em focus_custo_uso (base FOCUS 1.4)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Comparar as colunas e os valores permitidos da 1.4 e da 1.5 pelo gh api no repositório FOCUS_Spec (só leitura), sem rodar nada; registrar em finops/ o que muda e o que a migração exige (colunas novas, renomeadas, obrigatórias); a migração em si, que recria as visões, fica como item B separado",
+   "conferir": "documento de avaliação no repositório com a lista de diferenças e a fonte de cada uma; checar sem falha",
+   "tentativas": 1,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": [
+    "2026-12-09: finops/FOCUS_1_5.md: 4 colunas condicionais novas na 1.5 (69 × 65), nenhuma removida, ServiceCategory igual; checar 0 falhas e CI success"
    ]
   },
   {

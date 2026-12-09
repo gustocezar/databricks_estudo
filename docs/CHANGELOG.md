@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 09/12/2026
 
+### Base FinOps migrada para a FOCUS 1.5 (noturno, N86)
+- **O que mudou:** `focus_custo_uso` ganhou as 4 colunas novas da FOCUS 1.5 (`AllocatedServiceName`, `CredentialId`,
+  `PrincipalId`, `RequesterDetails`), todas condicionais e NULL, na ordem alfabética das demais; as descrições das
+  colunas e da visão passaram a citar a 1.5. A consulta de origem (`focus_query_1_4.sql`) continua citada como 1.4.
+- **Por quê:** a 1.5 saiu em 03/12 e só acrescenta colunas condicionais (avaliação logo abaixo, N85). Com as colunas
+  NULL nenhum número muda; preencher `PrincipalId` com quem rodou (`x_ExecutadoPor`) é a decisão C34 do dono.
+- **Onde:** `finops/gerar_finops.py` (gerados: `finops/finops.sql`, `finops/conferencia.json`), `finops/README.md`,
+  `finops/FOCUS_1_5.md`, P30 em `docs/04_FRAMEWORK.md`, Situação em `docs/README.md`,
+  `conformidade/AVALIACAO_OBSERVABILIDADE.md`; no workspace, só a visão `pos_venda.finops.focus_custo_uso`
+  (`gerar_finops.py aplicar focus_custo_uso`, por `garantir_view`: 65 descrições e a Wiki devolvidas).
+- **Conferência:** `gerar_finops.py conferir` ok: 19 visões e 2 metric views respondem; linhas da base FOCUS = billing
+  (34.952), custo FOCUS = uso × preço de lista (US$ 1.589,03), funcionalidade, projeto e SQL rateado batem,
+  `ServiceCategory` 0 fora, obrigatórias 0 nulos. `tables get` no Unity Catalog: 87 colunas, 69 FOCUS, as 4 novas
+  presentes. `noturno.py checar` sem falha. Não refeitos: `docs/modelo_dados/finops.md` e
+  `governanca/auditoria_metadados.json`, que leem o catálogo e ainda citam a 1.4 até a próxima geração.
+- **Docs atualizadas:** framework (P30) · situação · FinOps
+
 ### FOCUS 1.5 avaliada contra a base FOCUS 1.4 da FinOps (noturno, N85)
 - **O que mudou:** novo `finops/FOCUS_1_5.md`, com as diferenças entre a FOCUS 1.4 e a 1.5 no dataset Cost and
   Usage e o que a migração de `focus_custo_uso` exigiria; link no `finops/README.md`. Nada mudou no workspace.

@@ -1,19 +1,19 @@
 {
  "totais": {
-  "linhas_billing": 31826.0,
-  "linhas_focus": 31826.0,
-  "custo_billing": 1430.060633,
-  "custo_focus": 1430.060633,
-  "custo_funcionalidade": 1430.060633,
-  "custo_projeto": 1430.060687,
-  "custo_sql_focus": 1088.133955,
-  "custo_sql_rateado": 1088.134009,
+  "linhas_billing": 34952.0,
+  "linhas_focus": 34952.0,
+  "custo_billing": 1589.031859,
+  "custo_focus": 1589.031859,
+  "custo_funcionalidade": 1589.031859,
+  "custo_projeto": 1589.031958,
+  "custo_sql_focus": 1199.329997,
+  "custo_sql_rateado": 1199.330096,
   "categoria_fora_da_focus": 0.0,
-  "perguntas_uso": 430.0,
-  "perguntas_mv": 430.0,
-  "perguntas_canais_mv": 430.0,
-  "aberturas_uso": 5497.0,
-  "aberturas_mv": 5497.0,
+  "perguntas_uso": 626.0,
+  "perguntas_mv": 626.0,
+  "perguntas_canais_mv": 626.0,
+  "aberturas_uso": 6341.0,
+  "aberturas_mv": 6341.0,
   "custo_genie_uso": 0.057865,
   "custo_genie_mv": 0.057865,
   "obrigatorias_nulas": 0.0
@@ -22,27 +22,27 @@
   {
    "check": "linhas da base FOCUS = linhas do billing",
    "ok": true,
-   "detalhe": "31826 = 31826"
+   "detalhe": "34952 = 34952"
   },
   {
    "check": "custo FOCUS = uso × preço de lista",
    "ok": true,
-   "detalhe": "1430.0606 = 1430.0606"
+   "detalhe": "1589.0319 = 1589.0319"
   },
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1430.0606"
+   "detalhe": "1589.0319"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS",
    "ok": true,
-   "detalhe": "1430.0607"
+   "detalhe": "1589.0320"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
    "ok": true,
-   "detalhe": "1088.1340 = 1088.1340"
+   "detalhe": "1199.3301 = 1199.3300"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -57,12 +57,12 @@
   {
    "check": "mv_finops_uso: perguntas = uso_genie_diario",
    "ok": true,
-   "detalhe": "430 = 430; pessoas + automação = 430"
+   "detalhe": "626 = 626; pessoas + automação = 626"
   },
   {
    "check": "mv_finops_uso: aberturas = uso_paineis_diario",
    "ok": true,
-   "detalhe": "5497 = 5497"
+   "detalhe": "6341 = 6341"
   },
   {
    "check": "mv_finops_uso: custo da Genie = uso_genie_diario",

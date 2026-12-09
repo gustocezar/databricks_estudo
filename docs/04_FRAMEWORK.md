@@ -636,11 +636,11 @@ Os outros documentos complementam este:
 ## Custo e uso (FinOps)
 
 ### P30 · Base de custo no padrão FOCUS, a partir das tabelas de sistema
-- **Origem:** [FinOps FOCUS 1.4](https://focus.finops.org/what-is-focus/) ([especificação](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec));
+- **Origem:** [FinOps FOCUS 1.5](https://focus.finops.org/what-is-focus/) (1.4 até 08/12/2026) ([especificação](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec));
   [cloud-infra-costs](https://github.com/databricks-solutions/cloud-infra-costs) (databricks-solutions, `focus_query_1_4.sql`);
   [tabelas de sistema de billing](https://docs.databricks.com/aws/en/admin/system-tables/billing) (Databricks).
 - **Como aplicamos:**
-  - `pos_venda.finops.focus_custo_uso` tem as 65 colunas da FOCUS 1.4, mais colunas `x_` para projeto, time,
+  - `pos_venda.finops.focus_custo_uso` tem as 69 colunas da FOCUS 1.5 (as 4 novas, condicionais, ficam NULL), mais colunas `x_` para projeto, time,
     funcionalidade e custo em BRL.
   - `custo_por_funcionalidade` agrega por mês e funcionalidade do Databricks.
   - Tudo é gerado por `finops/gerar_finops.py`.
@@ -1683,7 +1683,7 @@ painéis; qual opção databricks-solutions usar no pos_venda?". As regras levam
 - [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) (P15, P17)
 
 **FinOps e custo**
-- [FOCUS](https://focus.finops.org/what-is-focus/) e a [especificação FOCUS 1.4](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec) (P30)
+- [FOCUS](https://focus.finops.org/what-is-focus/) e a [especificação FOCUS 1.5](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec) (P30)
 - [cloud-infra-costs](https://github.com/databricks-solutions/cloud-infra-costs) (P30)
 - [dbx-adoption-monitor](https://github.com/databricks-solutions/dbx-adoption-monitor) (P31, P33)
 - [databricks-waf](https://github.com/databricks-solutions/databricks-waf) e as [boas práticas de custo](https://docs.databricks.com/aws/en/lakehouse-architecture/cost-optimization/best-practices) (P31, P32, P34)

@@ -2,7 +2,7 @@
 
 Visões de custo e de uso do workspace no schema **`pos_venda.finops`**, todas geradas por
 [`gerar_finops.py`](gerar_finops.py). A base segue a especificação
-[FinOps FOCUS 1.4](https://focus.finops.org/what-is-focus/) ([especificação](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec)). A FOCUS 1.5 saiu em 03/12/2026; o que ela muda nesta base está em
+[FinOps FOCUS 1.5](https://focus.finops.org/what-is-focus/) ([especificação](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec)), desde 09/12/2026; antes, a 1.4. O que a 1.5 mudou está em
 [FOCUS_1_5.md](FOCUS_1_5.md). As outras visões respondem a perguntas diferentes:
 
 - quanto custa cada funcionalidade do Databricks;
@@ -12,7 +12,7 @@ Visões de custo e de uso do workspace no schema **`pos_venda.finops`**, todas g
 - quais boas práticas de custo estão atendidas.
 
 ```
-system.billing.usage × list_prices ─► focus_custo_uso (FOCUS 1.4 + colunas x_: projeto, time, BRL)
+system.billing.usage × list_prices ─► focus_custo_uso (FOCUS 1.5 + colunas x_: projeto, time, BRL)
          │
          ├─► custo_por_funcionalidade · custo_sql_por_consulta ─► custo_por_projeto_diario
          ├─► plataforma_*  (custo diário e anomalias, cobertura de atribuição, top recursos, warehouses)
@@ -30,7 +30,7 @@ das 28 visões falhavam: a base `v_focus_cost_usage` guardou o struct `usage_met
 
 | Visão | Para quem | Responde |
 |---|---|---|
-| `focus_custo_uso` | todos | dataset FOCUS 1.4 Cost and Usage: as 65 colunas mais as colunas `x_` (projeto, time, funcionalidade, BRL, canal da Genie) |
+| `focus_custo_uso` | todos | dataset FOCUS 1.5 Cost and Usage: as 69 colunas mais as colunas `x_` (projeto, time, funcionalidade, BRL, canal da Genie) |
 | `custo_por_funcionalidade` | todos | custo por mês e funcionalidade do Databricks (SQL warehouse, Jobs, Genie, Lakebase, Apps...), com a categoria FOCUS e a participação no mês |
 | `custo_sql_por_consulta` | plataforma e squad | custo do warehouse rateado por consulta, pelo tempo de trabalho; horas sem consulta ficam como "Warehouse ocioso" |
 | `custo_por_projeto_diario` | plataforma e squad | custo por dia, projeto, time e funcionalidade; o SQL entra rateado por consulta e o total bate com a base |
@@ -56,13 +56,14 @@ Todas as colunas têm descrição no Unity Catalog.
 
 A consulta de referência é [`focus/focus_query_1_4.sql`](https://github.com/databricks-solutions/cloud-infra-costs)
 do repositório databricks-solutions/cloud-infra-costs (commit `70905cf`), que mapeia as tabelas de sistema para
-FOCUS 1.4. A base deste projeto segue essa consulta, com quatro diferenças:
+FOCUS 1.4. A base deste projeto segue essa consulta, com cinco diferenças:
 
 | Coluna | Aqui | Por quê |
 |---|---|---|
 | `BilledCost` | 0 | A FOCUS exige o valor faturado, não estimado, e o Free Edition não emite fatura. Em workspace pago, `config_custo.faturado = true` usa o custo efetivo até a fatura sair |
 | `ContractedCost`, `EffectiveCost` | `ListCost × (1 − desconto global)` | O desconto vem de `finops.observability.v_focus_price_config`. Não há `account_prices`, um recurso em preview, nem descontos por compromisso |
 | `ResourceId` da Genie | o espaço (`usage_metadata.genie.agent_id`) | A consulta de referência deixava `GENIE` |
+| Colunas novas da FOCUS 1.5 (`AllocatedServiceName`, `PrincipalId`, `CredentialId`, `RequesterDetails`) | NULL | Condicionais: não há alocação dividida nem atribuição por solicitante; preencher `PrincipalId` com quem rodou é a decisão C34 ([FOCUS_1_5.md](FOCUS_1_5.md)) |
 | Colunas `x_` | projeto, time, tipo de time, origem da atribuição, funcionalidade, serverless, canal da Genie, custos em BRL | A FOCUS exige o prefixo `x_` em colunas próprias |
 
 **A medida de custo das visões é o `ListCost`**, o custo a preço de lista em USD: no Free Edition é o que o consumo
@@ -108,7 +109,7 @@ Lakebase acompanhem o workspace, rode `ativos` antes.
 | JOB-FALHA | Custo de execuções com falha | este projeto |
 | GENIE-CANAL | Separar uso humano da Genie de automação | dbx-adoption-monitor |
 | PAINEL-PUBLICADO | Consumo pelo painel publicado, não pelo rascunho | dbx-adoption-monitor |
-| FOCUS-PRECO | Todo consumo pago com preço de lista | FOCUS 1.4 |
+| FOCUS-PRECO | Todo consumo pago com preço de lista | FOCUS 1.5 |
 
 ## Rodar
 
@@ -133,7 +134,7 @@ python3 finops/gerar_finops.py conferir   # cada visão responde + os totais bat
 | Custo da base = uso × preço de lista, calculado à parte | US$ 1.217,11 = US$ 1.217,11 |
 | Custo por funcionalidade e por projeto = base | iguais (diferença abaixo de 1 milionésimo) |
 | SQL rateado por consulta = SQL da base | US$ 938,40 = US$ 938,40 |
-| `ServiceCategory` só com valores da FOCUS 1.4 | 0 linhas fora |
+| `ServiceCategory` só com valores da FOCUS 1.5 (os mesmos 19 da 1.4) | 0 linhas fora |
 | Colunas obrigatórias da FOCUS sem nulo | 0 linhas com nulo |
 
 ## O que os números mostram (22/06 a 23/11/2026, a preço de lista)

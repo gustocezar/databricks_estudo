@@ -92,7 +92,7 @@ As 2 primeiras foram aplicadas em 02/12, a pedido do dono, pela API (o código d
 | Frequência dos alertas | Regra PLT06 |
 | Inventário de tabelas (`vw_inventario_tabelas`) | `pos_venda.conformidade.ativos`: descrição, tags, dono, PK, lineage e Predictive Optimization |
 | Cobertura de tags (`vw_governanca_cobertura_tags`) | `pos_venda.finops` (custo com tag, ponderado pelo custo) e PLT01 e PLT05 (por recurso) |
-| Visões de custo (`vw_billing_*`, `vw_custo_*`) | `pos_venda.finops` (FOCUS 1.4 e atribuição por projeto) |
+| Visões de custo (`vw_billing_*`, `vw_custo_*`) | `pos_venda.finops` (FOCUS 1.5 e atribuição por projeto) |
 | Saber se as visões ainda respondem | Sonda diária `registrar` e regra USO03, para o workspace inteiro |
 
 As práticas correspondentes são P35 a P37 do [framework](../docs/04_FRAMEWORK.md).

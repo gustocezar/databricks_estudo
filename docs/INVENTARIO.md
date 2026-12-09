@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 09/12/2026 00:39. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 09/12/2026 01:00. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -56,7 +56,7 @@
 | `dqx_studio/regras` | `definir_regras.py` | Regras de qualidade (DQX) do dominio pos_venda: bronze, silver e gold (star schema). |
 | `dqx_studio/regras` | `registro_studio.py` | Leva as regras do pos_venda para o Registro de Regras e as Tabelas Monitoradas do DQX Studio (o que o menu do app mostra). |
 | `dqx_studio/regras` | `rodar_ciclos.py` | Roda ciclos de carga (1 semana por ciclo) e, depois de cada um, executa as regras no DQX Studio. |
-| `finops` | `gerar_finops.py` | Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.4. |
+| `finops` | `gerar_finops.py` | Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.5. |
 | `governanca` | `acesso_genie.py` | Acesso mínimo à Genie por permissões, sem máscara (C01, caminho A, decisão do dono em 05/12/2026). |
 | `governanca` | `analisar_origens.py` | Análise física das bases de origem e das tabelas do medalhão: o que melhorar no layout (só leitura). |
 | `governanca` | `antes_depois.py` | Antes × depois do framework numa base (E9 do spec aplicar-base-bruta, P49). |
