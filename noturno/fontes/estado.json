@@ -1,10 +1,10 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-12-09",
+  "plugin:databricks": "2026-12-10",
   "cli:databricks": "2026-12-05",
-  "repo:genie-ontology-readiness": "2026-12-09",
+  "repo:genie-ontology-readiness": "2026-12-10",
   "repo:regulatory_data_governance": "2026-11-29",
-  "repo:technical-services-solutions": "2026-12-09",
+  "repo:technical-services-solutions": "2026-12-10",
   "repo:ai-dev-kit": "2026-12-05",
   "repo:uc-semantics-patterns": "2026-12-01",
   "repo:power-bi-on-databricks-quickstarts": "2026-11-29",
@@ -19,7 +19,7 @@
   "org:databricks-solutions": "2026-12-05",
   "pypi:databricks-labs-dqx": "2026-11-29",
   "pypi:dbldatagen": "2026-11-29",
-  "pypi:databricks-sdk": "2026-12-08",
+  "pypi:databricks-sdk": "2026-12-10",
   "link:https://code.visualstudio.com/docs/copilot/customization/prompt-files": "2026-11-29",
   "link:https://cucumber.io/docs/gherkin/reference/": "2026-11-29",
   "link:https://databrickslabs.github.io/dqx/": "2026-11-29",
@@ -45,7 +45,7 @@
   "link:https://docs.databricks.com/aws/en/dev-tools/databricks-apps/": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/discover/": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/genie/": "2026-11-29",
-  "link:https://docs.databricks.com/aws/en/genie/benchmarks": "2026-11-29",
+  "link:https://docs.databricks.com/aws/en/genie/benchmarks": "2026-12-10",
   "link:https://docs.databricks.com/aws/en/genie/best-practices": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/getting-started/free-edition-limitations": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/jobs/settings": "2026-11-29",
@@ -102,9 +102,9 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "0e2ba76082ef4423626c0639863568f6e508065b",
-   "data": "2026-12-08T14:37:44Z",
-   "mensagem": "chore(release): v0.2.66",
+   "marcador": "c37fd3004c760a775d3f582d8d020ebdd05862ae",
+   "data": "2026-12-09T08:28:13Z",
+   "mensagem": "chore(release): v0.2.67",
    "instalado": {
     "versao": "0.2.28",
     "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
@@ -123,7 +123,7 @@
   "repo:genie-ontology-readiness": {
    "tipo": "acelerador",
    "nome": "genie-ontology-readiness",
-   "marcador": "2026-12-08T16:26:36Z",
+   "marcador": "2026-12-09T18:35:14Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P25",
@@ -141,7 +141,7 @@
   "repo:technical-services-solutions": {
    "tipo": "acelerador",
    "nome": "technical-services-solutions",
-   "marcador": "2026-12-08T21:46:54Z",
+   "marcador": "2026-12-09T20:54:27Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P26",
@@ -275,8 +275,8 @@
   "pypi:databricks-sdk": {
    "tipo": "biblioteca",
    "nome": "databricks-sdk",
-   "marcador": "0.173.0",
-   "data": "2026-12-07T11:23:26",
+   "marcador": "0.174.0",
+   "data": "2026-12-09T04:29:48",
    "uso": ">=0.30.0 em regras/requirements.txt",
    "url": "https://pypi.org/project/databricks-sdk/"
   },
@@ -865,14 +865,13 @@
     "Benchmarks​",
     "Add benchmark questions​",
     "Run benchmark questions​",
-    "Chat mode ratings​",
-    "Agent mode ratings​",
+    "How benchmark responses are rated​",
     "Access benchmark evaluations​",
     "Review individual evaluations​",
     "Analyze a benchmark run with Genie Code​"
    ],
    "url": "https://docs.databricks.com/aws/en/genie/benchmarks",
-   "marcador": "200:fb686646dddfc189"
+   "marcador": "200:8d0e87d1aaf1f821"
   },
   "link:https://docs.databricks.com/aws/en/genie/best-practices": {
    "tipo": "pagina",

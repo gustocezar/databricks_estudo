@@ -9,15 +9,17 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (31)
+## Em aberto (33)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N87 | A | 2 | aberto | Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
+| N87 | A | 2 | em_andamento | Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
 | N88 | A | 2 | aberto | Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
 | N89 | A | 2 | aberto | Projetos da databrickslabs no guia de opções para LLM (hoje só a databricks-solutions) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | N92 | A | 2 | aberto | Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147) | revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org) |
+| N94 | A | 2 | aberto | Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio) | achado durante a noite |
 | N91 | A | 3 | aberto | rule_fingerprint do DQX na conferência da vigência (P41) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
+| N93 | B | 1 | aberto | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |

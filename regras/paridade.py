@@ -31,7 +31,8 @@ CHECAGENS = [
   {iguais('valor_multa', f'{R}.valor_multa(valor_parcela)')} AS multa,
   {iguais('valor_juros', f'{R}.valor_juros(valor_parcela, dias_atraso)')} AS juros,
   {iguais('valor_total_pendente', f'{R}.valor_total_pendente(valor_parcela, dias_atraso)')} AS total,
-  count_if(dias_atraso < 0) AS impacto_dias_negativos
+  count_if(dias_atraso < 0) AS impacto_dias_negativos,
+  count_if(NOT (valor_multa <=> {R}.valor_multa_v2(valor_parcela, dias_atraso))) AS impacto_multa_v2
 FROM {C}.gold.fact_pagamento_pendente_snapshot""",
         "zero": ["faixa", "multa", "juros", "total"],
     },

@@ -4,19 +4,56 @@ Funcionalidade: Valor pendente da parcela (multa, juros e total)
   Quero que multa, juros e total pendente sigam sempre a mesma conta
   Para que o saldo da carteira e a recuperação batam em todos os relatórios
 
-  Regra: Multa de 2% sobre a parcela, fixa, arredondada em centavos
+  Regra: Multa versão 1: 2% sobre a parcela, fixa, arredondada em centavos
 
     Cenário: A multa não cresce com o atraso
       Dado uma parcela de R$ 100,00 com 90 dias de atraso
       Quando calculo os valores da pendência
       Então a multa é R$ 2,00
 
-    Cenário: A parcela que vence hoje já tem multa (regra atual)
+    Cenário: Na versão 1, até 10/01/2027, a parcela que vence hoje já tem multa
       Dado uma parcela de R$ 100,00 com 0 dias de atraso
       Quando calculo os valores da pendência
       Então a multa é R$ 2,00
       E os juros são R$ 0,00
       E o total pendente é R$ 102,00
+
+  # Versão 2 (N87): resposta 5 do questionário do negócio, aprovada pelo dono em 09/12/2026, vigente desde 11/01/2027.
+  # A versão 1 acima continua valendo para o dado de antes dessa data (P41).
+  Regra: Multa versão 2, desde 11/01/2027: sem multa no dia do vencimento
+
+    Cenário: Pagar no dia do vencimento não é atraso
+      Dado uma parcela de R$ 100,00 com 0 dias de atraso
+      Quando calculo os valores da pendência pela versão 2
+      Então a multa é R$ 0,00
+      E os juros são R$ 0,00
+      E o total pendente é R$ 100,00
+
+    Cenário: Com 1 dia de atraso a multa de 2% já vale
+      Dado uma parcela de R$ 100,00 com 1 dias de atraso
+      Quando calculo os valores da pendência pela versão 2
+      Então a multa é R$ 2,00
+      E os juros são R$ 0,03
+      E o total pendente é R$ 102,03
+
+    Esquema do Cenário: Fora do dia do vencimento, a versão 2 dá a mesma conta da versão 1
+      Dado uma parcela de R$ <parcela> com <dias> dias de atraso
+      Quando calculo os valores da pendência pela versão 2
+      Então a multa é R$ <multa>
+      E os juros são R$ <juros>
+      E o total pendente é R$ <total>
+
+      Exemplos: Valores de carteira
+        | parcela  | dias | multa | juros | total    |
+        | 150,00   | 10   | 3,00  | 0,50  | 153,50   |
+        | 89,90    | 45   | 1,80  | 1,35  | 93,05    |
+        | 1.234,56 | 61   | 24,69 | 25,10 | 1.284,35 |
+
+    Cenário: Parcela que ainda não venceu não tem multa na versão 2
+      Dado uma parcela de R$ 100,00 com -5 dias de atraso
+      Quando calculo os valores da pendência pela versão 2
+      Então a multa fica sem valor
+      E o total pendente fica sem valor
 
   Regra: Juros de 1% ao mês, pró-rata em mês de 30 dias, arredondados em centavos
 

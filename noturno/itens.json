@@ -6,12 +6,12 @@
    "origem": "questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05)",
    "classe": "A",
    "prioridade": 2,
-   "estado": "aberto",
+   "estado": "em_andamento",
    "como": "L56: valor_multa ganha dias_atraso (multa só com 1 dia ou mais), cenários em regras/features, paridade, depois o SQL de quem chama (total, gold, gerador, barreira), com vigência desde 11/01/2027",
    "conferir": "cenários BDD e paridade passam; a regra valores_fora_da_regra julga cada dia pela versão da sua data",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
+   "atualizado": "2026-12-10",
    "notas": []
   },
   {
@@ -57,6 +57,20 @@
    "notas": []
   },
   {
+   "id": "N94",
+   "titulo": "Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "regras/paridade.py: na silver, separar as linhas com faixa fora do domínio da dim_faixa_atraso (I22, aviso que passa a barreira) numa coluna de impacto, como impacto_cpf_repetido, e manter faixa = 0 para as demais",
+   "conferir": "paridade.py sai com 0; a coluna nova mostra as 322 linhas do I22 (10/12)",
+   "tentativas": 0,
+   "criado": "2026-12-10",
+   "atualizado": "2026-12-10",
+   "notas": []
+  },
+  {
    "id": "N91",
    "titulo": "rule_fingerprint do DQX na conferência da vigência (P41)",
    "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
@@ -68,6 +82,20 @@
    "tentativas": 0,
    "criado": "2026-12-09",
    "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
+   "id": "N93",
+   "titulo": "Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "L56, etapa do SQL depois de N87: OV do gerador e VTOTAL com CASE pela data (dias 0 sem multa desde 2027-01-11); versão 2 de valores_fora_da_regra no catálogo com valor_multa_v2 e valor_total_pendente_v2 (a barreira lê a vigência, D01); gold com CASE pela data de referência; gerar_catalogo aplicar, gerar_carga e bundle deploy -t dev antes do dia simulado 11/01/2027 (em 10/12 a silver já está em 01/01/2027)",
+   "conferir": "barreira gerada com as duas versões; contagem por motivo no bronze igual à da quarentena antes de 11/01/2027; portão 42/42 no job; paridade com impacto_multa_v2 só em dias >= 11/01/2027",
+   "tentativas": 0,
+   "criado": "2026-12-10",
+   "atualizado": "2026-12-10",
    "notas": []
   },
   {
@@ -350,7 +378,7 @@
    "classe": "C",
    "prioridade": 5,
    "estado": "aberto",
-   "como": "Como corrigir (da regra): Completar a descrição: significado, unidade e origem.. Exemplo: cliente. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "como": "Como corrigir (da regra): Completar a descrição: significado, unidade e origem.. Exemplo: posicao. Corrija pelo gerador do projeto, nunca à mão no workspace.",
    "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
    "tentativas": 0,
    "criado": "2026-12-07",

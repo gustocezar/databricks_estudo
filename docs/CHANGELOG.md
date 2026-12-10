@@ -15,6 +15,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 10/12/2026
+
+### Multa versão 2: funções e cenários, antes do SQL (N87, loop noturno)
+- **O que mudou:** `regras/funcoes.py` ganhou `valor_multa_v2(valor_parcela, dias_atraso)` (2% só com 1 dia de atraso
+  ou mais; zero no dia do vencimento; nulo com dias negativos) e `valor_total_pendente_v2`. As funções da versão 1 não
+  mudaram. `valor_pendente.feature` ganhou a regra "Multa versão 2, desde 11/01/2027" (6 cenários, com o passo "pela
+  versão 2"); a regra da versão 1 passou a dizer que vale até 10/01/2027. `paridade.py` mede `impacto_multa_v2` na gold.
+  A cópia do portão (`carga_diaria/src/portao_regras/`) foi gerada de novo por `gerar_carga.py`.
+- **Por quê:** resposta 5 do questionário do negócio, aprovada pelo dono em 09/12 (C05): pagar no vencimento não é
+  atraso. Pela L56, primeiro a função e os cenários, depois a paridade, e só então o SQL. A versão nova é uma função
+  nova, não um parâmetro de data na antiga: a gold, a barreira, a checagem da versão 1 no catálogo, o DQX Studio e a
+  Genie chamam `valor_multa(valor_parcela)`, e o dado de antes de 11/01/2027 continua julgado por ela (P41).
+- **Onde:** `regras/funcoes.py`, `regras/features/`, `regras/paridade.py`, `regras/README.md`, o questionário e, no
+  workspace, as 2 funções novas em `pos_venda.regras` (por `funcoes.py`, idempotente).
+- **Conferência:** `funcoes.py`: 8 funções no schema, todas com descrição. `behave`: 42/42 cenários, 10 regras, 152
+  passos. `paridade.py`: gold com 34.293.070 linhas e 0 divergência em faixa, multa, juros e total; `impacto_multa_v2`
+  = 132 linhas (dias 0). Na silver, multa, juros, total e CPF com 0 divergência; a faixa diverge em 322 linhas, todas do
+  incidente plantado I22 (faixa fora do domínio, aviso que passa a barreira, de 26/12/2026 a 01/01/2027), sem relação
+  com a multa: a paridade passa a ignorá-lo no N94.
+- **Não verificado:** o SQL (gerador, barreira com a versão 2 de `valores_fora_da_regra` e gold pela data do dado)
+  fica para o N93, com deploy, antes do dia simulado 11/01/2027. O portão do job roda os 42 cenários só depois do
+  próximo deploy da carga.
+- **Docs atualizadas:** README das regras (funções e "regra de cálculo com versão") · questionário · testado e pendente
+
 ## 09/12/2026
 
 ### Conferência da FinOps com corte de D-2 (a maturidade volta a 2,8)

@@ -63,6 +63,20 @@ def calcula_valores(context):
     context.multa, context.juros, context.total = (None if v is None else Decimal(v) for v in linha)
 
 
+@when("calculo os valores da pendência pela versão 2")
+def calcula_valores_v2(context):
+    p = f"CAST({context.parcela} AS DECIMAL(14,2))"
+    d = context.dias
+    linha = uc.executar(f"SELECT {Q}.valor_multa_v2({p}, {d}), {Q}.valor_juros({p}, {d}), "
+                        f"{Q}.valor_total_pendente_v2({p}, {d})")[0]
+    context.multa, context.juros, context.total = (None if v is None else Decimal(v) for v in linha)
+
+
+@then("a multa fica sem valor")
+def multa_sem_valor(context):
+    assert context.multa is None, f"esperado sem multa, a função devolveu {brl(context.multa)}"
+
+
 def _confere(nome, obtido, esperado, context):
     assert obtido == reais(esperado), (f"parcela {brl(context.parcela)}, {context.dias} dias: {nome} esperado "
                                        f"R$ {esperado}, a função devolveu {brl(obtido)}")

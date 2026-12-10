@@ -41,6 +41,8 @@ continua com a conta própria, de propósito (imita o sistema externo e seus err
 | `valor_multa(valor_parcela)` | 2% da parcela, fixa, arredondada em centavos | — |
 | `valor_juros(valor_parcela, dias_atraso)` | 1% ao mês pró-rata (30 dias), arredondado | dias negativos → nulo (pipeline dava juros negativos) |
 | `valor_total_pendente(valor_parcela, dias_atraso)` | parcela + multa + juros (cada parte arredondada) | dias negativos → nulo |
+| `valor_multa_v2(valor_parcela, dias_atraso)` | versão 2 (desde 11/01/2027): 2% só com 1 dia de atraso ou mais; 0 no dia do vencimento | dias negativos → nulo |
+| `valor_total_pendente_v2(valor_parcela, dias_atraso)` | versão 2: parcela + `valor_multa_v2` + juros | dias negativos → nulo |
 | `cpf_valido(cpf)` | 11 dígitos, 2 dígitos verificadores (módulo 11) | dígitos todos iguais → inválido (pipeline aceitava) |
 
 Impacto das decisões nos dados de hoje: **0 linha** (medido por `paridade.py`).
@@ -51,7 +53,7 @@ Impacto das decisões nos dados de hoje: **0 linha** (medido por `paridade.py`).
 cd pos_venda/regras
 uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -r requirements.txt   # uma vez
 .venv/bin/python funcoes.py          # cria o schema e (re)cria as funções (descrições ficam no DDL)
-.venv/bin/behave                     # 36 cenários; relatório JUnit em resultados/
+.venv/bin/behave                     # 42 cenários; relatório JUnit em resultados/
 .venv/bin/python paridade.py         # função x gold/silver/quarentena; sai com 1 se divergir
 ```
 
@@ -80,12 +82,16 @@ aceito e triagem. O negócio responde pelo [questionário](questionario/QUESTION
 
 Os cenários do catálogo ficam fora do portão da carga, de propósito: `.venv/bin/behave catalogo/features`.
 
-Uma regra de **cálculo** também pode mudar com o tempo; o cenário "A parcela que vence hoje já tem multa (regra atual)"
-é o candidato. Quando mudar:
-1. a função ganha um parâmetro de data, por exemplo `valor_multa(valor_parcela, data_referencia)`;
-2. a função escolhe a conta pela vigência;
-3. o `.feature` ganha um cenário por versão ("Dado a data de referência 2027-02-01…");
-4. a paridade roda antes da troca (L56).
+Uma regra de **cálculo** também muda com o tempo. A primeira foi a multa (resposta 5 do questionário, aprovada pelo
+dono em 09/12/2026, N87): desde 11/01/2027 não há multa no dia do vencimento. Como foi feito, e como fazer a próxima:
+1. a versão nova é uma **função nova com sufixo** (`valor_multa_v2`, `valor_total_pendente_v2`). A da versão 1 não muda
+   de assinatura nem de conta: a gold, a barreira, a checagem da versão 1 no catálogo, o DQX Studio e a Genie continuam
+   chamando-a, e o dado antigo segue julgado por ela (P41). O parâmetro de data, pensado antes, quebraria todos esses
+   chamadores de uma vez;
+2. o `.feature` ganha uma `Regra:` por versão, com a data de início no título, e um passo "pela versão 2";
+3. a paridade mede o impacto antes da troca (`impacto_multa_v2` na gold, L56);
+4. só então o SQL de quem chama escolhe a função pela data do dado (gerador, barreira pela versão 2 da regra
+   `valores_fora_da_regra` no catálogo, gold), com deploy (N93).
 
 ## Adicionar uma regra
 

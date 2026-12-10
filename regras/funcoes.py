@@ -73,6 +73,34 @@ FUNCOES = [
         "corpo": f"CAST(valor_parcela + {Q}.valor_multa(valor_parcela) + {Q}.valor_juros(valor_parcela, dias_atraso) AS DECIMAL(14,2))",
         "decisao": "dias negativos: nulo, porque os juros são nulos.",
     },
+    # Versão 2 da multa (N87): resposta 5 do questionário do negócio, aprovada pelo dono em 09/12/2026, com vigência
+    # desde 11/01/2027. As funções da versão 1 continuam como estão: o dado de antes da vigência segue julgado por elas
+    # (P41). Quem chama escolhe a versão pela data do dado.
+    {
+        "nome": "valor_multa_v2",
+        "args": [("valor_parcela", "DECIMAL(14,2)", "Valor da parcela (prêmio do período) em R$."),
+                 ("dias_atraso", "INT", "Dias de atraso na data de referência.")],
+        "retorna": "DECIMAL(14,2)",
+        "comentario": ("Multa por atraso, versão 2 (vigente desde 11/01/2027): 2% do valor da parcela, arredondada em 2 "
+                       "casas, só com 1 dia de atraso ou mais. No dia do vencimento (0 dia) a multa é zero, porque pagar "
+                       "no vencimento não é atraso. Nulo se os dias forem nulos ou negativos."),
+        "corpo": """CASE WHEN dias_atraso IS NULL OR dias_atraso < 0 THEN NULL
+    WHEN dias_atraso = 0 THEN CAST(0 AS DECIMAL(14,2))
+    ELSE CAST(round(valor_parcela * 0.02, 2) AS DECIMAL(14,2)) END""",
+        "decisao": ("versão 2 da regra (questionário, resposta 5): sem multa no dia do vencimento; dias negativos devolvem "
+                    "nulo, como os juros (a versão 1 devolvia 2% para qualquer dia)."),
+    },
+    {
+        "nome": "valor_total_pendente_v2",
+        "args": [("valor_parcela", "DECIMAL(14,2)", "Valor da parcela (prêmio do período) em R$."),
+                 ("dias_atraso", "INT", "Dias de atraso na data de referência.")],
+        "retorna": "DECIMAL(14,2)",
+        "comentario": ("Valor total pendente da parcela, versão 2 (vigente desde 11/01/2027): parcela + multa "
+                       "(valor_multa_v2) + juros (valor_juros), cada parte arredondada em 2 casas antes da soma. Nulo se "
+                       "os dias forem nulos ou negativos."),
+        "corpo": f"CAST(valor_parcela + {Q}.valor_multa_v2(valor_parcela, dias_atraso) + {Q}.valor_juros(valor_parcela, dias_atraso) AS DECIMAL(14,2))",
+        "decisao": "versão 2: muda só a multa; juros e soma iguais aos da versão 1.",
+    },
     {
         "nome": "cpf_valido",
         "args": [("cpf", "STRING", "CPF com ou sem pontuação.")],
