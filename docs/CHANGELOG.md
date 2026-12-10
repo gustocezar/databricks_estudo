@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 09/12/2026
 
+### Databricks CLI v1.30.0 no Mac e na nuvem (C27)
+- **O que mudou:** a CLI do Mac passou de v1.28.0 para v1.30.0 (release oficial, SHA-256 conferido contra o
+  `SHA256SUMS`; a anterior ficou em `~/.local/bin/databricks.v1.28.0`), e `CLI_NUVEM` no `noturno.py` passou a
+  `1.30.0`, para o preparo da nuvem instalar a mesma.
+- **Por quê:** decisão do dono. A v1.29 corrige override de variável de target descartado com aviso (os bundles dependem
+  do bloco `variables` do target `dev`, L106) e recupera create que o backend já aplicou; a v1.30 avisa de chave
+  duplicada no YAML e refaz a publicação de painel depois de erro transitório.
+- **Onde:** `noturno/noturno.py` (`CLI_NUVEM`), `noturno/TAREFA_AGENDADA.md`, `noturno/README.md`.
+- **Conferência:** `bundle validate -t dev -o json` nos 10 bundles, antes e depois: os mesmos 20 recursos com as mesmas
+  agendas e pausas (diff vazio), nenhum aviso; `deriva_deploy.py verificar`: 0 com deriva; `noturno.py checar` 44/44.
+- **Não verificado:** o preparo da nuvem com a v1.30.0 (roda na próxima tarefa agendada) e um `bundle deploy` com a CLI
+  nova.
+- **Docs atualizadas:** tarefa agendada (preparo e volta atrás) · README do noturno
+
 ### Revisão da databricks-solutions: 2 itens no backlog
 - **O que mudou:** o dono pediu a revisão da [databricks-solutions](https://github.com/orgs/databricks-solutions/repositories)
   contra o catálogo de 23/11. São 149 repositórios (147 no catálogo): os 2 novos (`firefly-mini-auth`, `azgov-migration`)

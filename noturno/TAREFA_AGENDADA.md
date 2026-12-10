@@ -14,7 +14,7 @@ horário proibido (L117, L124). A tarefa do Mac fica como **reserva** até a da 
 | Onde | tarefa agendada na nuvem do Claude Code, ambiente `Default`, repositório `gustocezar/databricks_estudo` |
 | Agenda | todo dia às 00:30 em Brasília (03:30 UTC). Confira o fuso que a tela da tarefa usa |
 | Clone | o que a sessão recebe do GitHub; o prompt troca para o `main` |
-| Preparo da máquina | `python3 noturno/noturno.py nuvem`: CLI v1.28.0 da release oficial com o SHA-256 conferido, perfil `dbx-workshop` a partir dos segredos, bibliotecas do `checar`, e a lista do que falta |
+| Preparo da máquina | `python3 noturno/noturno.py nuvem`: CLI v1.30.0 da release oficial com o SHA-256 conferido, perfil `dbx-workshop` a partir dos segredos, bibliotecas do `checar`, e a lista do que falta |
 | Hora | a de Brasília, de `America/Sao_Paulo` no `noturno.py`; o relógio da máquina é UTC (L129) |
 
 ### O que o dono configura no ambiente `Default`
@@ -128,4 +128,4 @@ Trabalhe só no clone ~/Projects/databricks_estudo.
 | O clone do Mac | `~/Projects/databricks_estudo` | `git clone` do GitHub; depois `python3 -m venv regras/.venv` e `regras/.venv/bin/pip install -r regras/requirements.txt` |
 | Arquivos que o Git ignora (`regras/resultados/`, `model.bim`, `.esquemas/`, `.databricks/`) | só no clone | recriar rodando os cenários, a paridade, o `gerar_powerbi.py` e um `bundle deploy`; isso gasta cota |
 | Arquivo da sessão de 29/11 (evidências, scripts de teste, prévias dos decks e as 2 cópias antigas do repositório) | `~/Projects/databricks_estudo_arquivo/` | não se recria: os números ficaram no CHANGELOG |
-| CLI anterior (v1.13.0) | `~/.local/bin/databricks.v1.13.0` | volta atrás da v1.28.0 copiando por cima de `~/.local/bin/databricks` |
+| CLIs anteriores (v1.28.0 e v1.13.0) | `~/.local/bin/databricks.v1.28.0` e `databricks.v1.13.0` | volta atrás da v1.30.0 (desde 09/12, C27) copiando por cima de `~/.local/bin/databricks`; troque também `CLI_NUVEM` no `noturno.py` |

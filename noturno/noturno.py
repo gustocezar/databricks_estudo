@@ -47,7 +47,7 @@ REPO_GH = "gustocezar/databricks_estudo"
 MARKETPLACE = "anthropics/claude-plugins-official"   # de onde o app instala o plugin Databricks
 JOB_CARGA = "pos_venda_carga_diaria"
 PERFIL = "dbx-workshop"
-CLI_NUVEM = "1.28.0"                 # a CLI que o preparo da nuvem instala: a mesma do Mac (atualize as duas juntas)
+CLI_NUVEM = "1.30.0"                 # a CLI que o preparo da nuvem instala: a mesma do Mac (atualize as duas juntas)
 UA ="Mozilla/5.0 (compatible; pos-venda-noturno/1.0)"
 
 ITENS = AQUI / "itens.json"

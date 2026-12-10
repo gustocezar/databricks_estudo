@@ -343,20 +343,6 @@
    "notas": []
   },
   {
-   "id": "C27",
-   "titulo": "Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas)",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Recomendo atualizar: a v1.29 corrige overrides de variável de target descartados com aviso (os bundles dependem do bloco variables do target dev, L106), recupera create que o backend já aplicou e passa a gravar o histórico de deploy por padrão; a v1.30 avisa sobre chave duplicada no YAML, refaz a publicação de painel após erro transitório e checa os argumentos do bundle run --restart antes de cancelar. Depois de atualizar o Mac, o dono troca CLI_NUVEM no topo do noturno.py (constante que o loop não muda) e roda bundle validate -o json nos 7 bundles para conferir as agendas resolvidas.",
-   "conferir": "databricks --version v1.30.0 no Mac, CLI_NUVEM igual, e bundle validate -o json com as mesmas agendas de antes",
-   "tentativas": 0,
-   "criado": "2026-12-05",
-   "atualizado": "2026-12-05",
-   "notas": []
-  },
-  {
    "id": "C29",
    "titulo": "N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços)",
    "origem": "achado durante a noite",
@@ -2757,6 +2743,22 @@
    "notas": [
     "2026-12-01: o metastore é da Databricks (System user) e ninguém no workspace concede CREATE_EXTERNAL_METADATA; proposta de descartar o N13 no Free Edition em noturno/rascunhos/C17_C18_app_e_linhagem.md.",
     "2026-12-02: 02/12, decisão do dono: sem como conceder no Free Edition (metastore da Databricks); junto com o N13."
+   ]
+  },
+  {
+   "id": "C27",
+   "titulo": "Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Recomendo atualizar: a v1.29 corrige overrides de variável de target descartados com aviso (os bundles dependem do bloco variables do target dev, L106), recupera create que o backend já aplicou e passa a gravar o histórico de deploy por padrão; a v1.30 avisa sobre chave duplicada no YAML, refaz a publicação de painel após erro transitório e checa os argumentos do bundle run --restart antes de cancelar. Depois de atualizar o Mac, o dono troca CLI_NUVEM no topo do noturno.py (constante que o loop não muda) e roda bundle validate -o json nos 7 bundles para conferir as agendas resolvidas.",
+   "conferir": "databricks --version v1.30.0 no Mac, CLI_NUVEM igual, e bundle validate -o json com as mesmas agendas de antes",
+   "tentativas": 0,
+   "criado": "2026-12-05",
+   "atualizado": "2026-12-09",
+   "notas": [
+    "2026-12-09: 09/12: CLI v1.30.0 no Mac (SHA-256 conferido) e CLI_NUVEM=1.30.0; agendas resolvidas iguais nos 10 bundles, sem avisos"
    ]
   },
   {

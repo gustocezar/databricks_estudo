@@ -86,7 +86,7 @@ Um item que falha duas vezes vira `bloqueado`, com o motivo. Uma pendência de c
 | `databricks-labs-dqx`, `dbldatagen`, `databricks-sdk` (PyPI) | versão publicada | 0.17.2, 0.4.0.post1 e 0.171.0 |
 | 6 projetos da databrickslabs triados em 02/12 (ontobricks, ontos, sdp-meta, pytester, lsql, lakemeter-oss), com o papel de cada um em `LABS_VIGIADOS` | última release (ou o dia do último push, sem release) | v0.9.4, v1.1.0.1, v0.1.1, v0.7.5, v0.18.0 e v0.2.2 (02/12) |
 | Repositórios ativos na databrickslabs | lista dos não arquivados | 42 ativos (02/12) |
-| Databricks CLI | release mais nova, contra a instalada | v1.28.0, contra a v1.13.0 instalada |
+| Databricks CLI | release mais nova, contra a instalada | v1.30.0, igual à instalada (09/12, C27) |
 | 69 páginas citadas no framework | código HTTP e títulos da página | 69 com HTTP 200 |
 
 Para cada mudança, o agente lê o que mudou e decide pelo mesmo critério:
