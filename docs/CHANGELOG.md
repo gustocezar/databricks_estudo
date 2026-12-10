@@ -17,6 +17,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 10/12/2026
 
+### A databrickslabs no guia de opções para LLM: 42 projetos ativos (N89, loop noturno)
+- **O que mudou:** `referencias/databricks_solutions/labs.py` (novo) cataloga os 42 repositórios ativos da
+  databrickslabs com os campos do `catalogo.py`, mais camada e práticas: DQX e dbldatagen como aplicados; ontos e
+  ontobricks como adiados (a ideia já aplicada ou aproveitável, sem instalar app); sdp-meta e lakemeter-oss como
+  candidatos; pytester e lsql como referência (relevância baixa); os outros 34 lidos pelo `gh` (descrição e README) e
+  triados. `gerar_opcoes.py` lê `catalogo.json` e `labs.json`: cada opção ganhou o campo `organizacao`, os projetos
+  Labs aparecem como `databrickslabs/<nome>` (o `vibescaler` existe nas duas orgs), a regra de desempate prefere a
+  databricks-solutions e manda aproveitar a ideia de um projeto Labs sem instalar, e o contexto saiu de "37 práticas"
+  e "sem CI/CD" para 53 práticas e CI em todo push. O vigia da org (`fontes_org` no `noturno.py`) filtra só a
+  databricks-solutions, porque os Labs têm o vigia próprio.
+- **Por quê:** a revisão da databrickslabs de 09/12 achou o guia só com a databricks-solutions; os 6 projetos triados
+  ficavam só em `LABS_VIGIADOS`.
+- **Onde:** `referencias/databricks_solutions/` (`labs.py`, `labs.json`, `repos_labs.json`, `gerar_opcoes.py`,
+  `OPCOES_PARA_LLM.md`, `opcoes.json`), `noturno/noturno.py`, AGENTS.md (tabelas de consulta), README e framework.
+- **Conferência:** `labs.py` passa na trava (os 42 ativos, nenhum a mais, sem repetido); `gerar_opcoes.py`: 191 opções
+  (149 + 42); a pergunta "que opção usar para contrato de dados" acha o `databrickslabs/dqx` (já aplicado) e o
+  `databrickslabs/ontos` (adiado), com o exemplo no guia; `fontes_org` devolve os mesmos 14 aceleradores vigiados de
+  antes e nenhum repositório novo; nenhum README lido trazia instrução para o agente; `noturno.py checar` sem falha.
+- **Docs atualizadas:** AGENTS.md (consulta e fonte × gerado) · README · framework (guia de opções)
+
 ### Catálogo da databricks-solutions em dia: 149 repositórios (N92, loop noturno)
 - **O que mudou:** `repos_github.json` lido de novo pelo `gh repo list` (149 públicos, nenhum sumiu). `catalogo.py`
   ganhou `azgov-migration` (migração entre os dois ambientes do Azure Government) e `firefly-mini-auth` (autenticação de

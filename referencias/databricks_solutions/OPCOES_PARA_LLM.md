@@ -1,10 +1,10 @@
-# Opções databricks-solutions para o pos_venda · guia para LLM
+# Opções databricks-solutions e databrickslabs para o pos_venda · guia para LLM
 
 > Gerado por `gerar_opcoes.py` em 2026-12-10, a partir de `catalogo.py`. Não edite à mão. Versão estruturada: [`opcoes.json`](opcoes.json).
 
-Este guia lista os **149 repositórios públicos** da organização [databricks-solutions](https://github.com/databricks-solutions) como opções para o projeto. Cada opção diz o que é, como ajudaria no pos_venda, quando escolher, se cabe no Free Edition, a camada e as práticas do [framework](../../docs/04_FRAMEWORK.md) que ela reforça, e a recomendação para o projeto hoje.
+Este guia lista os **149 repositórios públicos** da organização [databricks-solutions](https://github.com/databricks-solutions) e os **42 repositórios ativos** da [databrickslabs](https://github.com/databrickslabs) como opções para o projeto. Os da databrickslabs aparecem como `databrickslabs/<nome>`. Cada opção diz o que é, como ajudaria no pos_venda, quando escolher, se cabe no Free Edition, a camada e as práticas do [framework](../../docs/04_FRAMEWORK.md) que ela reforça, e a recomendação para o projeto hoje.
 
-**Para uma LLM:** leia o contexto e as regras, depois use o ranking e os blocos. Pergunta de exemplo: *"Quero medir quanto a Genie e os painéis são usados. Qual opção databricks-solutions usar no pos_venda?"* A resposta esperada aplica as regras: a camada é Avaliação; `dbx-adoption-monitor` está em *Aplicar a seguir*, cabe no Free Edition e não ocupa vaga de app; o `databricks-genie-workbench` fica de fora porque gastaria a última vaga de app.
+**Para uma LLM:** leia o contexto e as regras, depois use o ranking e os blocos. Pergunta de exemplo: *"Quero medir quanto a Genie e os painéis são usados. Qual opção databricks-solutions usar no pos_venda?"* A resposta esperada aplica as regras: a camada é Avaliação; `dbx-adoption-monitor` está em *Aplicar a seguir*, cabe no Free Edition e não ocupa vaga de app; o `databricks-genie-workbench` fica de fora porque gastaria a última vaga de app. Outra: *"Que opção usar para contrato de dados?"* A camada é Governança; o `databrickslabs/dqx` (já aplicado) gera checagens a partir do contrato, e o `databrickslabs/ontos` (adiado) é o app de contratos ODCS, cuja ideia o projeto já aplica sem instalar.
 
 ## Contexto do projeto
 
@@ -17,8 +17,9 @@ Este guia lista os **149 repositórios públicos** da organização [databricks-
 | Modelos | Sem modelos Claude no Model Serving; llama-4-maverick testado para saída estruturada (até 8.192 tokens) |
 | Dados | Sintéticos (dbldatagen); dado pessoal marcado por tag e sem máscara, por decisão (a validação usa os valores) |
 | Consumo | 2 espaços Genie (analista e diretor), painéis AI/BI, opção Power BI por importação (schema bi) |
-| Versionamento | Git no GitHub (gustocezar/databricks_estudo); ainda sem CI/CD |
-| Framework | docs/04_FRAMEWORK.md: 37 práticas (P01 a P37) em 10 camadas |
+| Versionamento | Git no GitHub, com CI em todo push; o deploy dos bundles é manual |
+| Framework | docs/04_FRAMEWORK.md: 53 práticas (P01 a P53) |
+| Organizacoes | databricks-solutions (aceleradores) e databrickslabs (projetos Labs, sem suporte formal nem SLA: o projeto aproveita a ideia e só instala o que já é dependência, DQX e dbldatagen) |
 
 ## Regras de escolha
 
@@ -27,7 +28,7 @@ Este guia lista os **149 repositórios públicos** da organização [databricks-
 3. Se uma opção `Já aplicado` cobre a necessidade, estenda-a antes de adotar outra (ela já está integrada e testada).
 4. Enquanto o projeto estiver no Free Edition, descarte `Não roda no Free Edition`; em `Com ressalvas`, leia a `nota_free_edition` e diga a ressalva.
 5. Prefira `Aplicar a seguir`, depois `Candidato`, em ordem de relevância (Alta antes de Média); o campo `prioridade` já ordena assim.
-6. Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço.
+6. Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço. Entre as duas organizações, prefira a databricks-solutions; de um projeto da databrickslabs, aproveite a ideia sem instalar, salvo o que já é dependência (campo `organizacao`).
 7. `Adiado` só volta se o motivo do adiamento (campo `motivo_situacao`) deixou de valer.
 8. `Só se a necessidade mudar` e `Fora do escopo` não são recomendações para o pos_venda atual; cite-as só quando a necessidade nova bater com `escolha_quando`.
 9. Responda com: a opção escolhida, por quê (citando os campos), o que ela exige no Free Edition, a prática do framework que ela reforça e a alternativa descartada, com o motivo.
@@ -37,12 +38,12 @@ Este guia lista os **149 repositórios públicos** da organização [databricks-
 | Recomendação | Opções | O que significa |
 |---|---|---|
 | Aplicar a seguir | 2 | proposta da revisão de 22/11 ainda não aplicada |
-| Candidato | 5 | relevância alta ou média, cabe no Free Edition, sem decisão ainda |
-| Já aplicado | 7 | em uso no projeto; estenda antes de adotar outra |
-| Adiado | 10 | avaliado e adiado, com o motivo; volta se o motivo deixar de valer |
-| Só se a necessidade mudar | 69 | relevância baixa para o pos_venda atual |
-| Fora do escopo | 37 | sem relação com o pos_venda atual |
-| Não roda no Free Edition | 19 | exige recurso que o Free Edition não tem |
+| Candidato | 7 | relevância alta ou média, cabe no Free Edition, sem decisão ainda |
+| Já aplicado | 9 | em uso no projeto; estenda antes de adotar outra |
+| Adiado | 12 | avaliado e adiado, com o motivo; volta se o motivo deixar de valer |
+| Só se a necessidade mudar | 81 | relevância baixa para o pos_venda atual |
+| Fora do escopo | 56 | sem relação com o pos_venda atual |
+| Não roda no Free Edition | 24 | exige recurso que o Free Edition não tem |
 
 ## Ranking das opções que importam para o pos_venda
 
@@ -54,26 +55,32 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 | 2 | [dbx-adoption-monitor](https://github.com/databricks-solutions/dbx-adoption-monitor) | Aplicar a seguir | Avaliação · P26 | Média | Sim | Copiar só as metric views de adoção de painéis e Genie para medir o uso na avaliação Databricks × Power BI; separar os eventos das avaliações automáticas da… |
 | 3 | [ai-dev-kit](https://github.com/databricks-solutions/ai-dev-kit) | Candidato | Fundação · P02 | Média | Sim | É a origem das skills Databricks usadas neste projeto; manter atualizado traz correções de APIs (Genie, metric views, painéis). |
 | 4 | [aibi-dashboard-wanderbricks](https://github.com/databricks-solutions/aibi-dashboard-wanderbricks) | Candidato | Consumo · P22 | Média | Sim | Modelo visual para refinar os três painéis do projeto (Qualidade, Diretoria e Analista): KPIs no topo, páginas, tema e filtros. |
-| 5 | [caspers](https://github.com/databricks-solutions/caspers) | Candidato | Dados e Qualidade · P04, P10 | Média | Com ressalvas | Referência de narrativa de demo e de simulação em streaming para tornar o gerador do pós-venda mais realista. |
-| 6 | [databricks-aibi-design-first-accelerator](https://github.com/databricks-solutions/databricks-aibi-design-first-accelerator) | Candidato | Semântica · P18 | Média | Com ressalvas | Permite regenerar ou comparar a camada semântica do pos_venda a partir de um kpi_spec.md escrito pelo negócio, útil para evoluir os KPIs da gold sem refazer… |
-| 7 | [databricks-forge](https://github.com/databricks-solutions/databricks-forge) | Candidato | Governança e Semântica · P14, P18 | Média | Com ressalvas | Com os metadados ricos que já temos (descrições em 92% das colunas, tags e domínio), sugere os próximos casos de uso do pós-venda com estimativa de valor. |
-| 8 | [powerbi-analyzer](https://github.com/databricks-solutions/powerbi-analyzer) | Já aplicado | Consumo e Avaliação · P08, P26 | Alta | Sim | Audita o projeto Power BI do pos_venda e o lado Databricks contra as 42 regras da cheat sheet; cobre parte do que hoje só o Power BI Desktop verificaria e… |
-| 9 | [uc-semantics-patterns](https://github.com/databricks-solutions/uc-semantics-patterns) | Já aplicado | Semântica · P19 | Alta | Sim | Resolve com padrão oficial o saldo em aberto semiaditivo que hoje tratamos com três medidas (foto mais recente, fim de mês, média diária); acrescenta… |
-| 10 | [genie-best-practices-agent](https://github.com/databricks-solutions/genie-best-practices-agent) | Já aplicado | Avaliação · P24 | Alta | Com ressalvas | Segunda opinião independente sobre os espaços do CFO e do analista: instruções de texto, exemplos SQL, descrições e sinônimos. |
-| 11 | [genie-ontology-readiness](https://github.com/databricks-solutions/genie-ontology-readiness) | Já aplicado | Avaliação · P25 | Alta | Com ressalvas | Mede a camada de ontologia que acabamos de montar (domínio Pós-venda, 18 Pages, 51 wikis, tags, metric views, 2 espaços Genie) e aponta lacunas como chaves… |
-| 12 | [technical-services-solutions](https://github.com/databricks-solutions/technical-services-solutions) | Já aplicado | Avaliação · P26 | Alta | Com ressalvas | genie/genie-agent-scanner aplica a régua de 12 itens do Genie Workbench sem app, Lakebase ou LLM aos dois espaços Genie. data-warehousing/pbi-aibi-converter… |
-| 13 | [agentic-bdd-uc-functions](https://github.com/databricks-solutions/agentic-bdd-uc-functions) | Já aplicado | Semântica · P20 | Média | Sim | Transforma regras do pós-venda (valor total = parcela + multa + juros, faixas de atraso) em funções testadas por cenários legíveis pelo negócio. |
-| 14 | [power-bi-on-databricks-quickstarts](https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts) | Já aplicado | Consumo · P23 | Média | Sim | Referência das regras que o powerbi-analyzer verifica. Com importação (942 mil linhas na maior tabela) valem parâmetros de conexão (já usados), chaves com… |
-| 15 | [databricks-dab-examples](https://github.com/databricks-solutions/databricks-dab-examples) | Adiado | Fundação · P02, P03 | Média | Sim | Modelo para amadurecer os bundles carga_diaria, painel e paineis_financeiros com targets dev/prod, testes e pipeline de CI. |
-| 16 | [advance-document-processing](https://github.com/databricks-solutions/advance-document-processing) | Adiado | Consumo (agentes e IA generativa) · — (capacidade nova: leitura de documentos) | Média | Com ressalvas | Próximo passo natural do pós-venda: ler comprovantes de pagamento, boletos e cartas de cobrança e conciliar com as pendências. |
-| 17 | [data-classification-review-app](https://github.com/databricks-solutions/data-classification-review-app) | Adiado | Governança · P15 | Média | Com ressalvas | Formaliza a revisão das tags class.br_cpf, class.br_rg e class.name que aplicamos na dim_cliente, com o dono do dado aprovando. |
-| 18 | [databricks-genie-workbench](https://github.com/databricks-solutions/databricks-genie-workbench) | Adiado | Consumo e Avaliação · P21, P26 | Média | Com ressalvas | Dá nota e plano de melhoria para os dois espaços (Analista financeiro e Diretoria) e automatiza o ciclo de benchmark que fizemos à mão no genie.py (24/24). |
-| 19 | [genierails](https://github.com/databricks-solutions/genierails) | Adiado | Governança · P15 | Média | Com ressalvas | Caminho seguro para abrir os espaços do pós-venda a mais pessoas: nenhuma coluna com CPF ou RG fica sem máscara. |
-| 20 | [ingestion-workbench](https://github.com/databricks-solutions/ingestion-workbench) | Adiado | Dados · P06 | Média | Com ressalvas | Caminho de produção para trocar o gerador sintético pelo banco real do sistema de cobrança e apólices. |
-| 21 | [lakeflow_framework](https://github.com/databricks-solutions/lakeflow_framework) | Adiado | Dados e Qualidade · P06, P09 | Média | Com ressalvas | Alternativa para trocar os notebooks escritos à mão do carga_diaria por pipelines declarados, com expectations nativas ao lado do DQX. |
-| 22 | [mlops-quickstart](https://github.com/databricks-solutions/mlops-quickstart) | Adiado | Avaliação e modelos · — (capacidade nova: modelo de propensão) | Média | Com ressalvas | Esqueleto para um modelo de propensão de regularização das pendências, que priorizaria a cobrança. |
-| 23 | [uc-declarative-abac](https://github.com/databricks-solutions/uc-declarative-abac) | Adiado | Governança · P15 | Média | Com ressalvas | Usa as tags de classificação já aplicadas para mascarar CPF e RG para o analista e liberar ao time de cobrança, sem escrever política tabela a tabela. |
-| 24 | [databricks-waf](https://github.com/databricks-solutions/databricks-waf) | Adiado | Fundação e Operação · P01, P28 | Baixa | Com ressalvas | Checklist de prontidão para levar o pós-venda à produção. |
+| 5 | [databrickslabs/sdp-meta](https://github.com/databrickslabs/sdp-meta) | Candidato | Dados · P06, P39 | Média | Sim | Opção do spec aplicar-base-bruta (§ 10) quando uma base tiver muitas origens; o pos_venda tem uma só. |
+| 6 | [caspers](https://github.com/databricks-solutions/caspers) | Candidato | Dados e Qualidade · P04, P10 | Média | Com ressalvas | Referência de narrativa de demo e de simulação em streaming para tornar o gerador do pós-venda mais realista. |
+| 7 | [databricks-aibi-design-first-accelerator](https://github.com/databricks-solutions/databricks-aibi-design-first-accelerator) | Candidato | Semântica · P18 | Média | Com ressalvas | Permite regenerar ou comparar a camada semântica do pos_venda a partir de um kpi_spec.md escrito pelo negócio, útil para evoluir os KPIs da gold sem refazer… |
+| 8 | [databricks-forge](https://github.com/databricks-solutions/databricks-forge) | Candidato | Governança e Semântica · P14, P18 | Média | Com ressalvas | Com os metadados ricos que já temos (descrições em 92% das colunas, tags e domínio), sugere os próximos casos de uso do pós-venda com estimativa de valor. |
+| 9 | [databrickslabs/lakemeter-oss](https://github.com/databrickslabs/lakemeter-oss) | Candidato | Custo e uso · P30, P34 | Média | Com ressalvas | Ideia: estimar o custo antes de rodar, enquanto a FinOps (pos_venda.finops) mede depois. Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não… |
+| 10 | [databrickslabs/dbldatagen](https://github.com/databrickslabs/dbldatagen) | Já aplicado | Dados · P04, P10 | Alta | Sim | Gera a carteira sintética e os incidentes plantados do pos_venda. |
+| 11 | [databrickslabs/dqx](https://github.com/databrickslabs/dqx) | Já aplicado | Qualidade e Governança · P09, P11, P38, P41 | Alta | Sim | Já é a ferramenta de qualidade do pos_venda: trilha B (Studio como app) no domínio e trilha A (biblioteca num job) como modelo para quem não pode conceder… |
+| 12 | [powerbi-analyzer](https://github.com/databricks-solutions/powerbi-analyzer) | Já aplicado | Consumo e Avaliação · P08, P26 | Alta | Sim | Audita o projeto Power BI do pos_venda e o lado Databricks contra as 42 regras da cheat sheet; cobre parte do que hoje só o Power BI Desktop verificaria e… |
+| 13 | [uc-semantics-patterns](https://github.com/databricks-solutions/uc-semantics-patterns) | Já aplicado | Semântica · P19 | Alta | Sim | Resolve com padrão oficial o saldo em aberto semiaditivo que hoje tratamos com três medidas (foto mais recente, fim de mês, média diária); acrescenta… |
+| 14 | [genie-best-practices-agent](https://github.com/databricks-solutions/genie-best-practices-agent) | Já aplicado | Avaliação · P24 | Alta | Com ressalvas | Segunda opinião independente sobre os espaços do CFO e do analista: instruções de texto, exemplos SQL, descrições e sinônimos. |
+| 15 | [genie-ontology-readiness](https://github.com/databricks-solutions/genie-ontology-readiness) | Já aplicado | Avaliação · P25 | Alta | Com ressalvas | Mede a camada de ontologia que acabamos de montar (domínio Pós-venda, 18 Pages, 51 wikis, tags, metric views, 2 espaços Genie) e aponta lacunas como chaves… |
+| 16 | [technical-services-solutions](https://github.com/databricks-solutions/technical-services-solutions) | Já aplicado | Avaliação · P26 | Alta | Com ressalvas | genie/genie-agent-scanner aplica a régua de 12 itens do Genie Workbench sem app, Lakebase ou LLM aos dois espaços Genie. data-warehousing/pbi-aibi-converter… |
+| 17 | [agentic-bdd-uc-functions](https://github.com/databricks-solutions/agentic-bdd-uc-functions) | Já aplicado | Semântica · P20 | Média | Sim | Transforma regras do pós-venda (valor total = parcela + multa + juros, faixas de atraso) em funções testadas por cenários legíveis pelo negócio. |
+| 18 | [power-bi-on-databricks-quickstarts](https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts) | Já aplicado | Consumo · P23 | Média | Sim | Referência das regras que o powerbi-analyzer verifica. Com importação (942 mil linhas na maior tabela) valem parâmetros de conexão (já usados), chaves com… |
+| 19 | [databricks-dab-examples](https://github.com/databricks-solutions/databricks-dab-examples) | Adiado | Fundação · P02, P03 | Média | Sim | Modelo para amadurecer os bundles carga_diaria, painel e paineis_financeiros com targets dev/prod, testes e pipeline de CI. |
+| 20 | [advance-document-processing](https://github.com/databricks-solutions/advance-document-processing) | Adiado | Consumo (agentes e IA generativa) · — (capacidade nova: leitura de documentos) | Média | Com ressalvas | Próximo passo natural do pós-venda: ler comprovantes de pagamento, boletos e cartas de cobrança e conciliar com as pendências. |
+| 21 | [data-classification-review-app](https://github.com/databricks-solutions/data-classification-review-app) | Adiado | Governança · P15 | Média | Com ressalvas | Formaliza a revisão das tags class.br_cpf, class.br_rg e class.name que aplicamos na dim_cliente, com o dono do dado aprovando. |
+| 22 | [databricks-genie-workbench](https://github.com/databricks-solutions/databricks-genie-workbench) | Adiado | Consumo e Avaliação · P21, P26 | Média | Com ressalvas | Dá nota e plano de melhoria para os dois espaços (Analista financeiro e Diretoria) e automatiza o ciclo de benchmark que fizemos à mão no genie.py (24/24). |
+| 23 | [genierails](https://github.com/databricks-solutions/genierails) | Adiado | Governança · P15 | Média | Com ressalvas | Caminho seguro para abrir os espaços do pós-venda a mais pessoas: nenhuma coluna com CPF ou RG fica sem máscara. |
+| 24 | [ingestion-workbench](https://github.com/databricks-solutions/ingestion-workbench) | Adiado | Dados · P06 | Média | Com ressalvas | Caminho de produção para trocar o gerador sintético pelo banco real do sistema de cobrança e apólices. |
+| 25 | [lakeflow_framework](https://github.com/databricks-solutions/lakeflow_framework) | Adiado | Dados e Qualidade · P06, P09 | Média | Com ressalvas | Alternativa para trocar os notebooks escritos à mão do carga_diaria por pipelines declarados, com expectations nativas ao lado do DQX. |
+| 26 | [mlops-quickstart](https://github.com/databricks-solutions/mlops-quickstart) | Adiado | Avaliação e modelos · — (capacidade nova: modelo de propensão) | Média | Com ressalvas | Esqueleto para um modelo de propensão de regularização das pendências, que priorizaria a cobrança. |
+| 27 | [databrickslabs/ontobricks](https://github.com/databrickslabs/ontobricks) | Adiado | Semântica · P17, P25 | Média | Com ressalvas | Ideias para a ontologia do pos_venda (ciclo de publicação e restrição por entidade). Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar. |
+| 28 | [databrickslabs/ontos](https://github.com/databrickslabs/ontos) | Adiado | Governança e Consumo · P14, P53 | Média | Com ressalvas | A ideia do contrato ODCS já está no projeto sem o app (contratos/pos_venda_gold.odcs.yaml, por governanca/contratos.py). Projeto Labs, sem suporte formal… |
+| 29 | [uc-declarative-abac](https://github.com/databricks-solutions/uc-declarative-abac) | Adiado | Governança · P15 | Média | Com ressalvas | Usa as tags de classificação já aplicadas para mascarar CPF e RG para o analista e liberar ao time de cobrança, sem escrever política tabela a tabela. |
+| 30 | [databricks-waf](https://github.com/databricks-solutions/databricks-waf) | Adiado | Fundação e Operação · P01, P28 | Baixa | Com ressalvas | Checklist de prontidão para levar o pós-venda à produção. |
 
 ## Todas as opções, em ordem de prioridade
 
@@ -101,7 +108,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Fazer bundle deploy e rodar o workflow; abrir o painel publicado.
 - **Repositório:** [dbx-adoption-monitor](https://github.com/databricks-solutions/dbx-adoption-monitor) · último commit 2026-09-29
 
-### Candidato (5)
+### Candidato (7)
 
 #### 3. ai-dev-kit
 
@@ -125,7 +132,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Baixar o .lvdash.json e importar em Dashboards > Importar arquivo.
 - **Repositório:** [aibi-dashboard-wanderbricks](https://github.com/databricks-solutions/aibi-dashboard-wanderbricks) · último commit 2026-06-22
 
-#### 5. caspers
+#### 5. databrickslabs/sdp-meta
+
+- **Recomendação:** Candidato
+- **Relevância para o pos_venda:** Média · **Free Edition:** Sim
+- **Camada do framework:** Dados · **Práticas:** P06, P39 · **Categoria:** Pipelines e engenharia de dados
+- **O que é:** Framework de pipelines declarativos (Spark Declarative Pipelines) dirigidos por metadados, para bronze e silver.
+- **Como ajudaria no pos_venda:** Opção do spec aplicar-base-bruta (§ 10) quando uma base tiver muitas origens; o pos_venda tem uma só.
+- **Escolha quando:** Muitas origens com o mesmo padrão de bronze e silver; onboarding de tabela nova sem escrever pipeline.
+- **Como usar:** Descrever origens e destinos num arquivo de metadados e gerar os pipelines.
+- **Repositório:** [databrickslabs/sdp-meta](https://github.com/databrickslabs/sdp-meta) · último commit 2026-12-10
+
+#### 6. caspers
 
 - **Recomendação:** Candidato
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Cria catálogos, streams, agentes e apps; consome bastante cota.)
@@ -136,7 +154,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Autenticar o CLI e implantar; usar a branch skill para gerar outro domínio.
 - **Repositório:** [caspers](https://github.com/databricks-solutions/caspers) · último commit 2026-09-29
 
-#### 6. databricks-aibi-design-first-accelerator
+#### 7. databricks-aibi-design-first-accelerator
 
 - **Recomendação:** Candidato
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Usa Genie Code ou uma App em Flask; gera tabelas, metric views e painéis.)
@@ -147,7 +165,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Preencher accelerator.yaml e kpi_spec.md, fazer bundle deploy e rodar o prompt mestre no Genie Code ou na App (modo brownfield usa o schema atual).
 - **Repositório:** [databricks-aibi-design-first-accelerator](https://github.com/databricks-solutions/databricks-aibi-design-first-accelerator) · último commit 2026-10-08
 
-#### 7. databricks-forge
+#### 8. databricks-forge
 
 - **Recomendação:** Candidato
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (App em Next.js com Lakebase e warehouse serverless; lê metadados do UC.)
@@ -158,9 +176,42 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar como App, apontar para catálogos e rodar a descoberta; escolher recomendações e ativar.
 - **Repositório:** [databricks-forge](https://github.com/databricks-solutions/databricks-forge) · último commit 2026-11-02
 
-### Já aplicado (7)
+#### 9. databrickslabs/lakemeter-oss
 
-#### 8. powerbi-analyzer
+- **Recomendação:** Candidato
+- **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Estimador com preços de lista; no Free Edition o custo é a preço de lista (ListCost).)
+- **Camada do framework:** Custo e uso · **Práticas:** P30, P34 · **Categoria:** Plataforma, infraestrutura e custos
+- **O que é:** Estimador de custo de workloads Databricks: dimensionamento, preço de DBU, custo de nuvem e estimativas exportáveis.
+- **Como ajudaria no pos_venda:** Ideia: estimar o custo antes de rodar, enquanto a FinOps (pos_venda.finops) mede depois. Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.
+- **Escolha quando:** Estimar o custo antes de rodar ou de dimensionar um workload novo.
+- **Como usar:** Rodar localmente ou como app e descrever o workload a estimar.
+- **Repositório:** [databrickslabs/lakemeter-oss](https://github.com/databrickslabs/lakemeter-oss) · último commit 2026-09-30
+
+### Já aplicado (9)
+
+#### 10. databrickslabs/dbldatagen
+
+- **Recomendação:** Já aplicado. Fase 1 (P04): a carga diária e as bases fictícias dos pilotos.
+- **Relevância para o pos_venda:** Alta · **Free Edition:** Sim
+- **Camada do framework:** Dados · **Práticas:** P04, P10 · **Categoria:** Pipelines e engenharia de dados
+- **O que é:** Gerador de dados sintéticos em escala no Spark, com distribuições, chaves e relacionamentos declarados.
+- **Como ajudaria no pos_venda:** Gera a carteira sintética e os incidentes plantados do pos_venda.
+- **Escolha quando:** Dados de teste quando o dado real não pode sair do ambiente ou ainda não existe; defeitos injetados de propósito.
+- **Como usar:** `pip install dbldatagen` e uma especificação de colunas por DataFrame.
+- **Repositório:** [databrickslabs/dbldatagen](https://github.com/databrickslabs/dbldatagen) · último commit 2026-11-30
+
+#### 11. databrickslabs/dqx
+
+- **Recomendação:** Já aplicado. Fases 7 e 14: DQX Studio no pos_venda (P11) e dqx_codigo/ (P38); versão fixada e trocada só com o teste da trilha A e a paridade. Pendentes: N90 (checagens do contrato ODCS) e N91 (rule_fingerprint na vigência).
+- **Relevância para o pos_venda:** Alta · **Free Edition:** Sim
+- **Camada do framework:** Qualidade e Governança · **Práticas:** P09, P11, P38, P41 · **Categoria:** Qualidade, governança e segurança
+- **O que é:** Biblioteca de qualidade de dados para DataFrames e tabelas PySpark (checagens em YAML ou código, perfilamento, quarentena) e o DQX Studio, app para cadastrar regras e acompanhar as execuções.
+- **Como ajudaria no pos_venda:** Já é a ferramenta de qualidade do pos_venda: trilha B (Studio como app) no domínio e trilha A (biblioteca num job) como modelo para quem não pode conceder privilégio no catálogo.
+- **Escolha quando:** Regras de qualidade que barram ou avisam, checagens geradas de um perfil dos dados ou de um contrato de dados (ODCS, na versão em desenvolvimento), monitoramento por janelas, impressão digital de cada regra nas métricas.
+- **Como usar:** Biblioteca: `pip install databricks-labs-dqx` num job e checagens em YAML. Studio: app do Databricks com Lakebase.
+- **Repositório:** [databrickslabs/dqx](https://github.com/databrickslabs/dqx) · último commit 2026-12-10
+
+#### 12. powerbi-analyzer
 
 - **Recomendação:** Já aplicado. Proposta 1, aplicada em 22/11 (paineis_financeiros/powerbi/auditoria/): modelo 80/100, Databricks 75/100. O leitor de PBIP só aceita model.bim (o gerador ganhou a saída bim) e as regras de preparo de dados passam sem avaliar enquanto o Power BI não consultar o warehouse.
 - **Relevância para o pos_venda:** Alta · **Free Edition:** Sim (`pba pbix` lê .pbip sem credencial (roda no Mac); `pba databricks` lê system.query.history, legível neste workspace.)
@@ -171,7 +222,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar com uv e rodar pba sobre .pbix, workspace ou config.
 - **Repositório:** [powerbi-analyzer](https://github.com/databricks-solutions/powerbi-analyzer) · último commit 2026-07-24
 
-#### 9. uc-semantics-patterns
+#### 13. uc-semantics-patterns
 
 - **Recomendação:** Já aplicado. Fase 12: saldo de fechamento, mês anterior e variação, acumulados no mês e no ano, ranking. Ainda não usados: médias móveis e curva ABC (proposta 5 da revisão), nem os padrões de acumulado na semana e no trimestre (WTD e QTD, novos em dezembro): o negócio não pediu semana nem trimestre.
 - **Relevância para o pos_venda:** Alta · **Free Edition:** Sim
@@ -182,7 +233,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir a pasta do padrão, copiar o YAML e a consulta de exemplo, trocar tabelas e colunas pelas suas.
 - **Repositório:** [uc-semantics-patterns](https://github.com/databricks-solutions/uc-semantics-patterns) · último commit 2026-11-30
 
-#### 10. genie-best-practices-agent
+#### 14. genie-best-practices-agent
 
 - **Recomendação:** Já aplicado. Fase 13: triagem em governanca/genie/avaliacao_boas_praticas/.
 - **Relevância para o pos_venda:** Alta · **Free Edition:** Com ressalvas (Roda localmente com LangGraph; precisa de um endpoint de LLM no workspace.)
@@ -193,7 +244,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar o ID do espaço e o perfil do CLI, rodar o pipeline LangGraph e ler o relatório por trilha de avaliação.
 - **Repositório:** [genie-best-practices-agent](https://github.com/databricks-solutions/genie-best-practices-agent) · último commit 2026-08-03
 
-#### 11. genie-ontology-readiness
+#### 15. genie-ontology-readiness
 
 - **Recomendação:** Já aplicado. Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase. A v1.5.2 saiu em 03/12; o app implantado só muda com deploy (C17).
 - **Relevância para o pos_venda:** Alta · **Free Edition:** Com ressalvas (App com chamada à Foundation Model API do workspace; avaliação somente leitura.)
@@ -204,7 +255,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar pela UI de Apps a partir do Git, rodar a aba Assess, depois Plan e Learn.
 - **Repositório:** [genie-ontology-readiness](https://github.com/databricks-solutions/genie-ontology-readiness) · último commit 2026-12-09
 
-#### 12. technical-services-solutions
+#### 16. technical-services-solutions
 
 - **Recomendação:** Já aplicado. Proposta 2, aplicada em 22/11 (governanca/genie/scanner/): 8/12 nos dois espaços; teto de 10/12 sem o Workbench; itens 4, 7 e 8 ficam como ajuste proposto.
 - **Relevância para o pos_venda:** Alta · **Free Edition:** Com ressalvas
@@ -215,7 +266,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Entrar na pasta do tema e seguir o README de cada projeto.
 - **Repositório:** [technical-services-solutions](https://github.com/databricks-solutions/technical-services-solutions) · último commit 2026-12-09
 
-#### 13. agentic-bdd-uc-functions
+#### 17. agentic-bdd-uc-functions
 
 - **Recomendação:** Já aplicado. Fase 19: regras de negócio como funções do Unity Catalog testadas por cenários (regras/).
 - **Relevância para o pos_venda:** Média · **Free Edition:** Sim (Usa a Statement Execution API e funções do UC, que funcionam no Free Edition.)
@@ -226,7 +277,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escrever cenários .feature, implementar os passos, rodar localmente ou no GitHub Actions.
 - **Repositório:** [agentic-bdd-uc-functions](https://github.com/databricks-solutions/agentic-bdd-uc-functions) · último commit 2026-05-04
 
-#### 14. power-bi-on-databricks-quickstarts
+#### 18. power-bi-on-databricks-quickstarts
 
 - **Recomendação:** Já aplicado. Proposta 3, aplicada em 22/11 (governanca/aplicar_rely.py): RELY nas 14 PKs da gold, FKs sem RELY; saldo por dia na metric view passou de 9 junções para 0, com o mesmo resultado.
 - **Relevância para o pos_venda:** Média · **Free Edition:** Sim
@@ -237,9 +288,9 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir o quickstart do tema e a cheat sheet.
 - **Repositório:** [power-bi-on-databricks-quickstarts](https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts) · último commit 2026-11-02
 
-### Adiado (10)
+### Adiado (12)
 
-#### 15. databricks-dab-examples
+#### 19. databricks-dab-examples
 
 - **Recomendação:** Adiado. O pré-requisito (projeto num repositório Git) foi cumprido em 22/11; falta decidir a esteira de CI/CD.
 - **Relevância para o pos_venda:** Média · **Free Edition:** Sim
@@ -250,7 +301,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Começar por flights/flights-simple; copiar a estrutura de targets, testes e workflows.
 - **Repositório:** [databricks-dab-examples](https://github.com/databricks-solutions/databricks-dab-examples) · último commit 2026-11-09
 
-#### 16. advance-document-processing
+#### 20. advance-document-processing
 
 - **Recomendação:** Adiado. Fora do escopo atual (revisão de 22/11): não há documentos para ler. Retomar se comprovantes, boletos ou cartas de cobrança entrarem no projeto.
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Usa ai_parse_document e AI Functions; confira disponibilidade e cota.)
@@ -261,7 +312,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escolher o pipeline (classificação e extração de páginas, citações, base de conhecimento) e implantar o bundle.
 - **Repositório:** [advance-document-processing](https://github.com/databricks-solutions/advance-document-processing) · último commit 2026-12-09
 
-#### 17. data-classification-review-app
+#### 21. data-classification-review-app
 
 - **Recomendação:** Adiado. Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas.
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Depende do recurso Data Classification do Unity Catalog.)
@@ -272,7 +323,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar a partir dos artefatos prontos, dar permissões e enviar as colunas para revisão dos stewards.
 - **Repositório:** [data-classification-review-app](https://github.com/databricks-solutions/data-classification-review-app) · último commit 2026-10-07
 
-#### 18. databricks-genie-workbench
+#### 22. databricks-genie-workbench
 
 - **Recomendação:** Adiado. O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize. Versão mais recente: v0.2.2 (08/12).
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Ocuparia a última vaga de app (2 de 3 em uso) e depende do Unity AI Gateway, não confirmado no Free Edition.)
@@ -283,7 +334,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clonar como Git folder no workspace e rodar o notebook instalador; apontar para o espaço Genie e rodar o scan e o Auto-Optimize.
 - **Repositório:** [databricks-genie-workbench](https://github.com/databricks-solutions/databricks-genie-workbench) · último commit 2026-12-08
 
-#### 19. genierails
+#### 23. genierails
 
 - **Recomendação:** Adiado. Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas.
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Usa Terraform, Data Classification e ABAC; mais indicado para workspace pago.)
@@ -294,7 +345,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o Get started; a ferramenta gera as políticas e um gate de cobertura bloqueia a liberação.
 - **Repositório:** [genierails](https://github.com/databricks-solutions/genierails) · último commit 2026-11-17
 
-#### 20. ingestion-workbench
+#### 24. ingestion-workbench
 
 - **Recomendação:** Adiado. Fora do escopo atual (revisão de 22/11): os dados são sintéticos e não há sistema de origem real. Retomar quando o banco de cobrança e apólices for ligado.
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Usa Lakehouse Federation para bancos externos; no Free Edition não há origem real nem rede privada.)
@@ -305,7 +356,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar, descrever tabelas como linhas de metadados e acompanhar os jobs na app.
 - **Repositório:** [ingestion-workbench](https://github.com/databricks-solutions/ingestion-workbench) · último commit 2026-12-09
 
-#### 21. lakeflow_framework
+#### 25. lakeflow_framework
 
 - **Recomendação:** Adiado. Fora do escopo atual (revisão de 22/11): a carga diária já funciona, com paridade linha a linha. Retomar ao construir um segundo domínio com o mesmo padrão. Versão mais recente: v0.28.2 (02/12).
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Usa Spark Declarative Pipelines serverless; confira consumo da cota diária.)
@@ -316,7 +367,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Descrever fluxos em arquivos de configuração e padrões, implantar com bundle; a documentação traz quick start.
 - **Repositório:** [lakeflow_framework](https://github.com/databricks-solutions/lakeflow_framework) · último commit 2026-12-10
 
-#### 22. mlops-quickstart
+#### 26. mlops-quickstart
 
 - **Recomendação:** Adiado. Fora do escopo atual (revisão de 22/11): o projeto não tem modelo de propensão. Retomar se a cobrança pedir priorização por modelo.
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Treino leve em serverless; serving pode não estar disponível.)
@@ -327,7 +378,29 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o vídeo e adaptar com o Genie Code para seus dados.
 - **Repositório:** [mlops-quickstart](https://github.com/databricks-solutions/mlops-quickstart) · último commit 2026-12-03
 
-#### 23. uc-declarative-abac
+#### 27. databrickslabs/ontobricks
+
+- **Recomendação:** Adiado. Triagem de 02/12: app, Lakebase e LLM; a ontologia do projeto sai de governanca/ontologia.py.
+- **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (App com Lakebase e chamadas de LLM.)
+- **Camada do framework:** Semântica · **Práticas:** P17, P25 · **Categoria:** Genie e camada semântica
+- **O que é:** Fábrica de contexto: transforma tabelas do Unity Catalog numa camada de contexto certificada, com grafos de conhecimento em padrões abertos.
+- **Como ajudaria no pos_venda:** Ideias para a ontologia do pos_venda (ciclo de publicação e restrição por entidade). Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.
+- **Escolha quando:** Ontologia com ciclo rascunho, revisão e publicado; restrições por entidade; grafo de conhecimento para agentes.
+- **Como usar:** Implantar o app, apontar para os schemas e revisar a ontologia gerada.
+- **Repositório:** [databrickslabs/ontobricks](https://github.com/databrickslabs/ontobricks) · último commit 2026-12-09
+
+#### 28. databrickslabs/ontos
+
+- **Recomendação:** Adiado. Triagem de 02/12: aproveitada a ideia (contrato ODCS gerado por código e conferido na sonda); instalar só se o contrato precisar de revisão por responsáveis num app.
+- **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (App com Postgres: ocuparia a última vaga de app e pediria um banco no projeto Lakebase.)
+- **Camada do framework:** Governança e Consumo · **Práticas:** P14, P53 · **Categoria:** Qualidade, governança e segurança
+- **O que é:** Catálogo de negócio sobre o Unity Catalog: domínios, produtos de dados e contratos de dados ODCS v3.1, com revisão por responsáveis.
+- **Como ajudaria no pos_venda:** A ideia do contrato ODCS já está no projeto sem o app (contratos/pos_venda_gold.odcs.yaml, por governanca/contratos.py). Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.
+- **Escolha quando:** Contrato de dados (ODCS) com fluxo de revisão e aprovação pelos responsáveis; catálogo de negócio por domínio.
+- **Como usar:** Implantar o app, ligar ao Unity Catalog e cadastrar domínios, produtos e contratos.
+- **Repositório:** [databrickslabs/ontos](https://github.com/databrickslabs/ontos) · último commit 2026-12-09
+
+#### 29. uc-declarative-abac
 
 - **Recomendação:** Adiado. Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas. Versão mais recente: v0.17.0 (07/12).
 - **Relevância para o pos_venda:** Média · **Free Edition:** Com ressalvas (Depende de ABAC (políticas por tag) disponível no workspace.)
@@ -338,7 +411,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escrever os YAML, rodar a CLI uc-abac (ou GitHub Action) que compara com o estado atual e aplica só a diferença.
 - **Repositório:** [uc-declarative-abac](https://github.com/databricks-solutions/uc-declarative-abac) · último commit 2026-12-10
 
-#### 24. databricks-waf
+#### 30. databricks-waf
 
 - **Recomendação:** Adiado. App com Lakebase; serve para preparar a ida para produção.
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -349,9 +422,9 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clonar o release, vincular recursos, instalar e rodar a primeira avaliação.
 - **Repositório:** [databricks-waf](https://github.com/databricks-solutions/databricks-waf) · último commit 2026-12-09
 
-### Só se a necessidade mudar (69)
+### Só se a necessidade mudar (81)
 
-#### 25. databricks-api-explorer
+#### 31. databricks-api-explorer
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Sim (Roda localmente com o perfil do CLI.)
@@ -362,7 +435,40 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar localmente com o perfil do CLI ou implantar como App.
 - **Repositório:** [databricks-api-explorer](https://github.com/databricks-solutions/databricks-api-explorer) · último commit 2026-08-03
 
-#### 26. vibe-coding-workshop-app
+#### 32. databrickslabs/lsql
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Sim
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** Camada leve de execução de SQL sobre o SDK do Databricks (paginação, linhas tipadas).
+- **Como ajudaria no pos_venda:** Referência para governanca/sql_util.py, que já pagina e reconhece a cota esgotada. Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.
+- **Escolha quando:** Scripts que rodam SQL no warehouse sem Spark.
+- **Como usar:** `pip install databricks-labs-lsql` e o executor de statements.
+- **Repositório:** [databrickslabs/lsql](https://github.com/databrickslabs/lsql) · último commit 2026-11-06
+
+#### 33. databrickslabs/pylint-plugin
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Sim
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** Plugin do PyLint com regras para código Databricks (notebooks, dbutils, Spark).
+- **Como ajudaria no pos_venda:** O CI compila e testa os scripts; o lint entraria se o time crescer.
+- **Escolha quando:** Padronizar o código Python de notebooks e jobs.
+- **Como usar:** `pip install databricks-labs-pylint` e ativar o plugin.
+- **Repositório:** [databrickslabs/pylint-plugin](https://github.com/databrickslabs/pylint-plugin) · último commit 2026-03-27
+
+#### 34. databrickslabs/pytester
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Sim
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** Fixtures de pytest para testar código Databricks contra um workspace (schemas, tabelas e jobs temporários).
+- **Como ajudaria no pos_venda:** Padrão dos ensaios do projeto (schema temporário com nome único e limpeza garantida). Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.
+- **Escolha quando:** Testes de integração que criam objetos com nome único e garantem a limpeza.
+- **Como usar:** `pip install databricks-labs-pytester` e as fixtures nos testes.
+- **Repositório:** [databrickslabs/pytester](https://github.com/databrickslabs/pytester) · último commit 2026-11-06
+
+#### 35. vibe-coding-workshop-app
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Sim (O README afirma que roda no Free Edition.)
@@ -373,7 +479,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar e seguir os comandos do README.
 - **Repositório:** [vibe-coding-workshop-app](https://github.com/databricks-solutions/vibe-coding-workshop-app) · último commit 2026-12-10
 
-#### 27. waf-assessment-tool
+#### 36. waf-assessment-tool
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Sim
@@ -384,7 +490,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir o app e preencher a avaliação.
 - **Repositório:** [waf-assessment-tool](https://github.com/databricks-solutions/waf-assessment-tool) · último commit 2025-12-12
 
-#### 28. adtech-solutions
+#### 37. adtech-solutions
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -395,7 +501,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escolher a série e a sessão.
 - **Repositório:** [adtech-solutions](https://github.com/databricks-solutions/adtech-solutions) · último commit 2026-06-12
 
-#### 29. agent-control-plane
+#### 38. agent-control-plane
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -406,7 +512,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o Quick Start e os pré-requisitos.
 - **Repositório:** [agent-control-plane](https://github.com/databricks-solutions/agent-control-plane) · último commit 2026-12-09
 
-#### 30. agent-monitoring-demo-app
+#### 39. agent-monitoring-demo-app
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -417,7 +523,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o Quick Start e implantar.
 - **Repositório:** [agent-monitoring-demo-app](https://github.com/databricks-solutions/agent-monitoring-demo-app) · último commit 2025-07-02
 
-#### 31. agentbricks-utilities
+#### 40. agentbricks-utilities
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -428,7 +534,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar e usar o utilitário desejado.
 - **Repositório:** [agentbricks-utilities](https://github.com/databricks-solutions/agentbricks-utilities) · último commit 2026-01-13
 
-#### 32. agentic-customer-support
+#### 41. agentic-customer-support
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -439,7 +545,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar o ambiente e seguir geração de dados e deploy.
 - **Repositório:** [agentic-customer-support](https://github.com/databricks-solutions/agentic-customer-support) · último commit 2026-01-27
 
-#### 33. agentic-starter-journey
+#### 42. agentic-starter-journey
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -450,7 +556,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Apontar o agente para a página do runbook.
 - **Repositório:** [agentic-starter-journey](https://github.com/databricks-solutions/agentic-starter-journey) · último commit 2026-09-19
 
-#### 34. agentops-stacks
+#### 43. agentops-stacks
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -461,7 +567,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Gerar o projeto pela CLI ou pelo assistente de código.
 - **Repositório:** [agentops-stacks](https://github.com/databricks-solutions/agentops-stacks) · último commit 2026-12-08
 
-#### 35. agents-with-mcp-on-databricks-apps
+#### 44. agents-with-mcp-on-databricks-apps
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -472,7 +578,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clonar no workspace e seguir os labs 1 a 4.
 - **Repositório:** [agents-with-mcp-on-databricks-apps](https://github.com/databricks-solutions/agents-with-mcp-on-databricks-apps) · último commit 2026-07-09
 
-#### 36. ai-governance
+#### 45. ai-governance
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -483,7 +589,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar o bundle e conduzir o workshop.
 - **Repositório:** [ai-governance](https://github.com/databricks-solutions/ai-governance) · último commit 2026-12-10
 
-#### 37. aibi-dashboards-external-embedding
+#### 46. aibi-dashboards-external-embedding
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Embedding externo depende de configuração do workspace.)
@@ -494,7 +600,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar o .env, o backend Flask (gera token) e o frontend React.
 - **Repositório:** [aibi-dashboards-external-embedding](https://github.com/databricks-solutions/aibi-dashboards-external-embedding) · último commit 2025-11-11
 
-#### 38. aibi-genie-enablement-lab
+#### 47. aibi-genie-enablement-lab
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -505,7 +611,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instrutor clona o repo, roda setup/00_instructor_setup; cada aluno segue os notebooks em sua pasta.
 - **Repositório:** [aibi-genie-enablement-lab](https://github.com/databricks-solutions/aibi-genie-enablement-lab) · último commit 2026-09-01
 
-#### 39. apx
+#### 48. apx
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -516,7 +622,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o quickstart do apx para gerar e rodar o projeto.
 - **Repositório:** [apx](https://github.com/databricks-solutions/apx) · último commit 2026-04-07
 
-#### 40. brickhouse-brands-demo
+#### 49. brickhouse-brands-demo
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -527,7 +633,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Autenticar o CLI, configurar e implantar.
 - **Repositório:** [brickhouse-brands-demo](https://github.com/databricks-solutions/brickhouse-brands-demo) · último commit 2025-06-20
 
-#### 41. claude-databricks-app-template
+#### 50. databrickslabs/chatx
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Pede um bot no Microsoft Teams; código experimental.)
+- **Camada do framework:** Semântica e Consumo · **Práticas:** P18, P19, P21 · **Categoria:** Genie e camada semântica
+- **O que é:** Bot experimental que conversa com a Genie pela API, num chat como o Microsoft Teams.
+- **Como ajudaria no pos_venda:** Só se o negócio pedir a Genie no Teams; a interface nativa atende.
+- **Escolha quando:** Levar a Genie para o chat da empresa.
+- **Como usar:** Configurar o bot e o espaço Genie.
+- **Repositório:** [databrickslabs/chatx](https://github.com/databrickslabs/chatx) · último commit 2025-09-20
+
+#### 51. claude-databricks-app-template
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -538,7 +655,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Usar como template no GitHub e rodar /dba.
 - **Repositório:** [claude-databricks-app-template](https://github.com/databricks-solutions/claude-databricks-app-template) · último commit 2025-08-27
 
-#### 42. consort
+#### 52. databrickslabs/coding-agents-databricks-apps
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Ocuparia a última vaga de app; sem modelos Claude no Model Serving.)
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** Roda agentes de código (Claude Code, Codex, Gemini CLI e outros) no navegador, como app do Databricks.
+- **Como ajudaria no pos_venda:** O projeto já roda os agentes de código fora do workspace (Mac e nuvem).
+- **Escolha quando:** Agente de código dentro do workspace, sem instalar nada na máquina.
+- **Como usar:** Implantar o app e ligar ao provedor do modelo.
+- **Repositório:** [databrickslabs/coding-agents-databricks-apps](https://github.com/databrickslabs/coding-agents-databricks-apps) · último commit 2026-11-01
+
+#### 53. consort
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -549,7 +677,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o quick start e instalar o kit.
 - **Repositório:** [consort](https://github.com/databricks-solutions/consort) · último commit 2026-12-10
 
-#### 43. custom-mcp-databricks-app
+#### 54. custom-mcp-databricks-app
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -560,7 +688,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Adicionar prompts em markdown e ferramentas em Python; implantar e registrar no Claude.
 - **Repositório:** [custom-mcp-databricks-app](https://github.com/databricks-solutions/custom-mcp-databricks-app) · último commit 2025-10-10
 
-#### 44. custom-mlflow-review-app
+#### 55. custom-mlflow-review-app
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -571,7 +699,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Usar o comando /review-app no Claude Code ou seguir o guia.
 - **Repositório:** [custom-mlflow-review-app](https://github.com/databricks-solutions/custom-mlflow-review-app) · último commit 2025-11-03
 
-#### 45. cybersec-workspace-detection-app
+#### 56. cybersec-workspace-detection-app
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Depende de system.access.audit.)
@@ -582,7 +710,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar os notebooks de detecção ou perguntar à Genie de auditoria.
 - **Repositório:** [cybersec-workspace-detection-app](https://github.com/databricks-solutions/cybersec-workspace-detection-app) · último commit 2026-12-04
 
-#### 46. dais-2024-dw-workshop
+#### 57. dais-2024-dw-workshop
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -593,7 +721,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Gerar dados e workflows com o setup e executar uma das variantes.
 - **Repositório:** [dais-2024-dw-workshop](https://github.com/databricks-solutions/dais-2024-dw-workshop) · último commit 2024-06-12
 
-#### 47. databricks-ab-testing
+#### 58. databricks-ab-testing
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -604,7 +732,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o guia de deploy e a documentação de arquitetura.
 - **Repositório:** [databricks-ab-testing](https://github.com/databricks-solutions/databricks-ab-testing) · último commit 2026-06-01
 
-#### 48. databricks-agent-foundry
+#### 59. databricks-agent-foundry
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -615,7 +743,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** O time de plataforma faz fork; os times de aplicação geram repos com agent-foundry init.
 - **Repositório:** [databricks-agent-foundry](https://github.com/databricks-solutions/databricks-agent-foundry) · último commit 2026-11-17
 
-#### 49. databricks-apps-cookbook
+#### 60. databricks-apps-cookbook
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -626,7 +754,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Ver a receita no site apps-cookbook.dev e copiar o trecho para a sua app.
 - **Repositório:** [databricks-apps-cookbook](https://github.com/databricks-solutions/databricks-apps-cookbook) · último commit 2026-10-21
 
-#### 50. databricks-apps-examples
+#### 61. databricks-apps-examples
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -637,7 +765,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escolher a pasta do exemplo e seguir o README.
 - **Repositório:** [databricks-apps-examples](https://github.com/databricks-solutions/databricks-apps-examples) · último commit 2026-01-19
 
-#### 51. databricks-blogposts
+#### 62. databricks-blogposts
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -648,7 +776,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir a pasta do post desejado.
 - **Repositório:** [databricks-blogposts](https://github.com/databricks-solutions/databricks-blogposts) · último commit 2026-12-09
 
-#### 52. databricks-bot-service
+#### 63. databricks-bot-service
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -659,7 +787,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar o bot e o endpoint.
 - **Repositório:** [databricks-bot-service](https://github.com/databricks-solutions/databricks-bot-service) · último commit 2025-11-10
 
-#### 53. databricks-genai-app-template
+#### 64. databricks-genai-app-template
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -670,7 +798,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar config/app.json com o endpoint do agente e implantar.
 - **Repositório:** [databricks-genai-app-template](https://github.com/databricks-solutions/databricks-genai-app-template) · último commit 2025-12-30
 
-#### 54. databricks-migrator-with-llm
+#### 65. databricks-migrator-with-llm
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -681,7 +809,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clonar como Git folder e implantar a App.
 - **Repositório:** [databricks-migrator-with-llm](https://github.com/databricks-solutions/databricks-migrator-with-llm) · último commit 2025-11-03
 
-#### 55. databricks-replicator
+#### 66. databricks-replicator
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -692,7 +820,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar as operações de backup, replicação e reconciliação.
 - **Repositório:** [databricks-replicator](https://github.com/databricks-solutions/databricks-replicator) · último commit 2026-12-10
 
-#### 56. databricks-workshops
+#### 67. databricks-workshops
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -703,7 +831,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clicar em Open in Databricks no README do workshop.
 - **Repositório:** [databricks-workshops](https://github.com/databricks-solutions/databricks-workshops) · último commit 2026-12-03
 
-#### 57. databricks_demos_br
+#### 68. databricks_demos_br
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -714,7 +842,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir a pasta daiwt_sp_2025.
 - **Repositório:** [databricks_demos_br](https://github.com/databricks-solutions/databricks_demos_br) · último commit 2025-09-29
 
-#### 58. dbx-unifiedchat
+#### 69. databrickslabs/dataframe-rules-engine
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Biblioteca Scala; sem atualização desde 2024.)
+- **Camada do framework:** Qualidade e Governança · **Práticas:** P09 a P16 · **Categoria:** Qualidade, governança e segurança
+- **O que é:** Motor de regras extensível para validar DataFrames e Datasets (Scala).
+- **Como ajudaria no pos_venda:** O DQX cobre a mesma necessidade em Python e já está em uso.
+- **Escolha quando:** Validação de dados em pipelines Scala.
+- **Como usar:** Dependência Scala e regras declaradas em código.
+- **Repositório:** [databrickslabs/dataframe-rules-engine](https://github.com/databrickslabs/dataframe-rules-engine) · último commit 2024-05-07
+
+#### 70. dbx-unifiedchat
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -725,7 +864,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o Quick Start, registrar os espaços Genie e implantar a App de chat.
 - **Repositório:** [dbx-unifiedchat](https://github.com/databricks-solutions/dbx-unifiedchat) · último commit 2026-06-13
 
-#### 59. devrel-examples
+#### 71. devrel-examples
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -736,7 +875,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Importar o notebook desejado.
 - **Repositório:** [devrel-examples](https://github.com/databricks-solutions/devrel-examples) · último commit 2026-12-02
 
-#### 60. genie-a2a-agent
+#### 72. databrickslabs/discoverx
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Roda com Spark; serverless em notebook.)
+- **Camada do framework:** Qualidade e Governança · **Práticas:** P09 a P16 · **Categoria:** Qualidade, governança e segurança
+- **O que é:** Canivete para administração: aplica modelos de SQL a muitas tabelas de uma vez e procura dados por padrão.
+- **Como ajudaria no pos_venda:** A conformidade e o tuning já leem o information_schema e as tabelas de sistema por código; útil só com muitos schemas.
+- **Escolha quando:** Operação em lote sobre muitas tabelas (DESCRIBE DETAIL, OPTIMIZE, VACUUM), busca de dado pessoal por padrão.
+- **Como usar:** `pip install dbl-discoverx` num notebook e um modelo de SQL com {full_table_name}.
+- **Repositório:** [databrickslabs/discoverx](https://github.com/databrickslabs/discoverx) · último commit 2026-03-27
+
+#### 73. genie-a2a-agent
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -747,7 +897,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar o ID do espaço, rodar deploy.sh e descobrir o agente pelo Agent Card.
 - **Repositório:** [genie-a2a-agent](https://github.com/databricks-solutions/genie-a2a-agent) · último commit 2026-03-18
 
-#### 61. genie-api-cache-queue
+#### 74. genie-api-cache-queue
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -758,7 +908,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Deploy com o bundle, criar um gateway por espaço Genie e trocar a URL base dos clientes.
 - **Repositório:** [genie-api-cache-queue](https://github.com/databricks-solutions/genie-api-cache-queue) · último commit 2026-05-13
 
-#### 62. genie-code-skills-demo
+#### 75. genie-code-skills-demo
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -769,7 +919,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar as skills, configurar MCP opcional e instruções.
 - **Repositório:** [genie-code-skills-demo](https://github.com/databricks-solutions/genie-code-skills-demo) · último commit 2026-09-15
 
-#### 63. genie-visualization-interface
+#### 76. genie-visualization-interface
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -780,7 +930,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar app.yaml com o espaço Genie e implantar como App.
 - **Repositório:** [genie-visualization-interface](https://github.com/databricks-solutions/genie-visualization-interface) · último commit 2026-03-19
 
-#### 64. hospital-control-tower-agentic-nba
+#### 77. hospital-control-tower-agentic-nba
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -791,7 +941,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Setup com um comando ou via Git folder.
 - **Repositório:** [hospital-control-tower-agentic-nba](https://github.com/databricks-solutions/hospital-control-tower-agentic-nba) · último commit 2026-07-23
 
-#### 65. judge-builder
+#### 78. judge-builder
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -802,7 +952,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Criar o juiz, convidar especialistas e otimizar.
 - **Repositório:** [judge-builder](https://github.com/databricks-solutions/judge-builder) · último commit 2026-02-11
 
-#### 66. lakebase-cicd-blueprint
+#### 79. databrickslabs/kasal
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (App com chamadas de LLM; ocuparia a última vaga de app.)
+- **Camada do framework:** Consumo (agentes e IA generativa) · **Práticas:** — · **Categoria:** Agentes e IA generativa
+- **O que é:** App para montar fluxos de agentes de IA de forma visual.
+- **Como ajudaria no pos_venda:** Sem caso de agente no pos_venda hoje.
+- **Escolha quando:** Fluxos de vários agentes sem escrever código.
+- **Como usar:** Implantar o app e desenhar os agentes e as tarefas.
+- **Repositório:** [databrickslabs/kasal](https://github.com/databrickslabs/kasal) · último commit 2026-12-07
+
+#### 80. lakebase-cicd-blueprint
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -813,7 +974,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o caminho com bundles e o passo de roles e tabelas de origem.
 - **Repositório:** [lakebase-cicd-blueprint](https://github.com/databricks-solutions/lakebase-cicd-blueprint) · último commit 2026-10-30
 
-#### 67. lakebase-cookbook
+#### 81. lakebase-cookbook
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -824,7 +985,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Navegar no site lakebase-cookbook.com e implantar o exemplo pelo bundle dele.
 - **Repositório:** [lakebase-cookbook](https://github.com/databricks-solutions/lakebase-cookbook) · último commit 2026-11-11
 
-#### 68. lakebase-fastapi-app
+#### 82. lakebase-fastapi-app
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -835,7 +996,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar as variáveis do bundle e implantar como App.
 - **Repositório:** [lakebase-fastapi-app](https://github.com/databricks-solutions/lakebase-fastapi-app) · último commit 2026-06-10
 
-#### 69. lakebase-for-ai-developers
+#### 83. lakebase-for-ai-developers
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -846,7 +1007,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar com Claude Code e implantar como App.
 - **Repositório:** [lakebase-for-ai-developers](https://github.com/databricks-solutions/lakebase-for-ai-developers) · último commit 2026-10-01
 
-#### 70. lakebase-online-ml
+#### 84. lakebase-online-ml
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -857,7 +1018,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar com apx em modo dev e implantar.
 - **Repositório:** [lakebase-online-ml](https://github.com/databricks-solutions/lakebase-online-ml) · último commit 2026-05-19
 
-#### 71. lakebase-poc-accelerator
+#### 85. lakebase-poc-accelerator
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -868,7 +1029,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar a App e seguir Deploy, Test e Optimize.
 - **Repositório:** [lakebase-poc-accelerator](https://github.com/databricks-solutions/lakebase-poc-accelerator) · último commit 2026-07-27
 
-#### 72. lakebase-solutions
+#### 86. lakebase-solutions
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -879,7 +1040,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar pelo notebook ou com um coding agent.
 - **Repositório:** [lakebase-solutions](https://github.com/databricks-solutions/lakebase-solutions) · último commit 2026-11-06
 
-#### 73. lakebase-workshop
+#### 87. lakebase-workshop
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -890,7 +1051,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clonar, rodar o setup e escolher um lab.
 - **Repositório:** [lakebase-workshop](https://github.com/databricks-solutions/lakebase-workshop) · último commit 2026-12-03
 
-#### 74. lakebridge-workshop
+#### 88. databrickslabs/lakebridge
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Avaliação e conversão rodam localmente; a reconciliação usa o workspace.)
+- **Camada do framework:** Dados (migração) · **Práticas:** — · **Categoria:** Migração
+- **O que é:** Acelera migrações para o Databricks: avaliação do legado, conversão de SQL e reconciliação de dados.
+- **Como ajudaria no pos_venda:** Só se uma base de trabalho vier de um warehouse legado com SQL a converter; o pos_venda nasceu no Databricks.
+- **Escolha quando:** Migrar um data warehouse legado (SQL Server, Oracle, Teradata e outros) para o Databricks.
+- **Como usar:** `databricks labs install lakebridge` e os comandos de assessment, transpile e reconcile.
+- **Repositório:** [databrickslabs/lakebridge](https://github.com/databrickslabs/lakebridge) · último commit 2026-12-08
+
+#### 89. lakebridge-workshop
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -901,7 +1073,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir os cenários Synapse, Reconcile e DataStage.
 - **Repositório:** [lakebridge-workshop](https://github.com/databricks-solutions/lakebridge-workshop) · último commit 2026-06-10
 
-#### 75. livevalidator
+#### 90. databrickslabs/lakeflow-community-connectors
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (Conectores da comunidade, sem SLA; rodam em pipelines declarativos.)
+- **Camada do framework:** Dados · **Práticas:** P06 · **Categoria:** Ingestão e streaming
+- **O que é:** Conectores de origem mantidos pela comunidade, sobre a Python Data Source API e os pipelines declarativos.
+- **Como ajudaria no pos_venda:** Os dados do pos_venda são sintéticos; volta quando houver origem real sem conector gerenciado.
+- **Escolha quando:** Origem sem conector gerenciado do Lakeflow Connect.
+- **Como usar:** Escolher o conector, configurar a origem e criar o pipeline.
+- **Repositório:** [databrickslabs/lakeflow-community-connectors](https://github.com/databrickslabs/lakeflow-community-connectors) · último commit 2026-12-09
+
+#### 91. livevalidator
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -912,7 +1095,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o Quick Start, cadastrar origem e destino e agendar validações.
 - **Repositório:** [livevalidator](https://github.com/databricks-solutions/livevalidator) · último commit 2026-08-26
 
-#### 76. mcp-workshop
+#### 92. databrickslabs/mcp
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (O Databricks já oferece servidores MCP gerenciados.)
+- **Camada do framework:** Consumo (agentes e IA generativa) · **Práticas:** — · **Categoria:** Agentes e IA generativa
+- **O que é:** Servidores MCP do Databricks (Unity Catalog, Genie, funções) para agentes.
+- **Como ajudaria no pos_venda:** As funções de regra e os espaços Genie poderiam ser ferramentas de um agente; nenhum agente pede isso hoje.
+- **Escolha quando:** Expor tabelas, funções e espaços Genie a um agente fora do Databricks.
+- **Como usar:** Rodar o servidor MCP e ligar ao cliente de agente.
+- **Repositório:** [databrickslabs/mcp](https://github.com/databrickslabs/mcp) · último commit 2026-10-26
+
+#### 93. mcp-workshop
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -923,7 +1117,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar o setup interativo que cria o ambiente do participante.
 - **Repositório:** [mcp-workshop](https://github.com/databricks-solutions/mcp-workshop) · último commit 2025-12-09
 
-#### 77. microbricks
+#### 94. microbricks
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -934,7 +1128,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o quickstart e os workflows de GitHub Actions.
 - **Repositório:** [microbricks](https://github.com/databricks-solutions/microbricks) · último commit 2026-07-29
 
-#### 78. mlflow-demo
+#### 95. mlflow-demo
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -945,7 +1139,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalação automatizada como App com notebooks guiados.
 - **Repositório:** [mlflow-demo](https://github.com/databricks-solutions/mlflow-demo) · último commit 2025-08-28
 
-#### 79. model-landscape
+#### 96. model-landscape
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -956,7 +1150,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o deploy rápido da documentação.
 - **Repositório:** [model-landscape](https://github.com/databricks-solutions/model-landscape) · último commit 2026-12-10
 
-#### 80. monitoring-declarative-pipeline-refresh-behavior
+#### 97. monitoring-declarative-pipeline-refresh-behavior
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -967,7 +1161,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar o bundle, rodar o job e abrir o painel SQL.
 - **Repositório:** [monitoring-declarative-pipeline-refresh-behavior](https://github.com/databricks-solutions/monitoring-declarative-pipeline-refresh-behavior) · último commit 2025-08-05
 
-#### 81. powerbi-on-databricks-migration-accelerator
+#### 98. powerbi-on-databricks-migration-accelerator
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -978,7 +1172,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar a CLI PowerShell com o arquivo de configuração.
 - **Repositório:** [powerbi-on-databricks-migration-accelerator](https://github.com/databricks-solutions/powerbi-on-databricks-migration-accelerator) · último commit 2026-07-23
 
-#### 82. prompt-playground
+#### 99. prompt-playground
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -989,7 +1183,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar com o bundle e dar permissões ao service principal.
 - **Repositório:** [prompt-playground](https://github.com/databricks-solutions/prompt-playground) · último commit 2026-06-11
 
-#### 83. salesforce-zerobus
+#### 100. salesforce-zerobus
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1000,7 +1194,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Entrar em python/ ou go_salesforce_zerobus/, configurar e fazer bundle deploy.
 - **Repositório:** [salesforce-zerobus](https://github.com/databricks-solutions/salesforce-zerobus) · último commit 2026-10-07
 
-#### 84. sdp-explorer
+#### 101. sdp-explorer
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1011,7 +1205,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar a App ou abrir a versão em arquivo único.
 - **Repositório:** [sdp-explorer](https://github.com/databricks-solutions/sdp-explorer) · último commit 2026-10-14
 
-#### 85. sdp-rewind-replay
+#### 102. sdp-rewind-replay
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1022,7 +1216,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar o bundle e seguir o cenário de pagamentos inflados em 10x.
 - **Repositório:** [sdp-rewind-replay](https://github.com/databricks-solutions/sdp-rewind-replay) · último commit 2026-08-10
 
-#### 86. solution-builder
+#### 103. solution-builder
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1033,7 +1227,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar a app completa ou a skill de CLI.
 - **Repositório:** [solution-builder](https://github.com/databricks-solutions/solution-builder) · último commit 2026-11-16
 
-#### 87. spark-jdbc-ingestor
+#### 104. spark-jdbc-ingestor
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1044,7 +1238,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar via pip, instanciar JdbcIngestor com URL, usuário e driver.
 - **Repositório:** [spark-jdbc-ingestor](https://github.com/databricks-solutions/spark-jdbc-ingestor) · último commit 2025-11-30
 
-#### 88. specialist-offerings
+#### 105. specialist-offerings
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1055,7 +1249,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Navegar pelas pastas por especialidade.
 - **Repositório:** [specialist-offerings](https://github.com/databricks-solutions/specialist-offerings) · último commit 2026-12-01
 
-#### 89. starter-journey
+#### 106. starter-journey
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1066,7 +1260,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Ler o site ou rodar localmente.
 - **Repositório:** [starter-journey](https://github.com/databricks-solutions/starter-journey) · último commit 2026-11-26
 
-#### 90. vibe-coding-workshop-template
+#### 107. vibe-coding-workshop-template
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1077,7 +1271,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clonar o template e escolher o ponto de partida.
 - **Repositório:** [vibe-coding-workshop-template](https://github.com/databricks-solutions/vibe-coding-workshop-template) · último commit 2026-12-04
 
-#### 91. vibescaler
+#### 108. vibescaler
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1088,7 +1282,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar como App e conduzir a sessão com os especialistas.
 - **Repositório:** [vibescaler](https://github.com/databricks-solutions/vibescaler) · último commit 2026-07-17
 
-#### 92. workspace-migration
+#### 109. databrickslabs/vibescaler
+
+- **Recomendação:** Só se a necessidade mudar
+- **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas (App com MLflow e LLM juiz.)
+- **Camada do framework:** Avaliação e modelos · **Práticas:** P24 · **Categoria:** Avaliação, MLOps e modelos
+- **O que é:** Especialistas definem o que é uma boa resposta de um agente, anotam traces do MLflow e alinham um juiz LLM a eles.
+- **Como ajudaria no pos_venda:** Ideia para a avaliação da Genie com especialistas; hoje os benchmarks e a triagem bastam (P21, P24).
+- **Escolha quando:** Avaliar a qualidade de um agente com o critério do negócio, em escala.
+- **Como usar:** Implantar o app, criar o projeto de avaliação e chamar os especialistas.
+- **Repositório:** [databrickslabs/vibescaler](https://github.com/databrickslabs/vibescaler) · último commit 2026-07-21
+
+#### 110. workspace-migration
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1099,7 +1304,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Preencher config.yaml e seguir o fluxo de deploy e operação.
 - **Repositório:** [workspace-migration](https://github.com/databricks-solutions/workspace-migration) · último commit 2026-10-05
 
-#### 93. zerobus-ingest-examples
+#### 111. zerobus-ingest-examples
 
 - **Recomendação:** Só se a necessidade mudar
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Com ressalvas
@@ -1110,9 +1315,20 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escolher uma demo (REST ou gRPC) e seguir o README dela.
 - **Repositório:** [zerobus-ingest-examples](https://github.com/databricks-solutions/zerobus-ingest-examples) · último commit 2026-12-10
 
-### Fora do escopo (37)
+### Fora do escopo (56)
 
-#### 94. .github
+#### 112. databrickslabs/blueprint
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Sim
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** Base comum dos projetos Labs em Python (instalador, logs, testes).
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Escrever um projeto Labs novo.
+- **Como usar:** Dependência dos projetos Labs.
+- **Repositório:** [databrickslabs/blueprint](https://github.com/databrickslabs/blueprint) · último commit 2026-11-06
+
+#### 113. .github
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1123,7 +1339,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Nada a usar.
 - **Repositório:** [.github](https://github.com/databricks-solutions/.github) · último commit 2025-08-04
 
-#### 95. alert-test-repo-02-pleasedelete
+#### 114. alert-test-repo-02-pleasedelete
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1134,7 +1350,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Nada a usar.
 - **Repositório:** [alert-test-repo-02-pleasedelete](https://github.com/databricks-solutions/alert-test-repo-02-pleasedelete) · último commit 2025-07-08
 
-#### 96. alteryx-to-databricks-converter
+#### 115. alteryx-to-databricks-converter
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1145,7 +1361,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Enviar o .yxmd pela linha de comando ou app.
 - **Repositório:** [alteryx-to-databricks-converter](https://github.com/databricks-solutions/alteryx-to-databricks-converter) · último commit 2026-11-16
 
-#### 97. cspray
+#### 116. databrickslabs/brickster
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** Kit em R para o Databricks.
+- **Como ajudaria no pos_venda:** Nenhum: o projeto é Python e SQL.
+- **Escolha quando:** Times que trabalham em R.
+- **Como usar:** Pacote R.
+- **Repositório:** [databrickslabs/brickster](https://github.com/databrickslabs/brickster) · último commit 2026-12-09
+
+#### 117. cspray
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1156,7 +1383,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar via pip.
 - **Repositório:** [cspray](https://github.com/databricks-solutions/cspray) · último commit 2026-12-03
 
-#### 98. dais-2024-dab-mod-orch-template
+#### 118. dais-2024-dab-mod-orch-template
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1167,7 +1394,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Inicializar a partir do template.
 - **Repositório:** [dais-2024-dab-mod-orch-template](https://github.com/databricks-solutions/dais-2024-dab-mod-orch-template) · último commit 2024-06-06
 
-#### 99. dais-2024-llm4good
+#### 119. dais-2024-llm4good
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1178,7 +1405,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Usar a branch V2.
 - **Repositório:** [dais-2024-llm4good](https://github.com/databricks-solutions/dais-2024-llm4good) · último commit 2024-06-13
 
-#### 100. dais-2025-genai-hackathon
+#### 120. dais-2025-genai-hackathon
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1189,7 +1416,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o README.
 - **Repositório:** [dais-2025-genai-hackathon](https://github.com/databricks-solutions/dais-2025-genai-hackathon) · último commit 2025-06-06
 
-#### 101. data-intelligence-for-smarter-community
+#### 121. data-intelligence-for-smarter-community
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1200,7 +1427,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir os labs em 3 passos.
 - **Repositório:** [data-intelligence-for-smarter-community](https://github.com/databricks-solutions/data-intelligence-for-smarter-community) · último commit 2026-11-06
 
-#### 102. databricks-dbt-training-labs
+#### 122. databricks-dbt-training-labs
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1211,7 +1438,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Clonar, preencher os valores do workspace e seguir os labs.
 - **Repositório:** [databricks-dbt-training-labs](https://github.com/databricks-solutions/databricks-dbt-training-labs) · último commit 2026-11-13
 
-#### 103. databricks-japan-bootcamp
+#### 123. databricks-japan-bootcamp
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1222,7 +1449,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir a sessão desejada.
 - **Repositório:** [databricks-japan-bootcamp](https://github.com/databricks-solutions/databricks-japan-bootcamp) · último commit 2026-11-21
 
-#### 104. databricks-quest
+#### 124. databricks-quest
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1233,7 +1460,29 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar python deploy.py.
 - **Repositório:** [databricks-quest](https://github.com/databricks-solutions/databricks-quest) · último commit 2026-11-13
 
-#### 105. databricks-vision
+#### 125. databrickslabs/databricks-sdk-r
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Experimental, sem atualização desde 2024.)
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** SDK do Databricks para R.
+- **Como ajudaria no pos_venda:** Nenhum: o projeto é Python e SQL.
+- **Escolha quando:** Automação em R.
+- **Como usar:** Pacote R.
+- **Repositório:** [databrickslabs/databricks-sdk-r](https://github.com/databrickslabs/databricks-sdk-r) · último commit 2024-04-08
+
+#### 126. databrickslabs/databricks-sync
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Experimental, sem atualização desde 2024.)
+- **Camada do framework:** Dados (migração) · **Práticas:** — · **Categoria:** Migração
+- **O que é:** Sincroniza um ambiente Databricks de origem com um de destino.
+- **Como ajudaria no pos_venda:** Nenhum: os ativos do projeto são código e bundles.
+- **Escolha quando:** Recuperação de desastre entre workspaces.
+- **Como usar:** Terraform gerado pela ferramenta.
+- **Repositório:** [databrickslabs/databricks-sync](https://github.com/databrickslabs/databricks-sync) · último commit 2024-01-21
+
+#### 127. databricks-vision
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1244,7 +1493,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar a App e escolher o modelo de imagem.
 - **Repositório:** [databricks-vision](https://github.com/databricks-solutions/databricks-vision) · último commit 2026-12-03
 
-#### 106. dbt-query-tags
+#### 128. dbt-query-tags
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1255,7 +1504,51 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Ajustar profiles.yml e databricks.yml, rodar dbt e o bundle.
 - **Repositório:** [dbt-query-tags](https://github.com/databricks-solutions/dbt-query-tags) · último commit 2026-06-26
 
-#### 107. fastpgcache
+#### 129. databrickslabs/dbx
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Substituído pelos bundles (Declarative Automation Bundles).)
+- **Camada do framework:** Fundação (ferramentas) · **Práticas:** P02 · **Categoria:** Ferramentas para coding agents
+- **O que é:** Extensões antigas da CLI para desenvolvimento e implantação de workflows.
+- **Como ajudaria no pos_venda:** Nenhum: o projeto usa bundles (P02).
+- **Escolha quando:** Projetos legados que ainda usam dbx.
+- **Como usar:** Não usar: os bundles substituem.
+- **Repositório:** [databrickslabs/dbx](https://github.com/databrickslabs/dbx) · último commit 2026-03-27
+
+#### 130. databrickslabs/delta-oms
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Sem atualização desde 2023.)
+- **Camada do framework:** Fundação e Operação · **Práticas:** P01, P28 · **Categoria:** Plataforma, infraestrutura e custos
+- **O que é:** Repositório central dos logs de transação do Delta e de métricas operacionais das tabelas.
+- **Como ajudaria no pos_venda:** Nenhum: as tabelas de sistema e a sustentação cobrem a operação.
+- **Escolha quando:** Observar muitas tabelas Delta.
+- **Como usar:** Job que coleta os logs das tabelas.
+- **Repositório:** [databrickslabs/delta-oms](https://github.com/databrickslabs/delta-oms) · último commit 2023-11-27
+
+#### 131. databrickslabs/delta-sharing-java-connector
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Dados · **Práticas:** P06 · **Categoria:** Ingestão e streaming
+- **O que é:** Conector Java para ler Delta Sharing em qualquer JVM.
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Consumir dados compartilhados fora do Spark, numa aplicação Java.
+- **Como usar:** Dependência Java.
+- **Repositório:** [databrickslabs/delta-sharing-java-connector](https://github.com/databrickslabs/delta-sharing-java-connector) · último commit 2026-09-22
+
+#### 132. databrickslabs/doc-qa
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Sem atualização desde 2024.)
+- **Camada do framework:** Avaliação e modelos · **Práticas:** P24 · **Categoria:** Avaliação, MLOps e modelos
+- **O que é:** Ferramenta de avaliação de perguntas e respostas sobre documentação.
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Avaliar um assistente de documentação.
+- **Como usar:** `pip install` e os avaliadores.
+- **Repositório:** [databrickslabs/doc-qa](https://github.com/databrickslabs/doc-qa) · último commit 2024-02-23
+
+#### 133. fastpgcache
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1266,7 +1559,29 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar e usar a API set/get com TTL.
 - **Repositório:** [fastpgcache](https://github.com/databricks-solutions/fastpgcache) · último commit 2025-10-28
 
-#### 108. flowx
+#### 134. databrickslabs/feature-factory
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Sem atualização desde 2023.)
+- **Camada do framework:** Avaliação e modelos · **Práticas:** P24 · **Categoria:** Avaliação, MLOps e modelos
+- **O que é:** Acelerador para montar features de aprendizado de máquina.
+- **Como ajudaria no pos_venda:** Nenhum: o projeto não tem modelo.
+- **Escolha quando:** Engenharia de features para modelos.
+- **Como usar:** Biblioteca e notebooks.
+- **Repositório:** [databrickslabs/feature-factory](https://github.com/databrickslabs/feature-factory) · último commit 2023-12-10
+
+#### 135. databrickslabs/firefly
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Consumo (apps) · **Práticas:** P22 · **Categoria:** Apps e ferramentas de app
+- **O que é:** Front-end próprio (Next.js) para o Databricks, com apps embutidos e várias formas de login.
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Portal próprio sobre o workspace.
+- **Como usar:** Configurar o OAuth e implantar fora do Databricks.
+- **Repositório:** [databrickslabs/firefly](https://github.com/databrickslabs/firefly) · último commit 2026-07-29
+
+#### 136. flowx
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1277,7 +1592,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Usar as skills no Genie Code ou Claude Code: descobrir, converter, empacotar.
 - **Repositório:** [flowx](https://github.com/databricks-solutions/flowx) · último commit 2026-12-10
 
-#### 109. genie-geo-chat
+#### 137. genie-geo-chat
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1288,7 +1603,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Importar o repo, rodar o notebook de setup e implantar a App.
 - **Repositório:** [genie-geo-chat](https://github.com/databricks-solutions/genie-geo-chat) · último commit 2026-04-22
 
-#### 110. geogenie-esri
+#### 138. databrickslabs/geobrix
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Fundação e Dados · **Práticas:** P02, P05 a P08 · **Categoria:** Pipelines e engenharia de dados
+- **O que é:** Biblioteca de processamento geoespacial de alto desempenho.
+- **Como ajudaria no pos_venda:** Nenhum: sem dado geográfico além da UF.
+- **Escolha quando:** Análise espacial em escala.
+- **Como usar:** Dependência Python ou Scala no cluster.
+- **Repositório:** [databrickslabs/geobrix](https://github.com/databrickslabs/geobrix) · último commit 2026-12-10
+
+#### 139. geogenie-esri
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1299,7 +1625,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar a App.
 - **Repositório:** [geogenie-esri](https://github.com/databricks-solutions/geogenie-esri) · último commit 2026-09-04
 
-#### 111. grafana-lakehouse-rt-quickstart
+#### 140. grafana-lakehouse-rt-quickstart
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1310,7 +1636,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Subir com Docker Compose e configurar o token.
 - **Repositório:** [grafana-lakehouse-rt-quickstart](https://github.com/databricks-solutions/grafana-lakehouse-rt-quickstart) · último commit 2026-11-06
 
-#### 112. lakebase-express
+#### 141. databrickslabs/impulse
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Fundação e Dados · **Práticas:** P02, P05 a P08 · **Categoria:** Pipelines e engenharia de dados
+- **O que é:** Análise de séries temporais de medição em larga escala (sensores), entre a silver e a gold.
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Dados de sensores e telemetria.
+- **Como usar:** Biblioteca Python sobre Spark e Delta.
+- **Repositório:** [databrickslabs/impulse](https://github.com/databrickslabs/impulse) · último commit 2026-12-10
+
+#### 142. lakebase-express
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1321,7 +1658,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar e seguir o catálogo de conectores.
 - **Repositório:** [lakebase-express](https://github.com/databricks-solutions/lakebase-express) · último commit 2026-11-05
 
-#### 113. lakebase-scm-extension
+#### 143. lakebase-scm-extension
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1332,7 +1669,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar o VSIX e adotar no projeto.
 - **Repositório:** [lakebase-scm-extension](https://github.com/databricks-solutions/lakebase-scm-extension) · último commit 2026-12-10
 
-#### 114. lakebase-scm-utils
+#### 144. lakebase-scm-utils
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1343,7 +1680,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar a CLI e seguir o fluxo de feature branch.
 - **Repositório:** [lakebase-scm-utils](https://github.com/databricks-solutions/lakebase-scm-utils) · último commit 2026-12-10
 
-#### 115. lakebridge-migration-self-service-demo
+#### 145. lakebridge-migration-self-service-demo
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1354,7 +1691,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Nada a usar ainda.
 - **Repositório:** [lakebridge-migration-self-service-demo](https://github.com/databricks-solutions/lakebridge-migration-self-service-demo) · último commit 2026-05-12
 
-#### 116. lakeflow-deliveries
+#### 146. lakeflow-deliveries
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1365,7 +1702,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar o bundle.
 - **Repositório:** [lakeflow-deliveries](https://github.com/databricks-solutions/lakeflow-deliveries) · último commit 2026-03-26
 
-#### 117. lakets
+#### 147. lakets
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1376,7 +1713,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar as funções SQL e criar ChronoTables.
 - **Repositório:** [lakets](https://github.com/databricks-solutions/lakets) · último commit 2026-12-07
 
-#### 118. managed-table-migration-accelerator
+#### 148. managed-table-migration-accelerator
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1387,7 +1724,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar o bundle e conduzir pela App ou Genie Code.
 - **Repositório:** [managed-table-migration-accelerator](https://github.com/databricks-solutions/managed-table-migration-accelerator) · último commit 2026-12-08
 
-#### 119. mason
+#### 149. mason
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1398,7 +1735,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar no macOS, Windows ou Linux.
 - **Repositório:** [mason](https://github.com/databricks-solutions/mason) · último commit 2026-09-23
 
-#### 120. maxgenie
+#### 150. maxgenie
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1409,7 +1746,29 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Não usar; o próprio README indica o Genie Workbench.
 - **Repositório:** [maxgenie](https://github.com/databricks-solutions/maxgenie) · último commit 2026-08-13 · **arquivado**
 
-#### 121. multimodal_blog
+#### 151. databrickslabs/meta-conversions-api-app
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Consumo (apps) · **Práticas:** P22 · **Categoria:** Apps e ferramentas de app
+- **O que é:** App que liga o lakehouse à API de conversões da Meta (marketing).
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Enviar conversões de marketing para a Meta.
+- **Como usar:** Instalar pelo Marketplace.
+- **Repositório:** [databrickslabs/meta-conversions-api-app](https://github.com/databrickslabs/meta-conversions-api-app) · último commit 2026-07-27
+
+#### 152. databrickslabs/migrate
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Sem atualização desde 2023.)
+- **Camada do framework:** Dados (migração) · **Práticas:** — · **Categoria:** Migração
+- **O que é:** Ferramentas antigas para migrar ativos entre workspaces.
+- **Como ajudaria no pos_venda:** Nenhum: os ativos do projeto são código e bundles.
+- **Escolha quando:** Mover ativos entre ambientes.
+- **Como usar:** Scripts de exportação e importação.
+- **Repositório:** [databrickslabs/migrate](https://github.com/databrickslabs/migrate) · último commit 2023-11-27
+
+#### 153. multimodal_blog
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1420,7 +1779,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir os notebooks diretamente.
 - **Repositório:** [multimodal_blog](https://github.com/databricks-solutions/multimodal_blog) · último commit 2025-08-26
 
-#### 122. otel-on-databricks
+#### 154. otel-on-databricks
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1431,7 +1790,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir os capítulos em notebooks.
 - **Repositório:** [otel-on-databricks](https://github.com/databricks-solutions/otel-on-databricks) · último commit 2026-08-25
 
-#### 123. partner-ai-dev-kit
+#### 155. partner-ai-dev-kit
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1442,7 +1801,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar as skills no assistente.
 - **Repositório:** [partner-ai-dev-kit](https://github.com/databricks-solutions/partner-ai-dev-kit) · último commit 2026-04-29
 
-#### 124. realtime-rag-agents-databricks-youcom
+#### 156. realtime-rag-agents-databricks-youcom
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1453,7 +1812,29 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar o bundle e configurar a chave.
 - **Repositório:** [realtime-rag-agents-databricks-youcom](https://github.com/databricks-solutions/realtime-rag-agents-databricks-youcom) · último commit 2025-10-29
 
-#### 125. streaming-binary-ingest-patterns
+#### 157. databrickslabs/sandbox
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Referência (workshops e demos) · **Práticas:** — · **Categoria:** Workshops, demos e coleções
+- **O que é:** Coleção de projetos experimentais dos Labs.
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Explorar protótipos.
+- **Como usar:** `databricks labs install sandbox`.
+- **Repositório:** [databrickslabs/sandbox](https://github.com/databrickslabs/sandbox) · último commit 2026-12-01
+
+#### 158. databrickslabs/splunk-integration
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Fundação e Operação · **Práticas:** P01, P28 · **Categoria:** Plataforma, infraestrutura e custos
+- **O que é:** Add-on do Splunk para consultar e acionar o Databricks.
+- **Como ajudaria no pos_venda:** Nenhum: sem Splunk no projeto.
+- **Escolha quando:** Empresa que monitora pelo Splunk.
+- **Como usar:** Instalar o add-on no Splunk.
+- **Repositório:** [databrickslabs/splunk-integration](https://github.com/databrickslabs/splunk-integration) · último commit 2026-01-15
+
+#### 159. streaming-binary-ingest-patterns
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1464,7 +1845,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Abrir o notebook de exemplo e trocar o parser.
 - **Repositório:** [streaming-binary-ingest-patterns](https://github.com/databricks-solutions/streaming-binary-ingest-patterns) · último commit 2026-06-01
 
-#### 126. streaming-real-time-mode-examples
+#### 160. streaming-real-time-mode-examples
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1475,7 +1856,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Nada a usar ainda.
 - **Repositório:** [streaming-real-time-mode-examples](https://github.com/databricks-solutions/streaming-real-time-mode-examples) · último commit 2025-11-19
 
-#### 127. supply-chain-control-tower-bricks
+#### 161. supply-chain-control-tower-bricks
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1486,7 +1867,40 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar o repo no workspace.
 - **Repositório:** [supply-chain-control-tower-bricks](https://github.com/databricks-solutions/supply-chain-control-tower-bricks) · último commit 2026-03-11
 
-#### 128. youtube-video-intelligence
+#### 162. databrickslabs/tempo
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Fundação e Dados · **Práticas:** P02, P05 a P08 · **Categoria:** Pipelines e engenharia de dados
+- **O que é:** API de séries temporais no Spark: defasagens, janelas móveis, junções AS OF.
+- **Como ajudaria no pos_venda:** Nenhum: as métricas de tempo do projeto saem das metric views (P19).
+- **Escolha quando:** Séries temporais financeiras ou de IoT.
+- **Como usar:** Biblioteca Python.
+- **Repositório:** [databrickslabs/tempo](https://github.com/databrickslabs/tempo) · último commit 2026-07-10
+
+#### 163. databrickslabs/tika-ocr
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas (Sem atualização desde 2024.)
+- **Camada do framework:** Consumo (agentes e IA generativa) · **Práticas:** — · **Categoria:** Agentes e IA generativa
+- **O que é:** Digitalização de documentos com o Apache Tika no Databricks.
+- **Como ajudaria no pos_venda:** Nenhum: não há documento a ler.
+- **Escolha quando:** Ler PDFs e imagens em lote.
+- **Como usar:** Formato de entrada no Spark.
+- **Repositório:** [databrickslabs/tika-ocr](https://github.com/databrickslabs/tika-ocr) · último commit 2024-10-21
+
+#### 164. databrickslabs/ucx
+
+- **Recomendação:** Fora do escopo
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
+- **Camada do framework:** Dados (migração) · **Práticas:** — · **Categoria:** Migração
+- **O que é:** Migração automatizada do Hive metastore para o Unity Catalog.
+- **Como ajudaria no pos_venda:** Nenhum: o pos_venda nasceu no Unity Catalog.
+- **Escolha quando:** Workspace com tabelas no Hive metastore.
+- **Como usar:** `databricks labs install ucx` e o assessment.
+- **Repositório:** [databrickslabs/ucx](https://github.com/databrickslabs/ucx) · último commit 2026-11-17
+
+#### 165. youtube-video-intelligence
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1497,7 +1911,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escolher prefixo, implantar e abrir a App.
 - **Repositório:** [youtube-video-intelligence](https://github.com/databricks-solutions/youtube-video-intelligence) · último commit 2026-10-19
 
-#### 129. zerobus-otel-collector-demo
+#### 166. zerobus-otel-collector-demo
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1508,7 +1922,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Provisionar a ingestão e implantar pipelines e App.
 - **Repositório:** [zerobus-otel-collector-demo](https://github.com/databricks-solutions/zerobus-otel-collector-demo) · último commit 2026-11-18
 
-#### 130. zerobus_station
+#### 167. zerobus_station
 
 - **Recomendação:** Fora do escopo
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Com ressalvas
@@ -1519,9 +1933,9 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Não usar.
 - **Repositório:** [zerobus_station](https://github.com/databricks-solutions/zerobus_station) · último commit 2025-10-14 · **arquivado**
 
-### Não roda no Free Edition (19)
+### Não roda no Free Edition (24)
 
-#### 131. databricks-exec-code-mcp
+#### 168. databricks-exec-code-mcp
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Não (Usa a Command Execution API em clusters clássicos.)
@@ -1532,7 +1946,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar o MCP no assistente.
 - **Repositório:** [databricks-exec-code-mcp](https://github.com/databricks-solutions/databricks-exec-code-mcp) · último commit 2026-02-03
 
-#### 132. platform-deployment-kit
+#### 169. platform-deployment-kit
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Não
@@ -1543,7 +1957,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escolher a nuvem, preencher, baixar o ZIP e aplicar.
 - **Repositório:** [platform-deployment-kit](https://github.com/databricks-solutions/platform-deployment-kit) · último commit 2026-12-03
 
-#### 133. realtime-apps-feature-demo
+#### 170. realtime-apps-feature-demo
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Baixa · **Free Edition:** Não (Usa computação clássica para o Real-Time Mode.)
@@ -1554,7 +1968,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar perfil, catálogo e segredos; fazer deploy e rodar.
 - **Repositório:** [realtime-apps-feature-demo](https://github.com/databricks-solutions/realtime-apps-feature-demo) · último commit 2026-12-01
 
-#### 134. ai-platform-kit
+#### 171. databrickslabs/access-insights
+
+- **Recomendação:** Não roda no Free Edition
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Lê logs de storage da nuvem, que o Free Edition não expõe.)
+- **Camada do framework:** Fundação e Operação · **Práticas:** P01, P28 · **Categoria:** Plataforma, infraestrutura e custos
+- **O que é:** Painel que mostra quem lê e escreve tabelas externas, para escolher quais converter em gerenciadas primeiro.
+- **Como ajudaria no pos_venda:** Nenhum: as tabelas do projeto já são gerenciadas.
+- **Escolha quando:** Converter tabelas externas do Unity Catalog em gerenciadas.
+- **Como usar:** Importar o painel e ligar aos logs de storage.
+- **Repositório:** [databrickslabs/access-insights](https://github.com/databrickslabs/access-insights) · último commit 2025-12-03
+
+#### 172. ai-platform-kit
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Exige administração de conta e nuvem.)
@@ -1565,7 +1990,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Instalar as skills no agente de código e pedir o provisionamento.
 - **Repositório:** [ai-platform-kit](https://github.com/databricks-solutions/ai-platform-kit) · último commit 2026-12-09
 
-#### 135. ai-runtime-cookbook
+#### 173. ai-runtime-cookbook
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Exige GPU e AI Runtime.)
@@ -1576,7 +2001,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Escolher a receita, o perfil e submeter.
 - **Repositório:** [ai-runtime-cookbook](https://github.com/databricks-solutions/ai-runtime-cookbook) · último commit 2026-12-04
 
-#### 136. ai-runtime-rft-cookbook
+#### 174. ai-runtime-rft-cookbook
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Exige GPUs H100.)
@@ -1587,7 +2012,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o quickstart de matemática.
 - **Repositório:** [ai-runtime-rft-cookbook](https://github.com/databricks-solutions/ai-runtime-rft-cookbook) · último commit 2026-11-06
 
-#### 137. aim-divergence-fix
+#### 175. aim-divergence-fix
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Exige Microsoft Entra ID e administração de conta.)
@@ -1598,7 +2023,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Rodar as ferramentas de diagnóstico e seguir a correção por categoria.
 - **Repositório:** [aim-divergence-fix](https://github.com/databricks-solutions/aim-divergence-fix) · último commit 2026-09-09
 
-#### 138. azgov-migration
+#### 176. azgov-migration
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Só para workspaces do Azure Government; o Free Edition não tem esse ambiente.)
@@ -1609,7 +2034,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir as etapas do guia e adaptar o exportador de recursos do provedor Terraform do Databricks.
 - **Repositório:** [azgov-migration](https://github.com/databricks-solutions/azgov-migration) · último commit 2026-12-04
 
-#### 139. cloud-infra-costs
+#### 177. cloud-infra-costs
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Mira computação clássica e faturas de nuvem.)
@@ -1620,7 +2045,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar a exportação de custos e rodar as consultas.
 - **Repositório:** [cloud-infra-costs](https://github.com/databricks-solutions/cloud-infra-costs) · último commit 2026-11-16
 
-#### 140. dais-2024-faster-library-loads
+#### 178. dais-2024-faster-library-loads
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1631,7 +2056,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir os notebooks.
 - **Repositório:** [dais-2024-faster-library-loads](https://github.com/databricks-solutions/dais-2024-faster-library-loads) · último commit 2025-08-13
 
-#### 141. dbx-proxy
+#### 179. databrickslabs/databricks-network-policy-helper
+
+- **Recomendação:** Não roda no Free Edition
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Políticas de rede são da conta.)
+- **Camada do framework:** Fundação e Operação · **Práticas:** P01, P28 · **Categoria:** Plataforma, infraestrutura e custos
+- **O que é:** CLI que propõe políticas de rede da conta a partir do tráfego visto nas tabelas de sistema.
+- **Como ajudaria no pos_venda:** Nenhum no Free Edition.
+- **Escolha quando:** Fechar a rede de um workspace de produção.
+- **Como usar:** Rodar a CLI em modo de ensaio e revisar antes de aplicar.
+- **Repositório:** [databrickslabs/databricks-network-policy-helper](https://github.com/databrickslabs/databricks-network-policy-helper) · último commit 2026-11-06
+
+#### 180. dbx-proxy
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1642,7 +2078,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar com Terraform.
 - **Repositório:** [dbx-proxy](https://github.com/databricks-solutions/dbx-proxy) · último commit 2026-12-08
 
-#### 142. firefly-mini-auth
+#### 181. databrickslabs/dolly
+
+- **Recomendação:** Não roda no Free Edition
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Modelo antigo; treino pede GPU.)
+- **Camada do framework:** Consumo (agentes e IA generativa) · **Práticas:** — · **Categoria:** Agentes e IA generativa
+- **O que é:** O modelo de linguagem Dolly, treinado na plataforma Databricks (2023).
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Histórico.
+- **Como usar:** Não usar.
+- **Repositório:** [databrickslabs/dolly](https://github.com/databrickslabs/dolly) · último commit 2023-06-30
+
+#### 182. firefly-mini-auth
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Pede conta Databricks com federação de identidade de workload (nível de conta), Okta e Vercel; fora do Free Edition.)
@@ -1653,7 +2100,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Provisionar com Terraform, ligar o OIDC do Vercel e do Okta e implantar o app.
 - **Repositório:** [firefly-mini-auth](https://github.com/databricks-solutions/firefly-mini-auth) · último commit 2026-10-25
 
-#### 143. lakeflow-connect-terraform
+#### 183. lakeflow-connect-terraform
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1664,7 +2111,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Preencher o YAML de configuração e aplicar o Terraform.
 - **Repositório:** [lakeflow-connect-terraform](https://github.com/databricks-solutions/lakeflow-connect-terraform) · último commit 2026-05-31
 
-#### 144. lakeflow-tapworks
+#### 184. lakeflow-tapworks
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1675,7 +2122,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Descrever tabelas e grupos, rodar a CLI ou o notebook.
 - **Repositório:** [lakeflow-tapworks](https://github.com/databricks-solutions/lakeflow-tapworks) · último commit 2026-10-16
 
-#### 145. latency-benchmarks
+#### 185. latency-benchmarks
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1686,7 +2133,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Configurar Kafka e gerador, rodar as consultas A, B e C.
 - **Repositório:** [latency-benchmarks](https://github.com/databricks-solutions/latency-benchmarks) · último commit 2026-03-13
 
-#### 146. multi-region-model-serving
+#### 186. databrickslabs/migrate-ip-acls
+
+- **Recomendação:** Não roda no Free Edition
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Políticas de rede são da conta.)
+- **Camada do framework:** Fundação e Operação · **Práticas:** P01, P28 · **Categoria:** Plataforma, infraestrutura e custos
+- **O que é:** Recria a lista de IPs de um workspace como política de entrada por contexto.
+- **Como ajudaria no pos_venda:** Nenhum no Free Edition.
+- **Escolha quando:** Migrar listas de IPs para políticas de rede.
+- **Como usar:** Rodar a CLI com o workspace de origem.
+- **Repositório:** [databrickslabs/migrate-ip-acls](https://github.com/databrickslabs/migrate-ip-acls) · último commit 2026-11-03
+
+#### 187. multi-region-model-serving
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1697,7 +2155,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Seguir o passo a passo do blog.
 - **Repositório:** [multi-region-model-serving](https://github.com/databricks-solutions/multi-region-model-serving) · último commit 2026-09-09
 
-#### 147. network-doctor
+#### 188. network-doctor
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1708,7 +2166,7 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Registrar o Git folder no Genie Code e descrever o problema.
 - **Repositório:** [network-doctor](https://github.com/databricks-solutions/network-doctor) · último commit 2026-11-10
 
-#### 148. network-intelligence-accelerator
+#### 189. network-intelligence-accelerator
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não
@@ -1719,7 +2177,18 @@ Aplicar a seguir, candidatos, já aplicados e adiados, nessa ordem e por relevâ
 - **Como usar:** Implantar o bundle com jobs de GPU.
 - **Repositório:** [network-intelligence-accelerator](https://github.com/databricks-solutions/network-intelligence-accelerator) · último commit 2026-08-05
 
-#### 149. proteinsearch
+#### 190. databrickslabs/partner-connect-api
+
+- **Recomendação:** Não roda no Free Edition
+- **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não (Contrato para parceiros do Partner Connect.)
+- **Camada do framework:** Fundação e Operação · **Práticas:** P01, P28 · **Categoria:** Plataforma, infraestrutura e custos
+- **O que é:** Especificação da API do Partner Connect para parceiros integrarem produtos ao Databricks.
+- **Como ajudaria no pos_venda:** Nenhum.
+- **Escolha quando:** Parceiro que quer aparecer no Partner Connect.
+- **Como usar:** Seguir o contrato e a certificação.
+- **Repositório:** [databrickslabs/partner-connect-api](https://github.com/databrickslabs/partner-connect-api) · último commit 2026-06-29
+
+#### 191. proteinsearch
 
 - **Recomendação:** Não roda no Free Edition
 - **Relevância para o pos_venda:** Nenhuma · **Free Edition:** Não

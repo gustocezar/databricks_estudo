@@ -517,6 +517,8 @@ def detalhe_plugin(antigo, novo):
 def fontes_org():
     repos = gh_json(["repo", "list", "databricks-solutions", "--limit", "400", "--json", "name,pushedAt,isArchived"])
     opcoes = json.loads((RAIZ / "referencias/databricks_solutions/opcoes.json").read_text())["opcoes"]
+    # o guia também lista a databrickslabs (N89); os projetos Labs têm o vigia próprio (fontes_labs)
+    opcoes = [o for o in opcoes if o.get("organizacao", "databricks-solutions") == "databricks-solutions"]
     vigiados = {o["nome"]: o for o in opcoes
                 if o.get("situacao") in SITUACOES_VIGIADAS or o.get("recomendacao") in RECOMENDACOES_VIGIADAS}
     conhecidos = {o["nome"] for o in opcoes}

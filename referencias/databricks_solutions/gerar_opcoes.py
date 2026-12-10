@@ -1,15 +1,16 @@
-"""Guia de opções databricks-solutions para uma LLM escolher a melhor para o projeto.
+"""Guia de opções databricks-solutions e databrickslabs para uma LLM escolher a melhor para o projeto.
 
-Lê `catalogo.json` (gerado por `catalogo.py`, com a revisão de 22/11 já aplicada) e escreve:
+Lê `catalogo.json` (gerado por `catalogo.py`, com a revisão de 22/11 já aplicada) e `labs.json` (gerado por `labs.py`,
+os repositórios ativos da databrickslabs, desde 10/12/2026) e escreve:
 
 - `OPCOES_PARA_LLM.md`: contexto do projeto, regras de escolha, ranking e um bloco por repositório, com campos fixos;
 - `opcoes.json`: o mesmo conteúdo, estruturado, para ferramentas e agentes.
 
 Cada repositório ganha o que o catálogo não tinha: a camada e as práticas do framework (`docs/04_FRAMEWORK.md`) que
 ele ajuda, uma recomendação (já aplicado, aplicar a seguir, candidato, adiado...) e uma prioridade. Fonte única: para
-mudar uma opção, edite `catalogo.py`, rode-o e rode este script.
+mudar uma opção, edite `catalogo.py` ou `labs.py`, rode-o e rode este script.
 
-Uso: python3 catalogo.py && python3 gerar_opcoes.py
+Uso: python3 catalogo.py && python3 labs.py && python3 gerar_opcoes.py
 """
 import json
 import pathlib
@@ -72,8 +73,10 @@ CONTEXTO = {
     "modelos": "Sem modelos Claude no Model Serving; llama-4-maverick testado para saída estruturada (até 8.192 tokens)",
     "dados": "Sintéticos (dbldatagen); dado pessoal marcado por tag e sem máscara, por decisão (a validação usa os valores)",
     "consumo": "2 espaços Genie (analista e diretor), painéis AI/BI, opção Power BI por importação (schema bi)",
-    "versionamento": "Git no GitHub (gustocezar/databricks_estudo); ainda sem CI/CD",
-    "framework": "docs/04_FRAMEWORK.md: 37 práticas (P01 a P37) em 10 camadas",
+    "versionamento": "Git no GitHub, com CI em todo push; o deploy dos bundles é manual",
+    "framework": "docs/04_FRAMEWORK.md: 53 práticas (P01 a P53)",
+    "organizacoes": ("databricks-solutions (aceleradores) e databrickslabs (projetos Labs, sem suporte formal nem SLA: "
+                     "o projeto aproveita a ideia e só instala o que já é dependência, DQX e dbldatagen)"),
 }
 REGRAS = [
     "Identifique a necessidade e a camada do framework que ela toca (Fundação, Dados, Qualidade, Governança, "
@@ -84,7 +87,9 @@ REGRAS = [
     "`nota_free_edition` e diga a ressalva.",
     "Prefira `Aplicar a seguir`, depois `Candidato`, em ordem de relevância (Alta antes de Média); o campo `prioridade` "
     "já ordena assim.",
-    "Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço.",
+    "Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço. Entre as duas "
+    "organizações, prefira a databricks-solutions; de um projeto da databrickslabs, aproveite a ideia sem instalar, "
+    "salvo o que já é dependência (campo `organizacao`).",
     "`Adiado` só volta se o motivo do adiamento (campo `motivo_situacao`) deixou de valer.",
     "`Só se a necessidade mudar` e `Fora do escopo` não são recomendações para o pos_venda atual; cite-as só quando "
     "a necessidade nova bater com `escolha_quando`.",
@@ -111,9 +116,15 @@ def recomendacao(i):
 
 
 def opcao(i):
-    camada, praticas = CAMADA_REPO.get(i["n"], CAMADA[i["c"]])
+    org = i.get("org") or "databricks-solutions"
+    if i.get("cm"):
+        camada, praticas = i["cm"], i.get("pr") or CAMADA[i["c"]][1]
+    elif org == "databricks-solutions":
+        camada, praticas = CAMADA_REPO.get(i["n"], CAMADA[i["c"]])
+    else:
+        camada, praticas = CAMADA[i["c"]]
     return {
-        "nome": i["n"], "url": i["url"], "categoria": CATEGORIA[i["c"]], "camada": camada, "praticas": praticas,
+        "nome": i["n"], "organizacao": org, "url": i["url"], "categoria": CATEGORIA[i["c"]], "camada": camada, "praticas": praticas,
         "o_que_e": i["f"], "como_usar": i["u"], "escolha_quando": i["k"], "como_ajuda_no_pos_venda": i["b"],
         "relevancia": RELEVANCIA[i["r"]], "free_edition": FREE[i["fe"]], "nota_free_edition": i.get("fn") or "",
         "situacao": i.get("s") or "não avaliado no projeto", "motivo_situacao": i.get("sn") or "",
@@ -123,11 +134,15 @@ def opcao(i):
 
 def chave(o):
     return (ORDEM_REC.index(o["recomendacao"]), list(RELEVANCIA.values()).index(o["relevancia"]),
-            list(FREE.values()).index(o["free_edition"]), o["nome"].lower())
+            list(FREE.values()).index(o["free_edition"]), o["nome"].lower(), o["organizacao"])
+
+
+def rotulo(o):
+    return o["nome"] if o["organizacao"] == "databricks-solutions" else f"{o['organizacao']}/{o['nome']}"
 
 
 def bloco(o):
-    linhas = [f"#### {o['prioridade']}. {o['nome']}", "",
+    linhas = [f"#### {o['prioridade']}. {rotulo(o)}", "",
               f"- **Recomendação:** {o['recomendacao']}" + (f". {o['motivo_situacao']}" if o["motivo_situacao"] else ""),
               f"- **Relevância para o pos_venda:** {o['relevancia']} · **Free Edition:** {o['free_edition']}"
               + (f" ({o['nota_free_edition']})" if o["nota_free_edition"] else ""),
@@ -136,7 +151,7 @@ def bloco(o):
               f"- **Como ajudaria no pos_venda:** {o['como_ajuda_no_pos_venda']}",
               f"- **Escolha quando:** {o['escolha_quando']}",
               f"- **Como usar:** {o['como_usar']}",
-              f"- **Repositório:** [{o['nome']}]({o['url']}) · último commit {o['ultimo_commit']}"
+              f"- **Repositório:** [{rotulo(o)}]({o['url']}) · último commit {o['ultimo_commit']}"
               + (" · **arquivado**" if o["arquivado"] else ""), ""]
     return "\n".join(linhas)
 
@@ -146,31 +161,37 @@ def tabela(ops):
     for o in ops:
         ajuda = o["como_ajuda_no_pos_venda"].replace("|", "/")
         ajuda = ajuda if len(ajuda) <= 160 else ajuda[:157].rsplit(" ", 1)[0] + "…"
-        L.append(f"| {o['prioridade']} | [{o['nome']}]({o['url']}) | {o['recomendacao']} | {o['camada']} · {o['praticas']} | "
+        L.append(f"| {o['prioridade']} | [{rotulo(o)}]({o['url']}) | {o['recomendacao']} | {o['camada']} · {o['praticas']} | "
                  f"{o['relevancia']} | {o['free_edition']} | {ajuda} |")
     return "\n".join(L)
 
 
 def gerar():
     cat = json.loads((AQUI / "catalogo.json").read_text(encoding="utf-8"))
+    labs = json.loads((AQUI / "labs.json").read_text(encoding="utf-8"))
+    n_sol, n_labs = len(cat), len(labs)
+    cat = cat + labs
     ops = sorted((opcao(i) for i in cat), key=chave)
     for n, o in enumerate(ops, 1):
         o["prioridade"] = n
     (AQUI / "opcoes.json").write_text(json.dumps({
-        "gerado_em": DATA, "fonte": f"referencias/databricks_solutions/catalogo.py ({len(ops)} repositórios públicos da "
-        "organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026)",
+        "gerado_em": DATA, "fonte": f"referencias/databricks_solutions/catalogo.py ({n_sol} repositórios públicos da "
+        "organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026) e "
+        f"labs.py ({n_labs} repositórios ativos da databrickslabs, triados em 02/12 e 10/12/2026)",
         "contexto_do_projeto": CONTEXTO, "regras_de_escolha": REGRAS,
         "legenda": {"recomendacao": ORDEM_REC, "relevancia": list(RELEVANCIA.values()), "free_edition": list(FREE.values())},
         "opcoes": ops}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     contagem = {r: sum(1 for o in ops if o["recomendacao"] == r) for r in ORDEM_REC}
-    md = [f"# Opções databricks-solutions para o pos_venda · guia para LLM",
+    md = [f"# Opções databricks-solutions e databrickslabs para o pos_venda · guia para LLM",
           "",
           f"> Gerado por `gerar_opcoes.py` em {DATA}, a partir de `catalogo.py`. Não edite à mão. Versão estruturada: "
           "[`opcoes.json`](opcoes.json).",
           "",
-          f"Este guia lista os **{len(ops)} repositórios públicos** da organização "
-          "[databricks-solutions](https://github.com/databricks-solutions) como opções para o projeto. Cada opção diz o "
+          f"Este guia lista os **{n_sol} repositórios públicos** da organização "
+          "[databricks-solutions](https://github.com/databricks-solutions) e os "
+          f"**{n_labs} repositórios ativos** da [databrickslabs](https://github.com/databrickslabs) como opções para o "
+          "projeto. Os da databrickslabs aparecem como `databrickslabs/<nome>`. Cada opção diz o "
           "que é, como ajudaria no pos_venda, quando escolher, se cabe no Free Edition, a camada e as práticas do "
           "[framework](../../docs/04_FRAMEWORK.md) que ela reforça, e a recomendação para o projeto hoje.",
           "",
@@ -178,7 +199,9 @@ def gerar():
           "*\"Quero medir quanto a Genie e os painéis são usados. Qual opção databricks-solutions usar no pos_venda?\"* "
           "A resposta esperada aplica as regras: a camada é Avaliação; `dbx-adoption-monitor` está em *Aplicar a seguir*, "
           "cabe no Free Edition e não ocupa vaga de app; o `databricks-genie-workbench` fica de fora porque gastaria a "
-          "última vaga de app.",
+          "última vaga de app. Outra: *\"Que opção usar para contrato de dados?\"* A camada é Governança; o "
+          "`databrickslabs/dqx` (já aplicado) gera checagens a partir do contrato, e o `databrickslabs/ontos` (adiado) é "
+          "o app de contratos ODCS, cuja ideia o projeto já aplica sem instalar.",
           "",
           "## Contexto do projeto",
           "",

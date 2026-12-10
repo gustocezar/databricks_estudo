@@ -1,6 +1,6 @@
 {
  "gerado_em": "2026-12-10",
- "fonte": "referencias/databricks_solutions/catalogo.py (149 repositórios públicos da organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026)",
+ "fonte": "referencias/databricks_solutions/catalogo.py (149 repositórios públicos da organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026) e labs.py (42 repositórios ativos da databrickslabs, triados em 02/12 e 10/12/2026)",
  "contexto_do_projeto": {
   "dominio": "Pós-venda de seguro de vida: parcelas pendentes de pagamento (carteira em aberto, recuperação, safras)",
   "plataforma": "Databricks Free Edition: 1 SQL warehouse 2X-Small, cota diária de computação, só serverless",
@@ -9,8 +9,9 @@
   "modelos": "Sem modelos Claude no Model Serving; llama-4-maverick testado para saída estruturada (até 8.192 tokens)",
   "dados": "Sintéticos (dbldatagen); dado pessoal marcado por tag e sem máscara, por decisão (a validação usa os valores)",
   "consumo": "2 espaços Genie (analista e diretor), painéis AI/BI, opção Power BI por importação (schema bi)",
-  "versionamento": "Git no GitHub (gustocezar/databricks_estudo); ainda sem CI/CD",
-  "framework": "docs/04_FRAMEWORK.md: 37 práticas (P01 a P37) em 10 camadas"
+  "versionamento": "Git no GitHub, com CI em todo push; o deploy dos bundles é manual",
+  "framework": "docs/04_FRAMEWORK.md: 53 práticas (P01 a P53)",
+  "organizacoes": "databricks-solutions (aceleradores) e databrickslabs (projetos Labs, sem suporte formal nem SLA: o projeto aproveita a ideia e só instala o que já é dependência, DQX e dbldatagen)"
  },
  "regras_de_escolha": [
   "Identifique a necessidade e a camada do framework que ela toca (Fundação, Dados, Qualidade, Governança, Semântica, Consumo, Avaliação, Custo e uso, Operação, Conformidade).",
@@ -18,7 +19,7 @@
   "Se uma opção `Já aplicado` cobre a necessidade, estenda-a antes de adotar outra (ela já está integrada e testada).",
   "Enquanto o projeto estiver no Free Edition, descarte `Não roda no Free Edition`; em `Com ressalvas`, leia a `nota_free_edition` e diga a ressalva.",
   "Prefira `Aplicar a seguir`, depois `Candidato`, em ordem de relevância (Alta antes de Média); o campo `prioridade` já ordena assim.",
-  "Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço.",
+  "Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço. Entre as duas organizações, prefira a databricks-solutions; de um projeto da databrickslabs, aproveite a ideia sem instalar, salvo o que já é dependência (campo `organizacao`).",
   "`Adiado` só volta se o motivo do adiamento (campo `motivo_situacao`) deixou de valer.",
   "`Só se a necessidade mudar` e `Fora do escopo` não são recomendações para o pos_venda atual; cite-as só quando a necessidade nova bater com `escolha_quando`.",
   "Responda com: a opção escolhida, por quê (citando os campos), o que ela exige no Free Edition, a prática do framework que ela reforça e a alternativa descartada, com o motivo."
@@ -48,6 +49,7 @@
  "opcoes": [
   {
    "nome": "regulatory_data_governance",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/regulatory_data_governance",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Qualidade e Governança",
@@ -68,6 +70,7 @@
   },
   {
    "nome": "dbx-adoption-monitor",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dbx-adoption-monitor",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Avaliação",
@@ -88,6 +91,7 @@
   },
   {
    "nome": "ai-dev-kit",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/ai-dev-kit",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação",
@@ -108,6 +112,7 @@
   },
   {
    "nome": "aibi-dashboard-wanderbricks",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/aibi-dashboard-wanderbricks",
    "categoria": "Genie e camada semântica",
    "camada": "Consumo",
@@ -127,7 +132,29 @@
    "prioridade": 4
   },
   {
+   "nome": "sdp-meta",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/sdp-meta",
+   "categoria": "Pipelines e engenharia de dados",
+   "camada": "Dados",
+   "praticas": "P06, P39",
+   "o_que_e": "Framework de pipelines declarativos (Spark Declarative Pipelines) dirigidos por metadados, para bronze e silver.",
+   "como_usar": "Descrever origens e destinos num arquivo de metadados e gerar os pipelines.",
+   "escolha_quando": "Muitas origens com o mesmo padrão de bronze e silver; onboarding de tabela nova sem escrever pipeline.",
+   "como_ajuda_no_pos_venda": "Opção do spec aplicar-base-bruta (§ 10) quando uma base tiver muitas origens; o pos_venda tem uma só.",
+   "relevancia": "Média",
+   "free_edition": "Sim",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Candidato",
+   "ultimo_commit": "2026-12-10",
+   "arquivado": false,
+   "prioridade": 5
+  },
+  {
    "nome": "caspers",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/caspers",
    "categoria": "Workshops, demos e coleções",
    "camada": "Dados e Qualidade",
@@ -144,10 +171,11 @@
    "recomendacao": "Candidato",
    "ultimo_commit": "2026-09-29",
    "arquivado": false,
-   "prioridade": 5
+   "prioridade": 6
   },
   {
    "nome": "databricks-aibi-design-first-accelerator",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-aibi-design-first-accelerator",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica",
@@ -164,10 +192,11 @@
    "recomendacao": "Candidato",
    "ultimo_commit": "2026-10-08",
    "arquivado": false,
-   "prioridade": 6
+   "prioridade": 7
   },
   {
    "nome": "databricks-forge",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-forge",
    "categoria": "Genie e camada semântica",
    "camada": "Governança e Semântica",
@@ -184,10 +213,74 @@
    "recomendacao": "Candidato",
    "ultimo_commit": "2026-11-02",
    "arquivado": false,
-   "prioridade": 7
+   "prioridade": 8
+  },
+  {
+   "nome": "lakemeter-oss",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/lakemeter-oss",
+   "categoria": "Plataforma, infraestrutura e custos",
+   "camada": "Custo e uso",
+   "praticas": "P30, P34",
+   "o_que_e": "Estimador de custo de workloads Databricks: dimensionamento, preço de DBU, custo de nuvem e estimativas exportáveis.",
+   "como_usar": "Rodar localmente ou como app e descrever o workload a estimar.",
+   "escolha_quando": "Estimar o custo antes de rodar ou de dimensionar um workload novo.",
+   "como_ajuda_no_pos_venda": "Ideia: estimar o custo antes de rodar, enquanto a FinOps (pos_venda.finops) mede depois. Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.",
+   "relevancia": "Média",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Estimador com preços de lista; no Free Edition o custo é a preço de lista (ListCost).",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Candidato",
+   "ultimo_commit": "2026-09-30",
+   "arquivado": false,
+   "prioridade": 9
+  },
+  {
+   "nome": "dbldatagen",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/dbldatagen",
+   "categoria": "Pipelines e engenharia de dados",
+   "camada": "Dados",
+   "praticas": "P04, P10",
+   "o_que_e": "Gerador de dados sintéticos em escala no Spark, com distribuições, chaves e relacionamentos declarados.",
+   "como_usar": "`pip install dbldatagen` e uma especificação de colunas por DataFrame.",
+   "escolha_quando": "Dados de teste quando o dado real não pode sair do ambiente ou ainda não existe; defeitos injetados de propósito.",
+   "como_ajuda_no_pos_venda": "Gera a carteira sintética e os incidentes plantados do pos_venda.",
+   "relevancia": "Alta",
+   "free_edition": "Sim",
+   "nota_free_edition": "",
+   "situacao": "aplicado",
+   "motivo_situacao": "Fase 1 (P04): a carga diária e as bases fictícias dos pilotos.",
+   "recomendacao": "Já aplicado",
+   "ultimo_commit": "2026-11-30",
+   "arquivado": false,
+   "prioridade": 10
+  },
+  {
+   "nome": "dqx",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/dqx",
+   "categoria": "Qualidade, governança e segurança",
+   "camada": "Qualidade e Governança",
+   "praticas": "P09, P11, P38, P41",
+   "o_que_e": "Biblioteca de qualidade de dados para DataFrames e tabelas PySpark (checagens em YAML ou código, perfilamento, quarentena) e o DQX Studio, app para cadastrar regras e acompanhar as execuções.",
+   "como_usar": "Biblioteca: `pip install databricks-labs-dqx` num job e checagens em YAML. Studio: app do Databricks com Lakebase.",
+   "escolha_quando": "Regras de qualidade que barram ou avisam, checagens geradas de um perfil dos dados ou de um contrato de dados (ODCS, na versão em desenvolvimento), monitoramento por janelas, impressão digital de cada regra nas métricas.",
+   "como_ajuda_no_pos_venda": "Já é a ferramenta de qualidade do pos_venda: trilha B (Studio como app) no domínio e trilha A (biblioteca num job) como modelo para quem não pode conceder privilégio no catálogo.",
+   "relevancia": "Alta",
+   "free_edition": "Sim",
+   "nota_free_edition": "",
+   "situacao": "aplicado",
+   "motivo_situacao": "Fases 7 e 14: DQX Studio no pos_venda (P11) e dqx_codigo/ (P38); versão fixada e trocada só com o teste da trilha A e a paridade. Pendentes: N90 (checagens do contrato ODCS) e N91 (rule_fingerprint na vigência).",
+   "recomendacao": "Já aplicado",
+   "ultimo_commit": "2026-12-10",
+   "arquivado": false,
+   "prioridade": 11
   },
   {
    "nome": "powerbi-analyzer",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/powerbi-analyzer",
    "categoria": "BI externo (Power BI, Grafana)",
    "camada": "Consumo e Avaliação",
@@ -204,10 +297,11 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-07-24",
    "arquivado": false,
-   "prioridade": 8
+   "prioridade": 12
   },
   {
    "nome": "uc-semantics-patterns",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/uc-semantics-patterns",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica",
@@ -224,10 +318,11 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-11-30",
    "arquivado": false,
-   "prioridade": 9
+   "prioridade": 13
   },
   {
    "nome": "genie-best-practices-agent",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genie-best-practices-agent",
    "categoria": "Genie e camada semântica",
    "camada": "Avaliação",
@@ -244,10 +339,11 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-08-03",
    "arquivado": false,
-   "prioridade": 10
+   "prioridade": 14
   },
   {
    "nome": "genie-ontology-readiness",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genie-ontology-readiness",
    "categoria": "Genie e camada semântica",
    "camada": "Avaliação",
@@ -264,10 +360,11 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 11
+   "prioridade": 15
   },
   {
    "nome": "technical-services-solutions",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/technical-services-solutions",
    "categoria": "Workshops, demos e coleções",
    "camada": "Avaliação",
@@ -284,10 +381,11 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 12
+   "prioridade": 16
   },
   {
    "nome": "agentic-bdd-uc-functions",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agentic-bdd-uc-functions",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Semântica",
@@ -304,10 +402,11 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-05-04",
    "arquivado": false,
-   "prioridade": 13
+   "prioridade": 17
   },
   {
    "nome": "power-bi-on-databricks-quickstarts",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts",
    "categoria": "BI externo (Power BI, Grafana)",
    "camada": "Consumo",
@@ -324,10 +423,11 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-11-02",
    "arquivado": false,
-   "prioridade": 14
+   "prioridade": 18
   },
   {
    "nome": "databricks-dab-examples",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-dab-examples",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação",
@@ -344,10 +444,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-11-09",
    "arquivado": false,
-   "prioridade": 15
+   "prioridade": 19
   },
   {
    "nome": "advance-document-processing",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/advance-document-processing",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -364,10 +465,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 16
+   "prioridade": 20
   },
   {
    "nome": "data-classification-review-app",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/data-classification-review-app",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Governança",
@@ -384,10 +486,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-10-07",
    "arquivado": false,
-   "prioridade": 17
+   "prioridade": 21
   },
   {
    "nome": "databricks-genie-workbench",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-genie-workbench",
    "categoria": "Genie e camada semântica",
    "camada": "Consumo e Avaliação",
@@ -404,10 +507,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-08",
    "arquivado": false,
-   "prioridade": 18
+   "prioridade": 22
   },
   {
    "nome": "genierails",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genierails",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Governança",
@@ -424,10 +528,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-11-17",
    "arquivado": false,
-   "prioridade": 19
+   "prioridade": 23
   },
   {
    "nome": "ingestion-workbench",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/ingestion-workbench",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -444,10 +549,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 20
+   "prioridade": 24
   },
   {
    "nome": "lakeflow_framework",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakeflow_framework",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Dados e Qualidade",
@@ -464,10 +570,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 21
+   "prioridade": 25
   },
   {
    "nome": "mlops-quickstart",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/mlops-quickstart",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -484,10 +591,53 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 22
+   "prioridade": 26
+  },
+  {
+   "nome": "ontobricks",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/ontobricks",
+   "categoria": "Genie e camada semântica",
+   "camada": "Semântica",
+   "praticas": "P17, P25",
+   "o_que_e": "Fábrica de contexto: transforma tabelas do Unity Catalog numa camada de contexto certificada, com grafos de conhecimento em padrões abertos.",
+   "como_usar": "Implantar o app, apontar para os schemas e revisar a ontologia gerada.",
+   "escolha_quando": "Ontologia com ciclo rascunho, revisão e publicado; restrições por entidade; grafo de conhecimento para agentes.",
+   "como_ajuda_no_pos_venda": "Ideias para a ontologia do pos_venda (ciclo de publicação e restrição por entidade). Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.",
+   "relevancia": "Média",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "App com Lakebase e chamadas de LLM.",
+   "situacao": "adiado",
+   "motivo_situacao": "Triagem de 02/12: app, Lakebase e LLM; a ontologia do projeto sai de governanca/ontologia.py.",
+   "recomendacao": "Adiado",
+   "ultimo_commit": "2026-12-09",
+   "arquivado": false,
+   "prioridade": 27
+  },
+  {
+   "nome": "ontos",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/ontos",
+   "categoria": "Qualidade, governança e segurança",
+   "camada": "Governança e Consumo",
+   "praticas": "P14, P53",
+   "o_que_e": "Catálogo de negócio sobre o Unity Catalog: domínios, produtos de dados e contratos de dados ODCS v3.1, com revisão por responsáveis.",
+   "como_usar": "Implantar o app, ligar ao Unity Catalog e cadastrar domínios, produtos e contratos.",
+   "escolha_quando": "Contrato de dados (ODCS) com fluxo de revisão e aprovação pelos responsáveis; catálogo de negócio por domínio.",
+   "como_ajuda_no_pos_venda": "A ideia do contrato ODCS já está no projeto sem o app (contratos/pos_venda_gold.odcs.yaml, por governanca/contratos.py). Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.",
+   "relevancia": "Média",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "App com Postgres: ocuparia a última vaga de app e pediria um banco no projeto Lakebase.",
+   "situacao": "adiado",
+   "motivo_situacao": "Triagem de 02/12: aproveitada a ideia (contrato ODCS gerado por código e conferido na sonda); instalar só se o contrato precisar de revisão por responsáveis num app.",
+   "recomendacao": "Adiado",
+   "ultimo_commit": "2026-12-09",
+   "arquivado": false,
+   "prioridade": 28
   },
   {
    "nome": "uc-declarative-abac",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/uc-declarative-abac",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Governança",
@@ -504,10 +654,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 23
+   "prioridade": 29
   },
   {
    "nome": "databricks-waf",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-waf",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -524,10 +675,11 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 24
+   "prioridade": 30
   },
   {
    "nome": "databricks-api-explorer",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-api-explorer",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -544,10 +696,74 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-08-03",
    "arquivado": false,
-   "prioridade": 25
+   "prioridade": 31
+  },
+  {
+   "nome": "lsql",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/lsql",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "Camada leve de execução de SQL sobre o SDK do Databricks (paginação, linhas tipadas).",
+   "como_usar": "`pip install databricks-labs-lsql` e o executor de statements.",
+   "escolha_quando": "Scripts que rodam SQL no warehouse sem Spark.",
+   "como_ajuda_no_pos_venda": "Referência para governanca/sql_util.py, que já pagina e reconhece a cota esgotada. Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.",
+   "relevancia": "Baixa",
+   "free_edition": "Sim",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-11-06",
+   "arquivado": false,
+   "prioridade": 32
+  },
+  {
+   "nome": "pylint-plugin",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/pylint-plugin",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "Plugin do PyLint com regras para código Databricks (notebooks, dbutils, Spark).",
+   "como_usar": "`pip install databricks-labs-pylint` e ativar o plugin.",
+   "escolha_quando": "Padronizar o código Python de notebooks e jobs.",
+   "como_ajuda_no_pos_venda": "O CI compila e testa os scripts; o lint entraria se o time crescer.",
+   "relevancia": "Baixa",
+   "free_edition": "Sim",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-03-27",
+   "arquivado": false,
+   "prioridade": 33
+  },
+  {
+   "nome": "pytester",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/pytester",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "Fixtures de pytest para testar código Databricks contra um workspace (schemas, tabelas e jobs temporários).",
+   "como_usar": "`pip install databricks-labs-pytester` e as fixtures nos testes.",
+   "escolha_quando": "Testes de integração que criam objetos com nome único e garantem a limpeza.",
+   "como_ajuda_no_pos_venda": "Padrão dos ensaios do projeto (schema temporário com nome único e limpeza garantida). Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.",
+   "relevancia": "Baixa",
+   "free_edition": "Sim",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-11-06",
+   "arquivado": false,
+   "prioridade": 34
   },
   {
    "nome": "vibe-coding-workshop-app",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/vibe-coding-workshop-app",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -564,10 +780,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 26
+   "prioridade": 35
   },
   {
    "nome": "waf-assessment-tool",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/waf-assessment-tool",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -584,10 +801,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-12-12",
    "arquivado": false,
-   "prioridade": 27
+   "prioridade": 36
   },
   {
    "nome": "adtech-solutions",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/adtech-solutions",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -604,10 +822,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-12",
    "arquivado": false,
-   "prioridade": 28
+   "prioridade": 37
   },
   {
    "nome": "agent-control-plane",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agent-control-plane",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -624,10 +843,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 29
+   "prioridade": 38
   },
   {
    "nome": "agent-monitoring-demo-app",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agent-monitoring-demo-app",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -644,10 +864,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-07-02",
    "arquivado": false,
-   "prioridade": 30
+   "prioridade": 39
   },
   {
    "nome": "agentbricks-utilities",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agentbricks-utilities",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -664,10 +885,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-01-13",
    "arquivado": false,
-   "prioridade": 31
+   "prioridade": 40
   },
   {
    "nome": "agentic-customer-support",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agentic-customer-support",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -684,10 +906,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-01-27",
    "arquivado": false,
-   "prioridade": 32
+   "prioridade": 41
   },
   {
    "nome": "agentic-starter-journey",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agentic-starter-journey",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -704,10 +927,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-09-19",
    "arquivado": false,
-   "prioridade": 33
+   "prioridade": 42
   },
   {
    "nome": "agentops-stacks",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agentops-stacks",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -724,10 +948,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-08",
    "arquivado": false,
-   "prioridade": 34
+   "prioridade": 43
   },
   {
    "nome": "agents-with-mcp-on-databricks-apps",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/agents-with-mcp-on-databricks-apps",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -744,10 +969,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-09",
    "arquivado": false,
-   "prioridade": 35
+   "prioridade": 44
   },
   {
    "nome": "ai-governance",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/ai-governance",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -764,10 +990,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 36
+   "prioridade": 45
   },
   {
    "nome": "aibi-dashboards-external-embedding",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/aibi-dashboards-external-embedding",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -784,10 +1011,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-11",
    "arquivado": false,
-   "prioridade": 37
+   "prioridade": 46
   },
   {
    "nome": "aibi-genie-enablement-lab",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/aibi-genie-enablement-lab",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica e Consumo",
@@ -804,10 +1032,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-09-01",
    "arquivado": false,
-   "prioridade": 38
+   "prioridade": 47
   },
   {
    "nome": "apx",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/apx",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -824,10 +1053,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-04-07",
    "arquivado": false,
-   "prioridade": 39
+   "prioridade": 48
   },
   {
    "nome": "brickhouse-brands-demo",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/brickhouse-brands-demo",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -844,10 +1074,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-06-20",
    "arquivado": false,
-   "prioridade": 40
+   "prioridade": 49
+  },
+  {
+   "nome": "chatx",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/chatx",
+   "categoria": "Genie e camada semântica",
+   "camada": "Semântica e Consumo",
+   "praticas": "P18, P19, P21",
+   "o_que_e": "Bot experimental que conversa com a Genie pela API, num chat como o Microsoft Teams.",
+   "como_usar": "Configurar o bot e o espaço Genie.",
+   "escolha_quando": "Levar a Genie para o chat da empresa.",
+   "como_ajuda_no_pos_venda": "Só se o negócio pedir a Genie no Teams; a interface nativa atende.",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Pede um bot no Microsoft Teams; código experimental.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2025-09-20",
+   "arquivado": false,
+   "prioridade": 50
   },
   {
    "nome": "claude-databricks-app-template",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/claude-databricks-app-template",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -864,10 +1116,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-08-27",
    "arquivado": false,
-   "prioridade": 41
+   "prioridade": 51
+  },
+  {
+   "nome": "coding-agents-databricks-apps",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/coding-agents-databricks-apps",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "Roda agentes de código (Claude Code, Codex, Gemini CLI e outros) no navegador, como app do Databricks.",
+   "como_usar": "Implantar o app e ligar ao provedor do modelo.",
+   "escolha_quando": "Agente de código dentro do workspace, sem instalar nada na máquina.",
+   "como_ajuda_no_pos_venda": "O projeto já roda os agentes de código fora do workspace (Mac e nuvem).",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Ocuparia a última vaga de app; sem modelos Claude no Model Serving.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-11-01",
+   "arquivado": false,
+   "prioridade": 52
   },
   {
    "nome": "consort",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/consort",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -884,10 +1158,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 42
+   "prioridade": 53
   },
   {
    "nome": "custom-mcp-databricks-app",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/custom-mcp-databricks-app",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -904,10 +1179,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-10-10",
    "arquivado": false,
-   "prioridade": 43
+   "prioridade": 54
   },
   {
    "nome": "custom-mlflow-review-app",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/custom-mlflow-review-app",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -924,10 +1200,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-03",
    "arquivado": false,
-   "prioridade": 44
+   "prioridade": 55
   },
   {
    "nome": "cybersec-workspace-detection-app",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/cybersec-workspace-detection-app",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Qualidade e Governança",
@@ -944,10 +1221,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-04",
    "arquivado": false,
-   "prioridade": 45
+   "prioridade": 56
   },
   {
    "nome": "dais-2024-dw-workshop",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dais-2024-dw-workshop",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação e Dados",
@@ -964,10 +1242,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2024-06-12",
    "arquivado": false,
-   "prioridade": 46
+   "prioridade": 57
   },
   {
    "nome": "databricks-ab-testing",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-ab-testing",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -984,10 +1263,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-01",
    "arquivado": false,
-   "prioridade": 47
+   "prioridade": 58
   },
   {
    "nome": "databricks-agent-foundry",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-agent-foundry",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -1004,10 +1284,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-17",
    "arquivado": false,
-   "prioridade": 48
+   "prioridade": 59
   },
   {
    "nome": "databricks-apps-cookbook",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-apps-cookbook",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -1024,10 +1305,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-21",
    "arquivado": false,
-   "prioridade": 49
+   "prioridade": 60
   },
   {
    "nome": "databricks-apps-examples",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-apps-examples",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -1044,10 +1326,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-01-19",
    "arquivado": false,
-   "prioridade": 50
+   "prioridade": 61
   },
   {
    "nome": "databricks-blogposts",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-blogposts",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -1064,10 +1347,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 51
+   "prioridade": 62
   },
   {
    "nome": "databricks-bot-service",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-bot-service",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -1084,10 +1368,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-10",
    "arquivado": false,
-   "prioridade": 52
+   "prioridade": 63
   },
   {
    "nome": "databricks-genai-app-template",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-genai-app-template",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -1104,10 +1389,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-12-30",
    "arquivado": false,
-   "prioridade": 53
+   "prioridade": 64
   },
   {
    "nome": "databricks-migrator-with-llm",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-migrator-with-llm",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -1124,10 +1410,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-03",
    "arquivado": false,
-   "prioridade": 54
+   "prioridade": 65
   },
   {
    "nome": "databricks-replicator",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-replicator",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -1144,10 +1431,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 55
+   "prioridade": 66
   },
   {
    "nome": "databricks-workshops",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-workshops",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -1164,10 +1452,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 56
+   "prioridade": 67
   },
   {
    "nome": "databricks_demos_br",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks_demos_br",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -1184,10 +1473,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-09-29",
    "arquivado": false,
-   "prioridade": 57
+   "prioridade": 68
+  },
+  {
+   "nome": "dataframe-rules-engine",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/dataframe-rules-engine",
+   "categoria": "Qualidade, governança e segurança",
+   "camada": "Qualidade e Governança",
+   "praticas": "P09 a P16",
+   "o_que_e": "Motor de regras extensível para validar DataFrames e Datasets (Scala).",
+   "como_usar": "Dependência Scala e regras declaradas em código.",
+   "escolha_quando": "Validação de dados em pipelines Scala.",
+   "como_ajuda_no_pos_venda": "O DQX cobre a mesma necessidade em Python e já está em uso.",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Biblioteca Scala; sem atualização desde 2024.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2024-05-07",
+   "arquivado": false,
+   "prioridade": 69
   },
   {
    "nome": "dbx-unifiedchat",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dbx-unifiedchat",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica e Consumo",
@@ -1204,10 +1515,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-13",
    "arquivado": false,
-   "prioridade": 58
+   "prioridade": 70
   },
   {
    "nome": "devrel-examples",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/devrel-examples",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -1224,10 +1536,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-02",
    "arquivado": false,
-   "prioridade": 59
+   "prioridade": 71
+  },
+  {
+   "nome": "discoverx",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/discoverx",
+   "categoria": "Qualidade, governança e segurança",
+   "camada": "Qualidade e Governança",
+   "praticas": "P09 a P16",
+   "o_que_e": "Canivete para administração: aplica modelos de SQL a muitas tabelas de uma vez e procura dados por padrão.",
+   "como_usar": "`pip install dbl-discoverx` num notebook e um modelo de SQL com {full_table_name}.",
+   "escolha_quando": "Operação em lote sobre muitas tabelas (DESCRIBE DETAIL, OPTIMIZE, VACUUM), busca de dado pessoal por padrão.",
+   "como_ajuda_no_pos_venda": "A conformidade e o tuning já leem o information_schema e as tabelas de sistema por código; útil só com muitos schemas.",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Roda com Spark; serverless em notebook.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-03-27",
+   "arquivado": false,
+   "prioridade": 72
   },
   {
    "nome": "genie-a2a-agent",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genie-a2a-agent",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica e Consumo",
@@ -1244,10 +1578,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-03-18",
    "arquivado": false,
-   "prioridade": 60
+   "prioridade": 73
   },
   {
    "nome": "genie-api-cache-queue",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genie-api-cache-queue",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica e Consumo",
@@ -1264,10 +1599,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-05-13",
    "arquivado": false,
-   "prioridade": 61
+   "prioridade": 74
   },
   {
    "nome": "genie-code-skills-demo",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genie-code-skills-demo",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -1284,10 +1620,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-09-15",
    "arquivado": false,
-   "prioridade": 62
+   "prioridade": 75
   },
   {
    "nome": "genie-visualization-interface",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genie-visualization-interface",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica e Consumo",
@@ -1304,10 +1641,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-03-19",
    "arquivado": false,
-   "prioridade": 63
+   "prioridade": 76
   },
   {
    "nome": "hospital-control-tower-agentic-nba",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/hospital-control-tower-agentic-nba",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -1324,10 +1662,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-23",
    "arquivado": false,
-   "prioridade": 64
+   "prioridade": 77
   },
   {
    "nome": "judge-builder",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/judge-builder",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -1344,10 +1683,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-02-11",
    "arquivado": false,
-   "prioridade": 65
+   "prioridade": 78
+  },
+  {
+   "nome": "kasal",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/kasal",
+   "categoria": "Agentes e IA generativa",
+   "camada": "Consumo (agentes e IA generativa)",
+   "praticas": "—",
+   "o_que_e": "App para montar fluxos de agentes de IA de forma visual.",
+   "como_usar": "Implantar o app e desenhar os agentes e as tarefas.",
+   "escolha_quando": "Fluxos de vários agentes sem escrever código.",
+   "como_ajuda_no_pos_venda": "Sem caso de agente no pos_venda hoje.",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "App com chamadas de LLM; ocuparia a última vaga de app.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-12-07",
+   "arquivado": false,
+   "prioridade": 79
   },
   {
    "nome": "lakebase-cicd-blueprint",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-cicd-blueprint",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1364,10 +1725,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-30",
    "arquivado": false,
-   "prioridade": 66
+   "prioridade": 80
   },
   {
    "nome": "lakebase-cookbook",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-cookbook",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1384,10 +1746,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-11",
    "arquivado": false,
-   "prioridade": 67
+   "prioridade": 81
   },
   {
    "nome": "lakebase-fastapi-app",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-fastapi-app",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1404,10 +1767,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-10",
    "arquivado": false,
-   "prioridade": 68
+   "prioridade": 82
   },
   {
    "nome": "lakebase-for-ai-developers",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-for-ai-developers",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1424,10 +1788,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-01",
    "arquivado": false,
-   "prioridade": 69
+   "prioridade": 83
   },
   {
    "nome": "lakebase-online-ml",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-online-ml",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1444,10 +1809,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-05-19",
    "arquivado": false,
-   "prioridade": 70
+   "prioridade": 84
   },
   {
    "nome": "lakebase-poc-accelerator",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-poc-accelerator",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1464,10 +1830,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-27",
    "arquivado": false,
-   "prioridade": 71
+   "prioridade": 85
   },
   {
    "nome": "lakebase-solutions",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-solutions",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1484,10 +1851,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 72
+   "prioridade": 86
   },
   {
    "nome": "lakebase-workshop",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-workshop",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -1504,10 +1872,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 73
+   "prioridade": 87
+  },
+  {
+   "nome": "lakebridge",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/lakebridge",
+   "categoria": "Migração",
+   "camada": "Dados (migração)",
+   "praticas": "—",
+   "o_que_e": "Acelera migrações para o Databricks: avaliação do legado, conversão de SQL e reconciliação de dados.",
+   "como_usar": "`databricks labs install lakebridge` e os comandos de assessment, transpile e reconcile.",
+   "escolha_quando": "Migrar um data warehouse legado (SQL Server, Oracle, Teradata e outros) para o Databricks.",
+   "como_ajuda_no_pos_venda": "Só se uma base de trabalho vier de um warehouse legado com SQL a converter; o pos_venda nasceu no Databricks.",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Avaliação e conversão rodam localmente; a reconciliação usa o workspace.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-12-08",
+   "arquivado": false,
+   "prioridade": 88
   },
   {
    "nome": "lakebridge-workshop",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebridge-workshop",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -1524,10 +1914,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-10",
    "arquivado": false,
-   "prioridade": 74
+   "prioridade": 89
+  },
+  {
+   "nome": "lakeflow-community-connectors",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/lakeflow-community-connectors",
+   "categoria": "Ingestão e streaming",
+   "camada": "Dados",
+   "praticas": "P06",
+   "o_que_e": "Conectores de origem mantidos pela comunidade, sobre a Python Data Source API e os pipelines declarativos.",
+   "como_usar": "Escolher o conector, configurar a origem e criar o pipeline.",
+   "escolha_quando": "Origem sem conector gerenciado do Lakeflow Connect.",
+   "como_ajuda_no_pos_venda": "Os dados do pos_venda são sintéticos; volta quando houver origem real sem conector gerenciado.",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Conectores da comunidade, sem SLA; rodam em pipelines declarativos.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-12-09",
+   "arquivado": false,
+   "prioridade": 90
   },
   {
    "nome": "livevalidator",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/livevalidator",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação e Dados",
@@ -1544,10 +1956,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-08-26",
    "arquivado": false,
-   "prioridade": 75
+   "prioridade": 91
+  },
+  {
+   "nome": "mcp",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/mcp",
+   "categoria": "Agentes e IA generativa",
+   "camada": "Consumo (agentes e IA generativa)",
+   "praticas": "—",
+   "o_que_e": "Servidores MCP do Databricks (Unity Catalog, Genie, funções) para agentes.",
+   "como_usar": "Rodar o servidor MCP e ligar ao cliente de agente.",
+   "escolha_quando": "Expor tabelas, funções e espaços Genie a um agente fora do Databricks.",
+   "como_ajuda_no_pos_venda": "As funções de regra e os espaços Genie poderiam ser ferramentas de um agente; nenhum agente pede isso hoje.",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "O Databricks já oferece servidores MCP gerenciados.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-10-26",
+   "arquivado": false,
+   "prioridade": 92
   },
   {
    "nome": "mcp-workshop",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/mcp-workshop",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -1564,10 +1998,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-12-09",
    "arquivado": false,
-   "prioridade": 76
+   "prioridade": 93
   },
   {
    "nome": "microbricks",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/microbricks",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -1584,10 +2019,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-29",
    "arquivado": false,
-   "prioridade": 77
+   "prioridade": 94
   },
   {
    "nome": "mlflow-demo",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/mlflow-demo",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -1604,10 +2040,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-08-28",
    "arquivado": false,
-   "prioridade": 78
+   "prioridade": 95
   },
   {
    "nome": "model-landscape",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/model-landscape",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -1624,10 +2061,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 79
+   "prioridade": 96
   },
   {
    "nome": "monitoring-declarative-pipeline-refresh-behavior",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/monitoring-declarative-pipeline-refresh-behavior",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação e Dados",
@@ -1644,10 +2082,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-08-05",
    "arquivado": false,
-   "prioridade": 80
+   "prioridade": 97
   },
   {
    "nome": "powerbi-on-databricks-migration-accelerator",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/powerbi-on-databricks-migration-accelerator",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -1664,10 +2103,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-23",
    "arquivado": false,
-   "prioridade": 81
+   "prioridade": 98
   },
   {
    "nome": "prompt-playground",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/prompt-playground",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -1684,10 +2124,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-11",
    "arquivado": false,
-   "prioridade": 82
+   "prioridade": 99
   },
   {
    "nome": "salesforce-zerobus",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/salesforce-zerobus",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -1704,10 +2145,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-07",
    "arquivado": false,
-   "prioridade": 83
+   "prioridade": 100
   },
   {
    "nome": "sdp-explorer",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/sdp-explorer",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação e Dados",
@@ -1724,10 +2166,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-14",
    "arquivado": false,
-   "prioridade": 84
+   "prioridade": 101
   },
   {
    "nome": "sdp-rewind-replay",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/sdp-rewind-replay",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação e Dados",
@@ -1744,10 +2187,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-08-10",
    "arquivado": false,
-   "prioridade": 85
+   "prioridade": 102
   },
   {
    "nome": "solution-builder",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/solution-builder",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -1764,10 +2208,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-16",
    "arquivado": false,
-   "prioridade": 86
+   "prioridade": 103
   },
   {
    "nome": "spark-jdbc-ingestor",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/spark-jdbc-ingestor",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -1784,10 +2229,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-30",
    "arquivado": false,
-   "prioridade": 87
+   "prioridade": 104
   },
   {
    "nome": "specialist-offerings",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/specialist-offerings",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -1804,10 +2250,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-01",
    "arquivado": false,
-   "prioridade": 88
+   "prioridade": 105
   },
   {
    "nome": "starter-journey",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/starter-journey",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -1824,10 +2271,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-26",
    "arquivado": false,
-   "prioridade": 89
+   "prioridade": 106
   },
   {
    "nome": "vibe-coding-workshop-template",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/vibe-coding-workshop-template",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -1844,10 +2292,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-04",
    "arquivado": false,
-   "prioridade": 90
+   "prioridade": 107
   },
   {
    "nome": "vibescaler",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/vibescaler",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -1864,10 +2313,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-17",
    "arquivado": false,
-   "prioridade": 91
+   "prioridade": 108
+  },
+  {
+   "nome": "vibescaler",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/vibescaler",
+   "categoria": "Avaliação, MLOps e modelos",
+   "camada": "Avaliação e modelos",
+   "praticas": "P24",
+   "o_que_e": "Especialistas definem o que é uma boa resposta de um agente, anotam traces do MLflow e alinham um juiz LLM a eles.",
+   "como_usar": "Implantar o app, criar o projeto de avaliação e chamar os especialistas.",
+   "escolha_quando": "Avaliar a qualidade de um agente com o critério do negócio, em escala.",
+   "como_ajuda_no_pos_venda": "Ideia para a avaliação da Genie com especialistas; hoje os benchmarks e a triagem bastam (P21, P24).",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "App com MLflow e LLM juiz.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-07-21",
+   "arquivado": false,
+   "prioridade": 109
   },
   {
    "nome": "workspace-migration",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/workspace-migration",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -1884,10 +2355,11 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-05",
    "arquivado": false,
-   "prioridade": 92
+   "prioridade": 110
   },
   {
    "nome": "zerobus-ingest-examples",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/zerobus-ingest-examples",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -1904,10 +2376,32 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 93
+   "prioridade": 111
+  },
+  {
+   "nome": "blueprint",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/blueprint",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "Base comum dos projetos Labs em Python (instalador, logs, testes).",
+   "como_usar": "Dependência dos projetos Labs.",
+   "escolha_quando": "Escrever um projeto Labs novo.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Sim",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-11-06",
+   "arquivado": false,
+   "prioridade": 112
   },
   {
    "nome": ".github",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/.github",
    "categoria": "Modelo vazio ou arquivado",
    "camada": "Nenhuma",
@@ -1924,10 +2418,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-08-04",
    "arquivado": false,
-   "prioridade": 94
+   "prioridade": 113
   },
   {
    "nome": "alert-test-repo-02-pleasedelete",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/alert-test-repo-02-pleasedelete",
    "categoria": "Modelo vazio ou arquivado",
    "camada": "Nenhuma",
@@ -1944,10 +2439,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-07-08",
    "arquivado": false,
-   "prioridade": 95
+   "prioridade": 114
   },
   {
    "nome": "alteryx-to-databricks-converter",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/alteryx-to-databricks-converter",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -1964,10 +2460,32 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-16",
    "arquivado": false,
-   "prioridade": 96
+   "prioridade": 115
+  },
+  {
+   "nome": "brickster",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/brickster",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "Kit em R para o Databricks.",
+   "como_usar": "Pacote R.",
+   "escolha_quando": "Times que trabalham em R.",
+   "como_ajuda_no_pos_venda": "Nenhum: o projeto é Python e SQL.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-12-09",
+   "arquivado": false,
+   "prioridade": 116
   },
   {
    "nome": "cspray",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/cspray",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -1984,10 +2502,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 97
+   "prioridade": 117
   },
   {
    "nome": "dais-2024-dab-mod-orch-template",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dais-2024-dab-mod-orch-template",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -2004,10 +2523,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-06-06",
    "arquivado": false,
-   "prioridade": 98
+   "prioridade": 118
   },
   {
    "nome": "dais-2024-llm4good",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dais-2024-llm4good",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -2024,10 +2544,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-06-13",
    "arquivado": false,
-   "prioridade": 99
+   "prioridade": 119
   },
   {
    "nome": "dais-2025-genai-hackathon",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dais-2025-genai-hackathon",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -2044,10 +2565,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-06-06",
    "arquivado": false,
-   "prioridade": 100
+   "prioridade": 120
   },
   {
    "nome": "data-intelligence-for-smarter-community",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/data-intelligence-for-smarter-community",
    "categoria": "Soluções de indústria",
    "camada": "Referência (soluções de indústria)",
@@ -2064,10 +2586,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 101
+   "prioridade": 121
   },
   {
    "nome": "databricks-dbt-training-labs",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-dbt-training-labs",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação e Dados",
@@ -2084,10 +2607,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-13",
    "arquivado": false,
-   "prioridade": 102
+   "prioridade": 122
   },
   {
    "nome": "databricks-japan-bootcamp",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-japan-bootcamp",
    "categoria": "Workshops, demos e coleções",
    "camada": "Referência (workshops e demos)",
@@ -2104,10 +2628,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-21",
    "arquivado": false,
-   "prioridade": 103
+   "prioridade": 123
   },
   {
    "nome": "databricks-quest",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-quest",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -2124,10 +2649,53 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-13",
    "arquivado": false,
-   "prioridade": 104
+   "prioridade": 124
+  },
+  {
+   "nome": "databricks-sdk-r",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/databricks-sdk-r",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "SDK do Databricks para R.",
+   "como_usar": "Pacote R.",
+   "escolha_quando": "Automação em R.",
+   "como_ajuda_no_pos_venda": "Nenhum: o projeto é Python e SQL.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Experimental, sem atualização desde 2024.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2024-04-08",
+   "arquivado": false,
+   "prioridade": 125
+  },
+  {
+   "nome": "databricks-sync",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/databricks-sync",
+   "categoria": "Migração",
+   "camada": "Dados (migração)",
+   "praticas": "—",
+   "o_que_e": "Sincroniza um ambiente Databricks de origem com um de destino.",
+   "como_usar": "Terraform gerado pela ferramenta.",
+   "escolha_quando": "Recuperação de desastre entre workspaces.",
+   "como_ajuda_no_pos_venda": "Nenhum: os ativos do projeto são código e bundles.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Experimental, sem atualização desde 2024.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2024-01-21",
+   "arquivado": false,
+   "prioridade": 126
   },
   {
    "nome": "databricks-vision",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-vision",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -2144,10 +2712,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 105
+   "prioridade": 127
   },
   {
    "nome": "dbt-query-tags",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dbt-query-tags",
    "categoria": "Pipelines e engenharia de dados",
    "camada": "Fundação e Dados",
@@ -2164,10 +2733,95 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-06-26",
    "arquivado": false,
-   "prioridade": 106
+   "prioridade": 128
+  },
+  {
+   "nome": "dbx",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/dbx",
+   "categoria": "Ferramentas para coding agents",
+   "camada": "Fundação (ferramentas)",
+   "praticas": "P02",
+   "o_que_e": "Extensões antigas da CLI para desenvolvimento e implantação de workflows.",
+   "como_usar": "Não usar: os bundles substituem.",
+   "escolha_quando": "Projetos legados que ainda usam dbx.",
+   "como_ajuda_no_pos_venda": "Nenhum: o projeto usa bundles (P02).",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Substituído pelos bundles (Declarative Automation Bundles).",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-03-27",
+   "arquivado": false,
+   "prioridade": 129
+  },
+  {
+   "nome": "delta-oms",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/delta-oms",
+   "categoria": "Plataforma, infraestrutura e custos",
+   "camada": "Fundação e Operação",
+   "praticas": "P01, P28",
+   "o_que_e": "Repositório central dos logs de transação do Delta e de métricas operacionais das tabelas.",
+   "como_usar": "Job que coleta os logs das tabelas.",
+   "escolha_quando": "Observar muitas tabelas Delta.",
+   "como_ajuda_no_pos_venda": "Nenhum: as tabelas de sistema e a sustentação cobrem a operação.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Sem atualização desde 2023.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2023-11-27",
+   "arquivado": false,
+   "prioridade": 130
+  },
+  {
+   "nome": "delta-sharing-java-connector",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/delta-sharing-java-connector",
+   "categoria": "Ingestão e streaming",
+   "camada": "Dados",
+   "praticas": "P06",
+   "o_que_e": "Conector Java para ler Delta Sharing em qualquer JVM.",
+   "como_usar": "Dependência Java.",
+   "escolha_quando": "Consumir dados compartilhados fora do Spark, numa aplicação Java.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-09-22",
+   "arquivado": false,
+   "prioridade": 131
+  },
+  {
+   "nome": "doc-qa",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/doc-qa",
+   "categoria": "Avaliação, MLOps e modelos",
+   "camada": "Avaliação e modelos",
+   "praticas": "P24",
+   "o_que_e": "Ferramenta de avaliação de perguntas e respostas sobre documentação.",
+   "como_usar": "`pip install` e os avaliadores.",
+   "escolha_quando": "Avaliar um assistente de documentação.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Sem atualização desde 2024.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2024-02-23",
+   "arquivado": false,
+   "prioridade": 132
   },
   {
    "nome": "fastpgcache",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/fastpgcache",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -2184,10 +2838,53 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-10-28",
    "arquivado": false,
-   "prioridade": 107
+   "prioridade": 133
+  },
+  {
+   "nome": "feature-factory",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/feature-factory",
+   "categoria": "Avaliação, MLOps e modelos",
+   "camada": "Avaliação e modelos",
+   "praticas": "P24",
+   "o_que_e": "Acelerador para montar features de aprendizado de máquina.",
+   "como_usar": "Biblioteca e notebooks.",
+   "escolha_quando": "Engenharia de features para modelos.",
+   "como_ajuda_no_pos_venda": "Nenhum: o projeto não tem modelo.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Sem atualização desde 2023.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2023-12-10",
+   "arquivado": false,
+   "prioridade": 134
+  },
+  {
+   "nome": "firefly",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/firefly",
+   "categoria": "Apps e ferramentas de app",
+   "camada": "Consumo (apps)",
+   "praticas": "P22",
+   "o_que_e": "Front-end próprio (Next.js) para o Databricks, com apps embutidos e várias formas de login.",
+   "como_usar": "Configurar o OAuth e implantar fora do Databricks.",
+   "escolha_quando": "Portal próprio sobre o workspace.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-07-29",
+   "arquivado": false,
+   "prioridade": 135
   },
   {
    "nome": "flowx",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/flowx",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -2204,10 +2901,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 108
+   "prioridade": 136
   },
   {
    "nome": "genie-geo-chat",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/genie-geo-chat",
    "categoria": "Genie e camada semântica",
    "camada": "Semântica e Consumo",
@@ -2224,10 +2922,32 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-04-22",
    "arquivado": false,
-   "prioridade": 109
+   "prioridade": 137
+  },
+  {
+   "nome": "geobrix",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/geobrix",
+   "categoria": "Pipelines e engenharia de dados",
+   "camada": "Fundação e Dados",
+   "praticas": "P02, P05 a P08",
+   "o_que_e": "Biblioteca de processamento geoespacial de alto desempenho.",
+   "como_usar": "Dependência Python ou Scala no cluster.",
+   "escolha_quando": "Análise espacial em escala.",
+   "como_ajuda_no_pos_venda": "Nenhum: sem dado geográfico além da UF.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-12-10",
+   "arquivado": false,
+   "prioridade": 138
   },
   {
    "nome": "geogenie-esri",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/geogenie-esri",
    "categoria": "Soluções de indústria",
    "camada": "Referência (soluções de indústria)",
@@ -2244,10 +2964,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-09-04",
    "arquivado": false,
-   "prioridade": 110
+   "prioridade": 139
   },
   {
    "nome": "grafana-lakehouse-rt-quickstart",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/grafana-lakehouse-rt-quickstart",
    "categoria": "BI externo (Power BI, Grafana)",
    "camada": "Consumo (BI externo)",
@@ -2264,10 +2985,32 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 111
+   "prioridade": 140
+  },
+  {
+   "nome": "impulse",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/impulse",
+   "categoria": "Pipelines e engenharia de dados",
+   "camada": "Fundação e Dados",
+   "praticas": "P02, P05 a P08",
+   "o_que_e": "Análise de séries temporais de medição em larga escala (sensores), entre a silver e a gold.",
+   "como_usar": "Biblioteca Python sobre Spark e Delta.",
+   "escolha_quando": "Dados de sensores e telemetria.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-12-10",
+   "arquivado": false,
+   "prioridade": 141
   },
   {
    "nome": "lakebase-express",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-express",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -2284,10 +3027,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-05",
    "arquivado": false,
-   "prioridade": 112
+   "prioridade": 142
   },
   {
    "nome": "lakebase-scm-extension",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-scm-extension",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -2304,10 +3048,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 113
+   "prioridade": 143
   },
   {
    "nome": "lakebase-scm-utils",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebase-scm-utils",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -2324,10 +3069,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 114
+   "prioridade": 144
   },
   {
    "nome": "lakebridge-migration-self-service-demo",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakebridge-migration-self-service-demo",
    "categoria": "Modelo vazio ou arquivado",
    "camada": "Nenhuma",
@@ -2344,10 +3090,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-05-12",
    "arquivado": false,
-   "prioridade": 115
+   "prioridade": 145
   },
   {
    "nome": "lakeflow-deliveries",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakeflow-deliveries",
    "categoria": "Soluções de indústria",
    "camada": "Referência (soluções de indústria)",
@@ -2364,10 +3111,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-03-26",
    "arquivado": false,
-   "prioridade": 116
+   "prioridade": 146
   },
   {
    "nome": "lakets",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakets",
    "categoria": "Lakebase (Postgres)",
    "camada": "Consumo (apps com Postgres)",
@@ -2384,10 +3132,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-07",
    "arquivado": false,
-   "prioridade": 117
+   "prioridade": 147
   },
   {
    "nome": "managed-table-migration-accelerator",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/managed-table-migration-accelerator",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -2404,10 +3153,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-08",
    "arquivado": false,
-   "prioridade": 118
+   "prioridade": 148
   },
   {
    "nome": "mason",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/mason",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -2424,10 +3174,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-09-23",
    "arquivado": false,
-   "prioridade": 119
+   "prioridade": 149
   },
   {
    "nome": "maxgenie",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/maxgenie",
    "categoria": "Modelo vazio ou arquivado",
    "camada": "Nenhuma",
@@ -2444,10 +3195,53 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-08-13",
    "arquivado": true,
-   "prioridade": 120
+   "prioridade": 150
+  },
+  {
+   "nome": "meta-conversions-api-app",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/meta-conversions-api-app",
+   "categoria": "Apps e ferramentas de app",
+   "camada": "Consumo (apps)",
+   "praticas": "P22",
+   "o_que_e": "App que liga o lakehouse à API de conversões da Meta (marketing).",
+   "como_usar": "Instalar pelo Marketplace.",
+   "escolha_quando": "Enviar conversões de marketing para a Meta.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-07-27",
+   "arquivado": false,
+   "prioridade": 151
+  },
+  {
+   "nome": "migrate",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/migrate",
+   "categoria": "Migração",
+   "camada": "Dados (migração)",
+   "praticas": "—",
+   "o_que_e": "Ferramentas antigas para migrar ativos entre workspaces.",
+   "como_usar": "Scripts de exportação e importação.",
+   "escolha_quando": "Mover ativos entre ambientes.",
+   "como_ajuda_no_pos_venda": "Nenhum: os ativos do projeto são código e bundles.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Sem atualização desde 2023.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2023-11-27",
+   "arquivado": false,
+   "prioridade": 152
   },
   {
    "nome": "multimodal_blog",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/multimodal_blog",
    "categoria": "Modelo vazio ou arquivado",
    "camada": "Nenhuma",
@@ -2464,10 +3258,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-08-26",
    "arquivado": false,
-   "prioridade": 121
+   "prioridade": 153
   },
   {
    "nome": "otel-on-databricks",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/otel-on-databricks",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -2484,10 +3279,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-08-25",
    "arquivado": false,
-   "prioridade": 122
+   "prioridade": 154
   },
   {
    "nome": "partner-ai-dev-kit",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/partner-ai-dev-kit",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -2504,10 +3300,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-04-29",
    "arquivado": false,
-   "prioridade": 123
+   "prioridade": 155
   },
   {
    "nome": "realtime-rag-agents-databricks-youcom",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/realtime-rag-agents-databricks-youcom",
    "categoria": "Agentes e IA generativa",
    "camada": "Consumo (agentes e IA generativa)",
@@ -2524,10 +3321,53 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-10-29",
    "arquivado": false,
-   "prioridade": 124
+   "prioridade": 156
+  },
+  {
+   "nome": "sandbox",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/sandbox",
+   "categoria": "Workshops, demos e coleções",
+   "camada": "Referência (workshops e demos)",
+   "praticas": "—",
+   "o_que_e": "Coleção de projetos experimentais dos Labs.",
+   "como_usar": "`databricks labs install sandbox`.",
+   "escolha_quando": "Explorar protótipos.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-12-01",
+   "arquivado": false,
+   "prioridade": 157
+  },
+  {
+   "nome": "splunk-integration",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/splunk-integration",
+   "categoria": "Plataforma, infraestrutura e custos",
+   "camada": "Fundação e Operação",
+   "praticas": "P01, P28",
+   "o_que_e": "Add-on do Splunk para consultar e acionar o Databricks.",
+   "como_usar": "Instalar o add-on no Splunk.",
+   "escolha_quando": "Empresa que monitora pelo Splunk.",
+   "como_ajuda_no_pos_venda": "Nenhum: sem Splunk no projeto.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-01-15",
+   "arquivado": false,
+   "prioridade": 158
   },
   {
    "nome": "streaming-binary-ingest-patterns",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/streaming-binary-ingest-patterns",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -2544,10 +3384,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-06-01",
    "arquivado": false,
-   "prioridade": 125
+   "prioridade": 159
   },
   {
    "nome": "streaming-real-time-mode-examples",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/streaming-real-time-mode-examples",
    "categoria": "Modelo vazio ou arquivado",
    "camada": "Nenhuma",
@@ -2564,10 +3405,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-11-19",
    "arquivado": false,
-   "prioridade": 126
+   "prioridade": 160
   },
   {
    "nome": "supply-chain-control-tower-bricks",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/supply-chain-control-tower-bricks",
    "categoria": "Soluções de indústria",
    "camada": "Referência (soluções de indústria)",
@@ -2584,10 +3426,74 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-03-11",
    "arquivado": false,
-   "prioridade": 127
+   "prioridade": 161
+  },
+  {
+   "nome": "tempo",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/tempo",
+   "categoria": "Pipelines e engenharia de dados",
+   "camada": "Fundação e Dados",
+   "praticas": "P02, P05 a P08",
+   "o_que_e": "API de séries temporais no Spark: defasagens, janelas móveis, junções AS OF.",
+   "como_usar": "Biblioteca Python.",
+   "escolha_quando": "Séries temporais financeiras ou de IoT.",
+   "como_ajuda_no_pos_venda": "Nenhum: as métricas de tempo do projeto saem das metric views (P19).",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-07-10",
+   "arquivado": false,
+   "prioridade": 162
+  },
+  {
+   "nome": "tika-ocr",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/tika-ocr",
+   "categoria": "Agentes e IA generativa",
+   "camada": "Consumo (agentes e IA generativa)",
+   "praticas": "—",
+   "o_que_e": "Digitalização de documentos com o Apache Tika no Databricks.",
+   "como_usar": "Formato de entrada no Spark.",
+   "escolha_quando": "Ler PDFs e imagens em lote.",
+   "como_ajuda_no_pos_venda": "Nenhum: não há documento a ler.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Sem atualização desde 2024.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2024-10-21",
+   "arquivado": false,
+   "prioridade": 163
+  },
+  {
+   "nome": "ucx",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/ucx",
+   "categoria": "Migração",
+   "camada": "Dados (migração)",
+   "praticas": "—",
+   "o_que_e": "Migração automatizada do Hive metastore para o Unity Catalog.",
+   "como_usar": "`databricks labs install ucx` e o assessment.",
+   "escolha_quando": "Workspace com tabelas no Hive metastore.",
+   "como_ajuda_no_pos_venda": "Nenhum: o pos_venda nasceu no Unity Catalog.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Fora do escopo",
+   "ultimo_commit": "2026-11-17",
+   "arquivado": false,
+   "prioridade": 164
   },
   {
    "nome": "youtube-video-intelligence",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/youtube-video-intelligence",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -2604,10 +3510,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-10-19",
    "arquivado": false,
-   "prioridade": 128
+   "prioridade": 165
   },
   {
    "nome": "zerobus-otel-collector-demo",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/zerobus-otel-collector-demo",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -2624,10 +3531,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-18",
    "arquivado": false,
-   "prioridade": 129
+   "prioridade": 166
   },
   {
    "nome": "zerobus_station",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/zerobus_station",
    "categoria": "Modelo vazio ou arquivado",
    "camada": "Nenhuma",
@@ -2644,10 +3552,11 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-10-14",
    "arquivado": true,
-   "prioridade": 130
+   "prioridade": 167
   },
   {
    "nome": "databricks-exec-code-mcp",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/databricks-exec-code-mcp",
    "categoria": "Ferramentas para coding agents",
    "camada": "Fundação (ferramentas)",
@@ -2664,10 +3573,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-02-03",
    "arquivado": false,
-   "prioridade": 131
+   "prioridade": 168
   },
   {
    "nome": "platform-deployment-kit",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/platform-deployment-kit",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -2684,10 +3594,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 132
+   "prioridade": 169
   },
   {
    "nome": "realtime-apps-feature-demo",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/realtime-apps-feature-demo",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -2704,10 +3615,32 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-01",
    "arquivado": false,
-   "prioridade": 133
+   "prioridade": 170
+  },
+  {
+   "nome": "access-insights",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/access-insights",
+   "categoria": "Plataforma, infraestrutura e custos",
+   "camada": "Fundação e Operação",
+   "praticas": "P01, P28",
+   "o_que_e": "Painel que mostra quem lê e escreve tabelas externas, para escolher quais converter em gerenciadas primeiro.",
+   "como_usar": "Importar o painel e ligar aos logs de storage.",
+   "escolha_quando": "Converter tabelas externas do Unity Catalog em gerenciadas.",
+   "como_ajuda_no_pos_venda": "Nenhum: as tabelas do projeto já são gerenciadas.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Lê logs de storage da nuvem, que o Free Edition não expõe.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2025-12-03",
+   "arquivado": false,
+   "prioridade": 171
   },
   {
    "nome": "ai-platform-kit",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/ai-platform-kit",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -2724,10 +3657,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 134
+   "prioridade": 172
   },
   {
    "nome": "ai-runtime-cookbook",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/ai-runtime-cookbook",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -2744,10 +3678,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-04",
    "arquivado": false,
-   "prioridade": 135
+   "prioridade": 173
   },
   {
    "nome": "ai-runtime-rft-cookbook",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/ai-runtime-rft-cookbook",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -2764,10 +3699,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 136
+   "prioridade": 174
   },
   {
    "nome": "aim-divergence-fix",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/aim-divergence-fix",
    "categoria": "Qualidade, governança e segurança",
    "camada": "Qualidade e Governança",
@@ -2784,10 +3720,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-09-09",
    "arquivado": false,
-   "prioridade": 137
+   "prioridade": 175
   },
   {
    "nome": "azgov-migration",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/azgov-migration",
    "categoria": "Migração",
    "camada": "Dados (migração)",
@@ -2804,10 +3741,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-04",
    "arquivado": false,
-   "prioridade": 138
+   "prioridade": 176
   },
   {
    "nome": "cloud-infra-costs",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/cloud-infra-costs",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -2824,10 +3762,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-16",
    "arquivado": false,
-   "prioridade": 139
+   "prioridade": 177
   },
   {
    "nome": "dais-2024-faster-library-loads",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dais-2024-faster-library-loads",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -2844,10 +3783,32 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2025-08-13",
    "arquivado": false,
-   "prioridade": 140
+   "prioridade": 178
+  },
+  {
+   "nome": "databricks-network-policy-helper",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/databricks-network-policy-helper",
+   "categoria": "Plataforma, infraestrutura e custos",
+   "camada": "Fundação e Operação",
+   "praticas": "P01, P28",
+   "o_que_e": "CLI que propõe políticas de rede da conta a partir do tráfego visto nas tabelas de sistema.",
+   "como_usar": "Rodar a CLI em modo de ensaio e revisar antes de aplicar.",
+   "escolha_quando": "Fechar a rede de um workspace de produção.",
+   "como_ajuda_no_pos_venda": "Nenhum no Free Edition.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Políticas de rede são da conta.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2026-11-06",
+   "arquivado": false,
+   "prioridade": 179
   },
   {
    "nome": "dbx-proxy",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/dbx-proxy",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -2864,10 +3825,32 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-08",
    "arquivado": false,
-   "prioridade": 141
+   "prioridade": 180
+  },
+  {
+   "nome": "dolly",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/dolly",
+   "categoria": "Agentes e IA generativa",
+   "camada": "Consumo (agentes e IA generativa)",
+   "praticas": "—",
+   "o_que_e": "O modelo de linguagem Dolly, treinado na plataforma Databricks (2023).",
+   "como_usar": "Não usar.",
+   "escolha_quando": "Histórico.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Modelo antigo; treino pede GPU.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2023-06-30",
+   "arquivado": false,
+   "prioridade": 181
   },
   {
    "nome": "firefly-mini-auth",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/firefly-mini-auth",
    "categoria": "Apps e ferramentas de app",
    "camada": "Consumo (apps)",
@@ -2884,10 +3867,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-10-25",
    "arquivado": false,
-   "prioridade": 142
+   "prioridade": 182
   },
   {
    "nome": "lakeflow-connect-terraform",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakeflow-connect-terraform",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -2904,10 +3888,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-05-31",
    "arquivado": false,
-   "prioridade": 143
+   "prioridade": 183
   },
   {
    "nome": "lakeflow-tapworks",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/lakeflow-tapworks",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -2924,10 +3909,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-10-16",
    "arquivado": false,
-   "prioridade": 144
+   "prioridade": 184
   },
   {
    "nome": "latency-benchmarks",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/latency-benchmarks",
    "categoria": "Ingestão e streaming",
    "camada": "Dados",
@@ -2944,10 +3930,32 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-03-13",
    "arquivado": false,
-   "prioridade": 145
+   "prioridade": 185
+  },
+  {
+   "nome": "migrate-ip-acls",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/migrate-ip-acls",
+   "categoria": "Plataforma, infraestrutura e custos",
+   "camada": "Fundação e Operação",
+   "praticas": "P01, P28",
+   "o_que_e": "Recria a lista de IPs de um workspace como política de entrada por contexto.",
+   "como_usar": "Rodar a CLI com o workspace de origem.",
+   "escolha_quando": "Migrar listas de IPs para políticas de rede.",
+   "como_ajuda_no_pos_venda": "Nenhum no Free Edition.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Políticas de rede são da conta.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2026-11-03",
+   "arquivado": false,
+   "prioridade": 186
   },
   {
    "nome": "multi-region-model-serving",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/multi-region-model-serving",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -2964,10 +3972,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-09-09",
    "arquivado": false,
-   "prioridade": 146
+   "prioridade": 187
   },
   {
    "nome": "network-doctor",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/network-doctor",
    "categoria": "Plataforma, infraestrutura e custos",
    "camada": "Fundação e Operação",
@@ -2984,10 +3993,11 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-10",
    "arquivado": false,
-   "prioridade": 147
+   "prioridade": 188
   },
   {
    "nome": "network-intelligence-accelerator",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/network-intelligence-accelerator",
    "categoria": "Soluções de indústria",
    "camada": "Referência (soluções de indústria)",
@@ -3004,10 +4014,32 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-08-05",
    "arquivado": false,
-   "prioridade": 148
+   "prioridade": 189
+  },
+  {
+   "nome": "partner-connect-api",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/partner-connect-api",
+   "categoria": "Plataforma, infraestrutura e custos",
+   "camada": "Fundação e Operação",
+   "praticas": "P01, P28",
+   "o_que_e": "Especificação da API do Partner Connect para parceiros integrarem produtos ao Databricks.",
+   "como_usar": "Seguir o contrato e a certificação.",
+   "escolha_quando": "Parceiro que quer aparecer no Partner Connect.",
+   "como_ajuda_no_pos_venda": "Nenhum.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Contrato para parceiros do Partner Connect.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2026-06-29",
+   "arquivado": false,
+   "prioridade": 190
   },
   {
    "nome": "proteinsearch",
+   "organizacao": "databricks-solutions",
    "url": "https://github.com/databricks-solutions/proteinsearch",
    "categoria": "Avaliação, MLOps e modelos",
    "camada": "Avaliação e modelos",
@@ -3024,7 +4056,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-01-29",
    "arquivado": false,
-   "prioridade": 149
+   "prioridade": 191
   }
  ]
 }

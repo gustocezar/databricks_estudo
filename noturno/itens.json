@@ -22,23 +22,9 @@
    "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
    "classe": "A",
    "prioridade": 2,
-   "estado": "aberto",
+   "estado": "em_andamento",
    "como": "catalogo.py e gerar_opcoes.py: os 6 de LABS_VIGIADOS (e os outros 36 ativos, triados) com camada, práticas, situação, nota do Free Edition e escolha_quando; as regras de escolha valem para as duas organizações",
    "conferir": "OPCOES_PARA_LLM.md e opcoes.json gerados com a databrickslabs; a pergunta 'que opção usar para contrato de dados' acha o ontos e o DQX; checar 44/44",
-   "tentativas": 0,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": []
-  },
-  {
-   "id": "N92",
-   "titulo": "Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147)",
-   "origem": "revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org)",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "catalogo.py: firefly-mini-auth e azgov-migration como fora do escopo; versões novas dos aplicados e adiados (genie-ontology-readiness v1.5.2, Genie Workbench v0.2.2, uc-declarative-abac v0.17.0, lakeflow_framework v0.28.2, padrões WTD e QTD do uc-semantics-patterns); gerar de novo CATALOGO.md, catalogo.json, OPCOES_PARA_LLM.md, opcoes.json e a página; junto com o N89",
-   "conferir": "catálogo com 149 e nenhum repositório da org fora dele; checar 44/44; links ok",
    "tentativas": 1,
    "criado": "2026-12-09",
    "atualizado": "2026-12-10",
@@ -1288,6 +1274,22 @@
    "atualizado": "2026-12-10",
    "notas": [
     "2026-12-10: funções v2 e 6 cenários no UC: behave 42/42; paridade na gold 0 divergência em multa e total, impacto_multa_v2 = 132; CI success (1bcd821); o SQL ficou no N93"
+   ]
+  },
+  {
+   "id": "N92",
+   "titulo": "Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147)",
+   "origem": "revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "catalogo.py: firefly-mini-auth e azgov-migration como fora do escopo; versões novas dos aplicados e adiados (genie-ontology-readiness v1.5.2, Genie Workbench v0.2.2, uc-declarative-abac v0.17.0, lakeflow_framework v0.28.2, padrões WTD e QTD do uc-semantics-patterns); gerar de novo CATALOGO.md, catalogo.json, OPCOES_PARA_LLM.md, opcoes.json e a página; junto com o N89",
+   "conferir": "catálogo com 149 e nenhum repositório da org fora dele; checar 44/44; links ok",
+   "tentativas": 1,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-10",
+   "notas": [
+    "2026-12-10: catálogo com 149 e nenhum repositório da org fora dele (trava do catalogo.py); opções 149; checar sem falha; CI success (e68a7e6)"
    ]
   },
   {

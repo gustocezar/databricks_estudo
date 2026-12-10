@@ -1600,7 +1600,10 @@ Os outros documentos complementam este:
 Os 149 repositórios públicos da organização [databricks-solutions](https://github.com/databricks-solutions) estão
 num guia escrito para que uma LLM, ou uma pessoa, escolha a melhor opção para o projeto:
 [OPCOES_PARA_LLM.md](../referencias/databricks_solutions/OPCOES_PARA_LLM.md) e a versão estruturada
-[opcoes.json](../referencias/databricks_solutions/opcoes.json).
+[opcoes.json](../referencias/databricks_solutions/opcoes.json). Desde 10/12/2026 o guia lista também os 42
+repositórios ativos da [databrickslabs](https://github.com/databrickslabs) (`labs.py`), como `databrickslabs/<nome>`:
+as mesmas regras de escolha valem para as duas organizações, e de um projeto Labs, sem suporte formal, o projeto
+aproveita a ideia e só instala o que já é dependência (DQX e dbldatagen).
 
 Para cada repositório, o guia diz:
 - o que é;
