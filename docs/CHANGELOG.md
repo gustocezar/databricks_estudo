@@ -17,6 +17,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 10/12/2026
 
+### Impressão digital do DQX na eval da vigência: V5 (N91, loop noturno)
+- **O que mudou:** `regras/catalogo/eval_vigencia.py` ganhou a V5: calcula o `rule_fingerprint` de cada checagem do
+  arquivo do DQX, com a mesma conta do DQX 0.17.2, e exige uma impressão por regra e versão aprovada, sem colisão. O
+  comando `impressoes` lista a impressão → regra e versão de cada conjunto e base. O `testar` ganhou 4 casos.
+- **Por quê:** desde a 0.17.0 o DQX grava, por checagem, `rule_fingerprint` e `checked_count` nas métricas
+  (`check_metrics`). Com a impressão ligada à regra e à versão, dá para provar pela métrica que cada versão rodou só no
+  seu período (P41). A V5 também pega o arquivo em que duas versões viram a mesma checagem: sem o filtro, a v1 e a v2
+  da `email_ausente`, que só mudam o limite, colidem.
+- **Onde:** `regras/catalogo/eval_vigencia.py`, `regras/catalogo/README.md`.
+- **Conferência:** `eval_vigencia.py avaliar`: V1 a V5 ok nos 3 conjuntos (19 impressões no pós-venda, 20 no ensaio,
+  4 a 7 por base no piloto); `testar` 27/27; `noturno.py checar` sem falha. A conta foi lida no código do DQX v0.17.2
+  pelo `gh api` (`rule.py` e `rule_fingerprint.py`), sem baixar nem rodar nada.
+- **Não verificado:** a réplica contra uma métrica real. As do Studio vêm de regras cadastradas no app (no Lakebase),
+  com outros nomes e argumentos; a do DQX como código (`pos_venda.dqx_codigo.dq_metricas_regras`) não grava a
+  impressão. Fica no N95 (classe D), com o gatilho do dia simulado 11/01/2027.
+- **Docs atualizadas:** README do catálogo (eval da vigência)
+
 ### Paridade das regras sem o falso alarme do incidente I22 (N94, loop noturno)
 - **O que mudou:** em `regras/paridade.py`, a checagem da silver conta como divergência de faixa só as linhas com a
   faixa no domínio da `dim_faixa_atraso` (ou nula); a faixa fora do domínio vai para a coluna nova

@@ -17,20 +17,6 @@
    ]
   },
   {
-   "id": "N94",
-   "titulo": "Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio)",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "regras/paridade.py: na silver, separar as linhas com faixa fora do domínio da dim_faixa_atraso (I22, aviso que passa a barreira) numa coluna de impacto, como impacto_cpf_repetido, e manter faixa = 0 para as demais",
-   "conferir": "paridade.py sai com 0; a coluna nova mostra as 322 linhas do I22 (10/12)",
-   "tentativas": 1,
-   "criado": "2026-12-10",
-   "atualizado": "2026-12-10",
-   "notas": []
-  },
-  {
    "id": "N91",
    "titulo": "rule_fingerprint do DQX na conferência da vigência (P41)",
    "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
@@ -431,6 +417,20 @@
    "tentativas": 0,
    "criado": "2026-12-09",
    "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
+   "id": "N95",
+   "titulo": "Conferir a impressão digital da V5 com as métricas reais do DQX (v1 até 10/01/2027, v2 depois)",
+   "origem": "achado durante a noite",
+   "classe": "D",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "gatilho: dia simulado 11/01/2027 carregado. Gravar rule_fingerprint e checked_count por checagem na trilha A (dqx_codigo, métricas do DQX 0.17) e comparar com eval_vigencia.py impressoes: cada impressão da v1 só com checked_count > 0 até 10/01, a da v2 só depois",
+   "conferir": "a impressão calculada pela V5 é igual à gravada pelo DQX; cada versão com checagens só no seu período",
+   "tentativas": 0,
+   "criado": "2026-12-10",
+   "atualizado": "2026-12-10",
    "notas": []
   },
   {
@@ -1292,6 +1292,22 @@
    "atualizado": "2026-12-10",
    "notas": [
     "2026-12-10: catálogo com 149 e nenhum repositório da org fora dele (trava do catalogo.py); opções 149; checar sem falha; CI success (e68a7e6)"
+   ]
+  },
+  {
+   "id": "N94",
+   "titulo": "Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio)",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "regras/paridade.py: na silver, separar as linhas com faixa fora do domínio da dim_faixa_atraso (I22, aviso que passa a barreira) numa coluna de impacto, como impacto_cpf_repetido, e manter faixa = 0 para as demais",
+   "conferir": "paridade.py sai com 0; a coluna nova mostra as 322 linhas do I22 (10/12)",
+   "tentativas": 1,
+   "criado": "2026-12-10",
+   "atualizado": "2026-12-10",
+   "notas": [
+    "2026-12-10: paridade.py sai com 0 (gold e silver sem divergência); impacto_faixa_fora_do_dominio = 322 (I22); CI success (976abe0)"
    ]
   },
   {

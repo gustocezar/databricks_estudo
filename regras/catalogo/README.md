@@ -149,6 +149,7 @@ conjuntos: o pós-venda, o ensaio fictício e as 4 bases do piloto C08.
 | V2 | arquivo do DQX que o job lê | em cada dia, roda só a checagem da versão do dia: `filter` na coluna de data do catálogo, início inclusive e fim exclusive, e a checagem é a daquela versão |
 | V3 | barreira da silver | uma regra cujas versões aprovadas julgam diferente só passa se a barreira gerada trouxer cada versão com as suas datas e a sua checagem (pós-venda, desde o D01); senão, as versões têm de julgar igual |
 | V4 | `v_falhas_regras` | a versão, e com ela o limite aceito, sai da data do dado, não da data da execução |
+| V5 | impressão digital do DQX | cada versão aprovada tem no arquivo do DQX uma checagem com `rule_fingerprint` própria, sem colisão com outra regra ou versão; é o elo entre as métricas por checagem do DQX (`check_metrics`, desde a 0.17.0) e a regra e a versão do catálogo (N91, 10/12/2026) |
 
 O `testar` planta 11 defeitos (e um caso de controle, que não pode falhar) e confere que a eval pega cada um. Exemplos:
 - versões sobrepostas e buraco entre versões;
@@ -168,9 +169,18 @@ Resultado de 06/12/2026, com 17 de 17 no `testar`:
 | ensaio fictício | periodicidade (aviso; a checagem muda em 05/01/2027) | ok: é aviso, e o DQX aplica a versão do dia |
 | piloto C08 | 6 avisos (só o limite muda em 06/12/2026) | ok nas 4 bases |
 
+Em 10/12/2026 (N91), com a V5: 27 de 27 no `testar` (4 casos novos, 2 deles mutações: o arquivo sem filtro faz as
+versões 1 e 2 da `email_ausente`, que só mudam o limite, colidirem; o arquivo sem a versão 2 de uma regra deixa a
+versão sem impressão). No `avaliar`, 19 impressões no pós-venda (2 regras com duas versões), 20 no ensaio e de 4 a 7
+por base no piloto. A conta replica a do DQX 0.17.2 (`rule.compute_rule_fingerprint`: nome, criticidade, função,
+argumentos informados, filtro e `for_each_column`; o `user_metadata` fica fora). **Não verificado:** a réplica contra
+uma métrica gravada pelo DQX como código, que espera a primeira execução da trilha A com a 0.17 e o dia simulado
+11/01/2027, o primeiro da versão 2 (N95).
+
 ```bash
 python3 regras/catalogo/eval_vigencia.py avaliar
 python3 regras/catalogo/eval_vigencia.py testar
+python3 regras/catalogo/eval_vigencia.py impressoes   # impressão → regra e versão, por conjunto e base
 ```
 
 ## Ensaio de vigência (26/11/2026)

@@ -14,7 +14,6 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N88 | A | 2 | bloqueado | Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
-| N94 | A | 2 | em_andamento | Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio) | achado durante a noite |
 | N91 | A | 3 | aberto | rule_fingerprint do DQX na conferência da vigência (P41) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | N93 | B | 1 | aguardando_dono | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
@@ -41,11 +40,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C35 | D | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | N90 | D | 2 | aberto | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
+| N95 | D | 3 | aberto | Conferir a impressão digital da V5 com as métricas reais do DQX (v1 até 10/01/2027, v2 depois) | achado durante a noite |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (146)
+## Fechados (147)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -98,6 +98,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N87 | feito | Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12) | 2026-12-10: funções v2 e 6 cenários no UC: behave 42/42; paridade na gold 0 divergência em multa e total, impacto_multa_v2 = 132; CI success (1bcd821); o SQL fi |
 | N89 | feito | Projetos da databrickslabs no guia de opções para LLM (hoje só a databricks-solutions) | 2026-12-10: labs.py com os 42 ativos (trava ok); guia com 191 opções; 'contrato de dados' acha databrickslabs/dqx e databrickslabs/ontos; vigia da org com os me |
 | N92 | feito | Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147) | 2026-12-10: catálogo com 149 e nenhum repositório da org fora dele (trava do catalogo.py); opções 149; checar sem falha; CI success (e68a7e6) |
+| N94 | feito | Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio) | 2026-12-10: paridade.py sai com 0 (gold e silver sem divergência); impacto_faixa_fora_do_dominio = 322 (I22); CI success (976abe0) |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |
 | CL-56ea315f | descartado | CHANGELOG de 03/12/2026: rodar o `uso --executar` quando a cota voltar; depois, `recomendar`, `publicar` e o deploy | 2026-12-03: coberto por N36 e C20, registrados a pedido do dono |

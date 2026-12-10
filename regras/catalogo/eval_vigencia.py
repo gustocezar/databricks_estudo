@@ -13,15 +13,23 @@ dia da troca, e os extremos do tempo):
                     versão a versão; a eval confere, por conta própria, que cada versão aprovada está lá com as suas
                     datas e a sua checagem. Sem isso, a eval falha;
   V4 · visões       a visão de falhas escolhe a versão (e o limite aceito) pela data do dado, não pela data da execução.
+  V5 · impressão    cada versão aprovada tem no arquivo do DQX uma checagem com impressão digital (`rule_fingerprint`)
+                    própria, que não colide com a de outra regra ou versão. É ela que liga as métricas por checagem do
+                    DQX (`check_metrics`, desde a 0.17.0) à regra e à versão do catálogo (N91). A conta replica a do DQX
+                    0.17.2 (`rule.compute_rule_fingerprint`); conferir com as métricas reais espera o dado do dia
+                    simulado 11/01/2027, o primeiro com a versão 2 (item D).
 
     python3 regras/catalogo/eval_vigencia.py avaliar     # os conjuntos reais; sai com erro se um conjunto de produção falha
     python3 regras/catalogo/eval_vigencia.py testar      # mutações: a eval tem de pegar cada defeito plantado
+    python3 regras/catalogo/eval_vigencia.py impressoes  # impressão digital → regra e versão, por conjunto e base
 
 O ensaio fictício (`regras/catalogo/ensaio/`) muda a checagem da periodicidade a partir de 05/01/2027. Ela é um aviso:
 fica fora da barreira e só o DQX a decide, pelo `filter` da vigência. Por isso o ensaio passa nos quatro.
 """
 import copy
 import datetime as dt
+import hashlib
+import json
 import pathlib
 import re
 import sys
@@ -131,8 +139,30 @@ def le_vigencia(clausula, versoes, coluna):
     return clausula.count(" AND NOT (") == len(versoes)
 
 
+def impressao_dqx(check):
+    """A impressão digital (`rule_fingerprint`) que o DQX 0.17.2 dá a uma checagem do arquivo YAML.
+
+    Réplica de `databricks.labs.dqx.rule.compute_rule_fingerprint` sobre `DQRule.to_dict()`: nome, criticidade, função,
+    argumentos (só os informados, como `bind_partial`), filtro e `for_each_column`, em JSON com chaves ordenadas, SHA-256.
+    O `user_metadata` e a mensagem ficam fora da conta: duas versões só se distinguem pelo filtro ou pela checagem."""
+    interno = check.get("check") or {}
+    fec = interno.get("for_each_column")
+    dados = {"name": check.get("name"), "criticality": check.get("criticality", "error"),
+             "function": interno.get("function"), "arguments": interno.get("arguments"),
+             "filter": check.get("filter"), "for_each_column": sorted(fec) if fec else None}
+    return hashlib.sha256(json.dumps(dados, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def impressoes(base):
+    """{impressão: [(regra, versão)]} das checagens do arquivo do DQX de uma base."""
+    mapa = {}
+    for c in base["dqx"]:
+        mapa.setdefault(impressao_dqx(c), []).append((c["name"], str((c.get("user_metadata") or {}).get("versao"))))
+    return mapa
+
+
 def avaliar(conj):
-    """Roda V1 a V4 num conjunto. Devolve a lista de (código, ok, detalhe)."""
+    """Roda V1 a V5 num conjunto. Devolve a lista de (código, ok, detalhe)."""
     res = []
     for base, b in conj["bases"].items():
         cat, dias = b["catalogo"], dias_de_prova(b["catalogo"])
@@ -184,6 +214,16 @@ def avaliar(conj):
         res.append(("V3", base, not difs, f"{len(b['barreira'])} regras na barreira, {multi} com mais de uma versão, "
                     "julgando igual ou com a vigência lida na barreira"
                     if not difs else "; ".join(difs[:3])))
+        # V5 · impressão digital: uma por versão aprovada, sem colisão
+        mapa = impressoes(b)
+        colisoes = [f"{imp[:12]}… em {pares}" for imp, pares in mapa.items() if len(set(pares)) > 1 or len(pares) > 1]
+        com_imp = {par for pares in mapa.values() for par in pares}
+        sem_imp = [f"{r['regra_id']} v{v['versao']}" for r in cat["regras"] for v in aprovadas(r)
+                   if (r["regra_id"], str(v["versao"])) not in com_imp]
+        multi_v = sum(1 for r in cat["regras"] if len(aprovadas(r)) > 1)
+        res.append(("V5", base, not colisoes and not sem_imp,
+                    f"{len(mapa)} impressões, uma por regra e versão ({multi_v} regra(s) com mais de uma versão)"
+                    if not colisoes and not sem_imp else "; ".join((colisoes + [f"sem checagem: {x}" for x in sem_imp])[:3])))
     # V4 · visões: a versão e o limite saem da data do dado
     for nome, sql in conj["sql"].items():
         t = sql.read_text(encoding="utf-8") if isinstance(sql, pathlib.Path) else sql
@@ -279,6 +319,14 @@ def cmd_avaliar():
     sys.exit(1 if falha_prod else 0)
 
 
+def cmd_impressoes():
+    for conj in conjuntos():
+        for base, b in conj["bases"].items():
+            print(f"== {conj['nome']} · {base}")
+            for imp, pares in sorted(impressoes(b).items(), key=lambda x: x[1]):
+                print(f"  {imp}  " + ", ".join(f"{n} v{v}" for n, v in pares))
+
+
 def cmd_testar():
     casos = []
 
@@ -290,7 +338,7 @@ def cmd_testar():
 
     # 1 · os conjuntos reais
     pv, ens, pil = conjuntos()
-    caso("pós-venda: V1 a V4 ok", all(r[2] for r in avaliar(pv)))
+    caso("pós-venda: V1 a V5 ok", all(r[2] for r in avaliar(pv)))
     caso("piloto: V1 a V4 ok nas 4 bases", all(r[2] for r in avaliar(pil)))
     caso("ensaio fictício: V1 a V4 ok (a periodicidade é aviso, decidida só pelo DQX com a vigência)",
          all(r[2] for r in avaliar(ens)))
@@ -398,6 +446,27 @@ def cmd_testar():
     caso("mutação: vigência só no ramo da barreira, fora do ramo DQX → V4 falha e aponta o ramo 2 (N62)",
          t_pil.count(ancora + pred) == 1 and "ramo(s) [2]" in (falhas(so_dqx, "V4") or [("", "", False, "")])[0][3])
 
+    # V5 · impressão digital (N91)
+    caso("pós-venda: V5 dá uma impressão por regra e versão, e a v1 e a v2 da status_cobranca_invalido diferem",
+         (lambda m: len({i for i, ps in m.items() for n, _ in ps if n == "status_cobranca_invalido"}) == 2)(
+             impressoes(pv["bases"]["pendencias"])))
+    caso("impressão: a conta ignora o user_metadata e muda com o filtro",
+         impressao_dqx({"name": "r", "check": {"function": "f", "arguments": {}}, "user_metadata": {"versao": "1"}})
+         == impressao_dqx({"name": "r", "check": {"function": "f", "arguments": {}}, "user_metadata": {"versao": "2"}})
+         and impressao_dqx({"name": "r", "check": {"function": "f", "arguments": {}}, "filter": "d >= DATE'2027-01-11'"})
+         != impressao_dqx({"name": "r", "check": {"function": "f", "arguments": {}}, "filter": "d < DATE'2027-01-11'"}))
+    sem_filtro5 = copy.deepcopy(pv)
+    for c in sem_filtro5["bases"]["pendencias"]["dqx"]:
+        c.pop("filter", None)
+    caso("mutação: sem o filtro, as versões 1 e 2 da email_ausente (mesma checagem) colidem → V5 falha",
+         any("email_ausente" in r[3] for r in falhas(sem_filtro5, "V5")))
+    sem_v2 = copy.deepcopy(pv)
+    sem_v2["bases"]["pendencias"]["dqx"] = [c for c in sem_v2["bases"]["pendencias"]["dqx"]
+                                            if not (c["name"] == "status_cobranca_invalido"
+                                                    and str(c["user_metadata"]["versao"]) == "2")]
+    caso("mutação: arquivo do DQX sem a versão 2 de uma regra → V5 falha (versão sem impressão)",
+         any("sem checagem: status_cobranca_invalido v2" in r[3] for r in falhas(sem_v2, "V5")))
+
     caso("formato: filtro com OR é recusado, não interpretado", aplica("d >= DATE'2026-01-01' OR d < DATE'2025-01-01'", "d", MIN)[1] is not None)
 
     ok = sum(1 for _, c in casos if c)
@@ -409,4 +478,4 @@ def cmd_testar():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "avaliar"
-    {"avaliar": cmd_avaliar, "testar": cmd_testar}.get(cmd, lambda: sys.exit(__doc__))()
+    {"avaliar": cmd_avaliar, "testar": cmd_testar, "impressoes": cmd_impressoes}.get(cmd, lambda: sys.exit(__doc__))()
