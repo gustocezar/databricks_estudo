@@ -220,6 +220,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   linhas incompletas de outra. O mesmo vale para o que o framework não conhece: a tarefa que a base acrescentou ao
   `TAREFAS.md` sobrevivia à mesclagem e caía no filtro seguinte, com código 0. Teste o selo com duas bases e o
   plano com uma tarefa de fora do modelo. (rodada de 08/12; N75 e N76)
+- **L144** Conferência que compara uma visão com a tabela de sistema que ela lê precisa de corte de data. O
+  `system.billing.usage` recebe linhas durante a conferência da FinOps, que leva uns 15 minutos, e duas subconsultas
+  do mesmo comando leram momentos diferentes: 35.387 linhas na FOCUS contra 35.389 no billing. A conferência gravada
+  com essa diferença derrubou o pilar de operação da maturidade de 3 para 1, com o dado certo (contadas de novo, 35.389
+  = 35.389). Compare só até D-2, nos dois lados, e leia o arquivo gravado antes do commit, não só a contagem refeita.
+  (`finops/gerar_finops.py conferir`; CHANGELOG de 09/12)
 
 ## Custo e FinOps
 

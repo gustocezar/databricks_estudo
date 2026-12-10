@@ -1090,14 +1090,19 @@ def cmd_conferir():
             erros += 1
             print(f"  ERRO  {nome:30} {str(e)[-200:]}")
     print("== totais")
+    # Billing x FOCUS só até 2 dias antes: o system.billing.usage recebe linhas durante a conferência (que leva uns
+    # 15 minutos) e a FOCUS é uma visão sobre ele; sem o corte, a igualdade falha à toa (09/12: 35.387 x 35.389).
+    CORTE = "date_sub(current_date(), 2)"
     r = sql(f"""WITH base AS (
   SELECT count(*) AS linhas, sum(u.usage_quantity * p.preco) AS custo FROM system.billing.usage u
   LEFT JOIN (SELECT sku_name, usage_unit, cloud, price_start_time, coalesce(price_end_time, TIMESTAMP '2999-12-31') AS price_end_time,
              CAST(pricing.default AS DECIMAL(30, 15)) AS preco FROM system.billing.list_prices WHERE currency_code = 'USD') p
     ON u.sku_name = p.sku_name AND u.usage_unit = p.usage_unit AND u.cloud = p.cloud
-   AND u.usage_end_time > p.price_start_time AND u.usage_end_time <= p.price_end_time)
-SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.focus_custo_uso) AS linhas_focus,
-  (SELECT custo FROM base) AS custo_billing, (SELECT sum(ListCost) FROM {S}.focus_custo_uso) AS custo_focus,
+   AND u.usage_end_time > p.price_start_time AND u.usage_end_time <= p.price_end_time
+  WHERE u.usage_date < {CORTE})
+SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.focus_custo_uso WHERE x_DataUso < {CORTE}) AS linhas_focus,
+  (SELECT custo FROM base) AS custo_billing, (SELECT sum(ListCost) FROM {S}.focus_custo_uso WHERE x_DataUso < {CORTE}) AS custo_focus,
+  (SELECT sum(ListCost) FROM {S}.focus_custo_uso) AS custo_focus_total,
   (SELECT sum(custo_lista_usd) FROM {S}.custo_por_funcionalidade) AS custo_funcionalidade,
   (SELECT sum(custo_lista_usd) FROM {S}.custo_por_projeto_diario) AS custo_projeto,
   (SELECT sum(ListCost) FROM {S}.focus_custo_uso WHERE x_TipoRecurso = 'warehouse') AS custo_sql_focus,
@@ -1122,10 +1127,10 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
     def igual(a, b, tol=1e-6):
         return a is not None and b is not None and abs(a - b) <= tol * max(1, abs(a))
     checks = [
-        ("linhas da base FOCUS = linhas do billing", f["linhas_focus"] == f["linhas_billing"], f"{f['linhas_focus']:.0f} = {f['linhas_billing']:.0f}"),
-        ("custo FOCUS = uso × preço de lista", igual(f["custo_focus"], f["custo_billing"]), f"{f['custo_focus']:.4f} = {f['custo_billing']:.4f}"),
-        ("custo por funcionalidade = FOCUS", igual(f["custo_funcionalidade"], f["custo_focus"]), f"{f['custo_funcionalidade']:.4f}"),
-        ("custo por projeto (com rateio SQL) = FOCUS", igual(f["custo_projeto"], f["custo_focus"]), f"{f['custo_projeto']:.4f}"),
+        ("linhas da base FOCUS = linhas do billing (até D-2)", f["linhas_focus"] == f["linhas_billing"], f"{f['linhas_focus']:.0f} = {f['linhas_billing']:.0f}"),
+        ("custo FOCUS = uso × preço de lista (até D-2)", igual(f["custo_focus"], f["custo_billing"]), f"{f['custo_focus']:.4f} = {f['custo_billing']:.4f}"),
+        ("custo por funcionalidade = FOCUS", igual(f["custo_funcionalidade"], f["custo_focus_total"]), f"{f['custo_funcionalidade']:.4f}"),
+        ("custo por projeto (com rateio SQL) = FOCUS", igual(f["custo_projeto"], f["custo_focus_total"]), f"{f['custo_projeto']:.4f}"),
         ("SQL rateado por consulta = SQL da FOCUS", igual(f["custo_sql_rateado"], f["custo_sql_focus"]), f"{f['custo_sql_rateado']:.4f} = {f['custo_sql_focus']:.4f}"),
         ("ServiceCategory só com valores da FOCUS", f["categoria_fora_da_focus"] == 0, f"{f['categoria_fora_da_focus']:.0f} linhas fora"),
         ("colunas obrigatórias sem nulo", f["obrigatorias_nulas"] == 0, f"{f['obrigatorias_nulas']:.0f} linhas com nulo"),

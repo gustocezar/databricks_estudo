@@ -29,7 +29,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | 2 | colunas principais descritas | sim | 2300 de 2300 colunas principais com descrição | `governanca/auditoria_metadados.json` |
 | 2 | Wikis publicadas | sim | 187 de 187 Wikis publicadas | `governanca/semantica_aplicada.json` |
 | 2 | permissões mínimas da Genie geradas | sim | grupo genie_pos_venda_leitores: 15 permissões mínimas, só as fontes dos espaços | `governanca/acesso_genie.json` |
-| 3 | tags obrigatórias em todo job e pipeline | não | 10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-08) | `governanca/tags_inventario.json` |
+| 3 | tags obrigatórias em todo job e pipeline | não | 10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-09) | `governanca/tags_inventario.json` |
 | 3 | descrição na meta no workspace inteiro (DOC01) | não | DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08) | `conformidade/conferencia.json` |
 
 ## Modelo de dados e contratos
@@ -49,7 +49,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | regras com versão, vigência, motivo e aprovação | sim | 17 regras, 17 de 17 versões com vigência, motivo, origem e aprovação | `regras/catalogo/catalogo_regras.yml` |
+| 1 | regras com versão, vigência, motivo e aprovação | sim | 17 regras, 19 de 19 versões com vigência, motivo, origem e aprovação | `regras/catalogo/catalogo_regras.yml` |
 | 1 | completude por coluna crítica | sim | v_completude: 6 tabelas e 60 colunas críticas da bronze e da gold (N56) | `governanca/qualidade_central.py` |
 | 2 | as dimensões esperadas do score têm regra | sim | as 5 dimensões esperadas do score com regra; completude em 5 de 17 regras | `regras/catalogo/catalogo_regras.yml` |
 | 3 | completude por coluna ligada ao score | sim | N56 (completude no score): feito | `noturno/itens.json` |
@@ -109,7 +109,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
 | 1 | conformidade conferida | sim | conformidade: 9 de 9 conferências ok (em 2026-12-08) | `conformidade/conferencia.json` |
-| 2 | custo (FOCUS) conferido | sim | FinOps: 10 de 10 conferências ok | `finops/conferencia.json` |
+| 2 | custo (FOCUS) conferido | sim | FinOps: 11 de 11 conferências ok | `finops/conferencia.json` |
 | 2 | sustentação conferida | sim | sustentação: 13 de 13 conferências ok (em 2026-12-06) | `sustentacao/conferencia.json` |
 | 3 | sonda em dia e toda regra com dado | sim | histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 389 pendências abertas | `conformidade/conferencia.json` |
 | 3 | SLA com alerta | sim | 1 job com SLA, alerta de sustentação disparado 21 vezes em 30 dias | `sustentacao/conferencia.json` |

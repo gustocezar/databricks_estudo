@@ -17,6 +17,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 09/12/2026
 
+### Conferência da FinOps com corte de D-2 (a maturidade volta a 2,8)
+- **O que mudou:** em `finops/gerar_finops.py conferir`, as checagens "linhas da base FOCUS = linhas do billing" e
+  "custo FOCUS = uso × preço de lista" comparam os dois lados só até D-2 (`date_sub(current_date(), 2)`). As de
+  rateio (funcionalidade e projeto) seguem com o custo total da FOCUS (`custo_focus_total`).
+- **Por quê:** a conferência gravada no commit 82f6188 registrou 35.387 × 35.389, porque o `system.billing.usage`
+  recebeu linhas durante os 15 minutos da rodada. O dado estava certo, mas a maturidade lê o arquivo gravado e o
+  pilar de operação caiu de 3 para 1 (média de 2,8 para 2,5). Lição L144.
+- **Conferência:** `gerar_finops.py conferir`: conferência ok, 11 de 11 nos totais; linhas até D-2 34.439 = 34.439,
+  custo até D-2 US$ 1.564,5434 = 1.564,5434, C34 com 3.461 linhas e 0 fora da regra. `maturidade.py avaliar`:
+  operação de volta ao nível 3, média 2,8 de 3.
+- **Docs atualizadas:** lições (L144) · maturidade (gerada)
+
 ### Com a cota de volta: P0 e versões 2 no Unity Catalog, FOCUS com quem rodou (C34), tags e triagem em lote (C05)
 - **O que mudou (no workspace, com o sim do dono dado antes):**
   - `gerar_catalogo.py aplicar`: o catálogo de `pos_venda.regras` com a P0 (`baixa_sem_data_ou_valor_pago`) e as

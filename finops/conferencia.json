@@ -1,11 +1,12 @@
 {
  "totais": {
-  "linhas_billing": 35389.0,
-  "linhas_focus": 35387.0,
-  "custo_billing": 1605.85139,
-  "custo_focus": 1605.851366,
-  "custo_funcionalidade": 1605.851366,
-  "custo_projeto": 1605.851476,
+  "linhas_billing": 34439.0,
+  "linhas_focus": 34439.0,
+  "custo_billing": 1564.543376,
+  "custo_focus": 1564.543376,
+  "custo_focus_total": 1605.851587,
+  "custo_funcionalidade": 1605.851587,
+  "custo_projeto": 1605.851697,
   "custo_sql_focus": 1206.493357,
   "custo_sql_rateado": 1206.493467,
   "categoria_fora_da_focus": 0.0,
@@ -22,24 +23,24 @@
  },
  "checks": [
   {
-   "check": "linhas da base FOCUS = linhas do billing",
-   "ok": false,
-   "detalhe": "35387 = 35389"
+   "check": "linhas da base FOCUS = linhas do billing (até D-2)",
+   "ok": true,
+   "detalhe": "34439 = 34439"
   },
   {
-   "check": "custo FOCUS = uso × preço de lista",
+   "check": "custo FOCUS = uso × preço de lista (até D-2)",
    "ok": true,
-   "detalhe": "1605.8514 = 1605.8514"
+   "detalhe": "1564.5434 = 1564.5434"
   },
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1605.8514"
+   "detalhe": "1605.8516"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS",
    "ok": true,
-   "detalhe": "1605.8515"
+   "detalhe": "1605.8517"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
