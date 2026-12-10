@@ -9,12 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (31)
+## Em aberto (30)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N88 | A | 2 | bloqueado | Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
-| N91 | A | 3 | aberto | rule_fingerprint do DQX na conferência da vigência (P41) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | N93 | B | 1 | aguardando_dono | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C37 | C | 1 | aberto | Multa v2 no SQL (N93): registrar a versão 2 de valores_fora_da_regra e fazer o deploy da carga com o dono por perto | achado durante a noite |
@@ -45,7 +44,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (147)
+## Fechados (148)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -126,6 +125,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N73 | feito | Uma fonte só para a regra de nome de dado pessoal (PII e NAO_PII) | 2026-12-08: governanca/padroes_pii.py importado pelos 2 scripts; SQL da conformidade idêntico; auditoria com as mesmas 418 colunas; teste 12/12 no CI; CI succes |
 | N74 | feito | Registrar as primeiras execuções pela agenda da sonda de 08/12 (KPIs e schema drift) | 2026-12-08: sonda de 08/12 registrada (6cdb2ac) e usada como critério no fechamento da v1.4.0 |
 | N85 | feito | FOCUS 1.5 publicada em 03/12: avaliar o que muda em focus_custo_uso (base FOCUS 1.4) | 2026-12-09: finops/FOCUS_1_5.md: 4 colunas condicionais novas na 1.5 (69 × 65), nenhuma removida, ServiceCategory igual; checar 0 falhas e CI success |
+| N91 | feito | rule_fingerprint do DQX na conferência da vigência (P41) | 2026-12-10: V5 na eval: uma impressão por regra e versão, sem colisão, nos 3 conjuntos; testar 27/27; CI success (657d30e); a conferência com métrica real ficou |
 | N07 | feito | Avaliar o regulatory_data_governance (só os padrões) para P11 e P14 | 2026-11-29: não instalar (pede app, warehouse e catálogo próprios); 2 padrões valem: dimensão de qualidade nas regras (N10) e linhagem externa do Power BI (N13) |
 | N08 | feito | Avaliar o dbx-adoption-monitor para P33 (uso da Genie e dos painéis) | 2026-11-29: não instalar; o uso já existe em finops.uso_genie_diario e uso_paineis_diario (P33); falta a metric view de adoção que separe avaliação automática d |
 | N25 | feito | P19 no framework: incluir as médias móveis da recuperação | 2026-11-30: P19 com as 4 medidas de média móvel, a prova de 30/11 e 3 cuidados; validar_docs sem falha |

@@ -17,20 +17,6 @@
    ]
   },
   {
-   "id": "N91",
-   "titulo": "rule_fingerprint do DQX na conferência da vigência (P41)",
-   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "ler rule_fingerprint e checked_count das métricas do DQX (0.17.0+) e ligar cada fingerprint a regra e versão do catálogo",
-   "conferir": "eval mostra que v1 e v2 rodaram cada uma no seu período, pela impressão digital; testar sem rede",
-   "tentativas": 0,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": []
-  },
-  {
    "id": "N93",
    "titulo": "Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy",
    "origem": "achado durante a noite",
@@ -1746,6 +1732,22 @@
    "atualizado": "2026-12-09",
    "notas": [
     "2026-12-09: finops/FOCUS_1_5.md: 4 colunas condicionais novas na 1.5 (69 × 65), nenhuma removida, ServiceCategory igual; checar 0 falhas e CI success"
+   ]
+  },
+  {
+   "id": "N91",
+   "titulo": "rule_fingerprint do DQX na conferência da vigência (P41)",
+   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "ler rule_fingerprint e checked_count das métricas do DQX (0.17.0+) e ligar cada fingerprint a regra e versão do catálogo",
+   "conferir": "eval mostra que v1 e v2 rodaram cada uma no seu período, pela impressão digital; testar sem rede",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-10",
+   "notas": [
+    "2026-12-10: V5 na eval: uma impressão por regra e versão, sem colisão, nos 3 conjuntos; testar 27/27; CI success (657d30e); a conferência com métrica real ficou no N95 (D)"
    ]
   },
   {
