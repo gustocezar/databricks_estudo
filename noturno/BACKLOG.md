@@ -9,13 +9,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (32)
+## Em aberto (31)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N88 | A | 2 | bloqueado | Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
-| N89 | A | 2 | em_andamento | Projetos da databrickslabs no guia de opções para LLM (hoje só a databricks-solutions) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
-| N94 | A | 2 | aberto | Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio) | achado durante a noite |
+| N94 | A | 2 | em_andamento | Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio) | achado durante a noite |
 | N91 | A | 3 | aberto | rule_fingerprint do DQX na conferência da vigência (P41) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | N93 | B | 1 | aguardando_dono | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
@@ -46,7 +45,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (145)
+## Fechados (146)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -97,6 +96,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N79 | feito | Deriva entre o deploy e o commit de cada bundle | 2026-12-08: deriva_deploy.py verificar: 2 pilotos com deriva, deploy pede o sim do dono (CHANGELOG 08/12) |
 | N83 | feito | Regressão para na primeira asserção | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
 | N87 | feito | Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12) | 2026-12-10: funções v2 e 6 cenários no UC: behave 42/42; paridade na gold 0 divergência em multa e total, impacto_multa_v2 = 132; CI success (1bcd821); o SQL fi |
+| N89 | feito | Projetos da databrickslabs no guia de opções para LLM (hoje só a databricks-solutions) | 2026-12-10: labs.py com os 42 ativos (trava ok); guia com 191 opções; 'contrato de dados' acha databrickslabs/dqx e databrickslabs/ontos; vigia da org com os me |
 | N92 | feito | Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147) | 2026-12-10: catálogo com 149 e nenhum repositório da org fora dele (trava do catalogo.py); opções 149; checar sem falha; CI success (e68a7e6) |
 | CL-35d78120 | feito | CHANGELOG de 28/11/2026: a trilha A num job real (só pelo código e pelo `validate`). | 2026-11-29: resolvido: a trilha A foi conferida num run real do notebook 40 (CHANGELOG de 28/11, run 423664914951244) |
 | CL-38bf432b | descartado | CHANGELOG de 21/11/2026: decidir tags de domínio/responsável (resolvido na entrada acima) e o destino dos schemas legados. | 2026-11-29: as tags foram resolvidas em 21/11; o destino dos schemas legados é o C04 |

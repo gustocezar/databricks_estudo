@@ -23,6 +23,11 @@ def iguais(a, b):
     return f"count_if(NOT ({a} <=> {b}))"
 
 
+# Códigos da gold.dim_faixa_atraso. Faixa fora deles na silver é o incidente plantado I22 (aviso: passa a barreira e a
+# gold recalcula a faixa pela função); a paridade a mede à parte, para não confundir defeito plantado com divergência (N94).
+FAIXAS = "'00_VENCE_HOJE', '01_1_A_15', '02_16_A_30', '03_31_A_60', '04_61_A_90', '05_91_A_120', '06_ACIMA_120'"
+
+
 CHECAGENS = [
     {
         "nome": "gold · fato diária (pendência × dia)",
@@ -39,11 +44,12 @@ FROM {C}.gold.fact_pagamento_pendente_snapshot""",
     {
         "nome": "silver · eventos aceitos pela barreira",
         "sql": f"""SELECT count(*) AS linhas,
-  {iguais('faixa_atraso', f'{R}.faixa_atraso(dias_atraso)')} AS faixa,
+  count_if(NOT coalesce(faixa_atraso NOT IN ({FAIXAS}), false) AND NOT (faixa_atraso <=> {R}.faixa_atraso(dias_atraso))) AS faixa,
   {iguais('valor_multa', f'{R}.valor_multa(valor_parcela)')} AS multa,
   {iguais('valor_juros', f'{R}.valor_juros(valor_parcela, dias_atraso)')} AS juros,
   {iguais('valor_total_pendente', f'{R}.valor_total_pendente(valor_parcela, dias_atraso)')} AS total,
   {iguais('NOT dq_cpf_invalido', f'{R}.cpf_valido(cliente_cpf)')} AS cpf,
+  count_if(coalesce(faixa_atraso NOT IN ({FAIXAS}), false)) AS impacto_faixa_fora_do_dominio,
   count_if(regexp_replace(cliente_cpf, '[^0-9]', '') RLIKE '^(\\\\d)\\\\1{{10}}$') AS impacto_cpf_repetido,
   count_if(dias_atraso < 0) AS impacto_dias_negativos
 FROM {C}.silver.pendencia_evento""",

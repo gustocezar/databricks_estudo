@@ -17,6 +17,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 10/12/2026
 
+### Paridade das regras sem o falso alarme do incidente I22 (N94, loop noturno)
+- **O que mudou:** em `regras/paridade.py`, a checagem da silver conta como divergência de faixa só as linhas com a
+  faixa no domínio da `dim_faixa_atraso` (ou nula); a faixa fora do domínio vai para a coluna nova
+  `impacto_faixa_fora_do_dominio`, como `impacto_cpf_repetido`.
+- **Por quê:** na rodada do N87, a paridade saiu com 1 por 322 linhas da silver com `SEM_FAIXA`, `07_ACIMA_365` e
+  `01-15`, todas do incidente plantado I22 (faixa fora do domínio no arquivo de origem, de 26/12/2026 a 01/01/2027).
+  É aviso, passa a barreira de propósito, e a gold recalcula a faixa pela função (0 divergência na gold).
+- **Onde:** `regras/paridade.py`, `regras/README.md`.
+- **Conferência:** `paridade.py` sai com 0: gold 34.293.070 linhas e silver 1.720.278 linhas sem divergência;
+  `impacto_faixa_fora_do_dominio` = 322; quarentena 839 linhas, nenhum total reprovado aceito pela função.
+- **Docs atualizadas:** README das regras
+
 ### A databrickslabs no guia de opções para LLM: 42 projetos ativos (N89, loop noturno)
 - **O que mudou:** `referencias/databricks_solutions/labs.py` (novo) cataloga os 42 repositórios ativos da
   databrickslabs com os campos do `catalogo.py`, mais camada e práticas: DQX e dbldatagen como aplicados; ontos e

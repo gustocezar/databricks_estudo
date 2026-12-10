@@ -46,6 +46,8 @@ continua com a conta própria, de propósito (imita o sistema externo e seus err
 | `cpf_valido(cpf)` | 11 dígitos, 2 dígitos verificadores (módulo 11) | dígitos todos iguais → inválido (pipeline aceitava) |
 
 Impacto das decisões nos dados de hoje: **0 linha** (medido por `paridade.py`).
+Na silver, a faixa fora do domínio da `dim_faixa_atraso` (incidente plantado I22, aviso que passa a barreira) é
+medida à parte, em `impacto_faixa_fora_do_dominio`, e não conta como divergência da função (N94, 10/12/2026: 322 linhas).
 
 ## Como usar
 
