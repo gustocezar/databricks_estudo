@@ -1,7 +1,7 @@
 # Testado × falta testar · o que já foi provado e o que ainda não
 
 > Para quem precisa saber até onde confiar em cada bloco antes de usar, demonstrar ou reaplicar.
-> **Última atualização:** 08/12/2026 (avaliação independente do fluxo de adoção, da resiliência e do valor).
+> **Última atualização:** 10/12/2026 (reavaliação das barreiras da v1.5.1 e critérios para o primeiro piloto real).
 >
 > Fontes: o campo **Não verificado** de cada prova do [framework](04_FRAMEWORK.md), a tabela "Situação" de
 > [docs/README.md](README.md), o [backlog](../noturno/BACKLOG.md) e o [CHANGELOG](CHANGELOG.md).
@@ -106,6 +106,8 @@ Os cinco buracos que mais importam hoje:
 Em 07/12, dois projetos sintéticos passaram nos 24 julgamentos de regras e nas seis notas diárias. O planejador passou em três de seis casos. A reconciliação omitiu um dia só no destino, a paridade de KPI reutilizou a medição da versão anterior e dois critérios de maturidade divergiram dos gabaritos. O E9 do crédito sinalizou três dimensões desatualizadas. Evidências na [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
 
 Em 08/12, a [avaliação de adoção](../analise_independente/rodada_2026-12-08_fluxo_e_valor/README.md) confirmou as correções de multibase e o passo N80 no CI. Reproduziu o aceite de E9 com zero dimensões medidas, a ausência de leitura do artefato remoto quando o commit coincide no N79 e o cenário posterior pulado após uma asserção no N80. Seguem pendentes a prova com dado real e a medição do benefício pelo dono do projeto. **Triagem de 08/12:** os três procedem e viraram N81 a N83, com um quarto achado da triagem (N84: a N79 não via os arquivos citados nos YAML fora de `src/`); os quatro foram corrigidos no mesmo dia, com a contraprova da rodada como teste sem rede.
+
+A [reavaliação de 10/12](../analise_independente/rodada_2026-12-10/README.md) confirmou o bloqueio do E9 vazio, a detecção de deriva com o mesmo commit em cópia limpa e a execução de comandos consecutivos do ensaio. Seguem pendentes comprovar execução na dimensão de qualidade do E9, comparar a deriva com o commit quando a cópia local difere e isolar os cenários dentro de funções compostas.
 
 ## 2 · Passo a passo do spec (outra base)
 

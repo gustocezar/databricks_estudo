@@ -17,6 +17,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 10/12/2026
 
+### Reavaliação independente da adoção após a v1.5.1
+
+- **O que mudou e por quê.** A revisão em `b7d1293` testa as correções de aceite, examina os usos do framework e documenta como medir o valor num primeiro piloto real.
+- **Onde.** [reavaliação de 10/12](../analise_independente/rodada_2026-12-10/README.md) e [contraprovas](../analise_independente/rodada_2026-12-10/VERIFICACAO.md).
+- **Conferência.** `noturno.py checar` 44/44. Manifesto com 15 arquivos e 76 desfechos de cenário esperados. V1 a V5 aprovaram os três conjuntos e 27/27 casos. O E9 passou nos dois pilotos e rejeitou a pasta vazia. Novas contraprovas reproduziram aceite de qualidade com YAML vazio, deriva mascarada pela cópia local e cenário interno pulado.
+- **Docs atualizadas.** Índice de análises, Situação, P49, quadro testado × falta testar e inventário.
+
 ### Impressão digital do DQX na eval da vigência: V5 (N91, loop noturno)
 - **O que mudou:** `regras/catalogo/eval_vigencia.py` ganhou a V5: calcula o `rule_fingerprint` de cada checagem do
   arquivo do DQX, com a mesma conta do DQX 0.17.2, e exige uma impressão por regra e versão aprovada, sem colisão. O

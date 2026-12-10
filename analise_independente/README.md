@@ -1,5 +1,7 @@
 # Análise independente do projeto de pós-venda
 
+**Rodada de 10/12/2026.** As barreiras de 08/12 foram reavaliadas. O parecer mostra o fluxo do primeiro piloto real, o valor técnico medido e os limites ainda reproduzíveis no E9, na deriva e na regressão. [Ler a rodada de 10/12](rodada_2026-12-10/README.md)
+
 **Adoção, fluxo e valor · 08/12/2026.** A revisão confirma as duas correções de multibase e avalia como aplicar o framework, que valor ele já demonstrou e onde os novos controles permitem um falso aceite. [Ler a avaliação de adoção](rodada_2026-12-08_fluxo_e_valor/README.md)
 
 **Rodada de 08/12/2026.** Os testes de locação e energia passaram após as correções de 07/12. A nova rodada reproduz dois problemas de reaplicação com tarefas próprias e coletas de várias bases no mesmo dia. [Ler a rodada de 08/12](rodada_2026-12-08/README.md)
