@@ -25,7 +25,7 @@
 # limite_taxa: taxa de reprovação que o negócio aceita sem abrir ação (0 = qualquer falha pede ação; null = sem limite)
 # check: o formato do DQX (function + arguments); a expressão dá TRUE quando o dado está bom.
 # As 11 regras de erro são as da barreira do pipeline (carga_diaria/gerar_carga.py, MOTIVO_REJEICAO), com os mesmos
-# nomes; a barreira ainda não lê a vigência (veja README.md desta pasta).
+# nomes; com mais de uma versão aprovada, a barreira lê a vigência (D01, 09/12/2026; veja README.md desta pasta).
 
 padrao:
   coluna_data: data_extracao        # data do dado que decide a versão
@@ -76,13 +76,27 @@ regras:
       - versao: 1
         status: aprovada
         vigente_de: null
-        vigente_ate: null
+        vigente_ate: 2027-01-11
         limite_taxa: 0
         motivo: "regra original da barreira da silver"
         origem: "carga_diaria/gerar_carga.py (MOTIVO_REJEICAO)"
         aprovado_por: dono do projeto
         aprovado_em: 2026-11-26       # data do registro no catálogo; a regra já rodava antes
         check: {"function": "sql_expression", "arguments": {"expression": "coalesce(status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA'), false)", "msg": "status_cobranca nulo ou fora do domínio"}}
+      # Resposta à pergunta 3 do questionário, dada por um especialista financeiro SIMULADO (o agente) e aprovada pelo
+      # dono em 09/12/2026 ("Aprovar todas"). Vale desde 11/01/2027, o primeiro dia de dado ainda não carregado. É regra
+      # de erro: a barreira lê a vigência desde o D01 (09/12), com a condição gerada deste catálogo, versão a versão. A
+      # grafia (EM COBRANCA, pendente) se normaliza no pipeline (N88); PAGO numa atualização continua barrado.
+      - versao: 2
+        status: aprovada
+        vigente_de: 2027-01-11
+        vigente_ate: null
+        limite_taxa: 0
+        motivo: "CANCELADO é status válido (apólice cancelada encerra a cobrança da parcela)"
+        origem: "questionário do negócio, pergunta 3, respondida por especialista financeiro simulado (agente) em 09/12/2026"
+        aprovado_por: dono do projeto
+        aprovado_em: 2026-12-09
+        check: {"function": "sql_expression", "arguments": {"expression": "coalesce(status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA', 'CANCELADO'), false)", "msg": "status_cobranca nulo ou fora do domínio"}}
 
   - regra_id: valor_parcela_nao_positivo
     titulo: "A parcela tem valor maior que zero"
@@ -233,12 +247,25 @@ regras:
       - versao: 1
         status: aprovada
         vigente_de: null
-        vigente_ate: null
+        vigente_ate: 2027-01-11
         limite_taxa: null
         motivo: "aviso original do DQX como código"
         origem: "dqx_codigo/checks_pendencias.yml"
         aprovado_por: dono do projeto
         aprovado_em: 2026-11-26       # data do registro no catálogo; a regra já rodava antes
+        check: {"function": "is_not_null", "arguments": {"column": "cliente_email"}}
+      # Resposta à pergunta 6 do questionário, dada por um especialista financeiro SIMULADO (o agente) e aprovada pelo
+      # dono em 09/12/2026 ("Aprovar todas"). Vale desde 11/01/2027, o primeiro dia de dado ainda não carregado. Só muda
+      # o limite; a checagem é a mesma.
+      - versao: 2
+        status: aprovada
+        vigente_de: 2027-01-11
+        vigente_ate: null
+        limite_taxa: 0.10
+        motivo: "até 10% de e-mail ausente é aceitável numa carteira com legado; a meta é 5%"
+        origem: "questionário do negócio, pergunta 6, respondida por especialista financeiro simulado (agente) em 09/12/2026"
+        aprovado_por: dono do projeto
+        aprovado_em: 2026-12-09
         check: {"function": "is_not_null", "arguments": {"column": "cliente_email"}}
 
   - regra_id: forma_pagamento_ausente

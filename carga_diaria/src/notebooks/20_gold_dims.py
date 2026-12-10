@@ -103,7 +103,8 @@ FROM VALUES ('DEBITO_CONTA', 'AUTOMATICO'), ('PIX_AUTOMATICO', 'AUTOMATICO'), ('
 SELECT xxhash64(status_cobranca) AS status_cobranca_sk, status_cobranca, fase_cobranca, ordem_fase, em_aberto
 FROM VALUES
   ('PENDENTE', 'INICIAL', 1, true), ('EM_COBRANCA', 'INTERNA', 2, true), ('PROMESSA_PAGAMENTO', 'NEGOCIACAO', 3, true),
-  ('NEGOCIADO', 'NEGOCIACAO', 4, true), ('COBRANCA_EXTERNA', 'EXTERNA', 5, true), ('PAGA', 'ENCERRADA', 6, false)
+  ('NEGOCIADO', 'NEGOCIACAO', 4, true), ('COBRANCA_EXTERNA', 'EXTERNA', 5, true), ('PAGA', 'ENCERRADA', 6, false),
+  ('CANCELADO', 'ENCERRADA', 7, false)
   AS t(status_cobranca, fase_cobranca, ordem_fase, em_aberto)
 """),
     ('dim_motivo_pendencia', 'motivo_pendencia_sk', 'Dimensao motivo da pendencia (catalogo fixo, com agrupamento).', """

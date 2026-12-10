@@ -112,6 +112,8 @@ Não reabra estas decisões sem pedido do dono do projeto.
   continuam com o dono, em [AVALIACAO_OBSERVABILIDADE.md](conformidade/AVALIACAO_OBSERVABILIDADE.md). A conformidade
   fica em `pos_venda.conformidade`.
 - **Custo no Free Edition é a preço de lista (`ListCost`).** O `BilledCost` é 0, porque não há fatura.
+- **Custo atribuído a quem rodou (FOCUS 1.5, C34).** O dono decidiu em 09/12: `PrincipalId` e `RequesterDetails` da
+  `focus_custo_uso` trazem o `run_as` (e-mail da pessoa ou id do service principal), com a tag `dado_pessoal`.
 - **DQX em duas trilhas (P38).** No pos_venda roda a trilha B (Studio como app). A trilha A (`dqx_codigo/`, biblioteca
   num job) é o modelo para quem não pode conceder privilégio no catálogo; não a misture com o Studio na mesma tabela.
 - **Aceleradores se escolhem pelas regras de `OPCOES_PARA_LLM.md`.** O Genie Workbench está adiado, porque ocuparia

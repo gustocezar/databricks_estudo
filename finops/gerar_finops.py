@@ -151,10 +151,10 @@ FOCUS_DESCR = {
     "PricingCurrencyListUnitPrice": "FOCUS 1.5 (condicional): preço de lista na moeda do preço.",
     "PricingQuantity": "FOCUS 1.5 (obrigatória): quantidade precificada (igual à consumida).",
     "PricingUnit": "FOCUS 1.5 (obrigatória): unidade de preço (DBU, DSU ou GB).",
-    "PrincipalId": "FOCUS 1.5 (condicional, nova na 1.5): quem pediu o consumo; NULL enquanto o dono não decide a atribuição por solicitante (C34). Quem executou está em x_ExecutadoPor.",
+    "PrincipalId": "FOCUS 1.5 (condicional, nova na 1.5): o principal que executou o consumo (identity_metadata.run_as: e-mail da pessoa ou id do service principal), por decisão do dono em 09/12 (C34). Igual a x_ExecutadoPor; NULL quando o billing não traz quem rodou.",
     "RegionId": "FOCUS 1.5 (condicional): região do metastore.",
     "RegionName": "FOCUS 1.5 (condicional): nome da região do metastore.",
-    "RequesterDetails": "FOCUS 1.5 (condicional, nova na 1.5): detalhes de quem pediu, em JSON; NULL porque PrincipalId e CredentialId são NULL.",
+    "RequesterDetails": "FOCUS 1.5 (condicional, nova na 1.5): array JSON com a entrada Principal (Type User com Email, ou Type Service Principal); nunca nula quando PrincipalId tem valor, e NULL quando PrincipalId e CredentialId são NULL.",
     "ResourceId": "FOCUS 1.5 (condicional): recurso que gerou o consumo (job, pipeline, warehouse, app, espaço Genie, projeto Lakebase, endpoint) ou o produto.",
     "ResourceName": "FOCUS 1.5 (condicional): nome do recurso; cai no id quando o nome não existe.",
     "ResourceType": "FOCUS 1.5 (condicional): tipo do recurso (Job, SQL Warehouse, Application, Genie Agent...).",
@@ -405,10 +405,12 @@ SELECT
   CAST(r.preco AS DECIMAL(30, 15)) AS PricingCurrencyListUnitPrice,
   CAST(r.usage_quantity AS DECIMAL(30, 15)) AS PricingQuantity,
   r.usage_unit AS PricingUnit,
-  CAST(NULL AS STRING) AS PrincipalId,
+  r.run_as AS PrincipalId,
   split(current_metastore(), ':')[1] AS RegionId,
   split(current_metastore(), ':')[1] AS RegionName,
-  CAST(NULL AS STRING) AS RequesterDetails,
+  CASE WHEN r.run_as IS NOT NULL THEN to_json(array(named_struct('key', 'Principal', 'value',
+    CASE WHEN r.run_as LIKE '%@%' THEN named_struct('Type', 'User', 'Email', r.run_as)
+         ELSE named_struct('Type', 'Service Principal', 'Email', CAST(NULL AS STRING)) END))) END AS RequesterDetails,
   CASE
     WHEN r.billing_origin_product = 'JOBS' THEN coalesce(r.job_id, r.billing_origin_product)
     WHEN r.billing_origin_product = 'DLT' THEN coalesce(r.dlt_pipeline_id, r.billing_origin_product)
@@ -1111,7 +1113,11 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
   (SELECT sum(custo_lista_usd) FROM {S}.uso_genie_diario) AS custo_genie_uso,
   (SELECT MEASURE(`Custo da Genie (USD)`) FROM {S}.mv_finops_uso) AS custo_genie_mv,
   (SELECT count(*) FROM {S}.focus_custo_uso WHERE BilledCost IS NULL OR EffectiveCost IS NULL OR ListCost IS NULL OR ContractedCost IS NULL
-     OR ChargeCategory IS NULL OR ServiceName IS NULL OR ChargePeriodStart IS NULL OR BillingCurrency IS NULL) AS obrigatorias_nulas""")[0]
+     OR ChargeCategory IS NULL OR ServiceName IS NULL OR ChargePeriodStart IS NULL OR BillingCurrency IS NULL) AS obrigatorias_nulas,
+  (SELECT count(*) FROM {S}.focus_custo_uso WHERE PrincipalId IS NOT NULL) AS linhas_com_principal,
+  (SELECT count(*) FROM {S}.focus_custo_uso WHERE (PrincipalId IS NOT NULL AND RequesterDetails IS NULL)
+     OR NOT (PrincipalId <=> x_ExecutadoPor)
+     OR (PrincipalId IS NOT NULL AND get_json_object(RequesterDetails, '$[0].key') <> 'Principal')) AS solicitante_fora_da_regra""")[0]
     f = {k: (float(v) if v is not None else None) for k, v in r.items()}
     def igual(a, b, tol=1e-6):
         return a is not None and b is not None and abs(a - b) <= tol * max(1, abs(a))
@@ -1123,6 +1129,8 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
         ("SQL rateado por consulta = SQL da FOCUS", igual(f["custo_sql_rateado"], f["custo_sql_focus"]), f"{f['custo_sql_rateado']:.4f} = {f['custo_sql_focus']:.4f}"),
         ("ServiceCategory só com valores da FOCUS", f["categoria_fora_da_focus"] == 0, f"{f['categoria_fora_da_focus']:.0f} linhas fora"),
         ("colunas obrigatórias sem nulo", f["obrigatorias_nulas"] == 0, f"{f['obrigatorias_nulas']:.0f} linhas com nulo"),
+        ("FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)", f["solicitante_fora_da_regra"] == 0,
+         f"{f['linhas_com_principal']:.0f} linhas com principal; {f['solicitante_fora_da_regra']:.0f} fora da regra"),
         ("mv_finops_uso: perguntas = uso_genie_diario", igual(f["perguntas_mv"], f["perguntas_uso"]) and igual(f["perguntas_canais_mv"], f["perguntas_uso"]),
          f"{f['perguntas_mv']:.0f} = {f['perguntas_uso']:.0f}; pessoas + automação = {f['perguntas_canais_mv']:.0f}"),
         ("mv_finops_uso: aberturas = uso_paineis_diario", igual(f["aberturas_mv"], f["aberturas_uso"]), f"{f['aberturas_mv']:.0f} = {f['aberturas_uso']:.0f}"),

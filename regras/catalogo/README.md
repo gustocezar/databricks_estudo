@@ -147,7 +147,7 @@ conjuntos: o pós-venda, o ensaio fictício e as 4 bases do piloto C08.
 |---|---|---|
 | V1 | catálogo | em cada dia, exatamente uma versão aprovada por regra |
 | V2 | arquivo do DQX que o job lê | em cada dia, roda só a checagem da versão do dia: `filter` na coluna de data do catálogo, início inclusive e fim exclusive, e a checagem é a daquela versão |
-| V3 | barreira da silver | a barreira não lê a vigência e aplica uma versão a todos os dias. Isso só passa se todas as versões aprovadas de uma regra que ela aplica julgam igual |
+| V3 | barreira da silver | uma regra cujas versões aprovadas julgam diferente só passa se a barreira gerada trouxer cada versão com as suas datas e a sua checagem (pós-venda, desde o D01); senão, as versões têm de julgar igual |
 | V4 | `v_falhas_regras` | a versão, e com ela o limite aceito, sai da data do dado, não da data da execução |
 
 O `testar` planta 11 defeitos (e um caso de controle, que não pode falhar) e confere que a eval pega cada um. Exemplos:
@@ -225,11 +225,15 @@ As perguntas em aberto para o dono estão no fim do [questionário](../questiona
 
 ## Limites
 
-- **A barreira do pipeline ainda não lê a vigência.**
-  - Ela tem a versão 1 de cada regra escrita no SQL (`MOTIVO_REJEICAO`), e o `validar` confere que os nomes batem.
-  - Quando uma regra de erro ganhar versão 2, a barreira terá de usar a mesma vigência, com paridade antes da troca
-    (L56). Isso fica como próximo passo. Até lá, o V3 da eval de vigência barra no CI a versão 2 que mudar a checagem
-    de uma regra que a barreira aplica: vale para o pós-venda e para o piloto (erros e avisos de unicidade).
+- **A barreira do pipeline lê a vigência só das regras que têm mais de uma versão (D01, 09/12/2026).**
+  - A regra de erro com uma versão aprovada só continua com a condição escrita no SQL (`MOTIVO_REJEICAO`), e o
+    `validar` confere que os nomes batem.
+  - Com mais de uma, a condição vem do catálogo, versão a versão, pela data do dado (`barreira_com_vigencia` em
+    `gerar_catalogo.py`, chamada pelo `gerar_carga.py`). A primeira foi a `status_cobranca_invalido`, com o
+    `CANCELADO` aceito desde 11/01/2027. O V3 da eval confere a barreira gerada por conta própria e barra no CI a
+    versão 2 que a barreira não acompanhe. No piloto, a barreira continua com a versão atual, e o V3 segue barrando
+    a versão 2 que muda a checagem.
+  - Só `sql_expression` e `is_not_null` viram condição da barreira; outro formato faz o gerador parar.
 - **Contagem diferente nas duas fontes.**
   - Na barreira, o evento barrado conta só no primeiro motivo da ordem.
   - No DQX, ele conta em todas as regras que violou. Por isso `v_falhas_regras` separa as fontes.

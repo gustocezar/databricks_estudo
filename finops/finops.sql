@@ -188,10 +188,10 @@ CREATE OR REPLACE VIEW pos_venda.finops.focus_custo_uso (
   PricingCurrencyListUnitPrice COMMENT 'FOCUS 1.5 (condicional): preço de lista na moeda do preço.',
   PricingQuantity COMMENT 'FOCUS 1.5 (obrigatória): quantidade precificada (igual à consumida).',
   PricingUnit COMMENT 'FOCUS 1.5 (obrigatória): unidade de preço (DBU, DSU ou GB).',
-  PrincipalId COMMENT 'FOCUS 1.5 (condicional, nova na 1.5): quem pediu o consumo; NULL enquanto o dono não decide a atribuição por solicitante (C34). Quem executou está em x_ExecutadoPor.',
+  PrincipalId COMMENT 'FOCUS 1.5 (condicional, nova na 1.5): o principal que executou o consumo (identity_metadata.run_as: e-mail da pessoa ou id do service principal), por decisão do dono em 09/12 (C34). Igual a x_ExecutadoPor; NULL quando o billing não traz quem rodou.',
   RegionId COMMENT 'FOCUS 1.5 (condicional): região do metastore.',
   RegionName COMMENT 'FOCUS 1.5 (condicional): nome da região do metastore.',
-  RequesterDetails COMMENT 'FOCUS 1.5 (condicional, nova na 1.5): detalhes de quem pediu, em JSON; NULL porque PrincipalId e CredentialId são NULL.',
+  RequesterDetails COMMENT 'FOCUS 1.5 (condicional, nova na 1.5): array JSON com a entrada Principal (Type User com Email, ou Type Service Principal); nunca nula quando PrincipalId tem valor, e NULL quando PrincipalId e CredentialId são NULL.',
   ResourceId COMMENT 'FOCUS 1.5 (condicional): recurso que gerou o consumo (job, pipeline, warehouse, app, espaço Genie, projeto Lakebase, endpoint) ou o produto.',
   ResourceName COMMENT 'FOCUS 1.5 (condicional): nome do recurso; cai no id quando o nome não existe.',
   ResourceType COMMENT 'FOCUS 1.5 (condicional): tipo do recurso (Job, SQL Warehouse, Application, Genie Agent...).',
@@ -340,10 +340,12 @@ SELECT
   CAST(r.preco AS DECIMAL(30, 15)) AS PricingCurrencyListUnitPrice,
   CAST(r.usage_quantity AS DECIMAL(30, 15)) AS PricingQuantity,
   r.usage_unit AS PricingUnit,
-  CAST(NULL AS STRING) AS PrincipalId,
+  r.run_as AS PrincipalId,
   split(current_metastore(), ':')[1] AS RegionId,
   split(current_metastore(), ':')[1] AS RegionName,
-  CAST(NULL AS STRING) AS RequesterDetails,
+  CASE WHEN r.run_as IS NOT NULL THEN to_json(array(named_struct('key', 'Principal', 'value',
+    CASE WHEN r.run_as LIKE '%@%' THEN named_struct('Type', 'User', 'Email', r.run_as)
+         ELSE named_struct('Type', 'Service Principal', 'Email', CAST(NULL AS STRING)) END))) END AS RequesterDetails,
   CASE
     WHEN r.billing_origin_product = 'JOBS' THEN coalesce(r.job_id, r.billing_origin_product)
     WHEN r.billing_origin_product = 'DLT' THEN coalesce(r.dlt_pipeline_id, r.billing_origin_product)

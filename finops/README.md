@@ -63,7 +63,8 @@ FOCUS 1.4. A base deste projeto segue essa consulta, com cinco diferenças:
 | `BilledCost` | 0 | A FOCUS exige o valor faturado, não estimado, e o Free Edition não emite fatura. Em workspace pago, `config_custo.faturado = true` usa o custo efetivo até a fatura sair |
 | `ContractedCost`, `EffectiveCost` | `ListCost × (1 − desconto global)` | O desconto vem de `finops.observability.v_focus_price_config`. Não há `account_prices`, um recurso em preview, nem descontos por compromisso |
 | `ResourceId` da Genie | o espaço (`usage_metadata.genie.agent_id`) | A consulta de referência deixava `GENIE` |
-| Colunas novas da FOCUS 1.5 (`AllocatedServiceName`, `PrincipalId`, `CredentialId`, `RequesterDetails`) | NULL | Condicionais: não há alocação dividida nem atribuição por solicitante; preencher `PrincipalId` com quem rodou é a decisão C34 ([FOCUS_1_5.md](FOCUS_1_5.md)) |
+| Colunas novas da FOCUS 1.5 `AllocatedServiceName` e `CredentialId` | NULL | Condicionais: não há alocação dividida, e as tabelas de sistema não trazem a credencial ([FOCUS_1_5.md](FOCUS_1_5.md)) |
+| `PrincipalId` e `RequesterDetails` (FOCUS 1.5, atribuição por solicitante) | `identity_metadata.run_as` e o array JSON com a entrada `Principal` (`Type` User com `Email`, ou `Type` Service Principal) | Decisão do dono em 09/12 (C34): o custo vai para quem rodou. É e-mail, dado pessoal: as duas colunas e o `x_ExecutadoPor` têm a tag `dado_pessoal = contato` |
 | Colunas `x_` | projeto, time, tipo de time, origem da atribuição, funcionalidade, serverless, canal da Genie, custos em BRL | A FOCUS exige o prefixo `x_` em colunas próprias |
 
 **A medida de custo das visões é o `ListCost`**, o custo a preço de lista em USD: no Free Edition é o que o consumo
@@ -136,6 +137,7 @@ python3 finops/gerar_finops.py conferir   # cada visão responde + os totais bat
 | SQL rateado por consulta = SQL da base | US$ 938,40 = US$ 938,40 |
 | `ServiceCategory` só com valores da FOCUS 1.5 (os mesmos 19 da 1.4) | 0 linhas fora |
 | Colunas obrigatórias da FOCUS sem nulo | 0 linhas com nulo |
+| `PrincipalId` = quem rodou e `RequesterDetails` presente quando há principal (C34, desde 09/12) | espera a aplicação no workspace |
 
 ## O que os números mostram (22/06 a 23/11/2026, a preço de lista)
 

@@ -16,6 +16,7 @@ import json
 import pathlib
 import shutil
 import subprocess
+import sys
 
 import janela_avaliacao
 
@@ -547,8 +548,10 @@ dim("dim_status_cobranca", "status_cobranca_sk", "Dimensao status de cobranca (c
 SELECT xxhash64(status_cobranca) AS status_cobranca_sk, status_cobranca, fase_cobranca, ordem_fase, em_aberto
 FROM VALUES
   ('PENDENTE', 'INICIAL', 1, true), ('EM_COBRANCA', 'INTERNA', 2, true), ('PROMESSA_PAGAMENTO', 'NEGOCIACAO', 3, true),
-  ('NEGOCIADO', 'NEGOCIACAO', 4, true), ('COBRANCA_EXTERNA', 'EXTERNA', 5, true), ('PAGA', 'ENCERRADA', 6, false)
+  ('NEGOCIADO', 'NEGOCIACAO', 4, true), ('COBRANCA_EXTERNA', 'EXTERNA', 5, true), ('PAGA', 'ENCERRADA', 6, false),
+  ('CANCELADO', 'ENCERRADA', 7, false)
   AS t(status_cobranca, fase_cobranca, ordem_fase, em_aberto)""")
+# CANCELADO: status valido desde 11/01/2027 (status_cobranca_invalido v2, questionario do negocio, aprovado em 09/12/2026)
 
 dim("dim_motivo_pendencia", "motivo_pendencia_sk", "Dimensao motivo da pendencia (catalogo fixo, com agrupamento).", """
 SELECT xxhash64(motivo_pendencia) AS motivo_pendencia_sk, motivo_pendencia, grupo_motivo
@@ -972,11 +975,15 @@ UFS_VALIDAS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT",
 STATUS_VALIDOS = ["PENDENTE", "EM_COBRANCA", "PROMESSA_PAGAMENTO", "NEGOCIADO", "COBRANCA_EXTERNA", "PAGA"]
 _ufs = ", ".join(f"'{u}'" for u in UFS_VALIDAS)
 _st = ", ".join(f"'{x}'" for x in STATUS_VALIDOS)
+# Vigencia na barreira (D01, 09/12/2026): regra de erro com mais de uma versao aprovada no catalogo tem a condicao
+# gerada dele, versao a versao, pela data do dado; com uma versao so, vale a condicao escrita aqui.
+sys.path.insert(0, str(ROOT.parent / "regras" / "catalogo"))
+from gerar_catalogo import barreira_com_vigencia as _vig  # noqa: E402
 # A ordem importa: o motivo e o da PRIMEIRA regra violada. Os nomes batem com as regras de erro cadastradas no DQX Studio.
 MOTIVO_REJEICAO = f"""CASE
     WHEN b.pendencia_id IS NULL THEN 'pendencia_id_nulo'
     WHEN b.tipo_evento IS NULL OR b.tipo_evento NOT IN ('NOVA', 'ATUALIZACAO', 'BAIXA') THEN 'tipo_evento_invalido'
-    WHEN b.status_cobranca IS NULL OR b.status_cobranca NOT IN ({_st}) THEN 'status_cobranca_invalido'
+    WHEN {_vig('status_cobranca_invalido', f"b.status_cobranca IS NULL OR b.status_cobranca NOT IN ({_st})")} THEN 'status_cobranca_invalido'
     WHEN b.valor_parcela IS NULL OR b.valor_parcela <= 0 THEN 'valor_parcela_nao_positivo'
     WHEN abs(b.valor_total_pendente - (b.valor_parcela + b.valor_multa + b.valor_juros)) >= 0.01 THEN 'valor_total_inconsistente'
     WHEN b.data_vencimento >= b.data_extracao THEN 'vencimento_nao_anterior_ao_evento'

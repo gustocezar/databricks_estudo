@@ -3,7 +3,7 @@ CREATE TEMPORARY VIEW bronze_avaliado AS
 SELECT b.*, CASE
     WHEN b.pendencia_id IS NULL THEN 'pendencia_id_nulo'
     WHEN b.tipo_evento IS NULL OR b.tipo_evento NOT IN ('NOVA', 'ATUALIZACAO', 'BAIXA') THEN 'tipo_evento_invalido'
-    WHEN b.status_cobranca IS NULL OR b.status_cobranca NOT IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA') THEN 'status_cobranca_invalido'
+    WHEN ((coalesce(data_extracao, DATE'0001-01-01') < DATE'2027-01-11' AND NOT (coalesce(status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA'), false))) OR (coalesce(data_extracao, DATE'0001-01-01') >= DATE'2027-01-11' AND NOT (coalesce(status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA', 'CANCELADO'), false)))) THEN 'status_cobranca_invalido'
     WHEN b.valor_parcela IS NULL OR b.valor_parcela <= 0 THEN 'valor_parcela_nao_positivo'
     WHEN abs(b.valor_total_pendente - (b.valor_parcela + b.valor_multa + b.valor_juros)) >= 0.01 THEN 'valor_total_inconsistente'
     WHEN b.data_vencimento >= b.data_extracao THEN 'vencimento_nao_anterior_ao_evento'

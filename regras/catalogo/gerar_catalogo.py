@@ -140,6 +140,36 @@ def calcular_score(linhas, sev, dims_esperadas=DIMENSOES_ESPERADAS, meta=None):
             "sem_regra": [d for d in dims_esperadas if d not in por_dim], "vetos": vetos, "status": status}
 
 
+def condicao_barreira(regra, coluna):
+    """Condição SQL de reprovação da regra na barreira, com a vigência pela data do dado (D01, 09/12/2026).
+
+    Uma parte por versão aprovada: o dado reprova quando está na vigência da versão e a checagem dela não passa. Data
+    nula conta como o começo do tempo (a primeira versão). Só sql_expression e is_not_null, os formatos de erro do catálogo.
+    """
+    col = f"coalesce({coluna}, DATE'0001-01-01')"
+    partes = []
+    for v in aprovadas(regra):
+        ck = v["check"]
+        if ck["function"] == "sql_expression":
+            ok = ck["arguments"]["expression"]
+        elif ck["function"] == "is_not_null":
+            ok = f"{ck['arguments']['column']} IS NOT NULL"
+        else:
+            raise ValueError(f"{regra['regra_id']} v{v['versao']}: a barreira não sabe aplicar {ck['function']}")
+        lim = ([f"{col} >= DATE'{v['vigente_de']}'"] if v.get("vigente_de") else []) + \
+              ([f"{col} < DATE'{v['vigente_ate']}'"] if v.get("vigente_ate") else [])
+        partes.append(f"({' AND '.join(lim) or 'true'} AND NOT ({ok}))")
+    return "(" + " OR ".join(partes) + ")"
+
+
+def barreira_com_vigencia(rid, condicao_atual, caminho=CATALOGO):
+    """A condição da barreira para a regra: a escrita à mão enquanto houver uma versão aprovada só; com mais de uma, a
+    gerada do catálogo, versão a versão (D01). Lida pelo gerar_carga.py ao montar MOTIVO_REJEICAO."""
+    cat = carregar(caminho)
+    r = next(x for x in cat["regras"] if x["regra_id"] == rid)
+    return condicao_atual if len(aprovadas(r)) < 2 else condicao_barreira(r, cat["padrao"]["coluna_data"])
+
+
 def nomes_da_barreira(caminho=BARREIRA):
     texto = pathlib.Path(caminho).read_text(encoding="utf-8")
     bloco = texto.split('MOTIVO_REJEICAO = f"""CASE', 1)[1].split("END\"\"\"", 1)[0]
@@ -709,7 +739,9 @@ def cmd_testar():
     per = [c for c in checks_dqx(ens) if c["name"] == "periodicidade_fora_do_dominio"]
     caso("ensaio: periodicidade com 2 versões e filtros complementares",
          [c.get("filter") for c in per] == ["data_extracao < DATE'2027-01-05'", "data_extracao >= DATE'2027-01-05'"])
-    caso("ensaio: as outras 14 regras sem filtro", all("filter" not in c for c in checks_dqx(ens) if c["name"] != "periodicidade_fora_do_dominio"))
+    COM_V2 = {"status_cobranca_invalido", "email_ausente"}   # versões 2 aprovadas em 09/12/2026 (questionário, C05; D01)
+    caso("ensaio: as outras regras sem versão 2 continuam sem filtro",
+         all("filter" not in c for c in checks_dqx(ens) if c["name"] not in COM_V2 | {"periodicidade_fora_do_dominio"}))
     caso("ensaio: user_metadata com versão em texto", [c["user_metadata"]["versao"] for c in per] == ["1", "2"])
     caso("ensaio mantém a dimensão da regra", [c["user_metadata"]["dimensao"] for c in per] == ["validade", "validade"])
     caso("toda regra tem dimensão válida", all(r.get("dimensao") in DIMENSOES for r in base["regras"]))
@@ -746,8 +778,11 @@ def cmd_testar():
          any("só no catálogo" in e for e in validar_catalogo(base, nomes_da_barreira() - {"uf_invalida"})))
     caso("YAML do DQX gerado = arquivo em dqx_codigo", DQX_YAML.read_text(encoding="utf-8") == yaml_dqx(base, "catalogo_regras.yml"))
     antes = [{k: c[k] for k in ("name", "criticality", "check")} for c in checks_dqx(base)]
-    caso("produção: 17 checagens (14 + evento_repetido, C13, + ponto_venda_sem_codigo, C33, + baixa_informada_no_prazo), "
-         "nenhuma com filtro", len(antes) == 17 and all("filter" not in c for c in checks_dqx(base)))
+    caso("produção: 19 checagens (17 regras; status e e-mail com 2 versões), filtro só nas versionadas",
+         len(antes) == 19 and all(("filter" in c) == (c["name"] in COM_V2) for c in checks_dqx(base)))
+    caso("produção: as versões 2 se encaixam em 11/01/2027, sem buraco nem sobreposição",
+         all(sorted(f for f in [c.get("filter") for c in checks_dqx(base) if c["name"] == n]) ==
+             ["data_extracao < DATE'2027-01-11'", "data_extracao >= DATE'2027-01-11'"] for n in COM_V2))
 
     # dimensões, severidade e Data Quality Score (P51)
     sev_ok = copy.deepcopy(base)

@@ -17,6 +17,87 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 09/12/2026
 
+### D01: a barreira do pipeline lê a vigência do catálogo
+- **O que mudou:** uma regra de erro com mais de uma versão aprovada tem a condição da barreira gerada do catálogo,
+  versão a versão, pela data do dado (`condicao_barreira` e `barreira_com_vigencia` em `gerar_catalogo.py`, chamadas
+  pelo `gerar_carga.py` ao montar `MOTIVO_REJEICAO`); com uma versão só, vale a condição escrita à mão, como antes. A
+  primeira é a `status_cobranca_invalido`: `CANCELADO` passa a valer desde 11/01/2027 e entrou na
+  `dim_status_cobranca` (fase ENCERRADA, fora da carteira em aberto), para a fato não ficar sem par. O eval de
+  vigência (V3) lê a barreira gerada e confere, por conta própria, que cada versão aprovada está lá com as suas datas
+  e a sua checagem.
+- **Por quê:** o gatilho do D01 disparou com a aprovação da v2 do status (questionário, resposta 3). Sem a barreira
+  com vigência, a regra de erro julgaria todos os dias pela mesma versão, e o eval recusava a aprovação.
+- **Onde:** `regras/catalogo/gerar_catalogo.py`, `carga_diaria/gerar_carga.py` (gerados:
+  `src/pipeline/transformations/silver_bronze_avaliado.sql` e `src/notebooks/20_gold_dims.py`),
+  `regras/catalogo/eval_vigencia.py`, `regras/catalogo/catalogo_regras.yml`, `regras/catalogo/README.md` (limites e
+  eval).
+- **Conferência (sem rede):** a cláusula gerada, no duckdb: `CANCELADO` barrado em 10/01 e apto em 11/01/2027, com data
+  nula barrado (vale a primeira versão), `PAGO` e `EM COBRANCA` barrados, `PENDENTE` apto nas duas datas, status nulo
+  barrado. `eval_vigencia.py testar` 23/23, com 3 casos novos (a barreira real lê a vigência; troca no dia errado e
+  volta ao SQL à mão são pegas); `avaliar` ok nos 3 conjuntos; `gerar_catalogo.py validar` e `testar` ok. Antes de
+  11/01/2027 a barreira julga igual à de antes: nenhum dado carregado muda.
+- **No workspace (com o sim do dono, sem warehouse):** `bundle deploy` da `carga_diaria` (21 arquivos, nenhum recurso
+  mudou) e do `dqx_codigo` (19 checagens); `deriva_deploy.py verificar`: 10 bundles, 0 com deriva. A barreira nova roda
+  na próxima carga; a dimensão ganha o `CANCELADO` na mesma hora.
+- **Não verificado:** a barreira e a dimensão rodando no pipeline (só na próxima carga) e um dia de 11/01/2027 em diante
+  com `CANCELADO` de verdade (antes, o N88 normaliza a grafia).
+- **Docs atualizadas:** README do catálogo (limites, eval) · questionário · README do DQX como código
+
+### As 7 respostas do questionário aprovadas pelo dono (C05)
+- **O que mudou:** o dono aprovou as 7 respostas do especialista simulado ("Aprovar todas"). No catálogo,
+  `status_cobranca_invalido` v2 (aceita `CANCELADO`) e `email_ausente` v2 (`limite_taxa: 0.10`) passam a `aprovada`,
+  com vigência desde 11/01/2027, e as versões 1 terminam nessa data; o DQX como código passa a 19 checagens, e cada
+  versão vale pelo `filter` na `data_extracao`. A v2 do status ficou proposta por um momento: é regra de erro, e o eval
+  de vigência (V3) recusou enquanto a barreira não lia a vigência; virou aprovada com o D01 (entrada acima). O resto
+  virou trabalho registrado: N87 (multa v2, pela L56) e N88 (estorno e grafia do status no pipeline).
+- **Por quê:** a aprovação fecha o ciclo da P41. A vigência começa em 11/01/2027, o primeiro dia de dado ainda não
+  carregado, para que nenhum dado já avaliado seja julgado de novo e a barreira, que ainda não lê a vigência (D01),
+  continue igual ao catálogo em todo dado carregado.
+- **Onde:** `regras/catalogo/catalogo_regras.yml`, `regras/catalogo/gerar_catalogo.py` (testes), gerados
+  (`catalogo_regras.sql`, `dqx_codigo/checks_pendencias.yml`, `dqx_codigo/ensaio/checks_ensaio_vigencia.yml`),
+  `regras/questionario/QUESTIONARIO_NEGOCIO.md`, `dqx_codigo/README.md`, `noturno/itens.json` e `BACKLOG.md`.
+- **Conferência (sem rede):** `gerar_catalogo.py validar` (17 regras, 19 versões) e `testar` ok, com 2 casos novos
+  (filtro só nas versionadas; as versões 2 se encaixam em 11/01/2027, sem buraco nem sobreposição); `eval_vigencia.py`
+  recusou a v2 do status como aprovada antes do D01 (a barreira do CI funcionou).
+- **Não verificado:** nada disso está no workspace. Esperam a cota: `gerar_catalogo.py aplicar` e `conferir`, o
+  `bundle deploy` do `dqx_codigo` (19 checagens) e a triagem em lote dos 69 pares. Antes de carregar 11/01/2027: D01 e
+  N88.
+- **Docs atualizadas:** questionário · README do DQX como código · backlog
+
+### Questionário do negócio respondido por especialista financeiro simulado (C05)
+- **O que mudou:** as 7 perguntas em aberto do questionário ganharam respostas propostas, numa seção nova de
+  `regras/questionario/QUESTIONARIO_NEGOCIO.md`, marcada como simulação. Duas viram versões propostas no catálogo:
+  `status_cobranca_invalido` v2 (aceita `CANCELADO`) e `email_ausente` v2 (`limite_taxa: 0.10`), as duas com
+  `status: proposta`, vigência a definir na aprovação e a origem "especialista financeiro simulado (agente)". As outras
+  viram triagem (`dado_ruim`), pendência técnica (estorno, grafia do status) ou versão 2 do cálculo da multa, que segue
+  o caminho da L56.
+- **Por quê:** pedido do dono em 09/12 ("voce nao podemo simular ser um especialista financeiro e criar/responder as
+  perguntas?"), para destravar o C05. A simulação não substitui a aprovação: nada passa a valer sem o sim do dono, regra a
+  regra (P41).
+- **Onde:** `regras/questionario/QUESTIONARIO_NEGOCIO.md`, `regras/catalogo/catalogo_regras.yml` e o gerado
+  `catalogo_regras.sql`.
+- **Conferência (sem rede):** `gerar_catalogo.py validar` (17 regras, 19 versões) e `testar` ok; o YAML do DQX não
+  mudou, porque proposta não entra no DQX.
+- **Não verificado:** nada foi aprovado, aplicado nem triado. A aprovação é do dono; aplicar o catálogo e gravar a
+  triagem em lote gastam cota.
+- **Docs atualizadas:** questionário · catálogo
+
+### FOCUS 1.5: custo atribuído a quem rodou (C34)
+- **O que mudou:** na `focus_custo_uso`, `PrincipalId` passa a trazer `identity_metadata.run_as` e `RequesterDetails`
+  o array JSON da FOCUS 1.5 com a entrada `Principal` (`Type` User com `Email`, ou Service Principal). `CredentialId`
+  continua NULL. O `conferir` ganhou a checagem "PrincipalId = quem rodou, com RequesterDetails" (só contagens). As
+  duas colunas e o `x_ExecutadoPor` entram como dado pessoal (`contato`) em `DADO_PESSOAL_EXTRA`.
+- **Por quê:** decisão do dono em 09/12 ("sim, um e-mail"), fechando a pergunta que o N86 deixou: a 1.5 tem a
+  condição Includes Requester Attribution, e o projeto já tinha quem rodou em `x_ExecutadoPor`.
+- **Onde:** `finops/gerar_finops.py` (gerado: `finops/finops.sql`), `governanca/ontologia.py`, `finops/README.md`,
+  `finops/FOCUS_1_5.md`, `AGENTS.md` (decisões já tomadas).
+- **Conferência (sem rede):** o formato seguiu o `requesterdetails.md` da tag `v1.5` do FOCUS_Spec (lido com `gh api`);
+  `gerar_finops.py gerar` (19 visões e 2 metric views); `aplicar_semantica.py testar` ok; a lista de dado pessoal fora
+  do domínio lida pelo `aplicar_semantica.py` tem as 3 colunas novas.
+- **Não verificado:** a visão no workspace, a checagem nova e as tags. Esperam a cota: `gerar_finops.py aplicar
+  focus_custo_uso` e `conferir`, e `aplicar_semantica.py`.
+- **Docs atualizadas:** README e FOCUS_1_5 da FinOps · AGENTS (decisões)
+
 ### Primeira regra crítica (P0): `baixa_sem_data_ou_valor_pago`
 - **O que mudou:** a regra `baixa_sem_data_ou_valor_pago` (erro, completude, limite 0) passa a ter severidade P0
   declarada no catálogo. Com isso, um dia em que ela reprova ao menos uma linha sai vetado no score (P51). A

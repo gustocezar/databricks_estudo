@@ -8,9 +8,10 @@ dia da troca, e os extremos do tempo):
   V2 · DQX          o arquivo de checagens que o job lê aplica, em cada dia, só a checagem da versão daquele dia: o
                     `filter` está na coluna de data do catálogo, com início inclusive e fim exclusive, e o conteúdo da
                     checagem é o da versão;
-  V3 · barreira     a barreira da silver não lê a vigência: ela aplica uma versão só a todos os dias. Isso só é certo
-                    se todas as versões aprovadas da regra julgam igual (mesma checagem e mesmo tipo). Se uma versão
-                    nova muda a checagem, a eval falha até a barreira ler a vigência (regras/catalogo/README, Limites);
+  V3 · barreira     uma regra cujas versões aprovadas julgam diferente só é certa na barreira se ela ler a vigência.
+                    No pós-venda, desde 09/12/2026 (D01), a barreira gerada (silver_bronze_avaliado.sql) traz essa regra
+                    versão a versão; a eval confere, por conta própria, que cada versão aprovada está lá com as suas
+                    datas e a sua checagem. Sem isso, a eval falha;
   V4 · visões       a visão de falhas escolhe a versão (e o limite aceito) pela data do dado, não pela data da execução.
 
     python3 regras/catalogo/eval_vigencia.py avaliar     # os conjuntos reais; sai com erro se um conjunto de produção falha
@@ -105,6 +106,31 @@ def ramos_falhas(t):
     return ramos
 
 
+BARREIRA_SQL = RAIZ / "carga_diaria" / "src" / "pipeline" / "transformations" / "silver_bronze_avaliado.sql"
+
+
+def clausulas_barreira(sql):
+    """{regra_id: condição} das linhas WHEN ... THEN 'regra' da barreira gerada (espaços normalizados)."""
+    bloco = sql.split("CASE", 1)[1].rsplit("END", 1)[0]
+    return {rid: re.sub(r"\s+", " ", cond).strip() for cond, rid in re.findall(r"WHEN (.*?) THEN '([a-z_]+)'", bloco, re.S)}
+
+
+def le_vigencia(clausula, versoes, coluna):
+    """A cláusula da barreira julga cada versão aprovada só na sua vigência? Montado aqui, sem usar o gerador."""
+    if clausula is None:
+        return False
+    col = f"coalesce({coluna}, DATE'0001-01-01')"
+    for v in versoes:
+        ck = v["check"]
+        ok = ck["arguments"]["expression"] if ck["function"] == "sql_expression" else f"{ck['arguments'].get('column')} IS NOT NULL"
+        lim = ([f"{col} >= DATE'{v['vigente_de']}'"] if v.get("vigente_de") else []) + \
+              ([f"{col} < DATE'{v['vigente_ate']}'"] if v.get("vigente_ate") else [])
+        ok, limite = re.sub(r"\s+", " ", ok), " AND ".join(lim) or "true"
+        if f"({limite} AND NOT ({ok}))" not in clausula:
+            return False
+    return clausula.count(" AND NOT (") == len(versoes)
+
+
 def avaliar(conj):
     """Roda V1 a V4 num conjunto. Devolve a lista de (código, ok, detalhe)."""
     res = []
@@ -148,13 +174,15 @@ def avaliar(conj):
             if r["regra_id"] not in b["barreira"]:
                 continue
             vs = aprovadas(r)
-            if len({yaml.safe_dump(v["check"], sort_keys=True) for v in vs}) > 1:
+            if len({yaml.safe_dump(v["check"], sort_keys=True) for v in vs}) > 1 and not (
+                    "barreira_sql" in b and le_vigencia(b["barreira_sql"].get(r["regra_id"]), vs, b["coluna_data"])):
                 difs.append(f"{r['regra_id']}: {len(vs)} versões com checagens diferentes, e a barreira aplica uma só a todos os dias")
             usada = b["barreira"][r["regra_id"]]
             if usada is not None and vs and usada != vs[-1]["check"]:
                 difs.append(f"{r['regra_id']}: a barreira não usa a checagem da versão atual")
         multi = sum(1 for r in cat["regras"] if r["regra_id"] in b["barreira"] and len(aprovadas(r)) > 1)
-        res.append(("V3", base, not difs, f"{len(b['barreira'])} regras na barreira, {multi} com mais de uma versão, todas julgando igual"
+        res.append(("V3", base, not difs, f"{len(b['barreira'])} regras na barreira, {multi} com mais de uma versão, "
+                    "julgando igual ou com a vigência lida na barreira"
                     if not difs else "; ".join(difs[:3])))
     # V4 · visões: a versão e o limite saem da data do dado
     for nome, sql in conj["sql"].items():
@@ -178,8 +206,10 @@ def conj_pos_venda(ensaio=False):
             "bases": {"pendencias": {"catalogo": cat, "coluna_data": cat["padrao"]["coluna_data"],
                                      "dqx": yaml.safe_load(arq.read_text(encoding="utf-8")),
                                      "dqx_esperado": gc.checks_dqx(cat),
-                                     # a barreira do pós-venda é SQL escrito à mão (MOTIVO_REJEICAO): só os nomes
-                                     "barreira": {n: None for n in erros}}},
+                                     # a barreira do pós-venda é SQL escrito à mão (MOTIVO_REJEICAO): só os nomes;
+                                     # a regra com mais de uma versão vem do catálogo, lida na barreira gerada (D01)
+                                     "barreira": {n: None for n in erros},
+                                     "barreira_sql": clausulas_barreira(BARREIRA_SQL.read_text(encoding="utf-8"))}},
             "sql": {"pos_venda.regras": gc.SQL}}
 
 
@@ -277,6 +307,20 @@ def cmd_testar():
     r["versoes"].append(v2)
     caso("mutação no pós-venda: regra de erro ganha versão 2 com outra checagem → V3 falha (a barreira não lê a vigência)",
          [x[1] for x in falhas(erro_v2, "V3")] == ["pendencias"] and "uf_invalida" in falhas(erro_v2, "V3")[0][3])
+    # D01 (09/12/2026): a barreira do pós-venda lê a vigência da status_cobranca_invalido, que tem 2 versões
+    caso("D01: status_cobranca_invalido com 2 versões que julgam diferente, e a barreira gerada lê a vigência (V3 ok)",
+         not falhas(pv, "V3") and "CANCELADO" in pv["bases"]["pendencias"]["barreira_sql"]["status_cobranca_invalido"])
+    data_errada = copy.deepcopy(pv)
+    bs = data_errada["bases"]["pendencias"]["barreira_sql"]
+    bs["status_cobranca_invalido"] = bs["status_cobranca_invalido"].replace("2027-01-11", "2027-01-12")
+    caso("mutação D01: a barreira troca de versão no dia errado → V3 falha",
+         any("status_cobranca_invalido" in x[3] for x in falhas(data_errada, "V3")))
+    sem_v2 = copy.deepcopy(pv)
+    sem_v2["bases"]["pendencias"]["barreira_sql"]["status_cobranca_invalido"] = (
+        "b.status_cobranca IS NULL OR b.status_cobranca NOT IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', "
+        "'COBRANCA_EXTERNA', 'PAGA')")
+    caso("mutação D01: a barreira volta ao SQL escrito à mão, sem a vigência → V3 falha",
+         any("status_cobranca_invalido" in x[3] for x in falhas(sem_v2, "V3")))
     caso("piloto: 6 regras com 2 versões entram na prova",
          sum(len(aprovadas(r)) > 1 for b in pil["bases"].values() for r in b["catalogo"]["regras"]) == 6)
 

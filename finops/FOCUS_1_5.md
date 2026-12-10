@@ -47,6 +47,18 @@ de uma "condição do modelo de operação" (operating model condition), nova na
 Com as 4 colunas NULL, nenhum número muda. Copiar `x_ExecutadoPor` para `PrincipalId` levaria a atribuição por
 solicitante para as colunas padrão da FOCUS, que outras ferramentas leem; isso é decisão do dono (C34), não do loop.
 
+## A atribuição por solicitante (C34, 09/12/2026)
+
+O dono decidiu atribuir o custo a quem rodou. `PrincipalId` recebe `identity_metadata.run_as` (e-mail da pessoa ou id
+do service principal), igual a `x_ExecutadoPor`. `RequesterDetails` segue o `requesterdetails.md` da tag `v1.5`: um
+array JSON com a entrada `Principal`, `Type` "User" com o `Email`, ou "Service Principal" sem e-mail; nunca nulo
+quando há principal. `CredentialId` continua NULL, porque as tabelas de sistema não trazem a credencial, e por isso
+não há entrada `Credential`. Nenhum custo muda: só as colunas de atribuição.
+
+O e-mail é dado pessoal. As duas colunas e o `x_ExecutadoPor` entram em `DADO_PESSOAL_EXTRA` (`governanca/ontologia.py`)
+e recebem a tag `dado_pessoal = contato` pelo `aplicar_semantica.py`, sem máscara (decisão de 21/11). O `conferir`
+ganhou a checagem "PrincipalId = quem rodou, com RequesterDetails", que grava só contagens no `conferencia.json`.
+
 ## Não verificado
 
 - Se a consulta FOCUS de referência da Databricks já segue a 1.5 (a base do projeto parte dela, ver o README).

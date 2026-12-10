@@ -833,6 +833,15 @@ CATEGORIA_DADO_PESSOAL = {
     "class.health_data": "sensivel",
 }
 ORDEM_CATEGORIA = ["sensivel", "identificacao", "contato", "endereco", "perfil"]   # a mais restritiva vence
+# Dado pessoal fora dos schemas do domínio (lido por aplicar_semantica.py): a quarentena do DQX Studio e, desde 09/12
+# (C34, decisão do dono), quem rodou o consumo na base FOCUS: e-mail da pessoa em PrincipalId, RequesterDetails e
+# x_ExecutadoPor (esta já trazia o e-mail antes, sem tag).
+DADO_PESSOAL_EXTRA = [
+    ("main.dqx_studio.dq_quarantine_records", "row_data", "identificacao"),
+    ("pos_venda.finops.focus_custo_uso", "PrincipalId", "contato"),
+    ("pos_venda.finops.focus_custo_uso", "RequesterDetails", "contato"),
+    ("pos_venda.finops.focus_custo_uso", "x_ExecutadoPor", "contato"),
+]
 VALORES_DADO_PESSOAL = {"dado_pessoal": ORDEM_CATEGORIA, "contem_dado_pessoal": ["sim"], "contem_dado_sensivel": ["sim"]}
 
 # Tags padrão de domínio e responsável (sem acento), ao lado da tag "Pós-venda" do Discover. Ferramentas como o

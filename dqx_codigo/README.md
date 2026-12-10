@@ -14,7 +14,7 @@ e diz quando escolher cada uma.
 
 | Arquivo | O que faz |
 |---|---|
-| `checks_pendencias.yml` | **gerado** do [catálogo de regras](../regras/catalogo/README.md) (não edite à mão): 17 checagens, as 11 regras de erro da barreira do pipeline, com os mesmos nomes, e 6 avisos (o `evento_repetido`, de unicidade, desde 02/12, o `ponto_venda_sem_codigo`, do I38, e o `baixa_informada_no_prazo`, de tempestividade, desde 08/12), cada uma com a versão no `user_metadata` (P41) |
+| `checks_pendencias.yml` | **gerado** do [catálogo de regras](../regras/catalogo/README.md) (não edite à mão): 17 checagens, as 11 regras de erro da barreira do pipeline, com os mesmos nomes, e 6 avisos (o `evento_repetido`, de unicidade, desde 02/12, o `ponto_venda_sem_codigo`, do I38, e o `baixa_informada_no_prazo`, de tempestividade, desde 08/12), cada uma com a versão no `user_metadata` (P41). Desde 09/12, são 19 checagens: `status_cobranca_invalido` e `email_ausente` têm a versão 2 aprovada, e cada versão vale pelo `filter` na `data_extracao` (v1 antes de 11/01/2027, v2 a partir dela); a barreira do pipeline aplica a mesma vigência (D01) |
 | `ensaio/checks_ensaio_vigencia.yml` | gerado: o mesmo catálogo com a periodicidade em 2 versões (ensaio fictício de vigência) |
 | `aplicar_dqx.py` | notebook: instala `databricks-labs-dqx==0.17.2`, aplica as checagens, separa válidos e quarentena, grava as métricas por regra e versão e aplica descrições e tags (copiadas da tabela de entrada). Com `modo=ensaio`, não grava nada e devolve as contagens por regra e versão |
 | `databricks.yml` | bundle com o job `dqx_codigo_checagens`, sob demanda e no serverless |

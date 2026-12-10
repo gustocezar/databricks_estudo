@@ -52,6 +52,7 @@
       expression: coalesce(status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA',
         'PAGA'), false)
       msg: status_cobranca nulo ou fora do domínio
+  filter: data_extracao < DATE'2027-01-11'
   user_metadata:
     regra_id: status_cobranca_invalido
     versao: '1'
@@ -59,6 +60,24 @@
     dono: financeiro_pos_venda
     dimensao: validade
     vigente_de: ''
+    vigente_ate: '2027-01-11'
+
+- name: status_cobranca_invalido
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce(status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA',
+        'PAGA', 'CANCELADO'), false)
+      msg: status_cobranca nulo ou fora do domínio
+  filter: data_extracao >= DATE'2027-01-11'
+  user_metadata:
+    regra_id: status_cobranca_invalido
+    versao: '2'
+    titulo: O status de cobrança é um dos 6 aceitos
+    dono: financeiro_pos_venda
+    dimensao: validade
+    vigente_de: '2027-01-11'
     vigente_ate: ''
 
 - name: valor_parcela_nao_positivo
@@ -200,6 +219,7 @@
     function: is_not_null
     arguments:
       column: cliente_email
+  filter: data_extracao < DATE'2027-01-11'
   user_metadata:
     regra_id: email_ausente
     versao: '1'
@@ -207,6 +227,22 @@
     dono: financeiro_pos_venda
     dimensao: completude
     vigente_de: ''
+    vigente_ate: '2027-01-11'
+
+- name: email_ausente
+  criticality: warn
+  check:
+    function: is_not_null
+    arguments:
+      column: cliente_email
+  filter: data_extracao >= DATE'2027-01-11'
+  user_metadata:
+    regra_id: email_ausente
+    versao: '2'
+    titulo: O cliente tem e-mail cadastrado
+    dono: financeiro_pos_venda
+    dimensao: completude
+    vigente_de: '2027-01-11'
     vigente_ate: ''
 
 - name: forma_pagamento_ausente

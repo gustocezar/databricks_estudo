@@ -118,3 +118,26 @@ leitura de `v_triagem_pendente` (26/11). Cada uma pede uma resposta antes de vir
 | 5 | no dia do vencimento (0 dias de atraso), a parcela já tem multa de 2% | confirma a regra atual? O cenário BDD a marca como "regra atual". | A3, D1 |
 | 6 | `email_ausente`: 2.995 avisos em 2 semanas, sem limite definido | que taxa de e-mail ausente é aceitável? | B3 |
 | 7 | 69 pares semana × regra acima do limite, nas semanas de 30/11/2026 a 04/01/2027 no dado, nenhum triado | quem tria, e quando começa o rito semanal? | E1 |
+
+## Respostas do especialista financeiro simulado (09/12/2026) · aprovadas pelo dono no mesmo dia
+
+> **Quem respondeu:** o agente de código, simulando um especialista financeiro de pós-venda de seguro de vida, a
+> pedido do dono (C05, 09/12/2026). **Não é resposta de uma pessoa do financeiro.** O dono aprovou as 7 no mesmo dia
+> ("Aprovar todas"); as versões novas valem desde 11/01/2027, o primeiro dia de dado ainda não carregado, para que
+> nenhum dado já avaliado seja julgado de novo (P41). O especialista respondeu pela prática do negócio e usou o dado só como
+> exemplo; não leu os incidentes do gerador (`carga_diaria/gerar_carga.py`), que são o gabarito plantado.
+
+| # | Resposta proposta | Por quê | Vira | Estado |
+|---|---|---|---|---|
+| 1 | Erro da origem até o cadastro de produtos confirmar um lançamento. Se confirmar, versão 2 da `periodicidade_fora_do_dominio` com início na data do lançamento. Continua aviso. | Seguro de vida individual cobra por mês, trimestre, semestre ou ano; quinzenal e bimestral são atípicos e aparecem só numa semana. | triagem `dado_ruim`, com ação na origem (confirmar com o cadastro de produtos) | aprovada; a triagem espera a cota |
+| 2 | O estorno é evento real (devolução, baixa desfeita), mas reabre a pendência. Enquanto a silver não souber reabrir, continua barrado como `tipo_evento_invalido` e contado à parte. | Aceitar o estorno sem o fluxo de reabertura faria a pendência sumir da carteira com saldo errado. | pendência técnica (fluxo de reabertura na silver); sem versão nova agora | aprovada; pendência N88 |
+| 3 | Normalizar a grafia no pipeline (`EM COBRANCA` → `EM_COBRANCA`, `pendente` → `PENDENTE`). `CANCELADO` é válido. `PAGO` numa atualização continua barrado. `PAGO` não é `PAGA`: pagamento chega como BAIXA. | Grafia é defeito de digitação, não status novo; apólice cancelada encerra a cobrança; status de pago fora da baixa quebra a conta da recuperação. | versão 2 da `status_cobranca_invalido` (com `CANCELADO`) e pendência técnica (normalizar a grafia) | aprovada: v2 no catálogo desde 11/01/2027, e a barreira lê a vigência (D01); `CANCELADO` entrou na `dim_status_cobranca` |
+| 4 | Erro de lançamento. Crédito e estorno têm fluxo próprio; parcela de seguro nunca é zero nem negativa. A barreira está certa. | Um crédito lançado como pendência infla a carteira e some com o saldo. | triagem `dado_ruim`, com ação na origem | aprovada; a triagem espera a cota |
+| 5 | Pagar no dia do vencimento não é atraso: a multa de 2% só começa com 1 dia de atraso. | Prática de mercado e do contrato de cobrança: o vencimento é o último dia sem encargo. | **versão 2 do cálculo da multa**: primeiro a função e os cenários em `regras/`, depois a paridade, e só então o SQL (L56). Muda dinheiro | aprovada; implementação N87 |
+| 6 | Até 10% de e-mail ausente é aceitável numa carteira com legado; a meta é 5%. | O e-mail reduz custo de cobrança, mas a base antiga não o exigia; acima de 10% indica falha no cadastro novo. | versão 2 proposta da `email_ausente` com `limite_taxa: 0.10` | aprovada: v2 no catálogo, desde 11/01/2027 |
+| 7 | Tria um analista de qualidade de dados do time de cobrança, às segundas, 30 minutos, com o time de dados. Os 69 pares atrasados vão numa triagem inicial em lote: os das semanas de incidente como `esperado`, com o período; o resto, um a um. | Quem conhece a cobrança distingue dado ruim de regra errada; o lote evita que o atraso trave o rito. | dono da triagem e rito semanal; linhas em `pos_venda.regras.triagem_regras` (gravar gasta cota) | aprovada; a triagem em lote espera a cota |
+
+**O que falta:** a versão 2 da multa (N87, pela L56: função e cenários, paridade e só então o SQL); o estorno e a
+grafia do status no pipeline (N88); e a triagem em lote dos 69 pares (respostas 1, 4 e 7), que grava em
+`pos_venda.regras.triagem_regras` e espera a cota. A barreira já lê a vigência (D01, 09/12/2026). A tabela de cima fica
+como histórico das perguntas.
