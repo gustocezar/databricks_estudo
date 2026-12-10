@@ -765,7 +765,9 @@ def cmd_testar():
     caso("reprova dimensão esperada fora da lista e meta acima de 100",
          any("dimensoes_esperadas" in e for e in er) and any("meta_score" in e for e in er))
     caso("sem severidade declarada: erro = P1, aviso = P2, com a origem",
-         {severidade(r) for r in base["regras"]} == {("P1", "derivada do tipo"), ("P2", "derivada do tipo")})
+         {severidade(r) for r in base["regras"] if not r.get("severidade")} == {("P1", "derivada do tipo"), ("P2", "derivada do tipo")})
+    caso("a regra crítica do catálogo real é de erro (P0 declarada pelo dono em 09/12)",
+         all(r["tipo"] == "erro" for r in base["regras"] if severidade(r) == ("P0", "declarada")))
     caso("dimensões aprovadas não mudaram com a lista nova", all(r["dimensao"] in DIMENSOES_ESPERADAS for r in base["regras"]))
 
     sev = {"a": "P0", "b": "P1", "c": "P2", "d": "P3", "e": "P1"}

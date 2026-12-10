@@ -714,3 +714,6 @@ nível. Em 07/12, as lacunas eram estas:
 | scanner da Genie em 8 de 12 nos 2 espaços | 7 | time de dados, com triagem |
 | prontidão da ontologia sem reavaliação desde 26/11 | 5 | time de dados |
 | causa das lacunas de preenchimento (por exemplo, 73 pendências sem apólice) | 3 | time de dados, medindo |
+
+Depois de 07/12: a regra de tempestividade entrou em 08/12 (`baixa_informada_no_prazo`), e a regra P0 foi declarada
+pelo dono em 09/12 (`baixa_sem_data_ou_valor_pago`); o pilar 3 chegou ao nível 3 no quadro.

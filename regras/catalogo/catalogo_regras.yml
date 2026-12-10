@@ -169,11 +169,15 @@ regras:
         aprovado_em: 2026-11-26       # data do registro no catálogo; a regra já rodava antes
         check: {"function": "sql_expression", "arguments": {"expression": "coalesce((valor_multa <=> pos_venda.regras.valor_multa(valor_parcela)) AND (valor_juros <=> pos_venda.regras.valor_juros(valor_parcela, dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente(valor_parcela, dias_atraso)), false)", "msg": "multa, juros ou total fora da regra de cálculo"}}
 
+  # A primeira regra crítica (P0, P51): proposta pelo agente e aprovada pelo dono em 09/12/2026 ("sim"). Baixa sem
+  # data ou sem valor pago não entra na recuperação; com limite 0, qualquer falha no dia veta a certificação do score.
+  # A severidade é da regra, não da versão (como a dimensão): declarar não cria versão nova.
   - regra_id: baixa_sem_data_ou_valor_pago
     titulo: "Toda baixa tem data e valor pago"
     tipo: erro
     area: cobranca
     dimensao: completude
+    severidade: P0
     versoes:
       - versao: 1
         status: aprovada

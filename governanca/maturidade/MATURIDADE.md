@@ -5,13 +5,13 @@
 
 Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferência gravada prova), **3 gerido** (meta, dono e rotina diária, nada esperando decisão). O pilar fica no maior nível com todos os critérios dele e dos de baixo atendidos.
 
-**Média dos 8 pilares:** 2,6 de 3.
+**Média dos 8 pilares:** 2,8 de 3.
 
 | Pilar | Nível | Para subir |
 |---|---|---|
 | [Catálogo, metadados e acesso](#catalogo) | 2 · medido | tags obrigatórias em todo job e pipeline; descrição na meta no workspace inteiro (DOC01) |
 | [Modelo de dados e contratos](#modelo) | 3 · gerido | — |
-| [Qualidade e completude](#qualidade) | 2 · medido | regra crítica (P0) declarada pelo dono |
+| [Qualidade e completude](#qualidade) | 3 · gerido | — |
 | [Métricas e KPIs](#metricas) | 3 · gerido | — |
 | [Ontologia e semântica](#ontologia) | 3 · gerido | — |
 | [Painéis e BI](#paineis) | 3 · gerido | — |
@@ -45,7 +45,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 ## Qualidade e completude
 
-<a id="qualidade"></a>**Pergunta:** Sabemos o que é dado certo, medimos todo dia e a completude se mede por coluna? **Práticas:** P09, P11, P41, P51; N56, N57. **Nível:** 2 · medido.
+<a id="qualidade"></a>**Pergunta:** Sabemos o que é dado certo, medimos todo dia e a completude se mede por coluna? **Práticas:** P09, P11, P41, P51; N56, N57. **Nível:** 3 · gerido.
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | 2 | as dimensões esperadas do score têm regra | sim | as 5 dimensões esperadas do score com regra; completude em 5 de 17 regras | `regras/catalogo/catalogo_regras.yml` |
 | 3 | completude por coluna ligada ao score | sim | N56 (completude no score): feito | `noturno/itens.json` |
 | 3 | completude dos pilotos contada no score | sim | N57 (pilotos): feito | `noturno/itens.json` |
-| 3 | regra crítica (P0) declarada pelo dono | não | 0 regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51) | `regras/catalogo/catalogo_regras.yml` |
+| 3 | regra crítica (P0) declarada pelo dono | sim | 1 regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51) | `regras/catalogo/catalogo_regras.yml` |
 
 ## Métricas e KPIs
 

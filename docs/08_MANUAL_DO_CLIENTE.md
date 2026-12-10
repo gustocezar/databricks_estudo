@@ -87,7 +87,7 @@ Estas regras valem para os painéis, a Genie e o Power BI. Cada uma tem uma Page
   ([catálogo de regras](../regras/catalogo/README.md)). O evento barrado fica em quarentena e não entra nos números.
 - **Avaliação contínua.** O DQX Studio avalia 12 tabelas todo dia às 06:30.
 - **Nota de qualidade diária.** Cada domínio tem uma nota de 0 a 100 por dia, com severidade de P0 a P3; uma falha
-  em regra crítica veta a nota do dia (P51), mas ainda não há regra crítica (P0) aprovada pelo dono. Todos os domínios aparecem juntos em `pos_venda.qualidade_central`.
+  em regra crítica veta a nota do dia (P51), e a primeira regra crítica (P0), aprovada pelo dono em 09/12, é a `baixa_sem_data_ou_valor_pago`: um dia com baixa sem data ou sem valor pago não sai certificado. Todos os domínios aparecem juntos em `pos_venda.qualidade_central`.
 - **Completude por coluna.** Desde 07/12, a taxa de preenchimento de cada coluna crítica é medida por tabela e por
   dia (`qualidade_central.v_completude`). A primeira medição mostrou lacunas em celular e e-mail de clientes e em
   algumas pendências sem número de apólice ou sem valor; as causas ainda estão em análise.

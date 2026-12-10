@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 09/12/2026
 
+### Primeira regra crítica (P0): `baixa_sem_data_ou_valor_pago`
+- **O que mudou:** a regra `baixa_sem_data_ou_valor_pago` (erro, completude, limite 0) passa a ter severidade P0
+  declarada no catálogo. Com isso, um dia em que ela reprova ao menos uma linha sai vetado no score (P51). A
+  severidade é da regra, não da versão: a versão 1 aprovada não muda. O teste do gerador que supunha o catálogo real
+  sem severidade declarada passou a olhar só as regras sem declaração, e um caso novo confere que a P0 do catálogo
+  real é de erro.
+- **Por quê:** era o único critério que faltava para o pilar "Qualidade e completude" chegar ao nível 3. Proposta do
+  agente (regra de erro que já dispara, com incidente, e cuja falha tira a baixa da recuperação), aprovada pelo dono
+  em 09/12 ("sim").
+- **Onde:** `regras/catalogo/catalogo_regras.yml`, `regras/catalogo/gerar_catalogo.py` (teste), o gerado
+  `catalogo_regras.sql`, `governanca/maturidade/MATURIDADE.md` e `.json`.
+- **Conferência (sem rede):** `gerar_catalogo.py validar` (17 regras, 17 versões) e `testar` ok; `maturidade.py
+  avaliar`: qualidade e completude sobe de 2 para 3, média de 2,6 para 2,8 de 3; `maturidade.py testar` ok.
+- **Não verificado:** a P0 ainda não está no Unity Catalog nem medida no score. O warehouse está com a cota diária
+  esgotada (L01). Falta, quando a cota voltar e com o sim do dono: `gerar_catalogo.py aplicar` e `conferir`, e ver
+  quantos dias a `v_score_qualidade` passa a vetar (a regra mede 431 reprovações, as do incidente I10). O nível 3 do
+  quadro lê o YAML, não o workspace.
+- **Docs atualizadas:** situação · manual do cliente · guia 10 (lacunas) · quadro de maturidade · testado × pendente
+
 ### Base FinOps migrada para a FOCUS 1.5 (noturno, N86)
 - **O que mudou:** `focus_custo_uso` ganhou as 4 colunas novas da FOCUS 1.5 (`AllocatedServiceName`, `CredentialId`,
   `PrincipalId`, `RequesterDetails`), todas condicionais e NULL, na ordem alfabética das demais; as descrições das

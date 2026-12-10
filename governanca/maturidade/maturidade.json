@@ -106,8 +106,8 @@
   "nome": "Qualidade e completude",
   "praticas": "P09, P11, P41, P51; N56, N57",
   "pergunta": "Sabemos o que é dado certo, medimos todo dia e a completude se mede por coluna?",
-  "nivel": 2,
-  "rotulo": "medido",
+  "nivel": 3,
+  "rotulo": "gerido",
   "criterios": [
    {
     "nivel": 1,
@@ -147,14 +147,12 @@
    {
     "nivel": 3,
     "criterio": "regra crítica (P0) declarada pelo dono",
-    "ok": false,
-    "evidencia": "0 regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51)",
+    "ok": true,
+    "evidencia": "1 regras aprovadas com severidade P0 declarada pelo dono (veto do dia, P51)",
     "fonte": "regras/catalogo/catalogo_regras.yml"
    }
   ],
-  "para_subir": [
-   "regra crítica (P0) declarada pelo dono"
-  ]
+  "para_subir": []
  },
  {
   "id": "metricas",
