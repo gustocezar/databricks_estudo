@@ -17,6 +17,35 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 09/12/2026
 
+### Revisão da databricks-solutions: 2 itens no backlog
+- **O que mudou:** o dono pediu a revisão da [databricks-solutions](https://github.com/orgs/databricks-solutions/repositories)
+  contra o catálogo de 23/11. São 149 repositórios (147 no catálogo): os 2 novos (`firefly-mini-auth`, `azgov-migration`)
+  ficam fora do escopo; nenhum sumiu nem foi arquivado; 40 catalogados mudaram. Nenhum acelerador novo a adotar. Entraram
+  no backlog: N92 (catálogo em dia, junto com o N89) e C36 (ligar `ASSESS_UC_PAGES` no genie-ontology-readiness, que já
+  roda a v1.5.2, a última; o `PROBE_GENIE_MCP` continua desligado).
+- **Por quê:** a ontologia escreve UC Pages, e o app de prontidão só as conta com o sinal opcional ligado (PR #179). O
+  resto (Genie Workbench v0.2.2, Declarative ABAC v0.17.0, lakeflow_framework v0.28.2, WTD e QTD do
+  uc-semantics-patterns) não muda as decisões: vaga de app, sem máscara, opção do spec e P19 já com mês e ano.
+- **Onde:** `noturno/itens.json`, `noturno/BACKLOG.md`.
+- **Conferência:** `gh repo list databricks-solutions` × `catalogo.json`; releases e commits desde 23/11; `noturno.py
+  checar` 44/44.
+- **Docs atualizadas:** backlog
+
+### Revisão da databrickslabs: 4 itens no backlog
+- **O que mudou:** o dono pediu outra revisão da [databrickslabs](https://github.com/databrickslabs). Nenhum projeto
+  novo desde 02/12 (42 ativos); ontos, ontobricks, sdp-meta, lsql, pytester e lakemeter-oss sem release nova. Entraram
+  no backlog: N89 (a databrickslabs no guia de opções para LLM, que hoje só lista a databricks-solutions; os 6 projetos
+  triados ficam só em `LABS_VIGIADOS`), N90 (checagens do DQX geradas do contrato ODCS da gold e comparadas com o
+  catálogo, gatilho: release do DQX com a geração por ODCS, hoje só no `main`), C35 (DQX Studio 0.1.3, que pontua a
+  checagem com filtro só nas linhas do filtro; espera a tag final, hoje `studio-v0.1.3-rc9`, e o sim do dono, porque
+  muda o app e o Lakebase) e N91 (`rule_fingerprint` do DQX na conferência da vigência, P41). O N88 deixou de citar o
+  D01 como pendente.
+- **Por quê:** desde o D01, as versões 1 e 2 chegam ao Studio com `filter`, e a 0.1.2 pontua contra todas as linhas
+  (pela nota da #1611; não conferido no app); o contrato ODCS da gold já existe e pode virar checagem sem app.
+- **Onde:** `noturno/itens.json`, `noturno/BACKLOG.md`.
+- **Conferência:** `gh repo list databrickslabs` e `gh api` (releases e commits desde 02/12); `noturno.py checar` 44/44.
+- **Docs atualizadas:** backlog
+
 ### D01: a barreira do pipeline lê a vigência do catálogo
 - **O que mudou:** uma regra de erro com mais de uma versão aprovada tem a condição da barreira gerada do catálogo,
   versão a versão, pela data do dado (`condicao_barreira` e `barreira_com_vigencia` em `gerar_catalogo.py`, chamadas

@@ -9,22 +9,27 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (34)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N87 | A | 2 | aberto | Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
 | N88 | A | 2 | aberto | Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
+| N89 | A | 2 | aberto | Projetos da databrickslabs no guia de opções para LLM (hoje só a databricks-solutions) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
+| N92 | A | 2 | aberto | Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147) | revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org) |
+| N91 | A | 3 | aberto | rule_fingerprint do DQX na conferência da vigência (P41) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C05 | C | 1 | em_andamento | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C31 | C | 2 | aguardando_dono | Repositório público com dado de aparência pessoal e identificadores fora da varredura do CI (varredura de 07/12) | varredura do repositório público pedida pelo dono em 07/12 |
+| C35 | C | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
 | C30 | C | 3 | aguardando_dono | Host do workspace fixo em 3 bundles (carga_diaria, medalhao, conformidade): reaplicar em outro workspace exige editar arquivos | parecer externo de 07/12 (Kimi), conferido no repositório |
+| C36 | C | 3 | aberto | Ligar o sinal de UC Pages (ASSESS_UC_PAGES) no genie-ontology-readiness | revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org) |
 | CF-EST02-fora | C | 3 | aberto | Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
@@ -38,6 +43,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 187 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
+| N90 | D | 2 | aberto | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |

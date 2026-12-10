@@ -21,8 +21,50 @@
    "classe": "A",
    "prioridade": 2,
    "estado": "aberto",
-   "como": "silver: EM COBRANCA e pendente normalizados; ESTORNO num fluxo que reabre a pendência; antes de carregar 11/01/2027, a barreira lê a vigência (D01), porque a status_cobranca_invalido ganhou a v2",
+   "como": "silver: EM COBRANCA e pendente normalizados; ESTORNO num fluxo que reabre a pendência; a barreira já lê a vigência (D01, feito em 09/12)",
    "conferir": "carga de um dia com os casos plantados: grafia normalizada, estorno reabre, CANCELADO passa a partir de 11/01/2027",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
+   "id": "N89",
+   "titulo": "Projetos da databrickslabs no guia de opções para LLM (hoje só a databricks-solutions)",
+   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "catalogo.py e gerar_opcoes.py: os 6 de LABS_VIGIADOS (e os outros 36 ativos, triados) com camada, práticas, situação, nota do Free Edition e escolha_quando; as regras de escolha valem para as duas organizações",
+   "conferir": "OPCOES_PARA_LLM.md e opcoes.json gerados com a databrickslabs; a pergunta 'que opção usar para contrato de dados' acha o ontos e o DQX; checar 44/44",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
+   "id": "N92",
+   "titulo": "Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147)",
+   "origem": "revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "catalogo.py: firefly-mini-auth e azgov-migration como fora do escopo; versões novas dos aplicados e adiados (genie-ontology-readiness v1.5.2, Genie Workbench v0.2.2, uc-declarative-abac v0.17.0, lakeflow_framework v0.28.2, padrões WTD e QTD do uc-semantics-patterns); gerar de novo CATALOGO.md, catalogo.json, OPCOES_PARA_LLM.md, opcoes.json e a página; junto com o N89",
+   "conferir": "catálogo com 149 e nenhum repositório da org fora dele; checar 44/44; links ok",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
+   "id": "N91",
+   "titulo": "rule_fingerprint do DQX na conferência da vigência (P41)",
+   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "ler rule_fingerprint e checked_count das métricas do DQX (0.17.0+) e ligar cada fingerprint a regra e versão do catálogo",
+   "conferir": "eval mostra que v1 e v2 rodaram cada uma no seu período, pela impressão digital; testar sem rede",
    "tentativas": 0,
    "criado": "2026-12-09",
    "atualizado": "2026-12-09",
@@ -128,6 +170,20 @@
    ]
   },
   {
+   "id": "C35",
+   "titulo": "Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro)",
+   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "gatilho: tag final studio-v0.1.3; decisão do dono: muda o app, roda a migração v6 do Lakebase, apaga o painel inicial do Studio e falha a execução com filtro inseguro; antes, testar os filtros de vigência (data_extracao >= DATE'...')",
+   "conferir": "Studio na 0.1.3; as regras com v1 e v2 pontuadas só no seu período; registro_studio e a conferência da manhã sem regressão",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
    "id": "CF-DOC01-fora",
    "titulo": "Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição",
    "origem": "pos_venda.conformidade.pendencias",
@@ -195,6 +251,20 @@
    "notas": [
     "2026-12-07: Triagem: procede (host fixo em carga_diaria, medalhao e conformidade/databricks.yml). Decisão do dono."
    ]
+  },
+  {
+   "id": "C36",
+   "titulo": "Ligar o sinal de UC Pages (ASSESS_UC_PAGES) no genie-ontology-readiness",
+   "origem": "revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org)",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "decisão do dono: muda a configuração do app (v1.5.2); o sinal é opcional, só lista Pages (sem GET por página) e soma pouco ao pilar de domínios; PROBE_GENIE_MCP continua desligado (MCP gerenciado em preview, CAN_EDIT e chamadas à Genie)",
+   "conferir": "implantar_app.py com a variável; reavaliação com o sinal de Pages lido; nota dos outros pilares igual",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": []
   },
   {
    "id": "CF-EST02-fora",
@@ -386,6 +456,20 @@
    "tentativas": 0,
    "criado": "2026-12-05",
    "atualizado": "2026-12-05",
+   "notas": []
+  },
+  {
+   "id": "N90",
+   "titulo": "Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras",
+   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
+   "classe": "D",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "gatilho: release do DQX depois da 0.17.2 com a geração por ODCS (mínimo e máximo, formato, obrigatório, tamanho, latência); trilha A, sem app: generate_rules_from_contract sobre contratos/pos_venda_gold.odcs.yaml e diferença contra o catálogo",
+   "conferir": "relatório sem rede do que o contrato promete e o catálogo não checa (e o contrário); nada aplicado sem o sim do dono",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
    "notas": []
   },
   {
