@@ -1,13 +1,13 @@
 {
  "totais": {
-  "linhas_billing": 34952.0,
-  "linhas_focus": 34952.0,
-  "custo_billing": 1589.031859,
-  "custo_focus": 1589.031859,
-  "custo_funcionalidade": 1589.031859,
-  "custo_projeto": 1589.031958,
-  "custo_sql_focus": 1199.329997,
-  "custo_sql_rateado": 1199.330096,
+  "linhas_billing": 35389.0,
+  "linhas_focus": 35387.0,
+  "custo_billing": 1605.85139,
+  "custo_focus": 1605.851366,
+  "custo_funcionalidade": 1605.851366,
+  "custo_projeto": 1605.851476,
+  "custo_sql_focus": 1206.493357,
+  "custo_sql_rateado": 1206.493467,
   "categoria_fora_da_focus": 0.0,
   "perguntas_uso": 626.0,
   "perguntas_mv": 626.0,
@@ -16,33 +16,35 @@
   "aberturas_mv": 6341.0,
   "custo_genie_uso": 0.057865,
   "custo_genie_mv": 0.057865,
-  "obrigatorias_nulas": 0.0
+  "obrigatorias_nulas": 0.0,
+  "linhas_com_principal": 3461.0,
+  "solicitante_fora_da_regra": 0.0
  },
  "checks": [
   {
    "check": "linhas da base FOCUS = linhas do billing",
-   "ok": true,
-   "detalhe": "34952 = 34952"
+   "ok": false,
+   "detalhe": "35387 = 35389"
   },
   {
    "check": "custo FOCUS = uso × preço de lista",
    "ok": true,
-   "detalhe": "1589.0319 = 1589.0319"
+   "detalhe": "1605.8514 = 1605.8514"
   },
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1589.0319"
+   "detalhe": "1605.8514"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS",
    "ok": true,
-   "detalhe": "1589.0320"
+   "detalhe": "1605.8515"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
    "ok": true,
-   "detalhe": "1199.3301 = 1199.3300"
+   "detalhe": "1206.4935 = 1206.4934"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -53,6 +55,11 @@
    "check": "colunas obrigatórias sem nulo",
    "ok": true,
    "detalhe": "0 linhas com nulo"
+  },
+  {
+   "check": "FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)",
+   "ok": true,
+   "detalhe": "3461 linhas com principal; 0 fora da regra"
   },
   {
    "check": "mv_finops_uso: perguntas = uso_genie_diario",

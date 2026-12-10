@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (33)
+## Em aberto (31)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -19,12 +19,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N92 | A | 2 | aberto | Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147) | revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org) |
 | N91 | A | 3 | aberto | rule_fingerprint do DQX na conferência da vigência (P41) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
-| C05 | C | 1 | em_andamento | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | deck: decisões |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C31 | C | 2 | aguardando_dono | Repositório público com dado de aparência pessoal e identificadores fora da varredura do CI (varredura de 07/12) | varredura do repositório público pedida pelo dono em 07/12 |
-| C35 | C | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
@@ -37,17 +35,17 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C29 | C | 4 | aberto | N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
-| C34 | C | 5 | em_andamento | FOCUS 1.5: atribuir o custo a quem rodou (PrincipalId com run_as, que é e-mail) ou deixar a atribuição por solicitante fora | achado durante a noite |
 | CF-DOC04-fora | C | 5 | aberto | Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 187 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| C35 | D | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | N90 | D | 2 | aberto | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (141)
+## Fechados (143)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -164,6 +162,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N53 | feito | Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8) | 2026-12-07: 1180/1180 dia×atributo somam; taxas 0,37% a 0,42% |
 | N54 | feito | Wiki e tags das visões novas (score, qualidade_central) | 2026-12-07: 175/175 Wikis, 8 novas |
 | C01 | feito | Máscara ou grants no dado pessoal antes de abrir a Genie para mais gente | 2026-12-05: 05/12: aplicado pelo grupo genie_pos_venda_leitores (warehouse e espaços); no Unity Catalog, repasse aos membros pelo acesso_genie.py (L133). Falta  |
+| C05 | feito | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | 2026-12-09: 09/12: respostas aprovadas; rito semanal (analista de qualidade da cobrança, às segundas); triagem inicial em lote gravada (14 pares: 12 esperado de |
 | C22 | feito | Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6) | 2026-12-04: 04/12, decisão do dono: não reprocessar 03/12. O bronze (7.767 eventos) e a foto do dia (225.918 linhas) já estavam carregados; faltam só os registr |
 | C25 | feito | Perfil dbx-workshop do Mac sem login: refresh token do OAuth inválido em 03/12 | 2026-12-03: login refeito pelo dono (databricks auth login --profile dbx-workshop); a CLI voltou a ler o workspace (warehouses get, jobs list-runs) |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
@@ -188,6 +187,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C17 | feito | Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida) | 2026-12-05: 05/12: v1.5.2 implantada; 95,5 -> 84,3, queda toda de régua (Domínios fora sem MANAGE DISCOVER, Métricas #156, Genie #158) |
 | C18 | descartado | Privilégio CREATE EXTERNAL METADATA no metastore, para registrar a linhagem externa (N13) | 2026-12-02: 02/12, decisão do dono: sem como conceder no Free Edition (metastore da Databricks); junto com o N13. |
 | C27 | feito | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | 2026-12-09: 09/12: CLI v1.30.0 no Mac (SHA-256 conferido) e CLI_NUVEM=1.30.0; agendas resolvidas iguais nos 10 bundles, sem avisos |
+| C34 | feito | FOCUS 1.5: atribuir o custo a quem rodou (PrincipalId com run_as, que é e-mail) ou deixar a atribuição por solicitante fora | 2026-12-09: 09/12: focus_custo_uso aplicada com PrincipalId e RequesterDetails do run_as; conferir: 3461 linhas com principal, 0 fora da regra; tags dado_pessoa |
 | CF-PLT02-fora | feito | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | 2026-12-01: sumiu de conformidade.pendencias |
 | CF-PLT05-fora | feito | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | 2026-12-02: sumiu de conformidade.pendencias |
 | CF-USO02-fora | feito | Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias | 2026-12-08: sumiu de conformidade.pendencias |

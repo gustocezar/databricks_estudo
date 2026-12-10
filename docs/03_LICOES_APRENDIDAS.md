@@ -262,6 +262,9 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Compute > Serverless usage policies), gere o passo a passo a partir do arquivo de tags, para os valores não
   divergirem, e leia o ID efetivo pela API de um job vinculado pela tela. A trava do vínculo só liga quando o ID entra
   no arquivo. (`governanca/tags_obrigatorias.py politicas` e `inventario`, 02/12)
+  Em 09/12: a tela existe no Free Edition, mas o console recusa agente de navegador ("Automated browser control
+  detected"), e as rotas `usage-policies` e `budget-policies` do workspace seguem em "Not Found" → a criação é sempre
+  manual, pelo dono; o agente prepara os valores e grava os IDs depois.
 
 ## Dados e pipeline
 

@@ -17,6 +17,33 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 09/12/2026
 
+### Com a cota de volta: P0 e versões 2 no Unity Catalog, FOCUS com quem rodou (C34), tags e triagem em lote (C05)
+- **O que mudou (no workspace, com o sim do dono dado antes):**
+  - `gerar_catalogo.py aplicar`: o catálogo de `pos_venda.regras` com a P0 (`baixa_sem_data_ou_valor_pago`) e as
+    versões 2 de `status_cobranca_invalido` e `email_ausente` (desde 11/01/2027).
+  - `gerar_finops.py aplicar focus_custo_uso`: `PrincipalId` e `RequesterDetails` com o `run_as` (C34).
+  - `aplicar_semantica.py --so-tags` (só APIs de metadados): `dado_pessoal = contato` em `PrincipalId`,
+    `RequesterDetails` e `x_ExecutadoPor`.
+  - Triagem inicial em lote (questionário, resposta 7): 14 pares em `pos_venda.regras.triagem_regras`, 12 `esperado`
+    (semanas de incidente: I02, I03, I07, I12, I14, I35, I38, I39) e 2 `dado_ruim` (periodicidade, I27, pela resposta
+    1), por `regras/catalogo/triagem/2026-12-09_lote_inicial.sql` (idempotente).
+- **Por quê:** os passos esperavam a cota desde a tarde (L01); a cota voltou às 22:17.
+- **Conferência:**
+  - `gerar_catalogo.py conferir`: tudo ok; 17 de 17 regras com dimensão, uma versão aprovada por regra em cada dia,
+    barreira = quarentena (6.712), DQX = válidos + quarentena (1.726.990), `v_mudancas_regras` com 2 linhas.
+  - **P0 medida:** 12 dias vetados em cada fonte (barreira e DQX), de 13 a 17/12 e de 26/12 a 01/01, com notas de
+    98,32 a 99,96: o veto pega o que a média esconde. 431 falhas no DQX e 420 na barreira, como esperado do I10.
+  - `gerar_finops.py conferir`: "FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)" ok, 3.461 linhas
+    com principal e 0 fora da regra; custo FOCUS = uso × preço de lista (US$ 1.605,85). A linha "linhas da base FOCUS
+    = linhas do billing" deu 35.387 × 35.389 na conferência longa (o billing recebeu linhas durante ela); contadas de
+    novo na mesma consulta: 35.389 = 35.389.
+  - Triagem: pendentes de 57 para 43, todos da linha de base (30 `email_ausente` perto de 2,5%, 13
+    `evento_repetido` pouco acima de 1%), que ficam para o rito semanal, um a um (resposta 7).
+- **Achado (C02):** as políticas de uso existem no Free Edition (Settings > Compute > Serverless usage policies), mas
+  o console recusa automação e a API do workspace não existe (5 rotas, "Not Found"): a criação fica com o dono, pela
+  tela (L122 ampliada).
+- **Docs atualizadas:** lições (L122) · backlog (C05 e C34 feitos; C02 com a situação)
+
 ### Databricks CLI v1.30.0 no Mac e na nuvem (C27)
 - **O que mudou:** a CLI do Mac passou de v1.28.0 para v1.30.0 (release oficial, SHA-256 conferido contra o
   `SHA256SUMS`; a anterior ficou em `~/.local/bin/databricks.v1.28.0`), e `CLI_NUVEM` no `noturno.py` passou a

@@ -87,23 +87,6 @@
    ]
   },
   {
-   "id": "C05",
-   "titulo": "Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana",
-   "origem": "deck: decisões",
-   "classe": "C",
-   "prioridade": 1,
-   "estado": "em_andamento",
-   "como": "Só o dono e o negócio respondem.",
-   "conferir": "regras/questionario sem pergunta em aberto",
-   "tentativas": 2,
-   "criado": "2026-11-29",
-   "atualizado": "2026-12-09",
-   "notas": [
-    "2026-12-09: 09/12: 7 respostas propostas por especialista financeiro simulado (questionário); esperam o sim do dono, linha a linha",
-    "2026-12-09: 09/12: as 7 respostas aprovadas pelo dono; v2 de status e e-mail no catálogo; falta aplicar (cota), a triagem em lote, N87 e N88"
-   ]
-  },
-  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -114,10 +97,11 @@
    "conferir": "PLT01 e CO-03 atendidos",
    "tentativas": 1,
    "criado": "2026-11-29",
-   "atualizado": "2026-12-02",
+   "atualizado": "2026-12-09",
    "notas": [
     "2026-11-30: rascunho em noturno/rascunhos/C02_C09_PLT05_tags.md: o que já vale no código e na conformidade, e a proposta de 2 budget policies (a confirmar se o Free Edition oferece).",
-    "2026-12-02: 2026-12-02: dono decidiu as obrigatórias (computação: project, team, environment, cost_center; tabelas: domain, data_owner, subject_area) e criar as políticas de uso pela tela. Feito no código: governanca/tags_obrigatorias.yml (fonte única), tags_obrigatorias.py (checar no CI, testar 12/12, inventario, politicas), conformidade PLT01/PLT05/TAG01 lendo o arquivo, 6 jobs e 2 pipelines dos bundles com"
+    "2026-12-02: 2026-12-02: dono decidiu as obrigatórias (computação: project, team, environment, cost_center; tabelas: domain, data_owner, subject_area) e criar as políticas de uso pela tela. Feito no código: governanca/tags_obrigatorias.yml (fonte única), tags_obrigatorias.py (checar no CI, testar 12/12, inventario, politicas), conformidade PLT01/PLT05/TAG01 lendo o arquivo, 6 jobs e 2 pipelines dos bundles com",
+    "2026-12-09: dono disse sim. Serverless usage policies existe no Free Edition (Settings > Compute), mas a API do workspace responde Not Found (5 rotas) e o console recusa automação ('Automated browser control detected'): as 3 políticas (pos-venda, observabilidade, piloto-credito) ficam para o dono criar pela tela. Em 09/12 a lista mostrava 0 políticas. Com os IDs: politica_id no tags_obrigatorias.yml, budget_policy_id nos bundles, checar, inventario e deploy com o sim do dono."
    ]
   },
   {
@@ -147,9 +131,10 @@
    "conferir": "a escolha do dono registrada no noturno/README.md e uma noite com execução",
    "tentativas": 1,
    "criado": "2026-12-03",
-   "atualizado": "2026-12-03",
+   "atualizado": "2026-12-09",
    "notas": [
-    "2026-12-03: dono decidiu a nuvem. Feito no código: hora de Brasília no preflight (FUSO, L129), noturno.py nuvem (CLI da release com SHA-256, perfil a partir dos segredos, o que falta), prompts e passos em TAREFA_AGENDADA.md. Falta: o dono configurar DATABRICKS_HOST, DATABRICKS_TOKEN e GH_TOKEN e a rede do ambiente Default; push; sessão de teste na nuvem; criar a tarefa da nuvem e pausar a do Mac."
+    "2026-12-03: dono decidiu a nuvem. Feito no código: hora de Brasília no preflight (FUSO, L129), noturno.py nuvem (CLI da release com SHA-256, perfil a partir dos segredos, o que falta), prompts e passos em TAREFA_AGENDADA.md. Falta: o dono configurar DATABRICKS_HOST, DATABRICKS_TOKEN e GH_TOKEN e a rede do ambiente Default; push; sessão de teste na nuvem; criar a tarefa da nuvem e pausar a do Mac.",
+    "2026-12-09: dono confirmou a nuvem como destino, com o Mac de reserva até a nuvem passar uma noite inteira. Situação: nenhuma tarefa na nuvem (RemoteTrigger list vazio); a do Mac roda às 00:30 e trabalhou em 07, 08 e 09/12. Falta o passo 1 da TAREFA_AGENDADA (o dono põe DATABRICKS_HOST, DATABRICKS_TOKEN e GH_TOKEN no ambiente Default); depois: sessão de teste, criar a tarefa da nuvem e pausar a do Mac no mesmo dia."
    ]
   },
   {
@@ -168,20 +153,6 @@
     "2026-12-07: achados, todos em pastas que a varredura do CI exclui ou fora do padrão dela: 23 e-mails distintos em provedores reais (gmail, hotmail, yahoo, outlook, icloud), 3 CPFs com dígito verificador válido e nomes de clientes em amostras JSON de dqx_studio/regras/resultados (dados sintéticos do gerador, mas com formato real); o caminho local com o nome do usuário em execucao_replay2.log; o prefixo '[dev <usuário>]' em finops/ativos.json; o host do workspace em 14 arquivos e o id do warehouse em 43. Sem token e sem nome real de base (apelidos verificar ok).",
     "2026-12-07: 2026-12-07: parte A feita com o sim do dono ('Sim, tirar e regerar'): as 3 amostras JSON do dry-run saíram mascaradas (nome, CPF, RG, e-mail, telefone, endereço, CEP, nascimento e documento do corretor viram ***; contagens, regras e motivos ficam) e o caminho local do execucao_replay2.log virou <local>, por dqx_studio/regras/anonimizar_amostras.py aplicar; originais em specs/.local/originais/dqx_r"
    ]
-  },
-  {
-   "id": "C35",
-   "titulo": "Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro)",
-   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "gatilho: tag final studio-v0.1.3; decisão do dono: muda o app, roda a migração v6 do Lakebase, apaga o painel inicial do Studio e falha a execução com filtro inseguro; antes, testar os filtros de vigência (data_extracao >= DATE'...')",
-   "conferir": "Studio na 0.1.3; as regras com v1 e v2 pontuadas só no seu período; registro_studio e a conferência da manhã sem regressão",
-   "tentativas": 0,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": []
   },
   {
    "id": "CF-DOC01-fora",
@@ -373,22 +344,6 @@
    ]
   },
   {
-   "id": "C34",
-   "titulo": "FOCUS 1.5: atribuir o custo a quem rodou (PrincipalId com run_as, que é e-mail) ou deixar a atribuição por solicitante fora",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 5,
-   "estado": "em_andamento",
-   "como": "Decisão do dono: a FOCUS 1.5 tem a condição Includes Requester Attribution; preencher PrincipalId e RequesterDetails traria e-mail (dado pessoal) para a base de custo; sem isso as colunas ficam NULL (N86)",
-   "conferir": "decisão registrada no CHANGELOG e em finops/FOCUS_1_5.md",
-   "tentativas": 1,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": [
-    "2026-12-09: decisão do dono em 09/12: PrincipalId = run_as (e-mail), com tag; código pronto, aplicação espera a cota"
-   ]
-  },
-  {
    "id": "CF-DOC04-fora",
    "titulo": "Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres",
    "origem": "pos_venda.conformidade.pendencias",
@@ -429,6 +384,22 @@
    "criado": "2026-12-07",
    "atualizado": "2026-12-07",
    "notas": []
+  },
+  {
+   "id": "C35",
+   "titulo": "Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro)",
+   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
+   "classe": "D",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "aprovado pelo dono em 09/12/2026; gatilho: tag final studio-v0.1.3 (hoje studio-v0.1.3-rc9). Na tag: testar os filtros de vigência (data_extracao >= DATE'...'), que a 0.1.3 faz falhar se inseguros; ler as notas de atualização (migração v6 do Lakebase, painel inicial do Studio apagado, severidade exigida na importação); trocar a tag em dqx_studio e implantar com registro_studio; o deploy do app segue pedindo o sim do dono na hora",
+   "conferir": "Studio na 0.1.3; as regras com v1 e v2 pontuadas só no seu período; registro_studio e a conferência da manhã sem regressão",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": [
+    "2026-12-09: dono aprovou a atualização (\"C02 C23 C35 sim\"); vira gatilho até a tag final."
+   ]
   },
   {
    "id": "D05",
@@ -2358,6 +2329,24 @@
    ]
   },
   {
+   "id": "C05",
+   "titulo": "Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana",
+   "origem": "deck: decisões",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "Só o dono e o negócio respondem.",
+   "conferir": "regras/questionario sem pergunta em aberto",
+   "tentativas": 2,
+   "criado": "2026-11-29",
+   "atualizado": "2026-12-09",
+   "notas": [
+    "2026-12-09: 09/12: 7 respostas propostas por especialista financeiro simulado (questionário); esperam o sim do dono, linha a linha",
+    "2026-12-09: 09/12: as 7 respostas aprovadas pelo dono; v2 de status e e-mail no catálogo; falta aplicar (cota), a triagem em lote, N87 e N88",
+    "2026-12-09: 09/12: respostas aprovadas; rito semanal (analista de qualidade da cobrança, às segundas); triagem inicial em lote gravada (14 pares: 12 esperado de semanas de incidente e 2 dado_ruim da periodicidade, regras/catalogo/triagem/2026-12-09_lote_inicial.sql); pendentes 57 -> 43, todos da linha de base (30 email_ausente, 13 evento_repetido), para o rito"
+   ]
+  },
+  {
    "id": "C22",
    "titulo": "Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6)",
    "origem": "pendências de 03/12 (CHANGELOG), registradas a pedido do dono",
@@ -2759,6 +2748,23 @@
    "atualizado": "2026-12-09",
    "notas": [
     "2026-12-09: 09/12: CLI v1.30.0 no Mac (SHA-256 conferido) e CLI_NUVEM=1.30.0; agendas resolvidas iguais nos 10 bundles, sem avisos"
+   ]
+  },
+  {
+   "id": "C34",
+   "titulo": "FOCUS 1.5: atribuir o custo a quem rodou (PrincipalId com run_as, que é e-mail) ou deixar a atribuição por solicitante fora",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 5,
+   "estado": "feito",
+   "como": "Decisão do dono: a FOCUS 1.5 tem a condição Includes Requester Attribution; preencher PrincipalId e RequesterDetails traria e-mail (dado pessoal) para a base de custo; sem isso as colunas ficam NULL (N86)",
+   "conferir": "decisão registrada no CHANGELOG e em finops/FOCUS_1_5.md",
+   "tentativas": 1,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-09",
+   "notas": [
+    "2026-12-09: decisão do dono em 09/12: PrincipalId = run_as (e-mail), com tag; código pronto, aplicação espera a cota",
+    "2026-12-09: 09/12: focus_custo_uso aplicada com PrincipalId e RequesterDetails do run_as; conferir: 3461 linhas com principal, 0 fora da regra; tags dado_pessoal nas 3 colunas"
    ]
   },
   {
