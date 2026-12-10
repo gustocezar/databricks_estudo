@@ -1,6 +1,6 @@
 # Repositórios da databricks-solutions e o pos_venda
 
-147 repositórios públicos lidos em 2026-11-20 e revistos em 2026-11-22. Relevância avaliada para o pos_venda. O que aplicar e por quê: `REVISAO_2026-11-22.md`.
+149 repositórios públicos lidos em 2026-11-20, revistos em 2026-11-22 e postos em dia em 2026-12-10. Relevância avaliada para o pos_venda. O que aplicar e por quê: `REVISAO_2026-11-22.md`.
 
 ## Situação no projeto
 
@@ -37,7 +37,7 @@
 - **Casos de uso:** Diagnóstico de maturidade semântica, roteiro de capacitação, explicação técnica e de negócio de cada recurso.
 - **Benefício para o pos_venda:** Mede a camada de ontologia que acabamos de montar (domínio Pós-venda, 18 Pages, 51 wikis, tags, metric views, 2 espaços Genie) e aponta lacunas como chaves PK/FK declaradas e adoção.
 - **Nota Free Edition:** App com chamada à Foundation Model API do workspace; avaliação somente leitura.
-- **Situação no projeto:** aplicado. Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase.
+- **Situação no projeto:** aplicado. Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase. A v1.5.2 saiu em 03/12; o app implantado só muda com deploy (C17).
 
 ### [uc-semantics-patterns](https://github.com/databricks-solutions/uc-semantics-patterns) · Genie e camada semântica · ★32 · Free Edition: Sim
 
@@ -45,7 +45,7 @@
 - **Como usar:** Abrir a pasta do padrão, copiar o YAML e a consulta de exemplo, trocar tabelas e colunas pelas suas.
 - **Casos de uso:** Comparação de períodos (MoM, YoY), acumulado no período (MTD, YTD), saldos semiaditivos (abertura e fechamento), ranking, segmentação estática e dinâmica, calendários, curva ABC, conversão de moeda.
 - **Benefício para o pos_venda:** Resolve com padrão oficial o saldo em aberto semiaditivo que hoje tratamos com três medidas (foto mais recente, fim de mês, média diária); acrescenta MoM/YoY e ranking de corretores e produtos nas metric views que a Genie e os painéis já usam.
-- **Situação no projeto:** aplicado. Fase 12: saldo de fechamento, mês anterior e variação, acumulados no mês e no ano, ranking. Ainda não usados: médias móveis e curva ABC (proposta 5 da revisão).
+- **Situação no projeto:** aplicado. Fase 12: saldo de fechamento, mês anterior e variação, acumulados no mês e no ano, ranking. Ainda não usados: médias móveis e curva ABC (proposta 5 da revisão), nem os padrões de acumulado na semana e no trimestre (WTD e QTD, novos em dezembro): o negócio não pediu semana nem trimestre.
 
 ### [regulatory_data_governance](https://github.com/databricks-solutions/regulatory_data_governance) · Qualidade, governança e segurança · ★2 · Free Edition: A confirmar
 
@@ -56,7 +56,7 @@
 - **Nota Free Edition:** Exige DQX Studio e Lakebase no mesmo workspace, que o projeto já tem; o deploy cria vários recursos e consome cota.
 - **Situação no projeto:** proposto. Só os padrões, sem instalar o acelerador: propostas 4 (dimensão de qualidade nas regras) e 7 (linhagem externa com Power BI) da revisão de 22/11.
 
-### [technical-services-solutions](https://github.com/databricks-solutions/technical-services-solutions) · Workshops, demos e coleções · ★14 · Free Edition: A confirmar
+### [technical-services-solutions](https://github.com/databricks-solutions/technical-services-solutions) · Workshops, demos e coleções · ★15 · Free Edition: A confirmar
 
 - **Finalidade:** Coleção do time de Technical Services: governança (ABAC), business semantics, Genie (otimização e scanner de agentes), migrações, prontidão para produção.
 - **Como usar:** Entrar na pasta do tema e seguir o README de cada projeto.
@@ -84,7 +84,7 @@
 - **Nota Free Edition:** Treino leve em serverless; serving pode não estar disponível.
 - **Situação no projeto:** adiado. Fora do escopo atual (revisão de 22/11): o projeto não tem modelo de propensão. Retomar se a cobrança pedir priorização por modelo.
 
-### [power-bi-on-databricks-quickstarts](https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts) · BI externo (Power BI, Grafana) · ★101 · Free Edition: Sim
+### [power-bi-on-databricks-quickstarts](https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts) · BI externo (Power BI, Grafana) · ★103 · Free Edition: Sim
 
 - **Finalidade:** Referências e boas práticas de Power BI sobre Databricks SQL.
 - **Como usar:** Abrir o quickstart do tema e a cheat sheet.
@@ -92,7 +92,7 @@
 - **Benefício para o pos_venda:** Referência das regras que o powerbi-analyzer verifica. Com importação (942 mil linhas na maior tabela) valem parâmetros de conexão (já usados), chaves com RELY (07), integridade referencial (16) e OAuth M2M (13) para atualizar no serviço; os de DirectQuery e agregações valem se a carteira for consultada ao vivo.
 - **Situação no projeto:** aplicado. Proposta 3, aplicada em 22/11 (governanca/aplicar_rely.py): RELY nas 14 PKs da gold, FKs sem RELY; saldo por dia na metric view passou de 9 junções para 0, com o mesmo resultado.
 
-### [ai-dev-kit](https://github.com/databricks-solutions/ai-dev-kit) · Ferramentas para coding agents · ★1995 · Free Edition: Sim
+### [ai-dev-kit](https://github.com/databricks-solutions/ai-dev-kit) · Ferramentas para coding agents · ★2007 · Free Edition: Sim
 
 - **Finalidade:** Toolkit de skills para agentes de código no Databricks; as skills agora são as Databricks AI Tools, instaladas por databricks aitools install.
 - **Como usar:** Rodar o instalador ou databricks aitools install e manter atualizado.
@@ -123,16 +123,16 @@
 - **Benefício para o pos_venda:** Com os metadados ricos que já temos (descrições em 92% das colunas, tags e domínio), sugere os próximos casos de uso do pós-venda com estimativa de valor.
 - **Nota Free Edition:** App em Next.js com Lakebase e warehouse serverless; lê metadados do UC.
 
-### [databricks-genie-workbench](https://github.com/databricks-solutions/databricks-genie-workbench) · Genie e camada semântica · ★110 · Free Edition: A confirmar
+### [databricks-genie-workbench](https://github.com/databricks-solutions/databricks-genie-workbench) · Genie e camada semântica · ★112 · Free Edition: A confirmar
 
 - **Finalidade:** App para criar, pontuar (IQ scan por regras) e otimizar Genie Agents com benchmarks (Genie Space Optimizer). Substitui o MaxGenie.
 - **Como usar:** Clonar como Git folder no workspace e rodar o notebook instalador; apontar para o espaço Genie e rodar o scan e o Auto-Optimize.
 - **Casos de uso:** Avaliar a qualidade de um espaço Genie, achar instruções e exemplos faltantes, otimizar com base nas perguntas de benchmark, guardar histórico.
 - **Benefício para o pos_venda:** Dá nota e plano de melhoria para os dois espaços (Analista financeiro e Diretoria) e automatiza o ciclo de benchmark que fizemos à mão no genie.py (24/24).
 - **Nota Free Edition:** Ocuparia a última vaga de app (2 de 3 em uso) e depende do Unity AI Gateway, não confirmado no Free Edition.
-- **Situação no projeto:** adiado. O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize.
+- **Situação no projeto:** adiado. O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize. Versão mais recente: v0.2.2 (08/12).
 
-### [ingestion-workbench](https://github.com/databricks-solutions/ingestion-workbench) · Ingestão e streaming · ★5 · Free Edition: A confirmar
+### [ingestion-workbench](https://github.com/databricks-solutions/ingestion-workbench) · Ingestão e streaming · ★6 · Free Edition: A confirmar
 
 - **Finalidade:** Copia tabelas de SQL Server, Oracle, PostgreSQL e MySQL para Delta via Lakehouse Federation, de forma incremental e guiada por metadados, com app de operação.
 - **Como usar:** Implantar, descrever tabelas como linhas de metadados e acompanhar os jobs na app.
@@ -141,7 +141,7 @@
 - **Nota Free Edition:** Usa Lakehouse Federation para bancos externos; no Free Edition não há origem real nem rede privada.
 - **Situação no projeto:** adiado. Fora do escopo atual (revisão de 22/11): os dados são sintéticos e não há sistema de origem real. Retomar quando o banco de cobrança e apólices for ligado.
 
-### [databricks-dab-examples](https://github.com/databricks-solutions/databricks-dab-examples) · Pipelines e engenharia de dados · ★54 · Free Edition: Sim
+### [databricks-dab-examples](https://github.com/databricks-solutions/databricks-dab-examples) · Pipelines e engenharia de dados · ★56 · Free Edition: Sim
 
 - **Finalidade:** Projetos de exemplo de Declarative Automation Bundles com boas práticas de desenvolvimento, testes e CI/CD.
 - **Como usar:** Começar por flights/flights-simple; copiar a estrutura de targets, testes e workflows.
@@ -156,7 +156,7 @@
 - **Casos de uso:** Padronizar dezenas de tabelas medallion, SCD, data vault, modelo dimensional.
 - **Benefício para o pos_venda:** Alternativa para trocar os notebooks escritos à mão do carga_diaria por pipelines declarados, com expectations nativas ao lado do DQX.
 - **Nota Free Edition:** Usa Spark Declarative Pipelines serverless; confira consumo da cota diária.
-- **Situação no projeto:** adiado. Fora do escopo atual (revisão de 22/11): a carga diária já funciona, com paridade linha a linha. Retomar ao construir um segundo domínio com o mesmo padrão.
+- **Situação no projeto:** adiado. Fora do escopo atual (revisão de 22/11): a carga diária já funciona, com paridade linha a linha. Retomar ao construir um segundo domínio com o mesmo padrão. Versão mais recente: v0.28.2 (02/12).
 
 ### [agentic-bdd-uc-functions](https://github.com/databricks-solutions/agentic-bdd-uc-functions) · Qualidade, governança e segurança · ★1 · Free Edition: Sim
 
@@ -201,7 +201,7 @@
 - **Casos de uso:** Mascarar PII por tag, filtros por região ou carteira, governança como código.
 - **Benefício para o pos_venda:** Usa as tags de classificação já aplicadas para mascarar CPF e RG para o analista e liberar ao time de cobrança, sem escrever política tabela a tabela.
 - **Nota Free Edition:** Depende de ABAC (políticas por tag) disponível no workspace.
-- **Situação no projeto:** adiado. Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas.
+- **Situação no projeto:** adiado. Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas. Versão mais recente: v0.17.0 (07/12).
 
 ### [caspers](https://github.com/databricks-solutions/caspers) · Workshops, demos e coleções · ★71 · Free Edition: A confirmar
 
@@ -241,7 +241,7 @@
 - **Casos de uso:** Copiloto de atendente, respostas com dados estruturados e documentos.
 - **Benefício para o pos_venda:** Modelo para um copiloto de atendimento de pós-venda que consulta pendências e políticas.
 
-### [agentops-stacks](https://github.com/databricks-solutions/agentops-stacks) · Agentes e IA generativa · ★7 · Free Edition: A confirmar
+### [agentops-stacks](https://github.com/databricks-solutions/agentops-stacks) · Agentes e IA generativa · ★8 · Free Edition: A confirmar
 
 - **Finalidade:** Template de bundle e plugin para projetos multiagente LangGraph em produção (dev, staging, prod, CI/CD, avaliação).
 - **Como usar:** Gerar o projeto pela CLI ou pelo assistente de código.
@@ -255,7 +255,7 @@
 - **Casos de uso:** Aprender a construir agentes governados.
 - **Benefício para o pos_venda:** Aprendizado para uma eventual camada de agentes sobre o pós-venda.
 
-### [ai-governance](https://github.com/databricks-solutions/ai-governance) · Agentes e IA generativa · ★5 · Free Edition: A confirmar
+### [ai-governance](https://github.com/databricks-solutions/ai-governance) · Agentes e IA generativa · ★6 · Free Edition: A confirmar
 
 - **Finalidade:** Workshop do Unity AI Gateway (escolha, custo e controle de modelos, ferramentas e agentes) como App.
 - **Como usar:** Implantar o bundle e conduzir o workshop.
@@ -319,14 +319,14 @@
 - **Benefício para o pos_venda:** Permitiria mostrar a cada corretor só as pendências dele num portal externo.
 - **Nota Free Edition:** Embedding externo depende de configuração do workspace.
 
-### [apx](https://github.com/databricks-solutions/apx) · Apps e ferramentas de app · ★93 · Free Edition: A confirmar
+### [apx](https://github.com/databricks-solutions/apx) · Apps e ferramentas de app · ★94 · Free Edition: A confirmar
 
 - **Finalidade:** Toolkit (CLI em Rust) para criar, desenvolver e implantar Databricks Apps com FastAPI e React.
 - **Como usar:** Seguir o quickstart do apx para gerar e rodar o projeto.
 - **Casos de uso:** Apps full-stack com tipagem e recarga rápida.
 - **Benefício para o pos_venda:** Opção para uma app própria do pós-venda.
 
-### [brickhouse-brands-demo](https://github.com/databricks-solutions/brickhouse-brands-demo) · Apps e ferramentas de app · ★24 · Free Edition: A confirmar
+### [brickhouse-brands-demo](https://github.com/databricks-solutions/brickhouse-brands-demo) · Apps e ferramentas de app · ★25 · Free Edition: A confirmar
 
 - **Finalidade:** Demo de gestão de estoque com React, FastAPI e Lakebase.
 - **Como usar:** Autenticar o CLI, configurar e implantar.
@@ -348,7 +348,7 @@
 - **Benefício para o pos_venda:** Ajuda a explorar APIs pouco documentadas que usamos (domínios, knowledge pages, tag policies).
 - **Nota Free Edition:** Roda localmente com o perfil do CLI.
 
-### [databricks-apps-cookbook](https://github.com/databricks-solutions/databricks-apps-cookbook) · Apps e ferramentas de app · ★186 · Free Edition: A confirmar
+### [databricks-apps-cookbook](https://github.com/databricks-solutions/databricks-apps-cookbook) · Apps e ferramentas de app · ★187 · Free Edition: A confirmar
 
 - **Finalidade:** Receitas prontas para apps Dash, Streamlit, Reflex e FastAPI no Databricks Apps (ler e gravar tabelas, chamar modelos, disparar jobs).
 - **Como usar:** Ver a receita no site apps-cookbook.dev e copiar o trecho para a sua app.
@@ -362,7 +362,7 @@
 - **Casos de uso:** Inspiração para apps com gravação e autenticação.
 - **Benefício para o pos_venda:** Mesmo benefício do cookbook, com exemplos de write-back.
 
-### [microbricks](https://github.com/databricks-solutions/microbricks) · Apps e ferramentas de app · ★4 · Free Edition: A confirmar
+### [microbricks](https://github.com/databricks-solutions/microbricks) · Apps e ferramentas de app · ★5 · Free Edition: A confirmar
 
 - **Finalidade:** Blueprint de microsserviços em Databricks Apps com Lakebase por serviço, OBO e CI/CD.
 - **Como usar:** Seguir o quickstart e os workflows de GitHub Actions.
@@ -418,7 +418,7 @@
 - **Casos de uso:** Onboarding automatizado.
 - **Benefício para o pos_venda:** Pouco ganho; o projeto já está implantado.
 
-### [consort](https://github.com/databricks-solutions/consort) · Ferramentas para coding agents · ★38 · Free Edition: A confirmar
+### [consort](https://github.com/databricks-solutions/consort) · Ferramentas para coding agents · ★42 · Free Edition: A confirmar
 
 - **Finalidade:** Conjunto de agentes por papel, orientado a especificação e testes, com branches reais de Lakebase.
 - **Como usar:** Seguir o quick start e instalar o kit.
@@ -433,21 +433,21 @@
 - **Benefício para o pos_venda:** O Free Edition não tem clusters clássicos.
 - **Nota Free Edition:** Usa a Command Execution API em clusters clássicos.
 
-### [genie-code-skills-demo](https://github.com/databricks-solutions/genie-code-skills-demo) · Ferramentas para coding agents · ★15 · Free Edition: A confirmar
+### [genie-code-skills-demo](https://github.com/databricks-solutions/genie-code-skills-demo) · Ferramentas para coding agents · ★16 · Free Edition: A confirmar
 
 - **Finalidade:** Skills, instruções e MCP do Genie Code para impor padrões de engenharia de dados.
 - **Como usar:** Instalar as skills, configurar MCP opcional e instruções.
 - **Casos de uso:** Padronizar código gerado por IA no workspace.
 - **Benefício para o pos_venda:** Permitiria codificar os padrões do pos_venda (nomes, DQX, tags) para o Genie Code seguir.
 
-### [solution-builder](https://github.com/databricks-solutions/solution-builder) · Ferramentas para coding agents · ★63 · Free Edition: A confirmar
+### [solution-builder](https://github.com/databricks-solutions/solution-builder) · Ferramentas para coding agents · ★66 · Free Edition: A confirmar
 
 - **Finalidade:** App e CLI em que um agente constrói soluções a partir de blueprints validados (inclui serviços financeiros).
 - **Como usar:** Rodar a app completa ou a skill de CLI.
 - **Casos de uso:** Demos e POCs rápidos.
 - **Benefício para o pos_venda:** Alternativa para gerar demos de outros casos de seguros.
 
-### [vibe-coding-workshop-app](https://github.com/databricks-solutions/vibe-coding-workshop-app) · Ferramentas para coding agents · ★5 · Free Edition: Sim
+### [vibe-coding-workshop-app](https://github.com/databricks-solutions/vibe-coding-workshop-app) · Ferramentas para coding agents · ★6 · Free Edition: Sim
 
 - **Finalidade:** App de workshop de vibe coding que roda no Free Edition.
 - **Como usar:** Instalar e seguir os comandos do README.
@@ -519,7 +519,7 @@
 - **Casos de uso:** Ingestão de bancos SQL sem conector gerenciado.
 - **Benefício para o pos_venda:** Alternativa simples para ingerir o banco de origem quando houver um.
 
-### [zerobus-ingest-examples](https://github.com/databricks-solutions/zerobus-ingest-examples) · Ingestão e streaming · ★6 · Free Edition: A confirmar
+### [zerobus-ingest-examples](https://github.com/databricks-solutions/zerobus-ingest-examples) · Ingestão e streaming · ★7 · Free Edition: A confirmar
 
 - **Finalidade:** Exemplos e demos do Zerobus Ingest, API de ingestão por push direto para tabelas Delta.
 - **Como usar:** Escolher uma demo (REST ou gRPC) e seguir o README dela.
@@ -575,7 +575,7 @@
 - **Casos de uso:** Demonstração de Lakebase integrado à plataforma.
 - **Benefício para o pos_venda:** Aprendizado.
 
-### [lakebase-workshop](https://github.com/databricks-solutions/lakebase-workshop) · Lakebase (Postgres) · ★3 · Free Edition: A confirmar
+### [lakebase-workshop](https://github.com/databricks-solutions/lakebase-workshop) · Lakebase (Postgres) · ★4 · Free Edition: A confirmar
 
 - **Finalidade:** Workshop prático de Lakebase com labs por perfil e console de laboratório.
 - **Como usar:** Clonar, rodar o setup e escolher um lab.
@@ -624,7 +624,7 @@
 - **Casos de uso:** Referência de cargas com SCD e integração de dados em larga escala.
 - **Benefício para o pos_venda:** Referência de modelagem e SCD; não traz ganho direto.
 
-### [livevalidator](https://github.com/databricks-solutions/livevalidator) · Pipelines e engenharia de dados · ★4 · Free Edition: A confirmar
+### [livevalidator](https://github.com/databricks-solutions/livevalidator) · Pipelines e engenharia de dados · ★5 · Free Edition: A confirmar
 
 - **Finalidade:** Plataforma que compara tabelas entre bancos diferentes: schema, contagem e diferenças linha a linha.
 - **Como usar:** Seguir o Quick Start, cadastrar origem e destino e agendar validações.
@@ -696,7 +696,7 @@
 - **Casos de uso:** Stored procedures em SQL, gitflow com bundles, framework orientado a configuração, debug de streaming.
 - **Benefício para o pos_venda:** Posts de SQL scripting e stored procedures podem simplificar a lógica da carga diária.
 
-### [databricks-workshops](https://github.com/databricks-solutions/databricks-workshops) · Workshops, demos e coleções · ★4 · Free Edition: A confirmar
+### [databricks-workshops](https://github.com/databricks-solutions/databricks-workshops) · Workshops, demos e coleções · ★5 · Free Edition: A confirmar
 
 - **Finalidade:** Workshops com botão Open in Databricks que se instalam no workspace.
 - **Como usar:** Clicar em Open in Databricks no README do workshop.
@@ -731,7 +731,7 @@
 - **Casos de uso:** Onboarding de equipes.
 - **Benefício para o pos_venda:** Aprendizado básico.
 
-## Relevância Nenhuma (51)
+## Relevância Nenhuma (53)
 
 ### [mason](https://github.com/databricks-solutions/mason) · Agentes e IA generativa · ★4 · Free Edition: A confirmar
 
@@ -761,12 +761,20 @@
 - **Casos de uso:** Engajar usuários na adoção do Databricks.
 - **Benefício para o pos_venda:** Não se aplica.
 
-### [databricks-vision](https://github.com/databricks-solutions/databricks-vision) · Apps e ferramentas de app · ★5 · Free Edition: A confirmar
+### [databricks-vision](https://github.com/databricks-solutions/databricks-vision) · Apps e ferramentas de app · ★6 · Free Edition: A confirmar
 
 - **Finalidade:** App de geração, edição, avaliação e busca de imagens.
 - **Como usar:** Implantar a App e escolher o modelo de imagem.
 - **Casos de uso:** Conteúdo visual gerado por IA.
 - **Benefício para o pos_venda:** Não se aplica.
+
+### [firefly-mini-auth](https://github.com/databricks-solutions/firefly-mini-auth) · Apps e ferramentas de app · ★0 · Free Edition: Não
+
+- **Finalidade:** Aplicação de referência (Next.js) do framework de autenticação de parceiros: usuários de cada cliente entram pelo Okta e o app chama o Databricks como workload, sem segredo de longa duração.
+- **Como usar:** Provisionar com Terraform, ligar o OIDC do Vercel e do Okta e implantar o app.
+- **Casos de uso:** Produto de parceiro construído sobre o Databricks que mostra a cada cliente só os dados dele.
+- **Benefício para o pos_venda:** Nenhum: o pos_venda não é produto multicliente e os apps rodam no Databricks Apps.
+- **Nota Free Edition:** Pede conta Databricks com federação de identidade de workload (nível de conta), Okta e Vercel; fora do Free Edition.
 
 ### [youtube-video-intelligence](https://github.com/databricks-solutions/youtube-video-intelligence) · Apps e ferramentas de app · ★3 · Free Edition: A confirmar
 
@@ -775,7 +783,7 @@
 - **Casos de uso:** Análise de mídia.
 - **Benefício para o pos_venda:** Não se aplica.
 
-### [ai-runtime-cookbook](https://github.com/databricks-solutions/ai-runtime-cookbook) · Avaliação, MLOps e modelos · ★20 · Free Edition: Não
+### [ai-runtime-cookbook](https://github.com/databricks-solutions/ai-runtime-cookbook) · Avaliação, MLOps e modelos · ★21 · Free Edition: Não
 
 - **Finalidade:** Receitas de ML em escala no Databricks AI Runtime (Ray, serving).
 - **Como usar:** Escolher a receita, o perfil e submeter.
@@ -903,14 +911,22 @@
 - **Casos de uso:** IoT, métricas de alta frequência.
 - **Benefício para o pos_venda:** Não se aplica.
 
-### [alteryx-to-databricks-converter](https://github.com/databricks-solutions/alteryx-to-databricks-converter) · Migração · ★3 · Free Edition: A confirmar
+### [alteryx-to-databricks-converter](https://github.com/databricks-solutions/alteryx-to-databricks-converter) · Migração · ★5 · Free Edition: A confirmar
 
 - **Finalidade:** Converte workflows do Alteryx em PySpark, SDP, SQL e Lakeflow Designer.
 - **Como usar:** Enviar o .yxmd pela linha de comando ou app.
 - **Casos de uso:** Sair do Alteryx.
 - **Benefício para o pos_venda:** Só se houver fluxos em Alteryx.
 
-### [flowx](https://github.com/databricks-solutions/flowx) · Migração · ★6 · Free Edition: A confirmar
+### [azgov-migration](https://github.com/databricks-solutions/azgov-migration) · Migração · ★0 · Free Edition: Não
+
+- **Finalidade:** Guia e exemplos para migrar workspaces do Azure Databricks do ambiente legado do Azure Government para o novo, direto para o Unity Catalog, com Terraform.
+- **Como usar:** Seguir as etapas do guia e adaptar o exportador de recursos do provedor Terraform do Databricks.
+- **Casos de uso:** Migração de workspaces do governo americano entre os dois ambientes do Azure Government.
+- **Benefício para o pos_venda:** Nenhum: o pos_venda não roda no Azure Government.
+- **Nota Free Edition:** Só para workspaces do Azure Government; o Free Edition não tem esse ambiente.
+
+### [flowx](https://github.com/databricks-solutions/flowx) · Migração · ★8 · Free Edition: A confirmar
 
 - **Finalidade:** Converte pipelines do Azure Data Factory e Airflow em Lakeflow Jobs empacotados em bundles.
 - **Como usar:** Usar as skills no Genie Code ou Claude Code: descobrir, converter, empacotar.
@@ -987,7 +1003,7 @@
 - **Casos de uso:** Atribuir custo de queries dbt por equipe.
 - **Benefício para o pos_venda:** O projeto não usa dbt.
 
-### [ai-platform-kit](https://github.com/databricks-solutions/ai-platform-kit) · Plataforma, infraestrutura e custos · ★22 · Free Edition: Não
+### [ai-platform-kit](https://github.com/databricks-solutions/ai-platform-kit) · Plataforma, infraestrutura e custos · ★25 · Free Edition: Não
 
 - **Finalidade:** Engenharia de plataforma por linguagem natural: workspaces, Unity Catalog, identidade e redes em Azure, AWS e GCP.
 - **Como usar:** Instalar as skills no agente de código e pedir o provisionamento.
@@ -995,7 +1011,7 @@
 - **Benefício para o pos_venda:** Não se aplica ao Free Edition.
 - **Nota Free Edition:** Exige administração de conta e nuvem.
 
-### [cloud-infra-costs](https://github.com/databricks-solutions/cloud-infra-costs) · Plataforma, infraestrutura e custos · ★53 · Free Edition: Não
+### [cloud-infra-costs](https://github.com/databricks-solutions/cloud-infra-costs) · Plataforma, infraestrutura e custos · ★54 · Free Edition: Não
 
 - **Finalidade:** Une relatórios de custo da nuvem com system tables para o custo total da computação clássica, em painéis FOCUS.
 - **Como usar:** Configurar a exportação de custos e rodar as consultas.
@@ -1010,7 +1026,7 @@
 - **Casos de uso:** Reduzir espera de cluster.
 - **Benefício para o pos_venda:** O projeto usa serverless.
 
-### [dbx-proxy](https://github.com/databricks-solutions/dbx-proxy) · Plataforma, infraestrutura e custos · ★2 · Free Edition: Não
+### [dbx-proxy](https://github.com/databricks-solutions/dbx-proxy) · Plataforma, infraestrutura e custos · ★3 · Free Edition: Não
 
 - **Finalidade:** Proxy HAProxy para conectividade privada do serverless até redes do cliente.
 - **Como usar:** Implantar com Terraform.
@@ -1032,7 +1048,7 @@
 - **Benefício para o pos_venda:** Não se aplica ao projeto.
 - **Nota Free Edition:** Exige Microsoft Entra ID e administração de conta.
 
-### [data-intelligence-for-smarter-community](https://github.com/databricks-solutions/data-intelligence-for-smarter-community) · Soluções de indústria · ★4 · Free Edition: A confirmar
+### [data-intelligence-for-smarter-community](https://github.com/databricks-solutions/data-intelligence-for-smarter-community) · Soluções de indústria · ★5 · Free Edition: A confirmar
 
 - **Finalidade:** Acelerador de telecom para comunidades inteligentes (sinais de torres e IoT).
 - **Como usar:** Seguir os labs em 3 passos.

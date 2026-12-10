@@ -17,6 +17,22 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 10/12/2026
 
+### Catálogo da databricks-solutions em dia: 149 repositórios (N92, loop noturno)
+- **O que mudou:** `repos_github.json` lido de novo pelo `gh repo list` (149 públicos, nenhum sumiu). `catalogo.py`
+  ganhou `azgov-migration` (migração entre os dois ambientes do Azure Government) e `firefly-mini-auth` (autenticação de
+  usuários de um produto de parceiro, com Okta e Vercel), os dois com relevância Nenhuma e fora do Free Edition. As notas
+  de situação citam as versões novas: genie-ontology-readiness v1.5.2 (o app implantado só muda com deploy, C17), Genie
+  Workbench v0.2.2, Declarative ABAC v0.17.0, lakeflow_framework v0.28.2 e os padrões WTD e QTD do
+  uc-semantics-patterns (não usados: o negócio não pediu semana nem trimestre). `gerar_opcoes.py` e a página contam os
+  repositórios do catálogo em vez do 147 escrito à mão. Gerados de novo: `CATALOGO.md`, `catalogo.json`,
+  `OPCOES_PARA_LLM.md`, `opcoes.json` e a página.
+- **Por quê:** a revisão de 09/12 achou 149 repositórios na org e o catálogo de 23/11 com 147.
+- **Onde:** `referencias/databricks_solutions/`, README (mapa) e framework (P26 e a seção do guia de opções).
+- **Conferência:** `catalogo.py` passa na trava de "nenhum repositório da org fora do catálogo" (149: 7 aplicados,
+  2 propostos, 10 adiados); `gerar_opcoes.py`: 149 opções; READMEs dos 2 novos lidos pelo `gh api` (dado, sem
+  instrução para o agente); `noturno.py checar` sem falha.
+- **Docs atualizadas:** README · framework · nenhuma lição
+
 ### Multa versão 2: funções e cenários, antes do SQL (N87, loop noturno)
 - **O que mudou:** `regras/funcoes.py` ganhou `valor_multa_v2(valor_parcela, dias_atraso)` (2% só com 1 dia de atraso
   ou mais; zero no dia do vencimento; nulo com dias negativos) e `valor_total_pendente_v2`. As funções da versão 1 não

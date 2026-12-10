@@ -1,6 +1,6 @@
 {
- "gerado_em": "2026-11-23",
- "fonte": "referencias/databricks_solutions/catalogo.py (147 repositórios públicos da organização databricks-solutions, lidos em 20/11/2026 e revistos em 22/11/2026)",
+ "gerado_em": "2026-12-10",
+ "fonte": "referencias/databricks_solutions/catalogo.py (149 repositórios públicos da organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026)",
  "contexto_do_projeto": {
   "dominio": "Pós-venda de seguro de vida: parcelas pendentes de pagamento (carteira em aberto, recuperação, safras)",
   "plataforma": "Databricks Free Edition: 1 SQL warehouse 2X-Small, cota diária de computação, só serverless",
@@ -62,7 +62,7 @@
    "situacao": "proposto",
    "motivo_situacao": "Só os padrões, sem instalar o acelerador: propostas 4 (dimensão de qualidade nas regras) e 7 (linhagem externa com Power BI) da revisão de 22/11.",
    "recomendacao": "Aplicar a seguir",
-   "ultimo_commit": "2026-11-19",
+   "ultimo_commit": "2026-11-27",
    "arquivado": false,
    "prioridade": 1
   },
@@ -102,7 +102,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Candidato",
-   "ultimo_commit": "2026-11-09",
+   "ultimo_commit": "2026-12-01",
    "arquivado": false,
    "prioridade": 3
   },
@@ -220,9 +220,9 @@
    "free_edition": "Sim",
    "nota_free_edition": "",
    "situacao": "aplicado",
-   "motivo_situacao": "Fase 12: saldo de fechamento, mês anterior e variação, acumulados no mês e no ano, ranking. Ainda não usados: médias móveis e curva ABC (proposta 5 da revisão).",
+   "motivo_situacao": "Fase 12: saldo de fechamento, mês anterior e variação, acumulados no mês e no ano, ranking. Ainda não usados: médias móveis e curva ABC (proposta 5 da revisão), nem os padrões de acumulado na semana e no trimestre (WTD e QTD, novos em dezembro): o negócio não pediu semana nem trimestre.",
    "recomendacao": "Já aplicado",
-   "ultimo_commit": "2026-11-06",
+   "ultimo_commit": "2026-11-30",
    "arquivado": false,
    "prioridade": 9
   },
@@ -260,9 +260,9 @@
    "free_edition": "Com ressalvas",
    "nota_free_edition": "App com chamada à Foundation Model API do workspace; avaliação somente leitura.",
    "situacao": "aplicado",
-   "motivo_situacao": "Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase.",
+   "motivo_situacao": "Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase. A v1.5.2 saiu em 03/12; o app implantado só muda com deploy (C17).",
    "recomendacao": "Já aplicado",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 11
   },
@@ -282,7 +282,7 @@
    "situacao": "aplicado",
    "motivo_situacao": "Proposta 2, aplicada em 22/11 (governanca/genie/scanner/): 8/12 nos dois espaços; teto de 10/12 sem o Workbench; itens 4, 7 e 8 ficam como ajuste proposto.",
    "recomendacao": "Já aplicado",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 12
   },
@@ -362,7 +362,7 @@
    "situacao": "adiado",
    "motivo_situacao": "Fora do escopo atual (revisão de 22/11): não há documentos para ler. Retomar se comprovantes, boletos ou cartas de cobrança entrarem no projeto.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-11-03",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 16
   },
@@ -400,9 +400,9 @@
    "free_edition": "Com ressalvas",
    "nota_free_edition": "Ocuparia a última vaga de app (2 de 3 em uso) e depende do Unity AI Gateway, não confirmado no Free Edition.",
    "situacao": "adiado",
-   "motivo_situacao": "O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize.",
+   "motivo_situacao": "O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize. Versão mais recente: v0.2.2 (08/12).",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-08",
    "arquivado": false,
    "prioridade": 18
   },
@@ -442,7 +442,7 @@
    "situacao": "adiado",
    "motivo_situacao": "Fora do escopo atual (revisão de 22/11): os dados são sintéticos e não há sistema de origem real. Retomar quando o banco de cobrança e apólices for ligado.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 20
   },
@@ -460,9 +460,9 @@
    "free_edition": "Com ressalvas",
    "nota_free_edition": "Usa Spark Declarative Pipelines serverless; confira consumo da cota diária.",
    "situacao": "adiado",
-   "motivo_situacao": "Fora do escopo atual (revisão de 22/11): a carga diária já funciona, com paridade linha a linha. Retomar ao construir um segundo domínio com o mesmo padrão.",
+   "motivo_situacao": "Fora do escopo atual (revisão de 22/11): a carga diária já funciona, com paridade linha a linha. Retomar ao construir um segundo domínio com o mesmo padrão. Versão mais recente: v0.28.2 (02/12).",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 21
   },
@@ -482,7 +482,7 @@
    "situacao": "adiado",
    "motivo_situacao": "Fora do escopo atual (revisão de 22/11): o projeto não tem modelo de propensão. Retomar se a cobrança pedir priorização por modelo.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-07-22",
+   "ultimo_commit": "2026-12-03",
    "arquivado": false,
    "prioridade": 22
   },
@@ -500,9 +500,9 @@
    "free_edition": "Com ressalvas",
    "nota_free_edition": "Depende de ABAC (políticas por tag) disponível no workspace.",
    "situacao": "adiado",
-   "motivo_situacao": "Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas.",
+   "motivo_situacao": "Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas. Versão mais recente: v0.17.0 (07/12).",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-11-14",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 23
   },
@@ -522,7 +522,7 @@
    "situacao": "adiado",
    "motivo_situacao": "App com Lakebase; serve para preparar a ida para produção.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 24
   },
@@ -562,7 +562,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-17",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 26
   },
@@ -622,7 +622,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-18",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 29
   },
@@ -722,7 +722,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-19",
+   "ultimo_commit": "2026-12-08",
    "arquivado": false,
    "prioridade": 34
   },
@@ -762,7 +762,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-16",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 36
   },
@@ -882,7 +882,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-22",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 42
   },
@@ -942,7 +942,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-22",
+   "ultimo_commit": "2026-12-04",
    "arquivado": false,
    "prioridade": 45
   },
@@ -1062,7 +1062,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-13",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 51
   },
@@ -1142,7 +1142,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-22",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 55
   },
@@ -1162,7 +1162,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-03",
    "arquivado": false,
    "prioridade": 56
   },
@@ -1222,7 +1222,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-13",
+   "ultimo_commit": "2026-12-02",
    "arquivado": false,
    "prioridade": 59
   },
@@ -1502,7 +1502,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-08-20",
+   "ultimo_commit": "2026-12-03",
    "arquivado": false,
    "prioridade": 73
   },
@@ -1622,7 +1622,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-06-09",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 79
   },
@@ -1802,7 +1802,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-12",
+   "ultimo_commit": "2026-12-01",
    "arquivado": false,
    "prioridade": 88
   },
@@ -1822,7 +1822,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-12",
+   "ultimo_commit": "2026-11-26",
    "arquivado": false,
    "prioridade": 89
   },
@@ -1842,7 +1842,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-17",
+   "ultimo_commit": "2026-12-04",
    "arquivado": false,
    "prioridade": 90
   },
@@ -1902,7 +1902,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-11-17",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 93
   },
@@ -1982,7 +1982,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-03",
    "arquivado": false,
    "prioridade": 97
   },
@@ -2142,7 +2142,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-20",
+   "ultimo_commit": "2026-12-03",
    "arquivado": false,
    "prioridade": 105
   },
@@ -2202,7 +2202,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-21",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 108
   },
@@ -2302,7 +2302,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-10",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 113
   },
@@ -2322,7 +2322,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-12",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
    "prioridade": 114
   },
@@ -2382,7 +2382,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-16",
+   "ultimo_commit": "2026-12-07",
    "arquivado": false,
    "prioridade": 117
   },
@@ -2402,7 +2402,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-17",
+   "ultimo_commit": "2026-12-08",
    "arquivado": false,
    "prioridade": 118
   },
@@ -2682,7 +2682,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-11-18",
+   "ultimo_commit": "2026-12-03",
    "arquivado": false,
    "prioridade": 132
   },
@@ -2702,7 +2702,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-11-01",
+   "ultimo_commit": "2026-12-01",
    "arquivado": false,
    "prioridade": 133
   },
@@ -2722,7 +2722,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-10-13",
+   "ultimo_commit": "2026-12-09",
    "arquivado": false,
    "prioridade": 134
   },
@@ -2742,7 +2742,7 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-11-22",
+   "ultimo_commit": "2026-12-04",
    "arquivado": false,
    "prioridade": 135
   },
@@ -2787,6 +2787,26 @@
    "prioridade": 137
   },
   {
+   "nome": "azgov-migration",
+   "url": "https://github.com/databricks-solutions/azgov-migration",
+   "categoria": "Migração",
+   "camada": "Dados (migração)",
+   "praticas": "—",
+   "o_que_e": "Guia e exemplos para migrar workspaces do Azure Databricks do ambiente legado do Azure Government para o novo, direto para o Unity Catalog, com Terraform.",
+   "como_usar": "Seguir as etapas do guia e adaptar o exportador de recursos do provedor Terraform do Databricks.",
+   "escolha_quando": "Migração de workspaces do governo americano entre os dois ambientes do Azure Government.",
+   "como_ajuda_no_pos_venda": "Nenhum: o pos_venda não roda no Azure Government.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Só para workspaces do Azure Government; o Free Edition não tem esse ambiente.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2026-12-04",
+   "arquivado": false,
+   "prioridade": 138
+  },
+  {
    "nome": "cloud-infra-costs",
    "url": "https://github.com/databricks-solutions/cloud-infra-costs",
    "categoria": "Plataforma, infraestrutura e custos",
@@ -2804,7 +2824,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-16",
    "arquivado": false,
-   "prioridade": 138
+   "prioridade": 139
   },
   {
    "nome": "dais-2024-faster-library-loads",
@@ -2824,7 +2844,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2025-08-13",
    "arquivado": false,
-   "prioridade": 139
+   "prioridade": 140
   },
   {
    "nome": "dbx-proxy",
@@ -2842,9 +2862,29 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-11-16",
+   "ultimo_commit": "2026-12-08",
    "arquivado": false,
-   "prioridade": 140
+   "prioridade": 141
+  },
+  {
+   "nome": "firefly-mini-auth",
+   "url": "https://github.com/databricks-solutions/firefly-mini-auth",
+   "categoria": "Apps e ferramentas de app",
+   "camada": "Consumo (apps)",
+   "praticas": "P22",
+   "o_que_e": "Aplicação de referência (Next.js) do framework de autenticação de parceiros: usuários de cada cliente entram pelo Okta e o app chama o Databricks como workload, sem segredo de longa duração.",
+   "como_usar": "Provisionar com Terraform, ligar o OIDC do Vercel e do Okta e implantar o app.",
+   "escolha_quando": "Produto de parceiro construído sobre o Databricks que mostra a cada cliente só os dados dele.",
+   "como_ajuda_no_pos_venda": "Nenhum: o pos_venda não é produto multicliente e os apps rodam no Databricks Apps.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Pede conta Databricks com federação de identidade de workload (nível de conta), Okta e Vercel; fora do Free Edition.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2026-10-25",
+   "arquivado": false,
+   "prioridade": 142
   },
   {
    "nome": "lakeflow-connect-terraform",
@@ -2864,7 +2904,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-05-31",
    "arquivado": false,
-   "prioridade": 141
+   "prioridade": 143
   },
   {
    "nome": "lakeflow-tapworks",
@@ -2884,7 +2924,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-10-16",
    "arquivado": false,
-   "prioridade": 142
+   "prioridade": 144
   },
   {
    "nome": "latency-benchmarks",
@@ -2904,7 +2944,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-03-13",
    "arquivado": false,
-   "prioridade": 143
+   "prioridade": 145
   },
   {
    "nome": "multi-region-model-serving",
@@ -2924,7 +2964,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-09-09",
    "arquivado": false,
-   "prioridade": 144
+   "prioridade": 146
   },
   {
    "nome": "network-doctor",
@@ -2944,7 +2984,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-10",
    "arquivado": false,
-   "prioridade": 145
+   "prioridade": 147
   },
   {
    "nome": "network-intelligence-accelerator",
@@ -2964,7 +3004,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-08-05",
    "arquivado": false,
-   "prioridade": 146
+   "prioridade": 148
   },
   {
    "nome": "proteinsearch",
@@ -2984,7 +3024,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-01-29",
    "arquivado": false,
-   "prioridade": 147
+   "prioridade": 149
   }
  ]
 }

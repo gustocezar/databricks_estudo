@@ -1,4 +1,5 @@
-"""Catálogo dos repositórios públicos da org databricks-solutions, lido em 2026-11-20 e revisto em 2026-11-22.
+"""Catálogo dos repositórios públicos da org databricks-solutions, lido em 2026-11-20, revisto em 2026-11-22 e posto em
+dia em 2026-12-10 (149 repositórios).
 
 Cada entrada resume o README do repositório e avalia o benefício para o projeto pos_venda
 (pendências de pagamento de seguro de vida no Databricks Free Edition).
@@ -331,6 +332,12 @@ R = [
          b="Não se aplica."),
 
     # ---------------- Apps ----------------
+    dict(n="firefly-mini-auth", c="APP", r="N", fe="N",
+         fn="Pede conta Databricks com federação de identidade de workload (nível de conta), Okta e Vercel; fora do Free Edition.",
+         f="Aplicação de referência (Next.js) do framework de autenticação de parceiros: usuários de cada cliente entram pelo Okta e o app chama o Databricks como workload, sem segredo de longa duração.",
+         u="Provisionar com Terraform, ligar o OIDC do Vercel e do Okta e implantar o app.",
+         k="Produto de parceiro construído sobre o Databricks que mostra a cada cliente só os dados dele.",
+         b="Nenhum: o pos_venda não é produto multicliente e os apps rodam no Databricks Apps."),
     dict(n="databricks-apps-cookbook", c="APP", r="B", fe="C",
          f="Receitas prontas para apps Dash, Streamlit, Reflex e FastAPI no Databricks Apps (ler e gravar tabelas, chamar modelos, disparar jobs).",
          u="Ver a receita no site apps-cookbook.dev e copiar o trecho para a sua app.",
@@ -548,6 +555,13 @@ R = [
          b="Não se aplica."),
 
     # ---------------- Migração ----------------
+    # Repositórios novos achados na revisão de 09/12/2026 e lidos (README) em 10/12 pelo loop noturno (N92)
+    dict(n="azgov-migration", c="MIG", r="N", fe="N",
+         fn="Só para workspaces do Azure Government; o Free Edition não tem esse ambiente.",
+         f="Guia e exemplos para migrar workspaces do Azure Databricks do ambiente legado do Azure Government para o novo, direto para o Unity Catalog, com Terraform.",
+         u="Seguir as etapas do guia e adaptar o exportador de recursos do provedor Terraform do Databricks.",
+         k="Migração de workspaces do governo americano entre os dois ambientes do Azure Government.",
+         b="Nenhum: o pos_venda não roda no Azure Government."),
     dict(n="workspace-migration", c="MIG", r="B", fe="C",
          f="Bundle que migra objetos do Unity Catalog e do Hive Metastore entre workspaces (catálogos, schemas, grants, tabelas, views).",
          u="Preencher config.yaml e seguir o fluxo de deploy e operação.",
@@ -837,11 +851,12 @@ REVISAO = {
     # aplicados
     "uc-semantics-patterns": dict(
         s="aplicado", sn="Fase 12: saldo de fechamento, mês anterior e variação, acumulados no mês e no ano, ranking. "
-        "Ainda não usados: médias móveis e curva ABC (proposta 5 da revisão)."),
+        "Ainda não usados: médias móveis e curva ABC (proposta 5 da revisão), nem os padrões de acumulado na semana e no "
+        "trimestre (WTD e QTD, novos em dezembro): o negócio não pediu semana nem trimestre."),
     "genie-best-practices-agent": dict(
         s="aplicado", sn="Fase 13: triagem em governanca/genie/avaliacao_boas_praticas/."),
     "genie-ontology-readiness": dict(
-        s="aplicado", sn="Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase."),
+        s="aplicado", sn="Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase. A v1.5.2 saiu em 03/12; o app implantado só muda com deploy (C17)."),
     "agentic-bdd-uc-functions": dict(
         s="aplicado", sn="Fase 19: regras de negócio como funções do Unity Catalog testadas por cenários (regras/)."),
     # propostos
@@ -877,11 +892,12 @@ REVISAO = {
     # adiados
     "databricks-genie-workbench": dict(
         r="M", fn="Ocuparia a última vaga de app (2 de 3 em uso) e depende do Unity AI Gateway, não confirmado no Free Edition.",
-        s="adiado", sn="O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize."),
+        s="adiado", sn="O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize. Versão mais recente: v0.2.2 (08/12)."),
     "databricks-dab-examples": dict(
         s="adiado", sn="O pré-requisito (projeto num repositório Git) foi cumprido em 22/11; falta decidir a esteira de CI/CD."),
     "uc-declarative-abac": dict(
-        s="adiado", sn="Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas."),
+        s="adiado", sn="Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas. "
+                       "Versão mais recente: v0.17.0 (07/12)."),
     "genierails": dict(
         s="adiado", sn="Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas."),
     "data-classification-review-app": dict(
@@ -891,7 +907,8 @@ REVISAO = {
     # "Não agora" da revisão de 22/11 (fora do escopo atual), registrado aqui em 23/11 para o guia de opções
     "lakeflow_framework": dict(
         s="adiado", sn="Fora do escopo atual (revisão de 22/11): a carga diária já funciona, com paridade linha a linha. "
-                       "Retomar ao construir um segundo domínio com o mesmo padrão."),
+                       "Retomar ao construir um segundo domínio com o mesmo padrão. Versão mais recente: v0.28.2 "
+                       "(02/12)."),
     "ingestion-workbench": dict(
         s="adiado", sn="Fora do escopo atual (revisão de 22/11): os dados são sintéticos e não há sistema de origem real. "
                        "Retomar quando o banco de cobrança e apólices for ligado."),
@@ -933,7 +950,7 @@ def gerar():
     rot = {"A": "Alta", "M": "Média", "B": "Baixa", "N": "Nenhuma"}
     fe = {"S": "Sim", "C": "A confirmar", "N": "Não"}
     linhas = ["# Repositórios da databricks-solutions e o pos_venda", "",
-              f"{len(saida)} repositórios públicos lidos em 2026-11-20 e revistos em 2026-11-22. Relevância avaliada "
+              f"{len(saida)} repositórios públicos lidos em 2026-11-20, revistos em 2026-11-22 e postos em dia em 2026-12-10. Relevância avaliada "
               "para o pos_venda. O que aplicar e por quê: `REVISAO_2026-11-22.md`.", "",
               "## Situação no projeto", ""]
     for sit in ("aplicado", "proposto", "adiado"):

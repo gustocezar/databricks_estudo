@@ -595,7 +595,7 @@ Os outros documentos complementam este:
 ### P27 · Catálogo de aceleradores revisto a cada fase
 - **Origem:** organização [databricks-solutions](https://github.com/databricks-solutions); prática do projeto (L69).
 - **Como aplicamos:**
-  - Os 147 repositórios estão catalogados em `referencias/databricks_solutions/`.
+  - Os 149 repositórios estão catalogados em `referencias/databricks_solutions/` (em dia em 10/12/2026).
   - Cada um tem a situação no projeto: aplicado, proposto ou adiado, com o motivo.
   - A revisão de 22/11 gerou 7 propostas, das quais 3 já foram aplicadas.
   - Desde 23/11, um guia escrito para LLM transforma o catálogo em opções ranqueadas (seção
@@ -1597,7 +1597,7 @@ Os outros documentos complementam este:
 
 ## Opções databricks-solutions: qual acelerador usar a seguir
 
-Os 147 repositórios públicos da organização [databricks-solutions](https://github.com/databricks-solutions) estão
+Os 149 repositórios públicos da organização [databricks-solutions](https://github.com/databricks-solutions) estão
 num guia escrito para que uma LLM, ou uma pessoa, escolha a melhor opção para o projeto:
 [OPCOES_PARA_LLM.md](../referencias/databricks_solutions/OPCOES_PARA_LLM.md) e a versão estruturada
 [opcoes.json](../referencias/databricks_solutions/opcoes.json).

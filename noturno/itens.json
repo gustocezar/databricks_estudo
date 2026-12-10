@@ -1,32 +1,20 @@
 {
  "itens": [
   {
-   "id": "N87",
-   "titulo": "Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12)",
-   "origem": "questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05)",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "L56: valor_multa ganha dias_atraso (multa só com 1 dia ou mais), cenários em regras/features, paridade, depois o SQL de quem chama (total, gold, gerador, barreira), com vigência desde 11/01/2027",
-   "conferir": "cenários BDD e paridade passam; a regra valores_fora_da_regra julga cada dia pela versão da sua data",
-   "tentativas": 1,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-10",
-   "notas": []
-  },
-  {
    "id": "N88",
    "titulo": "Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3)",
    "origem": "questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05)",
    "classe": "A",
    "prioridade": 2,
-   "estado": "aberto",
+   "estado": "bloqueado",
    "como": "silver: EM COBRANCA e pendente normalizados; ESTORNO num fluxo que reabre a pendência; a barreira já lê a vigência (D01, feito em 09/12)",
    "conferir": "carga de um dia com os casos plantados: grafia normalizada, estorno reabre, CANCELADO passa a partir de 11/01/2027",
    "tentativas": 0,
    "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": []
+   "atualizado": "2026-12-10",
+   "notas": [
+    "2026-12-10: a conferência pede a carga de um dia com os casos plantados (job inteiro ou gerar_eventos), proibida ao loop; e muda a silver, que pede deploy"
+   ]
   },
   {
    "id": "N89",
@@ -48,12 +36,12 @@
    "origem": "revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org)",
    "classe": "A",
    "prioridade": 2,
-   "estado": "aberto",
+   "estado": "em_andamento",
    "como": "catalogo.py: firefly-mini-auth e azgov-migration como fora do escopo; versões novas dos aplicados e adiados (genie-ontology-readiness v1.5.2, Genie Workbench v0.2.2, uc-declarative-abac v0.17.0, lakeflow_framework v0.28.2, padrões WTD e QTD do uc-semantics-patterns); gerar de novo CATALOGO.md, catalogo.json, OPCOES_PARA_LLM.md, opcoes.json e a página; junto com o N89",
    "conferir": "catálogo com 149 e nenhum repositório da org fora dele; checar 44/44; links ok",
-   "tentativas": 0,
+   "tentativas": 1,
    "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
+   "atualizado": "2026-12-10",
    "notas": []
   },
   {
@@ -90,13 +78,15 @@
    "origem": "achado durante a noite",
    "classe": "B",
    "prioridade": 1,
-   "estado": "aberto",
+   "estado": "aguardando_dono",
    "como": "L56, etapa do SQL depois de N87: OV do gerador e VTOTAL com CASE pela data (dias 0 sem multa desde 2027-01-11); versão 2 de valores_fora_da_regra no catálogo com valor_multa_v2 e valor_total_pendente_v2 (a barreira lê a vigência, D01); gold com CASE pela data de referência; gerar_catalogo aplicar, gerar_carga e bundle deploy -t dev antes do dia simulado 11/01/2027 (em 10/12 a silver já está em 01/01/2027)",
    "conferir": "barreira gerada com as duas versões; contagem por motivo no bronze igual à da quarentena antes de 11/01/2027; portão 42/42 no job; paridade com impacto_multa_v2 só em dias >= 11/01/2027",
    "tentativas": 0,
    "criado": "2026-12-10",
    "atualizado": "2026-12-10",
-   "notas": []
+   "notas": [
+    "2026-12-10: C37: a versão 2 de valores_fora_da_regra no catálogo leva aprovação de regra (proibida ao loop sem confirmação) e o deploy muda o gerador, a barreira e a gold antes da carga das 05:00 sem ninguém olhando"
+   ]
   },
   {
    "id": "N28",
@@ -113,6 +103,20 @@
    "notas": [
     "2026-12-06: o roteiro pede testar no espaço analista, cujas fontes são só a gold e a ontologia; a descoberta roda na bronze e no cadastro. Escolha no C29"
    ]
+  },
+  {
+   "id": "C37",
+   "titulo": "Multa v2 no SQL (N93): registrar a versão 2 de valores_fora_da_regra e fazer o deploy da carga com o dono por perto",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "o dono confirma que o 'Aprovar todas' de 09/12 (resposta 5) cobre gravar a versão 2 de valores_fora_da_regra como aprovada no catálogo (o loop não aprova versão de regra, P41) e escolhe quando fazer o deploy que muda gerador, barreira e gold antes da carga das 05:00; prazo: antes do dia simulado 11/01/2027 (a silver estava em 01/01/2027 em 10/12)",
+   "conferir": "N93 feito, com a barreira gerada com as duas versões e o portão 42/42 no job",
+   "tentativas": 0,
+   "criado": "2026-12-10",
+   "atualizado": "2026-12-10",
+   "notas": []
   },
   {
    "id": "C02",
@@ -1268,6 +1272,22 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor)"
+   ]
+  },
+  {
+   "id": "N87",
+   "titulo": "Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12)",
+   "origem": "questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05)",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "L56: valor_multa ganha dias_atraso (multa só com 1 dia ou mais), cenários em regras/features, paridade, depois o SQL de quem chama (total, gold, gerador, barreira), com vigência desde 11/01/2027",
+   "conferir": "cenários BDD e paridade passam; a regra valores_fora_da_regra julga cada dia pela versão da sua data",
+   "tentativas": 1,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-10",
+   "notas": [
+    "2026-12-10: funções v2 e 6 cenários no UC: behave 42/42; paridade na gold 0 divergência em multa e total, impacto_multa_v2 = 132; CI success (1bcd821); o SQL ficou no N93"
    ]
   },
   {

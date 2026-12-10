@@ -15,7 +15,7 @@ import json
 import pathlib
 
 AQUI = pathlib.Path(__file__).resolve().parent
-DATA = "2026-11-23"
+DATA = "2026-12-10"
 
 CATEGORIA = {
     "SEM": "Genie e camada semântica", "GOV": "Qualidade, governança e segurança", "ENG": "Pipelines e engenharia de dados",
@@ -157,8 +157,8 @@ def gerar():
     for n, o in enumerate(ops, 1):
         o["prioridade"] = n
     (AQUI / "opcoes.json").write_text(json.dumps({
-        "gerado_em": DATA, "fonte": "referencias/databricks_solutions/catalogo.py (147 repositórios públicos da "
-        "organização databricks-solutions, lidos em 20/11/2026 e revistos em 22/11/2026)",
+        "gerado_em": DATA, "fonte": f"referencias/databricks_solutions/catalogo.py ({len(ops)} repositórios públicos da "
+        "organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026)",
         "contexto_do_projeto": CONTEXTO, "regras_de_escolha": REGRAS,
         "legenda": {"recomendacao": ORDEM_REC, "relevancia": list(RELEVANCIA.values()), "free_edition": list(FREE.values())},
         "opcoes": ops}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -169,7 +169,7 @@ def gerar():
           f"> Gerado por `gerar_opcoes.py` em {DATA}, a partir de `catalogo.py`. Não edite à mão. Versão estruturada: "
           "[`opcoes.json`](opcoes.json).",
           "",
-          "Este guia lista os **147 repositórios públicos** da organização "
+          f"Este guia lista os **{len(ops)} repositórios públicos** da organização "
           "[databricks-solutions](https://github.com/databricks-solutions) como opções para o projeto. Cada opção diz o "
           "que é, como ajudaria no pos_venda, quando escolher, se cabe no Free Edition, a camada e as práticas do "
           "[framework](../../docs/04_FRAMEWORK.md) que ela reforça, e a recomendação para o projeto hoje.",
