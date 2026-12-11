@@ -9,16 +9,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (33)
+## Em aberto (30)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N88 | A | 2 | bloqueado | Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3) | questionário do negócio respondido por especialista simulado e aprovado pelo dono em 09/12 (C05) |
-| N93 | B | 1 | aguardando_dono | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | achado durante a noite |
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
-| C37 | C | 1 | aberto | Multa v2 no SQL (N93): registrar a versão 2 de valores_fora_da_regra e fazer o deploy da carga com o dono por perto | achado durante a noite |
 | C39 | C | 1 | aberto | Refazer o login do perfil dbx-workshop: o refresh token expirou | achado durante a noite |
-| C40 | C | 1 | aberto | Trabalho local não commitado de 10/12 guardado no stash do clone do Mac | achado durante a noite |
+| C41 | C | 1 | aberto | Regras do DQX Studio sem as versões 2 (status com CANCELADO, ESTORNO, multa v2, versão PAGA que deixa de ser a última) | conferência da carga de 11/01/2027 com o dono, em 10/12/2026 |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
@@ -47,7 +44,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (149)
+## Fechados (153)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -98,6 +95,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N79 | feito | Deriva entre o deploy e o commit de cada bundle | 2026-12-08: deriva_deploy.py verificar: 2 pilotos com deriva, deploy pede o sim do dono (CHANGELOG 08/12) |
 | N83 | feito | Regressão para na primeira asserção | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
 | N87 | feito | Multa v2: sem multa no dia do vencimento (questionário, resposta 5, aprovada em 09/12) | 2026-12-10: funções v2 e 6 cenários no UC: behave 42/42; paridade na gold 0 divergência em multa e total, impacto_multa_v2 = 132; CI success (1bcd821); o SQL fi |
+| N88 | feito | Estorno reabre a pendência e a grafia do status se normaliza no pipeline (questionário, respostas 2 e 3) | 2026-12-10: 2026-12-10: com o dono; dia 2027-01-11 carregado (run 877955421426099) e conferido, ver CHANGELOG |
 | N89 | feito | Projetos da databrickslabs no guia de opções para LLM (hoje só a databricks-solutions) | 2026-12-10: labs.py com os 42 ativos (trava ok); guia com 191 opções; 'contrato de dados' acha databrickslabs/dqx e databrickslabs/ontos; vigia da org com os me |
 | N92 | feito | Catálogo da databricks-solutions em dia (149 repositórios, catálogo de 23/11 com 147) | 2026-12-10: catálogo com 149 e nenhum repositório da org fora dele (trava do catalogo.py); opções 149; checar sem falha; CI success (e68a7e6) |
 | N94 | feito | Paridade das regras sem falso alarme do incidente plantado I22 (faixa fora do domínio) | 2026-12-10: paridade.py sai com 0 (gold e silver sem divergência); impacto_faixa_fora_do_dominio = 322 (I22); CI success (976abe0) |
@@ -139,6 +137,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-LGPD01 | feito | Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal | 2026-12-08: regra NAO_PII da conformidade alinhada à auditoria (^nome$); pendencias sem LGPD, 551 colunas com nome de dado pessoal e 0 sem tag; conferir ok; CI  |
 | N35 | feito | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | 2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrad |
 | N49 | feito | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | 2026-12-07: chaves únicas (conferir); 137 + 22 publicadas |
+| N93 | feito | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | 2026-12-10: 2026-12-10: com o dono; dia 2027-01-11 carregado (run 877955421426099) e conferido, ver CHANGELOG |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
 | DOM-2026-12-06 | feito | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | 2026-12-06: modelo_dados gerar e conferir sem falha (N46, N47), sustentação conferir ok, genie avaliar 28/30 → 29/30 (N48); CI success (b5dd892, fee7232) |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |
@@ -173,6 +172,8 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C05 | feito | Responder às 7 perguntas do questionário do negócio e indicar quem tria as falhas toda semana | 2026-12-09: 09/12: respostas aprovadas; rito semanal (analista de qualidade da cobrança, às segundas); triagem inicial em lote gravada (14 pares: 12 esperado de |
 | C22 | feito | Cota de 02/12: conferir as execuções de 03/12 da carga e da sonda e decidir o backfill do dia (G6) | 2026-12-04: 04/12, decisão do dono: não reprocessar 03/12. O bronze (7.767 eventos) e a foto do dia (225.918 linhas) já estavam carregados; faltam só os registr |
 | C25 | feito | Perfil dbx-workshop do Mac sem login: refresh token do OAuth inválido em 03/12 | 2026-12-03: login refeito pelo dono (databricks auth login --profile dbx-workshop); a CLI voltou a ler o workspace (warehouses get, jobs list-runs) |
+| C37 | feito | Multa v2 no SQL (N93): registrar a versão 2 de valores_fora_da_regra e fazer o deploy da carga com o dono por perto | 2026-12-10: 2026-12-10: com o dono; dia 2027-01-11 carregado (run 877955421426099) e conferido, ver CHANGELOG |
+| C40 | feito | Trabalho local não commitado de 10/12 guardado no stash do clone do Mac | 2026-12-11: 2026-12-11: stash recuperado (git stash pop) e conflitos resolvidos; commitado com o dono |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | C16 | feito | dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal | 2026-12-02: 02/12, com o sim do dono: dado_pessoal = identificacao na row_data e contem_dado_pessoal = sim na tabela, pelo aplicar_semantica.py (DADO_PESSOAL_FO |
 | C19 | feito | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | 2026-12-05: 05/12: conferir_dia ler 2026-12-05 tudo ok; 34.026.469 linhas, 0 incoerentes antes e depois |

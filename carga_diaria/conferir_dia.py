@@ -59,6 +59,8 @@ def avaliar(dia, execucao, saidas, agenda, erro_studio=None, esperadas=None):
     é o conjunto que o Studio tem de avaliar; sem ele, vale o registro do Studio (N65: a resposta não define o total)."""
     v = []
     snap = saidas.get("gold_fato_snapshot")
+    ger = saidas.get("gerar_eventos") or {}
+    gravadas = ger.get("gravadas") if _inteiro(ger.get("gravadas")) else None
     if not execucao:
         v.append(("falha", f"carga: nenhuma execução de {JOB} começou em {dia:%d/%m} (runbook 5.3)"))
     else:
@@ -70,8 +72,14 @@ def avaliar(dia, execucao, saidas, agenda, erro_studio=None, esperadas=None):
         de, ate = (_data(intervalo[0]), _data(intervalo[-1])) if intervalo else (None, None)
         if res != "SUCCESS":
             v.append(("falha", base + " (runbooks 5.1 a 5.4)"))
+        elif de and ate and de <= dia <= ate and gravadas == 0:
+            # 10/12/2026: a carga das 05:00 carregou um dia que já estava no bronze e marcou SUCCESS sem dado novo
+            v.append(("atenção", base + f", mas a gerar_eventos gravou 0 linhas: o dia {ger.get('intervalo')} já estava "
+                                        "no bronze e nenhum dia de dado novo entrou (seção 6 de 07_SUSTENTACAO)"))
         elif de and ate and de <= dia <= ate:
-            v.append(("ok", base + f", fotos de {de:%d/%m}" + ("" if de == ate else f" a {ate:%d/%m}")))
+            v.append(("ok", base + f", fotos de {de:%d/%m}" + ("" if de == ate else f" a {ate:%d/%m}")
+                      + (f", {gravadas:,} linhas novas no bronze".replace(",", ".") if gravadas else
+                         ", linhas novas não informadas (notebook 10 anterior a 10/12)")))
         elif de and ate:
             v.append(("atenção", base + f", mas as fotos gravadas foram de {de:%d/%m} a {ate:%d/%m}, não de {dia:%d/%m}: "
                                         "é reprocessamento de outro período, e o dia pedido precisa de outra prova "
@@ -170,7 +178,7 @@ def _studio():
 def _saidas(run_id):
     saidas = {}
     for t in _cli("jobs", "get-run", str(run_id)).get("tasks", []):
-        if t["task_key"] in ("gold_fato_snapshot", "ligar_dqx_studio"):
+        if t["task_key"] in ("gold_fato_snapshot", "ligar_dqx_studio", "gerar_eventos"):
             saida = (_cli("jobs", "get-run-output", str(t["run_id"])).get("notebook_output") or {}).get("result")
             saidas[t["task_key"]] = json.loads(saida) if saida else None
     return saidas
@@ -218,6 +226,13 @@ def testar():
     meia_noite = [dict(x, last_run_at="2026-12-06T02:59:00+00:00") for x in agenda]   # 23:59 de 05/12 em Brasília
     casos = [
         ("tudo certo", dict(), ["ok"] * 4),
+        # 10/12/2026: SUCCESS sem dado novo (o dia já estava no bronze) não é ok
+        ("carga sem linhas novas", dict(saidas={"gold_fato_snapshot": snap, "ligar_dqx_studio": lig,
+                                                "gerar_eventos": {"intervalo": ["2026-12-05", "2026-12-05"], "gravadas": 0}}),
+         ["atenção", "ok", "ok", "ok"]),
+        ("carga com linhas novas", dict(saidas={"gold_fato_snapshot": snap, "ligar_dqx_studio": lig,
+                                                "gerar_eventos": {"intervalo": ["2026-12-05", "2026-12-05"], "gravadas": 8095}}),
+         ["ok"] * 4),
         ("Lakebase religado pela tarefa", dict(saidas={"gold_fato_snapshot": snap, "ligar_dqx_studio": dict(lig, lakebase="religado")}),
          ["ok"] * 4),
         ("notebook 30 anterior ao C19", dict(saidas={"gold_fato_snapshot": {"intervalo": snap["intervalo"]},

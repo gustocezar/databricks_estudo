@@ -24,6 +24,64 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Conferência.** `noturno.py checar` 44/44. Manifesto com 15 arquivos e 76 desfechos de cenário esperados. V1 a V5 aprovaram os três conjuntos e 27/27 casos. O E9 passou nos dois pilotos e rejeitou a pasta vazia. Novas contraprovas reproduziram aceite de qualidade com YAML vazio, deriva mascarada pela cópia local e cenário interno pulado.
 - **Docs atualizadas.** Índice de análises, Situação, P49, quadro testado × falta testar e inventário.
 
+### Dia simulado 11/01/2027 carregado: multa v2 no SQL (C37, N93), estorno e grafia do status (N88)
+- **O que mudou:**
+  - **Catálogo de regras:** a `valores_fora_da_regra` (multa v2: sem multa no dia do vencimento) e a
+    `tipo_evento_invalido` (aceita `ESTORNO`) ganharam a versão 2, vigente desde 11/01/2027. O dono aprovou as duas em
+    10/12 ("Sim, os três"). São 21 versões.
+  - **Barreira:** lê a vigência das três regras com versão 2. Desde 11/01, normaliza a grafia do status (`EM COBRANCA`
+    vira `EM_COBRANCA`, `pendente` vira `PENDENTE`). A quarentena guarda o status como chegou, na ordem de colunas do
+    bronze.
+  - **Silver:** o `ESTORNO` reabre a pendência. `PAGA` volta a `PENDENTE`, sem data nem valor pago.
+  - **Fato das baixas:** não conta a baixa estornada depois.
+  - **Gerador e fato snapshot:** escolhem a multa pela data do dado.
+  - **Dia 11/01:** recebe de novo os casos plantados I04, I16 e I17.
+  - **Conferência da manhã:** o `conferir_dia.py` acusa uma carga que grava 0 linhas. O notebook 10 passou a informar
+    `gravadas`.
+- **Por quê:** a carga agendada carrega a data do calendário (2026-12-10). Esse dia já estava no bronze, então ela
+  gravou 0 linhas em 08, 09 e 10/12 e marcou SUCCESS. O dia 11/01, onde começam as versões 2, nunca entraria pela
+  agenda. Sem o SQL, o dado desde 11/01 seria julgado pela multa v1.
+- **Onde:**
+  - código: `regras/catalogo/catalogo_regras.yml`, `gerar_catalogo.py` (testes), `carga_diaria/gerar_carga.py` e os
+    gerados (notebooks 10, 30 e 35, a barreira, a silver e a quarentena), `carga_diaria/conferir_dia.py`,
+    `dqx_codigo/checks_pendencias.yml`;
+  - workspace: `gerar_catalogo.py aplicar` (catálogo e visões de `pos_venda.regras`, com as tags e as Wikis devolvidas
+    pelo `aplicar_semantica.py`: 187/187), `bundle deploy -t dev` da carga (agenda mantida) e a carga manual de
+    2027-01-11 (run 877955421426099).
+- **Conferência** (o run 877955421426099 terminou com SUCCESS nas 8 tarefas):
+  - **Carga e portão:** 8.414 linhas novas no bronze; portão 42/42.
+  - **Bronze × silver × quarentena:** 8.414 = 8.299 + 115.
+  - **Quarentena:**
+    - `status_cobranca_invalido`: 17, todos `PAGO` como chegou;
+    - `tipo_evento_invalido`: 49, todos de tipo nulo;
+    - `valores_fora_da_regra`: 49.
+  - **Silver:**
+    - 0 status fora do domínio;
+    - `CANCELADO`: 26 aptos;
+    - `EM COBRANCA` e `pendente`: 27 normalizados;
+    - `ESTORNO`: 33 aptos, nenhum com data de baixa, e 8 que chegaram `PAGA` gravados `PENDENTE`.
+  - **Histórico (SCD2):** as 33 pendências com estorno têm a versão corrente em aberto.
+  - **Fato das baixas:** 0 baixa estornada.
+  - **Fato snapshot:**
+    - em 11/01: 267.813 linhas, 0 fora da multa e do total v2, 0 sem par de status;
+    - em 10/01: 266.601 linhas, 0 fora da v1.
+  - **`v_falhas_regras`:** versão 2 das três regras em 11/01 e versão 1 em 10/01.
+  - **Nota da barreira em 11/01:** 99,88 (parcial, cobertura 0,6).
+  - **Checagens locais:** `gerar_catalogo.py conferir` todo ok (6.827 falhas da barreira = 6.827 linhas da
+    quarentena; 21 versões no Unity Catalog = YAML); `gerar_catalogo.py testar` ok; `eval_vigencia.py` ok e 27/27;
+    `conferir_dia.py testar` 24/24; `noturno.py checar` 44/44.
+  - **Não verificado:**
+    - **Reabertura de uma pendência paga:** os estornos plantados caem em pendências que nunca tiveram versão `PAGA`
+      (0 de 33).
+    - **`email_ausente` v2 em 11/01:** a trilha A (`dqx_codigo`) não tem agenda.
+    - **Multa v2 em atraso de 0 dia:** nenhuma linha apta em 11/01 tem 0 dia de atraso. O impacto da multa v2 no dado
+      apto é zero, porque a barreira já recusa o vencimento no próprio dia.
+    - **Regras do DQX Studio:** as regras escritas à mão ainda não conhecem as versões 2 (C41).
+- **Commit:** em 11/12, depois de voltar do stash em que o noturno de 11/12 guardou o trabalho sem commit (C40); o
+  item do Studio virou C41, porque o noturno usou o C38 para a CLI v1.31.0.
+- **Docs atualizadas:** questionário do negócio, `regras/README.md`, backlog (N88, N93 e C37 feitos; C41 novo),
+  `docs/09_TESTADO_E_PENDENTE.md`, inventário.
+
 ### Impressão digital do DQX na eval da vigência: V5 (N91, loop noturno)
 - **O que mudou:** `regras/catalogo/eval_vigencia.py` ganhou a V5: calcula o `rule_fingerprint` de cada checagem do
   arquivo do DQX, com a mesma conta do DQX 0.17.2, e exige uma impressão por regra e versão aprovada, sem colisão. O

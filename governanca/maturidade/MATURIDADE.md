@@ -49,7 +49,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | regras com versão, vigência, motivo e aprovação | sim | 17 regras, 19 de 19 versões com vigência, motivo, origem e aprovação | `regras/catalogo/catalogo_regras.yml` |
+| 1 | regras com versão, vigência, motivo e aprovação | sim | 17 regras, 21 de 21 versões com vigência, motivo, origem e aprovação | `regras/catalogo/catalogo_regras.yml` |
 | 1 | completude por coluna crítica | sim | v_completude: 6 tabelas e 60 colunas críticas da bronze e da gold (N56) | `governanca/qualidade_central.py` |
 | 2 | as dimensões esperadas do score têm regra | sim | as 5 dimensões esperadas do score com regra; completude em 5 de 17 regras | `regras/catalogo/catalogo_regras.yml` |
 | 3 | completude por coluna ligada ao score | sim | N56 (completude no score): feito | `noturno/itens.json` |

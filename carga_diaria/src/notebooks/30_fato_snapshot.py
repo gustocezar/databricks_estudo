@@ -100,9 +100,11 @@ SELECT
   parcela_afetada_por_endosso,
   1 AS qtd_pendencias,
   CAST(valor_parcela AS DECIMAL(14,2)) AS valor_parcela,
-  {REGRAS}.valor_multa(CAST(valor_parcela AS DECIMAL(14,2))) AS valor_multa,
+  CASE WHEN _d >= DATE'2027-01-11' THEN {REGRAS}.valor_multa_v2(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT))
+       ELSE {REGRAS}.valor_multa(CAST(valor_parcela AS DECIMAL(14,2))) END AS valor_multa,
   {REGRAS}.valor_juros(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) AS valor_juros,
-  {REGRAS}.valor_total_pendente(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) AS valor_total_pendente,
+  CASE WHEN _d >= DATE'2027-01-11' THEN {REGRAS}.valor_total_pendente_v2(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT))
+       ELSE {REGRAS}.valor_total_pendente(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) END AS valor_total_pendente,
   CAST(_x AS INT) AS dias_atraso,
   CAST(least(10, 1 + floor(_x / 10) + CASE WHEN status_cobranca = 'PENDENTE' THEN 0 ELSE 1 END) AS INT) AS tentativas_cobranca,
   current_timestamp() AS _carga_ts,

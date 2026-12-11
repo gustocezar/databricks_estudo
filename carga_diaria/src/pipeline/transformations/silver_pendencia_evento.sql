@@ -2,7 +2,7 @@
 CREATE OR REFRESH STREAMING TABLE pos_venda.silver.pendencia_evento (
   CONSTRAINT pendencia_id_obrigatorio EXPECT (pendencia_id IS NOT NULL) ON VIOLATION DROP ROW,
   CONSTRAINT valor_total_positivo EXPECT (valor_total_pendente > 0) ON VIOLATION DROP ROW,
-  CONSTRAINT tipo_evento_valido EXPECT (tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA')) ON VIOLATION DROP ROW,
+  CONSTRAINT tipo_evento_valido EXPECT (tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA', 'ESTORNO')) ON VIOLATION DROP ROW,
   CONSTRAINT cpf_valido EXPECT (NOT dq_cpf_invalido),
   CONSTRAINT email_valido EXPECT (NOT dq_email_invalido)
 )
@@ -31,7 +31,7 @@ SELECT
   valor_multa,
   valor_juros,
   valor_total_pendente,
-  status_cobranca,
+  CASE WHEN tipo_evento = 'ESTORNO' AND status_cobranca = 'PAGA' THEN 'PENDENTE' ELSE status_cobranca END AS status_cobranca,
   motivo_pendencia,
   tentativas_cobranca,
   data_ultima_tentativa,
@@ -108,7 +108,9 @@ SELECT
   cliente_profissao,
   cliente_fumante,
   cliente_data_cadastro,
-  tipo_evento, data_baixa, valor_pago,
+  tipo_evento,
+  CASE WHEN tipo_evento = 'ESTORNO' THEN CAST(NULL AS DATE) ELSE data_baixa END AS data_baixa,
+  CASE WHEN tipo_evento = 'ESTORNO' THEN NULL ELSE valor_pago END AS valor_pago,
   NOT _cpf_valido AS dq_cpf_invalido,
   cliente_rg IS NULL AS dq_rg_ausente,
   cliente_celular IS NULL AS dq_celular_ausente,

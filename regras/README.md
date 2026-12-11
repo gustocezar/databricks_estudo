@@ -93,7 +93,8 @@ dono em 09/12/2026, N87): desde 11/01/2027 não há multa no dia do vencimento. 
 2. o `.feature` ganha uma `Regra:` por versão, com a data de início no título, e um passo "pela versão 2";
 3. a paridade mede o impacto antes da troca (`impacto_multa_v2` na gold, L56);
 4. só então o SQL de quem chama escolhe a função pela data do dado (gerador, barreira pela versão 2 da regra
-   `valores_fora_da_regra` no catálogo, gold), com deploy (N93).
+   `valores_fora_da_regra` no catálogo, gold), com deploy (N93, feito em 10/12/2026: o gerador e a gold escolhem pela
+   data do dado e a barreira lê as duas versões do catálogo).
 
 ## Adicionar uma regra
 

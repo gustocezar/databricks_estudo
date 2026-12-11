@@ -739,7 +739,8 @@ def cmd_testar():
     per = [c for c in checks_dqx(ens) if c["name"] == "periodicidade_fora_do_dominio"]
     caso("ensaio: periodicidade com 2 versões e filtros complementares",
          [c.get("filter") for c in per] == ["data_extracao < DATE'2027-01-05'", "data_extracao >= DATE'2027-01-05'"])
-    COM_V2 = {"status_cobranca_invalido", "email_ausente"}   # versões 2 aprovadas em 09/12/2026 (questionário, C05; D01)
+    # versões 2 aprovadas em 09/12/2026 (questionário, C05; D01) e em 10/12/2026 (C37 e N88: multa e estorno)
+    COM_V2 = {"status_cobranca_invalido", "email_ausente", "valores_fora_da_regra", "tipo_evento_invalido"}
     caso("ensaio: as outras regras sem versão 2 continuam sem filtro",
          all("filter" not in c for c in checks_dqx(ens) if c["name"] not in COM_V2 | {"periodicidade_fora_do_dominio"}))
     caso("ensaio: user_metadata com versão em texto", [c["user_metadata"]["versao"] for c in per] == ["1", "2"])
@@ -778,8 +779,8 @@ def cmd_testar():
          any("só no catálogo" in e for e in validar_catalogo(base, nomes_da_barreira() - {"uf_invalida"})))
     caso("YAML do DQX gerado = arquivo em dqx_codigo", DQX_YAML.read_text(encoding="utf-8") == yaml_dqx(base, "catalogo_regras.yml"))
     antes = [{k: c[k] for k in ("name", "criticality", "check")} for c in checks_dqx(base)]
-    caso("produção: 19 checagens (17 regras; status e e-mail com 2 versões), filtro só nas versionadas",
-         len(antes) == 19 and all(("filter" in c) == (c["name"] in COM_V2) for c in checks_dqx(base)))
+    caso("produção: 21 checagens (17 regras; status, e-mail, valores e tipo de evento com 2 versões), filtro só nas versionadas",
+         len(antes) == 21 and all(("filter" in c) == (c["name"] in COM_V2) for c in checks_dqx(base)))
     caso("produção: as versões 2 se encaixam em 11/01/2027, sem buraco nem sobreposição",
          all(sorted(f for f in [c.get("filter") for c in checks_dqx(base) if c["name"] == n]) ==
              ["data_extracao < DATE'2027-01-11'", "data_extracao >= DATE'2027-01-11'"] for n in COM_V2))

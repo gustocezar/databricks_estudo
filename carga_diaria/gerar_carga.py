@@ -39,13 +39,28 @@ EXTRA = ["tipo_evento", "data_baixa", "valor_pago", "_ingestao_ts", "_lote_id", 
 
 SRC_ATUAL = f"{CAT}.silver.pendencia_atual"
 
+# Inicio das versoes 2 (questionario do negocio, aprovadas pelo dono): lido do catalogo de regras, a fonte unica (P41).
+sys.path.insert(0, str(ROOT.parent / "regras" / "catalogo"))
+from gerar_catalogo import carregar as _carregar_catalogo  # noqa: E402
+_CAT_REGRAS = {r["regra_id"]: r for r in _carregar_catalogo()["regras"]}
+
+
+def inicio_versao(rid, versao=2):
+    return str(next(v["vigente_de"] for v in _CAT_REGRAS[rid]["versoes"] if v["versao"] == versao))
+
+
+MULTA_V2_DE = inicio_versao("valores_fora_da_regra")        # sem multa no dia do vencimento (N87, N93)
+ESTORNO_DE = inicio_versao("tipo_evento_invalido")          # ESTORNO reabre a pendencia (N88)
+GRAFIA_DE = inicio_versao("status_cobranca_invalido")       # grafia do status normalizada na silver (N88)
+
 
 def render(txt):
     return (txt.replace("@@COLS@@", repr(COLS)).replace("@@POLICY_COLS@@", repr(POLICY_COLS))
             .replace("@@JANELA_DDL@@", repr(janela_avaliacao.ddl())).replace("@@JANELA_APONTAR@@", repr(janela_avaliacao.APONTAR_ULTIMOS_7))
             .replace("@@JANELA_VIEWS@@", repr(janela_avaliacao.lista_views()))
             .replace("@@VIEWS_PRESERVADAS@@", (ROOT / "views_preservadas.py").read_text(encoding="utf-8"))
-            .replace("@@COERENCIA_VERSOES@@", (ROOT / "coerencia_versoes.py").read_text(encoding="utf-8")))
+            .replace("@@COERENCIA_VERSOES@@", (ROOT / "coerencia_versoes.py").read_text(encoding="utf-8"))
+            .replace("@@MULTA_V2_DE@@", MULTA_V2_DE))
 
 
 # ====================================================================================== 00_setup
@@ -138,7 +153,10 @@ def u(salt):
 # COMMAND ----------
 
 # ---- colunas que mudam por pendencia / dia (valores "as-of" a data do evento)
-VTOTAL = "CAST(valor_premio_periodico + round(valor_premio_periodico * 0.02, 2) + round(valor_premio_periodico * 0.01 * x / 30.0, 2) AS DECIMAL(14,2))"
+# Multa v2 desde @@MULTA_V2_DE@@ (questionario, resposta 5): sem multa no dia do vencimento (x = 0). Antes, 2% em qualquer dia.
+MULTA = ("CASE WHEN data_evento >= DATE'@@MULTA_V2_DE@@' AND x = 0 THEN 0 "
+         "ELSE round(valor_premio_periodico * 0.02, 2) END")
+VTOTAL = f"CAST(valor_premio_periodico + {MULTA} + round(valor_premio_periodico * 0.01 * x / 30.0, 2) AS DECIMAL(14,2))"
 OV = {
     "pendencia_id": "concat('PD', substring(numero_apolice, 4), lpad(cast(numero_parcela AS string), 3, '0'))",
     "data_extracao": "data_evento",
@@ -149,7 +167,7 @@ OV = {
     "faixa_atraso": ("CASE WHEN x = 0 THEN '00_VENCE_HOJE' WHEN x <= 15 THEN '01_1_A_15' WHEN x <= 30 THEN '02_16_A_30' "
                      "WHEN x <= 60 THEN '03_31_A_60' WHEN x <= 90 THEN '04_61_A_90' WHEN x <= 120 THEN '05_91_A_120' ELSE '06_ACIMA_120' END"),
     "valor_parcela": "valor_premio_periodico",
-    "valor_multa": "CAST(round(valor_premio_periodico * 0.02, 2) AS DECIMAL(14,2))",
+    "valor_multa": f"CAST({MULTA} AS DECIMAL(14,2))",
     "valor_juros": "CAST(round(valor_premio_periodico * 0.01 * x / 30.0, 2) AS DECIMAL(14,2))",
     "valor_total_pendente": VTOTAL,
     "motivo_pendencia": (
@@ -241,6 +259,12 @@ S9 = ("2027-01-10", "2027-01-10")
 JANELAS.update({
     "I39": [(*S9, 0.02)],                   # baixa que chega 2 a 5 dias depois de acontecer (aviso; passa a barreira)
 })
+# Dia 11/01/2027: comeca a vigencia das versoes 2 (questionario do negocio). Voltam os casos que elas mudam: grafia do
+# status e CANCELADO (I04: EM COBRANCA e pendente se normalizam, CANCELADO passa, PAGO segue barrado), ESTORNO (I16:
+# reabre a pendencia; o tipo nulo segue barrado) e multa fora da regra (I17, julgada pela multa v2).
+S10 = ("2027-01-11", "2027-01-11")
+for _inc, _pico in {"I04": 0.012, "I16": 0.01, "I17": 0.006}.items():
+    JANELAS[_inc] = JANELAS[_inc] + [(*S10, _pico)]
 ORDEM_INC = list(JANELAS)
 
 
@@ -427,6 +451,8 @@ SELECT * FROM dia WHERE pmod(xxhash64(pendencia_id, data_extracao, tipo_evento, 
 
 # COMMAND ----------
 
+# linhas que esta execucao gravou: 0 quando o dia ja estava no bronze (a conferencia da manha acusa, 10/12/2026)
+antes = spark.table(BRONZE).count() if tabela_existe else 0
 if tabela_existe:
     spark.sql(f"INSERT INTO {BRONZE} {SQL_EVENTOS}")
 else:
@@ -437,7 +463,7 @@ else:
 res = spark.sql(f"""SELECT tipo_evento, count(*) AS linhas, count(DISTINCT data_extracao) AS dias
                     FROM {BRONZE} WHERE data_extracao BETWEEN DATE'{INI}' AND DATE'{FIM}' GROUP BY tipo_evento""").collect()
 tot = spark.table(BRONZE).count()
-dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "bronze_total": tot,
+dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "bronze_total": tot, "gravadas": tot - antes,
                                   "no_intervalo": {r["tipo_evento"]: [r["linhas"], r["dias"]] for r in res}}))
 '''
 
@@ -764,9 +790,11 @@ SELECT
   parcela_afetada_por_endosso,
   1 AS qtd_pendencias,
   CAST(valor_parcela AS DECIMAL(14,2)) AS valor_parcela,
-  {REGRAS}.valor_multa(CAST(valor_parcela AS DECIMAL(14,2))) AS valor_multa,
+  CASE WHEN _d >= DATE'@@MULTA_V2_DE@@' THEN {REGRAS}.valor_multa_v2(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT))
+       ELSE {REGRAS}.valor_multa(CAST(valor_parcela AS DECIMAL(14,2))) END AS valor_multa,
   {REGRAS}.valor_juros(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) AS valor_juros,
-  {REGRAS}.valor_total_pendente(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) AS valor_total_pendente,
+  CASE WHEN _d >= DATE'@@MULTA_V2_DE@@' THEN {REGRAS}.valor_total_pendente_v2(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT))
+       ELSE {REGRAS}.valor_total_pendente(CAST(valor_parcela AS DECIMAL(14,2)), CAST(_x AS INT)) END AS valor_total_pendente,
   CAST(_x AS INT) AS dias_atraso,
   CAST(least(10, 1 + floor(_x / 10) + CASE WHEN status_cobranca = 'PENDENTE' THEN 0 ELSE 1 END) AS INT) AS tentativas_cobranca,
   current_timestamp() AS _carga_ts,
@@ -856,9 +884,13 @@ def dsk(c):
 
 spark.sql(f"""
 INSERT OVERWRITE TABLE {FACT}
-WITH b AS (
-  SELECT * FROM {EV} WHERE tipo_evento = 'BAIXA'
-  QUALIFY row_number() OVER (PARTITION BY pendencia_id ORDER BY _silver_ts) = 1
+WITH est AS (   -- ESTORNO desfaz a baixa (N88): conta so a baixa que veio depois do ultimo estorno da pendencia
+  SELECT pendencia_id, max(data_extracao) AS ultimo_estorno FROM {EV} WHERE tipo_evento = 'ESTORNO' GROUP BY pendencia_id
+),
+b AS (
+  SELECT e.* FROM {EV} e LEFT JOIN est ON est.pendencia_id = e.pendencia_id
+  WHERE e.tipo_evento = 'BAIXA' AND (est.ultimo_estorno IS NULL OR e.data_extracao > est.ultimo_estorno)
+  QUALIFY row_number() OVER (PARTITION BY e.pendencia_id ORDER BY e._silver_ts) = 1
 )
 SELECT
   b.pendencia_id, b.numero_apolice, CAST(b.numero_parcela AS INT),
@@ -913,13 +945,15 @@ OVERRIDES = {
     "cliente_cep": "regexp_replace(cliente_cep, '[^0-9]', '')",
     "cliente_uf": "upper(cliente_uf)",
     "cliente_email": "lower(trim(cliente_email))",
+    # status ja normalizado na barreira (bronze_avaliado); o ESTORNO reabre a pendencia: PAGA volta a PENDENTE (N88)
+    "status_cobranca": "CASE WHEN tipo_evento = 'ESTORNO' AND status_cobranca = 'PAGA' THEN 'PENDENTE' ELSE status_cobranca END",
 }
 silver_sel = ",\n  ".join(f"{OVERRIDES[c]} AS {c}" if c in OVERRIDES else c for c in COLS)
 SILVER_EVENTO = f"""-- Gerado por gerar_carga.py | silver.pendencia_evento (todos os eventos, padronizados)
 CREATE OR REFRESH STREAMING TABLE {CAT}.silver.pendencia_evento (
   CONSTRAINT pendencia_id_obrigatorio EXPECT (pendencia_id IS NOT NULL) ON VIOLATION DROP ROW,
   CONSTRAINT valor_total_positivo EXPECT (valor_total_pendente > 0) ON VIOLATION DROP ROW,
-  CONSTRAINT tipo_evento_valido EXPECT (tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA')) ON VIOLATION DROP ROW,
+  CONSTRAINT tipo_evento_valido EXPECT (tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA', 'ESTORNO')) ON VIOLATION DROP ROW,
   CONSTRAINT cpf_valido EXPECT (NOT dq_cpf_invalido),
   CONSTRAINT email_valido EXPECT (NOT dq_email_invalido)
 )
@@ -935,7 +969,9 @@ norm AS (
 )
 SELECT
   {silver_sel},
-  tipo_evento, data_baixa, valor_pago,
+  tipo_evento,
+  CASE WHEN tipo_evento = 'ESTORNO' THEN CAST(NULL AS DATE) ELSE data_baixa END AS data_baixa,
+  CASE WHEN tipo_evento = 'ESTORNO' THEN NULL ELSE valor_pago END AS valor_pago,
   NOT _cpf_valido AS dq_cpf_invalido,
   cliente_rg IS NULL AS dq_rg_ausente,
   cliente_celular IS NULL AS dq_celular_ausente,
@@ -982,15 +1018,15 @@ from gerar_catalogo import barreira_com_vigencia as _vig  # noqa: E402
 # A ordem importa: o motivo e o da PRIMEIRA regra violada. Os nomes batem com as regras de erro cadastradas no DQX Studio.
 MOTIVO_REJEICAO = f"""CASE
     WHEN b.pendencia_id IS NULL THEN 'pendencia_id_nulo'
-    WHEN b.tipo_evento IS NULL OR b.tipo_evento NOT IN ('NOVA', 'ATUALIZACAO', 'BAIXA') THEN 'tipo_evento_invalido'
+    WHEN {_vig('tipo_evento_invalido', "b.tipo_evento IS NULL OR b.tipo_evento NOT IN ('NOVA', 'ATUALIZACAO', 'BAIXA')")} THEN 'tipo_evento_invalido'
     WHEN {_vig('status_cobranca_invalido', f"b.status_cobranca IS NULL OR b.status_cobranca NOT IN ({_st})")} THEN 'status_cobranca_invalido'
     WHEN b.valor_parcela IS NULL OR b.valor_parcela <= 0 THEN 'valor_parcela_nao_positivo'
     WHEN abs(b.valor_total_pendente - (b.valor_parcela + b.valor_multa + b.valor_juros)) >= 0.01 THEN 'valor_total_inconsistente'
     WHEN b.data_vencimento >= b.data_extracao THEN 'vencimento_nao_anterior_ao_evento'
     WHEN b.dias_atraso <> datediff(b.data_extracao, b.data_vencimento) THEN 'atraso_nao_confere_com_as_datas'
-    WHEN NOT (b.valor_multa <=> {REGRAS}.valor_multa(b.valor_parcela))
+    WHEN {_vig('valores_fora_da_regra', f"""NOT (b.valor_multa <=> {REGRAS}.valor_multa(b.valor_parcela))
       OR NOT (b.valor_juros <=> {REGRAS}.valor_juros(b.valor_parcela, b.dias_atraso))
-      OR NOT (b.valor_total_pendente <=> {REGRAS}.valor_total_pendente(b.valor_parcela, b.dias_atraso)) THEN 'valores_fora_da_regra'
+      OR NOT (b.valor_total_pendente <=> {REGRAS}.valor_total_pendente(b.valor_parcela, b.dias_atraso))""")} THEN 'valores_fora_da_regra'
     WHEN b.tipo_evento = 'BAIXA' AND (b.data_baixa IS NULL OR b.valor_pago IS NULL) THEN 'baixa_sem_data_ou_valor_pago'
     WHEN upper(trim(b.cliente_uf)) NOT IN ({_ufs}) THEN 'uf_invalida'
     WHEN b.cliente_idade < 18 THEN 'cliente_menor_de_idade'
@@ -999,14 +1035,25 @@ MOTIVO_REJEICAO = f"""CASE
 SILVER_AVALIADO = f"""-- Gerado por gerar_carga.py | visao temporaria: bronze + motivo de rejeicao (NULL = evento apto)
 CREATE TEMPORARY VIEW bronze_avaliado AS
 SELECT b.*, {MOTIVO_REJEICAO} AS _motivo_rejeicao
-FROM STREAM({CAT}.bronze.pagamentos_pendentes_eventos) b;
+FROM (
+  -- grafia do status normalizada desde {GRAFIA_DE} (questionario, resposta 3; N88): EM COBRANCA -> EM_COBRANCA,
+  -- pendente -> PENDENTE. PAGO continua PAGO (e barrado). A barreira e a silver leem o status normalizado; a quarentena
+  -- devolve o original (_status_cobranca_origem), na ordem de colunas do bronze.
+  SELECT e.* EXCEPT (status_cobranca),
+         CASE WHEN e.data_extracao >= DATE'{GRAFIA_DE}' AND e.status_cobranca IS NOT NULL
+              THEN upper(regexp_replace(trim(e.status_cobranca), '[ ]+', '_')) ELSE e.status_cobranca END AS status_cobranca,
+         e.status_cobranca AS _status_cobranca_origem
+  FROM STREAM({CAT}.bronze.pagamentos_pendentes_eventos) e
+) b;
 """
 
+# a linha original do bronze, na mesma ordem de colunas, com o status como chegou (antes da normalizacao da grafia)
+QUARENTENA_COLS = ",\n  ".join("_status_cobranca_origem AS status_cobranca" if c == "status_cobranca" else c for c in COLS + EXTRA)
 SILVER_QUARENTENA = f"""-- Gerado por gerar_carga.py | silver.pendencia_evento_quarentena (eventos NAO aptos, com o motivo)
 CREATE OR REFRESH STREAMING TABLE {CAT}.silver.pendencia_evento_quarentena
 COMMENT 'Quarentena: eventos do bronze que violaram uma regra de erro e foram barrados antes da silver. Guarda a linha original e o motivo da rejeicao.'
 AS
-SELECT * EXCEPT (_motivo_rejeicao), _motivo_rejeicao AS motivo_rejeicao, current_timestamp() AS _quarentena_ts
+SELECT {QUARENTENA_COLS}, _motivo_rejeicao AS motivo_rejeicao, current_timestamp() AS _quarentena_ts
 FROM STREAM(bronze_avaliado)
 WHERE _motivo_rejeicao IS NOT NULL;
 """

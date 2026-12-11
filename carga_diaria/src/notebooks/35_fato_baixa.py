@@ -39,9 +39,13 @@ def dsk(c):
 
 spark.sql(f"""
 INSERT OVERWRITE TABLE {FACT}
-WITH b AS (
-  SELECT * FROM {EV} WHERE tipo_evento = 'BAIXA'
-  QUALIFY row_number() OVER (PARTITION BY pendencia_id ORDER BY _silver_ts) = 1
+WITH est AS (   -- ESTORNO desfaz a baixa (N88): conta so a baixa que veio depois do ultimo estorno da pendencia
+  SELECT pendencia_id, max(data_extracao) AS ultimo_estorno FROM {EV} WHERE tipo_evento = 'ESTORNO' GROUP BY pendencia_id
+),
+b AS (
+  SELECT e.* FROM {EV} e LEFT JOIN est ON est.pendencia_id = e.pendencia_id
+  WHERE e.tipo_evento = 'BAIXA' AND (est.ultimo_estorno IS NULL OR e.data_extracao > est.ultimo_estorno)
+  QUALIFY row_number() OVER (PARTITION BY e.pendencia_id ORDER BY e._silver_ts) = 1
 )
 SELECT
   b.pendencia_id, b.numero_apolice, CAST(b.numero_parcela AS INT),

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 11/12/2026 00:40. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 11/12/2026 08:30. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 

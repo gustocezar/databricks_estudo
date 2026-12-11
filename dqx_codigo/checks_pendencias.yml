@@ -35,6 +35,7 @@
     arguments:
       expression: coalesce(tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA'), false)
       msg: tipo_evento nulo ou fora de NOVA, ATUALIZACAO, BAIXA
+  filter: data_extracao < DATE'2027-01-11'
   user_metadata:
     regra_id: tipo_evento_invalido
     versao: '1'
@@ -42,6 +43,23 @@
     dono: financeiro_pos_venda
     dimensao: validade
     vigente_de: ''
+    vigente_ate: '2027-01-11'
+
+- name: tipo_evento_invalido
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce(tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA', 'ESTORNO'), false)
+      msg: tipo_evento nulo ou fora de NOVA, ATUALIZACAO, BAIXA, ESTORNO
+  filter: data_extracao >= DATE'2027-01-11'
+  user_metadata:
+    regra_id: tipo_evento_invalido
+    versao: '2'
+    titulo: O evento é NOVA, ATUALIZACAO ou BAIXA
+    dono: financeiro_pos_venda
+    dimensao: validade
+    vigente_de: '2027-01-11'
     vigente_ate: ''
 
 - name: status_cobranca_invalido
@@ -153,6 +171,7 @@
         dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente(valor_parcela, dias_atraso)),
         false)
       msg: multa, juros ou total fora da regra de cálculo
+  filter: data_extracao < DATE'2027-01-11'
   user_metadata:
     regra_id: valores_fora_da_regra
     versao: '1'
@@ -160,6 +179,25 @@
     dono: financeiro_pos_venda
     dimensao: consistencia
     vigente_de: ''
+    vigente_ate: '2027-01-11'
+
+- name: valores_fora_da_regra
+  criticality: error
+  check:
+    function: sql_expression
+    arguments:
+      expression: coalesce((valor_multa <=> pos_venda.regras.valor_multa_v2(valor_parcela, dias_atraso)) AND (valor_juros
+        <=> pos_venda.regras.valor_juros(valor_parcela, dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente_v2(valor_parcela,
+        dias_atraso)), false)
+      msg: multa, juros ou total fora da regra de cálculo (multa v2)
+  filter: data_extracao >= DATE'2027-01-11'
+  user_metadata:
+    regra_id: valores_fora_da_regra
+    versao: '2'
+    titulo: Multa, juros e total seguem a regra de cálculo
+    dono: financeiro_pos_venda
+    dimensao: consistencia
+    vigente_de: '2027-01-11'
     vigente_ate: ''
 
 - name: baixa_sem_data_ou_valor_pago

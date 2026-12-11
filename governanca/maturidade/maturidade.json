@@ -113,7 +113,7 @@
     "nivel": 1,
     "criterio": "regras com versão, vigência, motivo e aprovação",
     "ok": true,
-    "evidencia": "17 regras, 19 de 19 versões com vigência, motivo, origem e aprovação",
+    "evidencia": "17 regras, 21 de 21 versões com vigência, motivo, origem e aprovação",
     "fonte": "regras/catalogo/catalogo_regras.yml"
    },
    {

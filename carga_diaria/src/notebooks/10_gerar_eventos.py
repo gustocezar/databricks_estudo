@@ -36,7 +36,10 @@ def u(salt):
 # COMMAND ----------
 
 # ---- colunas que mudam por pendencia / dia (valores "as-of" a data do evento)
-VTOTAL = "CAST(valor_premio_periodico + round(valor_premio_periodico * 0.02, 2) + round(valor_premio_periodico * 0.01 * x / 30.0, 2) AS DECIMAL(14,2))"
+# Multa v2 desde 2027-01-11 (questionario, resposta 5): sem multa no dia do vencimento (x = 0). Antes, 2% em qualquer dia.
+MULTA = ("CASE WHEN data_evento >= DATE'2027-01-11' AND x = 0 THEN 0 "
+         "ELSE round(valor_premio_periodico * 0.02, 2) END")
+VTOTAL = f"CAST(valor_premio_periodico + {MULTA} + round(valor_premio_periodico * 0.01 * x / 30.0, 2) AS DECIMAL(14,2))"
 OV = {
     "pendencia_id": "concat('PD', substring(numero_apolice, 4), lpad(cast(numero_parcela AS string), 3, '0'))",
     "data_extracao": "data_evento",
@@ -47,7 +50,7 @@ OV = {
     "faixa_atraso": ("CASE WHEN x = 0 THEN '00_VENCE_HOJE' WHEN x <= 15 THEN '01_1_A_15' WHEN x <= 30 THEN '02_16_A_30' "
                      "WHEN x <= 60 THEN '03_31_A_60' WHEN x <= 90 THEN '04_61_A_90' WHEN x <= 120 THEN '05_91_A_120' ELSE '06_ACIMA_120' END"),
     "valor_parcela": "valor_premio_periodico",
-    "valor_multa": "CAST(round(valor_premio_periodico * 0.02, 2) AS DECIMAL(14,2))",
+    "valor_multa": f"CAST({MULTA} AS DECIMAL(14,2))",
     "valor_juros": "CAST(round(valor_premio_periodico * 0.01 * x / 30.0, 2) AS DECIMAL(14,2))",
     "valor_total_pendente": VTOTAL,
     "motivo_pendencia": (
@@ -139,6 +142,12 @@ S9 = ("2027-01-10", "2027-01-10")
 JANELAS.update({
     "I39": [(*S9, 0.02)],                   # baixa que chega 2 a 5 dias depois de acontecer (aviso; passa a barreira)
 })
+# Dia 11/01/2027: comeca a vigencia das versoes 2 (questionario do negocio). Voltam os casos que elas mudam: grafia do
+# status e CANCELADO (I04: EM COBRANCA e pendente se normalizam, CANCELADO passa, PAGO segue barrado), ESTORNO (I16:
+# reabre a pendencia; o tipo nulo segue barrado) e multa fora da regra (I17, julgada pela multa v2).
+S10 = ("2027-01-11", "2027-01-11")
+for _inc, _pico in {"I04": 0.012, "I16": 0.01, "I17": 0.006}.items():
+    JANELAS[_inc] = JANELAS[_inc] + [(*S10, _pico)]
 ORDEM_INC = list(JANELAS)
 
 
@@ -325,6 +334,8 @@ SELECT * FROM dia WHERE pmod(xxhash64(pendencia_id, data_extracao, tipo_evento, 
 
 # COMMAND ----------
 
+# linhas que esta execucao gravou: 0 quando o dia ja estava no bronze (a conferencia da manha acusa, 10/12/2026)
+antes = spark.table(BRONZE).count() if tabela_existe else 0
 if tabela_existe:
     spark.sql(f"INSERT INTO {BRONZE} {SQL_EVENTOS}")
 else:
@@ -335,5 +346,5 @@ else:
 res = spark.sql(f"""SELECT tipo_evento, count(*) AS linhas, count(DISTINCT data_extracao) AS dias
                     FROM {BRONZE} WHERE data_extracao BETWEEN DATE'{INI}' AND DATE'{FIM}' GROUP BY tipo_evento""").collect()
 tot = spark.table(BRONZE).count()
-dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "bronze_total": tot,
+dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "bronze_total": tot, "gravadas": tot - antes,
                                   "no_intervalo": {r["tipo_evento"]: [r["linhas"], r["dias"]] for r in res}}))

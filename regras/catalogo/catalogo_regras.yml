@@ -59,13 +59,27 @@ regras:
       - versao: 1
         status: aprovada
         vigente_de: null
-        vigente_ate: null
+        vigente_ate: 2027-01-11
         limite_taxa: 0
         motivo: "regra original da barreira da silver"
         origem: "carga_diaria/gerar_carga.py (MOTIVO_REJEICAO)"
         aprovado_por: dono do projeto
         aprovado_em: 2026-11-26       # data do registro no catálogo; a regra já rodava antes
         check: {"function": "sql_expression", "arguments": {"expression": "coalesce(tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA'), false)", "msg": "tipo_evento nulo ou fora de NOVA, ATUALIZACAO, BAIXA"}}
+      # Resposta à pergunta 2 do questionário (especialista financeiro SIMULADO, aprovada pelo dono em 09/12/2026): o
+      # estorno é evento real, mas só entra quando a silver souber reabrir a pendência. O fluxo de reabertura entrou em
+      # 10/12 (N88): o ESTORNO desfaz a baixa (status PAGA volta a PENDENTE, sem data nem valor pago) e tira a baixa da
+      # fato das baixas. O dono aprovou em 10/12/2026 ("Sim, os três": C37, deploy e carga de 11/01/2027).
+      - versao: 2
+        status: aprovada
+        vigente_de: 2027-01-11
+        vigente_ate: null
+        limite_taxa: 0
+        motivo: "ESTORNO é evento válido: desfaz a baixa e reabre a pendência (fluxo de reabertura na silver, N88)"
+        origem: "questionário do negócio, pergunta 2, respondida por especialista financeiro simulado (agente) em 09/12/2026"
+        aprovado_por: dono do projeto
+        aprovado_em: 2026-12-10
+        check: {"function": "sql_expression", "arguments": {"expression": "coalesce(tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA', 'ESTORNO'), false)", "msg": "tipo_evento nulo ou fora de NOVA, ATUALIZACAO, BAIXA, ESTORNO"}}
 
   - regra_id: status_cobranca_invalido
     titulo: "O status de cobrança é um dos 6 aceitos"
@@ -175,13 +189,26 @@ regras:
       - versao: 1
         status: aprovada
         vigente_de: null
-        vigente_ate: null
+        vigente_ate: 2027-01-11
         limite_taxa: 0
         motivo: "regra original da barreira da silver"
         origem: "carga_diaria/gerar_carga.py (MOTIVO_REJEICAO)"
         aprovado_por: dono do projeto
         aprovado_em: 2026-11-26       # data do registro no catálogo; a regra já rodava antes
         check: {"function": "sql_expression", "arguments": {"expression": "coalesce((valor_multa <=> pos_venda.regras.valor_multa(valor_parcela)) AND (valor_juros <=> pos_venda.regras.valor_juros(valor_parcela, dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente(valor_parcela, dias_atraso)), false)", "msg": "multa, juros ou total fora da regra de cálculo"}}
+      # Resposta à pergunta 5 do questionário (especialista financeiro SIMULADO, aprovada pelo dono em 09/12/2026): sem
+      # multa no dia do vencimento. As funções v2 estão no Unity Catalog desde 10/12 (N87, cenários e paridade); esta
+      # versão leva a regra ao SQL (N93). O dono confirmou a aprovação em 10/12/2026 (C37, "Sim, os três").
+      - versao: 2
+        status: aprovada
+        vigente_de: 2027-01-11
+        vigente_ate: null
+        limite_taxa: 0
+        motivo: "sem multa no dia do vencimento: pagar no vencimento não é atraso (valor_multa_v2)"
+        origem: "questionário do negócio, pergunta 5, respondida por especialista financeiro simulado (agente) em 09/12/2026"
+        aprovado_por: dono do projeto
+        aprovado_em: 2026-12-10
+        check: {"function": "sql_expression", "arguments": {"expression": "coalesce((valor_multa <=> pos_venda.regras.valor_multa_v2(valor_parcela, dias_atraso)) AND (valor_juros <=> pos_venda.regras.valor_juros(valor_parcela, dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente_v2(valor_parcela, dias_atraso)), false)", "msg": "multa, juros ou total fora da regra de cálculo (multa v2)"}}
 
   # A primeira regra crítica (P0, P51): proposta pelo agente e aprovada pelo dono em 09/12/2026 ("sim"). Baixa sem
   # data ou sem valor pago não entra na recuperação; com limite 0, qualquer falha no dia veta a certificação do score.
