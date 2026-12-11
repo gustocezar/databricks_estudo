@@ -23,6 +23,72 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.6.0 · 11/12/2026 · regras que mudam com o tempo: versões 2 aprovadas pelo negócio, julgadas pela data do dado
+
+Versão menor sobre a v1.5.1. As respostas do questionário do negócio, aprovadas pelo dono, viram versões 2 de 4 regras,
+vigentes desde o dia simulado 11/01/2027. A barreira, o DQX como código, o gerador e a gold julgam cada dia pela versão
+da sua data, e o dia 11/01 foi carregado e conferido. Entram também a primeira regra crítica (P0), a FOCUS 1.5 com
+quem rodou e a triagem inicial em lote. O contrato da gold, o layout dos bundles e o spec não mudam. Fechada a pedido
+do dono ("Sim, feche a v1.6.0").
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Primeira regra crítica (P0, P51) | `baixa_sem_data_ou_valor_pago` veta o score do dia: 12 dias vetados em cada fonte, de 13 a 17/12 e de 26/12 a 01/01, com notas de 98,32 a 99,96 | catálogo de regras; CHANGELOG de 09/12 |
+| Questionário do negócio (C05) | as 7 respostas, do especialista financeiro simulado, aprovadas pelo dono; triagem inicial em lote: pendentes de 57 para 43 | `regras/questionario/`, `regras/catalogo/triagem/` |
+| Barreira com vigência (D01) | regra de erro com mais de uma versão tem a condição gerada do catálogo, versão a versão, pela data do dado | `gerar_catalogo.py`, `gerar_carga.py` |
+| Versões 2 das regras | `status_cobranca_invalido` (`CANCELADO` válido), `email_ausente` (limite de 10%), `valores_fora_da_regra` (sem multa no dia do vencimento) e `tipo_evento_invalido` (`ESTORNO` válido), todas desde 11/01/2027: 21 versões | `regras/catalogo/catalogo_regras.yml` |
+| Multa v2 (L56) | primeiro as funções e os cenários (42/42) e a paridade, depois o SQL do gerador, da barreira e da gold pela data do dado | `regras/`, `carga_diaria/` |
+| Estorno e grafia do status (N88) | o `ESTORNO` reabre a pendência e sai da fato das baixas; `EM COBRANCA` e `pendente` se normalizam na barreira; `PAGO` continua barrado | `carga_diaria/gerar_carga.py` |
+| FOCUS 1.5 (N86, C34) | as 4 colunas novas; `PrincipalId` e `RequesterDetails` com quem rodou, marcados como dado pessoal; a conferência da FinOps compara até D-2 (L144) | `finops/` |
+| Eval da vigência (N91) | V5: a impressão digital do DQX liga cada checagem à regra e à versão | `regras/catalogo/eval_vigencia.py` |
+| Conferência da manhã | acusa a carga que termina com sucesso sem gravar dado novo | `carga_diaria/conferir_dia.py` |
+| Loop noturno | paridade sem o falso alarme do I22 (N94); databrickslabs no guia de opções (N89); catálogo da databricks-solutions com 149 repositórios (N92) | `noturno/`, `referencias/` |
+
+### O que mudou no workspace
+
+- `pos_venda.regras`: o catálogo com a P0 e as 21 versões, e as visões recriadas, com tags e Wikis devolvidas
+  (187/187).
+- `pos_venda.finops.focus_custo_uso` com a FOCUS 1.5 e quem rodou.
+- Bundle `carga_diaria` implantado com as versões 2 (agenda mantida) e o dia 2027-01-11 carregado (run
+  877955421426099).
+- Bundle `dqx_codigo` implantado com as checagens das versões 2 e uma execução (run 463750584147280).
+- 14 pares na `pos_venda.regras.triagem_regras` (lote inicial).
+
+### Como foi conferida
+
+- Sem rede: `docs/validar_docs.py`, `governanca/apelidos.py verificar`, `noturno.py checar` (44/44, com os `testar` do
+  CI), `gerar_catalogo.py testar`, `eval_vigencia.py testar` (27/27), `conferir_dia.py testar` (24/24).
+- Dia 11/01/2027 no workspace: bronze 8.414 = silver 8.299 + quarentena 115; `PAGO` barrado (17), `CANCELADO` apto
+  (26), grafia normalizada (27), `ESTORNO` apto (33) com a pendência reaberta; fato snapshot de 11/01 com 0 linha fora
+  da multa v2 e de 10/01 com 0 fora da v1; `v_falhas_regras` com a versão 2 em 11/01 e a 1 em 10/01.
+- `gerar_catalogo.py conferir`: tudo ok (21 versões no Unity Catalog = YAML; falhas da barreira = quarentena).
+- DQX como código depois do deploy: as 4 versões 2 julgaram só as 8.414 linhas de 11/01 e as versões 1 as 1.726.990
+  anteriores (`email_ausente` v2: 199 reprovadas, abaixo do limite de 10%); `gerar_catalogo.py conferir`: linhas do DQX
+  na visão = válidos + quarentena (1.735.404).
+- `governanca/deriva_deploy.py verificar`: 10 bundles, 0 com deriva, 0 não verificados (98 arquivos lidos).
+- `governanca/paineis.py api`: 8 painéis, 0 erros e 0 avisos. `governanca/tags_obrigatorias.py inventario`: 10 de
+  18, igual à v1.5.1 (depende das políticas do C02).
+- Conferência da manhã de 11/12: a carga agendada terminou com sucesso e gravou 0 linhas, e a checagem nova acusou.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- **A agenda da carga não avança o dia de dado:** ela carrega a data do calendário, que já está no bronze. O dia
+  12/01/2027 só entra à mão, até a mudança proposta para a v1.6.1.
+- **Regras escritas à mão do DQX Studio:** ainda não conhecem as versões 2 e apontam falsos erros desde 11/01 (C41).
+- **Grafia do status no DQX como código:** a trilha A julga o dado cru e reprova 45 linhas de 11/01 em
+  `status_cobranca_invalido` v2 (18 `PAGO` e as 27 grafias que a barreira normaliza antes de julgar); a barreira
+  barra só 17. Igualar pede normalizar também na trilha A.
+- **Reabertura de uma pendência paga:** sem prova com uma pendência que já tinha sido paga; os estornos plantados
+  caem em pendências nunca pagas.
+- **Multa v2 com 0 dia de atraso:** nenhuma linha apta tem 0 dia de atraso, porque a barreira já recusa o vencimento
+  no próprio dia. O impacto da v2 no dado apto é zero.
+- **Respostas do questionário:** vieram de um especialista simulado (o agente), aprovadas pelo dono; não de uma área
+  de negócio real.
+- Continuam as da v1.5.1: a exceção do E9 com um caso real, a adoção por pessoas e o ganho financeiro.
+
 ## v1.5.1 · 08/12/2026 · as regras novas medidas: o aviso de tempestividade dispara de verdade
 
 Versão de correção sobre a v1.5.0: fecha as provas que ela deixou em aberto, sem prática nova e sem mudar o contrato

@@ -15,6 +15,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 11/12/2026
+
+### Versão v1.6.0 fechada: regras que mudam com o tempo
+- **O que mudou:** a seção da v1.6.0 em `docs/VERSOES.md` (19 commits desde a v1.5.1). Para fechar, com o sim do dono
+  ("Sim, feche a v1.6.0"): `bundle deploy -t dev` do `dqx_codigo`, que estava com deriva desde as versões 2
+  (`checks_pendencias.yml`), e uma execução do job `pos_venda_dqx_codigo` (run 463750584147280, SUCCESS).
+- **Por quê:** o pedido do dono de fechar uma versão; o deploy zera a deriva e mede o `email_ausente` v2, que estava sem
+  medida na trilha A.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md` (versionamento), `docs/09_TESTADO_E_PENDENTE.md`,
+  `governanca/tags_inventario.json` (regravado pela conferência); no workspace, os arquivos do bundle `dqx_codigo` e
+  as tabelas de `pos_venda.dqx_codigo`.
+- **Conferência:**
+  - Sem rede: `validar_docs.py` ok, `apelidos.py verificar` ok, `noturno.py checar` 44/44.
+  - Pela API: `paineis.py api` 8 painéis, 0 erros e 0 avisos; `tags_obrigatorias.py inventario` 10 de 18 jobs e
+    pipelines com as 4 tags (igual à v1.5.1, depende do C02); `deriva_deploy.py verificar` 10 bundles, 0 com deriva.
+  - DQX como código: as 4 versões 2 julgaram as 8.414 linhas de 11/01 e as versões 1 as 1.726.990 anteriores
+    (`email_ausente` v2: 199 reprovadas; `tipo_evento_invalido` v2: 49, igual à barreira; `valores_fora_da_regra` v2:
+    50); `gerar_catalogo.py conferir` tudo ok, DQX = válidos + quarentena (1.735.404).
+  - **Achado:** `status_cobranca_invalido` v2 reprova 45 linhas na trilha A e 17 na barreira: a trilha A julga o dado
+    cru (18 `PAGO` e 27 grafias que a barreira normaliza antes de julgar). Fica nas limitações da versão.
+- **Docs atualizadas:** versões · situação · testado × pendente
+
 ## 10/12/2026
 
 ### Reavaliação independente da adoção após a v1.5.1

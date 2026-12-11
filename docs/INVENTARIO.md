@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 11/12/2026 08:30. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 11/12/2026 09:25. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -128,8 +128,65 @@
 
 ## Workspace (Unity Catalog e recursos)
 
-Não foi possível ler o workspace: Error: A new access token could not be retrieved because the refresh token is invalid. To reauthenticate, run the following command:
-  $ databricks auth login --profile dbx-workshop
+| Schema | Tabelas | Views | Metric views | Outros |
+|---|---|---|---|---|
+| `bi` | 0 | 8 | 0 | — |
+| `bronze` | 1 | 0 | 0 | — |
+| `bronze_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |
+| `bronze_sql` | 1 | 0 | 0 | — |
+| `conformidade` | 6 | 15 | 1 | — |
+| `default` | 0 | 0 | 0 | — |
+| `dq` | 1 | 16 | 0 | — |
+| `dqx_codigo` | 3 | 0 | 0 | — |
+| `finops` | 0 | 19 | 2 | — |
+| `fonte` | 1 | 0 | 0 | — |
+| `gold` | 20 | 0 | 0 | — |
+| `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |
+| `gold_sql` | 14 | 0 | 0 | — |
+| `landing` | 1 | 0 | 0 | — |
+| `ontologia` | 4 | 14 | 4 | — |
+| `qualidade_central` | 0 | 9 | 0 | — |
+| `regras` | 2 | 6 | 0 | — |
+| `silver` | 0 | 0 | 0 | STREAMING_TABLE 4 |
+| `silver_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 1 |
+| `silver_sql` | 1 | 0 | 0 | — |
+| `sustentacao` | 0 | 14 | 0 | — |
+| `tuning` | 4 | 0 | 0 | — |
+
+### Painéis AI/BI
+
+| Painel | ID |
+|---|---|
+| pos_venda · KPIs financeiros · Analista | `01f1e47bee3a1c5ebd180bfff03034a7` |
+| pos_venda · KPIs financeiros · Diretoria | `01f1e47bee241a5da58e8c357f99d8f5` |
+| pos_venda · Qualidade de dados | `01f1e410f7f419f19ad6d416805a9bb2` |
+| pos_venda · Sustentação | `01f1e83bfd171f2ea51870ef4e8c6899` |
+| pos_venda · Tuning e performance | `01f1efdd3da912e9be50ec39f54a66ad` |
+
+### Espaços Genie
+
+| Espaço | ID |
+|---|---|
+| Pós-venda · Analista financeiro (cobrança e recuperação) | `01f1e4772cf610a8baf0c236595c284b` |
+| Pós-venda · Diretor financeiro (visão executiva) | `01f1e477314b1903a4212843cf0dabf1` |
+
+### Jobs
+
+| Job | ID | Agenda |
+|---|---|---|
+| pos_venda_carga_diaria | `288828593679314` | UNPAUSED |
+| pos_venda_carga_setup | `539329578539712` | sem agenda |
+| pos_venda_conformidade_sonda | `358374474314446` | UNPAUSED |
+| pos_venda_dqx_codigo | `697712606677848` | sem agenda |
+| pos_venda_medalhao_lakeflow_job | `827822094941996` | PAUSED |
+| pos_venda_medalhao_sql | `446390966394300` | PAUSED |
+
+### Apps do workspace (o Free Edition permite 3; o dqx-studio para sozinho após 24 h)
+
+| App | Estado |
+|---|---|
+| dqx-studio | ACTIVE |
+| genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
