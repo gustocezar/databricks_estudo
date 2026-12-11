@@ -1,10 +1,10 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-12-10",
-  "cli:databricks": "2026-12-05",
+  "plugin:databricks": "2026-12-11",
+  "cli:databricks": "2026-12-11",
   "repo:genie-ontology-readiness": "2026-12-10",
   "repo:regulatory_data_governance": "2026-11-29",
-  "repo:technical-services-solutions": "2026-12-10",
+  "repo:technical-services-solutions": "2026-12-11",
   "repo:ai-dev-kit": "2026-12-05",
   "repo:uc-semantics-patterns": "2026-12-01",
   "repo:power-bi-on-databricks-quickstarts": "2026-11-29",
@@ -16,10 +16,10 @@
   "repo:powerbi-analyzer": "2026-11-29",
   "repo:aibi-dashboard-wanderbricks": "2026-11-29",
   "repo:agentic-bdd-uc-functions": "2026-11-29",
-  "org:databricks-solutions": "2026-12-05",
+  "org:databricks-solutions": "2026-12-11",
   "pypi:databricks-labs-dqx": "2026-11-29",
   "pypi:dbldatagen": "2026-11-29",
-  "pypi:databricks-sdk": "2026-12-10",
+  "pypi:databricks-sdk": "2026-12-11",
   "link:https://code.visualstudio.com/docs/copilot/customization/prompt-files": "2026-11-29",
   "link:https://cucumber.io/docs/gherkin/reference/": "2026-11-29",
   "link:https://databrickslabs.github.io/dqx/": "2026-11-29",
@@ -102,9 +102,9 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "c37fd3004c760a775d3f582d8d020ebdd05862ae",
-   "data": "2026-12-09T08:28:13Z",
-   "mensagem": "chore(release): v0.2.67",
+   "marcador": "7c7732be64b74481704a7977d8d4c92a68340c1e",
+   "data": "2026-12-10T19:22:07Z",
+   "mensagem": "chore(release): v0.2.68",
    "instalado": {
     "versao": "0.2.28",
     "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
@@ -115,10 +115,10 @@
   "cli:databricks": {
    "tipo": "cli",
    "nome": "Databricks CLI",
-   "marcador": "v1.30.0",
-   "data": "2026-12-03T15:14:44Z",
-   "local": "Databricks CLI v1.28.0",
-   "url": "https://github.com/databricks/cli/releases/tag/v1.30.0"
+   "marcador": "v1.31.0",
+   "data": "2026-12-10T09:52:57Z",
+   "local": "Databricks CLI v1.30.0",
+   "url": "https://github.com/databricks/cli/releases/tag/v1.31.0"
   },
   "repo:genie-ontology-readiness": {
    "tipo": "acelerador",
@@ -141,7 +141,7 @@
   "repo:technical-services-solutions": {
    "tipo": "acelerador",
    "nome": "technical-services-solutions",
-   "marcador": "2026-12-09T20:54:27Z",
+   "marcador": "2026-12-10T17:32:22Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P26",
@@ -249,11 +249,8 @@
   "org:databricks-solutions": {
    "tipo": "org",
    "nome": "Repositórios novos na databricks-solutions",
-   "marcador": "3adceca8ac7cbe8a",
-   "novos": [
-    "azgov-migration",
-    "firefly-mini-auth"
-   ],
+   "marcador": "e3b0c44298fc1c14",
+   "novos": [],
    "total": 149
   },
   "pypi:databricks-labs-dqx": {
@@ -275,8 +272,8 @@
   "pypi:databricks-sdk": {
    "tipo": "biblioteca",
    "nome": "databricks-sdk",
-   "marcador": "0.174.0",
-   "data": "2026-12-09T04:29:48",
+   "marcador": "0.175.0",
+   "data": "2026-12-10T04:30:59",
    "uso": ">=0.30.0 em regras/requirements.txt",
    "url": "https://pypi.org/project/databricks-sdk/"
   },

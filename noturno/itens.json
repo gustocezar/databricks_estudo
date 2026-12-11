@@ -63,6 +63,34 @@
    "notas": []
   },
   {
+   "id": "C39",
+   "titulo": "Refazer o login do perfil dbx-workshop: o refresh token expirou",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "o dono roda databricks auth login --profile dbx-workshop no Mac; em 11/12 o preflight e o nuvem acusaram invalid_grant, e a noite rodou sem warehouse, sem consulta e sem deploy",
+   "conferir": "python3 noturno/noturno.py preflight sem o motivo de carga ou consumo desconhecido",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": []
+  },
+  {
+   "id": "C40",
+   "titulo": "Trabalho local não commitado de 10/12 guardado no stash do clone do Mac",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "aberto",
+   "como": "em 11/12 o clone do Mac tinha 23 arquivos alterados e sem commit (10/12, das 09:44 às 10:05: multa v2, ESTORNO e grafia do status no gerador, na silver, no catálogo de regras e no conferir_dia; o mesmo assunto do N88, N93 e C37), e o git pull --ff-only falhava; o noturno guardou tudo com git stash, sem descartar nada; o dono decide se aplica (git stash pop, resolvendo conflito no CHANGELOG, INVENTARIO, 09_TESTADO, BACKLOG e itens.json) ou descarta",
+   "conferir": "git stash list sem a entrada do noturno de 11/12 e o trabalho no main ou descartado pelo dono",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": []
+  },
+  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -211,6 +239,20 @@
    "tentativas": 0,
    "criado": "2026-12-09",
    "atualizado": "2026-12-09",
+   "notas": []
+  },
+  {
+   "id": "C38",
+   "titulo": "Atualizar a Databricks CLI local da v1.30.0 para a v1.31.0",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "o dono atualiza a CLI quando quiser (o loop não instala); a v1.31.0 não quebra nada do projeto: nenhum bundle declara app, lifecycle ou gatilho table_update; ganha nova tentativa em GET e HEAD com HTTP 500 e na leitura do bundle run, e o aitools version passa a mostrar a versão do plugin instalada",
+   "conferir": "databricks --version mostra v1.31.0 e python3 noturno/noturno.py checar --bundles sem falha",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
    "notas": []
   },
   {
@@ -1503,6 +1545,22 @@
    "atualizado": "2026-12-05",
    "notas": [
     "2026-12-05: notas da v1.29 e v1.30 lidas; recomendação de atualizar no item C27 (o loop não instala)"
+   ]
+  },
+  {
+   "id": "CLI-v1.31.0",
+   "titulo": "Databricks CLI local (Databricks CLI v1.30.0) atrás da v1.31.0",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Leia as notas das versões entre a local e a nova e diga o que muda para o projeto (bundles, aitools, auth). O loop não instala nada: a recomendação vira item C.",
+   "conferir": "a recomendação no relatório",
+   "tentativas": 1,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": [
+    "2026-12-11: notas da v1.31.0 lidas; nada quebra no projeto; recomendação de atualizar no item C38 (o loop não instala)"
    ]
   },
   {
