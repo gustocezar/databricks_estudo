@@ -75,7 +75,7 @@ CREATE OR REPLACE VIEW pos_venda.sustentacao.execucoes_job (
   sucesso COMMENT 'Verdadeiro quando terminou com sucesso (SUCCEEDED no job e na tarefa, COMPLETED no pipeline).',
   data_inicio_param COMMENT 'Parâmetro data_inicio da execução (primeiro dia do intervalo carregado).',
   data_fim_param COMMENT 'Parâmetro data_fim da execução (último dia do intervalo carregado).',
-  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); nulo em job sem esses parâmetros.',
+  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); 1 com o padrão proximo (o dia seguinte ao último do bronze, v1.6.1); nulo em job sem esses parâmetros.',
   fatias COMMENT 'Linhas da tabela de sistema somadas nesta execução: execução que passa da virada da hora vem em fatias (L90).'
 )
 COMMENT 'Uma linha por execução de job do projeto: início e fim (UTC e horário de Brasília), duração, fila, setup, resultado, gatilho e o intervalo carregado (system.lakeflow.job_run_timeline).'
@@ -94,11 +94,12 @@ e AS (
     r.fila_s, r.setup_s, r.execucao_s, coalesce(r.resultado, 'EM ANDAMENTO') AS resultado, r.codigo_termino,
     coalesce(r.resultado = 'SUCCEEDED', false) AS sucesso,
     try_cast(r.parametros['data_inicio']['value'] AS DATE) AS data_inicio_param,
-    try_cast(r.parametros['data_fim']['value'] AS DATE) AS data_fim_param, r.fatias
+    try_cast(r.parametros['data_fim']['value'] AS DATE) AS data_fim_param,
+    coalesce(r.parametros['data_inicio']['value'] = 'proximo', false) AS _proximo, r.fatias
   FROM r JOIN pos_venda.sustentacao.jobs_monitorados j ON j.job_id = r.job_id)
 SELECT job_id, job, job_run_id, gatilho, da_agenda, inicio, fim, inicio_local, fim_local, dia_local, duracao_s, duracao_min, fila_s, setup_s,
   execucao_s, resultado, codigo_termino, sucesso, data_inicio_param, data_fim_param,
-  datediff(data_fim_param, data_inicio_param) + 1 AS dias_processados, fatias
+  coalesce(datediff(data_fim_param, data_inicio_param) + 1, CASE WHEN _proximo THEN 1 END) AS dias_processados, fatias
 FROM e;
 
 CREATE OR REPLACE VIEW pos_venda.sustentacao.execucoes_tarefa (
@@ -124,7 +125,7 @@ CREATE OR REPLACE VIEW pos_venda.sustentacao.execucoes_tarefa (
   sucesso COMMENT 'Verdadeiro quando terminou com sucesso (SUCCEEDED no job e na tarefa, COMPLETED no pipeline).',
   tentativa COMMENT 'Número da tentativa da tarefa na mesma execução do job (1 = primeira).',
   tentativas COMMENT 'Total de tentativas da tarefa na mesma execução do job.',
-  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); nulo em job sem esses parâmetros.',
+  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); 1 com o padrão proximo (o dia seguinte ao último do bronze, v1.6.1); nulo em job sem esses parâmetros.',
   fatias COMMENT 'Linhas da tabela de sistema somadas nesta execução: execução que passa da virada da hora vem em fatias (L90).'
 )
 COMMENT 'Uma linha por execução de tarefa dos jobs do projeto: início, fim, duração, setup, execução, resultado e tentativas (system.lakeflow.job_task_run_timeline).'
@@ -164,7 +165,7 @@ CREATE OR REPLACE VIEW pos_venda.sustentacao.atualizacoes_pipeline (
   resultado COMMENT 'Resultado da execução (SUCCEEDED, FAILED, CANCELLED, SKIPPED, COMPLETED...) ou EM ANDAMENTO.',
   sucesso COMMENT 'Verdadeiro quando terminou com sucesso (SUCCEEDED no job e na tarefa, COMPLETED no pipeline).',
   refresh_completo COMMENT 'Verdadeiro quando o update refez tabelas do zero (full refresh).',
-  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); nulo em job sem esses parâmetros.',
+  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); 1 com o padrão proximo (o dia seguinte ao último do bronze, v1.6.1); nulo em job sem esses parâmetros.',
   fatias COMMENT 'Linhas da tabela de sistema somadas nesta execução: execução que passa da virada da hora vem em fatias (L90).'
 )
 COMMENT 'Uma linha por atualização (update) dos pipelines Lakeflow do projeto: duração, espera antes do update, resultado e a tarefa do job que disparou (system.lakeflow.pipeline_update_timeline).'
@@ -217,7 +218,7 @@ CREATE OR REPLACE VIEW pos_venda.sustentacao.volume_execucao (
   execucao_s COMMENT 'Tempo de execução propriamente dito, em segundos (system.lakeflow).',
   data_inicio_param COMMENT 'Parâmetro data_inicio da execução (primeiro dia do intervalo carregado).',
   data_fim_param COMMENT 'Parâmetro data_fim da execução (último dia do intervalo carregado).',
-  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); nulo em job sem esses parâmetros.',
+  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); 1 com o padrão proximo (o dia seguinte ao último do bronze, v1.6.1); nulo em job sem esses parâmetros.',
   eventos_gravados COMMENT 'Eventos gravados no bronze durante a execução (_ingestao_ts entre o início e o fim).',
   dias_com_eventos COMMENT 'Dias distintos de data_extracao gravados na execução.',
   linhas_fato_gravadas COMMENT 'Linhas gravadas na fato durante a execução (_carga_ts entre o início e o fim).',
@@ -299,7 +300,7 @@ CREATE OR REPLACE VIEW pos_venda.sustentacao.desvios (
   acima_mediana_pct COMMENT 'Quanto a duração ficou acima da mediana da base, em %.',
   setup_s COMMENT 'Tempo de preparação (subida da computação), em segundos (system.lakeflow).',
   excesso_setup_s COMMENT 'Quanto o setup passou da mediana de setup da base, em segundos.',
-  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); nulo em job sem esses parâmetros.',
+  dias_processados COMMENT 'Dias do intervalo carregado (data_fim - data_inicio + 1); 1 com o padrão proximo (o dia seguinte ao último do bronze, v1.6.1); nulo em job sem esses parâmetros.',
   mediana_dias_base COMMENT 'Mediana dos dias processados nas execuções da base.',
   eventos_gravados COMMENT 'Eventos gravados no bronze durante a execução (_ingestao_ts entre o início e o fim).',
   provavel_causa COMMENT 'Causa provável: espera por computação (setup), volume maior (mais dias que a base) ou lentidão com o mesmo volume.'

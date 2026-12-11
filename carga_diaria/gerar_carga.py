@@ -129,14 +129,27 @@ NB_GERAR = r'''# Databricks notebook source
 
 import json
 
-dbutils.widgets.text("data_inicio", "2026-11-18")
-dbutils.widgets.text("data_fim", "2026-11-18")
+dbutils.widgets.text("data_inicio", "proximo")
+dbutils.widgets.text("data_fim", "proximo")
 INI = dbutils.widgets.get("data_inicio").strip()
 FIM = dbutils.widgets.get("data_fim").strip()
 
 CAT = "pos_venda"
 FONTE = f"{CAT}.fonte.apolices"
 BRONZE = f"{CAT}.bronze.pagamentos_pendentes_eventos"
+
+# "proximo" (padrão da agenda, v1.6.1): o dia seguinte ao último dia do bronze. A simulação anda à frente do
+# calendário, então a data da execução já estaria carregada e a carga gravaria 0 linhas. Datas explícitas (backfill)
+# continuam valendo. O dia resolvido vai para as tarefas seguintes por task value (a fato snapshot lê dele).
+if "proximo" in (INI, FIM):
+    _ult = spark.sql(f"SELECT CAST(max(data_extracao) AS STRING) AS d FROM {BRONZE}").first()["d"] \
+        if spark.catalog.tableExists(BRONZE) else None
+    if _ult is None:
+        raise ValueError("data_inicio = proximo pede um bronze com dados; informe as datas")
+    INI = FIM = spark.sql(f"SELECT CAST(date_add(DATE'{_ult}', 1) AS STRING) AS d").first()["d"]
+    print(f"proximo: último dia no bronze {_ult}; carrega {INI}")
+dbutils.jobs.taskValues.set(key="data_inicio", value=INI)
+dbutils.jobs.taskValues.set(key="data_fim", value=FIM)
 SEED = 20261118
 INICIO_SIM = "2026-05-19"      # primeiro dia da simulacao (6 meses antes de 2026-11-18)
 P_PAGO = 0.65                  # chance de a pendencia ser paga um dia (os 35% restantes seguem em aberto)
@@ -709,6 +722,10 @@ dbutils.widgets.text("data_inicio", "2026-11-18")
 dbutils.widgets.text("data_fim", "2026-11-18")
 INI = dbutils.widgets.get("data_inicio").strip()
 FIM = dbutils.widgets.get("data_fim").strip()
+if "proximo" in (INI, FIM):   # v1.6.1: o dia que a tarefa gerar_eventos resolveu e carregou
+    INI = dbutils.jobs.taskValues.get(taskKey="gerar_eventos", key="data_inicio")
+    FIM = dbutils.jobs.taskValues.get(taskKey="gerar_eventos", key="data_fim")
+    print(f"proximo: dia resolvido pela gerar_eventos {INI} a {FIM}")
 INI_SK, FIM_SK = int(INI.replace("-", "")), int(FIM.replace("-", ""))
 
 CAT = "pos_venda"

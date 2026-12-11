@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 11/12/2026
 
+### Versão v1.6.1: aceite do framework (N96, N97, N99) e a carga que anda sozinha
+- **O que mudou:**
+  - E9 (`governanca/antes_depois.py`): a qualidade só conta como medida com a prova de execução
+    (`qualidade_conferencia.json`, com toda regra do YAML na última execução); dimensão fora do plano conta uma vez.
+  - Piloto de crédito: `gerar_medalhao.py qualidade` grava `specs/piloto_credito/qualidade_conferencia.json` (21
+    checagens da última execução do DQX, com apelidos).
+  - Deriva (`governanca/deriva_deploy.py`): compara a cópia do workspace com os bytes do `HEAD`, não com a cópia local,
+    e avisa a edição sem commit.
+  - Carga (`carga_diaria/gerar_carga.py`, `resources/carga_diaria.job.yml`): padrão `proximo` = o dia seguinte ao último
+    do bronze; a fato snapshot lê o dia por task value; sustentação conta `proximo` como 1 dia processado.
+  - Backlog: N96 a N100; lição L145; SPEC (E9) e AGENTS.md citam a prova de execução.
+- **Por quê:** os 2 achados de prioridade alta da reavaliação de 10/12 e a carga agendada que gravava 0 linha (a
+  simulação anda à frente do calendário). Pedido do dono: "faça o recomendado".
+- **Onde:** os arquivos acima; no workspace, o bundle `carga_diaria` e o dia 2027-01-12.
+- **Conferência:**
+  - Sem rede: `antes_depois.py testar` 20/20, `deriva_deploy.py testar` 18/18, `gerar_medalhao.py testar` 26/26,
+    `conferir_dia.py testar` 24/24, `noturno.py checar` 44/44, `validar_docs.py` ok.
+  - E9: crédito 9 de 9, sinistros 1 de 9 com 8 fora do plano, `checar` sem falha nos dois.
+  - Carga sem parâmetros (run 271568890057881, SUCCESS nas 8 tarefas): `proximo` virou 2027-01-12, 8.214 linhas no
+    bronze = silver 8.214 + quarentena 0; foto de 12/01 na fato snapshot com 269.127 linhas.
+- **Docs atualizadas:** versões · situação · lições (L145) · SPEC · AGENTS.md · testado × pendente · backlog
+
 ### Versão v1.6.0 fechada: regras que mudam com o tempo
 - **O que mudou:** a seção da v1.6.0 em `docs/VERSOES.md` (19 commits desde a v1.5.1). Para fechar, com o sim do dono
   ("Sim, feche a v1.6.0"): `bundle deploy -t dev` do `dqx_codigo`, que estava com deriva desde as versões 2

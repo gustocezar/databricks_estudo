@@ -1,6 +1,6 @@
 {
   "dominio": "piloto_credito",
-  "gerado_em": "2026-12-07",
+  "gerado_em": "2026-12-11",
   "linhas": [
     {
       "dimensao": "Base e camadas",
@@ -41,8 +41,8 @@
       "dimensao": "Qualidade",
       "antes": "3 incoerências achadas na descoberta (200.517 violações; as linhas distintas não foram medidas nessa descoberta) e 642 chaves nulas, sem regra que barre ou avise",
       "fonte_antes": "specs/piloto_credito/descoberta.json",
-      "depois": "15 regras versionadas, com vigência e dono (9 de erro, que mandam a linha para a quarentena; 6 de aviso)",
-      "fonte_depois": "specs/piloto_credito/regras"
+      "depois": "15 regras versionadas, com vigência e dono (9 de erro, que mandam a linha para a quarentena; 6 de aviso); medidas a cada execução: 14 de 21 checagens reprovaram linhas na execução de 2026-12-11 (7 em zero)",
+      "fonte_depois": "specs/piloto_credito/qualidade_conferencia.json"
     },
     {
       "dimensao": "Semântica",

@@ -1,6 +1,6 @@
 {
   "dominio": "piloto_sinistros",
-  "gerado_em": "2026-12-07",
+  "gerado_em": "2026-12-11",
   "linhas": [
     {
       "dimensao": "Base e camadas",
@@ -41,7 +41,7 @@
       "dimensao": "Qualidade",
       "antes": "3 incoerências achadas na descoberta (59 violações; as linhas distintas não foram medidas nessa descoberta) e 0 chaves nulas, sem regra que barre ou avise",
       "fonte_antes": "specs/piloto_sinistros/descoberta.json",
-      "depois": "12 regras versionadas, com vigência e dono (5 de erro, que mandam a linha para a quarentena; 7 de aviso); medidas a cada execução: 10 de 12 reprovaram linhas na execução de 2026-12-07 (2 em zero)",
+      "depois": "12 regras versionadas, com vigência e dono (5 de erro, que mandam a linha para a quarentena; 7 de aviso); medidas a cada execução: 10 de 12 checagens reprovaram linhas na execução de 2026-12-07 (2 em zero)",
       "fonte_depois": "specs/piloto_sinistros/qualidade_conferencia.json"
     },
     {

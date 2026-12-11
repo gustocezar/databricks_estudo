@@ -5,8 +5,8 @@ resources:
       description: >-
         Carga diaria: gera os eventos do dia no bronze, atualiza a silver (Lakeflow: eventos, historica SCD2 e atual),
         as dimensoes da gold (atuais e versionadas SCD2 de apolice e cliente), acrescenta a foto do dia na fato historica
-        e regrava a fato das baixas. Parametros: data_inicio e data_fim (padrao = dia da execucao). Para o backfill,
-        informe o intervalo.
+        e regrava a fato das baixas. Parametros: data_inicio e data_fim (padrao = proximo, o dia seguinte ao ultimo dia
+        do bronze, porque a simulacao anda a frente do calendario; v1.6.1). Para o backfill, informe o intervalo.
       tags:
         dominio: pos_venda
         project: pos_venda        # tags de custo da FinOps (PLT01, P31)
@@ -20,9 +20,9 @@ resources:
       timeout_seconds: 2100    # 2 × p95 da carga (sustentacao.linha_base.timeout_sugerido_min = 35 em 08/12, p95 17,15 min) (PLT03, P40)
       parameters:
         - name: data_inicio
-          default: "{{job.start_time.iso_date}}"
+          default: proximo
         - name: data_fim
-          default: "{{job.start_time.iso_date}}"
+          default: proximo
       schedule:
         quartz_cron_expression: "0 0 5 * * ?"     # todo dia as 05:00
         timezone_id: America/Sao_Paulo

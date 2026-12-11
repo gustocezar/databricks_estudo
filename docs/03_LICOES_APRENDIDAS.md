@@ -226,6 +226,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   com essa diferença derrubou o pilar de operação da maturidade de 3 para 1, com o dado certo (contadas de novo, 35.389
   = 35.389). Compare só até D-2, nos dois lados, e leia o arquivo gravado antes do commit, não só a contagem refeita.
   (`finops/gerar_finops.py conferir`; CHANGELOG de 09/12)
+- **L145** Configuração não é medição, e a cópia local não é o Git. A reavaliação de 10/12 achou dois verificadores que
+  passavam sem prova: o E9 contava como qualidade medida um YAML com `regras: []`, e a deriva dizia "em dia" quando a
+  cópia local, editada sem commit, ficava igual ao workspace divergente. A correção (v1.6.1): o E9 só conta a
+  qualidade com a prova de execução (`qualidade_conferencia.json`, com toda regra do YAML) e a deriva compara com os
+  bytes do `HEAD`. Verificador que lê o que o agente acabou de mexer pode confirmar o próprio erro; leia a evidência
+  gravada pela execução e o que está no Git.
 
 ## Custo e FinOps
 

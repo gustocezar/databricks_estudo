@@ -125,6 +125,13 @@ def executaveis(pasta):
     return sorted(r for r in todos if roda_no_workspace(r, cit))
 
 
+def bytes_head(pasta, rel):
+    """Bytes do arquivo no HEAD do Git, não na cópia local (reavaliação de 10/12, v1.6.1): uma edição sem commit que
+    deixa a cópia local igual ao workspace não pode esconder a deriva. None se o arquivo não está no HEAD."""
+    r = subprocess.run(["git", "show", f"HEAD:{pasta}/{rel}"], cwd=RAIZ, capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
 def classificar(commit_conhecido, alterados, diferentes):
     """Situação de um bundle. alterados: arquivos da pasta mudados no Git desde o commit do deploy (só para mostrar);
     diferentes: arquivos que rodam e diferem da cópia do workspace, comparados sempre, mesmo no commit do deploy (N82)."""
@@ -165,7 +172,7 @@ def verificar(gravar):
         rels = executaveis(pasta)
 
         def comparar(rel):
-            return rel, mesmo_conteudo((RAIZ / pasta / rel).read_bytes(), copia_workspace(base, rel))
+            return rel, mesmo_conteudo(bytes_head(pasta, rel), copia_workspace(base, rel))
         try:
             with cf.ThreadPoolExecutor(8) as ex:
                 diferentes = sorted(r for r, igual in ex.map(comparar, rels) if not igual)
@@ -173,10 +180,14 @@ def verificar(gravar):
             achados.append({"pasta": pasta, "bundle": nome, "situacao": "não verificado (falha de leitura)",
                             "commit": (commit or "")[:7], "arquivos": []})
             continue
+        locais = [a for a in git("diff", "-z", "--name-only", "HEAD", "--", pasta).stdout.split("\0") if a]
         achados.append({"pasta": pasta, "bundle": nome, "commit": (commit or "")[:7], "lidos": len(rels),
-                        "situacao": classificar(conhecido, alterados, diferentes), "arquivos": diferentes})
+                        "situacao": classificar(conhecido, alterados, diferentes), "arquivos": diferentes,
+                        "edicao_local": len(locais)})
     for a in achados:
         extra = f" ({', '.join(a['arquivos'][:5])})" if a["arquivos"] else ""
+        if a.get("edicao_local"):
+            extra += f" [{a['edicao_local']} arquivo(s) com edição sem commit: comparado com o HEAD]"
         print(f"{a['situacao']:<40} {a['pasta']:<28} deploy {a['commit'] or '-'}{extra}")
     deriva = [a for a in achados if a["situacao"] in ("deriva", "commit do deploy fora do histórico", "sem deploy")]
     nao_verificado = [a for a in achados if a["situacao"].startswith("não verificado")]
@@ -185,7 +196,7 @@ def verificar(gravar):
         (SAIDA / "deriva.json").write_text(json.dumps(achados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         md = ["# Deriva do deploy (N79)", "", "Gerado por `python3 governanca/deriva_deploy.py verificar --gravar` "
               "(só leitura, pela API). Compara a cópia do workspace de cada arquivo que roda (`src/`, `resources/`, "
-              "`databricks.yml` e os arquivos citados nos YAML do bundle) com o Git, mesmo quando o commit do "
+              "`databricks.yml` e os arquivos citados nos YAML do bundle) com o HEAD do Git, não com a cópia local, mesmo quando o commit do "
               "deploy é o de hoje (N82, N84). Falha de leitura sai como \"não verificado\", nunca como em dia.", "",
               "| Bundle (pasta) | Commit do deploy | Situação | Arquivos com deriva |", "|---|---|---|---|"]
         md += [f"| `{a['pasta']}` | `{a['commit'] or '-'}` | {a['situacao']} | "
@@ -235,6 +246,11 @@ def contraprova_rodada():
             return 0, sorted(lidos)
         out["igual"] = rodar()
         out["divergente_mesmo_commit"] = rodar(copia=lambda r: b"print(2)\n")
+        # reavaliação de 10/12: a cópia local editada sem commit para ficar igual ao remoto não esconde a deriva
+        (repo / "pacote" / "src" / "carga.py").write_text("print(2)\n")
+        out["local_editado_igual_ao_remoto"] = rodar(copia=lambda r: b"print(2)\n" if r == "src/carga.py"
+                                                     else (repo / "pacote" / r).read_bytes())
+        (repo / "pacote" / "src" / "carga.py").write_text("print(1)\n")
         out["sem_deploy"] = rodar(meta=lambda: None)
         def falha():
             raise LeituraFalhou("token")
@@ -261,6 +277,8 @@ def testar():
          {"aplicar_dqx.py", "checks_pendencias.yml"} <= set(executaveis("dqx_codigo")) and "README.md" not in executaveis("dqx_codigo")),
         ("contraprova: cópia igual sai 0 e lê os 2 arquivos que rodam", cp["igual"] == (0, ["databricks.yml", "src/carga.py"])),
         ("contraprova: cópia divergente no mesmo commit sai 1 (N82)", cp["divergente_mesmo_commit"][0] == 1),
+        ("contraprova: cópia local editada sem commit, igual ao remoto divergente, ainda sai 1 (reavaliação de 10/12)",
+         cp["local_editado_igual_ao_remoto"][0] == 1),
         ("contraprova: sem deploy sai 1 (N82)", cp["sem_deploy"][0] == 1),
         ("contraprova: falha de leitura sai 2, não verificado (N82)", cp["falha_de_leitura"][0] == 2),
         ("fim de linha e quebra final não contam", mesmo_conteudo(b"a\r\nb\n", b"a\nb")),

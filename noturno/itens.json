@@ -402,6 +402,34 @@
    "notas": []
   },
   {
+   "id": "N98",
+   "titulo": "Regressão: instrução dentro de função composta fica sem execução própria (reavaliação de 10/12)",
+   "origem": "reavaliação de 10/12",
+   "classe": "D",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "regressao_ensaios.py: casos de aceite críticos como testes nomeados e separados",
+   "conferir": "rodar com a segunda instrução da função composta falhando e ver o caso registrado",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": []
+  },
+  {
+   "id": "N100",
+   "titulo": "Trilha A julga a grafia crua do status (45 × 17 na barreira em 11/01)",
+   "origem": "fechamento da v1.6.0 (11/12)",
+   "classe": "D",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "normalizar status_cobranca na entrada do DQX como código, como a barreira, desde a vigência da v2",
+   "conferir": "status_cobranca_invalido v2: DQX = barreira em 11/01",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": []
+  },
+  {
    "id": "N95",
    "titulo": "Conferir a impressão digital da V5 com as métricas reais do DQX (v1 até 10/01/2027, v2 depois)",
    "origem": "achado durante a noite",
@@ -2966,6 +2994,54 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-08: sumiu de conformidade.pendencias"
+   ]
+  },
+  {
+   "id": "N96",
+   "titulo": "E9 conta configuração como medição de qualidade (reavaliação de 10/12)",
+   "origem": "reavaliação de 10/12",
+   "classe": "D",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "antes_depois.py: o depois da qualidade só com qualidade_conferencia.json e toda regra do YAML na execução; fora do plano conta uma vez",
+   "conferir": "antes_depois.py testar com regras: [] e execução incompleta = não medido",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": [
+    "2026-12-11: 2026-12-11: antes_depois.py testar 20/20 (v1.6.1)"
+   ]
+  },
+  {
+   "id": "N97",
+   "titulo": "Deriva compara com a cópia local editada sem commit (reavaliação de 10/12)",
+   "origem": "reavaliação de 10/12",
+   "classe": "D",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "deriva_deploy.py compara a cópia do workspace com os bytes do HEAD e avisa a edição local",
+   "conferir": "deriva_deploy.py testar: contraprova com a cópia local igual ao remoto divergente sai 1",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": [
+    "2026-12-11: 2026-12-11: deriva_deploy.py testar 18/18, contraprova da cópia local (v1.6.1)"
+   ]
+  },
+  {
+   "id": "N99",
+   "titulo": "Carga agendada avança o dia de dado sozinha (padrão proximo)",
+   "origem": "fechamento da v1.6.0 (11/12)",
+   "classe": "D",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "job com data_inicio/data_fim = proximo: dia seguinte ao último do bronze; a fato snapshot lê o dia por task value",
+   "conferir": "execução sem parâmetros carrega 2027-01-12 e conferir_dia fica ok",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-11",
+   "notas": [
+    "2026-12-11: 2026-12-11: run 271568890057881 carregou 2027-01-12 sem parâmetros (v1.6.1)"
    ]
   },
   {

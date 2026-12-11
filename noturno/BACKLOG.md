@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (30)
+## Em aberto (32)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -39,12 +39,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C35 | D | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | N90 | D | 2 | aberto | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
+| N98 | D | 2 | aberto | Regressão: instrução dentro de função composta fica sem execução própria (reavaliação de 10/12) | reavaliação de 10/12 |
+| N100 | D | 3 | aberto | Trilha A julga a grafia crua do status (45 × 17 na barreira em 11/01) | fechamento da v1.6.0 (11/12) |
 | N95 | D | 3 | aberto | Conferir a impressão digital da V5 com as métricas reais do DQX (v1 até 10/01/2027, v2 depois) | achado durante a noite |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (153)
+## Fechados (156)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -200,4 +202,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-PLT02-fora | feito | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | 2026-12-01: sumiu de conformidade.pendencias |
 | CF-PLT05-fora | feito | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | 2026-12-02: sumiu de conformidade.pendencias |
 | CF-USO02-fora | feito | Conformidade USO02 (baixa): 2 pendência(s) fora do pos_venda: Ativo da camada principal lido nos últimos 30 dias | 2026-12-08: sumiu de conformidade.pendencias |
+| N96 | feito | E9 conta configuração como medição de qualidade (reavaliação de 10/12) | 2026-12-11: 2026-12-11: antes_depois.py testar 20/20 (v1.6.1) |
+| N97 | feito | Deriva compara com a cópia local editada sem commit (reavaliação de 10/12) | 2026-12-11: 2026-12-11: deriva_deploy.py testar 18/18, contraprova da cópia local (v1.6.1) |
+| N99 | feito | Carga agendada avança o dia de dado sozinha (padrão proximo) | 2026-12-11: 2026-12-11: run 271568890057881 carregou 2027-01-12 sem parâmetros (v1.6.1) |
 | D01 | feito | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | 2026-12-09: 09/12: barreira gerada do catálogo para regra de erro com mais de uma versão; status_cobranca_invalido v2 (CANCELADO desde 11/01/2027) aprovada; eva |

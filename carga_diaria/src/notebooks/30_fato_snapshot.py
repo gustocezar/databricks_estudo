@@ -19,6 +19,10 @@ dbutils.widgets.text("data_inicio", "2026-11-18")
 dbutils.widgets.text("data_fim", "2026-11-18")
 INI = dbutils.widgets.get("data_inicio").strip()
 FIM = dbutils.widgets.get("data_fim").strip()
+if "proximo" in (INI, FIM):   # v1.6.1: o dia que a tarefa gerar_eventos resolveu e carregou
+    INI = dbutils.jobs.taskValues.get(taskKey="gerar_eventos", key="data_inicio")
+    FIM = dbutils.jobs.taskValues.get(taskKey="gerar_eventos", key="data_fim")
+    print(f"proximo: dia resolvido pela gerar_eventos {INI} a {FIM}")
 INI_SK, FIM_SK = int(INI.replace("-", "")), int(FIM.replace("-", ""))
 
 CAT = "pos_venda"

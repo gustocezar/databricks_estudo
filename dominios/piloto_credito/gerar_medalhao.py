@@ -17,6 +17,7 @@ Comandos:
   testar     confere o gerador sem rede (toda regra de erro na barreira, só apelidos no texto, SQL estável)
   aplicar    roda o SQL no warehouse, na ordem (G5; gasta cota)
   conferir   roda as conferências da E3 e grava specs/piloto_credito/CONFERENCIA_E3.md, com apelidos
+  qualidade  grava specs/piloto_credito/qualidade_conferencia.json (última execução do DQX, prova do E9), com apelidos
   vars       imprime os --var do deploy, lidos do mapa local (não grave a saída no Git)
 """
 import json
@@ -976,6 +977,27 @@ def cmd_conferir():
     sys.exit(1 if falhas else 0)
 
 
+def cmd_qualidade():
+    """Prova de execução da qualidade para o E9 (v1.6.1): as métricas da última execução do DQX como código, por base e
+    regra, em specs/piloto_credito/qualidade_conferencia.json (o mesmo formato do piloto de sinistros), com apelidos."""
+    import sql_util
+    nomes = nomes_reais()
+    m = substituir("{catalogo_piloto}.dq.dq_metricas_regras", nomes)
+    estado, erro, linhas = sql_util.executar(
+        f"SELECT base, regra, criticidade, versao, linhas_avaliadas, reprovadas, executado_em FROM {m} "
+        f"WHERE execucao_id = (SELECT max_by(execucao_id, executado_em) FROM {m}) ORDER BY base, regra")
+    if estado != "SUCCEEDED":
+        sys.exit(f"{estado}: {anonimo(erro[:300])}")
+    if not linhas:
+        sys.exit("nenhuma execução do DQX como código nas métricas")
+    out = {"fonte": "{catalogo_piloto}.dq.dq_metricas_regras, última execução", "executado_em": str(linhas[0]["executado_em"]),
+           "regras": [{"base": r["base"], "regra": r["regra"], "criticidade": r["criticidade"], "versao": r["versao"],
+                       "avaliadas": int(r["linhas_avaliadas"]), "reprovadas": int(r["reprovadas"])} for r in linhas]}
+    alvo = RAIZ / "specs" / "piloto_credito" / "qualidade_conferencia.json"
+    alvo.write_text(anonimo(json.dumps(out, ensure_ascii=False, indent=2)) + "\n", encoding="utf-8")
+    print(f"gravado {alvo.relative_to(RAIZ)}: {len(linhas)} regras na execução de {out['executado_em'][:10]}")
+
+
 def cmd_vars():
     nomes = nomes_reais()
     print(" ".join(f'--var="{p}={nomes[p]}"' for p in PARAMETROS))
@@ -1080,6 +1102,8 @@ if __name__ == "__main__":
         cmd_aplicar(a[1:])
     elif a[:1] == ["conferir"]:
         cmd_conferir()
+    elif a[:1] == ["qualidade"]:
+        cmd_qualidade()
     elif a[:1] == ["vars"]:
         cmd_vars()
     else:

@@ -1,0 +1,174 @@
+{
+  "fonte": "{catalogo_piloto}.dq.dq_metricas_regras, última execução",
+  "executado_em": "2026-12-11T10:04:19.778Z",
+  "regras": [
+    {
+      "base": "origem_a",
+      "regra": "cliente_duplicado",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 30092,
+      "reprovadas": 184
+    },
+    {
+      "base": "origem_a",
+      "regra": "cliente_duplicado",
+      "criticidade": "warn",
+      "versao": "2",
+      "avaliadas": 0,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_a",
+      "regra": "cpf_nulo",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 30092,
+      "reprovadas": 60
+    },
+    {
+      "base": "origem_a",
+      "regra": "cpf_nulo",
+      "criticidade": "warn",
+      "versao": "2",
+      "avaliadas": 0,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_a",
+      "regra": "nascimento_no_futuro",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 30092,
+      "reprovadas": 19
+    },
+    {
+      "base": "origem_b",
+      "regra": "contrato_sem_cliente",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 50000,
+      "reprovadas": 205
+    },
+    {
+      "base": "origem_b",
+      "regra": "contrato_sem_cliente",
+      "criticidade": "warn",
+      "versao": "2",
+      "avaliadas": 0,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_b",
+      "regra": "moeda_invalida",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 50000,
+      "reprovadas": 94
+    },
+    {
+      "base": "origem_b",
+      "regra": "valor_contratado_negativo",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 50000,
+      "reprovadas": 48
+    },
+    {
+      "base": "origem_c",
+      "regra": "atraso_negativo",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 601228,
+      "reprovadas": 302
+    },
+    {
+      "base": "origem_c",
+      "regra": "contrato_inexistente",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 601228,
+      "reprovadas": 1770
+    },
+    {
+      "base": "origem_c",
+      "regra": "contrato_inexistente",
+      "criticidade": "warn",
+      "versao": "2",
+      "avaliadas": 0,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_c",
+      "regra": "contrato_nulo",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 601228,
+      "reprovadas": 642
+    },
+    {
+      "base": "origem_c",
+      "regra": "posicao_duplicada",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 601228,
+      "reprovadas": 2456
+    },
+    {
+      "base": "origem_c",
+      "regra": "posicao_duplicada",
+      "criticidade": "warn",
+      "versao": "2",
+      "avaliadas": 0,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_c",
+      "regra": "saldo_inconsistente",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 601228,
+      "reprovadas": 1758
+    },
+    {
+      "base": "origem_d",
+      "regra": "data_pagamento_invalida",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 200196,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_d",
+      "regra": "pagamento_duplicado",
+      "criticidade": "warn",
+      "versao": "1",
+      "avaliadas": 200096,
+      "reprovadas": 390
+    },
+    {
+      "base": "origem_d",
+      "regra": "pagamento_duplicado",
+      "criticidade": "warn",
+      "versao": "2",
+      "avaliadas": 100,
+      "reprovadas": 2
+    },
+    {
+      "base": "origem_d",
+      "regra": "pagamento_negativo_sem_estorno",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 200196,
+      "reprovadas": 0
+    },
+    {
+      "base": "origem_d",
+      "regra": "pagamento_no_futuro",
+      "criticidade": "error",
+      "versao": "1",
+      "avaliadas": 200196,
+      "reprovadas": 100
+    }
+  ]
+}

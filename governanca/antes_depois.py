@@ -184,19 +184,19 @@ def linhas(specs, codigo):
     else:
         antes = NAO_MEDIDO
     ymls = sorted((specs / "regras").glob("*.yml")) if (specs / "regras").exists() else []
-    if ymls:
-        regras = [r for p in ymls for r in (_yaml(p).get("regras") or [])]
+    regras = [r for p in ymls for r in (_yaml(p).get("regras") or [])]
+    med = _ler(specs, "qualidade_conferencia.json")
+    rs = (med or {}).get("regras") or []
+    # Reavaliação de 10/12 (v1.6.1): regra configurada não é qualidade medida. O depois só conta com a prova de execução
+    # (qualidade_conferencia.json) e com toda regra do YAML nessa execução; sem isso, "não medido".
+    if regras and rs and {r.get("regra_id") for r in regras} <= {r.get("regra") for r in rs}:
         erro = sum(1 for r in regras if r.get("tipo") == "erro")
         aviso = sum(1 for r in regras if r.get("tipo") == "aviso")
         depois = (f"{len(regras)} regras versionadas, com vigência e dono ({erro} de erro, que mandam a linha para a "
-                  f"quarentena; {aviso} de aviso)")
-        f_reg = rel(specs / "regras")
-        med = _ler(specs, "qualidade_conferencia.json")
-        if med and med.get("regras"):
-            rs = med["regras"]
-            depois += (f"; medidas a cada execução: {sum(1 for r in rs if r['reprovadas'])} de {len(rs)} reprovaram linhas "
-                       f"na execução de {med['executado_em'][:10]} ({sum(1 for r in rs if not r['reprovadas'])} em zero)")
-            f_reg = rel(specs / "qualidade_conferencia.json")
+                  f"quarentena; {aviso} de aviso); medidas a cada execução: {sum(1 for r in rs if r['reprovadas'])} de "
+                  f"{len(rs)} checagens reprovaram linhas na execução de {med['executado_em'][:10]} "
+                  f"({sum(1 for r in rs if not r['reprovadas'])} em zero)")
+        f_reg = rel(specs / "qualidade_conferencia.json")
     else:
         depois, f_reg = NAO_MEDIDO, None
     linha("Qualidade", antes, f_desc, depois, f_reg)
@@ -327,6 +327,14 @@ def sem_cobertura(nao_medidas, excecoes):
     return falhas
 
 
+def sem_medida(rows):
+    """(não medidas, fora do plano). Fora do plano conta uma vez só, mesmo com o antes não medido (reavaliação de 10/12:
+    a mesma dimensão entrava nas duas listas e o resumo dava "-1 de 9")."""
+    fora = [r["dimensao"] for r in rows if r["depois"] == FORA_DO_PLANO]
+    nao = [r["dimensao"] for r in rows if NAO_MEDIDO in (r["antes"], r["depois"]) and r["dimensao"] not in fora]
+    return nao, fora
+
+
 def cmd_checar(argv):
     nome, d = _dominio(argv)
     gravado = _ler(d["specs"], "antes_depois.json")
@@ -340,8 +348,7 @@ def cmd_checar(argv):
         for f in (r["fonte_antes"], r["fonte_depois"]):
             if f and not (RAIZ / f).exists():
                 falhas.append(f"fonte citada não existe: {f}")
-    nao = [r["dimensao"] for r in atual if NAO_MEDIDO in (r["antes"], r["depois"])]
-    fora = [r["dimensao"] for r in atual if r["depois"] == FORA_DO_PLANO]
+    nao, fora = sem_medida(atual)
     falhas += sem_cobertura(nao, excecoes_e9(d["specs"]))
     print(f"{len(atual) - len(nao) - len(fora)} de {len(atual)} dimensões medidas" + (f"; sem medida: {', '.join(nao)}" if nao else "")
           + (f"; fora do plano (P50): {', '.join(fora)}" if fora else ""))
@@ -395,6 +402,24 @@ def cmd_testar(_argv):
         casos.append(("com plano por módulos, a dimensão de módulo fora do plano diz fora do plano e a do plano não",
                       rows["Descrição"]["depois"] == rows["Consumo"]["depois"] == FORA_DO_PLANO
                       and rows["Qualidade"]["depois"] != FORA_DO_PLANO and rows["Chaves"]["depois"] == NAO_MEDIDO))
+        nao, fora = sem_medida(list(rows.values()))
+        casos.append(("dimensão fora do plano com o antes não medido conta uma vez só (reavaliação de 10/12)",
+                      not set(nao) & set(fora) and len(nao) + len(fora) <= len(rows)))
+        # reavaliação de 10/12 (v1.6.1): regra configurada não é qualidade medida
+        (vazio / "regras").mkdir()
+        (vazio / "regras" / "origem_x.yml").write_text("regras: []\n", encoding="utf-8")
+        q = lambda: next(r for r in linhas(vazio, vazio) if r["dimensao"] == "Qualidade")["depois"]  # noqa: E731
+        casos.append(("YAML com regras: [] não mede qualidade", q() == NAO_MEDIDO))
+        (vazio / "regras" / "origem_x.yml").write_text(
+            "regras:\n  - regra_id: id_nulo\n    tipo: erro\n  - regra_id: valor_negativo\n    tipo: aviso\n", encoding="utf-8")
+        casos.append(("regras no YAML sem prova de execução: não medido", q() == NAO_MEDIDO))
+        exe = {"executado_em": "2026-12-11T10:00:00Z", "regras": [{"regra": "id_nulo", "reprovadas": 3}]}
+        (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
+        casos.append(("execução sem uma das regras do YAML: não medido", q() == NAO_MEDIDO))
+        exe["regras"].append({"regra": "valor_negativo", "reprovadas": 0})
+        (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
+        casos.append(("execução com todas as regras do YAML: medido, com a data da execução",
+                      "2 regras versionadas" in q() and "1 de 2 checagens reprovaram" in q() and "2026-12-11" in q()))
     nome, d = "piloto_credito", DOMINIOS["piloto_credito"]
     if (d["specs"] / "descoberta.json").exists():
         rows = linhas(d["specs"], d["codigo"])

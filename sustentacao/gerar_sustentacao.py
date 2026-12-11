@@ -253,7 +253,7 @@ D = {   # mesmo nome, mesma descrição em todas as visões
     "sucesso": "Verdadeiro quando terminou com sucesso (SUCCEEDED no job e na tarefa, COMPLETED no pipeline).",
     "data_inicio_param": "Parâmetro data_inicio da execução (primeiro dia do intervalo carregado).",
     "data_fim_param": "Parâmetro data_fim da execução (último dia do intervalo carregado).",
-    "dias_processados": "Dias do intervalo carregado (data_fim - data_inicio + 1); nulo em job sem esses parâmetros.",
+    "dias_processados": "Dias do intervalo carregado (data_fim - data_inicio + 1); 1 com o padrão proximo (o dia seguinte ao último do bronze, v1.6.1); nulo em job sem esses parâmetros.",
     "fatias": "Linhas da tabela de sistema somadas nesta execução: execução que passa da virada da hora vem em fatias (L90).",
     "tentativa": "Número da tentativa da tarefa na mesma execução do job (1 = primeira).",
     "tentativas": "Total de tentativas da tarefa na mesma execução do job.",
@@ -425,11 +425,12 @@ e AS (
     r.fila_s, r.setup_s, r.execucao_s, coalesce(r.resultado, 'EM ANDAMENTO') AS resultado, r.codigo_termino,
     coalesce(r.resultado = 'SUCCEEDED', false) AS sucesso,
     try_cast(r.parametros['data_inicio']['value'] AS DATE) AS data_inicio_param,
-    try_cast(r.parametros['data_fim']['value'] AS DATE) AS data_fim_param, r.fatias
+    try_cast(r.parametros['data_fim']['value'] AS DATE) AS data_fim_param,
+    coalesce(r.parametros['data_inicio']['value'] = 'proximo', false) AS _proximo, r.fatias
   FROM r JOIN {S}.jobs_monitorados j ON j.job_id = r.job_id)
 SELECT job_id, job, job_run_id, gatilho, da_agenda, inicio, fim, inicio_local, fim_local, dia_local, duracao_s, duracao_min, fila_s, setup_s,
   execucao_s, resultado, codigo_termino, sucesso, data_inicio_param, data_fim_param,
-  datediff(data_fim_param, data_inicio_param) + 1 AS dias_processados, fatias
+  coalesce(datediff(data_fim_param, data_inicio_param) + 1, CASE WHEN _proximo THEN 1 END) AS dias_processados, fatias
 FROM e"""))
 
     V.append(("execucoes_tarefa", "Uma linha por execução de tarefa dos jobs do projeto: início, fim, duração, setup, execução, resultado e tentativas (system.lakeflow.job_task_run_timeline).",

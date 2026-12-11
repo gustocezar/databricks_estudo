@@ -23,6 +23,48 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.6.1 · 11/12/2026 · aceite do framework: o fechamento só conta o que foi executado, e a carga anda sozinha
+
+Correção sobre a v1.6.0. Fecha os dois achados de prioridade alta da reavaliação independente de 10/12
+(`analise_independente/rodada_2026-12-10/`) e a limitação da carga agendada, que gravava 0 linha. Nada do que a v1.6.0
+promete muda. É a versão de referência para o primeiro piloto numa base real (C08). Feita a pedido do dono ("faça o
+recomendado").
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| E9 só com execução (N96, L145) | a qualidade só conta como medida com `qualidade_conferencia.json` e toda regra do YAML na última execução; `regras: []` ou regras sem execução dão "não medido"; dimensão fora do plano conta uma vez (o "-1 de 9" sumiu) | `governanca/antes_depois.py` |
+| Prova de execução do piloto de crédito | `gerar_medalhao.py qualidade` grava as 21 checagens da última execução do DQX nas 4 bases; o crédito segue com 9 de 9 dimensões, agora com a execução citada | `dominios/piloto_credito/`, `specs/piloto_credito/` |
+| Deriva contra o Git (N97, L145) | a cópia do workspace é comparada com os bytes do `HEAD`, não com a cópia local; edição sem commit aparece na saída | `governanca/deriva_deploy.py` |
+| Carga anda sozinha (N99) | o padrão dos parâmetros passa a `proximo`: o dia seguinte ao último do bronze; a fato snapshot lê o dia resolvido por task value; datas explícitas (backfill) continuam valendo; a sustentação conta `proximo` como 1 dia | `carga_diaria/`, `sustentacao/` |
+
+### O que mudou no workspace
+
+- Bundle `carga_diaria` implantado com o padrão `proximo` (agenda das 05:00 mantida) e uma execução sem parâmetros
+  (run 271568890057881, SUCCESS nas 8 tarefas).
+
+### Como foi conferida
+
+- Sem rede: `antes_depois.py testar` 20/20 (5 casos novos: `regras: []`, regras sem execução, execução incompleta,
+  execução completa e fora do plano contado uma vez); `deriva_deploy.py testar` 18/18 (contraprova nova: cópia local
+  editada igual ao remoto divergente sai 1); `gerar_medalhao.py testar` 26/26; `conferir_dia.py testar` 24/24;
+  `noturno.py checar` 44/44; `validar_docs.py` ok.
+- E9 dos pilotos: crédito 9 de 9 dimensões, sinistros 1 de 9 com 8 fora do plano (`checar` sem falha nos dois).
+- Deriva: 10 bundles, 0 com deriva, com a edição local avisada.
+- Carga sem parâmetros (run 271568890057881): a `gerar_eventos` resolveu `proximo` para 2027-01-12 (o bronze ia até
+  11/01) e gravou 8.214 linhas; silver 8.214 + quarentena 0 = bronze do dia; fato snapshot com a foto de 12/01 (269.127
+  linhas), lida pela tarefa por task value.
+
+### Limitações conhecidas
+
+- **Regressão com função composta (N98):** o achado de prioridade média da reavaliação continua aberto.
+- **Grafia do status na trilha A (N100)** e as **regras do DQX Studio (C41)**, como na v1.6.0.
+- **Agenda e calendário:** com `proximo`, cada execução agendada avança um dia simulado; uma execução extra à mão
+  também avança. O dia de dado deixa de ser a data do calendário.
+- Continuam as da v1.6.0: a reabertura de pendência paga, a multa v2 com 0 dia de atraso, o questionário de um
+  especialista simulado, o E9 com um caso real, a adoção por pessoas e o ganho financeiro.
+
 ## v1.6.0 · 11/12/2026 · regras que mudam com o tempo: versões 2 aprovadas pelo negócio, julgadas pela data do dado
 
 Versão menor sobre a v1.5.1. As respostas do questionário do negócio, aprovadas pelo dono, viram versões 2 de 4 regras,
