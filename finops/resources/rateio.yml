@@ -1,0 +1,29 @@
+# Gerado por finops/gerar_finops.py (N106): não edite à mão.
+resources:
+  jobs:
+    rateio_sql:
+      name: pos_venda_finops_rateio_sql
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
+      description: >-
+        Atualiza a tabela pos_venda.finops.rateio_sql_consulta: o custo do SQL warehouse rateado por consulta, refeito nos últimos
+        3 dias. As visões do FinOps e o painel leem a tabela, e não o system.query.history inteiro (N106, L148).
+      tags:
+        dominio: pos_venda
+        abordagem: finops
+        project: pos_venda        # tags de custo da FinOps (PLT01, P31)
+        team: squad-pos-venda
+        environment: ${bundle.target}   # tags obrigatórias: governanca/tags_obrigatorias.yml (C02, P44)
+        cost_center: cc-pos-venda   # provisório até o dono definir o centro de custo
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      schedule:
+        # todo dia às 07:00: antes dos alertas do FinOps (07:10 e 07:15), depois da carga e da sonda
+        quartz_cron_expression: "0 0 7 * * ?"
+        timezone_id: America/Sao_Paulo
+        pause_status: ${var.rateio_status}
+      tasks:
+        - task_key: rateio
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/rateio_diario.sql

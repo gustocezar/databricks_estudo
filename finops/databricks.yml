@@ -1,4 +1,5 @@
-# FinOps do pos_venda: painel AI/BI "pos_venda · FinOps" e os alertas SQL de custo anômalo e de regressão de consulta.
+# FinOps do pos_venda: painel AI/BI "pos_venda · FinOps", os alertas SQL de custo anômalo e de regressão de consulta
+# e o job diário do rateio do SQL (resources/rateio.yml e src/rateio_diario.sql, gerados por gerar_finops.py, N106).
 # Os recursos (resources/finops.yml) e o JSON do painel (src/) são gerados por gerar_painel.py.
 # As visões que o painel e os alertas leem ficam em pos_venda.finops (python3 gerar_finops.py aplicar).
 bundle:
@@ -11,6 +12,9 @@ variables:
   alerta_status:
     description: "Agenda dos 2 alertas (07:10 e 07:15, 1 disparo por dia cada). PAUSED = desligados; UNPAUSED = ligados."
     default: PAUSED     # nascem pausados (R7, D4 de 12/12/2026); ligar é decisão do dono: --var="alerta_status=UNPAUSED"
+  rateio_status:
+    description: "Agenda do job que atualiza a tabela do rateio do SQL (07:00, N106). PAUSED = desligado."
+    default: PAUSED     # nasce pausado (R7); ligar é decisão do dono: --var="rateio_status=UNPAUSED"
 
 include:
   - resources/*.yml

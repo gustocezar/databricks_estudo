@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 12/12/2026 16:17. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 12/12/2026 16:58. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -140,7 +140,7 @@
 | `default` | 0 | 0 | 0 | — |
 | `dq` | 1 | 16 | 0 | — |
 | `dqx_codigo` | 4 | 0 | 0 | — |
-| `finops` | 0 | 28 | 2 | — |
+| `finops` | 1 | 29 | 2 | — |
 | `fonte` | 1 | 0 | 0 | — |
 | `gold` | 20 | 0 | 0 | — |
 | `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |
@@ -182,6 +182,7 @@
 | pos_venda_carga_setup | `539329578539712` | sem agenda |
 | pos_venda_conformidade_sonda | `358374474314446` | UNPAUSED |
 | pos_venda_dqx_codigo | `697712606677848` | sem agenda |
+| pos_venda_finops_rateio_sql | `1081304582567442` | PAUSED |
 | pos_venda_medalhao_lakeflow_job | `827822094941996` | PAUSED |
 | pos_venda_medalhao_sql | `446390966394300` | PAUSED |
 
@@ -194,4 +195,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 08/12/2026 17:36: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 12/12/2026 16:32: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

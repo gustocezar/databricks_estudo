@@ -249,7 +249,8 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   visões levou 13 min, e o `sql_util` desistiu aos 10 (o comando terminou no servidor e a cota foi gasta à toa). A
   frente toda gastou 130 min de warehouse, contra os 30 a 40 do plano (12/12). Conferência pesada: uma visão de
   rateio por consulta, `espera` de 30 min, nunca duas conferências ao mesmo tempo no warehouse único, e
-  `--sem-contagem` para não repetir o que já passou. (CHANGELOG de 12/12)
+  `--sem-contagem` para não repetir o que já passou. Remédio (N106, 12/12): gravar o rateio numa tabela refeita
+  nos últimos 3 dias; ler o rateio inteiro caiu de minutos para 2 s. (CHANGELOG de 12/12)
 
 ## Custo e FinOps
 

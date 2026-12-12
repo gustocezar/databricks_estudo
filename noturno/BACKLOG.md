@@ -9,20 +9,18 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (31)
+## Em aberto (29)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N105 | A | 3 | aberto | Conferir colunas de auditoria nas fatos da gold (carga, execução, versão da regra) | revisão do star schema financeiro (12/12), pedido do dono |
-| N106 | B | 2 | aberto | FinOps: materializar o rateio do SQL por consulta numa tabela diária (L148) | FinOps executivo (12/12), pedido do dono |
 | N102 | B | 3 | aberto | Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot) | revisão do star schema financeiro (12/12), pedido do dono |
 | N103 | B | 3 | aberto | dim_data com dia útil, feriado nacional e período contábil | revisão do star schema financeiro (12/12), pedido do dono |
 | N104 | B | 3 | aberto | Fechamento mensal congelado: o número do mês apresentado não muda sem registro | revisão do star schema financeiro (12/12), pedido do dono |
+| N107 | B | 3 | aberto | Gold: _execucao_id nas duas fatos e _carga_ts nas dimensões (achado do N105) | N105 (12/12), revisão do star schema financeiro |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C31 | C | 2 | aguardando_dono | Repositório público com dado de aparência pessoal e identificadores fora da varredura do CI (varredura de 07/12) | varredura do repositório público pedida pelo dono em 07/12 |
-| C42 | C | 2 | aberto | Grão da fact_baixa: manter 1 linha por pendência paga ou passar a uma fato de movimentos financeiros | revisão do star schema financeiro (12/12), pedido do dono |
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
@@ -39,13 +37,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | C35 | D | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
-| N101 | D | 2 | aguardando_dono | Fato de movimentos financeiros: estorno e pagamento parcial como linhas novas, sem reescrever o passado | revisão do star schema financeiro (12/12), pedido do dono |
+| N101 | D | 2 | aberto | Fato de movimentos financeiros: estorno e pagamento parcial como linhas novas, sem reescrever o passado | revisão do star schema financeiro (12/12), pedido do dono |
 | N90 | D | 2 | aberto | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (164)
+## Fechados (167)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -117,6 +115,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N05 | feito | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | 2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok |
 | N06 | feito | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | 2026-11-30: aprovado pelo dono em 30/11 sem ajuste e gravado: 47 registros dado_ruim em triagem_regras; v_triagem_pendente de 69 para 0 |
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
+| N105 | feito | Conferir colunas de auditoria nas fatos da gold (carga, execução, versão da regra) | 2026-12-12: feito, relatório em governanca/auditoria_colunas_gold.md. As duas fatos têm _carga_ts (na fact_baixa, um valor para a tabela inteira, porque é regra |
 | N14 | feito | Inventariar os históricos do workspace que o código não recria e propor a exportação | 2026-11-30: inventário de 30/11: 6 históricos pequenos e sem dado pessoal para exportar (chaves_unicas 589, conformidade.historico 224, sonda_views 1.788, triag |
 | N18 | feito | Conferir da conformidade acusa histórico do dia vazio antes da sonda das 06:45 | 2026-11-30: conferir da conformidade ok de madrugada: 28 = 28 em 2026-11-29 |
 | N20 | feito | Chave da v_painel_dimensao no modelo de dados | 2026-11-30: chave (dia, fonte, dimensao) da dq.v_painel_dimensao declarada: única nos dados (729 = 729, 0 nulos); 161 entidades e 131 chaves publicadas |
@@ -143,6 +142,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | DOM-2026-12-06 | feito | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | 2026-12-06: modelo_dados gerar e conferir sem falha (N46, N47), sustentação conferir ok, genie avaliar 28/30 → 29/30 (N48); CI success (b5dd892, fee7232) |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |
 | N03 | feito | Paridade do Power BI depois da mudança da entidade Pagamento | 2026-11-30: paridade 21/21 (100%) na foto de 09/01/2027; VALORES_DE_REFERENCIA.md idêntico |
+| N106 | feito | FinOps: materializar o rateio do SQL por consulta numa tabela diária (L148) | 2026-12-12: feito. Tabela pos_venda.finops.rateio_sql_consulta (carga completa em 1 min 38 s), materializar dos últimos 3 dias em 40 s, job pos_venda_finops_rat |
 | N15 | feito | Aplicar no workspace a dimensão de qualidade das regras e mostrar a nota por dimensão no painel de qualidade | 2026-11-30: 14/14 regras com dimensão no UC; v_painel_dimensao e 2 widgets publicados; conferir e aplicar_e_testar ok; CI verde |
 | N32 | feito | Aplicar e conferir o catálogo de regras com a evento_repetido aprovada (C13) | 2026-12-04: 04/12, com o sim do dono: gerar_catalogo.py aplicar (20 s) e conferir 13/13; evento_repetido v1 aprovada (unicidade, aviso) no Unity Catalog; coment |
 | N33 | feito | Contrato da gold: ler pelo warehouse e comparar com a leitura pela API | 2026-12-04: 04/12, com o sim do dono: contratos.py ler (warehouse, 12 s) difere da leitura pela API só no tipo de 40 colunas (LONG no information_schema, BIGINT |
@@ -185,6 +185,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C26 | feito | Gold: evento fora de ordem muda a presença da parcela nas fotos seguintes, e o portão C19 não vê (reavaliação de 03/12) | 2026-12-05: 05/12: dono escolheu a opção A (só o runbook, 07_SUSTENTACAO); sem B nem C |
 | C28 | feito | Alerta [Observabilidade] Queries Lentas quebrado: corrigir ou pausar (bundle observabilidade-framework, só leitura) | 2026-12-05: 05/12: avaliação das 18:20 em OK (antes ERROR) |
 | C32 | feito | Confirmar a credencial embutida (embed_credentials) nos painéis publicados | 2026-12-08: dono decidiu manter a credencial embutida em todos os painéis (P05); registrado no AGENTS.md |
+| C42 | feito | Grão da fact_baixa: manter 1 linha por pendência paga ou passar a uma fato de movimentos financeiros | 2026-12-12: o dono escolheu a opção B (fato de movimentos que só acrescenta linhas, com a fact_baixa virando visão sobre ela); segue no N101 |
 | PLG-f17757a7 | descartado | Plugin Databricks instalado (0.2.28) atrás do repositório | 2026-11-29: substituído pelo vigia do marketplace oficial: o item PLG nasce sozinho quando o marketplace publica uma versão diferente da instalada |
 | C03 | feito | Pedir ao dono do bundle de observabilidade: espaçar o alerta SQL horário e aposentar o rightsizing | 2026-12-02: 02/12: feito a pedido do dono, pela API: alerta de queries lentas a cada 6 horas (00:20, 06:20, 12:20, 18:20) com janela de 6 horas; rightsizing com |
 | C04 | feito | Tabelas legadas: marcar como depreciadas ou apagar | 2026-12-02: 02/12, opção A com o sim do dono: os 32 legados com system.certification_status = deprecated pelo aplicar_semantica.py; EST03 em 100%; nada apagado |

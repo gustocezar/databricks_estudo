@@ -428,7 +428,7 @@ FROM r
 CROSS JOIN cfg
 LEFT JOIN a ON a.record_id = r.record_id;
 
-CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta (
+CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta_calc (
   hora COMMENT 'Hora de início, truncada na hora cheia.',
   warehouse_id COMMENT 'Identificador do SQL warehouse.',
   statement_id COMMENT 'Consulta (statement_id do query.history); NULL na linha de warehouse ocioso.',
@@ -446,7 +446,7 @@ CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta (
   custo_lista_brl COMMENT 'Custo a preço de lista, em reais.',
   executado_por COMMENT 'Quem rodou (executed_by do query.history ou PrincipalId da FOCUS): e-mail da pessoa ou id do service principal. Dado pessoal (tag dado_pessoal = contato), como no C34.'
 )
-COMMENT 'Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como ''Warehouse ocioso''.'
+COMMENT 'Rateio do SQL warehouse por consulta calculado na hora, sobre o system.query.history inteiro (leitura de minutos, L148). Usado para gravar e conferir a tabela rateio_sql_consulta; as outras visões leem a tabela, pela custo_sql_por_consulta.'
 AS WITH horas AS (
   SELECT ResourceId AS warehouse_id, date_trunc('HOUR', ChargePeriodStart) AS hora,
     sum(ListCost) AS custo_lista_usd, sum(EffectiveCost) AS custo_efetivo_usd, sum(x_CustoListaBRL) AS custo_lista_brl
@@ -518,6 +518,27 @@ SELECT hr.hora, hr.warehouse_id, CAST(NULL AS STRING), 'Warehouse ocioso', 'comp
   CAST(NULL AS STRING), CAST(NULL AS DOUBLE), CAST(NULL AS DOUBLE), CAST(NULL AS BIGINT), CAST(NULL AS DOUBLE),
   hr.custo_lista_usd, hr.custo_efetivo_usd, hr.custo_lista_brl, CAST(NULL AS STRING)
 FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) x ON x.warehouse_id = hr.warehouse_id AND x.hora = hr.hora;
+
+CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta (
+  hora COMMENT 'Hora de início, truncada na hora cheia.',
+  warehouse_id COMMENT 'Identificador do SQL warehouse.',
+  statement_id COMMENT 'Consulta (statement_id do query.history); NULL na linha de warehouse ocioso.',
+  origem COMMENT 'De onde veio a consulta (Painel AI/BI, Genie, Alerta SQL, Job, Pipeline, CLI/SDK, App, Power BI, Outro) ou ''Warehouse ocioso''.',
+  projeto COMMENT 'Projeto dono do custo ou do uso.',
+  time COMMENT 'Time dono do custo ou do uso.',
+  tipo_time COMMENT 'squad, plataforma, compartilhado ou não atribuído.',
+  situacao COMMENT 'Situação de execução da consulta.',
+  duracao_s COMMENT 'Duração total da consulta, em segundos.',
+  fila_s COMMENT 'Espera por capacidade e por computação, em segundos.',
+  peso_ms COMMENT 'Tempo de trabalho usado no rateio do custo da hora, em ms.',
+  gb_lidos COMMENT 'Gigabytes lidos.',
+  custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
+  custo_efetivo_usd COMMENT 'Custo efetivo, em USD (FOCUS EffectiveCost).',
+  custo_lista_brl COMMENT 'Custo a preço de lista, em reais.',
+  executado_por COMMENT 'Quem rodou (executed_by do query.history ou PrincipalId da FOCUS): e-mail da pessoa ou id do service principal. Dado pessoal (tag dado_pessoal = contato), como no C34.'
+)
+COMMENT 'Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como ''Warehouse ocioso''. Lê a tabela rateio_sql_consulta, atualizada todo dia (N106).'
+AS SELECT hora, warehouse_id, statement_id, origem, projeto, time, tipo_time, situacao, duracao_s, fila_s, peso_ms, gb_lidos, custo_lista_usd, custo_efetivo_usd, custo_lista_brl, executado_por FROM pos_venda.finops.rateio_sql_consulta;
 
 CREATE OR REPLACE VIEW pos_venda.finops.custo_por_funcionalidade (
   mes COMMENT 'Primeiro dia do mês.',

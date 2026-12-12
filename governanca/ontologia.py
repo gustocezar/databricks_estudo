@@ -844,6 +844,9 @@ DADO_PESSOAL_EXTRA = [
     # 12/12 (visão executiva, D1): quem rodou cada consulta e o consumidor; o painel mostra só o pseudônimo
     ("pos_venda.finops.custo_sql_por_consulta", "executado_por", "contato"),
     ("pos_venda.finops.consumo_por_pessoa", "consumidor", "contato"),
+    # 12/12 (N106): a tabela gravada do rateio e a visão que a calcula na hora trazem a mesma coluna
+    ("pos_venda.finops.rateio_sql_consulta", "executado_por", "contato"),
+    ("pos_venda.finops.custo_sql_por_consulta_calc", "executado_por", "contato"),
 ]
 VALORES_DADO_PESSOAL = {"dado_pessoal": ORDEM_CATEGORIA, "contem_dado_pessoal": ["sim"], "contem_dado_sensivel": ["sim"]}
 

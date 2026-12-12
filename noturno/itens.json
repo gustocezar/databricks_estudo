@@ -1,38 +1,6 @@
 {
  "itens": [
   {
-   "id": "N105",
-   "titulo": "Conferir colunas de auditoria nas fatos da gold (carga, execução, versão da regra)",
-   "origem": "revisão do star schema financeiro (12/12), pedido do dono",
-   "classe": "A",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Ler as colunas das duas fatos e das dimensões versionadas no Unity Catalog e verificar se há data de carga, id da execução e versão da regra que julgou a linha; se faltar, propor no gerar_carga.py",
-   "conferir": "relatório das colunas de auditoria por tabela da gold",
-   "tentativas": 0,
-   "criado": "2026-12-12",
-   "atualizado": "2026-12-12",
-   "notas": [
-    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)"
-   ]
-  },
-  {
-   "id": "N106",
-   "titulo": "FinOps: materializar o rateio do SQL por consulta numa tabela diária (L148)",
-   "origem": "FinOps executivo (12/12), pedido do dono",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Hoje exec_custo_mensal, exec_area_usuaria e anomalia_impacto leem custo_por_projeto_diario, que lê custo_sql_por_consulta: o query.history inteiro rateado a cada leitura (minutos por consulta; aplicar e conferir gastaram 130 min contra 30 a 40 estimados). Em gerar_finops.py, gravar o rateio numa tabela incremental (MERGE dos dias novos, com reprocessamento dos últimos N dias porque o billing chega atrasado), atualizada por uma tarefa diária (job da sonda ou do finops), e apontar as visões para ela; manter a visão antiga para a conferência",
-   "conferir": "a tabela bate com a visão de rateio (mesmo total por dia e projeto); o tempo de cada dataset do painel no paineis.py conferir cai; conferir do finops continua 19/19",
-   "tentativas": 0,
-   "criado": "2026-12-12",
-   "atualizado": "2026-12-12",
-   "notas": [
-    "2026-12-12: L148; o painel pos_venda · FinOps já publicado lê as visões atuais (CHANGELOG de 12/12)"
-   ]
-  },
-  {
    "id": "N102",
    "titulo": "Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot)",
    "origem": "revisão do star schema financeiro (12/12), pedido do dono",
@@ -79,6 +47,20 @@
    "notas": [
     "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)"
    ]
+  },
+  {
+   "id": "N107",
+   "titulo": "Gold: _execucao_id nas duas fatos e _carga_ts nas dimensões (achado do N105)",
+   "origem": "N105 (12/12), revisão do star schema financeiro",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "aberto",
+   "como": "Em carga_diaria/gerar_carga.py, receber {{job.run_id}} como parâmetro das tarefas da gold e gravar _execucao_id na fact_pagamento_pendente_snapshot e na fato de movimentos do N101 (a fact_baixa vira visão); _carga_ts nas 4 dimensões. A versão da regra não ganha coluna: sai da data da linha × vigência do catálogo (P41). Pede recarga da gold (cota) e o sim do dono",
+   "conferir": "cada foto do snapshot tem um _execucao_id que casa com pos_venda.sustentacao.execucoes_tarefa; contrato ODCS e modelo de dados regerados com as colunas novas",
+   "tentativas": 0,
+   "criado": "2026-12-12",
+   "atualizado": "2026-12-12",
+   "notas": []
   },
   {
    "id": "C02",
@@ -147,22 +129,6 @@
    "notas": [
     "2026-12-07: achados, todos em pastas que a varredura do CI exclui ou fora do padrão dela: 23 e-mails distintos em provedores reais (gmail, hotmail, yahoo, outlook, icloud), 3 CPFs com dígito verificador válido e nomes de clientes em amostras JSON de dqx_studio/regras/resultados (dados sintéticos do gerador, mas com formato real); o caminho local com o nome do usuário em execucao_replay2.log; o prefixo '[dev <usuário>]' em finops/ativos.json; o host do workspace em 14 arquivos e o id do warehouse em 43. Sem token e sem nome real de base (apelidos verificar ok).",
     "2026-12-07: 2026-12-07: parte A feita com o sim do dono ('Sim, tirar e regerar'): as 3 amostras JSON do dry-run saíram mascaradas (nome, CPF, RG, e-mail, telefone, endereço, CEP, nascimento e documento do corretor viram ***; contagens, regras e motivos ficam) e o caminho local do execucao_replay2.log virou <local>, por dqx_studio/regras/anonimizar_amostras.py aplicar; originais em specs/.local/originais/dqx_r"
-   ]
-  },
-  {
-   "id": "C42",
-   "titulo": "Grão da fact_baixa: manter 1 linha por pendência paga ou passar a uma fato de movimentos financeiros",
-   "origem": "revisão do star schema financeiro (12/12), pedido do dono",
-   "classe": "C",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Decidir: (A) manter a fact_baixa como está (1 linha por pendência, o estorno remove a baixa, sem pagamento parcial); (B) fato de movimentos que só acrescenta linhas (pagamento, estorno, ajuste, com sinal e data do movimento), com a fact_baixa virando visão sobre ela; (C) a fato de movimentos ao lado da fact_baixa atual. B e C pedem recarga da gold (cota) e revisão de painéis, metric views, Genie e Power BI",
-   "conferir": "a opção registrada no N101",
-   "tentativas": 0,
-   "criado": "2026-12-12",
-   "atualizado": "2026-12-12",
-   "notas": [
-    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)"
    ]
   },
   {
@@ -417,14 +383,15 @@
    "origem": "revisão do star schema financeiro (12/12), pedido do dono",
    "classe": "D",
    "prioridade": 2,
-   "estado": "aguardando_dono",
-   "como": "Depois do C42. Hoje a fact_baixa é regravada (INSERT OVERWRITE) e o estorno apaga a baixa (carga_diaria/gerar_carga.py, CTE est); o PK pendencia_id não comporta pagamento parcial. Criar a fato de movimentos no gerar_carga.py (grão: movimento; tipo_movimento, sinal, data do movimento, as mesmas dimensões conformadas), regras de qualidade, paridade com os eventos da silver, e a recuperação do mês fechado reproduzível na data do fechamento",
+   "estado": "aberto",
+   "como": "Opção B do C42 (escolha do dono em 12/12): a fact_baixa vira visão sobre a fato de movimentos. Hoje a fact_baixa é regravada (INSERT OVERWRITE) e o estorno apaga a baixa (carga_diaria/gerar_carga.py, CTE est); o PK pendencia_id não comporta pagamento parcial. Criar a fato de movimentos no gerar_carga.py (grão: movimento; tipo_movimento, sinal, data do movimento, as mesmas dimensões conformadas), regras de qualidade, paridade com os eventos da silver, e a recuperação do mês fechado reproduzível na data do fechamento",
    "conferir": "soma dos movimentos = baixas líquidas da silver; um estorno de mês fechado aparece como linha negativa no mês do estorno, sem mudar o mês original",
    "tentativas": 0,
    "criado": "2026-12-12",
    "atualizado": "2026-12-12",
    "notas": [
-    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)"
+    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)",
+    "2026-12-12: C42 decidido (B); destravado. Pede recarga da gold (cota) e revisão de painéis, metric views, Genie e Power BI; cada passo que muda o workspace, com o sim do dono. Gravar _carga_ts e _execucao_id por linha (N105, N107)"
    ]
   },
   {
@@ -1610,6 +1577,23 @@
    ]
   },
   {
+   "id": "N105",
+   "titulo": "Conferir colunas de auditoria nas fatos da gold (carga, execução, versão da regra)",
+   "origem": "revisão do star schema financeiro (12/12), pedido do dono",
+   "classe": "A",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Ler as colunas das duas fatos e das dimensões versionadas no Unity Catalog e verificar se há data de carga, id da execução e versão da regra que julgou a linha; se faltar, propor no gerar_carga.py",
+   "conferir": "relatório das colunas de auditoria por tabela da gold",
+   "tentativas": 0,
+   "criado": "2026-12-12",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)",
+    "2026-12-12: feito, relatório em governanca/auditoria_colunas_gold.md. As duas fatos têm _carga_ts (na fact_baixa, um valor para a tabela inteira, porque é regravada); nenhuma tem id da execução; versão da regra sai da data × vigência (P41). Dimensões sem coluna de carga. Proposta no N107"
+   ]
+  },
+  {
    "id": "N14",
    "titulo": "Inventariar os históricos do workspace que o código não recria e propor a exportação",
    "origem": "achado durante a noite",
@@ -2031,6 +2015,23 @@
    "atualizado": "2026-11-30",
    "notas": [
     "2026-11-30: paridade 21/21 (100%) na foto de 09/01/2027; VALORES_DE_REFERENCIA.md idêntico"
+   ]
+  },
+  {
+   "id": "N106",
+   "titulo": "FinOps: materializar o rateio do SQL por consulta numa tabela diária (L148)",
+   "origem": "FinOps executivo (12/12), pedido do dono",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Hoje exec_custo_mensal, exec_area_usuaria e anomalia_impacto leem custo_por_projeto_diario, que lê custo_sql_por_consulta: o query.history inteiro rateado a cada leitura (minutos por consulta; aplicar e conferir gastaram 130 min contra 30 a 40 estimados). Em gerar_finops.py, gravar o rateio numa tabela incremental (MERGE dos dias novos, com reprocessamento dos últimos N dias porque o billing chega atrasado), atualizada por uma tarefa diária (job da sonda ou do finops), e apontar as visões para ela; manter a visão antiga para a conferência",
+   "conferir": "a tabela bate com a visão de rateio (mesmo total por dia e projeto); o tempo de cada dataset do painel no paineis.py conferir cai; conferir do finops continua 19/19",
+   "tentativas": 0,
+   "criado": "2026-12-12",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: L148; o painel pos_venda · FinOps já publicado lê as visões atuais (CHANGELOG de 12/12)",
+    "2026-12-12: feito. Tabela pos_venda.finops.rateio_sql_consulta (carga completa em 1 min 38 s), materializar dos últimos 3 dias em 40 s, job pos_venda_finops_rateio_sql (07:00, pausado; 1 execução manual SUCCESS em 40 s). Ler o rateio inteiro: 2 s. conferir: tabela = cálculo completo até D-2 (US$ 1.206,4935; 30.734 linhas)"
    ]
   },
   {
@@ -2718,6 +2719,23 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-08: dono decidiu manter a credencial embutida em todos os painéis (P05); registrado no AGENTS.md"
+   ]
+  },
+  {
+   "id": "C42",
+   "titulo": "Grão da fact_baixa: manter 1 linha por pendência paga ou passar a uma fato de movimentos financeiros",
+   "origem": "revisão do star schema financeiro (12/12), pedido do dono",
+   "classe": "C",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Decidir: (A) manter a fact_baixa como está (1 linha por pendência, o estorno remove a baixa, sem pagamento parcial); (B) fato de movimentos que só acrescenta linhas (pagamento, estorno, ajuste, com sinal e data do movimento), com a fact_baixa virando visão sobre ela; (C) a fato de movimentos ao lado da fact_baixa atual. B e C pedem recarga da gold (cota) e revisão de painéis, metric views, Genie e Power BI",
+   "conferir": "a opção registrada no N101",
+   "tentativas": 0,
+   "criado": "2026-12-12",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)",
+    "2026-12-12: o dono escolheu a opção B (fato de movimentos que só acrescenta linhas, com a fact_baixa virando visão sobre ela); segue no N101"
    ]
   },
   {

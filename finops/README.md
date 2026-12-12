@@ -15,6 +15,7 @@ Visões de custo e de uso do workspace no schema **`pos_venda.finops`**, todas g
 system.billing.usage × list_prices ─► focus_custo_uso (FOCUS 1.5 + colunas x_: projeto, time, BRL)
          │
          ├─► custo_por_funcionalidade · custo_sql_por_consulta ─► custo_por_projeto_diario
+         │        (lê a tabela rateio_sql_consulta, refeita nos últimos 3 dias pelo job diário; N106)
          ├─► plataforma_*  (custo diário e anomalias, cobertura de atribuição, top recursos, warehouses)
          ├─► squad_*       (custo mensal, custo unitário, uso)
          ├─► uso_*         (painéis, Genie UI × API, consultas, jobs) ◄── audit, query.history, lakeflow
@@ -32,7 +33,8 @@ das 28 visões falhavam: a base `v_focus_cost_usage` guardou o struct `usage_met
 |---|---|---|
 | `focus_custo_uso` | todos | dataset FOCUS 1.5 Cost and Usage: as 69 colunas mais as colunas `x_` (projeto, time, funcionalidade, BRL, canal da Genie) |
 | `custo_por_funcionalidade` | todos | custo por mês e funcionalidade do Databricks (SQL warehouse, Jobs, Genie, Lakebase, Apps...), com a categoria FOCUS e a participação no mês |
-| `custo_sql_por_consulta` | plataforma e squad | custo do warehouse rateado por consulta, pelo tempo de trabalho; horas sem consulta ficam como "Warehouse ocioso" |
+| `custo_sql_por_consulta` | plataforma e squad | custo do warehouse rateado por consulta, pelo tempo de trabalho; horas sem consulta ficam como "Warehouse ocioso". Desde 12/12 lê a tabela `rateio_sql_consulta` (N106) |
+| `custo_sql_por_consulta_calc` | conferência | o mesmo rateio calculado na hora, sobre o `query.history` inteiro (minutos por leitura, L148): grava e confere a tabela |
 | `custo_por_projeto_diario` | plataforma e squad | custo por dia, projeto, time e funcionalidade; o SQL entra rateado por consulta e o total bate com a base |
 | `uso_paineis_diario` | squad | aberturas da versão publicada e do rascunho, consultas e usuários de cada painel |
 | `uso_genie_diario` | squad | perguntas, leituras, aberturas e usuários por espaço, separando **UI (pessoas)** de **API (automação e avaliações)**, com os DBUs |
@@ -202,8 +204,21 @@ Números lidos das visões novas em 12/12; o forecast e o mês corrente mudam to
 **Achado para o dono:** as avaliações de alerta SQL falham em 65% das vezes (325 de 500 em 30 dias). Quase todas são
 dos alertas do bundle `observabilidade-framework`, que este projeto só lê.
 
-**Custo de ler:** as visões sobre o rateio do SQL (`exec_*`, `anomalia_impacto`) levam de 2 a 3 min no warehouse a cada
-leitura (L148). A página Executivo do painel é a mais cara de abrir.
+**Custo de ler:** até 12/12, as visões sobre o rateio do SQL (`exec_*`, `anomalia_impacto`) levavam de 2 a 3 min no
+warehouse a cada leitura (L148). Desde o N106, o rateio fica gravado na tabela `rateio_sql_consulta`: ler o rateio
+inteiro caiu para 2 s e o `custo_por_projeto_diario` para 22 s.
+
+## Rateio gravado (N106)
+
+- **Tabela:** `pos_venda.finops.rateio_sql_consulta`, com as colunas da `custo_sql_por_consulta` e `_atualizado_em`,
+  clusterizada por `hora`. A primeira carga é o cálculo completo (1 min 38 s em 12/12).
+- **Atualização:** `python3 finops/gerar_finops.py materializar [dias]` ou o job `pos_venda_finops_rateio_sql`
+  (`resources/rateio.yml`, todo dia às 07:00, nasce pausado: `--var="rateio_status=UNPAUSED"`). Os dois refazem os
+  últimos 3 dias com `INSERT ... REPLACE WHERE`, numa operação só, porque o billing chega com atraso. O rateio é por
+  hora e warehouse, então cada hora refeita sai igual ao cálculo completo (40 s em 12/12).
+- **Conferência:** `conferir` compara a tabela com a `custo_sql_por_consulta_calc` até D-2 (custo e linhas).
+- **Com a agenda pausada,** a tabela só anda quando alguém roda o `materializar`: o painel mostra o SQL até a última
+  atualização.
 
 ## O que os números mostram (22/06 a 23/11/2026, a preço de lista)
 

@@ -5,26 +5,32 @@
   "linhas_focus": 35395.0,
   "custo_billing": 1605.851635,
   "custo_focus": 1605.851635,
-  "custo_focus_total": 1656.979712,
-  "custo_funcionalidade": 1656.979712,
-  "custo_projeto": 1656.979804,
-  "custo_sql_focus": 1235.759343,
-  "custo_sql_rateado": 1235.759435,
+  "custo_focus_total": 1660.988923,
+  "custo_funcionalidade": 1660.988923,
+  "custo_projeto": 1660.989014,
+  "custo_projeto_corte": 1605.851745,
+  "custo_sql_focus": 1239.468324,
+  "custo_sql_rateado": 1239.468415,
+  "custo_rateio_tabela": 1206.493467,
+  "custo_rateio_calc": 1206.493467,
+  "linhas_rateio_tabela": 30734.0,
+  "linhas_rateio_calc": 30734.0,
   "categoria_fora_da_focus": 0.0,
   "perguntas_uso": 631.0,
   "perguntas_mv": 631.0,
   "perguntas_canais_mv": 631.0,
-  "aberturas_uso": 6381.0,
-  "aberturas_mv": 6381.0,
+  "aberturas_uso": 6440.0,
+  "aberturas_mv": 6440.0,
   "custo_genie_uso": 0.057865,
   "custo_genie_mv": 0.057865,
   "obrigatorias_nulas": 0.0,
-  "linhas_com_principal": 3734.0,
+  "linhas_com_principal": 3743.0,
   "solicitante_fora_da_regra": 0.0,
-  "exec_projetos": 1656.979804,
+  "exec_projetos": 1660.989014,
+  "projeto_agora": 1660.989014,
   "exec_total_dif": 0.0,
-  "pessoa_sql": 1233.075611,
-  "sql_consultas": 1233.075611,
+  "pessoa_sql": 1236.784591,
+  "sql_consultas": 1236.784591,
   "anomalia_dif": 3.5e-05,
   "dias_anomalos": 17.0,
   "series_fora": 0.0,
@@ -55,17 +61,22 @@
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1656.9797"
+   "detalhe": "1660.9889"
   },
   {
-   "check": "custo por projeto (com rateio SQL) = FOCUS",
+   "check": "custo por projeto (com rateio SQL) = FOCUS (até D-2)",
    "ok": true,
-   "detalhe": "1656.9798"
+   "detalhe": "1605.8517 = 1605.8516"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
    "ok": true,
-   "detalhe": "1235.7594 = 1235.7593"
+   "detalhe": "1239.4684 = 1239.4683"
+  },
+  {
+   "check": "tabela do rateio = cálculo completo (até D-2, N106)",
+   "ok": true,
+   "detalhe": "1206.4935 = 1206.4935; 30734 = 30734 linhas"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -80,7 +91,7 @@
   {
    "check": "FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)",
    "ok": true,
-   "detalhe": "3734 linhas com principal; 0 fora da regra"
+   "detalhe": "3743 linhas com principal; 0 fora da regra"
   },
   {
    "check": "mv_finops_uso: perguntas = uso_genie_diario",
@@ -90,7 +101,7 @@
   {
    "check": "mv_finops_uso: aberturas = uso_paineis_diario",
    "ok": true,
-   "detalhe": "6381 = 6381"
+   "detalhe": "6440 = 6440"
   },
   {
    "check": "mv_finops_uso: custo da Genie = uso_genie_diario",
@@ -98,9 +109,9 @@
    "detalhe": "0.0579 = 0.0579"
   },
   {
-   "check": "exec_custo_mensal (sem Total) = FOCUS",
+   "check": "exec_custo_mensal (sem Total) = custo por projeto",
    "ok": true,
-   "detalhe": "1656.9798"
+   "detalhe": "1660.9890 = 1660.9890"
   },
   {
    "check": "exec_custo_mensal: Total = soma dos projetos",
@@ -110,7 +121,7 @@
   {
    "check": "consumo_por_pessoa: custo SQL = rateio das consultas",
    "ok": true,
-   "detalhe": "1233.0756 = 1233.0756"
+   "detalhe": "1236.7846 = 1236.7846"
   },
   {
    "check": "anomalia_impacto: deltas somam o delta do dia",

@@ -17,6 +17,56 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### FinOps: rateio do SQL gravado numa tabela diária (N106, L148)
+- **O que mudou:** o rateio do SQL warehouse por consulta passou a ficar gravado na tabela
+  `pos_venda.finops.rateio_sql_consulta`, clusterizada por `hora`. A visão `custo_sql_por_consulta`, as visões que
+  dependem dela e o painel agora leem a tabela. O cálculo na hora ficou numa visão nova, `custo_sql_por_consulta_calc`,
+  que só grava e confere a tabela. O comando novo `gerar_finops.py materializar [dias]` e o job
+  `pos_venda_finops_rateio_sql` (sql_task, às 07:00) refazem os últimos 3 dias com `INSERT ... REPLACE WHERE`, numa
+  operação atômica, porque o billing chega com atraso. O job nasce pausado: `rateio_status`, R7. As duas colunas
+  `executado_por` novas levam a tag `dado_pessoal` (`governanca/ontologia.py`, `DADO_PESSOAL_EXTRA`).
+- **Duas checagens do `conferir` mudaram:**
+  - "custo por projeto = FOCUS" passou a valer só até D-2, porque entre duas atualizações o SQL das horas novas só
+    existe na FOCUS;
+  - "exec_custo_mensal = FOCUS" passou a comparar com o custo por projeto, lido na mesma consulta. Na primeira rodada
+    deu US$ 1.660,989 contra US$ 1.660,939, porque o billing cresceu durante os 15 min da conferência.
+- **Por quê:** pedido do dono. Cada leitura das visões executivas relia o `query.history` inteiro, de 2 a 3 min por
+  leitura (L148).
+- **Onde:**
+  - `finops/gerar_finops.py`;
+  - `finops/databricks.yml`, com a variável `rateio_status`;
+  - os gerados `finops/finops.sql`, `finops/resources/rateio.yml`, `finops/src/rateio_diario.sql` e
+    `finops/conferencia.json`;
+  - `finops/README.md`, `governanca/ontologia.py`, `governanca/auditoria_metadados.json` (gerado) e
+    `docs/03_LICOES_APRENDIDAS.md` (L148, com o remédio).
+  - No workspace: a tabela, as 2 visões e o job `1081304582567442`, pausado e implantado com `bundle deploy -t dev`.
+- **Conferência:**
+  - Carga completa da tabela: 1 min 38 s. `materializar` dos 3 últimos dias: 40 s. Uma execução manual do job:
+    `SUCCESS` em 40 s, e `_atualizado_em` avançou.
+  - Leitura do rateio inteiro (33.184 linhas): 2 s. `custo_por_projeto_diario`: 22 s, contra minutos antes.
+  - `conferir --sem-contagem`, segunda rodada: **20/20**. Tabela = cálculo completo até D-2, com US$ 1.206,4935 e
+    30.734 linhas nos dois; SQL rateado = SQL da FOCUS (US$ 1.239,47); custo por projeto = FOCUS até D-2 (US$ 1.605,85);
+    `exec_custo_mensal` = custo por projeto (US$ 1.660,989). Na primeira rodada, 19/20, com a falha de tempo descrita
+    acima.
+  - Tags `dado_pessoal` nas 3 colunas `executado_por` (`information_schema.column_tags`).
+  - `paineis.py checar`: 0 erros. `noturno.py checar`: tudo ok.
+- **Docs atualizadas:** `finops/README.md` · lições (L148) · backlog
+
+### C42 decidido (opção B) e N105: colunas de auditoria da gold
+- **O que mudou:** o dono escolheu a opção B do C42: uma fato de movimentos financeiros que só acrescenta linhas
+  (pagamento, estorno, ajuste), com a `fact_baixa` virando visão sobre ela. O C42 ficou feito e o N101 passou de
+  `aguardando_dono` para `aberto`. O N105 foi feito: o relatório `governanca/auditoria_colunas_gold.md` mostra que as
+  duas fatos têm `_carga_ts`, mas a `fact_baixa` tem um valor só para a tabela inteira (391.625 linhas, 12/12 08:10),
+  porque é regravada a cada carga. Nenhuma tabela da gold tem o id da execução, e as dimensões não têm coluna de carga.
+  A versão da regra não precisa de coluna: sai da data da linha × vigência do catálogo (P41). A proposta virou o N107
+  (`_execucao_id` nas fatos e `_carga_ts` nas dimensões).
+- **Por quê:** pedido do dono ("Faça o N105 e o N106, C42 opção B"), depois da revisão do star schema financeiro.
+- **Onde:** `governanca/auditoria_colunas_gold.md` (novo, escrito à mão); `noturno/itens.json` (C42, N101, N105 e
+  N107) e `noturno/BACKLOG.md` (gerado). Nenhum objeto do workspace mudou.
+- **Conferência:** leitura de `pos_venda.information_schema.columns` das 6 tabelas e agregados de `_carga_ts` nas duas
+  fatos (um valor por foto no snapshot; um valor só na `fact_baixa`, 0 nulos).
+- **Docs atualizadas:** backlog
+
 ### Backlog: materializar o rateio do SQL do FinOps (N106, L148)
 - **O que mudou:** o item N106 entrou no backlog, com o "como" e o "conferir". Nenhum código ou objeto do workspace
   mudou.

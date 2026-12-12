@@ -22,6 +22,7 @@ Uso:
     python3 finops/gerar_finops.py gerar      # escreve finops/finops.sql
     python3 finops/gerar_finops.py aplicar    # cria o schema e as visões (só recria a que mudou, com tags e Wiki)
     python3 finops/gerar_finops.py aplicar squad_custo_mensal   # só as visões nomeadas (sem recriar a metric view)
+    python3 finops/gerar_finops.py materializar [dias]   # refaz os últimos dias da tabela do rateio do SQL (N106)
     python3 finops/gerar_finops.py conferir   # cada visão responde + totais batem com o faturamento
     python3 finops/gerar_finops.py conferir --sem-contagem   # só os totais (as visões já responderam na mesma rodada)
 """
@@ -40,6 +41,8 @@ import views_preservadas as vp  # noqa: E402
 
 S = "pos_venda.finops"
 PERFIL = "dbx-workshop"
+TABELA_RATEIO = "rateio_sql_consulta"   # rateio do SQL por consulta, gravado (N106, L148)
+DIAS_RATEIO = 3      # dias refeitos a cada atualização: o billing chega com atraso
 JANELA = 30          # dias das visões de boas práticas, top recursos e warehouses
 # visão executiva e operacional (finops/PLANO_EXECUTIVO.md; limiares aprovados pelo dono em 12/12/2026, D2: rever em 2 semanas)
 ANOM_FATOR, ANOM_MIN_USD = 1.5, 1      # dia anômalo: acima de 1,5 vez a média dos 7 dias anteriores e de US$ 1
@@ -261,12 +264,99 @@ def cols(*nomes, extra=None):
     return [(n, extra.get(n) or FOCUS_DESCR.get(n) or D[n]) for n in nomes]
 
 
+def cols_rateio():
+    return cols("hora", "warehouse_id", "statement_id", "origem", "projeto", "time", "tipo_time", "situacao", "duracao_s", "fila_s", "peso_ms", "gb_lidos",
+                        "custo_lista_usd", "custo_efetivo_usd", "custo_lista_brl", "executado_por")
+COMENTARIO_TABELA_RATEIO = ("Custo do SQL warehouse rateado por consulta, gravado (N106, L148): o mesmo cálculo da visão "
+                            "custo_sql_por_consulta_calc, refeito nos últimos dias por gerar_finops.py materializar e pelo job "
+                            "pos_venda_finops_rateio_sql. As visões do FinOps leem esta tabela pela custo_sql_por_consulta.")
+
+
 # ------------------------------------------------------------------------------------------------ visões
 def ativos():
     try:
         return json.loads((AQUI / "ativos.json").read_text(encoding="utf-8"))
     except FileNotFoundError:
         sys.exit("rode antes: python3 finops/gerar_finops.py ativos")
+
+
+def rateio_sql(desde=None):
+    """Rateio do custo do SQL warehouse por consulta (o padrão do dbx-adoption-monitor). Com `desde` (expressão SQL de
+    data), lê só as horas e as consultas a partir dela: o rateio é por hora e warehouse, então cada hora sai inteira e
+    igual ao cálculo completo. É a consulta da tabela rateio_sql_consulta (N106, L148) e da visão _calc."""
+    f_horas = f" AND ChargePeriodStart >= {desde}" if desde else ""
+    f_consultas = f" AND h.start_time >= {desde}" if desde else ""
+    return f"""WITH horas AS (
+  SELECT ResourceId AS warehouse_id, date_trunc('HOUR', ChargePeriodStart) AS hora,
+    sum(ListCost) AS custo_lista_usd, sum(EffectiveCost) AS custo_efetivo_usd, sum(x_CustoListaBRL) AS custo_lista_brl
+  FROM {S}.focus_custo_uso WHERE x_TipoRecurso = 'warehouse'{f_horas} GROUP BY ALL),
+jobs AS (
+  SELECT job_id, max_by(name, ts) AS name FROM (
+    SELECT job_id, name, change_time AS ts FROM system.lakeflow.jobs
+    UNION ALL
+    SELECT usage_metadata.job_id, usage_metadata.job_name, usage_end_time FROM system.billing.usage
+    WHERE usage_metadata.job_id IS NOT NULL AND usage_metadata.job_name IS NOT NULL) GROUP BY job_id),
+pipelines AS (SELECT pipeline_id, name FROM system.lakeflow.pipelines QUALIFY row_number() OVER (PARTITION BY pipeline_id ORDER BY change_time DESC) = 1),
+c0 AS (
+  SELECT h.*, ga.nome AS nome_genie, pa.nome AS nome_painel, al.nome AS nome_alerta, j.name AS nome_job, p.name AS nome_pipeline,
+    CASE
+      WHEN lower(h.statement_text) LIKE '%pos_venda.finops.%' THEN 'finops'
+      WHEN lower(h.statement_text) LIKE '%pos_venda.%' THEN 'pos_venda'
+      WHEN lower(h.statement_text) LIKE '%finops.%' THEN 'finops'
+      WHEN lower(h.statement_text) LIKE '%system.%' THEN 'system'
+      ELSE 'outro' END AS marca_texto
+  FROM system.query.history h
+  LEFT JOIN {S}.config_ativos ga ON ga.tipo = 'genie' AND ga.id = h.query_source.genie_space_id
+  LEFT JOIN {S}.config_ativos pa ON pa.tipo = 'painel' AND pa.id = h.query_source.dashboard_id
+  LEFT JOIN {S}.config_ativos al ON al.tipo = 'alerta' AND al.id = h.query_source.alert_id
+  LEFT JOIN jobs j ON j.job_id = h.query_source.job_info.job_id
+  LEFT JOIN pipelines p ON p.pipeline_id = h.query_source.pipeline_info.pipeline_id
+  WHERE h.compute.warehouse_id IS NOT NULL{f_consultas}),
+c AS (
+  SELECT h.statement_id, h.compute.warehouse_id AS warehouse_id, date_trunc('HOUR', h.start_time) AS hora, h.execution_status AS situacao,
+    h.executed_by AS executado_por,
+    h.total_duration_ms / 1000.0 AS duracao_s,
+    (coalesce(h.waiting_at_capacity_duration_ms, 0) + coalesce(h.waiting_for_compute_duration_ms, 0)) / 1000.0 AS fila_s,
+    greatest(coalesce(h.total_task_duration_ms, 0) + coalesce(h.result_fetch_duration_ms, 0) + coalesce(h.compilation_duration_ms, 0), 1) AS peso_ms,
+    coalesce(h.read_bytes, 0) / 1e9 AS gb_lidos,
+    CASE
+      WHEN h.query_source.genie_space_id IS NOT NULL THEN 'Genie'
+      WHEN h.query_source.dashboard_id IS NOT NULL OR h.query_source.legacy_dashboard_id IS NOT NULL THEN 'Painel AI/BI'
+      WHEN h.query_source.alert_id IS NOT NULL THEN 'Alerta SQL'
+      WHEN h.query_source.job_info.job_id IS NOT NULL THEN 'Job'
+      WHEN h.query_source.pipeline_info.pipeline_id IS NOT NULL THEN 'Pipeline'
+      WHEN h.client_application ILIKE '%power bi%' THEN 'Power BI'
+      WHEN h.client_application IN ('Databricks CLI', 'Databricks SQL Connector for Python') THEN 'CLI/SDK'
+      WHEN h.client_application ILIKE '%genie-ontology-readiness%' THEN 'App'
+      WHEN h.client_application ILIKE '%catalog explorer%' THEN 'Catalog Explorer'
+      ELSE 'Outro' END AS origem,
+    -- a origem com nome conhecido decide; sem nome (painel fora da foto, alerta novo), decide o texto da consulta
+    CASE
+      WHEN h.nome_genie IS NOT NULL THEN 'genie'
+      WHEN h.nome_painel IS NOT NULL THEN 'painel'
+      WHEN h.nome_alerta IS NOT NULL THEN 'alerta'
+      WHEN h.nome_job IS NOT NULL THEN 'job'
+      WHEN h.nome_pipeline IS NOT NULL THEN 'pipeline'
+      ELSE 'consulta' END AS tipo_recurso,
+    coalesce(h.nome_genie, h.nome_painel, h.nome_alerta, h.nome_job, h.nome_pipeline, h.marca_texto) AS recurso
+  FROM c0 h),
+ca AS (
+  SELECT c.*, g.projeto, g.time, g.tipo_time FROM c
+  LEFT JOIN {S}.config_atribuicao g ON g.tipo_recurso = c.tipo_recurso AND c.recurso LIKE g.padrao
+  QUALIFY row_number() OVER (PARTITION BY c.statement_id ORDER BY g.ordem) = 1)
+SELECT ca.hora, ca.warehouse_id, ca.statement_id, ca.origem,
+  coalesce(ca.projeto, 'não atribuído') AS projeto, coalesce(ca.time, 'Não atribuído') AS time, coalesce(ca.tipo_time, 'não atribuído') AS tipo_time,
+  ca.situacao, ca.duracao_s, ca.fila_s, ca.peso_ms, ca.gb_lidos,
+  coalesce(hr.custo_lista_usd * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_lista_usd,
+  coalesce(hr.custo_efetivo_usd * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_efetivo_usd,
+  coalesce(hr.custo_lista_brl * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_lista_brl,
+  ca.executado_por
+FROM ca LEFT JOIN horas hr ON hr.warehouse_id = ca.warehouse_id AND hr.hora = ca.hora
+UNION ALL
+SELECT hr.hora, hr.warehouse_id, CAST(NULL AS STRING), 'Warehouse ocioso', 'compartilhado', '{COMPART}', 'compartilhado',
+  CAST(NULL AS STRING), CAST(NULL AS DOUBLE), CAST(NULL AS DOUBLE), CAST(NULL AS BIGINT), CAST(NULL AS DOUBLE),
+  hr.custo_lista_usd, hr.custo_efetivo_usd, hr.custo_lista_brl, CAST(NULL AS STRING)
+FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) x ON x.warehouse_id = hr.warehouse_id AND x.hora = hr.hora"""
 
 
 def visoes():
@@ -507,80 +597,11 @@ LEFT JOIN a ON a.record_id = r.record_id"""
     V.append(("focus_custo_uso", "Dataset FOCUS 1.5 Cost and Usage do workspace (system.billing.usage × list_prices), com colunas x_ de funcionalidade, projeto, time e reais. Base de todas as visões de custo. Adaptado de databricks-solutions/cloud-infra-costs.",
               cols(*colunas_focus), focus_sql))
 
-    V.append(("custo_sql_por_consulta", "Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como 'Warehouse ocioso'.",
-              cols("hora", "warehouse_id", "statement_id", "origem", "projeto", "time", "tipo_time", "situacao", "duracao_s", "fila_s", "peso_ms", "gb_lidos",
-                   "custo_lista_usd", "custo_efetivo_usd", "custo_lista_brl", "executado_por"),
-              f"""WITH horas AS (
-  SELECT ResourceId AS warehouse_id, date_trunc('HOUR', ChargePeriodStart) AS hora,
-    sum(ListCost) AS custo_lista_usd, sum(EffectiveCost) AS custo_efetivo_usd, sum(x_CustoListaBRL) AS custo_lista_brl
-  FROM {S}.focus_custo_uso WHERE x_TipoRecurso = 'warehouse' GROUP BY ALL),
-jobs AS (
-  SELECT job_id, max_by(name, ts) AS name FROM (
-    SELECT job_id, name, change_time AS ts FROM system.lakeflow.jobs
-    UNION ALL
-    SELECT usage_metadata.job_id, usage_metadata.job_name, usage_end_time FROM system.billing.usage
-    WHERE usage_metadata.job_id IS NOT NULL AND usage_metadata.job_name IS NOT NULL) GROUP BY job_id),
-pipelines AS (SELECT pipeline_id, name FROM system.lakeflow.pipelines QUALIFY row_number() OVER (PARTITION BY pipeline_id ORDER BY change_time DESC) = 1),
-c0 AS (
-  SELECT h.*, ga.nome AS nome_genie, pa.nome AS nome_painel, al.nome AS nome_alerta, j.name AS nome_job, p.name AS nome_pipeline,
-    CASE
-      WHEN lower(h.statement_text) LIKE '%pos_venda.finops.%' THEN 'finops'
-      WHEN lower(h.statement_text) LIKE '%pos_venda.%' THEN 'pos_venda'
-      WHEN lower(h.statement_text) LIKE '%finops.%' THEN 'finops'
-      WHEN lower(h.statement_text) LIKE '%system.%' THEN 'system'
-      ELSE 'outro' END AS marca_texto
-  FROM system.query.history h
-  LEFT JOIN {S}.config_ativos ga ON ga.tipo = 'genie' AND ga.id = h.query_source.genie_space_id
-  LEFT JOIN {S}.config_ativos pa ON pa.tipo = 'painel' AND pa.id = h.query_source.dashboard_id
-  LEFT JOIN {S}.config_ativos al ON al.tipo = 'alerta' AND al.id = h.query_source.alert_id
-  LEFT JOIN jobs j ON j.job_id = h.query_source.job_info.job_id
-  LEFT JOIN pipelines p ON p.pipeline_id = h.query_source.pipeline_info.pipeline_id
-  WHERE h.compute.warehouse_id IS NOT NULL),
-c AS (
-  SELECT h.statement_id, h.compute.warehouse_id AS warehouse_id, date_trunc('HOUR', h.start_time) AS hora, h.execution_status AS situacao,
-    h.executed_by AS executado_por,
-    h.total_duration_ms / 1000.0 AS duracao_s,
-    (coalesce(h.waiting_at_capacity_duration_ms, 0) + coalesce(h.waiting_for_compute_duration_ms, 0)) / 1000.0 AS fila_s,
-    greatest(coalesce(h.total_task_duration_ms, 0) + coalesce(h.result_fetch_duration_ms, 0) + coalesce(h.compilation_duration_ms, 0), 1) AS peso_ms,
-    coalesce(h.read_bytes, 0) / 1e9 AS gb_lidos,
-    CASE
-      WHEN h.query_source.genie_space_id IS NOT NULL THEN 'Genie'
-      WHEN h.query_source.dashboard_id IS NOT NULL OR h.query_source.legacy_dashboard_id IS NOT NULL THEN 'Painel AI/BI'
-      WHEN h.query_source.alert_id IS NOT NULL THEN 'Alerta SQL'
-      WHEN h.query_source.job_info.job_id IS NOT NULL THEN 'Job'
-      WHEN h.query_source.pipeline_info.pipeline_id IS NOT NULL THEN 'Pipeline'
-      WHEN h.client_application ILIKE '%power bi%' THEN 'Power BI'
-      WHEN h.client_application IN ('Databricks CLI', 'Databricks SQL Connector for Python') THEN 'CLI/SDK'
-      WHEN h.client_application ILIKE '%genie-ontology-readiness%' THEN 'App'
-      WHEN h.client_application ILIKE '%catalog explorer%' THEN 'Catalog Explorer'
-      ELSE 'Outro' END AS origem,
-    -- a origem com nome conhecido decide; sem nome (painel fora da foto, alerta novo), decide o texto da consulta
-    CASE
-      WHEN h.nome_genie IS NOT NULL THEN 'genie'
-      WHEN h.nome_painel IS NOT NULL THEN 'painel'
-      WHEN h.nome_alerta IS NOT NULL THEN 'alerta'
-      WHEN h.nome_job IS NOT NULL THEN 'job'
-      WHEN h.nome_pipeline IS NOT NULL THEN 'pipeline'
-      ELSE 'consulta' END AS tipo_recurso,
-    coalesce(h.nome_genie, h.nome_painel, h.nome_alerta, h.nome_job, h.nome_pipeline, h.marca_texto) AS recurso
-  FROM c0 h),
-ca AS (
-  SELECT c.*, g.projeto, g.time, g.tipo_time FROM c
-  LEFT JOIN {S}.config_atribuicao g ON g.tipo_recurso = c.tipo_recurso AND c.recurso LIKE g.padrao
-  QUALIFY row_number() OVER (PARTITION BY c.statement_id ORDER BY g.ordem) = 1)
-SELECT ca.hora, ca.warehouse_id, ca.statement_id, ca.origem,
-  coalesce(ca.projeto, 'não atribuído') AS projeto, coalesce(ca.time, 'Não atribuído') AS time, coalesce(ca.tipo_time, 'não atribuído') AS tipo_time,
-  ca.situacao, ca.duracao_s, ca.fila_s, ca.peso_ms, ca.gb_lidos,
-  coalesce(hr.custo_lista_usd * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_lista_usd,
-  coalesce(hr.custo_efetivo_usd * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_efetivo_usd,
-  coalesce(hr.custo_lista_brl * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_lista_brl,
-  ca.executado_por
-FROM ca LEFT JOIN horas hr ON hr.warehouse_id = ca.warehouse_id AND hr.hora = ca.hora
-UNION ALL
-SELECT hr.hora, hr.warehouse_id, CAST(NULL AS STRING), 'Warehouse ocioso', 'compartilhado', '{COMPART}', 'compartilhado',
-  CAST(NULL AS STRING), CAST(NULL AS DOUBLE), CAST(NULL AS DOUBLE), CAST(NULL AS BIGINT), CAST(NULL AS DOUBLE),
-  hr.custo_lista_usd, hr.custo_efetivo_usd, hr.custo_lista_brl, CAST(NULL AS STRING)
-FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) x ON x.warehouse_id = hr.warehouse_id AND x.hora = hr.hora"""))
+    COLS_RATEIO = cols_rateio()
+    V.append(("custo_sql_por_consulta_calc", "Rateio do SQL warehouse por consulta calculado na hora, sobre o system.query.history inteiro (leitura de minutos, L148). Usado para gravar e conferir a tabela rateio_sql_consulta; as outras visões leem a tabela, pela custo_sql_por_consulta.",
+              COLS_RATEIO, rateio_sql()))
+    V.append(("custo_sql_por_consulta", "Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como 'Warehouse ocioso'. Lê a tabela rateio_sql_consulta, atualizada todo dia (N106).",
+              COLS_RATEIO, f"SELECT {', '.join(c for c, _ in COLS_RATEIO)} FROM {S}.{TABELA_RATEIO}"))
 
     V.append(("custo_por_funcionalidade", "Custo por funcionalidade do Databricks por mês, com a categoria FOCUS, serverless e a participação no mês.",
               cols("mes", "categoria_focus", "subcategoria_focus", "produto", "funcionalidade", "serverless", "unidade", "quantidade",
@@ -1407,9 +1428,88 @@ def cmd_gerar():
     V = visoes()
     partes = [f"CREATE SCHEMA IF NOT EXISTS {S} COMMENT 'Visões FinOps (FOCUS 1.5): custo e uso do workspace, por funcionalidade, projeto e time. Gerado por finops/gerar_finops.py.'"]
     partes += [ddl(*v) for v in V] + [MV, MV_USO]
+    gerar_job_rateio()
     (AQUI / "finops.sql").write_text(";\n\n".join(partes) + ";\n", encoding="utf-8")
     print(f"finops/finops.sql: schema + {len(V)} visões + 2 metric views")
     return V
+
+
+def sql_atualizar_rateio(dias=DIAS_RATEIO):
+    """Refaz os últimos `dias` da tabela do rateio numa operação só (INSERT ... REPLACE WHERE, atômica no Delta).
+    O mesmo texto vai para o job diário (src/rateio_diario.sql)."""
+    desde = f"date_sub(current_date(), {int(dias)})"
+    lista = ", ".join(c for c, _ in cols_rateio())
+    return (f"INSERT INTO {S}.{TABELA_RATEIO} REPLACE WHERE hora >= {desde}\n"
+            f"SELECT {lista}, current_timestamp() AS _atualizado_em FROM (\n{rateio_sql(desde)}\n)")
+
+
+def garantir_tabela_rateio():
+    """Cria a tabela do rateio na primeira vez, com o cálculo completo (o único rateio pesado). Já existindo, não mexe."""
+    existe = sql(f"SELECT count(*) AS n FROM {S.split('.')[0]}.information_schema.tables "
+                 f"WHERE table_schema = '{S.split('.')[1]}' AND table_name = '{TABELA_RATEIO}'")[0]["n"]
+    if int(existe):
+        return "existe"
+    lista = ", ".join(c for c, _ in cols_rateio())
+    sql(f"CREATE TABLE {S}.{TABELA_RATEIO} CLUSTER BY (hora) "
+        f"COMMENT '{q(COMENTARIO_TABELA_RATEIO)}' AS SELECT {lista}, current_timestamp() AS _atualizado_em FROM ({rateio_sql()})",
+        espera=1800)
+    for c, d in cols_rateio() + [("_atualizado_em", "Quando a linha foi gravada pela última atualização da tabela.")]:
+        sql(f"ALTER TABLE {S}.{TABELA_RATEIO} ALTER COLUMN {c} COMMENT '{q(d)}'")
+    # as mesmas tags governadas da visão que a tabela substitui (domain, data_owner, subject_area, P44)
+    tags = sql(f"SELECT tag_name, tag_value FROM {S.split('.')[0]}.information_schema.table_tags "
+               f"WHERE schema_name = '{S.split('.')[1]}' AND table_name = 'custo_sql_por_consulta'", exigir=False) or []
+    if tags:
+        pares = ", ".join(f"'{q(t['tag_name'])}' = '{q(t['tag_value'] or '')}'" for t in tags)
+        sql(f"ALTER TABLE {S}.{TABELA_RATEIO} SET TAGS ({pares})")
+    return "criada"
+
+
+def cmd_materializar(args=()):
+    """Refaz os últimos N dias (padrão DIAS_RATEIO) da tabela do rateio; cria a tabela se ainda não existir."""
+    dias = int(args[0]) if args else DIAS_RATEIO
+    print(f"tabela {TABELA_RATEIO}: {garantir_tabela_rateio()}")
+    sql(sql_atualizar_rateio(dias), espera=1800)
+    r = sql(f"SELECT count(*) AS linhas, max(_atualizado_em) AS em FROM {S}.{TABELA_RATEIO}")[0]
+    print(f"atualizada: últimos {dias} dias; {r['linhas']} linhas; {r['em']}")
+
+
+def gerar_job_rateio():
+    """O job diário que atualiza a tabela do rateio: src/rateio_diario.sql e resources/rateio.yml (gerados)."""
+    (AQUI / "src").mkdir(exist_ok=True)
+    (AQUI / "src" / "rateio_diario.sql").write_text(
+        "-- Gerado por finops/gerar_finops.py (N106): não edite à mão.\n"
+        f"-- Refaz os últimos {DIAS_RATEIO} dias da tabela {S}.{TABELA_RATEIO} (o billing chega com atraso).\n"
+        + sql_atualizar_rateio() + ";\n", encoding="utf-8")
+    (AQUI / "resources" / "rateio.yml").write_text(f"""# Gerado por finops/gerar_finops.py (N106): não edite à mão.
+resources:
+  jobs:
+    rateio_sql:
+      name: pos_venda_finops_rateio_sql
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
+      description: >-
+        Atualiza a tabela {S}.{TABELA_RATEIO}: o custo do SQL warehouse rateado por consulta, refeito nos últimos
+        {DIAS_RATEIO} dias. As visões do FinOps e o painel leem a tabela, e não o system.query.history inteiro (N106, L148).
+      tags:
+        dominio: pos_venda
+        abordagem: finops
+        project: pos_venda        # tags de custo da FinOps (PLT01, P31)
+        team: squad-pos-venda
+        environment: ${{bundle.target}}   # tags obrigatórias: governanca/tags_obrigatorias.yml (C02, P44)
+        cost_center: cc-pos-venda   # provisório até o dono definir o centro de custo
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      schedule:
+        # todo dia às 07:00: antes dos alertas do FinOps (07:10 e 07:15), depois da carga e da sonda
+        quartz_cron_expression: "0 0 7 * * ?"
+        timezone_id: America/Sao_Paulo
+        pause_status: ${{var.rateio_status}}
+      tasks:
+        - task_key: rateio
+          sql_task:
+            warehouse_id: ${{var.warehouse_id}}
+            file:
+              path: ../src/rateio_diario.sql
+""", encoding="utf-8")
 
 
 def cmd_aplicar(nomes=()):
@@ -1428,6 +1528,8 @@ def cmd_aplicar(nomes=()):
     for nome, comentario, colunas, consulta in V:
         if nomes and nome not in nomes:
             continue
+        if nome == "custo_sql_por_consulta":
+            print(f"tabela    {TABELA_RATEIO}: {garantir_tabela_rateio()}")   # a visão lê a tabela (N106)
         acao = vp.garantir_view(f"{S}.{nome}", comentario, consulta, sql, api, ddl=ddl(nome, comentario, colunas, consulta))
         if acao == "igual":
             sql(f"COMMENT ON TABLE {S}.{nome} IS '{q(comentario)}'")     # mantém a descrição em dia sem recriar
@@ -1448,6 +1550,8 @@ def checks_executivos(custo_focus_total):
     LONGA = 1800
     r = sql(f"""SELECT
   (SELECT sum(custo_lista_usd) FROM {S}.exec_custo_mensal WHERE projeto <> 'Total') AS exec_projetos,
+  -- na mesma consulta: o billing cresce durante a conferência (15 min), e a diferença não é erro da visão
+  (SELECT sum(custo_lista_usd) FROM {S}.custo_por_projeto_diario) AS projeto_agora,
   (SELECT max(abs(t.custo_lista_usd - x.soma)) FROM {S}.exec_custo_mensal t
      JOIN (SELECT mes, sum(custo_lista_usd) AS soma FROM {S}.exec_custo_mensal WHERE projeto <> 'Total' GROUP BY mes) x ON x.mes = t.mes
      WHERE t.projeto = 'Total') AS exec_total_dif""", espera=LONGA)[0]
@@ -1483,7 +1587,8 @@ FROM p LEFT JOIN f ON f.ds = p.dia WHERE p.dia < current_date()""", espera=LONGA
     def igual(a, b, tol=1e-6):
         return a is not None and b is not None and abs(a - b) <= tol * max(1, abs(a))
     return [
-        ("exec_custo_mensal (sem Total) = FOCUS", igual(e["exec_projetos"], custo_focus_total), f"{e['exec_projetos']:.4f}"),
+        ("exec_custo_mensal (sem Total) = custo por projeto", igual(e["exec_projetos"], e["projeto_agora"]),
+         f"{e['exec_projetos']:.4f} = {e['projeto_agora']:.4f}"),
         ("exec_custo_mensal: Total = soma dos projetos", (e["exec_total_dif"] or 0) < 1e-6, f"maior diferença {e['exec_total_dif']}"),
         ("consumo_por_pessoa: custo SQL = rateio das consultas", igual(e["pessoa_sql"], e["sql_consultas"]), f"{e['pessoa_sql']:.4f} = {e['sql_consultas']:.4f}"),
         ("anomalia_impacto: deltas somam o delta do dia", (e["anomalia_dif"] or 0) < 0.001,
@@ -1531,8 +1636,13 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
   (SELECT sum(ListCost) FROM {S}.focus_custo_uso) AS custo_focus_total,
   (SELECT sum(custo_lista_usd) FROM {S}.custo_por_funcionalidade) AS custo_funcionalidade,
   (SELECT sum(custo_lista_usd) FROM {S}.custo_por_projeto_diario) AS custo_projeto,
+  (SELECT sum(custo_lista_usd) FROM {S}.custo_por_projeto_diario WHERE dia < {CORTE}) AS custo_projeto_corte,
   (SELECT sum(ListCost) FROM {S}.focus_custo_uso WHERE x_TipoRecurso = 'warehouse') AS custo_sql_focus,
-  (SELECT sum(custo_lista_usd) FROM {S}.custo_sql_por_consulta) AS custo_sql_rateado,
+  (SELECT sum(custo_lista_usd) FROM {S}.custo_sql_por_consulta_calc) AS custo_sql_rateado,
+  (SELECT sum(custo_lista_usd) FROM {S}.custo_sql_por_consulta WHERE hora < {CORTE}) AS custo_rateio_tabela,
+  (SELECT sum(custo_lista_usd) FROM {S}.custo_sql_por_consulta_calc WHERE hora < {CORTE}) AS custo_rateio_calc,
+  (SELECT count(*) FROM {S}.custo_sql_por_consulta WHERE hora < {CORTE}) AS linhas_rateio_tabela,
+  (SELECT count(*) FROM {S}.custo_sql_por_consulta_calc WHERE hora < {CORTE}) AS linhas_rateio_calc,
   (SELECT count(*) FROM {S}.focus_custo_uso WHERE ServiceCategory NOT IN ('AI and Machine Learning', 'Analytics', 'Business Applications', 'Compute',
      'Databases', 'Developer Tools', 'Identity', 'Integration', 'Internet of Things', 'Management and Governance', 'Media', 'Migration', 'Mobile',
      'Multicloud', 'Networking', 'Security', 'Storage', 'Web', 'Other')) AS categoria_fora_da_focus,
@@ -1556,8 +1666,12 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
         ("linhas da base FOCUS = linhas do billing (até D-2)", f["linhas_focus"] == f["linhas_billing"], f"{f['linhas_focus']:.0f} = {f['linhas_billing']:.0f}"),
         ("custo FOCUS = uso × preço de lista (até D-2)", igual(f["custo_focus"], f["custo_billing"]), f"{f['custo_focus']:.4f} = {f['custo_billing']:.4f}"),
         ("custo por funcionalidade = FOCUS", igual(f["custo_funcionalidade"], f["custo_focus_total"]), f"{f['custo_funcionalidade']:.4f}"),
-        ("custo por projeto (com rateio SQL) = FOCUS", igual(f["custo_projeto"], f["custo_focus_total"]), f"{f['custo_projeto']:.4f}"),
+        # até D-2: entre duas atualizações da tabela do rateio (N106), o SQL das horas novas só está na FOCUS
+        ("custo por projeto (com rateio SQL) = FOCUS (até D-2)", igual(f["custo_projeto_corte"], f["custo_focus"]),
+         f"{f['custo_projeto_corte']:.4f} = {f['custo_focus']:.4f}"),
         ("SQL rateado por consulta = SQL da FOCUS", igual(f["custo_sql_rateado"], f["custo_sql_focus"]), f"{f['custo_sql_rateado']:.4f} = {f['custo_sql_focus']:.4f}"),
+        ("tabela do rateio = cálculo completo (até D-2, N106)", igual(f["custo_rateio_tabela"], f["custo_rateio_calc"]) and f["linhas_rateio_tabela"] == f["linhas_rateio_calc"],
+         f"{f['custo_rateio_tabela']:.4f} = {f['custo_rateio_calc']:.4f}; {f['linhas_rateio_tabela']:.0f} = {f['linhas_rateio_calc']:.0f} linhas"),
         ("ServiceCategory só com valores da FOCUS", f["categoria_fora_da_focus"] == 0, f"{f['categoria_fora_da_focus']:.0f} linhas fora"),
         ("colunas obrigatórias sem nulo", f["obrigatorias_nulas"] == 0, f"{f['obrigatorias_nulas']:.0f} linhas com nulo"),
         ("FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)", f["solicitante_fora_da_regra"] == 0,
@@ -1582,10 +1696,11 @@ SELECT (SELECT linhas FROM base) AS linhas_billing, (SELECT count(*) FROM {S}.fo
 if __name__ == "__main__":
     acao = sys.argv[1] if len(sys.argv) > 1 else "gerar"
     try:
-        {"ativos": cmd_ativos, "gerar": cmd_gerar, "aplicar": lambda: cmd_aplicar(sys.argv[2:])}.get(acao, lambda: None)()
+        {"ativos": cmd_ativos, "gerar": cmd_gerar, "aplicar": lambda: cmd_aplicar(sys.argv[2:]),
+         "materializar": lambda: cmd_materializar(sys.argv[2:])}.get(acao, lambda: None)()
         if acao == "conferir":
             sys.exit(1 if cmd_conferir("--sem-contagem" not in sys.argv) else 0)
-        if acao not in ("ativos", "gerar", "aplicar", "conferir"):
+        if acao not in ("ativos", "gerar", "aplicar", "conferir", "materializar"):
             sys.exit(__doc__)
     except CotaEsgotada as e:
         sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")
