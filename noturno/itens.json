@@ -17,6 +17,22 @@
    ]
   },
   {
+   "id": "N106",
+   "titulo": "FinOps: materializar o rateio do SQL por consulta numa tabela diária (L148)",
+   "origem": "FinOps executivo (12/12), pedido do dono",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "aberto",
+   "como": "Hoje exec_custo_mensal, exec_area_usuaria e anomalia_impacto leem custo_por_projeto_diario, que lê custo_sql_por_consulta: o query.history inteiro rateado a cada leitura (minutos por consulta; aplicar e conferir gastaram 130 min contra 30 a 40 estimados). Em gerar_finops.py, gravar o rateio numa tabela incremental (MERGE dos dias novos, com reprocessamento dos últimos N dias porque o billing chega atrasado), atualizada por uma tarefa diária (job da sonda ou do finops), e apontar as visões para ela; manter a visão antiga para a conferência",
+   "conferir": "a tabela bate com a visão de rateio (mesmo total por dia e projeto); o tempo de cada dataset do painel no paineis.py conferir cai; conferir do finops continua 19/19",
+   "tentativas": 0,
+   "criado": "2026-12-12",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: L148; o painel pos_venda · FinOps já publicado lê as visões atuais (CHANGELOG de 12/12)"
+   ]
+  },
+  {
    "id": "N102",
    "titulo": "Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot)",
    "origem": "revisão do star schema financeiro (12/12), pedido do dono",

@@ -9,11 +9,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (30)
+## Em aberto (31)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N105 | A | 3 | aberto | Conferir colunas de auditoria nas fatos da gold (carga, execução, versão da regra) | revisão do star schema financeiro (12/12), pedido do dono |
+| N106 | B | 2 | aberto | FinOps: materializar o rateio do SQL por consulta numa tabela diária (L148) | FinOps executivo (12/12), pedido do dono |
 | N102 | B | 3 | aberto | Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot) | revisão do star schema financeiro (12/12), pedido do dono |
 | N103 | B | 3 | aberto | dim_data com dia útil, feriado nacional e período contábil | revisão do star schema financeiro (12/12), pedido do dono |
 | N104 | B | 3 | aberto | Fechamento mensal congelado: o número do mês apresentado não muda sem registro | revisão do star schema financeiro (12/12), pedido do dono |

@@ -17,6 +17,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Backlog: materializar o rateio do SQL do FinOps (N106, L148)
+- **O que mudou:** o item N106 entrou no backlog, com o "como" e o "conferir". Nenhum código ou objeto do workspace
+  mudou.
+- **Por quê:** as visões executivas do FinOps leem o rateio do SQL por consulta, que relê o `query.history` inteiro a
+  cada leitura (L148). A aplicação e a conferência gastaram 130 min de warehouse, contra os 30 a 40 estimados, e cada
+  abertura do painel paga o mesmo custo. O dono pediu o registro.
+- **Onde:** `noturno/itens.json` e `noturno/BACKLOG.md` (gerado).
+- **Conferência:** `noturno.py backlog gerar`; `noturno.py checar`; `validar_docs.py`.
+- **Docs atualizadas:** backlog
+
 ### FinOps executivo implantado: painel publicado e 2 alertas pausados
 - **O que mudou:** `bundle deploy -t dev` do `finops` (painel `pos_venda · FinOps` e os alertas de custo anômalo e de
   regressão de consulta, pausados). No primeiro deploy, o `paineis.py api` apontou deriva nos textos das 3 primeiras
