@@ -107,6 +107,53 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     `acesso_genie.json` gerado de novo não mudou. A rodada ficou dentro da estimativa: 5 mensagens à Genie e as
     consultas da descoberta.
 - **Docs atualizadas:** SPEC § 13 · AGENTS.md · testado × pendente · backlog · inventário.
+### Visão executiva e operacional de custo e consumo no FinOps (painel "pos_venda · FinOps")
+- **O que mudou (no workspace, com o sim do dono a D1–D4, repassado pela sessão principal):**
+  - `gerar_finops.py aplicar`: 7 visões novas em `pos_venda.finops` e 2 visões de alerta.
+    - `exec_custo_mensal`: diretor de dados; total, por projeto, variação e previsão de fim de mês.
+    - `exec_area_usuaria`: diretor da área; custo, uso e custo unitário por pergunta, abertura, consulta e execução.
+    - `forecast_custo`: `ai_forecast` de 30 dias, total e por funcionalidade, com plano B em SQL no gerador (D3).
+    - `anomalia_impacto`: o que puxou cada dia anômalo, por funcionalidade, recurso, projeto e consumidor.
+    - `consumo_por_pessoa`: e-mail na visão com tag e pseudônimo no painel (D1).
+    - `consultas_regressao`: assinatura sha2 do texto sem literais, R11; p50 de 7 dias × linha de base de 8 a 35 dias.
+    - `erros_tendencia`: classe do erro, semana × semana, em qualquer computação.
+    - `alerta_custo` e `alerta_regressao`: o que cada alerta SQL avisa.
+  - `custo_sql_por_consulta` ganhou `executado_por`. A tag `dado_pessoal = contato` foi posta nela e em
+    `consumo_por_pessoa.consumidor`, por SQL, e registrada em `DADO_PESSOAL_EXTRA` (`governanca/ontologia.py`).
+  - `finops/gerar_painel.py` (novo) gera o painel "pos_venda · FinOps", com 6 páginas, 19 datasets e 52 widgets,
+    nas cores de `docs/marca/marca.json` e com `embed_credentials`. Gera também 2 alertas SQL pausados (D4), num
+    bundle novo, `finops/databricks.yml`, que entra na validação do CI.
+- **Por quê:** faltavam o painel de custo para os diretores e o operacional, o forecast, a explicação das anomalias, o
+  custo por consumidor e a regressão de consulta, levantados em 12/12 ([PLANO_EXECUTIVO.md](../finops/PLANO_EXECUTIVO.md)).
+- **Onde:**
+  - código: `finops/gerar_finops.py`, `finops/gerar_painel.py` e `finops/databricks.yml`;
+  - gerados: `finops/finops.sql`, `finops/src/pos_venda_finops.lvdash.json`, `finops/resources/finops.yml` e
+    `finops/conferencia.json`;
+  - apoio: `governanca/paineis.py` (2 datasets que podem ficar vazios), `governanca/ontologia.py` e
+    `.github/workflows/ci.yml`.
+- **Conferência:**
+  - `gerar_finops.py conferir`:
+    - 28/28 visões e 2 metric views responderam (14:58 UTC);
+    - a consulta única das checagens novas levou 13 min no warehouse e o cliente desistiu aos 10;
+    - separada em quatro, com espera de 30 min, `conferir --sem-contagem` passou nas 19 checagens;
+    - totais: base = billing (35.395 linhas, US$ 1.605,85 até D-2), projeto e funcionalidade = base (US$ 1.656,98),
+      `exec_custo_mensal` = base, consumo SQL = rateio (US$ 1.233,08);
+    - deltas da anomalia = delta do dia (17 dias, diferença máxima de US$ 0,000035) e forecast com 9 séries, 0 fora;
+    - backtest de 14 dias: previsto US$ 162,66 × real US$ 297,20, 14 de 14 dias na faixa;
+    - regressão sem texto, 509 assinaturas e 2 regressões; erros 3.203 = `query.history`.
+  - `paineis.py checar --painel finops`: 0 erros e 0 avisos (1 dica, D01: sem Genie ligada).
+  - `paineis.py conferir --painel finops`: 0 erros, com os 19 datasets e os widgets compilados.
+  - `bundle validate -t dev`: 2 alertas `PAUSED` e `embed_credentials` verdadeiro.
+- **Não verificado:**
+  - o `bundle deploy` (painel publicado e alertas pausados): o permissionamento desta sessão recusou o comando e o
+    deploy ficou com o dono. Por isso o `paineis.py api` do painel publicado e o disparo real dos alertas também
+    ficaram de fora;
+  - `noturno.py checar` falha em 2 checagens só porque roda dentro de `.claude/worktrees/` (o filtro `local()` do
+    `validar_docs.py` olha o caminho absoluto). Numa cópia fora de `.claude`, o `validar_docs.py` deu "documentação ok"; o
+    `deriva_deploy.py testar`, que precisa do `.git`, passou no worktree.
+- **Custo de cota:** 130 min de warehouse em 219 comandos, de 3 a 4 vezes a estimativa (L148).
+- **Docs atualizadas:** lições (L148) · README do finops (visões, painel, conferência e números) · plano executivo
+  (situação e custo real) · situação · testado × pendente · AGENTS (onde está cada resposta e fonte × gerado) · inventário
 
 ### Regressão dos ensaios: cada asserção de função composta é um cenário próprio (N98)
 - **O que mudou:** o `governanca/regressao_ensaios.py` transforma cada `assert` das funções do ensaio num cenário

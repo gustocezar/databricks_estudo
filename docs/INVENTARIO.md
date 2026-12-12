@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 12/12/2026 14:49. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 12/12/2026 15:10. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -57,6 +57,7 @@
 | `dqx_studio/regras` | `registro_studio.py` | Leva as regras do pos_venda para o Registro de Regras e as Tabelas Monitoradas do DQX Studio (o que o menu do app mostra). |
 | `dqx_studio/regras` | `rodar_ciclos.py` | Roda ciclos de carga (1 semana por ciclo) e, depois de cada um, executa as regras no DQX Studio. |
 | `finops` | `gerar_finops.py` | Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.5. |
+| `finops` | `gerar_painel.py` | Painel AI/BI "pos_venda · FinOps" e os alertas SQL de custo e de regressão de consulta, sobre pos_venda.finops. |
 | `governanca` | `acesso_genie.py` | Acesso mínimo à Genie por permissões, sem máscara (C01, caminho A, decisão do dono em 05/12/2026). |
 | `governanca` | `analisar_origens.py` | Análise física das bases de origem e das tabelas do medalhão: o que melhorar no layout (só leitura). |
 | `governanca` | `antes_depois.py` | Antes × depois do framework numa base (E9 do spec aplicar-base-bruta, P49). |
@@ -121,6 +122,7 @@
 | `piloto_sinistros_qualidade` | `dominios/piloto_sinistros/databricks.yml` |
 | `dqx_codigo` | `dqx_codigo/databricks.yml` |
 | `pos_venda_painel_qualidade` | `dqx_studio/painel/databricks.yml` |
+| `pos_venda_finops` | `finops/databricks.yml` |
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |
 | `pos_venda_paineis_financeiros` | `paineis_financeiros/databricks.yml` |
 | `pos_venda_sustentacao` | `sustentacao/databricks.yml` |

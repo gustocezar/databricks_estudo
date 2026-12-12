@@ -60,6 +60,8 @@ GRAFICOS = {"bar", "line", "pie", "area", "scatter", "heatmap", "histogram", "pi
 CAMADA_BRUTA = {"bronze", "silver", "landing", "raw", "staging", "stg", "quarentena"}
 PODE_FICAR_VAZIO = {     # {("arquivo_sem_extensao", "dataset"): "motivo"}: dataset que pode voltar vazio sem ser erro
     ("pos_venda_sustentacao", "ds_alerta"): "o que o alerta avisaria agora: vazio é o dia bom (C21, 04/12)",
+    ("pos_venda_finops", "ds_regressao"): "consultas mais lentas que a própria linha de base: vazio é a semana boa (12/12)",
+    ("pos_venda_finops", "ds_anomalias"): "dias anômalos de custo nos últimos 90 dias: vazio é o período sem anomalia (12/12)",
 }
 
 # código: (nível, o que a regra barra ou avisa, de onde vem)

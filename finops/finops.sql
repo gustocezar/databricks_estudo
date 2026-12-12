@@ -443,7 +443,8 @@ CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta (
   gb_lidos COMMENT 'Gigabytes lidos.',
   custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
   custo_efetivo_usd COMMENT 'Custo efetivo, em USD (FOCUS EffectiveCost).',
-  custo_lista_brl COMMENT 'Custo a preço de lista, em reais.'
+  custo_lista_brl COMMENT 'Custo a preço de lista, em reais.',
+  executado_por COMMENT 'Quem rodou (executed_by do query.history ou PrincipalId da FOCUS): e-mail da pessoa ou id do service principal. Dado pessoal (tag dado_pessoal = contato), como no C34.'
 )
 COMMENT 'Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como ''Warehouse ocioso''.'
 AS WITH horas AS (
@@ -474,6 +475,7 @@ c0 AS (
   WHERE h.compute.warehouse_id IS NOT NULL),
 c AS (
   SELECT h.statement_id, h.compute.warehouse_id AS warehouse_id, date_trunc('HOUR', h.start_time) AS hora, h.execution_status AS situacao,
+    h.executed_by AS executado_por,
     h.total_duration_ms / 1000.0 AS duracao_s,
     (coalesce(h.waiting_at_capacity_duration_ms, 0) + coalesce(h.waiting_for_compute_duration_ms, 0)) / 1000.0 AS fila_s,
     greatest(coalesce(h.total_task_duration_ms, 0) + coalesce(h.result_fetch_duration_ms, 0) + coalesce(h.compilation_duration_ms, 0), 1) AS peso_ms,
@@ -508,12 +510,13 @@ SELECT ca.hora, ca.warehouse_id, ca.statement_id, ca.origem,
   ca.situacao, ca.duracao_s, ca.fila_s, ca.peso_ms, ca.gb_lidos,
   coalesce(hr.custo_lista_usd * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_lista_usd,
   coalesce(hr.custo_efetivo_usd * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_efetivo_usd,
-  coalesce(hr.custo_lista_brl * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_lista_brl
+  coalesce(hr.custo_lista_brl * ca.peso_ms / sum(ca.peso_ms) OVER (PARTITION BY ca.warehouse_id, ca.hora), 0) AS custo_lista_brl,
+  ca.executado_por
 FROM ca LEFT JOIN horas hr ON hr.warehouse_id = ca.warehouse_id AND hr.hora = ca.hora
 UNION ALL
 SELECT hr.hora, hr.warehouse_id, CAST(NULL AS STRING), 'Warehouse ocioso', 'compartilhado', 'Plataforma (compartilhado)', 'compartilhado',
   CAST(NULL AS STRING), CAST(NULL AS DOUBLE), CAST(NULL AS DOUBLE), CAST(NULL AS BIGINT), CAST(NULL AS DOUBLE),
-  hr.custo_lista_usd, hr.custo_efetivo_usd, hr.custo_lista_brl
+  hr.custo_lista_usd, hr.custo_efetivo_usd, hr.custo_lista_brl, CAST(NULL AS STRING)
 FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) x ON x.warehouse_id = hr.warehouse_id AND x.hora = hr.hora;
 
 CREATE OR REPLACE VIEW pos_venda.finops.custo_por_funcionalidade (
@@ -673,7 +676,7 @@ CREATE OR REPLACE VIEW pos_venda.finops.uso_jobs_diario (
   duracao_media_min COMMENT 'Duração média da execução, em minutos.',
   custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
   custo_falhas_usd COMMENT 'Custo a preço de lista das execuções com falha, em USD.',
-  custo_por_execucao_usd COMMENT 'Custo de lista médio por execução, em USD.'
+  custo_por_execucao_usd COMMENT 'Custo de lista médio por execução de job, em USD.'
 )
 COMMENT 'Execuções de job por dia: sucessos, falhas, duração e custo (system.lakeflow.job_run_timeline × base FOCUS), com o custo das execuções com falha.'
 AS WITH execs AS (
@@ -953,6 +956,373 @@ linhas AS (
 SELECT codigo, pratica, fonte, publico, metrica, valor, meta,
   CASE WHEN valor IS NULL THEN 'sem dado' WHEN ok THEN 'atende' ELSE 'atenção' END AS situacao, leitura, recomendacao
 FROM linhas;
+
+CREATE OR REPLACE VIEW pos_venda.finops.forecast_custo (
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
+  serie COMMENT 'Série prevista: Total ou uma funcionalidade com custo em pelo menos 20 dias do histórico.',
+  previsto_usd COMMENT 'Custo de lista previsto para o dia, em USD (piso 0).',
+  minimo_usd COMMENT 'Limite inferior do intervalo de previsão, em USD (piso 0).',
+  maximo_usd COMMENT 'Limite superior do intervalo de previsão, em USD.',
+  metodo COMMENT 'ai_forecast (função de IA do Databricks SQL) ou tendencia_sql (plano B: tendência linear de 28 dias, intervalo de 1,96 desvio).',
+  gerado_em COMMENT 'Dia em que a previsão foi calculada (a visão recalcula a cada leitura).'
+)
+COMMENT 'Forecast do custo de lista dos próximos 30 dias, total e por funcionalidade, com intervalo (D3: ai_forecast; plano B em SQL). Histórico de 90 dias, sem o dia de hoje (parcial). Recalcula a cada leitura.'
+AS WITH cal AS (SELECT explode(sequence(date_sub(current_date(), 90), date_sub(current_date(), 1))) AS ds),
+f AS (
+  SELECT x_DataUso AS ds, x_Funcionalidade AS serie, sum(ListCost) AS y FROM pos_venda.finops.focus_custo_uso
+  WHERE x_DataUso >= date_sub(current_date(), 90) AND x_DataUso < current_date() GROUP BY ALL),
+s AS (SELECT serie FROM f GROUP BY serie HAVING count_if(y > 0) >= 20 UNION ALL SELECT 'Total'),
+fa AS (SELECT ds, serie, y FROM f UNION ALL SELECT ds, 'Total', sum(y) FROM f GROUP BY ds),
+obs AS (
+  SELECT cal.ds, s.serie, CAST(coalesce(fa.y, 0) AS DOUBLE) AS y
+  FROM cal CROSS JOIN s LEFT JOIN fa ON fa.ds = cal.ds AND fa.serie = s.serie)
+SELECT CAST(ds AS DATE) AS dia, serie, greatest(y_forecast, 0) AS previsto_usd, greatest(y_lower, 0) AS minimo_usd,
+  greatest(y_upper, 0) AS maximo_usd, 'ai_forecast' AS metodo, current_date() AS gerado_em
+FROM ai_forecast(TABLE(SELECT CAST(ds AS TIMESTAMP) AS ds, serie, y FROM obs), horizon => date_add(current_date(), 30),
+  time_col => 'ds', value_col => 'y', group_col => 'serie');
+
+CREATE OR REPLACE VIEW pos_venda.finops.exec_custo_mensal (
+  mes COMMENT 'Primeiro dia do mês.',
+  projeto COMMENT 'Projeto dono do custo ou do uso.',
+  time COMMENT 'Time dono do custo ou do uso.',
+  tipo_time COMMENT 'squad, plataforma, compartilhado ou não atribuído.',
+  custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
+  custo_lista_brl COMMENT 'Custo a preço de lista, em reais.',
+  pct_do_mes COMMENT 'Participação no custo de lista do mês, em %.',
+  custo_mes_anterior_usd COMMENT 'Custo de lista do mês anterior, em USD.',
+  variacao_mensal_pct COMMENT 'Variação sobre o mês anterior, em %.',
+  dias_com_custo COMMENT 'Dias com custo no período.',
+  realizado_ate_ontem_usd COMMENT 'Só no mês corrente, na linha Total: custo de lista do dia 1 até ontem, em USD.',
+  previsao_fim_mes_usd COMMENT 'Só no mês corrente, na linha Total: custo realizado até ontem mais a soma do forecast diário até o fim do mês, em USD.',
+  previsao_min_usd COMMENT 'Limite inferior da previsão de fim de mês (soma dos limites diários; faixa conservadora), em USD.',
+  previsao_max_usd COMMENT 'Limite superior da previsão de fim de mês (soma dos limites diários; faixa conservadora), em USD.'
+)
+COMMENT 'Diretor de dados: custo mensal por projeto e time, mais a linha Total, com a variação sobre o mês anterior e, no mês corrente, a previsão de fim de mês (realizado até ontem + forecast). O SQL entra rateado por consulta; sem a linha Total, a soma bate com focus_custo_uso.'
+AS WITH d AS (
+  SELECT dia, CAST(date_trunc('MONTH', dia) AS DATE) AS mes, projeto, time, tipo_time, custo_lista_usd, custo_lista_brl FROM pos_venda.finops.custo_por_projeto_diario),
+p AS (
+  SELECT mes, projeto, max(time) AS time, max(tipo_time) AS tipo_time, sum(custo_lista_usd) AS custo_lista_usd,
+    sum(custo_lista_brl) AS custo_lista_brl, count(DISTINCT dia) AS dias_com_custo
+  FROM d GROUP BY mes, projeto
+  UNION ALL
+  SELECT mes, 'Total', 'Total', 'total', sum(custo_lista_usd), sum(custo_lista_brl), count(DISTINCT dia) FROM d GROUP BY mes),
+a AS (
+  SELECT p.*, ant.custo_lista_usd AS custo_mes_anterior_usd,
+    sum(CASE WHEN p.projeto <> 'Total' THEN p.custo_lista_usd END) OVER (PARTITION BY p.mes) AS total_mes
+  FROM p LEFT JOIN p ant ON ant.projeto = p.projeto AND ant.mes = add_months(p.mes, -1)),
+r AS (SELECT sum(custo_lista_usd) AS realizado FROM d WHERE dia >= CAST(date_trunc('MONTH', current_date()) AS DATE) AND dia < current_date()),
+fc AS (
+  SELECT sum(previsto_usd) AS previsto, sum(minimo_usd) AS minimo, sum(maximo_usd) AS maximo FROM pos_venda.finops.forecast_custo
+  WHERE serie = 'Total' AND dia >= current_date() AND dia <= last_day(current_date()))
+SELECT mes, projeto, time, tipo_time, custo_lista_usd, custo_lista_brl,
+  round(100 * custo_lista_usd / nullif(total_mes, 0), 2) AS pct_do_mes, custo_mes_anterior_usd,
+  round(100 * (custo_lista_usd - custo_mes_anterior_usd) / nullif(custo_mes_anterior_usd, 0), 1) AS variacao_mensal_pct, dias_com_custo,
+  CASE WHEN projeto = 'Total' AND mes = CAST(date_trunc('MONTH', current_date()) AS DATE) THEN (SELECT realizado FROM r) END AS realizado_ate_ontem_usd,
+  CASE WHEN projeto = 'Total' AND mes = CAST(date_trunc('MONTH', current_date()) AS DATE) THEN (SELECT coalesce(realizado, 0) FROM r) + (SELECT previsto FROM fc) END AS previsao_fim_mes_usd,
+  CASE WHEN projeto = 'Total' AND mes = CAST(date_trunc('MONTH', current_date()) AS DATE) THEN (SELECT coalesce(realizado, 0) FROM r) + (SELECT minimo FROM fc) END AS previsao_min_usd,
+  CASE WHEN projeto = 'Total' AND mes = CAST(date_trunc('MONTH', current_date()) AS DATE) THEN (SELECT coalesce(realizado, 0) FROM r) + (SELECT maximo FROM fc) END AS previsao_max_usd
+FROM a;
+
+CREATE OR REPLACE VIEW pos_venda.finops.exec_area_usuaria (
+  mes COMMENT 'Primeiro dia do mês.',
+  projeto COMMENT 'Projeto dono do custo ou do uso.',
+  time COMMENT 'Time dono do custo ou do uso.',
+  tipo_time COMMENT 'squad, plataforma, compartilhado ou não atribuído.',
+  custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
+  custo_mes_anterior_usd COMMENT 'Custo de lista do mês anterior, em USD.',
+  variacao_mensal_pct COMMENT 'Variação sobre o mês anterior, em %.',
+  custo_sql_usd COMMENT 'Custo do SQL warehouse rateado pelas consultas, em USD (de custo_sql_por_consulta).',
+  custo_jobs_usd COMMENT 'Custo de lista de Jobs, em USD.',
+  custo_apps_usd COMMENT 'Custo de lista de Databricks Apps, em USD.',
+  custo_genie_usd COMMENT 'Custo de lista da Genie, em USD.',
+  custo_lakebase_usd COMMENT 'Custo de lista do Lakebase, em USD.',
+  custo_outros_usd COMMENT 'Custo de lista das outras funcionalidades, em USD.',
+  perguntas_genie_ui COMMENT 'Perguntas à Genie pela interface (pessoas).',
+  perguntas_genie_api COMMENT 'Perguntas à Genie pela API (automação e avaliações).',
+  aberturas_publicado COMMENT 'Aberturas da versão publicada dos painéis do projeto.',
+  aberturas_rascunho COMMENT 'Aberturas do rascunho dos painéis do projeto.',
+  consultas COMMENT 'Consultas no SQL warehouse.',
+  execucoes_job COMMENT 'Execuções de job do projeto.',
+  dias_app COMMENT 'Dias com app ativo.',
+  custo_por_pergunta_usd COMMENT 'Custo da Genie por pergunta (todos os canais), em USD.',
+  custo_por_abertura_usd COMMENT 'Custo das consultas dos painéis por abertura (publicado e rascunho), em USD.',
+  custo_por_consulta_usd COMMENT 'Custo SQL rateado por consulta, em USD.',
+  custo_por_execucao_usd COMMENT 'Custo de lista médio por execução de job, em USD.'
+)
+COMMENT 'Diretor da área usuária: custo e uso de cada projeto por mês (custo por funcionalidade, Genie de pessoas e de automação, painel publicado e rascunho, consultas, jobs, apps) e o custo unitário por pergunta, abertura de painel, consulta e execução de job (mesmas contas de squad_custo_unitario).'
+AS WITH c AS (
+  SELECT CAST(date_trunc('MONTH', dia) AS DATE) AS mes, projeto, max(time) AS time, max(tipo_time) AS tipo_time, sum(custo_lista_usd) AS custo_lista_usd,
+    sum(CASE WHEN funcionalidade = 'SQL warehouse (DBSQL)' THEN custo_lista_usd ELSE 0 END) AS custo_sql_usd,
+    sum(CASE WHEN funcionalidade = 'Jobs (Lakeflow Jobs)' THEN custo_lista_usd ELSE 0 END) AS custo_jobs_usd,
+    sum(CASE WHEN funcionalidade = 'Databricks Apps' THEN custo_lista_usd ELSE 0 END) AS custo_apps_usd,
+    sum(CASE WHEN funcionalidade = 'Genie' THEN custo_lista_usd ELSE 0 END) AS custo_genie_usd,
+    sum(CASE WHEN funcionalidade = 'Lakebase (Postgres)' THEN custo_lista_usd ELSE 0 END) AS custo_lakebase_usd,
+    count(DISTINCT CASE WHEN funcionalidade = 'Databricks Apps' THEN dia END) AS dias_app
+  FROM pos_venda.finops.custo_por_projeto_diario GROUP BY ALL),
+g AS (
+  SELECT CAST(date_trunc('MONTH', dia) AS DATE) AS mes, projeto, sum(CASE WHEN canal = 'UI (pessoas)' THEN perguntas ELSE 0 END) AS perguntas_genie_ui,
+    sum(CASE WHEN canal <> 'UI (pessoas)' THEN perguntas ELSE 0 END) AS perguntas_genie_api, sum(perguntas) AS perguntas,
+    sum(custo_lista_usd) AS custo_genie
+  FROM pos_venda.finops.uso_genie_diario GROUP BY ALL),
+pa AS (
+  SELECT CAST(date_trunc('MONTH', dia) AS DATE) AS mes, projeto, sum(views_publicado) AS aberturas_publicado, sum(views_rascunho) AS aberturas_rascunho
+  FROM pos_venda.finops.uso_paineis_diario GROUP BY ALL),
+qc AS (
+  SELECT CAST(date_trunc('MONTH', dia) AS DATE) AS mes, projeto, sum(execucoes) AS consultas, sum(custo_lista_usd) AS custo_consultas,
+    sum(CASE WHEN origem = 'Painel AI/BI' THEN custo_lista_usd ELSE 0 END) AS custo_painel
+  FROM pos_venda.finops.uso_consultas_diario GROUP BY ALL),
+j AS (SELECT CAST(date_trunc('MONTH', dia) AS DATE) AS mes, projeto, sum(execucoes) AS execucoes_job, sum(custo_lista_usd) AS custo_execucoes FROM pos_venda.finops.uso_jobs_diario GROUP BY ALL)
+SELECT c.mes, c.projeto, c.time, c.tipo_time, c.custo_lista_usd, ant.custo_lista_usd AS custo_mes_anterior_usd,
+  round(100 * (c.custo_lista_usd - ant.custo_lista_usd) / nullif(ant.custo_lista_usd, 0), 1) AS variacao_mensal_pct,
+  c.custo_sql_usd, c.custo_jobs_usd, c.custo_apps_usd, c.custo_genie_usd, c.custo_lakebase_usd,
+  c.custo_lista_usd - c.custo_sql_usd - c.custo_jobs_usd - c.custo_apps_usd - c.custo_genie_usd - c.custo_lakebase_usd AS custo_outros_usd,
+  coalesce(g.perguntas_genie_ui, 0) AS perguntas_genie_ui, coalesce(g.perguntas_genie_api, 0) AS perguntas_genie_api,
+  coalesce(pa.aberturas_publicado, 0) AS aberturas_publicado, coalesce(pa.aberturas_rascunho, 0) AS aberturas_rascunho,
+  coalesce(qc.consultas, 0) AS consultas, coalesce(j.execucoes_job, 0) AS execucoes_job, c.dias_app,
+  g.custo_genie / nullif(g.perguntas, 0) AS custo_por_pergunta_usd,
+  qc.custo_painel / nullif(pa.aberturas_publicado + pa.aberturas_rascunho, 0) AS custo_por_abertura_usd,
+  qc.custo_consultas / nullif(qc.consultas, 0) AS custo_por_consulta_usd,
+  j.custo_execucoes / nullif(j.execucoes_job, 0) AS custo_por_execucao_usd
+FROM c
+LEFT JOIN c ant ON ant.projeto = c.projeto AND ant.mes = add_months(c.mes, -1)
+LEFT JOIN g ON g.mes = c.mes AND g.projeto = c.projeto
+LEFT JOIN pa ON pa.mes = c.mes AND pa.projeto = c.projeto
+LEFT JOIN qc ON qc.mes = c.mes AND qc.projeto = c.projeto
+LEFT JOIN j ON j.mes = c.mes AND j.projeto = c.projeto;
+
+CREATE OR REPLACE VIEW pos_venda.finops.consumo_por_pessoa (
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
+  consumidor COMMENT 'Quem consumiu: e-mail da pessoa ou id do service principal. Dado pessoal (tag dado_pessoal = contato); o painel mostra só o pseudônimo (D1).',
+  consumidor_pseudonimo COMMENT 'Pseudônimo estável do consumidor (pessoa- ou sp- e 6 caracteres do sha2): é o que o painel mostra, sem e-mail (decisão D1 de 12/12/2026).',
+  tipo_consumidor COMMENT 'pessoa (e-mail) ou service principal.',
+  consultas COMMENT 'Consultas no SQL warehouse.',
+  falhas COMMENT 'Execuções com falha.',
+  taxa_falha_pct COMMENT 'Execuções com falha sobre o total, em %.',
+  duracao_p50_s COMMENT 'Mediana da duração, em segundos.',
+  duracao_p95_s COMMENT 'Percentil 95 da duração, em segundos.',
+  gb_lidos COMMENT 'Gigabytes lidos.',
+  custo_sql_usd COMMENT 'Custo do SQL warehouse rateado pelas consultas, em USD (de custo_sql_por_consulta).',
+  perguntas_genie_ui COMMENT 'Perguntas à Genie pela interface (pessoas).',
+  perguntas_genie_api COMMENT 'Perguntas à Genie pela API (automação e avaliações).',
+  aberturas_paineis COMMENT 'Aberturas de painel AI/BI (publicado e rascunho).',
+  custo_direto_usd COMMENT 'Custo de lista do que o consumidor rodou fora do warehouse (jobs, apps, pipelines), pelo PrincipalId da FOCUS, em USD.',
+  custo_total_usd COMMENT 'Custo SQL rateado mais custo direto, em USD.'
+)
+COMMENT 'Cientistas, analistas e plataforma: consumo por dia e consumidor (consultas no warehouse, falhas, duração, custo SQL rateado, Genie pela UI e pela API, aberturas de painel e custo do que rodou fora do warehouse). A coluna consumidor é dado pessoal (tag); o painel usa só o pseudônimo (D1).'
+AS WITH s AS (
+  SELECT CAST(hora AS DATE) AS dia, executado_por AS c, 1 AS consultas, CASE WHEN situacao = 'FAILED' THEN 1 ELSE 0 END AS falhas, duracao_s,
+    gb_lidos, custo_lista_usd AS custo_sql, 0 AS pui, 0 AS papi, 0 AS ab, 0 AS cd
+  FROM pos_venda.finops.custo_sql_por_consulta WHERE statement_id IS NOT NULL
+  UNION ALL
+  SELECT event_date, user_identity.email, 0, 0, CAST(NULL AS DOUBLE), 0, 0,
+    count_if(user_agent ILIKE '%mozilla%'), count_if(NOT user_agent ILIKE '%mozilla%' OR user_agent IS NULL), 0, 0
+  FROM system.access.audit
+  WHERE service_name = 'aibiGenie' AND action_name IN ('genieStartConversationMessage', 'genieCreateConversationMessage')
+  GROUP BY ALL
+  UNION ALL
+  SELECT event_date, user_identity.email, 0, 0, CAST(NULL AS DOUBLE), 0, 0, 0, 0, count(*), 0
+  FROM system.access.audit
+  WHERE service_name = 'dashboards' AND action_name IN ('getPublishedDashboard', 'getDashboard') AND request_params.dashboard_id IS NOT NULL
+  GROUP BY ALL
+  UNION ALL
+  SELECT x_DataUso, PrincipalId, 0, 0, CAST(NULL AS DOUBLE), 0, 0, 0, 0, 0, sum(ListCost)
+  FROM pos_venda.finops.focus_custo_uso WHERE x_TipoRecurso <> 'warehouse' AND PrincipalId IS NOT NULL GROUP BY ALL)
+SELECT dia, c AS consumidor, CASE WHEN c IS NULL THEN 'sem principal' WHEN c LIKE '%@%' THEN concat('pessoa-', substr(sha2(lower(c), 256), 1, 6)) ELSE concat('sp-', substr(sha2(c, 256), 1, 6)) END AS consumidor_pseudonimo,
+  CASE WHEN c LIKE '%@%' THEN 'pessoa' WHEN c IS NULL THEN 'sem identificação' ELSE 'service principal' END AS tipo_consumidor,
+  sum(consultas) AS consultas, sum(falhas) AS falhas, round(100 * sum(falhas) / nullif(sum(consultas), 0), 2) AS taxa_falha_pct,
+  round(percentile_approx(duracao_s, 0.5), 2) AS duracao_p50_s, round(percentile_approx(duracao_s, 0.95), 2) AS duracao_p95_s,
+  round(sum(gb_lidos), 3) AS gb_lidos, sum(custo_sql) AS custo_sql_usd, sum(pui) AS perguntas_genie_ui, sum(papi) AS perguntas_genie_api,
+  sum(ab) AS aberturas_paineis, sum(cd) AS custo_direto_usd, sum(custo_sql) + sum(cd) AS custo_total_usd
+FROM s GROUP BY dia, c;
+
+CREATE OR REPLACE VIEW pos_venda.finops.anomalia_impacto (
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
+  custo_dia_usd COMMENT 'Custo de lista do dia (todas as funcionalidades), em USD.',
+  media_7d_usd COMMENT 'Média do custo de lista dos 7 dias anteriores, em USD.',
+  delta_dia_usd COMMENT 'Custo do dia menos a média dos 7 dias anteriores (dias sem custo contam como zero), em USD.',
+  motivo COMMENT 'Por que o dia é anômalo: o total do dia e/ou as funcionalidades marcadas em plataforma_custo_diario.',
+  dimensao COMMENT 'Dimensão da decomposição: funcionalidade, recurso, projeto ou consumidor (pseudônimo).',
+  item COMMENT 'Item da dimensão (funcionalidade, recurso, projeto ou pseudônimo do consumidor).',
+  custo_item_usd COMMENT 'Custo de lista do item no dia, em USD.',
+  media_item_7d_usd COMMENT 'Média do item nos 7 dias anteriores (zero nos dias sem custo), em USD.',
+  delta_usd COMMENT 'Custo do item no dia menos a média dele nos 7 dias anteriores, em USD. Em cada dimensão, os deltas somam o delta do dia.',
+  pct_do_delta COMMENT 'Parte do aumento do dia explicada pelo item, em % (só quando o delta do dia é positivo).',
+  posicao COMMENT 'Posição no ranking por custo.'
+)
+COMMENT 'Plataforma e diretor de dados: em cada dia anômalo dos últimos 90 dias (total do dia acima de 1.5 vez a média dos 7 dias anteriores e de US$ 1, ou funcionalidade marcada em plataforma_custo_diario), o que puxou o aumento: delta de cada funcionalidade, recurso, projeto e consumidor (pseudônimo) sobre a própria média. Em cada dimensão, os deltas somam o delta do dia.'
+AS WITH tot AS (
+  SELECT x_DataUso AS dia, sum(ListCost) AS c FROM pos_venda.finops.focus_custo_uso WHERE x_DataUso >= date_sub(current_date(), 97) AND x_DataUso < current_date() GROUP BY ALL),
+tm AS (SELECT dia, c, sum(c) OVER (ORDER BY unix_date(dia) RANGE BETWEEN 7 PRECEDING AND 1 PRECEDING) / 7 AS m FROM tot),
+fa AS (
+  SELECT dia, concat_ws(', ', array_sort(collect_set(funcionalidade))) AS fs FROM pos_venda.finops.plataforma_custo_diario
+  WHERE anomalia AND dia >= date_sub(current_date(), 90) AND dia < current_date() GROUP BY dia),
+dias AS (
+  SELECT tm.dia, tm.c AS custo_dia_usd, tm.m AS media_7d_usd, tm.c - coalesce(tm.m, 0) AS delta_dia_usd,
+    concat_ws('; ', CASE WHEN tm.c > 1.5 * tm.m AND tm.c > 1 THEN 'total do dia' END,
+      CASE WHEN fa.fs IS NOT NULL THEN concat('funcionalidade: ', fa.fs) END) AS motivo
+  FROM tm LEFT JOIN fa ON fa.dia = tm.dia
+  WHERE tm.dia >= date_sub(current_date(), 90) AND ((tm.c > 1.5 * tm.m AND tm.c > 1) OR fa.fs IS NOT NULL)),
+s AS (
+  SELECT x_DataUso AS dia, 'funcionalidade' AS dimensao, x_Funcionalidade AS item, ListCost AS c FROM pos_venda.finops.focus_custo_uso WHERE x_DataUso >= date_sub(current_date(), 97)
+  UNION ALL
+  SELECT x_DataUso, 'recurso', concat(x_Funcionalidade, ' · ', coalesce(x_Recurso, '?')), ListCost FROM pos_venda.finops.focus_custo_uso WHERE x_DataUso >= date_sub(current_date(), 97)
+  UNION ALL
+  SELECT dia, 'projeto', projeto, custo_lista_usd FROM pos_venda.finops.custo_por_projeto_diario WHERE dia >= date_sub(current_date(), 97)
+  UNION ALL
+  SELECT x_DataUso, 'consumidor', CASE WHEN PrincipalId IS NULL THEN 'sem principal' WHEN PrincipalId LIKE '%@%' THEN concat('pessoa-', substr(sha2(lower(PrincipalId), 256), 1, 6)) ELSE concat('sp-', substr(sha2(PrincipalId, 256), 1, 6)) END, ListCost FROM pos_venda.finops.focus_custo_uso WHERE x_DataUso >= date_sub(current_date(), 97) AND x_TipoRecurso <> 'warehouse'
+  UNION ALL
+  SELECT CAST(hora AS DATE), 'consumidor', CASE WHEN statement_id IS NULL THEN 'warehouse ocioso' ELSE CASE WHEN executado_por IS NULL THEN 'sem principal' WHEN executado_por LIKE '%@%' THEN concat('pessoa-', substr(sha2(lower(executado_por), 256), 1, 6)) ELSE concat('sp-', substr(sha2(executado_por, 256), 1, 6)) END END, custo_lista_usd
+  FROM pos_venda.finops.custo_sql_por_consulta WHERE hora >= date_sub(current_date(), 97)),
+j AS (
+  SELECT d.dia, s.dimensao, s.item, sum(CASE WHEN s.dia = d.dia THEN s.c ELSE 0 END) AS ci, sum(CASE WHEN s.dia < d.dia THEN s.c ELSE 0 END) / 7 AS mi
+  FROM dias d JOIN s ON s.dia BETWEEN date_sub(d.dia, 7) AND d.dia GROUP BY ALL)
+SELECT d.dia, d.custo_dia_usd, d.media_7d_usd, d.delta_dia_usd, d.motivo, j.dimensao, j.item, j.ci AS custo_item_usd, j.mi AS media_item_7d_usd,
+  j.ci - j.mi AS delta_usd, CASE WHEN d.delta_dia_usd > 0 THEN round(100 * (j.ci - j.mi) / d.delta_dia_usd, 1) END AS pct_do_delta,
+  row_number() OVER (PARTITION BY d.dia, j.dimensao ORDER BY j.ci - j.mi DESC) AS posicao
+FROM dias d JOIN j ON j.dia = d.dia;
+
+CREATE OR REPLACE VIEW pos_venda.finops.alerta_custo (
+  dia COMMENT 'Dia a que se referem as métricas da linha.',
+  motivo COMMENT 'Por que o dia é anômalo: o total do dia e/ou as funcionalidades marcadas em plataforma_custo_diario.',
+  item COMMENT 'Item da dimensão (funcionalidade, recurso, projeto ou pseudônimo do consumidor).',
+  custo_item_usd COMMENT 'Custo de lista do item no dia, em USD.',
+  media_item_7d_usd COMMENT 'Média do item nos 7 dias anteriores (zero nos dias sem custo), em USD.',
+  delta_usd COMMENT 'Custo do item no dia menos a média dele nos 7 dias anteriores, em USD. Em cada dimensão, os deltas somam o delta do dia.',
+  pct_do_delta COMMENT 'Parte do aumento do dia explicada pelo item, em % (só quando o delta do dia é positivo).'
+)
+COMMENT 'O que o alerta de custo avisa: se ontem foi dia anômalo, as 5 funcionalidades que mais puxaram o aumento (de anomalia_impacto). Vazio é o dia bom.'
+AS SELECT dia, motivo, item, custo_item_usd, media_item_7d_usd, delta_usd, pct_do_delta FROM pos_venda.finops.anomalia_impacto
+WHERE dia = date_sub(current_date(), 1) AND dimensao = 'funcionalidade' AND posicao <= 5 AND delta_usd > 0;
+
+CREATE OR REPLACE VIEW pos_venda.finops.consultas_regressao (
+  assinatura COMMENT 'Assinatura da consulta: 16 caracteres do sha2 do texto sem comentários, literais, números e espaços repetidos. O texto não sai da visão (R11).',
+  origem COMMENT 'De onde veio a consulta (Painel AI/BI, Genie, Alerta SQL, Job, Pipeline, CLI/SDK, App, Power BI, Outro) ou ''Warehouse ocioso''.',
+  projeto COMMENT 'Projeto dono do custo ou do uso.',
+  tabelas COMMENT 'Tabelas catalogo.schema.tabela citadas em FROM e JOIN.',
+  execucoes_base COMMENT 'Execuções FINISHED na linha de base (8 a 35 dias atrás).',
+  execucoes_recente COMMENT 'Execuções FINISHED nos últimos 7 dias.',
+  p50_base_s COMMENT 'Mediana da duração na linha de base, em segundos.',
+  p50_recente_s COMMENT 'Mediana da duração nos últimos 7 dias, em segundos.',
+  p95_base_s COMMENT 'Percentil 95 da duração na linha de base, em segundos.',
+  p95_recente_s COMMENT 'Percentil 95 da duração nos últimos 7 dias, em segundos.',
+  razao_p50 COMMENT 'p50 recente sobre o p50 da linha de base.',
+  gb_por_execucao_base COMMENT 'GB lidos por execução na linha de base.',
+  gb_por_execucao_recente COMMENT 'GB lidos por execução nos últimos 7 dias.',
+  fila_media_base_s COMMENT 'Espera média na fila na linha de base, em segundos.',
+  fila_media_recente_s COMMENT 'Espera média na fila nos últimos 7 dias, em segundos.',
+  regressao COMMENT 'Verdadeiro quando o p50 recente passa de 1,5 vez o da base e fica mais de 1 s mais lento.',
+  provavel_causa COMMENT 'Leitura da regressão: mais dado lido (GB por execução 1,5 vez maior), fila do warehouse, ou plano, computação ou concorrência.',
+  exemplo_statement_id COMMENT 'statement_id de uma execução recente, para abrir no Query History (o texto não sai da visão).'
+)
+COMMENT 'Plataforma e squads: a mesma consulta (assinatura do texto sem literais, R11) com o p50 dos últimos 7 dias comparado com a sua própria linha de base (8 a 35 dias atrás). Só consultas com 5 execuções ou mais na base e 3 ou mais no recente. O texto não sai da visão.'
+AS WITH h AS (
+  SELECT h.statement_id, h.start_time, h.total_duration_ms / 1000.0 AS dur, coalesce(h.read_bytes, 0) / 1e9 AS gb,
+    (coalesce(h.waiting_at_capacity_duration_ms, 0) + coalesce(h.waiting_for_compute_duration_ms, 0)) / 1000.0 AS fila,
+    CASE
+      WHEN h.query_source.genie_space_id IS NOT NULL THEN 'Genie'
+      WHEN h.query_source.dashboard_id IS NOT NULL OR h.query_source.legacy_dashboard_id IS NOT NULL THEN 'Painel AI/BI'
+      WHEN h.query_source.alert_id IS NOT NULL THEN 'Alerta SQL'
+      WHEN h.query_source.job_info.job_id IS NOT NULL AND h.compute.warehouse_id IS NULL THEN 'Job (serverless)'
+      WHEN h.query_source.job_info.job_id IS NOT NULL THEN 'Job'
+      WHEN h.query_source.pipeline_info.pipeline_id IS NOT NULL THEN 'Pipeline'
+      WHEN h.query_source.notebook_id IS NOT NULL THEN 'Notebook'
+      WHEN h.client_application ILIKE '%power bi%' THEN 'Power BI'
+      WHEN h.client_application IN ('Databricks CLI', 'Databricks SQL Connector for Python') THEN 'CLI/SDK'
+      WHEN h.client_application ILIKE '%genie-ontology-readiness%' THEN 'App'
+      WHEN h.client_application ILIKE '%catalog explorer%' THEN 'Catalog Explorer'
+      ELSE 'Outro' END AS origem,
+    trim(regexp_replace(lower(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(h.statement_text, '/\\*[\\s\\S]*?\\*/', ' '), '--[^\\n]*', ' '), '\'(?:[^\'\\\\]|\\\\.)*\'', '\'\''), '"(?:[^"\\\\]|\\\\.)*"', '""'), '`', ''), '(?<![A-Za-z_])[0-9]+(?:[.][0-9]+)?', '?')), '[ \\t\\r\\n]+', ' ')) AS n
+  FROM system.query.history h
+  WHERE h.start_time >= date_sub(current_date(), 35) AND h.execution_status = 'FINISHED' AND h.statement_text IS NOT NULL
+    AND lower(h.statement_text) NOT LIKE '%system.query.history%'),
+q AS (
+  SELECT statement_id, start_time, dur, gb, fila, origem, n, substr(sha2(n, 256), 1, 16) AS assinatura,
+    CASE WHEN start_time >= date_sub(current_date(), 7) THEN 'recente' WHEN start_time < date_sub(current_date(), 8) THEN 'base' END AS periodo
+  FROM h WHERE NOT n RLIKE '^\\s*(describe|show|explain|analyze|optimize|vacuum|alter|set|use|refresh|comment|grant|revoke|create\\s+(schema|catalog|volume|function))\\b'),
+a AS (
+  SELECT assinatura, mode(origem) AS origem, max_by(n, start_time) AS n,
+    count_if(periodo = 'base') AS execucoes_base, count_if(periodo = 'recente') AS execucoes_recente,
+    percentile_approx(CASE WHEN periodo = 'base' THEN dur END, 0.5) AS p50_base_s, percentile_approx(CASE WHEN periodo = 'recente' THEN dur END, 0.5) AS p50_recente_s,
+    percentile_approx(CASE WHEN periodo = 'base' THEN dur END, 0.95) AS p95_base_s, percentile_approx(CASE WHEN periodo = 'recente' THEN dur END, 0.95) AS p95_recente_s,
+    avg(CASE WHEN periodo = 'base' THEN gb END) AS gb_por_execucao_base, avg(CASE WHEN periodo = 'recente' THEN gb END) AS gb_por_execucao_recente,
+    avg(CASE WHEN periodo = 'base' THEN fila END) AS fila_media_base_s, avg(CASE WHEN periodo = 'recente' THEN fila END) AS fila_media_recente_s,
+    max_by(CASE WHEN periodo = 'recente' THEN statement_id END, CASE WHEN periodo = 'recente' THEN start_time END) AS exemplo_statement_id
+  FROM q WHERE periodo IS NOT NULL GROUP BY assinatura
+  HAVING count_if(periodo = 'base') >= 5 AND count_if(periodo = 'recente') >= 3),
+r AS (
+  SELECT a.*, coalesce(a.p50_recente_s > 1.5 * a.p50_base_s AND a.p50_recente_s - a.p50_base_s > 1, false) AS regressao
+  FROM a)
+SELECT r.assinatura, r.origem, coalesce(c.projeto, 'não atribuído') AS projeto,
+  array_join(array_distinct(regexp_extract_all(r.n, '\\b(?:from|join)\\s+([a-z_][a-z0-9_]*[.][a-z_][a-z0-9_]*[.][a-z_][a-z0-9_]*)', 1)), ', ') AS tabelas,
+  r.execucoes_base, r.execucoes_recente, round(r.p50_base_s, 2) AS p50_base_s, round(r.p50_recente_s, 2) AS p50_recente_s,
+  round(r.p95_base_s, 2) AS p95_base_s, round(r.p95_recente_s, 2) AS p95_recente_s,
+  round(r.p50_recente_s / nullif(r.p50_base_s, 0), 2) AS razao_p50,
+  round(r.gb_por_execucao_base, 4) AS gb_por_execucao_base, round(r.gb_por_execucao_recente, 4) AS gb_por_execucao_recente,
+  round(r.fila_media_base_s, 2) AS fila_media_base_s, round(r.fila_media_recente_s, 2) AS fila_media_recente_s, r.regressao,
+  CASE WHEN NOT r.regressao THEN NULL
+    WHEN r.gb_por_execucao_recente >= 1.5 * r.gb_por_execucao_base AND r.gb_por_execucao_recente > 0.01 THEN 'mais dado lido'
+    WHEN r.fila_media_recente_s - r.fila_media_base_s >= 0.5 * (r.p50_recente_s - r.p50_base_s) THEN 'fila do warehouse'
+    ELSE 'plano, computação ou concorrência' END AS provavel_causa,
+  r.exemplo_statement_id
+FROM r LEFT JOIN pos_venda.finops.custo_sql_por_consulta c ON c.statement_id = r.exemplo_statement_id;
+
+CREATE OR REPLACE VIEW pos_venda.finops.alerta_regressao (
+  assinatura COMMENT 'Assinatura da consulta: 16 caracteres do sha2 do texto sem comentários, literais, números e espaços repetidos. O texto não sai da visão (R11).',
+  origem COMMENT 'De onde veio a consulta (Painel AI/BI, Genie, Alerta SQL, Job, Pipeline, CLI/SDK, App, Power BI, Outro) ou ''Warehouse ocioso''.',
+  tabelas COMMENT 'Tabelas catalogo.schema.tabela citadas em FROM e JOIN.',
+  p50_base_s COMMENT 'Mediana da duração na linha de base, em segundos.',
+  p50_recente_s COMMENT 'Mediana da duração nos últimos 7 dias, em segundos.',
+  razao_p50 COMMENT 'p50 recente sobre o p50 da linha de base.',
+  provavel_causa COMMENT 'Leitura da regressão: mais dado lido (GB por execução 1,5 vez maior), fila do warehouse, ou plano, computação ou concorrência.',
+  exemplo_statement_id COMMENT 'statement_id de uma execução recente, para abrir no Query History (o texto não sai da visão).'
+)
+COMMENT 'O que o alerta de regressão avisa: consultas do pos_venda com o p50 dos últimos 7 dias 2 vezes ou mais o da própria linha de base (de consultas_regressao). Vazio é o dia bom.'
+AS SELECT assinatura, origem, tabelas, p50_base_s, p50_recente_s, razao_p50, provavel_causa, exemplo_statement_id
+FROM pos_venda.finops.consultas_regressao WHERE regressao AND razao_p50 >= 2 AND projeto = 'pos_venda';
+
+CREATE OR REPLACE VIEW pos_venda.finops.erros_tendencia (
+  semana COMMENT 'Segunda-feira da semana.',
+  origem COMMENT 'De onde veio a consulta (Painel AI/BI, Genie, Alerta SQL, Job, Pipeline, CLI/SDK, App, Power BI, Outro) ou ''Warehouse ocioso''.',
+  tipo_erro COMMENT 'Classe do erro entre colchetes na mensagem (ex.: DELTA_CONCURRENT_APPEND) ou sem_codigo. A mensagem não sai (pode ter literal).',
+  falhas COMMENT 'Execuções com falha.',
+  falhas_semana_anterior COMMENT 'Falhas do mesmo tipo e origem na semana anterior.',
+  variacao_falhas COMMENT 'Falhas da semana menos as da semana anterior.',
+  variacao_pct COMMENT 'Variação sobre a semana anterior, em %.',
+  execucoes_origem COMMENT 'Execuções da origem na semana (todas as situações).',
+  taxa_falha_pct COMMENT 'Execuções com falha sobre o total, em %.',
+  exemplo_statement_id COMMENT 'statement_id de uma execução recente, para abrir no Query History (o texto não sai da visão).'
+)
+COMMENT 'Plataforma e squads: falhas de consulta por semana, origem e tipo de erro nas últimas 12 semanas, em qualquer computação (warehouse e serverless), comparadas com a semana anterior. O tipo é a classe do erro; a mensagem não sai.'
+AS WITH b AS (
+  SELECT CAST(date_trunc('WEEK', h.start_time) AS DATE) AS semana, CASE
+      WHEN h.query_source.genie_space_id IS NOT NULL THEN 'Genie'
+      WHEN h.query_source.dashboard_id IS NOT NULL OR h.query_source.legacy_dashboard_id IS NOT NULL THEN 'Painel AI/BI'
+      WHEN h.query_source.alert_id IS NOT NULL THEN 'Alerta SQL'
+      WHEN h.query_source.job_info.job_id IS NOT NULL AND h.compute.warehouse_id IS NULL THEN 'Job (serverless)'
+      WHEN h.query_source.job_info.job_id IS NOT NULL THEN 'Job'
+      WHEN h.query_source.pipeline_info.pipeline_id IS NOT NULL THEN 'Pipeline'
+      WHEN h.query_source.notebook_id IS NOT NULL THEN 'Notebook'
+      WHEN h.client_application ILIKE '%power bi%' THEN 'Power BI'
+      WHEN h.client_application IN ('Databricks CLI', 'Databricks SQL Connector for Python') THEN 'CLI/SDK'
+      WHEN h.client_application ILIKE '%genie-ontology-readiness%' THEN 'App'
+      WHEN h.client_application ILIKE '%catalog explorer%' THEN 'Catalog Explorer'
+      ELSE 'Outro' END AS origem, h.execution_status AS situacao,
+    CASE WHEN h.execution_status = 'FAILED' THEN coalesce(nullif(regexp_extract(h.error_message, '[\\[]([A-Z][A-Z0-9_]+)[\\]]', 1), ''), 'sem_codigo') END AS tipo_erro,
+    h.statement_id, h.start_time
+  FROM system.query.history h WHERE h.start_time >= date_sub(CAST(date_trunc('WEEK', current_date()) AS DATE), 84)),
+e AS (SELECT semana, origem, count(*) AS execucoes FROM b GROUP BY ALL),
+f AS (
+  SELECT semana, origem, tipo_erro, count(*) AS falhas, max_by(statement_id, start_time) AS exemplo
+  FROM b WHERE situacao = 'FAILED' GROUP BY ALL),
+g AS (
+  SELECT coalesce(a.semana, date_add(p.semana, 7)) AS semana, coalesce(a.origem, p.origem) AS origem, coalesce(a.tipo_erro, p.tipo_erro) AS tipo_erro,
+    coalesce(a.falhas, 0) AS falhas, coalesce(p.falhas, 0) AS falhas_semana_anterior, a.exemplo
+  FROM f a FULL OUTER JOIN f p ON p.semana = date_sub(a.semana, 7) AND p.origem = a.origem AND p.tipo_erro = a.tipo_erro)
+SELECT g.semana, g.origem, g.tipo_erro, g.falhas, g.falhas_semana_anterior, g.falhas - g.falhas_semana_anterior AS variacao_falhas,
+  round(100 * (g.falhas - g.falhas_semana_anterior) / nullif(g.falhas_semana_anterior, 0), 1) AS variacao_pct,
+  coalesce(e.execucoes, 0) AS execucoes_origem, round(100 * g.falhas / nullif(e.execucoes, 0), 2) AS taxa_falha_pct, g.exemplo AS exemplo_statement_id
+FROM g LEFT JOIN e ON e.semana = g.semana AND e.origem = g.origem
+WHERE g.semana <= CAST(date_trunc('WEEK', current_date()) AS DATE) AND g.semana > date_sub(CAST(date_trunc('WEEK', current_date()) AS DATE), 84);
 
 CREATE OR REPLACE VIEW pos_venda.finops.mv_finops_custo
 WITH METRICS

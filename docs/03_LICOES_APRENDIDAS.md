@@ -242,6 +242,14 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   expressão antiga. Leia o início da versão no catálogo e julgue pela data do dado dentro da expressão (sem `filter`,
   C35). Reaproveite o modelo só com nome e definição iguais, e confira antes com `registro_studio.py diferenca`.
   (CHANGELOG de 12/12)
+- **L148** Visão sobre o rateio do SQL custa minutos a cada leitura, e a estimativa de cota tem de contar isso. As
+  visões executivas do FinOps (`exec_custo_mensal`, `exec_area_usuaria`, `anomalia_impacto`) leem
+  `custo_por_projeto_diario`, que lê `custo_sql_por_consulta`: o `query.history` inteiro rateado pelo billing de cada
+  hora. Cada leitura levou de 2 a 3 min no warehouse 2X-Small. Uma consulta de conferência que juntava cinco dessas
+  visões levou 13 min, e o `sql_util` desistiu aos 10 (o comando terminou no servidor e a cota foi gasta à toa). A
+  frente toda gastou 130 min de warehouse, contra os 30 a 40 do plano (12/12). Conferência pesada: uma visão de
+  rateio por consulta, `espera` de 30 min, nunca duas conferências ao mesmo tempo no warehouse único, e
+  `--sem-contagem` para não repetir o que já passou. (CHANGELOG de 12/12)
 
 ## Custo e FinOps
 
