@@ -35,8 +35,10 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     antes, e os 13 recursos já implantados aparecem com o id (o estado do deploy é o do mesmo workspace);
   - `noturno.py testar`: 2 casos novos (o exemplo acha o host no target e no topo e deixa passar o bundle sem host; o
     repositório não tem host fixo).
-  - **Não verificado:** os 7 `bundle deploy` esperam o sim do dono; até lá, a cópia implantada do `databricks.yml` ainda
-    tem o host (diferença só de texto, que a deriva do deploy aponta).
+  - deploy dos 7 em 12/12, com o sim do dono (`bundle deploy -t dev --profile dbx-workshop`, um por vez): todos OK,
+    com 0 recursos criados, alterados ou apagados (13 inalterados). No workspace, pela API: carga `UNPAUSED` às 05:00,
+    sonda `UNPAUSED` às 06:45, alerta de sustentação `UNPAUSED` às 06:20 e os 2 jobs do medalhão `PAUSED`, como
+    antes. `deriva_deploy.py verificar`: 0 bundles com deriva (os 7 implantados de `a27dd4b`).
 - **Docs atualizadas:** guia 06 (etapa 0) · passo a passo · README da carga · backlog (C30)
 
 ### Regressão dos ensaios: cada asserção de função composta é um cenário próprio (N98)

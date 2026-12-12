@@ -2733,7 +2733,8 @@
    "atualizado": "2026-12-12",
    "notas": [
     "2026-12-07: Triagem: procede (host fixo em carga_diaria, medalhao e conformidade/databricks.yml). Decisão do dono.",
-    "2026-12-12: 12/12: opção A. Host tirado do target dev dos 7 bundles (eram 6 no pedido e 3 no item; dqx_studio/painel também tinha); vem do perfil do CLI. validate dos 7 com o mesmo host (bundle summary) e as mesmas agendas; noturno.py checar e testar barram host fixo. Falta o deploy dos 7 (sim do dono)."
+    "2026-12-12: 12/12: opção A. Host tirado do target dev dos 7 bundles (eram 6 no pedido e 3 no item; dqx_studio/painel também tinha); vem do perfil do CLI. validate dos 7 com o mesmo host (bundle summary) e as mesmas agendas; noturno.py checar e testar barram host fixo. Falta o deploy dos 7 (sim do dono).",
+    "2026-12-12: 12/12: deploy dos 7 com o sim do dono: 0 recursos alterados, agendas iguais no workspace (carga, sonda e alerta UNPAUSED; medalhão PAUSED) e deriva_deploy com 0 bundles em deriva."
    ]
   },
   {

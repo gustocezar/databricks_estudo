@@ -59,7 +59,8 @@ Os cinco buracos que mais importam hoje:
      mesmo dia com o sim do dono e aplicados (`v_kpi_paridade` 38 de 38 iguais; `v_reconciliacao` 236 de 236 dias
      fechando). Em 08/12, `testar_observabilidade.py` passou 4/4 em DuckDB. O teste de planejamento passou 6/6. A [rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md) reproduziu dois casos adicionais: perda de uma tarefa própria e inclusão de uma coleta incompleta de outra base na mesma data. Triados no mesmo dia como N76 e N75 e corrigidos com o sim do dono: o `ensaio_multibase.py` passa 2/2, `modulos.py testar` 25/25, `tuning.py testar` 43/43 e `paineis.py conferir --painel tuning` 0 erros no warehouse; o deploy do painel saiu com o sim do dono (`5237d58`; `api` e `conferir --api` com 0 erros). A C30 (host fixo, do parecer externo
      de 07/12; eram 7 bundles, não 3) foi feita em 12/12 com a opção A: os 7 validam com o mesmo host, pelo perfil, e
-     as mesmas agendas, e o `noturno.py testar` barra host fixo; falta o deploy dos 7 (dono). A conferência da manhã e o preflight corrigidos ainda não rodaram
+     as mesmas agendas, e o `noturno.py testar` barra host fixo. Os 7 foram implantados em 12/12, com o sim do dono:
+     0 recursos alterados, agendas iguais no workspace e 0 deriva. A conferência da manhã e o preflight corrigidos ainda não rodaram
      contra o workspace: o `ler` e o `preflight` reais ficam para a próxima manhã e a próxima rodada.
 5. **O que esta máquina não alcança:**
    - o Power BI Desktop (C07);
