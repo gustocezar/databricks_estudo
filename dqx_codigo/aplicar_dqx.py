@@ -10,6 +10,7 @@
 # MAGIC | `<prefixo>_validos` | linhas sem erro; os avisos ficam na coluna de avisos do DQX |
 # MAGIC | `<prefixo>_quarentena` | linhas com ao menos um erro, com o nome de cada regra violada |
 # MAGIC | `dq_metricas_regras` | uma linha por execução e regra: linhas avaliadas, reprovadas e taxa (acumula o histórico) |
+# MAGIC | `dq_metricas_checagens` | uma linha por execução e checagem, das métricas do próprio DQX (`check_metrics`): impressão digital, linhas checadas, erros e avisos |
 # MAGIC
 # MAGIC Não precisa de app, Lakebase nem service principal. Precisa de: `SELECT` na tabela de entrada, `USE CATALOG` e
 # MAGIC `USE SCHEMA` nela, e `CREATE TABLE` + `MODIFY` no schema de destino (veja `README.md`).
@@ -30,6 +31,7 @@ dbutils.widgets.text("prefixo", "eventos")                                      
 dbutils.widgets.text("arquivo_checks", "checks_pendencias.yml")                         # noqa: F821
 dbutils.widgets.text("filtro", "")                                                      # noqa: F821  ex.: data_extracao >= current_date() - 7
 dbutils.widgets.dropdown("modo", "gravar", ["gravar", "ensaio"])                        # noqa: F821  ensaio: não grava nada
+dbutils.widgets.text("grafia_status_desde", "")                                         # noqa: F821  AAAA-MM-DD; vazio = sem normalizar
 
 ENTRADA = dbutils.widgets.get("tabela_entrada")   # noqa: F821
 DESTINO = dbutils.widgets.get("schema_destino")   # noqa: F821
@@ -37,6 +39,7 @@ PREFIXO = dbutils.widgets.get("prefixo")          # noqa: F821
 ARQUIVO = dbutils.widgets.get("arquivo_checks")   # noqa: F821
 FILTRO = dbutils.widgets.get("filtro").strip()    # noqa: F821
 MODO = dbutils.widgets.get("modo")                # noqa: F821
+GRAFIA_DESDE = dbutils.widgets.get("grafia_status_desde").strip()  # noqa: F821
 
 # COMMAND ----------
 
@@ -47,6 +50,7 @@ from datetime import datetime, timezone
 
 import yaml
 from databricks.labs.dqx.engine import DQEngine
+from databricks.labs.dqx.metrics_observer import DQMetricsObserver
 from databricks.sdk import WorkspaceClient
 from pyspark.sql import functions as F
 
@@ -55,7 +59,10 @@ caminho = ARQUIVO if ARQUIVO.startswith("/") else os.path.join(os.getcwd(), ARQU
 with open(caminho, encoding="utf-8") as f:
     checks = yaml.safe_load(f)
 
-dq_engine = DQEngine(WorkspaceClient())
+# O observador dá as métricas por checagem do DQX (check_metrics, desde a 0.17.0): a impressão digital de cada checagem
+# (rule_fingerprint) e quantas linhas ela checou (checked_count). Com elas, a eval da vigência prova que cada versão
+# rodou só no seu período (N95, V5).
+dq_engine = DQEngine(WorkspaceClient(), observer=DQMetricsObserver(name=f"dqx_codigo_{PREFIXO}"))
 validacao = DQEngine.validate_checks(checks)
 if validacao.has_errors:
     raise ValueError(f"checagens inválidas: {validacao.errors}")
@@ -67,7 +74,17 @@ df = spark.table(ENTRADA)  # noqa: F821 (spark existe no Databricks)
 if FILTRO:
     df = df.where(FILTRO)
 
-avaliado = dq_engine.apply_checks_by_metadata(df, checks)
+# Grafia do status normalizada como na barreira (N88, N100): desde o início da versão 2 de status_cobranca_invalido,
+# EM COBRANCA vira EM_COBRANCA e pendente vira PENDENTE; PAGO continua PAGO (e reprova). O valor como chegou fica em
+# _status_cobranca_origem. A data vem do catálogo (o bundle passa; gerar_catalogo.py testar confere que é a mesma).
+if GRAFIA_DESDE and "status_cobranca" in df.columns:
+    df = (df.withColumn("_status_cobranca_origem", F.col("status_cobranca"))
+            .withColumn("status_cobranca", F.when((F.col("data_extracao") >= F.lit(GRAFIA_DESDE).cast("date"))
+                                                  & F.col("status_cobranca").isNotNull(),
+                                                  F.upper(F.regexp_replace(F.trim("status_cobranca"), "[ ]+", "_")))
+                                            .otherwise(F.col("status_cobranca"))))
+
+avaliado, observacao = dq_engine.apply_checks_by_metadata(df, checks)
 
 # Nomes das colunas de resultado: o padrão documentado é _errors e _warnings; confira no primeiro uso.
 COL_ERRO = next(c for c in ("_errors", "_error") if c in avaliado.columns)
@@ -83,7 +100,13 @@ quarentena = avaliado.where(tem_erro)                # erro fica de fora, com o 
 # filtro pela data do dado. A versão vem do user_metadata que regras/catalogo/gerar_catalogo.py escreve no YAML;
 # as linhas avaliadas de cada versão são só as da vigência dela.
 execucao, agora = str(uuid.uuid4()), datetime.now(timezone.utc)
-total = avaliado.count()
+total = avaliado.count()   # a ação que preenche a observação
+try:
+    por_checagem = json.loads(observacao.get.get("check_metrics") or "[]")
+except Exception as e:  # noqa: BLE001  sem as métricas do DQX, o resto segue; a eval acusa a falta
+    print("check_metrics indisponível:", repr(e)[:300])
+    por_checagem = []
+print(f"check_metrics: {len(por_checagem)} checagens")
 
 
 def violacoes(coluna):  # explode ignora nulo e lista vazia
@@ -105,7 +128,8 @@ por_versao = (nomes.join(por_regra, (F.col("regra") == F.col("_regra")) & F.col(
 if MODO == "ensaio":   # não grava nada: devolve as contagens para quem chamou (gerar_catalogo.py ensaio)
     resultado = {"modo": MODO, "tabela": ENTRADA, "filtro": FILTRO, "arquivo_checks": ARQUIVO, "linhas": total,
                  "linhas_com_erro": quarentena.count(),
-                 "regras": [r.asDict() for r in por_versao.orderBy("regra", "versao").collect()]}
+                 "regras": [r.asDict() for r in por_versao.orderBy("regra", "versao").collect()],
+                 "check_metrics": por_checagem}
     print(json.dumps(resultado, ensure_ascii=False, indent=1))
     dbutils.notebook.exit(json.dumps(resultado, ensure_ascii=False))  # noqa: F821
 
@@ -123,6 +147,15 @@ metricas = (   # versao é coluna nova (26/11): fica no fim, e o append usa merg
             "versao")
 )
 metricas.write.mode("append").option("mergeSchema", "true").saveAsTable(f"{DESTINO}.dq_metricas_regras")
+
+if por_checagem:   # as métricas do próprio DQX, uma linha por checagem (N95)
+    spark.createDataFrame(  # noqa: F821
+        [(execucao, agora, ENTRADA, c.get("check_name"), str((c.get("user_metadata") or {}).get("versao") or ""),
+          c.get("rule_fingerprint"), int(c.get("checked_count") or 0), int(c.get("error_count") or 0),
+          int(c.get("warning_count") or 0)) for c in por_checagem],
+        "execucao_id string, executado_em timestamp, tabela string, regra string, versao string, rule_fingerprint string, "
+        "checked_count bigint, error_count bigint, warning_count bigint",
+    ).write.mode("append").option("mergeSchema", "true").saveAsTable(f"{DESTINO}.dq_metricas_checagens")
 
 # COMMAND ----------
 
@@ -152,22 +185,30 @@ EXTRAS = {
     "reprovadas": "Linhas que violaram a regra nesta execução; zero aparece para mostrar que foi checada.",
     "taxa": "Reprovadas dividido por linhas avaliadas, entre 0 e 1.",
     "versao": "Versão da regra no catálogo (regras/catalogo); cada versão vale só na sua vigência pela data do dado.",
+    "rule_fingerprint": "Impressão digital da checagem no DQX (SHA-256 de nome, criticidade, função, argumentos e filtro); liga a métrica à regra e à versão do catálogo.",
+    "checked_count": "Linhas a que a checagem foi aplicada: as do filtro da vigência dela, ou todas, sem filtro.",
+    "error_count": "Linhas em que a checagem de erro falhou nesta execução.",
+    "warning_count": "Linhas em que a checagem de aviso falhou nesta execução.",
+    "_status_cobranca_origem": "Status de cobrança como chegou na entrada, antes da normalização da grafia (status_cobranca já normalizado desde a versão 2).",
 }
 DESCR = {
     f"{PREFIXO}_validos": f"Linhas de {ENTRADA} sem erro nas checagens do DQX como código; avisos na coluna {COL_AVISO}. Gerada por dqx_codigo/aplicar_dqx.py.",
     f"{PREFIXO}_quarentena": f"Linhas de {ENTRADA} com ao menos um erro nas checagens do DQX como código; cada regra violada em {COL_ERRO}. Gerada por dqx_codigo/aplicar_dqx.py.",
     "dq_metricas_regras": "Histórico do DQX como código: uma linha por execução e regra, com linhas avaliadas, reprovadas e taxa. Base do painel de qualidade e do plano de ação.",
+    "dq_metricas_checagens": "Métricas do próprio DQX (check_metrics) por execução e checagem: impressão digital, linhas checadas, erros e avisos. A eval da vigência (eval_vigencia.py metricas) confere cada versão no seu período.",
 }
 spark.sql(f"COMMENT ON SCHEMA {DESTINO} IS 'Resultados do DQX como código (trilha A, sem app): válidos, quarentena e métricas por regra. Gerado por dqx_codigo/aplicar_dqx.py.'")  # noqa: F821
 for nome, descr in DESCR.items():
     alvo = f"{DESTINO}.{nome}"
+    if not spark.catalog.tableExists(alvo):  # noqa: F821  dq_metricas_checagens só nasce com as métricas do DQX
+        continue
     spark.sql(f"COMMENT ON TABLE {alvo} IS '{esc(descr)}'")  # noqa: F821
     colunas = spark.table(alvo).columns  # noqa: F821
     for c in colunas:
         texto = EXTRAS.get(c) or coment.get(c)
         if texto:
             spark.sql(f"ALTER TABLE {alvo} ALTER COLUMN `{c}` COMMENT '{esc(texto)}'")  # noqa: F821
-    if nome != "dq_metricas_regras":
+    if nome not in ("dq_metricas_regras", "dq_metricas_checagens"):
         for r in tags_col:
             if r["column_name"] in colunas:
                 spark.sql(f"ALTER TABLE {alvo} ALTER COLUMN `{r['column_name']}` SET TAGS ('dado_pessoal' = '{esc(r['tag_value'])}')")  # noqa: F821

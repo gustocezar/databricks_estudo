@@ -59,6 +59,12 @@ databricks bundle run dqx_codigo -t dev --profile <perfil> \
 | `<destino>.<prefixo>_validos` | linhas sem erro; avisos na coluna `_warnings` | entrada da silver |
 | `<destino>.<prefixo>_quarentena` | linhas com erro, com o nome e a mensagem de cada regra em `_errors` | devolver à origem com o motivo |
 | `<destino>.dq_metricas_regras` | por execução, regra e versão: linhas avaliadas (só as da vigência da versão), reprovadas, taxa | painel de qualidade, triagem e plano de ação |
+| `<destino>.dq_metricas_checagens` | por execução e checagem, as métricas do próprio DQX (`check_metrics`, 0.17): `rule_fingerprint`, `checked_count`, erros e avisos | prova de que cada versão rodou só no seu período (`regras/catalogo/eval_vigencia.py metricas`, N95) |
+
+Desde 12/12/2026 (N100), o parâmetro `grafia_status_desde` (padrão no bundle: o início da versão 2 de
+`status_cobranca_invalido`, conferido por `gerar_catalogo.py testar`) normaliza a grafia do status na entrada a partir
+dessa data, como a barreira: `EM COBRANCA` vira `EM_COBRANCA` e `pendente` vira `PENDENTE`; `PAGO` continua reprovado. O
+valor como chegou fica em `_status_cobranca_origem`. Vazio, não normaliza.
 
 Consulta para o plano de ação (regras com reprovação na última execução):
 

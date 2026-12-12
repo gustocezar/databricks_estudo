@@ -22,6 +22,7 @@ dia da troca, e os extremos do tempo):
     python3 regras/catalogo/eval_vigencia.py avaliar     # os conjuntos reais; sai com erro se um conjunto de produção falha
     python3 regras/catalogo/eval_vigencia.py testar      # mutações: a eval tem de pegar cada defeito plantado
     python3 regras/catalogo/eval_vigencia.py impressoes  # impressão digital → regra e versão, por conjunto e base
+    python3 regras/catalogo/eval_vigencia.py metricas    # (warehouse) V5 contra as métricas reais do DQX como código (N95)
 
 O ensaio fictício (`regras/catalogo/ensaio/`) muda a checagem da periodicidade a partir de 05/01/2027. Ela é um aviso:
 fica fora da barreira e só o DQX a decide, pelo `filter` da vigência. Por isso o ensaio passa nos quatro.
@@ -327,6 +328,69 @@ def cmd_impressoes():
                 print(f"  {imp}  " + ", ".join(f"{n} v{v}" for n, v in pares))
 
 
+ENTRADA_DQX = "pos_venda.bronze.pagamentos_pendentes_eventos"
+METRICAS_DQX = f"{gc.DQX_DESTINO}.dq_metricas_checagens"
+
+
+def conferir_metricas(esperado, medidas, contagens):
+    """Compara as impressões calculadas pela V5 com as gravadas pelo DQX numa execução (N95).
+
+    esperado: {impressão: [(regra, versão)]}; medidas: [{regra, versao, rule_fingerprint, checked_count}];
+    contagens: {impressão: linhas que o filtro da checagem seleciona}. Devolve a lista de problemas (vazia = ok)."""
+    prob, vistas = [], {}
+    for m in medidas:
+        vistas.setdefault(m["rule_fingerprint"], []).append(m)
+    for imp, pares in esperado.items():
+        ms = vistas.get(imp)
+        if not ms:
+            prob.append(f"impressão calculada sem métrica do DQX: {pares}")
+            continue
+        for m in ms:
+            if (m["regra"], str(m["versao"])) not in pares:
+                prob.append(f"{imp[:12]}: o DQX diz {m['regra']} v{m['versao']}, a V5 diz {pares}")
+            if int(m["checked_count"]) != contagens[imp]:
+                prob.append(f"{m['regra']} v{m['versao']}: checou {m['checked_count']} linhas, o filtro da vigência dá {contagens[imp]}")
+    for imp in set(vistas) - set(esperado):
+        prob.append(f"métrica do DQX sem impressão calculada: {[(m['regra'], m['versao']) for m in vistas[imp]]}")
+    return prob
+
+
+def cmd_metricas():
+    """V5 contra a última execução do DQX como código: cada impressão = a do DQX, e cada versão checou só as linhas da
+    sua vigência (checked_count = contagem do filtro na mesma tabela). Gasta cota do warehouse."""
+    sys.path.insert(0, str(RAIZ / "governanca"))
+    from sql_util import executar  # noqa: E402
+
+    def linhas(sql):
+        estado, erro, ls = executar(sql)
+        if estado != "SUCCEEDED":
+            sys.exit(f"{sql[:90]}... -> {estado}: {erro[:300]}")
+        return ls
+
+    base = conj_pos_venda()["bases"]["pendencias"]
+    esperado = impressoes(base)
+    ult = linhas(f"SELECT max_by(execucao_id, executado_em) AS e, max(executado_em) AS q FROM {METRICAS_DQX} WHERE tabela = '{ENTRADA_DQX}'")
+    if not ult or not ult[0]["e"]:
+        sys.exit(f"sem execução em {METRICAS_DQX}: rode o job do DQX como código")
+    execucao, quando = ult[0]["e"], ult[0]["q"]
+    medidas = linhas(f"SELECT regra, versao, rule_fingerprint, checked_count FROM {METRICAS_DQX} WHERE execucao_id = '{execucao}'")
+    filtros = {impressao_dqx(c): c.get("filter") for c in base["dqx"]}
+    partes = [(f"count_if({f})" if f else "count(*)") + f" AS c{i}" for i, f in enumerate(filtros.values())]
+    conta = linhas(f"SELECT {', '.join(partes)} FROM {ENTRADA_DQX}")[0]
+    contagens = {imp: int(conta[f"c{i}"]) for i, imp in enumerate(filtros)}
+    prob = conferir_metricas(esperado, medidas, contagens)
+    print(f"execução {execucao} ({quando}): {len(medidas)} checagens medidas, {len(esperado)} impressões calculadas")
+    for imp, pares in sorted(esperado.items(), key=lambda x: x[1]):
+        m = next((x for x in medidas if x["rule_fingerprint"] == imp), None)
+        print(f"  {'ok   ' if m and int(m['checked_count']) == contagens[imp] else 'FALHA'} "
+              f"{', '.join(f'{n} v{v}' for n, v in pares):<42} checou {m['checked_count'] if m else '-':>9} | filtro {contagens[imp]:>9}"
+              f" | {filtros[imp] or 'sem filtro'}")
+    for p_ in prob:
+        print("  FALHA", p_)
+    print("V5 contra as métricas do DQX:", "ok" if not prob else f"{len(prob)} problema(s)")
+    sys.exit(1 if prob else 0)
+
+
 def cmd_testar():
     casos = []
 
@@ -446,6 +510,18 @@ def cmd_testar():
     caso("mutação: vigência só no ramo da barreira, fora do ramo DQX → V4 falha e aponta o ramo 2 (N62)",
          t_pil.count(ancora + pred) == 1 and "ramo(s) [2]" in (falhas(so_dqx, "V4") or [("", "", False, "")])[0][3])
 
+    # V5 contra as métricas reais (N95), sem rede: a comparação pega impressão trocada, versão errada e contagem fora
+    imp = {"a": [("r", "1")], "b": [("r", "2")]}
+    med = [{"regra": "r", "versao": "1", "rule_fingerprint": "a", "checked_count": 10},
+           {"regra": "r", "versao": "2", "rule_fingerprint": "b", "checked_count": 5}]
+    caso("métricas: impressões e contagens iguais → sem problema", conferir_metricas(imp, med, {"a": 10, "b": 5}) == [])
+    caso("métricas: versão checando linhas fora da vigência → problema",
+         any("checou" in p_ for p_ in conferir_metricas(imp, med, {"a": 10, "b": 4})))
+    caso("métricas: impressão do DQX que a V5 não calcula → problema",
+         any("sem impressão calculada" in p_ for p_ in conferir_metricas(imp, med + [{"regra": "x", "versao": "1", "rule_fingerprint": "c", "checked_count": 1}], {"a": 10, "b": 5})))
+    caso("métricas: impressão calculada sem métrica → problema",
+         any("sem métrica" in p_ for p_ in conferir_metricas(imp, med[:1], {"a": 10, "b": 5})))
+
     # V5 · impressão digital (N91)
     caso("pós-venda: V5 dá uma impressão por regra e versão, e a v1 e a v2 da status_cobranca_invalido diferem",
          (lambda m: len({i for i, ps in m.items() for n, _ in ps if n == "status_cobranca_invalido"}) == 2)(
@@ -478,4 +554,4 @@ def cmd_testar():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "avaliar"
-    {"avaliar": cmd_avaliar, "testar": cmd_testar, "impressoes": cmd_impressoes}.get(cmd, lambda: sys.exit(__doc__))()
+    {"avaliar": cmd_avaliar, "testar": cmd_testar, "impressoes": cmd_impressoes, "metricas": cmd_metricas}.get(cmd, lambda: sys.exit(__doc__))()

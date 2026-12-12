@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Trilha A com a grafia do status normalizada e as métricas do próprio DQX (N100, N95, P41)
+- **O que mudou:**
+  - N100: o `dqx_codigo/aplicar_dqx.py` normaliza a grafia do status na entrada a partir do parâmetro
+    `grafia_status_desde`, com a mesma expressão da barreira (`EM COBRANCA` vira `EM_COBRANCA`, `pendente` vira
+    `PENDENTE`; `PAGO` continua reprovado), e guarda o original em `_status_cobranca_origem`. O bundle passa
+    `2027-01-11`, e `gerar_catalogo.py testar` ganhou um caso que confere essa data com o início da versão 2 de
+    `status_cobranca_invalido` no catálogo. A regra aprovada não mudou (P41).
+  - N95: o notebook usa o observador do DQX (`DQMetricsObserver`) e grava as métricas por checagem (`check_metrics`:
+    `rule_fingerprint`, `checked_count`, erros e avisos) na tabela nova `pos_venda.dqx_codigo.dq_metricas_checagens`.
+    O `regras/catalogo/eval_vigencia.py` ganhou o comando `metricas` (warehouse), que compara as impressões calculadas
+    pela V5 com as do DQX e o `checked_count` de cada checagem com a contagem do filtro da vigência dela.
+- **Por quê:** a trilha A julgava a grafia de origem e reprovava 45 linhas de 11/01, contra 17 da barreira. A V5 só
+  tinha sido conferida sem rede; faltava provar pela métrica que cada versão rodou só no seu período.
+- **Onde:** `dqx_codigo/aplicar_dqx.py`, `databricks.yml` e `README.md`; `regras/catalogo/gerar_catalogo.py`,
+  `eval_vigencia.py` e `README.md`. No workspace, o deploy do bundle e a run 936485520750259, com o sim do dono ("Sim,
+  deploy e rode").
+- **Conferência:**
+  - `eval_vigencia.py testar`: 31/31, com 4 casos novos da comparação (impressão trocada, contagem fora da vigência,
+    métrica a mais e a menos); `avaliar`: ok; `gerar_catalogo.py testar`: todos os testes passaram;
+  - a run 936485520750259 terminou com SUCCESS;
+  - na `pos_venda.regras.v_falhas_regras`, `status_cobranca_invalido` v2 em 11/01 passou de 45 para **18 no DQX × 17
+    na barreira**. A diferença é 1 linha PAGO com tipo de evento nulo, que a barreira barra pelo tipo (um motivo por
+    linha), e o DQX conta nas duas regras. De 10/01 a 13/01, os outros dias ficam iguais (0 × 0);
+  - `eval_vigencia.py metricas`: as 21 impressões calculadas são iguais às 21 do DQX, e cada checagem checou só as
+    linhas da sua vigência: v1 1.726.990 (até 10/01), v2 25.115 (desde 11/01), sem versão 1.752.105.
+- **Docs atualizadas:** README do catálogo (V5) · README do `dqx_codigo` · testado × pendente (catálogo de regras com
+  vigência) · backlog (N95, N100)
+
 ### Regras do DQX Studio com as versões 2 do catálogo (C41, P41, L147)
 - **O que mudou:** 4 regras do Studio passaram a julgar cada dia pela versão vigente:
   - `status_cobranca_valido`, com CANCELADO;

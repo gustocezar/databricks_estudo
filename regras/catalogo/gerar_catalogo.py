@@ -778,6 +778,11 @@ def cmd_testar():
     caso("detecta regra de erro que a barreira não tem",
          any("só no catálogo" in e for e in validar_catalogo(base, nomes_da_barreira() - {"uf_invalida"})))
     caso("YAML do DQX gerado = arquivo em dqx_codigo", DQX_YAML.read_text(encoding="utf-8") == yaml_dqx(base, "catalogo_regras.yml"))
+    inicio_status_v2 = next(str(v["vigente_de"]) for r in base["regras"] if r["regra_id"] == "status_cobranca_invalido"
+                            for v in r["versoes"] if v["versao"] == 2)
+    caso("trilha A normaliza a grafia do status desde o início da v2 do catálogo (N100)",
+         yaml.safe_load((RAIZ / "dqx_codigo" / "databricks.yml").read_text(encoding="utf-8"))["variables"]
+         ["grafia_status_desde"]["default"] == inicio_status_v2)
     antes = [{k: c[k] for k in ("name", "criticality", "check")} for c in checks_dqx(base)]
     caso("produção: 21 checagens (17 regras; status, e-mail, valores e tipo de evento com 2 versões), filtro só nas versionadas",
          len(antes) == 21 and all(("filter" in c) == (c["name"] in COM_V2) for c in checks_dqx(base)))

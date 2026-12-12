@@ -173,9 +173,13 @@ Em 10/12/2026 (N91), com a V5: 27 de 27 no `testar` (4 casos novos, 2 deles muta
 versões 1 e 2 da `email_ausente`, que só mudam o limite, colidirem; o arquivo sem a versão 2 de uma regra deixa a
 versão sem impressão). No `avaliar`, 19 impressões no pós-venda (2 regras com duas versões), 20 no ensaio e de 4 a 7
 por base no piloto. A conta replica a do DQX 0.17.2 (`rule.compute_rule_fingerprint`: nome, criticidade, função,
-argumentos informados, filtro e `for_each_column`; o `user_metadata` fica fora). **Não verificado:** a réplica contra
-uma métrica gravada pelo DQX como código, que espera a primeira execução da trilha A com a 0.17 e o dia simulado
-11/01/2027, o primeiro da versão 2 (N95).
+argumentos informados, filtro e `for_each_column`; o `user_metadata` fica fora).
+
+Em 12/12/2026 (N95), a réplica foi conferida contra as métricas reais. O DQX como código passou a gravar as próprias
+métricas por checagem (`check_metrics`) em `pos_venda.dqx_codigo.dq_metricas_checagens`, e
+`eval_vigencia.py metricas` (warehouse) compara as duas coisas. Na execução de 12/12, as 21 impressões calculadas são
+iguais às 21 do DQX. Cada checagem checou exatamente as linhas do filtro da sua vigência: v1 com 1.726.990 linhas (até
+10/01), v2 com 25.115 (desde 11/01) e as sem versão com as 1.752.105. O `testar` tem 31 casos, 4 deles da comparação.
 
 ```bash
 python3 regras/catalogo/eval_vigencia.py avaliar

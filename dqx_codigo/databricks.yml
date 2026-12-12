@@ -20,6 +20,11 @@ variables:
   filtro:
     description: "Filtro opcional em SQL, por exemplo a janela de 7 dias. Vazio = todas as linhas."
     default: ""
+  grafia_status_desde:
+    description: >-
+      Início da versão 2 de status_cobranca_invalido no catálogo de regras: desde essa data, a grafia do status é
+      normalizada na entrada, como na barreira (N100). Vazio = sem normalizar. gerar_catalogo.py testar confere a data.
+    default: "2027-01-11"
 
 resources:
   jobs:
@@ -49,6 +54,7 @@ resources:
               prefixo: eventos
               arquivo_checks: checks_pendencias.yml
               filtro: ${var.filtro}
+              grafia_status_desde: ${var.grafia_status_desde}
 
 targets:
   dev:

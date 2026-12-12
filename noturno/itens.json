@@ -390,34 +390,6 @@
    "notas": []
   },
   {
-   "id": "N100",
-   "titulo": "Trilha A julga a grafia crua do status (45 × 17 na barreira em 11/01)",
-   "origem": "fechamento da v1.6.0 (11/12)",
-   "classe": "D",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "normalizar status_cobranca na entrada do DQX como código, como a barreira, desde a vigência da v2",
-   "conferir": "status_cobranca_invalido v2: DQX = barreira em 11/01",
-   "tentativas": 0,
-   "criado": "2026-12-11",
-   "atualizado": "2026-12-11",
-   "notas": []
-  },
-  {
-   "id": "N95",
-   "titulo": "Conferir a impressão digital da V5 com as métricas reais do DQX (v1 até 10/01/2027, v2 depois)",
-   "origem": "achado durante a noite",
-   "classe": "D",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "gatilho: dia simulado 11/01/2027 carregado. Gravar rule_fingerprint e checked_count por checagem na trilha A (dqx_codigo, métricas do DQX 0.17) e comparar com eval_vigencia.py impressoes: cada impressão da v1 só com checked_count > 0 até 10/01, a da v2 só depois",
-   "conferir": "a impressão calculada pela V5 é igual à gravada pelo DQX; cada versão com checagens só no seu período",
-   "tentativas": 0,
-   "criado": "2026-12-10",
-   "atualizado": "2026-12-10",
-   "notas": []
-  },
-  {
    "id": "D02",
    "titulo": "Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI",
    "origem": "pendências do framework",
@@ -3067,6 +3039,38 @@
     "2026-12-09: 09/12: gatilho disparou: a regra de erro status_cobranca_invalido ganhou a v2 (desde 11/01/2027); fazer antes de carregar 11/01/2027 (N88)",
     "2026-12-09: 09/12: gatilho disparou: o dono aprovou a v2 da status_cobranca_invalido (CANCELADO, desde 11/01/2027); ela fica proposta até a barreira ler a vigência (o eval V3 recusou); fazer antes de carregar 11/01/2027 (N88)",
     "2026-12-09: 09/12: barreira gerada do catálogo para regra de erro com mais de uma versão; status_cobranca_invalido v2 (CANCELADO desde 11/01/2027) aprovada; eval V3 confere; deploy da carga e do dqx_codigo"
+   ]
+  },
+  {
+   "id": "N100",
+   "titulo": "Trilha A julga a grafia crua do status (45 × 17 na barreira em 11/01)",
+   "origem": "fechamento da v1.6.0 (11/12)",
+   "classe": "D",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "normalizar status_cobranca na entrada do DQX como código, como a barreira, desde a vigência da v2",
+   "conferir": "status_cobranca_invalido v2: DQX = barreira em 11/01",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: 12/12: grafia normalizada na entrada da trilha A desde o início da v2 (parâmetro do bundle conferido pelo catálogo); 11/01: 18 no DQX × 17 na barreira, diferença explicada (CHANGELOG de 12/12)"
+   ]
+  },
+  {
+   "id": "N95",
+   "titulo": "Conferir a impressão digital da V5 com as métricas reais do DQX (v1 até 10/01/2027, v2 depois)",
+   "origem": "achado durante a noite",
+   "classe": "D",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "gatilho: dia simulado 11/01/2027 carregado. Gravar rule_fingerprint e checked_count por checagem na trilha A (dqx_codigo, métricas do DQX 0.17) e comparar com eval_vigencia.py impressoes: cada impressão da v1 só com checked_count > 0 até 10/01, a da v2 só depois",
+   "conferir": "a impressão calculada pela V5 é igual à gravada pelo DQX; cada versão com checagens só no seu período",
+   "tentativas": 0,
+   "criado": "2026-12-10",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: 12/12: dq_metricas_checagens com check_metrics do DQX; eval_vigencia.py metricas: 21 impressões = DQX, cada versão só no seu período (run 936485520750259)"
    ]
   }
  ]
