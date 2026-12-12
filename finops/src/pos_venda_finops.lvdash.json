@@ -204,7 +204,8 @@
       "name": "h_exec",
       "multilineTextboxSpec": {
        "lines": [
-        "## Custo do workspace · visão do diretor de dados",
+        "## Custo do workspace · visão do diretor de dados\n",
+        "\n",
         "Custo a preço de lista (USD; o Free Edition não fatura). O SQL warehouse entra rateado por consulta. A previsão de fim de mês soma o realizado até ontem ao forecast diário (ai_forecast) dos dias que faltam; a faixa é conservadora."
        ]
       }
@@ -825,7 +826,8 @@
       "name": "h_area",
       "multilineTextboxSpec": {
        "lines": [
-        "## Custo e uso por área · pos_venda nos cartões",
+        "## Custo e uso por área · pos_venda nos cartões\n",
+        "\n",
         "Os cartões são do projeto pos_venda no mês corrente. Os gráficos e a tabela mostram os squads; use o filtro de projeto. Custo unitário: o custo da funcionalidade dividido pelo uso (pergunta à Genie, abertura de painel, consulta, execução de job)."
        ]
       }
@@ -1577,7 +1579,8 @@
       "name": "h_consumo",
       "multilineTextboxSpec": {
        "lines": [
-        "## Consumo por pessoa e service principal (últimos 30 dias)",
+        "## Consumo por pessoa e service principal (últimos 30 dias)\n",
+        "\n",
         "Cada consumidor aparece por um **pseudônimo** estável (pessoa- ou sp- e 6 caracteres do sha2); o e-mail não sai no painel (decisão do dono, D1). Consultas e custo SQL são do warehouse, rateado por consulta; custo direto é o que a pessoa rodou fora dele."
        ]
       }
@@ -2074,7 +2077,8 @@
       "name": "h_anom",
       "multilineTextboxSpec": {
        "lines": [
-        "## Anomalias de custo e forecast",
+        "## Anomalias de custo e forecast\n",
+        "\n",
         "Dia anômalo: o total do dia passa de 1.5 vez a média dos 7 dias anteriores e de US$ 1, ou uma funcionalidade passa. A tabela abre o aumento do dia por funcionalidade, recurso, projeto e consumidor (pseudônimo): em cada dimensão, os deltas somam o aumento do dia. O forecast é o ai_forecast de 30 dias sobre 90 dias de histórico."
        ]
       }
@@ -2590,7 +2594,8 @@
       "name": "h_cons",
       "multilineTextboxSpec": {
        "lines": [
-        "## Consultas mais lentas que elas mesmas",
+        "## Consultas mais lentas que elas mesmas\n",
+        "\n",
         "A mesma consulta (assinatura do texto sem comentários, literais e números; o texto não sai) com o p50 dos últimos 7 dias comparado com a sua própria linha de base (8 a 35 dias atrás). Regressão: mais de 1.5 vez e mais de 1 s. Para ver a consulta, abra o exemplo no Query History."
        ]
       }
@@ -3167,7 +3172,8 @@
       "name": "h_erros",
       "multilineTextboxSpec": {
        "lines": [
-        "## Erros de consulta: semana × semana",
+        "## Erros de consulta: semana × semana\n",
+        "\n",
         "Todas as computações (warehouse, jobs e notebooks serverless). O tipo é a classe do erro na mensagem; a mensagem não sai. Os alertas SQL do bundle observabilidade-framework (só leitura) falham na maior parte das avaliações: o achado fica com o dono."
        ]
       }

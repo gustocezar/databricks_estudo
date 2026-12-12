@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### FinOps executivo implantado: painel publicado e 2 alertas pausados
+- **O que mudou:** `bundle deploy -t dev` do `finops` (painel `pos_venda · FinOps` e os alertas de custo anômalo e de
+  regressão de consulta, pausados). No primeiro deploy, o `paineis.py api` apontou deriva nos textos das 3 primeiras
+  páginas: o AI/BI junta as linhas do texto sem separador, e o título e o parágrafo viravam um título só. O
+  `texto()` de `finops/gerar_painel.py` passou a terminar cada linha com `\n` e a separar com uma linha em branco,
+  como o `paineis_financeiros/gerar_paineis.py`. O painel foi gerado e implantado de novo.
+- **Por quê:** o sim do dono para o deploy ("Sim, faça o deploy"); a sessão do FinOps não tinha permissão para o
+  `bundle deploy`.
+- **Onde:** `finops/gerar_painel.py`, `finops/src/pos_venda_finops.lvdash.json` (gerado); no workspace, o painel
+  `01f1f66008611aba8b6f8f5a00d48c55` e os alertas `1176854995734141` e `1176854995734140`.
+- **Conferência:**
+  - deploy: 3 recursos criados; depois da correção, 1 alterado e 2 iguais;
+  - `lakeview get-published`: `embed_credentials` verdadeiro;
+  - `alerts-v2 get-alert`: os 2 alertas com `PAUSED`;
+  - `paineis.py api`: o painel do FinOps com 0 erros e 0 avisos (1 dica: sem Genie ligada);
+  - `paineis.py checar`: 9 painéis, 0 erros.
+- **Não verificado:** o disparo real dos alertas, que ficam pausados até o dono ligar.
+- **Docs atualizadas:** testado × pendente (FinOps)
+
 ### Star schema para base financeira: revisão e 5 lacunas no backlog (C42, N101 a N105)
 - **O que mudou:** o backlog ganhou a decisão C42 e os itens N101 a N105. Nenhum código ou objeto do workspace mudou.
 - **Por quê:** o dono perguntou se os star schemas seguem as boas práticas de fatos e dimensões para uma base

@@ -67,7 +67,14 @@ def frame(titulo, descricao=None):
 
 
 def texto(nome, linhas, p):
-    return {"widget": {"name": nome, "multilineTextboxSpec": {"lines": linhas}}, "position": p}
+    # o AI/BI junta as linhas sem separador: sem o "\n" e a linha em branco, o título e o parágrafo viram um título só
+    # (e o painel publicado difere do arquivo). Mesmo formato de paineis_financeiros/gerar_paineis.py.
+    out = []
+    for i, linha in enumerate(linhas):
+        if i:
+            out.append("\n")
+        out.append(linha if linha.endswith("\n") or i == len(linhas) - 1 else linha + "\n")
+    return {"widget": {"name": nome, "multilineTextboxSpec": {"lines": out}}, "position": p}
 
 
 def contador(nome, ds, coluna, titulo, p, fmt=None, descricao=None):

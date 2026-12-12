@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 12/12/2026 15:10. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 12/12/2026 16:14. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -159,6 +159,7 @@
 
 | Painel | ID |
 |---|---|
+| pos_venda · FinOps | `01f1f66008611aba8b6f8f5a00d48c55` |
 | pos_venda · KPIs financeiros · Analista | `01f1e47bee3a1c5ebd180bfff03034a7` |
 | pos_venda · KPIs financeiros · Diretoria | `01f1e47bee241a5da58e8c357f99d8f5` |
 | pos_venda · Qualidade de dados | `01f1e410f7f419f19ad6d416805a9bb2` |
