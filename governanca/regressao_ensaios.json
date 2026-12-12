@@ -9,16 +9,22 @@
     "verificar_troca_de_medidas()": "passa"
   },
   "rodada_2026-12-03/ensaio_financeiro.py": {
-    "comparar_saldos()": "AssertionError",
+    "comparar_saldos()": "passa",
+    "comparar_saldos():linha 84": "AssertionError",
+    "comparar_saldos():linha 85": "passa",
     "ensaiar_baixa()": "passa",
+    "ensaiar_baixa():linha 61": "passa",
+    "ensaiar_baixa():linha 62": "passa",
+    "ensaiar_baixa():linha 63": "passa",
     "linha 90": "passa"
   },
   "rodada_2026-12-03/ensaio_operacao.py": {
     "ensaiar_exportacao()": "StopIteration",
     "ensaiar_preflight()": "passa",
-    "ensaiar_preflight() #2": "AssertionError",
-    "ensaiar_preflight() #3": "AssertionError",
-    "ensaiar_preflight() #4": "AssertionError",
+    "ensaiar_preflight() #2": "passa",
+    "ensaiar_preflight() #3": "passa",
+    "ensaiar_preflight() #4": "passa",
+    "ensaiar_preflight():linha 97": "AssertionError",
     "linha 103": "passa",
     "linha 105": "passa",
     "linha 105 #2": "passa",
@@ -26,7 +32,8 @@
     "linha 105 #4": "passa"
   },
   "rodada_2026-12-04/ensaio_conferencia_dia.py": {
-    "ensaiar()": "AssertionError",
+    "ensaiar()": "passa",
+    "ensaiar():linha 37": "AssertionError",
     "linha 41": "passa"
   },
   "rodada_2026-12-04/ensaio_publicacao_tuning.py": {
@@ -34,11 +41,20 @@
     "linha 68": "passa"
   },
   "rodada_2026-12-05/ensaio_conferencia_dia.py": {
-    "ensaiar()": "AssertionError",
+    "ensaiar()": "passa",
+    "ensaiar():linha 28": "passa",
+    "ensaiar():linha 48": "AssertionError",
+    "ensaiar():linha 73": "passa",
+    "ensaiar():linha 75": "AssertionError",
     "linha 80": "passa"
   },
   "rodada_2026-12-05/ensaio_gabarito_e_saldos.py": {
-    "conferir_gabarito()": "AssertionError",
+    "conferir_gabarito()": "IndexError",
+    "conferir_gabarito():linha 40": "passa",
+    "conferir_gabarito():linha 42": "passa",
+    "conferir_gabarito():linha 45": "passa",
+    "conferir_gabarito():linha 50": "AssertionError",
+    "conferir_gabarito():linha 52": "passa",
     "linha 100": "TypeError",
     "linha 101": "passa",
     "linha 91": "passa",
@@ -55,22 +71,51 @@
   },
   "rodada_2026-12-05/ensaio_operacao.py": {
     "ensaiar_historicos()": "AssertionError",
-    "ensaiar_preflight()": "AssertionError",
-    "ensaiar_tuning()": "AssertionError",
+    "ensaiar_preflight()": "passa",
+    "ensaiar_preflight():linha 55": "passa",
+    "ensaiar_preflight():linha 56": "passa",
+    "ensaiar_preflight():linha 57": "AssertionError",
+    "ensaiar_tuning()": "passa",
+    "ensaiar_tuning():linha 176": "AssertionError",
+    "ensaiar_tuning():linha 178": "AssertionError",
+    "ensaiar_tuning():linha 185": "AssertionError",
+    "ensaiar_tuning():linha 189": "AssertionError",
+    "ensaiar_tuning():linha 190": "AssertionError",
     "linha 197": "passa",
     "linha 199": "passa",
     "linha 200": "passa"
   },
   "rodada_2026-12-06/ensaio_pilotos.py": {
-    "conferir_tags()": "AssertionError",
-    "conferir_vigencia()": "AssertionError",
+    "conferir_tags()": "passa",
+    "conferir_tags():linha 57": "AssertionError",
+    "conferir_vigencia()": "passa",
+    "conferir_vigencia():linha 66": "passa",
+    "conferir_vigencia():linha 79": "AssertionError",
     "gabarito()": "passa",
     "gabarito() #2": "passa",
+    "gabarito():linha 27": "passa",
+    "gabarito():linha 30": "passa",
+    "gabarito():linha 31": "passa",
+    "gabarito():linha 33": "passa",
     "linha 111": "passa",
-    "reconciliar_sinistros()": "passa"
+    "reconciliar_sinistros()": "passa",
+    "reconciliar_sinistros():linha 104": "passa",
+    "reconciliar_sinistros():linha 88": "passa",
+    "reconciliar_sinistros():linha 90": "passa",
+    "reconciliar_sinistros():linha 95": "passa",
+    "reconciliar_sinistros():linha 96": "passa",
+    "reconciliar_sinistros():linha 97": "passa"
   },
   "rodada_2026-12-06/ensaio_plano_modular.py": {
-    "ensaiar()": "AssertionError",
+    "ensaiar()": "passa",
+    "ensaiar():linha 30": "passa",
+    "ensaiar():linha 34": "passa",
+    "ensaiar():linha 35": "passa",
+    "ensaiar():linha 36": "AssertionError",
+    "ensaiar():linha 44": "passa",
+    "ensaiar():linha 49": "AssertionError",
+    "ensaiar():linha 57": "passa",
+    "ensaiar():linha 62": "AssertionError",
     "linha 66": "passa"
   },
   "rodada_2026-12-06/ensaios_anteriores.py": {
@@ -90,7 +135,9 @@
     "linha 40": "passa",
     "linha 41": "NameError",
     "linha 42": "passa",
-    "verificar_consulta_de_apelidos()": "passa"
+    "verificar_consulta_de_apelidos()": "passa",
+    "verificar_consulta_de_apelidos():linha 18": "passa",
+    "verificar_consulta_de_apelidos():linha 19": "passa"
   },
   "rodada_2026-12-08/ensaio_multibase.py": {
     "linha 52": "passa"
@@ -103,6 +150,7 @@
   },
   "teste_reaplicacao/testar_qualidade.py": {
     "linha 159": "passa",
-    "main()": "passa"
+    "main()": "passa",
+    "main():linha 152": "passa"
   }
 }

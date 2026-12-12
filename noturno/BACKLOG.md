@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (27)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -37,12 +37,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C35 | D | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
 | N90 | D | 2 | aberto | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
-| N98 | D | 2 | aberto | Regressão: instrução dentro de função composta fica sem execução própria (reavaliação de 10/12) | reavaliação de 10/12 |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (160)
+## Fechados (161)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -203,6 +202,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N96 | feito | E9 conta configuração como medição de qualidade (reavaliação de 10/12) | 2026-12-11: 2026-12-11: antes_depois.py testar 20/20 (v1.6.1) |
 | N97 | feito | Deriva compara com a cópia local editada sem commit (reavaliação de 10/12) | 2026-12-11: 2026-12-11: deriva_deploy.py testar 18/18, contraprova da cópia local (v1.6.1) |
 | N99 | feito | Carga agendada avança o dia de dado sozinha (padrão proximo) | 2026-12-11: 2026-12-11: run 271568890057881 carregou 2027-01-12 sem parâmetros (v1.6.1) |
+| N98 | feito | Regressão: instrução dentro de função composta fica sem execução própria (reavaliação de 10/12) | 2026-12-12: 12/12: cada assert de função composta vira cenário fn():linha N; testar 18/18; rodar 15/15 e 124 cenários (48 novos, triados) (CHANGELOG de 12/12) |
 | D01 | feito | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | 2026-12-09: 09/12: barreira gerada do catálogo para regra de erro com mais de uma versão; status_cobranca_invalido v2 (CANCELADO desde 11/01/2027) aprovada; eva |
 | N100 | feito | Trilha A julga a grafia crua do status (45 × 17 na barreira em 11/01) | 2026-12-12: 12/12: grafia normalizada na entrada da trilha A desde o início da v2 (parâmetro do bundle conferido pelo catálogo); 11/01: 18 no DQX × 17 na barrei |
 | N95 | feito | Conferir a impressão digital da V5 com as métricas reais do DQX (v1 até 10/01/2027, v2 depois) | 2026-12-12: 12/12: dq_metricas_checagens com check_metrics do DQX; eval_vigencia.py metricas: 21 impressões = DQX, cada versão só no seu período (run 9364855207 |

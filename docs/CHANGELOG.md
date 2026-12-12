@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Regressão dos ensaios: cada asserção de função composta é um cenário próprio (N98)
+- **O que mudou:** o `governanca/regressao_ensaios.py` transforma cada `assert` das funções do ensaio num cenário
+  próprio, `fn():linha N`. Quando o `main` chama a função, a asserção que falha é registrada e a função segue para a
+  próxima. Asserção num laço vira um cenário por linha, com a primeira falha. Dentro de um teste do unittest ou de
+  outra função, a asserção falha como sempre. O cenário `fn()` passou a dizer só se o resto da função rodou, e uma
+  função cobre as próprias asserções em `PASSAM_DE_PROPOSITO`.
+- **Por quê:** a reavaliação de 10/12 (prioridade média) mostrou que, numa função composta, a primeira asserção que
+  falhava impedia as seguintes de rodar. Esses casos de aceite ficavam sem execução própria, e o CI não os vigiava.
+- **Onde:** `governanca/regressao_ensaios.py` e a linha de base `governanca/regressao_ensaios.json`, gravada de novo.
+- **Conferência:**
+  - `regressao_ensaios.py testar`: 18/18, com 2 casos novos (a segunda asserção roda e é registrada com a primeira
+    falhando; a asserção num laço dá um cenário por linha) e o caso do N83 atualizado;
+  - `rodar`: 15/15 arquivos e **124 cenários (eram 76)**. As 48 asserções novas nunca tinham rodado: 17 falham
+    (estado corrigido) e 31 passam. As 31 foram triadas uma a uma, e nenhuma reproduz defeito: são preparação,
+    controle ou constatação, com o motivo em `PASSAM_DE_PROPOSITO`. Nenhum desfecho de arquivo mudou;
+  - uma cascata ficou registrada: em `ensaio_gabarito_e_saldos.py`, a `conferir_gabarito()` agora passa da linha 50
+    (que falha, o estado corrigido) e quebra adiante com `IndexError`.
+- **Docs atualizadas:** testado × pendente (resiliência do framework) · backlog (N98)
+
 ### Trilha A com a grafia do status normalizada e as métricas do próprio DQX (N100, N95, P41)
 - **O que mudou:**
   - N100: o `dqx_codigo/aplicar_dqx.py` normaliza a grafia do status na entrada a partir do parâmetro

@@ -71,6 +71,20 @@ PASSAM_DE_PROPOSITO = {
         "constatação: o piloto de sinistros mediu 8 dos 10 defeitos plantados; os 2 de fora cruzam tabelas (fora do plano)",
     "rodada_2026-12-06/ensaios_anteriores.py::verificar_consulta_de_apelidos()":
         "constatação: a consulta dos catálogos com apelido devolve o mapa esperado",
+    # N98 (12/12): asserções de funções compostas que antes nem rodavam, porque uma anterior falhava. Triadas uma a uma:
+    # nenhuma reproduz defeito; a asserção do defeito de cada ensaio continua falhando (corrigido).
+    "rodada_2026-12-03/ensaio_financeiro.py::comparar_saldos():linha 85":
+        "constatação do dado plantado: o saldo do dia 2 difere nas duas tabelas; o defeito é a linha 84",
+    "rodada_2026-12-05/ensaio_conferencia_dia.py::ensaiar():linha 28": "preparação: as 12 tabelas monitoradas do Studio",
+    "rodada_2026-12-05/ensaio_conferencia_dia.py::ensaiar():linha 73":
+        "controle: só a carga diária sai 0; o defeito (backfill) é a linha 75",
+    "rodada_2026-12-05/ensaio_gabarito_e_saldos.py::conferir_gabarito()":
+        "constatação: o gabarito gravado da Genie confere com o publicado (perguntas, linhas e projeção)",
+    "rodada_2026-12-05/ensaio_operacao.py::ensaiar_preflight()":
+        "controle: as fases ativas e a ausente já bloqueavam; o defeito (SKIPPED mais recentes) é a linha 57",
+    "rodada_2026-12-06/ensaio_pilotos.py::conferir_vigencia():linha 66": "preparação: o trecho da vigência existe no SQL do piloto",
+    "rodada_2026-12-06/ensaio_plano_modular.py::ensaiar()":
+        "preparação e controles do planejador; o defeito é a linha 36 e a proteção das tarefas concluídas (linha 57) é o estado corrigido",
 }
 
 
@@ -87,9 +101,12 @@ def passam_sem_motivo(linha_base):
             if res != "passa":
                 continue
             nome = cen.split("()")[0]
-            com_assert = (nome in fns and any(isinstance(x, ast.Assert) for x in ast.walk(fns[nome]))) or \
+            # desde o N98, cada asserção de uma função é um cenário próprio (fn():linha N); o cenário fn() só diz se o
+            # resto da função rodou, e não carrega asserção
+            com_assert = (":linha " in cen and nome in fns) or \
                 (cen.startswith("linha ") and linhas[int(cen.split()[1].split("#")[0]) - 1].strip().startswith("assert"))
-            if com_assert and f"{rel}::{cen}" not in PASSAM_DE_PROPOSITO:
+            coberto = f"{rel}::{cen}" in PASSAM_DE_PROPOSITO or f"{rel}::{nome}()" in PASSAM_DE_PROPOSITO   # a função cobre as suas asserções
+            if com_assert and not coberto:
                 faltam.append(f"{rel}::{cen}")
     return faltam
 
@@ -141,14 +158,45 @@ class _Cenarios(ast.NodeTransformer):
         return out
 
 
+class _AssercoesIsoladas(ast.NodeTransformer):
+    """Dentro de uma função do ensaio, cada `assert` vira um cenário próprio, `fn():linha N` (N98): quando a função
+    foi chamada pelo main, a asserção que falha é registrada e a função segue para a próxima. Fora disso (a função
+    chamada por um teste do unittest ou por outra função), a asserção falha como sempre."""
+    def __init__(self, funcao):
+        self.funcao = funcao
+
+    def visit_FunctionDef(self, no):      # função aninhada: fica como está
+        return no
+
+    def visit_Assert(self, no):
+        rotulo = ast.Constant(f"{self.funcao}():linha {no.lineno}")
+        isolar = ast.Call(ast.Name("_isolar_", ast.Load()), [ast.Constant(self.funcao)], [])
+        reg = lambda e: ast.Expr(ast.Call(ast.Name("_registrar_assercao_", ast.Load()), [rotulo, e], []))
+        return ast.Try(
+            body=[no],
+            handlers=[ast.ExceptHandler(ast.Name("AssertionError", ast.Load()), "_erro_",
+                                        [ast.If(ast.UnaryOp(ast.Not(), isolar), [ast.Raise()], []),
+                                         reg(ast.Name("_erro_", ast.Load()))])],
+            orelse=[ast.If(isolar, [reg(ast.Constant(None))], [])], finalbody=[])
+
+
+def isolar_assercoes(corpo):
+    """Aplica _AssercoesIsoladas ao corpo de cada função de nível superior do ensaio."""
+    for n in corpo:
+        if isinstance(n, ast.FunctionDef):
+            t = _AssercoesIsoladas(n.name)
+            n.body = [t.visit(x) for x in n.body]
+    return corpo
+
+
 def cenarios(caminho):
     """Roda um ensaio cenário por cenário: os comandos do main e, à parte, cada chamada que o main faz às funções do
     próprio ensaio (num json.dumps com cinco cenários, os cinco rodam). Devolve {cenário: desfecho}."""
     caminho = Path(caminho)
     arv = ast.parse(caminho.read_text(encoding="utf-8"), str(caminho))
     main = next((n for n in arv.body if _guarda_main(n)), None)
-    corpo = [n for n in arv.body if n is not main]
-    resultado, contagem, profundidade = {}, {}, [0]
+    corpo = isolar_assercoes([n for n in arv.body if n is not main])
+    resultado, contagem, profundidade, ativa = {}, {}, [0], [None]
 
     def registrar(rotulo, erro):
         contagem[rotulo] = contagem.get(rotulo, 0) + 1
@@ -162,7 +210,13 @@ def cenarios(caminho):
     sys.modules["__main__"] = modulo
     sys.argv = [str(caminho)]                   # como quem roda o ensaio sozinho (unittest.main lê o argv)
     ns = modulo.__dict__
-    ns.update({"__file__": str(caminho), "_registrar_": registrar})
+    def registrar_assercao(rotulo, erro):
+        """Uma asserção num laço roda várias vezes: fica um cenário por linha, com a primeira falha (N98)."""
+        if resultado.get(rotulo, "passa") == "passa":
+            resultado[rotulo] = "passa" if erro is None else type(erro).__name__
+
+    ns.update({"__file__": str(caminho), "_registrar_": registrar, "_registrar_assercao_": registrar_assercao,
+               "_isolar_": lambda nome: profundidade[0] == 1 and ativa[0] == nome})
     sys.path.insert(0, str(caminho.parent))
     os.chdir(RAIZ)
     exec(compile(ast.fix_missing_locations(ast.Module(corpo, [])), str(caminho), "exec"), ns)
@@ -178,6 +232,7 @@ def cenarios(caminho):
             if profundidade[0] or not codigo_main or sys._getframe(1).f_code is not codigo_main[0]:
                 return f(*a, **k)
             profundidade[0] += 1
+            ativa[0] = nome
             try:
                 r = f(*a, **k)
                 registrar(f"{nome}()", None)
@@ -187,6 +242,7 @@ def cenarios(caminho):
                 return None
             finally:
                 profundidade[0] -= 1
+                ativa[0] = None
         return chamada
     for n in corpo:
         if isinstance(n, ast.FunctionDef):
@@ -268,6 +324,10 @@ def testar():
     quatro = _cenarios_de_texto("import sys\nif __name__ == '__main__':\n    sys.exit(0)\n")
     seis = _cenarios_de_texto("import unittest\ndef ajuda():\n    assert False\nclass T(unittest.TestCase):\n"
                               "    def test_x(self):\n        ajuda()\nif __name__ == '__main__': unittest.main()\n")
+    composta = _cenarios_de_texto("def f():\n    assert False, 'primeira'\n    assert 1 == 2, 'segunda'\n    assert True\n"
+                                  "if __name__ == '__main__':\n    f()\n")
+    laco = _cenarios_de_texto("def f():\n    for i in range(3):\n        assert i < 1\n"
+                              "if __name__ == '__main__':\n    f()\n")
     cinco = _cenarios_de_texto("import unittest\nclass T(unittest.TestCase):\n    def test_x(self):\n        self.fail()\n"
                                "if __name__ == '__main__': unittest.main()\n")
     casos = [
@@ -282,10 +342,13 @@ def testar():
         ("N83: a primeira asserção não impede o segundo cenário (contraprova da rodada de 08/12, fluxo e valor)",
          dois == {"linha 2": "AssertionError", "linha 3": "passa"}),
         ("N83: cada chamada do main a uma função do ensaio é um cenário, mesmo dentro de um só comando",
-         tres == {"a()": "AssertionError", "b()": "passa", "linha 6": "passa"}),
+         tres == {"a():linha 2": "AssertionError", "a()": "passa", "b()": "passa", "linha 6": "passa"}),
         ("N83: unittest que passa (SystemExit 0) conta como passa", quatro == {"linha 3": "passa"}),
         ("N83: os testes do unittest do ensaio rodam (um que falha aparece)", cinco == {"linha 5": "SystemExit"}),
         ("N83: a falha de uma função chamada dentro de um teste não é engolida", seis == {"linha 7": "SystemExit"}),
+        ("N98: numa função composta, a segunda asserção roda e é registrada mesmo com a primeira falhando",
+         composta == {"f():linha 2": "AssertionError", "f():linha 3": "AssertionError", "f():linha 4": "passa", "f()": "passa", "linha 6": "passa"}),
+        ("N98: a asserção num laço é um cenário por linha, com a primeira falha", laco == {"f():linha 3": "AssertionError", "f()": "passa", "linha 5": "passa"}),
         ("N83: todo cenário de reprodução com asserção que passa tem motivo em PASSAM_DE_PROPOSITO",
          passam_sem_motivo(json.loads(CENARIOS.read_text(encoding="utf-8"))) == []),
         ("N83: a linha de base por cenário cobre todo ensaio", set(json.loads(CENARIOS.read_text(encoding="utf-8"))) == set(ensaios())),

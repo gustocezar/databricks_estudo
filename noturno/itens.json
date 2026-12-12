@@ -376,20 +376,6 @@
    "notas": []
   },
   {
-   "id": "N98",
-   "titulo": "Regressão: instrução dentro de função composta fica sem execução própria (reavaliação de 10/12)",
-   "origem": "reavaliação de 10/12",
-   "classe": "D",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "regressao_ensaios.py: casos de aceite críticos como testes nomeados e separados",
-   "conferir": "rodar com a segunda instrução da função composta falhando e ver o caso registrado",
-   "tentativas": 0,
-   "criado": "2026-12-11",
-   "atualizado": "2026-12-11",
-   "notas": []
-  },
-  {
    "id": "D02",
    "titulo": "Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI",
    "origem": "pendências do framework",
@@ -3020,6 +3006,22 @@
    "atualizado": "2026-12-11",
    "notas": [
     "2026-12-11: 2026-12-11: run 271568890057881 carregou 2027-01-12 sem parâmetros (v1.6.1)"
+   ]
+  },
+  {
+   "id": "N98",
+   "titulo": "Regressão: instrução dentro de função composta fica sem execução própria (reavaliação de 10/12)",
+   "origem": "reavaliação de 10/12",
+   "classe": "D",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "regressao_ensaios.py: casos de aceite críticos como testes nomeados e separados",
+   "conferir": "rodar com a segunda instrução da função composta falhando e ver o caso registrado",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: 12/12: cada assert de função composta vira cenário fn():linha N; testar 18/18; rodar 15/15 e 124 cenários (48 novos, triados) (CHANGELOG de 12/12)"
    ]
   },
   {
