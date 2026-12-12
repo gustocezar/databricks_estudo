@@ -32,12 +32,22 @@ nascimento...), não tem domínio nem faixa no relatório. Com `--sem-faixas`, n
 Por isso o resultado pode ir para a LLM do agente que roda o framework; a Genie, quando é ela o motor, lê dentro do
 Databricks (SPEC § 13, D-005). O relatório passa pelos apelidos (governanca/apelidos.py): nome real não entra no Git.
 
+Conferência pela Genie (N28, `--genie <espaco_id>`; C29 opção A: o espaço `descoberta` de governanca/genie.py, com a
+bronze e o cadastro, fora do grupo da C01): depois da descoberta, o script monta perguntas exploratórias a partir dos
+achados (valores negativos, combinações de status, identidades entre valores que não fecham), cada uma com um SQL de
+referência só de agregado. Pergunta à Genie como o `genie.py avaliar` faz, roda de novo o SQL que ela gerou (com teto
+de linhas), compara o resultado inteiro com o de referência (`comparar_linhas` do genie.py) e guarda só o agregado de
+referência com o selo [Genie conferida]. O que não bate vira pergunta ao dono, listada como descartada, sem as linhas
+que a Genie devolveu nem o texto da resposta dela. Gasta cota da Genie e do warehouse: uma mensagem e duas consultas
+por pergunta, no máximo MAX_PERGUNTAS_GENIE.
+
 Uso:
-  python3 governanca/descobrir_base.py descobrir <catalogo.schema.tabela>... --saida <pasta> [--sem-faixas]
+  python3 governanca/descobrir_base.py descobrir <catalogo.schema.tabela>... --saida <pasta> [--sem-faixas] [--genie <espaco_id>]
   python3 governanca/descobrir_base.py testar
 """
 import datetime
 import itertools
+from collections import Counter
 import json
 import pathlib
 import re
@@ -71,6 +81,10 @@ TOLERANCIA = 0.01
 FOLGA_DUPLICATA = 0.05                 # a combinação entra no teste mesmo com até 5% de linhas repetidas (base com duplicata)
 ERRO_APROX = 0.05                      # approx_count_distinct erra até ~5%: a coluna única pode ser contada abaixo do total (N27)
 NULOS_CHAVE = 0.01                     # a coluna com até 1% de nulos continua candidata: na bronze, a chave suja é a regra (N27)
+MAX_PERGUNTAS_GENIE = 12               # N28: perguntas à Genie por rodada (cada uma: 1 mensagem e 2 consultas)
+MAX_PARES_STATUS = 2                   # N28: combinações de status por tabela
+TETO_LINHAS_GENIE = 1000               # N28: o SQL da Genie roda de novo com este teto; passou dele, não é agregado
+SELO_GENIE = "[Genie conferida]"
 
 
 def eh_data(tipo):
@@ -608,7 +622,116 @@ def relatorio(resultados, faixas, relacoes=()):
     return "\n".join(md)
 
 
-def cmd_descobrir(tabelas, saida, faixas):
+# ------------------------------------------------------------------------------------------------ conferência pela Genie (N28)
+def curto(tabela):
+    return tabela.split(".")[-1]
+
+
+def perguntas_genie(resultados, limite=MAX_PERGUNTAS_GENIE):
+    """Perguntas exploratórias a partir dos achados, cada uma com o SQL de referência (só agregado, nenhuma coluna de dado
+    pessoal): valores negativos (monetários e contagens), combinações de status e identidades que não fecham."""
+    saida = []
+    for r in resultados:
+        t, nome = r["tabela"], curto(r["tabela"])
+        pessoais = {c["coluna"] for c in r.get("colunas") or [] if c.get("pessoal")}
+        for m in r.get("monetarias") or []:
+            if m.get("negativos") and m["coluna"] not in pessoais:
+                saida.append({"tipo": "negativos", "tabela": t, "colunas": [m["coluna"]],
+                              "pergunta": f"Quantas linhas da tabela {nome} têm {m['coluna']} negativo (menor que zero)?",
+                              "sql": f"SELECT count_if(`{m['coluna']}` < 0) AS linhas FROM {t}"})
+        for x in r.get("incoerencias") or []:
+            mt = re.fullmatch(r"(\w+) negativo \(contagem ou prazo\)", x["regra"])
+            if mt and x.get("linhas") and mt.group(1) not in pessoais:
+                c = mt.group(1)
+                saida.append({"tipo": "negativos", "tabela": t, "colunas": [c],
+                              "pergunta": f"Quantas linhas da tabela {nome} têm {c} negativo (menor que zero)?",
+                              "sql": f"SELECT count_if(`{c}` < 0) AS linhas FROM {t}"})
+        status = [c["coluna"] for c in r.get("colunas") or []
+                  if TIPO_EVENTO.search(c["coluna"]) and not c.get("pessoal") and 1 < len(c.get("dominio") or []) <= MAX_DOMINIO]
+        for a, b in list(itertools.combinations(status, 2))[:MAX_PARES_STATUS]:
+            saida.append({"tipo": "combinacao_status", "tabela": t, "colunas": [a, b],
+                          "pergunta": f"Quantas linhas há na tabela {nome} por combinação de {a} e {b}? Inclua os nulos "
+                                      "como um grupo.",
+                          "sql": f"SELECT `{a}`, `{b}`, count(*) AS linhas FROM {t} GROUP BY `{a}`, `{b}`"})
+        for i in r.get("identidades") or []:
+            if not i.get("fora") or {i["total"], *i["partes"]} & pessoais:
+                continue
+            soma = " + ".join(f"coalesce(`{c}`, 0)" for c in i["partes"])
+            saida.append({"tipo": "identidade", "tabela": t, "colunas": [i["total"], *i["partes"]],
+                          "pergunta": f"Em quantas linhas da tabela {nome} o {i['total']} difere de "
+                                      f"{' + '.join(i['partes'])} em mais de {TOLERANCIA:.2f} (em valor absoluto), "
+                                      "tratando valor nulo como zero?",
+                          "sql": f"SELECT count_if(abs(coalesce(`{i['total']}`, 0) - ({soma})) > {TOLERANCIA}) AS linhas FROM {t}"})
+    vistas, unicas = set(), []
+    for q in saida:   # a mesma pergunta (contagem negativa que também é monetária) entra uma vez só
+        if q["pergunta"] not in vistas:
+            vistas.add(q["pergunta"])
+            unicas.append(q)
+    return unicas[:limite]
+
+
+def com_teto(sql_genie, teto=TETO_LINHAS_GENIE):
+    """O SQL da Genie roda de novo dentro de um teto de linhas: resposta que passa dele não é agregado."""
+    return f"SELECT * FROM ({sql_genie.strip().rstrip(';')}) AS resposta_genie LIMIT {teto + 1}"
+
+
+def conferir_genie(perguntas_g, perguntar, sql, comparar, teto=TETO_LINHAS_GENIE):
+    """Para cada pergunta: a referência (nosso SQL), a Genie (perguntar -> (status, sql)), o SQL dela rodado de novo e a
+    comparação do resultado inteiro (comparar -> (igual, motivo, nulas)). Guarda só o agregado de referência quando bate;
+    quando não bate, só o motivo e a contagem de linhas, nunca o que a Genie devolveu."""
+    saida = []
+    for q in perguntas_g:
+        base = {k: q[k] for k in ("tipo", "tabela", "colunas", "pergunta")}
+        esperado = sql(q["sql"])
+        try:
+            status, sql_g = perguntar(q["pergunta"])
+        except RuntimeError as e:
+            status, sql_g = f"erro: {str(e)[:120]}", None
+        obtido, motivo = [], ""
+        if not sql_g:
+            motivo = f"a Genie não gerou SQL (status {status})"
+        else:
+            try:
+                obtido = sql(com_teto(sql_g, teto))
+            except RuntimeError as e:
+                motivo = f"o SQL da Genie falhou ao rodar de novo: {str(e)[:120]}"
+        if not motivo and len(obtido) > teto:
+            motivo = f"a resposta da Genie passou de {teto} linhas: não é agregado"
+        if not motivo:
+            igual, motivo, nulas = comparar(esperado, obtido)
+            if igual:
+                saida.append(base | {"selo": SELO_GENIE, "sql_genie": sql_g, "agregado": esperado,
+                                     "linhas_nulas_ignoradas": nulas})
+                continue
+        saida.append(base | {"selo": "descartada", "motivo": motivo, "sql_genie": sql_g, "linhas_esperadas": len(esperado),
+                             "linhas_obtidas": len(obtido),
+                             "pergunta_dono": f"A Genie não reproduziu o achado ({motivo}). Qual leitura vale para "
+                                              f"\"{q['pergunta']}\", e falta alguma regra de negócio para responder?"})
+    return saida
+
+
+def agregado_txt(linhas, maximo=12):
+    partes = [", ".join(f"{k}={v}" for k, v in l.items()) for l in linhas[:maximo]]
+    return "; ".join(partes) + (f"; … mais {len(linhas) - maximo} grupo(s)" if len(linhas) > maximo else "")
+
+
+def relatorio_genie(conferidas, espaco):
+    ok = [c for c in conferidas if c["selo"] == SELO_GENIE]
+    fora = [c for c in conferidas if c["selo"] != SELO_GENIE]
+    md = ["## Conferência pela Genie (N28)", "",
+          f"Espaço `{espaco}` (C29, opção A: a bronze e o cadastro, fora do grupo da C01). Cada pergunta tem um SQL de "
+          "referência só de agregado; o SQL que a Genie gerou rodou de novo e o resultado inteiro foi comparado com o de "
+          f"referência. Bateu: {len(ok)} · descartadas: {len(fora)}. Das descartadas não se guarda o que a Genie devolveu.", ""]
+    if ok:
+        md += ["| Pergunta | Agregado | Selo |", "|---|---|---|"]
+        md += [f"| {c['pergunta']} | {agregado_txt(c['agregado'])} | **{SELO_GENIE}** |" for c in ok]
+        md.append("")
+    if fora:
+        md += ["**Descartadas (viram pergunta ao dono, G3):**", ""] + [f"- {c['pergunta_dono']}" for c in fora] + [""]
+    return md
+
+
+def cmd_descobrir(tabelas, saida, faixas, espaco_genie=None):
     from sql_util import CotaEsgotada, executar
 
     def sql(s):
@@ -619,17 +742,28 @@ def cmd_descobrir(tabelas, saida, faixas):
     for t in tabelas:
         if not re.fullmatch(r"[A-Za-z0-9_]+\.[A-Za-z0-9_]+\.[A-Za-z0-9_]+", t):
             sys.exit(f"tabela inválida: {t} (use catalogo.schema.tabela)")
+    conferidas = []
     try:
         res = [descobrir_tabela(t, faixas, sql) for t in tabelas]
         rel = testar_relacoes(res, sql) if len(res) > 1 else []
+        if espaco_genie:
+            import genie
+            qs = perguntas_genie(res)
+            print(f"Genie: {len(qs)} pergunta(s) ao espaço {espaco_genie}", flush=True)
+            conferidas = conferir_genie(qs, lambda p: genie.perguntar(espaco_genie, p), sql, genie.comparar_linhas)
     except CotaEsgotada as e:
         sys.exit(f"warehouse indisponível (cota diária do Free Edition): {e}")
     pasta = pathlib.Path(saida)
     pasta.mkdir(parents=True, exist_ok=True)
     mapa = apelidos.carregar_mapa()
-    (pasta / "DESCOBERTA.md").write_text(apelidos.anonimizar(relatorio(res, faixas, rel), mapa), encoding="utf-8")
-    (pasta / "descoberta.json").write_text(apelidos.anonimizar(json.dumps({"tabelas": res, "relacoes": rel}, ensure_ascii=False,
-                                                                          indent=1), mapa) + "\n", encoding="utf-8")
+    md = relatorio(res, faixas, rel) + ("\n" + "\n".join(relatorio_genie(conferidas, espaco_genie)) if espaco_genie else "")
+    dados = {"tabelas": res, "relacoes": rel} | ({"genie": {"espaco": espaco_genie, "perguntas": conferidas}} if espaco_genie else {})
+    (pasta / "DESCOBERTA.md").write_text(apelidos.anonimizar(md, mapa), encoding="utf-8")
+    (pasta / "descoberta.json").write_text(apelidos.anonimizar(json.dumps(dados, ensure_ascii=False, indent=1), mapa) + "\n",
+                                           encoding="utf-8")
+    if espaco_genie:
+        print(f"Genie: {sum(c['selo'] == SELO_GENIE for c in conferidas)} conferida(s), "
+              f"{sum(c['selo'] != SELO_GENIE for c in conferidas)} descartada(s)")
     print(f"relações testadas: {len(rel)}")
     for r in res:
         print(f"{r['tabela']}: {r['linhas']} linhas; chave {r['chave'] or 'nenhuma única'}; {len(r['monetarias'])} monetárias; "
@@ -804,6 +938,95 @@ def teste_relacoes_local():
     ]
 
 
+def teste_genie():
+    """N28 sem rede: perguntas geradas dos achados, a conferência contra uma Genie falsa no SQLite (que acerta, erra o
+    número, troca a medida, devolve linhas cruas, não gera SQL e gera SQL que falha) e o selo no relatório."""
+    import random
+    import sqlite3
+    sys.path.insert(0, str(AQUI))
+    from genie import comparar_linhas
+    random.seed(11)
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE ev (pendencia_id, cliente_cpf, tipo_evento, status_cobranca, valor_parcela, valor_multa, "
+               "valor_total_pendente, dias_atraso)")
+    linhas = []
+    for i in range(300):
+        parcela = -5.0 if i % 50 == 0 else 100.0 + i % 7                       # 6 negativos
+        total = parcela + 2.0 + (3.0 if i % 30 == 0 else 0.0)                  # 10 identidades que não fecham
+        linhas.append((f"P{i:03d}", f"{random.randrange(10**10, 10**11)}", ["NOVA", "BAIXA"][i % 2],
+                       ["PENDENTE", "PAGA", None][i % 3], parcela, 2.0, total, -1 if i % 75 == 0 else i % 90))
+    db.executemany("INSERT INTO ev VALUES (?, ?, ?, ?, ?, ?, ?, ?)", linhas)
+    nomes = {"cat.sch.ev": "ev"}
+
+    def sql(s):
+        cur = db.execute(para_sqlite(s, nomes))
+        return [dict(zip([c[0] for c in cur.description], x)) for x in cur.fetchall()]
+    dom = lambda c: [(v, q) for v, q in db.execute(f"SELECT {c}, count(*) FROM ev GROUP BY 1")]
+    res = {"tabela": "cat.sch.ev",
+           "colunas": [{"coluna": "cliente_cpf", "pessoal": True, "dominio": []},
+                       {"coluna": "tipo_evento", "pessoal": False, "dominio": dom("tipo_evento")},
+                       {"coluna": "status_cobranca", "pessoal": False, "dominio": dom("status_cobranca")}],
+           "monetarias": [{"coluna": "valor_parcela", "negativos": 6}, {"coluna": "valor_multa", "negativos": 0}],
+           "incoerencias": [{"regra": "dias_atraso negativo (contagem ou prazo)", "linhas": 4}],
+           "identidades": [{"total": "valor_total_pendente", "partes": ["valor_parcela", "valor_multa"], "fora": 10,
+                            "pct_fora": 3.33}]}
+    qs = perguntas_genie([res])
+    por_tipo = Counter(q["tipo"] for q in qs)
+    ref = {q["tipo"] + ":" + q["colunas"][0]: q for q in qs}
+    # a Genie falsa: o SQL dela, por pergunta
+    respostas = {
+        ref["negativos:valor_parcela"]["pergunta"]: ("COMPLETED", "SELECT count(*) AS qtd_negativos FROM cat.sch.ev WHERE valor_parcela < 0;"),
+        ref["negativos:dias_atraso"]["pergunta"]: ("COMPLETED", "SELECT count(*) AS n FROM cat.sch.ev WHERE dias_atraso <= 0"),  # erra
+        ref["combinacao_status:tipo_evento"]["pergunta"]: (
+            "COMPLETED", "SELECT tipo_evento AS tipo, status_cobranca AS status, count(*) AS total FROM cat.sch.ev GROUP BY 1, 2"),
+        ref["identidade:valor_total_pendente"]["pergunta"]: ("COMPLETED", "SELECT pendencia_id, cliente_cpf FROM cat.sch.ev"),  # cru
+    }
+
+    def perguntar(p):
+        return respostas.get(p, ("FAILED", None))
+    conf = conferir_genie(qs, perguntar, sql, comparar_linhas, teto=50)
+    sel = {c["tipo"] + ":" + c["colunas"][0]: c for c in conf}
+    md = "\n".join(relatorio_genie(conf, "espaco_teste"))
+    cpfs = [l[1] for l in linhas]
+    # Genie que troca as colunas: a combinação com a contagem no lugar do status reprova
+    troca = conferir_genie([ref["combinacao_status:tipo_evento"]],
+                           lambda p: ("COMPLETED", "SELECT tipo_evento, count(*) AS status_cobranca, status_cobranca AS linhas "
+                                                   "FROM cat.sch.ev GROUP BY tipo_evento, status_cobranca"),
+                           sql, comparar_linhas)
+    erro = conferir_genie([ref["negativos:valor_parcela"]], lambda p: ("COMPLETED", "SELECT x FROM tabela_que_nao_existe"),
+                          lambda s: sql(s) if "tabela_que_nao_existe" not in s else (_ for _ in ()).throw(RuntimeError("TABLE_NOT_FOUND")),
+                          comparar_linhas)
+    api = conferir_genie([ref["negativos:valor_parcela"]], lambda p: (_ for _ in ()).throw(RuntimeError("cota da Genie")),
+                         sql, comparar_linhas)
+    return [
+        ("genie: perguntas de negativos (monetário e contagem), combinação de status e identidade, sem coluna pessoal",
+         por_tipo == {"negativos": 2, "combinacao_status": 1, "identidade": 1}
+         and not any("cliente_cpf" in q["sql"] or "cliente_cpf" in q["pergunta"] for q in qs)),
+        ("genie: o SQL de referência é só agregado (count_if ou GROUP BY com count)",
+         all("count_if(" in q["sql"] or ("count(*)" in q["sql"] and "GROUP BY" in q["sql"]) for q in qs)),
+        ("genie: limite de perguntas por rodada", len(perguntas_genie([res] * 10, limite=5)) <= 5),
+        ("genie: contagem certa, com outro apelido e ponto e vírgula, ganha o selo e guarda o agregado de referência",
+         sel["negativos:valor_parcela"]["selo"] == SELO_GENIE and sel["negativos:valor_parcela"]["agregado"] == [{"linhas": 6}]),
+        ("genie: combinação de status com outros apelidos e o grupo nulo ganha o selo",
+         sel["combinacao_status:tipo_evento"]["selo"] == SELO_GENIE and len(sel["combinacao_status:tipo_evento"]["agregado"]) == 6),
+        ("genie: número diferente é descartado e vira pergunta ao dono",
+         sel["negativos:dias_atraso"]["selo"] == "descartada" and "Qual leitura vale" in sel["negativos:dias_atraso"]["pergunta_dono"]),
+        ("genie: linhas cruas (passou do teto) são descartadas como não agregado",
+         "não é agregado" in sel["identidade:valor_total_pendente"]["motivo"]),
+        ("genie: medida trocada de coluna é descartada", troca[0]["selo"] == "descartada"),
+        ("genie: sem SQL, SQL que falha ou erro da API: descartada, sem quebrar a rodada",
+         all(x[0]["selo"] == "descartada" for x in (erro, api)) and "falhou" in erro[0]["motivo"]
+         and "não gerou SQL" in api[0]["motivo"]),
+        ("genie: descartada não guarda o que a Genie devolveu, e nenhum CPF sai no relatório nem no JSON",
+         all("agregado" not in c and "obtido" not in c for c in conf if c["selo"] == "descartada")
+         and not any(x in md or x in json.dumps(conf) for x in cpfs)),
+        ("genie: relatório com o selo, o agregado e as descartadas como perguntas ao dono",
+         SELO_GENIE in md and "linhas=6" in md and "Descartadas" in md and md.count("Qual leitura vale") == 2),
+        ("genie: o teto envolve o SQL e tira o ponto e vírgula", com_teto("SELECT 1;", 10)
+         == "SELECT * FROM (SELECT 1) AS resposta_genie LIMIT 11"),
+    ]
+
+
 def cmd_testar():
     cols = [{"nome": n, "tipo": t, "tags": []} for n, t in [
         ("pendencia_id", "STRING"), ("data_extracao", "DATE"), ("tipo_evento", "STRING"), ("cliente_cpf", "STRING"),
@@ -938,6 +1161,7 @@ def cmd_testar():
     ]
     casos += teste_local()
     casos += teste_relacoes_local()
+    casos += teste_genie()
     falhas = [nm for nm, ok in casos if not ok]
     for nm, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {nm}")
@@ -951,6 +1175,9 @@ if __name__ == "__main__":
         sys.exit(cmd_testar())
     if args[:1] == ["descobrir"] and "--saida" in args:
         i = args.index("--saida")
-        tabelas = [a for a in args[1:] if a not in ("--saida", "--sem-faixas") and a != args[i + 1]]
-        sys.exit(cmd_descobrir(tabelas, args[i + 1], "--sem-faixas" not in args))
+        g = args[args.index("--genie") + 1] if "--genie" in args and args.index("--genie") + 1 < len(args) else None
+        if "--genie" in args and not g:
+            sys.exit("--genie pede o id do espaço (governanca/genie/espacos.json, chave descoberta)")
+        tabelas = [a for a in args[1:] if a not in ("--saida", "--sem-faixas", "--genie") and a not in (args[i + 1], g)]
+        sys.exit(cmd_descobrir(tabelas, args[i + 1], "--sem-faixas" not in args, g))
     sys.exit(__doc__)

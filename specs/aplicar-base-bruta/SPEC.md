@@ -338,7 +338,8 @@ mostrando a contagem.
    - O SQL que ela gerou é rodado de novo e comparado com o resultado inteiro, como na avaliação da Genie (P24).
    - Só o agregado entra no relatório.
    - Se não bater, a resposta é descartada e vira pergunta.
-   - Hoje isso é manual, pelo modelo de `governanca/genie.py`; automatizar na descoberta é o item N28.
+   - Automático desde 12/12 (N28): `descobrir_base.py descobrir ... --genie <espaco_id>`, no espaço `descoberta` do
+     `governanca/genie.py`, que lê a bronze e o cadastro e fica fora do grupo de leitores da Genie (C29, opção A).
 3. **Hipótese não vira modelo.** O que sai de nome ou de descrição é marcado e vai ao dono; nunca vira regra, chave ou
    relação sem confirmação.
 4. **Divergência para o trabalho.** O agente para e pergunta, mostrando as duas evidências, quando:

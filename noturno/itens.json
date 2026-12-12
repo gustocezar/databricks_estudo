@@ -1,22 +1,6 @@
 {
  "itens": [
   {
-   "id": "N28",
-   "titulo": "Descoberta pela Genie com conferência automática (selo [Genie conferida])",
-   "origem": "achado durante a noite",
-   "classe": "B",
-   "prioridade": 4,
-   "estado": "aguardando_dono",
-   "como": "No governanca/descobrir_base.py, uma opção --genie <espaco_id>: gerar perguntas exploratórias a partir dos achados (negativos, combinações de status, identidades que não fecham), perguntar à Genie como o genie.py avaliar faz, rodar de novo o SQL que ela gerou, comparar o resultado inteiro e guardar só o agregado com o selo [Genie conferida]; o que não bater vira pergunta ao dono. Testar no espaço analista do pos_venda. Gasta cota da Genie e do warehouse.",
-   "conferir": "relatório com respostas [Genie conferida] e as descartadas listadas",
-   "tentativas": 0,
-   "criado": "2026-12-02",
-   "atualizado": "2026-12-06",
-   "notas": [
-    "2026-12-06: o roteiro pede testar no espaço analista, cujas fontes são só a gold e a ontologia; a descoberta roda na bronze e no cadastro. Escolha no C29"
-   ]
-  },
-  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -257,20 +241,6 @@
    "tentativas": 0,
    "criado": "2026-12-03",
    "atualizado": "2026-12-03",
-   "notas": []
-  },
-  {
-   "id": "C29",
-   "titulo": "N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços)",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 4,
-   "estado": "aberto",
-   "como": "Escolher: (A) espaço Genie novo só para a descoberta, com a bronze e o cadastro, fora do grupo da C01; (B) pôr a bronze no espaço analista, o que muda as fontes que o acesso_genie.py repassa ao grupo; (C) limitar o N28 às perguntas que a gold e a ontologia respondem",
-   "conferir": "a opção escolhida registrada no N28",
-   "tentativas": 0,
-   "criado": "2026-12-06",
-   "atualizado": "2026-12-06",
    "notas": []
   },
   {
@@ -2324,6 +2294,24 @@
    ]
   },
   {
+   "id": "N28",
+   "titulo": "Descoberta pela Genie com conferência automática (selo [Genie conferida])",
+   "origem": "achado durante a noite",
+   "classe": "B",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "No governanca/descobrir_base.py, uma opção --genie <espaco_id>: gerar perguntas exploratórias a partir dos achados (negativos, combinações de status, identidades que não fecham), perguntar à Genie como o genie.py avaliar faz, rodar de novo o SQL que ela gerou, comparar o resultado inteiro e guardar só o agregado com o selo [Genie conferida]; o que não bater vira pergunta ao dono. Testar no espaço analista do pos_venda. Gasta cota da Genie e do warehouse.",
+   "conferir": "relatório com respostas [Genie conferida] e as descartadas listadas",
+   "tentativas": 0,
+   "criado": "2026-12-02",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-06: o roteiro pede testar no espaço analista, cujas fontes são só a gold e a ontologia; a descoberta roda na bronze e no cadastro. Escolha no C29",
+    "2026-12-12: C29 opção A (12/12): --genie implementado em descobrir_base.py e o espaço descoberta gerado; 12 testes sem rede. Espera o sim do dono para genie.py criar descoberta e para a primeira rodada (cota)",
+    "2026-12-12: 12/12: espaço descoberta 01f1f63a7646124ba32bd03c152c6671 criado (C29 opção A); descobrir --genie na bronze e no cadastro: 5 de 5 [Genie conferida], 0 descartadas; grupo da C01 sem a bronze (API)"
+   ]
+  },
+  {
    "id": "N52",
    "titulo": "Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6)",
    "origem": "achado durante a noite",
@@ -2888,6 +2876,22 @@
    "atualizado": "2026-12-09",
    "notas": [
     "2026-12-09: 09/12: CLI v1.30.0 no Mac (SHA-256 conferido) e CLI_NUVEM=1.30.0; agendas resolvidas iguais nos 10 bundles, sem avisos"
+   ]
+  },
+  {
+   "id": "C29",
+   "titulo": "N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços)",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 4,
+   "estado": "feito",
+   "como": "Escolher: (A) espaço Genie novo só para a descoberta, com a bronze e o cadastro, fora do grupo da C01; (B) pôr a bronze no espaço analista, o que muda as fontes que o acesso_genie.py repassa ao grupo; (C) limitar o N28 às perguntas que a gold e a ontologia respondem",
+   "conferir": "a opção escolhida registrada no N28",
+   "tentativas": 0,
+   "criado": "2026-12-06",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: dono escolheu a opção A em 12/12: espaço Genie novo só para a descoberta (governanca/genie.py, chave descoberta), com a bronze e o cadastro, fora do grupo da C01 (acesso_genie.py testar prova)"
    ]
   },
   {

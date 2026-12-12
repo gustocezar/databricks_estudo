@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 12/12/2026 11:03. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 12/12/2026 11:46. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -77,7 +77,7 @@
 | `governanca` | `exportar_historicos.py` | Exporta para o repositório os históricos que o código não recria (item N21 do loop noturno). |
 | `governanca/genie/avaliacao_boas_praticas` | `extrair.py` | Gera space_config e data_context no formato do genie-best-practices-agent, sem Spark (SDK + warehouse). |
 | `governanca/genie/avaliacao_boas_praticas` | `rodar.py` | Uso: rodar.py <repo> <base> <endpoint> <espaco>:<bench 0/1> [...] |
-| `governanca` | `genie.py` | Espaços Genie do domínio Pós-venda: analista financeiro e diretor financeiro. |
+| `governanca` | `genie.py` | Espaços Genie do domínio Pós-venda: analista financeiro, diretor financeiro e, fora do grupo da C01, a descoberta. |
 | `governanca` | `gerar_ontologia_sql.py` | Gera ontologia.sql: a camada de ontologia (pos_venda.ontologia) e as metric views financeiras. |
 | `governanca` | `kpis.py` | Observabilidade semântica (lacuna 5 da diretoria de dados): o mesmo KPI dá o mesmo número em todo consumidor. |
 | `governanca` | `linhagem_base.py` | Linhagem da base escolhida e o que já existe a partir dela, antes de construir (G0, SPEC § 14, P45). |
@@ -138,7 +138,7 @@
 | `default` | 0 | 0 | 0 | — |
 | `dq` | 1 | 16 | 0 | — |
 | `dqx_codigo` | 4 | 0 | 0 | — |
-| `finops` | 0 | 19 | 2 | — |
+| `finops` | 0 | 22 | 2 | — |
 | `fonte` | 1 | 0 | 0 | — |
 | `gold` | 20 | 0 | 0 | — |
 | `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |
@@ -168,6 +168,7 @@
 | Espaço | ID |
 |---|---|
 | Pós-venda · Analista financeiro (cobrança e recuperação) | `01f1e4772cf610a8baf0c236595c284b` |
+| Pós-venda · Descoberta da base (conferência) | `01f1f63a7646124ba32bd03c152c6671` |
 | Pós-venda · Diretor financeiro (visão executiva) | `01f1e477314b1903a4212843cf0dabf1` |
 
 ### Jobs
@@ -185,9 +186,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 08/12/2026 17:36: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 12/12/2026 11:13: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

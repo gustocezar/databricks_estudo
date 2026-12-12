@@ -17,6 +17,53 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Descoberta conferida pela Genie num espaço próprio, fora do grupo da C01 (C29 opção A, N28)
+- **O que mudou:**
+  - O dono escolheu a opção A do C29: a descoberta da base é conferida pela Genie num espaço novo, `descoberta`.
+  - O espaço está em `governanca/genie.py`. Ele lê a bronze de eventos e o cadastro de apólices, não usa metric
+    view nem correspondência de valores, e as instruções pedem só agregados, sem identificador de pessoa.
+  - O espaço fica fora do grupo `genie_pos_venda_leitores` (C01). `FORA_DO_GRUPO` lista o espaço, e o
+    `acesso_genie.py` continua repassando só as fontes do analista e do diretor.
+  - `genie.py criar` aceita os nomes dos espaços (`criar descoberta`) e junta os ids ao `espacos.json`, em vez de
+    sobrescrever. `perguntar()` saiu do `avaliar()` para ser usada também pela descoberta.
+  - N28: o `descobrir_base.py descobrir ... --genie <espaco_id>` monta até 12 perguntas a partir dos achados:
+    negativos, combinações de status e identidades que não fecham. Cada pergunta tem um SQL de referência só de
+    agregado.
+  - A Genie recebe cada pergunta. O SQL dela roda de novo com teto de 1.000 linhas, e o resultado inteiro é comparado
+    pelo `comparar_linhas` do `genie.py`.
+  - Quando bate, só o agregado de referência é guardado, com o selo [Genie conferida]. Quando não bate, a pergunta
+    vira pergunta ao dono e entra como descartada, sem guardar o que a Genie devolveu.
+- **Por quê:** a descoberta roda na bronze e no cadastro, e essas tabelas não são fontes dos espaços da C01. Pôr a
+  bronze no espaço analista daria ao grupo leitura de tabela com dado pessoal (opção B).
+- **Onde:**
+  - `governanca/genie.py` e o `governanca/genie/descoberta.json` gerado (`analista.json` e `diretor.json` não mudaram);
+  - `governanca/acesso_genie.py` (docstring, `carregar_plano(ids)` e o teste novo);
+  - `governanca/descobrir_base.py` (`perguntas_genie`, `com_teto`, `conferir_genie`, `relatorio_genie` e o
+    `--genie`);
+  - SPEC § 13, AGENTS.md ("Fonte × gerado"), `docs/09_TESTADO_E_PENDENTE.md`, `noturno/itens.json` (C29 feito,
+    N28 com a opção registrada) e o BACKLOG.
+- **Conferência (sem rede):**
+  - `genie.py testar` passa, com 4 casos novos do espaço da descoberta;
+  - `acesso_genie.py testar` passa (13 casos): com o id da descoberta no `espacos.json`, nenhuma fonte dela entra
+    no plano. O `acesso_genie.json` gerado de novo é idêntico ao anterior;
+  - `descobrir_base.py testar` passa, com 12 casos novos. Uma Genie falsa no SQLite acerta com outros apelidos,
+    erra o número, troca a medida, devolve linhas cruas, não gera SQL e gera SQL que falha;
+  - na descoberta gravada do pos_venda (`specs/ensaio_pos_venda_bronze/`), saem 5 perguntas.
+- **Conferência no workspace (com o sim do dono, 12/12):**
+  - `genie.py criar descoberta` criou o espaço `01f1f63a7646124ba32bd03c152c6671`. O `espacos.json` manteve os ids
+    do analista e do diretor;
+  - `descobrir_base.py descobrir <bronze> <cadastro> --saida specs/ensaio_pos_venda_bronze --genie <id>`: **5 de 5
+    perguntas com o selo [Genie conferida], 0 descartadas**. Bateram 527 linhas com `valor_parcela` negativo, 526
+    com `valor_total_pendente` negativo, as 51 combinações de `status_cobranca` × `status_apolice` e as identidades
+    que não fecham (849 e 1.945 linhas). O SQL de cada resposta está no `descoberta.json`, sem coluna pessoal;
+  - a descoberta da bronze rodou de novo: 1.752.105 linhas (eram 1.718.895 em 05/12), com 13 perguntas para o dono
+    (eram 8). O cadastro tem 260.482 linhas e 4 perguntas. As duas cifras saem dos dados novos, não do código;
+  - acesso conferido pela API: nenhum principal tem permissão direta na bronze nem no cadastro. O grupo
+    `genie_pos_venda_leitores` não está no schema bronze nem na ACL do espaço `descoberta`, e o
+    `acesso_genie.json` gerado de novo não mudou. A rodada ficou dentro da estimativa: 5 mensagens à Genie e as
+    consultas da descoberta.
+- **Docs atualizadas:** SPEC § 13 · AGENTS.md · testado × pendente · backlog · inventário.
+
 ### Regressão dos ensaios: cada asserção de função composta é um cenário próprio (N98)
 - **O que mudou:** o `governanca/regressao_ensaios.py` transforma cada `assert` das funções do ensaio num cenário
   próprio, `fn():linha N`. Quando o `main` chama a função, a asserção que falha é registrada e a função segue para a

@@ -1,0 +1,50 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "0a07679073ed51e5bcf466a18727be27",
+    "question": [
+     "Quantas linhas da bronze têm valor_parcela negativo?"
+    ]
+   },
+   {
+    "id": "4dbcdca2c2ca5771ac848eb1e7b86752",
+    "question": [
+     "Quantas linhas há por combinação de tipo_evento e status_cobranca na bronze?"
+    ]
+   },
+   {
+    "id": "bcba10ac59265f27b563de97ee241e03",
+    "question": [
+     "Em quantas linhas da bronze o valor_total_pendente difere da soma de parcela, multa e juros?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "pos_venda.bronze.pagamentos_pendentes_eventos"
+   },
+   {
+    "identifier": "pos_venda.fonte.apolices"
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "988c27c823565ec2b81b7c121a38a94e",
+    "content": [
+     "## PURPOSE\n- Conferir a descoberta da base bruta (grão, chave, valores negativos, combinações de status e identidades entre\n  valores) da bronze de eventos de pendências e do cadastro de apólices do Pós-venda (seguro de vida).\n- Quem pergunta é o script de descoberta: a resposta é conferida rodando de novo o SQL que você gerar.\n\n## CONSTRAINTS\n- Responda só com agregados: contagens, somas e grupos por colunas de domínio pequeno. Nunca liste linhas.\n- Nunca mostre nome, CPF, RG, e-mail, telefone, endereço, data de nascimento nem identificador de pessoa.\n- Use a tabela que a pergunta nomeia, inteira, sem filtro de data, salvo se a pergunta pedir.\n- Conte linhas com count(*). Valor nulo numa soma de colunas conta como zero só quando a pergunta disser.\n- Compare valores monetários com a tolerância que a pergunta der (ex.: 0,01).\n- Uma consulta por pergunta, sem LIMIT, a não ser que a pergunta peça os N maiores.\n\n## DATA QUALITY NOTES\n- A bronze é append-only: uma linha por evento de pendência em cada data_extracao; há duplicatas de propósito.\n- Dados sintéticos."
+    ]
+   }
+  ],
+  "example_question_sqls": [],
+  "sql_functions": []
+ },
+ "benchmarks": {
+  "questions": []
+ }
+}
