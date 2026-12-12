@@ -5,6 +5,7 @@ resources:
   jobs:
     piloto_credito_medalhao:
       name: piloto_credito_medalhao
+      budget_policy_id: cab2ba92-4b47-4083-b493-5670b878ed5e   # política de uso piloto-credito (C02; ID em governanca/tags_obrigatorias.yml)
       description: >-
         Piloto C08 (base fictícia de crédito): a barreira aplica as regras de erro do catálogo e grava a quarentena; a
         silver deduplica; a gold monta a estrela do desenho 3 (posição e pagamento, com cliente SCD2, contrato e data).

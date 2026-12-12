@@ -39,13 +39,14 @@
    "estado": "em_andamento",
    "como": "Decisão do dono; budget policy é configuração da conta.",
    "conferir": "PLT01 e CO-03 atendidos",
-   "tentativas": 1,
+   "tentativas": 2,
    "criado": "2026-11-29",
-   "atualizado": "2026-12-09",
+   "atualizado": "2026-12-12",
    "notas": [
     "2026-11-30: rascunho em noturno/rascunhos/C02_C09_PLT05_tags.md: o que já vale no código e na conformidade, e a proposta de 2 budget policies (a confirmar se o Free Edition oferece).",
     "2026-12-02: 2026-12-02: dono decidiu as obrigatórias (computação: project, team, environment, cost_center; tabelas: domain, data_owner, subject_area) e criar as políticas de uso pela tela. Feito no código: governanca/tags_obrigatorias.yml (fonte única), tags_obrigatorias.py (checar no CI, testar 12/12, inventario, politicas), conformidade PLT01/PLT05/TAG01 lendo o arquivo, 6 jobs e 2 pipelines dos bundles com",
-    "2026-12-09: dono disse sim. Serverless usage policies existe no Free Edition (Settings > Compute), mas a API do workspace responde Not Found (5 rotas) e o console recusa automação ('Automated browser control detected'): as 3 políticas (pos-venda, observabilidade, piloto-credito) ficam para o dono criar pela tela. Em 09/12 a lista mostrava 0 políticas. Com os IDs: politica_id no tags_obrigatorias.yml, budget_policy_id nos bundles, checar, inventario e deploy com o sim do dono."
+    "2026-12-09: dono disse sim. Serverless usage policies existe no Free Edition (Settings > Compute), mas a API do workspace responde Not Found (5 rotas) e o console recusa automação ('Automated browser control detected'): as 3 políticas (pos-venda, observabilidade, piloto-credito) ficam para o dono criar pela tela. Em 09/12 a lista mostrava 0 políticas. Com os IDs: politica_id no tags_obrigatorias.yml, budget_policy_id nos bundles, checar, inventario e deploy com o sim do dono.",
+    "2026-12-12: 2026-12-12: 3 políticas criadas pela tela (pos-venda 0436008d, observabilidade c3446f15, piloto-credito cab2ba92); 9 recursos dos bundles com budget_policy_id e deploy; 2 apps e o task-runner vinculados pela API (o SP dqx-task-runner-sp recebeu User na política). Falta: PLT01/CO-03 pela sonda, os 6 jobs da observabilidade (4ª exceção, dono), o pipeline avulso e o cost_center definitivo."
    ]
   },
   {

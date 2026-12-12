@@ -709,7 +709,7 @@ JOB = """# GERADO por dominios/piloto_credito/gerar_medalhao.py: não edite.
 resources:
   jobs:
     piloto_credito_medalhao:
-      name: piloto_credito_medalhao
+      name: piloto_credito_medalhao%(politica)s
       description: >-
         Piloto C08 (base fictícia de crédito): a barreira aplica as regras de erro do catálogo e grava a quarentena; a
         silver deduplica; a gold monta a estrela do desenho 3 (posição e pagamento, com cliente SCD2, contrato e data).
@@ -749,7 +749,15 @@ def yaml_job():
                    "          notebook_task:\n            notebook_path: ../src/dqx/aplicar_dqx.py\n"
                    "            base_parameters:\n              pasta_checks: ${workspace.file_path}/src/dqx\n")
     tags = TAGS_JOB or {"project": "a_decidir_g10", "team": "a_decidir_g10", "cost_center": "a_decidir_g10"}
-    return JOB % dict(tags, parametros=parametros, tarefas="".join(tarefas).rstrip("\n"))
+    return JOB % dict(tags, parametros=parametros, tarefas="".join(tarefas).rstrip("\n"), politica=politica_uso())
+
+
+def politica_uso():
+    """Linha do budget_policy_id da política do perfil piloto-credito (C02), lida de governanca/tags_obrigatorias.yml;
+    vazia enquanto a política não tem ID."""
+    cfg = yaml.safe_load((RAIZ / "governanca" / "tags_obrigatorias.yml").read_text(encoding="utf-8"))
+    pid = cfg["computacao"]["perfis"]["piloto-credito"].get("politica_id")
+    return f"\n      budget_policy_id: {pid}   # política de uso piloto-credito (C02; ID em governanca/tags_obrigatorias.yml)" if pid else ""
 
 
 # ------------------------------------------------------------------------------------------------------------ comandos

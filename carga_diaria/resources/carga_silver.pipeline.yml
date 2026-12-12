@@ -2,6 +2,7 @@ resources:
   pipelines:
     silver_lakeflow:
       name: pos_venda_carga_silver_lakeflow
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
       catalog: pos_venda
       schema: silver
       serverless: true

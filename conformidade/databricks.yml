@@ -18,6 +18,7 @@ resources:
   jobs:
     sonda_conformidade:
       name: pos_venda_conformidade_sonda
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
       description: >-
         Sonda diária da conformidade: testa cada view do workspace com DESCRIBE QUERY (regra USO03), grava a foto do
         dia de boas_praticas_dados em pos_venda.conformidade.historico (P35, P37) e testa a unicidade das chaves do

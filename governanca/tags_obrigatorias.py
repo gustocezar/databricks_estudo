@@ -113,7 +113,9 @@ def cmd_checar():
 
 
 def cmd_testar():
-    cfg = ler_config()
+    cfg = copy.deepcopy(ler_config())
+    for perfil in cfg["computacao"]["perfis"].values():   # os casos de tag isolam a política (testada à parte, com_id)
+        perfil["politica_id"] = None
     ok_tags = dict(cfg["computacao"]["perfis"]["pos-venda"]["tags"], environment=ALVO)
     casos = [
         ("job com as 4 tags do perfil", {"tags": ok_tags}, cfg, 0),

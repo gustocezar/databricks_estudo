@@ -2,6 +2,7 @@ resources:
   jobs:
     carga_setup:
       name: pos_venda_carga_setup
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
       description: "Rodar uma vez: cria os schemas fonte/bronze/silver/gold e o cadastro de apolices do sistema de origem simulado."
       tags:
         dominio: pos_venda

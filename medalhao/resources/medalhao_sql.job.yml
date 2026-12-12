@@ -2,6 +2,7 @@ resources:
   jobs:
     medalhao_sql:
       name: pos_venda_medalhao_sql
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
       description: "Medalhao pos_venda com notebooks SQL (bronze > silver > gold/star schema). Recria as tabelas *_sql a cada execucao."
       tags:
         dominio: pos_venda

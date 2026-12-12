@@ -25,6 +25,7 @@ resources:
   jobs:
     dqx_codigo:
       name: pos_venda_dqx_codigo
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
       description: >-
         DQX como código (databricks-labs-dqx): aplica as checagens de checks_pendencias.yml na tabela de entrada e
         grava <prefixo>_validos, <prefixo>_quarentena e dq_metricas_regras no schema de destino.

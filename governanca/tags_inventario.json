@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-11",
+ "gerado_em": "2026-12-12",
  "obrigatorias": [
   "project",
   "team",
@@ -37,7 +37,7 @@
     "project": "piloto_credito",
     "team": "squad-credito-piloto"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "cab2ba92-4b47-4083-b493-5670b878ed5e"
   },
   {
    "tipo": "job",
@@ -53,7 +53,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "job",
@@ -69,7 +69,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "job",
@@ -86,7 +86,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "job",
@@ -102,7 +102,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "job",
@@ -118,7 +118,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "job",
@@ -134,7 +134,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "job",
@@ -150,7 +150,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "job",
@@ -268,7 +268,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "pipeline",
@@ -300,7 +300,7 @@
     "project": "pos_venda",
     "team": "squad-pos-venda"
    },
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "app",
@@ -311,7 +311,7 @@
    "faltam": [],
    "fora_do_perfil": [],
    "tags": {},
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "app",
@@ -322,7 +322,7 @@
    "faltam": [],
    "fora_do_perfil": [],
    "tags": {},
-   "politica_efetiva": null
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
   },
   {
    "tipo": "warehouse",

@@ -24,19 +24,19 @@ computacao:
     pos-venda:
       tags: {project: pos_venda, team: squad-pos-venda, cost_center: cc-pos-venda}
       politica: pos-venda          # nome da política de uso na tela (Settings > Compute > Serverless usage policies)
-      politica_id: null            # cole aqui o ID depois de criar a política; a partir daí o CI exige o vínculo
+      politica_id: "0436008d-bb82-4018-b8d5-75e712a4600f"            # cole aqui o ID depois de criar a política; a partir daí o CI exige o vínculo
       recursos: "jobs e pipelines dos bundles do pos_venda, o job dqx-studio-task-runner e os apps dqx-studio e genie-ontology-readiness"
       apps: [dqx-studio, genie-ontology-readiness]   # app não tem tag: o custo dele ganha as tags pela política
     observabilidade:
       tags: {project: observabilidade-framework, team: engenharia-dados, cost_center: cc-plataforma}
       politica: observabilidade
-      politica_id: null
+      politica_id: "c3446f15-4819-4207-a699-3a01ecb711e1"
       recursos: "os 6 jobs do bundle observabilidade-framework (o código do bundle não está neste repositório, L121)"
     piloto-credito:
       # G10 do piloto C08 (D-006), aceito pelo dono em 06/12/2026; cost_center provisório, como o do pos_venda
       tags: {project: piloto_credito, team: squad-credito-piloto, cost_center: cc-piloto-credito}
       politica: piloto-credito
-      politica_id: null
+      politica_id: "cab2ba92-4b47-4083-b493-5670b878ed5e"
       recursos: "o job do medalhão do piloto C08 (dominios/piloto_credito)"
     piloto-sinistros:
       # G10 do piloto de sinistros (prova da P50), aceito pelo dono em 06/12/2026; cost_center provisório

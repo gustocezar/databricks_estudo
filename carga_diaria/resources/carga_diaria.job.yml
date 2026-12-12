@@ -2,6 +2,7 @@ resources:
   jobs:
     carga_diaria:
       name: pos_venda_carga_diaria
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
       description: >-
         Carga diaria: gera os eventos do dia no bronze, atualiza a silver (Lakeflow: eventos, historica SCD2 e atual),
         as dimensoes da gold (atuais e versionadas SCD2 de apolice e cliente), acrescenta a foto do dia na fato historica

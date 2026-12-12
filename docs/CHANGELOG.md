@@ -17,6 +17,44 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Políticas de uso serverless criadas e ligadas (C02, P44)
+- **O que mudou:** as 3 políticas de uso (`pos-venda`, `observabilidade`, `piloto-credito`) foram criadas pela tela,
+  com as 4 tags de cada perfil. Os IDs estão em `politica_id` de `governanca/tags_obrigatorias.yml`, e o
+  `budget_policy_id` está nos 9 recursos dos bundles:
+  - 8 do perfil pos-venda (carga diária, setup, silver, sonda, DQX como código, medalhão SQL, job e pipeline do
+    medalhão);
+  - 1 do piloto de crédito, pelo gerador `gerar_medalhao.py`, que lê o ID do arquivo de tags (`politica_uso()`).
+
+  Pela API, os apps `dqx-studio` e `genie-ontology-readiness` e o job `dqx-studio-task-runner` foram vinculados à
+  `pos-venda`. Antes disso, o service principal `dqx-task-runner-sp`, que roda o job, recebeu pela aba Permissions
+  da política a permissão "Serverless usage policy: User", a mínima. Os testes de tags passaram a isolar a política,
+  porque, com os IDs reais, 5 casos achavam a falta do vínculo.
+- **Por quê:** o C02 pede o custo serverless com dono. A política carimba as tags no `system.billing.usage` de apps e
+  jobs, inclusive de apps, que não aceitam tags próprias. O dono pediu ("tente vc colocar"), porque as políticas que
+  tinha criado não foram salvas: a lista estava vazia.
+- **Onde:** as políticas em Settings > Compute > Serverless usage policies; `governanca/tags_obrigatorias.yml` e
+  `.py`; os YAMLs de `carga_diaria`, `conformidade`, `dqx_codigo` e `medalhao`; `dominios/piloto_credito/gerar_medalhao.py`
+  e o job gerado; o deploy dos 5 bundles.
+- **Conferência:**
+  - `tags_obrigatorias.py checar`: 10 recursos de bundle, 0 falhas;
+  - `testar`: 12/12;
+  - `bundle validate -t dev`: Validation OK nos 5 bundles, e os 5 deploys passaram;
+  - `inventario`: 12 recursos com política (9 jobs e pipelines dos bundles, os 2 apps e o task-runner);
+  - `noturno.py checar`: 44/44.
+
+  O PLT01 e o CO-03 serão medidos pela sonda das 06:45. O primeiro uso com as tags da política aparece no billing no
+  dia seguinte.
+- **De fora, à espera do dono:**
+  - os 6 jobs da observabilidade: o bundle deles é só leitura, vinculá-los seria a 4ª exceção, e um deploy daquele
+    bundle desfaria o vínculo (L121);
+  - o pipeline avulso "New Pipeline 2026-11-18", sem dono;
+  - as tags `environment` e `cost_center` do task-runner;
+  - o `cost_center` definitivo dos 3 perfis.
+
+  A API de permissões não aceita política de uso (`budget-policies` e `usage-policies` não são tipos), e a permissão
+  só se dá pela tela.
+- **Docs atualizadas:** testado × pendente (P44, E7) · backlog (C02)
+
 ### C08 com base real: destino do arquivo criado (`piloto_real.bruto.entrada`)
 - **O que mudou:** no workspace, o catálogo `piloto_real`, o schema `bruto` e o volume gerenciado `entrada`, vazios,
   para o arquivo da base real que o dono vai subir (G0 do C08). Nomes genéricos (R10); o nome real da base fica só no

@@ -2,6 +2,7 @@ resources:
   jobs:
     medalhao_ldp_job:
       name: pos_venda_medalhao_lakeflow_job
+      budget_policy_id: 0436008d-bb82-4018-b8d5-75e712a4600f   # política de uso pos-venda (C02; ID em governanca/tags_obrigatorias.yml)
       description: "Dispara o pipeline Lakeflow pos_venda_medalhao_lakeflow. E por aqui que o pipeline ganha agenda."
       tags:
         dominio: pos_venda
