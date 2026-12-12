@@ -952,6 +952,22 @@ BUNDLES = ["carga_diaria", "medalhao", "paineis_financeiros", "dqx_studio/painel
            "conformidade"]
 
 
+def hosts_fixos(textos=None):
+    """Bundles com `workspace.host` fixo, no topo ou num target (C30): o host vem do perfil do CLI
+    (--profile ou DATABRICKS_CONFIG_PROFILE), para reaplicar em outro workspace sem editar arquivo."""
+    import yaml
+    if textos is None:
+        r = subprocess.run(["git", "ls-files", "*databricks.yml"], cwd=RAIZ, capture_output=True, text=True)
+        textos = {a: (RAIZ / a).read_text(encoding="utf-8") for a in r.stdout.split()}
+    achados = []
+    for arquivo, texto in sorted(textos.items()):
+        doc = yaml.safe_load(texto) or {}
+        blocos = [("topo", doc)] + [(f"target {n}", t or {}) for n, t in (doc.get("targets") or {}).items()]
+        achados += [f"{arquivo}: {onde} com workspace.host fixo" for onde, b in blocos
+                    if ((b.get("workspace") or {}).get("host"))]
+    return achados
+
+
 def testar_preflight():
     """O preflight com respostas simuladas, sem workspace e sem GitHub: carga ativa bloqueia tudo; carga ou consumo que
     não se consegue ler bloqueiam só o que usa o warehouse; tudo lido e livre libera a noite."""
@@ -1019,6 +1035,14 @@ def testar_preflight():
     reais = testes_do_ci()
     casos.append(("testes do CI reais: o checar roda o modulos.py testar e o catálogo de regras",
                   ("governanca/modulos.py", "testar") in reais and ("regras/catalogo/gerar_catalogo.py", "validar") in reais))
+    # C30 (12/12): o host do workspace vem do perfil do CLI, nunca de um databricks.yml
+    exemplo_hosts = {"a/databricks.yml": "targets:\n  dev:\n    workspace:\n      host: https://x\n",
+                     "b/databricks.yml": "workspace:\n  host: https://y\ntargets:\n  dev: {default: true}\n",
+                     "c/databricks.yml": "workspace:\n  root_path: /x\ntargets:\n  dev:\n    mode: development\n"}
+    casos.append(("host fixo: acha no target e no topo, e deixa passar o bundle sem host",
+                  hosts_fixos(exemplo_hosts) == ["a/databricks.yml: target dev com workspace.host fixo",
+                                                 "b/databricks.yml: topo com workspace.host fixo"]))
+    casos.append(("nenhum databricks.yml do repositório com host fixo (C30)", hosts_fixos() == []))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)
@@ -1083,6 +1107,8 @@ def checar(bundles=False, bdd=False):
             if not alvo.startswith(("http", "mailto")) and not os.path.exists(os.path.normpath(p.parent / alvo)):
                 ruins.append(f"{p.relative_to(RAIZ)}: {alvo}")
     passos.append(("links relativos resolvem", not ruins, "\n".join(ruins[:10])))
+    hosts = hosts_fixos()
+    passos.append(("nenhum databricks.yml com host fixo (C30)", not hosts, "\n".join(hosts)))
     if bundles:
         for b in BUNDLES:
             passo(f"bundle {b}: validate -t dev", ["databricks", "bundle", "validate", "-t", "dev", "--profile", PERFIL],

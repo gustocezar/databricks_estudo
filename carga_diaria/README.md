@@ -92,7 +92,8 @@ databricks bundle deploy -t dev --profile dbx-workshop --var="carga_schedule_sta
 databricks bundle validate -t dev --profile dbx-workshop -o json | jq -r '.resources.jobs.carga_diaria.schedule.pause_status'
 ```
 
-**Num workspace novo,** troque o host do target `dev` e apague o bloco `variables` dele: a agenda nasce pausada e a
+**Num workspace novo,** use o perfil do CLI desse workspace (o host vem dele, C30) e apague o bloco `variables` do
+target `dev`: a agenda nasce pausada e a
 trilha é a A. Na trilha A, a última tarefa (`ligar_dqx_studio`) só registra que não há app e termina com sucesso. Na
 trilha B, ela liga o app e falha com a instrução do que fazer se o app não existir (L105). Com a variável
 `lakebase_studio`, ela também religa o Lakebase do Studio que a cota desligou e reinicia o app (L130). O teste sem rede

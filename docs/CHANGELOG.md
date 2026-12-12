@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Host do workspace vem do perfil do CLI, não do databricks.yml (C30, opção A)
+- **O que mudou:** os 7 bundles com `workspace.host` fixo no target `dev` (`carga_diaria`, `medalhao`, `conformidade`,
+  `tuning`, `paineis_financeiros`, `sustentacao` e `dqx_studio/painel`; o item falava em 3) ficaram sem host: ele vem
+  do perfil do CLI (`--profile dbx-workshop` ou `DATABRICKS_CONFIG_PROFILE`), como já era o `warehouse_id` dos
+  painéis. `mode`, `variables` e as agendas do `dev` não mudaram (L106). Nenhum gerador escreve `databricks.yml`; os
+  bundles de `dqx_codigo` e `dominios/*` já não tinham host. O `noturno.py` ganhou `hosts_fixos()`: o `checar` falha e
+  o `testar` (no CI) reprova se algum `databricks.yml` voltar a ter host, no topo ou num target.
+- **Por quê:** decisão do dono (opção A): reaplicar o framework em outro workspace sem editar arquivos.
+- **Onde:** os 7 `databricks.yml`, `noturno/noturno.py`, `docs/06_GUIA_BASE_BRUTA.md` (etapa 0),
+  `specs/aplicar-base-bruta/PASSO_A_PASSO.md` (passo 0 e T3.3) e `carga_diaria/README.md`.
+- **Conferência:**
+  - `bundle validate -t dev --profile dbx-workshop` nos 7 bundles, antes e depois: OK. Agendas, variáveis resolvidas e
+    `root_path` iguais (carga `UNPAUSED` 05:00, sonda `UNPAUSED` 06:45, alerta `UNPAUSED` 06:20, medalhão `PAUSED`);
+  - o `validate -o json` deixa de trazer `workspace.host` quando ele vem do perfil. A prova do host foi o `bundle
+    summary -t dev` com `DATABRICKS_CONFIG_PROFILE=dbx-workshop`: nos 7, as URLs dos recursos estão no mesmo host de
+    antes, e os 13 recursos já implantados aparecem com o id (o estado do deploy é o do mesmo workspace);
+  - `noturno.py testar`: 2 casos novos (o exemplo acha o host no target e no topo e deixa passar o bundle sem host; o
+    repositório não tem host fixo).
+  - **Não verificado:** os 7 `bundle deploy` esperam o sim do dono; até lá, a cópia implantada do `databricks.yml` ainda
+    tem o host (diferença só de texto, que a deriva do deploy aponta).
+- **Docs atualizadas:** guia 06 (etapa 0) · passo a passo · README da carga · backlog (C30)
+
 ### Regressão dos ensaios: cada asserção de função composta é um cenário próprio (N98)
 - **O que mudou:** o `governanca/regressao_ensaios.py` transforma cada `assert` das funções do ensaio num cenário
   próprio, `fn():linha N`. Quando o `main` chama a função, a asserção que falha é registrada e a função segue para a
