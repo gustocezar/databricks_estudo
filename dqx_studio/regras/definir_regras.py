@@ -12,6 +12,7 @@ Rodar este arquivo grava os checks em regras/checks/<catalogo>.<schema>.<tabela>
 import json
 import pathlib
 import subprocess
+import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 PROFILE = "dbx-workshop"
@@ -20,6 +21,37 @@ CAT = "pos_venda"
 UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
        "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"]
 STATUS = ["PENDENTE", "EM_COBRANCA", "PROMESSA_PAGAMENTO", "NEGOCIADO", "COBRANCA_EXTERNA", "PAGA"]
+TIPOS_EVENTO = ["NOVA", "ATUALIZACAO", "BAIXA"]
+
+# Versões 2 (questionário do negócio, aprovadas pelo dono; P41, C41): o início de cada uma vem do catálogo de regras, a
+# fonte única, como na barreira da carga. Cada regra do Studio que mudou julga o dado pela versão da sua data, dentro
+# da própria expressão (CASE pela data do dado), e não por "filter": a 0.1.2 do Studio pontua a checagem com filtro
+# contra todas as linhas (C35). O nome da regra continua o mesmo, para o histórico do Studio não se partir.
+sys.path.insert(0, str(AQUI.parents[1] / "regras" / "catalogo"))
+from gerar_catalogo import carregar as _carregar_catalogo  # noqa: E402
+_CAT_REGRAS = {r["regra_id"]: r for r in _carregar_catalogo()["regras"]}
+
+
+def inicio_versao(rid, versao=2):
+    return str(next(v["vigente_de"] for v in _CAT_REGRAS[rid]["versoes"] if v["versao"] == versao))
+
+
+STATUS_V2_DE = inicio_versao("status_cobranca_invalido")    # CANCELADO passa a valer; grafia normalizada (N88)
+ESTORNO_DE = inicio_versao("tipo_evento_invalido")          # ESTORNO reabre a pendência (N88)
+MULTA_V2_DE = inicio_versao("valores_fora_da_regra")        # sem multa no dia do vencimento (N87, N93)
+STATUS_V2 = STATUS + ["CANCELADO"]
+TIPOS_EVENTO_V2 = TIPOS_EVENTO + ["ESTORNO"]
+DATA_EXTRACAO = "data_extracao"
+DATA_FOTO = "to_date(CAST(data_referencia_sk AS STRING), 'yyyyMMdd')"   # a fato guarda a data como yyyyMMdd
+
+
+def por_vigencia(data_sql, inicio, v1, v2):
+    """v1 antes do início da versão 2 e v2 a partir dele. Data nula conta como o começo do tempo, como na barreira."""
+    return f"CASE WHEN coalesce({data_sql}, DATE'0001-01-01') < DATE'{inicio}' THEN ({v1}) ELSE ({v2}) END"
+
+
+def _lista(valores):
+    return ", ".join(f"'{v}'" for v in valores)
 CANAIS_CONTATO = ["SMS", "EMAIL", "WHATSAPP", "TELEFONE", "CARTA", "NENHUM"]
 FAIXAS = ["01_1_A_15", "02_16_A_30", "03_31_A_60", "04_61_A_90", "05_91_A_120", "06_ACIMA_120"]
 
@@ -71,20 +103,43 @@ def total_confere(t):
 REGRAS_FN = f"{CAT}.regras"
 
 
-def valores_seguem_regra(t):
+def valores_seguem_regra(t, data_sql=DATA_EXTRACAO):
+    v1 = (f"(valor_multa <=> {REGRAS_FN}.valor_multa(valor_parcela)) "
+          f"AND (valor_juros <=> {REGRAS_FN}.valor_juros(valor_parcela, dias_atraso)) "
+          f"AND (valor_total_pendente <=> {REGRAS_FN}.valor_total_pendente(valor_parcela, dias_atraso))")
+    v2 = (f"(valor_multa <=> {REGRAS_FN}.valor_multa_v2(valor_parcela, dias_atraso)) "
+          f"AND (valor_juros <=> {REGRAS_FN}.valor_juros(valor_parcela, dias_atraso)) "
+          f"AND (valor_total_pendente <=> {REGRAS_FN}.valor_total_pendente_v2(valor_parcela, dias_atraso))")
     chk(t, "sql_expression", "valores_seguem_regras_de_calculo", "error",
-        expression=(f"(valor_multa <=> {REGRAS_FN}.valor_multa(valor_parcela)) "
-                    f"AND (valor_juros <=> {REGRAS_FN}.valor_juros(valor_parcela, dias_atraso)) "
-                    f"AND (valor_total_pendente <=> {REGRAS_FN}.valor_total_pendente(valor_parcela, dias_atraso))"),
-        msg="multa, juros ou total diferentes das funções pos_venda.regras (barreira: valores_fora_da_regra)",
+        expression=por_vigencia(data_sql, MULTA_V2_DE, v1, v2),
+        msg="multa, juros ou total diferentes das funções pos_venda.regras da versão vigente (barreira: valores_fora_da_regra)",
         name="valores_seguem_regras_de_calculo")
+
+
+def status_valido(t, normalizar=False):
+    """status_cobranca_invalido: v1 com os 6 status; v2 com CANCELADO. No bronze (normalizar=True) a v2 lê a grafia
+    normalizada, como a barreira (EM COBRANCA -> EM_COBRANCA, pendente -> PENDENTE); PAGO continua fora. Nulo passa,
+    como no is_in_list (o is_not_null cobre)."""
+    v2_col = "upper(regexp_replace(trim(status_cobranca), '[ ]+', '_'))" if normalizar else "status_cobranca"
+    chk(t, "sql_expression", "status_cobranca_valido", "error",
+        expression="status_cobranca IS NULL OR " + por_vigencia(
+            DATA_EXTRACAO, STATUS_V2_DE, f"status_cobranca IN ({_lista(STATUS)})", f"{v2_col} IN ({_lista(STATUS_V2)})"),
+        msg="status_cobranca fora do domínio da versão vigente (v2: com CANCELADO)", name="status_cobranca_valido")
+
+
+def tipo_evento_valido(t):
+    """tipo_evento_invalido: v1 NOVA, ATUALIZACAO e BAIXA; v2 com ESTORNO. Nulo passa (o is_not_null cobre)."""
+    chk(t, "sql_expression", "tipo_evento_valido", "error",
+        expression="tipo_evento IS NULL OR " + por_vigencia(
+            DATA_EXTRACAO, ESTORNO_DE, f"tipo_evento IN ({_lista(TIPOS_EVENTO)})", f"tipo_evento IN ({_lista(TIPOS_EVENTO_V2)})"),
+        msg="tipo_evento fora do domínio da versão vigente (v2: com ESTORNO)", name="tipo_evento_valido")
 
 
 # =============================================================================================== BRONZE
 b = tabela("bronze", "pagamentos_pendentes_eventos")
 nao_nulos(b, ["pendencia_id", "data_extracao", "tipo_evento", "numero_apolice", "numero_parcela", "cliente_id", "data_vencimento"])
-chk(b, "is_in_list", "tipo_evento_valido", column="tipo_evento", allowed=["NOVA", "ATUALIZACAO", "BAIXA"])
-chk(b, "is_in_list", "status_cobranca_valido", column="status_cobranca", allowed=STATUS)
+tipo_evento_valido(b)
+status_valido(b, normalizar=True)
 chk(b, "is_not_less_than", "valor_parcela_positivo", column="valor_parcela", limit=0.01)
 chk(b, "is_not_less_than", "dias_atraso_minimo_1", column="dias_atraso", limit=1)
 total_confere(b)
@@ -117,7 +172,7 @@ chk(b, "sql_expression", "canal_corretor_tem_corretor", "warn", expression="cana
 s = tabela("silver", "pendencia_atual")
 unica(s, ["pendencia_id"])
 nao_nulos(s, ["pendencia_id", "cliente_id", "numero_apolice", "numero_parcela", "data_vencimento", "status_cobranca", "valor_parcela"])
-chk(s, "is_in_list", "status_cobranca_valido", column="status_cobranca", allowed=STATUS)
+status_valido(s)
 chk(s, "is_in_list", "faixa_atraso_valida", column="faixa_atraso", allowed=FAIXAS)
 chk(s, "is_in_list", "uf_valida", column="cliente_uf", allowed=UFS)
 chk(s, "is_not_less_than", "valor_parcela_positivo", column="valor_parcela", limit=0.01)
@@ -148,12 +203,16 @@ h = tabela("silver", "pendencia_hist")
 unica(h, ["pendencia_id", "__START_AT"], "pk_unica_pendencia_id_inicio_vigencia")
 unica(h, ["pendencia_id"], "uma_versao_corrente_por_pendencia", filtro="__END_AT IS NULL")
 nao_nulos(h, ["pendencia_id", "__START_AT", "status_cobranca", "tipo_evento"])
-chk(h, "is_in_list", "status_cobranca_valido", column="status_cobranca", allowed=STATUS)
-chk(h, "is_in_list", "tipo_evento_valido", column="tipo_evento", allowed=["NOVA", "ATUALIZACAO", "BAIXA"])
+status_valido(h)
+tipo_evento_valido(h)
 chk(h, "sql_expression", "vigencia_fim_depois_do_inicio", "error", expression="__END_AT IS NULL OR __END_AT > __START_AT",
     msg="fim de vigencia nao e posterior ao inicio", name="vigencia_fim_depois_do_inicio")
-chk(h, "sql_expression", "versao_paga_e_a_corrente", "error", expression="status_cobranca <> 'PAGA' OR __END_AT IS NULL",
-    msg="versao PAGA deveria ser a ultima (corrente)", name="versao_paga_e_a_corrente")
+# v2 (ESTORNO, N88): o estorno reabre a pendência, e a versão PAGA deixa de ser a última. Uma versão PAGA que termina
+# na vigência do ESTORNO (o dado seguinte é de lá) passa; antes dela, PAGA continua sendo o fim da pendência. Limite:
+# a expressão vê uma linha só e não confere se a versão seguinte é mesmo um ESTORNO (a barreira barra o resto).
+chk(h, "sql_expression", "versao_paga_e_a_corrente", "error",
+    expression=f"status_cobranca <> 'PAGA' OR __END_AT IS NULL OR __END_AT >= DATE'{ESTORNO_DE}'",
+    msg="versao PAGA deveria ser a ultima (corrente), salvo estorno na vigencia do ESTORNO", name="versao_paga_e_a_corrente")
 
 # =============================================================================================== GOLD · FATO
 f = tabela("gold", "fact_pagamento_pendente_snapshot")
@@ -173,9 +232,14 @@ chk(f, "is_in_range", "tentativas_entre_1_e_10", column="tentativas_cobranca", m
 chk(f, "is_in_list", "canal_contato_valido", column="canal_ultimo_contato", allowed=CANAIS_CONTATO)
 chk(f, "sql_expression", "qtd_pendencias_igual_1", "error", expression="qtd_pendencias = 1", msg="grao da fato: qtd_pendencias deve ser 1", name="qtd_pendencias_igual_1")
 total_confere(f)
-valores_seguem_regra(f)
+valores_seguem_regra(f, DATA_FOTO)
 chk(f, "sql_expression", "multa_e_2_por_cento_da_parcela", "error",
-    expression="abs(valor_multa - round(valor_parcela * 0.02, 2)) < 0.01", msg="multa diferente de 2% da parcela", name="multa_e_2_por_cento_da_parcela")
+    expression=por_vigencia(DATA_FOTO, MULTA_V2_DE, "abs(valor_multa - round(valor_parcela * 0.02, 2)) < 0.01",
+                            ("dias_atraso IS NULL OR CASE WHEN dias_atraso = 0 THEN valor_multa = 0 "
+                             "ELSE abs(valor_multa - round(valor_parcela * 0.02, 2)) < 0.01 END")),
+    # v2 sem dias de atraso: a multa é nula por contrato (valor_multa_v2); quem cobre a falta do vencimento são o
+    # is_not_null e a fk de data_vencimento_sk, para a mesma linha não falhar duas vezes pelo mesmo motivo.
+    msg="multa diferente de 2% da parcela (v2: zero no dia do vencimento)", name="multa_e_2_por_cento_da_parcela")
 chk(f, "sql_expression", "entrada_depois_do_vencimento", "error", expression="data_entrada_pendencia_sk > data_vencimento_sk",
     msg="pendencia entra antes do vencimento", name="entrada_depois_do_vencimento")
 chk(f, "sql_expression", "foto_nao_anterior_a_entrada", "error", expression="data_referencia_sk >= data_entrada_pendencia_sk",

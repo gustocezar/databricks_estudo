@@ -93,17 +93,11 @@
     "name": "status_cobranca_valido",
     "criticality": "error",
     "check": {
-      "function": "is_in_list",
+      "function": "sql_expression",
       "arguments": {
-        "column": "status_cobranca",
-        "allowed": [
-          "'PENDENTE'",
-          "'EM_COBRANCA'",
-          "'PROMESSA_PAGAMENTO'",
-          "'NEGOCIADO'",
-          "'COBRANCA_EXTERNA'",
-          "'PAGA'"
-        ]
+        "expression": "status_cobranca IS NULL OR CASE WHEN coalesce(data_extracao, DATE'0001-01-01') < DATE'2027-01-11' THEN (status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA')) ELSE (status_cobranca IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA', 'CANCELADO')) END",
+        "msg": "status_cobranca fora do domínio da versão vigente (v2: com CANCELADO)",
+        "name": "status_cobranca_valido"
       }
     },
     "user_metadata": {
@@ -115,14 +109,11 @@
     "name": "tipo_evento_valido",
     "criticality": "error",
     "check": {
-      "function": "is_in_list",
+      "function": "sql_expression",
       "arguments": {
-        "column": "tipo_evento",
-        "allowed": [
-          "'NOVA'",
-          "'ATUALIZACAO'",
-          "'BAIXA'"
-        ]
+        "expression": "tipo_evento IS NULL OR CASE WHEN coalesce(data_extracao, DATE'0001-01-01') < DATE'2027-01-11' THEN (tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA')) ELSE (tipo_evento IN ('NOVA', 'ATUALIZACAO', 'BAIXA', 'ESTORNO')) END",
+        "msg": "tipo_evento fora do domínio da versão vigente (v2: com ESTORNO)",
+        "name": "tipo_evento_valido"
       }
     },
     "user_metadata": {
@@ -152,8 +143,8 @@
     "check": {
       "function": "sql_expression",
       "arguments": {
-        "expression": "status_cobranca <> 'PAGA' OR __END_AT IS NULL",
-        "msg": "versao PAGA deveria ser a ultima (corrente)",
+        "expression": "status_cobranca <> 'PAGA' OR __END_AT IS NULL OR __END_AT >= DATE'2027-01-11'",
+        "msg": "versao PAGA deveria ser a ultima (corrente), salvo estorno na vigencia do ESTORNO",
         "name": "versao_paga_e_a_corrente"
       }
     },

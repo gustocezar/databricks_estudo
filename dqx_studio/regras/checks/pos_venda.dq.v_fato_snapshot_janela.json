@@ -544,8 +544,8 @@
     "check": {
       "function": "sql_expression",
       "arguments": {
-        "expression": "(valor_multa <=> pos_venda.regras.valor_multa(valor_parcela)) AND (valor_juros <=> pos_venda.regras.valor_juros(valor_parcela, dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente(valor_parcela, dias_atraso))",
-        "msg": "multa, juros ou total diferentes das funções pos_venda.regras (barreira: valores_fora_da_regra)",
+        "expression": "CASE WHEN coalesce(to_date(CAST(data_referencia_sk AS STRING), 'yyyyMMdd'), DATE'0001-01-01') < DATE'2027-01-11' THEN ((valor_multa <=> pos_venda.regras.valor_multa(valor_parcela)) AND (valor_juros <=> pos_venda.regras.valor_juros(valor_parcela, dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente(valor_parcela, dias_atraso))) ELSE ((valor_multa <=> pos_venda.regras.valor_multa_v2(valor_parcela, dias_atraso)) AND (valor_juros <=> pos_venda.regras.valor_juros(valor_parcela, dias_atraso)) AND (valor_total_pendente <=> pos_venda.regras.valor_total_pendente_v2(valor_parcela, dias_atraso))) END",
+        "msg": "multa, juros ou total diferentes das funções pos_venda.regras da versão vigente (barreira: valores_fora_da_regra)",
         "name": "valores_seguem_regras_de_calculo"
       }
     },
@@ -560,8 +560,8 @@
     "check": {
       "function": "sql_expression",
       "arguments": {
-        "expression": "abs(valor_multa - round(valor_parcela * 0.02, 2)) < 0.01",
-        "msg": "multa diferente de 2% da parcela",
+        "expression": "CASE WHEN coalesce(to_date(CAST(data_referencia_sk AS STRING), 'yyyyMMdd'), DATE'0001-01-01') < DATE'2027-01-11' THEN (abs(valor_multa - round(valor_parcela * 0.02, 2)) < 0.01) ELSE (dias_atraso IS NULL OR CASE WHEN dias_atraso = 0 THEN valor_multa = 0 ELSE abs(valor_multa - round(valor_parcela * 0.02, 2)) < 0.01 END) END",
+        "msg": "multa diferente de 2% da parcela (v2: zero no dia do vencimento)",
         "name": "multa_e_2_por_cento_da_parcela"
       }
     },

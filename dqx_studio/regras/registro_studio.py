@@ -2,6 +2,7 @@
 """Leva as regras do pos_venda para o Registro de Regras e as Tabelas Monitoradas do DQX Studio (o que o menu do app mostra).
 
   python3 registro_studio.py planejar   mostra os modelos e as aplicações (não grava nada)
+  python3 registro_studio.py diferenca  o que o aplicar mudaria no Registro (só lê): modelos novos e os que saem de uso
   python3 registro_studio.py aplicar    cria os modelos (aprovados), registra as tabelas, aplica, publica
   python3 registro_studio.py executar   executa cada tabela monitorada com todas as linhas (aparece em Resultados)
   ... aplicar|executar <tabela> [...]    só as tabelas informadas (nome curto, ex.: v_bronze_eventos_janela); as outras
@@ -133,13 +134,36 @@ def _escolher(nomes):
     return escolhidas
 
 
+def _assinatura(modelo):
+    """O que define a checagem de um modelo: modo, corpo, parâmetros e filtro (sem nome, autor nem datas)."""
+    d = modelo.get("definition") or {}
+    return json.dumps([modelo.get("mode"), d.get("body"), d.get("parameters") or [], d.get("filter")], sort_keys=True, ensure_ascii=False)
+
+
+def diferenca():
+    """O que o aplicar mudaria no Registro, sem gravar: modelos novos (ou com definição nova) e os que deixam de ser usados."""
+    modelos, _ = planejar()
+    atuais = [x for x in listar("/api/v1/registry-rules") if (x.get("user_metadata") or {}).get("dominio") == "pos_venda"]
+    chaves_atuais = {((x.get("user_metadata") or {}).get("name"), _assinatura(x)) for x in atuais}
+    chaves_plano = {(m["user_metadata"]["name"], _assinatura(m)) for m in modelos.values()}
+    novos = sorted(n for n, a in chaves_plano - chaves_atuais)
+    sem_uso = sorted(n for n, a in chaves_atuais - chaves_plano)
+    print(f"{len(modelos)} modelos no plano | {len(atuais)} no Registro | iguais: {len(chaves_plano & chaves_atuais)}")
+    print("novos ou com definição nova:", novos or "nenhum")
+    print("deixam de ser aplicados (ficam no Registro como histórico):", sem_uso or "nenhum")
+    return novos, sem_uso
+
+
 def aplicar(nomes=()):
     alvos = _escolher(nomes)
     modelos, aplicacoes = planejar()
     chaves = list(modelos)
-    existentes_nome = {(x.get("user_metadata") or {}).get("name"): x["rule_id"] for x in listar("/api/v1/registry-rules")
-                       if (x.get("user_metadata") or {}).get("dominio") == "pos_venda"}
-    rule_id = {k: existentes_nome[modelos[k]["user_metadata"]["name"]] for k in chaves if modelos[k]["user_metadata"]["name"] in existentes_nome}
+    # Reaproveita o modelo só se o nome E a definição forem iguais (C41). Mudou a definição (uma versão nova da regra,
+    # P41), nasce um modelo novo com o mesmo nome; o antigo fica no Registro, sem aplicação, como histórico.
+    existentes = {(( x.get("user_metadata") or {}).get("name"), _assinatura(x)): x["rule_id"] for x in listar("/api/v1/registry-rules")
+                  if (x.get("user_metadata") or {}).get("dominio") == "pos_venda"}
+    rule_id = {k: existentes[(modelos[k]["user_metadata"]["name"], _assinatura(modelos[k]))] for k in chaves
+               if (modelos[k]["user_metadata"]["name"], _assinatura(modelos[k])) in existentes}
     novos = [k for k in chaves if k not in rule_id]
     corpo = {"rules": [modelos[k] for k in novos] or [modelos[chaves[0]]], "also_submit": True, "auto_approve": True,
              "skip_duplicates": False, "source": "import"}
@@ -312,4 +336,4 @@ if __name__ == "__main__":
     elif acao in ("aplicar", "executar"):
         {"aplicar": aplicar, "executar": executar}[acao](sys.argv[2:])
     else:
-        {"limpar": limpar, "agendar": agendar, "agenda": agenda, "ligar": ligar, "pausar": pausar}[acao]()
+        {"limpar": limpar, "diferenca": diferenca, "agendar": agendar, "agenda": agenda, "ligar": ligar, "pausar": pausar}[acao]()

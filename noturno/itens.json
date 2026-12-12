@@ -17,20 +17,6 @@
    ]
   },
   {
-   "id": "C41",
-   "titulo": "Regras do DQX Studio sem as versões 2 (status com CANCELADO, ESTORNO, multa v2, versão PAGA que deixa de ser a última)",
-   "origem": "conferência da carga de 11/01/2027 com o dono, em 10/12/2026",
-   "classe": "C",
-   "prioridade": 1,
-   "estado": "aberto",
-   "como": "definir_regras.py tem listas e expressões escritas à mão: STATUS sem CANCELADO, tipo_evento sem ESTORNO, valores_seguem_regra e multa_e_2_por_cento_da_parcela com a multa v1, versao_paga_e_a_corrente quebra com o estorno; decidir entre filtro por data (a 0.1.2 pontua contra todas as linhas, C35) ou ler o catálogo; muda o registro do app (registro_studio.py aplicar), com o sim do dono",
-   "conferir": "avaliação do Studio em 2027-01-11 sem falso positivo das 4 regras",
-   "tentativas": 0,
-   "criado": "2026-12-10",
-   "atualizado": "2026-12-10",
-   "notas": []
-  },
-  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -2557,6 +2543,22 @@
    "atualizado": "2026-12-11",
    "notas": [
     "2026-12-11: 2026-12-11: stash recuperado (git stash pop) e conflitos resolvidos; commitado com o dono"
+   ]
+  },
+  {
+   "id": "C41",
+   "titulo": "Regras do DQX Studio sem as versões 2 (status com CANCELADO, ESTORNO, multa v2, versão PAGA que deixa de ser a última)",
+   "origem": "conferência da carga de 11/01/2027 com o dono, em 10/12/2026",
+   "classe": "C",
+   "prioridade": 1,
+   "estado": "feito",
+   "como": "definir_regras.py tem listas e expressões escritas à mão: STATUS sem CANCELADO, tipo_evento sem ESTORNO, valores_seguem_regra e multa_e_2_por_cento_da_parcela com a multa v1, versao_paga_e_a_corrente quebra com o estorno; decidir entre filtro por data (a 0.1.2 pontua contra todas as linhas, C35) ou ler o catálogo; muda o registro do app (registro_studio.py aplicar), com o sim do dono",
+   "conferir": "avaliação do Studio em 2027-01-11 sem falso positivo das 4 regras",
+   "tentativas": 0,
+   "criado": "2026-12-10",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: 12/12: as 4 regras julgam pela versão vigente (CASE pela data, início lido do catálogo); 7 modelos novos aplicados às 5 tabelas e executados com o sim do dono; desde 11/01 só falhas reais na quarentena do Studio (CHANGELOG de 12/12, L147)"
    ]
   },
   {

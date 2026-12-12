@@ -17,6 +17,43 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Regras do DQX Studio com as versões 2 do catálogo (C41, P41, L147)
+- **O que mudou:** 4 regras do Studio passaram a julgar cada dia pela versão vigente:
+  - `status_cobranca_valido`, com CANCELADO;
+  - `tipo_evento_valido`, com ESTORNO;
+  - `valores_seguem_regras_de_calculo` e `multa_e_2_por_cento_da_parcela`, com a multa v2;
+  - `versao_paga_e_a_corrente`, em que o estorno reabre a pendência.
+
+  O início de cada versão vem do catálogo (`regras/catalogo/catalogo_regras.yml`), e a regra escolhe a versão pela
+  data do dado dentro da própria expressão (`CASE`), sem `filter`, porque a 0.1.2 pontua a checagem com filtro contra
+  todas as linhas (C35). O nome das regras não mudou. No bronze, o status v2 lê a grafia normalizada, como a barreira:
+  PAGO continua barrado.
+
+  O `registro_studio.py aplicar` reaproveitava o modelo do Registro só pelo nome e não teria levado as expressões
+  novas. Agora reaproveita só com nome e definição iguais (`_assinatura`). O comando novo `diferenca` mostra, sem
+  gravar, o que o `aplicar` mudaria. Os 5 modelos antigos ficam no Registro, sem aplicação, como histórico.
+- **Por quê:** desde a carga de 11/01/2027, o Studio acusava como erro o que as versões 2, aprovadas pelo dono,
+  aceitam: CANCELADO, ESTORNO e a multa v2. A barreira e o DQX como código já liam o catálogo; o Studio tinha as listas
+  escritas à mão.
+- **Onde:** `dqx_studio/regras/definir_regras.py`, `registro_studio.py` e `checks/*.json`; no app, 7 modelos novos no
+  Registro, aplicados às 5 tabelas monitoradas afetadas (`v_bronze_eventos_janela`, `v_silver_eventos_aptos_janela`,
+  `v_fato_snapshot_janela`, `silver.pendencia_atual` e `silver.pendencia_hist`), com o sim do dono ("Sim, aplique e
+  rode").
+- **Conferência:**
+  - antes de aplicar, a contagem antiga × nova no warehouse. Desde 11/01: status 71 → 18 no bronze, 21 e 26 → 0 na
+    silver; ESTORNO 33 → 0; cálculo e multa da fato 55 → 0. Antes de 11/01, nada mudou além da versão PAGA que o
+    estorno reabriu (5 → 4);
+  - `definir_regras.py`: 260 regras, nenhuma coluna inexistente;
+  - `aplicar`: 7 modelos criados, as 5 tabelas aplicadas, submetidas e aprovadas (200). `diferenca` depois: 72 = 72,
+    nenhum novo;
+  - `executar`: as 5 tabelas com SUCCESS e as notas recalculadas. Na quarentena do Studio (`dq_quarantine_records`, a
+    última execução de cada tabela), as 5 regras desde 11/01 deixam só falhas reais: status 18 no bronze (o PAGO, que a
+    barreira também barra) e cálculo 50 no bronze (incidentes, = barreira). Ficaram 0 na silver e na fato; antes de
+    11/01 restaram 23 e 113 no bronze e 4 na `pendencia_hist`, como antes.
+- **Limite:** a `versao_paga_e_a_corrente` vê uma linha só. Ela aceita uma versão PAGA encerrada a partir de 11/01 sem
+  conferir se a versão seguinte é mesmo um ESTORNO; o resto fica com a barreira.
+- **Docs atualizadas:** lições (L147) · testado × pendente (catálogo de regras com vigência) · backlog (C41)
+
 ### Políticas de uso serverless criadas e ligadas (C02, P44)
 - **O que mudou:** as 3 políticas de uso (`pos-venda`, `observabilidade`, `piloto-credito`) foram criadas pela tela,
   com as 4 tags de cada perfil. Os IDs estão em `politica_id` de `governanca/tags_obrigatorias.yml`, e o

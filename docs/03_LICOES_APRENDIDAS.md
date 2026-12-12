@@ -235,6 +235,13 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 - **L146** No Free Edition, `databricks catalogs create` (API) recusa o catálogo: "Metastore storage root URL does
   not exist. Default Storage is enabled". O SQL `CREATE CATALOG` no warehouse usa o Default Storage e funciona, como no
   `pos_venda` e no `piloto_real` (12/12). Crie catálogo, schema e volume por SQL, com `IF NOT EXISTS`.
+- **L147** Regra que muda de versão no catálogo também precisa mudar em cada consumidor escrito à mão. As versões 2
+  entraram na barreira e no DQX como código, mas o `definir_regras.py` do Studio continuou com as listas e expressões
+  da v1. Assim, desde 11/01/2027, o CANCELADO, o ESTORNO e a multa v2 viraram falso positivo no Studio (C41). E o
+  `registro_studio.py aplicar` não teria levado a correção, porque reaproveitava o modelo do Registro pelo nome, com a
+  expressão antiga. Leia o início da versão no catálogo e julgue pela data do dado dentro da expressão (sem `filter`,
+  C35). Reaproveite o modelo só com nome e definição iguais, e confira antes com `registro_studio.py diferenca`.
+  (CHANGELOG de 12/12)
 
 ## Custo e FinOps
 

@@ -9,12 +9,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (31)
+## Em aberto (30)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
 | N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
-| C41 | C | 1 | aberto | Regras do DQX Studio sem as versões 2 (status com CANCELADO, ESTORNO, multa v2, versão PAGA que deixa de ser a última) | conferência da carga de 11/01/2027 com o dono, em 10/12/2026 |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
@@ -45,7 +44,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (157)
+## Fechados (158)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -176,6 +175,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C37 | feito | Multa v2 no SQL (N93): registrar a versão 2 de valores_fora_da_regra e fazer o deploy da carga com o dono por perto | 2026-12-10: 2026-12-10: com o dono; dia 2027-01-11 carregado (run 877955421426099) e conferido, ver CHANGELOG |
 | C39 | feito | Refazer o login do perfil dbx-workshop: o refresh token expirou | 2026-12-12: o nuvem e o preflight de 12/12 leram o workspace pelo perfil dbx-workshop (DBU do dia medido: 0,08) |
 | C40 | feito | Trabalho local não commitado de 10/12 guardado no stash do clone do Mac | 2026-12-11: 2026-12-11: stash recuperado (git stash pop) e conflitos resolvidos; commitado com o dono |
+| C41 | feito | Regras do DQX Studio sem as versões 2 (status com CANCELADO, ESTORNO, multa v2, versão PAGA que deixa de ser a última) | 2026-12-12: 12/12: as 4 regras julgam pela versão vigente (CASE pela data, início lido do catálogo); 7 modelos novos aplicados às 5 tabelas e executados com o s |
 | C10 | descartado | Atualizar o plugin Databricks do Claude Code quando o vigia achar mudança relevante | 2026-11-29: o vigia do marketplace oficial cria o item PLG na hora em que dá para atualizar; o repositório da Databricks continua só para antecipar a triagem da |
 | C16 | feito | dq_quarantine_records do DQX Studio guarda CPF e e-mail (row_data) sem a tag dado_pessoal | 2026-12-02: 02/12, com o sim do dono: dado_pessoal = identificacao na row_data e contem_dado_pessoal = sim na tabela, pelo aplicar_semantica.py (DADO_PESSOAL_FO |
 | C19 | feito | Backfill fora de ordem pode deixar foto da gold sem a versão SCD2 (reavaliação de 02/12, achado 1) | 2026-12-05: 05/12: conferir_dia ler 2026-12-05 tudo ok; 34.026.469 linhas, 0 incoerentes antes e depois |
