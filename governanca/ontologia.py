@@ -841,6 +841,9 @@ DADO_PESSOAL_EXTRA = [
     ("pos_venda.finops.focus_custo_uso", "PrincipalId", "contato"),
     ("pos_venda.finops.focus_custo_uso", "RequesterDetails", "contato"),
     ("pos_venda.finops.focus_custo_uso", "x_ExecutadoPor", "contato"),
+    # 12/12 (visão executiva, D1): quem rodou cada consulta e o consumidor; o painel mostra só o pseudônimo
+    ("pos_venda.finops.custo_sql_por_consulta", "executado_por", "contato"),
+    ("pos_venda.finops.consumo_por_pessoa", "consumidor", "contato"),
 ]
 VALORES_DADO_PESSOAL = {"dado_pessoal": ORDEM_CATEGORIA, "contem_dado_pessoal": ["sim"], "contem_dado_sensivel": ["sim"]}
 

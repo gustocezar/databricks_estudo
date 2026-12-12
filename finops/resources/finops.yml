@@ -1,0 +1,64 @@
+# Gerado por finops/gerar_painel.py: não edite à mão.
+resources:
+  dashboards:
+    painel_finops:
+      display_name: "pos_venda · FinOps"
+      file_path: ../src/pos_venda_finops.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      # as consultas usam nomes simples de view; catálogo e schema vêm daqui
+      dataset_catalog: pos_venda
+      dataset_schema: finops
+      embed_credentials: true
+
+  alerts:
+    alerta_custo_anomalo:
+      display_name: "pos_venda · FinOps: custo anômalo ontem"
+      custom_summary: "Custo do workspace anômalo ontem"
+      custom_description: >-
+        Ontem o custo de lista passou de 1.5 vez a média dos 7 dias anteriores (no total ou numa funcionalidade). Veja pos_venda.finops.alerta_custo (o que puxou o aumento) e a página Anomalias e Forecast do painel.
+      query_text: "SELECT count(*) AS itens FROM pos_venda.finops.alerta_custo"
+      warehouse_id: ${var.warehouse_id}
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source:
+          name: itens
+          display: itens
+        threshold:
+          value:
+            double_value: 0
+        empty_result_state: OK
+        notification:
+          notify_on_ok: false
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        # 1 disparo por dia (regra PLT06: até 4), depois da carga das 05:00 e da sustentação das 06:20
+        quartz_cron_schedule: "0 10 7 * * ?"
+        timezone_id: America/Sao_Paulo
+        pause_status: ${var.alerta_status}
+
+    alerta_regressao_consulta:
+      display_name: "pos_venda · FinOps: consulta mais lenta que a própria linha de base"
+      custom_summary: "Consulta do pos_venda mais lenta que a própria linha de base"
+      custom_description: >-
+        Uma consulta do pos_venda ficou com o p50 dos últimos 7 dias 2 vezes ou mais o da própria linha de base (8 a 35 dias atrás). Veja pos_venda.finops.alerta_regressao e a página Consultas do painel.
+      query_text: "SELECT count(*) AS consultas FROM pos_venda.finops.alerta_regressao"
+      warehouse_id: ${var.warehouse_id}
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source:
+          name: consultas
+          display: consultas
+        threshold:
+          value:
+            double_value: 0
+        empty_result_state: OK
+        notification:
+          notify_on_ok: false
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        # 1 disparo por dia (regra PLT06: até 4), depois da carga das 05:00 e da sustentação das 06:20
+        quartz_cron_schedule: "0 15 7 * * ?"
+        timezone_id: America/Sao_Paulo
+        pause_status: ${var.alerta_status}

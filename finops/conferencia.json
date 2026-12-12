@@ -1,51 +1,71 @@
 {
+ "contagem_das_visoes": "pulada (--sem-contagem)",
  "totais": {
-  "linhas_billing": 34439.0,
-  "linhas_focus": 34439.0,
-  "custo_billing": 1564.543376,
-  "custo_focus": 1564.543376,
-  "custo_focus_total": 1605.851587,
-  "custo_funcionalidade": 1605.851587,
-  "custo_projeto": 1605.851697,
-  "custo_sql_focus": 1206.493357,
-  "custo_sql_rateado": 1206.493467,
+  "linhas_billing": 35395.0,
+  "linhas_focus": 35395.0,
+  "custo_billing": 1605.851635,
+  "custo_focus": 1605.851635,
+  "custo_focus_total": 1656.979712,
+  "custo_funcionalidade": 1656.979712,
+  "custo_projeto": 1656.979804,
+  "custo_sql_focus": 1235.759343,
+  "custo_sql_rateado": 1235.759435,
   "categoria_fora_da_focus": 0.0,
-  "perguntas_uso": 626.0,
-  "perguntas_mv": 626.0,
-  "perguntas_canais_mv": 626.0,
-  "aberturas_uso": 6341.0,
-  "aberturas_mv": 6341.0,
+  "perguntas_uso": 631.0,
+  "perguntas_mv": 631.0,
+  "perguntas_canais_mv": 631.0,
+  "aberturas_uso": 6381.0,
+  "aberturas_mv": 6381.0,
   "custo_genie_uso": 0.057865,
   "custo_genie_mv": 0.057865,
   "obrigatorias_nulas": 0.0,
-  "linhas_com_principal": 3461.0,
-  "solicitante_fora_da_regra": 0.0
+  "linhas_com_principal": 3734.0,
+  "solicitante_fora_da_regra": 0.0,
+  "exec_projetos": 1656.979804,
+  "exec_total_dif": 0.0,
+  "pessoa_sql": 1233.075611,
+  "sql_consultas": 1233.075611,
+  "anomalia_dif": 3.5e-05,
+  "dias_anomalos": 17.0,
+  "series_fora": 0.0,
+  "forecast_fora": 0.0,
+  "series": 9.0,
+  "regressao_colunas_extras": 0.0,
+  "assinaturas": 509.0,
+  "regressoes": 2.0,
+  "erros_semana": 3203.0,
+  "erros_qh": 3203.0,
+  "backtest_dias": 14.0,
+  "backtest_erro_medio_abs": 11.490598000320032,
+  "backtest_previsto_14d": 162.66036943661305,
+  "backtest_real_14d": 297.19537,
+  "backtest_dias_na_faixa": 14.0
  },
  "checks": [
   {
    "check": "linhas da base FOCUS = linhas do billing (até D-2)",
    "ok": true,
-   "detalhe": "34439 = 34439"
+   "detalhe": "35395 = 35395"
   },
   {
    "check": "custo FOCUS = uso × preço de lista (até D-2)",
    "ok": true,
-   "detalhe": "1564.5434 = 1564.5434"
+   "detalhe": "1605.8516 = 1605.8516"
   },
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1605.8516"
+   "detalhe": "1656.9797"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS",
    "ok": true,
-   "detalhe": "1605.8517"
+   "detalhe": "1656.9798"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
    "ok": true,
-   "detalhe": "1206.4935 = 1206.4934"
+   "detalhe": "1235.7594 = 1235.7593"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -60,22 +80,62 @@
   {
    "check": "FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)",
    "ok": true,
-   "detalhe": "3461 linhas com principal; 0 fora da regra"
+   "detalhe": "3734 linhas com principal; 0 fora da regra"
   },
   {
    "check": "mv_finops_uso: perguntas = uso_genie_diario",
    "ok": true,
-   "detalhe": "626 = 626; pessoas + automação = 626"
+   "detalhe": "631 = 631; pessoas + automação = 631"
   },
   {
    "check": "mv_finops_uso: aberturas = uso_paineis_diario",
    "ok": true,
-   "detalhe": "6341 = 6341"
+   "detalhe": "6381 = 6381"
   },
   {
    "check": "mv_finops_uso: custo da Genie = uso_genie_diario",
    "ok": true,
    "detalhe": "0.0579 = 0.0579"
+  },
+  {
+   "check": "exec_custo_mensal (sem Total) = FOCUS",
+   "ok": true,
+   "detalhe": "1656.9798"
+  },
+  {
+   "check": "exec_custo_mensal: Total = soma dos projetos",
+   "ok": true,
+   "detalhe": "maior diferença 0.0"
+  },
+  {
+   "check": "consumo_por_pessoa: custo SQL = rateio das consultas",
+   "ok": true,
+   "detalhe": "1233.0756 = 1233.0756"
+  },
+  {
+   "check": "anomalia_impacto: deltas somam o delta do dia",
+   "ok": true,
+   "detalhe": "17 dias; maior diferença US$ 0.000035"
+  },
+  {
+   "check": "forecast_custo: 30 dias por série, mínimo ≤ previsto ≤ máximo",
+   "ok": true,
+   "detalhe": "9 séries; 0 fora do horizonte; 0 linhas fora da faixa"
+  },
+  {
+   "check": "forecast_custo: backtest de 14 dias (informativo)",
+   "ok": true,
+   "detalhe": "erro médio US$ 11.49/dia; previsto 162.66 × real 297.20; 14 de 14 dias na faixa"
+  },
+  {
+   "check": "consultas_regressao: sem coluna de texto (R11)",
+   "ok": true,
+   "detalhe": "509 assinaturas, 2 regressões"
+  },
+  {
+   "check": "erros_tendencia: falhas da semana passada = query.history",
+   "ok": true,
+   "detalhe": "3203 = 3203"
   }
  ]
 }

@@ -1,0 +1,3600 @@
+{
+ "datasets": [
+  {
+   "name": "ds_exec_kpi",
+   "displayName": "Executivo: mês corrente, previsão e mês anterior",
+   "queryLines": [
+    "WITH t AS (\n",
+    "  SELECT mes, custo_lista_usd, previsao_fim_mes_usd, previsao_min_usd, previsao_max_usd FROM exec_custo_mensal WHERE projeto = 'Total'),\n",
+    "a AS (SELECT custo_lista_usd, previsao_fim_mes_usd, previsao_min_usd, previsao_max_usd FROM t WHERE mes = CAST(date_trunc('MONTH', current_date()) AS DATE)),\n",
+    "b AS (SELECT custo_lista_usd FROM t WHERE mes = add_months(CAST(date_trunc('MONTH', current_date()) AS DATE), -1))\n",
+    "SELECT a.custo_lista_usd AS custo_mes, a.previsao_fim_mes_usd AS previsao, a.previsao_min_usd AS previsao_min, a.previsao_max_usd AS previsao_max,\n",
+    "  b.custo_lista_usd AS mes_anterior,\n",
+    "  round(100 * (a.previsao_fim_mes_usd - b.custo_lista_usd) / nullif(b.custo_lista_usd, 0), 1) AS previsao_vs_anterior_pct,\n",
+    "  (SELECT round(100 * sum(CASE WHEN tipo_time = 'não atribuído' THEN custo_lista_usd ELSE 0 END) / nullif(sum(custo_lista_usd), 0), 1)\n",
+    "   FROM exec_custo_mensal WHERE projeto <> 'Total' AND mes = CAST(date_trunc('MONTH', current_date()) AS DATE)) AS sem_dono_pct\n",
+    "FROM a LEFT JOIN b ON true\n"
+   ]
+  },
+  {
+   "name": "ds_exec_mensal",
+   "displayName": "Executivo: custo mensal por projeto (6 meses)",
+   "queryLines": [
+    "WITH m AS (\n",
+    "  SELECT mes, projeto, custo_lista_usd FROM exec_custo_mensal WHERE projeto <> 'Total' AND mes >= add_months(CAST(date_trunc('MONTH', current_date()) AS DATE), -5)),\n",
+    "r AS (SELECT projeto, row_number() OVER (ORDER BY sum(custo_lista_usd) DESC) AS posicao FROM m GROUP BY projeto)\n",
+    "SELECT date_format(m.mes, 'yyyy-MM') AS mes, CASE WHEN r.posicao <= 6 THEN m.projeto ELSE 'outros' END AS projeto, sum(m.custo_lista_usd) AS custo_lista_usd\n",
+    "FROM m JOIN r ON r.projeto = m.projeto GROUP BY ALL\n"
+   ]
+  },
+  {
+   "name": "ds_exec_diario",
+   "displayName": "Executivo: custo diário realizado e previsto",
+   "queryLines": [
+    "SELECT x_DataUso AS dia, sum(ListCost) AS realizado, CAST(NULL AS DOUBLE) AS previsto,\n",
+    "  CAST(NULL AS DOUBLE) AS minimo, CAST(NULL AS DOUBLE) AS maximo\n",
+    "FROM focus_custo_uso WHERE x_DataUso >= date_sub(current_date(), 45) AND x_DataUso < current_date() GROUP BY x_DataUso\n",
+    "UNION ALL\n",
+    "SELECT dia, CAST(NULL AS DOUBLE), previsto_usd, minimo_usd, maximo_usd FROM forecast_custo WHERE serie = 'Total'\n"
+   ]
+  },
+  {
+   "name": "ds_exec_projetos",
+   "displayName": "Executivo: projetos no mês corrente",
+   "queryLines": [
+    "SELECT projeto, time, tipo_time, custo_lista_usd, custo_mes_anterior_usd, variacao_mensal_pct, pct_do_mes, dias_com_custo\n",
+    "FROM exec_custo_mensal WHERE projeto <> 'Total' AND mes = CAST(date_trunc('MONTH', current_date()) AS DATE) ORDER BY custo_lista_usd DESC\n"
+   ]
+  },
+  {
+   "name": "ds_area_kpi",
+   "displayName": "Área usuária: pos_venda no mês corrente",
+   "queryLines": [
+    "SELECT custo_lista_usd, variacao_mensal_pct, custo_por_pergunta_usd, custo_por_abertura_usd, custo_por_consulta_usd,\n",
+    "  custo_por_execucao_usd\n",
+    "FROM exec_area_usuaria WHERE projeto = 'pos_venda' AND mes = CAST(date_trunc('MONTH', current_date()) AS DATE)\n"
+   ]
+  },
+  {
+   "name": "ds_area_mes",
+   "displayName": "Área usuária: custo e uso por projeto e mês (6 meses)",
+   "queryLines": [
+    "SELECT date_format(mes, 'yyyy-MM') AS mes, projeto, time, custo_lista_usd, custo_sql_usd, custo_jobs_usd, custo_apps_usd,\n",
+    "  custo_genie_usd, custo_lakebase_usd, custo_outros_usd, perguntas_genie_ui, perguntas_genie_api, aberturas_publicado, aberturas_rascunho,\n",
+    "  consultas, execucoes_job, dias_app, custo_por_pergunta_usd, custo_por_abertura_usd, custo_por_consulta_usd, custo_por_execucao_usd\n",
+    "FROM exec_area_usuaria WHERE tipo_time = 'squad' AND mes >= add_months(CAST(date_trunc('MONTH', current_date()) AS DATE), -5)\n"
+   ]
+  },
+  {
+   "name": "ds_consumo_kpi",
+   "displayName": "Consumo: últimos 30 dias",
+   "queryLines": [
+    "SELECT count(DISTINCT CASE WHEN tipo_consumidor = 'pessoa' THEN consumidor_pseudonimo END) AS pessoas,\n",
+    "  count(DISTINCT CASE WHEN tipo_consumidor = 'service principal' THEN consumidor_pseudonimo END) AS service_principals,\n",
+    "  sum(consultas) AS consultas, round(100 * sum(falhas) / nullif(sum(consultas), 0), 2) AS taxa_falha_pct, sum(custo_total_usd) AS custo_total_usd\n",
+    "FROM consumo_por_pessoa WHERE dia >= date_sub(current_date(), 30)\n"
+   ]
+  },
+  {
+   "name": "ds_consumo",
+   "displayName": "Consumo por consumidor (pseudônimo), últimos 30 dias",
+   "queryLines": [
+    "SELECT consumidor_pseudonimo, tipo_consumidor, sum(consultas) AS consultas, sum(falhas) AS falhas,\n",
+    "  round(100 * sum(falhas) / nullif(sum(consultas), 0), 2) AS taxa_falha_pct, round(sum(gb_lidos), 2) AS gb_lidos, sum(custo_sql_usd) AS custo_sql_usd,\n",
+    "  sum(custo_direto_usd) AS custo_direto_usd, sum(custo_total_usd) AS custo_total_usd, sum(perguntas_genie_ui) AS perguntas_genie_ui,\n",
+    "  sum(perguntas_genie_api) AS perguntas_genie_api, sum(aberturas_paineis) AS aberturas_paineis\n",
+    "FROM consumo_por_pessoa WHERE dia >= date_sub(current_date(), 30) GROUP BY ALL ORDER BY custo_total_usd DESC\n"
+   ]
+  },
+  {
+   "name": "ds_consumo_dia",
+   "displayName": "Consumo por dia e tipo de consumidor (60 dias)",
+   "queryLines": [
+    "SELECT dia, tipo_consumidor, sum(custo_total_usd) AS custo_total_usd, sum(consultas) AS consultas\n",
+    "FROM consumo_por_pessoa WHERE dia >= date_sub(current_date(), 60) GROUP BY ALL\n"
+   ]
+  },
+  {
+   "name": "ds_anom_kpi",
+   "displayName": "Anomalias e forecast: resumo",
+   "queryLines": [
+    "SELECT (SELECT count(DISTINCT dia) FROM anomalia_impacto) AS dias_anomalos,\n",
+    "  (SELECT count(*) FROM alerta_custo) AS itens_alerta,\n",
+    "  (SELECT sum(previsto_usd) FROM forecast_custo WHERE serie = 'Total') AS previsto_30d,\n",
+    "  (SELECT sum(maximo_usd) FROM forecast_custo WHERE serie = 'Total') AS previsto_30d_max\n"
+   ]
+  },
+  {
+   "name": "ds_custo_dia",
+   "displayName": "Custo diário e média dos 7 dias anteriores (90 dias)",
+   "queryLines": [
+    "WITH t AS (\n",
+    "  SELECT x_DataUso AS dia, sum(ListCost) AS custo FROM focus_custo_uso\n",
+    "  WHERE x_DataUso >= date_sub(current_date(), 97) AND x_DataUso < current_date() GROUP BY x_DataUso),\n",
+    "m AS (SELECT dia, custo, sum(custo) OVER (ORDER BY unix_date(dia) RANGE BETWEEN 7 PRECEDING AND 1 PRECEDING) / 7 AS media_7d FROM t)\n",
+    "SELECT dia, custo, media_7d FROM m WHERE dia >= date_sub(current_date(), 90)\n"
+   ]
+  },
+  {
+   "name": "ds_anomalias",
+   "displayName": "O que puxou cada dia anômalo (3 maiores por dimensão)",
+   "queryLines": [
+    "SELECT dia, motivo, custo_dia_usd, media_7d_usd, dimensao, item, delta_usd, pct_do_delta\n",
+    "FROM anomalia_impacto WHERE posicao <= 3 AND delta_usd > 0 ORDER BY dia DESC, dimensao, posicao\n"
+   ]
+  },
+  {
+   "name": "ds_forecast_serie",
+   "displayName": "Forecast dos próximos 30 dias por série",
+   "queryLines": [
+    "SELECT serie, sum(previsto_usd) AS previsto_usd, sum(minimo_usd) AS minimo_usd, sum(maximo_usd) AS maximo_usd,\n",
+    "  max(metodo) AS metodo\n",
+    "FROM forecast_custo GROUP BY serie ORDER BY CASE WHEN serie = 'Total' THEN 0 ELSE 1 END, previsto_usd DESC\n"
+   ]
+  },
+  {
+   "name": "ds_reg_kpi",
+   "displayName": "Consultas: resumo da regressão",
+   "queryLines": [
+    "SELECT count(*) AS assinaturas, count_if(regressao) AS regressoes,\n",
+    "  count_if(regressao AND projeto = 'pos_venda') AS regressoes_pos_venda, (SELECT count(*) FROM alerta_regressao) AS consultas_alerta\n",
+    "FROM consultas_regressao\n"
+   ]
+  },
+  {
+   "name": "ds_regressao",
+   "displayName": "Consultas mais lentas que a própria linha de base",
+   "queryLines": [
+    "SELECT assinatura, origem, projeto, tabelas, execucoes_base, execucoes_recente, p50_base_s, p50_recente_s, razao_p50,\n",
+    "  p95_base_s, p95_recente_s, gb_por_execucao_base, gb_por_execucao_recente, fila_media_recente_s, provavel_causa, exemplo_statement_id\n",
+    "FROM consultas_regressao WHERE regressao ORDER BY razao_p50 DESC\n"
+   ]
+  },
+  {
+   "name": "ds_latencia",
+   "displayName": "Consultas no warehouse por origem (30 dias)",
+   "queryLines": [
+    "SELECT origem, sum(execucoes) AS execucoes, sum(falhas) AS falhas,\n",
+    "  round(100 * sum(falhas) / nullif(sum(execucoes), 0), 2) AS taxa_falha_pct, round(max(duracao_p95_s), 2) AS pior_p95_diario_s,\n",
+    "  round(avg(duracao_p50_s), 2) AS p50_medio_s, round(avg(fila_media_s), 2) AS fila_media_s, sum(custo_lista_usd) AS custo_lista_usd\n",
+    "FROM uso_consultas_diario WHERE dia >= date_sub(current_date(), 30) GROUP BY origem ORDER BY execucoes DESC\n"
+   ]
+  },
+  {
+   "name": "ds_erros_kpi",
+   "displayName": "Erros: semana passada × anterior e alertas SQL",
+   "queryLines": [
+    "WITH s AS (SELECT date_sub(CAST(date_trunc('WEEK', current_date()) AS DATE), 7) AS passada)\n",
+    "SELECT (SELECT sum(falhas) FROM erros_tendencia, s WHERE semana = s.passada) AS falhas_semana,\n",
+    "  (SELECT sum(falhas_semana_anterior) FROM erros_tendencia, s WHERE semana = s.passada) AS falhas_anterior,\n",
+    "  (SELECT round(100 * (sum(falhas) - sum(falhas_semana_anterior)) / nullif(sum(falhas_semana_anterior), 0), 1) FROM erros_tendencia, s\n",
+    "   WHERE semana = s.passada) AS variacao_pct,\n",
+    "  (SELECT round(100 * sum(falhas) / nullif(sum(execucoes), 0), 1) FROM uso_consultas_diario\n",
+    "   WHERE origem = 'Alerta SQL' AND dia >= date_sub(current_date(), 30)) AS falha_alertas_pct\n"
+   ]
+  },
+  {
+   "name": "ds_erros_semana",
+   "displayName": "Falhas por semana e origem",
+   "queryLines": [
+    "WITH t AS (SELECT origem, row_number() OVER (ORDER BY sum(falhas) DESC) AS posicao FROM erros_tendencia GROUP BY origem)\n",
+    "SELECT date_format(e.semana, 'yyyy-MM-dd') AS semana, CASE WHEN t.posicao <= 7 THEN e.origem ELSE 'outras' END AS origem, sum(e.falhas) AS falhas\n",
+    "FROM erros_tendencia e JOIN t ON t.origem = e.origem GROUP BY ALL\n"
+   ]
+  },
+  {
+   "name": "ds_erros_tipo",
+   "displayName": "Tipos de erro da semana passada × anterior",
+   "queryLines": [
+    "SELECT tipo_erro, origem, falhas, falhas_semana_anterior, variacao_falhas, variacao_pct, taxa_falha_pct, exemplo_statement_id\n",
+    "FROM erros_tendencia WHERE semana = date_sub(CAST(date_trunc('WEEK', current_date()) AS DATE), 7)\n",
+    "ORDER BY falhas DESC LIMIT 15\n"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "executivo",
+   "displayName": "Executivo",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "h_exec",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Custo do workspace · visão do diretor de dados",
+        "Custo a preço de lista (USD; o Free Edition não fatura). O SQL warehouse entra rateado por consulta. A previsão de fim de mês soma o realizado até ontem ao forecast diário (ai_forecast) dos dias que faltam; a faixa é conservadora."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_exec_mes",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_kpi",
+         "fields": [
+          {
+           "name": "custo_mes",
+           "expression": "`custo_mes`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "custo_mes",
+         "displayName": "Custo do mês até hoje",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo do mês até hoje"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_exec_prev",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_kpi",
+         "fields": [
+          {
+           "name": "previsao",
+           "expression": "`previsao`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "previsao",
+         "displayName": "Previsão de fim de mês",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Previsão de fim de mês"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_exec_min",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_kpi",
+         "fields": [
+          {
+           "name": "previsao_min",
+           "expression": "`previsao_min`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "previsao_min",
+         "displayName": "Previsão: mínimo",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Previsão: mínimo"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_exec_max",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_kpi",
+         "fields": [
+          {
+           "name": "previsao_max",
+           "expression": "`previsao_max`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "previsao_max",
+         "displayName": "Previsão: máximo",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Previsão: máximo"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_exec_ant",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_kpi",
+         "fields": [
+          {
+           "name": "mes_anterior",
+           "expression": "`mes_anterior`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "mes_anterior",
+         "displayName": "Mês anterior (fechado)",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Mês anterior (fechado)"
+       }
+      }
+     },
+     "position": {
+      "x": 8,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_exec_semdono",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_kpi",
+         "fields": [
+          {
+           "name": "sem_dono_pct",
+           "expression": "`sem_dono_pct`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sem_dono_pct",
+         "displayName": "Sem dono no mês (%)",
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sem dono no mês (%)",
+        "showDescription": true,
+        "description": "Parte do custo do mês sem regra de atribuição (projeto 'não atribuído')."
+       }
+      }
+     },
+     "position": {
+      "x": 10,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "g_exec_mensal",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_mensal",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "sum(custo_lista_usd)",
+           "expression": "SUM(`custo_lista_usd`)"
+          },
+          {
+           "name": "projeto",
+           "expression": "`projeto`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "mes",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "alphabetical"
+          }
+         },
+         "displayName": "Mês"
+        },
+        "y": {
+         "fieldName": "sum(custo_lista_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Custo de lista (USD)",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        },
+        "color": {
+         "fieldName": "projeto",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Projeto"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo mensal por projeto",
+        "showDescription": true,
+        "description": "Seis meses; os projetos além dos 6 maiores entram em 'outros'."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 6,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "g_exec_diario",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_diario",
+         "fields": [
+          {
+           "name": "dia",
+           "expression": "`dia`"
+          },
+          {
+           "name": "sum(realizado)",
+           "expression": "SUM(`realizado`)"
+          },
+          {
+           "name": "sum(previsto)",
+           "expression": "SUM(`previsto`)"
+          },
+          {
+           "name": "sum(minimo)",
+           "expression": "SUM(`minimo`)"
+          },
+          {
+           "name": "sum(maximo)",
+           "expression": "SUM(`maximo`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "dia",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "Dia"
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         },
+         "fields": [
+          {
+           "fieldName": "sum(realizado)",
+           "displayName": "Realizado"
+          },
+          {
+           "fieldName": "sum(previsto)",
+           "displayName": "Previsto"
+          },
+          {
+           "fieldName": "sum(minimo)",
+           "displayName": "Previsto: mínimo"
+          },
+          {
+           "fieldName": "sum(maximo)",
+           "displayName": "Previsto: máximo"
+          }
+         ]
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo diário: 45 dias realizados e 30 previstos"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 5,
+      "width": 6,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "t_exec_projetos",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_exec_projetos",
+         "fields": [
+          {
+           "name": "projeto",
+           "expression": "`projeto`"
+          },
+          {
+           "name": "time",
+           "expression": "`time`"
+          },
+          {
+           "name": "tipo_time",
+           "expression": "`tipo_time`"
+          },
+          {
+           "name": "custo_lista_usd",
+           "expression": "`custo_lista_usd`"
+          },
+          {
+           "name": "custo_mes_anterior_usd",
+           "expression": "`custo_mes_anterior_usd`"
+          },
+          {
+           "name": "variacao_mensal_pct",
+           "expression": "`variacao_mensal_pct`"
+          },
+          {
+           "name": "pct_do_mes",
+           "expression": "`pct_do_mes`"
+          },
+          {
+           "name": "dias_com_custo",
+           "expression": "`dias_com_custo`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "projeto",
+          "displayName": "Projeto"
+         },
+         {
+          "fieldName": "time",
+          "displayName": "Time"
+         },
+         {
+          "fieldName": "tipo_time",
+          "displayName": "Tipo"
+         },
+         {
+          "fieldName": "custo_lista_usd",
+          "displayName": "Custo no mês",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_mes_anterior_usd",
+          "displayName": "Mês anterior",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "variacao_mensal_pct",
+          "displayName": "Variação (%)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "pct_do_mes",
+          "displayName": "Parte do mês (%)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "dias_com_custo",
+          "displayName": "Dias com custo"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Projetos no mês corrente",
+        "showDescription": true,
+        "description": "A variação compara o mês corrente (incompleto) com o mês anterior inteiro."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "area_usuaria",
+   "displayName": "Área usuária",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "h_area",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Custo e uso por área · pos_venda nos cartões",
+        "Os cartões são do projeto pos_venda no mês corrente. Os gráficos e a tabela mostram os squads; use o filtro de projeto. Custo unitário: o custo da funcionalidade dividido pelo uso (pergunta à Genie, abertura de painel, consulta, execução de job)."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_area_custo",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_kpi",
+         "fields": [
+          {
+           "name": "custo_lista_usd",
+           "expression": "`custo_lista_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "custo_lista_usd",
+         "displayName": "Custo do mês",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo do mês"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_area_var",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_kpi",
+         "fields": [
+          {
+           "name": "variacao_mensal_pct",
+           "expression": "`variacao_mensal_pct`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "variacao_mensal_pct",
+         "displayName": "Variação sobre o mês anterior (%)",
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Variação sobre o mês anterior (%)"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_area_pergunta",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_kpi",
+         "fields": [
+          {
+           "name": "custo_por_pergunta_usd",
+           "expression": "`custo_por_pergunta_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "custo_por_pergunta_usd",
+         "displayName": "Custo por pergunta à Genie",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 4
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo por pergunta à Genie"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_area_abertura",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_kpi",
+         "fields": [
+          {
+           "name": "custo_por_abertura_usd",
+           "expression": "`custo_por_abertura_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "custo_por_abertura_usd",
+         "displayName": "Custo por abertura de painel",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 4
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo por abertura de painel"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_area_consulta",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_kpi",
+         "fields": [
+          {
+           "name": "custo_por_consulta_usd",
+           "expression": "`custo_por_consulta_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "custo_por_consulta_usd",
+         "displayName": "Custo por consulta",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 4
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo por consulta"
+       }
+      }
+     },
+     "position": {
+      "x": 8,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_area_job",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_kpi",
+         "fields": [
+          {
+           "name": "custo_por_execucao_usd",
+           "expression": "`custo_por_execucao_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "custo_por_execucao_usd",
+         "displayName": "Custo por execução de job",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 4
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo por execução de job"
+       }
+      }
+     },
+     "position": {
+      "x": 10,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "f_area_projeto",
+      "queries": [
+       {
+        "name": "f_projeto_ds_area_mes",
+        "query": {
+         "datasetName": "ds_area_mes",
+         "fields": [
+          {
+           "name": "projeto",
+           "expression": "`projeto`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "projeto",
+          "displayName": "Projeto",
+          "queryName": "f_projeto_ds_area_mes"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Projeto"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "g_area_genie",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_mes",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "sum(perguntas_genie_ui)",
+           "expression": "SUM(`perguntas_genie_ui`)"
+          },
+          {
+           "name": "sum(perguntas_genie_api)",
+           "expression": "SUM(`perguntas_genie_api`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "mes",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "alphabetical"
+          }
+         },
+         "displayName": "Mês"
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "fields": [
+          {
+           "fieldName": "sum(perguntas_genie_ui)",
+           "displayName": "Pessoas (UI)"
+          },
+          {
+           "fieldName": "sum(perguntas_genie_api)",
+           "displayName": "Automação e avaliações (API)"
+          }
+         ]
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Perguntas à Genie: pessoas × automação"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "g_area_paineis",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_mes",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "sum(aberturas_publicado)",
+           "expression": "SUM(`aberturas_publicado`)"
+          },
+          {
+           "name": "sum(aberturas_rascunho)",
+           "expression": "SUM(`aberturas_rascunho`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "mes",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "alphabetical"
+          }
+         },
+         "displayName": "Mês"
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "fields": [
+          {
+           "fieldName": "sum(aberturas_publicado)",
+           "displayName": "Painel publicado"
+          },
+          {
+           "fieldName": "sum(aberturas_rascunho)",
+           "displayName": "Rascunho"
+          }
+         ]
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Aberturas de painel: publicado × rascunho",
+        "showDescription": true,
+        "description": "Consumo de negócio é o publicado; o rascunho é edição."
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 6,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "t_area",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_area_mes",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "projeto",
+           "expression": "`projeto`"
+          },
+          {
+           "name": "custo_lista_usd",
+           "expression": "`custo_lista_usd`"
+          },
+          {
+           "name": "custo_sql_usd",
+           "expression": "`custo_sql_usd`"
+          },
+          {
+           "name": "custo_jobs_usd",
+           "expression": "`custo_jobs_usd`"
+          },
+          {
+           "name": "custo_apps_usd",
+           "expression": "`custo_apps_usd`"
+          },
+          {
+           "name": "custo_genie_usd",
+           "expression": "`custo_genie_usd`"
+          },
+          {
+           "name": "custo_lakebase_usd",
+           "expression": "`custo_lakebase_usd`"
+          },
+          {
+           "name": "consultas",
+           "expression": "`consultas`"
+          },
+          {
+           "name": "execucoes_job",
+           "expression": "`execucoes_job`"
+          },
+          {
+           "name": "dias_app",
+           "expression": "`dias_app`"
+          },
+          {
+           "name": "custo_por_consulta_usd",
+           "expression": "`custo_por_consulta_usd`"
+          },
+          {
+           "name": "custo_por_pergunta_usd",
+           "expression": "`custo_por_pergunta_usd`"
+          },
+          {
+           "name": "custo_por_abertura_usd",
+           "expression": "`custo_por_abertura_usd`"
+          },
+          {
+           "name": "custo_por_execucao_usd",
+           "expression": "`custo_por_execucao_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "mes",
+          "displayName": "Mês"
+         },
+         {
+          "fieldName": "projeto",
+          "displayName": "Projeto"
+         },
+         {
+          "fieldName": "custo_lista_usd",
+          "displayName": "Custo",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_sql_usd",
+          "displayName": "SQL",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_jobs_usd",
+          "displayName": "Jobs",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_apps_usd",
+          "displayName": "Apps",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_genie_usd",
+          "displayName": "Genie",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_lakebase_usd",
+          "displayName": "Lakebase",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "consultas",
+          "displayName": "Consultas"
+         },
+         {
+          "fieldName": "execucoes_job",
+          "displayName": "Execuções de job"
+         },
+         {
+          "fieldName": "dias_app",
+          "displayName": "Dias de app"
+         },
+         {
+          "fieldName": "custo_por_consulta_usd",
+          "displayName": "Por consulta",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 4
+           }
+          }
+         },
+         {
+          "fieldName": "custo_por_pergunta_usd",
+          "displayName": "Por pergunta",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 4
+           }
+          }
+         },
+         {
+          "fieldName": "custo_por_abertura_usd",
+          "displayName": "Por abertura",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 4
+           }
+          }
+         },
+         {
+          "fieldName": "custo_por_execucao_usd",
+          "displayName": "Por execução",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 4
+           }
+          }
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo, uso e custo unitário por projeto e mês"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "consumo",
+   "displayName": "Consumo",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "h_consumo",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Consumo por pessoa e service principal (últimos 30 dias)",
+        "Cada consumidor aparece por um **pseudônimo** estável (pessoa- ou sp- e 6 caracteres do sha2); o e-mail não sai no painel (decisão do dono, D1). Consultas e custo SQL são do warehouse, rateado por consulta; custo direto é o que a pessoa rodou fora dele."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_consumo_pessoas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_consumo_kpi",
+         "fields": [
+          {
+           "name": "pessoas",
+           "expression": "`pessoas`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "pessoas",
+         "displayName": "Pessoas"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Pessoas"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_consumo_sp",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_consumo_kpi",
+         "fields": [
+          {
+           "name": "service_principals",
+           "expression": "`service_principals`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "service_principals",
+         "displayName": "Service principals"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Service principals"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_consumo_consultas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_consumo_kpi",
+         "fields": [
+          {
+           "name": "consultas",
+           "expression": "`consultas`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "consultas",
+         "displayName": "Consultas no warehouse",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Consultas no warehouse"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_consumo_falha",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_consumo_kpi",
+         "fields": [
+          {
+           "name": "taxa_falha_pct",
+           "expression": "`taxa_falha_pct`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "taxa_falha_pct",
+         "displayName": "Consultas com falha (%)",
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Consultas com falha (%)"
+       }
+      }
+     },
+     "position": {
+      "x": 7,
+      "y": 2,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_consumo_custo",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_consumo_kpi",
+         "fields": [
+          {
+           "name": "custo_total_usd",
+           "expression": "`custo_total_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "custo_total_usd",
+         "displayName": "Custo atribuído a consumidores",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo atribuído a consumidores"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "t_consumo",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_consumo",
+         "fields": [
+          {
+           "name": "consumidor_pseudonimo",
+           "expression": "`consumidor_pseudonimo`"
+          },
+          {
+           "name": "tipo_consumidor",
+           "expression": "`tipo_consumidor`"
+          },
+          {
+           "name": "consultas",
+           "expression": "`consultas`"
+          },
+          {
+           "name": "falhas",
+           "expression": "`falhas`"
+          },
+          {
+           "name": "taxa_falha_pct",
+           "expression": "`taxa_falha_pct`"
+          },
+          {
+           "name": "gb_lidos",
+           "expression": "`gb_lidos`"
+          },
+          {
+           "name": "custo_sql_usd",
+           "expression": "`custo_sql_usd`"
+          },
+          {
+           "name": "custo_direto_usd",
+           "expression": "`custo_direto_usd`"
+          },
+          {
+           "name": "custo_total_usd",
+           "expression": "`custo_total_usd`"
+          },
+          {
+           "name": "perguntas_genie_ui",
+           "expression": "`perguntas_genie_ui`"
+          },
+          {
+           "name": "perguntas_genie_api",
+           "expression": "`perguntas_genie_api`"
+          },
+          {
+           "name": "aberturas_paineis",
+           "expression": "`aberturas_paineis`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "consumidor_pseudonimo",
+          "displayName": "Consumidor"
+         },
+         {
+          "fieldName": "tipo_consumidor",
+          "displayName": "Tipo"
+         },
+         {
+          "fieldName": "consultas",
+          "displayName": "Consultas"
+         },
+         {
+          "fieldName": "falhas",
+          "displayName": "Falhas"
+         },
+         {
+          "fieldName": "taxa_falha_pct",
+          "displayName": "Falha (%)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "gb_lidos",
+          "displayName": "GB lidos",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_sql_usd",
+          "displayName": "Custo SQL",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_direto_usd",
+          "displayName": "Custo direto",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_total_usd",
+          "displayName": "Custo total",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "perguntas_genie_ui",
+          "displayName": "Genie (UI)"
+         },
+         {
+          "fieldName": "perguntas_genie_api",
+          "displayName": "Genie (API)"
+         },
+         {
+          "fieldName": "aberturas_paineis",
+          "displayName": "Aberturas de painel"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Consumo por consumidor"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "g_consumo_dia",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_consumo_dia",
+         "fields": [
+          {
+           "name": "dia",
+           "expression": "`dia`"
+          },
+          {
+           "name": "sum(custo_total_usd)",
+           "expression": "SUM(`custo_total_usd`)"
+          },
+          {
+           "name": "tipo_consumidor",
+           "expression": "`tipo_consumidor`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "dia",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "alphabetical"
+          }
+         },
+         "displayName": "Dia"
+        },
+        "y": {
+         "fieldName": "sum(custo_total_usd)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Custo de lista (USD)",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        },
+        "color": {
+         "fieldName": "tipo_consumidor",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Tipo"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo por dia e tipo de consumidor"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 12,
+      "height": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "anomalias",
+   "displayName": "Anomalias e Forecast",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "h_anom",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Anomalias de custo e forecast",
+        "Dia anômalo: o total do dia passa de 1.5 vez a média dos 7 dias anteriores e de US$ 1, ou uma funcionalidade passa. A tabela abre o aumento do dia por funcionalidade, recurso, projeto e consumidor (pseudônimo): em cada dimensão, os deltas somam o aumento do dia. O forecast é o ai_forecast de 30 dias sobre 90 dias de histórico."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_anom_dias",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_anom_kpi",
+         "fields": [
+          {
+           "name": "dias_anomalos",
+           "expression": "`dias_anomalos`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "dias_anomalos",
+         "displayName": "Dias anômalos (90 dias)"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Dias anômalos (90 dias)"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_anom_alerta",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_anom_kpi",
+         "fields": [
+          {
+           "name": "itens_alerta",
+           "expression": "`itens_alerta`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "itens_alerta",
+         "displayName": "Itens no alerta de ontem"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Itens no alerta de ontem",
+        "showDescription": true,
+        "description": "Vazio (0) é o dia bom."
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_anom_prev",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_anom_kpi",
+         "fields": [
+          {
+           "name": "previsto_30d",
+           "expression": "`previsto_30d`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "previsto_30d",
+         "displayName": "Previsto nos próximos 30 dias",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Previsto nos próximos 30 dias"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_anom_prev_max",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_anom_kpi",
+         "fields": [
+          {
+           "name": "previsto_30d_max",
+           "expression": "`previsto_30d_max`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "previsto_30d_max",
+         "displayName": "Previsto: máximo",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Previsto: máximo"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "g_anom_dia",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_custo_dia",
+         "fields": [
+          {
+           "name": "dia",
+           "expression": "`dia`"
+          },
+          {
+           "name": "sum(custo)",
+           "expression": "SUM(`custo`)"
+          },
+          {
+           "name": "sum(media_7d)",
+           "expression": "SUM(`media_7d`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "dia",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "Dia"
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "USD",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         },
+         "fields": [
+          {
+           "fieldName": "sum(custo)",
+           "displayName": "Custo do dia"
+          },
+          {
+           "fieldName": "sum(media_7d)",
+           "displayName": "Média dos 7 dias anteriores"
+          }
+         ]
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Custo diário e média dos 7 dias anteriores"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "t_anom",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_anomalias",
+         "fields": [
+          {
+           "name": "dia",
+           "expression": "`dia`"
+          },
+          {
+           "name": "motivo",
+           "expression": "`motivo`"
+          },
+          {
+           "name": "custo_dia_usd",
+           "expression": "`custo_dia_usd`"
+          },
+          {
+           "name": "media_7d_usd",
+           "expression": "`media_7d_usd`"
+          },
+          {
+           "name": "dimensao",
+           "expression": "`dimensao`"
+          },
+          {
+           "name": "item",
+           "expression": "`item`"
+          },
+          {
+           "name": "delta_usd",
+           "expression": "`delta_usd`"
+          },
+          {
+           "name": "pct_do_delta",
+           "expression": "`pct_do_delta`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "dia",
+          "displayName": "Dia"
+         },
+         {
+          "fieldName": "motivo",
+          "displayName": "Motivo"
+         },
+         {
+          "fieldName": "custo_dia_usd",
+          "displayName": "Custo do dia",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "media_7d_usd",
+          "displayName": "Média 7 dias",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "dimensao",
+          "displayName": "Dimensão"
+         },
+         {
+          "fieldName": "item",
+          "displayName": "Item"
+         },
+         {
+          "fieldName": "delta_usd",
+          "displayName": "Aumento (US$)",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 4
+           }
+          }
+         },
+         {
+          "fieldName": "pct_do_delta",
+          "displayName": "Parte do aumento (%)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "O que puxou cada dia anômalo",
+        "showDescription": true,
+        "description": "Os 3 itens que mais subiram em cada dimensão."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 8,
+      "height": 8
+     }
+    },
+    {
+     "widget": {
+      "name": "t_forecast",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_forecast_serie",
+         "fields": [
+          {
+           "name": "serie",
+           "expression": "`serie`"
+          },
+          {
+           "name": "previsto_usd",
+           "expression": "`previsto_usd`"
+          },
+          {
+           "name": "minimo_usd",
+           "expression": "`minimo_usd`"
+          },
+          {
+           "name": "maximo_usd",
+           "expression": "`maximo_usd`"
+          },
+          {
+           "name": "metodo",
+           "expression": "`metodo`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "serie",
+          "displayName": "Série"
+         },
+         {
+          "fieldName": "previsto_usd",
+          "displayName": "Previsto",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "minimo_usd",
+          "displayName": "Mínimo",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "maximo_usd",
+          "displayName": "Máximo",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "metodo",
+          "displayName": "Método"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Forecast dos próximos 30 dias",
+        "showDescription": true,
+        "description": "A soma das funcionalidades não precisa bater com o Total: cada série tem o seu modelo."
+       }
+      }
+     },
+     "position": {
+      "x": 8,
+      "y": 11,
+      "width": 4,
+      "height": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "consultas",
+   "displayName": "Consultas",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "h_cons",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Consultas mais lentas que elas mesmas",
+        "A mesma consulta (assinatura do texto sem comentários, literais e números; o texto não sai) com o p50 dos últimos 7 dias comparado com a sua própria linha de base (8 a 35 dias atrás). Regressão: mais de 1.5 vez e mais de 1 s. Para ver a consulta, abra o exemplo no Query History."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_cons_assin",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reg_kpi",
+         "fields": [
+          {
+           "name": "assinaturas",
+           "expression": "`assinaturas`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "assinaturas",
+         "displayName": "Consultas com linha de base"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Consultas com linha de base"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_cons_reg",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reg_kpi",
+         "fields": [
+          {
+           "name": "regressoes",
+           "expression": "`regressoes`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "regressoes",
+         "displayName": "Regressões"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Regressões"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_cons_reg_pv",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reg_kpi",
+         "fields": [
+          {
+           "name": "regressoes_pos_venda",
+           "expression": "`regressoes_pos_venda`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "regressoes_pos_venda",
+         "displayName": "Regressões do pos_venda"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Regressões do pos_venda"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_cons_alerta",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_reg_kpi",
+         "fields": [
+          {
+           "name": "consultas_alerta",
+           "expression": "`consultas_alerta`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "consultas_alerta",
+         "displayName": "No alerta (2× ou mais)"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "No alerta (2× ou mais)"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "t_regressao",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_regressao",
+         "fields": [
+          {
+           "name": "assinatura",
+           "expression": "`assinatura`"
+          },
+          {
+           "name": "origem",
+           "expression": "`origem`"
+          },
+          {
+           "name": "projeto",
+           "expression": "`projeto`"
+          },
+          {
+           "name": "tabelas",
+           "expression": "`tabelas`"
+          },
+          {
+           "name": "execucoes_base",
+           "expression": "`execucoes_base`"
+          },
+          {
+           "name": "execucoes_recente",
+           "expression": "`execucoes_recente`"
+          },
+          {
+           "name": "p50_base_s",
+           "expression": "`p50_base_s`"
+          },
+          {
+           "name": "p50_recente_s",
+           "expression": "`p50_recente_s`"
+          },
+          {
+           "name": "razao_p50",
+           "expression": "`razao_p50`"
+          },
+          {
+           "name": "gb_por_execucao_base",
+           "expression": "`gb_por_execucao_base`"
+          },
+          {
+           "name": "gb_por_execucao_recente",
+           "expression": "`gb_por_execucao_recente`"
+          },
+          {
+           "name": "fila_media_recente_s",
+           "expression": "`fila_media_recente_s`"
+          },
+          {
+           "name": "provavel_causa",
+           "expression": "`provavel_causa`"
+          },
+          {
+           "name": "exemplo_statement_id",
+           "expression": "`exemplo_statement_id`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "assinatura",
+          "displayName": "Assinatura"
+         },
+         {
+          "fieldName": "origem",
+          "displayName": "Origem"
+         },
+         {
+          "fieldName": "projeto",
+          "displayName": "Projeto"
+         },
+         {
+          "fieldName": "tabelas",
+          "displayName": "Tabelas"
+         },
+         {
+          "fieldName": "execucoes_base",
+          "displayName": "Execuções (base)"
+         },
+         {
+          "fieldName": "execucoes_recente",
+          "displayName": "Execuções (7 dias)"
+         },
+         {
+          "fieldName": "p50_base_s",
+          "displayName": "p50 base (s)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "p50_recente_s",
+          "displayName": "p50 agora (s)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "razao_p50",
+          "displayName": "Razão",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "gb_por_execucao_base",
+          "displayName": "GB/exec. base",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "gb_por_execucao_recente",
+          "displayName": "GB/exec. agora",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "fila_media_recente_s",
+          "displayName": "Fila (s)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "provavel_causa",
+          "displayName": "Causa provável"
+         },
+         {
+          "fieldName": "exemplo_statement_id",
+          "displayName": "Exemplo (statement_id)"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Regressões"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "g_latencia",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_latencia",
+         "fields": [
+          {
+           "name": "origem",
+           "expression": "`origem`"
+          },
+          {
+           "name": "sum(execucoes)",
+           "expression": "SUM(`execucoes`)"
+          },
+          {
+           "name": "sum(falhas)",
+           "expression": "SUM(`falhas`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "origem",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "alphabetical"
+          }
+         },
+         "displayName": "Origem"
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         },
+         "fields": [
+          {
+           "fieldName": "sum(execucoes)",
+           "displayName": "Execuções"
+          },
+          {
+           "fieldName": "sum(falhas)",
+           "displayName": "Falhas"
+          }
+         ]
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Consultas e falhas no warehouse por origem (30 dias)"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 12,
+      "width": 6,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "t_latencia",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_latencia",
+         "fields": [
+          {
+           "name": "origem",
+           "expression": "`origem`"
+          },
+          {
+           "name": "execucoes",
+           "expression": "`execucoes`"
+          },
+          {
+           "name": "taxa_falha_pct",
+           "expression": "`taxa_falha_pct`"
+          },
+          {
+           "name": "p50_medio_s",
+           "expression": "`p50_medio_s`"
+          },
+          {
+           "name": "pior_p95_diario_s",
+           "expression": "`pior_p95_diario_s`"
+          },
+          {
+           "name": "fila_media_s",
+           "expression": "`fila_media_s`"
+          },
+          {
+           "name": "custo_lista_usd",
+           "expression": "`custo_lista_usd`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "origem",
+          "displayName": "Origem"
+         },
+         {
+          "fieldName": "execucoes",
+          "displayName": "Execuções"
+         },
+         {
+          "fieldName": "taxa_falha_pct",
+          "displayName": "Falha (%)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "p50_medio_s",
+          "displayName": "p50 médio (s)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "pior_p95_diario_s",
+          "displayName": "Pior p95 diário (s)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "fila_media_s",
+          "displayName": "Fila média (s)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_lista_usd",
+          "displayName": "Custo",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Latência por origem (30 dias)"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 12,
+      "width": 6,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "erros",
+   "displayName": "Erros",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "h_erros",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Erros de consulta: semana × semana",
+        "Todas as computações (warehouse, jobs e notebooks serverless). O tipo é a classe do erro na mensagem; a mensagem não sai. Os alertas SQL do bundle observabilidade-framework (só leitura) falham na maior parte das avaliações: o achado fica com o dono."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "k_erros_semana",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_erros_kpi",
+         "fields": [
+          {
+           "name": "falhas_semana",
+           "expression": "`falhas_semana`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "falhas_semana",
+         "displayName": "Falhas na semana passada",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Falhas na semana passada"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_erros_ant",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_erros_kpi",
+         "fields": [
+          {
+           "name": "falhas_anterior",
+           "expression": "`falhas_anterior`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "falhas_anterior",
+         "displayName": "Falhas na semana anterior",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Falhas na semana anterior"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_erros_var",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_erros_kpi",
+         "fields": [
+          {
+           "name": "variacao_pct",
+           "expression": "`variacao_pct`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "variacao_pct",
+         "displayName": "Variação (%)",
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Variação (%)"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "k_erros_alertas",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_erros_kpi",
+         "fields": [
+          {
+           "name": "falha_alertas_pct",
+           "expression": "`falha_alertas_pct`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "falha_alertas_pct",
+         "displayName": "Avaliações de alerta SQL com falha (%)",
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Avaliações de alerta SQL com falha (%)",
+        "showDescription": true,
+        "description": "Últimos 30 dias, consultas de origem Alerta SQL no warehouse."
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "g_erros_semana",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_erros_semana",
+         "fields": [
+          {
+           "name": "semana",
+           "expression": "`semana`"
+          },
+          {
+           "name": "sum(falhas)",
+           "expression": "SUM(`falhas`)"
+          },
+          {
+           "name": "origem",
+           "expression": "`origem`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "semana",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "alphabetical"
+          }
+         },
+         "displayName": "Semana (segunda-feira)"
+        },
+        "y": {
+         "fieldName": "sum(falhas)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Falhas",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        },
+        "color": {
+         "fieldName": "origem",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Origem"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Falhas por semana e origem"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 12,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "t_erros_tipo",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_erros_tipo",
+         "fields": [
+          {
+           "name": "tipo_erro",
+           "expression": "`tipo_erro`"
+          },
+          {
+           "name": "origem",
+           "expression": "`origem`"
+          },
+          {
+           "name": "falhas",
+           "expression": "`falhas`"
+          },
+          {
+           "name": "falhas_semana_anterior",
+           "expression": "`falhas_semana_anterior`"
+          },
+          {
+           "name": "variacao_falhas",
+           "expression": "`variacao_falhas`"
+          },
+          {
+           "name": "variacao_pct",
+           "expression": "`variacao_pct`"
+          },
+          {
+           "name": "taxa_falha_pct",
+           "expression": "`taxa_falha_pct`"
+          },
+          {
+           "name": "exemplo_statement_id",
+           "expression": "`exemplo_statement_id`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "tipo_erro",
+          "displayName": "Tipo de erro"
+         },
+         {
+          "fieldName": "origem",
+          "displayName": "Origem"
+         },
+         {
+          "fieldName": "falhas",
+          "displayName": "Falhas"
+         },
+         {
+          "fieldName": "falhas_semana_anterior",
+          "displayName": "Semana anterior"
+         },
+         {
+          "fieldName": "variacao_falhas",
+          "displayName": "Variação"
+         },
+         {
+          "fieldName": "variacao_pct",
+          "displayName": "Variação (%)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "taxa_falha_pct",
+          "displayName": "Falha na origem (%)",
+          "format": {
+           "type": "number",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "exemplo_statement_id",
+          "displayName": "Exemplo (statement_id)"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Tipos de erro da semana passada"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 12,
+      "height": 7
+     }
+    }
+   ]
+  }
+ ],
+ "uiSettings": {
+  "theme": {
+   "canvasBackgroundColor": {
+    "light": "#F7F8FA",
+    "dark": "#1F272D"
+   },
+   "widgetBackgroundColor": {
+    "light": "#FFFFFF",
+    "dark": "#11171C"
+   },
+   "widgetBorderColor": {
+    "light": "#FFFFFF",
+    "dark": "#11171C"
+   },
+   "fontColor": {
+    "light": "#11171C",
+    "dark": "#E8ECF0"
+   },
+   "selectionColor": {
+    "light": "#2272B4",
+    "dark": "#8ACAFF"
+   },
+   "visualizationColors": [
+    "#2a78d6",
+    "#eb6834",
+    "#1baf7a",
+    "#eda100",
+    "#e87ba4",
+    "#008300",
+    "#6250d6",
+    "#e34948"
+   ],
+   "widgetHeaderAlignment": "LEFT"
+  }
+ }
+}

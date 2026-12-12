@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       bundle:
-        description: "Bundle para o deploy (pasta): carga_diaria, medalhao, paineis_financeiros, dqx_studio/painel, dqx_codigo, sustentacao, conformidade ou tuning"
+        description: "Bundle para o deploy (pasta): carga_diaria, medalhao, paineis_financeiros, dqx_studio/painel, dqx_codigo, sustentacao, conformidade, tuning ou finops"
         required: false
         default: ""
 
@@ -152,7 +152,7 @@ jobs:
         if: steps.segredos.outputs.ok == 'true'
         run: |
           set -e
-          for b in carga_diaria medalhao paineis_financeiros dqx_studio/painel dqx_codigo sustentacao conformidade tuning; do
+          for b in carga_diaria medalhao paineis_financeiros dqx_studio/painel dqx_codigo sustentacao conformidade tuning finops; do
             echo "== $b"
             (cd "$b" && databricks bundle validate -t dev)
           done

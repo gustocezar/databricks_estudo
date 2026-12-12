@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 12/12/2026 11:03. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 12/12/2026 15:08. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -57,6 +57,7 @@
 | `dqx_studio/regras` | `registro_studio.py` | Leva as regras do pos_venda para o Registro de Regras e as Tabelas Monitoradas do DQX Studio (o que o menu do app mostra). |
 | `dqx_studio/regras` | `rodar_ciclos.py` | Roda ciclos de carga (1 semana por ciclo) e, depois de cada um, executa as regras no DQX Studio. |
 | `finops` | `gerar_finops.py` | Visões de custo e uso (FinOps) no schema pos_venda.finops, com base FOCUS 1.5. |
+| `finops` | `gerar_painel.py` | Painel AI/BI "pos_venda · FinOps" e os alertas SQL de custo e de regressão de consulta, sobre pos_venda.finops. |
 | `governanca` | `acesso_genie.py` | Acesso mínimo à Genie por permissões, sem máscara (C01, caminho A, decisão do dono em 05/12/2026). |
 | `governanca` | `analisar_origens.py` | Análise física das bases de origem e das tabelas do medalhão: o que melhorar no layout (só leitura). |
 | `governanca` | `antes_depois.py` | Antes × depois do framework numa base (E9 do spec aplicar-base-bruta, P49). |
@@ -121,6 +122,7 @@
 | `piloto_sinistros_qualidade` | `dominios/piloto_sinistros/databricks.yml` |
 | `dqx_codigo` | `dqx_codigo/databricks.yml` |
 | `pos_venda_painel_qualidade` | `dqx_studio/painel/databricks.yml` |
+| `pos_venda_finops` | `finops/databricks.yml` |
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |
 | `pos_venda_paineis_financeiros` | `paineis_financeiros/databricks.yml` |
 | `pos_venda_sustentacao` | `sustentacao/databricks.yml` |
@@ -138,7 +140,7 @@
 | `default` | 0 | 0 | 0 | — |
 | `dq` | 1 | 16 | 0 | — |
 | `dqx_codigo` | 4 | 0 | 0 | — |
-| `finops` | 0 | 19 | 2 | — |
+| `finops` | 0 | 28 | 2 | — |
 | `fonte` | 1 | 0 | 0 | — |
 | `gold` | 20 | 0 | 0 | — |
 | `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |
@@ -168,6 +170,7 @@
 | Espaço | ID |
 |---|---|
 | Pós-venda · Analista financeiro (cobrança e recuperação) | `01f1e4772cf610a8baf0c236595c284b` |
+| Pós-venda · Descoberta da base (conferência) | `01f1f63a7646124ba32bd03c152c6671` |
 | Pós-venda · Diretor financeiro (visão executiva) | `01f1e477314b1903a4212843cf0dabf1` |
 
 ### Jobs
@@ -185,9 +188,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 08/12/2026 17:36: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 12/12/2026 11:17: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
