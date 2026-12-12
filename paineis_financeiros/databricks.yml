@@ -28,5 +28,5 @@ resources:
 targets:
   dev:
     default: true
-    workspace:
-      host: https://dbc-15c48c79-7aa2.cloud.databricks.com
+    # sem workspace.host: o host vem do perfil do CLI (--profile dbx-workshop ou DATABRICKS_CONFIG_PROFILE), para
+    # reaplicar em outro workspace sem editar este arquivo (C30)

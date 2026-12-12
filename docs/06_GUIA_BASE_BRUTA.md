@@ -156,6 +156,13 @@ databricks experimental aitools tools query --profile <perfil> "SELECT catalog_o
 | Posso criar app e service principal, e **conceder** `USE CATALOG` e `CREATE SCHEMA` no catálogo (dono ou `MANAGE`)? | **use a trilha A** (DQX como código) |
 | Tem serverless? | declare um `job_cluster` com DBR 15.4 ou mais novo nos bundles |
 
+**O perfil escolhe o workspace.** Nenhum `databricks.yml` do repositório tem host fixo (C30): o host vem do perfil do
+CLI, por `--profile <perfil>` ou `DATABRICKS_CONFIG_PROFILE`, como o `warehouse_id` dos painéis. Para reaplicar em
+outro workspace, crie o perfil (`databricks auth login --profile <perfil> --host <url>`) e use-o em todos os comandos;
+não edite os bundles. Antes do primeiro deploy, `databricks bundle summary -t dev --profile <perfil>` mostra o
+usuário, a pasta e as URLs no host do perfil. O `python3 noturno/noturno.py checar` falha se algum `databricks.yml`
+voltar a ter host fixo.
+
 **Critério de saída:**
 - perfil escolhido;
 - catálogo e schemas de destino definidos;

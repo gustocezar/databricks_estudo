@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 12/12/2026 11:03. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 12/12/2026 11:45. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -168,6 +168,7 @@
 | Espaço | ID |
 |---|---|
 | Pós-venda · Analista financeiro (cobrança e recuperação) | `01f1e4772cf610a8baf0c236595c284b` |
+| Pós-venda · Descoberta da base (conferência) | `01f1f63a7646124ba32bd03c152c6671` |
 | Pós-venda · Diretor financeiro (visão executiva) | `01f1e477314b1903a4212843cf0dabf1` |
 
 ### Jobs
@@ -185,9 +186,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 08/12/2026 17:36: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 12/12/2026 11:12: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

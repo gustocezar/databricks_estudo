@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (27)
+## Em aberto (26)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -21,7 +21,6 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-DOC01-fora | C | 2 | aberto | Conformidade DOC01 (alta): 62 pendência(s) fora do pos_venda: Ativo com descrição | pos_venda.conformidade.pendencias |
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
-| C30 | C | 3 | aguardando_dono | Host do workspace fixo em 3 bundles (carga_diaria, medalhao, conformidade): reaplicar em outro workspace exige editar arquivos | parecer externo de 07/12 (Kimi), conferido no repositório |
 | C36 | C | 3 | aberto | Ligar o sinal de UC Pages (ASSESS_UC_PAGES) no genie-ontology-readiness | revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org) |
 | C38 | C | 3 | aberto | Atualizar a Databricks CLI local da v1.30.0 para a v1.31.0 | achado durante a noite |
 | CF-EST02-fora | C | 3 | aberto | Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
@@ -41,7 +40,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (161)
+## Fechados (162)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -186,6 +185,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C11 | feito | Atualizar a Databricks CLI de v1.13.0 para v1.28.0 | 2026-11-29: CLI atualizada pelo dono em 29/11: v1.28.0 oficial com checksum conferido; preflight, cota e os 7 bundles testados; v1.13.0 guardada em ~/.local/bin |
 | C12 | feito | Aprovar a dimensão de qualidade de cada regra do catálogo (proposta no relatório de 29/11) | 2026-11-29: aprovado pelo dono em 29/11, sem mudança: completude 4, validade 6, consistência 4; gravado em catalogo_regras.yml, no user_metadata e na coluna dim |
 | C20 | feito | Tuning (P47): publicar pos_venda.tuning e fazer o deploy do painel "pos_venda · Tuning e performance" | 2026-12-04: 04/12, com o sim do dono: tuning.py publicar --ensaio (3 tabelas, 240 colunas, 3 recomendações em pos_venda.tuning) e deploy do bundle tuning; o pai |
+| C30 | feito | Host do workspace fixo em 7 bundles (carga_diaria, medalhao, conformidade, tuning, paineis_financeiros, sustentacao e dqx_studio/painel): reaplicar em outro workspace exige editar arquivos | 2026-12-12: 12/12: deploy dos 7 com o sim do dono: 0 recursos alterados, agendas iguais no workspace (carga, sonda e alerta UNPAUSED; medalhão PAUSED) e deriva_ |
 | C33 | feito | Regra para o ponto de venda sem código (incidente I38), hoje sem regra no catálogo | 2026-12-08: aplicada: conferir 13/13 (16 versões = YAML), deploy do dqx_codigo com o YAML novo; a falha medida espera uma execução do job do DQX como código |
 | CF-EST03-dono | feito | Conformidade EST03 (média): 32 pendência(s) (decisão do dono: C04: destino das tabelas legadas): Ativo legado marcado como deprecated | 2026-12-02: sumiu de conformidade.pendencias |
 | CF-PLT01-fora | feito | Conformidade PLT01 (média): 1 pendência(s) fora do pos_venda: Job com as tags project e team | 2026-12-01: sumiu de conformidade.pendencias |

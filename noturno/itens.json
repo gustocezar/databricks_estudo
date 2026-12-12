@@ -140,22 +140,6 @@
    ]
   },
   {
-   "id": "C30",
-   "titulo": "Host do workspace fixo em 3 bundles (carga_diaria, medalhao, conformidade): reaplicar em outro workspace exige editar arquivos",
-   "origem": "parecer externo de 07/12 (Kimi), conferido no repositório",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aguardando_dono",
-   "como": "Decidir: (A) host por variável ou só pelo perfil do CLI (DATABRICKS_CONFIG_PROFILE), como já é o warehouse_id dos painéis; (B) manter, porque o Free Edition tem um workspace só, e documentar no guia 06. A exige bundle validate e deploy dos 3 bundles (sim do dono).",
-   "conferir": "grep 'host:' */databricks.yml sem host fixo (A) ou o guia 06 com o passo de troca (B)",
-   "tentativas": 0,
-   "criado": "2026-12-07",
-   "atualizado": "2026-12-07",
-   "notas": [
-    "2026-12-07: Triagem: procede (host fixo em carga_diaria, medalhao e conformidade/databricks.yml). Decisão do dono."
-   ]
-  },
-  {
    "id": "C36",
    "titulo": "Ligar o sinal de UC Pages (ASSESS_UC_PAGES) no genie-ontology-readiness",
    "origem": "revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org)",
@@ -2733,6 +2717,24 @@
    "atualizado": "2026-12-04",
    "notas": [
     "2026-12-04: 04/12, com o sim do dono: tuning.py publicar --ensaio (3 tabelas, 240 colunas, 3 recomendações em pos_venda.tuning) e deploy do bundle tuning; o painel publicado, sem erro nem deriva no paineis.py api"
+   ]
+  },
+  {
+   "id": "C30",
+   "titulo": "Host do workspace fixo em 7 bundles (carga_diaria, medalhao, conformidade, tuning, paineis_financeiros, sustentacao e dqx_studio/painel): reaplicar em outro workspace exige editar arquivos",
+   "origem": "parecer externo de 07/12 (Kimi), conferido no repositório",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Decidir: (A) host por variável ou só pelo perfil do CLI (DATABRICKS_CONFIG_PROFILE), como já é o warehouse_id dos painéis; (B) manter, porque o Free Edition tem um workspace só, e documentar no guia 06. A exige bundle validate e deploy dos 7 bundles (sim do dono).",
+   "conferir": "grep 'host:' */databricks.yml sem host fixo (A) ou o guia 06 com o passo de troca (B)",
+   "tentativas": 0,
+   "criado": "2026-12-07",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-07: Triagem: procede (host fixo em carga_diaria, medalhao e conformidade/databricks.yml). Decisão do dono.",
+    "2026-12-12: 12/12: opção A. Host tirado do target dev dos 7 bundles (eram 6 no pedido e 3 no item; dqx_studio/painel também tinha); vem do perfil do CLI. validate dos 7 com o mesmo host (bundle summary) e as mesmas agendas; noturno.py checar e testar barram host fixo. Falta o deploy dos 7 (sim do dono).",
+    "2026-12-12: 12/12: deploy dos 7 com o sim do dono: 0 recursos alterados, agendas iguais no workspace (carga, sonda e alerta UNPAUSED; medalhão PAUSED) e deriva_deploy com 0 bundles em deriva."
    ]
   },
   {
