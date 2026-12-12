@@ -2,12 +2,13 @@
  "tabelas": [
   {
    "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
-   "linhas": 1718895,
+   "linhas": 1752105,
    "colunas": [
     {
      "coluna": "pendencia_id",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -15,7 +16,7 @@
       "pos_venda.fonte.apolices.numero_apolice"
      ],
      "nulos_pct": 0.02,
-     "distintos_aprox": 687265,
+     "distintos_aprox": 698484,
      "faixa": null,
      "dominio": []
     },
@@ -23,6 +24,7 @@
      "coluna": "data_extracao",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Dia em que o evento foi extraído do sistema de origem (dia do evento).",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -30,10 +32,10 @@
       "pos_venda.fonte.apolices.meses_periodicidade"
      ],
      "nulos_pct": 0.0,
-     "distintos_aprox": 244,
+     "distintos_aprox": 250,
      "faixa": [
       "2026-05-19",
-      "2027-01-09"
+      "2027-01-13"
      ],
      "dominio": []
     },
@@ -41,6 +43,7 @@
      "coluna": "sistema_origem",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Sistema que gerou a pendência (CORE_VIDA).",
      "origem": [],
      "nulos_pct": 0.0,
@@ -49,7 +52,7 @@
      "dominio": [
       [
        "CORE_VIDA",
-       1718895
+       1752105
       ]
      ]
     },
@@ -57,6 +60,7 @@
      "coluna": "numero_apolice",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Número da apólice de vida (ex.: VID000289125).",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -72,6 +76,7 @@
      "coluna": "numero_parcela",
      "tipo": "LONG",
      "pessoal": false,
+     "tags": [],
      "descricao": "Número sequencial da parcela do prêmio dentro da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -90,6 +95,7 @@
      "coluna": "competencia",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Mês de competência da parcela (yyyy-MM, mês do vencimento).",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -101,11 +107,11 @@
      "dominio": [
       [
        "2026-10",
-       241346
+       241815
       ],
       [
        "2026-11",
-       236542
+       238107
       ],
       [
        "2026-09",
@@ -120,12 +126,12 @@
        222849
       ],
       [
-       "2026-06",
-       216605
+       "2026-12",
+       219288
       ],
       [
-       "2026-12",
-       214683
+       "2026-06",
+       216605
       ],
       [
        "2026-05",
@@ -133,7 +139,7 @@
       ],
       [
        "2027-01",
-       37645
+       64216
       ]
      ]
     },
@@ -141,6 +147,7 @@
      "coluna": "data_vencimento",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de vencimento da parcela.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -159,16 +166,17 @@
      "coluna": "data_geracao_cobranca",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data em que a cobrança da parcela foi gerada (10 dias antes do vencimento).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
       "pos_venda.fonte.apolices.data_primeira_parcela"
      ],
      "nulos_pct": 0.0,
-     "distintos_aprox": 219,
+     "distintos_aprox": 225,
      "faixa": [
       "2026-05-08",
-      "2026-12-29"
+      "2027-01-02"
      ],
      "dominio": []
     },
@@ -176,6 +184,7 @@
      "coluna": "dias_atraso",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Dias de atraso no dia do evento: data_extracao - data_vencimento.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -194,6 +203,7 @@
      "coluna": "faixa_atraso",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Faixa de atraso (aging): 00_VENCE_HOJE, 01_1_A_15, 02_16_A_30, 03_31_A_60, 04_61_A_90, 05_91_A_120, 06_ACIMA_120.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -206,19 +216,19 @@
      "dominio": [
       [
        "01_1_A_15",
-       1442365
+       1469393
       ],
       [
        "02_16_A_30",
-       144517
+       147619
       ],
       [
        "03_31_A_60",
-       100789
+       103051
       ],
       [
        "04_61_A_90",
-       30876
+       31694
       ],
       [
        "01-15",
@@ -238,6 +248,7 @@
      "coluna": "valor_parcela",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Valor da parcela do prêmio em R$ (prêmio periódico).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -257,6 +268,7 @@
      "coluna": "valor_multa",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Multa por atraso em R$: 2% da parcela.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -276,6 +288,7 @@
      "coluna": "valor_juros",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Juros por atraso em R$: 1% ao mês pro rata dia sobre a parcela.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -284,7 +297,7 @@
       "pos_venda.fonte.apolices.valor_premio_periodico"
      ],
      "nulos_pct": 0.0,
-     "distintos_aprox": 2442,
+     "distintos_aprox": 2471,
      "faixa": [
       "0.00",
       "292.89"
@@ -295,6 +308,7 @@
      "coluna": "valor_total_pendente",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Valor atualizado em R$: parcela + multa + juros. Na fato, recalculado no dia da foto.",
      "origem": [
       "pos_venda.fonte.apolices.valor_premio_periodico",
@@ -314,6 +328,7 @@
      "coluna": "status_cobranca",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Status da cobrança: PENDENTE, EM_COBRANCA, PROMESSA_PAGAMENTO, NEGOCIADO, COBRANCA_EXTERNA ou PAGA.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -326,43 +341,43 @@
      "dominio": [
       [
        "PENDENTE",
-       652981
+       665569
       ],
       [
        "EM_COBRANCA",
-       521475
+       531702
       ],
       [
        "PAGA",
-       388608
+       396069
       ],
       [
        "NEGOCIADO",
-       62265
+       63245
       ],
       [
        "PROMESSA_PAGAMENTO",
-       62049
+       63117
       ],
       [
        "COBRANCA_EXTERNA",
-       30851
-      ],
-      [
-       "EM COBRANCA",
-       180
+       31666
       ],
       [
        "CANCELADO",
-       173
+       199
+      ],
+      [
+       "EM COBRANCA",
+       191
       ],
       [
        "PAGO",
-       159
+       177
       ],
       [
        "pendente",
-       154
+       170
       ]
      ]
     },
@@ -370,6 +385,7 @@
      "coluna": "motivo_pendencia",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Motivo do não pagamento (depende da forma de pagamento). Ver dim_motivo_pendencia.",
      "origem": [
       "pos_venda.fonte.apolices.forma_pagamento",
@@ -383,43 +399,43 @@
      "dominio": [
       [
        "SALDO_INSUFICIENTE",
-       508330
+       518160
       ],
       [
        "BOLETO_NAO_PAGO",
-       364353
+       371368
       ],
       [
        "CARTAO_RECUSADO",
-       233298
+       237696
       ],
       [
        "CARTAO_EXPIRADO",
-       138541
+       141220
       ],
       [
        "CONTA_ENCERRADA",
-       103443
+       105395
       ],
       [
        "DADOS_BANCARIOS_INVALIDOS",
-       103248
+       105297
       ],
       [
        "LIMITE_INSUFICIENTE",
-       92536
+       94378
       ],
       [
        "AUTORIZACAO_DEBITO_CANCELADA",
-       68262
+       69589
       ],
       [
        "BOLETO_NAO_RECEBIDO",
-       64948
+       66215
       ],
       [
        "AUTORIZACAO_PIX_REVOGADA",
-       41329
+       42180
       ],
       [
        "ERRO_SISTEMA_BANCO",
@@ -435,6 +451,7 @@
      "coluna": "tentativas_cobranca",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tentativas de cobrança feitas (1 a 10): 1 + 1 a cada 10 dias de atraso + 1 se saiu de PENDENTE.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -450,43 +467,43 @@
      "dominio": [
       [
        "1",
-       653188
+       665812
       ],
       [
        "2",
-       641684
+       654360
       ],
       [
        "3",
-       205440
+       208407
       ],
       [
        "4",
-       81858
+       83621
       ],
       [
        "5",
-       41634
+       42570
       ],
       [
        "6",
-       34390
+       35059
       ],
       [
        "7",
-       29455
-      ],
-      [
-       "9",
-       10565
+       30212
       ],
       [
        "10",
-       10562
+       10895
+      ],
+      [
+       "9",
+       10779
       ],
       [
        "8",
-       9753
+       10024
       ],
       [
        "0",
@@ -510,6 +527,7 @@
      "coluna": "data_ultima_tentativa",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data da última tentativa de cobrança.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -517,10 +535,10 @@
       "pos_venda.fonte.apolices.numero_apolice"
      ],
      "nulos_pct": 0.0,
-     "distintos_aprox": 242,
+     "distintos_aprox": 249,
      "faixa": [
       "2026-05-18",
-      "2027-01-08"
+      "2027-01-12"
      ],
      "dominio": []
     },
@@ -528,6 +546,7 @@
      "coluna": "canal_ultimo_contato",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Canal do último contato de cobrança: SMS, EMAIL, WHATSAPP, TELEFONE, CARTA ou NENHUM.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -540,27 +559,27 @@
      "dominio": [
       [
        "SMS",
-       514861
+       524812
       ],
       [
        "EMAIL",
-       430170
+       438633
       ],
       [
        "WHATSAPP",
-       344230
+       350803
       ],
       [
        "TELEFONE",
-       257426
+       262383
       ],
       [
        "CARTA",
-       86029
+       87726
       ],
       [
        "NENHUM",
-       85613
+       87182
       ],
       [
        "FAX",
@@ -580,6 +599,7 @@
      "coluna": "parcela_afetada_por_endosso",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Verdadeiro se a parcela vence depois do último endosso da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.data_ultimo_endosso",
@@ -593,11 +613,11 @@
      "dominio": [
       [
        "false",
-       1392479
+       1418846
       ],
       [
        "true",
-       326416
+       333259
       ]
      ]
     },
@@ -605,6 +625,7 @@
      "coluna": "ramo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Ramo de seguro (vida).",
      "origem": [
       "pos_venda.fonte.apolices.ramo"
@@ -615,7 +636,7 @@
      "dominio": [
       [
        "VIDA_INDIVIDUAL",
-       1718895
+       1752105
       ]
      ]
     },
@@ -623,6 +644,7 @@
      "coluna": "status_apolice",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -636,19 +658,19 @@
      "dominio": [
       [
        "ATIVA",
-       1374925
+       1401524
       ],
       [
        "SUSPENSA",
-       171601
+       174873
       ],
       [
        "CANCELADA_INADIMPLENCIA",
-       87009
+       88693
       ],
       [
        "REDUZIDA",
-       85233
+       86888
       ],
       [
        "EM_ANALISE",
@@ -664,6 +686,7 @@
      "coluna": "produto_codigo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Código do produto de vida (ex.: VID-ESS).",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -677,35 +700,35 @@
      "dominio": [
       [
        "VID-ESS",
-       480124
+       489361
       ],
       [
        "VID-COM",
-       381533
+       388880
       ],
       [
        "VID-FAM",
-       237946
+       242508
       ],
       [
        "VID-INT",
-       172928
+       176280
       ],
       [
        "VID-DGR",
-       136074
+       138687
       ],
       [
        "VID-PRE",
-       120264
+       122629
       ],
       [
        "VID-REN",
-       102623
+       104651
       ],
       [
        "VID-RES",
-       87152
+       88858
       ],
       [
        "VIDA_QA_COB_NULA",
@@ -769,6 +792,7 @@
      "coluna": "produto_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [],
      "descricao": "Nome do produto de vida (ex.: Vida Essencial).",
      "origem": [
       "pos_venda.fonte.apolices.produto_nome",
@@ -785,6 +809,7 @@
      "coluna": "categoria_produto",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Categoria do produto: TEMPORARIO, VITALICIO, FAMILIAR, RENDA, DOENCAS_GRAVES, PREMIUM ou RESGATAVEL.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -798,31 +823,31 @@
      "dominio": [
       [
        "TEMPORARIO",
-       861772
+       878356
       ],
       [
        "FAMILIAR",
-       237968
+       242530
       ],
       [
        "VITALICIO",
-       172949
+       176301
       ],
       [
        "DOENCAS_GRAVES",
-       136091
+       138704
       ],
       [
        "PREMIUM",
-       120272
+       122637
       ],
       [
        "RENDA",
-       102642
+       104670
       ],
       [
        "RESGATAVEL",
-       87161
+       88867
       ],
       [
        null,
@@ -834,6 +859,7 @@
      "coluna": "canal_venda",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Canal de venda da apólice: CORRETOR, BANCASSURANCE, DIGITAL ou TELEVENDAS.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -847,19 +873,19 @@
      "dominio": [
       [
        "CORRETOR",
-       998347
+       1017641
       ],
       [
        "BANCASSURANCE",
-       342491
+       349056
       ],
       [
        "DIGITAL",
-       242029
+       246741
       ],
       [
        "TELEVENDAS",
-       135991
+       138630
       ],
       [
        "PORTA_A_PORTA",
@@ -871,6 +897,7 @@
      "coluna": "data_emissao",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de emissão da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -890,6 +917,7 @@
      "coluna": "data_inicio_vigencia",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Início da vigência da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.data_inicio_vigencia",
@@ -909,6 +937,7 @@
      "coluna": "data_fim_vigencia_atual",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Fim da vigência atual da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.data_inicio_vigencia",
@@ -929,6 +958,7 @@
      "coluna": "dia_vencimento",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Dia do mês em que as parcelas da apólice vencem.",
      "origem": [
       "pos_venda.fonte.apolices.dia_vencimento",
@@ -948,6 +978,7 @@
      "coluna": "periodicidade_pagamento",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Periodicidade do prêmio: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL.",
      "origem": [
       "pos_venda.fonte.apolices.periodicidade_pagamento",
@@ -961,19 +992,19 @@
      "dominio": [
       [
        "MENSAL",
-       1632726
+       1664482
       ],
       [
        "TRIMESTRAL",
-       54038
+       55081
       ],
       [
        "SEMESTRAL",
-       19910
+       20309
       ],
       [
        "ANUAL",
-       11964
+       11976
       ],
       [
        "QUINZENAL",
@@ -989,6 +1020,7 @@
      "coluna": "meses_periodicidade",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Meses entre parcelas (1, 3, 6 ou 12).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade"
@@ -1002,19 +1034,19 @@
      "dominio": [
       [
        "1",
-       1632978
+       1664734
       ],
       [
        "3",
-       54041
+       55084
       ],
       [
        "6",
-       19912
+       20311
       ],
       [
        "12",
-       11964
+       11976
       ]
      ]
     },
@@ -1022,6 +1054,7 @@
      "coluna": "forma_pagamento",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Forma de pagamento: DEBITO_CONTA, BOLETO, CARTAO_CREDITO ou PIX_AUTOMATICO (valores fora disso são inválidos).",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1038,6 +1071,7 @@
      "coluna": "valor_premio_periodico",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Valor do prêmio por parcela em R$.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1057,6 +1091,7 @@
      "coluna": "capital_segurado_principal",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Capital segurado da cobertura principal em R$.",
      "origem": [
       "pos_venda.fonte.apolices.capital_segurado_principal"
@@ -1073,6 +1108,7 @@
      "coluna": "capital_segurado_total",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Capital segurado somando todas as coberturas em R$.",
      "origem": [
       "pos_venda.fonte.apolices.capital_segurado_total",
@@ -1093,6 +1129,7 @@
      "coluna": "cobertura_principal_codigo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Código da cobertura principal do produto.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1109,6 +1146,7 @@
      "coluna": "cobertura_principal_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [],
      "descricao": "Nome da cobertura principal do produto.",
      "origem": [
       "pos_venda.fonte.apolices.cobertura_principal_nome"
@@ -1122,6 +1160,7 @@
      "coluna": "possui_ipta",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1138,6 +1177,7 @@
      "coluna": "possui_ifpd",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).",
      "origem": [
       "pos_venda.fonte.apolices.possui_ifpd"
@@ -1151,6 +1191,7 @@
      "coluna": "possui_doencas_graves",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura de doenças graves.",
      "origem": [
       "pos_venda.fonte.apolices.possui_doencas_graves"
@@ -1164,6 +1205,7 @@
      "coluna": "possui_dit",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura DIT (diária por incapacidade temporária).",
      "origem": [
       "pos_venda.fonte.apolices.possui_dit"
@@ -1177,6 +1219,7 @@
      "coluna": "possui_assistencia_funeral",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem assistência funeral.",
      "origem": [
       "pos_venda.fonte.apolices.possui_assistencia_funeral"
@@ -1190,6 +1233,7 @@
      "coluna": "qtd_coberturas",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Quantidade de coberturas da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -1209,6 +1253,7 @@
      "coluna": "qtd_endossos",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Quantidade de endossos (alterações) da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.qtd_endossos",
@@ -1228,6 +1273,7 @@
      "coluna": "numero_ultimo_endosso",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Número do último endosso da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.numero_ultimo_endosso",
@@ -1235,8 +1281,8 @@
       "pos_venda.fonte.apolices.data_primeira_parcela",
       "pos_venda.fonte.apolices.numero_apolice"
      ],
-     "nulos_pct": 78.76,
-     "distintos_aprox": 31707,
+     "nulos_pct": 78.77,
+     "distintos_aprox": 31885,
      "faixa": null,
      "dominio": []
     },
@@ -1244,11 +1290,12 @@
      "coluna": "tipo_ultimo_endosso",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).",
      "origem": [
       "pos_venda.fonte.apolices.tipo_ultimo_endosso"
      ],
-     "nulos_pct": 78.76,
+     "nulos_pct": 78.77,
      "distintos_aprox": 7,
      "faixa": null,
      "dominio": []
@@ -1257,11 +1304,12 @@
      "coluna": "data_ultimo_endosso",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data do último endosso da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.data_ultimo_endosso"
      ],
-     "nulos_pct": 78.76,
+     "nulos_pct": 78.77,
      "distintos_aprox": 2233,
      "faixa": [
       "2019-12-13",
@@ -1273,6 +1321,7 @@
      "coluna": "qtd_beneficiarios",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Quantidade de beneficiários da apólice.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -1292,6 +1341,7 @@
      "coluna": "parentesco_beneficiario_principal",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Parentesco do beneficiário principal com o segurado.",
      "origem": [
       "pos_venda.fonte.apolices.parentesco_beneficiario_principal"
@@ -1305,6 +1355,7 @@
      "coluna": "ponto_venda_codigo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Código do ponto de venda.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1321,6 +1372,7 @@
      "coluna": "ponto_venda_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [],
      "descricao": "Nome do ponto de venda (escritório, agência, plataforma ou central).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1337,6 +1389,7 @@
      "coluna": "ponto_venda_tipo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tipo do ponto de venda: ESCRITORIO_CORRETOR, AGENCIA_BANCARIA, plataforma digital ou televendas.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1353,6 +1406,7 @@
      "coluna": "ponto_venda_cidade",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Cidade do ponto de venda.",
      "origem": [
       "pos_venda.fonte.apolices.ponto_venda_cidade"
@@ -1366,6 +1420,7 @@
      "coluna": "ponto_venda_uf",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "UF do ponto de venda.",
      "origem": [
       "pos_venda.fonte.apolices.ponto_venda_uf"
@@ -1379,6 +1434,7 @@
      "coluna": "ponto_venda_regional",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Regional comercial do ponto de venda.",
      "origem": [
       "pos_venda.fonte.apolices.ponto_venda_regional"
@@ -1392,6 +1448,7 @@
      "coluna": "corretor_id",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Identificador do corretor (nulo em vendas DIGITAL e TELEVENDAS; NAO_INFORMADO na gold).",
      "origem": [
       "pos_venda.fonte.apolices.canal_venda",
@@ -1409,6 +1466,10 @@
      "coluna": "corretor_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.name",
+      "dado_pessoal"
+     ],
      "descricao": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -1426,11 +1487,12 @@
      "coluna": "corretor_tipo_pessoa",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tipo de pessoa do corretor: PF ou PJ.",
      "origem": [
       "pos_venda.fonte.apolices.corretor_tipo_pessoa"
      ],
-     "nulos_pct": 21.99,
+     "nulos_pct": 22.0,
      "distintos_aprox": 2,
      "faixa": null,
      "dominio": []
@@ -1439,11 +1501,16 @@
      "coluna": "corretor_documento",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_cnpj",
+      "class.br_cpf",
+      "dado_pessoal"
+     ],
      "descricao": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
      "origem": [
       "pos_venda.fonte.apolices.corretor_documento"
      ],
-     "nulos_pct": 21.99,
+     "nulos_pct": 22.0,
      "distintos_aprox": 2545,
      "faixa": null,
      "dominio": []
@@ -1452,11 +1519,12 @@
      "coluna": "corretor_registro_susep",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Registro do corretor na SUSEP.",
      "origem": [
       "pos_venda.fonte.apolices.corretor_registro_susep"
      ],
-     "nulos_pct": 21.99,
+     "nulos_pct": 22.0,
      "distintos_aprox": 2518,
      "faixa": null,
      "dominio": []
@@ -1465,11 +1533,12 @@
      "coluna": "corretor_regional",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Regional do corretor.",
      "origem": [
       "pos_venda.fonte.apolices.corretor_regional"
      ],
-     "nulos_pct": 21.99,
+     "nulos_pct": 22.0,
      "distintos_aprox": 5,
      "faixa": null,
      "dominio": []
@@ -1478,6 +1547,7 @@
      "coluna": "corretor_comissao_pct",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Percentual de comissão do corretor.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1486,7 +1556,7 @@
       "pos_venda.fonte.apolices.data_primeira_parcela",
       "pos_venda.fonte.apolices.corretor_comissao_pct"
      ],
-     "nulos_pct": 21.99,
+     "nulos_pct": 22.0,
      "distintos_aprox": 9,
      "faixa": [
       "0.05",
@@ -1498,6 +1568,7 @@
      "coluna": "corretor_status",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Situação do corretor no credenciamento.",
      "origem": [
       "pos_venda.fonte.apolices.corretor_status",
@@ -1506,7 +1577,7 @@
       "pos_venda.fonte.apolices.numero_apolice",
       "pos_venda.fonte.apolices.corretor_id"
      ],
-     "nulos_pct": 21.99,
+     "nulos_pct": 22.0,
      "distintos_aprox": 4,
      "faixa": null,
      "dominio": []
@@ -1515,11 +1586,12 @@
      "coluna": "corretor_data_credenciamento",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de credenciamento do corretor.",
      "origem": [
       "pos_venda.fonte.apolices.corretor_data_credenciamento"
      ],
-     "nulos_pct": 21.99,
+     "nulos_pct": 22.0,
      "distintos_aprox": 1999,
      "faixa": [
       "2006-11-24",
@@ -1531,6 +1603,7 @@
      "coluna": "cliente_id",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Identificador técnico do cliente (use para ligar pendências ao mesmo cliente).",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1539,7 +1612,7 @@
       "pos_venda.fonte.apolices.data_primeira_parcela"
      ],
      "nulos_pct": 0.01,
-     "distintos_aprox": 108502,
+     "distintos_aprox": 109672,
      "faixa": null,
      "dominio": []
     },
@@ -1547,6 +1620,10 @@
      "coluna": "cliente_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.name",
+      "dado_pessoal"
+     ],
      "descricao": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -1555,7 +1632,7 @@
       "pos_venda.fonte.apolices.meses_periodicidade"
      ],
      "nulos_pct": 0.01,
-     "distintos_aprox": 83609,
+     "distintos_aprox": 83754,
      "faixa": null,
      "dominio": []
     },
@@ -1563,6 +1640,10 @@
      "coluna": "cliente_cpf",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_cpf",
+      "dado_pessoal"
+     ],
      "descricao": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_cpf",
@@ -1579,6 +1660,10 @@
      "coluna": "cliente_data_nascimento",
      "tipo": "DATE",
      "pessoal": true,
+     "tags": [
+      "class.date_of_birth",
+      "dado_pessoal"
+     ],
      "descricao": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1595,6 +1680,10 @@
      "coluna": "cliente_idade",
      "tipo": "INT",
      "pessoal": true,
+     "tags": [
+      "class.age",
+      "dado_pessoal"
+     ],
      "descricao": "Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1611,6 +1700,10 @@
      "coluna": "cliente_sexo",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.gender",
+      "dado_pessoal"
+     ],
      "descricao": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1627,6 +1720,10 @@
      "coluna": "cliente_estado_civil",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.marital_status",
+      "dado_pessoal"
+     ],
      "descricao": "Estado civil do cliente. Dado pessoal (class.marital_status).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1643,6 +1740,10 @@
      "coluna": "cliente_email",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.email_address",
+      "dado_pessoal"
+     ],
      "descricao": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_email",
@@ -1659,6 +1760,10 @@
      "coluna": "cliente_celular",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.phone_number",
+      "dado_pessoal"
+     ],
      "descricao": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -1675,6 +1780,10 @@
      "coluna": "cliente_telefone_fixo",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.phone_number",
+      "dado_pessoal"
+     ],
      "descricao": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1682,7 +1791,7 @@
       "pos_venda.fonte.apolices.numero_apolice",
       "pos_venda.fonte.apolices.cliente_telefone_fixo"
      ],
-     "nulos_pct": 44.97,
+     "nulos_pct": 44.98,
      "distintos_aprox": 58401,
      "faixa": null,
      "dominio": []
@@ -1691,6 +1800,10 @@
      "coluna": "cliente_rg",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_rg",
@@ -1707,6 +1820,10 @@
      "coluna": "cliente_rg_orgao_emissor",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "Órgão emissor do RG.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_rg_orgao_emissor"
@@ -1720,6 +1837,10 @@
      "coluna": "cliente_rg_uf_emissor",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "UF emissora do RG.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_rg_uf_emissor"
@@ -1733,6 +1854,10 @@
      "coluna": "cliente_rg_data_emissao",
      "tipo": "DATE",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "Data de emissão do RG.",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1750,6 +1875,10 @@
      "coluna": "cliente_logradouro",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
      "origem": [
       "pos_venda.fonte.apolices.cliente_logradouro"
@@ -1763,6 +1892,10 @@
      "coluna": "cliente_numero",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Número do endereço do cliente. Dado pessoal (class.street_address).",
      "origem": [
       "pos_venda.fonte.apolices.cliente_numero"
@@ -1776,11 +1909,15 @@
      "coluna": "cliente_complemento",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
      "origem": [
       "pos_venda.fonte.apolices.cliente_complemento"
      ],
-     "nulos_pct": 45.02,
+     "nulos_pct": 45.03,
      "distintos_aprox": 1831,
      "faixa": null,
      "dominio": []
@@ -1789,6 +1926,10 @@
      "coluna": "cliente_bairro",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.location",
+      "dado_pessoal"
+     ],
      "descricao": "Bairro do cliente. Dado pessoal (class.location).",
      "origem": [
       "pos_venda.fonte.apolices.cliente_bairro"
@@ -1802,6 +1943,10 @@
      "coluna": "cliente_cep",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.location",
+      "dado_pessoal"
+     ],
      "descricao": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
      "origem": [
       "pos_venda.fonte.apolices.cliente_cep",
@@ -1818,6 +1963,10 @@
      "coluna": "cliente_cidade",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.location",
+      "dado_pessoal"
+     ],
      "descricao": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_cidade"
@@ -1831,6 +1980,7 @@
      "coluna": "cliente_uf",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "UF do cliente (uma das 27 siglas; outra é barrada).",
      "origem": [
       "pos_venda.fonte.apolices.numero_apolice",
@@ -1847,6 +1997,10 @@
      "coluna": "cliente_endereco_completo",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_endereco_completo"
@@ -1860,6 +2014,10 @@
      "coluna": "cliente_renda_faixa",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.compensation",
+      "dado_pessoal"
+     ],
      "descricao": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
      "origem": [
       "pos_venda.fonte.apolices.cliente_renda_faixa",
@@ -1876,6 +2034,10 @@
      "coluna": "cliente_profissao",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.employment_status",
+      "dado_pessoal"
+     ],
      "descricao": "Profissão do cliente. Dado pessoal (class.employment_status).",
      "origem": [
       "pos_venda.fonte.apolices.cliente_profissao"
@@ -1889,6 +2051,10 @@
      "coluna": "cliente_fumante",
      "tipo": "BOOLEAN",
      "pessoal": true,
+     "tags": [
+      "class.health_data",
+      "dado_pessoal"
+     ],
      "descricao": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_fumante"
@@ -1902,6 +2068,7 @@
      "coluna": "cliente_data_cadastro",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de cadastro do cliente.",
      "origem": [
       "pos_venda.fonte.apolices.cliente_data_cadastro"
@@ -1918,6 +2085,7 @@
      "coluna": "tipo_evento",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tipo do evento da pendência: NOVA (entrada), ATUALIZACAO (mudança de fase) ou BAIXA (pagamento).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1933,6 +2101,7 @@
      "coluna": "data_baixa",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data do pagamento da pendência (só em eventos BAIXA).",
      "origem": [
       "pos_venda.fonte.apolices.meses_periodicidade",
@@ -1940,10 +2109,10 @@
       "pos_venda.fonte.apolices.data_primeira_parcela"
      ],
      "nulos_pct": 77.42,
-     "distintos_aprox": 242,
+     "distintos_aprox": 249,
      "faixa": [
       "2026-05-20",
-      "2027-01-09"
+      "2027-01-13"
      ],
      "dominio": []
     },
@@ -1951,6 +2120,7 @@
      "coluna": "valor_pago",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Valor pago na baixa em R$ (valor total pendente no dia do pagamento; só em eventos BAIXA).",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -1958,7 +2128,7 @@
       "pos_venda.fonte.apolices.meses_periodicidade",
       "pos_venda.fonte.apolices.valor_premio_periodico"
      ],
-     "nulos_pct": 77.39,
+     "nulos_pct": 77.4,
      "distintos_aprox": 47913,
      "faixa": [
       "3.90",
@@ -1970,13 +2140,14 @@
      "coluna": "_ingestao_ts",
      "tipo": "TIMESTAMP",
      "pessoal": false,
+     "tags": [],
      "descricao": "Momento em que o evento foi gravado no bronze.",
      "origem": [],
      "nulos_pct": 0.0,
-     "distintos_aprox": 10,
+     "distintos_aprox": 14,
      "faixa": [
       "2026-11-19 00:17:57.062652",
-      "2026-11-23 23:45:23.815581"
+      "2026-12-12 08:03:43.125194"
      ],
      "dominio": []
     },
@@ -1984,6 +2155,7 @@
      "coluna": "_lote_id",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Lote de carga do evento (L + data de extração yyyyMMdd).",
      "origem": [
       "pos_venda.fonte.apolices.data_primeira_parcela",
@@ -1991,7 +2163,7 @@
       "pos_venda.fonte.apolices.meses_periodicidade"
      ],
      "nulos_pct": 0.0,
-     "distintos_aprox": 241,
+     "distintos_aprox": 244,
      "faixa": null,
      "dominio": []
     },
@@ -1999,6 +2171,7 @@
      "coluna": "_origem",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Origem técnica do evento (CORE_VIDA_SIM = sistema de origem simulado).",
      "origem": [],
      "nulos_pct": 0.0,
@@ -2014,96 +2187,96 @@
       "pendencia_id",
       "cliente_data_cadastro"
      ],
-     "distintos": 649675,
-     "repetidas": 1069220
+     "distintos": 662227,
+     "repetidas": 1089878
     },
     {
      "colunas": [
       "pendencia_id",
       "data_emissao"
      ],
-     "distintos": 649670,
-     "repetidas": 1069225
+     "distintos": 662224,
+     "repetidas": 1089881
     },
     {
      "colunas": [
       "pendencia_id",
       "data_inicio_vigencia"
      ],
-     "distintos": 649670,
-     "repetidas": 1069225
+     "distintos": 662225,
+     "repetidas": 1089880
     },
     {
      "colunas": [
       "numero_apolice",
       "cliente_data_cadastro"
      ],
-     "distintos": 160748,
-     "repetidas": 1558147
+     "distintos": 161191,
+     "repetidas": 1590914
     },
     {
      "colunas": [
       "numero_apolice",
       "data_emissao"
      ],
-     "distintos": 160748,
-     "repetidas": 1558147
+     "distintos": 161191,
+     "repetidas": 1590914
     },
     {
      "colunas": [
       "numero_apolice",
       "data_inicio_vigencia"
      ],
-     "distintos": 160748,
-     "repetidas": 1558147
+     "distintos": 161191,
+     "repetidas": 1590914
     },
     {
      "colunas": [
       "pendencia_id",
       "data_fim_vigencia_atual"
      ],
-     "distintos": 649702,
-     "repetidas": 1069193
+     "distintos": 662273,
+     "repetidas": 1089832
     },
     {
      "colunas": [
       "cliente_id",
       "cliente_data_cadastro"
      ],
-     "distintos": 107878,
-     "repetidas": 1611017
+     "distintos": 108065,
+     "repetidas": 1644040
     },
     {
      "colunas": [
       "data_emissao",
       "cliente_id"
      ],
-     "distintos": 160724,
-     "repetidas": 1558171
+     "distintos": 161167,
+     "repetidas": 1590938
     },
     {
      "colunas": [
       "data_inicio_vigencia",
       "cliente_id"
      ],
-     "distintos": 160724,
-     "repetidas": 1558171
-    },
-    {
-     "colunas": [
-      "pendencia_id",
-      "data_vencimento"
-     ],
-     "distintos": 650403,
-     "repetidas": 1068492
+     "distintos": 161167,
+     "repetidas": 1590938
     },
     {
      "colunas": [
       "pendencia_id",
       "data_extracao"
      ],
-     "distintos": 1708328,
-     "repetidas": 10567
+     "distintos": 1741369,
+     "repetidas": 10736
+    },
+    {
+     "colunas": [
+      "pendencia_id",
+      "data_vencimento"
+     ],
+     "distintos": 662969,
+     "repetidas": 1089136
     },
     {
      "colunas": [
@@ -2111,8 +2284,8 @@
       "data_extracao",
       "status_cobranca"
      ],
-     "distintos": 1708328,
-     "repetidas": 10567
+     "distintos": 1741369,
+     "repetidas": 10736
     },
     {
      "colunas": [
@@ -2120,8 +2293,8 @@
       "data_extracao",
       "status_apolice"
      ],
-     "distintos": 1708268,
-     "repetidas": 10627
+     "distintos": 1741309,
+     "repetidas": 10796
     },
     {
      "colunas": [
@@ -2129,8 +2302,8 @@
       "data_extracao",
       "ponto_venda_tipo"
      ],
-     "distintos": 1708328,
-     "repetidas": 10567
+     "distintos": 1741369,
+     "repetidas": 10736
     },
     {
      "colunas": [
@@ -2138,8 +2311,8 @@
       "data_extracao",
       "tipo_evento"
      ],
-     "distintos": 1708214,
-     "repetidas": 10681
+     "distintos": 1741206,
+     "repetidas": 10899
     },
     {
      "colunas": [
@@ -2147,8 +2320,8 @@
       "data_extracao",
       "data_vencimento"
      ],
-     "distintos": 1708303,
-     "repetidas": 10592
+     "distintos": 1741344,
+     "repetidas": 10761
     },
     {
      "colunas": [
@@ -2156,8 +2329,8 @@
       "data_extracao",
       "data_geracao_cobranca"
      ],
-     "distintos": 1708328,
-     "repetidas": 10567
+     "distintos": 1741369,
+     "repetidas": 10736
     },
     {
      "colunas": [
@@ -2165,8 +2338,8 @@
       "data_extracao",
       "data_ultima_tentativa"
      ],
-     "distintos": 1708328,
-     "repetidas": 10567
+     "distintos": 1741369,
+     "repetidas": 10736
     },
     {
      "colunas": [
@@ -2174,8 +2347,8 @@
       "data_extracao",
       "data_emissao"
      ],
-     "distintos": 1708294,
-     "repetidas": 10601
+     "distintos": 1741335,
+     "repetidas": 10770
     },
     {
      "colunas": [
@@ -2183,8 +2356,8 @@
       "data_extracao",
       "data_inicio_vigencia"
      ],
-     "distintos": 1708307,
-     "repetidas": 10588
+     "distintos": 1741348,
+     "repetidas": 10757
     },
     {
      "colunas": [
@@ -2192,8 +2365,8 @@
       "data_extracao",
       "data_fim_vigencia_atual"
      ],
-     "distintos": 1708279,
-     "repetidas": 10616
+     "distintos": 1741320,
+     "repetidas": 10785
     },
     {
      "colunas": [
@@ -2201,8 +2374,8 @@
       "data_extracao",
       "cliente_data_nascimento"
      ],
-     "distintos": 1708279,
-     "repetidas": 10616
+     "distintos": 1741320,
+     "repetidas": 10785
     },
     {
      "colunas": [
@@ -2210,8 +2383,8 @@
       "data_extracao",
       "cliente_data_cadastro"
      ],
-     "distintos": 1708328,
-     "repetidas": 10567
+     "distintos": 1741369,
+     "repetidas": 10736
     }
    ],
    "metadados": {
@@ -2243,12 +2416,12 @@
      {
       "tabela": "pos_venda.fonte.apolices",
       "entidade": "JOB",
-      "eventos": 23
+      "eventos": 33
      },
      {
       "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
       "entidade": "JOB",
-      "eventos": 3
+      "eventos": 13
      }
     ],
     "escrita_por": [
@@ -2256,39 +2429,49 @@
     ],
     "consumidores": [
      {
-      "tabela": "pos_venda.dq.v_bronze_eventos_janela",
-      "entidade": "JOB",
-      "eventos": 88
-     },
-     {
       "tabela": "pos_venda.regras.v_falhas_regras",
       "entidade": null,
-      "eventos": 74
+      "eventos": 256
+     },
+     {
+      "tabela": null,
+      "entidade": "JOB",
+      "eventos": 196
+     },
+     {
+      "tabela": "pos_venda.dq.v_bronze_eventos_janela",
+      "entidade": "JOB",
+      "eventos": 120
      },
      {
       "tabela": "pos_venda.sustentacao.volume_execucao",
       "entidade": null,
-      "eventos": 65
-     },
-     {
-      "tabela": "pos_venda.silver.pendencia_evento",
-      "entidade": "PIPELINE",
-      "eventos": 40
-     },
-     {
-      "tabela": "pos_venda.silver.pendencia_evento_quarentena",
-      "entidade": "PIPELINE",
-      "eventos": 40
-     },
-     {
-      "tabela": "pos_venda.dq.v_bronze_eventos_janela",
-      "entidade": null,
-      "eventos": 33
+      "eventos": 82
      },
      {
       "tabela": "pos_venda.regras.v_falhas_regras",
       "entidade": "JOB",
-      "eventos": 31
+      "eventos": 79
+     },
+     {
+      "tabela": "pos_venda.silver.pendencia_evento",
+      "entidade": "PIPELINE",
+      "eventos": 60
+     },
+     {
+      "tabela": "pos_venda.silver.pendencia_evento_quarentena",
+      "entidade": "PIPELINE",
+      "eventos": 60
+     },
+     {
+      "tabela": "pos_venda.sustentacao.volume_execucao",
+      "entidade": "JOB",
+      "eventos": 53
+     },
+     {
+      "tabela": "pos_venda.dq.v_bronze_eventos_janela",
+      "entidade": null,
+      "eventos": 44
      },
      {
       "tabela": "main.dqx_studio_tmp.tmp_view_efb343070cf7",
@@ -2296,14 +2479,9 @@
       "eventos": 30
      },
      {
-      "tabela": null,
+      "tabela": "pos_venda.gold.dq_qualidade_diaria",
       "entidade": "JOB",
       "eventos": 29
-     },
-     {
-      "tabela": "pos_venda.sustentacao.volume_execucao",
-      "entidade": "JOB",
-      "eventos": 28
      },
      {
       "tabela": "pos_venda.dq.v_bronze_eventos_7d",
@@ -2311,44 +2489,39 @@
       "eventos": 25
      },
      {
-      "tabela": "pos_venda.gold.dq_qualidade_diaria",
-      "entidade": "JOB",
-      "eventos": 19
-     },
-     {
       "tabela": "pos_venda.dq.janela_avaliacao",
       "entidade": "JOB",
-      "eventos": 14
+      "eventos": 24
+     },
+     {
+      "tabela": "pos_venda.sustentacao.volume_diario",
+      "entidade": "JOB",
+      "eventos": 18
      },
      {
       "tabela": "pos_venda.sustentacao.volume_diario",
       "entidade": null,
-      "eventos": 11
+      "eventos": 16
      },
      {
-      "tabela": "pos_venda.sustentacao.volume_diario",
+      "tabela": "pos_venda.qualidade_central.v_reconciliacao",
+      "entidade": null,
+      "eventos": 15
+     },
+     {
+      "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
       "entidade": "JOB",
-      "eventos": 9
+      "eventos": 13
+     },
+     {
+      "tabela": "pos_venda.qualidade_central.v_completude",
+      "entidade": null,
+      "eventos": 12
      },
      {
       "tabela": "pos_venda.sustentacao.volume_execucao",
       "entidade": "DASHBOARD_V3",
       "eventos": 8
-     },
-     {
-      "tabela": "pos_venda.dq.janela_avaliacao",
-      "entidade": null,
-      "eventos": 6
-     },
-     {
-      "tabela": "pos_venda.dq.v_bronze_eventos_7d",
-      "entidade": null,
-      "eventos": 6
-     },
-     {
-      "tabela": "main.dqx_studio_tmp.tmp_view_9bdfeb1cafb2",
-      "entidade": "JOB",
-      "eventos": 4
      }
     ],
     "colunas_origem": {
@@ -2822,10 +2995,10 @@
      "pendencia_id",
      "data_extracao"
     ],
-    "distintos": 1708328,
-    "repetidas": 10567
+    "distintos": 1741369,
+    "repetidas": 10736
    },
-   "grao": "nenhuma combinação é única; a mais perto é (pendencia_id, data_extracao), com 10567 linhas repetidas: se a repetição for duplicata, esse é o grão (uma linha por pendencia_id em cada data_extracao: histórico (foto diária ou evento); os saldos se somam só dentro de um mesmo dia)",
+   "grao": "nenhuma combinação é única; a mais perto é (pendencia_id, data_extracao), com 10736 linhas repetidas: se a repetição for duplicata, esse é o grão (uma linha por pendencia_id em cada data_extracao: histórico (foto diária ou evento); os saldos se somam só dentro de um mesmo dia)",
    "monetarias": [
     {
      "coluna": "valor_parcela",
@@ -2834,7 +3007,7 @@
      "negativos": 527,
      "zeros": 506,
      "centavos_quebrados": 0,
-     "soma": "205418817.59",
+     "soma": "209192194.73",
      "saldo": false
     },
     {
@@ -2844,7 +3017,7 @@
      "negativos": 0,
      "zeros": 0,
      "centavos_quebrados": 0,
-     "soma": "4113671.74",
+     "soma": "4189285.79",
      "saldo": false
     },
     {
@@ -2852,9 +3025,9 @@
      "tipo": "DECIMAL",
      "nulos": 0,
      "negativos": 0,
-     "zeros": 24993,
+     "zeros": 25462,
      "centavos_quebrados": 0,
-     "soma": "619611.22",
+     "soma": "632155.56",
      "saldo": false
     },
     {
@@ -2864,7 +3037,7 @@
      "negativos": 526,
      "zeros": 0,
      "centavos_quebrados": 0,
-     "soma": "210162025.81",
+     "soma": "214023561.34",
      "saldo": true
     },
     {
@@ -2874,7 +3047,7 @@
      "negativos": 0,
      "zeros": 67,
      "centavos_quebrados": 0,
-     "soma": "205611755.89",
+     "soma": "209385133.03",
      "saldo": false
     },
     {
@@ -2884,17 +3057,17 @@
      "negativos": 0,
      "zeros": 0,
      "centavos_quebrados": 0,
-     "soma": "610704469000.00",
+     "soma": "622482864000.00",
      "saldo": false
     },
     {
      "coluna": "valor_pago",
      "tipo": "DECIMAL",
-     "nulos": 1330323,
+     "nulos": 1356072,
      "negativos": 0,
      "zeros": 0,
      "centavos_quebrados": 0,
-     "soma": "47850026.15",
+     "soma": "48718801.92",
      "saldo": false
     }
    ],
@@ -2931,34 +3104,36 @@
     },
     {
      "regra": "data_extracao no futuro (depois de hoje)",
-     "linhas": 277847
-    },
-    {
-     "regra": "data_vencimento no futuro (depois de hoje)",
-     "linhas": 212319
+     "linhas": 254149
     },
     {
      "regra": "data_geracao_cobranca no futuro (depois de hoje)",
-     "linhas": 133802
+     "linhas": 108758
     },
     {
      "regra": "data_ultima_tentativa no futuro (depois de hoje)",
-     "linhas": 237759
-    },
-    {
-     "regra": "data_fim_vigencia_atual no futuro (depois de hoje)",
-     "linhas": 1640864
+     "linhas": 212914
     },
     {
      "regra": "data_baixa no futuro (depois de hoje)",
-     "linhas": 66136
+     "linhas": 60069
+    },
+    {
+     "regra": "_ingestao_ts no futuro (depois de hoje)",
+     "linhas": 8487
     }
    ],
+   "linhas_com_incoerencia": 254149,
    "nulos_chave": {
     "pendencia_id": 290
    },
    "perguntas": [
-    "Nenhuma combinação é única. (pendencia_id, data_extracao) repete em 10567 linhas: é duplicata (a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?",
+    "Nenhuma combinação é única. (pendencia_id, data_extracao) repete em 10736 linhas: é duplicata (a silver descarta e vira regra de unicidade) ou são eventos legítimos (e falta uma coluna na chave)?",
+    "`numero_apolice` (identificador) tem 0.01% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
+    "`numero_parcela` (identificador) tem 0.01% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
+    "`numero_ultimo_endosso` (identificador) tem 78.77% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
+    "`corretor_id` (identificador) tem 22.07% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
+    "`cliente_id` (identificador) tem 0.01% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
     "`pendencia_id`, da chave, tem 290 linha(s) nula(s): a linha sem chave vai para a quarentena, ou a chave é outra?",
     "`valor_parcela` tem 527 valores negativos: é estorno, ajuste ou erro? Qual a convenção de sinal?",
     "`valor_total_pendente` tem 526 valores negativos: é estorno, ajuste ou erro? Qual a convenção de sinal?",
@@ -2976,6 +3151,7 @@
      "coluna": "numero_apolice",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Número da apólice de vida (ex.: VID000289125).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.numero_apolice"
@@ -2989,6 +3165,7 @@
      "coluna": "ramo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Ramo de seguro (vida).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.ramo"
@@ -3007,6 +3184,7 @@
      "coluna": "status_apolice",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.status_apolice"
@@ -3037,6 +3215,7 @@
      "coluna": "produto_codigo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Código do produto de vida (ex.: VID-ESS).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.produto_codigo"
@@ -3083,6 +3262,7 @@
      "coluna": "produto_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [],
      "descricao": "Nome do produto de vida (ex.: Vida Essencial).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.produto_nome"
@@ -3096,6 +3276,7 @@
      "coluna": "categoria_produto",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Categoria do produto: TEMPORARIO, VITALICIO, FAMILIAR, RENDA, DOENCAS_GRAVES, PREMIUM ou RESGATAVEL.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.categoria_produto"
@@ -3138,6 +3319,7 @@
      "coluna": "canal_venda",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Canal de venda da apólice: CORRETOR, BANCASSURANCE, DIGITAL ou TELEVENDAS.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.canal_venda"
@@ -3168,6 +3350,7 @@
      "coluna": "data_emissao",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de emissão da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.data_emissao"
@@ -3184,6 +3367,7 @@
      "coluna": "data_inicio_vigencia",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Início da vigência da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.data_inicio_vigencia"
@@ -3200,6 +3384,7 @@
      "coluna": "data_fim_vigencia_atual",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Fim da vigência atual da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.data_fim_vigencia_atual"
@@ -3216,6 +3401,7 @@
      "coluna": "periodicidade_pagamento",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Periodicidade do prêmio: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.periodicidade_pagamento"
@@ -3246,6 +3432,7 @@
      "coluna": "meses_periodicidade",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Meses entre parcelas (1, 3, 6 ou 12).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.meses_periodicidade"
@@ -3279,6 +3466,7 @@
      "coluna": "forma_pagamento",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Forma de pagamento: DEBITO_CONTA, BOLETO, CARTAO_CREDITO ou PIX_AUTOMATICO (valores fora disso são inválidos).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.forma_pagamento"
@@ -3309,6 +3497,7 @@
      "coluna": "valor_premio_periodico",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Valor do prêmio por parcela em R$.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.valor_premio_periodico"
@@ -3325,6 +3514,7 @@
      "coluna": "capital_segurado_principal",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Capital segurado da cobertura principal em R$.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.capital_segurado_principal"
@@ -3370,6 +3560,7 @@
      "coluna": "capital_segurado_total",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Capital segurado somando todas as coberturas em R$.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.capital_segurado_total"
@@ -3386,6 +3577,7 @@
      "coluna": "cobertura_principal_codigo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Código da cobertura principal do produto.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cobertura_principal_codigo"
@@ -3412,6 +3604,7 @@
      "coluna": "cobertura_principal_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [],
      "descricao": "Nome da cobertura principal do produto.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cobertura_principal_nome"
@@ -3425,6 +3618,7 @@
      "coluna": "possui_ipta",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.possui_ipta"
@@ -3447,6 +3641,7 @@
      "coluna": "possui_ifpd",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.possui_ifpd"
@@ -3469,6 +3664,7 @@
      "coluna": "possui_doencas_graves",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura de doenças graves.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.possui_doencas_graves"
@@ -3491,6 +3687,7 @@
      "coluna": "possui_dit",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem a cobertura DIT (diária por incapacidade temporária).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.possui_dit"
@@ -3513,6 +3710,7 @@
      "coluna": "possui_assistencia_funeral",
      "tipo": "BOOLEAN",
      "pessoal": false,
+     "tags": [],
      "descricao": "Apólice tem assistência funeral.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.possui_assistencia_funeral"
@@ -3535,6 +3733,7 @@
      "coluna": "qtd_coberturas",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Quantidade de coberturas da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.qtd_coberturas"
@@ -3551,6 +3750,7 @@
      "coluna": "qtd_endossos",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Quantidade de endossos (alterações) da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.qtd_endossos"
@@ -3567,6 +3767,7 @@
      "coluna": "numero_ultimo_endosso",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Número do último endosso da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.numero_ultimo_endosso"
@@ -3580,6 +3781,7 @@
      "coluna": "tipo_ultimo_endosso",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.tipo_ultimo_endosso"
@@ -3593,6 +3795,7 @@
      "coluna": "data_ultimo_endosso",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data do último endosso da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.data_ultimo_endosso"
@@ -3609,6 +3812,7 @@
      "coluna": "qtd_beneficiarios",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Quantidade de beneficiários da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.qtd_beneficiarios"
@@ -3625,6 +3829,7 @@
      "coluna": "parentesco_beneficiario_principal",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Parentesco do beneficiário principal com o segurado.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.parentesco_beneficiario_principal"
@@ -3638,6 +3843,7 @@
      "coluna": "ponto_venda_codigo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Código do ponto de venda.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.ponto_venda_codigo"
@@ -3651,6 +3857,7 @@
      "coluna": "ponto_venda_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [],
      "descricao": "Nome do ponto de venda (escritório, agência, plataforma ou central).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.ponto_venda_nome"
@@ -3664,6 +3871,7 @@
      "coluna": "ponto_venda_tipo",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tipo do ponto de venda: ESCRITORIO_CORRETOR, AGENCIA_BANCARIA, plataforma digital ou televendas.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.ponto_venda_tipo"
@@ -3677,6 +3885,7 @@
      "coluna": "ponto_venda_cidade",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Cidade do ponto de venda.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.ponto_venda_cidade"
@@ -3690,6 +3899,7 @@
      "coluna": "ponto_venda_uf",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "UF do ponto de venda.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.ponto_venda_uf"
@@ -3703,6 +3913,7 @@
      "coluna": "ponto_venda_regional",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Regional comercial do ponto de venda.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.ponto_venda_regional"
@@ -3716,6 +3927,7 @@
      "coluna": "corretor_id",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Identificador do corretor (nulo em vendas DIGITAL e TELEVENDAS; NAO_INFORMADO na gold).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_id"
@@ -3729,6 +3941,10 @@
      "coluna": "corretor_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.name",
+      "dado_pessoal"
+     ],
      "descricao": "Nome do corretor. Dado classificado (class.name): não exponha em relatórios.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_nome"
@@ -3742,6 +3958,7 @@
      "coluna": "corretor_tipo_pessoa",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Tipo de pessoa do corretor: PF ou PJ.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_tipo_pessoa"
@@ -3755,6 +3972,11 @@
      "coluna": "corretor_documento",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_cnpj",
+      "class.br_cpf",
+      "dado_pessoal"
+     ],
      "descricao": "CPF ou CNPJ do corretor. Dado classificado: não exponha.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_documento"
@@ -3768,6 +3990,7 @@
      "coluna": "corretor_registro_susep",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Registro do corretor na SUSEP.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_registro_susep"
@@ -3781,6 +4004,7 @@
      "coluna": "corretor_regional",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Regional do corretor.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_regional"
@@ -3794,6 +4018,7 @@
      "coluna": "corretor_comissao_pct",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Percentual de comissão do corretor.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_comissao_pct"
@@ -3810,6 +4035,7 @@
      "coluna": "corretor_status",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Situação do corretor no credenciamento.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_status"
@@ -3823,6 +4049,7 @@
      "coluna": "corretor_data_credenciamento",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de credenciamento do corretor.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.corretor_data_credenciamento"
@@ -3839,6 +4066,7 @@
      "coluna": "cliente_id",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Identificador técnico do cliente (use para ligar pendências ao mesmo cliente).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_id"
@@ -3852,6 +4080,10 @@
      "coluna": "cliente_nome",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.name",
+      "dado_pessoal"
+     ],
      "descricao": "Nome do cliente. Dado pessoal (class.name): não exponha em respostas.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_nome"
@@ -3865,6 +4097,10 @@
      "coluna": "cliente_cpf",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_cpf",
+      "dado_pessoal"
+     ],
      "descricao": "CPF do cliente. Dado pessoal (class.br_cpf): não exponha.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_cpf"
@@ -3878,6 +4114,10 @@
      "coluna": "cliente_data_nascimento",
      "tipo": "DATE",
      "pessoal": true,
+     "tags": [
+      "class.date_of_birth",
+      "dado_pessoal"
+     ],
      "descricao": "Data de nascimento do cliente. Dado pessoal (class.date_of_birth).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_data_nascimento"
@@ -3891,6 +4131,10 @@
      "coluna": "cliente_sexo",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.gender",
+      "dado_pessoal"
+     ],
      "descricao": "Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_sexo"
@@ -3904,6 +4148,10 @@
      "coluna": "cliente_estado_civil",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.marital_status",
+      "dado_pessoal"
+     ],
      "descricao": "Estado civil do cliente. Dado pessoal (class.marital_status).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_estado_civil"
@@ -3917,6 +4165,10 @@
      "coluna": "cliente_email",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.email_address",
+      "dado_pessoal"
+     ],
      "descricao": "E-mail do cliente. Dado pessoal (class.email_address): não exponha.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_email"
@@ -3930,6 +4182,10 @@
      "coluna": "cliente_celular",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.phone_number",
+      "dado_pessoal"
+     ],
      "descricao": "Celular do cliente. Dado pessoal (class.phone_number): não exponha.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_celular"
@@ -3943,6 +4199,10 @@
      "coluna": "cliente_telefone_fixo",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.phone_number",
+      "dado_pessoal"
+     ],
      "descricao": "Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_telefone_fixo"
@@ -3956,6 +4216,10 @@
      "coluna": "cliente_rg",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "RG do cliente. Dado pessoal (class.br_rg): não exponha.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_rg"
@@ -3969,6 +4233,10 @@
      "coluna": "cliente_rg_orgao_emissor",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "Órgão emissor do RG.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_rg_orgao_emissor"
@@ -3982,6 +4250,10 @@
      "coluna": "cliente_rg_uf_emissor",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "UF emissora do RG.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_rg_uf_emissor"
@@ -3995,6 +4267,10 @@
      "coluna": "cliente_rg_data_emissao",
      "tipo": "DATE",
      "pessoal": true,
+     "tags": [
+      "class.br_rg",
+      "dado_pessoal"
+     ],
      "descricao": "Data de emissão do RG.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_rg_data_emissao"
@@ -4008,6 +4284,10 @@
      "coluna": "cliente_logradouro",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Logradouro do endereço do cliente. Dado pessoal (class.street_address).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_logradouro"
@@ -4021,6 +4301,10 @@
      "coluna": "cliente_numero",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Número do endereço do cliente. Dado pessoal (class.street_address).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_numero"
@@ -4034,6 +4318,10 @@
      "coluna": "cliente_complemento",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Complemento do endereço do cliente. Dado pessoal (class.street_address).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_complemento"
@@ -4047,6 +4335,10 @@
      "coluna": "cliente_bairro",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.location",
+      "dado_pessoal"
+     ],
      "descricao": "Bairro do cliente. Dado pessoal (class.location).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_bairro"
@@ -4060,6 +4352,10 @@
      "coluna": "cliente_cep",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.location",
+      "dado_pessoal"
+     ],
      "descricao": "CEP do cliente (8 dígitos). Dado pessoal (class.location).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_cep"
@@ -4073,6 +4369,10 @@
      "coluna": "cliente_cidade",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.location",
+      "dado_pessoal"
+     ],
      "descricao": "Cidade do cliente. Dado pessoal (class.location); use em agregados.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_cidade"
@@ -4086,6 +4386,7 @@
      "coluna": "cliente_uf",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "UF do cliente (uma das 27 siglas; outra é barrada).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_uf"
@@ -4099,6 +4400,10 @@
      "coluna": "cliente_endereco_completo",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.street_address",
+      "dado_pessoal"
+     ],
      "descricao": "Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_endereco_completo"
@@ -4112,6 +4417,10 @@
      "coluna": "cliente_renda_faixa",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.compensation",
+      "dado_pessoal"
+     ],
      "descricao": "Faixa de renda em salários mínimos. Dado pessoal (class.compensation).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_renda_faixa"
@@ -4125,6 +4434,10 @@
      "coluna": "cliente_profissao",
      "tipo": "STRING",
      "pessoal": true,
+     "tags": [
+      "class.employment_status",
+      "dado_pessoal"
+     ],
      "descricao": "Profissão do cliente. Dado pessoal (class.employment_status).",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_profissao"
@@ -4138,6 +4451,10 @@
      "coluna": "cliente_fumante",
      "tipo": "BOOLEAN",
      "pessoal": true,
+     "tags": [
+      "class.health_data",
+      "dado_pessoal"
+     ],
      "descricao": "Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_fumante"
@@ -4151,6 +4468,7 @@
      "coluna": "cliente_data_cadastro",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de cadastro do cliente.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.cliente_data_cadastro"
@@ -4167,6 +4485,7 @@
      "coluna": "dia_vencimento",
      "tipo": "INT",
      "pessoal": false,
+     "tags": [],
      "descricao": "Dia do mês em que as parcelas da apólice vencem.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.numero_apolice",
@@ -4184,6 +4503,7 @@
      "coluna": "data_primeira_parcela",
      "tipo": "DATE",
      "pessoal": false,
+     "tags": [],
      "descricao": "Data de vencimento da primeira parcela da apólice.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.data_emissao",
@@ -4202,6 +4522,7 @@
      "coluna": "perfil_pagador",
      "tipo": "STRING",
      "pessoal": false,
+     "tags": [],
      "descricao": "Perfil de pagamento da apólice na origem: BOM, REGULAR ou CRONICO.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.numero_apolice"
@@ -4215,6 +4536,7 @@
      "coluna": "p_inadimplencia",
      "tipo": "DECIMAL",
      "pessoal": false,
+     "tags": [],
      "descricao": "Probabilidade de atraso usada pela simulação conforme o perfil pagador.",
      "origem": [
       "pos_venda.landing.pagamentos_pendentes_one_table.numero_apolice"
@@ -4367,12 +4689,12 @@
      {
       "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
       "entidade": "JOB",
-      "eventos": 23
+      "eventos": 33
      },
      {
       "tabela": null,
       "entidade": "JOB",
-      "eventos": 9
+      "eventos": 18
      }
     ],
     "colunas_origem": {
@@ -4630,19 +4952,13 @@
    "identidades": [],
    "moeda": [],
    "saldos": [],
-   "incoerencias": [
-    {
-     "regra": "data_fim_vigencia_atual no futuro (depois de hoje)",
-     "linhas": 249985
-    },
-    {
-     "regra": "data_primeira_parcela no futuro (depois de hoje)",
-     "linhas": 14
-    }
-   ],
+   "incoerencias": [],
+   "linhas_com_incoerencia": 0,
    "nulos_chave": {},
    "perguntas": [
     "A chave proposta é (numero_apolice). Ela representa o negócio, ou é coincidência dos dados?",
+    "`numero_ultimo_endosso` (identificador) tem 79.28% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
+    "`corretor_id` (identificador) tem 21.98% de nulos: a linha sem ele é aceita, vai para a quarentena, ou é preenchida por outra fonte?",
     "Não há coluna de moeda. Todos os valores estão em reais?"
    ]
   }
@@ -4661,15 +4977,359 @@
    "coluna_destino": "numero_apolice",
    "motivo": "mesmo nome da chave da outra base",
    "lido": true,
-   "valores": 160748,
+   "valores": 161191,
    "orfaos": 45,
    "pct_orfaos": 0.03,
-   "linhas_por_valor": 10.69,
+   "linhas_por_valor": 10.87,
    "max_origem": 28,
    "max_destino": 1,
    "sem_chave": 130,
    "cardinalidade": "N:1",
    "selo": "[SQL]"
   }
- ]
+ ],
+ "genie": {
+  "espaco": "01f1f63a7646124ba32bd03c152c6671",
+  "perguntas": [
+   {
+    "tipo": "negativos",
+    "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "colunas": [
+     "valor_parcela"
+    ],
+    "pergunta": "Quantas linhas da tabela pagamentos_pendentes_eventos têm valor_parcela negativo (menor que zero)?",
+    "selo": "[Genie conferida]",
+    "sql_genie": "SELECT COUNT(*) AS qtd_linhas_negativas\nFROM `pos_venda`.`bronze`.`pagamentos_pendentes_eventos`\nWHERE `valor_parcela` < 0 AND `valor_parcela` IS NOT NULL",
+    "agregado": [
+     {
+      "linhas": "527"
+     }
+    ],
+    "linhas_nulas_ignoradas": 0
+   },
+   {
+    "tipo": "negativos",
+    "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "colunas": [
+     "valor_total_pendente"
+    ],
+    "pergunta": "Quantas linhas da tabela pagamentos_pendentes_eventos têm valor_total_pendente negativo (menor que zero)?",
+    "selo": "[Genie conferida]",
+    "sql_genie": "SELECT COUNT(*) AS qtd_linhas_negativas\nFROM `pos_venda`.`bronze`.`pagamentos_pendentes_eventos`\nWHERE `valor_total_pendente` < 0 AND `valor_total_pendente` IS NOT NULL;",
+    "agregado": [
+     {
+      "linhas": "526"
+     }
+    ],
+    "linhas_nulas_ignoradas": 0
+   },
+   {
+    "tipo": "combinacao_status",
+    "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "colunas": [
+     "status_cobranca",
+     "status_apolice"
+    ],
+    "pergunta": "Quantas linhas há na tabela pagamentos_pendentes_eventos por combinação de status_cobranca e status_apolice? Inclua os nulos como um grupo.",
+    "selo": "[Genie conferida]",
+    "sql_genie": "SELECT `status_cobranca`, `status_apolice`, COUNT(*) AS qtd_linhas\nFROM `pos_venda`.`bronze`.`pagamentos_pendentes_eventos`\nGROUP BY `status_cobranca`, `status_apolice`",
+    "agregado": [
+     {
+      "status_cobranca": "PENDENTE",
+      "status_apolice": "REDUZIDA",
+      "linhas": "32952"
+     },
+     {
+      "status_cobranca": "EM_COBRANCA",
+      "status_apolice": "ATIVA",
+      "linhas": "425135"
+     },
+     {
+      "status_cobranca": "PENDENTE",
+      "status_apolice": "SUSPENSA",
+      "linhas": "66435"
+     },
+     {
+      "status_cobranca": "PENDENTE",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "33688"
+     },
+     {
+      "status_cobranca": "EM_COBRANCA",
+      "status_apolice": "SUSPENSA",
+      "linhas": "53065"
+     },
+     {
+      "status_cobranca": "EM_COBRANCA",
+      "status_apolice": "REDUZIDA",
+      "linhas": "26449"
+     },
+     {
+      "status_cobranca": "PENDENTE",
+      "status_apolice": "ATIVA",
+      "linhas": "532437"
+     },
+     {
+      "status_cobranca": "EM_COBRANCA",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "27023"
+     },
+     {
+      "status_cobranca": "PROMESSA_PAGAMENTO",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "3134"
+     },
+     {
+      "status_cobranca": "COBRANCA_EXTERNA",
+      "status_apolice": "REDUZIDA",
+      "linhas": "1652"
+     },
+     {
+      "status_cobranca": "pendente",
+      "status_apolice": "REDUZIDA",
+      "linhas": "11"
+     },
+     {
+      "status_cobranca": "PROMESSA_PAGAMENTO",
+      "status_apolice": "REDUZIDA",
+      "linhas": "3111"
+     },
+     {
+      "status_cobranca": "NEGOCIADO",
+      "status_apolice": "SUSPENSA",
+      "linhas": "6292"
+     },
+     {
+      "status_cobranca": "PAGO",
+      "status_apolice": "ATIVA",
+      "linhas": "152"
+     },
+     {
+      "status_cobranca": "NEGOCIADO",
+      "status_apolice": null,
+      "linhas": "1"
+     },
+     {
+      "status_cobranca": "pendente",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "10"
+     },
+     {
+      "status_cobranca": "PAGO",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "5"
+     },
+     {
+      "status_cobranca": "CANCELADO",
+      "status_apolice": "SUSPENSA",
+      "linhas": "19"
+     },
+     {
+      "status_cobranca": "CANCELADO",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "12"
+     },
+     {
+      "status_cobranca": "PENDENTE",
+      "status_apolice": null,
+      "linhas": "28"
+     },
+     {
+      "status_cobranca": "PAGA",
+      "status_apolice": "REDUZIDA",
+      "linhas": "19488"
+     },
+     {
+      "status_cobranca": "PROMESSA_PAGAMENTO",
+      "status_apolice": "SUSPENSA",
+      "linhas": "6371"
+     },
+     {
+      "status_cobranca": "COBRANCA_EXTERNA",
+      "status_apolice": "SUSPENSA",
+      "linhas": "3072"
+     },
+     {
+      "status_cobranca": "NEGOCIADO",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "3263"
+     },
+     {
+      "status_cobranca": "NEGOCIADO",
+      "status_apolice": "REDUZIDA",
+      "linhas": "3194"
+     },
+     {
+      "status_cobranca": "CANCELADO",
+      "status_apolice": "ATIVA",
+      "linhas": "159"
+     },
+     {
+      "status_cobranca": "PROMESSA_PAGAMENTO",
+      "status_apolice": "ATIVA",
+      "linhas": "50491"
+     },
+     {
+      "status_cobranca": "PAGA",
+      "status_apolice": null,
+      "linhas": "13"
+     },
+     {
+      "status_cobranca": "PROMESSA_PAGAMENTO",
+      "status_apolice": "EM_ANALISE",
+      "linhas": "6"
+     },
+     {
+      "status_cobranca": "EM COBRANCA",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "10"
+     },
+     {
+      "status_cobranca": "EM_COBRANCA",
+      "status_apolice": "EM_ANALISE",
+      "linhas": "16"
+     },
+     {
+      "status_cobranca": "CANCELADO",
+      "status_apolice": "REDUZIDA",
+      "linhas": "9"
+     },
+     {
+      "status_cobranca": "PAGA",
+      "status_apolice": "SUSPENSA",
+      "linhas": "39571"
+     },
+     {
+      "status_cobranca": "PROMESSA_PAGAMENTO",
+      "status_apolice": null,
+      "linhas": "4"
+     },
+     {
+      "status_cobranca": "pendente",
+      "status_apolice": "SUSPENSA",
+      "linhas": "16"
+     },
+     {
+      "status_cobranca": "EM COBRANCA",
+      "status_apolice": "REDUZIDA",
+      "linhas": "15"
+     },
+     {
+      "status_cobranca": "NEGOCIADO",
+      "status_apolice": "ATIVA",
+      "linhas": "50494"
+     },
+     {
+      "status_cobranca": "COBRANCA_EXTERNA",
+      "status_apolice": "EM_ANALISE",
+      "linhas": "1"
+     },
+     {
+      "status_cobranca": "EM COBRANCA",
+      "status_apolice": "SUSPENSA",
+      "linhas": "19"
+     },
+     {
+      "status_cobranca": "PAGO",
+      "status_apolice": "REDUZIDA",
+      "linhas": "7"
+     },
+     {
+      "status_cobranca": "COBRANCA_EXTERNA",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "1629"
+     },
+     {
+      "status_cobranca": "PAGO",
+      "status_apolice": "SUSPENSA",
+      "linhas": "13"
+     },
+     {
+      "status_cobranca": "pendente",
+      "status_apolice": "ATIVA",
+      "linhas": "133"
+     },
+     {
+      "status_cobranca": "PAGA",
+      "status_apolice": "EM_ANALISE",
+      "linhas": "14"
+     },
+     {
+      "status_cobranca": "PENDENTE",
+      "status_apolice": "EM_ANALISE",
+      "linhas": "29"
+     },
+     {
+      "status_cobranca": "PAGA",
+      "status_apolice": "ATIVA",
+      "linhas": "317064"
+     },
+     {
+      "status_cobranca": "COBRANCA_EXTERNA",
+      "status_apolice": "ATIVA",
+      "linhas": "25312"
+     },
+     {
+      "status_cobranca": "PAGA",
+      "status_apolice": "CANCELADA_INADIMPLENCIA",
+      "linhas": "19919"
+     },
+     {
+      "status_cobranca": "EM COBRANCA",
+      "status_apolice": "ATIVA",
+      "linhas": "147"
+     },
+     {
+      "status_cobranca": "NEGOCIADO",
+      "status_apolice": "EM_ANALISE",
+      "linhas": "1"
+     },
+     {
+      "status_cobranca": "EM_COBRANCA",
+      "status_apolice": null,
+      "linhas": "14"
+     }
+    ],
+    "linhas_nulas_ignoradas": 0
+   },
+   {
+    "tipo": "identidade",
+    "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "colunas": [
+     "valor_total_pendente",
+     "valor_parcela",
+     "valor_multa",
+     "valor_juros"
+    ],
+    "pergunta": "Em quantas linhas da tabela pagamentos_pendentes_eventos o valor_total_pendente difere de valor_parcela + valor_multa + valor_juros em mais de 0.01 (em valor absoluto), tratando valor nulo como zero?",
+    "selo": "[Genie conferida]",
+    "sql_genie": "SELECT COUNT(*) AS linhas_diferenca_maior_0_01\nFROM `pos_venda`.`bronze`.`pagamentos_pendentes_eventos`\nWHERE ABS(\n  COALESCE(`valor_total_pendente`, 0) - (\n    COALESCE(`valor_parcela`, 0) + COALESCE(`valor_multa`, 0) + COALESCE(`valor_juros`, 0)\n  )\n) > 0.01",
+    "agregado": [
+     {
+      "linhas": "849"
+     }
+    ],
+    "linhas_nulas_ignoradas": 0
+   },
+   {
+    "tipo": "identidade",
+    "tabela": "pos_venda.bronze.pagamentos_pendentes_eventos",
+    "colunas": [
+     "valor_total_pendente",
+     "valor_multa",
+     "valor_juros",
+     "valor_premio_periodico"
+    ],
+    "pergunta": "Em quantas linhas da tabela pagamentos_pendentes_eventos o valor_total_pendente difere de valor_multa + valor_juros + valor_premio_periodico em mais de 0.01 (em valor absoluto), tratando valor nulo como zero?",
+    "selo": "[Genie conferida]",
+    "sql_genie": "SELECT COUNT(*) AS qtd_linhas_diferenca_maior_0_01\nFROM `pos_venda`.`bronze`.`pagamentos_pendentes_eventos`\nWHERE ABS(\n  COALESCE(`valor_total_pendente`, 0) - (\n    COALESCE(`valor_multa`, 0) + COALESCE(`valor_juros`, 0) + COALESCE(`valor_premio_periodico`, 0)\n  )\n) > 0.01",
+    "agregado": [
+     {
+      "linhas": "1945"
+     }
+    ],
+    "linhas_nulas_ignoradas": 0
+   }
+  ]
+ }
 }

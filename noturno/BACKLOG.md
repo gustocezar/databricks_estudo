@@ -9,11 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (26)
+## Em aberto (24)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N28 | B | 4 | aguardando_dono | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | achado durante a noite |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
@@ -28,7 +27,6 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
-| C29 | C | 4 | aberto | N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços) | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-DOC04-fora | C | 5 | aberto | Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 187 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
@@ -40,7 +38,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (162)
+## Fechados (164)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -160,6 +158,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N13 | descartado | Linhagem externa: sistema de cobrança e os 2 relatórios Power BI no Unity Catalog (proposta 7) | 2026-12-02: 02/12, decisão do dono: descartado enquanto o workspace for Free Edition. O metastore é da Databricks (System user) e ninguém no workspace concede C |
 | N19 | feito | Timeout da carga: a sugestão subiu de 33 para 34 min | 2026-12-08: timeout 1980 -> 2100 s (2 x p95 de 17,15 min), deploy com a agenda igual (05:00, UNPAUSED); CI success (113bec8) |
 | N22 | feito | Curva ABC de corretores pelo saldo em aberto da última foto | 2026-12-01: função curva_abc_corretores; classes somam o saldo dos corretores (+ sem corretor = saldo da foto); 1.525 de 2.525 corretores fazem 80%; registrada  |
+| N28 | feito | Descoberta pela Genie com conferência automática (selo [Genie conferida]) | 2026-12-12: 12/12: espaço descoberta 01f1f63a7646124ba32bd03c152c6671 criado (C29 opção A); descobrir --genie na bronze e no cadastro: 5 de 5 [Genie conferida], |
 | N52 | feito | Ciclo de incidente sobre a triagem: estado e recorrência, sem gravar em triagem_regras (lacuna 6) | 2026-12-07: v_incidentes nos 3 domínios; pos_venda 60 em ação, 9 encerrados |
 | N86 | feito | Migrar focus_custo_uso para a FOCUS 1.5 (4 colunas condicionais novas, NULL) | 2026-12-09: focus_custo_uso com 69 colunas FOCUS (4 novas NULL); conferir da FinOps ok, custo US$ 1.589,03 = billing; CI success |
 | N53 | feito | Qualidade por dimensão de negócio no pos_venda: taxa de falha por atributo de negócio (lacuna 8) | 2026-12-07: 1180/1180 dia×atributo somam; taxas 0,37% a 0,42% |
@@ -195,6 +194,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C17 | feito | Atualizar o app genie-ontology-readiness para o commit fa5816d (pilar Genie Agents, cobertura da gold na nota de métricas, contagem de views corrigida) | 2026-12-05: 05/12: v1.5.2 implantada; 95,5 -> 84,3, queda toda de régua (Domínios fora sem MANAGE DISCOVER, Métricas #156, Genie #158) |
 | C18 | descartado | Privilégio CREATE EXTERNAL METADATA no metastore, para registrar a linhagem externa (N13) | 2026-12-02: 02/12, decisão do dono: sem como conceder no Free Edition (metastore da Databricks); junto com o N13. |
 | C27 | feito | Atualizar a Databricks CLI de v1.28.0 para v1.30.0 (Mac e CLI_NUVEM juntas) | 2026-12-09: 09/12: CLI v1.30.0 no Mac (SHA-256 conferido) e CLI_NUVEM=1.30.0; agendas resolvidas iguais nos 10 bundles, sem avisos |
+| C29 | feito | N28: onde a Genie confere a descoberta (a bronze não é fonte dos espaços) | 2026-12-12: dono escolheu a opção A em 12/12: espaço Genie novo só para a descoberta (governanca/genie.py, chave descoberta), com a bronze e o cadastro, fora do |
 | C34 | feito | FOCUS 1.5: atribuir o custo a quem rodou (PrincipalId com run_as, que é e-mail) ou deixar a atribuição por solicitante fora | 2026-12-09: 09/12: focus_custo_uso aplicada com PrincipalId e RequesterDetails do run_as; conferir: 3461 linhas com principal, 0 fora da regra; tags dado_pessoa |
 | CF-PLT02-fora | feito | Conformidade PLT02 (baixa): 1 pendência(s) fora do pos_venda: Job com descrição | 2026-12-01: sumiu de conformidade.pendencias |
 | CF-PLT05-fora | feito | Conformidade PLT05 (baixa): 1 pendência(s) fora do pos_venda: Warehouse com as tags project e team | 2026-12-02: sumiu de conformidade.pendencias |

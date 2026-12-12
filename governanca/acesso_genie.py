@@ -14,7 +14,9 @@ permissão no Unity Catalog sem estar no grupo, para revogar. Quando houver grup
 para ele e o repasse sai.
 
 As fontes saem de `governanca/genie/analista.json` e `diretor.json` (gerados por `genie.py`), então um espaço com fonte
-nova muda o plano sozinho. A proteção é pelo caminho de acesso: o grupo não recebe nada nas tabelas da bronze, da
+nova muda o plano sozinho. O espaço da descoberta (`descoberta.json`, C29 opção A, 12/12/2026) lê a bronze e o cadastro
+e fica FORA do grupo: ele não está em `ESPACOS`, e o `testar` prova que nenhuma fonte dele entra no plano, mesmo com o
+id dele no `espacos.json`. A proteção é pelo caminho de acesso: o grupo não recebe nada nas tabelas da bronze, da
 silver e da gold que têm CPF, nome e contato. Por isso `conferir` recusa o plano se alguma fonte tiver coluna marcada
 com `dado_pessoal` ou `class.*`, ou tabela marcada com `contem_dado_pessoal`.
 
@@ -38,7 +40,7 @@ PERFIL = "dbx-workshop"
 # grupo do workspace (criado em 05/12): vale direto no warehouse e nos espaços; no Unity Catalog, por repasse (L133)
 GRUPO = "genie_pos_venda_leitores"
 WAREHOUSE = "5f010b8396e591fb"
-ESPACOS = ("analista", "diretor")
+ESPACOS = ("analista", "diretor")   # só estes vão para o grupo; o da descoberta (C29) nunca entra
 TAGS_COLUNA_PROIBIDAS = ("dado_pessoal",)
 PREFIXOS_COLUNA_PROIBIDOS = ("class.",)
 TAGS_TABELA_PROIBIDAS = ("contem_dado_pessoal", "contem_dado_sensivel")
@@ -79,8 +81,8 @@ def montar_plano(espacos, ids):
     }
 
 
-def carregar_plano():
-    ids = json.loads((GENIE / "espacos.json").read_text())
+def carregar_plano(ids=None):
+    ids = ids if ids is not None else json.loads((GENIE / "espacos.json").read_text())
     espacos = {e: ler_espaco(json.loads((GENIE / f"{e}.json").read_text())) for e in ESPACOS}
     return montar_plano(espacos, ids)
 
@@ -208,6 +210,19 @@ def testar():
     # o plano real sai dos espaços gerados e não inclui nenhuma tabela da bronze nem da silver
     real = carregar_plano()
     assert real["fontes"] and all(".bronze." not in f and ".silver." not in f for f in real["fontes"]), real["fontes"]
+    # C29, opção A: o espaço da descoberta (bronze e cadastro) fica fora do grupo, mesmo com o id no espacos.json
+    sys.path.insert(0, str(RAIZ))
+    import genie
+    assert set(genie.FORA_DO_GRUPO) == {"descoberta"} and not set(genie.FORA_DO_GRUPO) & set(ESPACOS)
+    desc_fontes, _ = ler_espaco(json.loads((GENIE / "descoberta.json").read_text()))
+    assert any(".bronze." in f for f in desc_fontes), desc_fontes
+    com_desc = carregar_plano({"analista": "1", "diretor": "2", "descoberta": "3"})
+    assert not set(desc_fontes) & set(com_desc["fontes"]), desc_fontes
+    assert [e["nome"] for e in com_desc["espacos"]] == ["analista", "diretor"]
+    assert all(".bronze." not in g["nome"] and ".fonte." not in g["nome"] for g in com_desc["grants"])
+    if SAIDA.exists():   # o plano gravado (o que o aplicar usa) também
+        gravado = json.loads(SAIDA.read_text())
+        assert not set(desc_fontes) & set(gravado["fontes"]) and "descoberta" not in {e["nome"] for e in gravado["espacos"]}
     grupo = {"members": [{"value": "1"}, {"value": "9"}, {"value": "2"}]}  # 9: grupo ou service principal aninhado
     assert membros_usuarios(grupo, [{"id": "1", "userName": "B@x.com"}, {"id": "2", "userName": "a@x.com"}]) == \
         ["a@x.com", "b@x.com"]
@@ -216,7 +231,7 @@ def testar():
     f = faltas(p, ["a@x.com"], lidos)
     assert len(f["a@x.com"]) == len(p["grants"]) - 1 and ("catalog", "c", ["USE_CATALOG"]) not in f["a@x.com"]
     assert faltas(p, [], lidos) == {}
-    print("testar ok: 12 casos")
+    print("testar ok: 13 casos")
 
 
 if __name__ == "__main__":

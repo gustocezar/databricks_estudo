@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Espaços Genie do domínio Pós-venda: analista financeiro e diretor financeiro.
+"""Espaços Genie do domínio Pós-venda: analista financeiro, diretor financeiro e, fora do grupo da C01, a descoberta.
 
   python3 genie.py gerar     monta as configurações (genie/<espaco>.json) e a lista de SQL a validar
   python3 genie.py validar   roda no warehouse todo SQL de exemplo e de avaliação (precisa da cota) -> genie/validacao.json
-  python3 genie.py criar     cria ou atualiza os 2 espaços, só com o SQL que passou na validação
+  python3 genie.py criar [espaco...]  cria ou atualiza os espaços (padrão: todos), só com o SQL que passou na validação
   python3 genie.py avaliar   faz cada pergunta de avaliação à Genie (Conversation API) e compara com o resultado esperado
   python3 genie.py reavaliar [arquivo]  compara de novo, sem cota, as respostas gravadas (padrão: genie/avaliacao.json)
   python3 genie.py testar    testes do comparador, sem workspace
 
 Fontes: metric views de pos_venda.ontologia (definição única das métricas), mais detalhe sem dados pessoais para o analista.
+
+O espaço `descoberta` (C29, opção A, 12/12/2026) é outro: confere a descoberta da base (governanca/descobrir_base.py
+`--genie`, N28) e lê a bronze e o cadastro de apólices, que têm dado pessoal. Por isso ele fica FORA do grupo
+`genie_pos_venda_leitores` da C01: governanca/acesso_genie.py só repassa as fontes dos espaços analista e diretor, e
+o espaço da descoberta fica só com quem o criou. As instruções pedem só agregados, sem identificador de pessoa.
 
 Com `--dominio <nome>` (D-011), o conteúdo vem do módulo do domínio (no piloto C08, dominios/piloto_credito/
 genie_conteudo.py) e os arquivos vão para a pasta dele, com apelidos (R10): o SQL guarda `{catalogo_piloto}`, o nome
@@ -66,7 +71,26 @@ INSTR_COMUM = """## DISAMBIGUATION
 - R$ e percentuais com 2 casas decimais.
 - Sempre diga a data de referência ou o período usado."""
 
+# C29 (opção A): o espaço da descoberta lê a bronze e o cadastro; responde só com agregado (contagem, soma, grupos)
+INSTR_DESCOBERTA = """## PURPOSE
+- Conferir a descoberta da base bruta (grão, chave, valores negativos, combinações de status e identidades entre
+  valores) da bronze de eventos de pendências e do cadastro de apólices do Pós-venda (seguro de vida).
+- Quem pergunta é o script de descoberta: a resposta é conferida rodando de novo o SQL que você gerar.
+
+## CONSTRAINTS
+- Responda só com agregados: contagens, somas e grupos por colunas de domínio pequeno. Nunca liste linhas.
+- Nunca mostre nome, CPF, RG, e-mail, telefone, endereço, data de nascimento nem identificador de pessoa.
+- Use a tabela que a pergunta nomeia, inteira, sem filtro de data, salvo se a pergunta pedir.
+- Conte linhas com count(*). Valor nulo numa soma de colunas conta como zero só quando a pergunta disser.
+- Compare valores monetários com a tolerância que a pergunta der (ex.: 0,01).
+- Uma consulta por pergunta, sem LIMIT, a não ser que a pergunta peça os N maiores.
+
+## DATA QUALITY NOTES
+- A bronze é append-only: uma linha por evento de pendência em cada data_extracao; há duplicatas de propósito.
+- Dados sintéticos."""
+
 INSTR = {
+    "descoberta": INSTR_DESCOBERTA,
     "analista": "## PURPOSE\n- Analistas financeiros do Pós-venda (seguro de vida): saldo, aging, cobrança, recuperação e dados não aptos.\n"
                 "- Detalhe por pendência na view pendencia (sem dados pessoais).\n\n" + INSTR_COMUM,
     "diretor": "## PURPOSE\n- Diretoria financeira do Pós-venda (seguro de vida): visão executiva de risco da carteira, recuperação e "
@@ -293,7 +317,25 @@ ESPACOS = {
                       "saldo_hoje", "mom_saldo_nov", "recuperado_ytd_nov", "simulacao_juros_90d", "media_movel_7d_0901"],
         "funcoes": FUNCOES,
     },
+    # C29, opção A (12/12/2026): só para a descoberta (N28), com a bronze e o cadastro; fora do grupo da C01
+    "descoberta": {
+        "tipo": "descoberta",
+        "titulo": "Pós-venda · Descoberta da base (conferência)",
+        "descricao": ("Confere a descoberta da base bruta do Pós-venda (seguro de vida): a bronze de eventos de pendências e o "
+                      "cadastro de apólices. Só agregados, sem dado pessoal. Fora do grupo de leitores da Genie (C01). Dados "
+                      "sintéticos."),
+        "mvs": [],
+        "tabelas": ["pos_venda.bronze.pagamentos_pendentes_eventos", "pos_venda.fonte.apolices"],
+        "amostras": ["Quantas linhas da bronze têm valor_parcela negativo?",
+                     "Quantas linhas há por combinação de tipo_evento e status_cobranca na bronze?",
+                     "Em quantas linhas da bronze o valor_total_pendente difere da soma de parcela, multa e juros?"],
+        "exemplos": [],
+        "avaliacao": [],
+        "funcoes": [],
+    },
 }
+# espaços que nunca vão para o grupo da C01 (governanca/acesso_genie.py lê esta lista e a testa)
+FORA_DO_GRUPO = ("descoberta",)
 
 
 # colunas de tabela com correspondência de valores (cliente_id saiu da view ontologia.pendencia em 21/11/2026)
@@ -349,7 +391,7 @@ def montar(chave, validos=None):
         "version": 2,
         "config": {"sample_questions": sorted([{"id": hid(chave, "amostra", q), "question": [q]} for q in e["amostras"]],
                                               key=lambda x: x["id"])},
-        "data_sources": {"metric_views": mvs, **({"tables": tabelas} if tabelas else {})},
+        "data_sources": {**({"metric_views": mvs} if mvs else {}), **({"tables": tabelas} if tabelas else {})},
         "instructions": {
             "text_instructions": [{"id": hid(chave, "instr"), "content": [INSTR[chave]]}],
             "example_question_sqls": sorted([{"id": hid(chave, "ex", k), "question": [EXEMPLOS[k][0]], "sql": [EXEMPLOS[k][1]],
@@ -413,14 +455,21 @@ def cli(args, corpo=None):
 
 
 def criar():
+    """Cria ou atualiza os espaços nomeados em sys.argv[2:] (padrão: todos); espacos.json guarda os ids de todos."""
+    escolhidos = [a for a in sys.argv[2:] if not a.startswith("-")] or list(ESPACOS)
+    desconhecidos = [k for k in escolhidos if k not in ESPACOS]
+    if desconhecidos:
+        sys.exit(f"espaço desconhecido: {', '.join(desconhecidos)} (conhecidos: {', '.join(ESPACOS)})")
     validacao = json.loads((PASTA / "validacao.json").read_text(encoding="utf-8"))
     validos = {k: v["ok"] for k, v in validacao.items()}
     me = cli(["current-user", "me"])["userName"]
     pasta_ws = f"/Workspace/Users/{me}/{PASTA_WS}"
     subprocess.run(["databricks", "workspace", "mkdirs", pasta_ws, "--profile", PERFIL], check=True)
     existentes = {s.get("title"): s["space_id"] for s in cli(["genie", "list-spaces"]).get("spaces", [])}
-    ids = {}
-    for k, e in ESPACOS.items():
+    arq_ids = PASTA / "espacos.json"
+    ids = json.loads(arq_ids.read_text(encoding="utf-8")) if arq_ids.exists() else {}
+    for k in escolhidos:
+        e = ESPACOS[k]
         espaco = montar(k, validos)
         corpo = {"warehouse_id": WAREHOUSE, "title": e["titulo"], "description": e["descricao"],
                  "serialized_space": real(json.dumps(espaco, ensure_ascii=False))}
@@ -437,7 +486,22 @@ def criar():
         print(f"{k}: {acao} {sid} | {n_ex} SQL de exemplo e {n_bm} perguntas de avaliação válidas")
         subprocess.run(["databricks", "workspace-entity-tag-assignments", "create-tag-assignment", "geniespaces", sid, "aidevkit_project",
                         "--tag-value", "ai-dev-kit", "--profile", PERFIL], capture_output=True)
-    gravar(PASTA / "espacos.json", ids)
+    gravar(arq_ids, ids)
+
+
+def perguntar(sid, pergunta, espera=300):
+    """Faz uma pergunta à Genie (Conversation API) e devolve (status, SQL gerado ou None). Erro da API sobe como
+    RuntimeError. Usada por avaliar() e pela conferência da descoberta (governanca/descobrir_base.py --genie, N28)."""
+    conv = cli(["genie", "start-conversation", sid, pergunta, "--no-wait"])
+    cid, mid = conv["conversation_id"], conv["message_id"]
+    msg, t0 = {}, time.time()
+    while time.time() - t0 < espera:
+        msg = cli(["genie", "get-message", sid, cid, mid])
+        if msg.get("status") in ("COMPLETED", "FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED"):
+            break
+        time.sleep(5)
+    sql_genie = next((a.get("query", {}).get("query") for a in msg.get("attachments", []) or [] if a.get("query")), None)
+    return msg.get("status"), sql_genie
 
 
 def avaliar():
@@ -447,23 +511,15 @@ def avaliar():
     relatorio = []
     so = set(sys.argv[2:])          # opcional: só estas perguntas (chaves de B)
     for k, sid in ids.items():
-        for b in ESPACOS[k]["avaliacao"]:
+        for b in ESPACOS.get(k, {}).get("avaliacao", []):
             if not validacao.get("bm:" + b, {}).get("ok") or (so and b not in so):
                 continue
             pergunta = B[b][0]
             try:
-                conv = cli(["genie", "start-conversation", sid, pergunta, "--no-wait"])
+                status, sql_genie = perguntar(sid, pergunta)
             except RuntimeError as e:
                 relatorio.append({"espaco": k, "pergunta": pergunta, "status": f"erro: {e}"[:200]})
                 continue
-            cid, mid = conv["conversation_id"], conv["message_id"]
-            msg, t0 = {}, time.time()
-            while time.time() - t0 < 300:
-                msg = cli(["genie", "get-message", sid, cid, mid])
-                if msg.get("status") in ("COMPLETED", "FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED"):
-                    break
-                time.sleep(5)
-            sql_genie = next((a.get("query", {}).get("query") for a in msg.get("attachments", []) or [] if a.get("query")), None)
             obtido = []
             try:   # compara o resultado INTEIRO (sem depender da ordem das linhas)
                 _, _, esperado = sql_util.executar(real(B[b][1]))
@@ -472,7 +528,7 @@ def avaliar():
             except sql_util.CotaEsgotada:
                 sys.exit("cota esgotada durante a avaliação")
             igual, motivo, nulas = comparar_linhas(esperado, obtido)
-            relatorio.append({"espaco": k, "pergunta": pergunta, "status": msg.get("status"), "acertou": igual,
+            relatorio.append({"espaco": k, "pergunta": pergunta, "status": status, "acertou": igual,
                               "motivo": motivo, "linhas_nulas_ignoradas": nulas, "sql_genie": sql_genie,
                               "linhas_esperadas": len(esperado), "linhas_obtidas": len(obtido),
                               "esperado": esperado[:LINHAS_GRAVADAS], "obtido": obtido[:LINHAS_GRAVADAS]})
@@ -667,6 +723,21 @@ def testar():
     # itens 4, 7 e 8 do scanner (v1.2): a configuração dos espaços, sem workspace
     validados = {**{"ex:" + k: True for k in EXEMPLOS}, **{"bm:" + k: True for k in B}}
     for chave, e in ESPACOS.items():
+        if e.get("tipo") == "descoberta":
+            esp = montar(chave, validados)
+            texto = json.dumps(esp, ensure_ascii=False) + INSTR[chave]
+            fontes = [t["identifier"] for t in esp["data_sources"].get("tables", [])]
+            casos += [
+                (f"{chave}: lê a bronze e o cadastro, sem metric view (C29, opção A)",
+                 any(".bronze." in f for f in fontes) and any(".fonte." in f for f in fontes)
+                 and "metric_views" not in esp["data_sources"]),
+                (f"{chave}: sem cliente_id nem correspondência de valores (nenhum valor de coluna indexado)",
+                 "cliente_id" not in texto and "column_configs" not in json.dumps(esp)),
+                (f"{chave}: instruções pedem só agregados e proíbem dado pessoal, abaixo de 2.000 caracteres",
+                 "só com agregados" in INSTR[chave] and "CPF" in INSTR[chave] and len(INSTR[chave]) < 2000),
+                (f"{chave}: fica fora do grupo da C01", chave in FORA_DO_GRUPO),
+            ]
+            continue
         sem_trecho, com_trecho = montar(chave, validados), montar(chave, validados | {"sn:" + k: True for k in TRECHOS})
         ins = com_trecho["instructions"]
         ids = ([x["id"] for x in ins["text_instructions"]] + [x["id"] for x in ins["example_question_sqls"]]
