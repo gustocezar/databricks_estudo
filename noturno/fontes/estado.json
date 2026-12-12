@@ -1,8 +1,8 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-12-11",
+  "plugin:databricks": "2026-12-12",
   "cli:databricks": "2026-12-11",
-  "repo:genie-ontology-readiness": "2026-12-10",
+  "repo:genie-ontology-readiness": "2026-12-12",
   "repo:regulatory_data_governance": "2026-11-29",
   "repo:technical-services-solutions": "2026-12-11",
   "repo:ai-dev-kit": "2026-12-05",
@@ -72,7 +72,7 @@
   "link:https://github.com/databricks-solutions/databricks-waf": "2026-11-29",
   "link:https://github.com/databricks-solutions/dbx-adoption-monitor": "2026-11-29",
   "link:https://github.com/databricks-solutions/genie-best-practices-agent": "2026-11-29",
-  "link:https://github.com/databricks-solutions/genie-ontology-readiness": "2026-12-01",
+  "link:https://github.com/databricks-solutions/genie-ontology-readiness": "2026-12-12",
   "link:https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts": "2026-11-29",
   "link:https://github.com/databricks-solutions/powerbi-analyzer": "2026-11-29",
   "link:https://github.com/databricks-solutions/technical-services-solutions/tree/main/genie/genie-agent-scanner": "2026-11-29",
@@ -102,9 +102,9 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "7c7732be64b74481704a7977d8d4c92a68340c1e",
-   "data": "2026-12-10T19:22:07Z",
-   "mensagem": "chore(release): v0.2.68",
+   "marcador": "fb18bf510485b5f7b9d0b8c9956c33da3fc397df",
+   "data": "2026-12-11T14:39:28Z",
+   "mensagem": "chore(release): v0.2.69",
    "instalado": {
     "versao": "0.2.28",
     "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
@@ -123,7 +123,7 @@
   "repo:genie-ontology-readiness": {
    "tipo": "acelerador",
    "nome": "genie-ontology-readiness",
-   "marcador": "2026-12-09T18:35:14Z",
+   "marcador": "2026-12-11T15:57:08Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P25",
@@ -1603,6 +1603,11 @@
     "Advanced: terminal or CI",
     "Contributor previews (sanctioned isolated path)",
     "Run the assessment without the app (Genie Code skill)",
+    "Programmatic assessment API",
+    "Full assessment",
+    "Single pillar",
+    "Per-call behavior flags",
+    "Identity / auth for external callers",
     "Permissions required",
     "Who needs what",
     "Stack",
@@ -1613,15 +1618,10 @@
     "Security policy",
     "Stars",
     "Watchers",
-    "Forks",
-    "Releases",
-    "Packages",
-    "Contributors",
-    "Languages",
-    "Footer"
+    "Forks"
    ],
    "url": "https://github.com/databricks-solutions/genie-ontology-readiness",
-   "marcador": "200:aaa358e419c2a247"
+   "marcador": "200:a8e6a6cc7d3b7ec4"
   },
   "link:https://github.com/databricks-solutions/power-bi-on-databricks-quickstarts": {
    "tipo": "pagina",
