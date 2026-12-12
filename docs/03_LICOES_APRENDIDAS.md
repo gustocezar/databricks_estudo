@@ -232,6 +232,9 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   qualidade com a prova de execução (`qualidade_conferencia.json`, com toda regra do YAML) e a deriva compara com os
   bytes do `HEAD`. Verificador que lê o que o agente acabou de mexer pode confirmar o próprio erro; leia a evidência
   gravada pela execução e o que está no Git.
+- **L146** No Free Edition, `databricks catalogs create` (API) recusa o catálogo: "Metastore storage root URL does
+  not exist. Default Storage is enabled". O SQL `CREATE CATALOG` no warehouse usa o Default Storage e funciona, como no
+  `pos_venda` e no `piloto_real` (12/12). Crie catálogo, schema e volume por SQL, com `IF NOT EXISTS`.
 
 ## Custo e FinOps
 

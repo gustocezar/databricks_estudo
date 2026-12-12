@@ -15,6 +15,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 12/12/2026
+
+### C08 com base real: destino do arquivo criado (`piloto_real.bruto.entrada`)
+- **O que mudou:** no workspace, o catálogo `piloto_real`, o schema `bruto` e o volume gerenciado `entrada`, vazios,
+  para o arquivo da base real que o dono vai subir (G0 do C08). Nomes genéricos (R10); o nome real da base fica só no
+  mapa local `specs/.local/origens.yml`.
+- **Por quê:** o workspace não tinha base real de negócio (só as sintéticas do projeto, o demo do DQX Studio, a
+  observabilidade e o `samples`); o dono escolheu subir um arquivo seu e aprovou o destino ("Sim, crie").
+- **Onde:** `piloto_real.bruto.entrada`, por SQL no warehouse (`CREATE CATALOG/SCHEMA/VOLUME IF NOT EXISTS`).
+- **Conferência:** `databricks volumes read piloto_real.bruto.entrada` → MANAGED; `databricks fs ls` no volume → vazio.
+  A criação do catálogo pela API falhou no Free Edition (Default Storage), e o SQL funcionou (L146).
+- **Docs atualizadas:** lições (L146) · framework (contagem de lições) · backlog (C08)
+
 ## 11/12/2026
 
 ### Versão v1.6.1: aceite do framework (N96, N97, N99) e a carga que anda sozinha

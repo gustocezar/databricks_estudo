@@ -141,14 +141,15 @@
    "conferir": "o spec executado e os ajustes anotados",
    "tentativas": 0,
    "criado": "2026-11-29",
-   "atualizado": "2026-12-06",
+   "atualizado": "2026-12-12",
    "notas": [
     "2026-11-30: perguntas antes da sessão e os gates em noturno/rascunhos/C08_base_real.md.",
     "2026-12-05: 05/12: base fictícia de crédito gerada (origem_a a origem_d, 16 defeitos com gabarito); falta o G0: papéis e desenho",
     "2026-12-06: 06/12: G0 aprovado (desenho 3); E0 só leitura feita em specs/piloto_credito; faltam G1 (destino) e G2 (trilha do DQX)",
     "2026-12-06: 06/12: G2 trilha A; T1.2 com 16 de 16 defeitos (L134); falta o G1 (destino) para a E2 e a E3",
     "2026-12-06: 06/12: G1 e G3 aprovados; E1 completa; T2.1 e T2.2 feitas; falta o G4 (regras) para a E3",
-    "2026-12-06: 06/12: G1, G3 e G4 aprovados; E1 completa; E2 sem o catálogo de regras; falta o G5 para a E3"
+    "2026-12-06: 06/12: G1, G3 e G4 aprovados; E1 completa; E2 sem o catálogo de regras; falta o G5 para a E3",
+    "2026-12-12: 2026-12-12: destino piloto_real.bruto.entrada criado (vazio); espera o upload do arquivo e as respostas do G0"
    ]
   },
   {
