@@ -17,6 +17,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Star schema para base financeira: revisão e 5 lacunas no backlog (C42, N101 a N105)
+- **O que mudou:** o backlog ganhou a decisão C42 e os itens N101 a N105. Nenhum código ou objeto do workspace mudou.
+- **Por quê:** o dono perguntou se os star schemas seguem as boas práticas de fatos e dimensões para uma base
+  financeira. A gold segue Kimball no essencial: grão declarado, chave por hash, membro `NAO_INFORMADO`, tipo 7 em
+  apólice e cliente, dimensões conformadas, snapshot periódico com saldo semiaditivo ao lado da fato de transação,
+  `DECIMAL(14,2)`, data com papéis, ponte N:N e chaves declaradas (P05, P07, P08, P19). Para uma base financeira
+  auditável, faltam:
+  1. o estorno entra como movimento, e não apagando a baixa (hoje a `fact_baixa` é regravada e a CTE `est` de
+     `carga_diaria/gerar_carga.py` remove a baixa estornada);
+  2. o pagamento parcial (a chave `pendencia_id` admite uma baixa só). Os itens 1 e 2 dependem do grão (C42) e viram
+     o N101;
+  3. o snapshot acumulado do ciclo da pendência (N102);
+  4. a `dim_data` com dia útil, feriado nacional e período contábil (N103);
+  5. o fechamento mensal congelado (N104).
+
+  Ficou também a conferência das colunas de auditoria nas fatos (N105), que não foi verificada.
+- **Onde:** `noturno/itens.json` e `noturno/BACKLOG.md` (gerado).
+- **Conferência:** `noturno.py backlog gerar`; `noturno.py checar`; `validar_docs.py`.
+- **Docs atualizadas:** backlog
+
 ### Host do workspace vem do perfil do CLI, não do databricks.yml (C30, opção A)
 - **O que mudou:** os 7 bundles com `workspace.host` fixo no target `dev` (`carga_diaria`, `medalhao`, `conformidade`,
   `tuning`, `paineis_financeiros`, `sustentacao` e `dqx_studio/painel`; o item falava em 3) ficaram sem host: ele vem
