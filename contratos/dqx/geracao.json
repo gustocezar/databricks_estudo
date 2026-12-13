@@ -1,0 +1,14 @@
+{
+ "versao_dqx": "0.17.2",
+ "regras": 127,
+ "por_funcao": {
+  "has_valid_schema": 20,
+  "is_not_null": 68,
+  "is_unique": 19,
+  "sql_query": 20
+ },
+ "puladas": {
+  "sql": 52,
+  "text": 1
+ }
+}

@@ -1,0 +1,393 @@
+{
+ "contrato": {
+  "tabelas": 20,
+  "promessas": 180,
+  "por_tipo": {
+   "duplicateValues": 19,
+   "nullValues": 22,
+   "obrigatoria": 46,
+   "rowCount": 20,
+   "schema": 20,
+   "sql": 52,
+   "text": 1
+  }
+ },
+ "dqx": {
+  "checagens": 127,
+  "por_funcao": {
+   "has_valid_schema": 20,
+   "is_not_null": 68,
+   "is_unique": 19,
+   "sql_query": 20
+  }
+ },
+ "cobertura": {
+  "duplicateValues · gerada": 19,
+  "nullValues · gerada": 22,
+  "obrigatoria · gerada": 46,
+  "rowCount · gerada": 20,
+  "schema · gerada": 20,
+  "sql · fica na sonda": 52,
+  "text · fica na sonda": 1
+ },
+ "fica_na_sonda": [
+  "sql",
+  "text"
+ ],
+ "catalogo": [
+  {
+   "regra_id": "pendencia_id_nulo",
+   "tipo": "erro",
+   "dimensao": "completude",
+   "versao": "1",
+   "colunas": [
+    "pendencia_id"
+   ],
+   "na_gold": {
+    "pendencia_id": [
+     "fact_baixa",
+     "fact_ciclo_pendencia",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ]
+   },
+   "promessas_na_gold": [
+    "fact_baixa.pendencia_id (obrigatoria)",
+    "fact_ciclo_pendencia.pendencia_id (nullValues)",
+    "fact_ciclo_pendencia.pendencia_id (obrigatoria)",
+    "fact_movimento_financeiro.pendencia_id (obrigatoria)",
+    "fact_pagamento_pendente_snapshot.pendencia_id (nullValues)",
+    "fact_pagamento_pendente_snapshot.pendencia_id (obrigatoria)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
+  },
+  {
+   "regra_id": "tipo_evento_invalido",
+   "tipo": "erro",
+   "dimensao": "validade",
+   "versao": "2",
+   "colunas": [
+    "tipo_evento"
+   ],
+   "na_gold": {},
+   "promessas_na_gold": [],
+   "situacao": "só na entrada"
+  },
+  {
+   "regra_id": "status_cobranca_invalido",
+   "tipo": "erro",
+   "dimensao": "validade",
+   "versao": "2",
+   "colunas": [
+    "status_cobranca"
+   ],
+   "na_gold": {
+    "status_cobranca": [
+     "dim_status_cobranca"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "valor_parcela_nao_positivo",
+   "tipo": "erro",
+   "dimensao": "validade",
+   "versao": "1",
+   "colunas": [
+    "valor_parcela"
+   ],
+   "na_gold": {
+    "valor_parcela": [
+     "fact_baixa",
+     "fact_ciclo_pendencia",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "valor_total_inconsistente",
+   "tipo": "erro",
+   "dimensao": "consistencia",
+   "versao": "1",
+   "colunas": [
+    "valor_total_pendente",
+    "valor_parcela",
+    "valor_multa",
+    "valor_juros"
+   ],
+   "na_gold": {
+    "valor_total_pendente": [
+     "fact_fechamento_mensal",
+     "fact_pagamento_pendente_snapshot"
+    ],
+    "valor_parcela": [
+     "fact_baixa",
+     "fact_ciclo_pendencia",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ],
+    "valor_multa": [
+     "fact_baixa",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ],
+    "valor_juros": [
+     "fact_baixa",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ]
+   },
+   "promessas_na_gold": [
+    "fact_fechamento_mensal.valor_total_pendente (obrigatoria)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
+  },
+  {
+   "regra_id": "vencimento_nao_anterior_ao_evento",
+   "tipo": "erro",
+   "dimensao": "consistencia",
+   "versao": "1",
+   "colunas": [
+    "data_vencimento",
+    "data_extracao"
+   ],
+   "na_gold": {},
+   "promessas_na_gold": [],
+   "situacao": "só na entrada"
+  },
+  {
+   "regra_id": "atraso_nao_confere_com_as_datas",
+   "tipo": "erro",
+   "dimensao": "consistencia",
+   "versao": "1",
+   "colunas": [
+    "dias_atraso",
+    "data_extracao",
+    "data_vencimento"
+   ],
+   "na_gold": {
+    "dias_atraso": [
+     "fact_pagamento_pendente_snapshot"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "valores_fora_da_regra",
+   "tipo": "erro",
+   "dimensao": "consistencia",
+   "versao": "2",
+   "colunas": [
+    "valor_multa",
+    "valor_multa_v2",
+    "valor_parcela",
+    "dias_atraso",
+    "valor_juros",
+    "valor_total_pendente",
+    "valor_total_pendente_v2"
+   ],
+   "na_gold": {
+    "valor_multa": [
+     "fact_baixa",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ],
+    "valor_parcela": [
+     "fact_baixa",
+     "fact_ciclo_pendencia",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ],
+    "dias_atraso": [
+     "fact_pagamento_pendente_snapshot"
+    ],
+    "valor_juros": [
+     "fact_baixa",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ],
+    "valor_total_pendente": [
+     "fact_fechamento_mensal",
+     "fact_pagamento_pendente_snapshot"
+    ]
+   },
+   "promessas_na_gold": [
+    "fact_fechamento_mensal.valor_total_pendente (obrigatoria)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
+  },
+  {
+   "regra_id": "baixa_sem_data_ou_valor_pago",
+   "tipo": "erro",
+   "dimensao": "completude",
+   "versao": "1",
+   "colunas": [
+    "tipo_evento",
+    "data_baixa",
+    "valor_pago"
+   ],
+   "na_gold": {
+    "valor_pago": [
+     "fact_baixa",
+     "fact_ciclo_pendencia",
+     "fact_movimento_financeiro"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "uf_invalida",
+   "tipo": "erro",
+   "dimensao": "validade",
+   "versao": "1",
+   "colunas": [
+    "cliente_uf"
+   ],
+   "na_gold": {
+    "cliente_uf": [
+     "dim_cliente",
+     "dim_cliente_versao"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "cliente_menor_de_idade",
+   "tipo": "erro",
+   "dimensao": "validade",
+   "versao": "1",
+   "colunas": [
+    "cliente_idade"
+   ],
+   "na_gold": {
+    "cliente_idade": [
+     "dim_cliente"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "email_ausente",
+   "tipo": "aviso",
+   "dimensao": "completude",
+   "versao": "2",
+   "colunas": [
+    "cliente_email"
+   ],
+   "na_gold": {
+    "cliente_email": [
+     "dim_cliente"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "forma_pagamento_ausente",
+   "tipo": "aviso",
+   "dimensao": "completude",
+   "versao": "1",
+   "colunas": [
+    "forma_pagamento"
+   ],
+   "na_gold": {
+    "forma_pagamento": [
+     "dim_forma_pagamento"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "periodicidade_fora_do_dominio",
+   "tipo": "aviso",
+   "dimensao": "validade",
+   "versao": "1",
+   "colunas": [
+    "periodicidade_pagamento"
+   ],
+   "na_gold": {
+    "periodicidade_pagamento": [
+     "dim_periodicidade"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "evento_repetido",
+   "tipo": "aviso",
+   "dimensao": "unicidade",
+   "versao": "1",
+   "colunas": [
+    "pendencia_id",
+    "tipo_evento",
+    "data_extracao"
+   ],
+   "na_gold": {
+    "pendencia_id": [
+     "fact_baixa",
+     "fact_ciclo_pendencia",
+     "fact_movimento_financeiro",
+     "fact_pagamento_pendente_snapshot"
+    ]
+   },
+   "promessas_na_gold": [
+    "fact_baixa.pendencia_id (obrigatoria)",
+    "fact_ciclo_pendencia.pendencia_id (nullValues)",
+    "fact_ciclo_pendencia.pendencia_id (obrigatoria)",
+    "fact_movimento_financeiro.pendencia_id (obrigatoria)",
+    "fact_pagamento_pendente_snapshot.pendencia_id (nullValues)",
+    "fact_pagamento_pendente_snapshot.pendencia_id (obrigatoria)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
+  },
+  {
+   "regra_id": "ponto_venda_sem_codigo",
+   "tipo": "aviso",
+   "dimensao": "completude",
+   "versao": "1",
+   "colunas": [
+    "ponto_venda_codigo"
+   ],
+   "na_gold": {
+    "ponto_venda_codigo": [
+     "dim_ponto_venda"
+    ]
+   },
+   "promessas_na_gold": [],
+   "situacao": "coluna na gold, sem promessa no contrato"
+  },
+  {
+   "regra_id": "baixa_informada_no_prazo",
+   "tipo": "aviso",
+   "dimensao": "tempestividade",
+   "versao": "1",
+   "colunas": [
+    "tipo_evento",
+    "data_extracao",
+    "data_baixa"
+   ],
+   "na_gold": {},
+   "promessas_na_gold": [],
+   "situacao": "só na entrada"
+  }
+ ],
+ "so_no_contrato_por_tipo": {
+  "duplicateValues": 19,
+  "nullValues": 20,
+  "obrigatoria": 41,
+  "rowCount": 20,
+  "schema": 20,
+  "sql": 52,
+  "text": 1
+ }
+}

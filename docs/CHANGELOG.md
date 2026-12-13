@@ -17,6 +17,36 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Checagens do DQX geradas do contrato da gold, comparadas com o catálogo de regras (N90)
+- **O que mudou:** novo `contratos/dqx_contrato.py`:
+  - `gerar` roda o `generate_rules_from_contract` do DQX 0.17.2 sobre `contratos/pos_venda_gold.odcs.yaml`, num Python à
+    parte (o DQX precisa de pyspark e pandas, que o projeto não instala), com um substituto do cliente do workspace: só
+    lê o arquivo, sem rede e sem cota. Saem `contratos/dqx/checks_contrato.yml` e `geracao.json`;
+  - `comparar` (sem rede) grava `contratos/dqx/COMPARACAO.md` e `comparacao.json`: o que o contrato promete e o DQX
+    gera, o que fica na sonda e, para cada regra do catálogo, se a coluna que ela julga chega à gold e se o contrato
+    promete algo sobre ela;
+  - `testar` (sem rede, no CI) prova a comparação num contrato de exemplo e que os gerados estão em dia.
+- **Achados:**
+  - 180 promessas no contrato. O DQX gerou 127 checagens: 20 `has_valid_schema`, 68 `is_not_null` (46 colunas
+    obrigatórias e 22 `nullValues` de chave), 19 `is_unique` e 20 `sql_query` (linhas). Ficam na sonda as 52 regras
+    `sql` (órfãs das FKs e coerência das versões), que o DQX 0.17.2 ainda não lê, e a regra `text` da órfã de propósito.
+  - Catálogo: das 17 regras, 4 julgam uma coluna que chega à gold e que o contrato já promete (sobretudo
+    `pendencia_id`); **10 julgam coluna que chega à gold sem promessa no contrato** (`valor_parcela`, `valor_pago`,
+    `status_cobranca`, `dias_atraso`, `cliente_uf`, `cliente_idade`, `cliente_email`, `forma_pagamento`,
+    `periodicidade_pagamento`, `ponto_venda_codigo`); 3 ficam só na entrada (`tipo_evento`, `data_extracao`, `data_vencimento` e `data_baixa`; na gold, as datas viram
+    chaves `*_sk`).
+  - O gatilho do item (uma versão depois da 0.17.2) não foi preciso: a geração por ODCS já está na 0.17.2. O intervalo
+    (`minimum`, `maximum`) também, o que permite levar regras como `valor_parcela > 0` ao contrato.
+- **Por quê:** pedido do dono ("Faça o N90"). Liga o contrato da gold, que cresceu para 20 tabelas, ao catálogo de
+  regras, e mostra o que cada lado deixa sem dono.
+- **Onde:** `contratos/dqx_contrato.py`, `contratos/dqx/`, `contratos/README.md`, `.github/workflows/ci.yml`,
+  `AGENTS.md` (fonte × gerado).
+- **Conferência:** `dqx_contrato.py gerar` com o DQX 0.17.2 num ambiente à parte: 127 checagens, 52 `sql` e 1 `text`
+  puladas; `comparar`: 4, 10 e 3; `testar` 11/11. Nada aplicado no workspace.
+- **Não verificado:** rodar as 127 checagens pelo DQX no workspace (gasta cota e pede o sim do dono); as promessas novas
+  para as 10 regras sem promessa (decisão do dono: muda a versão do contrato).
+- **Docs atualizadas:** README dos contratos · AGENTS · 09 · backlog · inventário
+
 ### Versão v1.7.0 fechada (gold financeira: movimentos, ciclo e mês fechado que não muda)
 - **O que mudou:** a seção da v1.7.0 em `docs/VERSOES.md`, com os 21 commits desde a v1.6.1; a tabela "Situação" de
   `docs/README.md` com a gold financeira, o contrato de 20 tabelas e a versão.

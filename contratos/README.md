@@ -59,6 +59,27 @@ quando há **quebra**; **aviso** é acréscimo que o contrato ainda não declara
 notebook está fora de dia com o contrato. O que fazer quando a tarefa falha: runbook 5.13 de
 [07 · Sustentação](../docs/07_SUSTENTACAO.md).
 
+## Checagens do DQX geradas do contrato (N90)
+
+```bash
+python3 contratos/dqx_contrato.py gerar --python <python com o DQX>  # o gerador do DQX 0.17.2, sem workspace
+python3 contratos/dqx_contrato.py comparar                           # sem rede: contrato × DQX × catálogo de regras
+python3 contratos/dqx_contrato.py testar                             # sem rede (o CI roda em todo push)
+```
+
+O `gerar` chama `generate_rules_from_contract` do DQX 0.17.2 (extra `datacontract`) num Python à parte, com pyspark e
+pandas, que o projeto não instala; o cliente do workspace é um substituto, e a geração só lê o arquivo. Saem
+[`dqx/checks_contrato.yml`](dqx/checks_contrato.yml) (127 checagens: schema, obrigatória, chave e linhas) e
+[`dqx/COMPARACAO.md`](dqx/COMPARACAO.md), que diz:
+
+- o que o contrato promete e o DQX não gera: as 52 regras `sql` (órfãs e coerência das versões) e a regra `text`, que
+  continuam na conferência diária da sonda;
+- se cada regra do catálogo julga uma coluna que chega à gold e se o contrato promete algo sobre ela. Em 13/12: 10
+  regras julgam coluna que chega à gold sem promessa no contrato (como `valor_parcela > 0`), candidatas a uma promessa
+  nova (`logicalTypeOptions`), com o sim do dono.
+
+Nada daqui roda no workspace: aplicar as checagens pelo DQX pede o sim do dono e gasta cota.
+
 ## Limites
 
 - Duas validações rodam no `validar` e no CI:
@@ -70,6 +91,6 @@ notebook está fora de dia com o contrato. O que fazer quando a tarefa falha: ru
   propósito ficou documentada na regra de texto.
 - O contrato declara as regras; quem as executa hoje são o portão do notebook 30 (versões), o teste diário das chaves da
   sonda (`conformidade.chaves_unicas`) e a `gold.dq_fato_orfas_diarias`. Rodar o contrato inteiro por uma ferramenta
-  (DQX ou datacontract-cli) é um passo seguinte.
+  (DQX ou datacontract-cli) é um passo seguinte; as checagens que o DQX gera estão em `dqx/` (N90).
 - As regras de qualidade da silver, com versão e vigência, continuam em `regras/catalogo/catalogo_regras.yml` (P41).
   Levá-las ao contrato pede mapear a vigência, que o ODCS não tem.

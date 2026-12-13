@@ -9,7 +9,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (24)
+## Em aberto (23)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
@@ -33,12 +33,11 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | C35 | D | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |
-| N90 | D | 2 | aberto | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D02 | D | 4 | aguardando_gatilho | Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI | pendências do framework |
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (172)
+## Fechados (173)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -210,6 +209,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N97 | feito | Deriva compara com a cópia local editada sem commit (reavaliação de 10/12) | 2026-12-11: 2026-12-11: deriva_deploy.py testar 18/18, contraprova da cópia local (v1.6.1) |
 | N99 | feito | Carga agendada avança o dia de dado sozinha (padrão proximo) | 2026-12-11: 2026-12-11: run 271568890057881 carregou 2027-01-12 sem parâmetros (v1.6.1) |
 | N101 | feito | Fato de movimentos financeiros: estorno e pagamento parcial como linhas novas, sem reescrever o passado | 2026-12-12: 2026-12-12: feito. pos_venda.gold.fact_movimento_financeiro (carga_diaria/movimentos.py, notebook 35): 1 linha por pagamento (+1) ou estorno (-1), s |
+| N90 | feito | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras | 2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12); 10 regras sem promessa no contrato ficam para a decisão do dono |
 | N98 | feito | Regressão: instrução dentro de função composta fica sem execução própria (reavaliação de 10/12) | 2026-12-12: 12/12: cada assert de função composta vira cenário fn():linha N; testar 18/18; rodar 15/15 e 124 cenários (48 novos, triados) (CHANGELOG de 12/12) |
 | D01 | feito | Levar a vigência do catálogo para a barreira do pipeline quando uma regra de erro ganhar a versão 2 | 2026-12-09: 09/12: barreira gerada do catálogo para regra de erro com mais de uma versão; status_cobranca_invalido v2 (CANCELADO desde 11/01/2027) aprovada; eva |
 | N100 | feito | Trilha A julga a grafia crua do status (45 × 17 na barreira em 11/01) | 2026-12-12: 12/12: grafia normalizada na entrada da trilha A desde o início da v2 (parâmetro do bundle conferido pelo catálogo); 11/01: 18 no DQX × 17 na barrei |

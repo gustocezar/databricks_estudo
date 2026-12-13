@@ -316,20 +316,6 @@
    "notas": []
   },
   {
-   "id": "N90",
-   "titulo": "Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras",
-   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
-   "classe": "D",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "gatilho: release do DQX depois da 0.17.2 com a geração por ODCS (mínimo e máximo, formato, obrigatório, tamanho, latência); trilha A, sem app: generate_rules_from_contract sobre contratos/pos_venda_gold.odcs.yaml e diferença contra o catálogo",
-   "conferir": "relatório sem rede do que o contrato promete e o catálogo não checa (e o contrário); nada aplicado sem o sim do dono",
-   "tentativas": 0,
-   "criado": "2026-12-09",
-   "atualizado": "2026-12-09",
-   "notas": []
-  },
-  {
    "id": "D02",
    "titulo": "Rodar o powerbi-analyzer de novo depois da primeira atualização do Power BI",
    "origem": "pendências do framework",
@@ -3148,6 +3134,22 @@
     "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)",
     "2026-12-12: C42 decidido (B); destravado. Pede recarga da gold (cota) e revisão de painéis, metric views, Genie e Power BI; cada passo que muda o workspace, com o sim do dono. Gravar _carga_ts e _execucao_id por linha (N105, N107)",
     "2026-12-12: 2026-12-12: feito. pos_venda.gold.fact_movimento_financeiro (carga_diaria/movimentos.py, notebook 35): 1 linha por pagamento (+1) ou estorno (-1), só acrescenta (NOT EXISTS em movimento_sk), PK com RELY e 14 FKs sem RELY; a fact_baixa virou visão (garantir_view) com a mesma regra de antes. Execução 398637304262512: 391.658 movimentos, líquido R$ 48.181.166,78; visão fact_baixa 391.625 linhas e R$ "
+   ]
+  },
+  {
+   "id": "N90",
+   "titulo": "Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras",
+   "origem": "revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12)",
+   "classe": "D",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "gatilho: release do DQX depois da 0.17.2 com a geração por ODCS (mínimo e máximo, formato, obrigatório, tamanho, latência); trilha A, sem app: generate_rules_from_contract sobre contratos/pos_venda_gold.odcs.yaml e diferença contra o catálogo",
+   "conferir": "relatório sem rede do que o contrato promete e o catálogo não checa (e o contrário); nada aplicado sem o sim do dono",
+   "tentativas": 0,
+   "criado": "2026-12-09",
+   "atualizado": "2026-12-13",
+   "notas": [
+    "2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12); 10 regras sem promessa no contrato ficam para a decisão do dono"
    ]
   },
   {
