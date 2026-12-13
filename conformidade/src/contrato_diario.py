@@ -22,6 +22,13 @@ PROMESSA = json.loads(r"""{
  "dono": "financeiro_pos_venda",
  "tabelas": {
   "bridge_apolice_cobertura": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "apolice_sk": {
     "dado_pessoal": null,
     "fk": [],
@@ -52,6 +59,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_apolice": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "apolice_sk": {
     "dado_pessoal": null,
     "fk": [],
@@ -208,6 +222,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_apolice_versao": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "apolice_sk": {
     "dado_pessoal": null,
     "fk": [],
@@ -399,6 +420,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_cliente": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "cliente_bairro": {
     "dado_pessoal": "endereco",
     "fk": [],
@@ -604,6 +632,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_cliente_versao": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "cliente_cidade": {
     "dado_pessoal": "endereco",
     "fk": [],
@@ -704,6 +739,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_cobertura": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "cobertura_codigo": {
     "dado_pessoal": null,
     "fk": [],
@@ -734,6 +776,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_corretor": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "corretor_comissao_pct": {
     "dado_pessoal": null,
     "fk": [],
@@ -806,6 +855,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_data": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "ano": {
     "dado_pessoal": null,
     "fk": [],
@@ -906,6 +962,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_faixa_atraso": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "descricao_faixa": {
     "dado_pessoal": null,
     "fk": [],
@@ -950,6 +1013,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_forma_pagamento": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "forma_pagamento": {
     "dado_pessoal": null,
     "fk": [],
@@ -973,6 +1043,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_motivo_pendencia": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "grupo_motivo": {
     "dado_pessoal": null,
     "fk": [],
@@ -996,6 +1073,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_periodicidade": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "meses_periodicidade": {
     "dado_pessoal": null,
     "fk": [],
@@ -1026,6 +1110,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_ponto_venda": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "canal_venda": {
     "dado_pessoal": null,
     "fk": [],
@@ -1084,6 +1175,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_produto": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "categoria_produto": {
     "dado_pessoal": null,
     "fk": [],
@@ -1135,6 +1233,13 @@ PROMESSA = json.loads(r"""{
    }
   },
   "dim_status_cobranca": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
    "em_aberto": {
     "dado_pessoal": null,
     "fk": [],
@@ -1178,6 +1283,183 @@ PROMESSA = json.loads(r"""{
     "obrigatoria": false,
     "pk": null,
     "tipo": "timestamp"
+   },
+   "_execucao_id": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "apolice_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "apolice_versao_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "cliente_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "cliente_versao_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "corretor_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "data_baixa_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_vencimento_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "dias_atraso_na_baixa": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "faixa_atraso_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "forma_pagamento_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "motivo_pendencia_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "numero_apolice": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "string"
+   },
+   "numero_parcela": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "pendencia_id": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "string"
+   },
+   "periodicidade_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "ponto_venda_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "produto_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "qtd_baixas": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "valor_juros": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "decimal(14,2)"
+   },
+   "valor_multa": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "decimal(14,2)"
+   },
+   "valor_pago": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "decimal(14,2)"
+   },
+   "valor_parcela": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "decimal(14,2)"
+   }
+  },
+  "fact_movimento_financeiro": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
+   "_execucao_id": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
    },
    "apolice_sk": {
     "dado_pessoal": null,
@@ -1224,7 +1506,16 @@ PROMESSA = json.loads(r"""{
     "pk": null,
     "tipo": "bigint"
    },
-   "data_baixa_sk": {
+   "data_movimento_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_registro_sk": {
     "dado_pessoal": null,
     "fk": [
      "dim_data.data_sk"
@@ -1276,6 +1567,20 @@ PROMESSA = json.loads(r"""{
     "pk": null,
     "tipo": "bigint"
    },
+   "movimento_estornado_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "movimento_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": 1,
+    "tipo": "bigint"
+   },
    "numero_apolice": {
     "dado_pessoal": null,
     "fk": [],
@@ -1294,7 +1599,7 @@ PROMESSA = json.loads(r"""{
     "dado_pessoal": null,
     "fk": [],
     "obrigatoria": true,
-    "pk": 1,
+    "pk": null,
     "tipo": "string"
    },
    "periodicidade_sk": {
@@ -1330,6 +1635,20 @@ PROMESSA = json.loads(r"""{
     "obrigatoria": false,
     "pk": null,
     "tipo": "int"
+   },
+   "sinal": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "tipo_movimento": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "string"
    },
    "valor_juros": {
     "dado_pessoal": null,
@@ -1367,6 +1686,13 @@ PROMESSA = json.loads(r"""{
     "obrigatoria": false,
     "pk": null,
     "tipo": "timestamp"
+   },
+   "_execucao_id": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
    },
    "apolice_sk": {
     "dado_pessoal": null,

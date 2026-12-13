@@ -4,7 +4,8 @@
 # MAGIC Atualiza as dimensões a partir da `silver.pendencia_atual`. Na primeira execução cria cada tabela e declara a **PRIMARY KEY**
 # MAGIC (informativa no Unity Catalog) com **RELY**: a chave é única por construção (`xxhash64` da chave de negócio, conferido por
 # MAGIC `governanca/aplicar_rely.py verificar`), e o RELY deixa o otimizador eliminar junções com dimensões que a consulta não usa.
-# MAGIC Nas execuções seguintes faz `INSERT OVERWRITE`, que mantém a tabela e as constraints.
+# MAGIC Nas execuções seguintes faz `INSERT OVERWRITE`, que mantém a tabela e as constraints. Toda dimensão termina com
+# MAGIC `_carga_ts`, o momento da regravação (N107).
 # MAGIC As chaves substitutas são `xxhash64(chave de negócio)`: estáveis entre execuções, então a fato histórica continua válida.
 
 # COMMAND ----------
@@ -180,8 +181,12 @@ WINDOW w AS (PARTITION BY cliente_id ORDER BY data_extracao)
 ]
 
 resultado = {}
+CARGA_TS = "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107)."
 for nome, pk, comentario, sql in DIMS:
     fq = f"{CAT}.gold.{nome}"
+    sql = f"SELECT d.*, current_timestamp() AS _carga_ts FROM (\n{sql}\n) d"   # N107: quando a linha foi gravada
+    if spark.catalog.tableExists(fq) and "_carga_ts" not in {f.name for f in spark.table(fq).schema}:
+        spark.sql(f"ALTER TABLE {fq} ADD COLUMNS (_carga_ts TIMESTAMP COMMENT '{CARGA_TS}')")
     if not spark.catalog.tableExists(fq):
         spark.sql(f"CREATE TABLE {fq} COMMENT '{comentario}' AS {sql}")
         for c in [x.strip() for x in pk.split(",")]:

@@ -35,6 +35,14 @@
      "tags": {},
      "tipo": "DECIMAL",
      "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Ponte N:N entre apolice e cobertura, com papel (principal/adicional) e capital da cobertura. PK composta.",
@@ -233,6 +241,14 @@
      "tags": {},
      "tipo": "STRING",
      "tipo_completo": "string"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao apolice de vida (vigencia, capital, premio, endossos, beneficiarios).",
@@ -469,6 +485,14 @@
      "tags": {},
      "tipo": "BOOLEAN",
      "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).",
@@ -793,6 +817,14 @@
      "tags": {},
      "tipo": "DATE",
      "tipo_completo": "date"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id).",
@@ -948,6 +980,14 @@
      "tags": {},
      "tipo": "BOOLEAN",
      "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).",
@@ -1002,6 +1042,14 @@
      "tags": {},
      "tipo": "STRING",
      "tipo_completo": "string"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao cobertura (catalogo fixo de coberturas de vida).",
@@ -1109,6 +1157,14 @@
      "tags": {},
      "tipo": "DATE",
      "tipo_completo": "date"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (digital e televendas).",
@@ -1242,6 +1298,14 @@
      "tags": {},
      "tipo": "BOOLEAN",
      "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.",
@@ -1310,6 +1374,14 @@
      "tags": {},
      "tipo": "INT",
      "tipo_completo": "int"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao faixa de atraso (catalogo fixo, ordenado).",
@@ -1354,6 +1426,14 @@
      "tags": {},
      "tipo": "STRING",
      "tipo_completo": "string"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao forma de pagamento (catalogo fixo).",
@@ -1398,6 +1478,14 @@
      "tags": {},
      "tipo": "STRING",
      "tipo_completo": "string"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao motivo da pendencia (catalogo fixo, com agrupamento).",
@@ -1450,6 +1538,14 @@
      "tags": {},
      "tipo": "INT",
      "tipo_completo": "int"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao periodicidade de pagamento do premio (catalogo fixo).",
@@ -1534,6 +1630,14 @@
      "tags": {},
      "tipo": "STRING",
      "tipo_completo": "string"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao ponto de venda (escritorio, agencia bancaria, plataforma digital, televendas).",
@@ -1610,6 +1714,14 @@
      "tags": {},
      "tipo": "STRING",
      "tipo_completo": "string"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao produto de seguro de vida.",
@@ -1670,6 +1782,14 @@
      "tags": {},
      "tipo": "BOOLEAN",
      "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
     }
    ],
    "comentario": "Dimensao status de cobranca (ciclo de vida da pendencia, incluindo PAGA).",
@@ -1716,7 +1836,7 @@
      "tipo_completo": "int"
     },
     {
-     "comentario": "Dia da baixa (yyyyMMdd) para dim_data.",
+     "comentario": "Dia da baixa (yyyyMMdd) para dim_data: a data_movimento_sk do pagamento ativo na fato de movimentos.",
      "nome": "data_baixa_sk",
      "nulo": false,
      "tags": {},
@@ -1868,15 +1988,273 @@
      "tipo_completo": "int"
     },
     {
-     "comentario": "Momento em que a linha foi gravada pela carga da fato.",
+     "comentario": "Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).",
      "nome": "_carga_ts",
      "nulo": true,
      "tags": {},
      "tipo": "TIMESTAMP",
      "tipo_completo": "timestamp"
+    },
+    {
+     "comentario": "Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa. Nulo nas linhas gravadas antes de 12/12/2026 (N107).",
+     "nome": "_execucao_id",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
     }
    ],
-   "comentario": "Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.",
+   "comentario": "Baixas: 1 linha por pendencia paga (o primeiro pagamento depois do ultimo estorno), visao sobre a fact_movimento_financeiro. Mesmas colunas da tabela de antes (N101).",
+   "fks": [],
+   "pk": [],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "pagamento",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "fato"
+   },
+   "tipo": "VIEW"
+  },
+  "fact_movimento_financeiro": {
+   "colunas": [
+    {
+     "comentario": "Chave do movimento financeiro: xxhash64 da pendência, do tipo do movimento e da data de registro (o evento da silver, sem as cópias duplicadas).",
+     "nome": "movimento_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.",
+     "nome": "pendencia_id",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Tipo do movimento: PAGAMENTO (evento BAIXA) ou ESTORNO (evento ESTORNO, que desfaz o último pagamento ativo da pendência).",
+     "nome": "tipo_movimento",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Sinal do movimento: +1 no pagamento, -1 no estorno. As medidas da linha já vêm com o sinal.",
+     "nome": "sinal",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "No estorno, o movimento_sk do pagamento que ele desfaz; nulo no pagamento e no estorno sem pagamento ativo (que não move valor).",
+     "nome": "movimento_estornado_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Número da apólice de vida (ex.: VID000289125).",
+     "nome": "numero_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número sequencial da parcela do prêmio dentro da apólice.",
+     "nome": "numero_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia em que o movimento vale (yyyyMMdd) para dim_data: no pagamento, a data da baixa; no estorno, o dia em que o estorno chegou. Um estorno de mês fechado cai no mês do estorno.",
+     "nome": "data_movimento_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia em que o evento chegou da origem (data de extração, yyyyMMdd) para dim_data. Com ela, o valor de um mês é reproduzível como estava numa data: some os movimentos com data_registro_sk até essa data.",
+     "nome": "data_registro_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Data de vencimento da parcela (yyyyMMdd) para dim_data.",
+     "nome": "data_vencimento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.",
+     "nome": "cliente_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "cliente_versao_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+     "nome": "apolice_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão vigente no dia da linha (SCD2).",
+     "nome": "apolice_versao_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do produto para dim_produto.",
+     "nome": "produto_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).",
+     "nome": "corretor_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do ponto de venda para dim_ponto_venda.",
+     "nome": "ponto_venda_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da periodicidade para dim_periodicidade.",
+     "nome": "periodicidade_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).",
+     "nome": "forma_pagamento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do motivo para dim_motivo_pendencia.",
+     "nome": "motivo_pendencia_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da faixa de atraso no dia do pagamento para dim_faixa_atraso (função pos_venda.regras.faixa_atraso); no estorno, a do pagamento desfeito.",
+     "nome": "faixa_atraso_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Baixas líquidas do movimento: +1 no pagamento, -1 no estorno que desfaz um pagamento, 0 no estorno sem pagamento ativo.",
+     "nome": "qtd_baixas",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Valor da parcela em R$, com sinal (negativo no estorno), para somar a parcela recuperada líquida.",
+     "nome": "valor_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Multa paga em R$, com sinal (negativa no estorno).",
+     "nome": "valor_multa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Juros pagos em R$, com sinal (negativos no estorno).",
+     "nome": "valor_juros",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Valor pago em R$, com sinal: positivo no pagamento, negativo no estorno (o valor do pagamento desfeito). Aditivo: a soma é o recuperado líquido.",
+     "nome": "valor_pago",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Dias de atraso no dia do pagamento; no estorno, os do pagamento desfeito. Não somar.",
+     "nome": "dias_atraso_na_baixa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
+    },
+    {
+     "comentario": "Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa. Nulo nas linhas gravadas antes de 12/12/2026 (N107).",
+     "nome": "_execucao_id",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    }
+   ],
+   "comentario": "Fato de movimentos financeiros: 1 linha por pagamento ou estorno, so acrescenta linhas (o estorno de mes fechado entra como linha negativa no mes do estorno). Mesmas chaves da fato snapshot. Fonte da visao fact_baixa (N101).",
    "fks": [
     {
      "coluna": "apolice_sk",
@@ -1909,7 +2287,13 @@
      "tabela": "dim_corretor"
     },
     {
-     "coluna": "data_baixa_sk",
+     "coluna": "data_movimento_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_registro_sk",
      "coluna_ref": "data_sk",
      "schema": "gold",
      "tabela": "dim_data"
@@ -1958,7 +2342,7 @@
     }
    ],
    "pk": [
-    "pendencia_id"
+    "movimento_sk"
    ],
    "tags": {
     "Pós-venda/Cobrança e inadimplência": "",
@@ -2209,6 +2593,14 @@
     {
      "comentario": "Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao: a versão vigente no dia da linha (SCD2).",
      "nome": "cliente_versao_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Execucao do job de carga que gravou a foto (run_id); nulo nas fotos anteriores a 12/12/2026 (N107)",
+     "nome": "_execucao_id",
      "nulo": true,
      "tags": {},
      "tipo": "LONG",

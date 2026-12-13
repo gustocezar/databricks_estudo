@@ -17,6 +17,81 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 12/12/2026
 
+### Gold: fato de movimentos financeiros, fact_baixa como visão e colunas de execução (N101, N107)
+- **O que mudou:**
+  - **Fato nova `pos_venda.gold.fact_movimento_financeiro`** (N101, opção B da C42):
+    - uma linha por evento da silver: pagamento (sinal +1) ou estorno (sinal -1);
+    - só acrescenta (`INSERT` com `NOT EXISTS` em `movimento_sk`), sem reescrever o passado;
+    - o estorno espelha o pagamento ativo que desfaz, com as mesmas dimensões e medidas negativas, no dia em que chegou;
+    - um pagamento parcial vira outra linha;
+    - `data_registro_sk` (a data de extração) deixa reproduzir o recuperado de um mês fechado como estava numa data;
+    - PK `movimento_sk` com RELY, 14 FKs sem RELY, `CLUSTER BY (data_movimento_sk)`.
+  - **A `fact_baixa` virou visão** sobre a fato de movimentos, criada por `garantir_view`. Ela mantém a regra de antes
+    (o primeiro pagamento depois do último estorno) e as mesmas colunas, mais `_execucao_id`. A tabela antiga só é
+    apagada quando a fato de movimentos já tem linhas.
+  - **Colunas de execução** (N107):
+    - `_execucao_id` (o `{{job.run_id}}`, novo parâmetro `execucao_id` do job) na
+      `fact_pagamento_pendente_snapshot` e na fato de movimentos;
+    - `_carga_ts` nas 14 dimensões e na bridge;
+    - as colunas entram por `ALTER TABLE ADD COLUMNS` quando faltam, e as fotos antigas do snapshot ficam com
+      `_execucao_id` nulo até serem regravadas.
+  - **Quem depende da gold:**
+    - RELY (`aplicar_rely.py`, as FKs da fato nova em `FKS_MOV`);
+    - modelo de dados: `CHAVES` e `RELACOES` da visão, e a base `qualidade_central`, que faltava em `BASES` e
+      travava o `gerar`;
+    - ontologia: Wiki e certificação;
+    - descrições de coluna e contrato ODCS (18 tabelas).
+- **Por quê:** pedido do dono (N101 e N107, achados da revisão do star schema financeiro e do N105).
+  - Antes, a `fact_baixa` era regravada inteira e o estorno apagava a baixa, então um mês fechado mudava sem rastro.
+  - A PK `pendencia_id` não comportava pagamento parcial.
+- **Onde:**
+  - `carga_diaria/movimentos.py` (novo) e `carga_diaria/gerar_carga.py`;
+  - gerados: os notebooks 20, 30 e 35;
+  - `carga_diaria/resources/carga_diaria.job.yml`;
+  - `governanca/descricoes_colunas.py`, `aplicar_rely.py`, `modelo_dados.py` e `ontologia.py`;
+  - gerados: `docs/modelo_dados/*`, `governanca/modelo_dados.json`, `contratos/*`,
+    `conformidade/src/contrato_diario.py` e `governanca/auditoria_metadados.json`;
+  - no workspace: o job `carga_diaria` (deploy) e os objetos da gold citados.
+- **Conferência:**
+  - `python3 carga_diaria/movimentos.py ensaio` → 8 de 8:
+    - um pagamento de dezembro estornado em janeiro dá -100 em janeiro, e dezembro não muda;
+    - o pagamento parcial vira duas linhas;
+    - o estorno sem pagamento ativo não move valor.
+  - **Paridade só de leitura, antes de mudar o workspace:** a visão calculada da silver é igual à tabela `fact_baixa`
+    antiga, com 0 diferenças nas colunas de negócio.
+  - **Execução 398637304262512** (só as tarefas `gold_dimensoes` e `gold_fato_baixa`):
+    - 391.658 movimentos, com líquido de R$ 48.181.166,78;
+    - visão `fact_baixa`: 391.625 linhas e R$ 48.181.166,78, iguais à tabela antiga;
+    - 33 estornos, todos do I16 e nenhum com pagamento ativo;
+    - 0 versões corrigidas e 14 FKs criadas;
+    - 15 tabelas da gold regravadas com `_carga_ts`.
+  - **Execução 46134370986316** (só a `gold_fato_snapshot`, dia 13/01/2027): 270.464 linhas e R$ 33.855.632,98,
+    iguais às de antes, todas com `_execucao_id` = 46134370986316.
+  - `aplicar_rely.py conferir`:
+    - PK com RELY: 17 de 17;
+    - FK do snapshot: 17, nenhuma com RELY;
+    - FK da fato de movimentos: 14, nenhuma com RELY.
+  - `aplicar_semantica.py`: 16 tabelas criadas e 200 de 200 Wikis publicadas.
+  - `contratos.py ler`, `gerar` e `validar`: 18 tabelas, aprovado no esquema oficial.
+  - `modelo_dados.py conferir --linhagem api`: duas falhas que já existiam antes desta mudança:
+    - `ontologia.kpi_*` sem linhagem de entrada;
+    - 8 chaves repetidas em `dqx_codigo.dq_metricas_regras`.
+  - Testes sem rede (kpis, contratos, qualidade_central, aplicar_semantica, genie, coerência, drift, noturno): ok.
+- **Não verificado:**
+  - o casamento do `_execucao_id` com `pos_venda.sustentacao.execucoes_tarefa` (depois da próxima coleta);
+  - o estorno de mês fechado com dado real (a base não tem estorno que desfaça pagamento).
+- **Deploy da conformidade (13/12, com o sim do dono, "Sim, faça o deploy"):** `bundle validate -t dev` com a sonda
+  `UNPAUSED` às 06:45 e as 5 tarefas (`chaves`, `contrato`, `drift`, `kpis`, `sonda`); `bundle deploy -t dev`: 15
+  arquivos enviados, 1 recurso igual. O notebook `src/contrato_diario` exportado do workspace é igual ao local e cita a
+  `fact_movimento_financeiro`; o job `358374474314446` segue `UNPAUSED` às 06:45 (America/Sao_Paulo).
+  A sonda das 06:45 de 13/12 (run 553190665421248), anterior ao deploy, falhou só na tarefa `contrato`, como previsto:
+  14 quebras, as FKs da `fact_baixa` antiga que "sumiram" porque ela virou visão. As tarefas `chaves`, `drift`,
+  `kpis` e `sonda` passaram.
+  Depois do deploy, com o sim do dono ("Sim, rode o contrato"), rodei só a tarefa `contrato` (run 955442945200202,
+  tarefa 238602447767923, as outras 4 desligadas com `only`): SUCCESS. A linha de resumo gravada em
+  `pos_venda.conformidade.contrato_conferencia` (13/12, 10:55): 18 tabelas prometidas, 0 quebras e 0 avisos.
+- **Docs atualizadas:** modelo de dados (gerado) · contrato (gerado) · backlog (N101 e N107 feitos) · 09
+
 ### FinOps: rateio do SQL gravado numa tabela diária (N106, L148)
 - **O que mudou:** o rateio do SQL warehouse por consulta passou a ficar gravado na tabela
   `pos_venda.finops.rateio_sql_consulta`, clusterizada por `hora`. A visão `custo_sql_por_consulta`, as visões que

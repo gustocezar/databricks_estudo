@@ -67,6 +67,32 @@ erDiagram
     string definicao
     array sinonimos
   }
+  ontologia__kpi_consultas {
+    string kpi
+    int versao
+    string consumidor
+    boolean referencia
+    double tolerancia
+    string sql
+  }
+  ontologia__kpi_fichas {
+    string kpi
+    string nome
+    int versao
+    date desde
+    string definicao
+    string formula
+    string mais_8_colunas "veja a Wiki"
+  }
+  ontologia__kpi_paridade {
+    timestamp verificado_em
+    string kpi
+    int versao
+    string consumidor
+    double valor
+    double valor_referencia
+    string mais_3_colunas "veja a Wiki"
+  }
   ontologia__mv_carteira_em_aberto {
     date Data_de_refer_ncia
     date M_s_de_refer_ncia
@@ -154,6 +180,24 @@ erDiagram
     string chave
     string descricao
   }
+  ontologia__v_kpi_divergencias {
+    string kpi
+    string nome
+    string consumidor
+    timestamp verificado_em
+    double valor
+    double valor_referencia
+    string mais_3_colunas "veja a Wiki"
+  }
+  ontologia__v_kpi_paridade {
+    string kpi
+    string nome
+    string consumidor
+    timestamp verificado_em
+    double valor
+    double valor_referencia
+    string mais_4_colunas "veja a Wiki"
+  }
   ontologia__apolice_cobertura }o--|| ontologia__apolice : "apolice_sk"
   ontologia__posicao_carteira }o--|| ontologia__apolice : "apolice_sk"
   ontologia__posicao_carteira }o--|| ontologia__cliente : "cliente_sk"
@@ -175,6 +219,9 @@ erDiagram
 | `ontologia.entidades` | managed | `entidade` (lógica) | 5 | Catálogo das entidades da ontologia do Pós-venda. |
 | `ontologia.evento_cobranca` | view | `pendencia_id`, `data_extracao`, `tipo_evento` (lógica) | 9 | Entidade Evento de cobrança (NOVA, ATUALIZACAO, BAIXA) apto, deduplicado por pendência, dia e tipo. |
 | `ontologia.glossario` | managed | `termo` (lógica) | 4 | Glossário do Pós-venda: mesmo conteúdo das Pages do Discover (domínio Pós-venda). |
+| `ontologia.kpi_consultas` | view | sem chave declarada | 6 | Consultas de cada KPI por consumidor, lidas pela tarefa kpis da sonda diária (P52). Gerado por governanca/kpis.py. |
+| `ontologia.kpi_fichas` | view | sem chave declarada | 14 | Fichas dos KPIs (observabilidade semântica, P52): definição, fórmula, dono, versão e consumidores. Gerado por governanca/kpis.py. |
+| `ontologia.kpi_paridade` | managed | sem chave declarada | 9 | Histórico da paridade dos KPIs entre os consumidores (P52): uma linha por KPI, consumidor e conferência. Gravado pela sonda diária e por governanca/kpis.py conf |
 | `ontologia.mv_carteira_em_aberto` | metric view | sem chave declarada | 39 | Carteira de pendências em aberto por dia (foto diária). O saldo é SEMIADITIVO: filtre UMA data de referência (ou a foto mais recente / fim de mês) ou agrupe por |
 | `ontologia.mv_qualidade_dados` | metric view | sem chave declarada | 15 | Qualidade diária dos dados que chegam do sistema de origem: recebidos, barrados e avisos. |
 | `ontologia.mv_recuperacao` | metric view | sem chave declarada | 24 | Pagamentos (baixas) das pendências: valor recuperado por data da baixa. Aditivo no tempo. |
@@ -185,6 +232,8 @@ erDiagram
 | `ontologia.posicao_carteira` | view | `data_referencia`, `pendencia_id` (lógica) | 30 | Posição diária da carteira em aberto (fato snapshot com rótulos legíveis). SALDO É SEMIADITIVO: some só dentro de um mesmo dia. |
 | `ontologia.produto` | view | `produto_sk` (lógica) | 5 | Entidade Produto de seguro de vida (8 produtos) e cobertura principal. |
 | `ontologia.relacoes` | managed | `sujeito`, `predicado`, `objeto` (lógica) | 6 | Relações entre as entidades do Pós-venda (triplas sujeito-predicado-objeto). |
+| `ontologia.v_kpi_divergencias` | view | sem chave declarada | 9 | KPIs que hoje não dão o mesmo número em todo consumidor (P52): o que a sonda acusa. Vazia quando está tudo igual. |
+| `ontologia.v_kpi_paridade` | view | sem chave declarada | 10 | Última conferência de cada KPI em cada consumidor, na versão atual da ficha (P52). Um KPI sem conferência da versão atual aparece como sem_conferencia, não como |
 
 ## Relacionamentos
 
@@ -225,6 +274,9 @@ erDiagram
 | `ontologia.entidades` | gerada no código: governanca/gerar_ontologia_sql.py (conceitos de governanca/ontologia.py) | — |
 | `ontologia.evento_cobranca` | `silver.pendencia_evento` | — |
 | `ontologia.glossario` | gerada no código: governanca/gerar_ontologia_sql.py (conceitos de governanca/ontologia.py) | — |
+| `ontologia.kpi_consultas` | — | `ontologia.v_kpi_paridade` |
+| `ontologia.kpi_fichas` | — | `ontologia.v_kpi_paridade` |
+| `ontologia.kpi_paridade` | — | `ontologia.v_kpi_paridade` |
 | `ontologia.mv_carteira_em_aberto` | `ontologia.posicao_carteira` | `bi.carteira_diaria` |
 | `ontologia.mv_qualidade_dados` | `gold.dq_qualidade_diaria` | `bi.qualidade_diaria` |
 | `ontologia.mv_recuperacao` | `ontologia.pagamento` | `bi.recuperacao_diaria` |
@@ -235,3 +287,5 @@ erDiagram
 | `ontologia.posicao_carteira` | `gold.dim_apolice`, `gold.dim_apolice_versao`, `gold.dim_data`, `gold.dim_faixa_atraso`, `gold.dim_forma_pagamento`, `gold.dim_motivo_pendencia`, `gold.dim_periodicidade`, `gold.dim_ponto_venda`, `gold.dim_produto`, `gold.dim_status_cobranca`, `gold.fact_pagamento_pendente_snapshot` | `ontologia.mv_carteira_em_aberto` |
 | `ontologia.produto` | `gold.dim_produto` | — |
 | `ontologia.relacoes` | gerada no código: governanca/gerar_ontologia_sql.py (conceitos de governanca/ontologia.py) | — |
+| `ontologia.v_kpi_divergencias` | `ontologia.v_kpi_paridade` | — |
+| `ontologia.v_kpi_paridade` | `ontologia.kpi_consultas`, `ontologia.kpi_fichas`, `ontologia.kpi_paridade` | `ontologia.v_kpi_divergencias` |

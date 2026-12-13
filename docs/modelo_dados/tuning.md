@@ -21,6 +21,13 @@ erDiagram
     boolean na_janela
     string mais_6_colunas "veja a Wiki"
   }
+  tuning__publicacoes {
+    date coleta
+    string base
+    int tabelas
+    int colunas
+    int recomendacoes
+  }
   tuning__recomendacoes {
     date coleta PK
     string base PK
@@ -46,6 +53,7 @@ erDiagram
 | Entidade | Tipo | Chave | Colunas | Descrição |
 |---|---|---|---|---|
 | `tuning.colunas` | managed | `coleta`, `base`, `tabela`, `coluna` (lógica) | 12 | Colunas das tabelas largas: posição, se tem estatística e uso em filtro, junção e agrupamento, por coleta (P47). |
+| `tuning.publicacoes` | managed | sem chave declarada | 5 | Coletas publicadas por inteiro, com as linhas gravadas em cada tabela. O painel só mostra a última coleta daqui cujas contagens batem com as 3 tabelas (N68, P47 |
 | `tuning.recomendacoes` | managed | `coleta`, `base`, `tabela`, `regra` (lógica) | 8 | Recomendações de tuning por tabela, para o dono decidir (P47). O SQL sugerido fica no repositório ou na pasta local. |
 | `tuning.tabelas` | managed | `coleta`, `base`, `tabela` (lógica) | 16 | Tabelas largas: janela de estatística do Delta, colunas fora dela e poda das consultas, por coleta (P47). |
 
@@ -58,5 +66,6 @@ Sem relacionamento entre entidades: cada objeto é uma visão independente sobre
 | Entidade | Vem de | Alimenta |
 |---|---|---|
 | `tuning.colunas` | — | — |
+| `tuning.publicacoes` | — | — |
 | `tuning.recomendacoes` | — | — |
 | `tuning.tabelas` | — | — |

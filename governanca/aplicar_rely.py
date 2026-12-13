@@ -43,7 +43,9 @@ PKS = {
     "dim_ponto_venda": ["ponto_venda_sk"], "dim_produto": ["produto_sk"], "dim_status_cobranca": ["status_cobranca_sk"],
     FATO: ["data_referencia_sk", "pendencia_id"],
     # versões (SCD2) e fato das baixas, 28/11/2026: nascem com PK RELY nos notebooks 20 e 35
-    "dim_apolice_versao": ["apolice_versao_sk"], "dim_cliente_versao": ["cliente_versao_sk"], "fact_baixa": ["pendencia_id"],
+    "dim_apolice_versao": ["apolice_versao_sk"], "dim_cliente_versao": ["cliente_versao_sk"],
+    # 12/12/2026 (N101): a fact_baixa virou visão sobre a fato de movimentos, que nasce com PK RELY no notebook 35
+    "fact_movimento_financeiro": ["movimento_sk"],
 }
 # chaves estrangeiras da fato (coluna, dimensão, coluna da dimensão): as mesmas de 30_fato_snapshot, SEM RELY
 FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("apolice_sk", "dim_apolice", "apolice_sk"), ("produto_sk", "dim_produto", "produto_sk"),
@@ -54,7 +56,11 @@ FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("apolice_sk", "dim_apolice"
        ("data_vencimento_sk", "dim_data", "data_sk"), ("data_emissao_apolice_sk", "dim_data", "data_sk"),
        ("data_entrada_pendencia_sk", "dim_data", "data_sk"), ("data_ultima_tentativa_sk", "dim_data", "data_sk"),
        ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk")]
-# chaves estrangeiras da fato das baixas: as mesmas de 35_fato_baixa, SEM RELY
+# chaves estrangeiras da fato de movimentos: as mesmas do notebook 35 (carga_diaria/movimentos.py), SEM RELY
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "carga_diaria"))
+import movimentos as _MOVS  # noqa: E402
+FKS_MOV = _MOVS.FKS
+# até 12/12/2026, as da fact_baixa (tabela); ficam para a leitura do histórico, fora de FATOS
 FKS_BAIXA = [("cliente_sk", "dim_cliente", "cliente_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk"),
              ("apolice_sk", "dim_apolice", "apolice_sk"), ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"),
              ("produto_sk", "dim_produto", "produto_sk"), ("corretor_sk", "dim_corretor", "corretor_sk"),
@@ -63,7 +69,7 @@ FKS_BAIXA = [("cliente_sk", "dim_cliente", "cliente_sk"), ("cliente_versao_sk", 
              ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_baixa_sk", "dim_data", "data_sk"),
              ("data_vencimento_sk", "dim_data", "data_sk")]
 # (fato, prefixo do nome da FK, lista)
-FATOS = [(FATO, "fk_fact_", FKS), ("fact_baixa", "fk_baixa_", FKS_BAIXA)]
+FATOS = [(FATO, "fk_fact_", FKS), ("fact_movimento_financeiro", "fk_mov_", FKS_MOV)]
 
 # consultas medidas: perguntas típicas da Genie e dos painéis, e a fonte do Power BI
 CONSULTAS = {

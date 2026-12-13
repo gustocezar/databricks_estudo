@@ -8,10 +8,11 @@
   "tags": {
     "schemas|existente": 10,
     "schemas|atualizada": 20,
-    "tables|atualizada": 592,
-    "tables|existente": 91,
+    "tables|atualizada": 589,
+    "tables|existente": 90,
     "columns|existente": 560,
-    "columns|atualizada": 543
+    "columns|atualizada": 547,
+    "tables|criada": 16
   },
   "pages": [
     [
@@ -289,6 +290,10 @@
       "publicada"
     ],
     [
+      "pos_venda.dqx_codigo.dq_metricas_checagens",
+      "publicada"
+    ],
+    [
       "pos_venda.dqx_codigo.dq_metricas_regras",
       "publicada"
     ],
@@ -298,6 +303,18 @@
     ],
     [
       "pos_venda.dqx_codigo.eventos_validos",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.alerta_custo",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.alerta_regressao",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.anomalia_impacto",
       "publicada"
     ],
     [
@@ -317,6 +334,14 @@
       "publicada"
     ],
     [
+      "pos_venda.finops.consultas_regressao",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.consumo_por_pessoa",
+      "publicada"
+    ],
+    [
       "pos_venda.finops.custo_por_funcionalidade",
       "publicada"
     ],
@@ -329,7 +354,27 @@
       "publicada"
     ],
     [
+      "pos_venda.finops.custo_sql_por_consulta_calc",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.erros_tendencia",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.exec_area_usuaria",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.exec_custo_mensal",
+      "publicada"
+    ],
+    [
       "pos_venda.finops.focus_custo_uso",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.forecast_custo",
       "publicada"
     ],
     [
@@ -354,6 +399,10 @@
     ],
     [
       "pos_venda.finops.plataforma_warehouses",
+      "publicada"
+    ],
+    [
+      "pos_venda.finops.rateio_sql_consulta",
       "publicada"
     ],
     [
@@ -462,6 +511,10 @@
     ],
     [
       "pos_venda.gold.fact_baixa",
+      "publicada"
+    ],
+    [
+      "pos_venda.gold.fact_movimento_financeiro",
       "publicada"
     ],
     [

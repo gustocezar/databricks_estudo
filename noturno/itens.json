@@ -49,20 +49,6 @@
    ]
   },
   {
-   "id": "N107",
-   "titulo": "Gold: _execucao_id nas duas fatos e _carga_ts nas dimensões (achado do N105)",
-   "origem": "N105 (12/12), revisão do star schema financeiro",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "Em carga_diaria/gerar_carga.py, receber {{job.run_id}} como parâmetro das tarefas da gold e gravar _execucao_id na fact_pagamento_pendente_snapshot e na fato de movimentos do N101 (a fact_baixa vira visão); _carga_ts nas 4 dimensões. A versão da regra não ganha coluna: sai da data da linha × vigência do catálogo (P41). Pede recarga da gold (cota) e o sim do dono",
-   "conferir": "cada foto do snapshot tem um _execucao_id que casa com pos_venda.sustentacao.execucoes_tarefa; contrato ODCS e modelo de dados regerados com as colunas novas",
-   "tentativas": 0,
-   "criado": "2026-12-12",
-   "atualizado": "2026-12-12",
-   "notas": []
-  },
-  {
    "id": "C02",
    "titulo": "Tags project e team obrigatórias e budget policies, para zerar o custo sem dono",
    "origem": "deck: decisões",
@@ -376,23 +362,6 @@
    "criado": "2026-12-05",
    "atualizado": "2026-12-05",
    "notas": []
-  },
-  {
-   "id": "N101",
-   "titulo": "Fato de movimentos financeiros: estorno e pagamento parcial como linhas novas, sem reescrever o passado",
-   "origem": "revisão do star schema financeiro (12/12), pedido do dono",
-   "classe": "D",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Opção B do C42 (escolha do dono em 12/12): a fact_baixa vira visão sobre a fato de movimentos. Hoje a fact_baixa é regravada (INSERT OVERWRITE) e o estorno apaga a baixa (carga_diaria/gerar_carga.py, CTE est); o PK pendencia_id não comporta pagamento parcial. Criar a fato de movimentos no gerar_carga.py (grão: movimento; tipo_movimento, sinal, data do movimento, as mesmas dimensões conformadas), regras de qualidade, paridade com os eventos da silver, e a recuperação do mês fechado reproduzível na data do fechamento",
-   "conferir": "soma dos movimentos = baixas líquidas da silver; um estorno de mês fechado aparece como linha negativa no mês do estorno, sem mudar o mês original",
-   "tentativas": 0,
-   "criado": "2026-12-12",
-   "atualizado": "2026-12-12",
-   "notas": [
-    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)",
-    "2026-12-12: C42 decidido (B); destravado. Pede recarga da gold (cota) e revisão de painéis, metric views, Genie e Power BI; cada passo que muda o workspace, com o sim do dono. Gravar _carga_ts e _execucao_id por linha (N105, N107)"
-   ]
   },
   {
    "id": "N90",
@@ -2163,6 +2132,22 @@
    ]
   },
   {
+   "id": "N107",
+   "titulo": "Gold: _execucao_id nas duas fatos e _carga_ts nas dimensões (achado do N105)",
+   "origem": "N105 (12/12), revisão do star schema financeiro",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "Em carga_diaria/gerar_carga.py, receber {{job.run_id}} como parâmetro das tarefas da gold e gravar _execucao_id na fact_pagamento_pendente_snapshot e na fato de movimentos do N101 (a fact_baixa vira visão); _carga_ts nas 4 dimensões. A versão da regra não ganha coluna: sai da data da linha × vigência do catálogo (P41). Pede recarga da gold (cota) e o sim do dono",
+   "conferir": "cada foto do snapshot tem um _execucao_id que casa com pos_venda.sustentacao.execucoes_tarefa; contrato ODCS e modelo de dados regerados com as colunas novas",
+   "tentativas": 0,
+   "criado": "2026-12-12",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: 2026-12-12: feito. _execucao_id ({{job.run_id}}, parâmetro execucao_id do job) na fact_pagamento_pendente_snapshot e na fato de movimentos; _carga_ts nas 14 dimensões e na bridge. A foto de 13/01/2027 regravada na execução 46134370986316 (270.464 linhas, R$ 33.855.632,98, iguais às de antes) tem _execucao_id em todas as linhas; as fotos antigas ficam nulas até serem regravadas. Falta conferir o ca"
+   ]
+  },
+  {
    "id": "N11",
    "titulo": "Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5)",
    "origem": "achado durante a noite",
@@ -3142,6 +3127,24 @@
    "atualizado": "2026-12-11",
    "notas": [
     "2026-12-11: 2026-12-11: run 271568890057881 carregou 2027-01-12 sem parâmetros (v1.6.1)"
+   ]
+  },
+  {
+   "id": "N101",
+   "titulo": "Fato de movimentos financeiros: estorno e pagamento parcial como linhas novas, sem reescrever o passado",
+   "origem": "revisão do star schema financeiro (12/12), pedido do dono",
+   "classe": "D",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Opção B do C42 (escolha do dono em 12/12): a fact_baixa vira visão sobre a fato de movimentos. Hoje a fact_baixa é regravada (INSERT OVERWRITE) e o estorno apaga a baixa (carga_diaria/gerar_carga.py, CTE est); o PK pendencia_id não comporta pagamento parcial. Criar a fato de movimentos no gerar_carga.py (grão: movimento; tipo_movimento, sinal, data do movimento, as mesmas dimensões conformadas), regras de qualidade, paridade com os eventos da silver, e a recuperação do mês fechado reproduzível na data do fechamento",
+   "conferir": "soma dos movimentos = baixas líquidas da silver; um estorno de mês fechado aparece como linha negativa no mês do estorno, sem mudar o mês original",
+   "tentativas": 0,
+   "criado": "2026-12-12",
+   "atualizado": "2026-12-12",
+   "notas": [
+    "2026-12-12: a gold segue Kimball no essencial (P05, P07, P08); este item é uma das 5 lacunas para base financeira auditável (CHANGELOG de 12/12)",
+    "2026-12-12: C42 decidido (B); destravado. Pede recarga da gold (cota) e revisão de painéis, metric views, Genie e Power BI; cada passo que muda o workspace, com o sim do dono. Gravar _carga_ts e _execucao_id por linha (N105, N107)",
+    "2026-12-12: 2026-12-12: feito. pos_venda.gold.fact_movimento_financeiro (carga_diaria/movimentos.py, notebook 35): 1 linha por pagamento (+1) ou estorno (-1), só acrescenta (NOT EXISTS em movimento_sk), PK com RELY e 14 FKs sem RELY; a fact_baixa virou visão (garantir_view) com a mesma regra de antes. Execução 398637304262512: 391.658 movimentos, líquido R$ 48.181.166,78; visão fact_baixa 391.625 linhas e R$ "
    ]
   },
   {

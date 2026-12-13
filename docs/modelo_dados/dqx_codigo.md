@@ -12,6 +12,15 @@ Relacionamentos com outras bases aparecem com o nome completo da entidade (`sche
 
 ```mermaid
 erDiagram
+  dqx_codigo__dq_metricas_checagens {
+    string execucao_id
+    timestamp executado_em
+    string tabela
+    string regra
+    string versao
+    string rule_fingerprint
+    string mais_3_colunas "veja a Wiki"
+  }
   dqx_codigo__dq_metricas_regras {
     string execucao_id PK
     string regra PK,FK
@@ -19,7 +28,7 @@ erDiagram
     string tabela
     string criticidade
     int linhas_avaliadas
-    string mais_2_colunas "veja a Wiki"
+    string mais_3_colunas "veja a Wiki"
   }
   dqx_codigo__eventos_quarentena {
     string pendencia_id PK
@@ -28,7 +37,7 @@ erDiagram
     string sistema_origem
     string numero_apolice
     long numero_parcela
-    string mais_93_colunas "veja a Wiki"
+    string mais_94_colunas "veja a Wiki"
   }
   dqx_codigo__eventos_validos {
     string pendencia_id PK
@@ -37,7 +46,7 @@ erDiagram
     string sistema_origem
     string numero_apolice
     long numero_parcela
-    string mais_92_colunas "veja a Wiki"
+    string mais_93_colunas "veja a Wiki"
   }
   dqx_codigo__dq_metricas_regras }o--|| regras__catalogo_regras : "regra"
 ```
@@ -46,9 +55,10 @@ erDiagram
 
 | Entidade | Tipo | Chave | Colunas | Descrição |
 |---|---|---|---|---|
-| `dqx_codigo.dq_metricas_regras` | managed | `execucao_id`, `regra` (lógica; a coluna versao entra na próxima execução gravada (mergeSchema)) | 8 | Histórico do DQX como código: uma linha por execução e regra, com linhas avaliadas, reprovadas e taxa. Base do painel de qualidade e do plano de ação. |
-| `dqx_codigo.eventos_quarentena` | managed | `pendencia_id`, `data_extracao`, `tipo_evento` (lógica; não única: a origem reenvia eventos idênticos; duplicata é aviso (dq_qualidade_diaria.eventos_duplicados)) | 99 | Linhas de pos_venda.bronze.pagamentos_pendentes_eventos com ao menos um erro nas checagens do DQX como código; cada regra violada em _errors. Gerada por dqx_cod |
-| `dqx_codigo.eventos_validos` | managed | `pendencia_id`, `data_extracao`, `tipo_evento` (lógica; não única: a origem reenvia eventos idênticos; duplicata é aviso (dq_qualidade_diaria.eventos_duplicados)) | 98 | Linhas de pos_venda.bronze.pagamentos_pendentes_eventos sem erro nas checagens do DQX como código; avisos na coluna _warnings. Gerada por dqx_codigo/aplicar_dqx |
+| `dqx_codigo.dq_metricas_checagens` | managed | sem chave declarada | 9 | Métricas do próprio DQX (check_metrics) por execução e checagem: impressão digital, linhas checadas, erros e avisos. A eval da vigência (eval_vigencia.py metric |
+| `dqx_codigo.dq_metricas_regras` | managed | `execucao_id`, `regra` (lógica; a coluna versao entra na próxima execução gravada (mergeSchema)) | 9 | Histórico do DQX como código: uma linha por execução e regra, com linhas avaliadas, reprovadas e taxa. Base do painel de qualidade e do plano de ação. |
+| `dqx_codigo.eventos_quarentena` | managed | `pendencia_id`, `data_extracao`, `tipo_evento` (lógica; não única: a origem reenvia eventos idênticos; duplicata é aviso (dq_qualidade_diaria.eventos_duplicados)) | 100 | Linhas de pos_venda.bronze.pagamentos_pendentes_eventos com ao menos um erro nas checagens do DQX como código; cada regra violada em _errors. Gerada por dqx_cod |
+| `dqx_codigo.eventos_validos` | managed | `pendencia_id`, `data_extracao`, `tipo_evento` (lógica; não única: a origem reenvia eventos idênticos; duplicata é aviso (dq_qualidade_diaria.eventos_duplicados)) | 99 | Linhas de pos_venda.bronze.pagamentos_pendentes_eventos sem erro nas checagens do DQX como código; avisos na coluna _warnings. Gerada por dqx_codigo/aplicar_dqx |
 
 ## Relacionamentos
 
@@ -60,6 +70,7 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
+| `dqx_codigo.dq_metricas_checagens` | — | — |
 | `dqx_codigo.dq_metricas_regras` | `bronze.pagamentos_pendentes_eventos` | — |
 | `dqx_codigo.eventos_quarentena` | `bronze.pagamentos_pendentes_eventos` | `regras.v_falhas_regras` |
 | `dqx_codigo.eventos_validos` | `bronze.pagamentos_pendentes_eventos` | `regras.v_falhas_regras` |

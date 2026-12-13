@@ -649,15 +649,30 @@ for dim, sub, desc, ent, pages in [
          "ponte" if dim.startswith("bridge") else "dimensao", ent)
 # fato transacional das baixas e dimensões versionadas (SCD2, Kimball tipo 7), 28/11/2026
 wiki("gold.fact_baixa", "cobranca",
-     "Fato transacional das baixas: 1 linha por pendência paga, PK pendencia_id, com as mesmas chaves da fato snapshot.",
+     "Baixas: 1 linha por pendência paga, chave pendencia_id. Desde 12/12/2026 é uma visão sobre a fact_movimento_financeiro "
+     "(o pagamento ativo: o primeiro depois do último estorno), com as mesmas colunas da tabela de antes (N101).",
      "Valor recuperado, multa e juros pagos e prazo de recuperação, por dia da baixa e por qualquer dimensão conformada.",
-     "1 linha por pendência paga (o primeiro evento BAIXA apto); data_baixa_sk = yyyyMMdd.",
-     "Diária, notebook 35_fato_baixa (INSERT OVERWRITE da tabela inteira, numa transação só, idempotente).",
-     "Total igual aos eventos BAIXA da silver (conferido em 28/11: 384.241 baixas, R$ 47.321.709,37). Faixa de atraso pela "
+     "1 linha por pendência paga; data_baixa_sk = yyyyMMdd. Pagamento parcial e estorno estão na fato de movimentos.",
+     "Visão: anda com a fato de movimentos (notebook 35_fato_baixa, diário).",
+     "Igual à tabela de antes na troca (12/12: 391.625 baixas, R$ 48.181.166,78, 0 linhas diferentes). Faixa de atraso pela "
      "função de regra; forma e motivo fora do cadastro ficam como FK órfã.",
      "Somar valor pago entre dias (é aditivo no tempo); recuperação por produto, canal, forma, faixa e status da apólice na baixa.",
      "Ler saldo em aberto aqui (está na fato snapshot); contar pendências que não foram pagas.",
      "SELECT data_baixa_sk, sum(valor_pago) recuperado FROM pos_venda.gold.fact_baixa GROUP BY 1 ORDER BY 1",
+     ["Baixa (pagamento da pendência)", "Valor recuperado e taxa de recuperação"], "fato", "pagamento")
+wiki("gold.fact_movimento_financeiro", "cobranca",
+     "Fato de movimentos financeiros: 1 linha por pagamento ou estorno, PK movimento_sk. Só acrescenta linhas: o estorno "
+     "espelha o pagamento que desfaz, com sinal negativo, no dia em que chegou (N101, C42 opção B).",
+     "Recuperado líquido (pagamentos menos estornos) por mês do movimento; estorno de mês fechado; pagamento parcial; o valor "
+     "de um mês como estava numa data (data_registro_sk).",
+     "1 linha por movimento: evento BAIXA (PAGAMENTO, sinal +1) ou ESTORNO (sinal -1) da silver, sem as cópias duplicadas.",
+     "Diária, notebook 35_fato_baixa: INSERT só dos movimentos novos (append-only); MERGE só nas chaves de versão (SCD2) que "
+     "mudaram, sem tocar valor.",
+     "Paridade na criação (12/12): a visão fact_baixa sobre ela = a tabela de antes (391.625 baixas, 0 diferenças). Ensaio do "
+     "estorno de mês fechado e do pagamento parcial em carga_diaria/movimentos.py ensaio.",
+     "Somar valor_pago e qtd_baixas entre dias e meses (aditivos, com sinal); recuperado de um mês como estava numa data.",
+     "Somar dias_atraso_na_baixa; contar pendências pagas sem descontar os estornos (use a fact_baixa).",
+     "SELECT floor(data_movimento_sk / 100) mes, sum(valor_pago) liquido FROM pos_venda.gold.fact_movimento_financeiro GROUP BY 1 ORDER BY 1",
      ["Baixa (pagamento da pendência)", "Valor recuperado e taxa de recuperação"], "fato", "pagamento")
 for dim, chave, desc, ent, pages, extra in [
     ("dim_apolice_versao", "numero_apolice",
@@ -792,6 +807,8 @@ CERTIFICADAS = [f"{CAT}.gold.{t}" for t in [
     "dim_faixa_atraso", "dim_data",
     # fato das baixas e dimensões versionadas (SCD2), certificadas em 28/11 depois da paridade com a silver e as dimensões atuais
     "fact_baixa", "dim_apolice_versao", "dim_cliente_versao",
+    # fato de movimentos (N101), certificada em 12/12 depois da paridade: a visão fact_baixa sobre ela = a tabela de antes
+    "fact_movimento_financeiro",
     # métricas de qualidade, certificadas em 26/11 depois da conferência: recebidos = bronze, aptos = silver,
     # barrados = quarentena (6.712) e órfãs = fato na mesma janela (8.479) (EST02)
     "dq_qualidade_diaria", "dq_barrados_por_motivo_dia", "dq_fato_orfas_diarias"]] + [f"{CAT}.silver.pendencia_atual", f"{CAT}.silver.pendencia_hist", f"{CAT}.silver.pendencia_evento"] + \

@@ -8,7 +8,8 @@ Fluxo (1 execucao = 1 dia, ou um intervalo de dias no backfill):
   20_gold_dims (notebook)       atualiza as dimensoes do star schema (com PK), inclusive as versoes (SCD2) de apolice e cliente
   30_fato_snapshot (notebook)   acrescenta a foto do dia na fato historica (PK = pendencia_id + data_referencia), com a chave
                                 atual e a chave da versao vigente no dia de apolice e cliente (Kimball tipo 7)
-  35_fato_baixa (notebook)      regrava a fato transacional das baixas (PK = pendencia_id), com as mesmas chaves
+  35_fato_baixa (notebook)      acrescenta os movimentos financeiros (pagamento e estorno, PK = movimento_sk) na fato de
+                                movimentos, que só cresce; gold.fact_baixa é uma visão sobre ela (N101)
 
 Uso: python3 gerar_carga.py   (le as colunas da one-table no Unity Catalog via CLI)
 """
@@ -674,7 +675,8 @@ NB_DIMS = r'''# Databricks notebook source
 # MAGIC Atualiza as dimensões a partir da `silver.pendencia_atual`. Na primeira execução cria cada tabela e declara a **PRIMARY KEY**
 # MAGIC (informativa no Unity Catalog) com **RELY**: a chave é única por construção (`xxhash64` da chave de negócio, conferido por
 # MAGIC `governanca/aplicar_rely.py verificar`), e o RELY deixa o otimizador eliminar junções com dimensões que a consulta não usa.
-# MAGIC Nas execuções seguintes faz `INSERT OVERWRITE`, que mantém a tabela e as constraints.
+# MAGIC Nas execuções seguintes faz `INSERT OVERWRITE`, que mantém a tabela e as constraints. Toda dimensão termina com
+# MAGIC `_carga_ts`, o momento da regravação (N107).
 # MAGIC As chaves substitutas são `xxhash64(chave de negócio)`: estáveis entre execuções, então a fato histórica continua válida.
 
 # COMMAND ----------
@@ -684,8 +686,12 @@ import json
 CAT = "pos_venda"
 @@DIMS@@
 resultado = {}
+CARGA_TS = "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107)."
 for nome, pk, comentario, sql in DIMS:
     fq = f"{CAT}.gold.{nome}"
+    sql = f"SELECT d.*, current_timestamp() AS _carga_ts FROM (\n{sql}\n) d"   # N107: quando a linha foi gravada
+    if spark.catalog.tableExists(fq) and "_carga_ts" not in {f.name for f in spark.table(fq).schema}:
+        spark.sql(f"ALTER TABLE {fq} ADD COLUMNS (_carga_ts TIMESTAMP COMMENT '{CARGA_TS}')")
     if not spark.catalog.tableExists(fq):
         spark.sql(f"CREATE TABLE {fq} COMMENT '{comentario}' AS {sql}")
         for c in [x.strip() for x in pk.split(",")]:
@@ -727,6 +733,9 @@ if "proximo" in (INI, FIM):   # v1.6.1: o dia que a tarefa gerar_eventos resolve
     FIM = dbutils.jobs.taskValues.get(taskKey="gerar_eventos", key="data_fim")
     print(f"proximo: dia resolvido pela gerar_eventos {INI} a {FIM}")
 INI_SK, FIM_SK = int(INI.replace("-", "")), int(FIM.replace("-", ""))
+dbutils.widgets.text("execucao_id", "")
+_EXEC = dbutils.widgets.get("execucao_id").strip()
+EXEC_SQL = f"CAST({int(_EXEC)} AS BIGINT)" if _EXEC.isdigit() else "CAST(NULL AS BIGINT)"   # N107: run_id do job
 
 CAT = "pos_venda"
 SEED = 20261118
@@ -747,6 +756,7 @@ CREATE TABLE IF NOT EXISTS {FACT} (
   _carga_ts TIMESTAMP,
   apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
   cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)',
+  _execucao_id BIGINT COMMENT 'Execucao do job de carga que gravou a foto (run_id); nulo nas fotos anteriores a 12/12/2026 (N107)',
   CONSTRAINT pk_fact_pagamento_pendente_snapshot PRIMARY KEY (data_referencia_sk, pendencia_id) RELY
 )
 CLUSTER BY (data_referencia_sk)
@@ -759,6 +769,8 @@ if "apolice_versao_sk" not in _cols:
     spark.sql(f"""ALTER TABLE {FACT} ADD COLUMNS (
   apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
   cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)')""")
+if "_execucao_id" not in {f.name for f in spark.table(FACT).schema}:   # N107: a tabela criada antes ganha a coluna no fim
+    spark.sql(f"ALTER TABLE {FACT} ADD COLUMNS (_execucao_id BIGINT COMMENT 'Execucao do job de carga que gravou a foto (run_id); nulo nas fotos anteriores a 12/12/2026 (N107)')")
 
 REGRAS = f"{CAT}.regras"   # faixa, multa, juros e total vêm das funções de regra (contrato: pos_venda/regras/features)
 
@@ -816,7 +828,8 @@ SELECT
   CAST(least(10, 1 + floor(_x / 10) + CASE WHEN status_cobranca = 'PENDENTE' THEN 0 ELSE 1 END) AS INT) AS tentativas_cobranca,
   current_timestamp() AS _carga_ts,
   _apolice_versao_sk AS apolice_versao_sk,
-  _cliente_versao_sk AS cliente_versao_sk
+  _cliente_versao_sk AS cliente_versao_sk,
+  {EXEC_SQL} AS _execucao_id
 FROM c
 """)
 
@@ -860,96 +873,106 @@ dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "linhas_no_intervalo"
 '''
 
 # ====================================================================================== 35_fato_baixa
-NB_BAIXA = r'''# Databricks notebook source
+# Fato de movimentos financeiros (N101, C42 opção B) e a visão fact_baixa sobre ela. O SQL vem de movimentos.py.
+import movimentos as MOVS  # noqa: E402
+sys.path.insert(0, str(ROOT.parent / "governanca"))
+import descricoes_colunas as DESC  # noqa: E402
+
+_MOV_FQ, _EV_FQ, _GOLD = f"{CAT}.gold.{MOVS.TABELA}", f"{CAT}.silver.pendencia_evento", f"{CAT}.gold"
+_q = lambda t: t.replace("'", "\\'")
+_ddl_mov = (f"CREATE TABLE IF NOT EXISTS {_MOV_FQ} (\n  "
+            + ",\n  ".join(f"{c} {t}{' NOT NULL' if nn else ''} COMMENT '{_q(DESC.descricao('gold.' + MOVS.TABELA, c))}'"
+                           for c, t, nn in MOVS.COLUNAS)
+            + f",\n  CONSTRAINT pk_{MOVS.TABELA} PRIMARY KEY (movimento_sk) RELY\n)\nCLUSTER BY (data_movimento_sk)\n"
+            "COMMENT 'Fato de movimentos financeiros: 1 linha por pagamento ou estorno, so acrescenta linhas (o estorno de mes "
+            "fechado entra como linha negativa no mes do estorno). Mesmas chaves da fato snapshot. Fonte da visao fact_baixa (N101).'")
+_baixa_consulta = MOVS.consulta_baixa(_MOV_FQ)
+_ddl_baixa = (f"CREATE OR REPLACE VIEW {CAT}.gold.fact_baixa (\n  "
+              + ",\n  ".join(f"{c} COMMENT '{_q(DESC.descricao('gold.fact_baixa', c))}'" for c, _ in MOVS.COLUNAS_BAIXA)
+              + "\n)\nCOMMENT 'Baixas: 1 linha por pendencia paga (o primeiro pagamento depois do ultimo estorno), visao sobre a "
+              "fact_movimento_financeiro. Mesmas colunas da tabela de antes (N101).'\nAS " + _baixa_consulta)
+
+NB_BAIXA = r"""# Databricks notebook source
 # MAGIC %md
-# MAGIC # pos_venda · 35 · Gold · fato das baixas (transacional)
-# MAGIC **Grão:** 1 linha por pendência paga (`PK = pendencia_id`), o primeiro evento BAIXA apto de cada pendência.
-# MAGIC Medidas aditivas no tempo (valor pago, multa e juros na baixa), com as mesmas chaves substitutas da fato snapshot:
-# MAGIC as atuais e as da versão de apólice e cliente vigente no dia da baixa (SCD2). É a fonte da entidade Pagamento da ontologia
-# MAGIC e do valor recuperado (`mv_recuperacao`). Antes, a ontologia lia os eventos da silver direto, sem dimensões conformadas.
-# MAGIC As chaves seguem as regras da fato snapshot: a faixa de atraso sai da função `pos_venda.regras.faixa_atraso` (a faixa
-# MAGIC malformada do evento não passa), e forma ou motivo fora do cadastro ficam como chave órfã, sem RELY na FK.
-# MAGIC Regrava a tabela inteira numa transação só (`INSERT OVERWRITE`): idempotente, e as constraints ficam.
+# MAGIC # pos_venda · 35 · Gold · fato de movimentos financeiros e visão das baixas
+# MAGIC **Grão:** 1 linha por movimento (`PK = movimento_sk`): um pagamento (evento BAIXA) ou um estorno, sem as cópias
+# MAGIC duplicadas. A tabela **só acrescenta linhas**: o estorno espelha o pagamento que desfaz, com sinal negativo, no dia em
+# MAGIC que chegou; um estorno de mês fechado cai no mês do estorno e o mês original não muda. Pagamento parcial vira outra
+# MAGIC linha. `data_registro_sk` (dia em que o evento chegou) reproduz o valor de um mês como estava numa data.
+# MAGIC As chaves das versões (SCD2) são conferidas em todas as linhas e corrigidas por MERGE só onde mudaram (C19, L120):
+# MAGIC são chaves substitutas, nenhum valor financeiro muda.
+# MAGIC `gold.fact_baixa` é uma **visão** sobre esta fato (1 linha por pendência paga, a regra de antes: o primeiro pagamento
+# MAGIC depois do último estorno), com as mesmas colunas da tabela que existia até 12/12/2026. Código: `carga_diaria/movimentos.py`.
 
 # COMMAND ----------
 
 import json
 
+dbutils.widgets.text("execucao_id", "")
+_EXEC = dbutils.widgets.get("execucao_id").strip()
+EXEC_SQL = f"CAST({int(_EXEC)} AS BIGINT)" if _EXEC.isdigit() else "CAST(NULL AS BIGINT)"   # N107: run_id do job
+
 CAT = "pos_venda"
-EV = f"{CAT}.silver.pendencia_evento"
-FACT = f"{CAT}.gold.fact_baixa"
-REGRAS = f"{CAT}.regras"   # a mesma faixa da fato snapshot (contrato: pos_venda/regras/features)
+MOV = "@@MOV_FQ@@"
+BAIXA = f"{CAT}.gold.fact_baixa"
 
-spark.sql(f"""
-CREATE TABLE IF NOT EXISTS {FACT} (
-  pendencia_id STRING NOT NULL COMMENT 'Pendencia paga (uma linha por pendencia)',
-  numero_apolice STRING, numero_parcela INT,
-  data_baixa_sk INT NOT NULL COMMENT 'Dia da baixa (yyyyMMdd)', data_vencimento_sk INT,
-  cliente_sk BIGINT, cliente_versao_sk BIGINT, apolice_sk BIGINT, apolice_versao_sk BIGINT, produto_sk BIGINT, corretor_sk BIGINT,
-  ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, motivo_pendencia_sk BIGINT, faixa_atraso_sk BIGINT,
-  qtd_baixas INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros DECIMAL(14,2), valor_pago DECIMAL(14,2),
-  dias_atraso_na_baixa INT,
-  _carga_ts TIMESTAMP,
-  CONSTRAINT pk_fact_baixa PRIMARY KEY (pendencia_id) RELY
-)
-CLUSTER BY (data_baixa_sk)
-COMMENT 'Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.'
-""")
+spark.sql(@@DDL_MOV@@)
 
-def dsk(c):
-    return f"CAST(date_format({c}, 'yyyyMMdd') AS INT)"
+# migração (12/12/2026): a fact_baixa era tabela; vira visão sobre a fato de movimentos. Só derruba a tabela depois que a
+# fato de movimentos tem linhas (a primeira carga traz todos os pagamentos e estornos da silver).
+tipo = spark.sql(f"SELECT table_type FROM {CAT}.information_schema.tables WHERE table_schema = 'gold' AND table_name = 'fact_baixa'").collect()
 
-spark.sql(f"""
-INSERT OVERWRITE TABLE {FACT}
-WITH est AS (   -- ESTORNO desfaz a baixa (N88): conta so a baixa que veio depois do ultimo estorno da pendencia
-  SELECT pendencia_id, max(data_extracao) AS ultimo_estorno FROM {EV} WHERE tipo_evento = 'ESTORNO' GROUP BY pendencia_id
-),
-b AS (
-  SELECT e.* FROM {EV} e LEFT JOIN est ON est.pendencia_id = e.pendencia_id
-  WHERE e.tipo_evento = 'BAIXA' AND (est.ultimo_estorno IS NULL OR e.data_extracao > est.ultimo_estorno)
-  QUALIFY row_number() OVER (PARTITION BY e.pendencia_id ORDER BY e._silver_ts) = 1
-)
-SELECT
-  b.pendencia_id, b.numero_apolice, CAST(b.numero_parcela AS INT),
-  {dsk('b.data_baixa')}, {dsk('b.data_vencimento')},
-  xxhash64(b.cliente_id), cv.cliente_versao_sk, xxhash64(b.numero_apolice), av.apolice_versao_sk,
-  xxhash64(b.produto_codigo), xxhash64(coalesce(b.corretor_id, 'NAO_INFORMADO')), xxhash64(b.ponto_venda_codigo),
-  xxhash64(b.periodicidade_pagamento), xxhash64(b.forma_pagamento), xxhash64(b.motivo_pendencia),
-  xxhash64({REGRAS}.faixa_atraso(CAST(b.dias_atraso AS INT))),
-  1,
-  CAST(b.valor_parcela AS DECIMAL(14,2)), CAST(b.valor_multa AS DECIMAL(14,2)), CAST(b.valor_juros AS DECIMAL(14,2)),
-  CAST(b.valor_pago AS DECIMAL(14,2)), CAST(b.dias_atraso AS INT),
-  current_timestamp()
-FROM b
-LEFT JOIN {CAT}.gold.dim_apolice_versao av
-  ON av.numero_apolice = b.numero_apolice AND b.data_extracao >= av.vigente_de AND (av.vigente_ate IS NULL OR b.data_extracao < av.vigente_ate)
-LEFT JOIN {CAT}.gold.dim_cliente_versao cv
-  ON cv.cliente_sk = xxhash64(b.cliente_id) AND b.data_extracao >= cv.vigente_de AND (cv.vigente_ate IS NULL OR b.data_extracao < cv.vigente_ate)
-""")
+# COMMAND ----------
 
-# chaves estrangeiras informativas, sem RELY, pela mesma razao da fato snapshot (forma de pagamento tem orfas de proposito)
-FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk"),
-       ("apolice_sk", "dim_apolice", "apolice_sk"), ("apolice_versao_sk", "dim_apolice_versao", "apolice_versao_sk"),
-       ("produto_sk", "dim_produto", "produto_sk"), ("corretor_sk", "dim_corretor", "corretor_sk"),
-       ("ponto_venda_sk", "dim_ponto_venda", "ponto_venda_sk"), ("periodicidade_sk", "dim_periodicidade", "periodicidade_sk"),
-       ("forma_pagamento_sk", "dim_forma_pagamento", "forma_pagamento_sk"), ("motivo_pendencia_sk", "dim_motivo_pendencia", "motivo_pendencia_sk"),
-       ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_baixa_sk", "dim_data", "data_sk"),
-       ("data_vencimento_sk", "dim_data", "data_sk")]
+antes = spark.table(MOV).count()
+spark.sql(@@SQL_ACRESCENTAR@@.replace("@@EXEC@@", EXEC_SQL))
+depois = spark.table(MOV).count()
+
+# coerência das chaves das versões (SCD2): conta, corrige só as que mudaram e confere de novo; se sobrar, a tarefa falha
+incoerentes = spark.sql(@@SQL_COERENCIA_CONTA@@).first()["incoerentes"]
+if incoerentes:
+    spark.sql(@@SQL_COERENCIA_MERGE@@)
+sobra = spark.sql(@@SQL_COERENCIA_CONTA@@).first()["incoerentes"]
+if sobra:
+    raise Exception(f"{sobra} movimentos com a chave de versao incoerente depois do MERGE")
+
 fk_status = {}
-for col, dim, dcol in FKS:
-    nome = f"fk_baixa_{col}"
+for col, dim, dcol in @@FKS@@:
+    nome = f"fk_mov_{col}"
     try:
-        spark.sql(f"ALTER TABLE {FACT} ADD CONSTRAINT {nome} FOREIGN KEY ({col}) REFERENCES {CAT}.gold.{dim}({dcol})")
+        spark.sql(f"ALTER TABLE {MOV} ADD CONSTRAINT {nome} FOREIGN KEY ({col}) REFERENCES {CAT}.gold.{dim}({dcol})")
         fk_status[nome] = "criada"
     except Exception as e:
         msg = str(e)
         fk_status[nome] = "ja existia" if ("already exists" in msg or "ALREADY_EXISTS" in msg) else "ERRO: " + msg[:160]
 
-n = spark.sql(f"SELECT count(*) AS n, sum(valor_pago) AS pago, count_if(apolice_versao_sk IS NULL) AS sem_versao_apolice, "
-              f"count_if(cliente_versao_sk IS NULL) AS sem_versao_cliente FROM {FACT}").first()
-dbutils.notebook.exit(json.dumps({"baixas": n["n"], "valor_pago": str(n["pago"]), "sem_versao_apolice": n["sem_versao_apolice"],
-                                  "sem_versao_cliente": n["sem_versao_cliente"], "fks": fk_status}))
-'''
+# COMMAND ----------
+
+# a visão das baixas: CREATE OR REPLACE VIEW apaga tags e Wiki, então só recria quando a definição muda (views_preservadas)
+@@VIEWS_PRESERVADAS@@
+
+def _sql(q):
+    return [r.asDict() for r in spark.sql(q).collect()]
+
+if tipo and tipo[0]["table_type"] != "VIEW":
+    if depois == 0:
+        raise Exception("fato de movimentos vazia: a fact_baixa (tabela) nao e trocada pela visao")
+    spark.sql(f"DROP TABLE {BAIXA}")
+    print("fact_baixa: tabela derrubada; a visao sobre a fato de movimentos entra no lugar (rode aplicar_semantica.py)")
+acao_baixa = garantir_view(BAIXA, "", @@BAIXA_CONSULTA@@, _sql, api_sdk(), ddl=@@DDL_BAIXA@@)
+
+n = spark.sql(f"SELECT count(*) AS n, sum(valor_pago) AS liquido, sum(qtd_baixas) AS baixas, count_if(tipo_movimento = 'ESTORNO') AS estornos, "
+              f"count_if(apolice_versao_sk IS NULL) AS sem_versao_apolice FROM {MOV}").first()
+b = spark.sql(f"SELECT count(*) AS n, sum(valor_pago) AS pago FROM {BAIXA}").first()
+dbutils.notebook.exit(json.dumps({"movimentos": n["n"], "acrescentados": depois - antes, "liquido": str(n["liquido"]),
+                                  "baixas_liquidas": n["baixas"], "estornos": n["estornos"], "versoes_corrigidas": incoerentes,
+                                  "fact_baixa": {"acao": acao_baixa, "linhas": b["n"], "valor_pago": str(b["pago"])},
+                                  "sem_versao_apolice": n["sem_versao_apolice"], "fks": fk_status, "execucao_id": _EXEC or None}))
+""".replace("@@MOV_FQ@@", _MOV_FQ).replace("@@DDL_MOV@@", repr(_ddl_mov)) \
+   .replace("@@SQL_ACRESCENTAR@@", repr(MOVS.sql_acrescentar(_MOV_FQ, _EV_FQ, _GOLD, REGRAS, "@@EXEC@@"))) \
+   .replace("@@SQL_COERENCIA_CONTA@@", repr(MOVS.sql_coerencia_versoes(_MOV_FQ, _GOLD, False))) \
+   .replace("@@SQL_COERENCIA_MERGE@@", repr(MOVS.sql_coerencia_versoes(_MOV_FQ, _GOLD, True))) \
+   .replace("@@FKS@@", repr(MOVS.FKS)).replace("@@BAIXA_CONSULTA@@", repr(_baixa_consulta)).replace("@@DDL_BAIXA@@", repr(_ddl_baixa))
 
 # ====================================================================================== silver (pipeline Lakeflow)
 # A validação do CPF é a função {REGRAS}.cpf_valido (contrato em pos_venda/regras/features/cpf.feature).

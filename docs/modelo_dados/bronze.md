@@ -42,4 +42,4 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
-| `bronze.pagamentos_pendentes_eventos` | `fonte.apolices` | `dq.janela_avaliacao`, `dq.v_bronze_eventos_7d`, `dq.v_bronze_eventos_janela`, `dqx_codigo.dq_metricas_regras`, `dqx_codigo.eventos_quarentena`, `dqx_codigo.eventos_validos`, `gold.dq_qualidade_diaria`, `regras.v_falhas_regras` … |
+| `bronze.pagamentos_pendentes_eventos` | `fonte.apolices` | `dq.janela_avaliacao`, `dq.v_bronze_eventos_7d`, `dq.v_bronze_eventos_janela`, `dqx_codigo.dq_metricas_regras`, `dqx_codigo.eventos_quarentena`, `dqx_codigo.eventos_validos`, `gold.dq_qualidade_diaria`, `qualidade_central.v_completude` … |

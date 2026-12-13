@@ -458,6 +458,9 @@
    "dqx_codigo.eventos_quarentena",
    "dqx_codigo.eventos_validos",
    "gold.dq_qualidade_diaria",
+   "qualidade_central.v_completude",
+   "qualidade_central.v_qualidade_negocio",
+   "qualidade_central.v_reconciliacao",
    "regras.v_falhas_regras",
    "silver.pendencia_evento",
    "silver.pendencia_evento_quarentena",
@@ -807,7 +810,8 @@
  },
  "conformidade.colunas": {
   "alimenta": [
-   "conformidade.achados"
+   "conformidade.achados",
+   "conformidade.colunas_foto"
   ],
   "base": "conformidade",
   "chave": [
@@ -844,6 +848,23 @@
   "vem_de": [
    "conformidade.config_camadas",
    "conformidade.escopo_dominios"
+  ]
+ },
+ "conformidade.colunas_foto": {
+  "alimenta": [
+   "conformidade.v_schema_drift"
+  ],
+  "base": "conformidade",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 9,
+  "comentario": "Foto diária das colunas dos catálogos do projeto (schema drift), gravada pela tarefa drift da sonda a partir de conformidade.colunas. Uma foto por dia; nada é apagado.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "conformidade.colunas"
   ]
  },
  "conformidade.config_camadas": {
@@ -1194,6 +1215,38 @@
   "tipo": "VIEW",
   "vem_de": [
    "conformidade.achados"
+  ]
+ },
+ "conformidade.v_schema_drift": {
+  "alimenta": [
+   "conformidade.v_schema_drift_resumo"
+  ],
+  "base": "conformidade",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 11,
+  "comentario": "Schema drift: cada mudança de layout entre duas fotos seguidas de conformidade.colunas_foto. Uma mudança em camada de fora pede atenção; nas outras, confira se houve deploy.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "conformidade.colunas_foto"
+  ]
+ },
+ "conformidade.v_schema_drift_resumo": {
+  "alimenta": [],
+  "base": "conformidade",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 6,
+  "comentario": "Schema drift por dia, camada e tipo de mudança: o painel de leitura rápida da v_schema_drift.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "conformidade.v_schema_drift"
   ]
  },
  "dq.janela_avaliacao": {
@@ -1627,6 +1680,19 @@
    "silver.pendencia_hist"
   ]
  },
+ "dqx_codigo.dq_metricas_checagens": {
+  "alimenta": [],
+  "base": "dqx_codigo",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 9,
+  "comentario": "Métricas do próprio DQX (check_metrics) por execução e checagem: impressão digital, linhas checadas, erros e avisos. A eval da vigência (eval_vigencia.py metricas) confere cada versão no seu período.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
  "dqx_codigo.dq_metricas_regras": {
   "alimenta": [],
   "base": "dqx_codigo",
@@ -1636,7 +1702,7 @@
   ],
   "chave_nota": "a coluna versao entra na próxima execução gravada (mergeSchema)",
   "chave_origem": "lógica",
-  "colunas": 8,
+  "colunas": 9,
   "comentario": "Histórico do DQX como código: uma linha por execução e regra, com linhas avaliadas, reprovadas e taxa. Base do painel de qualidade e do plano de ação.",
   "gerada_por": null,
   "relacoes": [
@@ -1671,7 +1737,7 @@
   ],
   "chave_nota": "não única: a origem reenvia eventos idênticos; duplicata é aviso (dq_qualidade_diaria.eventos_duplicados)",
   "chave_origem": "lógica",
-  "colunas": 99,
+  "colunas": 100,
   "comentario": "Linhas de pos_venda.bronze.pagamentos_pendentes_eventos com ao menos um erro nas checagens do DQX como código; cada regra violada em _errors. Gerada por dqx_codigo/aplicar_dqx.py.",
   "gerada_por": null,
   "relacoes": [],
@@ -1692,13 +1758,63 @@
   ],
   "chave_nota": "não única: a origem reenvia eventos idênticos; duplicata é aviso (dq_qualidade_diaria.eventos_duplicados)",
   "chave_origem": "lógica",
-  "colunas": 98,
+  "colunas": 99,
   "comentario": "Linhas de pos_venda.bronze.pagamentos_pendentes_eventos sem erro nas checagens do DQX como código; avisos na coluna _warnings. Gerada por dqx_codigo/aplicar_dqx.py.",
   "gerada_por": null,
   "relacoes": [],
   "tipo": "MANAGED",
   "vem_de": [
    "bronze.pagamentos_pendentes_eventos"
+  ]
+ },
+ "finops.alerta_custo": {
+  "alimenta": [],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 7,
+  "comentario": "O que o alerta de custo avisa: se ontem foi dia anômalo, as 5 funcionalidades que mais puxaram o aumento (de anomalia_impacto). Vazio é o dia bom.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.anomalia_impacto"
+  ]
+ },
+ "finops.alerta_regressao": {
+  "alimenta": [],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 8,
+  "comentario": "O que o alerta de regressão avisa: consultas do pos_venda com o p50 dos últimos 7 dias 2 vezes ou mais o da própria linha de base (de consultas_regressao). Vazio é o dia bom.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.consultas_regressao"
+  ]
+ },
+ "finops.anomalia_impacto": {
+  "alimenta": [
+   "finops.alerta_custo"
+  ],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 12,
+  "comentario": "Plataforma e diretor de dados: em cada dia anômalo dos últimos 90 dias (total do dia acima de 1.5 vez a média dos 7 dias anteriores e de US$ 1, ou funcionalidade marcada em plataforma_custo_diario), o que puxou o aumento: delta de cada funcionalidade, recurso, projeto e consumidor (pseudônimo) sobre a própria média. Em cada dimensão, os deltas somam o delta do dia.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.custo_por_projeto_diario",
+   "finops.custo_sql_por_consulta",
+   "finops.focus_custo_uso",
+   "finops.plataforma_custo_diario"
   ]
  },
  "finops.boas_praticas_custo": {
@@ -1726,7 +1842,9 @@
  "finops.config_ativos": {
   "alimenta": [
    "finops.custo_sql_por_consulta",
+   "finops.custo_sql_por_consulta_calc",
    "finops.focus_custo_uso",
+   "finops.rateio_sql_consulta",
    "finops.uso_genie_diario",
    "finops.uso_paineis_diario"
   ],
@@ -1746,7 +1864,9 @@
  "finops.config_atribuicao": {
   "alimenta": [
    "finops.custo_sql_por_consulta",
+   "finops.custo_sql_por_consulta_calc",
    "finops.focus_custo_uso",
+   "finops.rateio_sql_consulta",
    "finops.uso_genie_diario",
    "finops.uso_jobs_diario",
    "finops.uso_paineis_diario",
@@ -1860,6 +1980,39 @@
   "tipo": "VIEW",
   "vem_de": []
  },
+ "finops.consultas_regressao": {
+  "alimenta": [
+   "finops.alerta_regressao"
+  ],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 18,
+  "comentario": "Plataforma e squads: a mesma consulta (assinatura do texto sem literais, R11) com o p50 dos últimos 7 dias comparado com a sua própria linha de base (8 a 35 dias atrás). Só consultas com 5 execuções ou mais na base e 3 ou mais no recente. O texto não sai da visão.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.custo_sql_por_consulta"
+  ]
+ },
+ "finops.consumo_por_pessoa": {
+  "alimenta": [],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 16,
+  "comentario": "Cientistas, analistas e plataforma: consumo por dia e consumidor (consultas no warehouse, falhas, duração, custo SQL rateado, Genie pela UI e pela API, aberturas de painel e custo do que rodou fora do warehouse). A coluna consumidor é dado pessoal (tag); o painel usa só o pseudônimo (D1).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.custo_sql_por_consulta",
+   "finops.focus_custo_uso"
+  ]
+ },
  "finops.custo_por_funcionalidade": {
   "alimenta": [],
   "base": "finops",
@@ -1877,6 +2030,9 @@
  },
  "finops.custo_por_projeto_diario": {
   "alimenta": [
+   "finops.anomalia_impacto",
+   "finops.exec_area_usuaria",
+   "finops.exec_custo_mensal",
    "finops.squad_custo_mensal",
    "finops.squad_custo_unitario"
   ],
@@ -1911,6 +2067,9 @@
  "finops.custo_sql_por_consulta": {
   "alimenta": [
    "conformidade.acoes_observabilidade",
+   "finops.anomalia_impacto",
+   "finops.consultas_regressao",
+   "finops.consumo_por_pessoa",
    "finops.custo_por_projeto_diario",
    "finops.plataforma_warehouses",
    "finops.uso_consultas_diario"
@@ -1922,8 +2081,26 @@
   ],
   "chave_nota": null,
   "chave_origem": "lógica",
-  "colunas": 15,
-  "comentario": "Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como 'Warehouse ocioso'.",
+  "colunas": 16,
+  "comentario": "Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como 'Warehouse ocioso'. Lê a tabela rateio_sql_consulta, atualizada todo dia (N106).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.config_ativos",
+   "finops.config_atribuicao",
+   "finops.focus_custo_uso",
+   "finops.rateio_sql_consulta"
+  ]
+ },
+ "finops.custo_sql_por_consulta_calc": {
+  "alimenta": [],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 16,
+  "comentario": "Rateio do SQL warehouse por consulta calculado na hora, sobre o system.query.history inteiro (leitura de minutos, L148). Usado para gravar e conferir a tabela rateio_sql_consulta; as outras visões leem a tabela, pela custo_sql_por_consulta.",
   "gerada_por": null,
   "relacoes": [],
   "tipo": "VIEW",
@@ -1933,16 +2110,69 @@
    "finops.focus_custo_uso"
   ]
  },
+ "finops.erros_tendencia": {
+  "alimenta": [],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 10,
+  "comentario": "Plataforma e squads: falhas de consulta por semana, origem e tipo de erro nas últimas 12 semanas, em qualquer computação (warehouse e serverless), comparadas com a semana anterior. O tipo é a classe do erro; a mensagem não sai.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": []
+ },
+ "finops.exec_area_usuaria": {
+  "alimenta": [],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 24,
+  "comentario": "Diretor da área usuária: custo e uso de cada projeto por mês (custo por funcionalidade, Genie de pessoas e de automação, painel publicado e rascunho, consultas, jobs, apps) e o custo unitário por pergunta, abertura de painel, consulta e execução de job (mesmas contas de squad_custo_unitario).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.custo_por_projeto_diario",
+   "finops.uso_consultas_diario",
+   "finops.uso_genie_diario",
+   "finops.uso_jobs_diario",
+   "finops.uso_paineis_diario"
+  ]
+ },
+ "finops.exec_custo_mensal": {
+  "alimenta": [],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 14,
+  "comentario": "Diretor de dados: custo mensal por projeto e time, mais a linha Total, com a variação sobre o mês anterior e, no mês corrente, a previsão de fim de mês (realizado até ontem + forecast). O SQL entra rateado por consulta; sem a linha Total, a soma bate com focus_custo_uso.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.custo_por_projeto_diario",
+   "finops.forecast_custo"
+  ]
+ },
  "finops.focus_custo_uso": {
   "alimenta": [
+   "finops.anomalia_impacto",
    "finops.boas_praticas_custo",
+   "finops.consumo_por_pessoa",
    "finops.custo_por_funcionalidade",
    "finops.custo_por_projeto_diario",
    "finops.custo_sql_por_consulta",
+   "finops.custo_sql_por_consulta_calc",
+   "finops.forecast_custo",
    "finops.mv_finops_custo",
    "finops.plataforma_atribuicao_mensal",
    "finops.plataforma_custo_diario",
    "finops.plataforma_top_recursos",
+   "finops.rateio_sql_consulta",
    "finops.uso_genie_diario",
    "finops.uso_jobs_diario"
   ],
@@ -1950,8 +2180,8 @@
   "chave": [],
   "chave_nota": null,
   "chave_origem": null,
-  "colunas": 83,
-  "comentario": "Dataset FOCUS 1.4 Cost and Usage do workspace (system.billing.usage × list_prices), com colunas x_ de funcionalidade, projeto, time e reais. Base de todas as visões de custo. Adaptado de databricks-solutions/cloud-infra-costs.",
+  "colunas": 87,
+  "comentario": "Dataset FOCUS 1.5 Cost and Usage do workspace (system.billing.usage × list_prices), com colunas x_ de funcionalidade, projeto, time e reais. Base de todas as visões de custo. Adaptado de databricks-solutions/cloud-infra-costs.",
   "gerada_por": null,
   "relacoes": [],
   "tipo": "VIEW",
@@ -1959,6 +2189,23 @@
    "finops.config_ativos",
    "finops.config_atribuicao",
    "finops.config_custo"
+  ]
+ },
+ "finops.forecast_custo": {
+  "alimenta": [
+   "finops.exec_custo_mensal"
+  ],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 7,
+  "comentario": "Forecast do custo de lista dos próximos 30 dias, total e por funcionalidade, com intervalo (D3: ai_forecast; plano B em SQL). Histórico de 90 dias, sem o dia de hoje (parcial). Recalcula a cada leitura.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.focus_custo_uso"
   ]
  },
  "finops.mv_finops_custo": {
@@ -2009,6 +2256,7 @@
  },
  "finops.plataforma_custo_diario": {
   "alimenta": [
+   "finops.anomalia_impacto",
    "finops.boas_praticas_custo"
   ],
   "base": "finops",
@@ -2061,6 +2309,25 @@
   "tipo": "VIEW",
   "vem_de": [
    "finops.custo_sql_por_consulta"
+  ]
+ },
+ "finops.rateio_sql_consulta": {
+  "alimenta": [
+   "finops.custo_sql_por_consulta"
+  ],
+  "base": "finops",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 17,
+  "comentario": "Custo do SQL warehouse rateado por consulta, gravado (N106, L148): o mesmo cálculo da visão custo_sql_por_consulta_calc, refeito nos últimos dias por gerar_finops.py materializar e pelo job pos_venda_finops_rateio_sql. As visões do FinOps leem esta tabela pela custo_sql_por_consulta.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": [
+   "finops.config_ativos",
+   "finops.config_atribuicao",
+   "finops.focus_custo_uso"
   ]
  },
  "finops.squad_custo_mensal": {
@@ -2167,6 +2434,7 @@
  },
  "finops.uso_consultas_diario": {
   "alimenta": [
+   "finops.exec_area_usuaria",
    "finops.squad_custo_unitario",
    "finops.squad_uso_diario"
   ],
@@ -2186,6 +2454,7 @@
  "finops.uso_genie_diario": {
   "alimenta": [
    "finops.boas_praticas_custo",
+   "finops.exec_area_usuaria",
    "finops.mv_finops_uso",
    "finops.squad_custo_unitario",
    "finops.squad_uso_diario"
@@ -2209,8 +2478,10 @@
   "alimenta": [
    "conformidade.acoes_observabilidade",
    "finops.boas_praticas_custo",
+   "finops.exec_area_usuaria",
    "finops.squad_custo_unitario",
-   "finops.squad_uso_diario"
+   "finops.squad_uso_diario",
+   "qualidade_central.v_custo"
   ],
   "base": "finops",
   "chave": [
@@ -2246,6 +2517,7 @@
  "finops.uso_paineis_diario": {
   "alimenta": [
    "finops.boas_praticas_custo",
+   "finops.exec_area_usuaria",
    "finops.mv_finops_uso",
    "finops.squad_custo_unitario",
    "finops.squad_uso_diario"
@@ -2339,7 +2611,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 4,
+  "colunas": 5,
   "comentario": "Ponte N:N entre apolice e cobertura, com papel (principal/adicional) e capital da cobertura. PK composta.",
   "gerada_por": null,
   "relacoes": [],
@@ -2351,7 +2623,8 @@
  "gold.dim_apolice": {
   "alimenta": [
    "ontologia.apolice",
-   "ontologia.posicao_carteira"
+   "ontologia.posicao_carteira",
+   "qualidade_central.v_completude"
   ],
   "base": "gold",
   "chave": [
@@ -2359,7 +2632,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 22,
+  "colunas": 23,
   "comentario": "Dimensao apolice de vida (vigencia, capital, premio, endossos, beneficiarios).",
   "gerada_por": null,
   "relacoes": [
@@ -2371,7 +2644,7 @@
     "colunas_para": [
      "apolice_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "apolice_sk aponta para a dimensão",
     "para": "gold.dim_apolice",
     "tipo": "FK no Unity Catalog"
@@ -2388,6 +2661,19 @@
     "frase": "apolice_sk aponta para a dimensão",
     "para": "gold.dim_apolice",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_apolice",
+    "para": "gold.dim_apolice",
+    "tipo": "lógico"
    },
    {
     "card": "N:1",
@@ -2411,6 +2697,7 @@
  "gold.dim_apolice_versao": {
   "alimenta": [
    "gold.fact_baixa",
+   "gold.fact_movimento_financeiro",
    "gold.fact_pagamento_pendente_snapshot",
    "ontologia.posicao_carteira"
   ],
@@ -2420,7 +2707,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 27,
+  "colunas": 28,
   "comentario": "Dimensao apolice versionada (SCD2): uma linha por versao, com a vigencia [vigente_de, vigente_ate). A fato grava a versao vigente no dia (apolice_versao_sk) e a atual (apolice_sk).",
   "gerada_por": null,
   "relacoes": [
@@ -2432,7 +2719,7 @@
     "colunas_para": [
      "apolice_versao_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "apolice_versao_sk aponta para a dimensão",
     "para": "gold.dim_apolice_versao",
     "tipo": "FK no Unity Catalog"
@@ -2449,6 +2736,19 @@
     "frase": "apolice_versao_sk aponta para a dimensão",
     "para": "gold.dim_apolice_versao",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_versao_sk"
+    ],
+    "colunas_para": [
+     "apolice_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_apolice_versao",
+    "para": "gold.dim_apolice_versao",
+    "tipo": "lógico"
    },
    {
     "card": "N:1",
@@ -2471,7 +2771,8 @@
  },
  "gold.dim_cliente": {
   "alimenta": [
-   "ontologia.cliente"
+   "ontologia.cliente",
+   "qualidade_central.v_completude"
   ],
   "base": "gold",
   "chave": [
@@ -2479,7 +2780,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 29,
+  "colunas": 30,
   "comentario": "Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id).",
   "gerada_por": null,
   "relacoes": [
@@ -2491,7 +2792,7 @@
     "colunas_para": [
      "cliente_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "cliente_sk aponta para a dimensão",
     "para": "gold.dim_cliente",
     "tipo": "FK no Unity Catalog"
@@ -2508,6 +2809,19 @@
     "frase": "cliente_sk aponta para a dimensão",
     "para": "gold.dim_cliente",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_cliente",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
    },
    {
     "card": "N:1",
@@ -2531,6 +2845,7 @@
  "gold.dim_cliente_versao": {
   "alimenta": [
    "gold.fact_baixa",
+   "gold.fact_movimento_financeiro",
    "gold.fact_pagamento_pendente_snapshot"
   ],
   "base": "gold",
@@ -2539,7 +2854,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 14,
+  "colunas": 15,
   "comentario": "Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).",
   "gerada_por": null,
   "relacoes": [
@@ -2551,7 +2866,7 @@
     "colunas_para": [
      "cliente_versao_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "cliente_versao_sk aponta para a dimensão",
     "para": "gold.dim_cliente_versao",
     "tipo": "FK no Unity Catalog"
@@ -2568,6 +2883,19 @@
     "frase": "cliente_versao_sk aponta para a dimensão",
     "para": "gold.dim_cliente_versao",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_versao_sk"
+    ],
+    "colunas_para": [
+     "cliente_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_cliente_versao",
+    "para": "gold.dim_cliente_versao",
+    "tipo": "lógico"
    },
    {
     "card": "N:1",
@@ -2598,7 +2926,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 4,
+  "colunas": 5,
   "comentario": "Dimensao cobertura (catalogo fixo de coberturas de vida).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [],
@@ -2615,7 +2943,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 10,
+  "colunas": 11,
   "comentario": "Dimensao corretor, com membro NAO_INFORMADO para vendas sem corretor (digital e televendas).",
   "gerada_por": null,
   "relacoes": [
@@ -2627,7 +2955,7 @@
     "colunas_para": [
      "corretor_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "corretor_sk aponta para a dimensão",
     "para": "gold.dim_corretor",
     "tipo": "FK no Unity Catalog"
@@ -2644,6 +2972,19 @@
     "frase": "corretor_sk aponta para a dimensão",
     "para": "gold.dim_corretor",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "corretor_sk"
+    ],
+    "colunas_para": [
+     "corretor_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_corretor",
+    "para": "gold.dim_corretor",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -2661,20 +3002,33 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 14,
+  "colunas": 15,
   "comentario": "Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
    {
     "card": "N:1",
     "colunas_de": [
-     "data_baixa_sk"
+     "data_movimento_sk"
     ],
     "colunas_para": [
      "data_sk"
     ],
-    "de": "gold.fact_baixa",
-    "frase": "data_baixa_sk aponta para a dimensão",
+    "de": "gold.fact_movimento_financeiro",
+    "frase": "data_movimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_registro_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_movimento_financeiro",
+    "frase": "data_registro_sk aponta para a dimensão",
     "para": "gold.dim_data",
     "tipo": "FK no Unity Catalog"
    },
@@ -2686,7 +3040,7 @@
     "colunas_para": [
      "data_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "data_vencimento_sk aponta para a dimensão",
     "para": "gold.dim_data",
     "tipo": "FK no Unity Catalog"
@@ -2768,6 +3122,32 @@
     "frase": "a foto diária de um dia do calendário",
     "para": "gold.dim_data",
     "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_baixa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_data",
+    "para": "gold.dim_data",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_data",
+    "para": "gold.dim_data",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -2784,7 +3164,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 6,
+  "colunas": 7,
   "comentario": "Dimensao faixa de atraso (catalogo fixo, ordenado).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
@@ -2796,7 +3176,7 @@
     "colunas_para": [
      "faixa_atraso_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "faixa_atraso_sk aponta para a dimensão",
     "para": "gold.dim_faixa_atraso",
     "tipo": "FK no Unity Catalog"
@@ -2813,6 +3193,19 @@
     "frase": "faixa_atraso_sk aponta para a dimensão",
     "para": "gold.dim_faixa_atraso",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_faixa_atraso",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -2831,7 +3224,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 3,
+  "colunas": 4,
   "comentario": "Dimensao forma de pagamento (catalogo fixo).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
@@ -2843,7 +3236,7 @@
     "colunas_para": [
      "forma_pagamento_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "forma_pagamento_sk aponta para a dimensão",
     "para": "gold.dim_forma_pagamento",
     "tipo": "FK no Unity Catalog"
@@ -2860,6 +3253,19 @@
     "frase": "forma_pagamento_sk aponta para a dimensão",
     "para": "gold.dim_forma_pagamento",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "forma_pagamento_sk"
+    ],
+    "colunas_para": [
+     "forma_pagamento_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_forma_pagamento",
+    "para": "gold.dim_forma_pagamento",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -2876,7 +3282,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 3,
+  "colunas": 4,
   "comentario": "Dimensao motivo da pendencia (catalogo fixo, com agrupamento).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
@@ -2888,7 +3294,7 @@
     "colunas_para": [
      "motivo_pendencia_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold.dim_motivo_pendencia",
     "tipo": "FK no Unity Catalog"
@@ -2905,6 +3311,19 @@
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold.dim_motivo_pendencia",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "motivo_pendencia_sk"
+    ],
+    "colunas_para": [
+     "motivo_pendencia_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_motivo_pendencia",
+    "para": "gold.dim_motivo_pendencia",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -2920,7 +3339,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 4,
+  "colunas": 5,
   "comentario": "Dimensao periodicidade de pagamento do premio (catalogo fixo).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
@@ -2932,7 +3351,7 @@
     "colunas_para": [
      "periodicidade_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "periodicidade_sk aponta para a dimensão",
     "para": "gold.dim_periodicidade",
     "tipo": "FK no Unity Catalog"
@@ -2949,6 +3368,19 @@
     "frase": "periodicidade_sk aponta para a dimensão",
     "para": "gold.dim_periodicidade",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "periodicidade_sk"
+    ],
+    "colunas_para": [
+     "periodicidade_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_periodicidade",
+    "para": "gold.dim_periodicidade",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -2967,7 +3399,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 8,
+  "colunas": 9,
   "comentario": "Dimensao ponto de venda (escritorio, agencia bancaria, plataforma digital, televendas).",
   "gerada_por": null,
   "relacoes": [
@@ -2979,7 +3411,7 @@
     "colunas_para": [
      "ponto_venda_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "ponto_venda_sk aponta para a dimensão",
     "para": "gold.dim_ponto_venda",
     "tipo": "FK no Unity Catalog"
@@ -2996,6 +3428,19 @@
     "frase": "ponto_venda_sk aponta para a dimensão",
     "para": "gold.dim_ponto_venda",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_ponto_venda",
+    "para": "gold.dim_ponto_venda",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -3008,7 +3453,8 @@
    "bi.produto",
    "ontologia.pagamento",
    "ontologia.posicao_carteira",
-   "ontologia.produto"
+   "ontologia.produto",
+   "qualidade_central.v_completude"
   ],
   "base": "gold",
   "chave": [
@@ -3016,7 +3462,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 7,
+  "colunas": 8,
   "comentario": "Dimensao produto de seguro de vida.",
   "gerada_por": null,
   "relacoes": [
@@ -3028,7 +3474,7 @@
     "colunas_para": [
      "produto_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "produto_sk aponta para a dimensão",
     "para": "gold.dim_produto",
     "tipo": "FK no Unity Catalog"
@@ -3045,6 +3491,19 @@
     "frase": "produto_sk aponta para a dimensão",
     "para": "gold.dim_produto",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_produto",
+    "para": "gold.dim_produto",
+    "tipo": "lógico"
    }
   ],
   "tipo": "MANAGED",
@@ -3062,7 +3521,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 5,
+  "colunas": 6,
   "comentario": "Dimensao status de cobranca (ciclo de vida da pendencia, incluindo PAGA).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
@@ -3177,16 +3636,222 @@
  },
  "gold.fact_baixa": {
   "alimenta": [
-   "ontologia.pagamento"
+   "ontologia.pagamento",
+   "qualidade_central.v_completude"
   ],
   "base": "gold",
   "chave": [
    "pendencia_id"
   ],
+  "chave_nota": "visão: 1 linha por pendência paga (o pagamento ativo na fato de movimentos)",
+  "chave_origem": "lógica",
+  "colunas": 24,
+  "comentario": "Baixas: 1 linha por pendencia paga (o primeiro pagamento depois do ultimo estorno), visao sobre a fact_movimento_financeiro. Mesmas colunas da tabela de antes (N101).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "0..1:1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "a baixa é de uma pendência da silver; nem toda pendência é paga",
+    "para": "silver.pendencia_atual",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_cliente",
+    "para": "gold.dim_cliente",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_versao_sk"
+    ],
+    "colunas_para": [
+     "cliente_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_cliente_versao",
+    "para": "gold.dim_cliente_versao",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_apolice",
+    "para": "gold.dim_apolice",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_versao_sk"
+    ],
+    "colunas_para": [
+     "apolice_versao_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_apolice_versao",
+    "para": "gold.dim_apolice_versao",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_produto",
+    "para": "gold.dim_produto",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "corretor_sk"
+    ],
+    "colunas_para": [
+     "corretor_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_corretor",
+    "para": "gold.dim_corretor",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_ponto_venda",
+    "para": "gold.dim_ponto_venda",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "periodicidade_sk"
+    ],
+    "colunas_para": [
+     "periodicidade_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_periodicidade",
+    "para": "gold.dim_periodicidade",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "forma_pagamento_sk"
+    ],
+    "colunas_para": [
+     "forma_pagamento_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_forma_pagamento",
+    "para": "gold.dim_forma_pagamento",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "motivo_pendencia_sk"
+    ],
+    "colunas_para": [
+     "motivo_pendencia_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_motivo_pendencia",
+    "para": "gold.dim_motivo_pendencia",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_faixa_atraso",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_baixa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_data",
+    "para": "gold.dim_data",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_baixa",
+    "frase": "chave da baixa para dim_data",
+    "para": "gold.dim_data",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": [
+   "gold.dim_apolice_versao",
+   "gold.dim_cliente_versao",
+   "gold.fact_movimento_financeiro",
+   "silver.pendencia_evento"
+  ]
+ },
+ "gold.fact_movimento_financeiro": {
+  "alimenta": [
+   "gold.fact_baixa"
+  ],
+  "base": "gold",
+  "chave": [
+   "movimento_sk"
+  ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 23,
-  "comentario": "Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.",
+  "colunas": 29,
+  "comentario": "Fato de movimentos financeiros: 1 linha por pagamento ou estorno, so acrescenta linhas (o estorno de mes fechado entra como linha negativa no mes do estorno). Mesmas chaves da fato snapshot. Fonte da visao fact_baixa (N101).",
   "gerada_por": null,
   "relacoes": [
    {
@@ -3197,7 +3862,7 @@
     "colunas_para": [
      "apolice_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "apolice_sk aponta para a dimensão",
     "para": "gold.dim_apolice",
     "tipo": "FK no Unity Catalog"
@@ -3210,7 +3875,7 @@
     "colunas_para": [
      "apolice_versao_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "apolice_versao_sk aponta para a dimensão",
     "para": "gold.dim_apolice_versao",
     "tipo": "FK no Unity Catalog"
@@ -3223,7 +3888,7 @@
     "colunas_para": [
      "cliente_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "cliente_sk aponta para a dimensão",
     "para": "gold.dim_cliente",
     "tipo": "FK no Unity Catalog"
@@ -3236,7 +3901,7 @@
     "colunas_para": [
      "cliente_versao_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "cliente_versao_sk aponta para a dimensão",
     "para": "gold.dim_cliente_versao",
     "tipo": "FK no Unity Catalog"
@@ -3249,7 +3914,7 @@
     "colunas_para": [
      "corretor_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "corretor_sk aponta para a dimensão",
     "para": "gold.dim_corretor",
     "tipo": "FK no Unity Catalog"
@@ -3257,13 +3922,26 @@
    {
     "card": "N:1",
     "colunas_de": [
-     "data_baixa_sk"
+     "data_movimento_sk"
     ],
     "colunas_para": [
      "data_sk"
     ],
-    "de": "gold.fact_baixa",
-    "frase": "data_baixa_sk aponta para a dimensão",
+    "de": "gold.fact_movimento_financeiro",
+    "frase": "data_movimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_registro_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_movimento_financeiro",
+    "frase": "data_registro_sk aponta para a dimensão",
     "para": "gold.dim_data",
     "tipo": "FK no Unity Catalog"
    },
@@ -3275,7 +3953,7 @@
     "colunas_para": [
      "data_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "data_vencimento_sk aponta para a dimensão",
     "para": "gold.dim_data",
     "tipo": "FK no Unity Catalog"
@@ -3288,7 +3966,7 @@
     "colunas_para": [
      "faixa_atraso_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "faixa_atraso_sk aponta para a dimensão",
     "para": "gold.dim_faixa_atraso",
     "tipo": "FK no Unity Catalog"
@@ -3301,7 +3979,7 @@
     "colunas_para": [
      "forma_pagamento_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "forma_pagamento_sk aponta para a dimensão",
     "para": "gold.dim_forma_pagamento",
     "tipo": "FK no Unity Catalog"
@@ -3314,7 +3992,7 @@
     "colunas_para": [
      "motivo_pendencia_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold.dim_motivo_pendencia",
     "tipo": "FK no Unity Catalog"
@@ -3327,7 +4005,7 @@
     "colunas_para": [
      "periodicidade_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "periodicidade_sk aponta para a dimensão",
     "para": "gold.dim_periodicidade",
     "tipo": "FK no Unity Catalog"
@@ -3340,7 +4018,7 @@
     "colunas_para": [
      "ponto_venda_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "ponto_venda_sk aponta para a dimensão",
     "para": "gold.dim_ponto_venda",
     "tipo": "FK no Unity Catalog"
@@ -3353,21 +4031,21 @@
     "colunas_para": [
      "produto_sk"
     ],
-    "de": "gold.fact_baixa",
+    "de": "gold.fact_movimento_financeiro",
     "frase": "produto_sk aponta para a dimensão",
     "para": "gold.dim_produto",
     "tipo": "FK no Unity Catalog"
    },
    {
-    "card": "0..1:1",
+    "card": "N:1",
     "colunas_de": [
      "pendencia_id"
     ],
     "colunas_para": [
      "pendencia_id"
     ],
-    "de": "gold.fact_baixa",
-    "frase": "a baixa é de uma pendência da silver; nem toda pendência é paga",
+    "de": "gold.fact_movimento_financeiro",
+    "frase": "pagamentos e estornos de uma pendência da silver (N101)",
     "para": "silver.pendencia_atual",
     "tipo": "lógico"
    }
@@ -3385,6 +4063,7 @@
    "dq.v_fato_snapshot_janela",
    "gold.dq_fato_orfas_diarias",
    "ontologia.posicao_carteira",
+   "qualidade_central.v_completude",
    "sustentacao.volume_diario",
    "sustentacao.volume_execucao"
   ],
@@ -3395,7 +4074,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 30,
+  "colunas": 31,
   "comentario": "Fato historica (snapshot diario): pendencias de pagamento em aberto por dia. Grao: pendencia x dia.",
   "gerada_por": null,
   "relacoes": [
@@ -5056,6 +5735,51 @@
   "tipo": "MANAGED",
   "vem_de": []
  },
+ "ontologia.kpi_consultas": {
+  "alimenta": [
+   "ontologia.v_kpi_paridade"
+  ],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 6,
+  "comentario": "Consultas de cada KPI por consumidor, lidas pela tarefa kpis da sonda diária (P52). Gerado por governanca/kpis.py.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": []
+ },
+ "ontologia.kpi_fichas": {
+  "alimenta": [
+   "ontologia.v_kpi_paridade"
+  ],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 14,
+  "comentario": "Fichas dos KPIs (observabilidade semântica, P52): definição, fórmula, dono, versão e consumidores. Gerado por governanca/kpis.py.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": []
+ },
+ "ontologia.kpi_paridade": {
+  "alimenta": [
+   "ontologia.v_kpi_paridade"
+  ],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 9,
+  "comentario": "Histórico da paridade dos KPIs entre os consumidores (P52): uma linha por KPI, consumidor e conferência. Gravado pela sonda diária e por governanca/kpis.py conferir --gravar.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
  "ontologia.mv_carteira_em_aberto": {
   "alimenta": [
    "bi.carteira_diaria"
@@ -5383,11 +6107,201 @@
   "tipo": "MANAGED",
   "vem_de": []
  },
+ "ontologia.v_kpi_divergencias": {
+  "alimenta": [],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 9,
+  "comentario": "KPIs que hoje não dão o mesmo número em todo consumidor (P52): o que a sonda acusa. Vazia quando está tudo igual.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "ontologia.v_kpi_paridade"
+  ]
+ },
+ "ontologia.v_kpi_paridade": {
+  "alimenta": [
+   "ontologia.v_kpi_divergencias"
+  ],
+  "base": "ontologia",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 10,
+  "comentario": "Última conferência de cada KPI em cada consumidor, na versão atual da ficha (P52). Um KPI sem conferência da versão atual aparece como sem_conferencia, não como saudável: a medição de uma versão anterior não vale para a nova (N69).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "ontologia.kpi_consultas",
+   "ontologia.kpi_fichas",
+   "ontologia.kpi_paridade"
+  ]
+ },
+ "qualidade_central.v_completude": {
+  "alimenta": [
+   "qualidade_central.v_nota_preenchimento"
+  ],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 10,
+  "comentario": "Completude por coluna crítica (N56): a taxa de preenchimento por tabela, coluna e dia, na bronze e na gold do pos_venda. Só contagens, sem valor de coluna. Gerado por governanca/qualidade_central.py.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "bronze.pagamentos_pendentes_eventos",
+   "gold.dim_apolice",
+   "gold.dim_cliente",
+   "gold.dim_produto",
+   "gold.fact_baixa",
+   "gold.fact_pagamento_pendente_snapshot"
+  ]
+ },
+ "qualidade_central.v_custo": {
+  "alimenta": [],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 10,
+  "comentario": "Custo da qualidade por domínio e job nos últimos 30 dias (lacunas 9 e 3 da diretoria de dados): execuções, custo a preço de lista e custo por mil linhas medidas. Lê pos_venda.finops.uso_jobs_diario e a v_falhas; não copia dado. Gerado por governanca/qualidade_central.py.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "finops.uso_jobs_diario",
+   "qualidade_central.v_falhas"
+  ]
+ },
+ "qualidade_central.v_falhas": {
+  "alimenta": [
+   "qualidade_central.v_custo",
+   "qualidade_central.v_incidentes"
+  ],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 14,
+  "comentario": "Visão central das falhas de regra de todos os domínios (N50, lacuna 3 da diretoria de dados): a união das v_falhas_regras de cada domínio, com domínio, produto de dados, ambiente e severidade. Não copia dado. Gerado por governanca/qualidade_central.py.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "regras.catalogo_regras",
+   "regras.v_falhas_regras"
+  ]
+ },
+ "qualidade_central.v_incidentes": {
+  "alimenta": [],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 12,
+  "comentario": "Ciclo de incidente de qualidade (N52, lacuna 6 da diretoria de dados): uma linha por semana em que a regra passou do limite, com o estado tirado da triagem (P41) e a recorrência. Só lê: a triagem continua sendo gravada pelo dono em triagem_regras.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "qualidade_central.v_falhas",
+   "regras.triagem_regras"
+  ]
+ },
+ "qualidade_central.v_nota_preenchimento": {
+  "alimenta": [],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 9,
+  "comentario": "Nota de preenchimento por produto de dados e dia (N56): a média simples das taxas das colunas críticas da v_completude. Não substitui a nota das regras de completude do score. Gerado por governanca/qualidade_central.py.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "qualidade_central.v_completude"
+  ]
+ },
+ "qualidade_central.v_qualidade_negocio": {
+  "alimenta": [],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 9,
+  "comentario": "Qualidade por dimensão de negócio (N53, lacuna 8 da diretoria de dados): a taxa de barrados por produto, canal, regional e sistema de origem, por dia. Em cada atributo, os avaliados somam o total do dia.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "bronze.pagamentos_pendentes_eventos",
+   "silver.pendencia_evento_quarentena"
+  ]
+ },
+ "qualidade_central.v_reconciliacao": {
+  "alimenta": [],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 12,
+  "comentario": "Reconciliação recorrente por dia do dado (N51, lacuna 4 da diretoria de dados): origem = aceitas + barradas, em linhas e em valor. Atualiza a cada consulta, sobre as tabelas de cada etapa; o histórico é o de todos os dias da origem e do destino: o dia que só aparece no destino não fecha (N70).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "bronze.pagamentos_pendentes_eventos",
+   "silver.pendencia_evento",
+   "silver.pendencia_evento_quarentena"
+  ]
+ },
+ "qualidade_central.v_resumo": {
+  "alimenta": [],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 10,
+  "comentario": "Uma linha por domínio, produto de dados e fonte: a foto do último dia e o histórico curto (N50). É a entrada para quem decide.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "qualidade_central.v_score"
+  ]
+ },
+ "qualidade_central.v_score": {
+  "alimenta": [
+   "qualidade_central.v_resumo"
+  ],
+  "base": "qualidade_central",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 12,
+  "comentario": "Visão central do Data Quality Score de todos os domínios (N50): a união das v_score_qualidade, com domínio, produto de dados e ambiente. Gerado por governanca/qualidade_central.py.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "regras.v_score_qualidade"
+  ]
+ },
  "regras.catalogo_regras": {
   "alimenta": [
+   "qualidade_central.v_falhas",
    "regras.v_falhas_regras",
    "regras.v_mudancas_regras",
-   "regras.v_retroalimentacao"
+   "regras.v_retroalimentacao",
+   "regras.v_score_dimensao",
+   "regras.v_score_qualidade"
   ],
   "base": "regras",
   "chave": [
@@ -5529,6 +6443,7 @@
  },
  "regras.triagem_regras": {
   "alimenta": [
+   "qualidade_central.v_incidentes",
    "regras.v_retroalimentacao",
    "regras.v_triagem_pendente"
   ],
@@ -5564,7 +6479,10 @@
  "regras.v_falhas_regras": {
   "alimenta": [
    "dq.v_painel_dimensao",
+   "qualidade_central.v_falhas",
    "regras.v_retroalimentacao",
+   "regras.v_score_dimensao",
+   "regras.v_score_qualidade",
    "regras.v_triagem_pendente"
   ],
   "base": "regras",
@@ -5703,10 +6621,15 @@
    }
   ],
   "tipo": "VIEW",
-  "vem_de": []
+  "vem_de": [
+   "regras.catalogo_regras",
+   "regras.v_falhas_regras"
+  ]
  },
  "regras.v_score_qualidade": {
-  "alimenta": [],
+  "alimenta": [
+   "qualidade_central.v_score"
+  ],
   "base": "regras",
   "chave": [
    "dia",
@@ -5735,7 +6658,10 @@
    }
   ],
   "tipo": "VIEW",
-  "vem_de": []
+  "vem_de": [
+   "regras.catalogo_regras",
+   "regras.v_falhas_regras"
+  ]
  },
  "regras.v_triagem_pendente": {
   "alimenta": [
@@ -5864,6 +6790,19 @@
     "tipo": "lógico"
    },
    {
+    "card": "N:1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_movimento_financeiro",
+    "frase": "pagamentos e estornos de uma pendência da silver (N101)",
+    "para": "silver.pendencia_atual",
+    "tipo": "lógico"
+   },
+   {
     "card": "1:1",
     "colunas_de": [
      "pendencia_id"
@@ -5889,8 +6828,10 @@
    "gold.dim_cliente_versao",
    "gold.dq_qualidade_diaria",
    "gold.fact_baixa",
+   "gold.fact_movimento_financeiro",
    "ontologia.evento_cobranca",
    "ontologia.pagamento",
+   "qualidade_central.v_reconciliacao",
    "silver.pendencia_atual",
    "silver.pendencia_hist"
   ],
@@ -5948,6 +6889,8 @@
    "dq.v_quarentena_janela",
    "gold.dq_barrados_por_motivo_dia",
    "gold.dq_qualidade_diaria",
+   "qualidade_central.v_qualidade_negocio",
+   "qualidade_central.v_reconciliacao",
    "regras.v_falhas_regras"
   ],
   "base": "silver",
@@ -6646,6 +7589,19 @@
   "chave_origem": "lógica",
   "colunas": 12,
   "comentario": "Colunas das tabelas largas: posição, se tem estatística e uso em filtro, junção e agrupamento, por coleta (P47).",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "tuning.publicacoes": {
+  "alimenta": [],
+  "base": "tuning",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 5,
+  "comentario": "Coletas publicadas por inteiro, com as linhas gravadas em cada tabela. O painel só mostra a última coleta daqui cujas contagens batem com as 3 tabelas (N68, P47).",
   "gerada_por": null,
   "relacoes": [],
   "tipo": "MANAGED",

@@ -138,6 +138,13 @@ schema:
     description: Capital segurado desta cobertura na apólice em R$.
     required: false
     classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_bridge_apolice_cobertura
     metric: rowCount
@@ -353,6 +360,13 @@ schema:
     logicalType: string
     physicalType: string
     description: Parentesco do beneficiário principal com o segurado.
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
     required: false
     classification: internal
   quality:
@@ -607,6 +621,13 @@ schema:
     logicalType: boolean
     physicalType: boolean
     description: Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
     required: false
     classification: internal
   quality:
@@ -932,6 +953,13 @@ schema:
     description: Data de cadastro do cliente.
     required: false
     classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_dim_cliente
     metric: rowCount
@@ -1111,6 +1139,13 @@ schema:
     description: Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.
     required: false
     classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_dim_cliente_versao
     metric: rowCount
@@ -1208,6 +1243,13 @@ schema:
     logicalType: string
     physicalType: string
     description: Grupo da cobertura (morte, invalidez, doença, renda, assistência).
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
     required: false
     classification: internal
   quality:
@@ -1347,6 +1389,13 @@ schema:
     logicalType: date
     physicalType: date
     description: Data de credenciamento do corretor.
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
     required: false
     classification: internal
   quality:
@@ -1508,6 +1557,13 @@ schema:
     description: Verdadeiro no último dia do mês (útil para saldo de fim de mês).
     required: false
     classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_dim_data
     metric: rowCount
@@ -1629,6 +1685,13 @@ schema:
       value:
       - Dias de atraso e faixa de atraso (aging)
       description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_dim_faixa_atraso
     metric: rowCount
@@ -1709,6 +1772,13 @@ schema:
     logicalType: string
     physicalType: string
     description: 'Grupo da forma de pagamento: AUTOMATICO, CARTAO ou BOLETO.'
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
     required: false
     classification: internal
   quality:
@@ -1802,6 +1872,13 @@ schema:
       value:
       - Motivo da pendência
       description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_dim_motivo_pendencia
     metric: rowCount
@@ -1889,6 +1966,13 @@ schema:
     logicalType: integer
     physicalType: int
     description: Parcelas por ano (12, 4, 2 ou 1).
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
     required: false
     classification: internal
   quality:
@@ -2017,6 +2101,13 @@ schema:
     description: Regional comercial do ponto de venda.
     required: false
     classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_dim_ponto_venda
     metric: rowCount
@@ -2127,6 +2218,13 @@ schema:
     logicalType: string
     physicalType: string
     description: Nome da cobertura principal do produto.
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
     required: false
     classification: internal
   quality:
@@ -2245,6 +2343,13 @@ schema:
       value:
       - Status de cobrança
       description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_dim_status_cobranca
     metric: rowCount
@@ -2266,10 +2371,10 @@ schema:
   physicalType: table
   logicalType: object
   businessName: Pagamento
-  description: 'Fato transacional das baixas: 1 linha por pendencia paga, com as mesmas chaves da fato snapshot (atuais e
-    versoes SCD2 no dia da baixa). Medidas aditivas no tempo; fonte da entidade Pagamento e do valor recuperado.'
-  dataGranularityDescription: '1 linha por pendência paga (o primeiro evento BAIXA apto); data_baixa_sk = yyyyMMdd. Chave
-    primária no Unity Catalog: pendencia_id.'
+  description: 'Baixas: 1 linha por pendencia paga (o primeiro pagamento depois do ultimo estorno), visao sobre a fact_movimento_financeiro.
+    Mesmas colunas da tabela de antes (N101).'
+  dataGranularityDescription: 1 linha por pendência paga; data_baixa_sk = yyyyMMdd. Pagamento parcial e estorno estão na fato
+    de movimentos. Sem chave primária declarada no Unity Catalog.
   tags:
   - atualizacao:diaria
   - domain:pos_venda
@@ -2320,15 +2425,7 @@ schema:
     physicalType: string
     description: 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.'
     required: true
-    primaryKey: true
-    primaryKeyPosition: 1
     classification: internal
-    quality:
-    - name: pk_sem_nulo_pendencia_id
-      metric: nullValues
-      mustBe: 0
-      dimension: completeness
-      severity: error
   - name: numero_apolice
     physicalName: numero_apolice
     logicalType: string
@@ -2347,7 +2444,294 @@ schema:
     physicalName: data_baixa_sk
     logicalType: integer
     physicalType: int
-    description: Dia da baixa (yyyyMMdd) para dim_data.
+    description: 'Dia da baixa (yyyyMMdd) para dim_data: a data_movimento_sk do pagamento ativo na fato de movimentos.'
+    required: true
+    classification: internal
+  - name: data_vencimento_sk
+    physicalName: data_vencimento_sk
+    logicalType: integer
+    physicalType: int
+    description: Data de vencimento da parcela (yyyyMMdd) para dim_data.
+    required: false
+    classification: internal
+  - name: cliente_sk
+    physicalName: cliente_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.
+    required: false
+    classification: internal
+  - name: cliente_versao_sk
+    physicalName: cliente_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao:
+      a versão vigente no dia da linha (SCD2).'
+    required: false
+    classification: internal
+  - name: apolice_sk
+    physicalName: apolice_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da apólice (xxhash64 do número) para dim_apolice.
+    required: false
+    classification: internal
+  - name: apolice_versao_sk
+    physicalName: apolice_versao_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão
+      vigente no dia da linha (SCD2).'
+    required: false
+    classification: internal
+  - name: produto_sk
+    physicalName: produto_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do produto para dim_produto.
+    required: false
+    classification: internal
+  - name: corretor_sk
+    physicalName: corretor_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).
+    required: false
+    classification: internal
+  - name: ponto_venda_sk
+    physicalName: ponto_venda_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do ponto de venda para dim_ponto_venda.
+    required: false
+    classification: internal
+  - name: periodicidade_sk
+    physicalName: periodicidade_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da periodicidade para dim_periodicidade.
+    required: false
+    classification: internal
+  - name: forma_pagamento_sk
+    physicalName: forma_pagamento_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).
+    required: false
+    classification: internal
+  - name: motivo_pendencia_sk
+    physicalName: motivo_pendencia_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do motivo para dim_motivo_pendencia.
+    required: false
+    classification: internal
+  - name: faixa_atraso_sk
+    physicalName: faixa_atraso_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave da faixa de atraso no dia da baixa para dim_faixa_atraso, calculada pela função pos_venda.regras.faixa_atraso
+      (como na fato snapshot).
+    required: false
+    classification: internal
+  - name: qtd_baixas
+    physicalName: qtd_baixas
+    logicalType: integer
+    physicalType: int
+    description: 'Quantidade de baixas da linha (sempre 1: grão pendência paga).'
+    required: false
+    classification: internal
+  - name: valor_parcela
+    physicalName: valor_parcela
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor da parcela do prêmio em R$ (prêmio periódico).
+    required: false
+    classification: internal
+  - name: valor_multa
+    physicalName: valor_multa
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Multa paga na baixa em R$ (2% da parcela).
+    required: false
+    classification: internal
+  - name: valor_juros
+    physicalName: valor_juros
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Juros pagos na baixa em R$ (1% ao mês pro rata dia sobre a parcela).
+    required: false
+    classification: internal
+  - name: valor_pago
+    physicalName: valor_pago
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor pago na baixa em R$ (valor total pendente no dia do pagamento; só em eventos BAIXA).
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Baixa (pagamento da pendência)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: dias_atraso_na_baixa
+    physicalName: dias_atraso_na_baixa
+    logicalType: integer
+    physicalType: int
+    description: 'Dias de atraso no dia do pagamento: data da baixa - data de vencimento.'
+    required: false
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões,
+      a última regravação).
+    required: false
+    classification: internal
+  - name: _execucao_id
+    physicalName: _execucao_id
+    logicalType: integer
+    physicalType: bigint
+    description: Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa.
+      Nulo nas linhas gravadas antes de 12/12/2026 (N107).
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_fact_baixa
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+- name: fact_movimento_financeiro
+  physicalName: pos_venda.gold.fact_movimento_financeiro
+  physicalType: table
+  logicalType: object
+  description: 'Fato de movimentos financeiros: 1 linha por pagamento ou estorno, so acrescenta linhas (o estorno de mes fechado
+    entra como linha negativa no mes do estorno). Mesmas chaves da fato snapshot. Fonte da visao fact_baixa (N101).'
+  dataGranularityDescription: '1 linha por movimento: evento BAIXA (PAGAMENTO, sinal +1) ou ESTORNO (sinal -1) da silver,
+    sem as cópias duplicadas. Chave primária no Unity Catalog: movimento_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Baixa (pagamento da pendência): Evento que encerra a pendência quando o cliente paga; registra data da baixa
+      e valor pago.'
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Valor recuperado e taxa de recuperação: Valor recuperado = soma dos valores pagos nas baixas. Taxa de recuperação
+      = pendências pagas / pendências que entraram (por safra de entrada).'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Baixa (pagamento da pendência)
+    - Valor recuperado e taxa de recuperação
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - baixa
+    - cobrança efetiva
+    - liquidação
+    - pagamento
+    - pendência paga
+    - quitação
+    - recovery rate
+    - recuperação
+    - settlement
+    - taxa de recuperação
+    - valor recebido
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Somar valor_pago e qtd_baixas entre dias e meses (aditivos, com sinal); recuperado de um mês como estava numa data.
+  - property: usoProibido
+    value: Somar dias_atraso_na_baixa; contar pendências pagas sem descontar os estornos (use a fact_baixa).
+  - property: exemploConsulta
+    value: SELECT floor(data_movimento_sk / 100) mes, sum(valor_pago) liquido FROM pos_venda.gold.fact_movimento_financeiro
+      GROUP BY 1 ORDER BY 1
+  properties:
+  - name: movimento_sk
+    physicalName: movimento_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave do movimento financeiro: xxhash64 da pendência, do tipo do movimento e da data de registro (o evento
+      da silver, sem as cópias duplicadas).'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_movimento_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: pendencia_id
+    physicalName: pendencia_id
+    logicalType: string
+    physicalType: string
+    description: 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.'
+    required: true
+    classification: internal
+  - name: tipo_movimento
+    physicalName: tipo_movimento
+    logicalType: string
+    physicalType: string
+    description: 'Tipo do movimento: PAGAMENTO (evento BAIXA) ou ESTORNO (evento ESTORNO, que desfaz o último pagamento ativo
+      da pendência).'
+    required: true
+    classification: internal
+  - name: sinal
+    physicalName: sinal
+    logicalType: integer
+    physicalType: int
+    description: 'Sinal do movimento: +1 no pagamento, -1 no estorno. As medidas da linha já vêm com o sinal.'
+    required: true
+    classification: internal
+  - name: movimento_estornado_sk
+    physicalName: movimento_estornado_sk
+    logicalType: integer
+    physicalType: bigint
+    description: No estorno, o movimento_sk do pagamento que ele desfaz; nulo no pagamento e no estorno sem pagamento ativo
+      (que não move valor).
+    required: false
+    classification: internal
+  - name: numero_apolice
+    physicalName: numero_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Número da apólice de vida (ex.: VID000289125).'
+    required: false
+    classification: internal
+  - name: numero_parcela
+    physicalName: numero_parcela
+    logicalType: integer
+    physicalType: int
+    description: Número sequencial da parcela do prêmio dentro da apólice.
+    required: false
+    classification: internal
+  - name: data_movimento_sk
+    physicalName: data_movimento_sk
+    logicalType: integer
+    physicalType: int
+    description: 'Dia em que o movimento vale (yyyyMMdd) para dim_data: no pagamento, a data da baixa; no estorno, o dia em
+      que o estorno chegou. Um estorno de mês fechado cai no mês do estorno.'
+    required: true
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_registro_sk
+    physicalName: data_registro_sk
+    logicalType: integer
+    physicalType: int
+    description: 'Dia em que o evento chegou da origem (data de extração, yyyyMMdd) para dim_data. Com ela, o valor de um
+      mês é reproduzível como estava numa data: some os movimentos com data_registro_sk até essa data.'
     required: true
     classification: internal
     relationships:
@@ -2469,8 +2853,8 @@ schema:
     physicalName: faixa_atraso_sk
     logicalType: integer
     physicalType: bigint
-    description: Chave da faixa de atraso no dia da baixa para dim_faixa_atraso, calculada pela função pos_venda.regras.faixa_atraso
-      (como na fato snapshot).
+    description: Chave da faixa de atraso no dia do pagamento para dim_faixa_atraso (função pos_venda.regras.faixa_atraso);
+      no estorno, a do pagamento desfeito.
     required: false
     classification: internal
     relationships:
@@ -2480,35 +2864,37 @@ schema:
     physicalName: qtd_baixas
     logicalType: integer
     physicalType: int
-    description: 'Quantidade de baixas da linha (sempre 1: grão pendência paga).'
+    description: 'Baixas líquidas do movimento: +1 no pagamento, -1 no estorno que desfaz um pagamento, 0 no estorno sem pagamento
+      ativo.'
     required: false
     classification: internal
   - name: valor_parcela
     physicalName: valor_parcela
     logicalType: number
     physicalType: decimal(14,2)
-    description: Valor da parcela do prêmio em R$ (prêmio periódico).
+    description: Valor da parcela em R$, com sinal (negativo no estorno), para somar a parcela recuperada líquida.
     required: false
     classification: internal
   - name: valor_multa
     physicalName: valor_multa
     logicalType: number
     physicalType: decimal(14,2)
-    description: Multa paga na baixa em R$ (2% da parcela).
+    description: Multa paga em R$, com sinal (negativa no estorno).
     required: false
     classification: internal
   - name: valor_juros
     physicalName: valor_juros
     logicalType: number
     physicalType: decimal(14,2)
-    description: Juros pagos na baixa em R$ (1% ao mês pro rata dia sobre a parcela).
+    description: Juros pagos em R$, com sinal (negativos no estorno).
     required: false
     classification: internal
   - name: valor_pago
     physicalName: valor_pago
     logicalType: number
     physicalType: decimal(14,2)
-    description: Valor pago na baixa em R$ (valor total pendente no dia do pagamento; só em eventos BAIXA).
+    description: 'Valor pago em R$, com sinal: positivo no pagamento, negativo no estorno (o valor do pagamento desfeito).
+      Aditivo: a soma é o recuperado líquido.'
     required: false
     classification: internal
     customProperties:
@@ -2520,27 +2906,36 @@ schema:
     physicalName: dias_atraso_na_baixa
     logicalType: integer
     physicalType: int
-    description: 'Dias de atraso no dia do pagamento: data da baixa - data de vencimento.'
+    description: Dias de atraso no dia do pagamento; no estorno, os do pagamento desfeito. Não somar.
     required: false
     classification: internal
   - name: _carga_ts
     physicalName: _carga_ts
     logicalType: timestamp
     physicalType: timestamp
-    description: Momento em que a linha foi gravada pela carga da fato.
+    description: Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões,
+      a última regravação).
+    required: false
+    classification: internal
+  - name: _execucao_id
+    physicalName: _execucao_id
+    logicalType: integer
+    physicalType: bigint
+    description: Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa.
+      Nulo nas linhas gravadas antes de 12/12/2026 (N107).
     required: false
     classification: internal
   quality:
-  - name: tem_linhas_fact_baixa
+  - name: tem_linhas_fact_movimento_financeiro
     metric: rowCount
     mustBeGreaterThan: 0
     dimension: completeness
     severity: error
-  - name: pk_unica_fact_baixa
+  - name: pk_unica_fact_movimento_financeiro
     metric: duplicateValues
     arguments:
       properties:
-      - pendencia_id
+      - movimento_sk
     mustBe: 0
     dimension: uniqueness
     severity: error
@@ -2550,90 +2945,100 @@ schema:
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_apolice d ON d.apolice_sk = f.apolice_sk
-      WHERE f.apolice_sk IS NOT NULL AND d.apolice_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_apolice d ON d.apolice_sk
+      = f.apolice_sk WHERE f.apolice_sk IS NOT NULL AND d.apolice_sk IS NULL
     mustBe: 0
   - name: sem_orfas_apolice_versao_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_apolice_versao d ON d.apolice_versao_sk
-      = f.apolice_versao_sk WHERE f.apolice_versao_sk IS NOT NULL AND d.apolice_versao_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_apolice_versao d ON
+      d.apolice_versao_sk = f.apolice_versao_sk WHERE f.apolice_versao_sk IS NOT NULL AND d.apolice_versao_sk IS NULL
     mustBe: 0
   - name: sem_orfas_cliente_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_cliente d ON d.cliente_sk = f.cliente_sk
-      WHERE f.cliente_sk IS NOT NULL AND d.cliente_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_cliente d ON d.cliente_sk
+      = f.cliente_sk WHERE f.cliente_sk IS NOT NULL AND d.cliente_sk IS NULL
     mustBe: 0
   - name: sem_orfas_cliente_versao_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_cliente_versao d ON d.cliente_versao_sk
-      = f.cliente_versao_sk WHERE f.cliente_versao_sk IS NOT NULL AND d.cliente_versao_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_cliente_versao d ON
+      d.cliente_versao_sk = f.cliente_versao_sk WHERE f.cliente_versao_sk IS NOT NULL AND d.cliente_versao_sk IS NULL
     mustBe: 0
   - name: sem_orfas_corretor_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_corretor d ON d.corretor_sk = f.corretor_sk
-      WHERE f.corretor_sk IS NOT NULL AND d.corretor_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_corretor d ON d.corretor_sk
+      = f.corretor_sk WHERE f.corretor_sk IS NOT NULL AND d.corretor_sk IS NULL
     mustBe: 0
-  - name: sem_orfas_data_baixa_sk
+  - name: sem_orfas_data_movimento_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_baixa_sk
-      WHERE f.data_baixa_sk IS NOT NULL AND d.data_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_movimento_sk WHERE f.data_movimento_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_registro_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_registro_sk WHERE f.data_registro_sk IS NOT NULL AND d.data_sk IS NULL
     mustBe: 0
   - name: sem_orfas_data_vencimento_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_vencimento_sk
-      WHERE f.data_vencimento_sk IS NOT NULL AND d.data_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk
+      = f.data_vencimento_sk WHERE f.data_vencimento_sk IS NOT NULL AND d.data_sk IS NULL
     mustBe: 0
   - name: sem_orfas_faixa_atraso_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_faixa_atraso d ON d.faixa_atraso_sk
-      = f.faixa_atraso_sk WHERE f.faixa_atraso_sk IS NOT NULL AND d.faixa_atraso_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_faixa_atraso d ON
+      d.faixa_atraso_sk = f.faixa_atraso_sk WHERE f.faixa_atraso_sk IS NOT NULL AND d.faixa_atraso_sk IS NULL
     mustBe: 0
-  - name: orfas_esperadas_forma_pagamento_sk
-    type: text
+  - name: sem_orfas_forma_pagamento_sk
+    type: sql
     dimension: consistency
-    description: 'forma_pagamento_sk tem órfãs de propósito (NAO_CADASTRADA): a dimensão não recebe o valor, e o painel mostra
-      a forma de pagamento como não cadastrada.'
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_forma_pagamento d
+      ON d.forma_pagamento_sk = f.forma_pagamento_sk WHERE f.forma_pagamento_sk IS NOT NULL AND d.forma_pagamento_sk IS NULL
+    mustBe: 0
   - name: sem_orfas_motivo_pendencia_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_motivo_pendencia d ON d.motivo_pendencia_sk
-      = f.motivo_pendencia_sk WHERE f.motivo_pendencia_sk IS NOT NULL AND d.motivo_pendencia_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_motivo_pendencia d
+      ON d.motivo_pendencia_sk = f.motivo_pendencia_sk WHERE f.motivo_pendencia_sk IS NOT NULL AND d.motivo_pendencia_sk IS
+      NULL
     mustBe: 0
   - name: sem_orfas_periodicidade_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_periodicidade d ON d.periodicidade_sk
-      = f.periodicidade_sk WHERE f.periodicidade_sk IS NOT NULL AND d.periodicidade_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_periodicidade d ON
+      d.periodicidade_sk = f.periodicidade_sk WHERE f.periodicidade_sk IS NOT NULL AND d.periodicidade_sk IS NULL
     mustBe: 0
   - name: sem_orfas_ponto_venda_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_ponto_venda d ON d.ponto_venda_sk
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_ponto_venda d ON d.ponto_venda_sk
       = f.ponto_venda_sk WHERE f.ponto_venda_sk IS NOT NULL AND d.ponto_venda_sk IS NULL
     mustBe: 0
   - name: sem_orfas_produto_sk
     type: sql
     dimension: consistency
     severity: error
-    query: SELECT count(*) FROM pos_venda.gold.fact_baixa f LEFT JOIN pos_venda.gold.dim_produto d ON d.produto_sk = f.produto_sk
-      WHERE f.produto_sk IS NOT NULL AND d.produto_sk IS NULL
+    query: SELECT count(*) FROM pos_venda.gold.fact_movimento_financeiro f LEFT JOIN pos_venda.gold.dim_produto d ON d.produto_sk
+      = f.produto_sk WHERE f.produto_sk IS NOT NULL AND d.produto_sk IS NULL
     mustBe: 0
 - name: fact_pagamento_pendente_snapshot
   physicalName: pos_venda.gold.fact_pagamento_pendente_snapshot
@@ -2993,6 +3398,13 @@ schema:
     relationships:
     - type: foreignKey
       to: dim_cliente_versao.cliente_versao_sk
+  - name: _execucao_id
+    physicalName: _execucao_id
+    logicalType: integer
+    physicalType: bigint
+    description: Execucao do job de carga que gravou a foto (run_id); nulo nas fotos anteriores a 12/12/2026 (N107)
+    required: false
+    classification: internal
   quality:
   - name: tem_linhas_fact_pagamento_pendente_snapshot
     metric: rowCount

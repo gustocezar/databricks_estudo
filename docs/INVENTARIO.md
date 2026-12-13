@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 12/12/2026 16:58. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 13/12/2026 11:07. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -34,6 +34,7 @@
 | `carga_diaria/ensaios` | `ligar_dqx_studio.py` | Teste sem rede da tarefa 40_ligar_dqx_studio: o app e o Lakebase do DQX Studio (P38, L105, L130). |
 | `carga_diaria` | `gerar_carga.py` | Gera os notebooks e o SQL do pipeline de CARGA DIARIA do dominio pos_venda. |
 | `carga_diaria` | `janela_avaliacao.py` | Janela de avaliacao do DQX Studio (dominio pos_venda). |
+| `carga_diaria` | `movimentos.py` | Fato de movimentos financeiros da gold (N101, C42 opção B, escolha do dono em 12/12/2026). |
 | `carga_diaria` | `views_preservadas.py` | Cria ou atualiza views do Unity Catalog sem perder a governança. |
 | `conformidade` | `gerar_conformidade.py` | Monitoramento de conformidade dos dados e do workspace no schema pos_venda.conformidade. |
 | `dominios/piloto_credito` | `genie_conteudo.py` | Espaços Genie do piloto C08 (T6.1, D-012): negócio (carteira, atraso e recebimentos) e qualidade (regras e donos). |
@@ -142,7 +143,7 @@
 | `dqx_codigo` | 4 | 0 | 0 | — |
 | `finops` | 1 | 29 | 2 | — |
 | `fonte` | 1 | 0 | 0 | — |
-| `gold` | 20 | 0 | 0 | — |
+| `gold` | 20 | 1 | 0 | — |
 | `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |
 | `gold_sql` | 14 | 0 | 0 | — |
 | `landing` | 1 | 0 | 0 | — |
@@ -190,9 +191,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | STOPPED |
+| dqx-studio | ACTIVE |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 12/12/2026 16:32: 91 tabelas e views nas camadas principais, 2300 de 2300 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 12/12/2026 20:54: 92 tabelas e views nas camadas principais, 2346 de 2346 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

@@ -7,7 +7,14 @@ D = {
     # ---- controle técnico
     "__START_AT": "Início da vigência desta versão da pendência (SCD2, inclusivo).",
     "__END_AT": "Fim da vigência desta versão (SCD2, exclusivo). Nulo = versão vigente.",
-    "_carga_ts": "Momento em que a linha foi gravada pela carga da fato.",
+    "_carga_ts": "Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).",
+    "_execucao_id": "Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa. Nulo nas linhas gravadas antes de 12/12/2026 (N107).",
+    "movimento_sk": "Chave do movimento financeiro: xxhash64 da pendência, do tipo do movimento e da data de registro (o evento da silver, sem as cópias duplicadas).",
+    "tipo_movimento": "Tipo do movimento: PAGAMENTO (evento BAIXA) ou ESTORNO (evento ESTORNO, que desfaz o último pagamento ativo da pendência).",
+    "sinal": "Sinal do movimento: +1 no pagamento, -1 no estorno. As medidas da linha já vêm com o sinal.",
+    "movimento_estornado_sk": "No estorno, o movimento_sk do pagamento que ele desfaz; nulo no pagamento e no estorno sem pagamento ativo (que não move valor).",
+    "data_movimento_sk": "Dia em que o movimento vale (yyyyMMdd) para dim_data: no pagamento, a data da baixa; no estorno, o dia em que o estorno chegou. Um estorno de mês fechado cai no mês do estorno.",
+    "data_registro_sk": "Dia em que o evento chegou da origem (data de extração, yyyyMMdd) para dim_data. Com ela, o valor de um mês é reproduzível como estava numa data: some os movimentos com data_registro_sk até essa data.",
     "_ingestao_ts": "Momento em que o evento foi gravado no bronze.",
     "_lote_id": "Lote de carga do evento (L + data de extração yyyyMMdd).",
     "_origem": "Origem técnica do evento (CORE_VIDA_SIM = sistema de origem simulado).",
@@ -229,6 +236,15 @@ POR_TABELA = {
         "Chave da faixa de atraso no dia da baixa para dim_faixa_atraso, calculada pela função pos_venda.regras.faixa_atraso (como na fato snapshot).",
     ("gold.fact_baixa", "valor_multa"): "Multa paga na baixa em R$ (2% da parcela).",
     ("gold.fact_baixa", "valor_juros"): "Juros pagos na baixa em R$ (1% ao mês pro rata dia sobre a parcela).",
+    ("gold.fact_movimento_financeiro", "faixa_atraso_sk"):
+        "Chave da faixa de atraso no dia do pagamento para dim_faixa_atraso (função pos_venda.regras.faixa_atraso); no estorno, a do pagamento desfeito.",
+    ("gold.fact_movimento_financeiro", "qtd_baixas"): "Baixas líquidas do movimento: +1 no pagamento, -1 no estorno que desfaz um pagamento, 0 no estorno sem pagamento ativo.",
+    ("gold.fact_movimento_financeiro", "valor_pago"): "Valor pago em R$, com sinal: positivo no pagamento, negativo no estorno (o valor do pagamento desfeito). Aditivo: a soma é o recuperado líquido.",
+    ("gold.fact_movimento_financeiro", "valor_multa"): "Multa paga em R$, com sinal (negativa no estorno).",
+    ("gold.fact_movimento_financeiro", "valor_juros"): "Juros pagos em R$, com sinal (negativos no estorno).",
+    ("gold.fact_movimento_financeiro", "valor_parcela"): "Valor da parcela em R$, com sinal (negativo no estorno), para somar a parcela recuperada líquida.",
+    ("gold.fact_movimento_financeiro", "dias_atraso_na_baixa"): "Dias de atraso no dia do pagamento; no estorno, os do pagamento desfeito. Não somar.",
+    ("gold.fact_baixa", "data_baixa_sk"): "Dia da baixa (yyyyMMdd) para dim_data: a data_movimento_sk do pagamento ativo na fato de movimentos.",
 }
 
 

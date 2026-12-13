@@ -24,6 +24,9 @@ if "proximo" in (INI, FIM):   # v1.6.1: o dia que a tarefa gerar_eventos resolve
     FIM = dbutils.jobs.taskValues.get(taskKey="gerar_eventos", key="data_fim")
     print(f"proximo: dia resolvido pela gerar_eventos {INI} a {FIM}")
 INI_SK, FIM_SK = int(INI.replace("-", "")), int(FIM.replace("-", ""))
+dbutils.widgets.text("execucao_id", "")
+_EXEC = dbutils.widgets.get("execucao_id").strip()
+EXEC_SQL = f"CAST({int(_EXEC)} AS BIGINT)" if _EXEC.isdigit() else "CAST(NULL AS BIGINT)"   # N107: run_id do job
 
 CAT = "pos_venda"
 SEED = 20261118
@@ -44,6 +47,7 @@ CREATE TABLE IF NOT EXISTS {FACT} (
   _carga_ts TIMESTAMP,
   apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
   cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)',
+  _execucao_id BIGINT COMMENT 'Execucao do job de carga que gravou a foto (run_id); nulo nas fotos anteriores a 12/12/2026 (N107)',
   CONSTRAINT pk_fact_pagamento_pendente_snapshot PRIMARY KEY (data_referencia_sk, pendencia_id) RELY
 )
 CLUSTER BY (data_referencia_sk)
@@ -56,6 +60,8 @@ if "apolice_versao_sk" not in _cols:
     spark.sql(f"""ALTER TABLE {FACT} ADD COLUMNS (
   apolice_versao_sk BIGINT COMMENT 'Versao da apolice vigente no dia da foto (gold.dim_apolice_versao, SCD2)',
   cliente_versao_sk BIGINT COMMENT 'Versao do perfil do cliente vigente no dia da foto (gold.dim_cliente_versao, SCD2)')""")
+if "_execucao_id" not in {f.name for f in spark.table(FACT).schema}:   # N107: a tabela criada antes ganha a coluna no fim
+    spark.sql(f"ALTER TABLE {FACT} ADD COLUMNS (_execucao_id BIGINT COMMENT 'Execucao do job de carga que gravou a foto (run_id); nulo nas fotos anteriores a 12/12/2026 (N107)')")
 
 REGRAS = f"{CAT}.regras"   # faixa, multa, juros e total vêm das funções de regra (contrato: pos_venda/regras/features)
 
@@ -113,7 +119,8 @@ SELECT
   CAST(least(10, 1 + floor(_x / 10) + CASE WHEN status_cobranca = 'PENDENTE' THEN 0 ELSE 1 END) AS INT) AS tentativas_cobranca,
   current_timestamp() AS _carga_ts,
   _apolice_versao_sk AS apolice_versao_sk,
-  _cliente_versao_sk AS cliente_versao_sk
+  _cliente_versao_sk AS cliente_versao_sk,
+  {EXEC_SQL} AS _execucao_id
 FROM c
 """)
 

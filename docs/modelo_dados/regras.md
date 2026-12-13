@@ -128,11 +128,11 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
-| `regras.catalogo_regras` | — | `regras.v_falhas_regras`, `regras.v_mudancas_regras`, `regras.v_retroalimentacao` |
-| `regras.triagem_regras` | `regras.v_triagem_pendente` | `regras.v_retroalimentacao`, `regras.v_triagem_pendente` |
-| `regras.v_falhas_regras` | `bronze.pagamentos_pendentes_eventos`, `dqx_codigo.eventos_quarentena`, `dqx_codigo.eventos_validos`, `regras.catalogo_regras`, `silver.pendencia_evento_quarentena` | `dq.v_painel_dimensao`, `regras.v_retroalimentacao`, `regras.v_triagem_pendente` |
+| `regras.catalogo_regras` | — | `qualidade_central.v_falhas`, `regras.v_falhas_regras`, `regras.v_mudancas_regras`, `regras.v_retroalimentacao`, `regras.v_score_dimensao`, `regras.v_score_qualidade` |
+| `regras.triagem_regras` | `regras.v_triagem_pendente` | `qualidade_central.v_incidentes`, `regras.v_retroalimentacao`, `regras.v_triagem_pendente` |
+| `regras.v_falhas_regras` | `bronze.pagamentos_pendentes_eventos`, `dqx_codigo.eventos_quarentena`, `dqx_codigo.eventos_validos`, `regras.catalogo_regras`, `silver.pendencia_evento_quarentena` | `dq.v_painel_dimensao`, `qualidade_central.v_falhas`, `regras.v_retroalimentacao`, `regras.v_score_dimensao`, `regras.v_score_qualidade`, `regras.v_triagem_pendente` |
 | `regras.v_mudancas_regras` | `regras.catalogo_regras` | — |
 | `regras.v_retroalimentacao` | `regras.catalogo_regras`, `regras.triagem_regras`, `regras.v_falhas_regras`, `regras.v_triagem_pendente` | — |
-| `regras.v_score_dimensao` | — | — |
-| `regras.v_score_qualidade` | — | — |
+| `regras.v_score_dimensao` | `regras.catalogo_regras`, `regras.v_falhas_regras` | — |
+| `regras.v_score_qualidade` | `regras.catalogo_regras`, `regras.v_falhas_regras` | `qualidade_central.v_score` |
 | `regras.v_triagem_pendente` | `regras.triagem_regras`, `regras.v_falhas_regras` | `regras.triagem_regras`, `regras.v_retroalimentacao` |

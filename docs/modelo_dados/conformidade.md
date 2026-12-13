@@ -74,6 +74,15 @@ erDiagram
     string papel
     string mais_8_colunas "veja a Wiki"
   }
+  conformidade__colunas_foto {
+    date dia
+    string catalogo
+    string esquema
+    string ativo
+    string tipo_ativo
+    string camada
+    string mais_3_colunas "veja a Wiki"
+  }
   conformidade__config_camadas {
     string esquema PK
     string camada
@@ -169,6 +178,23 @@ erDiagram
     long falhas
     string mais_1_colunas "veja a Wiki"
   }
+  conformidade__v_schema_drift {
+    date dia
+    date dia_anterior
+    string catalogo
+    string esquema
+    string ativo
+    string camada
+    string mais_5_colunas "veja a Wiki"
+  }
+  conformidade__v_schema_drift_resumo {
+    date dia
+    string camada
+    string tipo_mudanca
+    boolean de_fora
+    long ativos
+    long mudancas
+  }
   conformidade__achados }o--|| conformidade__config_regras : "regra_id"
   conformidade__achados }o--o| conformidade__ativos : "catalogo+esquema+ativo"
   conformidade__pendencias }o--|| conformidade__config_regras : "regra_id"
@@ -192,6 +218,7 @@ erDiagram
 | `conformidade.chaves_declaradas` | managed | `tabela` (lógica) | 6 | Chaves declaradas no modelo de dados (P42), publicadas por governanca/modelo_dados.py aplicar. O job pos_venda_conformidade_sonda testa a unicidade de cada uma  |
 | `conformidade.chaves_unicas` | managed | `verificado_em`, `tabela` (lógica) | 9 | Unicidade diária das chaves declaradas no modelo de dados (P42, L100). Gravada pela tarefa chaves do job pos_venda_conformidade_sonda. |
 | `conformidade.colunas` | view | `catalogo`, `esquema`, `ativo`, `coluna` (lógica) | 14 | Colunas dos schemas do escopo_dominios (o catálogo pos_venda e os schemas dos outros domínios) com descrição, tag dado_pessoal, classes da classificação automát |
+| `conformidade.colunas_foto` | managed | sem chave declarada | 9 | Foto diária das colunas dos catálogos do projeto (schema drift), gravada pela tarefa drift da sonda a partir de conformidade.colunas. Uma foto por dia; nada é a |
 | `conformidade.config_camadas` | view | `esquema` (lógica) | 3 | Papel de cada schema do catálogo pos_venda: principal (fluxo diário), legado (medalhão da primeira versão) ou apoio (monitoramento). Editado em conformidade/ger |
 | `conformidade.config_regras` | view | `regra_id` (lógica) | 10 | Catálogo de regras de conformidade: dimensão, meta, severidade, origem, link da fonte e como corrigir. Editado em conformidade/gerar_conformidade.py. |
 | `conformidade.config_tags_governadas` | view | `tag` (lógica) | 3 | Tags governadas com valores permitidos (tag policies do workspace), lidas pela API em conformidade/politicas_tags.json. |
@@ -204,6 +231,8 @@ erDiagram
 | `conformidade.recursos` | view | `recurso_id` (lógica) | 13 | Jobs e warehouses ativos do workspace (versão mais recente em system.lakeflow.jobs e system.compute.warehouses) com tags, descrição, timeout, agenda e auto-stop |
 | `conformidade.sonda_views` | managed | `sondado_em`, `catalogo`, `esquema`, `ativo` (lógica) | 7 | Resultado da sonda diária: cada view, metric view e materialized view do workspace testada com DESCRIBE QUERY (analisa sem executar). Gravado por gerar_conformi |
 | `conformidade.squad_por_schema` | view | `esquema`, `dimensao` (lógica) | 7 | Visão do squad: conformidade de cada schema do catálogo pos_venda por dimensão. |
+| `conformidade.v_schema_drift` | view | sem chave declarada | 11 | Schema drift: cada mudança de layout entre duas fotos seguidas de conformidade.colunas_foto. Uma mudança em camada de fora pede atenção; nas outras, confira se  |
+| `conformidade.v_schema_drift_resumo` | view | sem chave declarada | 6 | Schema drift por dia, camada e tipo de mudança: o painel de leitura rápida da v_schema_drift. |
 
 ## Relacionamentos
 
@@ -230,7 +259,8 @@ erDiagram
 | `conformidade.boas_praticas_dados` | `conformidade.achados`, `conformidade.config_regras` | `conformidade.historico` |
 | `conformidade.chaves_declaradas` | — | — |
 | `conformidade.chaves_unicas` | — | — |
-| `conformidade.colunas` | `conformidade.config_camadas`, `conformidade.escopo_dominios` | `conformidade.achados` |
+| `conformidade.colunas` | `conformidade.config_camadas`, `conformidade.escopo_dominios` | `conformidade.achados`, `conformidade.colunas_foto` |
+| `conformidade.colunas_foto` | `conformidade.colunas` | `conformidade.v_schema_drift` |
 | `conformidade.config_camadas` | — | `conformidade.achados`, `conformidade.ativos`, `conformidade.colunas` |
 | `conformidade.config_regras` | — | `conformidade.achados`, `conformidade.boas_praticas_dados` |
 | `conformidade.config_tags_governadas` | — | `conformidade.achados` |
@@ -243,3 +273,5 @@ erDiagram
 | `conformidade.recursos` | — | `conformidade.achados`, `conformidade.acoes_observabilidade` |
 | `conformidade.sonda_views` | — | `conformidade.achados`, `conformidade.acoes_observabilidade` |
 | `conformidade.squad_por_schema` | `conformidade.achados` | — |
+| `conformidade.v_schema_drift` | `conformidade.colunas_foto` | `conformidade.v_schema_drift_resumo` |
+| `conformidade.v_schema_drift_resumo` | `conformidade.v_schema_drift` | — |
