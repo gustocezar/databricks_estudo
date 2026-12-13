@@ -10,7 +10,7 @@
 | [origem](origem.md) | landing, fonte | principal | 2 | 2 | 1 |
 | [bronze](bronze.md) | bronze | principal | 1 | 1 | 1 |
 | [silver](silver.md) | silver | principal | 4 | 4 | 4 |
-| [gold](gold.md) | gold | principal | 21 | 21 | 51 |
+| [gold](gold.md) | gold | principal | 25 | 25 | 77 |
 | [ontologia](ontologia.md) | ontologia | principal | 22 | 13 | 8 |
 | [regras](regras.md) | regras | principal | 8 | 8 | 6 |
 | [dq](dq.md) | dq | principal | 17 | 13 | 7 |

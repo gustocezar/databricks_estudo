@@ -46,6 +46,8 @@ PKS = {
     "dim_apolice_versao": ["apolice_versao_sk"], "dim_cliente_versao": ["cliente_versao_sk"],
     # 12/12/2026 (N101): a fact_baixa virou visão sobre a fato de movimentos, que nasce com PK RELY no notebook 35
     "fact_movimento_financeiro": ["movimento_sk"],
+    # 13/12/2026: ciclo da pendência (N102) e fechamento mensal (N104), com PK RELY nos notebooks 36 e 37
+    "fact_ciclo_pendencia": ["pendencia_id"], "fact_fechamento_mensal": ["fechamento_sk"],
 }
 # chaves estrangeiras da fato (coluna, dimensão, coluna da dimensão): as mesmas de 30_fato_snapshot, SEM RELY
 FKS = [("cliente_sk", "dim_cliente", "cliente_sk"), ("apolice_sk", "dim_apolice", "apolice_sk"), ("produto_sk", "dim_produto", "produto_sk"),
@@ -69,7 +71,10 @@ FKS_BAIXA = [("cliente_sk", "dim_cliente", "cliente_sk"), ("cliente_versao_sk", 
              ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk"), ("data_baixa_sk", "dim_data", "data_sk"),
              ("data_vencimento_sk", "dim_data", "data_sk")]
 # (fato, prefixo do nome da FK, lista)
-FATOS = [(FATO, "fk_fact_", FKS), ("fact_movimento_financeiro", "fk_mov_", FKS_MOV)]
+import ciclo as _CICLO  # noqa: E402
+import fechamento as _FECH  # noqa: E402
+FATOS = [(FATO, "fk_fact_", FKS), ("fact_movimento_financeiro", "fk_mov_", FKS_MOV),
+         ("fact_ciclo_pendencia", "fk_ciclo_", _CICLO.FKS), ("fact_fechamento_mensal", "fk_fech_", _FECH.FKS)]
 
 # consultas medidas: perguntas típicas da Genie e dos painéis, e a fonte do Power BI
 CONSULTAS = {

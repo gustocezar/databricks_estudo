@@ -904,6 +904,20 @@ PROMESSA = json.loads(r"""{
     "pk": null,
     "tipo": "int"
    },
+   "dia_util": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "boolean"
+   },
+   "feriado_nacional": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "boolean"
+   },
    "fim_de_semana": {
     "dado_pessoal": null,
     "fk": [],
@@ -925,12 +939,40 @@ PROMESSA = json.loads(r"""{
     "pk": null,
     "tipo": "string"
    },
+   "nome_feriado": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "string"
+   },
    "nome_mes": {
     "dado_pessoal": null,
     "fk": [],
     "obrigatoria": false,
     "pk": null,
     "tipo": "string"
+   },
+   "numero_dia_util_mes": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "periodo_contabil": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "string"
+   },
+   "ponto_facultativo": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "boolean"
    },
    "semana_ano": {
     "dado_pessoal": null,
@@ -954,6 +996,13 @@ PROMESSA = json.loads(r"""{
     "tipo": "int"
    },
    "ultimo_dia_mes": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "boolean"
+   },
+   "ultimo_dia_util_mes": {
     "dado_pessoal": null,
     "fk": [],
     "obrigatoria": false,
@@ -1444,6 +1493,370 @@ PROMESSA = json.loads(r"""{
     "obrigatoria": false,
     "pk": null,
     "tipo": "decimal(14,2)"
+   }
+  },
+  "fact_ciclo_pendencia": {
+   "_carga_ts": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "timestamp"
+   },
+   "_execucao_id": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "apolice_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_apolice.apolice_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "cliente_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_cliente.cliente_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "corretor_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_corretor.corretor_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "data_baixa_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_cancelamento_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_cobranca_externa_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_entrada_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_primeira_tentativa_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_ultimo_evento_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "data_vencimento_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "dias_ate_baixa": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "dias_ate_cobranca_externa": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "dias_ate_primeira_tentativa": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "dias_atraso_na_baixa": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "dias_em_aberto": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "etapa_ciclo": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "string"
+   },
+   "forma_pagamento_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_forma_pagamento.forma_pagamento_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "motivo_pendencia_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_motivo_pendencia.motivo_pendencia_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "numero_apolice": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "string"
+   },
+   "numero_parcela": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "int"
+   },
+   "pendencia_id": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": 1,
+    "tipo": "string"
+   },
+   "periodicidade_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_periodicidade.periodicidade_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "ponto_venda_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_ponto_venda.ponto_venda_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "produto_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_produto.produto_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "qtd_estornos": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "qtd_eventos": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "qtd_pendencias": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "status_cobranca_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_status_cobranca.status_cobranca_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "valor_pago": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "decimal(14,2)"
+   },
+   "valor_parcela": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "decimal(14,2)"
+   }
+  },
+  "fact_fechamento_mensal": {
+   "_execucao_id": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "congelado_em": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "timestamp"
+   },
+   "data_fechamento_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_data.data_sk"
+    ],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "faixa_atraso_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_faixa_atraso.faixa_atraso_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "fechamento_sk": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": 1,
+    "tipo": "bigint"
+   },
+   "motivo": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "string"
+   },
+   "periodo_contabil": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "string"
+   },
+   "produto_sk": {
+    "dado_pessoal": null,
+    "fk": [
+     "dim_produto.produto_sk"
+    ],
+    "obrigatoria": false,
+    "pk": null,
+    "tipo": "bigint"
+   },
+   "qtd_baixas_liquidas": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "qtd_pendencias_abertas": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
+   },
+   "valor_parcela_aberto": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "decimal(16,2)"
+   },
+   "valor_recuperado_liquido": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "decimal(16,2)"
+   },
+   "valor_total_pendente": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "decimal(16,2)"
+   },
+   "versao_fechamento": {
+    "dado_pessoal": null,
+    "fk": [],
+    "obrigatoria": true,
+    "pk": null,
+    "tipo": "int"
    }
   },
   "fact_movimento_financeiro": {

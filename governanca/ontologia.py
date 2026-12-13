@@ -636,7 +636,7 @@ for dim, sub, desc, ent, pages in [
      ["Motivo da pendência"]),
     ("dim_faixa_atraso", "cobranca", "Dimensão faixa de atraso (aging): 7 faixas ordenadas.", "faixa_atraso",
      ["Dias de atraso e faixa de atraso (aging)"]),
-    ("dim_data", "cobranca", "Dimensão data (calendário 2015–2030) usada nos papéis de data da fato.", "data",
+    ("dim_data", "cobranca", "Dimensão data (calendário 2015–2030) usada nos papéis de data da fato, com feriado nacional, dia útil, número do dia útil no mês e período contábil (N103; feriados em carga_diaria/calendario.py, conferidos com a portaria do MGI de 2026: 252 dias úteis).", "data",
      ["Foto diária da carteira (snapshot)"]),
 ]:
     pk = {"bridge_apolice_cobertura": "(apolice_sk, cobertura_sk)", "dim_data": "data_sk (yyyyMMdd)"}.get(dim, f"{dim.replace('dim_', '')}_sk")
@@ -674,6 +674,53 @@ wiki("gold.fact_movimento_financeiro", "cobranca",
      "Somar dias_atraso_na_baixa; contar pendências pagas sem descontar os estornos (use a fact_baixa).",
      "SELECT floor(data_movimento_sk / 100) mes, sum(valor_pago) liquido FROM pos_venda.gold.fact_movimento_financeiro GROUP BY 1 ORDER BY 1",
      ["Baixa (pagamento da pendência)", "Valor recuperado e taxa de recuperação"], "fato", "pagamento")
+wiki("gold.fact_ciclo_pendencia", "cobranca",
+     "Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot): 1 linha por pendência, PK pendencia_id, com as "
+     "datas-marco (entrada, primeira tentativa, cobrança externa, baixa, cancelamento) e os dias entre elas (N102).",
+     "Tempo até a primeira tentativa, até a cobrança externa e até a baixa; onde as pendências param (etapa_ciclo), sem varrer a "
+     "fato snapshot diária.",
+     "1 linha por pendência da silver; as chaves das dimensões são as do estado atual (SCD1).",
+     "Diária, notebook 36_fato_ciclo: recalculada da silver e da visão fact_baixa (INSERT OVERWRITE, numa transação).",
+     "Conferida a cada carga: linhas = pendências da silver; nenhuma tentativa antes da entrada nem baixa antes da tentativa; "
+     "tempo médio até a baixa igual ao calculado direto nos eventos da silver (13/12: 665.319 pendências, 18,451133 dias).",
+     "Média e mediana dos dias entre marcos; contar pendências por etapa_ciclo, produto, canal e corretor.",
+     "Somar os dias (use média ou mediana); ler saldo de um dia (está na fato snapshot).",
+     "SELECT etapa_ciclo, count(*) pendencias, avg(dias_ate_baixa) dias_ate_baixa FROM pos_venda.gold.fact_ciclo_pendencia GROUP BY 1",
+     ["Pendência de pagamento", "Baixa (pagamento da pendência)"], "fato", "pendencia")
+wiki("gold.fact_fechamento_mensal", "cobranca",
+     "Fechamento mensal congelado: saldo do último dia e recuperado líquido do mês, por produto e faixa de atraso, PK "
+     "fechamento_sk. Só acrescenta linhas: reabrir um mês grava a versão seguinte com o motivo (N104).",
+     "O número do mês apresentado não muda sem registro; cada ajuste retroativo aparece na v_fechamento_diferencas.",
+     "1 linha por período contábil × versão × produto × faixa de atraso.",
+     "Diária, notebook 37_fechamento_mensal: congela (versão 1) o mês cujo último dia chegou à fato snapshot; reabertura só com "
+     "reabrir_periodo e motivo_reabertura.",
+     "Na criação (13/12), o congelado de cada mês = a foto do último dia (saldo) e a soma dos movimentos do mês (recuperado). "
+     "Ensaio da diferença e da reabertura em carga_diaria/fechamento.py ensaio.",
+     "Ler o mês como foi apresentado (use a v_fechamento_mensal, com a versão vigente); somar recuperado entre meses.",
+     "Somar saldo de meses diferentes (semiaditivo); somar versões do mesmo mês.",
+     "SELECT periodo_contabil, sum(valor_total_pendente) saldo, sum(valor_recuperado_liquido) recuperado FROM pos_venda.gold.v_fechamento_mensal GROUP BY 1 ORDER BY 1",
+     ["Foto diária da carteira (snapshot)", "Valor recuperado e taxa de recuperação"], "fato", "pagamento")
+wiki("gold.v_fechamento_mensal", "cobranca",
+     "Fechamento mensal vigente: a maior versão de cada período contábil da fact_fechamento_mensal (N104).",
+     "Fonte dos números de mês fechado em painéis e relatórios.",
+     "1 linha por período contábil × produto × faixa de atraso (só a versão vigente).",
+     "Visão: anda com a fact_fechamento_mensal (notebook 37).",
+     "Uma versão por período, a maior.",
+     "Ler o mês como foi apresentado; somar recuperado entre meses.",
+     "Somar saldo de meses diferentes (semiaditivo).",
+     "SELECT periodo_contabil, versao_fechamento, sum(valor_total_pendente) saldo FROM pos_venda.gold.v_fechamento_mensal GROUP BY 1, 2",
+     ["Foto diária da carteira (snapshot)"], "fato", "pagamento")
+wiki("gold.v_fechamento_diferencas", "cobranca",
+     "Ajustes retroativos: a versão vigente do fechamento de cada mês comparada com o mês recalculado agora; só as linhas que "
+     "mudaram (N104).",
+     "Ver cada correção que chegou depois do fechamento (pagamento registrado depois, estorno, foto recalculada) antes de reabrir.",
+     "1 linha por período × produto × faixa com alguma medida diferente; *_ajuste = recalculado menos congelado.",
+     "Visão: recalcula na hora da consulta, a partir da fato snapshot e da fato de movimentos.",
+     "Vazia logo depois do congelamento; ensaio com um ajuste plantado em carga_diaria/fechamento.py ensaio.",
+     "Decidir se um mês deve ser reaberto; explicar a diferença entre o número apresentado e o de hoje.",
+     "Tratar o ajuste como movimento do mês corrente (ele é do mês fechado).",
+     "SELECT periodo_contabil, sum(valor_recuperado_liquido_ajuste) ajuste FROM pos_venda.gold.v_fechamento_diferencas GROUP BY 1",
+     ["Valor recuperado e taxa de recuperação"], "fato", "pagamento")
 for dim, chave, desc, ent, pages, extra in [
     ("dim_apolice_versao", "numero_apolice",
      "Dimensão apólice versionada (SCD2): uma linha por versão de status, vigência, capital, prêmio, coberturas e endossos.",
@@ -809,6 +856,9 @@ CERTIFICADAS = [f"{CAT}.gold.{t}" for t in [
     "fact_baixa", "dim_apolice_versao", "dim_cliente_versao",
     # fato de movimentos (N101), certificada em 12/12 depois da paridade: a visão fact_baixa sobre ela = a tabela de antes
     "fact_movimento_financeiro",
+    # ciclo da pendência (N102) e fechamento mensal (N104), certificados em 13/12 depois da conferência: ciclo = silver
+    # (665.319 pendências, mesma média até a baixa) e fechamento igual depois de regravar a foto de 31/12
+    "fact_ciclo_pendencia", "fact_fechamento_mensal",
     # métricas de qualidade, certificadas em 26/11 depois da conferência: recebidos = bronze, aptos = silver,
     # barrados = quarentena (6.712) e órfãs = fato na mesma janela (8.479) (EST02)
     "dq_qualidade_diaria", "dq_barrados_por_motivo_dia", "dq_fato_orfas_diarias"]] + [f"{CAT}.silver.pendencia_atual", f"{CAT}.silver.pendencia_hist", f"{CAT}.silver.pendencia_evento"] + \

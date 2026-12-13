@@ -8,11 +8,11 @@
   "tags": {
     "schemas|existente": 10,
     "schemas|atualizada": 20,
-    "tables|atualizada": 589,
-    "tables|existente": 90,
+    "tables|atualizada": 603,
+    "tables|existente": 92,
     "columns|existente": 560,
     "columns|atualizada": 547,
-    "tables|criada": 16
+    "tables|criada": 30
   },
   "pages": [
     [
@@ -514,11 +514,27 @@
       "publicada"
     ],
     [
+      "pos_venda.gold.fact_ciclo_pendencia",
+      "publicada"
+    ],
+    [
+      "pos_venda.gold.fact_fechamento_mensal",
+      "publicada"
+    ],
+    [
       "pos_venda.gold.fact_movimento_financeiro",
       "publicada"
     ],
     [
       "pos_venda.gold.fact_pagamento_pendente_snapshot",
+      "publicada"
+    ],
+    [
+      "pos_venda.gold.v_fechamento_diferencas",
+      "publicada"
+    ],
+    [
+      "pos_venda.gold.v_fechamento_mensal",
       "publicada"
     ],
     [

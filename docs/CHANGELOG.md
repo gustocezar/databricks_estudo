@@ -15,6 +15,79 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 13/12/2026
+
+### Gold: dim_data com calendário, ciclo da pendência e fechamento mensal congelado (N103, N102, N104)
+- **O que mudou:**
+  - **`dim_data` com calendário** (N103). Colunas novas, depois de `ultimo_dia_mes`:
+    - `feriado_nacional`, `ponto_facultativo` e `nome_feriado`;
+    - `dia_util`, `numero_dia_util_mes` e `ultimo_dia_util_mes`;
+    - `periodo_contabil` (hoje o mês civil, até o dono definir outra regra).
+
+    Os feriados ficam em `carga_diaria/calendario.py`: os 8 fixos, a Paixão de Cristo (Páscoa pelo algoritmo de Meeus)
+    e o 20/11 desde 2024 (Lei 14.759/2023). Carnaval, Cinzas e Corpus Christi entram como ponto facultativo e contam
+    como dia útil. O notebook 20 agora acrescenta coluna nova na posição certa (`ADD COLUMNS ... AFTER`) e grava por
+    nome (`INSERT OVERWRITE ... BY NAME`). O prazo de cobrança em D+N úteis não foi trocado: ainda não há regra
+    validada em `regras/`.
+  - **Fato nova `gold.fact_ciclo_pendencia`** (N102, Kimball accumulating snapshot):
+    - uma linha por pendência (PK `pendencia_id` com RELY, 16 FKs sem RELY);
+    - as datas-marco: entrada, primeira tentativa, cobrança externa, baixa (o pagamento ativo da visão `fact_baixa`)
+      e cancelamento;
+    - `etapa_ciclo` e os dias entre os marcos;
+    - recalculada da silver a cada carga (notebook 36, `INSERT OVERWRITE`), sem varrer a snapshot diária;
+    - a tarefa confere a si mesma e falha se a conferência reprovar.
+  - **Fato nova `gold.fact_fechamento_mensal`** (N104), por período × versão × produto × faixa (PK `fechamento_sk` com
+    RELY, 3 FKs):
+    - só acrescenta linhas: congela (versão 1) o mês cujo último dia chegou à snapshot;
+    - saldo do último dia (semiaditivo) e recuperado líquido do mês, só com os movimentos registrados até o fechamento
+      (`data_registro_sk`, N101);
+    - reabrir só com os novos parâmetros do job `reabrir_periodo` e `motivo_reabertura`, que gravam a versão seguinte;
+    - visões `v_fechamento_mensal` (versão vigente) e `v_fechamento_diferencas` (cada ajuste retroativo).
+  - **Job:** tarefas `gold_fato_ciclo` e `gold_fechamento_mensal`, em paralelo com a `dq_metricas`.
+  - **Quem depende da gold:** descrições, Wiki e certificação das 2 fatos (`ontologia.py`); RELY (`FATOS`); modelo de
+    dados (`CHAVES` e `RELACOES` das visões); matriz da sustentação (tarefas 7 e 8, e a descrição da tarefa 6, que
+    ainda falava da tabela antiga); contrato ODCS regerado com 20 tabelas; `calendario.py testar` no CI.
+- **Por quê:** as três lacunas restantes da revisão do star schema financeiro de 12/12, pedidas pelo dono ("Faça o
+  N102, N103 e N104").
+- **Onde:** `carga_diaria/calendario.py`, `ciclo.py`, `fechamento.py` e `gerar_carga.py` (notebooks 20, 36 e 37),
+  `carga_diaria/resources/carga_diaria.job.yml`, `governanca/descricoes_colunas.py`, `ontologia.py`, `aplicar_rely.py`
+  e `modelo_dados.py`, `sustentacao/gerar_sustentacao.py`, `.github/workflows/ci.yml`. No workspace: as 2 tabelas, as 2
+  visões, as colunas da `dim_data` e o job `carga_diaria` (deploy com o sim do dono, "Sim, deploy e rode").
+- **Conferência:**
+  - Sem rede: `calendario.py testar` 10/10 (Páscoa de 6 anos, 10 feriados em 2026, só o 15/11 no domingo, 252 dias
+    úteis, como na Portaria MGI nº 11.460/2025); `fechamento.py ensaio` 5/5 (só leitura: um ajuste plantado de
+    +R$ 100,00 em nov/2026 aparece numa linha só da visão de diferenças; dez/2026 reaberto vale pela versão 2).
+  - Antes de gravar, só leitura: a `dim_data` nova tem as 14 colunas de antes idênticas à atual (0 diferenças nas 5.844
+    linhas).
+  - Run 295816149603665 (`gold_dimensoes`, `gold_fato_ciclo`, `gold_fechamento_mensal`): SUCCESS.
+    - `dim_data`: 252 dias úteis e 10 feriados nacionais em 2026.
+    - Ciclo: 665.319 linhas = pendências da silver; tempo médio até a baixa 18,451133 dias, igual ao calculado direto
+      nos eventos da silver sem a visão; nenhuma tentativa antes da entrada nem baixa antes da tentativa; 16 FKs
+      criadas. Etapas: 393.500 pagas, 224.796 em cobrança, 31.514 em cobrança externa, 15.483 sem tentativa e 26
+      canceladas.
+    - Fechamento: 8 meses congelados (mai a dez/2026, 296 linhas). O saldo de cada mês é igual ao da foto do último dia
+      e o recuperado à soma dos movimentos do mês (dez/2026: R$ 31.962.671,36 e R$ 6.826.922,14); 0 ajustes
+      retroativos.
+  - **Mês congelado não muda** (run 987108301674521): a foto de 31/12/2026 foi regravada (`_execucao_id` e `_carga_ts`
+    novos) e o fechamento rodou de novo: "nenhum mes novo", 0 linhas acrescentadas, visões "igual", e dez/2026 com as
+    mesmas 48 linhas, a mesma assinatura (hash 4427777421), o mesmo `congelado_em` e a versão 1.
+  - `aplicar_rely.py aplicar`: PK com RELY 19/19; FKs 17, 14, 16 e 3, nenhuma com RELY. `aplicar_semantica.py`: 204/204
+    Wikis. `auditar_metadados.py`: 0 tabelas principais sem descrição. `modelo_dados.py aplicar`: 142 chaves.
+    `contratos.py validar`: 20 tabelas, aprovado no esquema oficial. `sustentacao aplicar`: `matriz_tarefas` recriada.
+  - `modelo_dados.py conferir --linhagem api`: as fatos e visões novas passam (chave única nos dados, FKs no modelo e
+    linhagem). Ficaram só as 2 falhas antigas, que já estavam lá em 12/12: `ontologia.kpi_*` sem linhagem de entrada
+    e 8 chaves repetidas em `dqx_codigo.dq_metricas_regras`.
+  - Contrato de 20 tabelas na sonda (com o sim do dono, "Sim, deploy e contrato"): deploy do bundle `conformidade` e
+    run 763110858360196 (só a tarefa `contrato`): SUCCESS, "20 tabelas prometidas", 0 quebras e 0 avisos.
+- **Não verificado:**
+  - a reabertura de um mês no workspace (só no ensaio): reabrir cria uma versão permanente e precisa de um motivo real
+    do dono;
+  - a primeira execução das tarefas 36 e 37 pela agenda das 05:00 e o tempo delas dentro do SLA das 06:15;
+  - 5 pagamentos com a data da baixa anterior à entrada da pendência: ficam na fato como vieram, e o incidente de
+    origem não foi identificado.
+- **Docs atualizadas:** modelo de dados (gerado) · contrato (gerado) · sustentação (gerado) · backlog (N102, N103 e N104
+  feitos) · 09 · inventário
+
 ## 12/12/2026
 
 ### Gold: fato de movimentos financeiros, fact_baixa como visão e colunas de execução (N101, N107)

@@ -45,7 +45,7 @@ BASES = {
     "origem": (["landing", "fonte"], "principal", "Chegada dos dados: o arquivo único simulado (landing) e o cadastro de apólices do sistema de origem (fonte)."),
     "bronze": (["bronze"], "principal", "Registro fiel do que a origem enviou, um evento por linha, append-only (P06)."),
     "silver": (["silver"], "principal", "Eventos aptos, histórico SCD2 e foto atual de cada pendência; o que a barreira reprovou vai para a quarentena (P09)."),
-    "gold": (["gold"], "principal", "Star schema: a fato diária de pendências (snapshot), a fato de movimentos financeiros (pagamento e estorno, só acrescenta) e as dimensões conformadas, com PK e FK declaradas no Unity Catalog (P05, P07)."),
+    "gold": (["gold"], "principal", "Star schema: a fato diária de pendências (snapshot), a fato de movimentos financeiros (pagamento e estorno, só acrescenta), o ciclo de cada pendência (snapshot acumulado), o fechamento mensal congelado e as dimensões conformadas, com PK e FK declaradas no Unity Catalog (P05, P07)."),
     "ontologia": (["ontologia"], "principal", "Entidades de negócio sem identificador pessoal, catálogo de conceitos e metric views (P17, P18)."),
     "regras": (["regras"], "principal", "Funções de cálculo, catálogo de regras de qualidade com vigência, triagem e retroalimentação (P20, P41)."),
     "dq": (["dq"], "principal", "Janelas de avaliação do DQX Studio e visões do painel de qualidade (P11, P12)."),
@@ -71,6 +71,9 @@ CHAVES = {
     "silver.pendencia_atual": (["pendencia_id"], None),
     # 12/12/2026 (N101): visão sobre a fato de movimentos; a PK do Unity Catalog ficou na fact_movimento_financeiro
     "gold.fact_baixa": (["pendencia_id"], "visão: 1 linha por pendência paga (o pagamento ativo na fato de movimentos)"),
+    # 13/12/2026 (N104): visões do fechamento mensal
+    "gold.v_fechamento_mensal": (["periodo_contabil", "produto_sk", "faixa_atraso_sk"], "visão: a versão vigente de cada mês"),
+    "gold.v_fechamento_diferencas": (["periodo_contabil", "produto_sk", "faixa_atraso_sk"], "visão: só as linhas que mudaram desde o congelamento"),
     "regras.triagem_regras": (["triagem_id"], None),
     "regras.v_falhas_regras": (["dia", "fonte", "regra_id"], None),
     "regras.v_triagem_pendente": (["semana", "fonte", "regra_id", "versao"], None),
@@ -169,6 +172,11 @@ RELACOES = [
     ("gold.fact_pagamento_pendente_snapshot", ["pendencia_id"], "silver.pendencia_atual", ["pendencia_id"], "N:1", "a foto diária vem da pendência da silver"),
     ("gold.fact_baixa", ["pendencia_id"], "silver.pendencia_atual", ["pendencia_id"], "0..1:1", "a baixa é de uma pendência da silver; nem toda pendência é paga"),
     ("gold.fact_movimento_financeiro", ["pendencia_id"], "silver.pendencia_atual", ["pendencia_id"], "N:1", "pagamentos e estornos de uma pendência da silver (N101)"),
+    ("gold.fact_ciclo_pendencia", ["pendencia_id"], "silver.pendencia_atual", ["pendencia_id"], "1:1", "o ciclo de cada pendência da silver (N102)"),
+    ("gold.fact_ciclo_pendencia", ["pendencia_id"], "gold.fact_baixa", ["pendencia_id"], "1:0..1", "a baixa do ciclo é o pagamento ativo da visão (N102)"),
+    ("gold.v_fechamento_mensal", ["fechamento_sk"], "gold.fact_fechamento_mensal", ["fechamento_sk"], "1:1", "a versão vigente de cada mês (N104)"),
+    *[(f"gold.{v}", [c], f"gold.{d}", [dc], "N:1", f"chave do fechamento para {d}") for v in ("v_fechamento_mensal", "v_fechamento_diferencas")
+      for c, d, dc in [("produto_sk", "dim_produto", "produto_sk"), ("faixa_atraso_sk", "dim_faixa_atraso", "faixa_atraso_sk")]],
     # 12/12/2026 (N101): a fact_baixa virou visão, sem constraint no Unity Catalog; as ligações com as dimensões ficam aqui
     *[("gold.fact_baixa", [c], f"gold.{d}", [dc], "N:1", f"chave da baixa para {d}") for c, d, dc in [
         ("cliente_sk", "dim_cliente", "cliente_sk"), ("cliente_versao_sk", "dim_cliente_versao", "cliente_versao_sk"),

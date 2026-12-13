@@ -9,13 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (27)
+## Em aberto (24)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| N102 | B | 3 | aberto | Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot) | revisão do star schema financeiro (12/12), pedido do dono |
-| N103 | B | 3 | aberto | dim_data com dia útil, feriado nacional e período contábil | revisão do star schema financeiro (12/12), pedido do dono |
-| N104 | B | 3 | aberto | Fechamento mensal congelado: o número do mês apresentado não muda sem registro | revisão do star schema financeiro (12/12), pedido do dono |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
@@ -41,7 +38,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (169)
+## Fechados (172)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -149,6 +146,9 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | HIST-2026-50 | feito | Exportar os históricos da semana | 2026-12-08: historicos/2026-12-08 com 6 CSVs (3.040 linhas), 471 kB, conferir ok; CI success (631618e) |
 | N04 | feito | Conferir a FinOps, que não roda o conferir desde 23/11 | 2026-11-30: conferir da FinOps ok em 30/11: 19 visões respondem, base FOCUS = billing (31.481 linhas), custo US$ 1.406,92 igual em funcionalidade, projeto e rat |
 | N09 | feito | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | 2026-11-30: modelo_dados gerar, aplicar e conferir em 30/11: 161 entidades, 126 relacionamentos, 131 chaves (121 testadas por dia); conferir 19 ok, 0 falha |
+| N102 | feito | Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot) | 2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12) |
+| N103 | feito | dim_data com dia útil, feriado nacional e período contábil | 2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12) |
+| N104 | feito | Fechamento mensal congelado: o número do mês apresentado não muda sem registro | 2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12) |
 | N107 | feito | Gold: _execucao_id nas duas fatos e _carga_ts nas dimensões (achado do N105) | 2026-12-12: 2026-12-12: feito. _execucao_id ({{job.run_id}}, parâmetro execucao_id do job) na fact_pagamento_pendente_snapshot e na fato de movimentos; _carga_t |
 | N11 | feito | Médias móveis de 7 e 30 dias da recuperação diária e curva ABC de corretores (proposta 5) | 2026-11-30: médias móveis de 7 e 30 dias na mv_recuperacao (trailing, sem a própria data): iguais ao SQL direto em 3 datas; medidas antigas iguais antes e depoi |
 | N21 | feito | Exportar toda semana os históricos que o código não recria | 2026-12-01: primeira exportação em historicos/2026-12-01/ (6 CSVs, 4.047 linhas, 808 kB), conferir ok; o coletor cria HIST-<ano>-<semana> toda semana |

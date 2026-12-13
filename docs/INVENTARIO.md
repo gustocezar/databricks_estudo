@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 13/12/2026 11:07. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 13/12/2026 13:29. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -26,12 +26,15 @@
 | `analise_independente/teste_reaplicacao` | `testar_observabilidade.py` | Exercita o SQL de reconciliação e paridade e os critérios de maturidade com evidência local. |
 | `analise_independente/teste_reaplicacao` | `testar_planos.py` | Testa a CLI do P50 em projetos temporários. Uso: python3 -B analise_independente/teste_reaplicacao/testar_planos.py |
 | `analise_independente/teste_reaplicacao` | `testar_qualidade.py` | Dois catálogos inéditos, com dados e gabaritos sintéticos. Rode com python3 e PyYAML. |
+| `carga_diaria` | `calendario.py` | Calendário de feriados nacionais da dim_data (N103). |
+| `carga_diaria` | `ciclo.py` | Snapshot acumulado do ciclo da pendência (N102, Kimball accumulating snapshot). |
 | `carga_diaria` | `coerencia_versoes.py` | Coerência das versões (SCD2) gravadas na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
 | `carga_diaria` | `conferir_dia.py` | Conferência da manhã, só leitura: a carga do dia, a coerência das versões (C19) e o DQX Studio (L130). |
 | `carga_diaria/ensaios` | `coerencia_versoes.py` | Ensaio da coerência das versões na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
 | `carga_diaria/ensaios` | `fato_atomica.py` | Ensaio da troca atômica do intervalo na fato histórica (achado 1 da análise independente de 26/11, L102). |
 | `carga_diaria/ensaios` | `janela_parcelas.py` | Ensaio da janela de parcelas do gerador de eventos (achado 2 da análise independente de 26/11, L103). |
 | `carga_diaria/ensaios` | `ligar_dqx_studio.py` | Teste sem rede da tarefa 40_ligar_dqx_studio: o app e o Lakebase do DQX Studio (P38, L105, L130). |
+| `carga_diaria` | `fechamento.py` | Fechamento mensal congelado (N104): o número de um mês apresentado não muda sem registro. |
 | `carga_diaria` | `gerar_carga.py` | Gera os notebooks e o SQL do pipeline de CARGA DIARIA do dominio pos_venda. |
 | `carga_diaria` | `janela_avaliacao.py` | Janela de avaliacao do DQX Studio (dominio pos_venda). |
 | `carga_diaria` | `movimentos.py` | Fato de movimentos financeiros da gold (N101, C42 opção B, escolha do dono em 12/12/2026). |
@@ -143,7 +146,7 @@
 | `dqx_codigo` | 4 | 0 | 0 | — |
 | `finops` | 1 | 29 | 2 | — |
 | `fonte` | 1 | 0 | 0 | — |
-| `gold` | 20 | 1 | 0 | — |
+| `gold` | 22 | 3 | 0 | — |
 | `gold_ldp` | 0 | 0 | 0 | MATERIALIZED_VIEW 14 |
 | `gold_sql` | 14 | 0 | 0 | — |
 | `landing` | 1 | 0 | 0 | — |
@@ -191,9 +194,9 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 12/12/2026 20:54: 92 tabelas e views nas camadas principais, 2346 de 2346 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 13/12/2026 12:45: 96 tabelas e views nas camadas principais, 2426 de 2433 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

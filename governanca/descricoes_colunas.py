@@ -15,6 +15,37 @@ D = {
     "movimento_estornado_sk": "No estorno, o movimento_sk do pagamento que ele desfaz; nulo no pagamento e no estorno sem pagamento ativo (que não move valor).",
     "data_movimento_sk": "Dia em que o movimento vale (yyyyMMdd) para dim_data: no pagamento, a data da baixa; no estorno, o dia em que o estorno chegou. Um estorno de mês fechado cai no mês do estorno.",
     "data_registro_sk": "Dia em que o evento chegou da origem (data de extração, yyyyMMdd) para dim_data. Com ela, o valor de um mês é reproduzível como estava numa data: some os movimentos com data_registro_sk até essa data.",
+    # ---- dim_data: calendário (N103, carga_diaria/calendario.py)
+    "feriado_nacional": "Verdadeiro nos feriados nacionais da lei federal (portaria anual do Ministério da Gestão): 8 fixos, Paixão de Cristo e, desde 2024, 20/11 (Lei 14.759/2023).",
+    "ponto_facultativo": "Verdadeiro nos pontos facultativos federais que não são feriado: Carnaval (segunda e terça), Quarta-feira de Cinzas e Corpus Christi.",
+    "nome_feriado": "Nome do feriado nacional ou do ponto facultativo do dia; nulo nos outros dias.",
+    "dia_util": "Verdadeiro de segunda a sexta, fora dos feriados nacionais. Ponto facultativo conta como dia útil (use ponto_facultativo para tirar).",
+    "numero_dia_util_mes": "Ordem do dia útil dentro do mês (1 = primeiro dia útil); nulo em dia não útil. Para prazos em D+N úteis.",
+    "ultimo_dia_util_mes": "Verdadeiro no último dia útil do mês.",
+    "periodo_contabil": "Período contábil no formato yyyy-MM. Hoje é o mês civil; a coluna existe para o dono trocar a regra sem mudar as consultas.",
+    # ---- fact_ciclo_pendencia: snapshot acumulado do ciclo (N102, carga_diaria/ciclo.py)
+    "data_entrada_sk": "Dia em que a pendência entrou (o primeiro evento dela na silver, yyyyMMdd) para dim_data.",
+    "data_primeira_tentativa_sk": "Dia do primeiro evento com status de cobrança (EM_COBRANCA, PROMESSA_PAGAMENTO, NEGOCIADO ou COBRANCA_EXTERNA) para dim_data; nulo se nunca houve tentativa.",
+    "data_cobranca_externa_sk": "Dia em que a pendência foi para a cobrança externa (primeiro evento COBRANCA_EXTERNA) para dim_data; nulo se não foi.",
+    "data_cancelamento_sk": "Dia do primeiro evento com status CANCELADO para dim_data; nulo se não foi cancelada.",
+    "data_ultimo_evento_sk": "Dia do último evento da pendência na silver para dim_data.",
+    "etapa_ciclo": "Onde a pendência está ou parou: PAGA, CANCELADA, COBRANCA_EXTERNA, EM_COBRANCA ou SEM_TENTATIVA.",
+    "qtd_eventos": "Eventos distintos da pendência (tipo e dia de chegada, sem as cópias duplicadas).",
+    "qtd_estornos": "Estornos recebidos pela pendência.",
+    "dias_ate_primeira_tentativa": "Dias da entrada até a primeira tentativa de cobrança; nulo sem tentativa. Use média ou mediana, não soma.",
+    "dias_ate_cobranca_externa": "Dias da entrada até a cobrança externa; nulo se não foi. Use média ou mediana, não soma.",
+    "dias_ate_baixa": "Dias da entrada até a baixa (pagamento ativo); nulo se não foi paga. Use média ou mediana, não soma.",
+    "dias_em_aberto": "Dias da entrada até a baixa, o cancelamento ou, se segue aberta, o último dia carregado na silver.",
+    # ---- fact_fechamento_mensal: fechamento congelado (N104, carga_diaria/fechamento.py)
+    "fechamento_sk": "Chave da linha do fechamento: xxhash64 do período, da versão, do produto e da faixa de atraso.",
+    "data_fechamento_sk": "Último dia do período contábil (yyyyMMdd) para dim_data: o dia da foto do saldo.",
+    "versao_fechamento": "Versão do fechamento do mês: 1 no congelamento; a seguinte a cada reabertura com motivo. Vale a maior.",
+    "congelado_em": "Momento em que a versão foi gravada. Uma versão gravada não muda.",
+    "motivo": "Por que a versão existe: fechamento mensal (versão 1) ou o motivo informado na reabertura.",
+    "qtd_pendencias_abertas": "Pendências em aberto no último dia do mês (da fato snapshot).",
+    "valor_parcela_aberto": "Soma das parcelas em aberto no último dia do mês, em R$. Semiaditivo: não some meses.",
+    "qtd_baixas_liquidas": "Baixas líquidas do mês (pagamentos menos estornos que desfazem pagamento), da fato de movimentos.",
+    "valor_recuperado_liquido": "Recuperado líquido no mês em R$ (pagamentos menos estornos), da fato de movimentos. Aditivo entre meses.",
     "_ingestao_ts": "Momento em que o evento foi gravado no bronze.",
     "_lote_id": "Lote de carga do evento (L + data de extração yyyyMMdd).",
     "_origem": "Origem técnica do evento (CORE_VIDA_SIM = sistema de origem simulado).",
@@ -247,6 +278,30 @@ POR_TABELA = {
     ("gold.fact_baixa", "data_baixa_sk"): "Dia da baixa (yyyyMMdd) para dim_data: a data_movimento_sk do pagamento ativo na fato de movimentos.",
 }
 
+
+# N102 e N104 (13/12/2026): o que muda no ciclo e no fechamento em relação ao sentido geral da coluna
+POR_TABELA.update({
+    ("gold.fact_ciclo_pendencia", "valor_pago"): "Valor do pagamento ativo da pendência em R$ (o da visão fact_baixa); nulo se não foi paga.",
+    ("gold.fact_ciclo_pendencia", "valor_parcela"): "Valor da parcela em R$, no estado atual da pendência.",
+    ("gold.fact_ciclo_pendencia", "data_baixa_sk"): "Dia da baixa (o pagamento ativo da visão fact_baixa, yyyyMMdd) para dim_data; nulo se não foi paga.",
+    ("gold.fact_ciclo_pendencia", "dias_atraso_na_baixa"): "Dias de atraso no dia do pagamento ativo; nulo se não foi paga. Não somar.",
+    ("gold.fact_ciclo_pendencia", "status_cobranca_sk"): "Chave do status de cobrança atual da pendência (silver.pendencia_atual) para dim_status_cobranca.",
+    ("gold.fact_ciclo_pendencia", "qtd_pendencias"): "Sempre 1: some para contar pendências.",
+    ("gold.fact_fechamento_mensal", "valor_total_pendente"): "Saldo em aberto no último dia do mês em R$ (parcela + multa + juros, da fato snapshot). Semiaditivo: não some meses.",
+    ("gold.fact_fechamento_mensal", "periodo_contabil"): "Período contábil do fechamento (yyyy-MM, o da dim_data).",
+    ("gold.fact_fechamento_mensal", "produto_sk"): "Chave do produto para dim_produto.",
+    ("gold.fact_fechamento_mensal", "faixa_atraso_sk"): "Chave da faixa de atraso para dim_faixa_atraso: no saldo, a do último dia do mês; no recuperado, a do dia do pagamento.",
+    ("gold.v_fechamento_diferencas", "versao_fechamento"): "Versão vigente (a maior) do fechamento do mês.",
+    ("gold.v_fechamento_diferencas", "congelado_em"): "Momento em que a versão vigente foi gravada.",
+})
+for _m, _txt in [("qtd_pendencias_abertas", "pendências em aberto no último dia do mês"),
+                 ("valor_parcela_aberto", "soma das parcelas em aberto no último dia do mês, em R$"),
+                 ("valor_total_pendente", "saldo em aberto no último dia do mês, em R$"),
+                 ("qtd_baixas_liquidas", "baixas líquidas do mês"),
+                 ("valor_recuperado_liquido", "recuperado líquido do mês, em R$")]:
+    POR_TABELA[("gold.v_fechamento_diferencas", f"{_m}_congelado")] = f"Na versão vigente do fechamento: {_txt}."
+    POR_TABELA[("gold.v_fechamento_diferencas", f"{_m}_recalculado")] = f"Recalculado agora (todos os movimentos e a foto de hoje do último dia): {_txt}."
+    POR_TABELA[("gold.v_fechamento_diferencas", f"{_m}_ajuste")] = f"Ajuste retroativo = recalculado menos congelado: {_txt}."
 
 def descricao(tabela_sem_catalogo, coluna):
     schema, _, tabela = tabela_sem_catalogo.partition(".")

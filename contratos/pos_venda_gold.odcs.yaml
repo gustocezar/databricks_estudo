@@ -1557,6 +1557,48 @@ schema:
     description: Verdadeiro no último dia do mês (útil para saldo de fim de mês).
     required: false
     classification: internal
+  - name: feriado_nacional
+    physicalName: feriado_nacional
+    logicalType: boolean
+    physicalType: boolean
+    required: false
+    classification: internal
+  - name: ponto_facultativo
+    physicalName: ponto_facultativo
+    logicalType: boolean
+    physicalType: boolean
+    required: false
+    classification: internal
+  - name: nome_feriado
+    physicalName: nome_feriado
+    logicalType: string
+    physicalType: string
+    required: false
+    classification: internal
+  - name: dia_util
+    physicalName: dia_util
+    logicalType: boolean
+    physicalType: boolean
+    required: false
+    classification: internal
+  - name: numero_dia_util_mes
+    physicalName: numero_dia_util_mes
+    logicalType: integer
+    physicalType: int
+    required: false
+    classification: internal
+  - name: ultimo_dia_util_mes
+    physicalName: ultimo_dia_util_mes
+    logicalType: boolean
+    physicalType: boolean
+    required: false
+    classification: internal
+  - name: periodo_contabil
+    physicalName: periodo_contabil
+    logicalType: string
+    physicalType: string
+    required: false
+    classification: internal
   - name: _carga_ts
     physicalName: _carga_ts
     logicalType: timestamp
@@ -2603,6 +2645,682 @@ schema:
     mustBeGreaterThan: 0
     dimension: completeness
     severity: error
+- name: fact_ciclo_pendencia
+  physicalName: pos_venda.gold.fact_ciclo_pendencia
+  physicalType: table
+  logicalType: object
+  description: 'Snapshot acumulado do ciclo da pendencia: 1 linha por pendencia com as datas-marco (entrada, primeira tentativa,
+    cobranca externa, baixa, cancelamento) e os dias entre elas. Recalculada da silver a cada carga (N102).'
+  dataGranularityDescription: '1 linha por pendência da silver; as chaves das dimensões são as do estado atual (SCD1). Chave
+    primária no Unity Catalog: pendencia_id.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Pendência de pagamento: Parcela do prêmio de uma apólice de vida que não foi paga até o vencimento. Existe
+      do dia seguinte ao vencimento até a baixa (pagamento).'
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Baixa (pagamento da pendência): Evento que encerra a pendência quando o cliente paga; registra data da baixa
+      e valor pago.'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Pendência de pagamento
+    - Baixa (pagamento da pendência)
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - baixa
+    - delinquency
+    - débito em aberto
+    - inadimplência
+    - liquidação
+    - pagamento
+    - parcela em atraso
+    - parcela vencida não paga
+    - pending payment
+    - pendência
+    - pendência paga
+    - quitação
+    - settlement
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Média e mediana dos dias entre marcos; contar pendências por etapa_ciclo, produto, canal e corretor.
+  - property: usoProibido
+    value: Somar os dias (use média ou mediana); ler saldo de um dia (está na fato snapshot).
+  - property: exemploConsulta
+    value: SELECT etapa_ciclo, count(*) pendencias, avg(dias_ate_baixa) dias_ate_baixa FROM pos_venda.gold.fact_ciclo_pendencia
+      GROUP BY 1
+  properties:
+  - name: pendencia_id
+    physicalName: pendencia_id
+    logicalType: string
+    physicalType: string
+    description: 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_pendencia_id
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: numero_apolice
+    physicalName: numero_apolice
+    logicalType: string
+    physicalType: string
+    description: 'Número da apólice de vida (ex.: VID000289125).'
+    required: false
+    classification: internal
+  - name: numero_parcela
+    physicalName: numero_parcela
+    logicalType: integer
+    physicalType: int
+    description: Número sequencial da parcela do prêmio dentro da apólice.
+    required: false
+    classification: internal
+  - name: cliente_sk
+    physicalName: cliente_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_cliente.cliente_sk
+  - name: apolice_sk
+    physicalName: apolice_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da apólice (xxhash64 do número) para dim_apolice.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_apolice.apolice_sk
+  - name: produto_sk
+    physicalName: produto_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do produto para dim_produto.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_produto.produto_sk
+  - name: corretor_sk
+    physicalName: corretor_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_corretor.corretor_sk
+  - name: ponto_venda_sk
+    physicalName: ponto_venda_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do ponto de venda para dim_ponto_venda.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_ponto_venda.ponto_venda_sk
+  - name: periodicidade_sk
+    physicalName: periodicidade_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da periodicidade para dim_periodicidade.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_periodicidade.periodicidade_sk
+  - name: forma_pagamento_sk
+    physicalName: forma_pagamento_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_forma_pagamento.forma_pagamento_sk
+  - name: motivo_pendencia_sk
+    physicalName: motivo_pendencia_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave substituta do motivo para dim_motivo_pendencia.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_motivo_pendencia.motivo_pendencia_sk
+  - name: status_cobranca_sk
+    physicalName: status_cobranca_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave do status de cobrança atual da pendência (silver.pendencia_atual) para dim_status_cobranca.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_status_cobranca.status_cobranca_sk
+  - name: data_vencimento_sk
+    physicalName: data_vencimento_sk
+    logicalType: integer
+    physicalType: int
+    description: Data de vencimento da parcela (yyyyMMdd) para dim_data.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_entrada_sk
+    physicalName: data_entrada_sk
+    logicalType: integer
+    physicalType: int
+    description: Dia em que a pendência entrou (o primeiro evento dela na silver, yyyyMMdd) para dim_data.
+    required: true
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_primeira_tentativa_sk
+    physicalName: data_primeira_tentativa_sk
+    logicalType: integer
+    physicalType: int
+    description: Dia do primeiro evento com status de cobrança (EM_COBRANCA, PROMESSA_PAGAMENTO, NEGOCIADO ou COBRANCA_EXTERNA)
+      para dim_data; nulo se nunca houve tentativa.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_cobranca_externa_sk
+    physicalName: data_cobranca_externa_sk
+    logicalType: integer
+    physicalType: int
+    description: Dia em que a pendência foi para a cobrança externa (primeiro evento COBRANCA_EXTERNA) para dim_data; nulo
+      se não foi.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_baixa_sk
+    physicalName: data_baixa_sk
+    logicalType: integer
+    physicalType: int
+    description: Dia da baixa (o pagamento ativo da visão fact_baixa, yyyyMMdd) para dim_data; nulo se não foi paga.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_cancelamento_sk
+    physicalName: data_cancelamento_sk
+    logicalType: integer
+    physicalType: int
+    description: Dia do primeiro evento com status CANCELADO para dim_data; nulo se não foi cancelada.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: data_ultimo_evento_sk
+    physicalName: data_ultimo_evento_sk
+    logicalType: integer
+    physicalType: int
+    description: Dia do último evento da pendência na silver para dim_data.
+    required: true
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: etapa_ciclo
+    physicalName: etapa_ciclo
+    logicalType: string
+    physicalType: string
+    description: 'Onde a pendência está ou parou: PAGA, CANCELADA, COBRANCA_EXTERNA, EM_COBRANCA ou SEM_TENTATIVA.'
+    required: true
+    classification: internal
+  - name: qtd_pendencias
+    physicalName: qtd_pendencias
+    logicalType: integer
+    physicalType: int
+    description: 'Sempre 1: some para contar pendências.'
+    required: true
+    classification: internal
+  - name: qtd_eventos
+    physicalName: qtd_eventos
+    logicalType: integer
+    physicalType: int
+    description: Eventos distintos da pendência (tipo e dia de chegada, sem as cópias duplicadas).
+    required: true
+    classification: internal
+  - name: qtd_estornos
+    physicalName: qtd_estornos
+    logicalType: integer
+    physicalType: int
+    description: Estornos recebidos pela pendência.
+    required: true
+    classification: internal
+  - name: valor_parcela
+    physicalName: valor_parcela
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor da parcela em R$, no estado atual da pendência.
+    required: false
+    classification: internal
+  - name: valor_pago
+    physicalName: valor_pago
+    logicalType: number
+    physicalType: decimal(14,2)
+    description: Valor do pagamento ativo da pendência em R$ (o da visão fact_baixa); nulo se não foi paga.
+    required: false
+    classification: internal
+    customProperties:
+    - property: conceitos
+      value:
+      - Baixa (pagamento da pendência)
+      description: Pages que citam esta coluna em 'Onde está nos dados'.
+  - name: dias_ate_primeira_tentativa
+    physicalName: dias_ate_primeira_tentativa
+    logicalType: integer
+    physicalType: int
+    description: Dias da entrada até a primeira tentativa de cobrança; nulo sem tentativa. Use média ou mediana, não soma.
+    required: false
+    classification: internal
+  - name: dias_ate_cobranca_externa
+    physicalName: dias_ate_cobranca_externa
+    logicalType: integer
+    physicalType: int
+    description: Dias da entrada até a cobrança externa; nulo se não foi. Use média ou mediana, não soma.
+    required: false
+    classification: internal
+  - name: dias_ate_baixa
+    physicalName: dias_ate_baixa
+    logicalType: integer
+    physicalType: int
+    description: Dias da entrada até a baixa (pagamento ativo); nulo se não foi paga. Use média ou mediana, não soma.
+    required: false
+    classification: internal
+  - name: dias_atraso_na_baixa
+    physicalName: dias_atraso_na_baixa
+    logicalType: integer
+    physicalType: int
+    description: Dias de atraso no dia do pagamento ativo; nulo se não foi paga. Não somar.
+    required: false
+    classification: internal
+  - name: dias_em_aberto
+    physicalName: dias_em_aberto
+    logicalType: integer
+    physicalType: int
+    description: Dias da entrada até a baixa, o cancelamento ou, se segue aberta, o último dia carregado na silver.
+    required: true
+    classification: internal
+  - name: _carga_ts
+    physicalName: _carga_ts
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões,
+      a última regravação).
+    required: false
+    classification: internal
+  - name: _execucao_id
+    physicalName: _execucao_id
+    logicalType: integer
+    physicalType: bigint
+    description: Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa.
+      Nulo nas linhas gravadas antes de 12/12/2026 (N107).
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_fact_ciclo_pendencia
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_fact_ciclo_pendencia
+    metric: duplicateValues
+    arguments:
+      properties:
+      - pendencia_id
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+  - name: sem_orfas_apolice_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_apolice d ON d.apolice_sk
+      = f.apolice_sk WHERE f.apolice_sk IS NOT NULL AND d.apolice_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_cliente_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_cliente d ON d.cliente_sk
+      = f.cliente_sk WHERE f.cliente_sk IS NOT NULL AND d.cliente_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_corretor_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_corretor d ON d.corretor_sk
+      = f.corretor_sk WHERE f.corretor_sk IS NOT NULL AND d.corretor_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_baixa_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_baixa_sk
+      WHERE f.data_baixa_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_cancelamento_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_cancelamento_sk
+      WHERE f.data_cancelamento_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_cobranca_externa_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_cobranca_externa_sk
+      WHERE f.data_cobranca_externa_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_entrada_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_entrada_sk
+      WHERE f.data_entrada_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_primeira_tentativa_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_primeira_tentativa_sk
+      WHERE f.data_primeira_tentativa_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_ultimo_evento_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_ultimo_evento_sk
+      WHERE f.data_ultimo_evento_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_data_vencimento_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk = f.data_vencimento_sk
+      WHERE f.data_vencimento_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_forma_pagamento_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_forma_pagamento d ON d.forma_pagamento_sk
+      = f.forma_pagamento_sk WHERE f.forma_pagamento_sk IS NOT NULL AND d.forma_pagamento_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_motivo_pendencia_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_motivo_pendencia d ON d.motivo_pendencia_sk
+      = f.motivo_pendencia_sk WHERE f.motivo_pendencia_sk IS NOT NULL AND d.motivo_pendencia_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_periodicidade_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_periodicidade d ON d.periodicidade_sk
+      = f.periodicidade_sk WHERE f.periodicidade_sk IS NOT NULL AND d.periodicidade_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_ponto_venda_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_ponto_venda d ON d.ponto_venda_sk
+      = f.ponto_venda_sk WHERE f.ponto_venda_sk IS NOT NULL AND d.ponto_venda_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_produto_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_produto d ON d.produto_sk
+      = f.produto_sk WHERE f.produto_sk IS NOT NULL AND d.produto_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_status_cobranca_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_ciclo_pendencia f LEFT JOIN pos_venda.gold.dim_status_cobranca d ON d.status_cobranca_sk
+      = f.status_cobranca_sk WHERE f.status_cobranca_sk IS NOT NULL AND d.status_cobranca_sk IS NULL
+    mustBe: 0
+- name: fact_fechamento_mensal
+  physicalName: pos_venda.gold.fact_fechamento_mensal
+  physicalType: table
+  logicalType: object
+  description: 'Fechamento mensal congelado: saldo do ultimo dia e recuperado liquido do mes, por produto e faixa. So acrescenta
+    linhas; reabrir um mes grava a versao seguinte com o motivo (N104).'
+  dataGranularityDescription: '1 linha por período contábil × versão × produto × faixa de atraso. Chave primária no Unity
+    Catalog: fechamento_sk.'
+  tags:
+  - atualizacao:diaria
+  - domain:pos_venda
+  - subject_area:cobranca
+  authoritativeDefinitions:
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Foto diária da carteira (snapshot): Fato com uma linha por pendência em aberto por dia (grão pendência ×
+      dia), com valores e atraso recalculados no dia da foto.'
+  - type: businessDefinition
+    url: https://github.com/gustocezar/databricks_estudo/blob/main/governanca/ontologia.py
+    description: 'Valor recuperado e taxa de recuperação: Valor recuperado = soma dos valores pagos nas baixas. Taxa de recuperação
+      = pendências pagas / pendências que entraram (por safra de entrada).'
+  customProperties:
+  - property: subdominio
+    value: Cobrança e inadimplência
+    description: Subdomínio do Discover (tag Pós-venda/<nome>).
+  - property: conceitos
+    value:
+    - Foto diária da carteira (snapshot)
+    - Valor recuperado e taxa de recuperação
+    description: Pages do domínio (governanca/ontologia.py) que explicam a tabela.
+  - property: sinonimos
+    value:
+    - cobrança efetiva
+    - fato histórica
+    - fotografia da carteira
+    - posição diária
+    - recovery rate
+    - recuperação
+    - snapshot diário
+    - taxa de recuperação
+    - valor recebido
+    description: Como as pessoas chamam esses conceitos; os mesmos sinônimos do glossário e da Genie.
+  - property: usoRecomendado
+    value: Ler o mês como foi apresentado (use a v_fechamento_mensal, com a versão vigente); somar recuperado entre meses.
+  - property: usoProibido
+    value: Somar saldo de meses diferentes (semiaditivo); somar versões do mesmo mês.
+  - property: exemploConsulta
+    value: SELECT periodo_contabil, sum(valor_total_pendente) saldo, sum(valor_recuperado_liquido) recuperado FROM pos_venda.gold.v_fechamento_mensal
+      GROUP BY 1 ORDER BY 1
+  properties:
+  - name: fechamento_sk
+    physicalName: fechamento_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da linha do fechamento: xxhash64 do período, da versão, do produto e da faixa de atraso.'
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    classification: internal
+    quality:
+    - name: pk_sem_nulo_fechamento_sk
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+  - name: periodo_contabil
+    physicalName: periodo_contabil
+    logicalType: string
+    physicalType: string
+    description: Período contábil do fechamento (yyyy-MM, o da dim_data).
+    required: true
+    classification: internal
+  - name: data_fechamento_sk
+    physicalName: data_fechamento_sk
+    logicalType: integer
+    physicalType: int
+    description: 'Último dia do período contábil (yyyyMMdd) para dim_data: o dia da foto do saldo.'
+    required: true
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_data.data_sk
+  - name: versao_fechamento
+    physicalName: versao_fechamento
+    logicalType: integer
+    physicalType: int
+    description: 'Versão do fechamento do mês: 1 no congelamento; a seguinte a cada reabertura com motivo. Vale a maior.'
+    required: true
+    classification: internal
+  - name: congelado_em
+    physicalName: congelado_em
+    logicalType: timestamp
+    physicalType: timestamp
+    description: Momento em que a versão foi gravada. Uma versão gravada não muda.
+    required: true
+    classification: internal
+  - name: motivo
+    physicalName: motivo
+    logicalType: string
+    physicalType: string
+    description: 'Por que a versão existe: fechamento mensal (versão 1) ou o motivo informado na reabertura.'
+    required: true
+    classification: internal
+  - name: produto_sk
+    physicalName: produto_sk
+    logicalType: integer
+    physicalType: bigint
+    description: Chave do produto para dim_produto.
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_produto.produto_sk
+  - name: faixa_atraso_sk
+    physicalName: faixa_atraso_sk
+    logicalType: integer
+    physicalType: bigint
+    description: 'Chave da faixa de atraso para dim_faixa_atraso: no saldo, a do último dia do mês; no recuperado, a do dia
+      do pagamento.'
+    required: false
+    classification: internal
+    relationships:
+    - type: foreignKey
+      to: dim_faixa_atraso.faixa_atraso_sk
+  - name: qtd_pendencias_abertas
+    physicalName: qtd_pendencias_abertas
+    logicalType: integer
+    physicalType: int
+    description: Pendências em aberto no último dia do mês (da fato snapshot).
+    required: true
+    classification: internal
+  - name: valor_parcela_aberto
+    physicalName: valor_parcela_aberto
+    logicalType: number
+    physicalType: decimal(16,2)
+    description: 'Soma das parcelas em aberto no último dia do mês, em R$. Semiaditivo: não some meses.'
+    required: true
+    classification: internal
+  - name: valor_total_pendente
+    physicalName: valor_total_pendente
+    logicalType: number
+    physicalType: decimal(16,2)
+    description: 'Saldo em aberto no último dia do mês em R$ (parcela + multa + juros, da fato snapshot). Semiaditivo: não
+      some meses.'
+    required: true
+    classification: internal
+  - name: qtd_baixas_liquidas
+    physicalName: qtd_baixas_liquidas
+    logicalType: integer
+    physicalType: int
+    description: Baixas líquidas do mês (pagamentos menos estornos que desfazem pagamento), da fato de movimentos.
+    required: true
+    classification: internal
+  - name: valor_recuperado_liquido
+    physicalName: valor_recuperado_liquido
+    logicalType: number
+    physicalType: decimal(16,2)
+    description: Recuperado líquido no mês em R$ (pagamentos menos estornos), da fato de movimentos. Aditivo entre meses.
+    required: true
+    classification: internal
+  - name: _execucao_id
+    physicalName: _execucao_id
+    logicalType: integer
+    physicalType: bigint
+    description: Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa.
+      Nulo nas linhas gravadas antes de 12/12/2026 (N107).
+    required: false
+    classification: internal
+  quality:
+  - name: tem_linhas_fact_fechamento_mensal
+    metric: rowCount
+    mustBeGreaterThan: 0
+    dimension: completeness
+    severity: error
+  - name: pk_unica_fact_fechamento_mensal
+    metric: duplicateValues
+    arguments:
+      properties:
+      - fechamento_sk
+    mustBe: 0
+    dimension: uniqueness
+    severity: error
+    description: A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste
+      diário grava conformidade.chaves_unicas.
+  - name: sem_orfas_data_fechamento_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_fechamento_mensal f LEFT JOIN pos_venda.gold.dim_data d ON d.data_sk =
+      f.data_fechamento_sk WHERE f.data_fechamento_sk IS NOT NULL AND d.data_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_faixa_atraso_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_fechamento_mensal f LEFT JOIN pos_venda.gold.dim_faixa_atraso d ON d.faixa_atraso_sk
+      = f.faixa_atraso_sk WHERE f.faixa_atraso_sk IS NOT NULL AND d.faixa_atraso_sk IS NULL
+    mustBe: 0
+  - name: sem_orfas_produto_sk
+    type: sql
+    dimension: consistency
+    severity: error
+    query: SELECT count(*) FROM pos_venda.gold.fact_fechamento_mensal f LEFT JOIN pos_venda.gold.dim_produto d ON d.produto_sk
+      = f.produto_sk WHERE f.produto_sk IS NOT NULL AND d.produto_sk IS NULL
+    mustBe: 0
 - name: fact_movimento_financeiro
   physicalName: pos_venda.gold.fact_movimento_financeiro
   physicalType: table

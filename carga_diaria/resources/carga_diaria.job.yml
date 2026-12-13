@@ -6,7 +6,7 @@ resources:
       description: >-
         Carga diaria: gera os eventos do dia no bronze, atualiza a silver (Lakeflow: eventos, historica SCD2 e atual),
         as dimensoes da gold (atuais e versionadas SCD2 de apolice e cliente), acrescenta a foto do dia na fato historica
-        e acrescenta os movimentos financeiros na fato de movimentos (a fact_baixa e uma visao sobre ela, N101). Parametros: data_inicio e data_fim (padrao = proximo, o dia seguinte ao ultimo dia
+        acrescenta os movimentos financeiros na fato de movimentos (a fact_baixa e uma visao sobre ela, N101), recalcula o ciclo de cada pendencia (N102) e congela os meses fechados (N104). Parametros: data_inicio e data_fim (padrao = proximo, o dia seguinte ao ultimo dia
         do bronze, porque a simulacao anda a frente do calendario; v1.6.1). Para o backfill, informe o intervalo.
       tags:
         dominio: pos_venda
@@ -24,8 +24,13 @@ resources:
           default: proximo
         - name: data_fim
           default: proximo
-        - name: execucao_id     # N107: o run_id vai para a coluna _execucao_id das fatos (notebooks 30 e 35)
+        - name: execucao_id     # N107: o run_id vai para a coluna _execucao_id das fatos (notebooks 30, 35, 36 e 37)
           default: "{{job.run_id}}"
+        # N104: reabrir um mes ja fechado (yyyy-MM) com o motivo; vazio = so congela os meses novos (notebook 37)
+        - name: reabrir_periodo
+          default: ""
+        - name: motivo_reabertura
+          default: ""
       schedule:
         quartz_cron_expression: "0 0 5 * * ?"     # todo dia as 05:00
         timezone_id: America/Sao_Paulo
@@ -66,6 +71,20 @@ resources:
             - task_key: gold_dimensoes
           notebook_task:
             notebook_path: ../src/notebooks/35_fato_baixa.py
+        # snapshot acumulado do ciclo da pendencia (N102): 1 linha por pendencia, recalculada da silver e da visao
+        # fact_baixa a cada carga; roda junto com as metricas de qualidade
+        - task_key: gold_fato_ciclo
+          depends_on:
+            - task_key: gold_fato_baixa
+          notebook_task:
+            notebook_path: ../src/notebooks/36_fato_ciclo.py
+        # fechamento mensal congelado (N104): congela os meses cujo ultimo dia ja esta na fato snapshot; so acrescenta
+        - task_key: gold_fechamento_mensal
+          depends_on:
+            - task_key: gold_fato_snapshot
+            - task_key: gold_fato_baixa
+          notebook_task:
+            notebook_path: ../src/notebooks/37_fechamento_mensal.py
         - task_key: dq_metricas
           depends_on:
             - task_key: gold_fato_snapshot

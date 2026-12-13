@@ -1300,6 +1300,62 @@
      "tipo_completo": "boolean"
     },
     {
+     "comentario": "",
+     "nome": "feriado_nacional",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "",
+     "nome": "ponto_facultativo",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "",
+     "nome": "nome_feriado",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "",
+     "nome": "dia_util",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "",
+     "nome": "numero_dia_util_mes",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "",
+     "nome": "ultimo_dia_util_mes",
+     "nulo": true,
+     "tags": {},
+     "tipo": "BOOLEAN",
+     "tipo_completo": "boolean"
+    },
+    {
+     "comentario": "",
+     "nome": "periodo_contabil",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
      "comentario": "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107).",
      "nome": "_carga_ts",
      "nulo": true,
@@ -2018,6 +2074,530 @@
     "tipo_ativo": "fato"
    },
    "tipo": "VIEW"
+  },
+  "fact_ciclo_pendencia": {
+   "colunas": [
+    {
+     "comentario": "Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.",
+     "nome": "pendencia_id",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número da apólice de vida (ex.: VID000289125).",
+     "nome": "numero_apolice",
+     "nulo": true,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Número sequencial da parcela do prêmio dentro da apólice.",
+     "nome": "numero_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.",
+     "nome": "cliente_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da apólice (xxhash64 do número) para dim_apolice.",
+     "nome": "apolice_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do produto para dim_produto.",
+     "nome": "produto_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).",
+     "nome": "corretor_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do ponto de venda para dim_ponto_venda.",
+     "nome": "ponto_venda_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da periodicidade para dim_periodicidade.",
+     "nome": "periodicidade_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).",
+     "nome": "forma_pagamento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave substituta do motivo para dim_motivo_pendencia.",
+     "nome": "motivo_pendencia_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave do status de cobrança atual da pendência (silver.pendencia_atual) para dim_status_cobranca.",
+     "nome": "status_cobranca_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Data de vencimento da parcela (yyyyMMdd) para dim_data.",
+     "nome": "data_vencimento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia em que a pendência entrou (o primeiro evento dela na silver, yyyyMMdd) para dim_data.",
+     "nome": "data_entrada_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia do primeiro evento com status de cobrança (EM_COBRANCA, PROMESSA_PAGAMENTO, NEGOCIADO ou COBRANCA_EXTERNA) para dim_data; nulo se nunca houve tentativa.",
+     "nome": "data_primeira_tentativa_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia em que a pendência foi para a cobrança externa (primeiro evento COBRANCA_EXTERNA) para dim_data; nulo se não foi.",
+     "nome": "data_cobranca_externa_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia da baixa (o pagamento ativo da visão fact_baixa, yyyyMMdd) para dim_data; nulo se não foi paga.",
+     "nome": "data_baixa_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia do primeiro evento com status CANCELADO para dim_data; nulo se não foi cancelada.",
+     "nome": "data_cancelamento_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dia do último evento da pendência na silver para dim_data.",
+     "nome": "data_ultimo_evento_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Onde a pendência está ou parou: PAGA, CANCELADA, COBRANCA_EXTERNA, EM_COBRANCA ou SEM_TENTATIVA.",
+     "nome": "etapa_ciclo",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Sempre 1: some para contar pendências.",
+     "nome": "qtd_pendencias",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Eventos distintos da pendência (tipo e dia de chegada, sem as cópias duplicadas).",
+     "nome": "qtd_eventos",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Estornos recebidos pela pendência.",
+     "nome": "qtd_estornos",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Valor da parcela em R$, no estado atual da pendência.",
+     "nome": "valor_parcela",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Valor do pagamento ativo da pendência em R$ (o da visão fact_baixa); nulo se não foi paga.",
+     "nome": "valor_pago",
+     "nulo": true,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(14,2)"
+    },
+    {
+     "comentario": "Dias da entrada até a primeira tentativa de cobrança; nulo sem tentativa. Use média ou mediana, não soma.",
+     "nome": "dias_ate_primeira_tentativa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dias da entrada até a cobrança externa; nulo se não foi. Use média ou mediana, não soma.",
+     "nome": "dias_ate_cobranca_externa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dias da entrada até a baixa (pagamento ativo); nulo se não foi paga. Use média ou mediana, não soma.",
+     "nome": "dias_ate_baixa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dias de atraso no dia do pagamento ativo; nulo se não foi paga. Não somar.",
+     "nome": "dias_atraso_na_baixa",
+     "nulo": true,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Dias da entrada até a baixa, o cancelamento ou, se segue aberta, o último dia carregado na silver.",
+     "nome": "dias_em_aberto",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).",
+     "nome": "_carga_ts",
+     "nulo": true,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
+    },
+    {
+     "comentario": "Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa. Nulo nas linhas gravadas antes de 12/12/2026 (N107).",
+     "nome": "_execucao_id",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    }
+   ],
+   "comentario": "Snapshot acumulado do ciclo da pendencia: 1 linha por pendencia com as datas-marco (entrada, primeira tentativa, cobranca externa, baixa, cancelamento) e os dias entre elas. Recalculada da silver a cada carga (N102).",
+   "fks": [
+    {
+     "coluna": "apolice_sk",
+     "coluna_ref": "apolice_sk",
+     "schema": "gold",
+     "tabela": "dim_apolice"
+    },
+    {
+     "coluna": "cliente_sk",
+     "coluna_ref": "cliente_sk",
+     "schema": "gold",
+     "tabela": "dim_cliente"
+    },
+    {
+     "coluna": "corretor_sk",
+     "coluna_ref": "corretor_sk",
+     "schema": "gold",
+     "tabela": "dim_corretor"
+    },
+    {
+     "coluna": "data_baixa_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_cancelamento_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_cobranca_externa_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_entrada_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_primeira_tentativa_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_ultimo_evento_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "data_vencimento_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "forma_pagamento_sk",
+     "coluna_ref": "forma_pagamento_sk",
+     "schema": "gold",
+     "tabela": "dim_forma_pagamento"
+    },
+    {
+     "coluna": "motivo_pendencia_sk",
+     "coluna_ref": "motivo_pendencia_sk",
+     "schema": "gold",
+     "tabela": "dim_motivo_pendencia"
+    },
+    {
+     "coluna": "periodicidade_sk",
+     "coluna_ref": "periodicidade_sk",
+     "schema": "gold",
+     "tabela": "dim_periodicidade"
+    },
+    {
+     "coluna": "ponto_venda_sk",
+     "coluna_ref": "ponto_venda_sk",
+     "schema": "gold",
+     "tabela": "dim_ponto_venda"
+    },
+    {
+     "coluna": "produto_sk",
+     "coluna_ref": "produto_sk",
+     "schema": "gold",
+     "tabela": "dim_produto"
+    },
+    {
+     "coluna": "status_cobranca_sk",
+     "coluna_ref": "status_cobranca_sk",
+     "schema": "gold",
+     "tabela": "dim_status_cobranca"
+    }
+   ],
+   "pk": [
+    "pendencia_id"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "pendencia",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "fato"
+   },
+   "tipo": "MANAGED"
+  },
+  "fact_fechamento_mensal": {
+   "colunas": [
+    {
+     "comentario": "Chave da linha do fechamento: xxhash64 do período, da versão, do produto e da faixa de atraso.",
+     "nome": "fechamento_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Período contábil do fechamento (yyyy-MM, o da dim_data).",
+     "nome": "periodo_contabil",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Último dia do período contábil (yyyyMMdd) para dim_data: o dia da foto do saldo.",
+     "nome": "data_fechamento_sk",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Versão do fechamento do mês: 1 no congelamento; a seguinte a cada reabertura com motivo. Vale a maior.",
+     "nome": "versao_fechamento",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Momento em que a versão foi gravada. Uma versão gravada não muda.",
+     "nome": "congelado_em",
+     "nulo": false,
+     "tags": {},
+     "tipo": "TIMESTAMP",
+     "tipo_completo": "timestamp"
+    },
+    {
+     "comentario": "Por que a versão existe: fechamento mensal (versão 1) ou o motivo informado na reabertura.",
+     "nome": "motivo",
+     "nulo": false,
+     "tags": {},
+     "tipo": "STRING",
+     "tipo_completo": "string"
+    },
+    {
+     "comentario": "Chave do produto para dim_produto.",
+     "nome": "produto_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Chave da faixa de atraso para dim_faixa_atraso: no saldo, a do último dia do mês; no recuperado, a do dia do pagamento.",
+     "nome": "faixa_atraso_sk",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    },
+    {
+     "comentario": "Pendências em aberto no último dia do mês (da fato snapshot).",
+     "nome": "qtd_pendencias_abertas",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Soma das parcelas em aberto no último dia do mês, em R$. Semiaditivo: não some meses.",
+     "nome": "valor_parcela_aberto",
+     "nulo": false,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(16,2)"
+    },
+    {
+     "comentario": "Saldo em aberto no último dia do mês em R$ (parcela + multa + juros, da fato snapshot). Semiaditivo: não some meses.",
+     "nome": "valor_total_pendente",
+     "nulo": false,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(16,2)"
+    },
+    {
+     "comentario": "Baixas líquidas do mês (pagamentos menos estornos que desfazem pagamento), da fato de movimentos.",
+     "nome": "qtd_baixas_liquidas",
+     "nulo": false,
+     "tags": {},
+     "tipo": "INT",
+     "tipo_completo": "int"
+    },
+    {
+     "comentario": "Recuperado líquido no mês em R$ (pagamentos menos estornos), da fato de movimentos. Aditivo entre meses.",
+     "nome": "valor_recuperado_liquido",
+     "nulo": false,
+     "tags": {},
+     "tipo": "DECIMAL",
+     "tipo_completo": "decimal(16,2)"
+    },
+    {
+     "comentario": "Execução do job de carga que gravou a linha (run_id do Lakeflow Jobs); casa com pos_venda.sustentacao.execucoes_tarefa. Nulo nas linhas gravadas antes de 12/12/2026 (N107).",
+     "nome": "_execucao_id",
+     "nulo": true,
+     "tags": {},
+     "tipo": "LONG",
+     "tipo_completo": "bigint"
+    }
+   ],
+   "comentario": "Fechamento mensal congelado: saldo do ultimo dia e recuperado liquido do mes, por produto e faixa. So acrescenta linhas; reabrir um mes grava a versao seguinte com o motivo (N104).",
+   "fks": [
+    {
+     "coluna": "data_fechamento_sk",
+     "coluna_ref": "data_sk",
+     "schema": "gold",
+     "tabela": "dim_data"
+    },
+    {
+     "coluna": "faixa_atraso_sk",
+     "coluna_ref": "faixa_atraso_sk",
+     "schema": "gold",
+     "tabela": "dim_faixa_atraso"
+    },
+    {
+     "coluna": "produto_sk",
+     "coluna_ref": "produto_sk",
+     "schema": "gold",
+     "tabela": "dim_produto"
+    }
+   ],
+   "pk": [
+    "fechamento_sk"
+   ],
+   "tags": {
+    "Pós-venda/Cobrança e inadimplência": "",
+    "atualizacao": "diaria",
+    "data_owner": "financeiro_pos_venda",
+    "domain": "pos_venda",
+    "entidade": "pagamento",
+    "subject_area": "cobranca",
+    "system.certification_status": "certified",
+    "tipo_ativo": "fato"
+   },
+   "tipo": "MANAGED"
   },
   "fact_movimento_financeiro": {
    "colunas": [

@@ -2644,6 +2644,19 @@
     "colunas_para": [
      "apolice_sk"
     ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "apolice_sk aponta para a dimensão",
+    "para": "gold.dim_apolice",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
     "de": "gold.fact_movimento_financeiro",
     "frase": "apolice_sk aponta para a dimensão",
     "para": "gold.dim_apolice",
@@ -2784,6 +2797,19 @@
   "comentario": "Dimensao cliente (cadastro padronizado). SK = xxhash64(cliente_id).",
   "gerada_por": null,
   "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -2955,6 +2981,19 @@
     "colunas_para": [
      "corretor_sk"
     ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "corretor_sk aponta para a dimensão",
+    "para": "gold.dim_corretor",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "corretor_sk"
+    ],
+    "colunas_para": [
+     "corretor_sk"
+    ],
     "de": "gold.fact_movimento_financeiro",
     "frase": "corretor_sk aponta para a dimensão",
     "para": "gold.dim_corretor",
@@ -3002,10 +3041,114 @@
   ],
   "chave_nota": null,
   "chave_origem": "PK no Unity Catalog",
-  "colunas": 15,
+  "colunas": 22,
   "comentario": "Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_baixa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_baixa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_cancelamento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_cancelamento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_cobranca_externa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_cobranca_externa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_entrada_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_entrada_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_primeira_tentativa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_primeira_tentativa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_ultimo_evento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_ultimo_evento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_vencimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_fechamento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_fechamento_mensal",
+    "frase": "data_fechamento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -3176,6 +3319,19 @@
     "colunas_para": [
      "faixa_atraso_sk"
     ],
+    "de": "gold.fact_fechamento_mensal",
+    "frase": "faixa_atraso_sk aponta para a dimensão",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
     "de": "gold.fact_movimento_financeiro",
     "frase": "faixa_atraso_sk aponta para a dimensão",
     "para": "gold.dim_faixa_atraso",
@@ -3193,6 +3349,32 @@
     "frase": "faixa_atraso_sk aponta para a dimensão",
     "para": "gold.dim_faixa_atraso",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.v_fechamento_mensal",
+    "frase": "chave do fechamento para dim_faixa_atraso",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.v_fechamento_diferencas",
+    "frase": "chave do fechamento para dim_faixa_atraso",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "lógico"
    },
    {
     "card": "N:1",
@@ -3228,6 +3410,19 @@
   "comentario": "Dimensao forma de pagamento (catalogo fixo).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "forma_pagamento_sk"
+    ],
+    "colunas_para": [
+     "forma_pagamento_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "forma_pagamento_sk aponta para a dimensão",
+    "para": "gold.dim_forma_pagamento",
+    "tipo": "FK no Unity Catalog"
+   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -3294,6 +3489,19 @@
     "colunas_para": [
      "motivo_pendencia_sk"
     ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "motivo_pendencia_sk aponta para a dimensão",
+    "para": "gold.dim_motivo_pendencia",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "motivo_pendencia_sk"
+    ],
+    "colunas_para": [
+     "motivo_pendencia_sk"
+    ],
     "de": "gold.fact_movimento_financeiro",
     "frase": "motivo_pendencia_sk aponta para a dimensão",
     "para": "gold.dim_motivo_pendencia",
@@ -3343,6 +3551,19 @@
   "comentario": "Dimensao periodicidade de pagamento do premio (catalogo fixo).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "periodicidade_sk"
+    ],
+    "colunas_para": [
+     "periodicidade_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "periodicidade_sk aponta para a dimensão",
+    "para": "gold.dim_periodicidade",
+    "tipo": "FK no Unity Catalog"
+   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -3403,6 +3624,19 @@
   "comentario": "Dimensao ponto de venda (escritorio, agencia bancaria, plataforma digital, televendas).",
   "gerada_por": null,
   "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "ponto_venda_sk aponta para a dimensão",
+    "para": "gold.dim_ponto_venda",
+    "tipo": "FK no Unity Catalog"
+   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -3474,6 +3708,32 @@
     "colunas_para": [
      "produto_sk"
     ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold.dim_produto",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_fechamento_mensal",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold.dim_produto",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
     "de": "gold.fact_movimento_financeiro",
     "frase": "produto_sk aponta para a dimensão",
     "para": "gold.dim_produto",
@@ -3491,6 +3751,32 @@
     "frase": "produto_sk aponta para a dimensão",
     "para": "gold.dim_produto",
     "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.v_fechamento_mensal",
+    "frase": "chave do fechamento para dim_produto",
+    "para": "gold.dim_produto",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.v_fechamento_diferencas",
+    "frase": "chave do fechamento para dim_produto",
+    "para": "gold.dim_produto",
+    "tipo": "lógico"
    },
    {
     "card": "N:1",
@@ -3525,6 +3811,19 @@
   "comentario": "Dimensao status de cobranca (ciclo de vida da pendencia, incluindo PAGA).",
   "gerada_por": "carga_diaria/gerar_carga.py (dim com catálogo fixo)",
   "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "status_cobranca_sk"
+    ],
+    "colunas_para": [
+     "status_cobranca_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "status_cobranca_sk aponta para a dimensão",
+    "para": "gold.dim_status_cobranca",
+    "tipo": "FK no Unity Catalog"
+   },
    {
     "card": "N:1",
     "colunas_de": [
@@ -3660,6 +3959,19 @@
     "de": "gold.fact_baixa",
     "frase": "a baixa é de uma pendência da silver; nem toda pendência é paga",
     "para": "silver.pendencia_atual",
+    "tipo": "lógico"
+   },
+   {
+    "card": "1:0..1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "a baixa do ciclo é o pagamento ativo da visão (N102)",
+    "para": "gold.fact_baixa",
     "tipo": "lógico"
    },
    {
@@ -3839,6 +4151,324 @@
    "gold.fact_movimento_financeiro",
    "silver.pendencia_evento"
   ]
+ },
+ "gold.fact_ciclo_pendencia": {
+  "alimenta": [],
+  "base": "gold",
+  "chave": [
+   "pendencia_id"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 32,
+  "comentario": "Snapshot acumulado do ciclo da pendencia: 1 linha por pendencia com as datas-marco (entrada, primeira tentativa, cobranca externa, baixa, cancelamento) e os dias entre elas. Recalculada da silver a cada carga (N102).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "apolice_sk"
+    ],
+    "colunas_para": [
+     "apolice_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "apolice_sk aponta para a dimensão",
+    "para": "gold.dim_apolice",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "cliente_sk"
+    ],
+    "colunas_para": [
+     "cliente_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "cliente_sk aponta para a dimensão",
+    "para": "gold.dim_cliente",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "corretor_sk"
+    ],
+    "colunas_para": [
+     "corretor_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "corretor_sk aponta para a dimensão",
+    "para": "gold.dim_corretor",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_baixa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_baixa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_cancelamento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_cancelamento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_cobranca_externa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_cobranca_externa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_entrada_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_entrada_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_primeira_tentativa_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_primeira_tentativa_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_ultimo_evento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_ultimo_evento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_vencimento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "data_vencimento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "forma_pagamento_sk"
+    ],
+    "colunas_para": [
+     "forma_pagamento_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "forma_pagamento_sk aponta para a dimensão",
+    "para": "gold.dim_forma_pagamento",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "motivo_pendencia_sk"
+    ],
+    "colunas_para": [
+     "motivo_pendencia_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "motivo_pendencia_sk aponta para a dimensão",
+    "para": "gold.dim_motivo_pendencia",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "periodicidade_sk"
+    ],
+    "colunas_para": [
+     "periodicidade_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "periodicidade_sk aponta para a dimensão",
+    "para": "gold.dim_periodicidade",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "ponto_venda_sk"
+    ],
+    "colunas_para": [
+     "ponto_venda_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "ponto_venda_sk aponta para a dimensão",
+    "para": "gold.dim_ponto_venda",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold.dim_produto",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "status_cobranca_sk"
+    ],
+    "colunas_para": [
+     "status_cobranca_sk"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "status_cobranca_sk aponta para a dimensão",
+    "para": "gold.dim_status_cobranca",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "o ciclo de cada pendência da silver (N102)",
+    "para": "silver.pendencia_atual",
+    "tipo": "lógico"
+   },
+   {
+    "card": "1:0..1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "a baixa do ciclo é o pagamento ativo da visão (N102)",
+    "para": "gold.fact_baixa",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
+ "gold.fact_fechamento_mensal": {
+  "alimenta": [],
+  "base": "gold",
+  "chave": [
+   "fechamento_sk"
+  ],
+  "chave_nota": null,
+  "chave_origem": "PK no Unity Catalog",
+  "colunas": 14,
+  "comentario": "Fechamento mensal congelado: saldo do ultimo dia e recuperado liquido do mes, por produto e faixa. So acrescenta linhas; reabrir um mes grava a versao seguinte com o motivo (N104).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "data_fechamento_sk"
+    ],
+    "colunas_para": [
+     "data_sk"
+    ],
+    "de": "gold.fact_fechamento_mensal",
+    "frase": "data_fechamento_sk aponta para a dimensão",
+    "para": "gold.dim_data",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.fact_fechamento_mensal",
+    "frase": "faixa_atraso_sk aponta para a dimensão",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.fact_fechamento_mensal",
+    "frase": "produto_sk aponta para a dimensão",
+    "para": "gold.dim_produto",
+    "tipo": "FK no Unity Catalog"
+   },
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "fechamento_sk"
+    ],
+    "colunas_para": [
+     "fechamento_sk"
+    ],
+    "de": "gold.v_fechamento_mensal",
+    "frase": "a versão vigente de cada mês (N104)",
+    "para": "gold.fact_fechamento_mensal",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "MANAGED",
+  "vem_de": []
  },
  "gold.fact_movimento_financeiro": {
   "alimenta": [
@@ -4334,6 +4964,107 @@
    "gold.dim_cliente_versao",
    "silver.pendencia_hist"
   ]
+ },
+ "gold.v_fechamento_diferencas": {
+  "alimenta": [],
+  "base": "gold",
+  "chave": [
+   "periodo_contabil",
+   "produto_sk",
+   "faixa_atraso_sk"
+  ],
+  "chave_nota": "visão: só as linhas que mudaram desde o congelamento",
+  "chave_origem": "lógica",
+  "colunas": 20,
+  "comentario": "Ajustes retroativos: o fechamento vigente de cada mes comparado com o mes recalculado agora; so as linhas que mudaram (N104).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.v_fechamento_diferencas",
+    "frase": "chave do fechamento para dim_produto",
+    "para": "gold.dim_produto",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.v_fechamento_diferencas",
+    "frase": "chave do fechamento para dim_faixa_atraso",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": []
+ },
+ "gold.v_fechamento_mensal": {
+  "alimenta": [],
+  "base": "gold",
+  "chave": [
+   "periodo_contabil",
+   "produto_sk",
+   "faixa_atraso_sk"
+  ],
+  "chave_nota": "visão: a versão vigente de cada mês",
+  "chave_origem": "lógica",
+  "colunas": 14,
+  "comentario": "Fechamento mensal vigente: a maior versao de cada periodo contabil (N104).",
+  "gerada_por": null,
+  "relacoes": [
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "fechamento_sk"
+    ],
+    "colunas_para": [
+     "fechamento_sk"
+    ],
+    "de": "gold.v_fechamento_mensal",
+    "frase": "a versão vigente de cada mês (N104)",
+    "para": "gold.fact_fechamento_mensal",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "produto_sk"
+    ],
+    "colunas_para": [
+     "produto_sk"
+    ],
+    "de": "gold.v_fechamento_mensal",
+    "frase": "chave do fechamento para dim_produto",
+    "para": "gold.dim_produto",
+    "tipo": "lógico"
+   },
+   {
+    "card": "N:1",
+    "colunas_de": [
+     "faixa_atraso_sk"
+    ],
+    "colunas_para": [
+     "faixa_atraso_sk"
+    ],
+    "de": "gold.v_fechamento_mensal",
+    "frase": "chave do fechamento para dim_faixa_atraso",
+    "para": "gold.dim_faixa_atraso",
+    "tipo": "lógico"
+   }
+  ],
+  "tipo": "VIEW",
+  "vem_de": []
  },
  "gold_ldp.bridge_apolice_cobertura": {
   "alimenta": [],
@@ -6799,6 +7530,19 @@
     ],
     "de": "gold.fact_movimento_financeiro",
     "frase": "pagamentos e estornos de uma pendência da silver (N101)",
+    "para": "silver.pendencia_atual",
+    "tipo": "lógico"
+   },
+   {
+    "card": "1:1",
+    "colunas_de": [
+     "pendencia_id"
+    ],
+    "colunas_para": [
+     "pendencia_id"
+    ],
+    "de": "gold.fact_ciclo_pendencia",
+    "frase": "o ciclo de cada pendência da silver (N102)",
     "para": "silver.pendencia_atual",
     "tipo": "lógico"
    },

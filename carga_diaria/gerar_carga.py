@@ -609,14 +609,29 @@ FROM VALUES
   ('05_91_A_120', '91 a 120 dias', 91, 120, 5), ('06_ACIMA_120', 'Acima de 120 dias', 121, CAST(NULL AS INT), 6)
   AS t(faixa_atraso, descricao_faixa, dias_min, dias_max, ordem_faixa)""")
 
-dim("dim_data", "data_sk", "Dimensao data (calendario 2015-2030). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.", """
+import calendario as CALENDARIO  # noqa: E402  (N103: feriados nacionais da dim_data)
+
+dim("dim_data", "data_sk", "Dimensao data (calendario 2015-2030), com feriado nacional, dia util e periodo contabil (N103). Papeis na fato: referencia, vencimento, emissao, entrada, ultima tentativa.", """
 SELECT CAST(date_format(d, 'yyyyMMdd') AS INT) AS data_sk, d AS data, year(d) AS ano,
   CASE WHEN month(d) <= 6 THEN 1 ELSE 2 END AS semestre, quarter(d) AS trimestre, month(d) AS mes,
   element_at(array('Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'), month(d)) AS nome_mes,
   date_format(d, 'yyyy-MM') AS ano_mes, day(d) AS dia, ((dayofweek(d) + 5) % 7) + 1 AS dia_semana,
   element_at(array('Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'), ((dayofweek(d) + 5) % 7) + 1) AS nome_dia_semana,
-  weekofyear(d) AS semana_ano, dayofweek(d) IN (1, 7) AS fim_de_semana, d = last_day(d) AS ultimo_dia_mes
-FROM (SELECT explode(sequence(DATE'2015-01-01', DATE'2030-12-31', INTERVAL 1 DAY)) AS d)""")
+  weekofyear(d) AS semana_ano, dayofweek(d) IN (1, 7) AS fim_de_semana, d = last_day(d) AS ultimo_dia_mes,
+  feriado_nacional, ponto_facultativo, nome_feriado, dia_util,
+  CASE WHEN dia_util THEN CAST(count_if(dia_util) OVER (PARTITION BY date_format(d, 'yyyy-MM') ORDER BY d) AS INT) END AS numero_dia_util_mes,
+  dia_util AND d = max(CASE WHEN dia_util THEN d END) OVER (PARTITION BY date_format(d, 'yyyy-MM')) AS ultimo_dia_util_mes,
+  date_format(d, 'yyyy-MM') AS periodo_contabil
+FROM (
+  SELECT c.d, coalesce(f.feriado_nacional, false) AS feriado_nacional, coalesce(f.ponto_facultativo, false) AS ponto_facultativo,
+    f.nome_feriado, dayofweek(c.d) NOT IN (1, 7) AND NOT coalesce(f.feriado_nacional, false) AS dia_util
+  FROM (SELECT explode(sequence(DATE'2015-01-01', DATE'2030-12-31', INTERVAL 1 DAY)) AS d) c
+  LEFT JOIN (   -- feriados nacionais e pontos facultativos federais (carga_diaria/calendario.py, N103)
+    SELECT data, bool_or(feriado_nacional) AS feriado_nacional, bool_or(NOT feriado_nacional) AS ponto_facultativo,
+      array_join(collect_list(nome_feriado), ' / ') AS nome_feriado
+    FROM (@@FERIADOS@@) GROUP BY data
+  ) f ON f.data = c.d
+)""".replace("@@FERIADOS@@", CALENDARIO.sql_values()))
 
 # ---- dimensoes versionadas (SCD2, Kimball tipo 7): a dim_apolice e a dim_cliente continuam com o estado atual (SCD1), e
 # estas guardam cada versao com a vigencia. A versao nasce no dia em que algum atributo muda; o dia vale pelo ultimo evento
@@ -692,6 +707,13 @@ for nome, pk, comentario, sql in DIMS:
     sql = f"SELECT d.*, current_timestamp() AS _carga_ts FROM (\n{sql}\n) d"   # N107: quando a linha foi gravada
     if spark.catalog.tableExists(fq) and "_carga_ts" not in {f.name for f in spark.table(fq).schema}:
         spark.sql(f"ALTER TABLE {fq} ADD COLUMNS (_carga_ts TIMESTAMP COMMENT '{CARGA_TS}')")
+    if spark.catalog.tableExists(fq):   # coluna nova na consulta (N103): entra na tabela depois da coluna que a antecede
+        tem = {f.name for f in spark.table(fq).schema}
+        campos = spark.sql(f"SELECT * FROM ({sql}) LIMIT 0").schema.fields
+        for i, f in enumerate(campos):
+            if f.name not in tem:
+                spark.sql(f"ALTER TABLE {fq} ADD COLUMNS ({f.name} {f.dataType.simpleString()} AFTER {campos[i - 1].name})")
+                tem.add(f.name)
     if not spark.catalog.tableExists(fq):
         spark.sql(f"CREATE TABLE {fq} COMMENT '{comentario}' AS {sql}")
         for c in [x.strip() for x in pk.split(",")]:
@@ -699,7 +721,7 @@ for nome, pk, comentario, sql in DIMS:
         spark.sql(f"ALTER TABLE {fq} ADD CONSTRAINT pk_{nome} PRIMARY KEY ({pk}) RELY")
         acao = "criada"
     else:
-        spark.sql(f"INSERT OVERWRITE TABLE {fq} {sql}")
+        spark.sql(f"INSERT OVERWRITE TABLE {fq} BY NAME {sql}")
         acao = "atualizada"
     resultado[nome] = [acao, spark.table(fq).count()]
 
@@ -973,6 +995,179 @@ dbutils.notebook.exit(json.dumps({"movimentos": n["n"], "acrescentados": depois 
    .replace("@@SQL_COERENCIA_CONTA@@", repr(MOVS.sql_coerencia_versoes(_MOV_FQ, _GOLD, False))) \
    .replace("@@SQL_COERENCIA_MERGE@@", repr(MOVS.sql_coerencia_versoes(_MOV_FQ, _GOLD, True))) \
    .replace("@@FKS@@", repr(MOVS.FKS)).replace("@@BAIXA_CONSULTA@@", repr(_baixa_consulta)).replace("@@DDL_BAIXA@@", repr(_ddl_baixa))
+
+# ====================================================================================== 36_fato_ciclo
+# Snapshot acumulado do ciclo da pendência (N102, Kimball accumulating snapshot). O SQL vem de ciclo.py.
+import ciclo as CICLO  # noqa: E402
+
+_CICLO_FQ = f"{CAT}.gold.{CICLO.TABELA}"
+_ddl_ciclo = (f"CREATE TABLE IF NOT EXISTS {_CICLO_FQ} (\n  "
+              + ",\n  ".join(f"{c} {t}{' NOT NULL' if nn else ''} COMMENT '{_q(DESC.descricao('gold.' + CICLO.TABELA, c))}'"
+                             for c, t, nn in CICLO.COLUNAS)
+              + f",\n  CONSTRAINT pk_{CICLO.TABELA} PRIMARY KEY (pendencia_id) RELY\n)\nCLUSTER BY (data_entrada_sk)\n"
+              "COMMENT 'Snapshot acumulado do ciclo da pendencia: 1 linha por pendencia com as datas-marco (entrada, primeira "
+              "tentativa, cobranca externa, baixa, cancelamento) e os dias entre elas. Recalculada da silver a cada carga (N102).'")
+
+NB_CICLO = r"""# Databricks notebook source
+# MAGIC %md
+# MAGIC # pos_venda · 36 · Gold · snapshot acumulado do ciclo da pendência
+# MAGIC **Grão:** 1 linha por pendência (`PK = pendencia_id`), com as datas-marco do ciclo de cobrança (entrada, primeira
+# MAGIC tentativa, cobrança externa, baixa e cancelamento), a etapa onde está ou parou e os dias entre os marcos.
+# MAGIC A linha é revisitada enquanto o ciclo anda: a tabela é recalculada da silver (`pendencia_evento`, `pendencia_atual`)
+# MAGIC e da visão `fact_baixa` com `INSERT OVERWRITE`, numa transação, sem varrer a fato snapshot diária (N102).
+# MAGIC Código: `carga_diaria/ciclo.py`.
+
+# COMMAND ----------
+
+import json
+
+dbutils.widgets.text("execucao_id", "")
+_EXEC = dbutils.widgets.get("execucao_id").strip()
+EXEC_SQL = f"CAST({int(_EXEC)} AS BIGINT)" if _EXEC.isdigit() else "CAST(NULL AS BIGINT)"   # N107: run_id do job
+
+CAT = "pos_venda"
+CICLO = "@@CICLO_FQ@@"
+spark.sql(@@DDL_CICLO@@)
+lista = ", ".join(@@COLUNAS@@)
+spark.sql(f"INSERT OVERWRITE TABLE {CICLO} ({lista}) " + @@SQL_CICLO@@.replace("@@EXEC@@", EXEC_SQL))
+
+fk_status = {}
+for col, dim, dcol in @@FKS@@:
+    nome = f"fk_ciclo_{col}"
+    try:
+        spark.sql(f"ALTER TABLE {CICLO} ADD CONSTRAINT {nome} FOREIGN KEY ({col}) REFERENCES {CAT}.gold.{dim}({dcol})")
+        fk_status[nome] = "criada"
+    except Exception as e:
+        msg = str(e)
+        fk_status[nome] = "ja existia" if ("already exists" in msg or "ALREADY_EXISTS" in msg) else "ERRO: " + msg[:160]
+
+# COMMAND ----------
+
+# conferência (N102): linhas = pendências da silver, datas-marco coerentes, tempo médio até a baixa igual ao da silver
+c = spark.sql(@@SQL_CONFERIR@@).first().asDict()
+if c["linhas"] != c["silver_pendencias"] or c["linhas"] != c["pendencias_distintas"]:
+    raise Exception(f"ciclo: {c['linhas']} linhas para {c['silver_pendencias']} pendencias da silver")
+if c["fato_media_dias_baixa"] != c["silver_media_dias_baixa"] or c["tentativa_antes_entrada"] or c["baixa_antes_tentativa"]:
+    raise Exception(f"ciclo: conferencia reprovada {c}")
+etapas = {r["etapa_ciclo"]: r["n"] for r in spark.sql(f"SELECT etapa_ciclo, count(*) AS n FROM {CICLO} GROUP BY 1").collect()}
+dbutils.notebook.exit(json.dumps({"conferencia": {k: str(v) for k, v in c.items()}, "etapas": etapas, "fks": fk_status,
+                                  "execucao_id": _EXEC or None}))
+""".replace("@@CICLO_FQ@@", _CICLO_FQ).replace("@@DDL_CICLO@@", repr(_ddl_ciclo)) \
+   .replace("@@COLUNAS@@", repr([c for c, _, _ in CICLO.COLUNAS])) \
+   .replace("@@SQL_CICLO@@", repr(CICLO.sql_ciclo(_EV_FQ, f"{CAT}.silver.pendencia_atual", f"{CAT}.gold.fact_baixa", "@@EXEC@@"))) \
+   .replace("@@SQL_CONFERIR@@", repr(CICLO.sql_conferir(_CICLO_FQ, _EV_FQ, f"{CAT}.gold.fact_baixa"))) \
+   .replace("@@FKS@@", repr(CICLO.FKS))
+
+# ====================================================================================== 37_fechamento_mensal
+# Fechamento mensal congelado (N104). O SQL vem de fechamento.py.
+import fechamento as FECH  # noqa: E402
+
+_FECH_FQ = f"{CAT}.gold.{FECH.TABELA}"
+_ddl_fech = (f"CREATE TABLE IF NOT EXISTS {_FECH_FQ} (\n  "
+             + ",\n  ".join(f"{c} {t}{' NOT NULL' if nn else ''} COMMENT '{_q(DESC.descricao('gold.' + FECH.TABELA, c))}'"
+                            for c, t, nn in FECH.COLUNAS)
+             + f",\n  CONSTRAINT pk_{FECH.TABELA} PRIMARY KEY (fechamento_sk) RELY\n)\n"
+             "COMMENT 'Fechamento mensal congelado: saldo do ultimo dia e recuperado liquido do mes, por produto e faixa. So "
+             "acrescenta linhas; reabrir um mes grava a versao seguinte com o motivo (N104).'")
+_vig = FECH.consulta_vigente(_FECH_FQ)
+_ddl_vig = (f"CREATE OR REPLACE VIEW {CAT}.gold.{FECH.VISAO} (\n  "
+            + ",\n  ".join(f"{c} COMMENT '{_q(DESC.descricao('gold.' + FECH.TABELA, c))}'" for c, _, _ in FECH.COLUNAS)
+            + "\n)\nCOMMENT 'Fechamento mensal vigente: a maior versao de cada periodo contabil (N104).'\nAS " + _vig)
+_dif = FECH.consulta_diferencas(_FECH_FQ, f"{CAT}.gold")
+_cols_dif = ["periodo_contabil", "versao_fechamento", "congelado_em", "produto_sk", "faixa_atraso_sk"] + \
+    [f"{m}_{x}" for m in FECH.MEDIDAS for x in ("congelado", "recalculado", "ajuste")]
+_ddl_dif = (f"CREATE OR REPLACE VIEW {CAT}.gold.{FECH.DIFERENCAS} (\n  "
+            + ",\n  ".join(f"{c} COMMENT '{_q(DESC.descricao('gold.' + FECH.DIFERENCAS, c))}'" for c in _cols_dif)
+            + "\n)\nCOMMENT 'Ajustes retroativos: o fechamento vigente de cada mes comparado com o mes recalculado agora; so as "
+            "linhas que mudaram (N104).'\nAS " + _dif)
+
+NB_FECH = r"""# Databricks notebook source
+# MAGIC %md
+# MAGIC # pos_venda · 37 · Gold · fechamento mensal congelado
+# MAGIC Congela (versão 1) todo mês cujo último dia já está na fato snapshot e que ainda não tem fechamento: o saldo do
+# MAGIC último dia e o recuperado líquido do mês, só com os movimentos registrados até o fechamento (`data_registro_sk`).
+# MAGIC A tabela **só acrescenta linhas**: mês congelado não é regravado, nem quando a snapshot do dia é recalculada.
+# MAGIC Reabrir um mês: rode esta tarefa com `reabrir_periodo` (yyyy-MM) e `motivo_reabertura`; grava a versão seguinte,
+# MAGIC com os valores de agora e o motivo. `v_fechamento_mensal` mostra a versão vigente; `v_fechamento_diferencas`, cada
+# MAGIC ajuste retroativo (N104). Código: `carga_diaria/fechamento.py`.
+
+# COMMAND ----------
+
+import json
+import re
+
+dbutils.widgets.text("execucao_id", "")
+dbutils.widgets.text("reabrir_periodo", "")
+dbutils.widgets.text("motivo_reabertura", "")
+_EXEC = dbutils.widgets.get("execucao_id").strip()
+EXEC_SQL = f"CAST({int(_EXEC)} AS BIGINT)" if _EXEC.isdigit() else "CAST(NULL AS BIGINT)"   # N107: run_id do job
+REABRIR = dbutils.widgets.get("reabrir_periodo").strip()
+MOTIVO = dbutils.widgets.get("motivo_reabertura").strip()
+
+CAT = "pos_venda"
+GOLD = f"{CAT}.gold"
+FECH = "@@FECH_FQ@@"
+spark.sql(@@DDL_FECH@@)
+
+def _lit(t):
+    return "'" + t.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+# COMMAND ----------
+
+antes = spark.table(FECH).count()
+if REABRIR:
+    if not re.fullmatch(r"\d{4}-\d{2}", REABRIR) or len(MOTIVO) < 10:
+        raise Exception("reabertura recusada: informe reabrir_periodo (yyyy-MM) e um motivo_reabertura com ao menos 10 caracteres")
+    atual = spark.sql(f"SELECT max(versao_fechamento) AS v FROM {FECH} WHERE periodo_contabil = '{REABRIR}'").first()["v"]
+    if atual is None:
+        raise Exception(f"reabertura recusada: {REABRIR} ainda nao tem fechamento")
+    spark.sql(@@SQL_REABRIR@@.replace("@@PERIODO@@", REABRIR).replace("@@VERSAO@@", str(atual + 1))
+              .replace("@@MOTIVO@@", _lit(MOTIVO)).replace("@@EXEC@@", EXEC_SQL))
+    acao = f"{REABRIR} reaberto: versao {atual + 1}"
+else:
+    novos = [r["periodo_contabil"] for r in spark.sql(@@SQL_A_CONGELAR@@).collect()]
+    if novos:
+        spark.sql(@@SQL_CONGELAR@@.replace("@@EXEC@@", EXEC_SQL))
+    acao = "congelados: " + (", ".join(sorted(novos)) if novos else "nenhum mes novo")
+depois = spark.table(FECH).count()
+
+fk_status = {}
+for col, dim, dcol in @@FKS@@:
+    nome = f"fk_fech_{col}"
+    try:
+        spark.sql(f"ALTER TABLE {FECH} ADD CONSTRAINT {nome} FOREIGN KEY ({col}) REFERENCES {GOLD}.{dim}({dcol})")
+        fk_status[nome] = "criada"
+    except Exception as e:
+        msg = str(e)
+        fk_status[nome] = "ja existia" if ("already exists" in msg or "ALREADY_EXISTS" in msg) else "ERRO: " + msg[:160]
+
+# COMMAND ----------
+
+# as visões: CREATE OR REPLACE VIEW apaga tags e Wiki, então só recria quando a definição muda (views_preservadas)
+@@VIEWS_PRESERVADAS@@
+
+def _sql(q):
+    return [r.asDict() for r in spark.sql(q).collect()]
+
+acao_vig = garantir_view(f"{GOLD}.@@VISAO@@", "", @@CONSULTA_VIG@@, _sql, api_sdk(), ddl=@@DDL_VIG@@)
+acao_dif = garantir_view(f"{GOLD}.@@DIFERENCAS@@", "", @@CONSULTA_DIF@@, _sql, api_sdk(), ddl=@@DDL_DIF@@)
+
+meses = [r.asDict() for r in spark.sql(f"SELECT periodo_contabil, max(versao_fechamento) AS versao, count(*) AS linhas, "
+                                       f"CAST(sum(valor_total_pendente) AS STRING) AS saldo, CAST(sum(valor_recuperado_liquido) AS STRING) AS recuperado "
+                                       f"FROM {GOLD}.@@VISAO@@ GROUP BY 1 ORDER BY 1").collect()]
+ajustes = spark.sql(f"SELECT count(*) AS n FROM {GOLD}.@@DIFERENCAS@@").first()["n"]
+dbutils.notebook.exit(json.dumps({"acao": acao, "linhas_acrescentadas": depois - antes, "meses": meses, "ajustes_retroativos": ajustes,
+                                  "visoes": {"vigente": acao_vig, "diferencas": acao_dif}, "fks": fk_status,
+                                  "execucao_id": _EXEC or None}, default=str))
+""".replace("@@FECH_FQ@@", _FECH_FQ).replace("@@DDL_FECH@@", repr(_ddl_fech)) \
+   .replace("@@SQL_A_CONGELAR@@", repr(FECH.periodos_a_congelar(f"{CAT}.gold", _FECH_FQ))) \
+   .replace("@@SQL_CONGELAR@@", repr(FECH.sql_inserir(_FECH_FQ, f"{CAT}.gold", FECH.periodos_a_congelar(f"{CAT}.gold", _FECH_FQ),
+                                                      "1", "'fechamento mensal'", True, "@@EXEC@@"))) \
+   .replace("@@SQL_REABRIR@@", repr(FECH.sql_inserir(_FECH_FQ, f"{CAT}.gold", FECH.periodo_unico(f"{CAT}.gold", "@@PERIODO@@"),
+                                                     "@@VERSAO@@", "@@MOTIVO@@", False, "@@EXEC@@"))) \
+   .replace("@@FKS@@", repr(FECH.FKS)).replace("@@VISAO@@", FECH.VISAO).replace("@@DIFERENCAS@@", FECH.DIFERENCAS) \
+   .replace("@@CONSULTA_VIG@@", repr(_vig)).replace("@@DDL_VIG@@", repr(_ddl_vig)) \
+   .replace("@@CONSULTA_DIF@@", repr(_dif)).replace("@@DDL_DIF@@", repr(_ddl_dif))
 
 # ====================================================================================== silver (pipeline Lakeflow)
 # A validação do CPF é a função {REGRAS}.cpf_valido (contrato em pos_venda/regras/features/cpf.feature).
@@ -1371,7 +1566,8 @@ pl_dir = ROOT / "src" / "pipeline" / "transformations"
 for d in (nb_dir, pl_dir):
     d.mkdir(parents=True, exist_ok=True)
 for name, txt in {"00_setup.py": NB_SETUP, "05_portao_regras.py": NB_PORTAO, "10_gerar_eventos.py": NB_GERAR, "20_gold_dims.py": NB_DIMS, "25_dq_metricas.py": NB_DQ,
-                  "30_fato_snapshot.py": NB_FATO, "35_fato_baixa.py": NB_BAIXA, "40_ligar_dqx_studio.py": NB_STUDIO}.items():
+                  "30_fato_snapshot.py": NB_FATO, "35_fato_baixa.py": NB_BAIXA, "36_fato_ciclo.py": NB_CICLO,
+                  "37_fechamento_mensal.py": NB_FECH, "40_ligar_dqx_studio.py": NB_STUDIO}.items():
     (nb_dir / name).write_text(render(txt), encoding="utf-8")
 for name, txt in {"silver_bronze_avaliado.sql": SILVER_AVALIADO, "silver_pendencia_evento_quarentena.sql": SILVER_QUARENTENA,
                   "silver_pendencia_evento.sql": SILVER_EVENTO, "silver_pendencia_hist.sql": SILVER_HIST,

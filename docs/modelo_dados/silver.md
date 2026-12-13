@@ -54,6 +54,7 @@ erDiagram
   gold__fact_pagamento_pendente_snapshot }o--|| silver__pendencia_atual : "pendencia_id"
   gold__fact_baixa |o--|| silver__pendencia_atual : "pendencia_id"
   gold__fact_movimento_financeiro }o--|| silver__pendencia_atual : "pendencia_id"
+  gold__fact_ciclo_pendencia ||--|| silver__pendencia_atual : "pendencia_id"
   silver__pendencia_evento_quarentena }o--|| regras__catalogo_regras : "motivo_rejeicao"
   dq__v_quarentena_janela ||--|| silver__pendencia_evento_quarentena : "pendencia_id+data_extracao+tipo_evento"
   dq__v_silver_eventos_aptos_janela ||--|| silver__pendencia_evento : "pendencia_id+data_extracao+tipo_evento"
@@ -79,6 +80,7 @@ erDiagram
 | `gold.fact_pagamento_pendente_snapshot` | `silver.pendencia_atual` | pendencia_id → pendencia_id | N:1 | lógico | a foto diária vem da pendência da silver |
 | `gold.fact_baixa` | `silver.pendencia_atual` | pendencia_id → pendencia_id | 0..1:1 | lógico | a baixa é de uma pendência da silver; nem toda pendência é paga |
 | `gold.fact_movimento_financeiro` | `silver.pendencia_atual` | pendencia_id → pendencia_id | N:1 | lógico | pagamentos e estornos de uma pendência da silver (N101) |
+| `gold.fact_ciclo_pendencia` | `silver.pendencia_atual` | pendencia_id → pendencia_id | 1:1 | lógico | o ciclo de cada pendência da silver (N102) |
 | `silver.pendencia_evento_quarentena` | `regras.catalogo_regras` | motivo_rejeicao → regra_id | N:1 | lógico | o motivo de rejeição é uma regra de erro do catálogo |
 | `dq.v_quarentena_janela` | `silver.pendencia_evento_quarentena` | pendencia_id, data_extracao, tipo_evento → pendencia_id, data_extracao, tipo_evento | 1:1 | lógico | janela da quarentena |
 | `dq.v_silver_eventos_aptos_janela` | `silver.pendencia_evento` | pendencia_id, data_extracao, tipo_evento → pendencia_id, data_extracao, tipo_evento | 1:1 | lógico | janela dos eventos aptos |

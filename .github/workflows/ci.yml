@@ -70,6 +70,7 @@ jobs:
           python governanca/schema_drift.py testar
           python governanca/caso_integrado.py testar
           python governanca/maturidade.py testar
+          python carga_diaria/calendario.py testar
           python regras/catalogo/eval_vigencia.py testar
           python regras/catalogo/eval_vigencia.py avaliar
       - name: Tags obrigatórias nos bundles (C02, P44, sem rede)
