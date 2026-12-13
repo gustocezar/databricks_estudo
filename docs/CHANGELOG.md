@@ -17,6 +17,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Versão v1.7.0 fechada (gold financeira: movimentos, ciclo e mês fechado que não muda)
+- **O que mudou:** a seção da v1.7.0 em `docs/VERSOES.md`, com os 21 commits desde a v1.6.1; a tabela "Situação" de
+  `docs/README.md` com a gold financeira, o contrato de 20 tabelas e a versão.
+- **Por quê:** o dono pediu o fechamento ("Sim, feche a v1.7.0"). Versão menor: só acrescenta.
+- **Conferência:** o roteiro de `docs/VERSOES.md`. CI 49134548885 ok; `validar_docs.py` ok; `apelidos.py verificar` sem
+  achado; `paineis.py api` 9 painéis, 0 erros e 0 avisos; `deriva_deploy.py verificar` 11 bundles, 0 com deriva;
+  `tags_obrigatorias.py inventario` 11 de 19 (os 8 sem tag fora do repositório).
+- **Docs atualizadas:** VERSOES · README (Situação) · inventário
+
 ### Gold: dim_data com calendário, ciclo da pendência e fechamento mensal congelado (N103, N102, N104)
 - **O que mudou:**
   - **`dim_data` com calendário** (N103). Colunas novas, depois de `ultimo_dia_mes`:

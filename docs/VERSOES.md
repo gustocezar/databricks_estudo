@@ -23,6 +23,70 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.7.0 · 13/12/2026 · gold financeira: movimentos, ciclo e mês fechado que não muda
+
+Versão menor sobre a v1.6.1. A gold passa a responder às perguntas de um time financeiro: o que entrou e saiu (com o
+estorno), em que etapa está cada pendência e qual era o saldo de um mês fechado, igual hoje e amanhã. Entram também o
+FinOps para quem decide, a descoberta conferida pela Genie e o host dos bundles pelo perfil do CLI. Só acrescenta: a
+`fact_baixa` virou visão com as mesmas colunas, e o contrato ganhou 3 tabelas sem mudar as que já prometia. Fechada a
+pedido do dono ("Sim, feche a v1.7.0").
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Fato de movimentos (N101, C42 opção B) | uma linha por pagamento (+1) ou estorno (-1), só acrescenta, com a data de registro; a `fact_baixa` virou visão sobre ela, com a mesma regra e as mesmas colunas | `carga_diaria/gerar_carga.py` |
+| Colunas de execução e auditoria (N105, N107) | `_execucao_id` (o run do job) no snapshot, nos movimentos, no ciclo e no fechamento; `_carga_ts` nas 14 dimensões e na bridge | `carga_diaria/`, `governanca/auditoria_colunas_gold.md` |
+| Calendário na `dim_data` (N103) | feriado nacional, ponto facultativo, dia útil, número do dia útil no mês e período contábil; 252 dias úteis em 2026 | `carga_diaria/calendario.py` |
+| Ciclo da pendência (N102) | fato `fact_ciclo_pendencia` (accumulating snapshot): os marcos de entrada, tentativa, cobrança externa, baixa e cancelamento, a etapa e os dias entre eles | `carga_diaria/ciclo.py` |
+| Fechamento mensal congelado (N104) | fato `fact_fechamento_mensal`, só acrescenta; reabrir só por parâmetro do job, com versão e motivo; visões da versão vigente e das diferenças | `carga_diaria/fechamento.py` |
+| Contrato da gold | ODCS com 20 tabelas, 312 colunas e 114 regras, conferido todo dia pela sonda | `contratos/`, `governanca/contratos.py` |
+| FinOps executivo (N106) | 7 visões (custo do mês, área usuária, previsão de fim de mês, anomalia explicada, consumo por pessoa com pseudônimo, consulta mais lenta que ela mesma, erros por semana), o painel "pos_venda · FinOps", 2 alertas pausados e o rateio do SQL gravado numa tabela diária (L148) | `finops/` |
+| Descoberta conferida pela Genie (C29 opção A, N28) | espaço `descoberta` fora do grupo da C01; `descobrir_base.py --genie` só aceita o agregado que a Genie confirma | `governanca/genie.py`, `governanca/descobrir_base.py` |
+| Host pelo perfil do CLI (C30) | os bundles não fixam o host do workspace; os 7 bundles implantados de novo sem mudar recurso | `*/databricks.yml` |
+| Políticas de uso serverless (C02) | 3 políticas criadas e ligadas aos recursos dos bundles, aos 2 apps e ao task runner do DQX | `governanca/tags_obrigatorias.yml` |
+| Regras com versões 2 no Studio e na trilha A (C41, N100, N95) | o DQX Studio e a trilha A julgam cada dia pela versão vigente; a trilha A normaliza a grafia do status e grava as métricas do DQX | `dqx_studio/`, `dqx_codigo/` |
+| Regressão por asserção (N98) | cada asserção de função composta é um cenário próprio: 124 cenários (eram 76) | `governanca/regressao_ensaios.py` |
+| Base real do piloto (C08) | catálogo, schema e volume vazios para o arquivo que o dono vai subir (L146) | CHANGELOG de 12/12 |
+
+### O que mudou no workspace
+
+- `carga_diaria`: 10 tarefas, com `gold_fato_ciclo` e `gold_fechamento_mensal`, e os parâmetros `execucao_id`,
+  `reabrir_periodo` e `motivo_reabertura`; agenda das 05:00 mantida.
+- gold: `fact_movimento_financeiro`, `fact_ciclo_pendencia`, `fact_fechamento_mensal` (8 meses, mai a dez/2026, versão
+  1), as visões `fact_baixa`, `v_fechamento_mensal` e `v_fechamento_diferencas`, e as colunas novas da `dim_data`.
+- `conformidade`: a sonda confere o contrato de 20 tabelas. `finops`: painel publicado, 2 alertas e o job do rateio,
+  pausados. Políticas de uso serverless ligadas. Os 7 bundles implantados sem host fixo.
+
+### Como foi conferida
+
+- CI 49134548885 no commit do N102 a N104: verificações e bundles ok. `validar_docs.py` ok; `apelidos.py verificar` sem
+  achado; `calendario.py testar` 10/10; `fechamento.py ensaio` 5/5.
+- Gold: movimentos com líquido igual ao da visão `fact_baixa` (run 398637304262512); ciclo com 665.319 linhas, igual às
+  pendências da silver, e a média até a baixa de 18,451133 dias igual à silver (run 295816149603665); fechamento de cada
+  mês igual à foto do último dia e aos movimentos.
+- Mês congelado não muda: a foto de 31/12/2026 foi regravada e o fechamento rodou de novo (run 987108301674521), com a
+  mesma assinatura, o mesmo `congelado_em` e a versão 1.
+- Contrato de 20 tabelas na sonda (run 763110858360196): 0 quebras e 0 avisos. RELY em 19 de 19 PKs, nenhuma FK.
+  Wikis 204 de 204.
+- Implantado, pela API: `paineis.py api` com 9 painéis, 0 erros e 0 avisos; `deriva_deploy.py verificar` com 11
+  bundles, 0 com deriva; `tags_obrigatorias.py inventario` com 11 de 19 jobs e pipelines com as 4 tags (os 8 sem tag
+  são de fora do repositório).
+- FinOps: `conferir` 20/20 (somas = FOCUS, rateio gravado = cálculo completo, custos até D-2).
+
+### Limitações conhecidas
+
+- **Reabertura de um mês** só no ensaio: no workspace ela cria uma versão permanente e espera um motivo real do dono.
+- **Tarefas 36 e 37 pela agenda:** a primeira execução às 05:00 e o tempo delas no SLA das 06:15 ainda não foram vistos.
+- **5 pagamentos com baixa antes da entrada** da pendência ficam no ciclo como vieram; o incidente de origem não foi
+  identificado.
+- **Estorno de mês fechado com dado real:** a base não tem estorno que desfaça pagamento; só o ensaio prova.
+- **Modelo de dados:** as 2 falhas de antes continuam (`ontologia.kpi_*` sem linhagem de entrada e 8 chaves repetidas
+  em `dqx_codigo.dq_metricas_regras`).
+- Continuam as da v1.6.1: a agenda que avança um dia simulado por execução, a reabertura de pendência paga, a multa v2
+  com 0 dia de atraso, o questionário de um especialista simulado, o E9 com um caso real, a adoção por pessoas e o
+  ganho financeiro.
+
 ## v1.6.1 · 11/12/2026 · aceite do framework: o fechamento só conta o que foi executado, e a carga anda sozinha
 
 Correção sobre a v1.6.0. Fecha os dois achados de prioridade alta da reavaliação independente de 10/12

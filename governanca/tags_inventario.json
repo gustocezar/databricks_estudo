@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-12",
+ "gerado_em": "2026-12-13",
  "obrigatorias": [
   "project",
   "team",
@@ -7,6 +7,22 @@
   "cost_center"
  ],
  "recursos": [
+  {
+   "tipo": "job",
+   "id": "1081304582567442",
+   "nome": "pos_venda_finops_rateio_sql",
+   "gerido_por": "bundle pos_venda_finops",
+   "perfil": "pos-venda",
+   "faltam": [],
+   "fora_do_perfil": [],
+   "tags": {
+    "cost_center": "cc-pos-venda",
+    "environment": "dev",
+    "project": "pos_venda",
+    "team": "squad-pos-venda"
+   },
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
+  },
   {
    "tipo": "job",
    "id": "1108036977931647",
