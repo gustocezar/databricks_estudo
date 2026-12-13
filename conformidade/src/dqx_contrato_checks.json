@@ -1,0 +1,3259 @@
+{
+ "versao_contrato": "1.1.0",
+ "checks": [
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "apolice_sk"
+    }
+   },
+   "name": "apolice_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "field": "apolice_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "apolice_sk"
+    }
+   },
+   "name": "apolice_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "rule_type": "metric",
+    "field": "apolice_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "apolice_sk",
+      "cobertura_sk",
+      "papel_cobertura"
+     ]
+    }
+   },
+   "name": "bridge_apolice_cobertura_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"apolice_sk\", \"cobertura_sk\", \"papel_cobertura\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "bridge_apolice_cobertura_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "apolice_sk BIGINT, cobertura_sk BIGINT, papel_cobertura STRING, capital_segurado_cobertura DECIMAL(14,2), _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "bridge_apolice_cobertura_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cobertura_sk"
+    }
+   },
+   "name": "cobertura_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "field": "cobertura_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cobertura_sk"
+    }
+   },
+   "name": "cobertura_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "rule_type": "metric",
+    "field": "cobertura_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "papel_cobertura"
+    }
+   },
+   "name": "papel_cobertura_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "field": "papel_cobertura",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "papel_cobertura"
+    }
+   },
+   "name": "papel_cobertura_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "bridge_apolice_cobertura",
+    "rule_type": "metric",
+    "field": "papel_cobertura",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "apolice_sk"
+    }
+   },
+   "name": "apolice_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice",
+    "field": "apolice_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "apolice_sk"
+    }
+   },
+   "name": "apolice_sk_nullValues_mustBe_2",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice",
+    "rule_type": "metric",
+    "field": "apolice_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "apolice_sk"
+     ]
+    }
+   },
+   "name": "dim_apolice_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"apolice_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_apolice_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "apolice_sk BIGINT, numero_apolice STRING, status_apolice STRING, data_emissao DATE, data_inicio_vigencia DATE, data_fim_vigencia_atual DATE, dia_vencimento INT, capital_segurado_principal DECIMAL(14,2), capital_segurado_total DECIMAL(14,2), valor_premio_periodico DECIMAL(14,2), possui_ipta BOOLEAN, possui_ifpd BOOLEAN, possui_doencas_graves BOOLEAN, possui_dit BOOLEAN, possui_assistencia_funeral BOOLEAN, qtd_coberturas INT, qtd_endossos INT, numero_ultimo_endosso STRING, tipo_ultimo_endosso STRING, data_ultimo_endosso DATE, qtd_beneficiarios INT, parentesco_beneficiario_principal STRING, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_apolice_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "apolice_versao_sk"
+    }
+   },
+   "name": "apolice_versao_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice_versao",
+    "field": "apolice_versao_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "apolice_versao_sk"
+    }
+   },
+   "name": "apolice_versao_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice_versao",
+    "rule_type": "metric",
+    "field": "apolice_versao_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "apolice_versao_sk"
+     ]
+    }
+   },
+   "name": "dim_apolice_versao_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice_versao",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"apolice_versao_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_apolice_versao_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice_versao",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "apolice_versao_sk BIGINT, apolice_sk BIGINT, numero_apolice STRING, status_apolice STRING, data_emissao DATE, data_inicio_vigencia DATE, data_fim_vigencia_atual DATE, dia_vencimento INT, capital_segurado_principal DECIMAL(14,2), capital_segurado_total DECIMAL(14,2), valor_premio_periodico DECIMAL(14,2), possui_ipta BOOLEAN, possui_ifpd BOOLEAN, possui_doencas_graves BOOLEAN, possui_dit BOOLEAN, possui_assistencia_funeral BOOLEAN, qtd_coberturas INT, qtd_endossos INT, numero_ultimo_endosso STRING, tipo_ultimo_endosso STRING, data_ultimo_endosso DATE, qtd_beneficiarios INT, parentesco_beneficiario_principal STRING, vigente_de DATE, vigente_ate DATE, versao INT, versao_atual BOOLEAN, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_apolice_versao_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_apolice_versao",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COALESCE(AVG(CASE WHEN `cliente_email` IS NULL THEN 100.0 ELSE 0.0 END), 0.0) >= 10.0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "cliente_email_nullValues_mustBeLessThan",
+   "criticality": "warn",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "rule_type": "metric",
+    "field": "cliente_email",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBeLessThan",
+    "unit": "percent",
+    "severity": "warning"
+   }
+  },
+  {
+   "check": {
+    "function": "is_aggr_not_less_than",
+    "arguments": {
+     "column": "cliente_idade",
+     "limit": 18,
+     "aggr_type": "min"
+    }
+   },
+   "name": "cliente_idade_below_minimum",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "field": "cliente_idade",
+    "dimension": "validity",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cliente_sk"
+    }
+   },
+   "name": "cliente_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "field": "cliente_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cliente_sk"
+    }
+   },
+   "name": "cliente_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "rule_type": "metric",
+    "field": "cliente_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_in_list",
+    "arguments": {
+     "column": "cliente_uf",
+     "allowed": [
+      "'AC'",
+      "'AL'",
+      "'AP'",
+      "'AM'",
+      "'BA'",
+      "'CE'",
+      "'DF'",
+      "'ES'",
+      "'GO'",
+      "'MA'",
+      "'MT'",
+      "'MS'",
+      "'MG'",
+      "'PA'",
+      "'PB'",
+      "'PR'",
+      "'PE'",
+      "'PI'",
+      "'RJ'",
+      "'RN'",
+      "'RS'",
+      "'RO'",
+      "'RR'",
+      "'SC'",
+      "'SP'",
+      "'SE'",
+      "'TO'"
+     ],
+     "case_sensitive": true
+    }
+   },
+   "name": "cliente_uf_invalidValues_mustBe_allowed",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "rule_type": "metric",
+    "field": "cliente_uf",
+    "dimension": "conformity",
+    "metric": "invalidValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "cliente_sk"
+     ]
+    }
+   },
+   "name": "dim_cliente_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"cliente_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_cliente_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "cliente_sk BIGINT, cliente_id STRING, cliente_nome STRING, cliente_cpf STRING, cliente_cpf_valido BOOLEAN, cliente_rg STRING, cliente_rg_orgao_emissor STRING, cliente_rg_uf_emissor STRING, cliente_rg_data_emissao DATE, cliente_data_nascimento DATE, cliente_idade INT, cliente_faixa_etaria STRING, cliente_sexo STRING, cliente_estado_civil STRING, cliente_profissao STRING, cliente_renda_faixa STRING, cliente_fumante BOOLEAN, cliente_email STRING, cliente_celular STRING, cliente_telefone_fixo STRING, cliente_logradouro STRING, cliente_numero STRING, cliente_complemento STRING, cliente_bairro STRING, cliente_cidade STRING, cliente_uf STRING, cliente_cep STRING, cliente_endereco_completo STRING, cliente_data_cadastro DATE, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_cliente_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_in_list",
+    "arguments": {
+     "column": "cliente_uf",
+     "allowed": [
+      "'AC'",
+      "'AL'",
+      "'AP'",
+      "'AM'",
+      "'BA'",
+      "'CE'",
+      "'DF'",
+      "'ES'",
+      "'GO'",
+      "'MA'",
+      "'MT'",
+      "'MS'",
+      "'MG'",
+      "'PA'",
+      "'PB'",
+      "'PR'",
+      "'PE'",
+      "'PI'",
+      "'RJ'",
+      "'RN'",
+      "'RS'",
+      "'RO'",
+      "'RR'",
+      "'SC'",
+      "'SP'",
+      "'SE'",
+      "'TO'"
+     ],
+     "case_sensitive": true
+    }
+   },
+   "name": "cliente_uf_invalidValues_mustBe_allowed_2",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente_versao",
+    "rule_type": "metric",
+    "field": "cliente_uf",
+    "dimension": "conformity",
+    "metric": "invalidValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cliente_versao_sk"
+    }
+   },
+   "name": "cliente_versao_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente_versao",
+    "field": "cliente_versao_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cliente_versao_sk"
+    }
+   },
+   "name": "cliente_versao_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente_versao",
+    "rule_type": "metric",
+    "field": "cliente_versao_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "cliente_versao_sk"
+     ]
+    }
+   },
+   "name": "dim_cliente_versao_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente_versao",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"cliente_versao_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_cliente_versao_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente_versao",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "cliente_versao_sk BIGINT, cliente_sk BIGINT, cliente_faixa_etaria STRING, cliente_sexo STRING, cliente_estado_civil STRING, cliente_profissao STRING, cliente_renda_faixa STRING, cliente_fumante BOOLEAN, cliente_cidade STRING, cliente_uf STRING, vigente_de DATE, vigente_ate DATE, versao INT, versao_atual BOOLEAN, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_cliente_versao_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cliente_versao",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cobertura_sk"
+    }
+   },
+   "name": "cobertura_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cobertura",
+    "field": "cobertura_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "cobertura_sk"
+    }
+   },
+   "name": "cobertura_sk_nullValues_mustBe_2",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cobertura",
+    "rule_type": "metric",
+    "field": "cobertura_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "cobertura_sk"
+     ]
+    }
+   },
+   "name": "dim_cobertura_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cobertura",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"cobertura_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_cobertura_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cobertura",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "cobertura_sk BIGINT, cobertura_codigo STRING, cobertura_nome STRING, grupo_cobertura STRING, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_cobertura_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_cobertura",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "corretor_sk"
+    }
+   },
+   "name": "corretor_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_corretor",
+    "field": "corretor_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "corretor_sk"
+    }
+   },
+   "name": "corretor_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_corretor",
+    "rule_type": "metric",
+    "field": "corretor_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "corretor_sk"
+     ]
+    }
+   },
+   "name": "dim_corretor_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_corretor",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"corretor_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_corretor_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_corretor",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "corretor_sk BIGINT, corretor_id STRING, corretor_nome STRING, corretor_tipo_pessoa STRING, corretor_documento STRING, corretor_registro_susep STRING, corretor_regional STRING, corretor_comissao_pct DECIMAL(5,2), corretor_status STRING, corretor_data_credenciamento DATE, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_corretor_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_corretor",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_sk"
+    }
+   },
+   "name": "data_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_data",
+    "field": "data_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_sk"
+    }
+   },
+   "name": "data_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_data",
+    "rule_type": "metric",
+    "field": "data_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "data_sk"
+     ]
+    }
+   },
+   "name": "dim_data_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_data",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"data_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_data_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_data",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "data_sk INT, data DATE, ano INT, semestre INT, trimestre INT, mes INT, nome_mes STRING, ano_mes STRING, dia INT, dia_semana INT, nome_dia_semana STRING, semana_ano INT, fim_de_semana BOOLEAN, ultimo_dia_mes BOOLEAN, feriado_nacional BOOLEAN, ponto_facultativo BOOLEAN, nome_feriado STRING, dia_util BOOLEAN, numero_dia_util_mes INT, ultimo_dia_util_mes BOOLEAN, periodo_contabil STRING, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_data_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_data",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "faixa_atraso_sk"
+     ]
+    }
+   },
+   "name": "dim_faixa_atraso_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_faixa_atraso",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"faixa_atraso_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_faixa_atraso_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_faixa_atraso",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "faixa_atraso_sk BIGINT, faixa_atraso STRING, descricao_faixa STRING, dias_min INT, dias_max INT, ordem_faixa INT, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_faixa_atraso_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_faixa_atraso",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "faixa_atraso_sk"
+    }
+   },
+   "name": "faixa_atraso_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_faixa_atraso",
+    "field": "faixa_atraso_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "faixa_atraso_sk"
+    }
+   },
+   "name": "faixa_atraso_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_faixa_atraso",
+    "rule_type": "metric",
+    "field": "faixa_atraso_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "forma_pagamento_sk"
+     ]
+    }
+   },
+   "name": "dim_forma_pagamento_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_forma_pagamento",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"forma_pagamento_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_forma_pagamento_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_forma_pagamento",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "forma_pagamento_sk BIGINT, forma_pagamento STRING, grupo_forma_pagamento STRING, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_forma_pagamento_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_forma_pagamento",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "forma_pagamento"
+    }
+   },
+   "name": "forma_pagamento_nullValues_mustBe",
+   "criticality": "warn",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_forma_pagamento",
+    "rule_type": "metric",
+    "field": "forma_pagamento",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "warning"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "forma_pagamento_sk"
+    }
+   },
+   "name": "forma_pagamento_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_forma_pagamento",
+    "field": "forma_pagamento_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "forma_pagamento_sk"
+    }
+   },
+   "name": "forma_pagamento_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_forma_pagamento",
+    "rule_type": "metric",
+    "field": "forma_pagamento_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "motivo_pendencia_sk"
+     ]
+    }
+   },
+   "name": "dim_motivo_pendencia_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_motivo_pendencia",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"motivo_pendencia_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_motivo_pendencia_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_motivo_pendencia",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "motivo_pendencia_sk BIGINT, motivo_pendencia STRING, grupo_motivo STRING, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_motivo_pendencia_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_motivo_pendencia",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "motivo_pendencia_sk"
+    }
+   },
+   "name": "motivo_pendencia_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_motivo_pendencia",
+    "field": "motivo_pendencia_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "motivo_pendencia_sk"
+    }
+   },
+   "name": "motivo_pendencia_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_motivo_pendencia",
+    "rule_type": "metric",
+    "field": "motivo_pendencia_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "periodicidade_sk"
+     ]
+    }
+   },
+   "name": "dim_periodicidade_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_periodicidade",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"periodicidade_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_periodicidade_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_periodicidade",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "periodicidade_sk BIGINT, periodicidade_pagamento STRING, meses_periodicidade INT, parcelas_por_ano INT, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_periodicidade_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_periodicidade",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_in_list",
+    "arguments": {
+     "column": "periodicidade_pagamento",
+     "allowed": [
+      "'MENSAL'",
+      "'TRIMESTRAL'",
+      "'SEMESTRAL'",
+      "'ANUAL'"
+     ],
+     "case_sensitive": true
+    }
+   },
+   "name": "periodicidade_pagamento_invalidValues_mustBe_allowed",
+   "criticality": "warn",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_periodicidade",
+    "rule_type": "metric",
+    "field": "periodicidade_pagamento",
+    "dimension": "conformity",
+    "metric": "invalidValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "warning"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "periodicidade_sk"
+    }
+   },
+   "name": "periodicidade_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_periodicidade",
+    "field": "periodicidade_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "periodicidade_sk"
+    }
+   },
+   "name": "periodicidade_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_periodicidade",
+    "rule_type": "metric",
+    "field": "periodicidade_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "ponto_venda_sk"
+     ]
+    }
+   },
+   "name": "dim_ponto_venda_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_ponto_venda",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"ponto_venda_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_ponto_venda_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_ponto_venda",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "ponto_venda_sk BIGINT, ponto_venda_codigo STRING, ponto_venda_nome STRING, ponto_venda_tipo STRING, canal_venda STRING, ponto_venda_cidade STRING, ponto_venda_uf STRING, ponto_venda_regional STRING, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_ponto_venda_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_ponto_venda",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_aggr_not_greater_than",
+    "arguments": {
+     "column": "(CASE WHEN `ponto_venda_codigo` IS NULL THEN 100.0 ELSE 0.0 END)",
+     "aggr_type": "avg",
+     "limit": 1
+    }
+   },
+   "name": "ponto_venda_codigo_nullValues_mustBeLessOrEqualTo",
+   "criticality": "warn",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_ponto_venda",
+    "rule_type": "metric",
+    "field": "ponto_venda_codigo",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBeLessOrEqualTo",
+    "unit": "percent",
+    "severity": "warning"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "ponto_venda_sk"
+    }
+   },
+   "name": "ponto_venda_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_ponto_venda",
+    "field": "ponto_venda_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "ponto_venda_sk"
+    }
+   },
+   "name": "ponto_venda_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_ponto_venda",
+    "rule_type": "metric",
+    "field": "ponto_venda_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "produto_sk"
+     ]
+    }
+   },
+   "name": "dim_produto_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_produto",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"produto_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_produto_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_produto",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "produto_sk BIGINT, produto_codigo STRING, produto_nome STRING, categoria_produto STRING, ramo STRING, cobertura_principal_codigo STRING, cobertura_principal_nome STRING, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_produto_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_produto",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "produto_sk"
+    }
+   },
+   "name": "produto_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_produto",
+    "field": "produto_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "produto_sk"
+    }
+   },
+   "name": "produto_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_produto",
+    "rule_type": "metric",
+    "field": "produto_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "status_cobranca_sk"
+     ]
+    }
+   },
+   "name": "dim_status_cobranca_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_status_cobranca",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"status_cobranca_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "dim_status_cobranca_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_status_cobranca",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "status_cobranca_sk BIGINT, status_cobranca STRING, fase_cobranca STRING, ordem_fase INT, em_aberto BOOLEAN, _carga_ts TIMESTAMP",
+     "strict": false
+    }
+   },
+   "name": "dim_status_cobranca_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_status_cobranca",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_in_list",
+    "arguments": {
+     "column": "status_cobranca",
+     "allowed": [
+      "'PENDENTE'",
+      "'EM_COBRANCA'",
+      "'PROMESSA_PAGAMENTO'",
+      "'NEGOCIADO'",
+      "'COBRANCA_EXTERNA'",
+      "'PAGA'",
+      "'CANCELADO'"
+     ],
+     "case_sensitive": true
+    }
+   },
+   "name": "status_cobranca_invalidValues_mustBe_allowed",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_status_cobranca",
+    "rule_type": "metric",
+    "field": "status_cobranca",
+    "dimension": "conformity",
+    "metric": "invalidValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "status_cobranca"
+    }
+   },
+   "name": "status_cobranca_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_status_cobranca",
+    "rule_type": "metric",
+    "field": "status_cobranca",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "status_cobranca_sk"
+    }
+   },
+   "name": "status_cobranca_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_status_cobranca",
+    "field": "status_cobranca_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "status_cobranca_sk"
+    }
+   },
+   "name": "status_cobranca_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "dim_status_cobranca",
+    "rule_type": "metric",
+    "field": "status_cobranca_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_baixa_sk"
+    }
+   },
+   "name": "data_baixa_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_baixa",
+    "field": "data_baixa_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "fact_baixa_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_baixa",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "pendencia_id STRING, numero_apolice STRING, numero_parcela INT, data_baixa_sk INT, data_vencimento_sk INT, cliente_sk BIGINT, cliente_versao_sk BIGINT, apolice_sk BIGINT, apolice_versao_sk BIGINT, produto_sk BIGINT, corretor_sk BIGINT, ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, motivo_pendencia_sk BIGINT, faixa_atraso_sk BIGINT, qtd_baixas INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros DECIMAL(14,2), valor_pago DECIMAL(14,2), dias_atraso_na_baixa INT, _carga_ts TIMESTAMP, _execucao_id BIGINT",
+     "strict": false
+    }
+   },
+   "name": "fact_baixa_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_baixa",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "pendencia_id"
+    }
+   },
+   "name": "pendencia_id_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_baixa",
+    "field": "pendencia_id",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_expression",
+    "arguments": {
+     "expression": "valor_pago >= 0.01",
+     "columns": [
+      "valor_pago"
+     ]
+    }
+   },
+   "name": "valor_pago_below_minimum",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_baixa",
+    "field": "valor_pago",
+    "dimension": "validity",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "valor_pago"
+    }
+   },
+   "name": "valor_pago_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_baixa",
+    "rule_type": "metric",
+    "field": "valor_pago",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_expression",
+    "arguments": {
+     "expression": "valor_parcela >= 0.01",
+     "columns": [
+      "valor_parcela"
+     ]
+    }
+   },
+   "name": "valor_parcela_below_minimum",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_baixa",
+    "field": "valor_parcela",
+    "dimension": "validity",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_entrada_sk"
+    }
+   },
+   "name": "data_entrada_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "data_entrada_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_ultimo_evento_sk"
+    }
+   },
+   "name": "data_ultimo_evento_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "data_ultimo_evento_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "dias_em_aberto"
+    }
+   },
+   "name": "dias_em_aberto_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "dias_em_aberto",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "etapa_ciclo"
+    }
+   },
+   "name": "etapa_ciclo_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "etapa_ciclo",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "pendencia_id"
+     ]
+    }
+   },
+   "name": "fact_ciclo_pendencia_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"pendencia_id\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "fact_ciclo_pendencia_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "pendencia_id STRING, numero_apolice STRING, numero_parcela INT, cliente_sk BIGINT, apolice_sk BIGINT, produto_sk BIGINT, corretor_sk BIGINT, ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, motivo_pendencia_sk BIGINT, status_cobranca_sk BIGINT, data_vencimento_sk INT, data_entrada_sk INT, data_primeira_tentativa_sk INT, data_cobranca_externa_sk INT, data_baixa_sk INT, data_cancelamento_sk INT, data_ultimo_evento_sk INT, etapa_ciclo STRING, qtd_pendencias INT, qtd_eventos INT, qtd_estornos INT, valor_parcela DECIMAL(14,2), valor_pago DECIMAL(14,2), dias_ate_primeira_tentativa INT, dias_ate_cobranca_externa INT, dias_ate_baixa INT, dias_atraso_na_baixa INT, dias_em_aberto INT, _carga_ts TIMESTAMP, _execucao_id BIGINT",
+     "strict": false
+    }
+   },
+   "name": "fact_ciclo_pendencia_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "pendencia_id"
+    }
+   },
+   "name": "pendencia_id_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "pendencia_id",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "pendencia_id"
+    }
+   },
+   "name": "pendencia_id_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "rule_type": "metric",
+    "field": "pendencia_id",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "qtd_estornos"
+    }
+   },
+   "name": "qtd_estornos_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "qtd_estornos",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "qtd_eventos"
+    }
+   },
+   "name": "qtd_eventos_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "qtd_eventos",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "qtd_pendencias"
+    }
+   },
+   "name": "qtd_pendencias_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "qtd_pendencias",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_expression",
+    "arguments": {
+     "expression": "valor_pago >= 0.01",
+     "columns": [
+      "valor_pago"
+     ]
+    }
+   },
+   "name": "valor_pago_below_minimum",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "valor_pago",
+    "dimension": "validity",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_expression",
+    "arguments": {
+     "expression": "valor_parcela >= 0.01",
+     "columns": [
+      "valor_parcela"
+     ]
+    }
+   },
+   "name": "valor_parcela_below_minimum",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_ciclo_pendencia",
+    "field": "valor_parcela",
+    "dimension": "validity",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "congelado_em"
+    }
+   },
+   "name": "congelado_em_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "congelado_em",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_fechamento_sk"
+    }
+   },
+   "name": "data_fechamento_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "data_fechamento_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "fechamento_sk"
+     ]
+    }
+   },
+   "name": "fact_fechamento_mensal_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"fechamento_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "fact_fechamento_mensal_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "fechamento_sk BIGINT, periodo_contabil STRING, data_fechamento_sk INT, versao_fechamento INT, congelado_em TIMESTAMP, motivo STRING, produto_sk BIGINT, faixa_atraso_sk BIGINT, qtd_pendencias_abertas INT, valor_parcela_aberto DECIMAL(16,2), valor_total_pendente DECIMAL(16,2), qtd_baixas_liquidas INT, valor_recuperado_liquido DECIMAL(16,2), _execucao_id BIGINT",
+     "strict": false
+    }
+   },
+   "name": "fact_fechamento_mensal_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "fechamento_sk"
+    }
+   },
+   "name": "fechamento_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "fechamento_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "fechamento_sk"
+    }
+   },
+   "name": "fechamento_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "rule_type": "metric",
+    "field": "fechamento_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "motivo"
+    }
+   },
+   "name": "motivo_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "motivo",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "periodo_contabil"
+    }
+   },
+   "name": "periodo_contabil_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "periodo_contabil",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "qtd_baixas_liquidas"
+    }
+   },
+   "name": "qtd_baixas_liquidas_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "qtd_baixas_liquidas",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "qtd_pendencias_abertas"
+    }
+   },
+   "name": "qtd_pendencias_abertas_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "qtd_pendencias_abertas",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "valor_parcela_aberto"
+    }
+   },
+   "name": "valor_parcela_aberto_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "valor_parcela_aberto",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "valor_recuperado_liquido"
+    }
+   },
+   "name": "valor_recuperado_liquido_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "valor_recuperado_liquido",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "valor_total_pendente"
+    }
+   },
+   "name": "valor_total_pendente_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "valor_total_pendente",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "versao_fechamento"
+    }
+   },
+   "name": "versao_fechamento_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_fechamento_mensal",
+    "field": "versao_fechamento",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_movimento_sk"
+    }
+   },
+   "name": "data_movimento_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "field": "data_movimento_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_registro_sk"
+    }
+   },
+   "name": "data_registro_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "field": "data_registro_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "movimento_sk"
+     ]
+    }
+   },
+   "name": "fact_movimento_financeiro_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"movimento_sk\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "fact_movimento_financeiro_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "movimento_sk BIGINT, pendencia_id STRING, tipo_movimento STRING, sinal INT, movimento_estornado_sk BIGINT, numero_apolice STRING, numero_parcela INT, data_movimento_sk INT, data_registro_sk INT, data_vencimento_sk INT, cliente_sk BIGINT, cliente_versao_sk BIGINT, apolice_sk BIGINT, apolice_versao_sk BIGINT, produto_sk BIGINT, corretor_sk BIGINT, ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, motivo_pendencia_sk BIGINT, faixa_atraso_sk BIGINT, qtd_baixas INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros DECIMAL(14,2), valor_pago DECIMAL(14,2), dias_atraso_na_baixa INT, _carga_ts TIMESTAMP, _execucao_id BIGINT",
+     "strict": false
+    }
+   },
+   "name": "fact_movimento_financeiro_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "movimento_sk"
+    }
+   },
+   "name": "movimento_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "field": "movimento_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "movimento_sk"
+    }
+   },
+   "name": "movimento_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "rule_type": "metric",
+    "field": "movimento_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "pendencia_id"
+    }
+   },
+   "name": "pendencia_id_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "field": "pendencia_id",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "sinal"
+    }
+   },
+   "name": "sinal_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "field": "sinal",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "tipo_movimento"
+    }
+   },
+   "name": "tipo_movimento_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_movimento_financeiro",
+    "field": "tipo_movimento",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_referencia_sk"
+    }
+   },
+   "name": "data_referencia_sk_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "field": "data_referencia_sk",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "data_referencia_sk"
+    }
+   },
+   "name": "data_referencia_sk_nullValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "rule_type": "metric",
+    "field": "data_referencia_sk",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "is_aggr_not_less_than",
+    "arguments": {
+     "column": "dias_atraso",
+     "limit": 0,
+     "aggr_type": "min"
+    }
+   },
+   "name": "dias_atraso_below_minimum",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "field": "dias_atraso",
+    "dimension": "validity",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_unique",
+    "arguments": {
+     "columns": [
+      "data_referencia_sk",
+      "pendencia_id"
+     ]
+    }
+   },
+   "name": "fact_pagamento_pendente_snapshot_duplicateValues_mustBe",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "rule_type": "metric",
+    "dimension": "uniqueness",
+    "description": "A PK é declarada com RELY no Unity Catalog; se repetir, o otimizador erra o número sem erro (L100). O teste diário grava conformidade.chaves_unicas.",
+    "metric": "duplicateValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "fields": "[\"data_referencia_sk\", \"pendencia_id\"]",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_query",
+    "arguments": {
+     "query": "SELECT COUNT(*) <= 0 AS condition FROM {{ input_view }}",
+     "condition_column": "condition"
+    }
+   },
+   "name": "fact_pagamento_pendente_snapshot_rowCount_mustBeGreaterThan",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "rule_type": "metric",
+    "dimension": "completeness",
+    "metric": "rowCount",
+    "threshold_field": "mustBeGreaterThan",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "has_valid_schema",
+    "arguments": {
+     "expected_schema": "data_referencia_sk INT, pendencia_id STRING, numero_apolice STRING, numero_parcela INT, cliente_sk BIGINT, apolice_sk BIGINT, produto_sk BIGINT, corretor_sk BIGINT, ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, status_cobranca_sk BIGINT, motivo_pendencia_sk BIGINT, faixa_atraso_sk BIGINT, data_vencimento_sk INT, data_emissao_apolice_sk INT, data_entrada_pendencia_sk INT, data_ultima_tentativa_sk INT, canal_ultimo_contato STRING, parcela_afetada_por_endosso BOOLEAN, qtd_pendencias INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros DECIMAL(14,2), valor_total_pendente DECIMAL(14,2), dias_atraso INT, tentativas_cobranca INT, _carga_ts TIMESTAMP, apolice_versao_sk BIGINT, cliente_versao_sk BIGINT, _execucao_id BIGINT",
+     "strict": false
+    }
+   },
+   "name": "fact_pagamento_pendente_snapshot_schema_validation",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "rule_type": "schema_validation"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "pendencia_id"
+    }
+   },
+   "name": "pendencia_id_is_null",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "field": "pendencia_id",
+    "dimension": "completeness",
+    "rule_type": "predefined"
+   }
+  },
+  {
+   "check": {
+    "function": "is_not_null",
+    "arguments": {
+     "column": "pendencia_id"
+    }
+   },
+   "name": "pendencia_id_nullValues_mustBe_2",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "rule_type": "metric",
+    "field": "pendencia_id",
+    "dimension": "completeness",
+    "metric": "nullValues",
+    "threshold_field": "mustBe",
+    "unit": "rows",
+    "severity": "error"
+   }
+  },
+  {
+   "check": {
+    "function": "sql_expression",
+    "arguments": {
+     "expression": "valor_parcela >= 0.01",
+     "columns": [
+      "valor_parcela"
+     ]
+    }
+   },
+   "name": "valor_parcela_below_minimum",
+   "criticality": "error",
+   "user_metadata": {
+    "contract_id": "pos_venda-gold-estrela",
+    "contract_version": "1.1.0",
+    "odcs_version": "v3.1.0",
+    "schema": "fact_pagamento_pendente_snapshot",
+    "field": "valor_parcela",
+    "dimension": "validity",
+    "rule_type": "predefined"
+   }
+  }
+ ],
+ "diretas": [
+  {
+   "tabela": "dim_cliente",
+   "coluna": "cliente_idade",
+   "tipo": "minimo",
+   "nome": "cliente_menor_de_idade v1",
+   "sql_ruins": "cliente_idade < 18"
+  },
+  {
+   "tabela": "dim_cliente",
+   "coluna": "cliente_email",
+   "tipo": "nulo_ate",
+   "nome": "email_ausente v2",
+   "limite": 10.0,
+   "operador": "mustBeLessThan",
+   "sql_ruins": "cliente_email IS NULL"
+  },
+  {
+   "tabela": "dim_cliente",
+   "coluna": "cliente_uf",
+   "tipo": "dominio",
+   "nome": "uf_invalida v1",
+   "sql_ruins": "cliente_uf IS NOT NULL AND cliente_uf NOT IN ('AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO')"
+  },
+  {
+   "tabela": "dim_cliente_versao",
+   "coluna": "cliente_uf",
+   "tipo": "dominio",
+   "nome": "uf_invalida v1",
+   "sql_ruins": "cliente_uf IS NOT NULL AND cliente_uf NOT IN ('AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO')"
+  },
+  {
+   "tabela": "dim_forma_pagamento",
+   "coluna": "forma_pagamento",
+   "tipo": "sem_nulo",
+   "nome": "forma_pagamento_ausente v1",
+   "sql_ruins": "forma_pagamento IS NULL"
+  },
+  {
+   "tabela": "dim_periodicidade",
+   "coluna": "periodicidade_pagamento",
+   "tipo": "dominio",
+   "nome": "periodicidade_fora_do_dominio v1",
+   "sql_ruins": "periodicidade_pagamento IS NOT NULL AND periodicidade_pagamento NOT IN ('MENSAL', 'TRIMESTRAL', 'SEMESTRAL', 'ANUAL')"
+  },
+  {
+   "tabela": "dim_ponto_venda",
+   "coluna": "ponto_venda_codigo",
+   "tipo": "nulo_ate",
+   "nome": "ponto_venda_sem_codigo v1",
+   "limite": 1,
+   "operador": "mustBeLessOrEqualTo",
+   "sql_ruins": "ponto_venda_codigo IS NULL"
+  },
+  {
+   "tabela": "dim_status_cobranca",
+   "coluna": "status_cobranca",
+   "tipo": "sem_nulo",
+   "nome": "status_cobranca_invalido v2",
+   "sql_ruins": "status_cobranca IS NULL"
+  },
+  {
+   "tabela": "dim_status_cobranca",
+   "coluna": "status_cobranca",
+   "tipo": "dominio",
+   "nome": "status_cobranca_invalido v2",
+   "sql_ruins": "status_cobranca IS NOT NULL AND status_cobranca NOT IN ('PENDENTE', 'EM_COBRANCA', 'PROMESSA_PAGAMENTO', 'NEGOCIADO', 'COBRANCA_EXTERNA', 'PAGA', 'CANCELADO')"
+  },
+  {
+   "tabela": "fact_baixa",
+   "coluna": "valor_parcela",
+   "tipo": "minimo",
+   "nome": "valor_parcela_nao_positivo v1",
+   "sql_ruins": "valor_parcela < 0.01"
+  },
+  {
+   "tabela": "fact_baixa",
+   "coluna": "valor_pago",
+   "tipo": "minimo",
+   "nome": "baixa_sem_data_ou_valor_pago v1",
+   "sql_ruins": "valor_pago < 0.01"
+  },
+  {
+   "tabela": "fact_baixa",
+   "coluna": "valor_pago",
+   "tipo": "sem_nulo",
+   "nome": "baixa_sem_data_ou_valor_pago v1",
+   "sql_ruins": "valor_pago IS NULL"
+  },
+  {
+   "tabela": "fact_ciclo_pendencia",
+   "coluna": "valor_parcela",
+   "tipo": "minimo",
+   "nome": "valor_parcela_nao_positivo v1",
+   "sql_ruins": "valor_parcela < 0.01"
+  },
+  {
+   "tabela": "fact_ciclo_pendencia",
+   "coluna": "valor_pago",
+   "tipo": "minimo",
+   "nome": "baixa_sem_data_ou_valor_pago v1",
+   "sql_ruins": "valor_pago < 0.01"
+  },
+  {
+   "tabela": "fact_pagamento_pendente_snapshot",
+   "coluna": "valor_parcela",
+   "tipo": "minimo",
+   "nome": "valor_parcela_nao_positivo v1",
+   "sql_ruins": "valor_parcela < 0.01"
+  },
+  {
+   "tabela": "fact_pagamento_pendente_snapshot",
+   "coluna": "dias_atraso",
+   "tipo": "minimo",
+   "nome": "atraso_nao_confere_com_as_datas v1",
+   "sql_ruins": "dias_atraso < 0"
+  }
+ ]
+}

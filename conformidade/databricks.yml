@@ -23,7 +23,8 @@ resources:
         Sonda diária da conformidade: testa cada view do workspace com DESCRIBE QUERY (regra USO03), grava a foto do
         dia de boas_praticas_dados em pos_venda.conformidade.historico (P35, P37) e testa a unicidade das chaves do
         modelo de dados em pos_venda.conformidade.chaves_unicas (P42, L100) e confere o contrato ODCS da gold contra o
-        Unity Catalog em pos_venda.conformidade.contrato_conferencia (só metadados).
+        Unity Catalog em pos_venda.conformidade.contrato_conferencia (só metadados) e roda as checagens do contrato pelo
+        DQX em pos_venda.conformidade.dqx_contrato_diario (só contagens).
       tags:
         dominio: pos_venda
         abordagem: conformidade
@@ -52,6 +53,11 @@ resources:
             - task_key: sonda
           notebook_task:
             notebook_path: ./src/contrato_diario.py   # gerado por governanca/contratos.py gerar: não edite
+        - task_key: dqx_contrato   # checagens do contrato da gold pelo DQX (N90); falha se uma de erro reprovar
+          depends_on:
+            - task_key: sonda
+          notebook_task:
+            notebook_path: ./src/dqx_contrato_diario.py   # pacote dqx_contrato_checks.json gerado por contratos/dqx_contrato.py
         - task_key: kpis       # mesmo KPI, mesmo número em gold, metric view, painel, Power BI e Genie (P52)
           depends_on:
             - task_key: sonda

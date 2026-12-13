@@ -160,6 +160,13 @@ uma de resumo por execução:
 - **quebra** (sumiu, mudou o tipo, a chave, a relação, a marcação de dado pessoal ou o dono): a tarefa falha;
 - **aviso** (coluna, tabela, FK ou tag nova que o contrato não declara): fica registrado; gere o contrato de novo.
 
+**Checagens do contrato pelo DQX (desde 13/12/2026, N90).** A tarefa `dqx_contrato`
+([src/dqx_contrato_diario.py](src/dqx_contrato_diario.py)) roda, depois da sonda, as 143 checagens que o DQX 0.17.2 gera
+do contrato da gold (pacote `src/dqx_contrato_checks.json`, gerado por `contratos/dqx_contrato.py comparar`: não edite) e
+uma contagem direta em SQL das promessas que vêm do catálogo de regras. Lê as linhas da gold (a fato snapshot, só na
+última foto) e grava só contagens em `dqx_contrato_diario`, uma linha por execução e checagem. Checagem de erro com
+reprovação faz a tarefa falhar; aviso fica registrado.
+
 ```bash
 cd conformidade && databricks bundle deploy -t dev --profile <perfil>              # cria ou atualiza o job
 databricks bundle run sonda_conformidade -t dev --profile <perfil>                 # roda agora

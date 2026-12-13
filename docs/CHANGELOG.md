@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### As checagens do contrato pelo DQX passam a rodar todo dia na sonda (tarefa `dqx_contrato`, N90)
+- **O que mudou:**
+  - A sonda das 06:45 (bundle `conformidade`) ganhou a tarefa `dqx_contrato`, que roda depois da `sonda`, em paralelo
+    com as outras.
+  - O notebook saiu de `contratos/src/` para `conformidade/src/dqx_contrato_diario.py` e grava só contagens em
+    `pos_venda.conformidade.dqx_contrato_diario`: uma linha por execução e checagem, com origem `dqx` ou `direta`.
+  - **Falha** se uma checagem de erro reprovar linha ou se uma tabela não puder ser avaliada, e o alerta da sustentação
+    avisa. Aviso só fica registrado.
+  - O pacote `conformidade/src/dqx_contrato_checks.json` é gerado por `dqx_contrato.py comparar`; o `testar` confere se
+    está em dia (12 casos). O `executar` avulso continua, com `gravar = nao`.
+- **Por quê:** o dono pediu "DQX na sonda diária". A conferência avulsa valia por um dia; a tarefa diária a torna
+  contínua.
+- **Conferência:**
+  - `bundle validate` OK; `bundle deploy -t dev`: 3 arquivos, só o job da sonda alterado.
+  - Execução só da tarefa nova (run 565892385290141, `only: dqx_contrato`): SUCCESS em 374 s, com a instalação do DQX.
+  - Na tabela, contrato 1.1.0 e 1 execução:
+    - 139 checagens de erro em 20 tabelas e 4 de aviso, todas com 0 reprovações e 0 erros;
+    - 16 contagens diretas em 9 tabelas. As 3.398 linhas "ruins" são os 3.397 e-mails nulos e o 1 código de ponto de
+      venda nulo, dentro dos limites prometidos.
+- **Não verificado:** a tarefa pela agenda das 06:45 (primeira em 14/12); o tempo dela na linha de base da sustentação.
+- **Docs atualizadas:** README da conformidade · README dos contratos · AGENTS.md · 09 · backlog (N90) · inventário
+
 ### As 143 checagens do contrato rodadas pelo DQX na gold: 0 reprovações, confirmadas por contagem direta (N90)
 - **O que mudou:**
   - `contratos/dqx_contrato.py executar` sobe o notebook `contratos/src/executar_dqx_contrato.py` e as checagens para

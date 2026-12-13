@@ -285,6 +285,7 @@ def cmd_comparar() -> int:
     res = comparar(ler_contrato(), geradas, regras_catalogo())
     COMPARACAO_JSON.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     COMPARACAO_MD.write_text(markdown(res, versao), encoding="utf-8")
+    PACOTE.write_text(json.dumps(preparar(geradas, ler_contrato()), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     sit = Counter(r["situacao"] for r in res["catalogo"])
     print(f"{res['contrato']['promessas']} promessas, {res['dqx']['checagens']} checagens geradas; "
           f"catálogo: {dict(sit)} -> {COMPARACAO_MD.relative_to(RAIZ)}")
@@ -294,7 +295,8 @@ def cmd_comparar() -> int:
 # ------------------------------------------------------------------------------------------------------- executar
 EXECUCAO_JSON = SAIDA / "execucao.json"
 EXECUCAO_MD = SAIDA / "EXECUCAO.md"
-NOTEBOOK = RAIZ / "contratos" / "src" / "executar_dqx_contrato.py"
+NOTEBOOK = RAIZ / "conformidade" / "src" / "dqx_contrato_diario.py"   # tarefa dqx_contrato da sonda
+PACOTE = RAIZ / "conformidade" / "src" / "dqx_contrato_checks.json"   # gerado por comparar: não edite
 POLITICA_USO = "0436008d-bb82-4018-b8d5-75e712a4600f"   # pos-venda (C02; governanca/tags_obrigatorias.yml)
 FUNCOES_AGREGADAS = {"is_aggr_not_less_than", "is_aggr_not_greater_than", "is_aggr_equal", "sql_query",
                      "is_unique", "has_valid_schema"}
@@ -333,7 +335,7 @@ def preparar(geradas: list[dict], contrato: dict) -> dict:
                 elif q.get("metric") == "nullValues" and not q["name"].startswith("pk_"):
                     diretas.append({"tabela": s["name"], "coluna": col, "tipo": "sem_nulo", "nome": regra,
                                     "sql_ruins": f"{col} IS NULL"})
-    return {"checks": checks, "diretas": diretas}
+    return {"versao_contrato": str(contrato.get("version")), "checks": checks, "diretas": diretas}
 
 
 def confrontar(res: dict, diretas_prep: list[dict] | None = None) -> list[dict]:
@@ -410,16 +412,17 @@ def cmd_executar(perfil: str, reusar: str = "") -> int:
     if not reusar:
         db("workspace", "mkdirs", pasta)
         with tempfile.TemporaryDirectory() as tmp:
-            arq = Path(tmp) / "checks_contrato.json"
+            arq = Path(tmp) / "dqx_contrato_checks.json"
             arq.write_text(json.dumps(pacote, ensure_ascii=False), encoding="utf-8")
-            db("workspace", "import", f"{pasta}/checks_contrato.json", "--file", str(arq), "--format", "AUTO",
+            db("workspace", "import", f"{pasta}/dqx_contrato_checks.json", "--file", str(arq), "--format", "AUTO",
                "--overwrite")
             db("workspace", "import", f"{pasta}/executar_dqx_contrato", "--file", str(NOTEBOOK), "--format", "SOURCE",
                "--language", "PYTHON", "--overwrite")
     corpo = {"run_name": "pos_venda_dqx_contrato (N90)", "budget_policy_id": POLITICA_USO, "timeout_seconds": 3600,
              "tasks": [{"task_key": "dqx_contrato", "notebook_task": {
                  "notebook_path": f"{pasta}/executar_dqx_contrato",
-                 "base_parameters": {"arquivo_checks": "checks_contrato.json", "gold": "pos_venda.gold"}}}]}
+                 "base_parameters": {"arquivo_checks": "dqx_contrato_checks.json", "gold": "pos_venda.gold",
+                                     "gravar": "nao"}}}]}
     if reusar:   # relê a saída de uma execução que já terminou, sem rodar de novo
         run = db("jobs", "get-run", reusar)
     else:
@@ -495,6 +498,9 @@ def cmd_testar() -> int:
         caso("comparacao.json está em dia com o contrato e o catálogo",
              COMPARACAO_JSON.exists() and json.loads(COMPARACAO_JSON.read_text(encoding="utf-8"))
              == json.loads(json.dumps(comparar(ler_contrato(), geradas_reais, regras_catalogo()), ensure_ascii=False)))
+        caso("o pacote da sonda (dqx_contrato_checks.json) está em dia",
+             PACOTE.exists() and json.loads(PACOTE.read_text(encoding="utf-8"))
+             == json.loads(json.dumps(preparar(geradas_reais, ler_contrato()), ensure_ascii=False)))
     print(f"{ok} ok, {falhas} falha(s)")
     return 1 if falhas else 0
 

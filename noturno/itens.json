@@ -3149,7 +3149,8 @@
    "criado": "2026-12-09",
    "atualizado": "2026-12-13",
    "notas": [
-    "2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12); 10 regras sem promessa no contrato ficam para a decisão do dono"
+    "2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12); 10 regras sem promessa no contrato ficam para a decisão do dono",
+    "2026-12-13: as 10 regras viraram promessa no contrato 1.1.0; as 143 checagens rodaram pelo DQX (0 reprovações) e passaram a rodar todo dia na sonda, tarefa dqx_contrato (CHANGELOG de 13/12)"
    ]
   },
   {
