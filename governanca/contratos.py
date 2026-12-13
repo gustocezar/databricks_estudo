@@ -40,12 +40,79 @@ PASTA = RAIZ / "contratos"
 METADADOS = PASTA / "metadados_gold.json"
 CONTRATO = PASTA / "pos_venda_gold.odcs.yaml"
 ESQUEMA_OFICIAL = PASTA / ".esquema" / "odcs-json-schema-v3.1.0-20261117.json"
-VERSAO_CONTRATO = "1.0.0"          # sobe quando a promessa muda (coluna, chave, regra ou prazo); registre no CHANGELOG
+VERSAO_CONTRATO = "1.1.0"          # sobe quando a promessa muda (coluna, chave, regra ou prazo); registre no CHANGELOG
 CRIADO_EM = "2026-12-02T00:00:00Z"
 PREFIXOS = ("fact_", "dim_", "bridge_")   # a estrela; as tabelas dq_* da gold são saídas de qualidade, não produto
 ORFAS_DE_PROPOSITO = {("fact_pagamento_pendente_snapshot", "forma_pagamento_sk"), ("fact_baixa", "forma_pagamento_sk")}
 FATO_VERSOES = "fact_pagamento_pendente_snapshot"
 REPO = "https://github.com/gustocezar/databricks_estudo/blob/main"
+CATALOGO_REGRAS = RAIZ / "regras" / "catalogo" / "catalogo_regras.yml"
+
+# Promessas da gold que vêm do catálogo de regras (N90, decisão do dono em 13/12: "Sim, leve ao contrato"). O catálogo
+# julga o evento na entrada; aqui a gold promete o mesmo para quem a consome. Cada promessa foi medida na gold antes de
+# entrar (CHANGELOG de 13/12). O domínio fechado é lido da versão vigente da regra, para não ter duas listas.
+# Fora de propósito: a fact_movimento_financeiro, onde o estorno leva valor 0 ou negativo por desenho (N101), e o
+# `tipo_evento`, a `data_extracao`, a `data_vencimento` e a `data_baixa`, que não chegam à gold com esse nome.
+# O DQX 0.17.2 não lê `severity`: aviso aqui vira checagem com a criticidade padrão, e a severidade fica no metadado.
+PROMESSAS_DO_CATALOGO = [
+    # (tabela, coluna, regra do catálogo, promessa)
+    ("fact_pagamento_pendente_snapshot", "valor_parcela", "valor_parcela_nao_positivo", {"minimo": 0.01}),
+    ("fact_baixa", "valor_parcela", "valor_parcela_nao_positivo", {"minimo": 0.01}),
+    ("fact_ciclo_pendencia", "valor_parcela", "valor_parcela_nao_positivo", {"minimo": 0.01}),
+    ("fact_baixa", "valor_pago", "baixa_sem_data_ou_valor_pago", {"minimo": 0.01, "sem_nulo": "error"}),
+    ("fact_ciclo_pendencia", "valor_pago", "baixa_sem_data_ou_valor_pago", {"minimo": 0.01}),
+    ("fact_pagamento_pendente_snapshot", "dias_atraso", "atraso_nao_confere_com_as_datas", {"minimo": 0}),
+    ("dim_status_cobranca", "status_cobranca", "status_cobranca_invalido", {"dominio": "error", "sem_nulo": "error"}),
+    ("dim_cliente", "cliente_uf", "uf_invalida", {"dominio": "error"}),
+    ("dim_cliente_versao", "cliente_uf", "uf_invalida", {"dominio": "error"}),
+    ("dim_cliente", "cliente_idade", "cliente_menor_de_idade", {"minimo": 18}),
+    ("dim_cliente", "cliente_email", "email_ausente", {"nulo_ate_pct": ("mustBeLessThan", "limite_taxa")}),
+    ("dim_forma_pagamento", "forma_pagamento", "forma_pagamento_ausente", {"sem_nulo": "warning"}),
+    ("dim_periodicidade", "periodicidade_pagamento", "periodicidade_fora_do_dominio", {"dominio": "warning"}),
+    ("dim_ponto_venda", "ponto_venda_codigo", "ponto_venda_sem_codigo", {"nulo_ate_pct": ("mustBeLessOrEqualTo", 1)}),
+]
+
+
+def _regra_vigente(regra_id):
+    import yaml
+    cat = yaml.safe_load(CATALOGO_REGRAS.read_text(encoding="utf-8"))
+    r = next(x for x in cat["regras"] if x["regra_id"] == regra_id)
+    return r, r["versoes"][-1]
+
+
+def _dominio(regra_id):
+    """Os valores do `IN (...)` da versão vigente da regra."""
+    _, v = _regra_vigente(regra_id)
+    m = re.search(r"IN \(([^)]*)\)", v["check"]["arguments"]["expression"])
+    return re.findall(r"'([^']*)'", m.group(1))
+
+
+def promessas_do_catalogo(tabela, coluna):
+    """(logicalTypeOptions, regras de qualidade, customProperties) que a coluna ganha do catálogo de regras."""
+    opcoes, regras, custom = {}, [], []
+    for t, c, regra_id, pr in PROMESSAS_DO_CATALOGO:
+        if (t, c) != (tabela, coluna):
+            continue
+        r, v = _regra_vigente(regra_id)
+        sev = "error" if r["tipo"] == "erro" else "warning"
+        defs = [{"type": "implementation", "url": f"{REPO}/regras/catalogo/catalogo_regras.yml"}]
+        custom.append({"property": "regra_catalogo", "value": f"{regra_id} v{v['versao']}",
+                       "description": "Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90)."})
+        if "minimo" in pr:
+            opcoes["minimum"] = pr["minimo"]
+        if "sem_nulo" in pr:
+            regras.append({"name": f"sem_nulo_{c}", "metric": "nullValues", "mustBe": 0, "dimension": "completeness",
+                           "severity": pr["sem_nulo"], "authoritativeDefinitions": defs})
+        if "dominio" in pr:
+            regras.append({"name": f"dominio_{c}", "metric": "invalidValues", "arguments": {"validValues": _dominio(regra_id)},
+                           "mustBe": 0, "dimension": "conformity", "severity": pr["dominio"],
+                           "authoritativeDefinitions": defs})
+        if "nulo_ate_pct" in pr:
+            op, lim = pr["nulo_ate_pct"]
+            pct = round(float(v[lim]) * 100, 2) if isinstance(lim, str) else lim
+            regras.append({"name": f"nulo_ate_{c}", "metric": "nullValues", "unit": "percent", op: pct,
+                           "dimension": "completeness", "severity": sev, "authoritativeDefinitions": defs})
+    return opcoes, regras, custom
 
 TIPOS = {"STRING": "string", "VARCHAR": "string", "CHAR": "string", "INT": "integer", "BIGINT": "integer",
          "SMALLINT": "integer", "TINYINT": "integer", "LONG": "integer", "SHORT": "integer", "BYTE": "integer",
@@ -323,6 +390,13 @@ def montar(meta):
             if c["nome"] in t["pk"]:
                 p["quality"] = [{"name": f"pk_sem_nulo_{c['nome']}", "metric": "nullValues", "mustBe": 0,
                                  "dimension": "completeness", "severity": "error"}]
+            opcoes, regras_cat, custom_cat = promessas_do_catalogo(nome, c["nome"])
+            if opcoes:
+                p["logicalTypeOptions"] = opcoes
+            if regras_cat:
+                p["quality"] = p.get("quality", []) + regras_cat
+            if custom_cat:
+                p["customProperties"] = p.get("customProperties", []) + custom_cat
             props.append(p)
         quality = [{"name": f"tem_linhas_{nome}", "metric": "rowCount", "mustBeGreaterThan": 0,
                     "dimension": "completeness", "severity": "error"}]
@@ -881,7 +955,7 @@ def cmd_testar():
     except SyntaxError:
         compila = False
     caso("notebook da conferência compila e embute a promessa e as duas funções",
-         compila and '"versao": "1.0.0"' in nb and "def ler_metadados(q):" in nb and "def comparar(prom, meta):" in nb)
+         compila and f'"versao": "{VERSAO_CONTRATO}"' in nb and "def ler_metadados(q):" in nb and "def comparar(prom, meta):" in nb)
 
     def sai(nome, meta, trecho):
         try:

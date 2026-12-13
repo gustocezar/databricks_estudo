@@ -3,7 +3,7 @@
 # MAGIC # Conferência diária do contrato da gold (ODCS v3.1.0)
 # MAGIC
 # MAGIC Gerado por `governanca/contratos.py gerar`: não edite aqui. Confere a promessa do contrato
-# MAGIC (`contratos/pos_venda_gold.odcs.yaml`, versão 1.0.0) contra o Unity Catalog de hoje: tabelas, colunas, tipo,
+# MAGIC (`contratos/pos_venda_gold.odcs.yaml`, versão 1.1.0) contra o Unity Catalog de hoje: tabelas, colunas, tipo,
 # MAGIC nulo, PK, FK, tag `dado_pessoal` e `data_owner`. Só metadados, nenhuma linha de dado.
 # MAGIC
 # MAGIC - **quebra** (sumiu, mudou o tipo, a chave, a relação, a marcação de dado pessoal ou o dono): a tarefa falha.
@@ -2346,7 +2346,7 @@ PROMESSA = json.loads(r"""{
    }
   }
  },
- "versao": "1.0.0"
+ "versao": "1.1.0"
 }""")
 
 

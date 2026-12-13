@@ -5,7 +5,7 @@ apiVersion: v3.1.0
 kind: DataContract
 id: pos_venda-gold-estrela
 name: pos_venda · gold · estrela de pendências de pagamento
-version: 1.0.0
+version: 1.1.0
 status: active
 domain: pos_venda
 tags:
@@ -795,6 +795,12 @@ schema:
     classification: restricted
     tags:
     - dado_pessoal:perfil
+    logicalTypeOptions:
+      minimum: 18
+    customProperties:
+    - property: regra_catalogo
+      value: cliente_menor_de_idade v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: cliente_faixa_etaria
     physicalName: cliente_faixa_etaria
     logicalType: string
@@ -858,6 +864,20 @@ schema:
     classification: restricted
     tags:
     - dado_pessoal:contato
+    quality:
+    - name: nulo_ate_cliente_email
+      metric: nullValues
+      unit: percent
+      mustBeLessThan: 10.0
+      dimension: completeness
+      severity: warning
+      authoritativeDefinitions:
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
+    customProperties:
+    - property: regra_catalogo
+      value: email_ausente v2
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: cliente_celular
     physicalName: cliente_celular
     logicalType: string
@@ -928,6 +948,48 @@ schema:
     description: UF do cliente (uma das 27 siglas; outra é barrada).
     required: false
     classification: internal
+    quality:
+    - name: dominio_cliente_uf
+      metric: invalidValues
+      arguments:
+        validValues:
+        - AC
+        - AL
+        - AP
+        - AM
+        - BA
+        - CE
+        - DF
+        - ES
+        - GO
+        - MA
+        - MT
+        - MS
+        - MG
+        - PA
+        - PB
+        - PR
+        - PE
+        - PI
+        - RJ
+        - RN
+        - RS
+        - RO
+        - RR
+        - SC
+        - SP
+        - SE
+        - TO
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      authoritativeDefinitions:
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
+    customProperties:
+    - property: regra_catalogo
+      value: uf_invalida v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: cliente_cep
     physicalName: cliente_cep
     logicalType: string
@@ -1110,6 +1172,48 @@ schema:
     description: UF do cliente (uma das 27 siglas; outra é barrada).
     required: false
     classification: internal
+    quality:
+    - name: dominio_cliente_uf
+      metric: invalidValues
+      arguments:
+        validValues:
+        - AC
+        - AL
+        - AP
+        - AM
+        - BA
+        - CE
+        - DF
+        - ES
+        - GO
+        - MA
+        - MT
+        - MS
+        - MG
+        - PA
+        - PB
+        - PR
+        - PE
+        - PI
+        - RJ
+        - RN
+        - RS
+        - RO
+        - RR
+        - SC
+        - SP
+        - SE
+        - TO
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      authoritativeDefinitions:
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
+    customProperties:
+    - property: regra_catalogo
+      value: uf_invalida v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: vigente_de
     physicalName: vigente_de
     logicalType: date
@@ -1809,6 +1913,19 @@ schema:
     description: 'Forma de pagamento: DEBITO_CONTA, BOLETO, CARTAO_CREDITO ou PIX_AUTOMATICO (valores fora disso são inválidos).'
     required: false
     classification: internal
+    quality:
+    - name: sem_nulo_forma_pagamento
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: warning
+      authoritativeDefinitions:
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
+    customProperties:
+    - property: regra_catalogo
+      value: forma_pagamento_ausente v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: grupo_forma_pagamento
     physicalName: grupo_forma_pagamento
     logicalType: string
@@ -1996,6 +2113,25 @@ schema:
     description: 'Periodicidade do prêmio: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL.'
     required: false
     classification: internal
+    quality:
+    - name: dominio_periodicidade_pagamento
+      metric: invalidValues
+      arguments:
+        validValues:
+        - MENSAL
+        - TRIMESTRAL
+        - SEMESTRAL
+        - ANUAL
+      mustBe: 0
+      dimension: conformity
+      severity: warning
+      authoritativeDefinitions:
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
+    customProperties:
+    - property: regra_catalogo
+      value: periodicidade_fora_do_dominio v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: meses_periodicidade
     physicalName: meses_periodicidade
     logicalType: integer
@@ -2096,6 +2232,20 @@ schema:
     description: Código do ponto de venda.
     required: false
     classification: internal
+    quality:
+    - name: nulo_ate_ponto_venda_codigo
+      metric: nullValues
+      unit: percent
+      mustBeLessOrEqualTo: 1
+      dimension: completeness
+      severity: warning
+      authoritativeDefinitions:
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
+    customProperties:
+    - property: regra_catalogo
+      value: ponto_venda_sem_codigo v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: ponto_venda_nome
     physicalName: ponto_venda_nome
     logicalType: string
@@ -2349,6 +2499,33 @@ schema:
       value:
       - Status de cobrança
       description: Pages que citam esta coluna em 'Onde está nos dados'.
+    - property: regra_catalogo
+      value: status_cobranca_invalido v2
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
+    quality:
+    - name: sem_nulo_status_cobranca
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      authoritativeDefinitions: &id001
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
+    - name: dominio_status_cobranca
+      metric: invalidValues
+      arguments:
+        validValues:
+        - PENDENTE
+        - EM_COBRANCA
+        - PROMESSA_PAGAMENTO
+        - NEGOCIADO
+        - COBRANCA_EXTERNA
+        - PAGA
+        - CANCELADO
+      mustBe: 0
+      dimension: conformity
+      severity: error
+      authoritativeDefinitions: *id001
   - name: fase_cobranca
     physicalName: fase_cobranca
     logicalType: string
@@ -2590,6 +2767,12 @@ schema:
     description: Valor da parcela do prêmio em R$ (prêmio periódico).
     required: false
     classification: internal
+    logicalTypeOptions:
+      minimum: 0.01
+    customProperties:
+    - property: regra_catalogo
+      value: valor_parcela_nao_positivo v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: valor_multa
     physicalName: valor_multa
     logicalType: number
@@ -2616,6 +2799,20 @@ schema:
       value:
       - Baixa (pagamento da pendência)
       description: Pages que citam esta coluna em 'Onde está nos dados'.
+    - property: regra_catalogo
+      value: baixa_sem_data_ou_valor_pago v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
+    logicalTypeOptions:
+      minimum: 0.01
+    quality:
+    - name: sem_nulo_valor_pago
+      metric: nullValues
+      mustBe: 0
+      dimension: completeness
+      severity: error
+      authoritativeDefinitions:
+      - type: implementation
+        url: https://github.com/gustocezar/databricks_estudo/blob/main/regras/catalogo/catalogo_regras.yml
   - name: dias_atraso_na_baixa
     physicalName: dias_atraso_na_baixa
     logicalType: integer
@@ -2925,6 +3122,12 @@ schema:
     description: Valor da parcela em R$, no estado atual da pendência.
     required: false
     classification: internal
+    logicalTypeOptions:
+      minimum: 0.01
+    customProperties:
+    - property: regra_catalogo
+      value: valor_parcela_nao_positivo v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: valor_pago
     physicalName: valor_pago
     logicalType: number
@@ -2937,6 +3140,11 @@ schema:
       value:
       - Baixa (pagamento da pendência)
       description: Pages que citam esta coluna em 'Onde está nos dados'.
+    - property: regra_catalogo
+      value: baixa_sem_data_ou_valor_pago v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
+    logicalTypeOptions:
+      minimum: 0.01
   - name: dias_ate_primeira_tentativa
     physicalName: dias_ate_primeira_tentativa
     logicalType: integer
@@ -4047,6 +4255,12 @@ schema:
     description: Valor da parcela do prêmio em R$ (prêmio periódico).
     required: false
     classification: internal
+    logicalTypeOptions:
+      minimum: 0.01
+    customProperties:
+    - property: regra_catalogo
+      value: valor_parcela_nao_positivo v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
   - name: valor_multa
     physicalName: valor_multa
     logicalType: number
@@ -4080,6 +4294,11 @@ schema:
       value:
       - Dias de atraso e faixa de atraso (aging)
       description: Pages que citam esta coluna em 'Onde está nos dados'.
+    - property: regra_catalogo
+      value: atraso_nao_confere_com_as_datas v1
+      description: Regra do catálogo (P41) que julga esta coluna na entrada; a promessa vem dela (N90).
+    logicalTypeOptions:
+      minimum: 0
   - name: tentativas_cobranca
     physicalName: tentativas_cobranca
     logicalType: integer

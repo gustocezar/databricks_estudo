@@ -1,10 +1,12 @@
 {
  "contrato": {
   "tabelas": 20,
-  "promessas": 180,
+  "promessas": 196,
   "por_tipo": {
    "duplicateValues": 19,
-   "nullValues": 22,
+   "intervalo": 7,
+   "invalidValues": 4,
+   "nullValues": 27,
    "obrigatoria": 46,
    "rowCount": 20,
    "schema": 20,
@@ -13,17 +15,23 @@
   }
  },
  "dqx": {
-  "checagens": 127,
+  "checagens": 143,
   "por_funcao": {
    "has_valid_schema": 20,
-   "is_not_null": 68,
+   "is_aggr_not_greater_than": 1,
+   "is_aggr_not_less_than": 2,
+   "is_in_list": 4,
+   "is_not_null": 71,
    "is_unique": 19,
-   "sql_query": 20
+   "sql_expression": 5,
+   "sql_query": 21
   }
  },
  "cobertura": {
   "duplicateValues · gerada": 19,
-  "nullValues · gerada": 22,
+  "intervalo · gerada": 7,
+  "invalidValues · gerada": 4,
+  "nullValues · gerada": 27,
   "obrigatoria · gerada": 46,
   "rowCount · gerada": 20,
   "schema · gerada": 20,
@@ -86,8 +94,11 @@
      "dim_status_cobranca"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "dim_status_cobranca.status_cobranca (invalidValues)",
+    "dim_status_cobranca.status_cobranca (nullValues)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "valor_parcela_nao_positivo",
@@ -105,8 +116,12 @@
      "fact_pagamento_pendente_snapshot"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "fact_baixa.valor_parcela (intervalo)",
+    "fact_ciclo_pendencia.valor_parcela (intervalo)",
+    "fact_pagamento_pendente_snapshot.valor_parcela (intervalo)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "valor_total_inconsistente",
@@ -142,7 +157,10 @@
     ]
    },
    "promessas_na_gold": [
-    "fact_fechamento_mensal.valor_total_pendente (obrigatoria)"
+    "fact_baixa.valor_parcela (intervalo)",
+    "fact_ciclo_pendencia.valor_parcela (intervalo)",
+    "fact_fechamento_mensal.valor_total_pendente (obrigatoria)",
+    "fact_pagamento_pendente_snapshot.valor_parcela (intervalo)"
    ],
    "situacao": "coluna na gold, com promessa no contrato"
   },
@@ -174,8 +192,10 @@
      "fact_pagamento_pendente_snapshot"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "fact_pagamento_pendente_snapshot.dias_atraso (intervalo)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "valores_fora_da_regra",
@@ -217,7 +237,11 @@
     ]
    },
    "promessas_na_gold": [
-    "fact_fechamento_mensal.valor_total_pendente (obrigatoria)"
+    "fact_baixa.valor_parcela (intervalo)",
+    "fact_ciclo_pendencia.valor_parcela (intervalo)",
+    "fact_fechamento_mensal.valor_total_pendente (obrigatoria)",
+    "fact_pagamento_pendente_snapshot.dias_atraso (intervalo)",
+    "fact_pagamento_pendente_snapshot.valor_parcela (intervalo)"
    ],
    "situacao": "coluna na gold, com promessa no contrato"
   },
@@ -238,8 +262,12 @@
      "fact_movimento_financeiro"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "fact_baixa.valor_pago (intervalo)",
+    "fact_baixa.valor_pago (nullValues)",
+    "fact_ciclo_pendencia.valor_pago (intervalo)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "uf_invalida",
@@ -255,8 +283,11 @@
      "dim_cliente_versao"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "dim_cliente.cliente_uf (invalidValues)",
+    "dim_cliente_versao.cliente_uf (invalidValues)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "cliente_menor_de_idade",
@@ -271,8 +302,10 @@
      "dim_cliente"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "dim_cliente.cliente_idade (intervalo)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "email_ausente",
@@ -287,8 +320,10 @@
      "dim_cliente"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "dim_cliente.cliente_email (nullValues)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "forma_pagamento_ausente",
@@ -303,8 +338,10 @@
      "dim_forma_pagamento"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "dim_forma_pagamento.forma_pagamento (nullValues)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "periodicidade_fora_do_dominio",
@@ -319,8 +356,10 @@
      "dim_periodicidade"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "dim_periodicidade.periodicidade_pagamento (invalidValues)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "evento_repetido",
@@ -363,8 +402,10 @@
      "dim_ponto_venda"
     ]
    },
-   "promessas_na_gold": [],
-   "situacao": "coluna na gold, sem promessa no contrato"
+   "promessas_na_gold": [
+    "dim_ponto_venda.ponto_venda_codigo (nullValues)"
+   ],
+   "situacao": "coluna na gold, com promessa no contrato"
   },
   {
    "regra_id": "baixa_informada_no_prazo",

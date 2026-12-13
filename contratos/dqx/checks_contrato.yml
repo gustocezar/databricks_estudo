@@ -9,7 +9,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     field: apolice_sk
@@ -23,7 +23,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     rule_type: metric
@@ -44,7 +44,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     rule_type: metric
@@ -65,7 +65,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     rule_type: metric
@@ -84,7 +84,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     rule_type: schema_validation
@@ -96,7 +96,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     field: cobertura_sk
@@ -110,7 +110,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     rule_type: metric
@@ -128,7 +128,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     field: papel_cobertura
@@ -142,7 +142,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: bridge_apolice_cobertura
     rule_type: metric
@@ -160,7 +160,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice
     field: apolice_sk
@@ -174,7 +174,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice
     rule_type: metric
@@ -193,7 +193,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice
     rule_type: metric
@@ -214,7 +214,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice
     rule_type: metric
@@ -237,7 +237,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice
     rule_type: schema_validation
@@ -249,7 +249,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice_versao
     field: apolice_versao_sk
@@ -263,7 +263,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice_versao
     rule_type: metric
@@ -282,7 +282,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice_versao
     rule_type: metric
@@ -303,7 +303,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice_versao
     rule_type: metric
@@ -326,10 +326,46 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_apolice_versao
     rule_type: schema_validation
+- check:
+    function: sql_query
+    arguments:
+      query: SELECT COALESCE(AVG(CASE WHEN `cliente_email` IS NULL THEN 100.0 ELSE 0.0 END), 0.0) >= 10.0 AS condition FROM
+        {{ input_view }}
+      condition_column: condition
+  name: cliente_email_nullValues_mustBeLessThan
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_cliente
+    rule_type: metric
+    field: cliente_email
+    dimension: completeness
+    metric: nullValues
+    threshold_field: mustBeLessThan
+    unit: percent
+    severity: warning
+- check:
+    function: is_aggr_not_less_than
+    arguments:
+      column: cliente_idade
+      limit: 18
+      aggr_type: min
+  name: cliente_idade_below_minimum
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_cliente
+    field: cliente_idade
+    dimension: validity
+    rule_type: predefined
 - check:
     function: is_not_null
     arguments:
@@ -338,7 +374,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente
     field: cliente_sk
@@ -352,13 +388,60 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente
     rule_type: metric
     field: cliente_sk
     dimension: completeness
     metric: nullValues
+    threshold_field: mustBe
+    unit: rows
+    severity: error
+- check:
+    function: is_in_list
+    arguments:
+      column: cliente_uf
+      allowed:
+      - '''AC'''
+      - '''AL'''
+      - '''AP'''
+      - '''AM'''
+      - '''BA'''
+      - '''CE'''
+      - '''DF'''
+      - '''ES'''
+      - '''GO'''
+      - '''MA'''
+      - '''MT'''
+      - '''MS'''
+      - '''MG'''
+      - '''PA'''
+      - '''PB'''
+      - '''PR'''
+      - '''PE'''
+      - '''PI'''
+      - '''RJ'''
+      - '''RN'''
+      - '''RS'''
+      - '''RO'''
+      - '''RR'''
+      - '''SC'''
+      - '''SP'''
+      - '''SE'''
+      - '''TO'''
+      case_sensitive: true
+  name: cliente_uf_invalidValues_mustBe_allowed
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_cliente
+    rule_type: metric
+    field: cliente_uf
+    dimension: conformity
+    metric: invalidValues
     threshold_field: mustBe
     unit: rows
     severity: error
@@ -371,7 +454,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente
     rule_type: metric
@@ -392,7 +475,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente
     rule_type: metric
@@ -416,10 +499,57 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente
     rule_type: schema_validation
+- check:
+    function: is_in_list
+    arguments:
+      column: cliente_uf
+      allowed:
+      - '''AC'''
+      - '''AL'''
+      - '''AP'''
+      - '''AM'''
+      - '''BA'''
+      - '''CE'''
+      - '''DF'''
+      - '''ES'''
+      - '''GO'''
+      - '''MA'''
+      - '''MT'''
+      - '''MS'''
+      - '''MG'''
+      - '''PA'''
+      - '''PB'''
+      - '''PR'''
+      - '''PE'''
+      - '''PI'''
+      - '''RJ'''
+      - '''RN'''
+      - '''RS'''
+      - '''RO'''
+      - '''RR'''
+      - '''SC'''
+      - '''SP'''
+      - '''SE'''
+      - '''TO'''
+      case_sensitive: true
+  name: cliente_uf_invalidValues_mustBe_allowed_2
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_cliente_versao
+    rule_type: metric
+    field: cliente_uf
+    dimension: conformity
+    metric: invalidValues
+    threshold_field: mustBe
+    unit: rows
+    severity: error
 - check:
     function: is_not_null
     arguments:
@@ -428,7 +558,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente_versao
     field: cliente_versao_sk
@@ -442,7 +572,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente_versao
     rule_type: metric
@@ -461,7 +591,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente_versao
     rule_type: metric
@@ -482,7 +612,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente_versao
     rule_type: metric
@@ -502,7 +632,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cliente_versao
     rule_type: schema_validation
@@ -514,7 +644,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cobertura
     field: cobertura_sk
@@ -528,7 +658,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cobertura
     rule_type: metric
@@ -547,7 +677,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cobertura
     rule_type: metric
@@ -568,7 +698,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cobertura
     rule_type: metric
@@ -587,7 +717,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_cobertura
     rule_type: schema_validation
@@ -599,7 +729,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_corretor
     field: corretor_sk
@@ -613,7 +743,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_corretor
     rule_type: metric
@@ -632,7 +762,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_corretor
     rule_type: metric
@@ -653,7 +783,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_corretor
     rule_type: metric
@@ -673,7 +803,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_corretor
     rule_type: schema_validation
@@ -685,7 +815,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_data
     field: data_sk
@@ -699,7 +829,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_data
     rule_type: metric
@@ -718,7 +848,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_data
     rule_type: metric
@@ -739,7 +869,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_data
     rule_type: metric
@@ -760,7 +890,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_data
     rule_type: schema_validation
@@ -773,7 +903,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_faixa_atraso
     rule_type: metric
@@ -794,7 +924,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_faixa_atraso
     rule_type: metric
@@ -813,7 +943,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_faixa_atraso
     rule_type: schema_validation
@@ -825,7 +955,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_faixa_atraso
     field: faixa_atraso_sk
@@ -839,7 +969,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_faixa_atraso
     rule_type: metric
@@ -858,7 +988,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_forma_pagamento
     rule_type: metric
@@ -879,7 +1009,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_forma_pagamento
     rule_type: metric
@@ -897,10 +1027,28 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_forma_pagamento
     rule_type: schema_validation
+- check:
+    function: is_not_null
+    arguments:
+      column: forma_pagamento
+  name: forma_pagamento_nullValues_mustBe
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_forma_pagamento
+    rule_type: metric
+    field: forma_pagamento
+    dimension: completeness
+    metric: nullValues
+    threshold_field: mustBe
+    unit: rows
+    severity: warning
 - check:
     function: is_not_null
     arguments:
@@ -909,7 +1057,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_forma_pagamento
     field: forma_pagamento_sk
@@ -923,7 +1071,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_forma_pagamento
     rule_type: metric
@@ -942,7 +1090,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_motivo_pendencia
     rule_type: metric
@@ -963,7 +1111,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_motivo_pendencia
     rule_type: metric
@@ -981,7 +1129,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_motivo_pendencia
     rule_type: schema_validation
@@ -993,7 +1141,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_motivo_pendencia
     field: motivo_pendencia_sk
@@ -1007,7 +1155,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_motivo_pendencia
     rule_type: metric
@@ -1026,7 +1174,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_periodicidade
     rule_type: metric
@@ -1047,7 +1195,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_periodicidade
     rule_type: metric
@@ -1066,10 +1214,34 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_periodicidade
     rule_type: schema_validation
+- check:
+    function: is_in_list
+    arguments:
+      column: periodicidade_pagamento
+      allowed:
+      - '''MENSAL'''
+      - '''TRIMESTRAL'''
+      - '''SEMESTRAL'''
+      - '''ANUAL'''
+      case_sensitive: true
+  name: periodicidade_pagamento_invalidValues_mustBe_allowed
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_periodicidade
+    rule_type: metric
+    field: periodicidade_pagamento
+    dimension: conformity
+    metric: invalidValues
+    threshold_field: mustBe
+    unit: rows
+    severity: warning
 - check:
     function: is_not_null
     arguments:
@@ -1078,7 +1250,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_periodicidade
     field: periodicidade_sk
@@ -1092,7 +1264,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_periodicidade
     rule_type: metric
@@ -1111,7 +1283,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_ponto_venda
     rule_type: metric
@@ -1132,7 +1304,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_ponto_venda
     rule_type: metric
@@ -1151,10 +1323,30 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_ponto_venda
     rule_type: schema_validation
+- check:
+    function: is_aggr_not_greater_than
+    arguments:
+      column: (CASE WHEN `ponto_venda_codigo` IS NULL THEN 100.0 ELSE 0.0 END)
+      aggr_type: avg
+      limit: 1
+  name: ponto_venda_codigo_nullValues_mustBeLessOrEqualTo
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_ponto_venda
+    rule_type: metric
+    field: ponto_venda_codigo
+    dimension: completeness
+    metric: nullValues
+    threshold_field: mustBeLessOrEqualTo
+    unit: percent
+    severity: warning
 - check:
     function: is_not_null
     arguments:
@@ -1163,7 +1355,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_ponto_venda
     field: ponto_venda_sk
@@ -1177,7 +1369,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_ponto_venda
     rule_type: metric
@@ -1196,7 +1388,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_produto
     rule_type: metric
@@ -1217,7 +1409,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_produto
     rule_type: metric
@@ -1236,7 +1428,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_produto
     rule_type: schema_validation
@@ -1248,7 +1440,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_produto
     field: produto_sk
@@ -1262,7 +1454,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_produto
     rule_type: metric
@@ -1281,7 +1473,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_status_cobranca
     rule_type: metric
@@ -1302,7 +1494,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_status_cobranca
     rule_type: metric
@@ -1321,10 +1513,55 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_status_cobranca
     rule_type: schema_validation
+- check:
+    function: is_in_list
+    arguments:
+      column: status_cobranca
+      allowed:
+      - '''PENDENTE'''
+      - '''EM_COBRANCA'''
+      - '''PROMESSA_PAGAMENTO'''
+      - '''NEGOCIADO'''
+      - '''COBRANCA_EXTERNA'''
+      - '''PAGA'''
+      - '''CANCELADO'''
+      case_sensitive: true
+  name: status_cobranca_invalidValues_mustBe_allowed
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_status_cobranca
+    rule_type: metric
+    field: status_cobranca
+    dimension: conformity
+    metric: invalidValues
+    threshold_field: mustBe
+    unit: rows
+    severity: error
+- check:
+    function: is_not_null
+    arguments:
+      column: status_cobranca
+  name: status_cobranca_nullValues_mustBe
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: dim_status_cobranca
+    rule_type: metric
+    field: status_cobranca
+    dimension: completeness
+    metric: nullValues
+    threshold_field: mustBe
+    unit: rows
+    severity: error
 - check:
     function: is_not_null
     arguments:
@@ -1333,7 +1570,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_status_cobranca
     field: status_cobranca_sk
@@ -1347,7 +1584,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: dim_status_cobranca
     rule_type: metric
@@ -1365,7 +1602,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_baixa
     field: data_baixa_sk
@@ -1380,7 +1617,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_baixa
     rule_type: metric
@@ -1402,7 +1639,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_baixa
     rule_type: schema_validation
@@ -1414,11 +1651,61 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_baixa
     field: pendencia_id
     dimension: completeness
+    rule_type: predefined
+- check:
+    function: sql_expression
+    arguments:
+      expression: valor_pago >= 0.01
+      columns:
+      - valor_pago
+  name: valor_pago_below_minimum
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: fact_baixa
+    field: valor_pago
+    dimension: validity
+    rule_type: predefined
+- check:
+    function: is_not_null
+    arguments:
+      column: valor_pago
+  name: valor_pago_nullValues_mustBe
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: fact_baixa
+    rule_type: metric
+    field: valor_pago
+    dimension: completeness
+    metric: nullValues
+    threshold_field: mustBe
+    unit: rows
+    severity: error
+- check:
+    function: sql_expression
+    arguments:
+      expression: valor_parcela >= 0.01
+      columns:
+      - valor_parcela
+  name: valor_parcela_below_minimum
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: fact_baixa
+    field: valor_parcela
+    dimension: validity
     rule_type: predefined
 - check:
     function: is_not_null
@@ -1428,7 +1715,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: data_entrada_sk
@@ -1442,7 +1729,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: data_ultimo_evento_sk
@@ -1456,7 +1743,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: dias_em_aberto
@@ -1470,7 +1757,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: etapa_ciclo
@@ -1485,7 +1772,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     rule_type: metric
@@ -1506,7 +1793,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     rule_type: metric
@@ -1530,7 +1817,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     rule_type: schema_validation
@@ -1542,7 +1829,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: pendencia_id
@@ -1556,7 +1843,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     rule_type: metric
@@ -1574,7 +1861,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: qtd_estornos
@@ -1588,7 +1875,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: qtd_eventos
@@ -1602,11 +1889,43 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_ciclo_pendencia
     field: qtd_pendencias
     dimension: completeness
+    rule_type: predefined
+- check:
+    function: sql_expression
+    arguments:
+      expression: valor_pago >= 0.01
+      columns:
+      - valor_pago
+  name: valor_pago_below_minimum
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: fact_ciclo_pendencia
+    field: valor_pago
+    dimension: validity
+    rule_type: predefined
+- check:
+    function: sql_expression
+    arguments:
+      expression: valor_parcela >= 0.01
+      columns:
+      - valor_parcela
+  name: valor_parcela_below_minimum
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: fact_ciclo_pendencia
+    field: valor_parcela
+    dimension: validity
     rule_type: predefined
 - check:
     function: is_not_null
@@ -1616,7 +1935,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: congelado_em
@@ -1630,7 +1949,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: data_fechamento_sk
@@ -1645,7 +1964,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     rule_type: metric
@@ -1666,7 +1985,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     rule_type: metric
@@ -1687,7 +2006,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     rule_type: schema_validation
@@ -1699,7 +2018,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: fechamento_sk
@@ -1713,7 +2032,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     rule_type: metric
@@ -1731,7 +2050,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: motivo
@@ -1745,7 +2064,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: periodo_contabil
@@ -1759,7 +2078,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: qtd_baixas_liquidas
@@ -1773,7 +2092,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: qtd_pendencias_abertas
@@ -1787,7 +2106,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: valor_parcela_aberto
@@ -1801,7 +2120,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: valor_recuperado_liquido
@@ -1815,7 +2134,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: valor_total_pendente
@@ -1829,7 +2148,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_fechamento_mensal
     field: versao_fechamento
@@ -1843,7 +2162,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     field: data_movimento_sk
@@ -1857,7 +2176,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     field: data_registro_sk
@@ -1872,7 +2191,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     rule_type: metric
@@ -1893,7 +2212,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     rule_type: metric
@@ -1916,7 +2235,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     rule_type: schema_validation
@@ -1928,7 +2247,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     field: movimento_sk
@@ -1942,7 +2261,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     rule_type: metric
@@ -1960,7 +2279,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     field: pendencia_id
@@ -1974,7 +2293,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     field: sinal
@@ -1988,7 +2307,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_movimento_financeiro
     field: tipo_movimento
@@ -2002,7 +2321,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_pagamento_pendente_snapshot
     field: data_referencia_sk
@@ -2016,7 +2335,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_pagamento_pendente_snapshot
     rule_type: metric
@@ -2027,6 +2346,22 @@
     unit: rows
     severity: error
 - check:
+    function: is_aggr_not_less_than
+    arguments:
+      column: dias_atraso
+      limit: 0
+      aggr_type: min
+  name: dias_atraso_below_minimum
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: fact_pagamento_pendente_snapshot
+    field: dias_atraso
+    dimension: validity
+    rule_type: predefined
+- check:
     function: is_unique
     arguments:
       columns:
@@ -2036,7 +2371,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_pagamento_pendente_snapshot
     rule_type: metric
@@ -2057,7 +2392,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_pagamento_pendente_snapshot
     rule_type: metric
@@ -2081,7 +2416,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_pagamento_pendente_snapshot
     rule_type: schema_validation
@@ -2093,7 +2428,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_pagamento_pendente_snapshot
     field: pendencia_id
@@ -2107,7 +2442,7 @@
   criticality: error
   user_metadata:
     contract_id: pos_venda-gold-estrela
-    contract_version: 1.0.0
+    contract_version: 1.1.0
     odcs_version: v3.1.0
     schema: fact_pagamento_pendente_snapshot
     rule_type: metric
@@ -2117,3 +2452,19 @@
     threshold_field: mustBe
     unit: rows
     severity: error
+- check:
+    function: sql_expression
+    arguments:
+      expression: valor_parcela >= 0.01
+      columns:
+      - valor_parcela
+  name: valor_parcela_below_minimum
+  criticality: error
+  user_metadata:
+    contract_id: pos_venda-gold-estrela
+    contract_version: 1.1.0
+    odcs_version: v3.1.0
+    schema: fact_pagamento_pendente_snapshot
+    field: valor_parcela
+    dimension: validity
+    rule_type: predefined

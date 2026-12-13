@@ -17,6 +17,49 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Contrato da gold 1.1.0: as 10 regras do catálogo viram promessa da gold (N90, decisão do dono)
+- **O que mudou:** `governanca/contratos.py` ganhou `PROMESSAS_DO_CATALOGO`: 14 promessas em 10 colunas da gold, cada
+  uma ligada à regra do catálogo que julga a mesma coluna na entrada (`customProperties.regra_catalogo`, com a versão
+  vigente):
+  - mínimo (`logicalTypeOptions.minimum`): `valor_parcela` ≥ 0,01 no snapshot, na `fact_baixa` e no ciclo (é o
+    `> 0` em `decimal(14,2)`); `valor_pago` ≥ 0,01 na `fact_baixa` e no ciclo; `dias_atraso` ≥ 0 no snapshot;
+    `cliente_idade` ≥ 18;
+  - domínio fechado (`invalidValues`, com os valores lidos do `IN (...)` da versão vigente da regra, sem segunda
+    lista): `status_cobranca` (7), `cliente_uf` (27, na `dim_cliente` e na `dim_cliente_versao`) e
+    `periodicidade_pagamento` (4);
+  - sem nulo: `valor_pago` na `fact_baixa`, `status_cobranca` e `forma_pagamento`;
+  - nulo até um limite, em percentual: `cliente_email` abaixo de 10% (o `limite_taxa` da regra) e
+    `ponto_venda_codigo` até 1%.
+
+  A severidade segue o tipo da regra: erro vira `error` e aviso vira `warning`. O contrato passou para a versão
+  **1.1.0** (`VERSAO_CONTRATO`). O `contratos.py testar` lia a versão fixa; agora lê a constante.
+- **Fora de propósito:** a `fact_movimento_financeiro`, onde o estorno leva valor 0 ou negativo por desenho (N101);
+  `tipo_evento`, `data_extracao`, `data_vencimento` e `data_baixa`, que não chegam à gold com esse nome.
+- **Por quê:** o dono decidiu levar as 10 regras sem promessa ao contrato ("Sim, leve ao contrato"). Quem lê a gold
+  passa a ver a garantia que a entrada já cobra.
+- **Conferência:**
+  - Antes de prometer, medido na gold (só leitura):
+    - valores: `valor_parcela` mínimo de 3,82 e 0 nulos no snapshot, na `fact_baixa` e no ciclo; `valor_pago` mínimo de
+      3,90 e 0 nulos na `fact_baixa`;
+    - `dias_atraso` mínimo de 1 (204 nulos);
+    - `dim_cliente`: 0 UF fora da lista (também na `dim_cliente_versao`), idade mínima de 18 (30 nulas) e e-mail nulo
+      em 3.397 de 108.055 (3,1%);
+    - domínios: `status_cobranca`, `forma_pagamento` e `periodicidade_pagamento` iguais às listas do catálogo, sem
+      nulo;
+    - `ponto_venda_codigo` nulo em 1 de 1.163 (0,09%, o I38).
+  - Na movimentos, o estorno tem `valor_parcela` e `valor_pago` iguais a 0,00, por isso ficou de fora.
+  - `contratos.py gerar`: 20 tabelas, 312 colunas e 123 regras; esquema oficial aprovado. `contratos.py testar`: 0
+    falhas.
+  - `dqx_contrato.py gerar` (DQX 0.17.2): 143 checagens (eram 127), com 7 de intervalo, 4 `is_in_list` e 5 de nulo a
+    mais. `comparar`: 14 regras do catálogo com promessa na gold e 3 só na entrada. `testar` 11/11.
+- **Não verificado:**
+  - as 143 checagens rodadas pelo DQX no workspace;
+  - o `is_in_list` com os valores entre aspas simples, que na 0.17.2 já leu texto como coluna (L88);
+  - o DQX não lê `severity`, então as promessas de aviso saem como `error` até serem rebaixadas ao aplicar;
+  - a sonda com o contrato 1.1.0 (espera o deploy do bundle `conformidade`; até lá, ela grava a versão 1.0.0, com as
+    mesmas tabelas e colunas).
+- **Docs atualizadas:** README dos contratos · 09 · inventário
+
 ### Checagens do DQX geradas do contrato da gold, comparadas com o catálogo de regras (N90)
 - **O que mudou:** novo `contratos/dqx_contrato.py`:
   - `gerar` roda o `generate_rules_from_contract` do DQX 0.17.2 sobre `contratos/pos_venda_gold.odcs.yaml`, num Python à

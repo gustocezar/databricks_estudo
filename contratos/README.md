@@ -44,6 +44,7 @@ python3 governanca/contratos.py testar    # sem rede: o validador reprova cada c
 ```
 
 Quando a promessa muda (coluna, chave, regra ou prazo), suba `VERSAO_CONTRATO` no gerador e registre no CHANGELOG.
+Versões: 1.0.0 (02/12, a estrela) e 1.1.0 (13/12, as promessas que vêm do catálogo de regras, N90).
 
 As duas leituras gravam o mesmo `metadados_gold.json`. A da API traduz o nome interno do tipo para o nome SQL do
 `information_schema` (`LONG` vira `BIGINT`, `SHORT` vira `SMALLINT`, `BYTE` vira `TINYINT`) e não guarda quem mudou
@@ -74,9 +75,11 @@ pandas, que o projeto não instala; o cliente do workspace é um substituto, e a
 
 - o que o contrato promete e o DQX não gera: as 52 regras `sql` (órfãs e coerência das versões) e a regra `text`, que
   continuam na conferência diária da sonda;
-- se cada regra do catálogo julga uma coluna que chega à gold e se o contrato promete algo sobre ela. Em 13/12: 10
-  regras julgam coluna que chega à gold sem promessa no contrato (como `valor_parcela > 0`), candidatas a uma promessa
-  nova (`logicalTypeOptions`), com o sim do dono.
+- se cada regra do catálogo julga uma coluna que chega à gold e se o contrato promete algo sobre ela. Em 13/12, 10
+  regras julgavam coluna que chega à gold sem promessa; com o sim do dono, a versão 1.1.0 do contrato levou as 10 para
+  a gold (`PROMESSAS_DO_CATALOGO` em `governanca/contratos.py`): mínimo (`logicalTypeOptions.minimum`), domínio fechado
+  (`invalidValues`, lido da versão vigente da regra) e nulo até um limite (`nullValues` em percentual). Ficaram 14
+  regras com promessa e 3 só na entrada.
 
 Nada daqui roda no workspace: aplicar as checagens pelo DQX pede o sim do dono e gasta cota.
 

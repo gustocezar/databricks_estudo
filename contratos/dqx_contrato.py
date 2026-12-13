@@ -82,6 +82,8 @@ def promessas(contrato: dict) -> list[dict]:
         for p in s.get("properties", []):
             if p.get("required"):
                 out.append({"tabela": t, "coluna": p["name"], "tipo": "obrigatoria", "nome": f"{p['name']}_obrigatoria"})
+            if any(k in (p.get("logicalTypeOptions") or {}) for k in ("minimum", "maximum")):
+                out.append({"tabela": t, "coluna": p["name"], "tipo": "intervalo", "nome": f"{p['name']}_intervalo"})
             for q in p.get("quality") or []:
                 out.append({"tabela": t, "coluna": p["name"], "tipo": q.get("metric") or q.get("type") or "?",
                             "nome": q.get("name") or ""})
@@ -172,17 +174,21 @@ def comparar(contrato: dict, geradas: list[dict], catalogo: list[dict]) -> dict:
     conhecidas = set(gold)
 
     # 1. contrato x DQX: que promessa virou checagem
-    funcao_por_tipo = {"schema": "has_valid_schema", "obrigatoria": "is_not_null", "nullValues": "is_not_null",
-                       "duplicateValues": "is_unique", "rowCount": "sql_query"}
+    # funções do DQX que cumprem cada tipo de promessa; a da coluna precisa ser da mesma coluna
+    funcoes_por_tipo = {"schema": {"has_valid_schema"}, "obrigatoria": {"is_not_null"},
+                        "nullValues": {"is_not_null", "sql_query", "is_aggr_not_greater_than"},
+                        "invalidValues": {"is_in_list"}, "duplicateValues": {"is_unique"}, "rowCount": {"sql_query"},
+                        "intervalo": {"sql_expression", "is_aggr_not_less_than", "is_aggr_not_greater_than",
+                                      "is_not_less_than", "is_not_greater_than", "is_in_range"}}
     geradas_por = Counter()
     for g in geradas:
         md = g.get("user_metadata", {})
-        geradas_por[(md.get("schema"), g["check"]["function"])] += 1
+        geradas_por[(md.get("schema"), md.get("field") or "*", g["check"]["function"])] += 1
     cobertura = Counter()
     sem_checagem = []
     for p in proms:
-        f = funcao_por_tipo.get(p["tipo"])
-        if f and geradas_por[(p["tabela"], f)] > 0:
+        fs = funcoes_por_tipo.get(p["tipo"], set())
+        if any(geradas_por[(p["tabela"], p["coluna"], f)] for f in fs):
             cobertura[(p["tipo"], "gerada")] += 1
         else:
             cobertura[(p["tipo"], "fica na sonda")] += 1
@@ -254,6 +260,10 @@ def markdown(res: dict, versao_dqx: str) -> str:
           "DQX transforma em checagem de intervalo), com o sim do dono.",
           "- **Coluna na gold, com promessa no contrato:** os dois lados olham a mesma coluna, em camadas diferentes.",
           "- **Só na entrada:** a coluna não chega à gold com esse nome (fica na bronze e na silver).",
+          "- O DQX 0.17.2 não lê `severity`: a promessa de aviso (`warning`) sai com a criticidade padrão (`error`) e a "
+          "severidade fica em `user_metadata`. Ao aplicar, rebaixe essas para `warn`.",
+          "- As checagens `is_in_list` saem com os valores entre aspas simples. Na 0.17.2, o `is_in_list` já leu valor de "
+          "texto como coluna (L88): confira numa execução antes de confiar nelas.",
           "- Aplicar `checks_contrato.yml` pelo DQX, numa execução da trilha A, pede o sim do dono e gasta cota.", ""]
     return "\n".join(L)
 

@@ -1,11 +1,15 @@
 {
  "versao_dqx": "0.17.2",
- "regras": 127,
+ "regras": 143,
  "por_funcao": {
   "has_valid_schema": 20,
-  "is_not_null": 68,
+  "is_aggr_not_greater_than": 1,
+  "is_aggr_not_less_than": 2,
+  "is_in_list": 4,
+  "is_not_null": 71,
   "is_unique": 19,
-  "sql_query": 20
+  "sql_expression": 5,
+  "sql_query": 21
  },
  "puladas": {
   "sql": 52,
