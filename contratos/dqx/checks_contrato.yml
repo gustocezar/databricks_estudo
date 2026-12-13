@@ -79,7 +79,7 @@
     arguments:
       expected_schema: apolice_sk BIGINT, cobertura_sk BIGINT, papel_cobertura STRING, capital_segurado_cobertura DECIMAL(14,2),
         _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: bridge_apolice_cobertura_schema_validation
   criticality: error
   user_metadata:
@@ -232,7 +232,7 @@
         BOOLEAN, possui_dit BOOLEAN, possui_assistencia_funeral BOOLEAN, qtd_coberturas INT, qtd_endossos INT, numero_ultimo_endosso
         STRING, tipo_ultimo_endosso STRING, data_ultimo_endosso DATE, qtd_beneficiarios INT, parentesco_beneficiario_principal
         STRING, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_apolice_schema_validation
   criticality: error
   user_metadata:
@@ -321,7 +321,7 @@
         possui_doencas_graves BOOLEAN, possui_dit BOOLEAN, possui_assistencia_funeral BOOLEAN, qtd_coberturas INT, qtd_endossos
         INT, numero_ultimo_endosso STRING, tipo_ultimo_endosso STRING, data_ultimo_endosso DATE, qtd_beneficiarios INT, parentesco_beneficiario_principal
         STRING, vigente_de DATE, vigente_ate DATE, versao INT, versao_atual BOOLEAN, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_apolice_versao_schema_validation
   criticality: error
   user_metadata:
@@ -494,7 +494,7 @@
         STRING, cliente_logradouro STRING, cliente_numero STRING, cliente_complemento STRING, cliente_bairro STRING, cliente_cidade
         STRING, cliente_uf STRING, cliente_cep STRING, cliente_endereco_completo STRING, cliente_data_cadastro DATE, _carga_ts
         TIMESTAMP
-      strict: true
+      strict: false
   name: dim_cliente_schema_validation
   criticality: error
   user_metadata:
@@ -627,7 +627,7 @@
       expected_schema: cliente_versao_sk BIGINT, cliente_sk BIGINT, cliente_faixa_etaria STRING, cliente_sexo STRING, cliente_estado_civil
         STRING, cliente_profissao STRING, cliente_renda_faixa STRING, cliente_fumante BOOLEAN, cliente_cidade STRING, cliente_uf
         STRING, vigente_de DATE, vigente_ate DATE, versao INT, versao_atual BOOLEAN, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_cliente_versao_schema_validation
   criticality: error
   user_metadata:
@@ -712,7 +712,7 @@
     arguments:
       expected_schema: cobertura_sk BIGINT, cobertura_codigo STRING, cobertura_nome STRING, grupo_cobertura STRING, _carga_ts
         TIMESTAMP
-      strict: true
+      strict: false
   name: dim_cobertura_schema_validation
   criticality: error
   user_metadata:
@@ -798,7 +798,7 @@
       expected_schema: corretor_sk BIGINT, corretor_id STRING, corretor_nome STRING, corretor_tipo_pessoa STRING, corretor_documento
         STRING, corretor_registro_susep STRING, corretor_regional STRING, corretor_comissao_pct DECIMAL(5,2), corretor_status
         STRING, corretor_data_credenciamento DATE, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_corretor_schema_validation
   criticality: error
   user_metadata:
@@ -885,7 +885,7 @@
         dia INT, dia_semana INT, nome_dia_semana STRING, semana_ano INT, fim_de_semana BOOLEAN, ultimo_dia_mes BOOLEAN, feriado_nacional
         BOOLEAN, ponto_facultativo BOOLEAN, nome_feriado STRING, dia_util BOOLEAN, numero_dia_util_mes INT, ultimo_dia_util_mes
         BOOLEAN, periodo_contabil STRING, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_data_schema_validation
   criticality: error
   user_metadata:
@@ -938,7 +938,7 @@
     arguments:
       expected_schema: faixa_atraso_sk BIGINT, faixa_atraso STRING, descricao_faixa STRING, dias_min INT, dias_max INT, ordem_faixa
         INT, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_faixa_atraso_schema_validation
   criticality: error
   user_metadata:
@@ -1022,7 +1022,7 @@
     function: has_valid_schema
     arguments:
       expected_schema: forma_pagamento_sk BIGINT, forma_pagamento STRING, grupo_forma_pagamento STRING, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_forma_pagamento_schema_validation
   criticality: error
   user_metadata:
@@ -1124,7 +1124,7 @@
     function: has_valid_schema
     arguments:
       expected_schema: motivo_pendencia_sk BIGINT, motivo_pendencia STRING, grupo_motivo STRING, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_motivo_pendencia_schema_validation
   criticality: error
   user_metadata:
@@ -1209,7 +1209,7 @@
     arguments:
       expected_schema: periodicidade_sk BIGINT, periodicidade_pagamento STRING, meses_periodicidade INT, parcelas_por_ano
         INT, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_periodicidade_schema_validation
   criticality: error
   user_metadata:
@@ -1318,7 +1318,7 @@
     arguments:
       expected_schema: ponto_venda_sk BIGINT, ponto_venda_codigo STRING, ponto_venda_nome STRING, ponto_venda_tipo STRING,
         canal_venda STRING, ponto_venda_cidade STRING, ponto_venda_uf STRING, ponto_venda_regional STRING, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_ponto_venda_schema_validation
   criticality: error
   user_metadata:
@@ -1423,7 +1423,7 @@
     arguments:
       expected_schema: produto_sk BIGINT, produto_codigo STRING, produto_nome STRING, categoria_produto STRING, ramo STRING,
         cobertura_principal_codigo STRING, cobertura_principal_nome STRING, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_produto_schema_validation
   criticality: error
   user_metadata:
@@ -1508,7 +1508,7 @@
     arguments:
       expected_schema: status_cobranca_sk BIGINT, status_cobranca STRING, fase_cobranca STRING, ordem_fase INT, em_aberto
         BOOLEAN, _carga_ts TIMESTAMP
-      strict: true
+      strict: false
   name: dim_status_cobranca_schema_validation
   criticality: error
   user_metadata:
@@ -1634,7 +1634,7 @@
         corretor_sk BIGINT, ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, motivo_pendencia_sk
         BIGINT, faixa_atraso_sk BIGINT, qtd_baixas INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros
         DECIMAL(14,2), valor_pago DECIMAL(14,2), dias_atraso_na_baixa INT, _carga_ts TIMESTAMP, _execucao_id BIGINT
-      strict: true
+      strict: false
   name: fact_baixa_schema_validation
   criticality: error
   user_metadata:
@@ -1812,7 +1812,7 @@
         STRING, qtd_pendencias INT, qtd_eventos INT, qtd_estornos INT, valor_parcela DECIMAL(14,2), valor_pago DECIMAL(14,2),
         dias_ate_primeira_tentativa INT, dias_ate_cobranca_externa INT, dias_ate_baixa INT, dias_atraso_na_baixa INT, dias_em_aberto
         INT, _carga_ts TIMESTAMP, _execucao_id BIGINT
-      strict: true
+      strict: false
   name: fact_ciclo_pendencia_schema_validation
   criticality: error
   user_metadata:
@@ -2001,7 +2001,7 @@
         TIMESTAMP, motivo STRING, produto_sk BIGINT, faixa_atraso_sk BIGINT, qtd_pendencias_abertas INT, valor_parcela_aberto
         DECIMAL(16,2), valor_total_pendente DECIMAL(16,2), qtd_baixas_liquidas INT, valor_recuperado_liquido DECIMAL(16,2),
         _execucao_id BIGINT
-      strict: true
+      strict: false
   name: fact_fechamento_mensal_schema_validation
   criticality: error
   user_metadata:
@@ -2230,7 +2230,7 @@
         corretor_sk BIGINT, ponto_venda_sk BIGINT, periodicidade_sk BIGINT, forma_pagamento_sk BIGINT, motivo_pendencia_sk
         BIGINT, faixa_atraso_sk BIGINT, qtd_baixas INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2), valor_juros
         DECIMAL(14,2), valor_pago DECIMAL(14,2), dias_atraso_na_baixa INT, _carga_ts TIMESTAMP, _execucao_id BIGINT
-      strict: true
+      strict: false
   name: fact_movimento_financeiro_schema_validation
   criticality: error
   user_metadata:
@@ -2411,7 +2411,7 @@
         STRING, parcela_afetada_por_endosso BOOLEAN, qtd_pendencias INT, valor_parcela DECIMAL(14,2), valor_multa DECIMAL(14,2),
         valor_juros DECIMAL(14,2), valor_total_pendente DECIMAL(14,2), dias_atraso INT, tentativas_cobranca INT, _carga_ts
         TIMESTAMP, apolice_versao_sk BIGINT, cliente_versao_sk BIGINT, _execucao_id BIGINT
-      strict: true
+      strict: false
   name: fact_pagamento_pendente_snapshot_schema_validation
   criticality: error
   user_metadata:

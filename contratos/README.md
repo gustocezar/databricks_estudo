@@ -44,6 +44,8 @@ python3 governanca/contratos.py testar    # sem rede: o validador reprova cada c
 ```
 
 Quando a promessa muda (coluna, chave, regra ou prazo), suba `VERSAO_CONTRATO` no gerador e registre no CHANGELOG.
+Execução: `python3 contratos/dqx_contrato.py executar` roda as checagens uma vez no workspace (avulsa, sem gravar tabela; gasta cota), com as de aviso em `warn` e uma contagem direta em SQL para confrontar; o resultado fica em `contratos/dqx/EXECUCAO.md`. Em 13/12: 0 reprovações nas 20 tabelas e 16 de 16 promessas iguais à contagem direta. A checagem de esquema é gerada no modo permissivo (L149).
+
 Versões: 1.0.0 (02/12, a estrela) e 1.1.0 (13/12, as promessas que vêm do catálogo de regras, N90).
 
 As duas leituras gravam o mesmo `metadados_gold.json`. A da API traduz o nome interno do tipo para o nome SQL do

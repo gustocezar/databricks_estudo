@@ -1,0 +1,1444 @@
+{
+ "run_id": 804883815043787,
+ "quando": "2026-12-13",
+ "resultado": {
+  "versao_dqx": "0.17.2",
+  "checagens": 143,
+  "validacao_erros": [],
+  "tabelas": {
+   "bridge_apolice_cobertura": {
+    "filtro": "",
+    "checagens": 9,
+    "linhas": 427221,
+    "por_checagem": [
+     {
+      "nome": "apolice_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "apolice_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "apolice_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "apolice_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "bridge_apolice_cobertura_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "bridge_apolice_cobertura_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "bridge_apolice_cobertura_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cobertura_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cobertura_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cobertura_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cobertura_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "papel_cobertura_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "papel_cobertura",
+      "reprovadas": 0
+     },
+     {
+      "nome": "papel_cobertura_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "papel_cobertura",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_apolice": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 161249,
+    "por_checagem": [
+     {
+      "nome": "apolice_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "apolice_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "apolice_sk_nullValues_mustBe_2",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "apolice_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_apolice_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_apolice_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_apolice_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_apolice_versao": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 162232,
+    "por_checagem": [
+     {
+      "nome": "apolice_versao_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "apolice_versao_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "apolice_versao_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "apolice_versao_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_apolice_versao_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_apolice_versao_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_apolice_versao_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_cliente": {
+    "filtro": "",
+    "checagens": 8,
+    "linhas": 108055,
+    "por_checagem": [
+     {
+      "nome": "cliente_email_nullValues_mustBeLessThan",
+      "funcao": "sql_query",
+      "criticidade": "warn",
+      "coluna": "cliente_email",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cliente_idade_below_minimum",
+      "funcao": "is_aggr_not_less_than",
+      "criticidade": "error",
+      "coluna": "cliente_idade",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cliente_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cliente_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cliente_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cliente_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cliente_uf_invalidValues_mustBe_allowed",
+      "funcao": "is_in_list",
+      "criticidade": "error",
+      "coluna": "cliente_uf",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cliente_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cliente_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cliente_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_cliente_versao": {
+    "filtro": "",
+    "checagens": 6,
+    "linhas": 113267,
+    "por_checagem": [
+     {
+      "nome": "cliente_uf_invalidValues_mustBe_allowed_2",
+      "funcao": "is_in_list",
+      "criticidade": "error",
+      "coluna": "cliente_uf",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cliente_versao_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cliente_versao_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cliente_versao_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cliente_versao_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cliente_versao_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cliente_versao_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cliente_versao_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_cobertura": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 6,
+    "por_checagem": [
+     {
+      "nome": "cobertura_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cobertura_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "cobertura_sk_nullValues_mustBe_2",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "cobertura_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cobertura_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cobertura_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_cobertura_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_corretor": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 2509,
+    "por_checagem": [
+     {
+      "nome": "corretor_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "corretor_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "corretor_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "corretor_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_corretor_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_corretor_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_corretor_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_data": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 5844,
+    "por_checagem": [
+     {
+      "nome": "data_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "data_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_data_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_data_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_data_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_faixa_atraso": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 7,
+    "por_checagem": [
+     {
+      "nome": "dim_faixa_atraso_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_faixa_atraso_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_faixa_atraso_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "faixa_atraso_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "faixa_atraso_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "faixa_atraso_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "faixa_atraso_sk",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_forma_pagamento": {
+    "filtro": "",
+    "checagens": 6,
+    "linhas": 4,
+    "por_checagem": [
+     {
+      "nome": "dim_forma_pagamento_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_forma_pagamento_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_forma_pagamento_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "forma_pagamento_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "warn",
+      "coluna": "forma_pagamento",
+      "reprovadas": 0
+     },
+     {
+      "nome": "forma_pagamento_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "forma_pagamento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "forma_pagamento_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "forma_pagamento_sk",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_motivo_pendencia": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 10,
+    "por_checagem": [
+     {
+      "nome": "dim_motivo_pendencia_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_motivo_pendencia_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_motivo_pendencia_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "motivo_pendencia_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "motivo_pendencia_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "motivo_pendencia_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "motivo_pendencia_sk",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_periodicidade": {
+    "filtro": "",
+    "checagens": 6,
+    "linhas": 4,
+    "por_checagem": [
+     {
+      "nome": "dim_periodicidade_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_periodicidade_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_periodicidade_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "periodicidade_pagamento_invalidValues_mustBe_allowed",
+      "funcao": "is_in_list",
+      "criticidade": "warn",
+      "coluna": "periodicidade_pagamento",
+      "reprovadas": 0
+     },
+     {
+      "nome": "periodicidade_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "periodicidade_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "periodicidade_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "periodicidade_sk",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_ponto_venda": {
+    "filtro": "",
+    "checagens": 6,
+    "linhas": 1163,
+    "por_checagem": [
+     {
+      "nome": "dim_ponto_venda_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_ponto_venda_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_ponto_venda_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "ponto_venda_codigo_nullValues_mustBeLessOrEqualTo",
+      "funcao": "is_aggr_not_greater_than",
+      "criticidade": "warn",
+      "coluna": "ponto_venda_codigo",
+      "reprovadas": 0
+     },
+     {
+      "nome": "ponto_venda_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "ponto_venda_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "ponto_venda_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "ponto_venda_sk",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_produto": {
+    "filtro": "",
+    "checagens": 5,
+    "linhas": 15,
+    "por_checagem": [
+     {
+      "nome": "dim_produto_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_produto_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_produto_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "produto_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "produto_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "produto_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "produto_sk",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "dim_status_cobranca": {
+    "filtro": "",
+    "checagens": 7,
+    "linhas": 7,
+    "por_checagem": [
+     {
+      "nome": "dim_status_cobranca_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_status_cobranca_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dim_status_cobranca_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "status_cobranca_invalidValues_mustBe_allowed",
+      "funcao": "is_in_list",
+      "criticidade": "error",
+      "coluna": "status_cobranca",
+      "reprovadas": 0
+     },
+     {
+      "nome": "status_cobranca_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "status_cobranca",
+      "reprovadas": 0
+     },
+     {
+      "nome": "status_cobranca_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "status_cobranca_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "status_cobranca_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "status_cobranca_sk",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "fact_baixa": {
+    "filtro": "",
+    "checagens": 7,
+    "linhas": 393500,
+    "por_checagem": [
+     {
+      "nome": "data_baixa_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_baixa_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_baixa_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_baixa_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "pendencia_id_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "pendencia_id",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_pago_below_minimum",
+      "funcao": "sql_expression",
+      "criticidade": "error",
+      "coluna": "valor_pago",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_pago_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "valor_pago",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_parcela_below_minimum",
+      "funcao": "sql_expression",
+      "criticidade": "error",
+      "coluna": "valor_parcela",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "fact_ciclo_pendencia": {
+    "filtro": "",
+    "checagens": 14,
+    "linhas": 665319,
+    "por_checagem": [
+     {
+      "nome": "data_entrada_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_entrada_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "data_ultimo_evento_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_ultimo_evento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dias_em_aberto_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "dias_em_aberto",
+      "reprovadas": 0
+     },
+     {
+      "nome": "etapa_ciclo_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "etapa_ciclo",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_ciclo_pendencia_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_ciclo_pendencia_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_ciclo_pendencia_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "pendencia_id_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "pendencia_id",
+      "reprovadas": 0
+     },
+     {
+      "nome": "pendencia_id_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "pendencia_id",
+      "reprovadas": 0
+     },
+     {
+      "nome": "qtd_estornos_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "qtd_estornos",
+      "reprovadas": 0
+     },
+     {
+      "nome": "qtd_eventos_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "qtd_eventos",
+      "reprovadas": 0
+     },
+     {
+      "nome": "qtd_pendencias_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "qtd_pendencias",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_pago_below_minimum",
+      "funcao": "sql_expression",
+      "criticidade": "error",
+      "coluna": "valor_pago",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_parcela_below_minimum",
+      "funcao": "sql_expression",
+      "criticidade": "error",
+      "coluna": "valor_parcela",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "fact_fechamento_mensal": {
+    "filtro": "",
+    "checagens": 15,
+    "linhas": 296,
+    "por_checagem": [
+     {
+      "nome": "congelado_em_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "congelado_em",
+      "reprovadas": 0
+     },
+     {
+      "nome": "data_fechamento_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_fechamento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_fechamento_mensal_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_fechamento_mensal_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_fechamento_mensal_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fechamento_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "fechamento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fechamento_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "fechamento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "motivo_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "motivo",
+      "reprovadas": 0
+     },
+     {
+      "nome": "periodo_contabil_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "periodo_contabil",
+      "reprovadas": 0
+     },
+     {
+      "nome": "qtd_baixas_liquidas_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "qtd_baixas_liquidas",
+      "reprovadas": 0
+     },
+     {
+      "nome": "qtd_pendencias_abertas_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "qtd_pendencias_abertas",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_parcela_aberto_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "valor_parcela_aberto",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_recuperado_liquido_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "valor_recuperado_liquido",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_total_pendente_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "valor_total_pendente",
+      "reprovadas": 0
+     },
+     {
+      "nome": "versao_fechamento_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "versao_fechamento",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "fact_movimento_financeiro": {
+    "filtro": "",
+    "checagens": 10,
+    "linhas": 393533,
+    "por_checagem": [
+     {
+      "nome": "data_movimento_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_movimento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "data_registro_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_registro_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_movimento_financeiro_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_movimento_financeiro_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_movimento_financeiro_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "movimento_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "movimento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "movimento_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "movimento_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "pendencia_id_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "pendencia_id",
+      "reprovadas": 0
+     },
+     {
+      "nome": "sinal_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "sinal",
+      "reprovadas": 0
+     },
+     {
+      "nome": "tipo_movimento_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "tipo_movimento",
+      "reprovadas": 0
+     }
+    ]
+   },
+   "fact_pagamento_pendente_snapshot": {
+    "filtro": "data_referencia_sk = 20270114",
+    "checagens": 9,
+    "linhas": 271791,
+    "por_checagem": [
+     {
+      "nome": "data_referencia_sk_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_referencia_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "data_referencia_sk_nullValues_mustBe",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "data_referencia_sk",
+      "reprovadas": 0
+     },
+     {
+      "nome": "dias_atraso_below_minimum",
+      "funcao": "is_aggr_not_less_than",
+      "criticidade": "error",
+      "coluna": "dias_atraso",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_pagamento_pendente_snapshot_duplicateValues_mustBe",
+      "funcao": "is_unique",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_pagamento_pendente_snapshot_rowCount_mustBeGreaterThan",
+      "funcao": "sql_query",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "fact_pagamento_pendente_snapshot_schema_validation",
+      "funcao": "has_valid_schema",
+      "criticidade": "error",
+      "coluna": "*",
+      "reprovadas": 0
+     },
+     {
+      "nome": "pendencia_id_is_null",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "pendencia_id",
+      "reprovadas": 0
+     },
+     {
+      "nome": "pendencia_id_nullValues_mustBe_2",
+      "funcao": "is_not_null",
+      "criticidade": "error",
+      "coluna": "pendencia_id",
+      "reprovadas": 0
+     },
+     {
+      "nome": "valor_parcela_below_minimum",
+      "funcao": "sql_expression",
+      "criticidade": "error",
+      "coluna": "valor_parcela",
+      "reprovadas": 0
+     }
+    ]
+   }
+  },
+  "diretas": [
+   {
+    "tabela": "dim_cliente",
+    "coluna": "cliente_idade",
+    "tipo": "minimo",
+    "nome": "cliente_menor_de_idade v1",
+    "ruins": 0,
+    "linhas": 108055
+   },
+   {
+    "tabela": "dim_cliente",
+    "coluna": "cliente_email",
+    "tipo": "nulo_ate",
+    "nome": "email_ausente v2",
+    "ruins": 3397,
+    "linhas": 108055
+   },
+   {
+    "tabela": "dim_cliente",
+    "coluna": "cliente_uf",
+    "tipo": "dominio",
+    "nome": "uf_invalida v1",
+    "ruins": 0,
+    "linhas": 108055
+   },
+   {
+    "tabela": "dim_cliente_versao",
+    "coluna": "cliente_uf",
+    "tipo": "dominio",
+    "nome": "uf_invalida v1",
+    "ruins": 0,
+    "linhas": 113267
+   },
+   {
+    "tabela": "dim_forma_pagamento",
+    "coluna": "forma_pagamento",
+    "tipo": "sem_nulo",
+    "nome": "forma_pagamento_ausente v1",
+    "ruins": 0,
+    "linhas": 4
+   },
+   {
+    "tabela": "dim_periodicidade",
+    "coluna": "periodicidade_pagamento",
+    "tipo": "dominio",
+    "nome": "periodicidade_fora_do_dominio v1",
+    "ruins": 0,
+    "linhas": 4
+   },
+   {
+    "tabela": "dim_ponto_venda",
+    "coluna": "ponto_venda_codigo",
+    "tipo": "nulo_ate",
+    "nome": "ponto_venda_sem_codigo v1",
+    "ruins": 1,
+    "linhas": 1163
+   },
+   {
+    "tabela": "dim_status_cobranca",
+    "coluna": "status_cobranca",
+    "tipo": "sem_nulo",
+    "nome": "status_cobranca_invalido v2",
+    "ruins": 0,
+    "linhas": 7
+   },
+   {
+    "tabela": "dim_status_cobranca",
+    "coluna": "status_cobranca",
+    "tipo": "dominio",
+    "nome": "status_cobranca_invalido v2",
+    "ruins": 0,
+    "linhas": 7
+   },
+   {
+    "tabela": "fact_baixa",
+    "coluna": "valor_parcela",
+    "tipo": "minimo",
+    "nome": "valor_parcela_nao_positivo v1",
+    "ruins": 0,
+    "linhas": 393500
+   },
+   {
+    "tabela": "fact_baixa",
+    "coluna": "valor_pago",
+    "tipo": "minimo",
+    "nome": "baixa_sem_data_ou_valor_pago v1",
+    "ruins": 0,
+    "linhas": 393500
+   },
+   {
+    "tabela": "fact_baixa",
+    "coluna": "valor_pago",
+    "tipo": "sem_nulo",
+    "nome": "baixa_sem_data_ou_valor_pago v1",
+    "ruins": 0,
+    "linhas": 393500
+   },
+   {
+    "tabela": "fact_ciclo_pendencia",
+    "coluna": "valor_parcela",
+    "tipo": "minimo",
+    "nome": "valor_parcela_nao_positivo v1",
+    "ruins": 0,
+    "linhas": 665319
+   },
+   {
+    "tabela": "fact_ciclo_pendencia",
+    "coluna": "valor_pago",
+    "tipo": "minimo",
+    "nome": "baixa_sem_data_ou_valor_pago v1",
+    "ruins": 0,
+    "linhas": 665319
+   },
+   {
+    "tabela": "fact_pagamento_pendente_snapshot",
+    "coluna": "valor_parcela",
+    "tipo": "minimo",
+    "nome": "valor_parcela_nao_positivo v1",
+    "ruins": 0,
+    "linhas": 271791
+   },
+   {
+    "tabela": "fact_pagamento_pendente_snapshot",
+    "coluna": "dias_atraso",
+    "tipo": "minimo",
+    "nome": "atraso_nao_confere_com_as_datas v1",
+    "ruins": 0,
+    "linhas": 271791
+   }
+  ]
+ },
+ "confronto": [
+  {
+   "tabela": "dim_cliente",
+   "coluna": "cliente_idade",
+   "tipo": "minimo",
+   "funcao": "is_aggr_not_less_than",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_cliente",
+   "coluna": "cliente_email",
+   "tipo": "nulo_ate",
+   "funcao": "sql_query",
+   "dqx": 0,
+   "direta": 3397,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_cliente",
+   "coluna": "cliente_uf",
+   "tipo": "dominio",
+   "funcao": "is_in_list",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_cliente_versao",
+   "coluna": "cliente_uf",
+   "tipo": "dominio",
+   "funcao": "is_in_list",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_forma_pagamento",
+   "coluna": "forma_pagamento",
+   "tipo": "sem_nulo",
+   "funcao": "is_not_null",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_periodicidade",
+   "coluna": "periodicidade_pagamento",
+   "tipo": "dominio",
+   "funcao": "is_in_list",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_ponto_venda",
+   "coluna": "ponto_venda_codigo",
+   "tipo": "nulo_ate",
+   "funcao": "is_aggr_not_greater_than",
+   "dqx": 0,
+   "direta": 1,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_status_cobranca",
+   "coluna": "status_cobranca",
+   "tipo": "sem_nulo",
+   "funcao": "is_not_null",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "dim_status_cobranca",
+   "coluna": "status_cobranca",
+   "tipo": "dominio",
+   "funcao": "is_in_list",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "fact_baixa",
+   "coluna": "valor_parcela",
+   "tipo": "minimo",
+   "funcao": "sql_expression",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "fact_baixa",
+   "coluna": "valor_pago",
+   "tipo": "minimo",
+   "funcao": "sql_expression",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "fact_baixa",
+   "coluna": "valor_pago",
+   "tipo": "sem_nulo",
+   "funcao": "is_not_null",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "fact_ciclo_pendencia",
+   "coluna": "valor_parcela",
+   "tipo": "minimo",
+   "funcao": "sql_expression",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "fact_ciclo_pendencia",
+   "coluna": "valor_pago",
+   "tipo": "minimo",
+   "funcao": "sql_expression",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "fact_pagamento_pendente_snapshot",
+   "coluna": "valor_parcela",
+   "tipo": "minimo",
+   "funcao": "sql_expression",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  },
+  {
+   "tabela": "fact_pagamento_pendente_snapshot",
+   "coluna": "dias_atraso",
+   "tipo": "minimo",
+   "funcao": "is_aggr_not_less_than",
+   "dqx": 0,
+   "direta": 0,
+   "esperado_no_dqx": 0,
+   "bate": true
+  }
+ ]
+}

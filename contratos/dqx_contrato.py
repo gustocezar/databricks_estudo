@@ -8,6 +8,7 @@ mostra o que cada lado cobre e o que fica sem dono:
   python3 contratos/dqx_contrato.py gerar --python <python com o DQX>   # roda o gerador do DQX, sem workspace
   python3 contratos/dqx_contrato.py comparar                            # sem rede: COMPARACAO.md e comparacao.json
   python3 contratos/dqx_contrato.py testar                              # sem rede, no CI
+  python3 contratos/dqx_contrato.py executar [--profile dbx-workshop]   # uma execução avulsa no workspace (gasta cota)
 
 `gerar` chama `DataContractRulesGenerator.generate_rules_from_contract` (databricks-labs-dqx 0.17.2, extra
 `datacontract`) num Python separado, porque o DQX precisa de pyspark e pandas, que o projeto não instala. O cliente do
@@ -62,7 +63,10 @@ class _H(logging.Handler):
 logging.getLogger("databricks.labs.dqx").addHandler(_H())
 from importlib.metadata import version
 g = DataContractRulesGenerator(workspace_client=MagicMock())
-regras = g.generate_rules_from_contract(contract_file=sys.argv[1], process_text_rules=False)
+# strict compara a nulidade, e o DDL que o DQX 0.17.2 monta não leva NOT NULL: toda tabela com coluna obrigatória
+# reprovaria (N90, 13/12). A obrigatória já vira is_not_null; o schema confere nome e tipo no modo permissivo.
+regras = g.generate_rules_from_contract(contract_file=sys.argv[1], process_text_rules=False,
+                                        strict_schema_validation=False)
 json.dump({"versao_dqx": version("databricks-labs-dqx"), "regras": regras, "avisos": avisos},
           open(sys.argv[2], "w"), ensure_ascii=False, default=str)
 '''
@@ -287,6 +291,156 @@ def cmd_comparar() -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------------- executar
+EXECUCAO_JSON = SAIDA / "execucao.json"
+EXECUCAO_MD = SAIDA / "EXECUCAO.md"
+NOTEBOOK = RAIZ / "contratos" / "src" / "executar_dqx_contrato.py"
+POLITICA_USO = "0436008d-bb82-4018-b8d5-75e712a4600f"   # pos-venda (C02; governanca/tags_obrigatorias.yml)
+FUNCOES_AGREGADAS = {"is_aggr_not_less_than", "is_aggr_not_greater_than", "is_aggr_equal", "sql_query",
+                     "is_unique", "has_valid_schema"}
+TIPO_DA_FUNCAO = {"sql_expression": "minimo", "is_aggr_not_less_than": "minimo", "is_in_list": "dominio",
+                  "is_not_null": "sem_nulo", "sql_query": "nulo_ate", "is_aggr_not_greater_than": "nulo_ate"}
+
+
+def preparar(geradas: list[dict], contrato: dict) -> dict:
+    """As checagens com a severidade do contrato (aviso vira `warn`) e as contagens diretas das promessas do catálogo."""
+    checks = []
+    for g in geradas:
+        g = json.loads(json.dumps(g))
+        if g.get("user_metadata", {}).get("severity") == "warning":
+            g["criticality"] = "warn"
+        checks.append(g)
+    diretas = []
+    for s in contrato["schema"]:
+        for p in s["properties"]:
+            col = p["name"]
+            regra = next((cp["value"] for cp in p.get("customProperties", []) if cp["property"] == "regra_catalogo"), None)
+            if not regra:
+                continue
+            mn = (p.get("logicalTypeOptions") or {}).get("minimum")
+            if mn is not None:
+                diretas.append({"tabela": s["name"], "coluna": col, "tipo": "minimo", "nome": regra,
+                                "sql_ruins": f"{col} < {mn}"})
+            for q in p.get("quality") or []:
+                if q.get("metric") == "invalidValues":
+                    vals = ", ".join("'" + v.replace("'", "''") + "'" for v in q["arguments"]["validValues"])
+                    diretas.append({"tabela": s["name"], "coluna": col, "tipo": "dominio", "nome": regra,
+                                    "sql_ruins": f"{col} IS NOT NULL AND {col} NOT IN ({vals})"})
+                elif q.get("metric") == "nullValues" and q.get("unit") == "percent":
+                    op = next(k for k in q if k.startswith("mustBe"))
+                    diretas.append({"tabela": s["name"], "coluna": col, "tipo": "nulo_ate", "nome": regra,
+                                    "limite": q[op], "operador": op, "sql_ruins": f"{col} IS NULL"})
+                elif q.get("metric") == "nullValues" and not q["name"].startswith("pk_"):
+                    diretas.append({"tabela": s["name"], "coluna": col, "tipo": "sem_nulo", "nome": regra,
+                                    "sql_ruins": f"{col} IS NULL"})
+    return {"checks": checks, "diretas": diretas}
+
+
+def confrontar(res: dict, diretas_prep: list[dict] | None = None) -> list[dict]:
+    """DQX × contagem direta, por tabela, coluna e tipo de promessa. O limite do nulo vem do pacote preparado."""
+    extra = {(d["tabela"], d["coluna"], d["tipo"]): d for d in (diretas_prep or [])}
+    out = []
+    for d in res["diretas"]:
+        d = {**extra.get((d["tabela"], d["coluna"], d["tipo"]), {}), **d}
+        t = res["tabelas"].get(d["tabela"], {})
+        cands = [c for c in t.get("por_checagem", []) if c["coluna"] == d["coluna"]
+                 and TIPO_DA_FUNCAO.get(c["funcao"]) == d["tipo"]]
+        if d["tipo"] == "nulo_ate":
+            pct = 100.0 * d["ruins"] / d["linhas"] if d["linhas"] else 0.0
+            lim = d.get("limite")
+            ok_promessa = pct < lim if d.get("operador") == "mustBeLessThan" else pct <= lim
+            esperado = 0 if ok_promessa else d["linhas"]
+        else:
+            esperado = d["ruins"]
+        for c in cands:
+            if c["funcao"] in FUNCOES_AGREGADAS and d["tipo"] != "nulo_ate":
+                esperado_c = d["linhas"] if d["ruins"] else 0
+            else:
+                esperado_c = esperado
+            out.append({"tabela": d["tabela"], "coluna": d["coluna"], "tipo": d["tipo"], "funcao": c["funcao"],
+                        "dqx": c["reprovadas"], "direta": d["ruins"], "esperado_no_dqx": esperado_c,
+                        "bate": c["reprovadas"] == esperado_c})
+        if not cands:
+            out.append({"tabela": d["tabela"], "coluna": d["coluna"], "tipo": d["tipo"], "funcao": None,
+                        "dqx": None, "direta": d["ruins"], "esperado_no_dqx": esperado, "bate": False})
+    return out
+
+
+def markdown_execucao(ex: dict) -> str:
+    res, conf = ex["resultado"], ex["confronto"]
+    L = ["# Execução das checagens do contrato pelo DQX (N90)", "",
+         "> GERADO por `contratos/dqx_contrato.py executar` (uma execução avulsa no workspace, sem gravar tabela). "
+         "Só contagens, sem dado de linha.", "",
+         f"- Execução: run {ex['run_id']} em {ex['quando']}, DQX {res['versao_dqx']}, {res['checagens']} checagens; "
+         f"validação das checagens: {len(res['validacao_erros'])} erro(s).",
+         f"- A fato snapshot foi avaliada na última foto ({res['tabelas'].get('fact_pagamento_pendente_snapshot', {}).get('filtro', '—')}).",
+         "", "## Por tabela", "", "| Tabela | Linhas | Checagens | Reprovadas (soma) | Checagens com reprovação |",
+         "|---|---|---|---|---|"]
+    for t, it in sorted(res["tabelas"].items()):
+        if "erro" in it:
+            L.append(f"| `{t}` | — | {it['checagens']} | erro: {it['erro'][:120]} | — |")
+            continue
+        com = [c for c in it["por_checagem"] if c["reprovadas"]]
+        L.append(f"| `{t}` | {it['linhas']} | {it['checagens']} | {sum(c['reprovadas'] for c in it['por_checagem'])} | "
+                 + (", ".join(f"`{c['nome']}` ({c['reprovadas']}, {c['criticidade']})" for c in com) or "nenhuma") + " |")
+    L += ["", "## DQX × contagem direta nas promessas que vêm do catálogo", "",
+          "Checagem agregada (`is_aggr_*`, `sql_query`) marca todas as linhas da tabela quando reprova; a linha a linha "
+          "marca só as ruins. A coluna \"esperado no DQX\" já leva isso em conta.", "",
+          "| Tabela | Coluna | Promessa | Função do DQX | DQX | Direta (linhas ruins) | Esperado no DQX | Bate |",
+          "|---|---|---|---|---|---|---|---|"]
+    for c in conf:
+        L.append(f"| `{c['tabela']}` | `{c['coluna']}` | {c['tipo']} | `{c['funcao']}` | {c['dqx']} | {c['direta']} | "
+                 f"{c['esperado_no_dqx']} | {'sim' if c['bate'] else '**não**'} |")
+    L.append("")
+    return "\n".join(L)
+
+
+def cmd_executar(perfil: str, reusar: str = "") -> int:
+    import datetime
+    geradas, _ = _carregar_geradas()
+    pacote = preparar(geradas, ler_contrato())
+    def db(*a, entrada=None):
+        r = subprocess.run(["databricks", *a, "--profile", perfil, "-o", "json"], capture_output=True, text=True,
+                           input=entrada)
+        if r.returncode != 0:
+            raise SystemExit(f"databricks {' '.join(a[:2])} falhou: {r.stderr[-800:]}")
+        return json.loads(r.stdout) if r.stdout.strip() else {}
+    usuario = db("current-user", "me")["userName"]
+    pasta = f"/Users/{usuario}/pos_venda_dqx_contrato"
+    if not reusar:
+        db("workspace", "mkdirs", pasta)
+        with tempfile.TemporaryDirectory() as tmp:
+            arq = Path(tmp) / "checks_contrato.json"
+            arq.write_text(json.dumps(pacote, ensure_ascii=False), encoding="utf-8")
+            db("workspace", "import", f"{pasta}/checks_contrato.json", "--file", str(arq), "--format", "AUTO",
+               "--overwrite")
+            db("workspace", "import", f"{pasta}/executar_dqx_contrato", "--file", str(NOTEBOOK), "--format", "SOURCE",
+               "--language", "PYTHON", "--overwrite")
+    corpo = {"run_name": "pos_venda_dqx_contrato (N90)", "budget_policy_id": POLITICA_USO, "timeout_seconds": 3600,
+             "tasks": [{"task_key": "dqx_contrato", "notebook_task": {
+                 "notebook_path": f"{pasta}/executar_dqx_contrato",
+                 "base_parameters": {"arquivo_checks": "checks_contrato.json", "gold": "pos_venda.gold"}}}]}
+    if reusar:   # relê a saída de uma execução que já terminou, sem rodar de novo
+        run = db("jobs", "get-run", reusar)
+    else:
+        run = db("jobs", "submit", "--json", json.dumps(corpo), "--timeout", "60m")
+    tarefa = run["tasks"][0]
+    estado = tarefa["state"].get("result_state")
+    if estado != "SUCCESS":
+        print(f"run {run['run_id']}: {estado} {tarefa['state'].get('state_message', '')[:400]}", file=sys.stderr)
+        return 1
+    saida = db("jobs", "get-run-output", str(tarefa["run_id"]))
+    res = json.loads(saida["notebook_output"]["result"])
+    ex = {"run_id": run["run_id"], "quando": datetime.date.today().isoformat(), "resultado": res,
+          "confronto": confrontar(res, pacote["diretas"])}
+    EXECUCAO_JSON.write_text(json.dumps(ex, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    EXECUCAO_MD.write_text(markdown_execucao(ex), encoding="utf-8")
+    nao = [c for c in ex["confronto"] if not c["bate"]]
+    print(f"run {run['run_id']}: {res['checagens']} checagens em {len(res['tabelas'])} tabelas; "
+          f"confronto com a contagem direta: {len(ex['confronto']) - len(nao)} batem, {len(nao)} não")
+    return 0
+
+
 # ------------------------------------------------------------------------------------------------------- testar
 def cmd_testar() -> int:
     ok = falhas = 0
@@ -352,4 +506,7 @@ if __name__ == "__main__":
         if "--python" not in args:
             sys.exit("uso: dqx_contrato.py gerar --python <python com databricks-labs-dqx[datacontract], pyspark e pandas>")
         sys.exit(cmd_gerar(args[args.index("--python") + 1]))
+    if cmd == "executar":
+        perfil = args[args.index("--profile") + 1] if "--profile" in args else "dbx-workshop"
+        sys.exit(cmd_executar(perfil, args[args.index("--run") + 1] if "--run" in args else ""))
     sys.exit({"comparar": cmd_comparar, "testar": cmd_testar}.get(cmd, lambda: sys.exit(__doc__))())

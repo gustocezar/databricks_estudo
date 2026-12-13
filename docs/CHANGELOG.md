@@ -17,6 +17,32 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### As 143 checagens do contrato rodadas pelo DQX na gold: 0 reprovações, confirmadas por contagem direta (N90)
+- **O que mudou:**
+  - `contratos/dqx_contrato.py executar` sobe o notebook `contratos/src/executar_dqx_contrato.py` e as checagens para
+    a pasta do usuário e submete uma execução avulsa no serverless, com a política de uso pos-venda. A execução não
+    grava tabela. O comando grava `contratos/dqx/EXECUCAO.md` e `execucao.json`, só com contagens; `--run <id>` relê uma
+    execução que já terminou.
+  - Antes de rodar, as promessas de aviso passam a `criticality: warn` (4).
+  - Junto do DQX, uma contagem direta em SQL das 16 promessas que vêm do catálogo, para confrontar.
+  - A fato snapshot é avaliada só na última foto (a promessa vale por foto; a chave na tabela inteira já é testada pela
+    sonda).
+  - O gerador passou a usar `strict_schema_validation=False` (L149).
+- **Por quê:** o dono pediu para rodar as checagens do contrato no DQX ("Rodar checagens no DQX").
+- **Conferência:**
+  - Primeira execução (run 31616549201237): as 16 promessas do catálogo bateram com a contagem direta, mas a checagem de
+    esquema reprovou todas as linhas das 20 tabelas. Reproduzido sem rede na `dim_cobertura`: o modo estrito acusa só
+    "incorrect nullability" na chave (`NOT NULL` no Unity Catalog, anulável no esquema esperado); o permissivo, nada.
+  - Gerado de novo com o modo permissivo: 143 checagens, 20 `has_valid_schema` com `strict: false`. `testar` 11/11.
+  - Segunda execução (run 804883815043787): 143 checagens em 20 tabelas, **0 linhas reprovadas** em todas; 0 erros na
+    validação das checagens; confronto com a contagem direta: 16 de 16 batem.
+  - L88 não se repete: os 4 `is_in_list` (UF nas duas tabelas, status e periodicidade) reprovaram 0, como a contagem
+    direta.
+  - O e-mail nulo em 3,1% e o código do ponto de venda nulo em 0,09% ficam dentro dos limites, e o DQX não reprova.
+- **Não verificado:** as checagens rodando todo dia (é execução avulsa, sem agenda nem tabela de resultado); as 52
+  regras `sql` e a de texto do contrato, que o DQX pula.
+- **Docs atualizadas:** lições (L149) · 09 · README dos contratos · inventário
+
 ### Contrato da gold 1.1.0: as 10 regras do catálogo viram promessa da gold (N90, decisão do dono)
 - **O que mudou:** `governanca/contratos.py` ganhou `PROMESSAS_DO_CATALOGO`: 14 promessas em 10 colunas da gold, cada
   uma ligada à regra do catálogo que julga a mesma coluna na entrada (`customProperties.regra_catalogo`, com a versão

@@ -435,6 +435,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   execução → domínio fechado de texto vai em `sql_expression` com `IN`, com o `coalesce` que define o nulo; e rode o
   modelo numa janela conhecida antes de ligá-lo na carga. (`dqx_codigo/checks_pendencias.yml`)
 
+- **L149** No DQX 0.17.2, a checagem de esquema que o gerador de contrato cria (`has_valid_schema` com `strict: true`)
+  reprova todas as linhas de toda tabela que tem coluna obrigatória: o modo estrito compara também a nulidade, e o
+  esquema esperado vem de um DDL em texto, sem `NOT NULL`, em que toda coluna é anulável. Nas 20 tabelas da gold, a
+  única reprovação era essa (a chave `NOT NULL` contra o esperado anulável). Gere com
+  `strict_schema_validation=False`: o modo permissivo confere nome e tipo, e a obrigatória já vira `is_not_null`.
+  Antes de aplicar checagem gerada, rode uma vez e confronte com uma contagem direta. (CHANGELOG de 13/12)
 - **L95** No ensaio de vigência (26/11), o DQX 0.17.2 aceitou duas checagens com o **mesmo nome** e `filter`
   complementares pela data do dado, e o resultado de cada linha trouxe o `user_metadata` da versão que a julgou. A
   versão 1 reprovou 105 eventos e a versão 2, 68; as 15 checagens bateram com a mesma conta em SQL → para versionar
