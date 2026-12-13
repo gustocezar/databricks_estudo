@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **07/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **53 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 34 da
+Este framework reúne as **54 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 34 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -42,6 +42,7 @@ Os outros documentos complementam este:
   Score de qualidade (P51): dimensões, severidade P0 a P3, veto da regra crítica e cobertura
   Mesmo KPI, mesmo número (P52): ficha do KPI e paridade diária entre todo consumidor
   Governança e consumo (P53): 8 pilares num módulo só, com a maturidade medida pelas evidências gravadas
+  Um só próximo passo (P54): a fábrica lê as evidências da base e diz o que vem agora, e de quem é a vez
 ```
 
 ---
@@ -109,6 +110,7 @@ Os outros documentos complementam este:
 | Uma nota de qualidade por dia para a diretoria; regra que não cabe nas 5 dimensões; regra crítica que deve impedir a certificação | P51, P41 |
 | O mesmo KPI aparece na Genie, num painel e no Power BI, e alguém pergunta por que os números não batem; KPI sem definição, dono ou versão | P52, P17, P23 |
 | "Onde estamos em governança?"; módulo único de governança, completude, métricas, ontologia, painéis e apps; maturidade por pilar | P53, P50, P49 |
+| "Qual é o próximo passo nesta base?"; retomar uma base parada; agente conduzindo a aplicação do framework sem pular etapa | P54, P50, P49 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1593,6 +1595,36 @@ Os outros documentos complementam este:
   - Em 07/12, uma comparação aprovada bastou para atender ao critério de paridade de 38 pares. O critério de regra crítica também informou zero para um catálogo válido com P0. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
   - **Não verificado:** a cobertura integral dos pares de KPI e a contagem de P0 depois da correção. Seguem pendentes o medidor numa segunda base (os critérios leem as fontes do pós-venda); a leitura do quadro
     pela diretoria.
+
+### P54 · Um só próximo passo por base, lido das evidências gravadas, com a vez de quem age
+- **Origem:**
+  - o pedido do dono em 13/12/2026: usar a Fábrica Agêntica (RodrigoLima82) e o Converge para tornar o projeto uma
+    fábrica agêntica;
+  - do Converge (MIT), a regra de `cvg compose status` e `evidence-to-next-pass`: a ordem vem das evidências da pasta,
+    não da memória, o comando devolve exatamente um próximo passo e falha fechado; e a tabela de autoridade (cada
+    decisão tem um só dono, o relato do agente nunca é prova). Só a ideia: nenhum código foi copiado.
+- **Como aplicamos:**
+  - `governanca/fabrica.py status --pasta specs/<apelido>` (ou `--todas`), sem rede e sem cota, lê o `TAREFAS.md` e o
+    `DECISOES.md` da base e devolve um estado (`INICIAR`, `BLOQUEADO`, `ESPERA_DONO`, `SEGUIR` ou `PRONTO`), a tarefa,
+    quem age e um `NEXT=`;
+  - o gate é do dono (SPEC § 7); a tarefa sem gate é do agente; a trilha do DQX que a D-002 não escolheu é ignorada; a
+    tarefa aberta com motivo anotado fica de lado sem parar a fábrica;
+  - falha fechado: tarefa [x] sem "Resultado", ou com a decisão pedida pela verificação ausente de `DECISOES.md`,
+    bloqueia (saída 2) até o registro ser corrigido. Arquivo citado na "Saída" e ausente vira aviso.
+- **Por quê:**
+  - Com muitas bases e um agente conduzindo, o risco é pular etapa ou dar por feita uma tarefa sem prova. A pasta já
+    guarda a prova de cada tarefa; ler dela é mais confiável que lembrar.
+  - Um só próximo passo tira a dúvida de "por onde continuo" e diz quando é a vez do dono.
+- **Reaplique quando:** retomar uma base parada; um agente (o loop noturno, o prompt `/aplicar-base-bruta`) for conduzir
+  a aplicação; antes de fechar o antes × depois (P49).
+- **Prova (13/12/2026):**
+  - `fabrica.py testar`, sem rede (no CI): 12 casos (INICIAR, SEGUIR, a trilha ignorada, o gate do dono, os dois
+    bloqueios, PRONTO, de lado com motivo, o aviso de ordem e um NEXT por pasta);
+  - `status --todas` nas 3 pastas com tarefas achou registros reais faltando: no piloto de crédito, a T0.0 (G0) marcada
+    sem "Resultado"; no de sinistros, a T1.2 pedindo a D-005, que não está em `DECISOES.md`; e, como aviso, a `FICHA.md`
+    e o `MAPEAMENTO.md` do piloto de sinistros e o `TUNING.md` do de crédito citados e ausentes.
+  - **Não verificado:** um agente conduzindo uma base nova só pelo `NEXT=`; o comando no prompt `/aplicar-base-bruta` e
+    no roteiro do loop noturno.
 
 ---
 

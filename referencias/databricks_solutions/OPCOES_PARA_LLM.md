@@ -18,7 +18,7 @@ Este guia lista os **149 repositórios públicos** da organização [databricks-
 | Dados | Sintéticos (dbldatagen); dado pessoal marcado por tag e sem máscara, por decisão (a validação usa os valores) |
 | Consumo | 2 espaços Genie (analista e diretor), painéis AI/BI, opção Power BI por importação (schema bi) |
 | Versionamento | Git no GitHub, com CI em todo push; o deploy dos bundles é manual |
-| Framework | docs/04_FRAMEWORK.md: 53 práticas (P01 a P53) |
+| Framework | docs/04_FRAMEWORK.md: 54 práticas (P01 a P54) |
 | Organizacoes | databricks-solutions (aceleradores) e databrickslabs (projetos Labs, sem suporte formal nem SLA: o projeto aproveita a ideia e só instala o que já é dependência, DQX e dbldatagen) |
 
 ## Regras de escolha

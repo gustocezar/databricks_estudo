@@ -161,8 +161,9 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P51 | a reconciliação corrigida para datas exclusivas do destino, um dia `vetado` com dado real (a primeira P0, `baixa_sem_data_ou_valor_pago`, foi declarada em 09/12 e espera a cota para entrar no Unity Catalog e no score); a meta pelo dono; a cobertura por base; a política de bloqueio com contingência |
 | P52 | a separação por versão depois da correção; o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
 | P53 | a cobertura dos pares de KPI, a contagem de regras P0 no workspace (no YAML, 1 desde 09/12; o quadro sobe o pilar de qualidade ao nível 3), o medidor numa segunda base; a leitura do quadro de maturidade pela diretoria |
+| P54 | um agente conduzindo uma base nova só pelo `NEXT=` da fábrica; o comando no prompt `/aplicar-base-bruta` e no roteiro do loop noturno; os registros que o `status` achou faltando nos pilotos (T0.0 do crédito sem Resultado, D-005 do de sinistros), que esperam o dono |
 
-Das 53 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
+Das 54 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
 
 ## 4 · Como manter
 

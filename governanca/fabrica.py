@@ -1,0 +1,271 @@
+"""Fábrica: um só próximo passo de uma base, lido das evidências gravadas (P54).
+
+Ideia tirada do Converge (`cvg compose status` e `evidence-to-next-pass`, MIT): a ordem do trabalho vem do que está
+gravado na pasta da base, não da memória de quem conduz, e falha fechado. Só lê arquivos: sem rede, sem cota, não muda
+nada.
+
+    python3 governanca/fabrica.py status --pasta specs/<apelido> [--json]
+    python3 governanca/fabrica.py status --todas [--json]       # toda pasta de specs/ com TAREFAS.md
+    python3 governanca/fabrica.py testar                          # sem rede, no CI
+
+A saída tem sempre exatamente um próximo passo (`NEXT=`) e um destes estados:
+
+| Estado | Quer dizer | Quem age |
+|---|---|---|
+| `INICIAR` | a pasta da base não existe ou não tem `TAREFAS.md` | dono (G0) |
+| `BLOQUEADO` | uma tarefa marcada [x] não tem prova: "Resultado" vazio, ou a decisão que a verificação pede (D-###) não está em `DECISOES.md` | agente (corrigir o registro) |
+| `ESPERA_DONO` | a próxima tarefa é um gate (G0 a G11): só o dono decide | dono |
+| `SEGUIR` | a próxima tarefa é do agente, dentro das restrições do SPEC § 5 | agente |
+| `PRONTO` | nenhuma tarefa aberta; o que ficou de lado tem o motivo anotado | ninguém |
+
+Regras de leitura:
+- tarefa aberta com "Resultado" anotado ("não rodado", "fora do plano"…) ficou **de lado com motivo**: não para a
+  fábrica, mas aparece na lista;
+- a trilha do DQX que a D-002 não escolheu é ignorada;
+- a ordem vale: a próxima é a primeira aberta, de cima para baixo, como manda o SPEC; uma tarefa [x] depois de uma
+  aberta vira aviso de ordem;
+- arquivo citado na "Saída" de uma tarefa [x] e ausente da pasta vira aviso, não bloqueio (a prova pode ter ido para
+  outro arquivo, citado no "Resultado").
+
+Quem decide o quê (autoridade, SPEC § 7): o gate é do dono; a tarefa sem gate é do agente; a prova é a verificação
+anotada no "Resultado", nunca o relato do agente.
+"""
+import json
+import pathlib
+import re
+import sys
+import tempfile
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+SPECS = RAIZ / "specs"
+SPEC = SPECS / "aplicar-base-bruta" / "SPEC.md"
+FORA = {"aplicar-base-bruta"}   # o modelo, não uma base
+
+TAREFA = re.compile(r"^- \[(?P<x>[ xX])\] \*\*(?P<id>T[0-9]+[A-Z]?\.[0-9]+[a-z]?)(?P<resto>[^*]*)\*\*(?P<titulo>.*)$")
+GATE = re.compile(r"G(\d+)")
+DECISAO = re.compile(r"\bD-\d{3}\b")
+ARQUIVOS = ("ORIGENS", "DECISOES", "FICHA", "DESCOBERTA", "LINHAGEM", "ASSESSMENT", "MAPEAMENTO", "CENARIO",
+            "ANALISE_ORIGENS", "TUNING", "MODULOS", "PLANO", "ANTES_DEPOIS", "RESILIENCIA", "SUSTENTACAO")
+
+
+def gates_do_spec(texto=None):
+    """G# -> o que ele protege, da tabela do SPEC § 7."""
+    texto = texto if texto is not None else SPEC.read_text(encoding="utf-8")
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"^\| \*\*(G\d+)\*\* \| (.+?) \|$", texto, re.M)}
+
+
+def ler_tarefas(texto):
+    """Lista de tarefas, na ordem, com a trilha (A ou B) da seção em que estão."""
+    tarefas, trilha, atual = [], None, None
+    for linha in texto.splitlines():
+        if linha.startswith("## "):
+            trilha = None
+        m = re.match(r"^### Trilha ([AB])\b", linha)
+        if m:
+            trilha = m.group(1)
+        elif linha.startswith("### "):
+            trilha = None
+        m = TAREFA.match(linha)
+        if m:
+            g = GATE.search(m.group("resto"))
+            atual = {"id": m.group("id"), "feita": m.group("x").lower() == "x", "gate": f"G{g.group(1)}" if g else None,
+                     "titulo": m.group("titulo").strip(), "trilha": trilha, "verificacao": "", "saida": "",
+                     "resultado": None}
+            tarefas.append(atual)
+            continue
+        if atual is None or not linha.startswith("  "):
+            continue
+        corpo = linha.strip()
+        if corpo.startswith("- Verificação:"):
+            atual["verificacao"] = corpo[len("- Verificação:"):].strip()
+        elif atual["verificacao"] and not corpo.startswith("- ") and atual["resultado"] is None and not atual["saida"]:
+            atual["verificacao"] += " " + corpo
+        if "Saída:" in corpo:
+            atual["saida"] = corpo.split("Saída:", 1)[1].split("Resultado:", 1)[0].strip()
+        if "Resultado:" in corpo:
+            atual["resultado"] = corpo.split("Resultado:", 1)[1].strip()
+    return tarefas
+
+
+def trilha_escolhida(decisoes):
+    m = re.search(r"\|\s*D-002\s*\|(.+)", decisoes or "")
+    t = re.search(r"trilha ([AB])\b", m.group(1)) if m else None
+    return t.group(1) if t else None
+
+
+def arquivos_citados(saida):
+    """Arquivos da pasta citados na Saída; o que vem marcado só para uma opção, como 'ASSESSMENT (A)', fica de fora."""
+    nomes = []
+    for nome in ARQUIVOS:
+        m = re.search(rf"\b{nome}\b(\s*\([A-C]\))?", saida)
+        if m and not m.group(1):
+            nomes.append(nome)
+    return nomes
+
+
+def status(pasta, gates=None):
+    pasta = pathlib.Path(pasta)
+    gates = gates if gates is not None else gates_do_spec()
+    base = {"pasta": str(pasta.relative_to(RAIZ)) if pasta.is_absolute() and RAIZ in pasta.parents else str(pasta)}
+    arq = pasta / "TAREFAS.md"
+    if not arq.exists():
+        return {**base, "estado": "INICIAR", "tarefa": "T0.0", "gate": "G0", "quem": "dono",
+                "next": "Pedir ao dono o G0 (SPEC § 10): quais bases entram, o papel de cada uma e o desenho; depois criar "
+                        "a pasta com os modelos (SPEC, Como começar, passo 3).",
+                "feitas": 0, "abertas": 0, "de_lado": [], "avisos": []}
+    tarefas = ler_tarefas(arq.read_text(encoding="utf-8"))
+    dec_arq = pasta / "DECISOES.md"
+    decisoes = dec_arq.read_text(encoding="utf-8") if dec_arq.exists() else ""
+    registradas = set(re.findall(r"\|\s*(D-\d{3})\s*\|", decisoes))
+    trilha = trilha_escolhida(decisoes)
+    avisos, bloqueio, proxima, de_lado, vista_aberta = [], None, None, [], None
+
+    for t in tarefas:
+        if t["trilha"] and trilha and t["trilha"] != trilha:
+            continue
+        if t["feita"]:
+            if vista_aberta and not bloqueio:
+                avisos.append(f"{t['id']} está [x] depois de {vista_aberta}, ainda aberta (a ordem do SPEC foi pulada)")
+            if not (t["resultado"] or "").strip():
+                bloqueio = bloqueio or (t, "está [x] sem o Resultado anotado: sem prova, não conta como feita")
+            faltam = sorted(set(DECISAO.findall(t["verificacao"])) - registradas)
+            if faltam:
+                bloqueio = bloqueio or (t, f"a verificação pede {', '.join(faltam)}, que não está em DECISOES.md")
+            for nome in arquivos_citados(t["saida"]):
+                if not (pasta / f"{nome}.md").exists():
+                    avisos.append(f"{t['id']}: a Saída cita {nome}.md, que não está na pasta")
+        elif (t["resultado"] or "").strip():
+            de_lado.append({"tarefa": t["id"], "motivo": t["resultado"][:160]})
+        else:
+            vista_aberta = vista_aberta or t["id"]
+            proxima = proxima or t
+
+    feitas = sum(t["feita"] for t in tarefas)
+    comum = {**base, "feitas": feitas, "abertas": sum(1 for t in tarefas if not t["feita"]), "trilha_dqx": trilha,
+             "de_lado": de_lado, "avisos": avisos}
+    if bloqueio:
+        t, motivo = bloqueio
+        return {**comum, "estado": "BLOQUEADO", "tarefa": t["id"], "gate": t["gate"], "quem": "agente",
+                "next": f"Corrigir o registro de {t['id']}: {motivo}. Rode a verificação e anote o Resultado, ou desmarque."}
+    if proxima:
+        t = proxima
+        if t["gate"]:
+            return {**comum, "estado": "ESPERA_DONO", "tarefa": t["id"], "gate": t["gate"], "quem": "dono",
+                    "next": f"Pedir ao dono o {t['gate']} ({gates.get(t['gate'], 'gate do SPEC § 7')}) para "
+                            f"{t['id']}: {t['titulo']}"}
+        return {**comum, "estado": "SEGUIR", "tarefa": t["id"], "gate": None, "quem": "agente",
+                "next": f"Fazer {t['id']}: {t['titulo']} Verificação: {t['verificacao'] or 'a da tarefa'}"}
+    return {**comum, "estado": "PRONTO", "tarefa": None, "gate": None, "quem": "ninguém",
+            "next": "Nada aberto no plano. Conferir o que ficou de lado com o dono" if de_lado else "Nada aberto no plano."}
+
+
+def pastas_com_tarefas():
+    return sorted(p for p in SPECS.iterdir() if p.is_dir() and p.name not in FORA and (p / "TAREFAS.md").exists())
+
+
+def texto(r):
+    linhas = [f"PASTA={r['pasta']}", f"ESTADO={r['estado']}", f"TAREFA={r['tarefa'] or '-'}", f"QUEM={r['quem']}",
+              f"NEXT={r['next']}"]
+    if "feitas" in r:
+        linhas.append(f"  {r['feitas']} feitas, {r['abertas']} abertas"
+                      + (f", trilha do DQX {r['trilha_dqx']}" if r.get("trilha_dqx") else ""))
+    for d in r.get("de_lado", []):
+        linhas.append(f"  de lado: {d['tarefa']} ({d['motivo']})")
+    for a in r.get("avisos", []):
+        linhas.append(f"  aviso: {a}")
+    return "\n".join(linhas)
+
+
+def cmd_status(argv):
+    como_json = "--json" in argv
+    if "--todas" in argv:
+        res = [status(p) for p in pastas_com_tarefas()]
+    elif "--pasta" in argv:
+        p = pathlib.Path(argv[argv.index("--pasta") + 1])
+        res = [status(p if p.is_absolute() else RAIZ / p)]
+    else:
+        sys.exit(__doc__)
+    print(json.dumps(res if len(res) > 1 else res[0], ensure_ascii=False, indent=1) if como_json
+          else "\n\n".join(texto(r) for r in res))
+    return 2 if any(r["estado"] == "BLOQUEADO" for r in res) else 0   # falha fechado para quem chama (agente, CI)
+
+
+MODELO = """# Tarefas
+## E0 · Acesso
+- [x] **T0.0 · G0** Perguntar as bases.
+  - Verificação: D-000 registrada.
+  - Saída: ORIGENS e DECISOES. Resultado: {r00}
+- [{x01}] **T0.1** Confirmar o perfil.
+  - Verificação: o usuário volta.
+  - Saída: FICHA § Ambiente. Resultado: {r01}
+- [{x04}] **T0.4 · G2** Decidir a trilha.
+  - Verificação: decisão D-002.
+  - Saída: DECISOES. Resultado: {r04}
+## E4 · Qualidade
+### Trilha A · DQX como código
+- [{xa}] **T4A.1** Rodar o DQX.
+  - Verificação: run SUCCESS.
+  - Resultado: {ra}
+### Trilha B · DQX Studio como app
+- [ ] **T4B.1 · G8** Instalar o Studio.
+  - Verificação: app RUNNING.
+  - Resultado:
+## E9 · Fechamento
+- [{x9}] **T9.1** Gerar o antes e depois.
+  - Verificação: checar sem falha.
+  - Resultado: {r9}
+"""
+
+
+def cmd_testar(_argv):
+    ok = falhas = 0
+
+    def caso(nome, cond):
+        nonlocal ok, falhas
+        ok, falhas = (ok + 1, falhas) if cond else (ok, falhas + 1)
+        print(("ok    " if cond else "FALHA ") + nome)
+
+    gates = gates_do_spec()
+    caso("o SPEC § 7 tem os gates G0 a G11", set(gates) == {f"G{i}" for i in range(12)})
+
+    def rodar(dec="| D-000 | bases |\n| D-002 | trilha A |\n", criar=True, **kw):
+        v = {"r00": "D-000 gravada", "x01": "x", "r01": "perfil ok", "x04": "x", "r04": "trilha A", "xa": "x",
+             "ra": "SUCCESS", "x9": " ", "r9": ""}
+        v.update(kw)
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d)
+            if criar:
+                (p / "TAREFAS.md").write_text(MODELO.format(**v), encoding="utf-8")
+                (p / "DECISOES.md").write_text(dec, encoding="utf-8")
+                (p / "ORIGENS.md").write_text("x", encoding="utf-8")
+            return status(p, gates)
+
+    r = rodar(criar=False)
+    caso("sem pasta: INICIAR pelo G0, com o dono", r["estado"] == "INICIAR" and r["gate"] == "G0" and r["quem"] == "dono")
+    r = rodar()
+    caso("a próxima aberta é do agente: SEGUIR em T9.1", r["estado"] == "SEGUIR" and r["tarefa"] == "T9.1")
+    caso("a trilha B não escolhida é ignorada", "T4B.1" not in r["next"] and r["trilha_dqx"] == "A")
+    caso("Saída citando FICHA ausente vira aviso", any("FICHA.md" in a for a in r["avisos"]))
+    r = rodar(dec="| D-000 | bases |\n| D-002 | trilha B |\n", xa=" ", ra="")
+    caso("com a trilha B, o gate G8 espera o dono", r["estado"] == "ESPERA_DONO" and r["tarefa"] == "T4B.1"
+         and r["gate"] == "G8" and "app" in r["next"])
+    r = rodar(r01="")
+    caso("[x] sem Resultado bloqueia (falha fechado)", r["estado"] == "BLOQUEADO" and r["tarefa"] == "T0.1")
+    r = rodar(dec="| D-000 | bases |\n")
+    caso("gate [x] sem a decisão em DECISOES bloqueia", r["estado"] == "BLOQUEADO" and r["tarefa"] == "T0.4"
+         and "D-002" in r["next"])
+    r = rodar(x9="x", r9="checar ok")
+    caso("tudo feito: PRONTO", r["estado"] == "PRONTO" and r["tarefa"] is None)
+    r = rodar(xa=" ", ra="não rodado: fora do plano", x9="x", r9="ok")
+    caso("aberta com motivo fica de lado e não para", r["estado"] == "PRONTO" and r["de_lado"][0]["tarefa"] == "T4A.1")
+    r = rodar(x01=" ", r01="")
+    caso("[x] depois de uma aberta vira aviso de ordem", r["tarefa"] == "T0.1" and any("ordem" in a for a in r["avisos"]))
+    caso("exatamente um NEXT por pasta", all(isinstance(status(p, gates)["next"], str) for p in pastas_com_tarefas()))
+    print(f"{ok} ok, {falhas} falha(s)")
+    return 1 if falhas else 0
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    cmd = args[0] if args else "status"
+    sys.exit({"status": cmd_status, "testar": cmd_testar}.get(cmd, lambda _a: sys.exit(__doc__))(args[1:]))

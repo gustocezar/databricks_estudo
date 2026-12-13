@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 13/12/2026 16:19. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 13/12/2026 16:57. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -81,6 +81,7 @@
 | `governanca` | `descricoes_colunas.py` | Descrições de coluna do domínio Pós-venda (uma por nome de coluna, com exceções por tabela). |
 | `governanca` | `dominios.py` | Domínios que os scripts de governança da E5 atendem (D-011 do piloto C08): catálogo, camadas e onde gravam. |
 | `governanca` | `exportar_historicos.py` | Exporta para o repositório os históricos que o código não recria (item N21 do loop noturno). |
+| `governanca` | `fabrica.py` | Fábrica: um só próximo passo de uma base, lido das evidências gravadas (P54). |
 | `governanca/genie/avaliacao_boas_praticas` | `extrair.py` | Gera space_config e data_context no formato do genie-best-practices-agent, sem Spark (SDK + warehouse). |
 | `governanca/genie/avaliacao_boas_praticas` | `rodar.py` | Uso: rodar.py <repo> <base> <endpoint> <espaco>:<bench 0/1> [...] |
 | `governanca` | `genie.py` | Espaços Genie do domínio Pós-venda: analista financeiro, diretor financeiro e, fora do grupo da C01, a descoberta. |

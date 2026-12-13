@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Fábrica: um só próximo passo por base, lido das evidências (P54)
+- **O que mudou:**
+  - Novo `governanca/fabrica.py`, sem rede e sem cota. `status --pasta specs/<apelido>` (ou `--todas`) lê o
+    `TAREFAS.md` e o `DECISOES.md` da base e devolve um estado, a tarefa, quem age e um só `NEXT=`. Os estados são
+    `INICIAR`, `BLOQUEADO`, `ESPERA_DONO`, `SEGUIR` e `PRONTO`.
+  - O gate é do dono (SPEC § 7) e a tarefa sem gate, do agente. A trilha do DQX que a D-002 não escolheu é ignorada, e
+    a tarefa aberta com motivo anotado fica de lado.
+  - Falha fechado (saída 2): tarefa [x] sem "Resultado", ou com a decisão que a verificação pede ausente de
+    `DECISOES.md`. Arquivo citado na "Saída" e ausente vira aviso.
+  - Nova prática P54 no framework; o SPEC ("Como começar", passo 5) e o AGENTS.md citam o comando; o CI roda o `testar`.
+- **Por quê:** o dono pediu para tornar o projeto uma fábrica agêntica, a partir da Fábrica Agêntica (RodrigoLima82)
+  e do Converge, e escolheu começar pelo "próximo passo único". A ideia vem do Converge (MIT: `cvg compose status` e
+  `evidence-to-next-pass`); nenhum código foi copiado. A Fábrica Agêntica não tem licença: dela, só ideias.
+- **Conferência:**
+  - `fabrica.py testar`: 12 de 12, com os casos de INICIAR, SEGUIR, trilha ignorada, gate do dono, os dois bloqueios,
+    PRONTO, de lado com motivo, aviso de ordem e um NEXT por pasta.
+  - `status --todas` nas 3 pastas com `TAREFAS.md`:
+    - `ensaio_pos_venda_bronze`: SEGUIR na T3.1;
+    - `piloto_credito`: BLOQUEADO na T0.0 (G0 marcado sem "Resultado"; a D-000 existe), com o `TUNING.md` da T0.6 como
+      aviso;
+    - `piloto_sinistros`: BLOQUEADO na T1.2, que pede a D-005 (motor da análise), ausente de `DECISOES.md`; avisos
+      para a `FICHA.md` e o `MAPEAMENTO.md`, citados e ausentes.
+  - Os registros dos pilotos não foram mexidos: são achados para o dono.
+- **Não verificado:** um agente conduzindo uma base nova só pelo `NEXT=`; o comando no prompt `/aplicar-base-bruta` e no
+  roteiro do loop noturno.
+- **Docs atualizadas:** framework (P54) · AGENTS.md · SPEC · 09 · README · docs/README · opções databricks-solutions ·
+  inventário
+
 ### As checagens do contrato pelo DQX passam a rodar todo dia na sonda (tarefa `dqx_contrato`, N90)
 - **O que mudou:**
   - A sonda das 06:45 (bundle `conformidade`) ganhou a tarefa `dqx_contrato`, que roda depois da `sonda`, em paralelo

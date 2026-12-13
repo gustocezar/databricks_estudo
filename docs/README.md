@@ -11,7 +11,7 @@ views, Genie para o financeiro e painéis AI/BI.
 | [01 · Trilha de aprendizagem](01_TRILHA_DE_APRENDIZAGEM.md) | quem quer entender o projeto | o que fizemos, em que ordem, por quê e o que aprendemos em cada fase |
 | [02 · Playbook](02_PLAYBOOK.md) | quem vai recriar ou construir outro domínio | perfil da base, módulos com critério de saída, matriz de resiliência, roteiro de reconstrução |
 | [03 · Lições aprendidas](03_LICOES_APRENDIDAS.md) | quem vai mexer no código | armadilhas reais e a regra que ficou (códigos `L##`) |
-| [04 · Framework](04_FRAMEWORK.md) | quem vai aplicar em outro case | as 53 práticas (`P##`): origem, como aplicamos, por quê, quando reaplicar e a prova, com as fontes |
+| [04 · Framework](04_FRAMEWORK.md) | quem vai aplicar em outro case | as 54 práticas (`P##`): origem, como aplicamos, por quê, quando reaplicar e a prova, com as fontes |
 | [05 · Skills e ganhos](05_SKILLS_E_GANHOS.md) | quem quer a linhagem do estudo ou vai reaplicar com um agente de código | as 11 skills consultadas, onde entraram (fase, prática, pasta), o ganho de cada uma e como ajudam na governança, nas métricas de qualidade, no plano de ação e na Genie |
 | [06 · Guia para outra base](06_GUIA_BASE_BRUTA.md) | quem vai aplicar numa base bruta de pendências, com o Copilot ou outro agente | etapas 0 a 8 com critério de saída, ficha da base, mapeamento, as duas trilhas do DQX (código ou app) e o prompt para o Copilot; o contrato executável é o [spec](../specs/aplicar-base-bruta/SPEC.md) |
 | [07 · Manual de sustentação](07_SUSTENTACAO.md) | quem mantém o domínio funcionando | o que roda e quando, SLAs e metas, onde olhar, rotina diária, semanal e mensal, 13 runbooks, reprocessamento, deploy e rollback, RACI, capacidade e indicadores |

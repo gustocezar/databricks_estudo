@@ -10,7 +10,7 @@
   "dados": "Sintéticos (dbldatagen); dado pessoal marcado por tag e sem máscara, por decisão (a validação usa os valores)",
   "consumo": "2 espaços Genie (analista e diretor), painéis AI/BI, opção Power BI por importação (schema bi)",
   "versionamento": "Git no GitHub, com CI em todo push; o deploy dos bundles é manual",
-  "framework": "docs/04_FRAMEWORK.md: 53 práticas (P01 a P53)",
+  "framework": "docs/04_FRAMEWORK.md: 54 práticas (P01 a P54)",
   "organizacoes": "databricks-solutions (aceleradores) e databrickslabs (projetos Labs, sem suporte formal nem SLA: o projeto aproveita a ideia e só instala o que já é dependência, DQX e dbldatagen)"
  },
  "regras_de_escolha": [

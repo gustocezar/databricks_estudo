@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 53 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 54 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/10_GOVERNANCA_E_CONSUMO.md](docs/10_GOVERNANCA_E_CONSUMO.md): governança e consumo em 8 pilares, com a maturidade
@@ -34,6 +34,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | DQX sem o app (sem privilégio no catálogo) ou com o app | trilha A: [dqx_codigo/](dqx_codigo/README.md); trilha B: [dqx_studio/](dqx_studio/README.md); escolha pela etapa 0 do guia 06 (P38) |
 | Por que foi feito assim? | Framework (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`); a história na [trilha](docs/01_TRILHA_DE_APRENDIZAGEM.md) |
 | O que mudou numa base depois do framework (antes × depois, ganhos para mostrar a quem decide) | `python3 governanca/antes_depois.py gerar --dominio <nome>` (sem rede), com a saída em `specs/<nome>/ANTES_DEPOIS.md`; o do piloto está em [specs/piloto_credito/ANTES_DEPOIS.md](specs/piloto_credito/ANTES_DEPOIS.md); etapa E9 do spec e P49 |
+| Qual é o próximo passo numa base, de quem é a vez (agente ou dono), a fábrica pulou etapa ou deu algo por feito sem prova? | `python3 governanca/fabrica.py status --pasta specs/<apelido>` (ou `--todas`), sem rede: um só `NEXT=`, falha fechado; P54 |
 | Aplicar só um módulo, alguns ou todos; o que esta base precisa; o que falta numa base pela metade | `python3 governanca/modulos.py avaliar --pasta specs/<apelido>` (sem rede) e `planejar` (`--modulos a,b`, `--recomendados` ou `--todos`; G11), com os módulos em `specs/aplicar-base-bruta/modulos.yml`; SPEC § 15 e P50 |
 | Governança e consumo num lugar só (catálogo, modelo de dados, qualidade e completude, métricas, ontologia, painéis, Genie e apps, operação); em que nível está cada pilar e o que falta para subir | [docs/10_GOVERNANCA_E_CONSUMO.md](docs/10_GOVERNANCA_E_CONSUMO.md) e o quadro [governanca/maturidade/MATURIDADE.md](governanca/maturidade/MATURIDADE.md), por `python3 governanca/maturidade.py avaliar` (sem rede); P53 |
 | Qual é a versão, o que ela promete, o que estava implantado, o que está planejado para a próxima e como fechar uma nova? | [docs/VERSOES.md](docs/VERSOES.md) |

@@ -32,7 +32,9 @@
    os módulos: `planejar --pasta specs/<apelido> --modulos regras,qualidade` (ou `--recomendados`, ou `--todos`) com
    `--gravar-tarefas`. O `TAREFAS.md` fica só com as tarefas do plano, com o progresso do núcleo. Sem escolha, vale
    `--todos`, o spec inteiro.
-5. Siga `specs/<apelido>/TAREFAS.md` de cima para baixo. Cada tarefa tem verificação e saída, e as marcadas com **G** param
+5. Siga `specs/<apelido>/TAREFAS.md` de cima para baixo. Para saber onde parou, rode
+   `python3 governanca/fabrica.py status --pasta specs/<apelido>`: ele lê as evidências e dá um só próximo passo, com
+   a vez de quem age (agente ou dono); tarefa [x] sem prova bloqueia (P54). Cada tarefa tem verificação e saída, e as marcadas com **G** param
    para aprovação. O comando de cada tarefa está no [passo a passo](PASSO_A_PASSO.md).
 6. No VS Code, o prompt `/aplicar-base-bruta` faz isso por você. Para retomar, rode o prompt de novo: o agente continua
    da primeira tarefa sem `[x]`.
