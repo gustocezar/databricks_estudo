@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Piloto de sinistros: o antes × depois vira slide para o dono (T9.2, P48)
+- **O que mudou:** a apresentação "Piloto de sinistros: antes × depois", nova e privada, com 3 slides: a capa, a
+  tabela das 9 dimensões de `specs/piloto_sinistros/ANTES_DEPOIS.md` (Qualidade medida dos dois lados, as outras 8
+  "fora do plano (P50)") e o que ficou com o dono (o número do negócio, as 2 checagens entre tabelas fora no G4, o
+  painel e o DQProfiler, que gastam cota, e mais módulos). A T9.2 ficou com o Resultado e o `[x]`.
+- **Por quê:** era o `NEXT=` da fábrica (P54) para o piloto de sinistros; fecha a E9. O piloto não tinha apresentação,
+  porque a T6.4 ficou fora do plano (D-008); o molde foi o slide de antes × depois do piloto C08.
+- **Onde:** artefato privado de slides do dono (nada no workspace, sem cota); `specs/piloto_sinistros/TAREFAS.md`;
+  `docs/09_TESTADO_E_PENDENTE.md`.
+- **Conferência:** `fabrica.py status --pasta specs/piloto_sinistros` deu `ESTADO=SEGUIR TAREFA=T9.2` antes; cada
+  número do slide está na tabela gerada em 11/12 (nenhum ganho de negócio, que a tabela não mede); cores do `deck.css`
+  do molde, iguais ao bloco `apresentacao` de `docs/marca/marca.json`; numa cópia local com o CSS do deck, a tabela
+  termina em 888 px (limite 920) e nada fica abaixo de 24 px. Depois: `fabrica.py status` dá `ESTADO=PRONTO` (nada
+  aberto no plano; o que ficou de lado vai ao dono); `apelidos.py verificar` sem achado; `noturno.py checar` passa em
+  tudo, menos "documentação consistente", porque o `validar_docs.py` pula todo caminho em `.claude/worktrees/` (N44)
+  e esta sessão roda numa worktree. Numa cópia do HEAD fora da worktree, com estes 4 arquivos, `validar_docs.py` dá
+  "documentação ok".
+- **Docs atualizadas:** TAREFAS (T9.2) · 09 (P49, P50).
+
 ### Databricks CLI v1.31.0 no Mac e na nuvem (C38)
 - **O que mudou:**
   - A CLI local foi de v1.30.0 para v1.31.0: binário da release oficial (`darwin_arm64`), com o SHA-256 conferido

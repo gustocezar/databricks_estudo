@@ -146,7 +146,16 @@
   - Verificação: `antes_depois.py checar` sem falha; as 9 dimensões medidas dos dois lados, ou o motivo de cada
     "não medido" anotado aqui; nenhum número fora do que os arquivos citados dão.
   - Resultado: `antes_depois.py gerar --dominio piloto_sinistros`: Qualidade medida dos dois lados; as outras 8 dimensões aparecem como "fora do plano (P50)". `checar` sem falha.
-- [ ] **T9.2** Levar o antes × depois às entregas por público (P48): o slide de antes × depois cita
+- [x] **T9.2** Levar o antes × depois às entregas por público (P48): o slide de antes × depois cita
   `ANTES_DEPOIS.md`, e o que ficou pendente com o dono aparece ao lado.
   - Verificação: cada número do slide está na tabela gerada; nada de ganho de negócio sem o número do negócio.
-  - Resultado:
+  - Resultado (13/12/2026): o piloto não tinha apresentação (a T6.4 ficou fora do plano, D-008); nasceu a
+    "Piloto de sinistros: antes × depois", privada, com 3 slides no molde da do piloto C08 (cores do `deck.css` do
+    molde, iguais ao bloco `apresentacao` de `marca.json`). O slide "De 2 bases brutas a 12 regras medidas" traz as 9
+    dimensões de `ANTES_DEPOIS.md` (gerado em 11/12), que ele cita no rodapé: Qualidade medida dos dois lados (3
+    incoerências e 59 violações, sem regra → 12 regras, 5 de erro e 7 de aviso; 10 de 12 reprovaram linhas em 07/12)
+    e as outras 8 como "fora do plano (P50)". O slide seguinte, do que ficou com o dono, cita TAREFAS e DECISOES: o
+    número do negócio, que falta e não foi estimado; as 2 checagens entre tabelas fora no G4 (D-010); o painel
+    (T4A.4) e o DQProfiler (T4A.1), que gastam cota; e mais módulos (G11). Prova: cada número do slide foi conferido
+    contra a tabela gerada; numa cópia local com o CSS do deck, a tabela termina em 888 px (limite 920), nada sobrepõe
+    o rodapé e não há texto abaixo de 24 px. Nenhum ganho de negócio entrou: a tabela não o mede.
