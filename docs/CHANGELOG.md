@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Fábrica: prova citada que não existe vira aviso (plano da noite, item 1)
+- **O que mudou:**
+  - `governanca/fabrica.py` confere os arquivos que o "Resultado" de uma tarefa [x] cita entre crases:
+    - caminho com barra tem de existir a partir da pasta da base ou da raiz;
+    - nome solto de arquivo de dado (`.md`, `.json`, `.yml`, `.sql`, `.csv`) tem de existir na pasta ou no repositório;
+    - modelo com `<>`, `{}` ou `*` fica de fora, e Resultado "não se aplica" também.
+
+    O que falta vira aviso ("prova que aponta para o vazio"), não bloqueio. O `testar` ganhou 1 caso (21 no total).
+  - Novo plano em `noturno/planos/2026-12-14.md`: 6 horas autônomas pedidas pelo dono às 23:00, em três fases. Na
+    fase 1, esta sessão trabalha só no repositório até 00:20. Na fase 2, só observa, porque o loop agendado das 00:34
+    usa o mesmo clone. Na fase 3, depois da rodada, fecha sem workspace.
+- **Por quê:** é a revisão adversarial do Converge. A fábrica já exigia um Resultado anotado; agora também confere
+  que a prova citada existe, para um Resultado não citar arquivo que ninguém gravou.
+- **Onde:** `governanca/fabrica.py`, `noturno/planos/2026-12-14.md`.
+- **Conferência:**
+  - antes de fixar a regra, medi nas 3 pastas: a busca por caminho tirou 8 falsos positivos de nome solto
+    (`marca.json`, `alertas.json`, `40_chaves.sql`, `origem_f.yml` e outros), e sobrou 1 achado real, o
+    `dominios/ensaio/` da T0.3 do ensaio, que nunca foi criado. Ele não aparece, porque o ensaio está arquivado;
+  - `fabrica.py testar`: 21 de 21;
+  - `status --todas`: nenhum aviso novo nas bases ativas.
+- **Docs atualizadas:** docstring da fábrica.
+
 ### Ensaio de novembro arquivado; a fábrica ganha o estado ARQUIVADA (P54)
 - **O que mudou:**
   - `governanca/fabrica.py`: novo estado `ARQUIVADA`. Uma pasta com `ARQUIVADA.md` é uma base que o dono encerrou de

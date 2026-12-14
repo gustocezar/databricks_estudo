@@ -26,14 +26,17 @@ Regras de leitura:
 - a ordem vale: a próxima é a primeira aberta, de cima para baixo, como manda o SPEC; uma tarefa [x] depois de uma
   aberta vira aviso de ordem;
 - arquivo citado na "Saída" de uma tarefa [x] e ausente da pasta vira aviso, não bloqueio (a prova pode ter ido para
-  outro arquivo, citado no "Resultado").
+  outro arquivo, citado no "Resultado");
+- arquivo citado entre crases no "Resultado" e que não existe no repositório vira aviso: a prova aponta para o vazio.
 
 Quem decide o quê (autoridade, SPEC § 7): o gate é do dono; a tarefa sem gate é do agente; a prova é a verificação
 anotada no "Resultado", nunca o relato do agente.
 """
+import functools
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -107,6 +110,38 @@ def arquivos_citados(saida):
     return nomes
 
 
+@functools.lru_cache(maxsize=1)
+def nomes_no_repositorio():
+    """Nomes de arquivo versionados (git ls-files); sem git, os nomes da árvore."""
+    try:
+        saida = subprocess.run(["git", "ls-files"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
+        return frozenset(pathlib.Path(l).name for l in saida.split())
+    except (OSError, subprocess.CalledProcessError):
+        return frozenset(p.name for p in RAIZ.rglob("*") if p.is_file())
+
+
+def provas_ausentes(resultado, pasta):
+    """Arquivos que o Resultado cita entre crases e que não existem: a prova aponta para o vazio (revisão adversarial).
+
+    Caminho com barra tem de existir a partir da pasta da base ou da raiz; nome solto de arquivo de dado (.md, .json,
+    .yml, .sql, .csv) tem de existir na pasta ou em algum lugar do repositório. Modelo com <>, {} ou * fica de fora.
+    """
+    if not resultado or resultado.lower().startswith("não se aplica"):
+        return []
+    faltam = []
+    for tok in re.findall(r"`([^`\s]+)`", resultado):
+        if re.search(r"[<>{}*]", tok):
+            continue
+        if "/" in tok:
+            alvo = tok.rstrip("/")
+            if not ((pasta / alvo).exists() or (RAIZ / alvo).exists()):
+                faltam.append(tok)
+        elif re.search(r"\.(md|json|ya?ml|sql|csv)$", tok):
+            if not ((pasta / tok).exists() or tok in nomes_no_repositorio()):
+                faltam.append(tok)
+    return faltam
+
+
 def status(pasta, gates=None):
     pasta = pathlib.Path(pasta)
     gates = gates if gates is not None else gates_do_spec()
@@ -142,6 +177,8 @@ def status(pasta, gates=None):
             faltam = sorted(set(DECISAO.findall(t["verificacao"])) - registradas)
             if faltam:
                 bloqueio = bloqueio or (t, f"a verificação pede {', '.join(faltam)}, que não está em DECISOES.md")
+            for tok in provas_ausentes(t["resultado"], pasta):
+                avisos.append(f"{t['id']}: o Resultado cita `{tok}`, que não existe (prova que aponta para o vazio)")
             nao_se_aplica = (t["resultado"] or "").lower().startswith("não se aplica")   # o motivo dispensa o arquivo
             for nome in [] if nao_se_aplica else arquivos_citados(t["saida"]):
                 if not (pasta / f"{nome}.md").exists():
@@ -292,6 +329,9 @@ def cmd_testar(_argv):
         r = status(pd, gates)
     caso("ARQUIVADA.md encerra a base, com o motivo", r["estado"] == "ARQUIVADA" and r["tarefa"] is None
          and "ensaio encerrado" in r["next"])
+    r = rodar(r01="perfil em `FICHA.md` e em `specs/nao_existe/prova.json`; regra em `regras/catalogo/gerar_catalogo.py`")
+    caso("prova citada que não existe vira aviso; a que existe não", any("nao_existe/prova.json" in a for a in r["avisos"])
+         and not any("gerar_catalogo.py" in a for a in r["avisos"]))
     caso("exatamente um NEXT por pasta", all(isinstance(status(p, gates)["next"], str) for p in pastas_com_tarefas()))
 
     # A skill que conduz a base pela fábrica tem uma fonte só (Copilot) e ponteiros (Claude Code e harness Local).
