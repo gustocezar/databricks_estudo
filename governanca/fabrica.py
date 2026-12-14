@@ -124,13 +124,14 @@ def provas_ausentes(resultado, pasta):
     """Arquivos que o Resultado cita entre crases e que não existem: a prova aponta para o vazio (revisão adversarial).
 
     Caminho com barra tem de existir a partir da pasta da base ou da raiz; nome solto de arquivo de dado (.md, .json,
-    .yml, .sql, .csv) tem de existir na pasta ou em algum lugar do repositório. Modelo com <>, {} ou * fica de fora.
+    .yml, .sql, .csv) tem de existir na pasta ou em algum lugar do repositório. Ficam de fora: modelo com <>, {} ou
+    *, URL e caminho do workspace (com : ou começando por /).
     """
     if not resultado or resultado.lower().startswith("não se aplica"):
         return []
     faltam = []
     for tok in re.findall(r"`([^`\s]+)`", resultado):
-        if re.search(r"[<>{}*]", tok):
+        if re.search(r"[<>{}*:]", tok) or tok.startswith("/"):   # modelo, URL, dbfs:, /Volumes, arquivo:linha
             continue
         if "/" in tok:
             alvo = tok.rstrip("/")
@@ -330,6 +331,8 @@ def cmd_testar(_argv):
     caso("ARQUIVADA.md encerra a base, com o motivo", r["estado"] == "ARQUIVADA" and r["tarefa"] is None
          and "ensaio encerrado" in r["next"])
     r = rodar(r01="perfil em `FICHA.md` e em `specs/nao_existe/prova.json`; regra em `regras/catalogo/gerar_catalogo.py`")
+    r2 = rodar(r01="link `https://docs.databricks.com/x/y`, volume `/Volumes/c/s/v/a.csv` e `dbfs:/tmp/z.json`")
+    caso("URL e caminho do workspace no Resultado não viram aviso", not any("Resultado cita" in a for a in r2["avisos"]))
     caso("prova citada que não existe vira aviso; a que existe não", any("nao_existe/prova.json" in a for a in r["avisos"])
          and not any("gerar_catalogo.py" in a for a in r["avisos"]))
     caso("exatamente um NEXT por pasta", all(isinstance(status(p, gates)["next"], str) for p in pastas_com_tarefas()))

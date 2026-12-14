@@ -17,6 +17,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Fábrica: revisão das mudanças do dia (plano da noite, item 2)
+- **O que mudou:** a conferência da prova citada (item 1) deixa de fora URL e caminho do workspace (`https://`,
+  `/Volumes/…`, `dbfs:/…`, `arquivo:linha`), que antes virariam aviso falso. O `testar` ganhou 1 caso (22 no total).
+- **Por quê:** revisão das mudanças de 13/12 (a fábrica, a skill, o coletor do noturno e o ARQUIVADA), atrás de defeito
+  real. Esse foi o único achado. O resto foi conferido sem defeito:
+  - o Resultado em lista não engole a tarefa seguinte;
+  - a Verificação em várias linhas não vira Resultado;
+  - nenhuma Verificação das pastas tem "Resultado:" dentro;
+  - o coletor só fecha item `FAB-` quando a fábrica rodou sem erro;
+  - a base arquivada e a `PRONTO` não geram item.
+- **Onde:** `governanca/fabrica.py`.
+- **Conferência:** `fabrica.py testar` 22 de 22; `status --todas` sem aviso de prova nas bases ativas.
+- **Docs atualizadas:** docstring da fábrica.
+
 ### Fábrica: prova citada que não existe vira aviso (plano da noite, item 1)
 - **O que mudou:**
   - `governanca/fabrica.py` confere os arquivos que o "Resultado" de uma tarefa [x] cita entre crases:
