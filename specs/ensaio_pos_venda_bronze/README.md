@@ -12,4 +12,5 @@ próprio spec e a lição L93 (veja [DECISOES.md](DECISOES.md), "Bloqueios e li�
 | [TAREFAS.md](TAREFAS.md) | E0 a E2 marcadas, com a verificação e o resultado de cada tarefa |
 | [FICHA.md](FICHA.md) | ambiente, permissões, colunas, perfil e as perguntas do Passo 0 |
 | [MAPEAMENTO.md](MAPEAMENTO.md) | de-para dos conceitos, dos domínios e a lista de regras |
-| [DECISOES.md](DECISOES.md) | D-001 a D-004 de ensaio e o que o ensaio ensinou |
+| [DECISOES.md](DECISOES.md) | D-001 a D-004 de ensaio, D-005 (arquivamento) e o que o ensaio ensinou |
+| [ARQUIVADA.md](ARQUIVADA.md) | o ensaio foi arquivado em 13/12/2026, nas etapas E0 a E2; a fábrica dá `ARQUIVADA` |

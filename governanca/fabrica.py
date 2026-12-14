@@ -17,6 +17,7 @@ A saída tem sempre exatamente um próximo passo (`NEXT=`) e um destes estados:
 | `ESPERA_DONO` | a próxima tarefa é um gate (G0 a G11): só o dono decide | dono |
 | `SEGUIR` | a próxima tarefa é do agente, dentro das restrições do SPEC § 5 | agente |
 | `PRONTO` | nenhuma tarefa aberta; o que ficou de lado tem o motivo anotado | ninguém |
+| `ARQUIVADA` | a pasta tem `ARQUIVADA.md`: o dono encerrou a base, com o motivo e a data; nada mais a fazer | ninguém |
 
 Regras de leitura:
 - tarefa aberta com "Resultado" anotado ("não rodado", "fora do plano"…) ficou **de lado com motivo**: não para a
@@ -110,6 +111,13 @@ def status(pasta, gates=None):
     pasta = pathlib.Path(pasta)
     gates = gates if gates is not None else gates_do_spec()
     base = {"pasta": str(pasta.relative_to(RAIZ)) if pasta.is_absolute() and RAIZ in pasta.parents else str(pasta)}
+    arquivada = pasta / "ARQUIVADA.md"
+    if arquivada.exists():   # decisão do dono: a base parou de propósito (o motivo fica no arquivo)
+        linhas = [l.strip() for l in arquivada.read_text(encoding="utf-8").splitlines()]
+        motivo = next((l for l in linhas if l and not l.startswith("#")), "sem motivo anotado")
+        return {**base, "estado": "ARQUIVADA", "tarefa": None, "gate": None, "quem": "ninguém",
+                "next": f"Nada a fazer: base arquivada pelo dono ({motivo[:160]})",
+                "feitas": 0, "abertas": 0, "de_lado": [], "avisos": []}
     arq = pasta / "TAREFAS.md"
     if not arq.exists():
         return {**base, "estado": "INICIAR", "tarefa": "T0.0", "gate": "G0", "quem": "dono",
@@ -276,6 +284,14 @@ def cmd_testar(_argv):
     caso("aberta com motivo fica de lado e não para", r["estado"] == "PRONTO" and r["de_lado"][0]["tarefa"] == "T4A.1")
     r = rodar(x01=" ", r01="")
     caso("[x] depois de uma aberta vira aviso de ordem", r["tarefa"] == "T0.1" and any("ordem" in a for a in r["avisos"]))
+    with tempfile.TemporaryDirectory() as d:
+        pd = pathlib.Path(d)
+        (pd / "TAREFAS.md").write_text(MODELO.format(r00="ok", x01=" ", r01="", x04=" ", r04="", xa=" ", ra="",
+                                                     x9=" ", r9=""), encoding="utf-8")
+        (pd / "ARQUIVADA.md").write_text("# Arquivada\n\n13/12/2026: ensaio encerrado pelo dono.\n", encoding="utf-8")
+        r = status(pd, gates)
+    caso("ARQUIVADA.md encerra a base, com o motivo", r["estado"] == "ARQUIVADA" and r["tarefa"] is None
+         and "ensaio encerrado" in r["next"])
     caso("exatamente um NEXT por pasta", all(isinstance(status(p, gates)["next"], str) for p in pastas_com_tarefas()))
 
     # A skill que conduz a base pela fábrica tem uma fonte só (Copilot) e ponteiros (Claude Code e harness Local).

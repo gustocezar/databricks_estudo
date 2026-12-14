@@ -10,6 +10,7 @@
 | D-002 | 24/11/2026 | G2 | trilha B possível, porque o perfil é dono do catálogo; a A também serve e não depende de app | — | P38, SPEC § 8, L93 | não se aplica (ensaio) |
 | D-003 | 24/11/2026 | — | chegada por eventos (append-only), com `ESTORNO` tratado como tipo fora do domínio | foto completa com Auto CDC de snapshot | P06 | — |
 | D-004 | 24/11/2026 | G4 | as 11 regras de erro da barreira, mais um aviso de chave repetida (10.277 combinações no perfil) | tratar repetição como erro | P09 | não se aplica (ensaio) |
+| D-005 | 13/12/2026 | — | arquivar o ensaio nas etapas E0 a E2 (`ARQUIVADA.md`): ele foi desenhado só para elas, e os pilotos C08 e de sinistros já provaram o spec de ponta a ponta | seguir para a T3.1 pelo loop noturno | P54 | dono, no chat |
 
 ## Bloqueios e lições novas
 

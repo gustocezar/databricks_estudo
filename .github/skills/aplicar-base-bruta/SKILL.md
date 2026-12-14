@@ -28,7 +28,8 @@ seguindo o contrato [specs/aplicar-base-bruta/SPEC.md](../../../specs/aplicar-ba
    - `SEGUIR`: faça a tarefa indicada;
    - `ESPERA_DONO` ou `INICIAR`: mostre o gate e espere o dono;
    - `BLOQUEADO` (saída 2): corrija o registro que ele aponta antes de qualquer outra tarefa; nunca invente o Resultado;
-   - `PRONTO`: mostre o que ficou de lado ao dono.
+   - `PRONTO`: mostre o que ficou de lado ao dono;
+   - `ARQUIVADA`: o dono encerrou a base (`ARQUIVADA.md`); não faça nada nela sem ele reabrir.
    Rode o `status` de novo depois de cada tarefa: a ordem vem das evidências gravadas, não da memória da conversa.
 4. Para saber qual comando rodar em cada tarefa e o que esperar, use o
    [passo a passo](../../../specs/aplicar-base-bruta/PASSO_A_PASSO.md). Não invente comando: se o passo a passo não traz

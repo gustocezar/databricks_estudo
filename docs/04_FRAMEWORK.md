@@ -1605,7 +1605,7 @@ Os outros documentos complementam este:
     decisão tem um só dono, o relato do agente nunca é prova). Só a ideia: nenhum código foi copiado.
 - **Como aplicamos:**
   - `governanca/fabrica.py status --pasta specs/<apelido>` (ou `--todas`), sem rede e sem cota, lê o `TAREFAS.md` e o
-    `DECISOES.md` da base e devolve um estado (`INICIAR`, `BLOQUEADO`, `ESPERA_DONO`, `SEGUIR` ou `PRONTO`), a tarefa,
+    `DECISOES.md` da base e devolve um estado (`INICIAR`, `BLOQUEADO`, `ESPERA_DONO`, `SEGUIR`, `PRONTO` ou `ARQUIVADA`, quando o dono encerra a base com um `ARQUIVADA.md`), a tarefa,
     quem age e um `NEXT=`;
   - o gate é do dono (SPEC § 7); a tarefa sem gate é do agente; a trilha do DQX que a D-002 não escolheu é ignorada; a
     tarefa aberta com motivo anotado fica de lado sem parar a fábrica;

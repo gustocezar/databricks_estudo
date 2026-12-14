@@ -17,6 +17,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Ensaio de novembro arquivado; a fábrica ganha o estado ARQUIVADA (P54)
+- **O que mudou:**
+  - `governanca/fabrica.py`: novo estado `ARQUIVADA`. Uma pasta com `ARQUIVADA.md` é uma base que o dono encerrou de
+    propósito. O `NEXT=` traz o motivo do arquivo; ninguém age, e a saída é 0. Há 1 caso novo no `testar` (20 no
+    total).
+  - `noturno/noturno.py`: o coletor da fábrica não cria item para base `ARQUIVADA`, como já fazia com a `PRONTO`. O
+    caso de teste agora cobre as duas.
+  - `specs/ensaio_pos_venda_bronze/`: `ARQUIVADA.md` com o motivo; D-005 em `DECISOES.md`; o README cita o
+    arquivamento.
+  - A skill `/aplicar-base-bruta` e a P54 citam o estado novo.
+- **Por quê:** o dono decidiu descartar o ensaio antes do loop das 00:30 ("Descartar o ensaio"). Ele foi desenhado
+  em 24/11 só para as etapas E0 a E2, e os pilotos C08 e de sinistros já provaram o spec de ponta a ponta. Marcar só o
+  item do backlog deixaria a fábrica e a skill apontando a T3.1; com o arquivo, a decisão fica na pasta, com motivo,
+  e o dono reabre apagando o arquivo.
+- **Onde:** `governanca/fabrica.py`, `noturno/noturno.py`, `specs/ensaio_pos_venda_bronze/` (ARQUIVADA, DECISOES,
+  README), `.github/skills/aplicar-base-bruta/SKILL.md`, `docs/04_FRAMEWORK.md`.
+- **Conferência:**
+  - `fabrica.py testar`: 20 de 20;
+  - `noturno.py testar`: os casos da fábrica ok, com a base arquivada sem item;
+  - `status --todas`: ensaio `ARQUIVADA`, crédito e sinistros `PRONTO`, saída 0;
+  - coletor sem rede: nenhum item `FAB-`.
+- **Docs atualizadas:** framework (P54), skill, README do ensaio.
+
 ### Piloto de sinistros: o antes × depois vira slide para o dono (T9.2, P48)
 - **O que mudou:** a apresentação "Piloto de sinistros: antes × depois", nova e privada, com 3 slides: a capa, a
   tabela das 9 dimensões de `specs/piloto_sinistros/ANTES_DEPOIS.md` (Qualidade medida dos dois lados, as outras 8
