@@ -138,20 +138,6 @@
    "notas": []
   },
   {
-   "id": "C38",
-   "titulo": "Atualizar a Databricks CLI local da v1.30.0 para a v1.31.0",
-   "origem": "achado durante a noite",
-   "classe": "C",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "o dono atualiza a CLI quando quiser (o loop não instala); a v1.31.0 não quebra nada do projeto: nenhum bundle declara app, lifecycle ou gatilho table_update; ganha nova tentativa em GET e HEAD com HTTP 500 e na leitura do bundle run, e o aitools version passa a mostrar a versão do plugin instalada",
-   "conferir": "databricks --version mostra v1.31.0 e python3 noturno/noturno.py checar --bundles sem falha",
-   "tentativas": 0,
-   "criado": "2026-12-11",
-   "atualizado": "2026-12-11",
-   "notas": []
-  },
-  {
    "id": "CF-EST02-fora",
    "titulo": "Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado",
    "origem": "pos_venda.conformidade.pendencias",
@@ -2844,6 +2830,22 @@
    "notas": [
     "2026-12-08: regra ponto_venda_sem_codigo aprovada como aviso pelo dono e criada no catálogo (validar 16 regras, testar ok); falta aplicar no workspace com o sim do dono",
     "2026-12-08: aplicada: conferir 13/13 (16 versões = YAML), deploy do dqx_codigo com o YAML novo; a falha medida espera uma execução do job do DQX como código"
+   ]
+  },
+  {
+   "id": "C38",
+   "titulo": "Atualizar a Databricks CLI local da v1.30.0 para a v1.31.0",
+   "origem": "achado durante a noite",
+   "classe": "C",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "o dono atualiza a CLI quando quiser (o loop não instala); a v1.31.0 não quebra nada do projeto: nenhum bundle declara app, lifecycle ou gatilho table_update; ganha nova tentativa em GET e HEAD com HTTP 500 e na leitura do bundle run, e o aitools version passa a mostrar a versão do plugin instalada",
+   "conferir": "databricks --version mostra v1.31.0 e python3 noturno/noturno.py checar --bundles sem falha",
+   "tentativas": 0,
+   "criado": "2026-12-11",
+   "atualizado": "2026-12-13",
+   "notas": [
+    "2026-12-13: 13/12: CLI v1.31.0 no Mac (SHA-256 conferido, v1.30.0 guardada) e CLI_NUVEM=1.31.0; checar --bundles sem falha; agendas resolvidas iguais à v1.30.0 nos 11 bundles; auth ok"
    ]
   },
   {

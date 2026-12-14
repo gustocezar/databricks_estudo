@@ -17,6 +17,27 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Databricks CLI v1.31.0 no Mac e na nuvem (C38)
+- **O que mudou:**
+  - A CLI local foi de v1.30.0 para v1.31.0: binário da release oficial (`darwin_arm64`), com o SHA-256 conferido
+    contra o `SHA256SUMS`, em `~/.local/bin`. A v1.30.0 ficou em `~/.local/bin/databricks.v1.30.0`, para voltar atrás.
+  - `CLI_NUVEM` foi para `1.31.0` em `noturno/noturno.py`, para o preparo da nuvem instalar a mesma versão.
+  - `noturno/README.md` (vigia) e `noturno/TAREFA_AGENDADA.md` (preparo e volta atrás) foram atualizados.
+- **Por quê:** o dono autorizou ("Sim, atualizar a CLI"). As notas da v1.31.0, lidas pelo loop em 11/12 (item
+  CLI-v1.31.0), não quebram nada no projeto: ganha nova tentativa em GET e HEAD com HTTP 500 e na leitura do
+  `bundle run`, e o `aitools version` mostra a versão do plugin.
+- **Onde:** máquina local (`~/.local/bin`), `noturno/noturno.py`, `noturno/README.md`, `noturno/TAREFA_AGENDADA.md`,
+  `noturno/itens.json` e `BACKLOG.md` (C38 feito).
+- **Conferência:**
+  - `databricks --version` → v1.31.0;
+  - `current-user me` no `dbx-workshop` com `active = true`;
+  - `noturno.py checar --bundles` sem falha (7 bundles validados);
+  - agendas resolvidas pelo `bundle validate -o json` iguais na v1.30.0 e na v1.31.0 nos 11 bundles do repositório;
+    ligadas só a carga, a sonda e o piloto de crédito.
+
+  Nada foi implantado.
+- **Docs atualizadas:** README e TAREFA_AGENDADA do noturno.
+
 ### Loop noturno: o `NEXT=` da fábrica vira item do backlog (P54)
 - **O que mudou:**
   - `noturno/noturno.py` ganhou o coletor `coletar_fabrica`, sem rede. No `backlog coletar`, cada base em `specs/` vira
