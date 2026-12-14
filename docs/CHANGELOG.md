@@ -17,6 +17,32 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Skill `/aplicar-base-bruta` única para o Copilot e o Claude Code, com o `NEXT=` da fábrica
+- **O que mudou:**
+  - Nova skill `.github/skills/aplicar-base-bruta/SKILL.md`, fonte única: o conteúdo do prompt antigo, mais o passo 3,
+    que agora roda `governanca/fabrica.py status` e segue o `NEXT=` (SEGUIR, ESPERA_DONO, BLOQUEADO, PRONTO).
+  - `.claude/skills/aplicar-base-bruta/SKILL.md`: ponteiro para a fonte, para o Claude Code responder pelo mesmo
+    `/aplicar-base-bruta`.
+  - `.github/prompts/aplicar-base-bruta.prompt.md` virou ponteiro (`agent: agent`), só para o harness Local.
+  - `copilot-instructions.md` cita a skill, a fábrica e o `apelidos.py verificar`. AGENTS.md, README, SPEC (passo 6) e
+    guia 06 ("Como usar com o Copilot") trocam o prompt pela skill, e o guia explica a escolha do modelo Claude.
+  - `fabrica.py testar` ganhou 4 casos (19 no total): nome e descrição da skill, o `NEXT=` na fonte, o ponteiro do Claude
+    Code e o do prompt.
+- **Por quê:** o dono pediu para verificar a compatibilidade de usar também o Copilot quando houver a opção do Claude.
+  Pela documentação do VS Code e do GitHub (lida em 13/12):
+  - os prompt files só rodam no harness Local, que sai em fevereiro de 2027, e a migração indicada é para skills;
+  - o harness Copilot lê skills de `.github/skills/`, e o harness Claude e o Claude Code, de `.claude/skills/`;
+  - escolher um modelo Claude no Copilot troca o modelo, não o harness, então as instruções são as mesmas;
+  - o Copilot Chat no VS Code lê `copilot-instructions.md` e `AGENTS.md`, mas não o `CLAUDE.md`; o agente da nuvem e o
+    Copilot CLI leem `AGENTS.md` e `CLAUDE.md`.
+
+  Sem a skill, o `/aplicar-base-bruta` sumiria do Copilot em fevereiro e não existia no Claude Code.
+- **Onde:** `.github/skills/`, `.claude/skills/`, `.github/prompts/`, `.github/copilot-instructions.md`, `AGENTS.md`,
+  `README.md`, `specs/aplicar-base-bruta/SPEC.md`, `docs/06_GUIA_BASE_BRUTA.md`, `governanca/fabrica.py`.
+- **Conferência:** `fabrica.py testar` 19 de 19; links relativos das 4 peças resolvem; `validar_docs` ok. Não
+  verificado: a skill carregada de fato no Copilot e no Claude Code (quadro do 09, linha P54).
+- **Docs atualizadas:** guia 06, SPEC, AGENTS.md, README, 09 (P54).
+
 ### Fábrica: registros dos pilotos corrigidos e dois falsos bloqueios do leitor
 - **O que mudou:**
   - `piloto_credito`: as 15 tarefas da E0 a E2 marcadas [x] sem "Resultado" ganharam o Resultado, cada um apontando a

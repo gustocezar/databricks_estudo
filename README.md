@@ -55,7 +55,7 @@ Atalhos:
 | Como reaplicar em outro case? | Passo 0 do [playbook](docs/02_PLAYBOOK.md) e o mapa de gatilhos do [framework](docs/04_FRAMEWORK.md) |
 | Por que foi feito assim? | [Framework](docs/04_FRAMEWORK.md) (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`) |
 | Qual é o estado atual? | Tabela "Situação" de [docs/README.md](docs/README.md) e o [CHANGELOG](docs/CHANGELOG.md) |
-| Como aplicar numa base bruta de pendências no Databricks? | [Guia 06](docs/06_GUIA_BASE_BRUTA.md), etapas 0 a 8; no Copilot, o prompt `/aplicar-base-bruta` |
+| Como aplicar numa base bruta de pendências no Databricks? | [Guia 06](docs/06_GUIA_BASE_BRUTA.md), etapas 0 a 8; no Copilot ou no Claude Code, a skill `/aplicar-base-bruta` |
 | Algo falhou ou está lento? O que fazer no dia a dia? | [Manual de sustentação](docs/07_SUSTENTACAO.md): runbooks, rotina, SLAs e reprocessamento |
 | O que já foi testado e o que falta testar? | [Quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md): por bloco, por etapa do spec e por prática, com o motivo de cada pendência (cota, sim do dono, negócio, segredos do CI, Windows, base real) |
 
@@ -104,7 +104,7 @@ que já está no Databricks.
 | [`carga_diaria/`](carga_diaria/README.md) | job diário com histórico e portão de regras |
 | [`dqx_studio/`](dqx_studio/README.md) | regras de qualidade, DQX Studio e painel de qualidade (trilha B: DQX como app) |
 | [`dqx_codigo/`](dqx_codigo/README.md) | DQX como código, sem app: checagens em YAML, notebook e bundle (trilha A, modelo) |
-| [`.github/`](.github/copilot-instructions.md) | instruções e prompt para o GitHub Copilot aplicar o framework a outra base |
+| [`.github/`](.github/copilot-instructions.md) | instruções e a skill `aplicar-base-bruta` (fonte única, também usada pelo Claude Code) para aplicar o framework a outra base |
 | [`governanca/`](governanca/README.md) | descrições, tags, ontologia, metric views e espaços Genie |
 | [`regras/`](regras/README.md) | regras de negócio como funções do Unity Catalog testadas por cenários (BDD) |
 | [`paineis_financeiros/`](paineis_financeiros/README.md) | painéis AI/BI e projeto Power BI (PBIP) |

@@ -14,10 +14,17 @@
 1. Abra este repositório no VS Code com o GitHub Copilot Chat em modo agente.
 2. O Copilot lê sozinho o [`.github/copilot-instructions.md`](../.github/copilot-instructions.md). Esse arquivo manda
    ler o [AGENTS.md](../AGENTS.md) e este guia.
-3. No chat, digite `/aplicar-base-bruta`, o prompt de [`.github/prompts/`](../.github/prompts/aplicar-base-bruta.prompt.md).
-   Se o comando não aparecer, cole o [prompt inicial](#prompt-inicial-para-colar-no-copilot) do fim deste guia.
+3. No chat, digite `/aplicar-base-bruta`, a skill de
+   [`.github/skills/`](../.github/skills/aplicar-base-bruta/SKILL.md). Ela vale no harness Copilot, que é o padrão; o
+   prompt antigo de `.github/prompts/` só roda no harness Local, que sai em fevereiro de 2027, e hoje só aponta para a
+   skill. Se o comando não aparecer, cole o [prompt inicial](#prompt-inicial-para-colar-no-copilot) do fim deste guia.
+   - **Modelo:** o Copilot deixa escolher um modelo Claude no seletor. Isso troca o modelo, não o harness: as
+     instruções e a skill são as mesmas.
+   - **Claude Code:** a mesma skill responde por `/aplicar-base-bruta`, por um ponteiro em `.claude/skills/`.
+     O `CLAUDE.md` importa o `AGENTS.md`, então as regras também são as mesmas.
 4. O agente cria `specs/<nome-da-base>/` a partir dos modelos e segue `TAREFAS.md`. Ele para em cada gate (G1 a G10)
-   e, no fim de cada etapa, mostra o critério de aceite. Para retomar outro dia, rode o prompt de novo.
+   e, no fim de cada etapa, mostra o critério de aceite. Para retomar outro dia, rode a skill de novo: ela segue o `NEXT=`
+   de `governanca/fabrica.py` (P54).
 5. Os comandos de cada tarefa, na ordem e com o que esperar, estão no
    [passo a passo](../specs/aplicar-base-bruta/PASSO_A_PASSO.md).
 

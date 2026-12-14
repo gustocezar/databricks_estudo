@@ -7,8 +7,12 @@ antes de responder ou mudar código. Os pontos que mais importam:
 - **Aplicar o framework a outra base** (por exemplo, uma base bruta de pendências de pagamento no Databricks): siga
   [docs/06_GUIA_BASE_BRUTA.md](../docs/06_GUIA_BASE_BRUTA.md), etapa por etapa, com o critério de saída de cada uma.
   O contrato executável é o [spec](../specs/aplicar-base-bruta/SPEC.md): tarefas com verificação, saídas e gates de
-  aprovação, registradas em `specs/<nome-da-base>/`. O prompt pronto é `/aplicar-base-bruta`
-  ([prompts/aplicar-base-bruta.prompt.md](prompts/aplicar-base-bruta.prompt.md)).
+  aprovação, registradas em `specs/<nome-da-base>/`. A skill pronta é `/aplicar-base-bruta`
+  ([skills/aplicar-base-bruta/SKILL.md](skills/aplicar-base-bruta/SKILL.md)); o prompt de `prompts/` só serve ao harness
+  Local, que sai em fevereiro de 2027.
+- **Próximo passo de uma base:** `python3 governanca/fabrica.py status --pasta specs/<apelido>` (sem rede). Siga o
+  `NEXT=`; com `BLOQUEADO`, corrija o registro antes de seguir (P54).
+- **Nome real de base nunca vai para o Git:** rode `python3 governanca/apelidos.py verificar` antes de cada commit (R10).
 - **Qualidade com DQX:** há duas trilhas separadas. A trilha A é o DQX como código ([dqx_codigo/](../dqx_codigo/README.md)),
   sem app e sem conceder privilégio no catálogo. A trilha B é o DQX Studio como app ([dqx_studio/](../dqx_studio/README.md)).
   Escolha pela etapa 0 do guia.

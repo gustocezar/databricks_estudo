@@ -36,8 +36,8 @@
    `python3 governanca/fabrica.py status --pasta specs/<apelido>`: ele lê as evidências e dá um só próximo passo, com
    a vez de quem age (agente ou dono); tarefa [x] sem prova bloqueia (P54). Cada tarefa tem verificação e saída, e as marcadas com **G** param
    para aprovação. O comando de cada tarefa está no [passo a passo](PASSO_A_PASSO.md).
-6. No VS Code, o prompt `/aplicar-base-bruta` faz isso por você. Para retomar, rode o prompt de novo: o agente continua
-   da primeira tarefa sem `[x]`.
+6. A skill `/aplicar-base-bruta` faz isso por você, no Copilot (VS Code, CLI ou agente da nuvem) e no Claude Code. Para
+   retomar, rode a skill de novo: o agente segue o `NEXT=` da fábrica.
 
 ## 1 · Objetivo
 

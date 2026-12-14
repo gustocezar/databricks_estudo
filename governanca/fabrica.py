@@ -277,6 +277,24 @@ def cmd_testar(_argv):
     r = rodar(x01=" ", r01="")
     caso("[x] depois de uma aberta vira aviso de ordem", r["tarefa"] == "T0.1" and any("ordem" in a for a in r["avisos"]))
     caso("exatamente um NEXT por pasta", all(isinstance(status(p, gates)["next"], str) for p in pastas_com_tarefas()))
+
+    # A skill que conduz a base pela fábrica tem uma fonte só (Copilot) e ponteiros (Claude Code e harness Local).
+    def frente(arq):
+        texto = arq.read_text(encoding="utf-8") if arq.exists() else ""
+        partes = texto.split("---", 2)
+        campos = dict(re.findall(r"^([a-z-]+):\s*(.+)$", partes[1], re.M)) if len(partes) == 3 else {}
+        return campos, texto
+    fonte = RAIZ / ".github/skills/aplicar-base-bruta/SKILL.md"
+    cf, tf = frente(fonte)
+    caso("skill do Copilot: name igual à pasta, só [a-z0-9-], description até 1024",
+         cf.get("name") == fonte.parent.name and re.fullmatch(r"[a-z0-9-]{1,64}", cf.get("name", "")) is not None
+         and 0 < len(cf.get("description", "")) <= 1024)
+    caso("skill do Copilot segue o NEXT da fábrica", "governanca/fabrica.py status --pasta" in tf)
+    cc, tc = frente(RAIZ / ".claude/skills/aplicar-base-bruta/SKILL.md")
+    caso("skill do Claude Code é ponteiro para a fonte", cc.get("name") == cf.get("name")
+         and ".github/skills/aplicar-base-bruta/SKILL.md" in tc and "fabrica.py" not in tc.split("---", 2)[-1])
+    _, tp = frente(RAIZ / ".github/prompts/aplicar-base-bruta.prompt.md")
+    caso("prompt do harness Local aponta para a skill", "skills/aplicar-base-bruta/SKILL.md" in tp)
     print(f"{ok} ok, {falhas} falha(s)")
     return 1 if falhas else 0
 
