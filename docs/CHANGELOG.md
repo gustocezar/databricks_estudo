@@ -17,6 +17,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Quadro do 09 em dia com o 13/12 (plano da noite, item 3)
+- **O que mudou:**
+  - o cabeçalho do `docs/09_TESTADO_E_PENDENTE.md` dizia 10/12 e agora diz 13/12, com o que mudou;
+  - a linha do loop noturno traz o coletor da fábrica e a CLI v1.31.0;
+  - nova linha "Fábrica" (P54): o que foi testado (22 casos, os registros dos pilotos corrigidos, a skill no Claude
+    Code) e o que falta (uma base nova só pelo `NEXT=`, a skill no Copilot).
+- **Por quê:** item 3 do plano da noite; a lacuna foi apontada no fim do dia ("cabeçalho do 09 desatualizado").
+  Nenhuma prova nova foi inventada: cada número vem de uma entrada deste dia no CHANGELOG.
+- **Onde:** `docs/09_TESTADO_E_PENDENTE.md`.
+- **Conferência:** `validar_docs.py` ok; `noturno.py checar` sem falha.
+- **Docs atualizadas:** 09.
+
 ### Fábrica: revisão das mudanças do dia (plano da noite, item 2)
 - **O que mudou:** a conferência da prova citada (item 1) deixa de fora URL e caminho do workspace (`https://`,
   `/Volumes/…`, `dbfs:/…`, `arquivo:linha`), que antes virariam aviso falso. O `testar` ganhou 1 caso (22 no total).
