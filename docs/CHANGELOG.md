@@ -17,6 +17,34 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Loop noturno: o `NEXT=` da fábrica vira item do backlog (P54)
+- **O que mudou:**
+  - `noturno/noturno.py` ganhou o coletor `coletar_fabrica`, sem rede. No `backlog coletar`, cada base em `specs/` vira
+    um item `FAB-<base>-<tarefa>` pelo estado da fábrica:
+    - BLOQUEADO: classe A, prioridade 1. O `como` manda citar só prova já gravada e nunca inventar Resultado nem
+      decisão do dono;
+    - SEGUIR: classe B, prioridade 3, só dentro das regras da noite;
+    - ESPERA_DONO e INICIAR: classe C, porque o gate é do dono;
+    - PRONTO: nenhum item.
+
+    O item cuja tarefa a fábrica já não aponta se fecha sozinho, como os de conformidade.
+  - `noturno/PROMPT.md`: o passo 4 cita o coletor; o passo 6.3 diz como tratar um item `FAB-`:
+    - o `status` da fábrica antes e depois;
+    - o passo a passo do SPEC;
+    - nunca passar de gate;
+    - `aguardando_dono` com item C quando pedir o dono.
+  - `noturno/README.md`: a lista do que se coleta toda noite.
+  - P54 (prova) e 09 atualizados.
+- **Por quê:** o dono escolheu este passo. Até aqui, o loop noturno escolhia o trabalho só pelo backlog, sem ver em
+  que pé estava cada base; agora a ordem vem da fábrica, com as mesmas proibições da noite.
+- **Onde:** `noturno/noturno.py`, `noturno/PROMPT.md`, `noturno/README.md`, `docs/04_FRAMEWORK.md`,
+  `docs/09_TESTADO_E_PENDENTE.md`.
+- **Conferência:** `noturno.py testar` com os 4 casos novos da fábrica ok; o coletor, rodado sem rede, deu
+  `FAB-ensaio_pos_venda_bronze-T3.1` e `FAB-piloto_sinistros-T9.2` (B); `noturno.py checar` sem falha; `fabrica.py
+  testar` 19 de 19. O `backlog coletar` inteiro não rodou agora, porque consulta o warehouse: a primeira noite traz os
+  itens.
+- **Docs atualizadas:** framework (P54), 09, README e roteiro do noturno.
+
 ### Skill `/aplicar-base-bruta` única para o Copilot e o Claude Code, com o `NEXT=` da fábrica
 - **O que mudou:**
   - Nova skill `.github/skills/aplicar-base-bruta/SKILL.md`, fonte única: o conteúdo do prompt antigo, mais o passo 3,

@@ -88,7 +88,8 @@ autonomia descrita nele e aqui.
    4. Repositório novo e relevante na org: o item atualiza o catálogo em `referencias/databricks_solutions/`
       (`repos_github.json` pelo `gh`, depois `catalogo.py` e `gerar_opcoes.py`).
    5. Trocar a versão fixada do DQX só com o teste da trilha A e a paridade. Sem tempo para isso, vira item B.
-4. **Backlog:** `python3 noturno/noturno.py backlog coletar`.
+4. **Backlog:** `python3 noturno/noturno.py backlog coletar`. Ele também traz o `NEXT=` da fábrica de cada base em
+   `specs/` (P54) como item `FAB-<base>-<tarefa>`.
 5. **Rotinas de domingo:** se hoje é domingo e o item ainda não existe aberto, crie e faça:
    - `python3 governanca/modelo_dados.py gerar` e `conferir`;
    - `python3 sustentacao/gerar_sustentacao.py conferir`;
@@ -96,7 +97,12 @@ autonomia descrita nele e aqui.
 6. **Itens:** enquanto houver tempo e menos de 8 itens feitos na noite:
    1. `python3 noturno/noturno.py backlog proximo` e pegue o primeiro;
    2. `python3 noturno/noturno.py backlog marcar <id> em_andamento`;
-   3. faça o que o campo `como` pede, pelo caminho do projeto: gerador, script, doc;
+   3. faça o que o campo `como` pede, pelo caminho do projeto: gerador, script, doc. Num item `FAB-`:
+      - antes e depois, rode `python3 governanca/fabrica.py status --pasta specs/<base>`: a ordem vem das evidências,
+        não do item;
+      - siga o [passo a passo](../specs/aplicar-base-bruta/PASSO_A_PASSO.md) da tarefa e anote o Resultado com a
+        prova; nunca invente Resultado, nunca registre decisão do dono e nunca passe de um gate (R2);
+      - o que pedir o dono, o warehouse fora do teto ou algo proibido na regra 4 vira `aguardando_dono` com um item C;
    4. confira pelo campo `conferir` e por `python3 noturno/noturno.py checar`. Use `checar --bundles` se mexeu em
       bundle e `checar --bdd` se mexeu em regra;
    5. atualize as docs como manda o AGENTS.md:

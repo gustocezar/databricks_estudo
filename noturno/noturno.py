@@ -847,13 +847,49 @@ def coletar_historicos():
                       "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema")]
 
 
+def coletar_fabrica(pastas=None):
+    """O NEXT= da fábrica (governanca/fabrica.py, P54) de cada base em specs/ vira item; sem rede.
+
+    BLOQUEADO é registro sem prova (A, prioridade 1); SEGUIR é a vez do agente, que pode pedir o warehouse (B);
+    ESPERA_DONO e INICIAR são gate do dono (C); PRONTO não gera item. O id é a pasta e a tarefa, então o item novo
+    nasce quando a fábrica avança, e o antigo se fecha sozinho no coletar.
+    """
+    import fabrica  # governanca/ já está no sys.path
+    gates = fabrica.gates_do_spec()
+    itens = []
+    for pasta in (pastas if pastas is not None else fabrica.pastas_com_tarefas()):
+        r = fabrica.status(pasta, gates)
+        if r["estado"] == "PRONTO":
+            continue
+        nome = pathlib.Path(r["pasta"]).name
+        id_ = f"FAB-{nome}-{r['tarefa']}"
+        cmd = f"python3 governanca/fabrica.py status --pasta {r['pasta']}"
+        if r["estado"] == "BLOQUEADO":
+            itens.append(novo_item(id_, f"Fábrica: {nome} bloqueada em {r['tarefa']}", "governanca/fabrica.py", "A", 1,
+                                   f"{r['next']} Só anote um Resultado que cite a prova já gravada na pasta; sem a "
+                                   "prova, crie um item C para o dono. Nunca invente o Resultado nem registre decisão "
+                                   "do dono.", f"{cmd} sem BLOQUEADO (saída 0)"))
+        elif r["estado"] == "SEGUIR":
+            itens.append(novo_item(id_, f"Fábrica: {nome}, próxima tarefa {r['tarefa']}", "governanca/fabrica.py",
+                                   "B", 3, f"{r['next']} Faça só se couber nas regras da noite (PROMPT.md, regra 4) "
+                                   "e no passo a passo do SPEC; se pedir o dono, marque aguardando_dono com um item C.",
+                                   f"Resultado anotado na tarefa e {cmd} apontando a tarefa seguinte"))
+        else:
+            itens.append(novo_item(id_, f"Fábrica: {nome} espera o dono em {r['tarefa']} ({r.get('gate') or 'G0'})",
+                                   "governanca/fabrica.py", "C", 3,
+                                   f"{r['next']} O loop só lembra no relatório: gate é do dono (R2).",
+                                   f"{cmd} depois da resposta do dono"))
+    return itens
+
+
 def cmd_backlog(acao, args):
     d = carregar_itens()
     por_id = {i["id"]: i for i in d["itens"]}
     if acao == "coletar":
         avisos, novos = [], 0
         coletores = [("changelog", coletar_changelog), ("fontes", coletar_fontes), ("ci_e_carga", coletar_ci_e_carga),
-                     ("conformidade", coletar_conformidade), ("historicos", coletar_historicos)]
+                     ("conformidade", coletar_conformidade), ("historicos", coletar_historicos),
+                     ("fabrica", coletar_fabrica)]
         vistos = set()
         for nome, fn in coletores:
             try:
@@ -880,6 +916,12 @@ def cmd_backlog(acao, args):
                     and not any(a.startswith("conformidade") for a in avisos):
                 it["estado"], it["atualizado"] = "feito", agora().date().isoformat()
                 it["notas"].append(f"{it['atualizado']}: sumiu de conformidade.pendencias")
+        # passo da fábrica que ela já não aponta (a base avançou ou o registro foi corrigido) está resolvido
+        for it in d["itens"]:
+            if it["id"].startswith("FAB-") and it["id"] not in vistos and it["estado"] in ("aberto", "bloqueado") \
+                    and not any(a.startswith("fabrica") for a in avisos):
+                it["estado"], it["atualizado"] = "feito", agora().date().isoformat()
+                it["notas"].append(f"{it['atualizado']}: a fábrica já não aponta este passo")
         salvar_itens(d)
         print(json.dumps({"novos": novos, "total": len(d["itens"]), "avisos": avisos}, ensure_ascii=False))
         return 0
@@ -966,6 +1008,35 @@ def hosts_fixos(textos=None):
         achados += [f"{arquivo}: {onde} com workspace.host fixo" for onde, b in blocos
                     if ((b.get("workspace") or {}).get("host"))]
     return achados
+
+
+def testar_fabrica():
+    """Coletor da fábrica: um item por base, com a classe pelo estado (sem rede)."""
+    falhas = 0
+    modelo = ("# Tarefas\n## E0\n- [x] **T0.0 · G0** Bases.\n  - Verificação: D-000.\n  - Saída: DECISOES. "
+              "Resultado: {r}\n- [ ] **T0.1** Perfil.\n  - Verificação: ok.\n  - Resultado:\n"
+              "- [ ] **T0.3 · G1** Catálogo.\n  - Verificação: ok.\n  - Resultado:\n")
+    with tempfile.TemporaryDirectory() as d:
+        pastas = []
+        for nome, r in (("base_ok", "D-000 gravada"), ("base_sem_prova", "")):
+            p = pathlib.Path(d) / nome
+            p.mkdir()
+            (p / "TAREFAS.md").write_text(modelo.format(r=r), encoding="utf-8")
+            (p / "DECISOES.md").write_text("| D-000 | bases |\n", encoding="utf-8")
+            pastas.append(p)
+        itens = {i["id"]: i for i in coletar_fabrica(pastas)}
+    casos = [
+        ("SEGUIR vira item B da tarefa", itens.get("FAB-base_ok-T0.1", {}).get("classe") == "B"),
+        ("BLOQUEADO vira item A de prioridade 1", itens.get("FAB-base_sem_prova-T0.0", {}).get("classe") == "A"
+         and itens["FAB-base_sem_prova-T0.0"]["prioridade"] == 1),
+        ("o item bloqueado proíbe inventar o Resultado", "Nunca invente" in itens.get("FAB-base_sem_prova-T0.0",
+                                                                                     {}).get("como", "")),
+        ("um item por base", len(itens) == 2),
+    ]
+    for nome, ok in casos:
+        print(("ok    " if ok else "FALHA ") + "fábrica: " + nome)
+        falhas += not ok
+    return 1 if falhas else 0
 
 
 def testar_preflight():
@@ -1141,7 +1212,7 @@ def main(argv):
     if cmd == "nuvem":
         return nuvem()
     if cmd == "testar":
-        return max(testar_preflight(), testar_nuvem())
+        return max(testar_preflight(), testar_nuvem(), testar_fabrica())
     print(__doc__)
     return 2
 

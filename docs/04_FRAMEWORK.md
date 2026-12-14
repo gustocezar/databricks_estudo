@@ -1615,7 +1615,7 @@ Os outros documentos complementam este:
   - Com muitas bases e um agente conduzindo, o risco é pular etapa ou dar por feita uma tarefa sem prova. A pasta já
     guarda a prova de cada tarefa; ler dela é mais confiável que lembrar.
   - Um só próximo passo tira a dúvida de "por onde continuo" e diz quando é a vez do dono.
-- **Reaplique quando:** retomar uma base parada; um agente (o loop noturno, o prompt `/aplicar-base-bruta`) for conduzir
+- **Reaplique quando:** retomar uma base parada; um agente (o loop noturno, a skill `/aplicar-base-bruta`) for conduzir
   a aplicação; antes de fechar o antes × depois (P49).
 - **Prova (13/12/2026):**
   - `fabrica.py testar`, sem rede (no CI): 12 casos (INICIAR, SEGUIR, a trilha ignorada, o gate do dono, os dois
@@ -1623,8 +1623,13 @@ Os outros documentos complementam este:
   - `status --todas` nas 3 pastas com tarefas achou registros reais faltando: no piloto de crédito, a T0.0 (G0) marcada
     sem "Resultado"; no de sinistros, a T1.2 pedindo a D-005, que não está em `DECISOES.md`; e, como aviso, a `FICHA.md`
     e o `MAPEAMENTO.md` do piloto de sinistros e o `TUNING.md` do de crédito citados e ausentes.
-  - **Não verificado:** um agente conduzindo uma base nova só pelo `NEXT=`; o comando no prompt `/aplicar-base-bruta` e
-    no roteiro do loop noturno.
+  - os registros foram corrigidos no mesmo dia (crédito PRONTO, sinistros SEGUIR), e o leitor passou a aceitar
+    "Resultado (data):" e o Resultado em lista; o `testar` chegou a 19 casos, com os da skill `/aplicar-base-bruta`
+    (fonte única para o Copilot e o Claude Code, que a carregou);
+  - o loop noturno traz o `NEXT=` de cada base como item `FAB-<base>-<tarefa>` (`noturno.py testar`, 4 casos; sem
+    rede, o coletor deu `FAB-ensaio_pos_venda_bronze-T3.1` e `FAB-piloto_sinistros-T9.2`, ambos B).
+  - **Não verificado:** um agente conduzindo uma base nova só pelo `NEXT=`; uma noite real com itens `FAB-`; a skill
+    carregada no Copilot.
 
 ---
 

@@ -161,7 +161,7 @@ Cada prova do [framework](04_FRAMEWORK.md) termina com o campo **Não verificado
 | P51 | a reconciliação corrigida para datas exclusivas do destino, um dia `vetado` com dado real (a primeira P0, `baixa_sem_data_ou_valor_pago`, foi declarada em 09/12 e espera a cota para entrar no Unity Catalog e no score); a meta pelo dono; a cobertura por base; a política de bloqueio com contingência |
 | P52 | a separação por versão depois da correção; o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos |
 | P53 | a cobertura dos pares de KPI, a contagem de regras P0 no workspace (no YAML, 1 desde 09/12; o quadro sobe o pilar de qualidade ao nível 3), o medidor numa segunda base; a leitura do quadro de maturidade pela diretoria |
-| P54 | um agente conduzindo uma base nova só pelo `NEXT=` da fábrica, pela skill `/aplicar-base-bruta`; a skill carregada de fato no Copilot (harness Copilot, CLI e agente da nuvem, com modelo Claude ou outro) e no Claude Code, que só foi conferida por formato e links (o `testar` não abre o Copilot); o `NEXT=` no roteiro do loop noturno. Os registros dos pilotos foram corrigidos em 13/12 |
+| P54 | um agente conduzindo uma base nova só pelo `NEXT=` da fábrica, pela skill `/aplicar-base-bruta`; a skill carregada de fato no Copilot (harness Copilot, CLI e agente da nuvem, com modelo Claude ou outro) e no Claude Code, que só foi conferida por formato e links (o `testar` não abre o Copilot); uma noite real com itens `FAB-` (o coletor está no `backlog coletar` desde 13/12 e só foi testado sem rede). Os registros dos pilotos foram corrigidos em 13/12 |
 
 Das 54 práticas, as que não estão nesta tabela não têm nada em aberto no backlog nem na "Situação" em 04/12/2026.
 
