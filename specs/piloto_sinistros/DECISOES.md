@@ -10,6 +10,7 @@
 | D-000 | 06/12/2026 | G0 | base fictícia nova de sinistros de seguro de vida, 2 tabelas (origem_e avisos, origem_f indenizações), gerada por `base_ficticia_sinistros.py`; desenho de fatos e dimensões não se aplica (medalhão fora do plano) | o bronze do pos_venda; uma base real | SPEC § 10, R9 | dono do projeto |
 | D-001 | 06/12/2026 | G1 | `catalogo_piloto`, schemas próprios `sinistros_regras` e `sinistros_dq`; código em `dominios/piloto_sinistros/` | dividir os schemas `regras` e `dq` com o piloto C08 | P01, R1 | dono do projeto |
 | D-002 | 06/12/2026 | G2 | trilha A (DQX como código) | trilha B (app) | P38, SPEC § 8 | dono do projeto |
+| D-005 | 13/12/2026 | G3 | motor da análise da T1.2: script e LLM do agente (`descobrir_base.py` e o agente; não há Claude no Model Serving), como no piloto C08; registra o motor usado em 06/12, que faltava (achado da fábrica, P54) | só o script; híbrido com a Genie | SPEC § 13, R11 | dono, no chat (13/12) |
 | D-006 | 06/12/2026 | G10 | perfil `piloto-sinistros`: project piloto_sinistros, team squad-sinistros-piloto, cost_center cc-piloto-sinistros (provisório), sem política de uso | — | P44 | dono do projeto |
 | D-007 | 06/12/2026 | G0 | nada existe a partir das bases (`LINHAGEM.md`): C, seguir do zero | — | SPEC § 14, P45 | — |
 | D-008 | 06/12/2026 | G11 | módulos: só regras e qualidade (com núcleo e antes × depois); `PLANO.md` | o spec inteiro; governança e modelo de dados | SPEC § 15, P50 | dono do projeto |

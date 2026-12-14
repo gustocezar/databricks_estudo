@@ -14,47 +14,47 @@
   - Dar um apelido genérico a cada base e gravar o nome real só em `specs/.local/origens.yml` (SPEC § 11, R10).
   - Verificação: `ORIGENS.md` com a lista, o desenho e a matriz de fatos × dimensões aprovados; D-000 registrada;
     `python3 governanca/apelidos.py verificar` sem achado.
-  - Saída: ORIGENS e DECISOES. Resultado:
+  - Saída: ORIGENS e DECISOES. Resultado: 06/12: 4 bases (`origem_a` a `origem_d`), desenho 3 e matriz em `ORIGENS.md` § Aprovação (dono, no chat); D-000 em DECISOES; `apelidos.py verificar` sem achado. Anotado em 13/12, pela fábrica (P54).
 - [x] **T0.0b · G0** Verificar a linhagem da base e o que já existe a partir dela (SPEC § 14).
   - Verificação: `python3 governanca/linhagem_base.py verificar <base>... --saida specs/<apelido>` gravou
     `LINHAGEM.md`, com apelidos. Se há fato ou dimensão, o dono escolheu A, B ou C (D-007). Na A, `ASSESSMENT.md` está
     gravado e cada item que falta virou ação no plano. Na B, a comparação fica marcada para o fim do T3.7 e do T6.2.
-  - Saída: LINHAGEM, ASSESSMENT (A) e DECISOES. Resultado:
+  - Saída: LINHAGEM, ASSESSMENT (A) e DECISOES. Resultado: 06/12: `LINHAGEM.md` gravado pela `linhagem_base.py verificar`, sem ativo a jusante nem espaço Genie; D-007 (não se aplica A nem B). Anotado em 13/12.
 - [x] **T0.1** Confirmar perfil e usuário.
   - Verificação: `databricks current-user me --profile <perfil>` retorna o seu usuário.
-  - Saída: FICHA § Ambiente. Resultado:
+  - Saída: FICHA § Ambiente. Resultado: 06/12: `current-user me` válido no perfil `dbx-workshop` (FICHA § Ambiente; o e-mail não vai para o Git). Anotado em 13/12.
 - [x] **T0.2** Detectar o cenário e anotar os grants da base e do destino.
   - Verificação: `python3 governanca/cenario.py detectar … --saida specs/<apelido>` gravou `CENARIO.md`, com o nível que
     cabe e o caminho de cada bloco (P43). Os grants (`SHOW GRANTS ON CATALOG …`, `SHOW GRANTS ON SCHEMA …` e a
     consulta do dono, FICHA § Consultas do perfil) estão na ficha: `SHOW GRANTS` não lista o dono, e o dono pode
     conceder (L93).
-  - Saída: `CENARIO.md` e FICHA § Permissões. Resultado:
+  - Saída: `CENARIO.md` e FICHA § Permissões. Resultado: 06/12: `CENARIO.md` gravado, nível N2 inteiro; FICHA § Permissões com a consulta do dono (dono do catálogo e do schema: true, true; L93). Anotado em 13/12.
 - [x] **T0.3 · G1** Decidir catálogo, schemas de destino e pasta do código; nunca o schema da base (R1).
   - Verificação: decisão D-001 registrada.
-  - Saída: DECISOES. Resultado:
+  - Saída: DECISOES. Resultado: 06/12: D-001 (`catalogo_piloto`, schemas `silver`, `gold` e `dq`; a origem só é lida). Anotado em 13/12.
 - [x] **T0.4 · G2** Decidir a trilha do DQX pela regra do SPEC § 8 e o caminho dos outros blocos.
   - Verificação: decisão D-002 com o caminho que o `CENARIO.md` escolheu para cada bloco, ou o motivo para outro.
-  - Saída: DECISOES. Resultado:
+  - Saída: DECISOES. Resultado: 06/12: D-002 (trilha A, DQX como código num job), com o caminho dos blocos no `CENARIO.md`. Anotado em 13/12.
 - [x] **T0.5** Analisar o layout físico de cada base de origem, só com leitura (SPEC § 12).
   - Verificação: `ANALISE_ORIGENS.md` gravado com apelidos; cada recomendação (CLUSTER, PARTICAO, ARQUIVOS,
     SKIPPING, BROADCAST, OTIMIZACAO) virou um pedido ao dono da base no plano de ação.
-  - Saída: ANALISE_ORIGENS e DECISOES § Plano de ação. Resultado:
+  - Saída: ANALISE_ORIGENS e DECISOES § Plano de ação. Resultado: 06/12: `ANALISE_ORIGENS.md` gravado com apelidos, 4 tabelas, nenhuma recomendação de layout: nada a pedir ao dono da base. Anotado em 13/12.
 - [x] **T0.6** Nas origens com mais de 32 colunas, medir o uso das colunas fora da janela de estatística (SPEC § 12,
   P47).
   - Verificação: `TUNING.md` gravado com apelidos; o `uso` rodou com o sim do dono (ou o motivo de não rodar está em
     DECISOES); cada recomendação T1 a T6 virou um pedido ao dono da base, com a lista conservadora (L127).
-  - Saída: TUNING e DECISOES § Plano de ação. Resultado:
+  - Saída: TUNING e DECISOES § Plano de ação. Resultado: não se aplica: nenhuma origem passa de 32 colunas (8, 10, 10 e 6 em `analise_origens.json`), então não há `TUNING.md` a gravar. Anotado em 13/12.
 
 ## E1 · Ficha da base
 
 - [x] **T1.1** Ler a estrutura da base.
   - Verificação: `databricks experimental aitools tools discover-schema <tabela> --profile <perfil>` com colunas e
     tipos copiados para a ficha.
-  - Saída: FICHA § Colunas. Resultado:
+  - Saída: FICHA § Colunas. Resultado: 06/12: colunas e tipos das 4 bases em FICHA § Colunas. Anotado em 13/12.
 - [x] **T1.2** Descobrir a base pelos dados (SPEC § 13): `governanca/descobrir_base.py descobrir`, só leitura e só agregados
   (R1, R11). Mostrar ao dono o grão e a chave propostos, a ótica financeira e as perguntas, e esperar as respostas.
   - Verificação: `DESCOBERTA.md` gravado com apelidos; motor da análise decidido (D-005); respostas do dono na FICHA.
-  - Saída: DESCOBERTA, FICHA e DECISOES. Resultado:
+  - Saída: DESCOBERTA, FICHA e DECISOES. Resultado: 06/12: `DESCOBERTA.md` gravado com apelidos; D-005 (script e LLM do agente); as 19 respostas do dono em FICHA § Descoberta. Anotado em 13/12.
 - [x] **T1.2b** Completar o perfil, só com `SELECT` (R1), no que a descoberta não cobriu:
   - linhas por dia de extração;
   - nulos por coluna;
@@ -62,19 +62,19 @@
   - domínios de status, forma de pagamento e periodicidade;
   - faixas de datas e valores.
   - Verificação: os números estão na ficha, com a consulta usada.
-  - Saída: FICHA § Perfil. Resultado:
+  - Saída: FICHA § Perfil. Resultado: 06/12: FICHA § Perfil com linhas, fotos por dia, duplicatas, nulos, domínios e faixas, cada um com a consulta. Anotado em 13/12.
 - [x] **T1.3 · G3** Responder às perguntas da ficha e escolher o perfil pronto (A a E do playbook).
   - Verificação: nenhuma pergunta em branco.
-  - Saída: FICHA. Resultado:
+  - Saída: FICHA. Resultado: 06/12: FICHA § Perguntas sem lacuna; perfil pronto D + C + E, trilha A (D-002). Anotado em 13/12.
 
 ## E2 · Mapeamento
 
 - [x] **T2.1** Fazer o de-para de cada conceito do modelo (P05).
   - Verificação: toda linha do MAPEAMENTO tem coluna, derivação ou "não se aplica".
-  - Saída: MAPEAMENTO. Resultado:
+  - Saída: MAPEAMENTO. Resultado: 06/12: MAPEAMENTO § Conceitos e § De-para de domínios, cada linha com coluna, derivação ou "não se aplica". Anotado em 13/12.
 - [x] **T2.2** Definir a chegada dos dados: eventos ou foto completa. Se for foto, usar Auto CDC a partir de snapshot.
   - Verificação: decisão D-003.
-  - Saída: DECISOES. Resultado:
+  - Saída: DECISOES. Resultado: 06/12: D-003 (`origem_c` foto diária com Auto CDC a partir de snapshot; `origem_a` e `origem_b` carga completa; `origem_d` eventos). Anotado em 13/12.
 - [x] **T2.3 · G4** Listar as regras de erro e de aviso, com nome estável (P09), a partir do
   [questionário do negócio](../../regras/questionario/QUESTIONARIO_NEGOCIO.md) respondido pela área dona.
   - Use como base as 14 regras de `regras/catalogo/catalogo_regras.yml`.
@@ -82,7 +82,7 @@
   - Regra que já mudou no passado entra com duas versões e vigência pela data do dado (P41).
   - Verificação: lista no MAPEAMENTO § Regras e catálogo copiado para a pasta do código, com
     `gerar_catalogo.py validar` ok.
-  - Saída: MAPEAMENTO e catálogo. Resultado:
+  - Saída: MAPEAMENTO e catálogo. Resultado: 06/12: 15 regras em MAPEAMENTO § Regras e em `regras/*.yml`, os 4 catálogos válidos por `validar_catalogo()`; cada regra rodou nos dados (MAPEAMENTO § Prova das regras). Anotado em 13/12.
 
 ## E3 · Medalhão, barreira e regras de negócio
 

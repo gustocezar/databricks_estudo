@@ -17,6 +17,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 13/12/2026
 
+### Fábrica: registros dos pilotos corrigidos e dois falsos bloqueios do leitor
+- **O que mudou:**
+  - `piloto_credito`: as 15 tarefas da E0 a E2 marcadas [x] sem "Resultado" ganharam o Resultado, cada um apontando a
+    prova que já estava na pasta (ORIGENS § Aprovação e D-000, LINHAGEM e D-007, FICHA § Ambiente, Permissões, Colunas,
+    Descoberta e Perfil, CENARIO, D-001 a D-003, ANALISE_ORIGENS, MAPEAMENTO § Regras e § Prova das regras). Na T0.6, o
+    Resultado é "não se aplica": nenhuma origem passa de 32 colunas (8, 10, 10 e 6 em `analise_origens.json`).
+  - `piloto_sinistros`: D-005 registrada (motor da análise da T1.2: script e LLM do agente, como no C08), aprovada pelo
+    dono no chat em 13/12, sobre a análise feita em 06/12.
+  - `fabrica.py`: passa a aceitar "Resultado (06/12/2026):" e o Resultado em lista nas linhas de baixo (T4.8 e T7.5 do
+    crédito, que tinham prova e eram dados como sem Resultado). Resultado que começa com "não se aplica" dispensa o
+    arquivo citado na "Saída". 3 casos novos no `testar`.
+- **Por quê:** o dono pediu para corrigir os registros que a primeira rodada da fábrica achou. Nenhum Resultado foi
+  inventado: cada um cita o arquivo da pasta onde a verificação já estava gravada.
+- **Onde:** `specs/piloto_credito/TAREFAS.md`, `specs/piloto_sinistros/DECISOES.md`, `governanca/fabrica.py`.
+- **Conferência:**
+  - `fabrica.py testar`: 15 de 15.
+  - `status --todas`: `piloto_credito` PRONTO (de lado só a T4A.1, com motivo); `piloto_sinistros` SEGUIR na T9.2;
+    `ensaio_pos_venda_bronze` SEGUIR na T3.1. Nenhuma pasta bloqueada (saída 0).
+  - Ficam os avisos do `piloto_sinistros`: `FICHA.md` e `MAPEAMENTO.md` citados e ausentes. Pelo plano de módulos
+    (D-008), as respostas estão no `DESCOBERTA.md`, na D-009 e em `regras/*.yml`.
+- **Docs atualizadas:** nenhuma (a P54 não muda).
+
 ### Fábrica: um só próximo passo por base, lido das evidências (P54)
 - **O que mudou:**
   - Novo `governanca/fabrica.py`, sem rede e sem cota. `status --pasta specs/<apelido>` (ou `--todas`) lê o

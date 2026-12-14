@@ -43,6 +43,7 @@ FORA = {"aplicar-base-bruta"}   # o modelo, não uma base
 
 TAREFA = re.compile(r"^- \[(?P<x>[ xX])\] \*\*(?P<id>T[0-9]+[A-Z]?\.[0-9]+[a-z]?)(?P<resto>[^*]*)\*\*(?P<titulo>.*)$")
 GATE = re.compile(r"G(\d+)")
+RESULTADO = re.compile(r"Resultado(?:\s*\([^)]*\))?:")   # "Resultado:" ou "Resultado (06/12/2026):"
 DECISAO = re.compile(r"\bD-\d{3}\b")
 ARQUIVOS = ("ORIGENS", "DECISOES", "FICHA", "DESCOBERTA", "LINHAGEM", "ASSESSMENT", "MAPEAMENTO", "CENARIO",
             "ANALISE_ORIGENS", "TUNING", "MODULOS", "PLANO", "ANTES_DEPOIS", "RESILIENCIA", "SUSTENTACAO")
@@ -81,9 +82,11 @@ def ler_tarefas(texto):
         elif atual["verificacao"] and not corpo.startswith("- ") and atual["resultado"] is None and not atual["saida"]:
             atual["verificacao"] += " " + corpo
         if "Saída:" in corpo:
-            atual["saida"] = corpo.split("Saída:", 1)[1].split("Resultado:", 1)[0].strip()
-        if "Resultado:" in corpo:
-            atual["resultado"] = corpo.split("Resultado:", 1)[1].strip()
+            atual["saida"] = RESULTADO.split(corpo.split("Saída:", 1)[1], 1)[0].strip()
+        if RESULTADO.search(corpo):
+            atual["resultado"] = RESULTADO.split(corpo, 1)[1].strip()
+        elif atual["resultado"] is not None and linha.startswith("    "):   # Resultado em lista, nas linhas de baixo
+            atual["resultado"] = (atual["resultado"] + " " + corpo).strip()
     return tarefas
 
 
@@ -131,7 +134,8 @@ def status(pasta, gates=None):
             faltam = sorted(set(DECISAO.findall(t["verificacao"])) - registradas)
             if faltam:
                 bloqueio = bloqueio or (t, f"a verificação pede {', '.join(faltam)}, que não está em DECISOES.md")
-            for nome in arquivos_citados(t["saida"]):
+            nao_se_aplica = (t["resultado"] or "").lower().startswith("não se aplica")   # o motivo dispensa o arquivo
+            for nome in [] if nao_se_aplica else arquivos_citados(t["saida"]):
                 if not (pasta / f"{nome}.md").exists():
                     avisos.append(f"{t['id']}: a Saída cita {nome}.md, que não está na pasta")
         elif (t["resultado"] or "").strip():
@@ -249,6 +253,18 @@ def cmd_testar(_argv):
     r = rodar(dec="| D-000 | bases |\n| D-002 | trilha B |\n", xa=" ", ra="")
     caso("com a trilha B, o gate G8 espera o dono", r["estado"] == "ESPERA_DONO" and r["tarefa"] == "T4B.1"
          and r["gate"] == "G8" and "app" in r["next"])
+    with tempfile.TemporaryDirectory() as d:
+        pd = pathlib.Path(d)
+        (pd / "TAREFAS.md").write_text(MODELO.format(r00="ok", x01="x", r01="ok", x04="x", r04="ok", xa="x", ra="ok",
+                                                     x9=" ", r9="").replace("  - Resultado: ok\n## E9",
+                                                     "  - Resultado (06/12/2026): run SUCCESS\n## E9"), encoding="utf-8")
+        (pd / "DECISOES.md").write_text("| D-000 | b |\n| D-002 | trilha A |\n", encoding="utf-8")
+        r = status(pd, gates)
+    caso("\"Resultado (data):\" conta como Resultado", r["estado"] == "SEGUIR" and r["tarefa"] == "T9.1")
+    r = rodar(r01="\n    - run SUCCESS, 19 de 19 chaves únicas")
+    caso("Resultado em lista nas linhas de baixo conta", r["estado"] == "SEGUIR" and r["tarefa"] == "T9.1")
+    r = rodar(r01="não se aplica: sem perfil a conferir")
+    caso("Resultado \"não se aplica\" dispensa o arquivo da Saída", not any("FICHA.md" in a for a in r["avisos"]))
     r = rodar(r01="")
     caso("[x] sem Resultado bloqueia (falha fechado)", r["estado"] == "BLOQUEADO" and r["tarefa"] == "T0.1")
     r = rodar(dec="| D-000 | bases |\n")
