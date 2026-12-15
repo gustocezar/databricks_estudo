@@ -15,6 +15,48 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 14/12/2026
+
+### Funcionalidades: o mapa, cada uma a fundo e as lacunas por impacto (docs/11)
+- **O que mudou:**
+  - `docs/funcionalidades.py` gera, sem rede, três leituras das funcionalidades num lugar só. Ele lê o quadro de
+    maturidade, a tabela por bloco do 09 e a lista `FUNCIONALIDADES`:
+    - o mapa das 10 funcionalidades;
+    - cada uma a fundo: o que faz, onde ver, o nível no quadro e a demonstração;
+    - as 32 lacunas em ordem de impacto.
+  - As saídas são `docs/11_FUNCIONALIDADES.md`, `docs/funcionalidades/mapa.html` (página com filtro das lacunas, nas
+    cores de `docs/marca/marca.json`, ainda não a marca da empresa), `funcionalidades.json` e `demonstracao.json`.
+  - O `rodar` executa as 33 demonstrações (os testes sem rede do CI de cada funcionalidade) e grava o resultado e o
+    tempo de cada uma.
+  - A ordem das lacunas é explícita:
+    - primeiro o critério que barra o próximo nível de um pilar (3);
+    - depois quem destrava, pela coluna "Espera" do 09: o agente (6), o dono (12), pessoas (7) e o que o 09 não
+      anotou (4).
+  - O `testar` (16 casos, no CI) confere:
+    - o leitor do 09, inclusive a linha com célula partida;
+    - a regra de impacto;
+    - que toda demonstração é um teste sem rede do CI;
+    - que todo pilar e todo bloco do 09 têm funcionalidade;
+    - que a página só usa cores da marca;
+    - que o 11 está em dia com as fontes.
+  - No 09:
+    - a linha do score (P51) tinha a célula "Testado" partida em duas (5 colunas), e as duas foram juntadas;
+    - a linha do contrato passa a citar a sonda das 06:45 de hoje (run 178684130271849): as 6 tarefas com SUCCESS,
+      a primeira `dqx_contrato` pela agenda e o contrato 1.1.0 em uso. As contagens continuam pendentes, porque pedem
+      o warehouse.
+- **Por quê:** o dono pediu para analisar as funcionalidades nas três formas (por pilar a fundo, pelas lacunas e
+  visual), "pq o projeto fica o mais completo possível". O gerador mantém as três em dia a cada mudança do quadro ou
+  do 09, em vez de um documento escrito à mão que envelhece.
+- **Onde:** `docs/funcionalidades.py`, `docs/11_FUNCIONALIDADES.md`, `docs/funcionalidades/`,
+  `docs/09_TESTADO_E_PENDENTE.md`, `.github/workflows/ci.yml`, `AGENTS.md`, `README.md`, `docs/README.md`.
+- **Conferência:**
+  - `funcionalidades.py rodar`: 33 demonstrações, 0 falhas;
+  - `testar`: 16 de 16;
+  - a página aberta no navegador do app: os cartões com o nível escrito e o filtro das lacunas.
+  - As 4 lacunas "não anotado" (custo da qualidade, POC de profiling, KPIs e schema drift) mostram linhas do 09 sem a
+    coluna "Espera". O que elas esperam fica para o dono anotar, e não foi inventado.
+- **Docs atualizadas:** AGENTS (onde está cada resposta e fonte × gerado), README, docs/README, 09, CI.
+
 ## 13/12/2026
 
 ### Quadro do 09 em dia com o 13/12 (plano da noite, item 3)

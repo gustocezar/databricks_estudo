@@ -89,6 +89,7 @@ que já está no Databricks.
 | [Guia para outra base](docs/06_GUIA_BASE_BRUTA.md) | como aplicar tudo numa base bruta de pendências no Databricks, com o Copilot, e as duas trilhas do DQX (código ou app) |
 | [Manual de sustentação](docs/07_SUSTENTACAO.md) | o que roda, metas, onde olhar, rotina, runbooks, reprocessamento, deploy, RACI e indicadores |
 | [Governança e consumo](docs/10_GOVERNANCA_E_CONSUMO.md) | o módulo de governança, completude, métricas, ontologia, painéis e apps em 8 pilares, com a maturidade de cada um medida pelas evidências gravadas |
+| [Funcionalidades](docs/11_FUNCIONALIDADES.md) | as 10 funcionalidades do projeto: o que cada uma faz, onde ver, o nível no quadro de maturidade, a demonstração sem cota e as lacunas em ordem de impacto; com o [mapa visual](docs/funcionalidades/mapa.html) |
 | [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | o que já foi provado, com a data e o número, e o que ainda não rodou de verdade, com o motivo |
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |

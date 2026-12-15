@@ -1,0 +1,853 @@
+{
+ "funcionalidades": [
+  {
+   "id": "dados",
+   "nome": "Dados, medalhão e carga diária",
+   "oque": "Carga diária às 05:00 do bronze ao gold: fato snapshot de saldo (semiaditivo), fato das baixas (recuperação) e dimensões com histórico (SCD2, tipo 7). O caso integrado responde da gold a pergunta da diretoria (clientes ativos, produtos, parcelas pagas e inadimplentes) e confere que a conta fecha.",
+   "onde": [
+    [
+     "docs/modelo_dados/gold.md",
+     "modelo da gold"
+    ],
+    [
+     "governanca/caso_integrado/RESPOSTA.md",
+     "caso integrado"
+    ],
+    [
+     "carga_diaria/gerar_carga.py",
+     "gerador da carga"
+    ]
+   ],
+   "blocos": [
+    "Dados, medalhão e carga diária",
+    "Caso integrado (07/12, critério da próxima versão)"
+   ],
+   "pilares": [],
+   "nivel": null,
+   "provas": [
+    {
+     "comando": "python3 carga_diaria/conferir_dia.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 carga_diaria/calendario.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 governanca/caso_integrado.py testar",
+     "ok": true,
+     "segundos": 0.0
+    }
+   ],
+   "lacunas": 1
+  },
+  {
+   "id": "qualidade",
+   "nome": "Qualidade de dados",
+   "oque": "Barreira na carga e DQX em duas trilhas (B: o app DQX Studio às 06:30; A: DQX como código num job). Nota de qualidade com severidade P0 a P3 e veto da regra crítica, completude por coluna crítica e a visão central que junta os 3 domínios (score, falhas, reconciliação e custo da qualidade).",
+   "onde": [
+    [
+     "dqx_studio/README.md",
+     "DQX Studio (trilha B)"
+    ],
+    [
+     "dqx_codigo/README.md",
+     "DQX como código (trilha A)"
+    ],
+    [
+     "governanca/qualidade_central.py",
+     "qualidade central"
+    ]
+   ],
+   "blocos": [
+    "Qualidade: barreira e DQX",
+    "Score de qualidade (P51)",
+    "Qualidade central (N50 a N53)",
+    "Completude por coluna crítica (07/12, N56)",
+    "Custo da qualidade (07/12, lacunas 9 e 3)",
+    "POC de profiling (07/12, T4A.1)"
+   ],
+   "pilares": [
+    {
+     "id": "qualidade",
+     "nome": "Qualidade e completude",
+     "nivel": 3,
+     "rotulo": "gerido",
+     "atendidos": 6,
+     "criterios": 6
+    }
+   ],
+   "nivel": 3,
+   "provas": [
+    {
+     "comando": "python3 governanca/qualidade_central.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
+     "ok": true,
+     "segundos": 0.0
+    }
+   ],
+   "lacunas": 6
+  },
+  {
+   "id": "regras",
+   "nome": "Regras de negócio e de qualidade com vigência",
+   "oque": "Regras de cálculo (faixa, multa, juros, total, CPF) como funções com cenários BDD e portão no job; catálogo de regras de qualidade versionado, que julga cada dado pela versão vigente na data dele, com triagem das falhas e retroalimentação do negócio.",
+   "onde": [
+    [
+     "regras/README.md",
+     "regras de cálculo"
+    ],
+    [
+     "regras/catalogo/README.md",
+     "catálogo com vigência"
+    ],
+    [
+     "regras/questionario/QUESTIONARIO_NEGOCIO.md",
+     "questionário do negócio"
+    ]
+   ],
+   "blocos": [
+    "Regras de cálculo (BDD)",
+    "Catálogo de regras com vigência"
+   ],
+   "pilares": [
+    {
+     "id": "qualidade",
+     "nome": "Qualidade e completude",
+     "nivel": 3,
+     "rotulo": "gerido",
+     "atendidos": 6,
+     "criterios": 6
+    }
+   ],
+   "nivel": 3,
+   "provas": [
+    {
+     "comando": "python3 regras/catalogo/gerar_catalogo.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 regras/catalogo/gerar_catalogo.py validar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 regras/catalogo/eval_vigencia.py testar",
+     "ok": true,
+     "segundos": 0.6
+    }
+   ],
+   "lacunas": 2
+  },
+  {
+   "id": "modelo",
+   "nome": "Modelo de dados e contrato",
+   "oque": "Modelo de dados gerado do Unity Catalog (entidades, chaves, relacionamentos e Wiki de cada ativo) e contrato ODCS da gold, conferido todo dia na sonda, com as checagens do DQX geradas do próprio contrato.",
+   "onde": [
+    [
+     "docs/modelo_dados/README.md",
+     "modelo de dados"
+    ],
+    [
+     "contratos/README.md",
+     "contrato da gold"
+    ]
+   ],
+   "blocos": [
+    "Modelo de dados e Wikis",
+    "Contrato de dados da gold"
+   ],
+   "pilares": [
+    {
+     "id": "modelo",
+     "nome": "Modelo de dados e contratos",
+     "nivel": 3,
+     "rotulo": "gerido",
+     "atendidos": 4,
+     "criterios": 4
+    }
+   ],
+   "nivel": 3,
+   "provas": [
+    {
+     "comando": "python3 governanca/contratos.py testar",
+     "ok": true,
+     "segundos": 0.3
+    },
+    {
+     "comando": "python3 governanca/contratos.py validar",
+     "ok": true,
+     "segundos": 0.4
+    },
+    {
+     "comando": "python3 contratos/dqx_contrato.py testar",
+     "ok": true,
+     "segundos": 0.4
+    }
+   ],
+   "lacunas": 1
+  },
+  {
+   "id": "metricas",
+   "nome": "Métricas e KPIs",
+   "oque": "Cada KPI com ficha (definição, fórmula, dono e versão) e a paridade diária: o mesmo KPI dá o mesmo número na gold, na metric view, no painel e no Power BI.",
+   "onde": [
+    [
+     "governanca/kpis/FICHAS.md",
+     "fichas dos KPIs"
+    ],
+    [
+     "governanca/kpis/PARIDADE.md",
+     "paridade"
+    ]
+   ],
+   "blocos": [
+    "Mesmo KPI, mesmo número (P52)"
+   ],
+   "pilares": [
+    {
+     "id": "metricas",
+     "nome": "Métricas e KPIs",
+     "nivel": 3,
+     "rotulo": "gerido",
+     "atendidos": 5,
+     "criterios": 5
+    }
+   ],
+   "nivel": 3,
+   "provas": [
+    {
+     "comando": "python3 governanca/kpis.py testar",
+     "ok": true,
+     "segundos": 0.0
+    }
+   ],
+   "lacunas": 1
+  },
+  {
+   "id": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "oque": "Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas e o projeto Power BI com paridade.",
+   "onde": [
+    [
+     "governanca/genie/scanner/TRIAGEM.md",
+     "triagem da Genie"
+    ],
+    [
+     "governanca/paineis/API.md",
+     "painéis"
+    ],
+    [
+     "paineis_financeiros/powerbi/README.md",
+     "Power BI"
+    ]
+   ],
+   "blocos": [
+    "Ontologia, metric views e Genie",
+    "Painéis AI/BI",
+    "Power BI"
+   ],
+   "pilares": [
+    {
+     "id": "ontologia",
+     "nome": "Ontologia e semântica",
+     "nivel": 3,
+     "rotulo": "gerido",
+     "atendidos": 3,
+     "criterios": 3
+    },
+    {
+     "id": "paineis",
+     "nome": "Painéis e BI",
+     "nivel": 3,
+     "rotulo": "gerido",
+     "atendidos": 5,
+     "criterios": 5
+    },
+    {
+     "id": "genie_apps",
+     "nome": "Genie e apps",
+     "nivel": 2,
+     "rotulo": "medido",
+     "atendidos": 4,
+     "criterios": 5
+    }
+   ],
+   "nivel": 2,
+   "provas": [
+    {
+     "comando": "python3 governanca/genie.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 governanca/acesso_genie.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 governanca/paineis.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/paineis.py checar",
+     "ok": true,
+     "segundos": 0.7
+    }
+   ],
+   "lacunas": 4
+  },
+  {
+   "id": "catalogo",
+   "nome": "Catálogo, metadados e acesso",
+   "oque": "Descrição em todas as tabelas e colunas principais, dado pessoal marcado por tag (sem máscara, por decisão do dono), tags obrigatórias em computação e tabelas e permissões mínimas para quem usa a Genie.",
+   "onde": [
+    [
+     "governanca/TAGS_OBRIGATORIAS.md",
+     "tags obrigatórias"
+    ],
+    [
+     "governanca/acesso_genie.json",
+     "acesso da Genie"
+    ]
+   ],
+   "blocos": [
+    "Governança e metadados",
+    "Tags obrigatórias (P44)"
+   ],
+   "pilares": [
+    {
+     "id": "catalogo",
+     "nome": "Catálogo, metadados e acesso",
+     "nivel": 2,
+     "rotulo": "medido",
+     "atendidos": 5,
+     "criterios": 7
+    }
+   ],
+   "nivel": 2,
+   "provas": [
+    {
+     "comando": "python3 governanca/tags_obrigatorias.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/tags_obrigatorias.py checar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/padroes_pii.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 governanca/aplicar_semantica.py testar",
+     "ok": true,
+     "segundos": 0.1
+    }
+   ],
+   "lacunas": 3
+  },
+  {
+   "id": "operacao",
+   "nome": "Operação: conformidade, custo e sustentação",
+   "oque": "Sonda diária de conformidade (boas práticas de dados), custo e uso no padrão FOCUS com forecast e anomalia, sustentação com SLA e linha de base, mudança de layout de um dia para o outro e tuning das tabelas largas.",
+   "onde": [
+    [
+     "conformidade/README.md",
+     "conformidade"
+    ],
+    [
+     "finops/README.md",
+     "FinOps"
+    ],
+    [
+     "sustentacao/README.md",
+     "sustentação"
+    ],
+    [
+     "tuning/README.md",
+     "tuning"
+    ]
+   ],
+   "blocos": [
+    "Custo e uso (FinOps)",
+    "Conformidade e observabilidade",
+    "Sustentação",
+    "Tuning das tabelas largas (P47)",
+    "Schema drift (07/12)"
+   ],
+   "pilares": [
+    {
+     "id": "operacao",
+     "nome": "Operação: conformidade, custo e sustentação",
+     "nivel": 3,
+     "rotulo": "gerido",
+     "atendidos": 5,
+     "criterios": 5
+    }
+   ],
+   "nivel": 3,
+   "provas": [
+    {
+     "comando": "python3 governanca/schema_drift.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 tuning/tuning.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/sql_util.py testar",
+     "ok": true,
+     "segundos": 0.0
+    }
+   ],
+   "lacunas": 4
+  },
+  {
+   "id": "framework",
+   "nome": "Framework para outra base",
+   "oque": "O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a skill /aplicar-base-bruta (Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.",
+   "onde": [
+    [
+     "specs/aplicar-base-bruta/SPEC.md",
+     "spec"
+    ],
+    [
+     "specs/piloto_credito/ANTES_DEPOIS.md",
+     "antes × depois"
+    ],
+    [
+     ".github/skills/aplicar-base-bruta/SKILL.md",
+     "skill"
+    ]
+   ],
+   "blocos": [
+    "Linhagem da base (P45)",
+    "Cenário por nível de acesso (P43)",
+    "Fábrica, o próximo passo de cada base (13/12, P54)",
+    "Entrega por público (P48)",
+    "Antes × depois (P49)",
+    "Módulos (P50)",
+    "Módulo de governança e consumo (07/12, P53)",
+    "Resiliência do framework (08/12, N77 a N84)"
+   ],
+   "pilares": [],
+   "nivel": null,
+   "provas": [
+    {
+     "comando": "python3 governanca/fabrica.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/modulos.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/modulos.py checar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 governanca/cenario.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/linhagem_base.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/antes_depois.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/descobrir_base.py testar",
+     "ok": true,
+     "segundos": 0.1
+    }
+   ],
+   "lacunas": 8
+  },
+  {
+   "id": "automacao",
+   "nome": "Automação: loop noturno e CI",
+   "oque": "Agente agendado das 00:30 às 04:15 que trabalha o backlog, vigia as fontes e segue a fábrica; CI em todo push com varredura de segredos, compilação, YAML, testes sem rede e links.",
+   "onde": [
+    [
+     "noturno/README.md",
+     "loop noturno"
+    ],
+    [
+     ".github/workflows/ci.yml",
+     "CI"
+    ]
+   ],
+   "blocos": [
+    "Loop noturno",
+    "CI"
+   ],
+   "pilares": [],
+   "nivel": null,
+   "provas": [
+    {
+     "comando": "python3 noturno/noturno.py testar",
+     "ok": true,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/apelidos.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
+     "comando": "python3 governanca/deriva_deploy.py testar",
+     "ok": true,
+     "segundos": 0.3
+    }
+   ],
+   "lacunas": 2
+  }
+ ],
+ "lacunas": [
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "maturidade · Genie e apps",
+   "falta": "boas práticas da Genie prontas no scanner",
+   "evidencia": "scanner de boas práticas da Genie: 8/12 Not Ready; 8/12 Not Ready",
+   "quem": "dono",
+   "impacto": "barra o nível",
+   "fonte": "governanca/genie/scanner/TRIAGEM.md"
+  },
+  {
+   "funcionalidade": "catalogo",
+   "nome": "Catálogo, metadados e acesso",
+   "origem": "maturidade · Catálogo, metadados e acesso",
+   "falta": "tags obrigatórias em todo job e pipeline",
+   "evidencia": "10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-09)",
+   "quem": "dono",
+   "impacto": "barra o nível",
+   "fonte": "governanca/tags_inventario.json"
+  },
+  {
+   "funcionalidade": "catalogo",
+   "nome": "Catálogo, metadados e acesso",
+   "origem": "maturidade · Catálogo, metadados e acesso",
+   "falta": "descrição na meta no workspace inteiro (DOC01)",
+   "evidencia": "DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08)",
+   "quem": "dono",
+   "impacto": "barra o nível",
+   "fonte": "conformidade/conferencia.json"
+  },
+  {
+   "funcionalidade": "dados",
+   "nome": "Dados, medalhão e carga diária",
+   "origem": "09 · Dados, medalhão e carga diária",
+   "falta": "a coerência das versões dentro da carga, que começa em 05/12 ; o estorno de mês fechado com dado real (a base não tem estorno que desfaça pagamento); o `_execucao_id` casado com `sustentacao.execucoes_tarefa`; a reabertura de um mês no workspace (cria versão permanente, espera motivo real do dono); as tarefas 36 e 37 pela agenda e o tempo delas no SLA",
+   "evidencia": "tempo",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
+   "origem": "09 · Qualidade: barreira e DQX",
+   "falta": "a tarefa religando o Lakebase num job real (L130)",
+   "evidencia": "cota",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
+   "origem": "09 · Completude por coluna crítica (07/12, N56)",
+   "falta": "a nota lida por quem decide (painel ou Genie ainda não a mostram); a causa de cada lacuna (por exemplo, 73 pendências sem apólice e 21 sem valor na foto de 09/01/2027)",
+   "evidencia": "cota (08/12)",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Painéis AI/BI",
+   "falta": "o `--executar-widgets`, opcional",
+   "evidencia": "cota",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "operacao",
+   "nome": "Operação: conformidade, custo e sustentação",
+   "origem": "09 · Sustentação",
+   "falta": "o aviso no dia sem cota (L125); as metas definitivas, que pedem 20 execuções da agenda (9 em 04/12)",
+   "evidencia": "cota",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Linhagem da base (P45)",
+   "falta": "a paridade dos números (`comparar --executar`), que no pos_venda espera também o `--dia` do modelo novo",
+   "evidencia": "cota",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
+   "origem": "09 · Score de qualidade (P51)",
+   "falta": "um dia `vetado` com dado real; as regras P0 e a meta (dono); a cobertura por base; a política de bloqueio com contingência",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
+   "origem": "09 · Qualidade central (N50 a N53)",
+   "falta": "o `job_run_id`, que as fontes não gravam; a reconciliação financeira na gold e nas etapas dos pilotos; a leitura dos incidentes `em_acao` pelo dono; as Wikis no catálogo do piloto",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "regras",
+   "nome": "Regras de negócio e de qualidade com vigência",
+   "origem": "09 · Regras de cálculo (BDD)",
+   "falta": "os cenários no CI (C06); a multa v2 em linha apta com 0 dia de atraso (a barreira recusa o vencimento no próprio dia)",
+   "evidencia": "segredos; o gerador não produz o caso",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "regras",
+   "nome": "Regras de negócio e de qualidade com vigência",
+   "origem": "09 · Catálogo de regras com vigência",
+   "falta": "a reabertura de uma pendência que já tinha sido paga (os estornos plantados caem em pendências nunca pagas)",
+   "evidencia": "agenda da trilha A; gerador; sim do dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "modelo",
+   "nome": "Modelo de dados e contrato",
+   "origem": "09 · Contrato de dados da gold",
+   "falta": "as contagens da rodada agendada (checagens e reprovações em `dqx_contrato_diario`); as 52 regras `sql` e a de texto, que o DQX pula",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "catalogo",
+   "nome": "Catálogo, metadados e acesso",
+   "origem": "09 · Tags obrigatórias (P44)",
+   "falta": "as tags nos 8 fora do repositório; os 6 jobs da observabilidade sem política; o PLT01 e as tags no billing, que a sonda e o dia seguinte medem",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "operacao",
+   "nome": "Operação: conformidade, custo e sustentação",
+   "origem": "09 · Custo e uso (FinOps)",
+   "falta": "um disparo real de cada alerta (pausados até o dono ligar); o forecast subestimou o backtest (US$ 162,66 × US$ 297,20); os limiares, a rever em 2 semanas (D2); a agenda diária do job do rateio (pausada até o dono ligar)",
+   "evidencia": "dono; tempo",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "operacao",
+   "nome": "Operação: conformidade, custo e sustentação",
+   "origem": "09 · Tuning das tabelas largas (P47)",
+   "falta": "o `comparar` antes e depois, se o dono aplicar uma recomendação; o `publicar` com `REPLACE WHERE` no warehouse (N43)",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Cenário por nível de acesso (P43)",
+   "falta": "a semântica N0 e a Genie aplicadas por uma identidade sem privilégio",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Fábrica, o próximo passo de cada base (13/12, P54)",
+   "falta": "um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code",
+   "evidencia": "base real, dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "automacao",
+   "nome": "Automação: loop noturno e CI",
+   "origem": "09 · Loop noturno",
+   "falta": "a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "automacao",
+   "nome": "Automação: loop noturno e CI",
+   "origem": "09 · CI",
+   "falta": "a validação dos bundles e os cenários BDD (C06)",
+   "evidencia": "segredos",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Ontologia, metric views e Genie",
+   "falta": "perguntas de pessoas reais: as 249 de novembro vieram da API (P33)",
+   "evidencia": "pessoas",
+   "quem": "pessoas",
+   "impacto": "pessoas",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Power BI",
+   "falta": "abrir no Power BI Desktop (C07); o `powerbi-analyzer` depois da primeira atualização (D02)",
+   "evidencia": "Windows",
+   "quem": "pessoas",
+   "impacto": "pessoas",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Entrega por público (P48)",
+   "falta": "a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela",
+   "evidencia": "pessoas",
+   "quem": "pessoas",
+   "impacto": "pessoas",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Antes × depois (P49)",
+   "falta": "a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna (N60 e N61, triados em 07/12)",
+   "evidencia": "pessoas e dono",
+   "quem": "pessoas",
+   "impacto": "pessoas",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Módulos (P50)",
+   "falta": "replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) da segunda base (o slide da T9.2 entrou em 13/12, numa apresentação privada; falta a leitura do dono); a leitura do `MODULOS.md` pelo dono",
+   "evidencia": "cota, pessoas",
+   "quem": "pessoas",
+   "impacto": "pessoas",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Módulo de governança e consumo (07/12, P53)",
+   "falta": "o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11)",
+   "evidencia": "time de dados",
+   "quem": "pessoas",
+   "impacto": "pessoas",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Resiliência do framework (08/12, N77 a N84)",
+   "falta": "a barreira da N78 numa aplicação real da semântica, a cobertura do N79 quando o commit coincide e a execução independente dos cenários históricos do N80. O passo novo já rodou no CI em 08/12 e três ensaios seguem obsoletos.",
+   "evidencia": "time de dados",
+   "quem": "pessoas",
+   "impacto": "pessoas",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
+   "origem": "09 · Custo da qualidade (07/12, lacunas 9 e 3)",
+   "falta": "o `job_run_id` nas fontes da `v_falhas` (o DQX Studio já grava); o custo da qualidade sozinha no medalhão do C08 (job com carga)",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
+   "origem": "09 · POC de profiling (07/12, T4A.1)",
+   "falta": "a frequência e o custo diário do monitor, o primeiro alerta depois do treino; a revisão das candidatas pelo negócio",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "metricas",
+   "nome": "Métricas e KPIs",
+   "origem": "09 · Mesmo KPI, mesmo número (P52)",
+   "falta": "o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "operacao",
+   "nome": "Operação: conformidade, custo e sustentação",
+   "origem": "09 · Schema drift (07/12)",
+   "falta": "um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  }
+ ],
+ "blocos_sem_funcionalidade": [],
+ "demonstracao": "14/12/2026 22:32 (Brasília)"
+}

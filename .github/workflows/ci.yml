@@ -70,6 +70,7 @@ jobs:
           python governanca/schema_drift.py testar
           python governanca/caso_integrado.py testar
           python governanca/maturidade.py testar
+          python docs/funcionalidades.py testar
           python carga_diaria/calendario.py testar
           python contratos/dqx_contrato.py testar
           python governanca/fabrica.py testar

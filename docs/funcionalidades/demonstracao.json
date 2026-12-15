@@ -1,0 +1,135 @@
+{
+ "_quando": "14/12/2026 22:32 (Brasília)",
+ "carga_diaria/conferir_dia.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "carga_diaria/calendario.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/caso_integrado.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/qualidade_central.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "dqx_studio/regras/anonimizar_amostras.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "regras/catalogo/gerar_catalogo.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "regras/catalogo/gerar_catalogo.py validar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "regras/catalogo/eval_vigencia.py testar": {
+  "ok": true,
+  "segundos": 0.6
+ },
+ "governanca/contratos.py testar": {
+  "ok": true,
+  "segundos": 0.3
+ },
+ "governanca/contratos.py validar": {
+  "ok": true,
+  "segundos": 0.4
+ },
+ "contratos/dqx_contrato.py testar": {
+  "ok": true,
+  "segundos": 0.4
+ },
+ "governanca/kpis.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/genie.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/acesso_genie.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/paineis.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/paineis.py checar": {
+  "ok": true,
+  "segundos": 0.7
+ },
+ "governanca/tags_obrigatorias.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/tags_obrigatorias.py checar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/padroes_pii.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/aplicar_semantica.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/schema_drift.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "tuning/tuning.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/sql_util.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/fabrica.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/modulos.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/modulos.py checar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/cenario.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/linhagem_base.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/antes_depois.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/descobrir_base.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "noturno/noturno.py testar": {
+  "ok": true,
+  "segundos": 0.1
+ },
+ "governanca/apelidos.py testar": {
+  "ok": true,
+  "segundos": 0.0
+ },
+ "governanca/deriva_deploy.py testar": {
+  "ok": true,
+  "segundos": 0.3
+ }
+}
