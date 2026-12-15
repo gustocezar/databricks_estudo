@@ -2,6 +2,10 @@
 
 **O framework está pronto para um piloto assistido em uma base real.** O fluxo ganhou um ponto de entrada para retomar a execução, critérios de comprovação mais fortes e casos operacionais que sustentam o valor técnico. Antes de usar o estado `PRONTO` para aceite automático ou escalar para vários projetos, é preciso corrigir dois casos reproduzidos nesta rodada e obter o aceite de um primeiro piloto real. A revisão avaliou a `main` em `7261447`, 43 commits depois da publicação de 10/12, incluindo a v1.7.0 e as mudanças posteriores. [Base avaliada](https://github.com/gustocezar/databricks_estudo/commit/726144744a6c1601268cdd12cb0082fbaba2d80f) · [Versões](../../docs/VERSOES.md) · [Rodada anterior](../rodada_2026-12-10/README.md)
 
+> **Triagem do projeto (14/12, depois da publicação):** os dois achados de prioridade alta procedem; a contraprova
+> se reproduziu no `main` e os dois foram corrigidos no mesmo dia, com testes. Veja o CHANGELOG de 14/12
+> ("Reavaliação de 14/12: fábrica e E9"). O parecer abaixo é o do revisor, sem edição.
+
 ## Como aplicar e onde o fluxo é coerente
 
 | Etapa | Ação no primeiro projeto | Evidência para seguir |

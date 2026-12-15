@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 14/12/2026 22:38. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 14/12/2026 22:49. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -201,4 +201,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 14/12/2026 22:36: 96 tabelas e views nas camadas principais, 2426 de 2433 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 13/12/2026 12:45: 96 tabelas e views nas camadas principais, 2426 de 2433 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

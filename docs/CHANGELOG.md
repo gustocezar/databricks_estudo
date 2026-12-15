@@ -17,6 +17,42 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 14/12/2026
 
+### Reavaliação de 14/12: fábrica e E9 corrigidos (os 2 achados altos do revisor)
+- **O que mudou:** o revisor independente (Codex) publicou a rodada de 14/12 (`380b62e`) com 2 achados de prioridade
+  alta. Os dois foram triados um a um, reproduzidos com a contraprova dele no `main` e corrigidos:
+  - **Fábrica (P54):**
+    - um `TAREFAS.md` sem nenhuma tarefa agora dá `BLOQUEADO` (saída 2), em vez de `PRONTO` com 0 tarefas;
+    - uma tarefa aberta só fica de lado quando o Resultado começa por uma dispensa explícita (`DE_LADO`: "não
+      rodado", "não feito", "não se aplica", "fora do plano", "de lado"). Outro texto, como "aguardando escolha do
+      dono", não dispensa;
+    - a tarefa de gate só fica de lado com a D-### do dono registrada em `DECISOES.md`;
+    - são 4 casos novos no `testar`.
+  - **E9 (`antes_depois.py`):** a qualidade só conta como medida quando cada regra de cada base (o arquivo
+    `regras/<base>.yml`) tem um resultado com:
+    - a mesma base;
+    - uma versão aprovada declarada no catálogo;
+    - linhas avaliadas (`regras_sem_medida`).
+
+    Não se exige a versão "vigente na execução", porque a vigência segue a data do dado (P41). No piloto de crédito,
+    as v2 de 06/12 avaliaram 0 linhas da janela antiga, e a v1 da mesma regra mediu. São 3 casos novos no `testar`.
+- **Por quê:** os achados procedem:
+  - a fábrica dava `PRONTO` sem prova, ou com o G0 esperando o dono, e isso quebra a promessa da P54 de falhar
+    fechado;
+  - o E9 aceitava a execução de outra regra (outra base, outra versão, 0 linhas) como prova.
+- **Onde:** `governanca/fabrica.py`, `governanca/antes_depois.py`, a skill `/aplicar-base-bruta`, a P54 e a prova do
+  E9 em `docs/04_FRAMEWORK.md`, o 09 e a nota de triagem no README da rodada (o parecer do revisor ficou sem edição).
+- **Conferência:**
+  - a contraprova publicada pelo revisor, rodada antes da correção, reproduziu os 3 casos (`PRONTO` 0 0; `PRONTO` com
+    o G0 de lado; E9 com saída 0 e "1 de 9");
+  - depois da correção, a mesma contraprova, com as asserções invertidas, deu `BLOQUEADO`, `ESPERA_DONO` sem nada de
+    lado e E9 com saída 1 e "0 de 9";
+  - `fabrica.py testar`: 26 de 26;
+  - `antes_depois.py testar`: 23 de 23;
+  - `status --todas`: ensaio `ARQUIVADA`, crédito e sinistros `PRONTO` (as dispensas reais dos pilotos começam por
+    "não rodado" ou "não feito");
+  - `checar --dominio`: crédito 9 de 9 e sinistros 1 de 9 com 8 fora do plano, como antes.
+- **Docs atualizadas:** framework (P54 e a prova do E9), 09, skill, README da rodada, e o 11 gerado de novo.
+
 ### Reavaliação independente da adoção após a v1.7.0
 
 - **O que mudou e por quê.** A revisão da `main` em `7261447` testa a fábrica P54, as correções do aceite de 10/12 e os resultados que sustentam o primeiro piloto real.

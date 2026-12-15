@@ -13,15 +13,17 @@ A saída tem sempre exatamente um próximo passo (`NEXT=`) e um destes estados:
 | Estado | Quer dizer | Quem age |
 |---|---|---|
 | `INICIAR` | a pasta da base não existe ou não tem `TAREFAS.md` | dono (G0) |
-| `BLOQUEADO` | uma tarefa marcada [x] não tem prova: "Resultado" vazio, ou a decisão que a verificação pede (D-###) não está em `DECISOES.md` | agente (corrigir o registro) |
+| `BLOQUEADO` | o `TAREFAS.md` não tem nenhuma tarefa; ou uma tarefa marcada [x] não tem prova: "Resultado" vazio, ou a decisão que a verificação pede (D-###) não está em `DECISOES.md` | agente (corrigir o registro) |
 | `ESPERA_DONO` | a próxima tarefa é um gate (G0 a G11): só o dono decide | dono |
 | `SEGUIR` | a próxima tarefa é do agente, dentro das restrições do SPEC § 5 | agente |
 | `PRONTO` | nenhuma tarefa aberta; o que ficou de lado tem o motivo anotado | ninguém |
 | `ARQUIVADA` | a pasta tem `ARQUIVADA.md`: o dono encerrou a base, com o motivo e a data; nada mais a fazer | ninguém |
 
 Regras de leitura:
-- tarefa aberta com "Resultado" anotado ("não rodado", "fora do plano"…) ficou **de lado com motivo**: não para a
-  fábrica, mas aparece na lista;
+- tarefa aberta fica **de lado com motivo** só quando o "Resultado" começa por uma dispensa explícita (`DE_LADO`:
+  "não rodado", "não feito", "não se aplica", "fora do plano", "de lado"): não para a fábrica, mas aparece na lista.
+  Outro texto ("aguardando escolha do dono") não dispensa: a tarefa segue aberta. Tarefa de gate só fica de lado com
+  a decisão do dono que a dispensa (D-###) registrada em `DECISOES.md` (reavaliação de 14/12);
 - a trilha do DQX que a D-002 não escolheu é ignorada;
 - a ordem vale: a próxima é a primeira aberta, de cima para baixo, como manda o SPEC; uma tarefa [x] depois de uma
   aberta vira aviso de ordem;
@@ -47,6 +49,7 @@ FORA = {"aplicar-base-bruta"}   # o modelo, não uma base
 
 TAREFA = re.compile(r"^- \[(?P<x>[ xX])\] \*\*(?P<id>T[0-9]+[A-Z]?\.[0-9]+[a-z]?)(?P<resto>[^*]*)\*\*(?P<titulo>.*)$")
 GATE = re.compile(r"G(\d+)")
+DE_LADO = re.compile(r"^\s*(não rodad[oa]|não feit[oa]|não se aplica|fora do plano|de lado)\b", re.I)
 RESULTADO = re.compile(r"Resultado(?:\s*\([^)]*\))?:")   # "Resultado:" ou "Resultado (06/12/2026):"
 DECISAO = re.compile(r"\bD-\d{3}\b")
 ARQUIVOS = ("ORIGENS", "DECISOES", "FICHA", "DESCOBERTA", "LINHAGEM", "ASSESSMENT", "MAPEAMENTO", "CENARIO",
@@ -161,6 +164,11 @@ def status(pasta, gates=None):
                         "a pasta com os modelos (SPEC, Como começar, passo 3).",
                 "feitas": 0, "abertas": 0, "de_lado": [], "avisos": []}
     tarefas = ler_tarefas(arq.read_text(encoding="utf-8"))
+    if not tarefas:   # checklist sem tarefa não fecha nada (reavaliação de 14/12): falha fechado
+        return {**base, "estado": "BLOQUEADO", "tarefa": None, "gate": None, "quem": "agente",
+                "next": "Corrigir o TAREFAS.md: ele não tem nenhuma tarefa (- [ ] **T…**). Copie o modelo de "
+                        "specs/aplicar-base-bruta/modelos/TAREFAS.md (SPEC, Como começar) e marque o que já tem prova.",
+                "feitas": 0, "abertas": 0, "de_lado": [], "avisos": []}
     dec_arq = pasta / "DECISOES.md"
     decisoes = dec_arq.read_text(encoding="utf-8") if dec_arq.exists() else ""
     registradas = set(re.findall(r"\|\s*(D-\d{3})\s*\|", decisoes))
@@ -184,7 +192,7 @@ def status(pasta, gates=None):
             for nome in [] if nao_se_aplica else arquivos_citados(t["saida"]):
                 if not (pasta / f"{nome}.md").exists():
                     avisos.append(f"{t['id']}: a Saída cita {nome}.md, que não está na pasta")
-        elif (t["resultado"] or "").strip():
+        elif DE_LADO.match(t["resultado"] or "") and (not t["gate"] or set(DECISAO.findall(t["resultado"])) & registradas):
             de_lado.append({"tarefa": t["id"], "motivo": t["resultado"][:160]})
         else:
             vista_aberta = vista_aberta or t["id"]
@@ -320,6 +328,20 @@ def cmd_testar(_argv):
     caso("tudo feito: PRONTO", r["estado"] == "PRONTO" and r["tarefa"] is None)
     r = rodar(xa=" ", ra="não rodado: fora do plano", x9="x", r9="ok")
     caso("aberta com motivo fica de lado e não para", r["estado"] == "PRONTO" and r["de_lado"][0]["tarefa"] == "T4A.1")
+    r = rodar(xa=" ", ra="aguardando a escolha do dono", x9="x", r9="ok")
+    caso("aberta com texto que não é dispensa segue aberta (reavaliação de 14/12)", r["estado"] == "SEGUIR"
+         and r["tarefa"] == "T4A.1" and not r["de_lado"])
+    r = rodar(x04=" ", r04="não rodado: o dono ainda não escolheu")
+    caso("gate aberto com dispensa mas sem D-### registrada espera o dono", r["estado"] == "ESPERA_DONO" and r["tarefa"] == "T0.4")
+    r = rodar(x04=" ", r04="não se aplica: dispensado na D-000", xa=" ", ra="não rodado: fora", x9="x", r9="ok")
+    caso("gate aberto com dispensa e a D-### registrada fica de lado", r["estado"] == "PRONTO"
+         and {d["tarefa"] for d in r["de_lado"]} == {"T0.4", "T4A.1"})
+    with tempfile.TemporaryDirectory() as d:
+        pd = pathlib.Path(d)
+        (pd / "TAREFAS.md").write_text("# Tarefas\n", encoding="utf-8")
+        r = status(pd, gates)
+    caso("checklist sem nenhuma tarefa bloqueia, nunca PRONTO (reavaliação de 14/12)", r["estado"] == "BLOQUEADO"
+         and "nenhuma tarefa" in r["next"])
     r = rodar(x01=" ", r01="")
     caso("[x] depois de uma aberta vira aviso de ordem", r["tarefa"] == "T0.1" and any("ordem" in a for a in r["avisos"]))
     with tempfile.TemporaryDirectory() as d:

@@ -189,7 +189,8 @@ def linhas(specs, codigo):
     rs = (med or {}).get("regras") or []
     # Reavaliação de 10/12 (v1.6.1): regra configurada não é qualidade medida. O depois só conta com a prova de execução
     # (qualidade_conferencia.json) e com toda regra do YAML nessa execução; sem isso, "não medido".
-    if regras and rs and {r.get("regra_id") for r in regras} <= {r.get("regra") for r in rs}:
+    # Reavaliação de 14/12: a execução tem de ser da mesma regra, não só do mesmo identificador (regras_sem_medida).
+    if regras and rs and not regras_sem_medida(ymls, rs):
         erro = sum(1 for r in regras if r.get("tipo") == "erro")
         aviso = sum(1 for r in regras if r.get("tipo") == "aviso")
         depois = (f"{len(regras)} regras versionadas, com vigência e dono ({erro} de erro, que mandam a linha para a "
@@ -317,6 +318,24 @@ def excecoes_e9(pasta):
     return yaml.safe_load(arq.read_text(encoding="utf-8")) or []
 
 
+def regras_sem_medida(ymls, rs):
+    """Regras do catálogo sem medição correspondente na execução (reavaliação de 14/12).
+
+    Cada regra de cada base (o arquivo regras/<base>.yml) precisa de ao menos um resultado com a mesma base, o mesmo
+    identificador, uma versão aprovada declarada no catálogo e linhas avaliadas (> 0). Não se exige a versão "vigente
+    na execução": a vigência segue a data do dado (P41), e uma versão nova com 0 linhas na janela é legítima se outra
+    versão da mesma regra mediu as linhas.
+    """
+    medidas = {(str(r.get("base")), str(r.get("regra")), str(r.get("versao"))) for r in rs if (r.get("avaliadas") or 0) > 0}
+    faltam = []
+    for p in ymls:
+        for r in (_yaml(p).get("regras") or []):
+            versoes = {str(v.get("versao")) for v in (r.get("versoes") or []) if v.get("status") == "aprovada"}
+            if not any((p.stem, str(r.get("regra_id")), v) in medidas for v in versoes):
+                faltam.append(f"{p.stem}.{r.get('regra_id')}")
+    return faltam
+
+
 def sem_cobertura(nao_medidas, excecoes):
     """N81: o E9 só fecha se toda dimensão do plano foi medida ou tem exceção aprovada, com os quatro campos."""
     falhas = [f"exceção incompleta (faltam {', '.join(c for c in CAMPOS_EXCECAO if not e.get(c))}): {e.get('dimensao', '?')}"
@@ -413,13 +432,25 @@ def cmd_testar(_argv):
         (vazio / "regras" / "origem_x.yml").write_text(
             "regras:\n  - regra_id: id_nulo\n    tipo: erro\n  - regra_id: valor_negativo\n    tipo: aviso\n", encoding="utf-8")
         casos.append(("regras no YAML sem prova de execução: não medido", q() == NAO_MEDIDO))
-        exe = {"executado_em": "2026-12-11T10:00:00Z", "regras": [{"regra": "id_nulo", "reprovadas": 3}]}
+        (vazio / "regras" / "origem_x.yml").write_text(
+            "regras:\n  - regra_id: id_nulo\n    tipo: erro\n    versoes:\n      - versao: 1\n        status: aprovada\n"
+            "  - regra_id: valor_negativo\n    tipo: aviso\n    versoes:\n      - versao: 1\n        status: aprovada\n"
+            "      - versao: 2\n        status: aprovada\n", encoding="utf-8")
+        exe = {"executado_em": "2026-12-11T10:00:00Z",
+               "regras": [{"base": "origem_x", "regra": "id_nulo", "versao": "1", "avaliadas": 10, "reprovadas": 3}]}
         (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
         casos.append(("execução sem uma das regras do YAML: não medido", q() == NAO_MEDIDO))
-        exe["regras"].append({"regra": "valor_negativo", "reprovadas": 0})
+        for errado, nome in (({"base": "origem_y"}, "outra base"), ({"versao": "9"}, "versão que o catálogo não declara"),
+                             ({"avaliadas": 0}, "zero linhas avaliadas")):
+            exe["regras"][1:] = [{"base": "origem_x", "regra": "valor_negativo", "versao": "1", "avaliadas": 10,
+                                  "reprovadas": 0, **errado}]
+            (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
+            casos.append((f"reavaliação de 14/12: mesmo identificador com {nome} não mede", q() == NAO_MEDIDO))
+        exe["regras"][1:] = [{"base": "origem_x", "regra": "valor_negativo", "versao": "2", "avaliadas": 0, "reprovadas": 0},
+                             {"base": "origem_x", "regra": "valor_negativo", "versao": "1", "avaliadas": 10, "reprovadas": 0}]
         (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
         casos.append(("execução com todas as regras do YAML: medido, com a data da execução",
-                      "2 regras versionadas" in q() and "1 de 2 checagens reprovaram" in q() and "2026-12-11" in q()))
+                      "2 regras versionadas" in q() and "1 de 3 checagens reprovaram" in q() and "2026-12-11" in q()))
     nome, d = "piloto_credito", DOMINIOS["piloto_credito"]
     if (d["specs"] / "descoberta.json").exists():
         rows = linhas(d["specs"], d["codigo"])
