@@ -17,6 +17,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 14/12/2026
 
+### Triagem da rodada de 14/12 e do relatório externo (Kimi)
+- **O que mudou:** `analise_independente/rodada_2026-12-14/TRIAGEM.md` registra, achado por achado:
+  - o que o projeto fez com os 2 achados altos do revisor (Codex);
+  - a conferência das afirmações do relatório externo do Kimi (6ª edição), que avaliou o `380b62e`, anterior às
+    correções;
+  - o ponto de corte para a próxima rodada (`3366bfb`).
+
+  Os READMEs da pasta e da rodada apontam para a triagem.
+- **Por quê:** a próxima edição do Kimi e a próxima rodada do Codex devem partir das correções, sem reabrir os limites
+  já fechados. O relatório do Kimi é do dono e fica fora do repositório; entra só a triagem.
+- **Onde:** `analise_independente/rodada_2026-12-14/TRIAGEM.md`, `analise_independente/README.md`, README da rodada.
+- **Conferência:**
+  - das 9 afirmações do Kimi conferidas no `main`, 8 estão corretas (os 2 limites, já corrigidos; 12 tags; 788
+    arquivos com 47.054 linhas de Python e 37.327 de Markdown; host fora dos bundles; `fact_baixa` como visão; base real
+    vazia; maturidade 2,8);
+  - 1 está errada: diz "qualidade no nível 2", e o quadro dá 3 · gerido;
+  - o ajuste do critério do E9 (vigência pela data do dado, P41) está explicado para os dois revisores.
+- **Docs atualizadas:** analise_independente.
+
 ### Reavaliação de 14/12: fábrica e E9 corrigidos (os 2 achados altos do revisor)
 - **O que mudou:** o revisor independente (Codex) publicou a rodada de 14/12 (`380b62e`) com 2 achados de prioridade
   alta. Os dois foram triados um a um, reproduzidos com a contraprova dele no `main` e corrigidos:

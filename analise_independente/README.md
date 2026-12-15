@@ -1,6 +1,6 @@
 # Análise independente do projeto de pós-venda
 
-**Rodada de 14/12/2026.** A revisão da v1.7.0 e da fábrica P54 confirma as correções anteriores, reavalia o fluxo do primeiro piloto real e reproduz dois limites de aceite. [Ler a rodada](rodada_2026-12-14/README.md)
+**Rodada de 14/12/2026.** A revisão da v1.7.0 e da fábrica P54 confirma as correções anteriores, reavalia o fluxo do primeiro piloto real e reproduz dois limites de aceite. [Ler a rodada](rodada_2026-12-14/README.md) · [Triagem do projeto](rodada_2026-12-14/TRIAGEM.md): os dois limites corrigidos em `3366bfb`, e o relatório externo (Kimi) conferido
 
 **Rodada de 10/12/2026.** As barreiras de 08/12 foram reavaliadas. O parecer mostra o fluxo do primeiro piloto real, o valor técnico medido e os limites ainda reproduzíveis no E9, na deriva e na regressão. [Ler a rodada de 10/12](rodada_2026-12-10/README.md)
 

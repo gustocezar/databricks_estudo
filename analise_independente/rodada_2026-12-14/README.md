@@ -4,7 +4,7 @@
 
 > **Triagem do projeto (14/12, depois da publicação):** os dois achados de prioridade alta procedem; a contraprova
 > se reproduziu no `main` e os dois foram corrigidos no mesmo dia, com testes. Veja o CHANGELOG de 14/12
-> ("Reavaliação de 14/12: fábrica e E9"). O parecer abaixo é o do revisor, sem edição.
+> ("Reavaliação de 14/12: fábrica e E9") e a [triagem](TRIAGEM.md). O parecer abaixo é o do revisor, sem edição.
 
 ## Como aplicar e onde o fluxo é coerente
 
