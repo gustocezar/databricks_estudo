@@ -1,16 +1,24 @@
 # Validação dos painéis: publicação (API do Lakeview, sem warehouse)
 
-> Gerado por `governanca/paineis.py api` em 2026-12-04 (P46). Só metadados e contagens: nenhuma linha de dado, nenhum usuário. Erro quebra o painel ou a publicação; aviso é boa prática; dica é sugestão.
+> Gerado por `governanca/paineis.py api` em 2026-12-14 (P46). Só metadados e contagens: nenhuma linha de dado, nenhum usuário. Erro quebra o painel ou a publicação; aviso é boa prática; dica é sugestão.
 
-**5 painel(is): 0 erro(s), 0 aviso(s), 11 dica(s).**
+**9 painel(is): 0 erro(s), 0 aviso(s), 14 dica(s).**
 
 | Painel | Origem | Erros | Avisos | Dicas |
 |---|---|---|---|---|
-| pos_venda · Qualidade de dados | `dqx_studio/painel/resources/painel_qualidade.dashboard.yml` | 0 | 0 | 9 |
+| Piloto C08 · Qualidade por regra | `dominios/piloto_credito/resources/piloto_credito.painel.yml` | 0 | 0 | 0 |
+| Piloto C08 · Crédito (carteira, atraso e recebimentos) | `dominios/piloto_credito/resources/piloto_credito.painel_credito.yml` | 0 | 0 | 0 |
+| Piloto C08 · Sustentação | `dominios/piloto_credito/resources/piloto_credito.sustentacao.yml` | 0 | 0 | 1 |
+| pos_venda · Qualidade de dados | `dqx_studio/painel/resources/painel_qualidade.dashboard.yml` | 0 | 0 | 10 |
+| pos_venda · FinOps | `finops/resources/finops.yml` | 0 | 0 | 1 |
 | pos_venda · KPIs financeiros · Diretoria | `paineis_financeiros/databricks.yml` | 0 | 0 | 0 |
 | pos_venda · KPIs financeiros · Analista | `paineis_financeiros/databricks.yml` | 0 | 0 | 0 |
 | pos_venda · Sustentação | `sustentacao/resources/sustentacao.yml` | 0 | 0 | 1 |
 | pos_venda · Tuning e performance | `tuning/resources/tuning.yml` | 0 | 0 | 1 |
+
+## Piloto C08 · Sustentação
+
+- **D01** (dica) painel: sem espaço Genie ligado ao painel
 
 ## pos_venda · Qualidade de dados
 
@@ -22,7 +30,12 @@
 - **D02** (dica) dataset ds_studio_regras: SELECT * no dataset (coluna nova ou removida muda o painel sem aviso)
 - **D02** (dica) dataset ds_dimensao: SELECT * no dataset (coluna nova ou removida muda o painel sem aviso)
 - **D02** (dica) dataset ds_dimensao_barreira: SELECT * no dataset (coluna nova ou removida muda o painel sem aviso)
+- **D02** (dica) dataset ds_completude: SELECT * no dataset (coluna nova ou removida muda o painel sem aviso)
 - **D02** (dica) dataset ds_studio_reprovadas: SELECT * no dataset (coluna nova ou removida muda o painel sem aviso)
+
+## pos_venda · FinOps
+
+- **D01** (dica) painel: sem espaço Genie ligado ao painel
 
 ## pos_venda · Sustentação
 

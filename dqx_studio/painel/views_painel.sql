@@ -151,3 +151,14 @@ SELECT dia, fonte, dimensao,
        1 - sum(reprovados) / sum(avaliados) AS nota
 FROM pos_venda.regras.v_falhas_regras
 GROUP BY dia, fonte, dimensao;
+
+CREATE OR REPLACE VIEW pos_venda.dq.v_painel_completude
+COMMENT 'Painel de qualidade: nota de preenchimento por produto de dados e dia (N56), a média simples das taxas de preenchimento das colunas críticas, lida de pos_venda.qualidade_central.v_nota_preenchimento (só o domínio pos_venda). Nota de 0 a 1, que não substitui a nota das regras de completude.'
+AS
+SELECT dia, produto_dados, camada,
+       colunas_medidas,
+       nota_preenchimento / 100 AS nota,
+       menor_taxa,
+       versao_conta
+FROM pos_venda.qualidade_central.v_nota_preenchimento
+WHERE dominio = 'pos_venda';

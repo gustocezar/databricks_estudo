@@ -87,6 +87,14 @@
       ]
     },
     {
+      "name": "ds_completude",
+      "displayName": "Nota de preenchimento por produto de dados e dia (N56)",
+      "queryLines": [
+        "SELECT * FROM v_painel_completude ",
+        "ORDER BY dia, produto_dados"
+      ]
+    },
+    {
       "name": "ds_studio_reprovadas",
       "displayName": "DQX Studio: linhas reprovadas com a regra",
       "queryLines": [
@@ -994,6 +1002,162 @@
             "x": 6,
             "y": 24,
             "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_preenchimento",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_completude",
+                  "fields": [
+                    {
+                      "name": "min(nota)",
+                      "expression": "MIN(`nota`)"
+                    },
+                    {
+                      "name": "daily(dia)",
+                      "expression": "DATE_TRUNC(\"DAY\", `dia`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "min(nota)",
+                  "displayName": "Pior produto no dia",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "period": {
+                  "fieldName": "daily(dia)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Menor nota de preenchimento",
+                "showDescription": true,
+                "description": "Média das colunas críticas (N56); a menor entre produtos e dias"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 30,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "preenchimento_por_dia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_completude",
+                  "fields": [
+                    {
+                      "name": "daily(dia)",
+                      "expression": "DATE_TRUNC(\"DAY\", `dia`)"
+                    },
+                    {
+                      "name": "avg(nota)",
+                      "expression": "AVG(`nota`)"
+                    },
+                    {
+                      "name": "produto_dados",
+                      "expression": "`produto_dados`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(dia)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Dia"
+                },
+                "y": {
+                  "fieldName": "avg(nota)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Nota",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "produto_dados",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "eventos_pendencias",
+                        "color": "#2a78d6"
+                      },
+                      {
+                        "value": "carteira_em_aberto",
+                        "color": "#eb6834"
+                      },
+                      {
+                        "value": "recuperacao",
+                        "color": "#1baf7a"
+                      },
+                      {
+                        "value": "cadastro_cliente",
+                        "color": "#eda100"
+                      },
+                      {
+                        "value": "cadastro_apolice",
+                        "color": "#e87ba4"
+                      },
+                      {
+                        "value": "cadastro_produto",
+                        "color": "#008300"
+                      }
+                    ]
+                  },
+                  "displayName": "Produto de dados"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Nota de preenchimento por produto e dia",
+                "showDescription": true,
+                "description": "Completude por coluna crítica: média simples das taxas de preenchimento (conta do dono, 08/12)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 30,
+            "width": 9,
             "height": 6
           }
         }
@@ -2170,6 +2334,19 @@
                   ],
                   "disaggregated": false
                 }
+              },
+              {
+                "name": "f_dia_ds_completude",
+                "query": {
+                  "datasetName": "ds_completude",
+                  "fields": [
+                    {
+                      "name": "dia",
+                      "expression": "`dia`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
               }
             ],
             "spec": {
@@ -2201,6 +2378,11 @@
                     "fieldName": "dia",
                     "displayName": "Dia",
                     "queryName": "f_dia_ds_dimensao_barreira"
+                  },
+                  {
+                    "fieldName": "dia",
+                    "displayName": "Dia",
+                    "queryName": "f_dia_ds_completude"
                   }
                 ]
               },

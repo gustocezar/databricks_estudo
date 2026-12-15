@@ -54,6 +54,15 @@ EXPLICITAS = {
         "linhas_erro": "Linhas que violaram a regra como erro.",
         "linhas_aviso": "Linhas que violaram a regra como aviso.",
     },
+    "v_painel_completude": {
+        "dia": "Dia do dado (extração na bronze, foto ou baixa na gold); nas dimensões, o dia da consulta.",
+        "produto_dados": "Produto de dados medido (eventos_pendencias, carteira_em_aberto, recuperacao e os cadastros).",
+        "camada": "Camada da tabela (bronze ou gold).",
+        "colunas_medidas": "Colunas críticas com linhas no dia; as outras ficam fora da média.",
+        "nota": "Nota de preenchimento de 0 a 1: média simples das taxas das colunas críticas medidas (conta do dono, 08/12).",
+        "menor_taxa": "A menor taxa de preenchimento entre as colunas medidas: a coluna que puxa a nota para baixo.",
+        "versao_conta": "Versão da conta da nota (P51); muda se a conta mudar.",
+    },
     "v_painel_dimensao": {
         "dia": "Dia do dado (data_extracao do evento).",
         "fonte": "barreira (quarentena diária da silver, só regras de erro) ou dqx_codigo (DQX como código, erros e avisos).",

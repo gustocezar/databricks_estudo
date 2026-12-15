@@ -1,16 +1,39 @@
 # Validação dos painéis: dado e consulta (warehouse)
 
-> Gerado por `governanca/paineis.py conferir` em 2026-12-04 (P46). Só metadados e contagens: nenhuma linha de dado, nenhum usuário. Erro quebra o painel ou a publicação; aviso é boa prática; dica é sugestão.
+> Gerado por `governanca/paineis.py conferir` em 2026-12-15 (P46). Só metadados e contagens: nenhuma linha de dado, nenhum usuário. Erro quebra o painel ou a publicação; aviso é boa prática; dica é sugestão.
 
-**5 painel(is): 0 erro(s), 0 aviso(s), 0 dica(s).**
+**9 painel(is): 1 erro(s), 6 aviso(s), 0 dica(s).**
 
 | Painel | Origem | Erros | Avisos | Dicas |
 |---|---|---|---|---|
-| pos_venda · Qualidade de dados | `dqx_studio/painel/src/pos_venda_qualidade.lvdash.json` | 0 | 0 | 0 |
-| pos_venda · KPIs financeiros · Diretoria | `paineis_financeiros/src/diretoria.lvdash.json` | 0 | 0 | 0 |
-| pos_venda · KPIs financeiros · Analista | `paineis_financeiros/src/analista.lvdash.json` | 0 | 0 | 0 |
-| pos_venda · Sustentação | `sustentacao/src/pos_venda_sustentacao.lvdash.json` | 0 | 0 | 0 |
-| pos_venda · Tuning e performance | `tuning/src/pos_venda_tuning.lvdash.json` | 0 | 0 | 0 |
+| Piloto C08 · Qualidade por regra | `workspace` | 0 | 0 | 0 |
+| Piloto C08 · Crédito (carteira, atraso e recebimentos) | `workspace` | 0 | 0 | 0 |
+| Piloto C08 · Sustentação | `workspace` | 1 | 1 | 0 |
+| pos_venda · Qualidade de dados | `workspace` | 0 | 0 | 0 |
+| pos_venda · FinOps | `workspace` | 0 | 0 | 0 |
+| pos_venda · KPIs financeiros · Diretoria | `workspace` | 0 | 1 | 0 |
+| pos_venda · KPIs financeiros · Analista | `workspace` | 0 | 2 | 0 |
+| pos_venda · Sustentação | `workspace` | 0 | 2 | 0 |
+| pos_venda · Tuning e performance | `workspace` | 0 | 0 | 0 |
+
+## Piloto C08 · Sustentação
+
+- **C02** (erro) dataset ds_alerta: dataset sem dado (0 linhas)
+- **C06** (aviso) widget t_alerta: widget sem linhas (--executar-widgets)
+
+## pos_venda · KPIs financeiros · Diretoria
+
+- **C07** (aviso) widget dc_mom_mes: formato de percentual com valor fora de 0 a 1 (--executar-widgets) (measure(Variação mensal do saldo): máximo 1.98)
+
+## pos_venda · KPIs financeiros · Analista
+
+- **C07** (aviso) widget an_fechamento_mensal: formato de percentual com valor fora de 0 a 1 (--executar-widgets) (measure(Variação mensal do saldo): máximo 2.61)
+- **C07** (aviso) widget an_recup_mes_a_mes: formato de percentual com valor fora de 0 a 1 (--executar-widgets) (measure(Variação mensal do recuperado): máximo 4.16)
+
+## pos_venda · Sustentação
+
+- **C06** (aviso) widget t_alerta: widget sem linhas (--executar-widgets)
+- **C08** (aviso) widget g_tarefas: mais de 8 categorias na cor (--executar-widgets) (10 categorias)
 
 ## Regras
 

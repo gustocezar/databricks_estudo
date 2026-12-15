@@ -1,43 +1,121 @@
 {
  "comando": "conferir",
- "data": "2026-12-04",
+ "data": "2026-12-15",
  "interrompido": "",
  "paineis": [
   {
-   "painel": "pos_venda · Qualidade de dados",
-   "origem": "dqx_studio/painel/src/pos_venda_qualidade.lvdash.json",
-   "datasets": 8,
+   "painel": "Piloto C08 · Qualidade por regra",
+   "origem": "workspace",
+   "datasets": 3,
+   "com_dado": 3,
+   "widgets_compilados": 8,
+   "achados": []
+  },
+  {
+   "painel": "Piloto C08 · Crédito (carteira, atraso e recebimentos)",
+   "origem": "workspace",
+   "datasets": 4,
+   "com_dado": 4,
+   "widgets_compilados": 18,
+   "achados": []
+  },
+  {
+   "painel": "Piloto C08 · Sustentação",
+   "origem": "workspace",
+   "datasets": 9,
    "com_dado": 8,
-   "widgets_compilados": 24,
+   "widgets_compilados": 14,
+   "achados": [
+    {
+     "codigo": "C02",
+     "nivel": "erro",
+     "onde": "dataset ds_alerta",
+     "detalhe": ""
+    },
+    {
+     "codigo": "C06",
+     "nivel": "aviso",
+     "onde": "widget t_alerta",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "pos_venda · Qualidade de dados",
+   "origem": "workspace",
+   "datasets": 9,
+   "com_dado": 9,
+   "widgets_compilados": 26,
+   "achados": []
+  },
+  {
+   "painel": "pos_venda · FinOps",
+   "origem": "workspace",
+   "datasets": 19,
+   "com_dado": 19,
+   "widgets_compilados": 45,
    "achados": []
   },
   {
    "painel": "pos_venda · KPIs financeiros · Diretoria",
-   "origem": "paineis_financeiros/src/diretoria.lvdash.json",
+   "origem": "workspace",
    "datasets": 8,
    "com_dado": 8,
    "widgets_compilados": 43,
-   "achados": []
+   "achados": [
+    {
+     "codigo": "C07",
+     "nivel": "aviso",
+     "onde": "widget dc_mom_mes",
+     "detalhe": "measure(Variação mensal do saldo): máximo 1.98"
+    }
+   ]
   },
   {
    "painel": "pos_venda · KPIs financeiros · Analista",
-   "origem": "paineis_financeiros/src/analista.lvdash.json",
+   "origem": "workspace",
    "datasets": 8,
    "com_dado": 8,
    "widgets_compilados": 32,
-   "achados": []
+   "achados": [
+    {
+     "codigo": "C07",
+     "nivel": "aviso",
+     "onde": "widget an_fechamento_mensal",
+     "detalhe": "measure(Variação mensal do saldo): máximo 2.61"
+    },
+    {
+     "codigo": "C07",
+     "nivel": "aviso",
+     "onde": "widget an_recup_mes_a_mes",
+     "detalhe": "measure(Variação mensal do recuperado): máximo 4.16"
+    }
+   ]
   },
   {
    "painel": "pos_venda · Sustentação",
-   "origem": "sustentacao/src/pos_venda_sustentacao.lvdash.json",
+   "origem": "workspace",
    "datasets": 10,
    "com_dado": 9,
    "widgets_compilados": 15,
-   "achados": []
+   "achados": [
+    {
+     "codigo": "C08",
+     "nivel": "aviso",
+     "onde": "widget g_tarefas",
+     "detalhe": "10 categorias"
+    },
+    {
+     "codigo": "C06",
+     "nivel": "aviso",
+     "onde": "widget t_alerta",
+     "detalhe": ""
+    }
+   ]
   },
   {
    "painel": "pos_venda · Tuning e performance",
-   "origem": "tuning/src/pos_venda_tuning.lvdash.json",
+   "origem": "workspace",
    "datasets": 5,
    "com_dado": 5,
    "widgets_compilados": 8,

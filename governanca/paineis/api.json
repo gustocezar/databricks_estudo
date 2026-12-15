@@ -1,14 +1,45 @@
 {
  "comando": "api",
- "data": "2026-12-04",
+ "data": "2026-12-14",
  "interrompido": "",
  "paineis": [
+  {
+   "painel": "Piloto C08 · Qualidade por regra",
+   "id": "01f1f19b0ee71b919cdd75aa227f80da",
+   "origem": "dominios/piloto_credito/resources/piloto_credito.painel.yml",
+   "datasets": 3,
+   "widgets": 11,
+   "achados": []
+  },
+  {
+   "painel": "Piloto C08 · Crédito (carteira, atraso e recebimentos)",
+   "id": "01f1f1bac4ed1d779178b00aa2bef3f5",
+   "origem": "dominios/piloto_credito/resources/piloto_credito.painel_credito.yml",
+   "datasets": 4,
+   "widgets": 23,
+   "achados": []
+  },
+  {
+   "painel": "Piloto C08 · Sustentação",
+   "id": "01f1f1d2906d1ec78732b8352dfe0c16",
+   "origem": "dominios/piloto_credito/resources/piloto_credito.sustentacao.yml",
+   "datasets": 9,
+   "widgets": 16,
+   "achados": [
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
   {
    "painel": "pos_venda · Qualidade de dados",
    "id": "01f1e410f7f419f19ad6d416805a9bb2",
    "origem": "dqx_studio/painel/resources/painel_qualidade.dashboard.yml",
-   "datasets": 8,
-   "widgets": 30,
+   "datasets": 9,
+   "widgets": 32,
    "achados": [
     {
      "codigo": "D02",
@@ -55,9 +86,30 @@
     {
      "codigo": "D02",
      "nivel": "dica",
+     "onde": "dataset ds_completude",
+     "detalhe": ""
+    },
+    {
+     "codigo": "D02",
+     "nivel": "dica",
      "onde": "dataset ds_studio_reprovadas",
      "detalhe": ""
     },
+    {
+     "codigo": "D01",
+     "nivel": "dica",
+     "onde": "painel",
+     "detalhe": ""
+    }
+   ]
+  },
+  {
+   "painel": "pos_venda · FinOps",
+   "id": "01f1f66008611aba8b6f8f5a00d48c55",
+   "origem": "finops/resources/finops.yml",
+   "datasets": 19,
+   "widgets": 52,
+   "achados": [
     {
      "codigo": "D01",
      "nivel": "dica",

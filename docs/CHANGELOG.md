@@ -17,6 +17,43 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 14/12/2026
 
+### Itens do agente com cota: metas da sustentação, paridade, completude no painel e widgets executados
+- **O que mudou:** com o sim do dono, o agente rodou os 4 itens leves que esperavam cota no 09.
+  - **Sustentação:** a linha de base da carga chegou às 20 execuções da agenda. A mediana é 14,6 min e o p95 é 17,5
+    min, com a base suficiente. A meta de término (06:15) fica com folga.
+  - **Paridade da linhagem (P45):** `comparar --executar --dia data_referencia_sk:data_extracao_sk` rodou no ensaio,
+    com o par de colunas aprovado pelo dono. Dos 14 pares, 6 são iguais (as dimensões fixas e a `dim_data`). A fato
+    tem 1 dia em comum (18/11, divergente) e 241 dias só no existente: a `gold_sql` é o medalhão da primeira versão,
+    pausado desde 24/11. Isso é o esperado, não é defeito. A paridade com um modelo novo e atual fica para o C08.
+  - **Completude no painel (N56):** a nota de preenchimento chega a quem decide. São uma visão nova,
+    `pos_venda.dq.v_painel_completude` (lê `qualidade_central.v_nota_preenchimento`, só o pos_venda), o dataset
+    `ds_completude`, um contador ("Menor nota de preenchimento") e uma linha por produto de dados na página "Visão
+    geral". As cores são as 6 primeiras séries da paleta do projeto (`docs/marca/marca.json`), em ordem fixa. O filtro
+    de dia também passou a valer para o dataset novo.
+  - **Widgets executados (`paineis.py conferir --executar-widgets`)** nos 9 painéis: 1 erro e 6 avisos, triados:
+    - C02/C06: o dataset e a tabela do alerta vazios (Piloto C08 e pos_venda · Sustentação) são o esperado sem
+      ocorrência, não um defeito. A regra deveria aceitar alerta vazio;
+    - C07: a variação mensal acima de 100% (máximo 4,16) é legítima, porque o formato de percentual vale acima de 1;
+    - C08: o gráfico de tarefas da sustentação tem 10 cores, acima das 8 da skill dataviz. É um achado real, ainda não
+      corrigido.
+- **Por quê:** fechar as pendências do 09 que só esperavam cota. A nota de completude estava medida, mas ninguém a via.
+- **Onde:** `dqx_studio/painel/views_painel.sql`, `gerar_painel.py`, `descricoes_painel.py`, o painel gerado e o
+  README; `sustentacao/conferencia.json`; `specs/ensaio_pos_venda_linhagem/COMPARACAO.md` e `comparacao.json`;
+  `governanca/paineis/` (API e CONFERIR); no workspace, a visão nova e o deploy do bundle `pos_venda_painel_qualidade`.
+- **Conferência:**
+  - `sustentacao conferir`: ok (472 execuções, 795 tarefas e 36 updates iguais à tabela de sistema; linha de base 20 =
+    min(39, 20));
+  - `aplicar_e_testar.py`: a visão nova foi criada e as outras 7 ficaram iguais (tags e Wiki preservadas, L31);
+    `ds_completude` respondeu com 728 linhas;
+  - uma checagem antiga falhou: "quarentena 100% reprovada no Studio = quarentena do painel". As semanas 3 a 7 batem
+    linha a linha. Na semana 8, ainda aberta, o Studio avaliou 109 linhas e o painel já tem 224, porque a avaliação é
+    semanal e os dias seguintes já entraram. Não vem desta mudança;
+  - `bundle validate` ok e `deploy` com 1 painel alterado;
+  - `paineis.py api`: 0 erros e 0 avisos; `conferir --executar-widgets`: o painel de qualidade, com o dataset novo, 0
+    achados.
+- **Docs atualizadas:** 09 (Sustentação, Linhagem da base, Completude e Painéis AI/BI), o README do painel e o 11
+  gerado de novo.
+
 ### Triagem da rodada de 14/12 e do relatório externo (Kimi)
 - **O que mudou:** `analise_independente/rodada_2026-12-14/TRIAGEM.md` registra, achado por achado:
   - o que o projeto fez com os 2 achados altos do revisor (Codex);

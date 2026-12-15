@@ -1,15 +1,227 @@
 {
- "gerado_em": "2026-12-04",
+ "gerado_em": "2026-12-14",
  "novo": "pos_venda.gold_sql",
  "existente": "pos_venda.gold",
  "pares": [
   {
+   "existente": "pos_venda.gold.dim_cliente",
+   "novo": "pos_venda.gold_sql.dim_cliente",
+   "papel": "dimensao",
+   "sobreposicao": 0.97,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "cliente_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT cliente_sk) AS chaves FROM pos_venda.gold.dim_cliente",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_cliente",
+   "resultado": {
+    "existente": {
+     "linhas": "108094",
+     "chaves": "108094"
+    },
+    "novo": {
+     "linhas": "140474"
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas"
+    ]
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_apolice",
+   "novo": "pos_venda.gold_sql.dim_apolice",
+   "papel": "dimensao",
+   "sobreposicao": 0.96,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "apolice_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT apolice_sk) AS chaves, CAST(sum(capital_segurado_total) AS DECIMAL(38,2)) AS soma_capital_segurado_total, CAST(sum(valor_premio_periodico) AS DECIMAL(38,2)) AS soma_valor_premio_periodico FROM pos_venda.gold.dim_apolice",
+   "sql_novo": "SELECT count(*) AS linhas, CAST(sum(capital_segurado_total) AS DECIMAL(38,2)) AS soma_capital_segurado_total, CAST(sum(valor_premio_periodico) AS DECIMAL(38,2)) AS soma_valor_premio_periodico FROM pos_venda.gold_sql.dim_apolice",
+   "resultado": {
+    "existente": {
+     "linhas": "161350",
+     "chaves": "161350",
+     "soma_capital_segurado_total": "57515425000.00",
+     "soma_valor_premio_periodico": "26477144.06"
+    },
+    "novo": {
+     "linhas": "260482",
+     "soma_capital_segurado_total": "92826365000.00",
+     "soma_valor_premio_periodico": "50088232.97"
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas",
+     "soma_capital_segurado_total",
+     "soma_valor_premio_periodico"
+    ]
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_corretor",
+   "novo": "pos_venda.gold_sql.dim_corretor",
+   "papel": "dimensao",
+   "sobreposicao": 0.91,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "corretor_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT corretor_sk) AS chaves FROM pos_venda.gold.dim_corretor",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_corretor",
+   "resultado": {
+    "existente": {
+     "linhas": "2509",
+     "chaves": "2509"
+    },
+    "novo": {
+     "linhas": "2501"
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas"
+    ]
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_ponto_venda",
+   "novo": "pos_venda.gold_sql.dim_ponto_venda",
+   "papel": "dimensao",
+   "sobreposicao": 0.89,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "ponto_venda_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT ponto_venda_sk) AS chaves FROM pos_venda.gold.dim_ponto_venda",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_ponto_venda",
+   "resultado": {
+    "existente": {
+     "linhas": "1163",
+     "chaves": "1163"
+    },
+    "novo": {
+     "linhas": "1157"
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas"
+    ]
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_produto",
+   "novo": "pos_venda.gold_sql.dim_produto",
+   "papel": "dimensao",
+   "sobreposicao": 0.88,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "produto_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT produto_sk) AS chaves FROM pos_venda.gold.dim_produto",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_produto",
+   "resultado": {
+    "existente": {
+     "linhas": "15",
+     "chaves": "15"
+    },
+    "novo": {
+     "linhas": "8"
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas"
+    ]
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_faixa_atraso",
+   "novo": "pos_venda.gold_sql.dim_faixa_atraso",
+   "papel": "dimensao",
+   "sobreposicao": 0.86,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "faixa_atraso_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT faixa_atraso_sk) AS chaves FROM pos_venda.gold.dim_faixa_atraso",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_faixa_atraso",
+   "resultado": {
+    "existente": {
+     "linhas": "7",
+     "chaves": "7"
+    },
+    "novo": {
+     "linhas": "7"
+    },
+    "iguais": [
+     "linhas"
+    ],
+    "diferentes": []
+   }
+  },
+  {
    "existente": "pos_venda.gold.bridge_apolice_cobertura",
    "novo": "pos_venda.gold_sql.bridge_apolice_cobertura",
    "papel": "ponte",
-   "sobreposicao": 1.0,
+   "sobreposicao": 0.8,
    "diferencas": {
-    "so_existente": [],
+    "so_existente": [
+     "_carga_ts"
+    ],
     "so_novo": [],
     "tipo_diferente": [],
     "pk_existente": [
@@ -22,53 +234,30 @@
     "fks_novo": 0
    },
    "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT apolice_sk, cobertura_sk, papel_cobertura) AS chaves FROM pos_venda.gold.bridge_apolice_cobertura",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.bridge_apolice_cobertura"
-  },
-  {
-   "existente": "pos_venda.gold.dim_apolice",
-   "novo": "pos_venda.gold_sql.dim_apolice",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "apolice_sk"
-    ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT apolice_sk) AS chaves, CAST(sum(capital_segurado_total) AS DECIMAL(38,2)) AS soma_capital_segurado_total, CAST(sum(valor_premio_periodico) AS DECIMAL(38,2)) AS soma_valor_premio_periodico FROM pos_venda.gold.dim_apolice",
-   "sql_novo": "SELECT count(*) AS linhas, CAST(sum(capital_segurado_total) AS DECIMAL(38,2)) AS soma_capital_segurado_total, CAST(sum(valor_premio_periodico) AS DECIMAL(38,2)) AS soma_valor_premio_periodico FROM pos_venda.gold_sql.dim_apolice"
-  },
-  {
-   "existente": "pos_venda.gold.dim_cliente",
-   "novo": "pos_venda.gold_sql.dim_cliente",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "cliente_sk"
-    ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT cliente_sk) AS chaves FROM pos_venda.gold.dim_cliente",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_cliente"
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.bridge_apolice_cobertura",
+   "resultado": {
+    "existente": {
+     "linhas": "427501",
+     "chaves": "427501"
+    },
+    "novo": {
+     "linhas": "690550"
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas"
+    ]
+   }
   },
   {
    "existente": "pos_venda.gold.dim_cobertura",
    "novo": "pos_venda.gold_sql.dim_cobertura",
    "papel": "dimensao",
-   "sobreposicao": 1.0,
+   "sobreposicao": 0.8,
    "diferencas": {
-    "so_existente": [],
+    "so_existente": [
+     "_carga_ts"
+    ],
     "so_novo": [],
     "tipo_diferente": [],
     "pk_existente": [
@@ -79,110 +268,30 @@
     "fks_novo": 0
    },
    "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT cobertura_sk) AS chaves FROM pos_venda.gold.dim_cobertura",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_cobertura"
-  },
-  {
-   "existente": "pos_venda.gold.dim_corretor",
-   "novo": "pos_venda.gold_sql.dim_corretor",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "corretor_sk"
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_cobertura",
+   "resultado": {
+    "existente": {
+     "linhas": "6",
+     "chaves": "6"
+    },
+    "novo": {
+     "linhas": "6"
+    },
+    "iguais": [
+     "linhas"
     ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT corretor_sk) AS chaves FROM pos_venda.gold.dim_corretor",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_corretor"
-  },
-  {
-   "existente": "pos_venda.gold.dim_data",
-   "novo": "pos_venda.gold_sql.dim_data",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "data_sk"
-    ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT data_sk) AS chaves FROM pos_venda.gold.dim_data",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_data"
-  },
-  {
-   "existente": "pos_venda.gold.dim_faixa_atraso",
-   "novo": "pos_venda.gold_sql.dim_faixa_atraso",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "faixa_atraso_sk"
-    ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT faixa_atraso_sk) AS chaves FROM pos_venda.gold.dim_faixa_atraso",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_faixa_atraso"
-  },
-  {
-   "existente": "pos_venda.gold.dim_forma_pagamento",
-   "novo": "pos_venda.gold_sql.dim_forma_pagamento",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "forma_pagamento_sk"
-    ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT forma_pagamento_sk) AS chaves FROM pos_venda.gold.dim_forma_pagamento",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_forma_pagamento"
-  },
-  {
-   "existente": "pos_venda.gold.dim_motivo_pendencia",
-   "novo": "pos_venda.gold_sql.dim_motivo_pendencia",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "motivo_pendencia_sk"
-    ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT motivo_pendencia_sk) AS chaves FROM pos_venda.gold.dim_motivo_pendencia",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_motivo_pendencia"
+    "diferentes": []
+   }
   },
   {
    "existente": "pos_venda.gold.dim_periodicidade",
    "novo": "pos_venda.gold_sql.dim_periodicidade",
    "papel": "dimensao",
-   "sobreposicao": 1.0,
+   "sobreposicao": 0.8,
    "diferencas": {
-    "so_existente": [],
+    "so_existente": [
+     "_carga_ts"
+    ],
     "so_novo": [],
     "tipo_diferente": [],
     "pk_existente": [
@@ -193,75 +302,98 @@
     "fks_novo": 0
    },
    "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT periodicidade_sk) AS chaves FROM pos_venda.gold.dim_periodicidade",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_periodicidade"
-  },
-  {
-   "existente": "pos_venda.gold.dim_ponto_venda",
-   "novo": "pos_venda.gold_sql.dim_ponto_venda",
-   "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "ponto_venda_sk"
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_periodicidade",
+   "resultado": {
+    "existente": {
+     "linhas": "4",
+     "chaves": "4"
+    },
+    "novo": {
+     "linhas": "4"
+    },
+    "iguais": [
+     "linhas"
     ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT ponto_venda_sk) AS chaves FROM pos_venda.gold.dim_ponto_venda",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_ponto_venda"
+    "diferentes": []
+   }
   },
   {
-   "existente": "pos_venda.gold.dim_produto",
-   "novo": "pos_venda.gold_sql.dim_produto",
+   "existente": "pos_venda.gold.dim_forma_pagamento",
+   "novo": "pos_venda.gold_sql.dim_forma_pagamento",
    "papel": "dimensao",
-   "sobreposicao": 1.0,
-   "diferencas": {
-    "so_existente": [],
-    "so_novo": [],
-    "tipo_diferente": [],
-    "pk_existente": [
-     "produto_sk"
-    ],
-    "pk_novo": [],
-    "fks_existente": 0,
-    "fks_novo": 0
-   },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT produto_sk) AS chaves FROM pos_venda.gold.dim_produto",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_produto"
-  },
-  {
-   "existente": "pos_venda.gold.dim_status_cobranca",
-   "novo": "pos_venda.gold_sql.dim_status_cobranca",
-   "papel": "dimensao",
-   "sobreposicao": 0.8,
+   "sobreposicao": 0.75,
    "diferencas": {
     "so_existente": [
-     "em_aberto"
+     "_carga_ts"
     ],
     "so_novo": [],
     "tipo_diferente": [],
     "pk_existente": [
-     "status_cobranca_sk"
+     "forma_pagamento_sk"
     ],
     "pk_novo": [],
     "fks_existente": 0,
     "fks_novo": 0
    },
-   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT status_cobranca_sk) AS chaves FROM pos_venda.gold.dim_status_cobranca",
-   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_status_cobranca"
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT forma_pagamento_sk) AS chaves FROM pos_venda.gold.dim_forma_pagamento",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_forma_pagamento",
+   "resultado": {
+    "existente": {
+     "linhas": "4",
+     "chaves": "4"
+    },
+    "novo": {
+     "linhas": "4"
+    },
+    "iguais": [
+     "linhas"
+    ],
+    "diferentes": []
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_motivo_pendencia",
+   "novo": "pos_venda.gold_sql.dim_motivo_pendencia",
+   "papel": "dimensao",
+   "sobreposicao": 0.75,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "motivo_pendencia_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT motivo_pendencia_sk) AS chaves FROM pos_venda.gold.dim_motivo_pendencia",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_motivo_pendencia",
+   "resultado": {
+    "existente": {
+     "linhas": "10",
+     "chaves": "10"
+    },
+    "novo": {
+     "linhas": "10"
+    },
+    "iguais": [
+     "linhas"
+    ],
+    "diferentes": []
+   }
   },
   {
    "existente": "pos_venda.gold.fact_pagamento_pendente_snapshot",
    "novo": "pos_venda.gold_sql.fact_pagamento_pendente",
    "papel": "fato",
-   "sobreposicao": 0.73,
+   "sobreposicao": 0.71,
    "diferencas": {
     "so_existente": [
      "_carga_ts",
+     "_execucao_id",
      "apolice_versao_sk",
      "cliente_versao_sk",
      "data_entrada_pendencia_sk",
@@ -282,15 +414,143 @@
     "fks_existente": 17,
     "fks_novo": 0
    },
-   "pendencia_paridade": "fato com foto por dia, mas o dia não se resolve: a chave tem a data data_referencia_sk, que não está nos dois lados. A soma do período não prova o saldo (P07); rode de novo com --dia <coluna do existente>:<coluna do novo>",
-   "sql_existente": null,
-   "sql_novo": null
+   "sql_existente": "SELECT data_referencia_sk AS dia, count(*) AS linhas, count(DISTINCT data_referencia_sk, pendencia_id) AS chaves, CAST(sum(valor_juros) AS DECIMAL(38,2)) AS soma_valor_juros, CAST(sum(valor_multa) AS DECIMAL(38,2)) AS soma_valor_multa, CAST(sum(valor_parcela) AS DECIMAL(38,2)) AS soma_valor_parcela, CAST(sum(valor_total_pendente) AS DECIMAL(38,2)) AS soma_valor_total_pendente FROM pos_venda.gold.fact_pagamento_pendente_snapshot GROUP BY data_referencia_sk ORDER BY data_referencia_sk",
+   "sql_novo": "SELECT data_extracao_sk AS dia, count(*) AS linhas, CAST(sum(valor_juros) AS DECIMAL(38,2)) AS soma_valor_juros, CAST(sum(valor_multa) AS DECIMAL(38,2)) AS soma_valor_multa, CAST(sum(valor_parcela) AS DECIMAL(38,2)) AS soma_valor_parcela, CAST(sum(valor_total_pendente) AS DECIMAL(38,2)) AS soma_valor_total_pendente FROM pos_venda.gold_sql.fact_pagamento_pendente GROUP BY data_extracao_sk ORDER BY data_extracao_sk",
+   "resultado": {
+    "por_dia": true,
+    "dias_existente": 242,
+    "dias_novo": 1,
+    "dias_em_comum": 1,
+    "so_existente": 241,
+    "so_novo": 0,
+    "primeiros_so_existente": [
+     "20260519",
+     "20260520",
+     "20260521",
+     "20260522",
+     "20260523",
+     "20260524",
+     "20260525",
+     "20260526",
+     "20260527",
+     "20260528"
+    ],
+    "primeiros_so_novo": [],
+    "dias_divergentes": 1,
+    "primeiros_divergentes": [
+     "20261118"
+    ],
+    "ultimo_dia": {
+     "dia": "20261118",
+     "existente": {
+      "linhas": "212877",
+      "soma_valor_juros": "660406.56",
+      "soma_valor_multa": "516645.50",
+      "soma_valor_parcela": "25831637.80",
+      "soma_valor_total_pendente": "27008689.86"
+     },
+     "novo": {
+      "linhas": "497500",
+      "soma_valor_juros": "1540938.58",
+      "soma_valor_multa": "1496603.81",
+      "soma_valor_parcela": "74828865.85",
+      "soma_valor_total_pendente": "77866408.24"
+     }
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas",
+     "soma_valor_juros",
+     "soma_valor_multa",
+     "soma_valor_parcela",
+     "soma_valor_total_pendente"
+    ]
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_status_cobranca",
+   "novo": "pos_venda.gold_sql.dim_status_cobranca",
+   "papel": "dimensao",
+   "sobreposicao": 0.67,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts",
+     "em_aberto"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "status_cobranca_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT status_cobranca_sk) AS chaves FROM pos_venda.gold.dim_status_cobranca",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_status_cobranca",
+   "resultado": {
+    "existente": {
+     "linhas": "7",
+     "chaves": "7"
+    },
+    "novo": {
+     "linhas": "5"
+    },
+    "iguais": [],
+    "diferentes": [
+     "linhas"
+    ]
+   }
+  },
+  {
+   "existente": "pos_venda.gold.dim_data",
+   "novo": "pos_venda.gold_sql.dim_data",
+   "papel": "dimensao",
+   "sobreposicao": 0.64,
+   "diferencas": {
+    "so_existente": [
+     "_carga_ts",
+     "dia_util",
+     "feriado_nacional",
+     "nome_feriado",
+     "numero_dia_util_mes",
+     "periodo_contabil",
+     "ponto_facultativo",
+     "ultimo_dia_util_mes"
+    ],
+    "so_novo": [],
+    "tipo_diferente": [],
+    "pk_existente": [
+     "data_sk"
+    ],
+    "pk_novo": [],
+    "fks_existente": 0,
+    "fks_novo": 0
+   },
+   "sql_existente": "SELECT count(*) AS linhas, count(DISTINCT data_sk) AS chaves FROM pos_venda.gold.dim_data",
+   "sql_novo": "SELECT count(*) AS linhas FROM pos_venda.gold_sql.dim_data",
+   "resultado": {
+    "existente": {
+     "linhas": "5844",
+     "chaves": "5844"
+    },
+    "novo": {
+     "linhas": "5844"
+    },
+    "iguais": [
+     "linhas"
+    ],
+    "diferentes": []
+   }
   }
  ],
  "existentes_sem_par": [
   "pos_venda.gold.dim_apolice_versao",
   "pos_venda.gold.dim_cliente_versao",
-  "pos_venda.gold.fact_baixa"
+  "pos_venda.gold.fact_baixa",
+  "pos_venda.gold.fact_ciclo_pendencia",
+  "pos_venda.gold.fact_fechamento_mensal",
+  "pos_venda.gold.fact_movimento_financeiro"
  ],
  "novos_sem_par": [],
  "fora_da_linhagem": [
@@ -300,7 +560,10 @@
   "pos_venda.gold.dim_forma_pagamento",
   "pos_venda.gold.dim_motivo_pendencia",
   "pos_venda.gold.dim_periodicidade",
-  "pos_venda.gold.dim_status_cobranca"
+  "pos_venda.gold.dim_status_cobranca",
+  "pos_venda.gold.fact_ciclo_pendencia",
+  "pos_venda.gold.fact_fechamento_mensal",
+  "pos_venda.gold.fact_movimento_financeiro"
  ],
  "genie": [
   {

@@ -578,41 +578,11 @@
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
   },
   {
-   "funcionalidade": "qualidade",
-   "nome": "Qualidade de dados",
-   "origem": "09 · Completude por coluna crítica (07/12, N56)",
-   "falta": "a nota lida por quem decide (painel ou Genie ainda não a mostram); a causa de cada lacuna (por exemplo, 73 pendências sem apólice e 21 sem valor na foto de 09/01/2027)",
-   "evidencia": "cota (08/12)",
-   "quem": "agente",
-   "impacto": "agente",
-   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
-  },
-  {
-   "funcionalidade": "consumo",
-   "nome": "Ontologia, Genie, painéis e Power BI",
-   "origem": "09 · Painéis AI/BI",
-   "falta": "o `--executar-widgets`, opcional",
-   "evidencia": "cota",
-   "quem": "agente",
-   "impacto": "agente",
-   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
-  },
-  {
    "funcionalidade": "operacao",
    "nome": "Operação: conformidade, custo e sustentação",
    "origem": "09 · Sustentação",
-   "falta": "o aviso no dia sem cota (L125); as metas definitivas, que pedem 20 execuções da agenda (9 em 04/12)",
-   "evidencia": "cota",
-   "quem": "agente",
-   "impacto": "agente",
-   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
-  },
-  {
-   "funcionalidade": "framework",
-   "nome": "Framework para outra base",
-   "origem": "09 · Linhagem da base (P45)",
-   "falta": "a paridade dos números (`comparar --executar`), que no pos_venda espera também o `--dia` do modelo novo",
-   "evidencia": "cota",
+   "falta": "o aviso no dia sem cota (L125), que só se prova quando a cota acabar sozinha",
+   "evidencia": "tempo (um dia sem cota)",
    "quem": "agente",
    "impacto": "agente",
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
@@ -693,6 +663,16 @@
    "origem": "09 · Tuning das tabelas largas (P47)",
    "falta": "o `comparar` antes e depois, se o dono aplicar uma recomendação; o `publicar` com `REPLACE WHERE` no warehouse (N43)",
    "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Linhagem da base (P45)",
+   "falta": "a paridade com um modelo novo e atual (o do C08)",
+   "evidencia": "dono (C08)",
    "quem": "dono",
    "impacto": "dono",
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
@@ -810,6 +790,16 @@
   {
    "funcionalidade": "qualidade",
    "nome": "Qualidade de dados",
+   "origem": "09 · Completude por coluna crítica (07/12, N56)",
+   "falta": "a causa de cada lacuna (por exemplo, 73 pendências sem apólice e 21 sem valor na foto de 09/01/2027); a nota na Genie",
+   "evidencia": "agente",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
    "origem": "09 · Custo da qualidade (07/12, lacunas 9 e 3)",
    "falta": "o `job_run_id` nas fontes da `v_falhas` (o DQX Studio já grava); o custo da qualidade sozinha no medalhão do C08 (job com carga)",
    "evidencia": "o 09 não diz o que espera",
@@ -833,6 +823,16 @@
    "origem": "09 · Mesmo KPI, mesmo número (P52)",
    "falta": "o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos",
    "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Painéis AI/BI",
+   "falta": "a regra C02/C06 aceitar alerta vazio; o gráfico de tarefas com no máximo 8 cores",
+   "evidencia": "agente",
    "quem": "não anotado",
    "impacto": "não anotado",
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"

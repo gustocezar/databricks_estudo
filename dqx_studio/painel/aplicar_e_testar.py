@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cria as views do painel (views_painel.sql) e testa cada consulta do painel como o AI/BI vai executá-la.
 
-  python3 aplicar_e_testar.py            cria/atualiza as views e testa os 8 datasets + checagens de consistência
+  python3 aplicar_e_testar.py            cria/atualiza as views e testa os 9 datasets + checagens de consistência
   python3 aplicar_e_testar.py --so-testar só testa
 
 Usa o warehouse do projeto pelo CLI (perfil dbx-workshop). As consultas do painel rodam com catalog=pos_venda e

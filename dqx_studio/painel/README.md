@@ -14,7 +14,7 @@ https://dbc-15c48c79-7aa2.cloud.databricks.com/dashboardsv3/01f1e410f7f419f19ad6
 
 | Arquivo | Para quê |
 |---|---|
-| `views_painel.sql` | 7 views em `pos_venda.dq` (`v_painel_*`) que juntam as métricas do pipeline, as tabelas do Studio (`main.dqx_studio`) e as falhas por regra do catálogo (`v_painel_dimensao`) |
+| `views_painel.sql` | 8 views em `pos_venda.dq` (`v_painel_*`) que juntam as métricas do pipeline, as tabelas do Studio (`main.dqx_studio`), a nota de preenchimento (N56) e as falhas por regra do catálogo (`v_painel_dimensao`) |
 | `gerar_painel.py` | gera `src/pos_venda_qualidade.lvdash.json` e confere a estrutura (campos × encodings, versões, grade de 12 colunas) |
 | `aplicar_e_testar.py` | cria as views e testa cada consulta do painel como o AI/BI executa (catalog `pos_venda`, schema `dq`), com checagens dos números da demonstração |
 | `databricks.yml`, `resources/` | bundle do painel (`dataset_catalog: pos_venda`, `dataset_schema: dq`) |

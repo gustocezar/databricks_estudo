@@ -26,6 +26,9 @@ CAMADAS = {"1 · Bronze (tudo que chegou)": PALETA[1], "2 · Quarentena (não ap
 DIMENSOES = {"completude": PALETA[0], "validade": PALETA[2], "consistencia": PALETA[3], "unicidade": PALETA[4],
              "tempestividade": PALETA[5]}
 FONTES = {"barreira": PALETA[1], "dqx_codigo": PALETA[3]}
+# produtos de dados da completude (N56, governanca/qualidade_central.py COMPLETUDE), na ordem fixa da paleta
+PRODUTOS = {"eventos_pendencias": PALETA[0], "carteira_em_aberto": PALETA[1], "recuperacao": PALETA[2],
+            "cadastro_cliente": PALETA[3], "cadastro_apolice": PALETA[4], "cadastro_produto": PALETA[5]}
 NOTA = {"name": "measure(Nota de qualidade)", "expression": "MEASURE(`Nota de qualidade`)"}
 
 INT = {"type": "number", "abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 1}}
@@ -184,6 +187,8 @@ DATASETS = [
      "queryLines": ["SELECT * FROM v_painel_dimensao ", "WHERE fonte = 'barreira' ", "ORDER BY dia, dimensao"],
      "columns": [{"displayName": "Nota de qualidade", "description": "Checagens aprovadas / checagens feitas no período",
                   "expression": "1 - SUM(`reprovados`) * 1.0 / SUM(`checagens`)"}]},
+    {"name": "ds_completude", "displayName": "Nota de preenchimento por produto de dados e dia (N56)",
+     "queryLines": ["SELECT * FROM v_painel_completude ", "ORDER BY dia, produto_dados"]},
     {"name": "ds_studio_reprovadas", "displayName": "DQX Studio: linhas reprovadas com a regra",
      "queryLines": ["SELECT * FROM v_painel_studio_reprovadas ", "ORDER BY semana_n DESC, camada, regra"]},
 ]
@@ -237,6 +242,12 @@ p1 = [
     grafico("nota_dimensao_por_dia", "line", "ds_dimensao_barreira", DIA, dict(NOTA), "Nota por dimensão e dia (barreira)",
             pos(6, 24, 6, 6), cor=rot(campo("dimensao"), "Dimensão"), x_rotulo="Dia", y_rotulo="Nota", fmt_y=PCT,
             cor_mapa=DIMENSOES, descricao="Onde a nota cai, o incidente da semana pegou aquela dimensão"),
+    contador("kpi_preenchimento", "ds_completude", agg("min", "nota"), "Menor nota de preenchimento", pos(0, 30, 3, 6), PCT, DIA,
+             rotulo="Pior produto no dia", descricao="Média das colunas críticas (N56); a menor entre produtos e dias"),
+    grafico("preenchimento_por_dia", "line", "ds_completude", DIA, agg("avg", "nota"), "Nota de preenchimento por produto e dia",
+            pos(3, 30, 9, 6), cor=rot(campo("produto_dados"), "Produto de dados"), x_rotulo="Dia", y_rotulo="Nota",
+            fmt_y=PCT, cor_mapa=PRODUTOS,
+            descricao="Completude por coluna crítica: média simples das taxas de preenchimento (conta do dono, 08/12)"),
 ]
 
 # ====================================================================================================== página 2
@@ -305,7 +316,7 @@ p3 = [
 
 # ====================================================================================================== filtros globais
 filtros = [
-    filtro("filtro_dia", "filter-date-range-picker", "dia", ["ds_diario", "ds_barrados", "ds_quarentena", "ds_dimensao", "ds_dimensao_barreira"], "Dia", pos(0, 0, 4, 2)),
+    filtro("filtro_dia", "filter-date-range-picker", "dia", ["ds_diario", "ds_barrados", "ds_quarentena", "ds_dimensao", "ds_dimensao_barreira", "ds_completude"], "Dia", pos(0, 0, 4, 2)),
     filtro("filtro_motivo", "filter-multi-select", "motivo_rejeicao", ["ds_barrados", "ds_quarentena"], "Motivo da rejeição", pos(4, 0, 4, 2)),
     filtro("filtro_camada", "filter-multi-select", "camada", ["ds_studio_exec", "ds_studio_regras", "ds_studio_reprovadas"],
            "Camada (Studio)", pos(8, 0, 4, 2)),
