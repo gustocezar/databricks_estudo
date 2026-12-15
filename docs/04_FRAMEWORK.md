@@ -1348,7 +1348,7 @@ Os outros documentos complementam este:
   | Time técnico (engenharia, analytics, sustentação) | [AGENTS.md](../AGENTS.md), os documentos 01 a 07 e o [guia 10](10_GOVERNANCA_E_CONSUMO.md) (desde 07/12), a Wiki dos ativos e a apresentação "Pós-venda: apresentação para o time técnico" (11 slides) |
   | Cliente: quem usa os produtos de dados | o [manual e playbook do cliente](08_MANUAL_DO_CLIENTE.md), o glossário (18 Pages do domínio Pós-venda) e a apresentação "Pós-venda: seus produtos de dados" (11 slides) |
   | Diretoria do cliente | a apresentação "Pós-venda: visão para a diretoria" (9 slides): o que a área ganha, por que confiar, quanto custa e três decisões |
-  | Diretoria de dados | a apresentação "Pós-venda: entrega final", que já existia |
+  | Diretoria de dados | a apresentação "Pós-venda: visão para o diretor de dados" (10 slides, desde 15/12): a pergunta da diretoria conferida, a maturidade, o custo, a operação, o piloto e seis pedidos de decisão; a "Pós-venda: entrega final" (24 slides, números de 04/12) fica como histórico |
 
   - O manual tem duas partes. O **manual de uso** traz os produtos, os quatro fatos, como ler os números, por que
     confiar e até onde, quando o dado chega e o dado pessoal. O **playbook** traz os papéis, os ritos, como classificar

@@ -17,6 +17,37 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### Apresentação "Pós-venda: visão para o diretor de dados"
+- **O que mudou:** a diretoria de dados ganhou um deck novo, com 10 slides de números atuais. O deck está no Claude,
+  privado do dono. Os slides cobrem:
+  - a entrega em quatro números;
+  - a pergunta da diretoria respondida e conferida;
+  - o que a v1.7.0 trouxe;
+  - a maturidade por pilar;
+  - o custo e a operação diária;
+  - o antes e depois do piloto de crédito;
+  - seis pedidos de decisão;
+  - onde está tudo.
+
+  O "Pós-venda: entrega final" (24 slides, números de 04/12) fica como histórico.
+- **Por quê:** o deck da diretoria de dados citava contagens de 04/12 (48 práticas, 130 lições). Também não mostrava
+  a v1.7.0, a maturidade medida, o caso integrado nem o que espera decisão.
+- **Onde:** no artefato do Claude. Cada número sai de um arquivo citado no rodapé do slide:
+  - `governanca/caso_integrado/RESPOSTA.md`;
+  - `governanca/maturidade/MATURIDADE.md`;
+  - `finops/conferencia.json` (12/12);
+  - `sustentacao/conferencia.json` (14/12);
+  - `specs/piloto_credito/ANTES_DEPOIS.md`;
+  - `docs/11_FUNCIONALIDADES.md`;
+  - `docs/VERSOES.md`.
+
+  As cores vêm do bloco `apresentacao` de `docs/marca/marca.json`, que não é a marca da empresa. As fontes são Space
+  Grotesk e Inter.
+- **Conferência:** prévia local no Chrome sem janela, com o mesmo CSS. O conteúdo de todos os slides fica abaixo de
+  920 px; o slide mais cheio, o da operação, vai até 888 px. Um ajuste foi feito: o nome de um pilar quebrava a
+  linha, e a coluna foi alargada. O deck não foi visto no claude.ai, porque a página pede o login do dono.
+- **Docs atualizadas:** manual 08 (seção 13) · framework (P48) · docs/README.md (Entrega por público)
+
 ### Três ajustes pequenos dos achados de 14/12: alerta vazio, cores do gráfico de tarefas e semana aberta
 - **O que mudou:**
   - `governanca/paineis.py`: o aviso C06 (widget sem linhas) segue a mesma lista `PODE_FICAR_VAZIO` do erro C02. A

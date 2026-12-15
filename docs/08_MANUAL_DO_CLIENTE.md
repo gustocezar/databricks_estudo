@@ -255,5 +255,5 @@ A decisão entre máscara e permissões antes de abrir a Genie (C01) foi tomada 
 |---|---|
 | Cliente: o financeiro do pós-venda | "Pós-venda: seus produtos de dados" |
 | Diretoria do cliente | "Pós-venda: visão para a diretoria" |
-| Diretoria de dados | "Pós-venda: entrega final" |
+| Diretoria de dados | "Pós-venda: visão para o diretor de dados" (10 slides, 15/12: números da v1.7.0 e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
 | Time técnico | "Pós-venda: apresentação para o time técnico" |
