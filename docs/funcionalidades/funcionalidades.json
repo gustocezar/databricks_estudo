@@ -638,6 +638,16 @@
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
   },
   {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Painéis AI/BI",
+   "falta": "os painéis novos da sustentação no workspace (falta o `bundle deploy`) e o `conferir --executar-widgets` depois dele",
+   "evidencia": "dono (deploy)",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
    "funcionalidade": "catalogo",
    "nome": "Catálogo, metadados e acesso",
    "origem": "09 · Tags obrigatórias (P44)",
@@ -823,16 +833,6 @@
    "origem": "09 · Mesmo KPI, mesmo número (P52)",
    "falta": "o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos",
    "evidencia": "o 09 não diz o que espera",
-   "quem": "não anotado",
-   "impacto": "não anotado",
-   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
-  },
-  {
-   "funcionalidade": "consumo",
-   "nome": "Ontologia, Genie, painéis e Power BI",
-   "origem": "09 · Painéis AI/BI",
-   "falta": "a regra C02/C06 aceitar alerta vazio; o gráfico de tarefas com no máximo 8 cores",
-   "evidencia": "agente",
    "quem": "não anotado",
    "impacto": "não anotado",
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"

@@ -15,6 +15,38 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 15/12/2026
+
+### Três ajustes pequenos dos achados de 14/12: alerta vazio, cores do gráfico de tarefas e semana aberta
+- **O que mudou:**
+  - `governanca/paineis.py`: o aviso C06 (widget sem linhas) segue a mesma lista `PODE_FICAR_VAZIO` do erro C02. A
+    lista ganhou o `ds_alerta` da sustentação do piloto C08; vazio ali é o dia bom, como no pos_venda.
+  - `sustentacao/gerar_sustentacao.py`: o `ds_tarefas` dá cor própria às 7 tarefas mais longas e soma as outras em
+    "outras" (`MAX_CORES = 8`, no topo). Os dois painéis da sustentação foram gerados de novo: o do pos_venda e o do
+    piloto. O SQL do piloto também trouxe uma mudança de 14/12 que faltava gerar: `dias_processados` = 1 com o padrão
+    `proximo`.
+  - `dqx_studio/painel/aplicar_e_testar.py`: a checagem "quarentena do Studio = quarentena do painel" deixa de fora a
+    última semana avaliada pelo Studio, que pode estar aberta. `current_date()` não serve para isso, porque o dado
+    sintético anda à frente do calendário.
+- **Por quê:** na execução dos widgets de 14/12, os achados C02/C06 do alerta eram falsos e o C08 (10 cores) era real.
+  A checagem da semana 8 falhava porque o Studio viu 109 linhas e o painel já tinha 224.
+- **Onde:**
+  - `governanca/paineis.py`;
+  - `sustentacao/gerar_sustentacao.py` e os painéis gerados dele;
+  - `dominios/piloto_credito/src/sustentacao/*`;
+  - `dqx_studio/painel/aplicar_e_testar.py`.
+
+  Nada mudou no workspace: os painéis novos da sustentação só chegam lá no próximo `bundle deploy`.
+- **Conferência:**
+  - `paineis.py testar`: 58/58, com o caso novo do C06.
+  - `paineis.py checar`: 9 painéis, 0 erros e 0 avisos.
+  - `gerar_sustentacao.py testar` no warehouse: ok; o `ds_tarefas` tem 262 linhas.
+  - O agrupamento por tarefa dá 8 categorias: silver_lakeflow, gold_dimensoes, portao_regras, ligar_dqx_studio,
+    gerar_eventos, gold_fato_snapshot, dq_metricas e outras.
+  - `aplicar_e_testar.py --so-testar`: 6 de 6 checagens ok. As semanas 3 a 7 batem (1349, 1556, 144, 3101 e 453
+    linhas) e a semana 8 fica de fora.
+- **Docs atualizadas:** 09 (Painéis AI/BI) · nenhuma lição nova
+
 ## 14/12/2026
 
 ### Itens do agente com cota: metas da sustentação, paridade, completude no painel e widgets executados

@@ -60,6 +60,7 @@ GRAFICOS = {"bar", "line", "pie", "area", "scatter", "heatmap", "histogram", "pi
 CAMADA_BRUTA = {"bronze", "silver", "landing", "raw", "staging", "stg", "quarentena"}
 PODE_FICAR_VAZIO = {     # {("arquivo_sem_extensao", "dataset"): "motivo"}: dataset que pode voltar vazio sem ser erro
     ("pos_venda_sustentacao", "ds_alerta"): "o que o alerta avisaria agora: vazio é o dia bom (C21, 04/12)",
+    ("piloto_credito_sustentacao", "ds_alerta"): "o mesmo alerta no piloto C08: vazio é o dia bom (15/12)",
     ("pos_venda_finops", "ds_regressao"): "consultas mais lentas que a própria linha de base: vazio é a semana boa (12/12)",
     ("pos_venda_finops", "ds_anomalias"): "dias anômalos de custo nos últimos 90 dias: vazio é o período sem anomalia (12/12)",
 }
@@ -624,7 +625,7 @@ def conferir_painel(nome, painel, catalogo_padrao, schema_padrao, executar_widge
             r.append(achado("C01", f"dataset {n}", erro[:200]))
         else:
             cols[n], linhas_ds[n] = ok
-            if ok[1] == 0 and (pathlib.Path(nome).stem, n) not in PODE_FICAR_VAZIO:
+            if ok[1] == 0 and (pathlib.Path(nome).stem, n) not in PODE_FICAR_VAZIO:  # C02 e C06 seguem a mesma lista
                 r.append(achado("C02", f"dataset {n}"))
     tarefas = []
     for _, w, _ in widgets(painel):
@@ -660,7 +661,8 @@ def conferir_painel(nome, painel, catalogo_padrao, schema_padrao, executar_widge
                 continue
             if linhas is None:
                 continue
-            if not linhas:
+            ds_w = ((w.get("queries") or [{}])[0].get("query") or {}).get("datasetName")
+            if not linhas and (pathlib.Path(nome).stem, ds_w) not in PODE_FICAR_VAZIO:
                 r.append(achado("C06", f"widget {nome_w}"))
             enc = spec.get("encodings") or {}
             pct = [c.get("fieldName") for c in _com_formato(enc, "number-percent")]
@@ -917,6 +919,14 @@ def testar():
         casos.append(("conferir: dataset que pode ficar vazio não é erro", ("C02", "dataset ds_vazio") not in
                       {(a["codigo"], a["onde"]) for a in r}))
         del PODE_FICAR_VAZIO[("teste", "ds_vazio")]
+
+        r, _ = conferir_painel("teste", bom, "c", "s", executar_widgets=True)
+        com_aviso = any(a["codigo"] == "C06" for a in r)
+        PODE_FICAR_VAZIO[("teste", "ds_kpi")] = "caso de teste"
+        r, _ = conferir_painel("teste", bom, "c", "s", executar_widgets=True)
+        casos.append(("conferir: widget vazio avisa (C06), salvo se o dataset pode ficar vazio",
+                      com_aviso and not any(a["codigo"] == "C06" for a in r)))
+        del PODE_FICAR_VAZIO[("teste", "ds_kpi")]
 
         def sem_cota(*_a, **_k):
             raise CotaEsgotada("free daily limit")

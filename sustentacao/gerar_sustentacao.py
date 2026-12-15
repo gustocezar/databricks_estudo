@@ -90,6 +90,7 @@ FATOR_TIMEOUT = 2              # timeout sugerido: 2 vezes o p95 do job (regra P
 JANELA_ALERTA_H = 24           # o alerta olha os desvios das últimas 24 horas
 MIN_EXCESSO_ALERTA_S = 60      # o alerta só avisa desvio que passou do limite por 60 s ou mais e não é explicado por volume
 DIAS_SLA = 30                  # calendário do SLA: últimos 30 dias
+MAX_CORES = 8                  # gráfico por tarefa: as 7 tarefas mais longas têm cor própria; as outras somam em "outras" (C08, skill dataviz)
 BRONZE = "pos_venda.bronze.pagamentos_pendentes_eventos"         # _ingestao_ts = momento da gravação
 FATO = "pos_venda.gold.fact_pagamento_pendente_snapshot"           # _carga_ts = momento da gravação
 JOBS_COM_VOLUME = ["pos_venda_carga_diaria"]
@@ -775,11 +776,16 @@ def _datasets_painel():
   (SELECT folga_projetada_min FROM ultima_execucao WHERE job = '{c}') AS folga_projetada_min,
   (SELECT count(*) FROM desvios WHERE dia_local >= date_sub(current_date(), 30) AND job IN ('{c}', '{pl}')) AS desvios_30d,
   (SELECT count(*) FROM alerta_sustentacao) AS ocorrencias_alerta"""),
-        ("ds_tarefas", "Duração por tarefa em cada execução da carga", f"""SELECT date_format(e.inicio_local, 'yyyy-MM-dd HH:mm') AS execucao, t.tarefa,
+        ("ds_tarefas", "Duração por tarefa em cada execução da carga", f"""WITH t AS (
+  SELECT date_format(e.inicio_local, 'yyyy-MM-dd HH:mm') AS execucao, t.tarefa, t.inicio,
+    t.duracao_min, t.setup_s, t.execucao_s, t.resultado
+  FROM execucoes_tarefa t JOIN execucoes_job e ON e.job_run_id = t.job_run_id
+  WHERE t.job = '{c}' AND t.resultado <> 'SKIPPED'),
+ordem AS (SELECT tarefa, row_number() OVER (ORDER BY sum(duracao_min) DESC, tarefa) AS pos FROM t GROUP BY tarefa)
+SELECT t.execucao, CASE WHEN o.pos < {MAX_CORES} THEN t.tarefa ELSE 'outras' END AS tarefa,
   t.duracao_min, t.setup_s, t.execucao_s, t.resultado
-FROM execucoes_tarefa t JOIN execucoes_job e ON e.job_run_id = t.job_run_id
-WHERE t.job = '{c}' AND t.resultado <> 'SKIPPED'
-ORDER BY execucao, t.inicio"""),
+FROM t JOIN ordem o ON o.tarefa = t.tarefa
+ORDER BY t.execucao, t.inicio"""),
         ("ds_base", "Linha de base por tarefa", f"""SELECT tipo, tarefa, execucoes_base, mediana_min, p95_min, round(limite_desvio_s / 60, 2) AS limite_min,
   mediana_setup_s, mediana_execucao_s, CASE WHEN base_suficiente THEN 'sim' ELSE 'não (poucas execuções)' END AS base_vale
 FROM linha_base
@@ -830,7 +836,7 @@ def painel():
                  descricao=TX.get("k_alerta") or f"SLA estourado hoje ou desvio da carga nas últimas {JANELA_ALERTA_H} h, {MIN_EXCESSO_ALERTA_S} s ou mais acima do limite e sem ser volume. É o que o alerta das {ALERTA_HORA} avisa."),
         barras_empilhadas("g_tarefas", "ds_tarefas", "execucao", "duracao_min", "tarefa", "Duração por tarefa em cada execução da carga",
                           pos(0, 6, 12, 6), "Execução (início, horário de Brasília)", "Minutos",
-                          "Barras empilhadas: cada cor é uma tarefa. Tarefas puladas (SKIPPED) ficam de fora."),
+                          f"Barras empilhadas: cada cor é uma tarefa; as {MAX_CORES - 1} mais longas têm cor própria e as outras somam em \"outras\". Tarefas puladas (SKIPPED) ficam de fora."),
         tabela("t_base", "ds_base", [("tipo", "Tipo", None), ("tarefa", "Tarefa", None), ("execucoes_base", "Execuções", None),
                                       ("mediana_min", "Mediana (min)", MIN), ("p95_min", "p95 (min)", MIN), ("limite_min", "Limite de desvio (min)", MIN),
                                       ("mediana_setup_s", "Setup mediano (s)", MIN), ("mediana_execucao_s", "Execução mediana (s)", MIN),

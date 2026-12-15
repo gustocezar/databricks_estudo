@@ -18,11 +18,16 @@
    "name": "ds_tarefas",
    "displayName": "Duração por tarefa em cada execução da carga",
    "queryLines": [
-    "SELECT date_format(e.inicio_local, 'yyyy-MM-dd HH:mm') AS execucao, t.tarefa,\n",
+    "WITH t AS (\n",
+    "  SELECT date_format(e.inicio_local, 'yyyy-MM-dd HH:mm') AS execucao, t.tarefa, t.inicio,\n",
+    "    t.duracao_min, t.setup_s, t.execucao_s, t.resultado\n",
+    "  FROM execucoes_tarefa t JOIN execucoes_job e ON e.job_run_id = t.job_run_id\n",
+    "  WHERE t.job = 'piloto_credito_medalhao' AND t.resultado <> 'SKIPPED'),\n",
+    "ordem AS (SELECT tarefa, row_number() OVER (ORDER BY sum(duracao_min) DESC, tarefa) AS pos FROM t GROUP BY tarefa)\n",
+    "SELECT t.execucao, CASE WHEN o.pos < 8 THEN t.tarefa ELSE 'outras' END AS tarefa,\n",
     "  t.duracao_min, t.setup_s, t.execucao_s, t.resultado\n",
-    "FROM execucoes_tarefa t JOIN execucoes_job e ON e.job_run_id = t.job_run_id\n",
-    "WHERE t.job = 'piloto_credito_medalhao' AND t.resultado <> 'SKIPPED'\n",
-    "ORDER BY execucao, t.inicio\n"
+    "FROM t JOIN ordem o ON o.tarefa = t.tarefa\n",
+    "ORDER BY t.execucao, t.inicio\n"
    ]
   },
   {
@@ -458,7 +463,7 @@
         "showTitle": true,
         "title": "Duração por tarefa em cada execução da carga",
         "showDescription": true,
-        "description": "Barras empilhadas: cada cor é uma tarefa. Tarefas puladas (SKIPPED) ficam de fora."
+        "description": "Barras empilhadas: cada cor é uma tarefa; as 7 mais longas têm cor própria e as outras somam em \"outras\". Tarefas puladas (SKIPPED) ficam de fora."
        }
       }
      },
