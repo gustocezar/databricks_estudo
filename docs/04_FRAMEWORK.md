@@ -1409,6 +1409,7 @@ Os outros documentos complementam este:
   - Em 07/12, `checar` detectou no crédito três dimensões desatualizadas. O mesmo comando aprovou o quadro de sinistros. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
   - Em 08/12, um projeto sintético vazio gerou E9 e recebeu código 0 em `checar` com 0 de 9 dimensões medidas. Falta comprovar o aceite de entrega com as dimensões previstas no escopo. [avaliação de adoção](../analise_independente/rodada_2026-12-08_fluxo_e_valor/README.md).
   - Em 10/12, o E9 recusou a pasta vazia. Um plano parcial com descoberta, linhagem e YAML vazio de regras ainda registrou Qualidade como medida sem execução. A cobertura da execução segue pendente. [reavaliação de 10/12](../analise_independente/rodada_2026-12-10/README.md).
+  - Em 14/12, o catálogo vazio foi recusado. Um ensaio com o mesmo identificador numa base e versão diferentes e zero linhas avaliadas passou no E9. Falta verificar a correspondência completa após correção. [rodada de 14/12](../analise_independente/rodada_2026-12-14/README.md).
   - **Não verificado:** a contagem corrigida de registros distintos e tags de coluna. A leitura do slide pela diretoria e pelo cliente segue pendente. O quadro dispensa a medição de custo.
 
 ### P50 · O framework se aplica por módulos, escolhidos depois de um assessment por módulo
@@ -1628,6 +1629,7 @@ Os outros documentos complementam este:
     (fonte única para o Copilot e o Claude Code, que a carregou);
   - o loop noturno traz o `NEXT=` de cada base como item `FAB-<base>-<tarefa>` (`noturno.py testar`, 4 casos; sem
     rede, o coletor deu `FAB-ensaio_pos_venda_bronze-T3.1` e `FAB-piloto_sinistros-T9.2`, ambos B).
+  - Em 14/12, a CLI retornou PRONTO para um checklist vazio e para G0 ainda aberto com o texto “aguardando escolha do dono”. Falta comprovar o bloqueio de ambos após correção. [rodada de 14/12](../analise_independente/rodada_2026-12-14/README.md).
   - **Não verificado:** um agente conduzindo uma base nova só pelo `NEXT=`; uma noite real com itens `FAB-`; a skill
     carregada no Copilot.
 

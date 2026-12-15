@@ -17,6 +17,13 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 14/12/2026
 
+### Reavaliação independente da adoção após a v1.7.0
+
+- **O que mudou e por quê.** A revisão da `main` em `7261447` testa a fábrica P54, as correções do aceite de 10/12 e os resultados que sustentam o primeiro piloto real.
+- **Onde.** [rodada de 14/12](../analise_independente/rodada_2026-12-14/README.md) e [contraprovas](../analise_independente/rodada_2026-12-14/VERIFICACAO.md).
+- **Conferência.** `noturno.py checar` 49/49. O executor obteve 15 arquivos e 124 desfechos esperados. As duas conferências E9 dos pilotos passaram. Num ensaio local, a fábrica declarou G0 pendente como pronto. O E9 aceitou uma regra registrada em outra base e versão, com zero linhas avaliadas. Inventário regenerado.
+- **Docs atualizadas.** Índice de análises, Situação, P49 e P54, quadro testado × falta testar e inventário.
+
 ### Funcionalidades: o mapa, cada uma a fundo e as lacunas por impacto (docs/11)
 - **O que mudou:**
   - `docs/funcionalidades.py` gera, sem rede, três leituras das funcionalidades num lugar só. Ele lê o quadro de

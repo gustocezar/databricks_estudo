@@ -113,6 +113,8 @@ Em 08/12, a [avaliação de adoção](../analise_independente/rodada_2026-12-08_
 
 A [reavaliação de 10/12](../analise_independente/rodada_2026-12-10/README.md) confirmou o bloqueio do E9 vazio, a detecção de deriva com o mesmo commit em cópia limpa e a execução de comandos consecutivos do ensaio. Seguem pendentes comprovar execução na dimensão de qualidade do E9, comparar a deriva com o commit quando a cópia local difere e isolar os cenários dentro de funções compostas.
 
+Em 14/12, a [rodada de 14/12](../analise_independente/rodada_2026-12-14/README.md) confirmou as correções de 10/12 e reproduziu dois limites: a fábrica pode declarar `PRONTO` sem checklist válido ou com G0 aguardando decisão e o E9 valida a cobertura por identificador sem conferir base, versão ou linhas avaliadas. Falta a reaplicação com uma base real e medição de valor pelo dono.
+
 ## 2 · Passo a passo do spec (outra base)
 
 O [spec](../specs/aplicar-base-bruta/SPEC.md) e o [passo a passo](../specs/aplicar-base-bruta/PASSO_A_PASSO.md) saíram
