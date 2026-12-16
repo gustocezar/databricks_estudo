@@ -442,6 +442,8 @@ def testar() -> int:
                            [{"Mês de referência": m, "Regional": r, "saldo": "5.5"} for m in ("2026-11-01", "2026-12-01") for r in ("Sul", "Norte")]),
         "tudo misturado": (f"SELECT `Mês de referência`, `Regional`, `Produto`, {m_saldo} FROM {mv} GROUP BY ALL",
                            [{"Mês de referência": "2026-12-01", "Regional": r, "Produto": p, "saldo": "5.5"} for r in "AB" for p in "CD"]),
+        "auxiliar por regional": (f"SELECT `Regional`, MEASURE(`Auxiliar saldo no último dia do corte`) AS s FROM {mv} GROUP BY ALL",
+                                  [{"Regional": "SUL", "s": "2"}, {"Regional": "NORTE", "s": "1"}]),
         "saldo total": (f"SELECT {m_saldo} FROM {mv}", [{"saldo": "1234.56"}]),
         "recuperado por mês": (f"SELECT `Mês da baixa`, MEASURE(`Valor recuperado`) AS v FROM {rec} GROUP BY ALL",
                                [{"Mês da baixa": "2026-11-01", "v": "7.5"}, {"Mês da baixa": "2026-12-01", "v": "8.5"}]),
@@ -534,8 +536,9 @@ def testar() -> int:
          and "Registros sem safra de entrada não entram" in json.dumps(r["spec"], ensure_ascii=False))
     caso("genie: aviso de um número só aparece no painel desenhado",
          "Regional: Sul" in (lambda x: P.desenhar(x["spec"], x["dados"]))(genie("um número com filtro")))
-    caso("genie: fechamento por corte avisa do saldo de grupo que já zerou; o total não", "que zerou antes" in json.dumps(genie("mês e regional")["spec"], ensure_ascii=False)
-         and "que zerou antes" not in json.dumps(genie("saldo por mês")["spec"], ensure_ascii=False))
+    caso("genie: medida presa ao último dia de cada corte avisa; o saldo de fechamento, corrigido na metric view (L153), não",
+         "que zerou antes" in json.dumps(genie("auxiliar por regional")["spec"], ensure_ascii=False)
+         and "que zerou antes" not in json.dumps(genie("mês e regional")["spec"], ensure_ascii=False))
     r = genie("relógio")
     caso("genie: período contado pelo relógio entra com aviso; regional legível", "relógio" in json.dumps(r["spec"], ensure_ascii=False)
          and r["dados"]["datasets"]["g0"]["linhas"][1][0] == "Centro-oeste")

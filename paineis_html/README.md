@@ -68,8 +68,8 @@ a camada do app React ou o `painel.yml`.
 4. o resultado fica na memória: trocar de modelo ou de gráfico não consulta de novo.
 
 O painel recusa saldo somado entre dias e avisa quando o período foi contado pelo relógio (os dados do projeto vão além
-da data de hoje), quando há registro vazio fora da conta, quando a conta não usa as medidas oficiais e quando um corte já
-zerado pode aparecer no fechamento (L153). Pergunta sem resposta volta com as sugestões da Genie.
+da data de hoje), quando há registro vazio fora da conta, quando a conta não usa as medidas oficiais e quando a
+medida usa o último dia de cada corte (L153). Pergunta sem resposta volta com as sugestões da Genie.
 
 O app React baixado roda o mesmo SQL, mas mostra os códigos como estão no dado (`CARTAO_CREDITO`): os rótulos legíveis e
 a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados têm dado real: não envie ao Git.

@@ -10,6 +10,7 @@ Conteúdo:
 """
 import json
 import pathlib
+import re
 import sys
 
 import descricoes_colunas as DC
@@ -289,6 +290,20 @@ def mv(nome, yaml):
 BRL = "format:\n      type: currency\n      currency_code: BRL\n      decimal_places:\n        type: exact\n        places: 2"
 PCT = "format:\n      type: percentage\n      decimal_places:\n        type: max\n        places: 2"
 
+# todas as dimensões da carteira que não são de tempo (o gerador confere a lista contra o YAML)
+CORTES = ", ".join(["Status de cobrança", "Fase da cobrança", "Faixa de atraso", "Produto", "Categoria do produto", "Canal de venda",
+                    "Regional", "UF do ponto de venda", "Forma de pagamento", "Grupo da forma de pagamento", "Motivo da pendência",
+                    "Grupo do motivo", "Periodicidade", "Status da apólice", "Status da apólice no dia", "Canal do último contato"])
+TEMPO = {"Data de referência", "Mês de referência", "Foto mais recente", "Fim de mês"}
+
+
+def conferir_cortes(sql):
+    """Dimensão nova fora de CORTES (e de TEMPO) traria de volta o saldo de grupo que já zerou (L153): para a geração."""
+    dims = set(re.findall(r"^  - name: (.+)$", sql.split("\nmeasures:")[0], re.M))
+    if dims - TEMPO != set(CORTES.split(", ")):
+        raise SystemExit(f"mv_carteira_em_aberto: ajuste CORTES ou TEMPO: {sorted((dims - TEMPO) ^ set(CORTES.split(', ')))}")
+
+
 SQL.append(mv("mv_carteira_em_aberto", f"""
 version: 1.1
 source: {S}.posicao_carteira
@@ -402,30 +417,53 @@ measures:
   - name: Apólices com pendência
     expr: COUNT(DISTINCT apolice_sk)
   # --- padrões semiaditivos e de comparação de períodos (databricks-solutions/uc-semantics-patterns)
-  - name: Saldo de fechamento
+  # `semiadditive` pega o último (ou o primeiro) dia de CADA grupo da consulta. O dia certo é o da carteira, que ignora os
+  # cortes e os filtros que não são de tempo: um grupo que zerou no meio do mês fecha em 0 (L153)
+  - name: Último dia da carteira
+    expr: MAX(data_referencia)
+    partition:
+      exclude: [{CORTES}]
+    comment: "Último dia com foto da carteira no período da consulta, igual para todos os cortes."
+  - name: Primeiro dia da carteira
+    expr: MIN(data_referencia)
+    partition:
+      exclude: [{CORTES}]
+    comment: "Primeiro dia com foto da carteira no período da consulta, igual para todos os cortes."
+  - name: Auxiliar saldo no último dia do corte
     expr: SUM(valor_total_pendente)
     window:
       - order: Data de referência
         range: current
         semiadditive: last
-    comment: "Saldo no último dia de cada período da consulta (por mês: o fim do mês; mês corrente: a foto mais recente). Sem data na consulta, é o saldo da foto mais recente. Nunca soma dias diferentes."
-    synonyms: [saldo final, saldo no fim do período, saldo de encerramento, posição de fechamento]
+    comment: "Parte do cálculo de Saldo de fechamento. Não use em consultas: um corte que já zerou ainda aparece aqui."
     {BRL}
-  - name: Pendências em aberto no fechamento
+  - name: Auxiliar pendências no último dia do corte
     expr: COUNT(1)
     window:
       - order: Data de referência
         range: current
         semiadditive: last
-    comment: "Quantidade de pendências em aberto no último dia de cada período da consulta."
-    synonyms: [pendências no fechamento, quantidade no fim do período]
-  - name: Saldo no início do período
+    comment: "Parte do cálculo de Pendências em aberto no fechamento. Não use em consultas."
+  - name: Auxiliar saldo no primeiro dia do corte
     expr: SUM(valor_total_pendente)
     window:
       - order: Data de referência
         range: current
         semiadditive: first
-    comment: "Saldo no primeiro dia de cada período da consulta (por mês: dia 1; maio/2026 começa em 19/05)."
+    comment: "Parte do cálculo de Saldo no início do período. Não use em consultas."
+    {BRL}
+  - name: Saldo de fechamento
+    expr: "CASE WHEN MAX(data_referencia) = MEASURE(`Último dia da carteira`) THEN MEASURE(`Auxiliar saldo no último dia do corte`) ELSE 0 END"
+    comment: "Saldo no último dia de cada período da consulta (por mês: o fim do mês; mês corrente: a foto mais recente). Sem data na consulta, é o saldo da foto mais recente. Corte sem saldo nesse dia vale 0. Nunca soma dias diferentes."
+    synonyms: [saldo final, saldo no fim do período, saldo de encerramento, posição de fechamento]
+    {BRL}
+  - name: Pendências em aberto no fechamento
+    expr: "CASE WHEN MAX(data_referencia) = MEASURE(`Último dia da carteira`) THEN MEASURE(`Auxiliar pendências no último dia do corte`) ELSE 0 END"
+    comment: "Quantidade de pendências em aberto no último dia de cada período da consulta. Corte sem pendência nesse dia vale 0."
+    synonyms: [pendências no fechamento, quantidade no fim do período]
+  - name: Saldo no início do período
+    expr: "CASE WHEN MIN(data_referencia) = MEASURE(`Primeiro dia da carteira`) THEN MEASURE(`Auxiliar saldo no primeiro dia do corte`) ELSE 0 END"
+    comment: "Saldo no primeiro dia de cada período da consulta (por mês: dia 1; maio/2026 começa em 19/05). Corte sem saldo nesse dia vale 0."
     synonyms: [saldo inicial, saldo no começo do período, saldo de abertura]
     {BRL}
   - name: Variação do saldo no período
@@ -453,6 +491,8 @@ measures:
     comment: "Posição (1 = maior) pelo saldo médio diário do período filtrado; com uma única data é o ranking do saldo daquele dia. Não combine na mesma consulta com as medidas de fechamento, início ou mês anterior."
     synonyms: [ranking do saldo, posição no ranking, colocação]
 """))
+conferir_cortes(SQL[-1])
+
 SQL.append(mv("mv_recuperacao", f"""
 version: 1.1
 source: {S}.pagamento

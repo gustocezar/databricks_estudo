@@ -603,11 +603,13 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   PK e declare de novo; o `CASCADE` apaga as FKs que apontam para ela, então recrie-as no mesmo script. Resultado: 9 → 0
   junções, resultado idêntico. (`governanca/aplicar_rely.py`)
 
-- **L153** "Saldo de fechamento" (janela `semiadditive: last`) usa o último dia **de cada grupo**, não o da carteira. Em
-  16/12, o fechamento de janeiro por regional trazia R$ 9,47 em "Regional não identificada", que só existiu até o dia
-  15, e a foto mais recente era a do dia 17. O total sem corte está certo; a soma dos cortes passa dele.
-  → ao abrir o fechamento por uma dimensão, confira a soma com o total, ou filtre a foto (`Foto mais recente`, `Fim de
-  mês`). A metric view não mudou: é decisão do dono. (`mv_carteira_em_aberto`; aviso em `paineis_html/estudio_genie.py`)
+- **L153** Numa metric view, `semiadditive: last` usa o último dia **de cada grupo da consulta**, não o da carteira. Em
+  16/12, o fechamento de janeiro por regional trazia R$ 9,47 em "Regional não identificada", que só existiu até o dia 15,
+  e a foto mais recente era a do dia 17. O total sem corte estava certo, e por isso nenhuma conferência de KPI pegou.
+  → calcule o último dia da carteira com `partition: exclude` em todas as dimensões que não são de tempo e devolva 0 quando
+  o grupo não tem esse dia. Confira medida de saldo também por corte, não só no total. Corrigido nas três medidas de
+  fechamento e início; as de `mv_recuperacao` contadas até o último dia (acumulado, 7 e 30 dias) têm o mesmo
+  comportamento e esperam o dono. (`governanca/gerar_ontologia_sql.py`, `CORTES` e `conferir_cortes`)
 
 ## Genie
 

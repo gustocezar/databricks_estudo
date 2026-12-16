@@ -265,7 +265,7 @@ def visoes(i: int, c: dict, defs: dict) -> dict:
     ms = [descrever(m) for m in meds]
     if cats and any(defs.get(m, {}).get("ultimo_do_grupo") for m in por_caixa.values()):
         # o último dia é o de cada grupo: um corte que zerou no meio do mês continua com o saldo do dia em que existiu
-        avisos.append("Um corte que zerou antes do fechamento ainda aparece, com o saldo do último dia em que existiu.")
+        avisos.append("Um corte que zerou antes do fechamento ainda aparece, com o valor do último dia em que existiu.")
     if not por_caixa:
         avisos.append("Atenção: esta conta não usa as medidas oficiais da camada semântica.")
     nota = " ".join(contextos + avisos)

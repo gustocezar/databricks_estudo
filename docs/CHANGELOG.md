@@ -18,6 +18,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Saldo de fechamento por corte: grupo que já zerou fecha em zero
+- **O que mudou:** em `mv_carteira_em_aberto`, `Saldo de fechamento`, `Pendências em aberto no fechamento` e `Saldo no
+  início do período` passam a valer 0 no corte que não tem saldo no último (ou no primeiro) dia da carteira. Antes, traziam
+  o valor do último dia em que o corte existiu. `Variação do saldo no período` e `Variação mensal do saldo` seguem as três.
+  A view ganhou cinco medidas de apoio: o último e o primeiro dia da carteira e três "Auxiliar".
+- **Por quê:** achado da conferência do estúdio (L153), corrigido a pedido do dono ("Sim, corrige").
+- **Onde:** `governanca/gerar_ontologia_sql.py` e, no workspace, só essa metric view, por `ALTER VIEW`, que manteve tags,
+  Wiki, dono e permissões. A view de ensaio foi apagada.
+- **Conferência:**
+  - 24 consultas antes e depois: total, por dia e por mês sem nenhuma mudança; só mudaram cortes sem saldo no dia;
+  - fechamento e início por regional, produto, forma de pagamento e motivo iguais à conta feita à parte sobre a
+    `posicao_carteira`, em todos os 500 pontos;
+  - `kpis.py conferir` 38/38, `genie.py validar` 43/43, painéis Analista e Diretoria sem erro no `conferir`, e quatro
+    perguntas reais à Genie certas, sem usar as medidas auxiliares;
+  - dimensão nova fora da lista de cortes para a geração (testado tirando uma).
+- **Não verificado:**
+  - `mv_recuperacao` tem o mesmo comportamento em "acumulado", "7 dias" e "30 dias anteriores" quando aberta por corte:
+    em 16/12, "Não cadastrada" contava os 7 dias a partir de 08/01, e não de 17/01. Não foi mudada: espera o dono;
+  - a avaliação completa da Genie (29 perguntas) não foi refeita, e o tempo de consulta não foi medido;
+  - `auditoria_metadados.json` ainda não lista as cinco medidas novas;
+  - o Power BI calcula o fechamento em DAX próprio e não foi reaberto.
+- **Docs atualizadas:** lições (L153) · `paineis_html/README.md` · 09 (painel HTML)
+
 ### Estúdio de painéis com a Genie: o pedido em texto livre traz os dados do Databricks
 - **O que mudou:** `estudio.py servir --genie` transforma o pedido em até quatro perguntas, a Genie escreve o SQL, e os
   números vêm do warehouse (`paineis_html/estudio_genie.py`, novo). O SQL só roda se for de leitura, sem dado pessoal e

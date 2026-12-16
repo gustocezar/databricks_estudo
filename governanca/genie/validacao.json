@@ -15,25 +15,25 @@
  "ex:carteira_atual_por_dimensao": {
   "ok": true,
   "erro": "",
-  "linhas": 4,
+  "linhas": 5,
   "amostra": [
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-17",
     "Fase da cobrança": "INTERNA",
-    "saldo": "18746211.45",
-    "pendencias": "150009"
+    "saldo": "19547096.89",
+    "pendencias": "156738"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-17",
     "Fase da cobrança": "NEGOCIACAO",
-    "saldo": "8715363.36",
-    "pendencias": "69452"
+    "saldo": "8958937.30",
+    "pendencias": "71260"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-17",
     "Fase da cobrança": "EXTERNA",
-    "saldo": "3972666.28",
-    "pendencias": "30487"
+    "saldo": "4191822.05",
+    "pendencias": "32126"
    }
   ]
  },
@@ -169,16 +169,16 @@
   "linhas": 5,
   "amostra": [
    {
+    "Regional": "SUL",
+    "pct_acima_60": "0.66748537348720"
+   },
+   {
     "Regional": "SUDESTE",
-    "pct_acima_60": "0.65264366190414"
+    "pct_acima_60": "0.66356228480245"
    },
    {
     "Regional": "CENTRO-OESTE",
-    "pct_acima_60": "0.65241600314992"
-   },
-   {
-    "Regional": "NORDESTE",
-    "pct_acima_60": "0.65227678794834"
+    "pct_acima_60": "0.66177199651896"
    }
   ]
  },
@@ -288,7 +288,7 @@
   "linhas": 1,
   "amostra": [
    {
-    "saldo": "33213719.68"
+    "saldo": "34453558.69"
    }
   ]
  },
@@ -303,11 +303,11 @@
    },
    {
     "Faixa de atraso": "01_1_A_15",
-    "saldo": "3555983.05"
+    "saldo": "4348739.53"
    },
    {
     "Faixa de atraso": "02_16_A_30",
-    "saldo": "3331324.45"
+    "saldo": "2652362.61"
    }
   ]
  },
@@ -318,15 +318,15 @@
   "amostra": [
    {
     "Produto": "Vida Completo",
-    "saldo": "4140976.92"
+    "saldo": "4362086.02"
    },
    {
     "Produto": "Vida Essencial",
-    "saldo": "4059194.28"
+    "saldo": "4282094.96"
    },
    {
     "Produto": "Vida Inteira",
-    "saldo": "3590185.94"
+    "saldo": "3792371.07"
    }
   ]
  },
@@ -393,7 +393,7 @@
    },
    {
     "Safra de entrada": "2026-11-01",
-    "taxa": "0.609551352020435"
+    "taxa": "0.6326195325598929"
    }
   ]
  },
@@ -414,26 +414,26 @@
   "amostra": [
    {
     "Grupo do motivo": "FINANCEIRO",
-    "saldo": "23119738.53"
+    "saldo": "23981742.63"
    }
   ]
  },
  "bm:atraso_medio_status": {
   "ok": true,
   "erro": "",
-  "linhas": 5,
+  "linhas": 6,
   "amostra": [
    {
     "Status de cobrança": "COBRANCA_EXTERNA",
-    "atraso": "153.75549432526407"
+    "atraso": "157.5454319066148"
    },
    {
     "Status de cobrança": "NEGOCIADO",
-    "atraso": "114.62688366485835"
+    "atraso": "119.58310909294764"
    },
    {
     "Status de cobrança": "PROMESSA_PAGAMENTO",
-    "atraso": "114.26974311555466"
+    "atraso": "118.83602226094777"
    }
   ]
  },
@@ -506,7 +506,7 @@
   "linhas": 1,
   "amostra": [
    {
-    "pct": "0.65155934109455"
+    "pct": "0.66265940756438"
    }
   ]
  },
@@ -565,15 +565,15 @@
   "amostra": [
    {
     "Produto": "Vida Completo",
-    "saldo": "765400.58"
+    "saldo": "814681.22"
    },
    {
     "Produto": "Vida Essencial",
-    "saldo": "746021.42"
+    "saldo": "787530.83"
    },
    {
     "Produto": "Vida Inteira",
-    "saldo": "642242.70"
+    "saldo": "669830.05"
    }
   ]
  },
@@ -612,8 +612,8 @@
   "linhas": 1,
   "amostra": [
    {
-    "pendencias": "265252",
-    "clientes": "91805"
+    "pendencias": "275367",
+    "clientes": "92667"
    }
   ]
  },
@@ -666,7 +666,7 @@
   "linhas": 1,
   "amostra": [
    {
-    "media": "202212.904286"
+    "media": "202798.015714"
    }
   ]
  },
@@ -716,8 +716,8 @@
   "linhas": 1,
   "amostra": [
    {
-    "Data de referência": "2027-01-09",
-    "pendencias": "265252"
+    "Data de referência": "2027-01-17",
+    "pendencias": "275367"
    }
   ]
  }
