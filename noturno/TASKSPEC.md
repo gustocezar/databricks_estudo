@@ -119,5 +119,10 @@ mudanças na fábrica, no E9 e nos portões de qualidade.
   decisões do dono: o commit direto no `main` (29/11), a cerimônia por item e onde a chave fica. Por isso a escolha é
   dele.
 
+**Feito em 16/12:** a primeira parte virou `python3 governanca/mutantes.py rodar`, que faz nos três portões o que o
+`eval-audit` fez no piloto, sem o CLI `taskspec` e sem patch à mão. Na primeira rodada, 6 de 20 travas podiam sumir com
+os testes verdes; com os casos novos, as 20 são pegas (L151). A regra está no [AGENTS.md](../AGENTS.md), "Como
+trabalhar". A segunda parte continua com o dono.
+
 Arquivos do piloto: o plano em `tasks/.plans/`, a spec aceita em `tasks/done/`, o recibo de aceite em
 `.taskspec/acceptance/` e os mutantes e o recibo do `eval-audit` em [taskspec_piloto/](taskspec_piloto/).

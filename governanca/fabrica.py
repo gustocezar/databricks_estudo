@@ -34,7 +34,9 @@ Regras de leitura:
 Quem decide o quê (autoridade, SPEC § 7): o gate é do dono; a tarefa sem gate é do agente; a prova é a verificação
 anotada no "Resultado", nunca o relato do agente.
 """
+import contextlib
 import functools
+import io
 import json
 import pathlib
 import re
@@ -324,6 +326,15 @@ def cmd_testar(_argv):
     r = rodar(dec="| D-000 | bases |\n")
     caso("gate [x] sem a decisão em DECISOES bloqueia", r["estado"] == "BLOQUEADO" and r["tarefa"] == "T0.4"
          and "D-002" in r["next"])
+    saidas = []
+    for prova in ("", "perfil ok"):   # o código de saída é o que barra quem chama (agente, CI)
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "TAREFAS.md").write_text(MODELO.format(
+                r00="ok", x01="x", r01=prova, x04="x", r04="ok", xa="x", ra="ok", x9=" ", r9=""), encoding="utf-8")
+            (pathlib.Path(d) / "DECISOES.md").write_text("| D-000 | b |\n| D-002 | trilha A |\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                saidas.append(cmd_status(["--pasta", d]))
+    caso("o comando status sai com 2 no BLOQUEADO e com 0 no SEGUIR", saidas == [2, 0])
     r = rodar(x9="x", r9="checar ok")
     caso("tudo feito: PRONTO", r["estado"] == "PRONTO" and r["tarefa"] is None)
     r = rodar(xa=" ", ra="não rodado: fora do plano", x9="x", r9="ok")

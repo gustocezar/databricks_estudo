@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 15/12/2026 23:14. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 16/12/2026 08:07. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -91,6 +91,7 @@
 | `governanca` | `maturidade.py` | Medidor de maturidade do módulo de governança e consumo (docs/10_GOVERNANCA_E_CONSUMO.md, P53). |
 | `governanca` | `modelo_dados.py` | Modelo de entidade e relacionamento (ER) e linhagem de cada base do pos_venda, gerado do Unity Catalog. |
 | `governanca` | `modulos.py` | Aplicar o framework por módulos, depois de um assessment (P50). |
+| `governanca` | `mutantes.py` | Mutantes dos portões: prova que o `testar` de cada portão reprova um portão afrouxado (recomendação do piloto do |
 | `governanca` | `ontologia.py` | Ontologia do domínio Pós-venda (seguro de vida): fonte única do conhecimento de negócio. |
 | `governanca/ontologia_readiness` | `avaliar.py` | Avaliação de prontidão para a Genie Ontology (app genie-ontology-readiness v1.5.2 desde 05/12), gravada no histórico. |
 | `governanca/ontologia_readiness` | `implantar_app.py` | Implanta o genie-ontology-readiness v1.5.2 (desde 05/12; antes v1.5.0) com histórico no Lakebase (Autoscaling) do projeto do DQX Studio. |
@@ -134,7 +135,6 @@
 | `pos_venda_finops` | `finops/databricks.yml` |
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |
 | `pos_venda_paineis_financeiros` | `paineis_financeiros/databricks.yml` |
-| `painel-carteira` | `specs/.local/paineis/carteira_diretoria/app/databricks.yml` |
 | `pos_venda_sustentacao` | `sustentacao/databricks.yml` |
 | `pos_venda_tuning` | `tuning/databricks.yml` |
 
@@ -200,10 +200,10 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | STOPPED |
+| dqx-studio | ACTIVE |
 | genie-ontology-readiness | STOPPED |
-| painel-carteira | ACTIVE |
+| painel-carteira | STOPPED |
 
 ## Metadados (última auditoria)
 
-Auditoria de 13/12/2026 12:45: 96 tabelas e views nas camadas principais, 2426 de 2433 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 15/12/2026 21:32: 96 tabelas e views nas camadas principais, 2426 de 2433 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

@@ -16,6 +16,37 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 16/12/2026
+
+### Mutantes dos portões: os testes agora reprovam um portão afrouxado
+- **O que mudou:**
+  - `governanca/mutantes.py` (novo) tira uma trava por vez da fábrica, do E9 e do catálogo de qualidade, numa cópia do
+    repositório, e exige que o `testar` do script reprove. São 20 mutantes. Mutante que quebra o script, trecho que
+    sumiu e teste que já falhava não contam como pegos.
+  - 7 casos novos nos testes que deixavam mutante vivo:
+    - `fabrica.py`: o código de saída do `status`;
+    - `antes_depois.py`: a versão só proposta e o `checar`, inteiro e trava por trava;
+    - `gerar_catalogo.py`: o código de saída do `validar`.
+  - Regra nova no `AGENTS.md`: quem muda um portão escreve o mutante antes do código.
+- **Por quê:** é a parte do piloto do Task-Spec recomendada para já (`noturno/TASKSPEC.md`, § 7). As revisões de 14/12
+  acharam "pronto sem prova" com os testes passando. O comportamento dos portões não mudou: faltava o teste.
+- **Onde:** `governanca/mutantes.py`, `governanca/fabrica.py`, `governanca/antes_depois.py`,
+  `regras/catalogo/gerar_catalogo.py` e `AGENTS.md`. Nada mudou no workspace.
+- **Conferência:**
+  - `mutantes.py rodar` antes dos casos novos: 13 de 20 pegos, 6 vivos e 1 com trecho ambíguo, corrigido;
+  - depois: 20 de 20 pegos, em cerca de 3 s;
+  - `mutantes.py testar`: 0 falhas em 9 casos; `fabrica.py testar` 27/27; `antes_depois.py testar` 28/28;
+    `gerar_catalogo.py testar` e `validar` ok; `antes_depois.py checar` com 9 de 9 dimensões.
+- **Não verificado:**
+  - o CI ainda não roda o `mutantes.py`: o `ci.yml` estava fora do combinado desta sessão e espera o sim do dono;
+  - as travas sem mutante na lista, e os outros portões (`modulos.py`, `maturidade.py`, `brief.py`);
+  - uma noite do loop seguindo a regra nova.
+  - o `validar_docs.py` reprova esta entrada por um defeito dele: na linha 221, o `(.+)` do título roda com `re.S` e
+    engole a entrada, então toda entrada desde 16/12 falha. Com `([^\n]+)`, numa cópia, dá "documentação ok" e
+    continua reprovando a entrada sem o campo. O conserto espera o sim do dono, porque o arquivo estava fora do
+    combinado desta sessão.
+- **Docs atualizadas:** lições (L151) · framework (P54) · 09 (fábrica) · `AGENTS.md` · `noturno/TASKSPEC.md`
+
 ## 15/12/2026
 
 ### Painel interativo em React: R2 (o app implantado, consultando como a pessoa)

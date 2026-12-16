@@ -719,6 +719,20 @@ def cmd_ensaio(run_id):
 
 
 # ------------------------------------------------------------------------------------------------ testes (sem rede)
+def _saida_do_validar(sem):
+    """O que o `validar` devolve a quem chama quando a barreira não tem as regras de `sem` (só no testar)."""
+    global nomes_da_barreira
+    real = nomes_da_barreira
+    nomes_da_barreira = lambda *_: real() - sem  # noqa: E731
+    try:
+        cmd_validar()
+    except SystemExit as e:
+        return e.code
+    finally:
+        nomes_da_barreira = real
+    return None
+
+
 def cmd_testar():
     import copy
     base = carregar()
@@ -789,6 +803,9 @@ def cmd_testar():
     caso("produção: as versões 2 se encaixam em 11/01/2027, sem buraco nem sobreposição",
          all(sorted(f for f in [c.get("filter") for c in checks_dqx(base) if c["name"] == n]) ==
              ["data_extracao < DATE'2027-01-11'", "data_extracao >= DATE'2027-01-11'"] for n in COM_V2))
+
+    # o comando validar é o que barra no CI: catálogo com erro tem de sair com código diferente de 0
+    caso("o comando validar sai com erro quando o catálogo difere da barreira", "uf_invalida" in str(_saida_do_validar(sem={"uf_invalida"})))
 
     # dimensões, severidade e Data Quality Score (P51)
     sev_ok = copy.deepcopy(base)

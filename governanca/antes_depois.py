@@ -376,6 +376,29 @@ def cmd_checar(argv):
     sys.exit(1 if falhas else 0)
 
 
+def _saida_do_checar(rows, gravadas=None):
+    """Código de saída do `checar` com estas linhas como as evidências de hoje (só no testar)."""
+    import contextlib
+    import io
+    import tempfile
+    global linhas
+    real = linhas
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = pathlib.Path(tmp)
+        (pasta / "antes_depois.json").write_text(json.dumps({"linhas": rows if gravadas is None else gravadas}), encoding="utf-8")
+        DOMINIOS["_teste"] = {"specs": pasta, "codigo": pasta, "titulo": "teste"}
+        linhas = lambda *_: rows  # noqa: E731
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                cmd_checar(["--dominio", "_teste"])
+        except SystemExit as e:
+            return e.code
+        finally:
+            linhas = real
+            del DOMINIOS["_teste"]
+    return None
+
+
 def cmd_testar(_argv):
     import tempfile
     casos = []
@@ -446,6 +469,13 @@ def cmd_testar(_argv):
                                   "reprovadas": 0, **errado}]
             (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
             casos.append((f"reavaliação de 14/12: mesmo identificador com {nome} não mede", q() == NAO_MEDIDO))
+        yml = vazio / "regras" / "origem_x.yml"
+        aprovadas = yml.read_text(encoding="utf-8")
+        yml.write_text(aprovadas + "      - versao: 3\n        status: proposta\n", encoding="utf-8")
+        exe["regras"][1:] = [{"base": "origem_x", "regra": "valor_negativo", "versao": "3", "avaliadas": 10, "reprovadas": 0}]
+        (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
+        casos.append(("execução só de versão proposta, que o dono não aprovou, não mede", q() == NAO_MEDIDO))
+        yml.write_text(aprovadas, encoding="utf-8")
         exe["regras"][1:] = [{"base": "origem_x", "regra": "valor_negativo", "versao": "2", "avaliadas": 0, "reprovadas": 0},
                              {"base": "origem_x", "regra": "valor_negativo", "versao": "1", "avaliadas": 10, "reprovadas": 0}]
         (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
@@ -472,6 +502,15 @@ def cmd_testar(_argv):
     casos.append(("N81: exceção aprovada com os quatro campos libera a dimensão", sem_cobertura(["Consumo"], [ex]) == []))
     casos.append(("N81: exceção sem aprovação não vale", len(sem_cobertura(["Consumo"], [{**ex, "aprovado_por": ""}])) == 2))
     casos.append(("N81: tudo medido fecha", sem_cobertura([], []) == []))
+    # o comando checar é o que fecha o E9: cada trava dele, sozinha, tem de dar código de saída 1
+    boa = {"dimensao": "Consumo", "antes": "a", "depois": "b", "fonte_antes": "README.md", "fonte_depois": "README.md"}
+    casos.append(("checar: tudo medido, gravado em dia e com fonte sai com 0", _saida_do_checar([boa]) == 0))
+    casos.append(("checar: dimensão sem medição e sem exceção sai com 1",
+                  _saida_do_checar([{**boa, "depois": NAO_MEDIDO, "fonte_depois": None}]) == 1))
+    casos.append(("checar: gravado diferente das evidências de hoje sai com 1",
+                  _saida_do_checar([boa], gravadas=[{**boa, "depois": "c"}]) == 1))
+    casos.append(("checar: fonte citada que não existe sai com 1",
+                  _saida_do_checar([{**boa, "fonte_depois": "specs/nao_existe.json"}]) == 1))
     ok = sum(1 for _, c in casos if c)
     for nome_caso, c in casos:
         print(("ok    " if c else "FALHA ") + nome_caso)

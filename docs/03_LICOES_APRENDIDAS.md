@@ -447,6 +447,11 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   de quem desenvolve, com o perfil dela, enviar `shared/` e tirar o `generate-types` do `prebuild`. No mesmo deploy:
   projeto em pasta ignorada precisa de `sync.include` (L74), e o AppKit 0.84 deita a barra sem `orientation` e só
   empilha área na vertical. Visto em 15/12, na R2 do painel React (`painel-carteira`).
+- **L151** Teste verde não prova que o portão barra. Em 16/12, 20 mutantes tiraram uma trava por vez da fábrica, do E9
+  e do catálogo de qualidade, e 6 passaram com todos os testes verdes: o `status` da fábrica saindo com 0 no
+  `BLOQUEADO`, as 4 travas do `antes_depois.py checar` e a versão de regra só proposta contando como medida. Os testes
+  chamavam as funções, e quem barra é o comando, pelo código de saída. Para cada trava, escreva o mutante que a tira e
+  veja o teste reprovar. (`governanca/mutantes.py`)
 - **L95** No ensaio de vigência (26/11), o DQX 0.17.2 aceitou duas checagens com o **mesmo nome** e `filter`
   complementares pela data do dado, e o resultado de cada linha trouxe o `user_metadata` da versão que a julgou. A
   versão 1 reprovou 105 eventos e a versão 2, 68; as 15 checagens bateram com a mesma conta em SQL → para versionar
