@@ -608,8 +608,10 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   e a foto mais recente era a do dia 17. O total sem corte estava certo, e por isso nenhuma conferência de KPI pegou.
   → calcule o último dia da carteira com `partition: exclude` em todas as dimensões que não são de tempo e devolva 0 quando
   o grupo não tem esse dia. Confira medida de saldo também por corte, não só no total. Corrigido nas três medidas de
-  fechamento e início; as de `mv_recuperacao` contadas até o último dia (acumulado, 7 e 30 dias) têm o mesmo
-  comportamento e esperam o dono. (`governanca/gerar_ontologia_sql.py`, `CORTES` e `conferir_cortes`)
+  fechamento e início e, depois, nas seis de `mv_recuperacao` que fecham no último dia, mês ou ano.
+  → 0 só vale para saldo e período inteiro. Numa janela móvel (7 ou 30 dias), o grupo que parou há pouco ainda tem valor:
+  some as linhas contadas até a última baixa de todas e, num período passado em que não dá para calcular, deixe vazio.
+  (`governanca/gerar_ontologia_sql.py`, `CORTES`, `CORTES_RECUPERACAO` e `conferir_cortes`)
 
 ## Genie
 

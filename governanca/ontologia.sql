@@ -589,13 +589,127 @@ measures:
         type: exact
         places: 2
   # --- comparação de períodos, acumulados e ranking (databricks-solutions/uc-semantics-patterns)
-  - name: Valor recuperado no mês
+  # `semiadditive` pega o último dia, mês ou ano de CADA grupo da consulta. O período certo é o da carteira, que ignora os
+  # cortes e os filtros que não são de tempo (L153)
+  - name: Último dia de baixa da carteira
+    expr: MAX(data_baixa)
+    partition:
+      exclude: [Produto, Categoria do produto, Canal de venda, Forma de pagamento, Motivo da pendência, Faixa de atraso na baixa]
+    comment: "Último dia com baixa da carteira no período da consulta, igual para todos os cortes."
+  - name: Auxiliar recuperado no mês do corte
     expr: SUM(valor_pago)
     window:
       - order: Mês da baixa
         range: current
         semiadditive: last
-    comment: "Valor recuperado no último mês do período da consulta; base da variação mensal."
+    comment: "Parte do cálculo de Valor recuperado no mês. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Auxiliar recuperado no mês anterior do corte
+    expr: SUM(valor_pago)
+    window:
+      - order: Mês da baixa
+        range: current
+        semiadditive: last
+        offset: -1 month
+    comment: "Parte do cálculo de Valor recuperado no mês anterior. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Auxiliar acumulado no mês do corte
+    expr: SUM(valor_pago)
+    window:
+      - order: Data da baixa
+        range: cumulative
+        semiadditive: last
+      - order: Mês da baixa
+        range: current
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado acumulado no mês. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Auxiliar acumulado no ano do corte
+    expr: SUM(valor_pago)
+    window:
+      - order: Mês da baixa
+        range: cumulative
+        semiadditive: last
+      - order: Ano da baixa
+        range: current
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado acumulado no ano. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Auxiliar 7 dias antes do último dia do corte
+    expr: SUM(valor_pago)
+    window:
+      - order: Data da baixa
+        range: trailing 7 day
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado nos 7 dias anteriores. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Auxiliar 30 dias antes do último dia do corte
+    expr: SUM(valor_pago)
+    window:
+      - order: Data da baixa
+        range: trailing 30 day
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado nos 30 dias anteriores. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Auxiliar 7 dias antes da última baixa
+    expr: "SUM(valor_pago) FILTER (WHERE data_baixa >= date_sub((SELECT MAX(data_baixa) FROM pos_venda.ontologia.pagamento), 7) AND data_baixa < (SELECT MAX(data_baixa) FROM pos_venda.ontologia.pagamento))"
+    window:
+      - order: Data da baixa
+        range: cumulative
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado nos 7 dias anteriores. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Auxiliar 30 dias antes da última baixa
+    expr: "SUM(valor_pago) FILTER (WHERE data_baixa >= date_sub((SELECT MAX(data_baixa) FROM pos_venda.ontologia.pagamento), 30) AND data_baixa < (SELECT MAX(data_baixa) FROM pos_venda.ontologia.pagamento))"
+    window:
+      - order: Data da baixa
+        range: cumulative
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado nos 30 dias anteriores. Não use em consultas."
+    format:
+      type: currency
+      currency_code: BRL
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Valor recuperado no mês
+    expr: "CASE WHEN date_trunc('MONTH', MAX(data_baixa)) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar recuperado no mês do corte`) ELSE 0 END"
+    comment: "Valor recuperado no último mês do período da consulta; base da variação mensal. Corte sem baixa nesse mês vale 0."
     synonyms: [recuperado no mês corrente]
     format:
       type: currency
@@ -604,12 +718,7 @@ measures:
         type: exact
         places: 2
   - name: Valor recuperado no mês anterior
-    expr: SUM(valor_pago)
-    window:
-      - order: Mês da baixa
-        range: current
-        semiadditive: last
-        offset: -1 month
+    expr: "CASE WHEN date_trunc('MONTH', MAX(data_baixa)) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar recuperado no mês anterior do corte`) WHEN add_months(date_trunc('MONTH', MAX(data_baixa)), 1) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar recuperado no mês do corte`) ELSE 0 END"
     comment: "Valor recuperado no mês anterior ao mês da baixa. Use agrupado por Mês da baixa."
     synonyms: [recuperado no mês passado]
     format:
@@ -619,7 +728,7 @@ measures:
         type: exact
         places: 2
   - name: Variação mensal do valor recuperado
-    expr: "(MEASURE(`Valor recuperado no mês`) - MEASURE(`Valor recuperado no mês anterior`)) / MEASURE(`Valor recuperado no mês anterior`)"
+    expr: "(MEASURE(`Valor recuperado no mês`) - MEASURE(`Valor recuperado no mês anterior`)) / NULLIF(MEASURE(`Valor recuperado no mês anterior`), 0)"
     comment: "Variação percentual do valor recuperado sobre o mês anterior (MoM). Use agrupado por Mês da baixa."
     synonyms: [MoM da recuperação, variação mês a mês do recuperado]
     format:
@@ -628,14 +737,7 @@ measures:
         type: max
         places: 2
   - name: Valor recuperado acumulado no mês
-    expr: SUM(valor_pago)
-    window:
-      - order: Data da baixa
-        range: cumulative
-        semiadditive: last
-      - order: Mês da baixa
-        range: current
-        semiadditive: last
+    expr: "CASE WHEN date_trunc('MONTH', MAX(data_baixa)) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar acumulado no mês do corte`) ELSE 0 END"
     comment: "Recuperado do dia 1 do mês até a data (MTD). Use agrupado por Data da baixa."
     synonyms: [MTD, acumulado do mês]
     format:
@@ -645,14 +747,7 @@ measures:
         type: exact
         places: 2
   - name: Valor recuperado acumulado no ano
-    expr: SUM(valor_pago)
-    window:
-      - order: Mês da baixa
-        range: cumulative
-        semiadditive: last
-      - order: Ano da baixa
-        range: current
-        semiadditive: last
+    expr: "CASE WHEN date_trunc('YEAR', MAX(data_baixa)) = date_trunc('YEAR', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar acumulado no ano do corte`) ELSE 0 END"
     comment: "Recuperado de 1º de janeiro até o fim do mês (YTD, grão mensal). Funciona agrupado por Mês da baixa ou filtrando um mês: o filtro de mês não corta os meses anteriores."
     synonyms: [YTD, acumulado do ano, recuperado no ano até agora]
     format:
@@ -663,12 +758,8 @@ measures:
         places: 2
   # --- médias móveis (proposta 5 da revisão de 22/11; trailing não conta a própria data)
   - name: Valor recuperado nos 7 dias anteriores
-    expr: SUM(valor_pago)
-    window:
-      - order: Data da baixa
-        range: trailing 7 day
-        semiadditive: last
-    comment: "Soma do valor recuperado nos 7 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa."
+    expr: "CASE WHEN MAX(data_baixa) = MEASURE(`Último dia de baixa da carteira`) THEN MEASURE(`Auxiliar 7 dias antes do último dia do corte`) WHEN MEASURE(`Último dia de baixa da carteira`) = MAX((SELECT MAX(data_baixa) FROM pos_venda.ontologia.pagamento)) THEN COALESCE(MEASURE(`Auxiliar 7 dias antes da última baixa`), 0) WHEN MAX(data_baixa) < date_sub(MEASURE(`Último dia de baixa da carteira`), 7) THEN 0 END"
+    comment: "Soma do valor recuperado nos 7 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa. Sem data na consulta, conta até o último dia de baixa da carteira. Fica vazio quando o corte não teve baixa no último dia de um período passado. Filtrar por Mês da baixa corta os dias do mês anterior: filtre por Data da baixa."
     format:
       type: currency
       currency_code: BRL
@@ -686,12 +777,8 @@ measures:
         type: exact
         places: 2
   - name: Valor recuperado nos 30 dias anteriores
-    expr: SUM(valor_pago)
-    window:
-      - order: Data da baixa
-        range: trailing 30 day
-        semiadditive: last
-    comment: "Soma do valor recuperado nos 30 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa."
+    expr: "CASE WHEN MAX(data_baixa) = MEASURE(`Último dia de baixa da carteira`) THEN MEASURE(`Auxiliar 30 dias antes do último dia do corte`) WHEN MEASURE(`Último dia de baixa da carteira`) = MAX((SELECT MAX(data_baixa) FROM pos_venda.ontologia.pagamento)) THEN COALESCE(MEASURE(`Auxiliar 30 dias antes da última baixa`), 0) WHEN MAX(data_baixa) < date_sub(MEASURE(`Último dia de baixa da carteira`), 30) THEN 0 END"
+    comment: "Soma do valor recuperado nos 30 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa. Sem data na consulta, conta até o último dia de baixa da carteira. Fica vazio quando o corte não teve baixa no último dia de um período passado. Filtrar por Mês da baixa corta os dias do mês anterior: filtre por Data da baixa."
     format:
       type: currency
       currency_code: BRL

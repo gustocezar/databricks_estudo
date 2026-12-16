@@ -1,6 +1,6 @@
 # Paridade dos KPIs entre os consumidores (P52)
 
-Gerado por `python3 governanca/kpis.py conferir` em 16/12/2026 21:53 UTC. Referência: gold (ou a metric view).
+Gerado por `python3 governanca/kpis.py conferir` em 16/12/2026 23:42 UTC. Referência: gold (ou a metric view).
 
 | KPI | Consumidor | Valor | Referência | Igual |
 |---|---|---|---|---|

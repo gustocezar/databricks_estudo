@@ -18,6 +18,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Recuperação por corte: mês, acumulado e janelas de 7 e 30 dias fecham no período da carteira
+- **O que mudou:** em `mv_recuperacao`, `Valor recuperado no mês`, `no mês anterior`, `acumulado no mês`, `acumulado no ano`
+  e `nos 7` e `nos 30 dias anteriores` contam até o último dia da carteira, e não até a última baixa de cada corte. As
+  médias diárias e a variação mensal seguem essas medidas. A view ganhou nove medidas de apoio: o último dia de baixa da
+  carteira e oito "Auxiliar".
+- **Por quê:** mesmo defeito do saldo de fechamento (L153), corrigido a pedido do dono ("Sim, corrige").
+- **Onde:** `governanca/gerar_ontologia_sql.py` e, no workspace, só essa metric view, por `ALTER VIEW`: tags, comentário,
+  dono e permissões iguais. A view de ensaio foi apagada.
+- **Conferência:**
+  - 33 consultas antes e depois: total, por dia, por mês e por ano sem nenhuma mudança;
+  - conta à parte, em Python, sobre as baixas: com quatro cortes juntos, 1.426 valores errados e 448 vazios antes; depois,
+    nenhum errado em 6.372, com 351 vazios (só 7 e 30 dias, numa consulta que para em 02/01);
+  - exemplo: "Não cadastrada" tinha R$ 9.064,49 nos 7 dias anteriores; o certo é zero, porque a última baixa foi em 08/01;
+  - `kpis.py conferir` 38/38, `genie.py validar` 43/43, painéis Analista e Diretoria sem erro e quatro perguntas reais à
+    Genie certas, sem usar as medidas auxiliares;
+  - dimensão nova fora da lista de cortes para a geração (testado tirando uma).
+- **Não verificado:**
+  - 7 e 30 dias ficam vazios quando o corte não teve baixa no último dia de um período passado;
+  - já era assim e não mudou: filtrar por Mês da baixa corta os dias do mês anterior na janela de 30 dias (agora está na
+    descrição), e as medidas de mês e de ano, abertas por dia, trazem só o dia;
+  - a avaliação completa da Genie (29 perguntas) não foi refeita. A bateria de 31 consultas, que pede todas as medidas
+    juntas, passou de 125 para 217 segundos no ensaio; o tempo dos painéis não foi medido;
+  - `auditoria_metadados.json` ainda não lista as medidas novas.
+- **Docs atualizadas:** lições (L153)
+
 ### Saldo de fechamento por corte: grupo que já zerou fecha em zero
 - **O que mudou:** em `mv_carteira_em_aberto`, `Saldo de fechamento`, `Pendências em aberto no fechamento` e `Saldo no
   início do período` passam a valer 0 no corte que não tem saldo no último (ou no primeiro) dia da carteira. Antes, traziam
@@ -35,7 +60,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - dimensão nova fora da lista de cortes para a geração (testado tirando uma).
 - **Não verificado:**
   - `mv_recuperacao` tem o mesmo comportamento em "acumulado", "7 dias" e "30 dias anteriores" quando aberta por corte:
-    em 16/12, "Não cadastrada" contava os 7 dias a partir de 08/01, e não de 17/01. Não foi mudada: espera o dono;
+    em 16/12, "Não cadastrada" contava os 7 dias a partir de 08/01, e não de 17/01. Corrigida na entrada acima;
   - a avaliação completa da Genie (29 perguntas) não foi refeita, e o tempo de consulta não foi medido;
   - `auditoria_metadados.json` ainda não lista as cinco medidas novas;
   - o Power BI calcula o fechamento em DAX próprio e não foi reaberto.

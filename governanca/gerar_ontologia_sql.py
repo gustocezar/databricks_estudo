@@ -295,13 +295,16 @@ CORTES = ", ".join(["Status de cobrança", "Fase da cobrança", "Faixa de atraso
                     "Regional", "UF do ponto de venda", "Forma de pagamento", "Grupo da forma de pagamento", "Motivo da pendência",
                     "Grupo do motivo", "Periodicidade", "Status da apólice", "Status da apólice no dia", "Canal do último contato"])
 TEMPO = {"Data de referência", "Mês de referência", "Foto mais recente", "Fim de mês"}
+CORTES_RECUPERACAO = "Produto, Categoria do produto, Canal de venda, Forma de pagamento, Motivo da pendência, Faixa de atraso na baixa"
+TEMPO_RECUPERACAO = {"Data da baixa", "Mês da baixa", "Ano da baixa"}
+ULTIMA_BAIXA = f"(SELECT MAX(data_baixa) FROM {S}.pagamento)"      # a última de todas, sem filtro: fecha a janela de 7 e 30 dias
 
 
-def conferir_cortes(sql):
-    """Dimensão nova fora de CORTES (e de TEMPO) traria de volta o saldo de grupo que já zerou (L153): para a geração."""
+def conferir_cortes(sql, cortes, tempo):
+    """Dimensão nova fora das duas listas traria de volta o valor de grupo que já parou (L153): para a geração."""
     dims = set(re.findall(r"^  - name: (.+)$", sql.split("\nmeasures:")[0], re.M))
-    if dims - TEMPO != set(CORTES.split(", ")):
-        raise SystemExit(f"mv_carteira_em_aberto: ajuste CORTES ou TEMPO: {sorted((dims - TEMPO) ^ set(CORTES.split(', ')))}")
+    if dims - tempo != set(cortes.split(", ")):
+        raise SystemExit(f"{re.search(r'mv_[a-z_]+', sql)[0]}: ajuste os cortes ou o tempo: {sorted((dims - tempo) ^ set(cortes.split(', ')))}")
 
 
 SQL.append(mv("mv_carteira_em_aberto", f"""
@@ -491,7 +494,7 @@ measures:
     comment: "Posição (1 = maior) pelo saldo médio diário do período filtrado; com uma única data é o ranking do saldo daquele dia. Não combine na mesma consulta com as medidas de fechamento, início ou mês anterior."
     synonyms: [ranking do saldo, posição no ranking, colocação]
 """))
-conferir_cortes(SQL[-1])
+conferir_cortes(SQL[-1], CORTES, TEMPO)
 
 SQL.append(mv("mv_recuperacao", f"""
 version: 1.1
@@ -542,31 +545,31 @@ measures:
     expr: "MEASURE(`Valor recuperado`) / MEASURE(`Pendências pagas`)"
     {BRL}
   # --- comparação de períodos, acumulados e ranking (databricks-solutions/uc-semantics-patterns)
-  - name: Valor recuperado no mês
+  # `semiadditive` pega o último dia, mês ou ano de CADA grupo da consulta. O período certo é o da carteira, que ignora os
+  # cortes e os filtros que não são de tempo (L153)
+  - name: Último dia de baixa da carteira
+    expr: MAX(data_baixa)
+    partition:
+      exclude: [{CORTES_RECUPERACAO}]
+    comment: "Último dia com baixa da carteira no período da consulta, igual para todos os cortes."
+  - name: Auxiliar recuperado no mês do corte
     expr: SUM(valor_pago)
     window:
       - order: Mês da baixa
         range: current
         semiadditive: last
-    comment: "Valor recuperado no último mês do período da consulta; base da variação mensal."
-    synonyms: [recuperado no mês corrente]
+    comment: "Parte do cálculo de Valor recuperado no mês. Não use em consultas."
     {BRL}
-  - name: Valor recuperado no mês anterior
+  - name: Auxiliar recuperado no mês anterior do corte
     expr: SUM(valor_pago)
     window:
       - order: Mês da baixa
         range: current
         semiadditive: last
         offset: -1 month
-    comment: "Valor recuperado no mês anterior ao mês da baixa. Use agrupado por Mês da baixa."
-    synonyms: [recuperado no mês passado]
+    comment: "Parte do cálculo de Valor recuperado no mês anterior. Não use em consultas."
     {BRL}
-  - name: Variação mensal do valor recuperado
-    expr: "(MEASURE(`Valor recuperado no mês`) - MEASURE(`Valor recuperado no mês anterior`)) / MEASURE(`Valor recuperado no mês anterior`)"
-    comment: "Variação percentual do valor recuperado sobre o mês anterior (MoM). Use agrupado por Mês da baixa."
-    synonyms: [MoM da recuperação, variação mês a mês do recuperado]
-    {PCT}
-  - name: Valor recuperado acumulado no mês
+  - name: Auxiliar acumulado no mês do corte
     expr: SUM(valor_pago)
     window:
       - order: Data da baixa
@@ -575,10 +578,9 @@ measures:
       - order: Mês da baixa
         range: current
         semiadditive: last
-    comment: "Recuperado do dia 1 do mês até a data (MTD). Use agrupado por Data da baixa."
-    synonyms: [MTD, acumulado do mês]
+    comment: "Parte do cálculo de Valor recuperado acumulado no mês. Não use em consultas."
     {BRL}
-  - name: Valor recuperado acumulado no ano
+  - name: Auxiliar acumulado no ano do corte
     expr: SUM(valor_pago)
     window:
       - order: Mês da baixa
@@ -587,17 +589,69 @@ measures:
       - order: Ano da baixa
         range: current
         semiadditive: last
-    comment: "Recuperado de 1º de janeiro até o fim do mês (YTD, grão mensal). Funciona agrupado por Mês da baixa ou filtrando um mês: o filtro de mês não corta os meses anteriores."
-    synonyms: [YTD, acumulado do ano, recuperado no ano até agora]
+    comment: "Parte do cálculo de Valor recuperado acumulado no ano. Não use em consultas."
     {BRL}
-  # --- médias móveis (proposta 5 da revisão de 22/11; trailing não conta a própria data)
-  - name: Valor recuperado nos 7 dias anteriores
+  - name: Auxiliar 7 dias antes do último dia do corte
     expr: SUM(valor_pago)
     window:
       - order: Data da baixa
         range: trailing 7 day
         semiadditive: last
-    comment: "Soma do valor recuperado nos 7 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa."
+    comment: "Parte do cálculo de Valor recuperado nos 7 dias anteriores. Não use em consultas."
+    {BRL}
+  - name: Auxiliar 30 dias antes do último dia do corte
+    expr: SUM(valor_pago)
+    window:
+      - order: Data da baixa
+        range: trailing 30 day
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado nos 30 dias anteriores. Não use em consultas."
+    {BRL}
+  - name: Auxiliar 7 dias antes da última baixa
+    expr: "SUM(valor_pago) FILTER (WHERE data_baixa >= date_sub({ULTIMA_BAIXA}, 7) AND data_baixa < {ULTIMA_BAIXA})"
+    window:
+      - order: Data da baixa
+        range: cumulative
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado nos 7 dias anteriores. Não use em consultas."
+    {BRL}
+  - name: Auxiliar 30 dias antes da última baixa
+    expr: "SUM(valor_pago) FILTER (WHERE data_baixa >= date_sub({ULTIMA_BAIXA}, 30) AND data_baixa < {ULTIMA_BAIXA})"
+    window:
+      - order: Data da baixa
+        range: cumulative
+        semiadditive: last
+    comment: "Parte do cálculo de Valor recuperado nos 30 dias anteriores. Não use em consultas."
+    {BRL}
+  - name: Valor recuperado no mês
+    expr: "CASE WHEN date_trunc('MONTH', MAX(data_baixa)) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar recuperado no mês do corte`) ELSE 0 END"
+    comment: "Valor recuperado no último mês do período da consulta; base da variação mensal. Corte sem baixa nesse mês vale 0."
+    synonyms: [recuperado no mês corrente]
+    {BRL}
+  - name: Valor recuperado no mês anterior
+    expr: "CASE WHEN date_trunc('MONTH', MAX(data_baixa)) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar recuperado no mês anterior do corte`) WHEN add_months(date_trunc('MONTH', MAX(data_baixa)), 1) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar recuperado no mês do corte`) ELSE 0 END"
+    comment: "Valor recuperado no mês anterior ao mês da baixa. Use agrupado por Mês da baixa."
+    synonyms: [recuperado no mês passado]
+    {BRL}
+  - name: Variação mensal do valor recuperado
+    expr: "(MEASURE(`Valor recuperado no mês`) - MEASURE(`Valor recuperado no mês anterior`)) / NULLIF(MEASURE(`Valor recuperado no mês anterior`), 0)"
+    comment: "Variação percentual do valor recuperado sobre o mês anterior (MoM). Use agrupado por Mês da baixa."
+    synonyms: [MoM da recuperação, variação mês a mês do recuperado]
+    {PCT}
+  - name: Valor recuperado acumulado no mês
+    expr: "CASE WHEN date_trunc('MONTH', MAX(data_baixa)) = date_trunc('MONTH', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar acumulado no mês do corte`) ELSE 0 END"
+    comment: "Recuperado do dia 1 do mês até a data (MTD). Use agrupado por Data da baixa."
+    synonyms: [MTD, acumulado do mês]
+    {BRL}
+  - name: Valor recuperado acumulado no ano
+    expr: "CASE WHEN date_trunc('YEAR', MAX(data_baixa)) = date_trunc('YEAR', MEASURE(`Último dia de baixa da carteira`)) THEN MEASURE(`Auxiliar acumulado no ano do corte`) ELSE 0 END"
+    comment: "Recuperado de 1º de janeiro até o fim do mês (YTD, grão mensal). Funciona agrupado por Mês da baixa ou filtrando um mês: o filtro de mês não corta os meses anteriores."
+    synonyms: [YTD, acumulado do ano, recuperado no ano até agora]
+    {BRL}
+  # --- médias móveis (proposta 5 da revisão de 22/11; trailing não conta a própria data)
+  - name: Valor recuperado nos 7 dias anteriores
+    expr: "CASE WHEN MAX(data_baixa) = MEASURE(`Último dia de baixa da carteira`) THEN MEASURE(`Auxiliar 7 dias antes do último dia do corte`) WHEN MEASURE(`Último dia de baixa da carteira`) = MAX({ULTIMA_BAIXA}) THEN COALESCE(MEASURE(`Auxiliar 7 dias antes da última baixa`), 0) WHEN MAX(data_baixa) < date_sub(MEASURE(`Último dia de baixa da carteira`), 7) THEN 0 END"
+    comment: "Soma do valor recuperado nos 7 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa. Sem data na consulta, conta até o último dia de baixa da carteira. Fica vazio quando o corte não teve baixa no último dia de um período passado. Filtrar por Mês da baixa corta os dias do mês anterior: filtre por Data da baixa."
     {BRL}
   - name: Média diária dos 7 dias anteriores
     expr: "MEASURE(`Valor recuperado nos 7 dias anteriores`) / 7"
@@ -605,12 +659,8 @@ measures:
     synonyms: [média móvel de 7 dias, média semanal da recuperação]
     {BRL}
   - name: Valor recuperado nos 30 dias anteriores
-    expr: SUM(valor_pago)
-    window:
-      - order: Data da baixa
-        range: trailing 30 day
-        semiadditive: last
-    comment: "Soma do valor recuperado nos 30 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa."
+    expr: "CASE WHEN MAX(data_baixa) = MEASURE(`Último dia de baixa da carteira`) THEN MEASURE(`Auxiliar 30 dias antes do último dia do corte`) WHEN MEASURE(`Último dia de baixa da carteira`) = MAX({ULTIMA_BAIXA}) THEN COALESCE(MEASURE(`Auxiliar 30 dias antes da última baixa`), 0) WHEN MAX(data_baixa) < date_sub(MEASURE(`Último dia de baixa da carteira`), 30) THEN 0 END"
+    comment: "Soma do valor recuperado nos 30 dias antes da data, sem contar a própria data. Use agrupado por Data da baixa. Sem data na consulta, conta até o último dia de baixa da carteira. Fica vazio quando o corte não teve baixa no último dia de um período passado. Filtrar por Mês da baixa corta os dias do mês anterior: filtre por Data da baixa."
     {BRL}
   - name: Média diária dos 30 dias anteriores
     expr: "MEASURE(`Valor recuperado nos 30 dias anteriores`) / 30"
@@ -622,6 +672,8 @@ measures:
     comment: "Posição (1 = maior) pelo valor recuperado no período filtrado. Não combine na mesma consulta com as medidas de mês anterior ou acumuladas."
     synonyms: [ranking de recuperação, ranking do recuperado]
 """))
+conferir_cortes(SQL[-1], CORTES_RECUPERACAO, TEMPO_RECUPERACAO)
+
 SQL.append(mv("mv_safra_recuperacao", f"""
 version: 1.1
 source: {S}.pendencia
