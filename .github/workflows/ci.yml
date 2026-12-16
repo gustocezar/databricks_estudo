@@ -99,6 +99,7 @@ jobs:
           python governanca/genie.py testar
           python governanca/acesso_genie.py testar
           python noturno/noturno.py testar
+          python noturno/brief.py testar
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar
           python governanca/antes_depois.py testar

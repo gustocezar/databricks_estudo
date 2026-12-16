@@ -116,7 +116,9 @@ autonomia descrita nele e aqui.
 
    Achou outra lacuna no caminho? Use `python3 noturno/noturno.py backlog novo <ID> <classe> <prioridade> "<título>"
    "<como>" "<conferir>"` e volte ao item em que estava.
-7. **Relatório:** escreva `noturno/noites/AAAA-MM-DD.md` pelo [modelo](noites/README.md), rode
-   `python3 noturno/noturno.py backlog gerar`, faça commit e push e espere o CI.
+7. **Relatório:** escreva `noturno/noites/AAAA-MM-DD.md` pelo [modelo](noites/README.md), terminando com o Outcome
+   Brief: cada prova diz se você a viu nesta rodada (`direct`) ou se outra fonte a relatou (`reported`). Rode
+   `python3 noturno/brief.py validar noturno/noites/AAAA-MM-DD.md` e `python3 noturno/noturno.py backlog gerar`, faça
+   commit e push e espere o CI.
 8. **Termine** com uma mensagem de no máximo 6 linhas, que chega ao dono como notificação: quantos itens feitos, o que
    ficou bloqueado, o veredito das fontes e as decisões que esperam por ele.

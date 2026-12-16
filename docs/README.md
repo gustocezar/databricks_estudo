@@ -86,7 +86,7 @@ Documentos de cada bloco continuam nas pastas: [medalhao](../medalhao/README.md)
 
 A documentação acompanha o código. A cada mudança no projeto:
 
-1. **CHANGELOG:** acrescente uma entrada no topo do dia, pelo modelo do próprio arquivo (o que, por quê, onde, conferência, docs atualizadas).
+1. **CHANGELOG:** acrescente uma entrada no topo do dia, pelo modelo do próprio arquivo (o que, por quê, onde, conferência, o que não foi verificado e docs atualizadas; o campo **Não verificado** é obrigatório desde 16/12 e o `validar_docs.py` confere).
 2. **Inventário:** rode `python3 docs/gerar_inventario.py` (só leitura; não usa o warehouse). Não edite `INVENTARIO.md` à mão.
 3. **Trilha:** se a mudança abriu uma etapa nova, acrescente uma fase no fim; se completou uma fase "em andamento", troque o texto pelo resultado.
 4. **Playbook:** se mudou um passo, um comando ou um critério de saída, atualize o módulo (M#) e o roteiro de reconstrução.

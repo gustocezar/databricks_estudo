@@ -20,6 +20,7 @@ FORA = ("referencias", ".venv", "node_modules", ".git")
 def local(p):
     # worktrees de outras sessões (.claude/worktrees/, fora do Git) não são documentação deste clone (N44)
     return ".claude" in p.parts and "worktrees" in p.parts
+DESDE_NAO_VERIFICADO = "2026-12-16"   # entradas do CHANGELOG a partir deste dia dizem o que não foi verificado
 CAMPOS_P = ("**Origem:**", "**Como aplicamos:**", "**Por quê:**", "**Reaplique quando:**", "**Prova")
 
 
@@ -201,6 +202,25 @@ def main():
                 ruins.append(f"{y.relative_to(RAIZ)}: pause_status fixo {v}")
     check("toda agenda nasce pausada no bundle (R7, L106)", not ruins and n_var > 0,
           "; ".join(ruins[:4]) if ruins else f"{n_var} variáveis *_status, {n_pause} pause_status por variável")
+
+    # relatório noturno fecha com o Outcome Brief (desde noturno/brief.py DESDE): provado × relatado × lacuna
+    sys.path.insert(0, str(RAIZ / "noturno"))
+    import brief
+    ruins = [f"{p.name}: {e[0]}" for p in brief.relatorios() for e in [brief.validar(p.read_text(encoding="utf-8"))] if e]
+    check(f"relatório noturno com Outcome Brief válido (desde {brief.DESDE})", not ruins,
+          "; ".join(ruins[:3]) if ruins else f"{len(brief.relatorios())} relatório(s) conferido(s)")
+
+    # CHANGELOG: toda entrada a partir de DESDE_NAO_VERIFICADO diz o que não foi verificado (ou "nada")
+    sem, n = [], 0
+    for dia, corpo in re.findall(r"^## (\d{2}/\d{2}/\d{4})\n(.*?)(?=^## \d{2}/\d{2}/\d{4}|\Z)", ch, re.M | re.S):
+        if "-".join(reversed(dia.split("/"))) < DESDE_NAO_VERIFICADO:
+            continue
+        for titulo, entrada in re.findall(r"^### (.+)\n(.*?)(?=^### |\Z)", corpo, re.M | re.S):
+            n += 1
+            if "- **Não verificado:**" not in entrada:
+                sem.append(f"{dia} · {titulo[:50]}")
+    check(f"entrada do CHANGELOG com 'Não verificado' (desde {DESDE_NAO_VERIFICADO})", not sem,
+          "; ".join(sem[:3]) if sem else f"{n} entrada(s) conferida(s)")
 
     print(f"\n{'documentação ok' if not falhas else str(len(falhas)) + ' checagem(ns) falharam'}")
     sys.exit(1 if falhas else 0)

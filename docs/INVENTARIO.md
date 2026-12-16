@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 15/12/2026 19:54. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 15/12/2026 21:34. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -102,6 +102,7 @@
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
 | `governanca` | `tags_obrigatorias.py` | Tags obrigatórias de computação e de tabelas (C02, P44). |
 | `medalhao` | `gerar_sql.py` | Gera o SQL do medalhão pos_venda (bronze -> silver -> gold/star schema) nas DUAS abordagens: |
+| `noturno` | `brief.py` | Outcome Brief do relatório noturno: o fecho que separa o que foi provado do que foi só relatado. |
 | `noturno` | `noturno.py` | Loop noturno do pos_venda: preflight, vigia das fontes, backlog de lacunas e as verificações do CI. |
 | `paineis_financeiros` | `gerar_paineis.py` | Gera os painéis AI/BI de KPIs financeiros do Pós-venda a partir das metric views (pos_venda.ontologia.mv_*). |
 | `paineis_financeiros/powerbi/auditoria` | `pba_oauth.py` | Roda o powerbi-analyzer (pba) com um perfil OAuth do Databricks CLI. |

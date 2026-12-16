@@ -178,7 +178,7 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 16 | dono | Framework para outra base | a paridade com um modelo novo e atual (o do C08) | dono (C08) | 09 · Linhagem da base (P45) |
 | 17 | dono | Framework para outra base | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono | 09 · Cenário por nível de acesso (P43) |
 | 18 | dono | Framework para outra base | um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code | base real, dono | 09 · Fábrica, o próximo passo de cada base (13/12, P54) |
-| 19 | dono | Automação: loop noturno e CI | a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0 | dono | 09 · Loop noturno |
+| 19 | dono | Automação: loop noturno e CI | a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0; a primeira noite real com o bloco (16/12) | dono | 09 · Loop noturno |
 | 20 | dono | Automação: loop noturno e CI | a validação dos bundles e os cenários BDD (C06) | segredos | 09 · CI |
 | 21 | pessoas | Ontologia, Genie, painéis e Power BI | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas | 09 · Ontologia, metric views e Genie |
 | 22 | pessoas | Ontologia, Genie, painéis e Power BI | abrir no Power BI Desktop (C07); o `powerbi-analyzer` depois da primeira atualização (D02) | Windows | 09 · Power BI |

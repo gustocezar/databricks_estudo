@@ -10,12 +10,46 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Por quê:** ...
 - **Onde:** arquivos e objetos do workspace
 - **Conferência:** comando e resultado
+- **Não verificado:** o que ficou sem prova e por quê · nada
 - **Docs atualizadas:** trilha (fase N) · playbook (módulo M#) · lições (L##) · nenhuma
 ```
 
 ---
 
 ## 15/12/2026
+
+### Outcome Brief no relatório noturno e o campo "Não verificado" no CHANGELOG (piloto A do brief-spec)
+- **O que mudou:**
+  - O relatório da noite passa a fechar com um Outcome Brief: status, ação do dono, até 5 provas, lacunas, próximos
+    passos e decisões. Cada prova diz se o agente a viu na rodada (`direct`), se a inferiu (`derived`) ou se outra
+    fonte a relatou (`reported`), e diz onde conferir.
+  - `noturno/brief.py` (novo) confere o contrato sem depender do CLI brief-spec.
+  - `docs/validar_docs.py` reprova o relatório sem o bloco a partir de 16/12.
+  - O modelo do CHANGELOG ganhou o campo **Não verificado**, que o `validar_docs.py` exige nas entradas a partir de
+    16/12.
+- **Por quê:** os achados altos das revisões independentes foram "pronto sem prova". No relatório, a coluna
+  "Conferência" não separava o que o agente rodou do que só leu de outra fonte. No CHANGELOG, só o 09 dizia o que
+  ficou sem verificar.
+- **Onde:**
+  - `noturno/brief.py`;
+  - `noturno/noites/README.md` (modelo e regras);
+  - `noturno/PROMPT.md` (passo 7);
+  - `noturno/README.md`;
+  - `docs/validar_docs.py`;
+  - `.github/workflows/ci.yml` (`brief.py testar`);
+  - o modelo do topo deste arquivo;
+  - `docs/README.md`;
+  - `AGENTS.md`.
+- **Conferência:**
+  - `python3 noturno/brief.py testar`: 15/15.
+  - O exemplo bom, um DONE e um DECIDE deram o mesmo veredito no `brief-spec validate outcome` (0.5.0) e no
+    `brief.py`. A regra de "onde conferir" veio do CLI, que reprovou a primeira versão do exemplo.
+  - Com a data de início recuada para 15/12 (só em memória), o `validar_docs.py` reprovou as duas coisas: o
+    relatório de 15/12 sem o bloco e a entrada do deck sem **Não verificado**.
+  - Com a data de 16/12: `documentação ok`.
+- **Não verificado:** uma noite real escrevendo o bloco (a primeira é 16/12); se o agente da nuvem marca a base certa
+  em cada prova (o validador confere a forma, não a verdade da base).
+- **Docs atualizadas:** 09 (Loop noturno) · AGENTS.md · docs/README.md · noturno/README.md
 
 ### Apresentação "Pós-venda: visão para o diretor de dados"
 - **O que mudou:** a diretoria de dados ganhou um deck novo, com 10 slides de números atuais. O deck está no Claude,

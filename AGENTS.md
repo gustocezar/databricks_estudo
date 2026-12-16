@@ -210,7 +210,8 @@ Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são
 
 Siga a seção "Como manter esta documentação" de [docs/README.md](docs/README.md):
 
-1. **CHANGELOG:** uma entrada no topo do dia, com o que mudou, por quê, onde, a conferência e as docs atualizadas.
+1. **CHANGELOG:** uma entrada no topo do dia, com o que mudou, por quê, onde, a conferência, o que **não foi
+   verificado** (ou "nada"; obrigatório desde 16/12) e as docs atualizadas.
 2. **Inventário:** `python3 docs/gerar_inventario.py`.
 3. **Trilha, playbook, lições e framework**, conforme o caso. Lição nova recebe o próximo `L##`; prática nova, o
    próximo `P##`. Os números existentes não mudam.

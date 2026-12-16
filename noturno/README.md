@@ -113,6 +113,8 @@ fixada do DQX exige o teste da trilha A e a paridade antes.
 ## Como o dono acompanha e controla
 
 - **De manhã:** o relatório em [noites/](noites/), o [BACKLOG.md](BACKLOG.md) e a notificação no app.
+  Desde 16/12 o relatório fecha com um Outcome Brief: o status, a ação do dono e as provas marcadas como vistas na
+  rodada (`direct`) ou só relatadas (`reported`), conferidas por `noturno/brief.py` no CI ([modelo](noites/README.md)).
 - **Decisões:** os itens C do relatório vêm em ordem de impacto. Basta responder numa sessão; o loop não decide por você.
 - **Pausar:** desligue a tarefa agendada "Loop noturno pos_venda" na lista de tarefas agendadas do app.
 - **Recriar a tarefa:** os campos e o prompt estão em [TAREFA_AGENDADA.md](TAREFA_AGENDADA.md), com o que fica fora do
