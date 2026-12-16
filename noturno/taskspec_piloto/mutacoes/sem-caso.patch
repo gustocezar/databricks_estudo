@@ -1,0 +1,14 @@
+diff --git a/docs/funcionalidades.py b/docs/funcionalidades.py
+index c8ae63a..30f6290 100644
+--- a/docs/funcionalidades.py
++++ b/docs/funcionalidades.py
+@@ -389,9 +389,6 @@ def cmd_testar():
+         caso("linha com 5 colunas é erro (célula partida no 09)", True)
+     caso("quem destrava: cota → agente, segredos → dono, pessoas → pessoas, vazio → não anotado",
+          [quem_destrava(x) for x in ("cota", "segredos", "pessoas e dono", "")] == ["agente", "dono", "pessoas", "não anotado"])
+-    caso("quem destrava: Espera \"agente\" → agente; com pessoas ou dono, vence o primeiro padrão",
+-         [quem_destrava(x) for x in ("agente", "Agente", "pessoas e agente", "dono e agente")]
+-         == ["agente", "agente", "pessoas", "dono"])
+     mat = [dict(id="qualidade", nome="Qualidade", nivel=2, rotulo="medido",
+                 criterios=[dict(nivel=2, criterio="a", ok=True, evidencia="", fonte="x"),
+                            dict(nivel=3, criterio="meta do score", ok=False, evidencia="sem meta", fonte="y"),

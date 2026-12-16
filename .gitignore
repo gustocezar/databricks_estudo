@@ -33,10 +33,11 @@ historicos/.*.parcial/
 historicos/.exportar.trava
 
 # Task-Spec (piloto de 15/12, noturno/TASKSPEC.md): a chave HMAC fica em .git/info/taskspec-signing-key, fora da
-# árvore; se alguém a exportar como arquivo, estes padrões barram o commit. As tasks, os handoffs e o recibo de
-# aceite (tasks/, .taskspec/handoffs/, .taskspec/acceptance/) são versionados como evidência; o lock e o estado
-# temporário, não.
+# árvore; se alguém a exportar como arquivo, estes padrões barram o commit. As tasks e o recibo de aceite (tasks/,
+# .taskspec/acceptance/) são versionados como evidência. O handoff grava o caminho absoluto da máquina (L70) e fica
+# fora; o lock também.
 taskspec-signing-key
 *.taskspec-key
 .taskspec/*.key
 tasks/.state.lock
+.taskspec/handoffs/

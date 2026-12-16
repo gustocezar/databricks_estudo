@@ -1,7 +1,7 @@
 ---
 id: T-20261215-quem-destrava-agente
 title: "A regra QUEM reconhece \"agente\" na coluna Espera do 09"
-status: ready
+status: done
 format_version: 3
 profile: standard
 effort: XS

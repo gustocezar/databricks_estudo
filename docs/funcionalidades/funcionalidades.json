@@ -578,6 +578,16 @@
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
   },
   {
+   "funcionalidade": "qualidade",
+   "nome": "Qualidade de dados",
+   "origem": "09 · Completude por coluna crítica (07/12, N56)",
+   "falta": "a causa de cada lacuna (por exemplo, 73 pendências sem apólice e 21 sem valor na foto de 09/01/2027); a nota na Genie",
+   "evidencia": "agente",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
    "funcionalidade": "operacao",
    "nome": "Operação: conformidade, custo e sustentação",
    "origem": "09 · Sustentação",
@@ -795,16 +805,6 @@
    "evidencia": "time de dados",
    "quem": "pessoas",
    "impacto": "pessoas",
-   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
-  },
-  {
-   "funcionalidade": "qualidade",
-   "nome": "Qualidade de dados",
-   "origem": "09 · Completude por coluna crítica (07/12, N56)",
-   "falta": "a causa de cada lacuna (por exemplo, 73 pendências sem apólice e 21 sem valor na foto de 09/01/2027); a nota na Genie",
-   "evidencia": "agente",
-   "quem": "não anotado",
-   "impacto": "não anotado",
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
   },
   {

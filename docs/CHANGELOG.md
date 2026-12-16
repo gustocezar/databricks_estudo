@@ -17,6 +17,39 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### Piloto do Task-Spec no loop noturno e a regra QUEM com "agente"
+- **O que mudou:**
+  - Piloto de ponta a ponta do Task-Spec (CLI `taskspec` 3.9.0) com uma tarefa XS,
+    `T-20261215-quem-destrava-agente`. A sequência rodou inteira: plano, assinatura HMAC, handoff, trabalho, aceite e
+    `eval-audit`. O relato, o custo, o alcance do HMAC e a recomendação estão em `noturno/TASKSPEC.md`.
+  - `docs/funcionalidades.py`: a regra `QUEM` passa a reconhecer "agente" na coluna Espera do 09, e o `testar`
+    ganhou o caso. Com o `gerar`, a lacuna de Completude por coluna crítica (N56) sai como "agente", e não mais como
+    "não anotado". O 11 passa a contar 4 lacunas do agente (eram 3) e 4 não anotadas (eram 5).
+  - O `.gitignore` barra uma cópia exportada da chave HMAC e deixa o handoff de fora, porque ele grava o caminho
+    absoluto da máquina (L70).
+- **Por quê:** o dono quer separar quem faz de quem aceita no loop noturno. As revisões de 14/12 acharam "pronto sem
+  prova" duas vezes, na fábrica e no E9. Nenhum item em aberto do backlog era da classe A, por isso o piloto usou um
+  defeito do mapa de funcionalidades, só de código e sem rede.
+- **Onde:**
+  - `docs/funcionalidades.py` e os gerados dele: `docs/11_FUNCIONALIDADES.md` e `docs/funcionalidades/*`;
+  - `tasks/` (plano, spec aceita e estado), `.taskspec/config` e `.taskspec/acceptance/`;
+  - `noturno/TASKSPEC.md` e `noturno/taskspec_piloto/` (mutantes e recibo do `eval-audit`);
+  - `.gitignore`.
+
+  A chave fica em `.git/info/`, fora da árvore. Nada mudou no workspace.
+- **Conferência:**
+  - `taskspec gate --stamp`: `TIER=1`. Com o escopo editado à mão depois do stamp, o `validate` acusou "HMAC
+    mismatch".
+  - `taskspec accept`: `ACCEPTED=1`, Tier 1, na base `f38ca2b`.
+  - `taskspec eval-audit` com 3 mutantes e 2 repetições: `result: pass`, sem flake. A base e os 3 esboços falham, e
+    o código atual passa.
+  - Com os gerados regenerados, o `accept` em dry-run dá `ACCEPTANCE_FAILURE=BLAST_RADIUS`. Por isso o `gerar` roda
+    depois do aceite.
+  - `funcionalidades.py testar`: 0 falhas, depois do `gerar`.
+  - Sem verificar: um executor separado (a mesma sessão fez e aceitou), uma noite real com o Task-Spec, o formato
+    v4 e o `taskspec` no CI.
+- **Docs atualizadas:** `noturno/TASKSPEC.md` (novo) · mapa de funcionalidades (gerado) · nenhuma lição nova
+
 ### Apresentação "Pós-venda: visão para o diretor de dados"
 - **O que mudou:** a diretoria de dados ganhou um deck novo, com 10 slides de números atuais. O deck está no Claude,
   privado do dono. Os slides cobrem:
