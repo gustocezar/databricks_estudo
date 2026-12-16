@@ -157,7 +157,36 @@ Open:
     seis = "\n".join(f"- [direct/pass] `cmd{i}` → ok" for i in range(6))
     casos.append(("mais de 5 provas falha", any("Proof com 6" in e for e in validar(
         bom.replace("- [direct/pass] `python3 governanca/paineis.py testar` → 58/58\n- [reported/info] `gh run view` do commit 89cce1f → success", seis)))))
-    casos.append(("relatórios antes de DESDE ficam de fora", all(p.stem >= DESDE for p in relatorios())))
+    casos.append(("bloco sem o fecho falha", validar(bom.replace(FECHA, "")) != []))
+    trocado = bom.replace("Outcome: 2 itens feitos e 1 bloqueado.\nHuman action: Ler a decisão C50.",
+                          "Human action: Ler a decisão C50.\nOutcome: 2 itens feitos e 1 bloqueado.")
+    casos.append(("campos trocados de lugar falham", any("fora da ordem" in e for e in validar(trocado))))
+    casos.append(("Outcome vazio falha", any("Outcome vazio" in e for e in validar(
+        bom.replace("Outcome: 2 itens feitos e 1 bloqueado.", "Outcome:")))))
+    sem = re.sub(r"Proof:\n(- .*\n)+", "Proof:\n", bom)
+    casos.append(("nenhuma prova falha", any("Proof com 0" in e for e in validar(sem))))
+    casos.append(("DONE com ação do dono falha", any("DONE com ação" in e for e in validar(
+        done_ok.replace("Human action: None", "Human action: Aprovar o deploy")))))
+    casos.append(("BLOCKED sem lacuna falha", any("BLOCKED sem lacuna" in e for e in validar(
+        bom.replace("Status: REVIEW", "Status: BLOCKED").replace("- O CI do último commit não terminou na janela.", "- None")))))
+    casos.append(("mais de 3 itens em Next falha", any("Next com mais de 3" in e for e in validar(
+        bom.replace("- Rodar a conferência da manhã.", "- a\n- b\n- c\n- d")))))
+    import subprocess
+    import tempfile
+    global NOITES
+    reais = NOITES
+    with tempfile.TemporaryDirectory() as tmp:
+        NOITES = pathlib.Path(tmp)
+        for dia in ("2026-12-15", DESDE, "2026-12-17"):
+            (NOITES / f"{dia}.md").write_text("x", encoding="utf-8")
+        casos.append(("a conferência pega as noites a partir de DESDE, com a própria, e deixa as anteriores",
+                      [p.stem for p in relatorios()] == [DESDE, "2026-12-17"]))
+    NOITES = reais
+
+    def saida(texto):
+        return subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "validar", "-"], input=texto,
+                              capture_output=True, text=True, encoding="utf-8").returncode
+    casos.append(("o comando validar sai com 1 no bloco ruim e com 0 no bom", saida("# Noite") == 1 and saida(bom) == 0))
     falhas = 0
     for nome, ok in casos:
         print(f"{'ok   ' if ok else 'FALHA'} {nome}")

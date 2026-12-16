@@ -18,6 +18,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Mutantes nos módulos, na maturidade e no Outcome Brief: 101 de 101 pegos
+- **O que mudou:**
+  - `governanca/mutantes.py`: 81 mutantes novos, em `modulos.py` (21), `maturidade.py` (41) e `noturno/brief.py` (19).
+  - Casos novos nos três `testar`. Na maturidade, cada critério é medido com uma fonte boa e com fontes estragadas.
+  - Defeitos achados e corrigidos:
+    - `modulos.py checar` quebrava com `KeyError` numa capacidade sem fornecedor, em vez de listar a falha;
+    - `maturidade.py` aceitava como "sem erro" uma conferência com 0 painéis;
+    - `maturidade.py` descartava todos os painéis ao rodar num worktree, porque olhava `.claude` no caminho absoluto;
+    - o caso "sem P0 não atende" passava sem ler catálogo nenhum.
+- **Por quê:** eram os outros portões que a entrega anterior deixou em "Não verificado".
+- **Onde:** `governanca/mutantes.py`, `governanca/modulos.py`, `governanca/maturidade.py` e `noturno/brief.py`. Nada mudou
+  no workspace.
+- **Conferência:**
+  - primeira rodada, com 78 mutantes novos e os testes antigos: 25 pegos e 53 vivos;
+  - depois: `mutantes.py checar` com 101 de 101 pegos, em cerca de 15 s, e `mutantes.py testar` com 0 falhas;
+  - `modulos.py testar` 35/35, `brief.py testar` 23/23 e `maturidade.py testar` sem falha;
+  - os passos sem rede do `ci.yml` em Python, rodados numa cópia do repositório: 0 falhas.
+- **Não verificado:**
+  - o quadro de maturidade gravado é de 09/12. Medido hoje sem gravar, o catálogo cai de 2 para 0 (a auditoria marca
+    `dim_data.nome_feriado` como dado pessoal sem tag) e os painéis, de 3 para 2 (erro C02 no `conferir` de 15/12);
+  - as travas sem mutante na lista, e os scripts fora dela (`paineis.py`, `contratos.py`, `kpis.py`, entre outros);
+  - uma noite do loop seguindo a regra nova.
+- **Docs atualizadas:** lições (L151) · framework (P50 e P53) · 09 (módulos, maturidade e loop) · `AGENTS.md` ·
+  `noturno/TASKSPEC.md`
+
 ### Mutantes dos portões: os testes agora reprovam um portão afrouxado
 - **O que mudou:**
   - `governanca/mutantes.py` (novo) tira uma trava por vez da fábrica, do E9 e do catálogo de qualidade, numa cópia do
@@ -49,7 +74,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     pegos e "documentação ok".
 - **Não verificado:**
   - no CI, a validação dos bundles e os cenários BDD: pulados, por falta dos segredos do Databricks;
-  - as travas sem mutante na lista, e os outros portões (`modulos.py`, `maturidade.py`, `brief.py`);
+  - as travas sem mutante na lista;
   - uma noite do loop seguindo a regra nova.
 - **Docs atualizadas:** lições (L151) · framework (P54) · 09 (fábrica) · `AGENTS.md` · `noturno/TASKSPEC.md`
 

@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **33 lacunas**: 3 barram um nível de maturidade, 4 o agente pode fechar, 15 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 15/12/2026 23:13 (Brasília).
+**10 funcionalidades**, **33 lacunas**: 3 barram um nível de maturidade, 4 o agente pode fechar, 15 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 16/12/2026 12:21 (Brasília).
 
 ## 1 · Mapa
 
@@ -29,7 +29,7 @@
 - **Onde ver:** [modelo da gold](../docs/modelo_dados/gold.md); [caso integrado](../governanca/caso_integrado/RESPOSTA.md); [gerador da carga](../carga_diaria/gerar_carga.py).
 - **Blocos do 09:** Dados, medalhão e carga diária; Caso integrado (07/12, critério da próxima versão).
 - **Demonstração sem cota:**
-  - `python3 carga_diaria/conferir_dia.py testar`: ok (0.1 s)
+  - `python3 carga_diaria/conferir_dia.py testar`: ok (0.3 s)
   - `python3 carga_diaria/calendario.py testar`: ok (0.0 s)
   - `python3 governanca/caso_integrado.py testar`: ok (0.1 s)
 - **Lacunas:** 1 (na seção 3).
@@ -42,7 +42,7 @@
 - **Onde ver:** [DQX Studio (trilha B)](../dqx_studio/README.md); [DQX como código (trilha A)](../dqx_codigo/README.md); [qualidade central](../governanca/qualidade_central.py).
 - **Blocos do 09:** Qualidade: barreira e DQX; Score de qualidade (P51); Qualidade central (N50 a N53); Completude por coluna crítica (07/12, N56); Custo da qualidade (07/12, lacunas 9 e 3); POC de profiling (07/12, T4A.1).
 - **Demonstração sem cota:**
-  - `python3 governanca/qualidade_central.py testar`: ok (0.1 s)
+  - `python3 governanca/qualidade_central.py testar`: ok (0.0 s)
   - `python3 dqx_studio/regras/anonimizar_amostras.py testar`: ok (0.0 s)
 - **Lacunas:** 6 (na seção 3).
 
@@ -56,7 +56,7 @@
 - **Demonstração sem cota:**
   - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.1 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.7 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.6 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -94,7 +94,7 @@
   - `python3 governanca/genie.py testar`: ok (0.0 s)
   - `python3 governanca/acesso_genie.py testar`: ok (0.0 s)
   - `python3 governanca/paineis.py testar`: ok (0.1 s)
-  - `python3 governanca/paineis.py checar`: ok (0.6 s)
+  - `python3 governanca/paineis.py checar`: ok (0.3 s)
   - `python3 paineis_html/painel_html.py testar`: ok (0.1 s)
 - **Lacunas:** 5 (na seção 3).
 
@@ -122,7 +122,7 @@
 - **Demonstração sem cota:**
   - `python3 governanca/schema_drift.py testar`: ok (0.0 s)
   - `python3 tuning/tuning.py testar`: ok (0.1 s)
-  - `python3 governanca/sql_util.py testar`: ok (0.0 s)
+  - `python3 governanca/sql_util.py testar`: ok (0.1 s)
 - **Lacunas:** 4 (na seção 3).
 
 ### 9. Framework para outra base
@@ -151,7 +151,7 @@
 - **Blocos do 09:** Loop noturno; CI.
 - **Demonstração sem cota:**
   - `python3 noturno/noturno.py testar`: ok (0.1 s)
-  - `python3 governanca/apelidos.py testar`: ok (0.1 s)
+  - `python3 governanca/apelidos.py testar`: ok (0.0 s)
   - `python3 governanca/deriva_deploy.py testar`: ok (0.3 s)
 - **Lacunas:** 2 (na seção 3).
 
@@ -188,7 +188,7 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 25 | pessoas | Framework para outra base | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas | 09 · Entrega por público (P48) |
 | 26 | pessoas | Framework para outra base | a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna (N60 e N61, triados em 07/12) | pessoas e dono | 09 · Antes × depois (P49) |
 | 27 | pessoas | Framework para outra base | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) da segunda base (o slide da T9.2 entrou em 13/12, numa apresentação privada; falta a leitura do dono); a leitura do `MODULOS.md` pelo dono | cota, pessoas | 09 · Módulos (P50) |
-| 28 | pessoas | Framework para outra base | o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11) | time de dados | 09 · Módulo de governança e consumo (07/12, P53) |
+| 28 | pessoas | Framework para outra base | o quadro de 09/12 refeito com as fontes de hoje; o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11) | time de dados | 09 · Módulo de governança e consumo (07/12, P53) |
 | 29 | pessoas | Framework para outra base | a barreira da N78 numa aplicação real da semântica, a cobertura do N79 quando o commit coincide e a execução independente dos cenários históricos do N80. O passo novo já rodou no CI em 08/12 e três ensaios seguem obsoletos. | time de dados | 09 · Resiliência do framework (08/12, N77 a N84) |
 | 30 | não anotado | Qualidade de dados | o `job_run_id` nas fontes da `v_falhas` (o DQX Studio já grava); o custo da qualidade sozinha no medalhão do C08 (job com carga) | o 09 não diz o que espera | 09 · Custo da qualidade (07/12, lacunas 9 e 3) |
 | 31 | não anotado | Qualidade de dados | a frequência e o custo diário do monitor, o primeiro alerta depois do treino; a revisão das candidatas pelo negócio | o 09 não diz o que espera | 09 · POC de profiling (07/12, T4A.1) |

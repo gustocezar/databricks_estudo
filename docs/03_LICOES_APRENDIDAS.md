@@ -452,6 +452,9 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   `BLOQUEADO`, as 4 travas do `antes_depois.py checar` e a versão de regra só proposta contando como medida. Os testes
   chamavam as funções, e quem barra é o comando, pelo código de saída. Para cada trava, escreva o mutante que a tira e
   veja o teste reprovar. (`governanca/mutantes.py`)
+  Nos módulos, na maturidade e no brief, 53 de 78 passaram. Um caso da maturidade ("sem P0 não atende") passava porque a
+  pasta do teste não tinha o catálogo: deu "sem fonte", não "não atende". Teste cada critério com uma fonte boa, que
+  atende, e com a mesma fonte estragada num ponto só.
 - **L95** No ensaio de vigência (26/11), o DQX 0.17.2 aceitou duas checagens com o **mesmo nome** e `filter`
   complementares pela data do dado, e o resultado de cada linha trouxe o `user_metadata` da versão que a julgou. A
   versão 1 reprovou 105 eventos e a versão 2, 68; as 15 checagens bateram com a mesma conta em SQL → para versionar

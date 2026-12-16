@@ -127,7 +127,8 @@ def ordem(mods, escolhidos):
             raise ValueError(f"ciclo de dependências em {i}")
         visitando.add(i)
         m = por[i]
-        deps = list(m.get("requer", [])) + [fornecedor[c] for c in m.get("requer_capacidade", []) if fornecedor[c] in escolhidos]
+        deps = list(m.get("requer", [])) + [fornecedor[c] for c in m.get("requer_capacidade", [])
+                                            if fornecedor.get(c) in escolhidos]
         for d in sorted((d for d in deps if d in escolhidos), key=lambda d: min(pos.get(t, 999) for t in por[d]["tarefas"])):
             visita(d)
         visitando.discard(i)
@@ -558,6 +559,21 @@ def cmd_planejar(argv):
     print(f"gravado: {_rel(pasta / 'PLANO.md')}")
 
 
+def _saida_do_checar(mods):
+    """Código de saída do comando `checar` com este catálogo, sem imprimir."""
+    import contextlib
+    import io
+    original = globals()["carregar"]
+    globals()["carregar"] = lambda *a: mods
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            cmd_checar([])
+    except SystemExit as e:
+        return e.code
+    finally:
+        globals()["carregar"] = original
+
+
 def cmd_testar(_argv):
     import copy
     import tempfile
@@ -580,6 +596,21 @@ def cmd_testar(_argv):
     m5 = copy.deepcopy(mods)
     m5[0]["praticas"].append("P99")
     caso("checar recusa prática que não existe", any("P99" in e for e in checar(m5)))
+
+    def com(i, campo, valor):
+        m = copy.deepcopy(mods)
+        next(x for x in m if x["id"] == i).setdefault(campo, []).append(valor)
+        return " ".join(checar(m))
+    caso("checar recusa tarefa que o modelo não tem", "T99.1 não existe no modelo" in com("regras", "tarefas", "T99.1"))
+    caso("checar recusa alternativa com tarefa de outro módulo",
+         "alternativa com tarefa de fora" in com("qualidade", "alternativas", ["T0.0"]))
+    caso("checar recusa dependência de módulo que não existe", "requer módulo que não existe" in com("regras", "requer", "nada"))
+    caso("checar aponta capacidade sem fornecedor, sem quebrar", "capacidade sem fornecedor (nada)" in com("medalhao", "requer_capacidade", "nada"))
+    m6 = copy.deepcopy(mods)
+    next(m for m in m6 if m["id"] == "nucleo")["obrigatorio"] = False
+    caso("checar recusa núcleo opcional", any("núcleo precisa ser obrigatório" in e for e in checar(m6)))
+    caso("o comando checar sai com 1 quando o catálogo tem falha, e com 0 sem falha",
+         _saida_do_checar(m6) == 1 and _saida_do_checar(mods) == 0)
 
     # piloto: depois de aplicado, tudo feito; no começo (só o núcleo), recomenda todos os módulos
     pil = RAIZ / "specs" / "piloto_credito"
@@ -616,6 +647,29 @@ def cmd_testar(_argv):
              and "sem prova" in doc_plano(mods, sem_job, p2, "x", ens))
         caso("existente: Genie e painéis já usam a base (existente_parcial)", r["genie"]["estado"] == r["paineis"]["estado"] == "existente_parcial")
         caso("existente sem descoberta: regras e qualidade não avaliados, sem inventar defeito", r["regras"]["estado"] == r["qualidade"]["estado"] == "nao_avaliado")
+
+        # o que existe só conta como atendido sem falta e com prova de que o dado é atualizado
+        def com_checagens(ok):
+            ev = evidencias(ens)
+            ev["assessment.json"] = {"ativos": [{"checagens": [{"pratica": pr, "item": "x", "ok": ok}
+                                                               for pr in ("P06", "P13", "P42")]}]}
+            return avaliar(mods, ev)
+        tres = ("medalhao", "governanca", "modelo_dados")
+        r_ok, r_falta = com_checagens(True), com_checagens(False)
+        caso("existente: com falta no assessment fica parcial; sem falta, atendido",
+             all(r_ok[i]["estado"] == "existente" and r_falta[i]["estado"] == "existente_parcial" for i in tres))
+        ev_job, ev_sem = evidencias(ens), evidencias(ens)
+        ev_job["linhagem.json"].setdefault("entidades", {})["jobs"] = {"1": "carga"}
+        ev_sem["linhagem.json"]["entidades"].update(jobs={}, pipelines={})
+        caso("N59: o assessment marca a carga sem prova quando nenhum job ou pipeline escreve o dado",
+             avaliar(mods, ev_sem)["medalhao"].get("sem_prova") == ["carga"]
+             and "sem_prova" not in avaliar(mods, ev_job)["medalhao"])
+
+    def dependencia(estado):
+        e = {m["id"]: {"estado": "aplicar"} for m in mods}
+        e["governanca"] = {"estado": estado}
+        return "governanca" in planejar(mods, e, ["semantica"])["ordem"]
+    caso("dependência que existe com falta entra no plano; a atendida não", dependencia("existente_parcial") and not dependencia("existente"))
 
     alt = {"id": "q", "tarefas": ["A1", "A2", "B1", "C"], "alternativas": [["A1", "A2"], ["B1"]]}
     caso("alternativas: uma trilha inteira e as tarefas comuns bastam",
@@ -692,6 +746,17 @@ def cmd_testar(_argv):
         except SystemExit as e:
             recusou = e.code not in (0, None)
         caso("N58: recusar tirar tarefa [x] não altera TAREFAS.md, PLANO.md nem plano.json",
+             recusou and all((t / n).read_text(encoding="utf-8") == c for n, c in antes.items()))
+        original = globals()["tarefas_do_plano"]
+        globals()["tarefas_do_plano"] = lambda *a: "# Tarefas\n"
+        try:
+            cmd_planejar(["--pasta", str(t), "--todos", "--gravar-tarefas"])
+            recusou = False
+        except SystemExit as e:
+            recusou = "sairia sem tarefas do plano" in str(e.code)
+        finally:
+            globals()["tarefas_do_plano"] = original
+        caso("N58: TAREFAS.md que sairia sem tarefa do plano é recusado, sem alterar nenhum arquivo",
              recusou and all((t / n).read_text(encoding="utf-8") == c for n, c in antes.items()))
 
     ok = sum(1 for _, c in casos if c)

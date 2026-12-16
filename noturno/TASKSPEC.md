@@ -121,7 +121,7 @@ mudanças na fábrica, no E9 e nos portões de qualidade.
 
 **Feito em 16/12:** a primeira parte virou `python3 governanca/mutantes.py checar`, que faz nos três portões o que o
 `eval-audit` fez no piloto, sem o CLI `taskspec` e sem patch à mão. Na primeira rodada, 6 de 20 travas podiam sumir com
-os testes verdes; com os casos novos, as 20 são pegas (L151). A regra está no [AGENTS.md](../AGENTS.md), "Como
+os testes verdes; com os casos novos, as 20 são pegas (L151). No mesmo dia entraram os módulos, a maturidade e o brief: 101 mutantes ao todo, todos pegos. A regra está no [AGENTS.md](../AGENTS.md), "Como
 trabalhar". A segunda parte continua com o dono.
 
 Arquivos do piloto: o plano em `tasks/.plans/`, a spec aceita em `tasks/done/`, o recibo de aceite em

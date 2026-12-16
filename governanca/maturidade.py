@@ -317,7 +317,8 @@ def _paineis(nome):
 
 
 def c_paineis_gerados():
-    srcs = [p for p in RAIZ.rglob("*.lvdash.json") if ".claude" not in p.parts and ".git" not in p.parts]
+    # o caminho conta a partir da raiz: rodando num worktree, que mora em .claude/worktrees, a raiz inteira sairia
+    srcs = [p for p in RAIZ.rglob("*.lvdash.json") if not {".claude", ".git"} & set(p.relative_to(RAIZ).parts)]
     marca = (RAIZ / "docs/marca/marca.json").exists()
     return srcs != [] and marca, f"{len(srcs)} painéis gerados por código; cores de docs/marca/marca.json" if marca else "sem marca.json", "*.lvdash.json"
 
@@ -329,7 +330,7 @@ def c_paineis(nome, oque):
         if d is None:
             return _sem(fonte)
         erros = sum(1 for p in d["paineis"] for a in p.get("achados", []) if a["nivel"] == "erro")
-        return erros == 0 and not d.get("interrompido"), f"{oque}: {len(d['paineis'])} painéis, {erros} erros (em {d['data']})", fonte
+        return d["paineis"] != [] and erros == 0 and not d.get("interrompido"), f"{oque}: {len(d['paineis'])} painéis, {erros} erros (em {d['data']})", fonte
     return f
 
 
@@ -543,6 +544,144 @@ def cmd_avaliar():
     print(f"gravado em {PASTA.relative_to(RAIZ)}/")
 
 
+def _criterios_de_teste():
+    """(critério, fontes boas {arquivo: conteúdo}, [(o que falta, fontes que mudam)]): a boa atende, cada ruim não."""
+    import yaml
+    A, T, C = "governanca/auditoria_metadados.json", "governanca/tags_inventario.json", "conformidade/conferencia.json"
+    S, K, R = "conformidade/databricks.yml", "governanca/kpis/", "regras/catalogo/catalogo_regras.yml"
+
+    def aud(comentario="x", coluna="x", tags=("dado_pessoal",), pii=True):
+        return {A: {"schemas": [{"grupo": "principal", "tabelas": [
+            {"comentario": "x", "colunas": [{"comentario": "x", "pii": pii, "tags": {"dado_pessoal": "sim"}}]},
+            {"comentario": comentario, "colunas": [{"comentario": coluna, "pii": pii, "tags": dict.fromkeys(tags, "sim")}]}]}]}}
+
+    def inv(tipo, *faltas):
+        return {T: {"gerado_em": "2026-12-16", "obrigatorias": ["a"], "recursos": [
+            {"tipo": tipo, "nome": f"r{i}", "faltam": f} for i, f in enumerate(faltas)]}}
+
+    def conf(pct=99, atraso="0", sem="0"):
+        return {C: {"conferido_em": "2026-12-16", "regras": [{"regra_id": "DOC01", "pct_conforme": pct, "meta_pct": 95}],
+                    "contagens": {"historico_atraso": atraso, "regras_sem_dados": sem, "pendencias": 0}}}
+
+    def regras(dims, **versao):
+        v = {"vigente_de": "x", "motivo": "x", "origem": "x", "aprovado_por": "x"}
+        return {R: yaml.safe_dump({"regras": [{"dimensao": d, "versoes": [v]} for d in dims]
+                                   + [{"dimensao": dims[0], "versoes": [versao or v]}]})}
+
+    def kpis(fichas="**Dono:**\n", extra="", **k):
+        return {K + "kpis.json": [{"id": "k1", "definicao": "x", "formula": "x", "aditividade": "x", "versao": 1,
+                                   "consumidores": ["genie"], **k}],
+                K + "FICHAS.md": fichas, K + "PARIDADE.md": "em 16/12/2026\n| k1 | genie | 1 | 1 | sim |\n" + extra}
+
+    def pront(*notas):
+        return {f"governanca/ontologia_readiness/avaliacao_pos_venda_{i}.json": {"overall": {
+            "score": n, "readiness_stage": "x", "assessed_at": "2026-12-16"}} for i, n in enumerate(notas, 1)}
+
+    def pain(niveis, **k):
+        return {"governanca/paineis/api.json": {"data": "x", "paineis": [{"achados": [{"nivel": n}]} for n in niveis], **k}}
+
+    def scan(m):
+        return {"governanca/genie/scanner/scan_a_1.json": {"score": 1, "total": 1, "maturity": m}}
+
+    def checks(*oks):
+        return {"finops/conferencia.json": {"checks": [{"ok": o} for o in oks]}}
+
+    def sla(jobs, desvios):
+        return {"sustentacao/conferencia.json": {"contagens": {"jobs_com_sla": jobs, "desvios_invalidos": desvios}}}
+    W, M, B = "governanca/semantica_aplicada.json", "governanca/modelo_dados.json", "noturno/itens.json"
+    ct, O = "contratos/pos_venda_gold.odcs.yaml", "governanca/ontologia.sql"
+    caso_i, av = "governanca/caso_integrado/resposta.json", "governanca/genie/avaliacao.json"
+    contrato = "apiVersion: v3.1.0\nteam: x\nslaProperties: x\n"
+    sys.path.insert(0, str(RAIZ / "regras/catalogo"))
+    from gerar_catalogo import DIMENSOES_ESPERADAS as dims
+    dims = list(dims)
+    vazio = {A: {"schemas": []}}
+    return [
+        (c_tabelas_descritas, aud(), [("tabela sem descrição", aud(comentario=" ")), ("nenhuma tabela", vazio)]),
+        (c_colunas_descritas, aud(), [("coluna sem descrição", aud(coluna="")), ("nenhuma coluna", vazio)]),
+        (c_dado_pessoal, aud(), [("coluna pessoal sem a tag", aud(tags=())), ("nenhuma coluna pessoal", aud(pii=False))]),
+        (c_wikis, {W: {"wikis": [["a", "publicada"]]}}, [
+            ("Wiki por publicar", {W: {"wikis": [["a", "publicada"], ["b", "erro"]]}}), ("nenhuma Wiki", {W: {"wikis": []}})]),
+        (c_acesso_genie, {"governanca/acesso_genie.json": {"grupo": "g", "grants": ["x"]}}, [
+            ("nenhuma permissão", {"governanca/acesso_genie.json": {"grupo": "g", "grants": []}})]),
+        (c_tags_obrigatorias, inv("job", []), [("job sem tag", inv("job", [], ["a"])), ("nenhum job", inv("job"))]),
+        (c_doc01_na_meta, conf(), [("DOC01 abaixo da meta", conf(pct=94.9))]),
+        (c_modelo_chaves, {M: {"gold.a": {"chave": "x"}}}, [
+            ("ativo da gold sem chave", {M: {"gold.a": {"chave": "x"}, "gold.b": {}}}), ("nenhum ativo da gold", {M: {}})]),
+        (c_contrato, {ct: contrato}, [("contrato sem dono", {ct: contrato.replace("team", "x")}),
+                                      ("contrato sem prazo", {ct: contrato.replace("sla", "x")})]),
+        (c_sonda(["a", "b"], "x"), {S: "task_key: a\ntask_key: b\n"}, [("sonda sem uma tarefa", {S: "task_key: a\n"})]),
+        (c_regras_vigencia, regras(dims), [("versão sem aprovação", regras(dims, vigente_de="x", motivo="x", origem="x"))]),
+        (c_dimensoes_com_regra, regras(dims), [("dimensão sem regra", regras(dims[:-1]))]),
+        (c_backlog_feito("N1", "x"), {B: {"itens": [{"id": "N1", "estado": "feito"}]}}, [
+            ("item aberto", {B: {"itens": [{"id": "N1", "estado": "aberto"}]}}), ("item fora do backlog", {B: {"itens": []}})]),
+        (c_metric_views, {O: "WITH METRICS"}, [("nenhuma metric view", {O: "SELECT 1"})]),
+        (c_fichas_kpi, kpis(), [("ficha sem fórmula", kpis(formula="")), ("ficha sem dono", kpis(fichas="x"))]),
+        (c_paridade, kpis(), [("par diferente", kpis(extra="| k1 | genie | 1 | 2 | não |\n")),
+                              ("par não medido", kpis(consumidores=["genie", "painel"]))]),
+        (c_caso_integrado, {caso_i: {"conferencias": [{"ok": True}]}}, [
+            ("conferência que não fecha", {caso_i: {"conferencias": [{"ok": True}, {"ok": False}]}}),
+            ("nenhuma conferência", {caso_i: {"conferencias": []}})]),
+        (c_ontologia_sem_id, {O: "SELECT cliente_sk COMMENT 'no lugar de cliente_id'"}, [
+            ("cliente_id como coluna", {O: "SELECT cliente_id"})]),
+        (c_prontidao(80, True), pront(70, 85), [("nota abaixo da meta", pront(85, 79)), ("sem histórico", pront(85))]),
+        (c_paineis_gerados, {"a.lvdash.json": "{}", "docs/marca/marca.json": "{}"}, [
+            ("painel só na cópia de um worktree", {".claude/worktrees/x/a.lvdash.json": "{}", "docs/marca/marca.json": "{}"}),
+            ("sem a marca", {"a.lvdash.json": "{}"})]),
+        (c_paineis("api", "x"), pain(["aviso"]), [("painel com erro", pain(["aviso", "erro"])), ("nenhum painel", pain([])),
+                                                  ("conferência interrompida", pain(["aviso"], interrompido="cota"))]),
+        (c_genie_espacos, {"governanca/genie/espacos.json": {"a": 1}}, [
+            ("nenhum espaço", {"governanca/genie/espacos.json": {}})]),
+        (c_genie_avaliacao, {av: [{"acertou": True}] * 9 + [{"acertou": False}]}, [
+            ("acerto abaixo da meta", {av: [{"acertou": True}] * 8 + [{"acertou": False}] * 2}), ("nenhuma pergunta", {av: []})]),
+        (c_genie_scanner, scan("Ready"), [("espaço Not Ready", scan("Not Ready"))]),
+        (c_apps(1), inv("app", [], [], []), [("4 apps", inv("app", [], [], [], [])), ("nenhum app", inv("app"))]),
+        (c_apps(2), inv("app", []), [("app sem tag", inv("app", [], ["a"]))]),
+        (c_conferencias("finops/conferencia.json", "x"), checks(True), [("conferência reprovada", checks(True, False)),
+                                                                        ("nenhuma conferência", checks())]),
+        (c_sonda_em_dia, conf(), [("histórico atrasado", conf(atraso="2")), ("regra sem dado", conf(sem="1"))]),
+        (c_sla, sla(1, 0), [("nenhum job com SLA", sla(0, 0)), ("desvio inválido", sla(1, 1))]),
+    ]
+
+
+def _casos_criterios():
+    """[(nome, passou)]: cada critério com fonte boa, com cada fonte ruim e sem fonte nenhuma, numa raiz temporária."""
+    import tempfile
+    global RAIZ
+    raiz_real, out = RAIZ, []
+
+    def medir(fn, fontes):
+        global RAIZ
+        with tempfile.TemporaryDirectory() as tmp:
+            RAIZ = pathlib.Path(tmp) / ".claude" / "worktrees" / "raiz"   # o medidor tem de dar o mesmo num worktree
+            RAIZ.mkdir(parents=True)
+            try:
+                for rel, c in fontes.items():
+                    (RAIZ / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (RAIZ / rel).write_text(c if isinstance(c, str) else json.dumps(c), encoding="utf-8")
+                return fn()[0]
+            finally:
+                RAIZ = raiz_real
+    for fn, boa, ruins in _criterios_de_teste():
+        nome = fn.__qualname__.split(".")[0]
+        out.append((f"{nome}: fonte boa atende", medir(fn, boa) is True))
+        out.append((f"{nome}: sem a fonte, não atende", medir(fn, {}) is not True))
+        out += [(f"{nome}: {falta} não atende", medir(fn, ruim) is not True)
+                for falta, ruim in ruins]
+    return out
+
+
+def _pilar_quebrado():
+    """Um pilar cujo único critério dá erro de código."""
+    global PILARES
+    reais = PILARES
+    PILARES = [dict(reais[0], criterios=[(1, "quebra", lambda: 1 / 0)])]
+    try:
+        return avaliar_pilares()[0]
+    finally:
+        PILARES = reais
+
+
 def cmd_testar():
     falhas = 0
 
@@ -578,12 +717,26 @@ def cmd_testar():
         sys.path.insert(0, str(raiz_real / "regras" / "catalogo"))
         import gerar_catalogo as gc
         cat = gc.carregar(raiz_real / "regras/catalogo/catalogo_regras.yml")
-        caso("P0: catálogo real sem P0 declarada não atende (N72)", c_regra_p0()[0] in (None, False))
+
+
+        def p0():
+            (RAIZ / "regras/catalogo/catalogo_regras.yml").write_text(yaml.safe_dump(cat, allow_unicode=True), encoding="utf-8")
+            return c_regra_p0()[0]
+        for r in cat["regras"]:
+            r.pop("severidade", None)
+        caso("P0: catálogo sem P0 declarada não atende (N72)", p0() is False)
         regra = next(r for r in cat["regras"] if r["tipo"] == "erro" and gc.aprovadas(r))
         regra["severidade"] = "P0"
-        (RAIZ / "regras/catalogo/catalogo_regras.yml").write_text(yaml.safe_dump(cat, allow_unicode=True), encoding="utf-8")
-        caso("P0: regra aprovada com severidade P0 na regra atende (N72)", c_regra_p0()[0] is True)
+        caso("P0: regra aprovada com severidade P0 na regra atende (N72)", p0() is True)
+        for v in regra["versoes"]:
+            v["status"] = "proposta"
+        caso("P0: regra só proposta não atende (N72)", p0() is False)
     RAIZ = raiz_real
+    for nome, cond in _casos_criterios():
+        caso(nome, cond)
+    quebrado = _pilar_quebrado()
+    caso("critério que quebra não atende e o pilar fica no nível 0",
+         quebrado["criterios"][0]["ok"] is None and quebrado["nivel"] == 0)
     caso("quadro sem e-mail nem caminho local", not re.search(r"[\w.]+@[\w.]+\.\w+|/Users/|/home/", md))
     # só a forma: o nível muda quando uma conferência ou o backlog mudam, e o quadro se refaz com `avaliar`
     caso("quadro gravado com os 8 pilares", (PASTA / "MATURIDADE.md").exists()

@@ -1459,6 +1459,8 @@ Os outros documentos complementam este:
   - Em 06/12 o ensaio de ampliação de sinistros gravou 24 das 54 tarefas dos 13 módulos. A redução recusada também alterou os dois arquivos do plano. [Ensaio](../analise_independente/rodada_2026-12-06/README.md)
   - Em 07/12, duas pastas sintéticas iniciaram com 24 e 54 tarefas. A redução permitida preservou o progresso. A expansão voltou a omitir 30 tarefas. A repetição do plano acrescentou uma linha em branco. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
   - Em 08/12, passaram os seis testes de planos sobre os módulos do catálogo. Uma tarefa própria de locação desapareceu ao ampliar o plano ([rodada de 08/12](../analise_independente/rodada_2026-12-08/README.md)). Corrigido no mesmo dia (N76): tarefa fora do modelo do spec fica sempre, com o gabarito; o `ensaio_multibase.py` passa e o `modulos.py testar` ganhou o caso (25/25).
+  - Em 16/12, 21 mutantes tiraram uma trava por vez do `modulos.py`, e os 21 são pegos (`modulos.py testar` 35/35). Um
+    deles achou um defeito: capacidade sem fornecedor derrubava o `checar` em vez de aparecer na lista de falhas.
   - **Não verificado:** a repetição sem alteração de arquivo, o replanejamento completo e consistente depois de iniciar um plano parcial, e a confirmação de carga existente para sustentação. Também falta um plano parcial com medalhão (que puxa dependências) aplicado numa base; o painel de qualidade
     (T4A.4) e o slide (T9.2) da segunda base; a leitura do `MODULOS.md` pelo dono; o estado de um módulo feito à mão
     sem `[x]` nem evidência, que aparece como `aplicar`.
@@ -1593,6 +1595,9 @@ Os outros documentos complementam este:
     qualidade e completude no 1, porque falta regra de tempestividade;
   - o primeiro `avaliar` achou 3 falsos positivos de dado pessoal (a coluna `nome` das visões de KPI). A heurística
     da auditoria deixou de marcar `nome` sozinho, e a auditoria refeita passou;
+  - em 16/12, 41 mutantes nos critérios, todos pegos: cada critério é testado com uma fonte boa e com fontes estragadas.
+    Dois defeitos corrigidos: conferência com 0 painéis contava como sem erro, e o medidor não achava os painéis quando
+    rodava num worktree. O quadro gravado é de 09/12 e não foi refeito;
   - Em 07/12, uma comparação aprovada bastou para atender ao critério de paridade de 38 pares. O critério de regra crítica também informou zero para um catálogo válido com P0. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
   - **Não verificado:** a cobertura integral dos pares de KPI e a contagem de P0 depois da correção. Seguem pendentes o medidor numa segunda base (os critérios leem as fontes do pós-venda); a leitura do quadro
     pela diretoria.

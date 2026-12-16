@@ -28,7 +28,7 @@
     {
      "comando": "python3 carga_diaria/conferir_dia.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.3
     },
     {
      "comando": "python3 carga_diaria/calendario.py testar",
@@ -84,7 +84,7 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.7
+     "segundos": 0.6
     }
    ],
    "lacunas": 2
@@ -305,7 +305,7 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.3
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
@@ -422,7 +422,7 @@
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 4
@@ -525,7 +525,7 @@
     {
      "comando": "python3 governanca/apelidos.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
@@ -811,7 +811,7 @@
    "funcionalidade": "framework",
    "nome": "Framework para outra base",
    "origem": "09 · Módulo de governança e consumo (07/12, P53)",
-   "falta": "o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11)",
+   "falta": "o quadro de 09/12 refeito com as fontes de hoje; o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11)",
    "evidencia": "time de dados",
    "quem": "pessoas",
    "impacto": "pessoas",
@@ -869,5 +869,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "15/12/2026 23:13 (Brasília)"
+ "demonstracao": "16/12/2026 12:21 (Brasília)"
 }
