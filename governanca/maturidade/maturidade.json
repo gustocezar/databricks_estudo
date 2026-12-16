@@ -11,7 +11,7 @@
     "nivel": 1,
     "criterio": "tabelas e visões principais descritas",
     "ok": true,
-    "evidencia": "91 de 91 tabelas e visões principais com descrição",
+    "evidencia": "97 de 97 tabelas e visões principais com descrição",
     "fonte": "governanca/auditoria_metadados.json"
    },
    {
@@ -25,14 +25,14 @@
     "nivel": 2,
     "criterio": "colunas principais descritas",
     "ok": true,
-    "evidencia": "2300 de 2300 colunas principais com descrição",
+    "evidencia": "2440 de 2440 colunas principais com descrição",
     "fonte": "governanca/auditoria_metadados.json"
    },
    {
     "nivel": 2,
     "criterio": "Wikis publicadas",
     "ok": true,
-    "evidencia": "187 de 187 Wikis publicadas",
+    "evidencia": "204 de 204 Wikis publicadas",
     "fonte": "governanca/semantica_aplicada.json"
    },
    {
@@ -46,7 +46,7 @@
     "nivel": 3,
     "criterio": "tags obrigatórias em todo job e pipeline",
     "ok": false,
-    "evidencia": "10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-09)",
+    "evidencia": "11 de 19 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-13)",
     "fonte": "governanca/tags_inventario.json"
    },
    {
@@ -74,7 +74,7 @@
     "nivel": 1,
     "criterio": "ativos da gold com chave declarada",
     "ok": true,
-    "evidencia": "20 de 20 ativos da gold com chave declarada",
+    "evidencia": "25 de 25 ativos da gold com chave declarada",
     "fonte": "governanca/modelo_dados.json"
    },
    {
@@ -244,7 +244,7 @@
     "nivel": 1,
     "criterio": "painéis gerados por código, com a marca",
     "ok": true,
-    "evidencia": "8 painéis gerados por código; cores de docs/marca/marca.json",
+    "evidencia": "9 painéis gerados por código; cores de docs/marca/marca.json",
     "fonte": "*.lvdash.json"
    },
    {
@@ -265,14 +265,14 @@
     "nivel": 2,
     "criterio": "publicação (api)",
     "ok": true,
-    "evidencia": "api: 5 painéis, 0 erros (em 2026-12-04)",
+    "evidencia": "api: 9 painéis, 0 erros (em 2026-12-14)",
     "fonte": "governanca/paineis/api.json"
    },
    {
     "nivel": 3,
     "criterio": "dado e consultas sem erro (conferir)",
     "ok": true,
-    "evidencia": "conferir: 5 painéis, 0 erros (em 2026-12-04)",
+    "evidencia": "conferir: 9 painéis, 0 erros (em 2026-12-16)",
     "fonte": "governanca/paineis/conferir.json"
    }
   ],
@@ -290,7 +290,7 @@
     "nivel": 1,
     "criterio": "espaços Genie por público",
     "ok": true,
-    "evidencia": "2 espaços Genie por público (analista, diretor)",
+    "evidencia": "3 espaços Genie por público (analista, diretor, descoberta)",
     "fonte": "governanca/genie/espacos.json"
    },
    {
@@ -345,14 +345,14 @@
     "nivel": 2,
     "criterio": "custo (FOCUS) conferido",
     "ok": true,
-    "evidencia": "FinOps: 11 de 11 conferências ok",
+    "evidencia": "FinOps: 20 de 20 conferências ok",
     "fonte": "finops/conferencia.json"
    },
    {
     "nivel": 2,
     "criterio": "sustentação conferida",
     "ok": true,
-    "evidencia": "sustentação: 13 de 13 conferências ok (em 2026-12-06)",
+    "evidencia": "sustentação: 13 de 13 conferências ok (em 2026-12-14)",
     "fonte": "sustentacao/conferencia.json"
    },
    {
@@ -366,7 +366,7 @@
     "nivel": 3,
     "criterio": "SLA com alerta",
     "ok": true,
-    "evidencia": "1 job com SLA, alerta de sustentação disparado 21 vezes em 30 dias",
+    "evidencia": "1 job com SLA, alerta de sustentação disparado 17 vezes em 30 dias",
     "fonte": "sustentacao/conferencia.json"
    }
   ],

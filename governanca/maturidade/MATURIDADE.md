@@ -24,12 +24,12 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | tabelas e visões principais descritas | sim | 91 de 91 tabelas e visões principais com descrição | `governanca/auditoria_metadados.json` |
+| 1 | tabelas e visões principais descritas | sim | 97 de 97 tabelas e visões principais com descrição | `governanca/auditoria_metadados.json` |
 | 1 | dado pessoal marcado por tag | sim | 273 de 273 colunas de dado pessoal com a tag dado_pessoal | `governanca/auditoria_metadados.json` |
-| 2 | colunas principais descritas | sim | 2300 de 2300 colunas principais com descrição | `governanca/auditoria_metadados.json` |
-| 2 | Wikis publicadas | sim | 187 de 187 Wikis publicadas | `governanca/semantica_aplicada.json` |
+| 2 | colunas principais descritas | sim | 2440 de 2440 colunas principais com descrição | `governanca/auditoria_metadados.json` |
+| 2 | Wikis publicadas | sim | 204 de 204 Wikis publicadas | `governanca/semantica_aplicada.json` |
 | 2 | permissões mínimas da Genie geradas | sim | grupo genie_pos_venda_leitores: 15 permissões mínimas, só as fontes dos espaços | `governanca/acesso_genie.json` |
-| 3 | tags obrigatórias em todo job e pipeline | não | 10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-09) | `governanca/tags_inventario.json` |
+| 3 | tags obrigatórias em todo job e pipeline | não | 11 de 19 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-13) | `governanca/tags_inventario.json` |
 | 3 | descrição na meta no workspace inteiro (DOC01) | não | DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08) | `conformidade/conferencia.json` |
 
 ## Modelo de dados e contratos
@@ -38,7 +38,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | ativos da gold com chave declarada | sim | 20 de 20 ativos da gold com chave declarada | `governanca/modelo_dados.json` |
+| 1 | ativos da gold com chave declarada | sim | 25 de 25 ativos da gold com chave declarada | `governanca/modelo_dados.json` |
 | 1 | contrato da gold com dono e prazo | sim | contrato ODCS v3.1.0 da gold com dono (team) e prazo (slaProperties) | `contratos/pos_venda_gold.odcs.yaml` |
 | 2 | unicidade e contrato conferidos na sonda | sim | sonda diária das 06:45 com teste de chaves e do contrato | `conformidade/databricks.yml` |
 | 3 | mudança de layout vigiada todo dia | sim | sonda diária das 06:45 com foto das colunas (schema drift) | `conformidade/databricks.yml` |
@@ -84,11 +84,11 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | painéis gerados por código, com a marca | sim | 8 painéis gerados por código; cores de docs/marca/marca.json | `*.lvdash.json` |
+| 1 | painéis gerados por código, com a marca | sim | 9 painéis gerados por código; cores de docs/marca/marca.json | `*.lvdash.json` |
 | 1 | projeto Power BI gerado e auditado | sim | projeto Power BI gerado por código, com auditoria e paridade na ficha dos KPIs | `paineis_financeiros/powerbi/auditoria/README.md` |
 | 2 | estrutura e boas práticas (checar) | sim | checar: 5 painéis, 0 erros (em 2026-12-03) | `governanca/paineis/checar.json` |
-| 2 | publicação (api) | sim | api: 5 painéis, 0 erros (em 2026-12-04) | `governanca/paineis/api.json` |
-| 3 | dado e consultas sem erro (conferir) | sim | conferir: 5 painéis, 0 erros (em 2026-12-04) | `governanca/paineis/conferir.json` |
+| 2 | publicação (api) | sim | api: 9 painéis, 0 erros (em 2026-12-14) | `governanca/paineis/api.json` |
+| 3 | dado e consultas sem erro (conferir) | sim | conferir: 9 painéis, 0 erros (em 2026-12-16) | `governanca/paineis/conferir.json` |
 
 ## Genie e apps
 
@@ -96,7 +96,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | espaços Genie por público | sim | 2 espaços Genie por público (analista, diretor) | `governanca/genie/espacos.json` |
+| 1 | espaços Genie por público | sim | 3 espaços Genie por público (analista, diretor, descoberta) | `governanca/genie/espacos.json` |
 | 1 | apps no limite do Free Edition | sim | 2 apps no workspace (dqx-studio, genie-ontology-readiness), limite de 3 | `governanca/tags_inventario.json` |
 | 2 | Genie com 90% de acerto ou mais | sim | avaliação da Genie: 29 de 30 perguntas certas contra o gabarito SQL (meta 90%) | `governanca/genie/avaliacao.json` |
 | 2 | apps com as tags obrigatórias | sim | 2 de 2 apps com as tags obrigatórias | `governanca/tags_inventario.json` |
@@ -109,7 +109,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
 | 1 | conformidade conferida | sim | conformidade: 9 de 9 conferências ok (em 2026-12-08) | `conformidade/conferencia.json` |
-| 2 | custo (FOCUS) conferido | sim | FinOps: 11 de 11 conferências ok | `finops/conferencia.json` |
-| 2 | sustentação conferida | sim | sustentação: 13 de 13 conferências ok (em 2026-12-06) | `sustentacao/conferencia.json` |
+| 2 | custo (FOCUS) conferido | sim | FinOps: 20 de 20 conferências ok | `finops/conferencia.json` |
+| 2 | sustentação conferida | sim | sustentação: 13 de 13 conferências ok (em 2026-12-14) | `sustentacao/conferencia.json` |
 | 3 | sonda em dia e toda regra com dado | sim | histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 389 pendências abertas | `conformidade/conferencia.json` |
-| 3 | SLA com alerta | sim | 1 job com SLA, alerta de sustentação disparado 21 vezes em 30 dias | `sustentacao/conferencia.json` |
+| 3 | SLA com alerta | sim | 1 job com SLA, alerta de sustentação disparado 17 vezes em 30 dias | `sustentacao/conferencia.json` |

@@ -455,6 +455,13 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Nos módulos, na maturidade e no brief, 53 de 78 passaram. Um caso da maturidade ("sem P0 não atende") passava porque a
   pasta do teste não tinha o catálogo: deu "sem fonte", não "não atende". Teste cada critério com uma fonte boa, que
   atende, e com a mesma fonte estragada num ponto só.
+- **L152** Coluna nova na gold pode ficar sem descrição e ainda acusar dado pessoal por engano. Em 13/12, a carga criou
+  7 colunas na `dim_data` com `ALTER TABLE ... ADD COLUMNS`, sem comentário. O texto estava no dicionário, mas ninguém o
+  gravou. A conferência da entrega registrou só "0 tabelas sem descrição", e a conta das colunas não foi olhada. Uma
+  delas, `nome_feriado`, casou com o padrão de nome de pessoa. O quadro de maturidade, parado desde 09/12, não mostrou
+  nada. → Depois de criar coluna: grave a descrição, rode a auditoria, leia também as colunas sem descrição e "PII sem
+  tag", e refaça o quadro. Exceção ao padrão de dado pessoal é o nome exato (`^nome_feriado$`), com teste.
+  (`governanca/padroes_pii.py`, `governanca/descricoes_colunas.py`; CHANGELOG de 16/12)
 - **L95** No ensaio de vigência (26/11), o DQX 0.17.2 aceitou duas checagens com o **mesmo nome** e `filter`
   complementares pela data do dado, e o resultado de cada linha trouxe o `user_metadata` da versão que a julgou. A
   versão 1 reprovou 105 eventos e a versão 2, 68; as 15 checagens bateram com a mesma conta em SQL → para versionar

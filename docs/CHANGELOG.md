@@ -18,6 +18,36 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Quadro de maturidade refeito: um falso positivo de dado pessoal e 7 colunas sem descrição
+- **O que mudou:**
+  - `governanca/padroes_pii.py`: `nome_feriado` (nome exato) entrou nas exceções, com 2 casos de teste. O SQL da
+    conformidade (N1 e N0) foi gerado de novo.
+  - No workspace, com o sim do dono ("Sim, corrige tudo"): as 7 colunas do calendário da `pos_venda.gold.dim_data`
+    ganharam a descrição do dicionário, e a visão `pos_venda.conformidade.colunas` foi recriada com a regra nova.
+  - A auditoria de metadados, o `conferir` dos painéis e o quadro de maturidade foram refeitos.
+- **Por quê:** com as evidências gravadas, o catálogo caía de 2 para 0 e os painéis, de 3 para 2. Causas:
+  - `nome_feriado`, coluna de 13/12, casava com o padrão de nome de pessoa (falso positivo);
+  - as 7 colunas de 13/12 nasceram sem descrição, e o dicionário não foi aplicado (falha real, L152);
+  - o C02 do `ds_alerta` vinha de um `conferir` anterior à exceção que entrou no código em 15/12 (relatório velho).
+- **Onde:** `governanca/padroes_pii.py`, `conformidade/conformidade.sql` e `conformidade_n0.sql`,
+  `governanca/auditoria_metadados.json`, `governanca/paineis/`, `governanca/maturidade/`; `gold.dim_data` (só comentários)
+  e `conformidade.colunas`.
+- **Conferência:**
+  - `padroes_pii.py testar`: o caso novo reprovou antes da correção; depois, 14/14;
+  - prévia só de leitura antes de aplicar: só a visão `colunas` mudava, e ela não tinha tags a perder;
+  - `conformidade.pendencias`: a LGPD01 de `nome_feriado` e as 7 DOC03 da `dim_data` sumiram;
+  - auditoria: 2.440 de 2.440 colunas principais descritas, 0 coluna pessoal sem tag;
+  - `paineis.py conferir --api --executar-widgets`: 9 painéis, 0 erros e 4 avisos já conhecidos, em 34 min 48 s;
+  - `maturidade.py avaliar`: catálogo no 2 e painéis no 3, os mesmos níveis de 09/12.
+- **Não verificado:**
+  - a próxima carga diária com as descrições gravadas. O `INSERT OVERWRITE` da carga já manteve as das outras colunas;
+  - a carga continua criando coluna nova sem descrição: nada no código impede a repetição;
+  - 13 colunas de `conformidade.dqx_contrato_diario` seguem sem descrição (DOC03). Ficam fora dos schemas principais e
+    não contam no quadro;
+  - `contratos/metadados_gold.json` e o contrato ainda não trazem as 7 descrições: falta rodar `contratos.py ler` e
+    `gerar`.
+- **Docs atualizadas:** lições (L152) · framework (P53) · 09 (painéis e maturidade) · docs/README.md (situação)
+
 ### Mutantes nos módulos, na maturidade e no Outcome Brief: 101 de 101 pegos
 - **O que mudou:**
   - `governanca/mutantes.py`: 81 mutantes novos, em `modulos.py` (21), `maturidade.py` (41) e `noturno/brief.py` (19).
@@ -34,10 +64,11 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - primeira rodada, com 78 mutantes novos e os testes antigos: 25 pegos e 53 vivos;
   - depois: `mutantes.py checar` com 101 de 101 pegos, em cerca de 15 s, e `mutantes.py testar` com 0 falhas;
   - `modulos.py testar` 35/35, `brief.py testar` 23/23 e `maturidade.py testar` sem falha;
-  - os passos sem rede do `ci.yml` em Python, rodados numa cópia do repositório: 0 falhas.
+  - os passos sem rede do `ci.yml` em Python, rodados numa cópia do repositório: 0 falhas;
+  - CI no GitHub, depois do push do `fff580e`
+    ([execução](https://github.com/gustocezar/databricks_estudo/actions/runs/49861901333)): verde, com 101 de 101
+    mutantes pegos.
 - **Não verificado:**
-  - o quadro de maturidade gravado é de 09/12. Medido hoje sem gravar, o catálogo cai de 2 para 0 (a auditoria marca
-    `dim_data.nome_feriado` como dado pessoal sem tag) e os painéis, de 3 para 2 (erro C02 no `conferir` de 15/12);
   - as travas sem mutante na lista, e os scripts fora dela (`paineis.py`, `contratos.py`, `kpis.py`, entre outros);
   - uma noite do loop seguindo a regra nova.
 - **Docs atualizadas:** lições (L151) · framework (P50 e P53) · 09 (módulos, maturidade e loop) · `AGENTS.md` ·

@@ -21,7 +21,8 @@ PII = (r"(cpf|(^|_)rg($|_)|email|celular|telefone|(^|_)nome($|_)|logradouro|ende
 # (conformidade.recursos, finops.config_ativos, ontologia.kpi_*); nome de pessoa vem sempre com prefixo (cliente_nome,
 # corretor_nome). Conferido em 07/12 nas 5 colunas `nome` do workspace.
 _EXCECOES = (r"produto_nome|ponto_venda_nome|_valido$|_ausente$|_invalido$|numero_apolice|numero_parcela|"
-             r"_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|numero_ultimo_endosso|cpf_valido")
+             r"_malformado$|^pct_|^taxa_|cobertura_|^nome_mes$|^nome_dia_semana$|^nome_feriado$|numero_ultimo_endosso|"
+             r"cpf_valido")
 _NOME = r"^nome$"
 
 # exceções a mais da conformidade, que também lê as colunas das metric views da ontologia, com nome de negócio
@@ -54,6 +55,9 @@ def cmd_testar():
         ("produto_nome não é", not sugere_dado_pessoal("produto_nome")),
         ("numero_apolice não é", not sugere_dado_pessoal("numero_apolice")),
         ("cpf_valido não é", not sugere_dado_pessoal("cpf_valido")),
+        ("nome_feriado não é, nem na auditoria nem na conformidade",
+         not sugere_dado_pessoal("nome_feriado") and not sugere_dado_pessoal("nome_feriado", ontologia=True)),
+        ("a exceção do feriado vale só para o nome exato", sugere_dado_pessoal("nome_feriado_cliente")),
         ("métrica 'CPF inválido' só sai na conformidade",
          sugere_dado_pessoal("cpf inválido") and not sugere_dado_pessoal("cpf inválido", ontologia=True)),
         ("as exceções da auditoria estão todas na conformidade",

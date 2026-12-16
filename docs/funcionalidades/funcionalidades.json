@@ -28,7 +28,7 @@
     {
      "comando": "python3 carga_diaria/conferir_dia.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.1
     },
     {
      "comando": "python3 carga_diaria/calendario.py testar",
@@ -38,7 +38,7 @@
     {
      "comando": "python3 governanca/caso_integrado.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 1
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.5
     }
    ],
    "lacunas": 2
@@ -422,7 +422,7 @@
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 4
@@ -552,7 +552,7 @@
    "nome": "Catálogo, metadados e acesso",
    "origem": "maturidade · Catálogo, metadados e acesso",
    "falta": "tags obrigatórias em todo job e pipeline",
-   "evidencia": "10 de 18 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-09)",
+   "evidencia": "11 de 19 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-13)",
    "quem": "dono",
    "impacto": "barra o nível",
    "fonte": "governanca/tags_inventario.json"
@@ -811,7 +811,7 @@
    "funcionalidade": "framework",
    "nome": "Framework para outra base",
    "origem": "09 · Módulo de governança e consumo (07/12, P53)",
-   "falta": "o quadro de 09/12 refeito com as fontes de hoje; o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11)",
+   "falta": "o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11)",
    "evidencia": "time de dados",
    "quem": "pessoas",
    "impacto": "pessoas",
@@ -869,5 +869,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "16/12/2026 12:21 (Brasília)"
+ "demonstracao": "16/12/2026 15:43 (Brasília)"
 }

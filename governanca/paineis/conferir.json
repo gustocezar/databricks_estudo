@@ -1,6 +1,6 @@
 {
  "comando": "conferir",
- "data": "2026-12-15",
+ "data": "2026-12-16",
  "interrompido": "",
  "paineis": [
   {
@@ -25,20 +25,7 @@
    "datasets": 9,
    "com_dado": 8,
    "widgets_compilados": 14,
-   "achados": [
-    {
-     "codigo": "C02",
-     "nivel": "erro",
-     "onde": "dataset ds_alerta",
-     "detalhe": ""
-    },
-    {
-     "codigo": "C06",
-     "nivel": "aviso",
-     "onde": "widget t_alerta",
-     "detalhe": ""
-    }
-   ]
+   "achados": []
   },
   {
    "painel": "pos_venda · Qualidade de dados",
@@ -104,12 +91,6 @@
      "nivel": "aviso",
      "onde": "widget g_tarefas",
      "detalhe": "10 categorias"
-    },
-    {
-     "codigo": "C06",
-     "nivel": "aviso",
-     "onde": "widget t_alerta",
-     "detalhe": ""
     }
    ]
   },

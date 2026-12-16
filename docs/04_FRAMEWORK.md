@@ -630,7 +630,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 151 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 152 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
@@ -1597,7 +1597,7 @@ Os outros documentos complementam este:
     da auditoria deixou de marcar `nome` sozinho, e a auditoria refeita passou;
   - em 16/12, 41 mutantes nos critérios, todos pegos: cada critério é testado com uma fonte boa e com fontes estragadas.
     Dois defeitos corrigidos: conferência com 0 painéis contava como sem erro, e o medidor não achava os painéis quando
-    rodava num worktree. O quadro gravado é de 09/12 e não foi refeito;
+    rodava num worktree. O quadro foi refeito no mesmo dia: 6 pilares no nível 3; catálogo e Genie e apps no 2 (L152);
   - Em 07/12, uma comparação aprovada bastou para atender ao critério de paridade de 38 pares. O critério de regra crítica também informou zero para um catálogo válido com P0. Ver [rodada de 07/12](../analise_independente/rodada_2026-12-07/README.md).
   - **Não verificado:** a cobertura integral dos pares de KPI e a contagem de P0 depois da correção. Seguem pendentes o medidor numa segunda base (os critérios leem as fontes do pós-venda); a leitura do quadro
     pela diretoria.
