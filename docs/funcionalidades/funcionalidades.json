@@ -84,7 +84,7 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
@@ -179,7 +179,7 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.4
     },
     {
      "comando": "python3 governanca/contratos.py validar",
@@ -257,7 +257,7 @@
     "Ontologia, metric views e Genie",
     "Painéis AI/BI",
     "Power BI",
-    "Painel HTML a partir de um pedido (15/12, H1 e H2)"
+    "Painel HTML a partir de um pedido (15/12, H1, H2 e R1)"
    ],
    "pilares": [
     {
@@ -353,12 +353,12 @@
     {
      "comando": "python3 governanca/tags_obrigatorias.py checar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/padroes_pii.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/aplicar_semantica.py testar",
@@ -422,7 +422,7 @@
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 4
@@ -530,7 +530,7 @@
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.4
     }
    ],
    "lacunas": 2
@@ -670,8 +670,8 @@
   {
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
-   "origem": "09 · Painel HTML a partir de um pedido (15/12, H1 e H2)",
-   "falta": "a skill rodada no Copilot e no Codex; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir`",
+   "origem": "09 · Painel HTML a partir de um pedido (15/12, H1, H2 e R1)",
+   "falta": "a skill rodada no Copilot e no Codex; o app React aberto com dado e duas pessoas com acessos diferentes (R2, vaga de app); Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir`",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -869,5 +869,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "15/12/2026 22:33 (Brasília)"
+ "demonstracao": "15/12/2026 22:46 (Brasília)"
 }

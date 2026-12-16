@@ -6,6 +6,8 @@
   python3 paineis_html/painel_html.py conferir <pasta>    todo número do HTML vem do dados.json (hash e KPIs refeitos)
   python3 paineis_html/painel_html.py consultar <pasta>   roda o SQL de cada dataset no warehouse (só leitura) e grava
                                                           o dados.json com os agregados, a hora e o hash (H2)
+  python3 paineis_html/painel_html.py appkit   <pasta>    gera <pasta>/appkit/: o mesmo painel como app React do AppKit,
+                                                          com as consultas em config/queries/<dataset>.obo.sql (R1)
   python3 paineis_html/painel_html.py exemplo             (re)gera o exemplo fictício em paineis_html/exemplos/carteira
   python3 paineis_html/painel_html.py testar              casos sem rede (CI)
 
@@ -584,6 +586,109 @@ def consultar(pasta: pathlib.Path, executar=None, agora=None) -> dict:
     return {"gerado_em": agora[:10], "origem": "warehouse do projeto (consulta só leitura)", "ficticio": False, "datasets": ds}
 
 
+# ---------- app React com AppKit (R1) ----------
+
+MODELO_APPKIT = RAIZ / "paineis_html" / "appkit_modelo"
+CAMPOS_WIDGET = ("tipo", "titulo", "nota", "texto", "dataset", "coluna", "agregacao", "comparacao", "rotulo_comparacao",
+                 "formato", "x", "y", "serie", "categoria", "rotulo", "rotulos", "empilhada", "colunas", "altura", "largura")
+CABECALHO_TS = "// Gerado por paineis_html/painel_html.py appkit a partir do painel.yml: não edite, gere de novo.\n"
+
+LEIA_APPKIT = """# {titulo} · app React com AppKit
+
+Gerado por `paineis_html/painel_html.py appkit` a partir do `painel.yml`. É uma camada para pôr sobre um projeto do
+AppKit criado pelo CLI. Cada consulta roda **como a pessoa que abriu o app** (on-behalf-of-user): o Unity Catalog aplica
+as permissões dela, e a auditoria registra quem consultou. Nenhum número está escrito no código.
+
+## Arquivos
+
+| Arquivo | O que é |
+|---|---|
+{arquivos}
+
+## Como montar (local, sem deploy)
+
+1. Crie o projeto do AppKit com a consulta como a pessoa:
+
+   ```bash
+   databricks apps init --name {nome_app} --features=analytics --auth-mode obo --set analytics.sql-warehouse.id=<warehouse> --run none --profile <perfil>
+   ```
+
+2. Copie esta pasta por cima do projeto (`config/` e `client/`).
+3. Em `client/src/App.tsx`, importe `PainelPage` de `./pages/painel/PainelPage` e acrescente a rota
+   `{{ path: '/painel', element: <PainelPage /> }}` e um link para ela.
+4. Rode `npm run typecheck` e `npm run build`.
+
+O deploy (`databricks bundle deploy`) cria um app no workspace: no Free Edition, ocupa uma das três vagas. Peça o sim
+do dono antes (R2).
+"""
+
+
+def spec_ts(spec: dict, fic: dict) -> str:
+    """O painel.yml sem o SQL nos widgets, com a ficha de cada KPI; o SQL vai à parte para o rodapé."""
+    paginas = []
+    for pag in spec["paginas"]:
+        ws = []
+        for w in pag["widgets"]:
+            x = {k: w[k] for k in CAMPOS_WIDGET if k in w}
+            x.setdefault("largura", 12 if w["tipo"] in ("tabela", "texto") else 6)
+            if w["tipo"] == "kpi":
+                k = fic.get(w.get("kpi"))
+                x.setdefault("titulo", k["nome"] if k else w["coluna"])
+                x["ficha"] = f"ficha: {k['id']} · {k['aditividade']}" if k else f"fora das fichas: {w.get('fora_das_fichas')}"
+            ws.append(x)
+        paginas.append({"nome": pag["nome"], "widgets": ws})
+    painel = {"titulo": spec["titulo"], "descricao": spec.get("descricao", ""), "pedido": spec.get("pedido", ""),
+              "paginas": paginas,
+              "datasets": [{"nome": n, "fonte": d["fonte"], "sql": d["sql"].strip()} for n, d in spec["datasets"].items()]}
+    tipo = ("export type Widget = {\n  tipo: string; titulo?: string; nota?: string; texto?: string; dataset?: string;\n"
+            "  coluna?: string; agregacao?: string; comparacao?: string; rotulo_comparacao?: string; formato?: string;\n"
+            "  x?: string; y?: string | string[]; serie?: string; categoria?: string; rotulo?: string;\n"
+            "  rotulos?: Record<string, string>; empilhada?: boolean; altura?: number; largura: number; ficha?: string;\n"
+            "  colunas?: {{ coluna: string; rotulo?: string; formato?: string }}[];\n}};\n").replace("{{", "{").replace("}}", "}")
+    return (CABECALHO_TS + tipo
+            + "\n// Cores de docs/marca/marca.json (paleta do projeto), na ordem fixa: a cor segue a entidade.\n"
+            + f"export const CORES: string[] = {json.dumps(marca.SERIES)};\n\n"
+            + "export const PAINEL: {\n  titulo: string; descricao: string; pedido: string;\n"
+            + "  paginas: { nome: string; widgets: Widget[] }[];\n  datasets: { nome: string; fonte: string; sql: string }[];\n} = "
+            + json.dumps(painel, ensure_ascii=False, indent=2) + ";\n")
+
+
+def gerar_appkit(spec: dict, fic: dict | None = None) -> dict[str, str]:
+    """Arquivos do app (caminho relativo → conteúdo). Barra a especificação com erro, como o desenho do HTML."""
+    fic = fichas() if fic is None else fic
+    erros = [a for a in checar(spec, None, fic) if a["nivel"] == "erro"]
+    if erros:
+        raise SystemExit("não gero o app com erro na especificação: " + "; ".join(f"{a['codigo']} {a['onde']}" for a in erros))
+    arqs = {}
+    for n, d in spec["datasets"].items():
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", n):
+            raise SystemExit(f"dataset {n}: o nome vira arquivo e chave do AppKit; use letras minúsculas, dígitos e _")
+        arqs[f"config/queries/{n}.obo.sql"] = (f"-- Gerado por paineis_html/painel_html.py appkit a partir do painel.yml (dataset {n}).\n"
+                                               f"-- Fonte: {d['fonte']}. Roda como a pessoa que abriu o app (.obo.sql).\n"
+                                               + d["sql"].strip().rstrip(";") + "\n")
+    arqs["client/src/pages/painel/spec.ts"] = spec_ts(spec, fic)
+    for nome in ("formato.ts", "PainelPage.tsx"):
+        arqs[f"client/src/pages/painel/{nome}"] = (MODELO_APPKIT / nome).read_text(encoding="utf-8")
+    descr = {"config/queries": "a consulta do dataset, igual ao `painel.yml`; roda como a pessoa",
+             "spec.ts": "páginas, widgets, cores e o SQL para o rodapé (sem número de dado)",
+             "formato.ts": "formato pt-BR, valor do KPI e pivô das séries (mesmas regras do HTML)",
+             "PainelPage.tsx": "a página: abas, KPIs, gráficos do AppKit, \"ver tabela\" e de onde vem cada número"}
+    linhas = [f"| `{c}` | {next(v for k, v in descr.items() if k in c)} |" for c in sorted(arqs)]
+    nome_app = re.sub(r"[^a-z0-9-]+", "-", spec["titulo"].lower().encode("ascii", "ignore").decode()).strip("-")[:30] or "painel"
+    arqs["LEIA.md"] = LEIA_APPKIT.format(titulo=spec["titulo"], arquivos="\n".join(linhas), nome_app=nome_app)
+    return arqs
+
+
+def cmd_appkit(pasta: pathlib.Path):
+    spec, _ = ler(pasta)
+    destino = pasta / "appkit"
+    for rel, txt in gerar_appkit(spec).items():
+        f = destino / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(txt, encoding="utf-8")
+    print(f"{destino} gerado")
+
+
 # ---------- exemplo fictício ----------
 
 def dados_exemplo() -> dict:
@@ -633,6 +738,7 @@ def cmd_exemplo():
     if achados:
         sys.exit("exemplo com erro: " + "; ".join(f"{a['codigo']} {a['onde']}" for a in achados))
     (EXEMPLO / "painel.html").write_text(desenhar(spec, dados), encoding="utf-8")
+    cmd_appkit(EXEMPLO)
     print(f"exemplo gerado em {EXEMPLO.relative_to(RAIZ)}")
 
 
@@ -690,6 +796,23 @@ def testar() -> bool:
         except SystemExit:
             barrou = True
         casos.append(("consultar barra coluna pessoal no resultado", barrou))
+    app = gerar_appkit(spec)
+    casos.append(("appkit: um .obo.sql por dataset, com o SQL do painel.yml",
+                  all(app[f"config/queries/{n}.obo.sql"].endswith(d["sql"].strip().rstrip(";") + "\n") for n, d in spec["datasets"].items())
+                  and len([k for k in app if k.startswith("config/queries/")]) == len(spec["datasets"])))
+    numeros = {repr(v) for ds in dados["datasets"].values() for l in ds["linhas"] for v in l
+               if isinstance(v, float) or (isinstance(v, int) and abs(v) >= 1000 and not 1900 <= v <= 2100)}
+    codigo = "".join(v for k, v in app.items() if k.endswith((".ts", ".tsx")))
+    casos.append(("appkit: nenhum número do dado no código React", not any(n in codigo for n in numeros)))
+    casos.append(("appkit: cores da marca e ficha do KPI no spec.ts",
+                  all(c in app["client/src/pages/painel/spec.ts"] for c in marca.SERIES) and "ficha: saldo_em_aberto" in app["client/src/pages/painel/spec.ts"]))
+    casos.append(("appkit: determinístico", gerar_appkit(spec) == app))
+    try:
+        gerar_appkit(muda(lambda s: s["datasets"]["ds_evolucao"].update(sql="DELETE FROM x")))
+        barrou = False
+    except SystemExit:
+        barrou = True
+    casos.append(("appkit: barra especificação com erro (H13)", barrou))
     casos.append(("variação de percentual em p.p.", fmt_delta(0.029, "percentual") == "2,9 p.p."))
     casos.append(("formato brasileiro", (fmt(41_234_567.0, "moeda"), fmt(0.3125, "percentual"), fmt(18234, "quantidade"))
                   == ("R$ 41,23 mi", "31,2%", "18.234")))
@@ -725,6 +848,8 @@ def main():
         sys.exit(0 if testar() else 1)
     if cmd == "exemplo":
         return cmd_exemplo()
+    if cmd == "appkit" and len(a) > 1:
+        return cmd_appkit(pathlib.Path(a[1]))
     if cmd == "consultar" and len(a) > 1:
         pasta = pathlib.Path(a[1])
         dados = consultar(pasta)

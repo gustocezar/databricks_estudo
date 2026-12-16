@@ -86,5 +86,8 @@ python3 paineis_html/painel_html.py conferir specs/.local/paineis/<nome>
   gold da ficha em `governanca/kpis.py` e compare. Contexto diferente (fechamento do mês × foto de hoje) não se compara:
   diga qual é.
 - Abra o HTML no navegador e olhe as abas, em claro e escuro (`painel.html#p1&escuro`).
+- Se o pedido for um app interativo (consulta viva, com o acesso de cada pessoa), gere também o app React do AppKit:
+  `python3 paineis_html/painel_html.py appkit specs/.local/paineis/<nome>` e siga o `LEIA.md` gerado. O deploy ocupa
+  uma vaga de app no Free Edition: só com o sim do dono.
 - Entregue o caminho do HTML e feche com o Outcome Brief da skill `/fechar-entrega`, com o que foi provado e o que
   não foi.

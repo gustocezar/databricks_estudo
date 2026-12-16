@@ -18,6 +18,78 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### Painel interativo em React: R1 (gerador do app AppKit a partir do `painel.yml`)
+- **O que mudou:**
+  - `painel_html.py appkit <pasta>` (novo) gera `<pasta>/appkit/`, o mesmo painel como app React do AppKit:
+    - um `config/queries/<dataset>.obo.sql` por dataset, com o mesmo SQL e o mesmo checador; o `.obo` faz a consulta
+      rodar como a pessoa que abriu o app, com as permissões dela no Unity Catalog;
+    - a página `PainelPage.tsx`: abas, KPIs com a ficha, `LineChart` e `BarChart` do AppKit, "ver tabela" e o rodapé
+      com o SQL;
+    - `formato.ts`, com as mesmas regras de formato, de KPI e de pivô das séries do HTML;
+    - `spec.ts`, com as páginas, os widgets e as cores de `marca.json`;
+    - `LEIA.md`, com o passo a passo.
+  - O modelo da página fica em `paineis_html/appkit_modelo/`.
+  - O exemplo ganhou `appkit/`. O pedido real também, em `specs/.local/`, fora do Git.
+  - A skill `/painel-html` aponta o comando, e o deploy continua com o sim do dono.
+  - O AppKit 0.84 não tem `seriesKey`, então o pivô das séries é feito no React.
+- **Por quê:** a R1 da seção 8 de `PAINEL_HTML.md`. O dono quer painéis interativos e governados num front React, e
+  a opção A (AppKit, consultando como a pessoa) é a de governança mais forte.
+- **Onde:**
+  - `paineis_html/painel_html.py` e `paineis_html/appkit_modelo/`;
+  - `paineis_html/exemplos/carteira/appkit/`;
+  - `paineis_html/README.md`;
+  - `.agents/skills/painel-html/SKILL.md` e as cópias;
+  - `AGENTS.md`;
+  - `PAINEL_HTML.md`;
+  - o quadro 09.
+- **Conferência:**
+  - `painel_html.py testar` → 32/32, incluindo:
+    - um `.obo.sql` por dataset com o SQL do `painel.yml`;
+    - nenhum número do dado no código React;
+    - as cores da marca e a ficha no `spec.ts`;
+    - o gerador determinístico;
+    - a especificação com erro barrada;
+  - `databricks apps init --features=analytics --auth-mode obo --run none` num diretório temporário (AppKit 0.84, local,
+    sem deploy), com a camada copiada e a rota `/painel`:
+    - `tsc -b tsconfig.client.json` → 0 erros nos arquivos do painel; os 5 erros do `typecheck` são da página de
+      exemplo do próprio AppKit, que espera os tipos gerados com o warehouse;
+    - `vite build` → ok.
+- **Não verificado:**
+  - a página aberta com dado, porque precisa do app rodando contra o warehouse (local ou implantado);
+  - a governança por pessoa (duas pessoas com acessos diferentes), que é a R2 e ocupa uma vaga de app;
+  - o `appkit generate-types` com o warehouse;
+  - o modo escuro do AppKit com as cores da marca.
+- **Docs atualizadas:** `paineis_html/README.md`, `PAINEL_HTML.md` (R1 feita), `AGENTS.md`, skill `/painel-html` e
+  quadro 09.
+
+### Painel interativo com governança num front próprio (React): pesquisa e opções
+- **O que mudou:**
+  - Seção 8 nova em `referencias/fabrica_agentica/PAINEL_HTML.md`, com cinco opções para o usuário ler os dados do
+    Databricks por um front que não é o do Databricks:
+    - A: Databricks App com AppKit (React), consultando como a pessoa;
+    - B: app React fora do Databricks, com OAuth;
+    - C: painel AI/BI embutido para usuários externos;
+    - D: o HTML que já existe;
+    - E: conversa com a Genie.
+  - Para cada opção, a seção diz quem executa a consulta, como fica a governança e quanto cabe no Free Edition.
+  - A seção também lista 8 repositórios de partida, o mapa do `painel.yml` para um projeto AppKit, as fases R1 a R3 e
+    a decisão 4 do dono (usar a última vaga de app ou ficar fora do Databricks).
+- **Por quê:** o dono pediu painéis interativos com governança em outro front, com opções além do HTML, inclusive em
+  React.
+- **Onde:** `referencias/fabrica_agentica/PAINEL_HTML.md` (seções 6, 7 e 8).
+- **Conferência:**
+  - os repositórios saíram do catálogo local (`catalogo.json` e `labs.json`, por busca por React, front e
+    incorporação);
+  - os fatos da Databricks saíram da documentação e dos posts citados em 8.6, lidos em 15/12;
+  - `validar_docs` → ok.
+- **Não verificado:**
+  - nenhuma das opções A, B, C e E foi implantada nem testada;
+  - a incorporação de painel no Free Edition não foi confirmada;
+  - os limites citados (token de uma hora, 20 carregamentos por segundo, app parado a cada 24 horas) vêm da
+    documentação e podem mudar;
+  - o AppKit está na v0.
+- **Docs atualizadas:** `PAINEL_HTML.md`.
+
 ### Painel HTML a partir de um pedido em texto livre: H2 (skill `/painel-html` e o primeiro pedido real)
 - **O que mudou:**
   - Skill `/painel-html` nova, com a fonte em `.agents/skills/painel-html/` e as cópias geradas para o Copilot e o

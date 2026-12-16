@@ -22,6 +22,26 @@ fictício fica no repositório.
 **O modelo nunca escreve um número no painel.** O texto livre da especificação não pode ter número (H07): todo número
 vem do `dados.json`, e a conferência prova isso.
 
+## O app React (AppKit, R1)
+
+`painel_html.py appkit <pasta>` gera `<pasta>/appkit/`, o mesmo painel como app React do
+[AppKit](https://github.com/databricks/appkit), o SDK de Node.js + React da Databricks:
+
+- cada dataset vira `config/queries/<dataset>.obo.sql`, com o mesmo SQL e o mesmo checador; o `.obo` faz a consulta
+  rodar **como a pessoa que abriu o app**, então o Unity Catalog aplica as permissões dela e a auditoria registra quem
+  consultou;
+- a página `client/src/pages/painel/PainelPage.tsx` tem abas, KPIs com a ficha, gráficos do AppKit (`LineChart` e
+  `BarChart`), "ver tabela" e o rodapé com o SQL de cada número; o formato pt-BR e o pivô das séries ficam em
+  `formato.ts`, e as páginas, os widgets e as cores, em `spec.ts`;
+- nenhum número do dado vai para o código (teste no `testar`);
+- o modelo da página fica em [appkit_modelo/](appkit_modelo/); os arquivos de `appkit/` são gerados;
+- o `LEIA.md` gerado diz como pôr a camada sobre um projeto criado por `databricks apps init --features=analytics
+  --auth-mode obo` e compilar. O deploy cria um app no workspace e ocupa uma vaga no Free Edition: só com o sim do dono
+  (R2).
+
+Conferido com o AppKit 0.84 em 15/12: a camada sobre o projeto do `apps init` passa no `tsc` (0 erros nos arquivos do
+painel) e no `vite build`.
+
 ## O HTML
 
 - Um arquivo só, sem rede nem fonte externa; abre direto no navegador e pode ir por e-mail.
@@ -45,6 +65,10 @@ python3 paineis_html/painel_html.py exemplo
 
 ```bash
 python3 paineis_html/painel_html.py checar paineis_html/exemplos/carteira
+```
+
+```bash
+python3 paineis_html/painel_html.py appkit paineis_html/exemplos/carteira
 ```
 
 ```bash

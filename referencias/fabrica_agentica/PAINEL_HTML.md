@@ -110,6 +110,8 @@ SQL sobre as metric views.
 2. **Quem usa:** só o time, pelo agente (skill), ou pessoas de negócio sozinhas (exigiria um app e a última vaga, e
    um modelo no Model Serving; o Free Edition não tem Claude).
 3. **Onde ficam os painéis gerados:** decidido em 15/12: fora do Git, em `specs/.local/paineis/`; só o exemplo fictício fica no repositório.
+4. **Front interativo próprio (seção 8):** usar a última vaga de app para um app React com AppKit e consulta como
+   a pessoa (opção A, recomendada para uso interno), ou ficar fora do Databricks (opções B ou C).
 
 ## 7. Não verificado
 
@@ -119,3 +121,103 @@ SQL sobre as metric views.
   A H2 também (15/12): skill `/painel-html`, `consultar` só de leitura e um pedido real em
   `specs/.local/paineis/carteira_diretoria/` (fora do Git), conferido. A skill ainda não foi rodada no Copilot nem no
   Codex, e o painel só foi aberto no Chrome.
+- Seção 8: nenhuma das opções A, B, C e E foi implantada nem testada aqui; os limites (token de uma hora, 20
+  carregamentos por segundo, 24 horas de app no Free Edition) vêm da documentação e de posts da Databricks de 15/12;
+  a incorporação de painel no Free Edition não foi confirmada. A R1 (gerador AppKit) compila, mas a página não foi
+  aberta com dado: isso precisa do app rodando (local contra o warehouse, ou implantado na R2).
+
+## 8. Front próprio, interativo e governado (React)
+
+Pedido do dono em 15/12: painéis interativos com governança, em que o usuário lê os dados do Databricks por um front
+que não é o do Databricks, com opções além do HTML, inclusive em React. Pesquisa feita em 15/12 no catálogo local
+(`referencias/databricks_solutions/catalogo.json` e `labs.json`) e na documentação da Databricks (fontes em 8.6).
+
+### 8.1 A pergunta que decide: quem executa a consulta
+
+A governança de um front próprio depende de uma coisa: **a consulta roda como quem está vendo ou como uma conta
+técnica?**
+
+- **Como quem vê (on-behalf-of-user, OBO):** o Unity Catalog aplica as permissões, os filtros de linha e as máscaras
+  daquela pessoa, e a auditoria registra a pessoa. É a governança mais forte.
+- **Como uma conta técnica (service principal):** a aplicação decide quem vê o quê, por uma tabela de direitos
+  (entitlements) que o SQL filtra. A auditoria registra a conta técnica e o identificador que a aplicação mandou.
+
+### 8.2 As cinco opções
+
+| # | Opção | Front | Quem executa | Governança | Quem usa | Free Edition |
+|---|---|---|---|---|---|---|
+| A | **Databricks App com AppKit** (Node.js + React) | React, hospedado no Databricks | a pessoa (`.obo.sql`) ou a conta técnica (`.sql`) | Unity Catalog por pessoa: permissões, filtros de linha e máscaras; auditoria por pessoa | quem tem login no workspace | cabe, mas ocupa a **última vaga de app** (3 por conta, 2 em uso) e o app para a cada 24 horas |
+| B | **App React fora do Databricks** (Next.js, por exemplo na Vercel) chamando o warehouse | React, hospedado fora | a pessoa (OAuth U2M) ou a conta técnica (OAuth M2M) | U2M: igual à A; M2M: tabela de direitos na aplicação | U2M: quem tem login no workspace; M2M: quem a aplicação autenticar | não usa vaga de app; o Free Edition não tem SSO nem SCIM e é só para uso não comercial |
+| C | **Painel AI/BI embutido** num front React externo | o painel dentro do React | a conta técnica, com um token assinado por visitante | filtro por `__aibi_external_value` contra uma tabela de direitos; o visitante não altera o valor | clientes sem conta no Databricks | não confirmado: falta saber se o Free Edition deixa ligar a incorporação (não há console de conta) |
+| D | **HTML autocontido** (H1 e H2, já feito) | arquivo estático | quem gerou, no momento da geração | quem gera precisa da permissão; o arquivo leva só agregados, sem acesso vivo | quem receber o arquivo | cabe, sem vaga de app |
+| E | **Conversa com a Genie** num front próprio | React ou Angular | a pessoa ou a conta técnica | as permissões das fontes da Genie (grupo `genie_pos_venda_leitores`, C01) | quem pergunta em linguagem natural | ocupa vaga de app se hospedado no Databricks (H4) |
+
+O que cada uma tem de bom e de ruim:
+
+- **A, AppKit:** é o caminho oficial de React no Databricks. O plugin Analytics lê os SQL de `config/queries/`. Um
+  arquivo `nome.obo.sql` roda como a pessoa, e `nome.sql` roda como a conta técnica, com cache compartilhado. No React,
+  o gancho `useAnalyticsQuery` devolve o dado, o estado de carga e o do warehouse. Há gerador de tipos TypeScript a
+  partir das consultas. A documentação está na v0 e pode mudar.
+- **B, React externo:** dá liberdade total de front e de hospedagem. Em troca, você cuida do OAuth (redirect, renovação
+  do token, escopos), da rede e da segurança da aplicação. O driver SQL para Node.js aceita OAuth U2M e M2M.
+- **C, AI/BI embutido:** dá interação pronta (filtros, gráficos, exportação) com pouco código e serve a cliente
+  externo. Mas o visual é o do AI/BI, a consulta roda como conta técnica, o token vale uma hora e o limite é de 20
+  carregamentos de painel por segundo por workspace. A exportação de dado vem ligada, salvo se o administrador
+  desligar.
+- **D, HTML:** é o mais simples de distribuir e de auditar (hash e conferência). Mas é uma foto: não consulta de novo
+  nem filtra além do que veio no arquivo.
+- **E, Genie:** a pergunta é livre, mas a resposta pode não ser a pergunta conferida. A Genie entra como tradutora
+  opcional (H4), sempre conferida contra o agregado de referência.
+
+### 8.3 Repositórios que servem de ponto de partida
+
+| Repositório | Opção | O que aproveitar |
+|---|---|---|
+| [databricks/appkit](https://github.com/databricks/appkit) | A | o SDK oficial de Node.js + React, com a consulta como a pessoa (`.obo.sql`) |
+| [apx](https://github.com/databricks-solutions/apx) | A | CLI para criar, desenvolver e implantar apps FastAPI + React |
+| [claude-databricks-app-template](https://github.com/databricks-solutions/claude-databricks-app-template) | A | template FastAPI + React com um fluxo de agente da ideia ao deploy |
+| [brickhouse-brands-demo](https://github.com/databricks-solutions/brickhouse-brands-demo) | A | exemplo completo de React + FastAPI (com Lakebase) |
+| [databricks-apps-cookbook](https://github.com/databricks-solutions/databricks-apps-cookbook) | A | receitas em Python (Dash, Streamlit, Reflex, FastAPI), se o front não precisar ser React |
+| [firefly-mini-auth](https://github.com/databricks-solutions/firefly-mini-auth) e [firefly](https://github.com/databrickslabs/firefly) | B | Next.js fora do Databricks, com login de parceiros (Okta) e o app chamando o Databricks sem segredo de longa duração |
+| [aibi-dashboards-external-embedding](https://github.com/databricks-solutions/aibi-dashboards-external-embedding) | C | backend Flask que gera o token por visitante e front React que embute o painel com segurança por linha |
+| [genie-visualization-interface](https://github.com/databricks-solutions/genie-visualization-interface) | E | conversa com a Genie que recomenda o gráfico (Angular + Node) |
+
+Nenhum deles gera o front a partir de um pedido em texto livre. Essa é a parte que a fábrica acrescenta.
+
+### 8.4 Como a fábrica aproveita o que já existe
+
+O `painel.yml` da H2 já separa o que vira front. A proposta é um segundo gerador, sem modelo, com o mesmo contrato:
+
+| Peça do `painel.yml` | Vira, na opção A (AppKit) |
+|---|---|
+| cada `dataset` | `config/queries/<dataset>.obo.sql`, com o mesmo SQL; o checador continua barrando escrita, dado pessoal e excesso de linhas |
+| cada `widget` | um componente React com `useAnalyticsQuery`, com as mesmas regras de gráfico, de cor (`marca.json`) e de formato brasileiro |
+| filtros (campo novo) | parâmetros `:nome` no SQL, que o AppKit passa ao warehouse |
+| a conferência | um teste que roda as consultas e compara com o `dados.json` de referência, mais a paridade com a ficha do KPI |
+
+Assim, o mesmo pedido pode sair como HTML (foto para a diretoria) ou como app React (consulta viva, por pessoa, com a
+governança do Unity Catalog), sem o modelo escrever número em nenhum dos dois.
+
+### 8.5 Recomendação e fases
+
+- **Usuário interno, com login no workspace:** opção A (AppKit + `.obo.sql`). É a governança mais forte com menos
+  código de segurança próprio. No Free Edition, ela usa a última vaga de app, hoje reservada (o Genie Workbench foi
+  adiado por isso). A decisão é sua (decisão 4).
+- **Cliente externo, sem conta no Databricks:** opção C, ou B com M2M e tabela de direitos. Antes de investir, confira
+  se o Free Edition deixa ligar a incorporação de painéis.
+- **Foto para enviar ou imprimir:** opção D, que já existe.
+
+| Fase | Entrega | Prova de saída | Workspace |
+|---|---|---|---|
+| R1 (feita em 15/12) | gerador do projeto AppKit a partir do `painel.yml`, testado sem rede (arquivos gerados, SQL igual ao da H2) | `testar` no CI; a camada compila sobre um projeto do `apps init` (AppKit 0.84) | não |
+| R2 | o app implantado com `.obo.sql`, lendo como a pessoa | a mesma consulta, feita por duas pessoas com permissões diferentes, mostra só o que cada uma pode ver | sim: a última vaga de app, com o seu sim |
+| R3 | filtros interativos (período, produto) como parâmetros | o filtro muda o número e a conferência continua passando | sim |
+
+### 8.6 Fontes da seção 8
+
+- [Databricks: on-behalf-of-user authorization em GA](https://www.databricks.com/blog/now-ga-building-permission-aware-databricks-apps-behalf-user-authorization)
+- [Configure authorization in a Databricks app](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth)
+- [AppKit: Analytics plugin](https://developers.databricks.com/docs/appkit/v0/plugins/analytics) e [repositório do AppKit](https://github.com/databricks/appkit)
+- [Embedding for external users](https://docs.databricks.com/aws/en/dashboards/share/embedding/external-embed) e [Beyond embedding: secure AI/BI dashboards](https://www.databricks.com/blog/beyond-embedding-how-secure-aibi-dashboards-every-viewer)
+- [Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
+- [Databricks SQL Driver for Node.js](https://docs.databricks.com/aws/en/dev-tools/nodejs-sql-driver)
