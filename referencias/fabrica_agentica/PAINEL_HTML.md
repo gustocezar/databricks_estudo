@@ -100,7 +100,7 @@ SQL sobre as metric views.
 | Fase | Entrega | Prova de saída | Workspace |
 |---|---|---|---|
 | H1 (feita em 15/12) | formato do `painel.yml`, o checador (passo 3) e o gerador HTML (passo 5) com dados de exemplo | `painel_html.py testar` sem rede; um HTML de exemplo aberto no navegador e conferido na tela | não |
-| H2 | a skill `painel-html` nas três portas, os passos 1, 2, 4, 6 e 7 | um pedido real no pos_venda vira um HTML com a conferência dos números OK | sim, só leitura, com o seu sim |
+| H2 (feita em 15/12) | a skill `painel-html` nas três portas, os passos 1, 2, 4, 6 e 7 | um pedido real no pos_venda vira um HTML com a conferência dos números OK | sim, só leitura, com o seu sim |
 | H3 | saída também em AI/BI a partir do mesmo `painel.yml` | `paineis.py checar` passa no `.lvdash.json` gerado | só se publicar |
 | H4 | Genie como tradutora opcional | pergunta conferida contra o agregado de referência | sim, com o seu sim |
 
@@ -109,11 +109,13 @@ SQL sobre as metric views.
 1. **Saída principal:** HTML autocontido (recomendado, pelo pedido) ou painel AI/BI no workspace.
 2. **Quem usa:** só o time, pelo agente (skill), ou pessoas de negócio sozinhas (exigiria um app e a última vaga, e
    um modelo no Model Serving; o Free Edition não tem Claude).
-3. **Onde ficam os painéis gerados:** fora do Git (recomendado) ou com os dados de exemplo no repositório.
+3. **Onde ficam os painéis gerados:** decidido em 15/12: fora do Git, em `specs/.local/paineis/`; só o exemplo fictício fica no repositório.
 
 ## 7. Não verificado
 
 - O código dos candidatos além do README e da busca no código (a busca indexa só o ramo principal).
 - Se a Genie do Free Edition entrega o SQL de cada resposta pela API sem custo extra relevante de cota.
 - A H1 está feita (15/12): [`paineis_html/`](../../paineis_html/README.md), com o exemplo fictício conferido na tela.
-  Nenhum HTML saiu ainda de dado real nem de um pedido conduzido pelo agente (H2).
+  A H2 também (15/12): skill `/painel-html`, `consultar` só de leitura e um pedido real em
+  `specs/.local/paineis/carteira_diretoria/` (fora do Git), conferido. A skill ainda não foi rodada no Copilot nem no
+  Codex, e o painel só foi aberto no Chrome.

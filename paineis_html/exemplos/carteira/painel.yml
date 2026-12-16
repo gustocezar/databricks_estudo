@@ -1,6 +1,6 @@
 # Especificação do painel: o que o agente escreve a partir do pedido em texto livre (exemplo da H1).
-# Regra H07: texto livre aqui não leva número; número só vem do dado. O SQL abaixo ainda não rodou no warehouse:
-# os números deste exemplo são fictícios (dados.json, gerado por `painel_html.py exemplo`). A H2 troca pelo warehouse.
+# Regra H07: texto livre aqui não leva número; número só vem do dado. O SQL abaixo é o do pedido real da H2, que rodou
+# no warehouse em 15/12; os números deste exemplo são fictícios (dados.json, gerado por `painel_html.py exemplo`).
 titulo: Carteira em aberto e recuperação
 descricao: Visão mensal da carteira de parcelas pendentes, da faixa de atraso e do que foi recuperado, para a diretoria.
 pedido: >-
@@ -22,24 +22,31 @@ datasets:
   ds_faixa:
     fonte: pos_venda.ontologia.mv_carteira_em_aberto
     sql: |
-      SELECT `Mês de referência` AS mes, `Faixa de atraso` AS faixa_atraso,
-             MEASURE(`Saldo de fechamento`) AS saldo_em_aberto
-      FROM pos_venda.ontologia.mv_carteira_em_aberto
-      WHERE `Fim de mês` AND `Mês de referência` >= add_months(date_trunc('MONTH', current_date()), -6)
-      GROUP BY ALL ORDER BY mes
+      WITH f AS (
+        SELECT `Mês de referência` AS mes,
+               lower(replace(substr(`Faixa de atraso`, 4), '_', ' ')) || ' dias' AS faixa_atraso,
+               MEASURE(`Saldo de fechamento`) AS saldo_em_aberto
+        FROM pos_venda.ontologia.mv_carteira_em_aberto
+        WHERE `Fim de mês`
+        GROUP BY ALL)
+      SELECT * FROM f WHERE mes > (SELECT add_months(max(mes), -6) FROM f) ORDER BY mes, faixa_atraso
   ds_recuperacao:
     fonte: pos_venda.ontologia.mv_recuperacao
     sql: |
-      SELECT `Mês da baixa` AS mes, `Forma de pagamento` AS forma_pagamento,
-             MEASURE(`Valor recuperado`) AS valor_recuperado
-      FROM pos_venda.ontologia.mv_recuperacao
-      WHERE `Mês da baixa` >= add_months(date_trunc('MONTH', current_date()), -6)
-      GROUP BY ALL ORDER BY mes
+      WITH r AS (
+        SELECT `Mês da baixa` AS mes, initcap(lower(replace(`Forma de pagamento`, '_', ' '))) AS forma_pagamento,
+               MEASURE(`Valor recuperado`) AS valor_recuperado
+        FROM pos_venda.ontologia.mv_recuperacao
+        GROUP BY ALL)
+      SELECT * FROM r
+      WHERE mes < (SELECT max(mes) FROM r) AND mes >= (SELECT add_months(max(mes), -6) FROM r)
+      ORDER BY mes, forma_pagamento
   ds_safra:
     fonte: pos_venda.ontologia.mv_safra_recuperacao
     sql: |
-      SELECT `Safra` AS safra, MEASURE(`Taxa de recuperação`) AS taxa_recuperacao
+      SELECT `Safra de entrada` AS safra, MEASURE(`Taxa de recuperação`) AS taxa_recuperacao
       FROM pos_venda.ontologia.mv_safra_recuperacao
+      WHERE `Safra de entrada` IS NOT NULL
       GROUP BY ALL ORDER BY safra
   ds_produto:
     fonte: pos_venda.ontologia.mv_carteira_em_aberto
@@ -57,6 +64,7 @@ paginas:
     widgets:
       - tipo: kpi
         kpi: saldo_em_aberto
+        titulo: Saldo no último fechamento
         dataset: ds_evolucao
         coluna: saldo_em_aberto
         agregacao: ultimo
@@ -66,6 +74,7 @@ paginas:
         largura: 3
       - tipo: kpi
         kpi: pendencias_em_aberto
+        titulo: Pendências no último fechamento
         dataset: ds_evolucao
         coluna: pendencias_em_aberto
         agregacao: ultimo
@@ -84,7 +93,7 @@ paginas:
         largura: 3
       - tipo: kpi
         kpi: valor_recuperado
-        titulo: Valor recuperado no semestre
+        titulo: Valor recuperado nos seis meses fechados
         dataset: ds_recuperacao
         coluna: valor_recuperado
         agregacao: soma
@@ -121,6 +130,7 @@ paginas:
         largura: 7
       - tipo: barra_h
         titulo: Taxa de recuperação por safra
+        nota: Safras recentes tiveram menos tempo para pagar; compare safras de mesma idade.
         dataset: ds_safra
         categoria: safra
         y: taxa_recuperacao
@@ -130,6 +140,7 @@ paginas:
         largura: 5
       - tipo: barra
         titulo: Valor recuperado por forma de pagamento
+        nota: Só meses fechados; o mês em curso fica de fora.
         dataset: ds_recuperacao
         x: mes
         y: valor_recuperado

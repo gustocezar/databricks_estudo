@@ -1,5 +1,5 @@
 {
- "_quando": "15/12/2026 22:25 (Brasília)",
+ "_quando": "15/12/2026 22:33 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -30,7 +30,7 @@
  },
  "regras/catalogo/eval_vigencia.py testar": {
   "ok": true,
-  "segundos": 0.5
+  "segundos": 0.6
  },
  "governanca/contratos.py testar": {
   "ok": true,
@@ -62,7 +62,7 @@
  },
  "governanca/paineis.py checar": {
   "ok": true,
-  "segundos": 0.6
+  "segundos": 0.7
  },
  "paineis_html/painel_html.py testar": {
   "ok": true,
@@ -74,11 +74,11 @@
  },
  "governanca/tags_obrigatorias.py checar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.2
  },
  "governanca/padroes_pii.py testar": {
   "ok": true,
-  "segundos": 0.0
+  "segundos": 0.1
  },
  "governanca/aplicar_semantica.py testar": {
   "ok": true,
@@ -94,7 +94,7 @@
  },
  "governanca/sql_util.py testar": {
   "ok": true,
-  "segundos": 0.0
+  "segundos": 0.1
  },
  "governanca/fabrica.py testar": {
   "ok": true,

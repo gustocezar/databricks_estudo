@@ -16,6 +16,9 @@ antes de responder ou mudar código. Os pontos que mais importam:
   **Não verificado** (obrigatório desde 16/12), o inventário, o `python3 docs/validar_docs.py` e, no fim da resposta,
   o Outcome Brief, conferido por `python3 noturno/brief.py validar`. Cada prova diz se você a viu (`direct`) ou se só
   outra fonte a relatou (`reported`).
+- **Painel HTML a partir de um pedido em texto livre:** siga a skill `/painel-html`
+  ([skills/painel-html/SKILL.md](skills/painel-html/SKILL.md)). Você escreve a especificação e o SQL; o número vem do
+  warehouse e a `conferir` de `paineis_html/painel_html.py` prova isso. Painel com dado real fica fora do Git.
 - **Próximo passo de uma base:** `python3 governanca/fabrica.py status --pasta specs/<apelido>` (sem rede). Siga o
   `NEXT=`; com `BLOQUEADO`, corrija o registro antes de seguir (P54).
 - **Nome real de base nunca vai para o Git:** rode `python3 governanca/apelidos.py verificar` antes de cada commit (R10).

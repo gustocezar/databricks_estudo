@@ -18,6 +18,49 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### Painel HTML a partir de um pedido em texto livre: H2 (skill `/painel-html` e o primeiro pedido real)
+- **O que mudou:**
+  - Skill `/painel-html` nova, com a fonte em `.agents/skills/painel-html/` e as cópias geradas para o Copilot e o
+    Claude Code. O pedido percorre 7 passos: entender, criar a pasta fora do Git, especificar, checar, consultar,
+    olhar o dado e desenhar, e conferir.
+  - `painel_html.py consultar` (novo) roda o SQL de cada dataset no warehouse pelo `sql_util`:
+    - aceita só leitura (H13: só `SELECT` ou `WITH`, um comando, sem escrita);
+    - barra coluna pessoal no resultado (H06) e mais de 2000 linhas (H14);
+    - converte os tipos e grava o `dados.json` com a hora e o hash.
+  - O desenho mostra os meses como "jul/26".
+  - Decisão do dono em 15/12: os painéis com dado real ficam fora do Git, em `specs/.local/paineis/<nome>/`.
+  - O exemplo passou a usar o mesmo SQL do pedido real. Isso corrige a dimensão `Safra de entrada`, que estava
+    escrita como `Safra`; deixa o mês da recuperação em curso de fora; tira a safra nula; e troca os rótulos em código
+    por texto legível.
+- **Por quê:** a H2 do [desenho](../referencias/fabrica_agentica/PAINEL_HTML.md): o agente especifica, o warehouse dá
+  o número e o código desenha e confere, igual nas três portas.
+- **Onde:**
+  - `.agents/skills/painel-html/` (fonte) e as cópias em `.github/skills/` e `.claude/skills/`;
+  - `paineis_html/`;
+  - `.github/copilot-instructions.md`;
+  - `AGENTS.md` (Onde está cada resposta e Fonte × gerado);
+  - `referencias/fabrica_agentica/PAINEL_HTML.md`.
+- **Conferência:**
+  - `painel_html.py testar` → 27/27;
+  - pedido real "carteira para a diretoria":
+    - `consultar` → 5 datasets (8, 33, 25, 9 e 10 linhas) em cerca de 34 s;
+    - `checar` → 0 erros e 0 avisos;
+    - `conferir` → ok;
+    - as 3 abas conferidas na tela;
+  - paridade: a soma do saldo por produto na foto mais recente, R$ 34.296.071,04, é igual à consulta da gold da
+    ficha `saldo_em_aberto` (`governanca/kpis.py`);
+  - `portas.py checar` → as três portas iguais;
+  - `fabrica.py testar` → 26 ok;
+  - `validar_docs` → ok;
+  - `funcionalidades.py testar` → 0 falhas.
+- **Não verificado:**
+  - a skill rodada pelo Copilot e pelo Codex (só o Claude Code seguiu os passos, nesta sessão);
+  - a paridade com a ficha não é automática na `conferir`: foi uma consulta à parte;
+  - o `PARIDADE.md` é de 07/12 e não serve de referência para o dado de hoje;
+  - Safari, Firefox, celular e impressão.
+- **Docs atualizadas:** `paineis_html/README.md`, `PAINEL_HTML.md` (H2 feita e decisão 3), `AGENTS.md`, instruções do
+  Copilot e quadro 09.
+
 ### Painel HTML a partir de um pedido em texto livre: H1 (gerador, checador e conferência)
 - **O que mudou:**
   - `paineis_html/painel_html.py` (novo), com cinco comandos:

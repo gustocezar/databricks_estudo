@@ -1,16 +1,21 @@
 # paineis_html · painel HTML a partir de um pedido em texto livre
 
-Fase H1 do desenho em [PAINEL_HTML.md](../referencias/fabrica_agentica/PAINEL_HTML.md). Aqui fica a parte que não
-depende de modelo: o formato da especificação, o checador, o gerador HTML e a conferência. A skill que leva o pedido
-do usuário até a especificação e as consultas no warehouse é a H2 e ainda não existe.
+Fases H1 e H2 do desenho em [PAINEL_HTML.md](../referencias/fabrica_agentica/PAINEL_HTML.md). Aqui fica a parte que
+não depende de modelo: o formato da especificação, o checador, a consulta só de leitura, o gerador HTML e a
+conferência. Quem leva o pedido do usuário até a especificação é a skill `/painel-html`
+([.agents/skills/painel-html/SKILL.md](../.agents/skills/painel-html/SKILL.md), com cópias geradas para o Copilot e
+o Claude Code).
+
+**Painel com dado real fica fora do Git**, em `specs/.local/paineis/<nome>/` (decisão do dono em 15/12). Só o exemplo
+fictício fica no repositório.
 
 ## Como funciona
 
 | Passo | Quem faz | Arquivo |
 |---|---|---|
-| Entender o pedido, escolher os KPIs das [fichas](../governanca/kpis/FICHAS.md), escrever o SQL sobre as metric views | o agente (H2) | `painel.yml` |
+| Entender o pedido, escolher os KPIs das [fichas](../governanca/kpis/FICHAS.md), escrever o SQL sobre as metric views | o agente, pela skill `/painel-html` | `painel.yml` |
 | Checar a especificação (regras H01 a H12) | `painel_html.py checar` | — |
-| Rodar as consultas e guardar só agregados, com a hora e o hash | o warehouse (H2); no exemplo, um gerador fictício | `dados.json` |
+| Rodar as consultas (só leitura, com o sim do dono) e guardar só agregados, com a hora e o hash | `painel_html.py consultar`; no exemplo, um gerador fictício | `dados.json` |
 | Desenhar o HTML | `painel_html.py desenhar` | `painel.html` |
 | Conferir que o HTML carrega o `dados.json` e que cada KPI é a conta refeita do dado | `painel_html.py conferir` | — |
 
@@ -46,6 +51,12 @@ python3 paineis_html/painel_html.py checar paineis_html/exemplos/carteira
 python3 paineis_html/painel_html.py conferir paineis_html/exemplos/carteira
 ```
 
+Com dado real (gasta cota do warehouse; peça o sim do dono):
+
+```bash
+python3 paineis_html/painel_html.py consultar specs/.local/paineis/<nome>
+```
+
 ## Regras
 
 | Código | Nível | Regra |
@@ -62,9 +73,11 @@ python3 paineis_html/painel_html.py conferir paineis_html/exemplos/carteira
 | H10 | erro | tipo de widget, formato ou agregação desconhecido |
 | H11 | erro | dataset sem fonte ou sem SQL |
 | H12 | erro | dado embutido no HTML diferente do `dados.json` |
+| H13 | erro | SQL que não é só leitura (só `SELECT` ou `WITH`, um comando) |
+| H14 | erro | dataset com mais de 2000 linhas (não é agregado de painel) |
 
 ## Exemplo
 
 [exemplos/carteira/](exemplos/carteira/) tem um pedido de carteira em aberto e recuperação. **Os números são
-fictícios** (o HTML mostra o selo "DADOS FICTÍCIOS"). O SQL do `painel.yml` foi escrito sobre as metric views de
-`pos_venda.ontologia`, mas ainda não rodou no warehouse: os nomes das dimensões e das medidas serão conferidos na H2.
+fictícios** (o HTML mostra o selo "DADOS FICTÍCIOS"). O SQL do `painel.yml` é o mesmo do pedido real da H2, que
+rodou no warehouse em 15/12 (8, 33, 25, 9 e 10 linhas nos cinco datasets).
