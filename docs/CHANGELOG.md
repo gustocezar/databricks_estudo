@@ -43,9 +43,12 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - `mutantes.py testar`: 0 falhas em 9 casos; `fabrica.py testar` 27/27; `antes_depois.py testar` 28/28;
     `gerar_catalogo.py testar` e `validar` ok; `antes_depois.py checar` com 9 de 9 dimensões.
   - `validar_docs.py`: "documentação ok"; com uma segunda entrada plantada sem o campo, numa cópia, reprova só ela;
-  - os passos sem rede do `ci.yml` em Python, rodados numa cópia do repositório: 0 falhas.
+  - os passos sem rede do `ci.yml` em Python, rodados numa cópia do repositório: 0 falhas;
+  - CI no GitHub, depois do push do `2cb9135`
+    ([execução](https://github.com/gustocezar/databricks_estudo/actions/runs/49814765528)): verde, com 20 de 20 mutantes
+    pegos e "documentação ok".
 - **Não verificado:**
-  - o CI no GitHub com os passos novos: só depois do push;
+  - no CI, a validação dos bundles e os cenários BDD: pulados, por falta dos segredos do Databricks;
   - as travas sem mutante na lista, e os outros portões (`modulos.py`, `maturidade.py`, `brief.py`);
   - uma noite do loop seguindo a regra nova.
 - **Docs atualizadas:** lições (L151) · framework (P54) · 09 (fábrica) · `AGENTS.md` · `noturno/TASKSPEC.md`
