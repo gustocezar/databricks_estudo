@@ -1,0 +1,149 @@
+# Especificação do painel: o que o agente escreve a partir do pedido em texto livre (exemplo da H1).
+# Regra H07: texto livre aqui não leva número; número só vem do dado. O SQL abaixo ainda não rodou no warehouse:
+# os números deste exemplo são fictícios (dados.json, gerado por `painel_html.py exemplo`). A H2 troca pelo warehouse.
+titulo: Carteira em aberto e recuperação
+descricao: Visão mensal da carteira de parcelas pendentes, da faixa de atraso e do que foi recuperado, para a diretoria.
+pedido: >-
+  Quero ver como está a carteira em aberto, se o saldo está subindo, quanto já passou de 60 dias,
+  a composição por faixa de atraso nos últimos 6 meses, a recuperação por forma de pagamento e por safra,
+  e um quadro por produto.
+
+datasets:
+  ds_evolucao:
+    fonte: pos_venda.ontologia.mv_carteira_em_aberto
+    sql: |
+      SELECT `Mês de referência` AS mes,
+             MEASURE(`Saldo de fechamento`) AS saldo_em_aberto,
+             MEASURE(`Pendências em aberto no fechamento`) AS pendencias_em_aberto,
+             MEASURE(`Percentual do saldo acima de 60 dias`) AS pct_saldo_acima_60_dias
+      FROM pos_venda.ontologia.mv_carteira_em_aberto
+      WHERE `Fim de mês`
+      GROUP BY ALL ORDER BY mes
+  ds_faixa:
+    fonte: pos_venda.ontologia.mv_carteira_em_aberto
+    sql: |
+      SELECT `Mês de referência` AS mes, `Faixa de atraso` AS faixa_atraso,
+             MEASURE(`Saldo de fechamento`) AS saldo_em_aberto
+      FROM pos_venda.ontologia.mv_carteira_em_aberto
+      WHERE `Fim de mês` AND `Mês de referência` >= add_months(date_trunc('MONTH', current_date()), -6)
+      GROUP BY ALL ORDER BY mes
+  ds_recuperacao:
+    fonte: pos_venda.ontologia.mv_recuperacao
+    sql: |
+      SELECT `Mês da baixa` AS mes, `Forma de pagamento` AS forma_pagamento,
+             MEASURE(`Valor recuperado`) AS valor_recuperado
+      FROM pos_venda.ontologia.mv_recuperacao
+      WHERE `Mês da baixa` >= add_months(date_trunc('MONTH', current_date()), -6)
+      GROUP BY ALL ORDER BY mes
+  ds_safra:
+    fonte: pos_venda.ontologia.mv_safra_recuperacao
+    sql: |
+      SELECT `Safra` AS safra, MEASURE(`Taxa de recuperação`) AS taxa_recuperacao
+      FROM pos_venda.ontologia.mv_safra_recuperacao
+      GROUP BY ALL ORDER BY safra
+  ds_produto:
+    fonte: pos_venda.ontologia.mv_carteira_em_aberto
+    sql: |
+      SELECT `Produto` AS produto,
+             MEASURE(`Saldo em aberto`) AS saldo_em_aberto,
+             MEASURE(`Pendências em aberto`) AS pendencias_em_aberto,
+             MEASURE(`Ticket médio da pendência`) AS ticket_medio_pendencia
+      FROM pos_venda.ontologia.mv_carteira_em_aberto
+      WHERE `Foto mais recente`
+      GROUP BY ALL ORDER BY saldo_em_aberto DESC
+
+paginas:
+  - nome: Visão geral
+    widgets:
+      - tipo: kpi
+        kpi: saldo_em_aberto
+        dataset: ds_evolucao
+        coluna: saldo_em_aberto
+        agregacao: ultimo
+        comparacao: anterior
+        rotulo_comparacao: frente ao mês anterior
+        formato: moeda
+        largura: 3
+      - tipo: kpi
+        kpi: pendencias_em_aberto
+        dataset: ds_evolucao
+        coluna: pendencias_em_aberto
+        agregacao: ultimo
+        comparacao: anterior
+        rotulo_comparacao: frente ao mês anterior
+        formato: quantidade
+        largura: 3
+      - tipo: kpi
+        kpi: pct_saldo_acima_60_dias
+        dataset: ds_evolucao
+        coluna: pct_saldo_acima_60_dias
+        agregacao: ultimo
+        comparacao: anterior
+        rotulo_comparacao: frente ao mês anterior
+        formato: percentual
+        largura: 3
+      - tipo: kpi
+        kpi: valor_recuperado
+        titulo: Valor recuperado no semestre
+        dataset: ds_recuperacao
+        coluna: valor_recuperado
+        agregacao: soma
+        formato: moeda
+        largura: 3
+      - tipo: linha
+        titulo: Saldo em aberto no fechamento do mês
+        nota: Saldo é semiaditivo, então cada ponto é a foto do fim do mês, sem somar meses.
+        dataset: ds_evolucao
+        x: mes
+        y: saldo_em_aberto
+        rotulos: {saldo_em_aberto: Saldo em aberto}
+        formato: moeda
+        largura: 8
+      - tipo: linha
+        titulo: Parte do saldo acima do limite de atraso
+        dataset: ds_evolucao
+        x: mes
+        y: pct_saldo_acima_60_dias
+        rotulos: {pct_saldo_acima_60_dias: Percentual do saldo}
+        formato: percentual
+        largura: 4
+  - nome: Atraso e recuperação
+    widgets:
+      - tipo: barra
+        titulo: Saldo por faixa de atraso
+        nota: Composição do saldo no fechamento de cada mês.
+        dataset: ds_faixa
+        x: mes
+        y: saldo_em_aberto
+        serie: faixa_atraso
+        empilhada: true
+        formato: moeda
+        largura: 7
+      - tipo: barra_h
+        titulo: Taxa de recuperação por safra
+        dataset: ds_safra
+        categoria: safra
+        y: taxa_recuperacao
+        rotulo: Taxa de recuperação
+        ordenar: nao
+        formato: percentual
+        largura: 5
+      - tipo: barra
+        titulo: Valor recuperado por forma de pagamento
+        dataset: ds_recuperacao
+        x: mes
+        y: valor_recuperado
+        serie: forma_pagamento
+        formato: moeda
+        largura: 12
+  - nome: Por produto
+    widgets:
+      - tipo: tabela
+        titulo: Carteira por produto
+        dataset: ds_produto
+        colunas:
+          - {coluna: produto, rotulo: Produto, formato: texto}
+          - {coluna: saldo_em_aberto, rotulo: Saldo em aberto, formato: moeda}
+          - {coluna: pendencias_em_aberto, rotulo: Pendências, formato: quantidade}
+          - {coluna: ticket_medio_pendencia, rotulo: Ticket médio, formato: moeda}
+        largura: 12

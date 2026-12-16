@@ -18,6 +18,38 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### Painel HTML a partir de um pedido em texto livre: H1 (gerador, checador e conferência)
+- **O que mudou:**
+  - `paineis_html/painel_html.py` (novo), com cinco comandos:
+    - `checar` aplica as regras H01 a H12 ao `painel.yml` e ao `dados.json`;
+    - `desenhar` gera um HTML autocontido;
+    - `conferir` prova que o HTML carrega o `dados.json` (hash) e que cada KPI é a conta refeita do dado;
+    - `exemplo` gera o exemplo;
+    - `testar` tem 20 casos.
+  - O HTML tem abas, cartões de KPI com variação e ficha, gráficos de linha, barra (agrupada e empilhada), barra
+    horizontal e tabela, dica ao passar o mouse, a tabela por trás de cada gráfico, modo claro e escuro, as cores de
+    `docs/marca/marca.json` e o rodapé com a fonte, o SQL e o hash de cada dataset.
+  - Exemplo fictício em `paineis_html/exemplos/carteira/`, com o selo "DADOS FICTÍCIOS".
+  - Análise e desenho em `referencias/fabrica_agentica/PAINEL_HTML.md`. Nenhum repositório da databricks-solutions
+    nem da databrickslabs gera HTML a partir de um pedido; a busca no código por HTML autocontido não achou nada.
+  - O CI roda `painel_html.py testar`.
+- **Por quê:** o dono pediu painéis HTML ricos em detalhe a partir de um pedido em texto livre. A H1 é a parte sem
+  modelo: o modelo especifica, o warehouse dá os números e o código desenha, então o modelo nunca escreve um número.
+- **Onde:** `paineis_html/` (novo), `referencias/fabrica_agentica/PAINEL_HTML.md`, `.github/workflows/ci.yml`.
+- **Conferência:**
+  - `python3 paineis_html/painel_html.py testar` → 20/20;
+  - `checar paineis_html/exemplos/carteira` → 0 erros e 0 avisos;
+  - `conferir` → ok;
+  - as três abas abertas no Chrome sem janela, em claro e escuro, conferidas na tela;
+  - no navegador embutido, a dica da barra empilhada mostrou as 5 faixas e o total, e o "ver tabela" mostrou 30
+    linhas.
+- **Não verificado:**
+  - o SQL do exemplo não rodou no warehouse, e os nomes das dimensões das metric views serão conferidos na H2;
+  - nenhum pedido real foi conduzido por um agente: a skill `painel-html` é a H2;
+  - o HTML não foi aberto no Safari, no Firefox nem no celular;
+  - a impressão não foi testada.
+- **Docs atualizadas:** `paineis_html/README.md` (novo), `PAINEL_HTML.md` (H1 feita), quadro 09 (linha nova).
+
 ### F0 da fábrica agêntica: a porta do Codex, com uma fonte só para as três portas
 - **O que mudou:**
   - A fonte das skills passou de `.github/skills/` para `.agents/skills/`, a porta aberta que o Codex lê.

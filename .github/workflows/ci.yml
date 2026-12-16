@@ -102,6 +102,7 @@ jobs:
           python noturno/brief.py testar
           python governanca/portas.py testar
           python governanca/portas.py checar
+          python paineis_html/painel_html.py testar
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar
           python governanca/antes_depois.py testar

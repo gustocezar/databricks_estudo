@@ -1,0 +1,662 @@
+#!/usr/bin/env python3
+"""Painel HTML a partir de um pedido em texto livre: o agente especifica, o warehouse dá os números, o código desenha.
+
+  python3 paineis_html/painel_html.py checar   <pasta>    confere o painel.yml (e o dados.json, se houver)
+  python3 paineis_html/painel_html.py desenhar <pasta>    gera <pasta>/painel.html a partir de painel.yml e dados.json
+  python3 paineis_html/painel_html.py conferir <pasta>    todo número do HTML vem do dados.json (hash e KPIs refeitos)
+  python3 paineis_html/painel_html.py exemplo             (re)gera o exemplo fictício em paineis_html/exemplos/carteira
+  python3 paineis_html/painel_html.py testar              casos sem rede (CI)
+
+A pasta de um painel tem:
+  painel.yml  a especificação, escrita pelo agente a partir do pedido (título, pedido, datasets com SQL e fonte, páginas
+              e widgets). Texto livre da especificação não pode ter número: número só vem do dado (regra H07).
+  dados.json  o resultado das consultas, só agregados, com a consulta, a hora e o hash de cada dataset. Na H2 ele vem do
+              warehouse; no exemplo, de um gerador fictício marcado como tal.
+  painel.html gerado: autocontido (sem rede, sem fonte externa), com as cores de docs/marca/marca.json, dica ao passar o
+              mouse, tabela por trás de cada gráfico, modo escuro e a fonte de cada número no rodapé.
+
+Desenho e motivos: referencias/fabrica_agentica/PAINEL_HTML.md. Regras H01 a H12 em REGRAS (as de painel AI/BI de
+governanca/paineis.py, adaptadas, mais as de KPI semiaditivo, dado pessoal e número escrito pelo modelo).
+"""
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import math
+import pathlib
+import random
+import re
+import sys
+import tempfile
+
+import yaml
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "docs" / "marca"))
+import marca  # noqa: E402
+
+FICHAS = RAIZ / "governanca" / "kpis" / "kpis.json"
+EXEMPLO = RAIZ / "paineis_html" / "exemplos" / "carteira"
+TIPOS = {"kpi", "linha", "barra", "barra_h", "tabela", "texto"}
+FORMATOS = {"moeda", "quantidade", "percentual", "numero", "texto"}
+AGREGACOES = {"ultimo", "soma", "unico"}
+MAX_CATEGORIAS = 8
+# identificador pessoal não sai do Databricks (R11): nome de coluna e trecho de SQL
+PESSOAL = re.compile(r"\b(cliente_id|cpf|cnpj|nome_cliente|nome|e_?mail|telefone|celular|data_nascimento|nascimento|endereco)\b", re.I)
+# número escrito à mão em texto livre: qualquer dígito, salvo ano (19xx/20xx) e nome de coluna/código (com _ ou letra colada)
+NUMERO_SOLTO = re.compile(r"(?<![\w.])(?!(?:19|20)\d\d\b)\d[\d.,]*(?![\w])")
+
+REGRAS = {
+    "H01": ("erro", "widget aponta para dataset que não existe"),
+    "H02": ("erro", "dataset sem linhas"),
+    "H03": ("erro", "widget usa coluna que o dataset não devolve"),
+    "H04": ("erro", "KPI sem ficha (governanca/kpis/FICHAS.md) e sem motivo em fora_das_fichas"),
+    "H05": ("erro", "agregação proibida pela aditividade do KPI (saldo é semiaditivo; razão e contagem distinta não somam)"),
+    "H06": ("erro", "identificador pessoal no dataset ou no SQL (só agregados saem do Databricks, R11)"),
+    "H07": ("erro", "número escrito em texto livre da especificação (número só vem do dado)"),
+    "H08": ("aviso", "mais de 8 categorias na cor"),
+    "H09": ("erro", "percentual fora de 0 a 1"),
+    "H10": ("erro", "tipo de widget, formato ou agregação desconhecido"),
+    "H11": ("erro", "dataset sem fonte ou sem SQL (de onde veio o número)"),
+    "H12": ("erro", "dados.json diferente do que o painel.html carrega (hash)"),
+}
+
+
+# ---------- leitura ----------
+
+def ler(pasta: pathlib.Path):
+    spec = yaml.safe_load((pasta / "painel.yml").read_text(encoding="utf-8"))
+    dados_arq = pasta / "dados.json"
+    dados = json.loads(dados_arq.read_text(encoding="utf-8")) if dados_arq.exists() else None
+    return spec, dados
+
+
+def fichas() -> dict:
+    return {k["id"]: k for k in json.loads(FICHAS.read_text(encoding="utf-8"))}
+
+
+def hash_dados(dados: dict) -> str:
+    return hashlib.sha256(json.dumps(dados, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def linhas_dict(ds: dict) -> list[dict]:
+    return [dict(zip(ds["colunas"], l)) for l in ds["linhas"]]
+
+
+def widgets(spec):
+    for p in spec.get("paginas", []):
+        for w in p.get("widgets", []):
+            yield p, w
+
+
+def colunas_do_widget(w: dict) -> list[str]:
+    cols = [w.get(k) for k in ("x", "serie", "categoria", "coluna")]
+    y = w.get("y")
+    cols += y if isinstance(y, list) else [y]
+    cols += [c["coluna"] if isinstance(c, dict) else c for c in w.get("colunas", [])]
+    return [c for c in cols if c]
+
+
+# ---------- regras ----------
+
+def achado(cod, onde, detalhe=""):
+    nivel, texto = REGRAS[cod]
+    return {"codigo": cod, "nivel": nivel, "onde": onde, "texto": texto, "detalhe": detalhe}
+
+
+def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> list[dict]:
+    fic = fichas() if fic is None else fic
+    r = []
+    ds_spec = spec.get("datasets", {}) or {}
+    for campo in ("titulo", "descricao"):
+        if spec.get(campo) and NUMERO_SOLTO.search(str(spec[campo])):
+            r.append(achado("H07", campo, str(spec[campo])[:80]))
+    for nome, d in ds_spec.items():
+        if not d.get("fonte") or not d.get("sql"):
+            r.append(achado("H11", f"dataset {nome}"))
+        if PESSOAL.search(d.get("sql", "")):
+            r.append(achado("H06", f"dataset {nome}", PESSOAL.search(d["sql"]).group(0)))
+    for pag, w in widgets(spec):
+        onde = f"{pag.get('nome', '?')} › {w.get('titulo', w.get('tipo', '?'))}"
+        for campo in ("titulo", "nota", "texto"):
+            if w.get(campo) and NUMERO_SOLTO.search(str(w[campo])):
+                r.append(achado("H07", onde, f"{campo}: {str(w[campo])[:60]}"))
+        if w.get("tipo") not in TIPOS:
+            r.append(achado("H10", onde, f"tipo {w.get('tipo')}"))
+            continue
+        if w["tipo"] == "texto":
+            continue
+        if w.get("formato", "numero") not in FORMATOS:
+            r.append(achado("H10", onde, f"formato {w.get('formato')}"))
+        nome = w.get("dataset")
+        if nome not in ds_spec:
+            r.append(achado("H01", onde, str(nome)))
+            continue
+        if w["tipo"] == "kpi":
+            if w.get("agregacao", "ultimo") not in AGREGACOES:
+                r.append(achado("H10", onde, f"agregação {w.get('agregacao')}"))
+            k = fic.get(w.get("kpi"))
+            if not k and not w.get("fora_das_fichas"):
+                r.append(achado("H04", onde, str(w.get("kpi"))))
+            if k and w.get("agregacao", "ultimo") == "soma" and k["aditividade"] != "aditivo":
+                r.append(achado("H05", onde, f"{k['id']} é {k['aditividade']}"))
+        if dados is None:
+            continue
+        ds = dados.get("datasets", {}).get(nome)
+        if not ds or not ds.get("linhas"):
+            r.append(achado("H02", f"dataset {nome}"))
+            continue
+        faltam = [c for c in colunas_do_widget(w) if c not in ds["colunas"]]
+        if faltam:
+            r.append(achado("H03", onde, ", ".join(faltam)))
+            continue
+        if w.get("serie"):
+            n = len({l[w["serie"]] for l in linhas_dict(ds)})
+            if n > MAX_CATEGORIAS:
+                r.append(achado("H08", onde, f"{n} categorias em {w['serie']}"))
+        if w.get("formato") == "percentual":
+            ys = w.get("y") or w.get("coluna")
+            ys = ys if isinstance(ys, list) else [ys]
+            fora = [l[c] for l in linhas_dict(ds) for c in ys if isinstance(l.get(c), (int, float)) and not 0 <= l[c] <= 1]
+            if fora:
+                r.append(achado("H09", onde, f"ex.: {fora[0]}"))
+    if dados is not None:
+        for nome, ds in dados.get("datasets", {}).items():
+            pessoais = [c for c in ds.get("colunas", []) if PESSOAL.search(c)]
+            if pessoais:
+                r.append(achado("H06", f"dataset {nome}", ", ".join(pessoais)))
+    return r
+
+
+# ---------- formato e KPI (a mesma conta roda aqui e no navegador) ----------
+
+def fmt(v, formato="numero"):
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return "—"
+    if formato == "texto" or not isinstance(v, (int, float)):
+        return str(v)
+    def br(x, casas):
+        s = f"{x:,.{casas}f}"
+        return s.replace(",", "§").replace(".", ",").replace("§", ".")
+    if formato == "percentual":
+        return br(v * 100, 1) + "%"
+    if formato == "moeda":
+        a = abs(v)
+        if a >= 1e9:
+            return "R$ " + br(v / 1e9, 2) + " bi"
+        if a >= 1e6:
+            return "R$ " + br(v / 1e6, 2) + " mi"
+        if a >= 1e3:
+            return "R$ " + br(v / 1e3, 1) + " mil"
+        return "R$ " + br(v, 2)
+    if formato == "quantidade":
+        return br(v, 0)
+    if formato == "numero_1":
+        return br(v, 1)
+    return br(v, 2) if isinstance(v, float) and v != int(v) else br(v, 0)
+
+
+def fmt_delta(d, formato):
+    """Variação de percentual sai em pontos percentuais (p.p.), não em percentual."""
+    if formato == "percentual":
+        return fmt(d * 100, "numero_1") + " p.p."
+    return fmt(d, formato)
+
+
+def valor_kpi(w: dict, ds: dict):
+    """(valor, anterior) do KPI. ultimo: a última linha pela ordem do dataset; soma: todas; unico: a única linha."""
+    ls = linhas_dict(ds)
+    c = w["coluna"]
+    ag = w.get("agregacao", "ultimo")
+    if ag == "soma":
+        return sum(l[c] for l in ls), None
+    if ag == "unico":
+        return ls[0][c], None
+    return ls[-1][c], (ls[-2][c] if w.get("comparacao") == "anterior" and len(ls) > 1 else None)
+
+
+# ---------- desenho ----------
+
+CSS = """
+:root{--fundo:%(fundo_l)s;--cartao:%(cartao_l)s;--texto:%(texto_l)s;--selecao:%(sel_l)s;color-scheme:light}
+:root[data-tema=escuro]{--fundo:%(fundo_d)s;--cartao:%(cartao_d)s;--texto:%(texto_d)s;--selecao:%(sel_d)s;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fundo:%(fundo_d)s;--cartao:%(cartao_d)s;--texto:%(texto_d)s;--selecao:%(sel_d)s;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:14px/1.45 %(corpo)s,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mudo{color:color-mix(in srgb,var(--texto) 62%%,transparent)}
+.linha-fina{border-color:color-mix(in srgb,var(--texto) 12%%,transparent)}
+header{padding:28px 32px 8px;max-width:1400px;margin:0 auto}
+h1{font:600 26px/1.2 %(titulo)s,system-ui,sans-serif;margin:0 0 6px}
+.pedido{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;font-size:13px}
+.ficticio{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}
+nav{display:flex;gap:4px;padding:16px 32px 0;max-width:1400px;margin:0 auto;flex-wrap:wrap;align-items:center}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;padding:8px 12px;cursor:pointer;opacity:.7}
+nav button[aria-selected=true]{border-bottom-color:var(--selecao);opacity:1;font-weight:600}
+nav .tema{margin-left:auto;border:1px solid color-mix(in srgb,var(--texto) 20%%,transparent);border-radius:8px;padding:6px 10px;opacity:1}
+main{max-width:1400px;margin:0 auto;padding:16px 32px 32px}
+.pagina{display:none;grid-template-columns:repeat(12,1fr);gap:16px}.pagina.ativa{display:grid}
+.w{background:var(--cartao);border-radius:12px;padding:16px 18px;min-width:0;position:relative}
+.w h2{font:600 14px/1.3 %(titulo)s,system-ui,sans-serif;margin:0 0 2px}
+.w .nota{font-size:12px;margin:0 0 8px}
+.kpi .valor{font:600 30px/1.1 %(titulo)s,system-ui,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:12px}
+.grafico svg{display:block;width:100%%;height:auto;overflow:visible}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.alternar{position:absolute;top:12px;right:14px;background:none;border:1px solid color-mix(in srgb,var(--texto) 18%%,transparent);color:inherit;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer}
+table{border-collapse:collapse;width:100%%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--texto) 10%%,transparent)}
+th{font-weight:600}td.n,th.n{text-align:right}
+.tabela-scroll{max-height:340px;overflow:auto}
+.dica{position:fixed;pointer-events:none;background:var(--cartao);color:var(--texto);border:1px solid color-mix(in srgb,var(--texto) 18%%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:none;z-index:9;min-width:140px}
+.dica b{display:block;margin-bottom:4px}.dica div{display:flex;gap:8px;justify-content:space-between}.dica i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;font-size:12px}
+footer details{background:var(--cartao);border-radius:10px;padding:10px 14px;margin-top:8px}
+footer pre{white-space:pre-wrap;font-size:11.5px;margin:6px 0 0}
+@media (max-width:900px){.w{grid-column:span 12!important}}
+@media print{nav .tema,.alternar{display:none}.pagina{display:grid!important;break-inside:avoid}}
+"""
+
+JS = r"""
+const D = JSON.parse(document.getElementById('dados').textContent);
+const S = JSON.parse(document.getElementById('spec').textContent);
+const P = JSON.parse(document.getElementById('paleta').textContent);
+const escuro = () => document.documentElement.dataset.tema === 'escuro' ||
+  (!document.documentElement.dataset.tema && matchMedia('(prefers-color-scheme: dark)').matches);
+const cores = () => escuro() ? P.escuro : P.claro;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, pai) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (pai) pai.appendChild(e); return e; };
+function br(x, c) { return x.toLocaleString('pt-BR', {minimumFractionDigits: c, maximumFractionDigits: c}); }
+function fmt(v, f) {
+  if (v === null || v === undefined || Number.isNaN(v)) return '—';
+  if (f === 'texto' || typeof v !== 'number') return String(v);
+  if (f === 'percentual') return br(v * 100, 1) + '%';
+  if (f === 'moeda') { const a = Math.abs(v);
+    if (a >= 1e9) return 'R$ ' + br(v / 1e9, 2) + ' bi'; if (a >= 1e6) return 'R$ ' + br(v / 1e6, 2) + ' mi';
+    if (a >= 1e3) return 'R$ ' + br(v / 1e3, 1) + ' mil'; return 'R$ ' + br(v, 2); }
+  if (f === 'quantidade') return br(v, 0);
+  return Number.isInteger(v) ? br(v, 0) : br(v, 2);
+}
+function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l => Object.fromEntries(d.colunas.map((c, i) => [c, l[i]]))); }
+function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
+// a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
+function series(w, ls) {
+  if (w.serie) { const nomes = unicos(ls, w.serie);
+    return nomes.map((n, i) => ({nome: String(n), cor: i, val: x => { const l = ls.find(l => l[w.x] === x && l[w.serie] === n); return l ? l[w.y] : null; }})); }
+  const ys = Array.isArray(w.y) ? w.y : [w.y];
+  return ys.map((c, i) => ({nome: (w.rotulos && w.rotulos[c]) || c, cor: i, val: x => { const l = ls.find(l => l[w.x] === x); return l ? l[c] : null; }}));
+}
+function escala(max, min = 0) {
+  const span = max - min || 1, passo0 = span / 4, mag = Math.pow(10, Math.floor(Math.log10(passo0)));
+  const passo = [1, 2, 2.5, 5, 10].map(m => m * mag).find(p => p >= passo0);
+  const lo = Math.floor(min / passo) * passo, hi = Math.ceil(max / passo) * passo, ticks = [];
+  for (let t = lo; t <= hi + passo / 2; t += passo) ticks.push(+t.toFixed(10));
+  return {lo, hi, ticks};
+}
+const dica = document.querySelector('.dica');
+function mostrarDica(ev, titulo, itens, f) {
+  dica.innerHTML = '<b>' + titulo + '</b>' + itens.map(s => '<div><span><i style="background:' + (s.cor < 0 ? 'transparent' : cores()[s.cor % cores().length]) + '"></i>' + s.nome + '</span><span>' + fmt(s.v, f) + '</span></div>').join('');
+  dica.style.display = 'block';
+  const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
+  dica.style.left = x + 'px'; dica.style.top = y + 'px';
+}
+const esconderDica = () => dica.style.display = 'none';
+function legenda(alvo, ss) {
+  alvo.innerHTML = ss.length < 2 ? '' : ss.map(s => '<span><i style="background:' + cores()[s.cor % cores().length] + '"></i>' + s.nome + '</span>').join('');
+}
+function eixos(svg, W, H, m, esc, xs, f, xPos) {
+  const g = el('g', {}, svg), tinta = 'currentColor';
+  for (const t of esc.ticks) { const y = m.t + (H - m.t - m.b) * (1 - (t - esc.lo) / (esc.hi - esc.lo));
+    el('line', {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tinta, 'stroke-opacity': t === 0 ? .35 : .1, 'stroke-width': 1}, g);
+    const tx = el('text', {x: m.l - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: tinta, 'fill-opacity': .62}, g); tx.textContent = fmt(t, f); }
+  const cada = Math.ceil(xs.length / Math.max(1, Math.floor((W - m.l - m.r) / 64)));
+  xs.forEach((x, i) => { if (i % cada) return; const tx = el('text', {x: xPos(i), y: H - m.b + 18, 'text-anchor': 'middle', 'font-size': 11, fill: tinta, 'fill-opacity': .62}, g); tx.textContent = x; });
+}
+function grafLinha(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), vals = ss.flatMap(s => xs.map(s.val)).filter(v => v !== null);
+  const esc = escala(Math.max(...vals), Math.min(0, ...vals)), svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  const X = i => m.l + (W - m.l - m.r) * (xs.length < 2 ? .5 : i / (xs.length - 1));
+  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  for (const s of ss) { const c = cores()[s.cor % cores().length], pts = xs.map((x, i) => [X(i), s.val(x)]).filter(p => p[1] !== null);
+    el('path', {d: pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + Y(p[1])).join(''), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
+    const ult = pts[pts.length - 1]; if (ult) el('circle', {cx: ult[0], cy: Y(ult[1]), r: 4, fill: c, stroke: 'var(--cartao)', 'stroke-width': 2}, svg); }
+  const cruz = el('line', {y1: m.t, y2: H - m.b, stroke: 'currentColor', 'stroke-opacity': 0, 'stroke-width': 1}, svg);
+  const pontos = ss.map(s => el('circle', {r: 4, fill: cores()[s.cor % cores().length], stroke: 'var(--cartao)', 'stroke-width': 2, opacity: 0}, svg));
+  const zona = el('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent'}, svg);
+  zona.addEventListener('mousemove', ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / Math.max(1, xs.length - 1)))));
+    cruz.setAttribute('x1', X(i)); cruz.setAttribute('x2', X(i)); cruz.setAttribute('stroke-opacity', .35);
+    ss.forEach((s, k) => { const v = s.val(xs[i]); pontos[k].setAttribute('opacity', v === null ? 0 : 1); if (v !== null) { pontos[k].setAttribute('cx', X(i)); pontos[k].setAttribute('cy', Y(v)); } });
+    mostrarDica(ev, xs[i], ss.map(s => ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})), w.formato); });
+  zona.addEventListener('mouseleave', () => { esconderDica(); cruz.setAttribute('stroke-opacity', 0); pontos.forEach(p => p.setAttribute('opacity', 0)); });
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarra(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), emp = !!w.empilhada;
+  const tot = xs.map(x => ss.reduce((a, s) => a + (s.val(x) || 0), 0));
+  const esc = escala(emp ? Math.max(...tot) : Math.max(...ss.flatMap(s => xs.map(s.val)).filter(v => v !== null)));
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'}), banda = (W - m.l - m.r) / xs.length;
+  const X = i => m.l + banda * (i + .5), Y = v => m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  const larg = emp ? Math.min(48, banda * .6) : Math.min(ss.length * 24, banda * .8), sub = emp ? larg : larg / ss.length;
+  xs.forEach((x, i) => { let base = 0;
+    ss.forEach((s, k) => { const v = s.val(x); if (v === null) return; const c = cores()[s.cor % cores().length];
+      const x0 = emp ? X(i) - larg / 2 : X(i) - larg / 2 + k * sub, y1 = Y(base + v), y0 = Y(base), topo = !emp || k === ss.length - 1;
+      const h = Math.max(0, y0 - y1 - (emp && k ? 2 : 0)), lw = Math.max(1, sub - (emp ? 0 : 2)), rr = topo ? Math.min(4, lw / 2, h) : 0;
+      el('path', {d: `M${x0},${y0 - (emp && k ? 2 : 0)}V${y1 + rr}q0,-${rr} ${rr},-${rr}H${x0 + lw - rr}q${rr},0 ${rr},${rr}V${y0 - (emp && k ? 2 : 0)}Z`, fill: c}, svg);
+      if (emp) base += v; }); });
+  const zona = el('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent'}, svg);
+  zona.addEventListener('mousemove', ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.floor((px - m.l) / banda)));
+    const itens = ss.map(s => ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})); if (emp && ss.length > 1) itens.push({nome: 'Total', cor: -1, v: tot[i]});
+    mostrarDica(ev, xs[i], itens, w.formato); });
+  zona.addEventListener('mouseleave', esconderDica);
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarraH(alvo, w, ls) {
+  const ord = [...ls].sort((a, b) => w.ordenar === 'nao' ? 0 : b[w.y] - a[w.y]), lin = 30, m = {t: 4, r: 90, b: 4, l: 150};
+  const W = alvo.clientWidth || 600, H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l => l[w.y]));
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'}), c = cores()[0];
+  ord.forEach((l, i) => { const y = m.t + i * lin, larg = Math.max(2, (W - m.l - m.r) * l[w.y] / (max || 1));
+    const t = el('text', {x: m.l - 10, y: y + lin / 2 + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, svg); t.textContent = l[w.categoria];
+    const b = el('path', {d: `M${m.l},${y + 6}H${m.l + larg - 4}q4,0 4,4V${y + lin - 10}q0,4 -4,4H${m.l}Z`, fill: c}, svg);
+    const v = el('text', {x: m.l + larg + 6, y: y + lin / 2 + 4, 'font-size': 12, fill: 'currentColor', 'fill-opacity': .75}, svg); v.textContent = fmt(l[w.y], w.formato);
+    const z = el('rect', {x: 0, y, width: W, height: lin, fill: 'transparent'}, svg);
+    z.addEventListener('mousemove', ev => mostrarDica(ev, l[w.categoria], [{nome: w.rotulo || w.y, cor: 0, v: l[w.y]}], w.formato));
+    z.addEventListener('mouseleave', esconderDica); });
+  alvo.replaceChildren(svg); return [];
+}
+function tabela(w, ls, colsW) {
+  const cols = (colsW || Object.keys(ls[0] || {}).map(c => ({coluna: c}))).map(c => typeof c === 'string' ? {coluna: c} : c);
+  const num = c => ls.some(l => typeof l[c.coluna] === 'number');
+  return '<div class="tabela-scroll"><table><thead><tr>' + cols.map(c => `<th class="${num(c) ? 'n' : ''}">${c.rotulo || c.coluna}</th>`).join('') +
+    '</tr></thead><tbody>' + ls.map(l => '<tr>' + cols.map(c => `<td class="${num(c) ? 'n' : ''}">${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : 'texto'))}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+function desenhar() {
+  document.querySelectorAll('[data-widget]').forEach(box => {
+    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector('.grafico'), leg = box.querySelector('.legenda');
+    if (w.tipo === 'tabela') { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
+    if (box.dataset.modo === 'tabela') { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = ''; return; }
+    const ss = (w.tipo === 'linha' ? grafLinha : w.tipo === 'barra' ? grafBarra : grafBarraH)(alvo, w, ls);
+    if (leg) legenda(leg, ss);
+  });
+}
+document.querySelectorAll('.alternar').forEach(b => b.addEventListener('click', () => {
+  const box = b.closest('[data-widget]'); box.dataset.modo = box.dataset.modo === 'tabela' ? 'grafico' : 'tabela';
+  b.textContent = box.dataset.modo === 'tabela' ? 'ver gráfico' : 'ver tabela'; desenhar(); }));
+document.querySelectorAll('nav button[data-pagina]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button[data-pagina]').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.pagina').forEach(p => p.classList.toggle('ativa', p.id === 'pagina-' + b.dataset.pagina)); desenhar(); }));
+document.querySelector('nav .tema').addEventListener('click', () => {
+  document.documentElement.dataset.tema = escuro() ? 'claro' : 'escuro'; desenhar(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', desenhar);
+let pendente; addEventListener('resize', () => { clearTimeout(pendente); pendente = setTimeout(desenhar, 120); });
+// link direto: #p1 abre a segunda aba, #escuro ou #claro escolhe o tema (pode juntar: #p1&escuro)
+for (const t of decodeURIComponent(location.hash.slice(1)).split('&').filter(Boolean)) {
+  if (t === 'escuro' || t === 'claro') document.documentElement.dataset.tema = t;
+  const b = document.querySelector(`nav button[data-pagina="${t}"]`); if (b) b.click();
+}
+desenhar();
+"""
+
+
+def _esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def _json_script(id_, obj):
+    txt = json.dumps(obj, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+    return f'<script type="application/json" id="{id_}">{txt}</script>'
+
+
+def desenhar(spec: dict, dados: dict) -> str:
+    """HTML autocontido. Os KPIs saem calculados aqui (legíveis sem JavaScript); os gráficos, pelo script, do mesmo dado."""
+    p = marca.M["painel"]
+    css = CSS % dict(fundo_l=p["fundo"]["light"], fundo_d=p["fundo"]["dark"], cartao_l=p["cartao"]["light"],
+                     cartao_d=p["cartao"]["dark"], texto_l=p["texto"]["light"], texto_d=p["texto"]["dark"],
+                     sel_l=p["selecao"]["light"], sel_d=p["selecao"]["dark"],
+                     titulo=f'"{marca.M["tipografia"]["titulo"]}"', corpo=f'"{marca.M["tipografia"]["corpo"]}"')
+    fic = fichas()
+    todos, paginas, abas = {}, [], []
+    for i, pag in enumerate(spec["paginas"]):
+        pid = f"p{i}"
+        abas.append(f'<button data-pagina="{pid}" aria-selected="{str(i == 0).lower()}">{_esc(pag["nome"])}</button>')
+        blocos = []
+        for j, w in enumerate(pag["widgets"]):
+            wid = f"w{i}_{j}"
+            larg = int(w.get("largura", 12 if w["tipo"] in ("tabela", "texto") else 6))
+            tit = f'<h2>{_esc(w["titulo"])}</h2>' if w.get("titulo") else ""
+            nota = f'<p class="nota mudo">{_esc(w["nota"])}</p>' if w.get("nota") else ""
+            if w["tipo"] == "texto":
+                blocos.append(f'<section class="w" style="grid-column:span {larg}">{tit}<p>{_esc(w["texto"])}</p></section>')
+                continue
+            if w["tipo"] == "kpi":
+                v, ant = valor_kpi(w, dados["datasets"][w["dataset"]])
+                k = fic.get(w.get("kpi"), {})
+                delta = ""
+                if ant is not None:
+                    d = v - ant
+                    seta = "▲" if d > 0 else "▼" if d < 0 else "■"
+                    quanto = fmt_delta(abs(d), w.get("formato", "numero"))
+                    delta = (f'<div class="delta mudo" data-delta="{d!r}">{seta} {_esc(quanto)} '
+                             f'{_esc(w.get("rotulo_comparacao", "frente ao período anterior"))}</div>')
+                titulo = w.get("titulo") or k.get("nome", w["coluna"])
+                rodape = f'<div class="mudo" style="font-size:11px;margin-top:6px">ficha: {_esc(k["id"])} · {_esc(k["aditividade"])}</div>' if k else \
+                    f'<div class="mudo" style="font-size:11px;margin-top:6px">fora das fichas: {_esc(w.get("fora_das_fichas"))}</div>'
+                blocos.append(f'<section class="w kpi" style="grid-column:span {larg}"><h2>{_esc(titulo)}</h2>'
+                              f'<div class="valor" data-kpi="{wid}" data-valor="{v!r}">{_esc(fmt(v, w.get("formato", "numero")))}</div>'
+                              f'{delta}{rodape}</section>')
+                continue
+            todos[wid] = {c: w[c] for c in w if c not in ("titulo", "nota", "largura")}
+            alt = '' if w["tipo"] == "tabela" else '<button class="alternar">ver tabela</button>'
+            leg = '' if w["tipo"] in ("tabela", "barra_h") else '<div class="legenda"></div>'
+            blocos.append(f'<section class="w" style="grid-column:span {larg}" data-widget="{wid}">{alt}{tit}{nota}{leg}'
+                          f'<div class="grafico" aria-label="{_esc(w.get("titulo", ""))}"></div></section>')
+        paginas.append(f'<div class="pagina{" ativa" if i == 0 else ""}" id="pagina-{pid}">{"".join(blocos)}</div>')
+    fontes = "".join(
+        f'<details><summary><b>{_esc(n)}</b> · {_esc(d["fonte"])} · {_esc(dados["datasets"][n].get("executado_em", "—"))} · '
+        f'{len(dados["datasets"][n]["linhas"])} linha(s)</summary><pre>{_esc(d["sql"].strip())}</pre>'
+        f'<div class="mudo">hash do resultado: {_esc(dados["datasets"][n].get("hash", "—"))}</div></details>'
+        for n, d in spec["datasets"].items())
+    ficticio = '<span class="ficticio">DADOS FICTÍCIOS</span>' if dados.get("ficticio") else ""
+    h = hash_dados(dados)
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="gerador" content="paineis_html/painel_html.py"><meta name="hash-dados" content="{h}">
+<title>{_esc(spec["titulo"])}</title><style>{css}</style></head>
+<body>
+<header><h1>{_esc(spec["titulo"])}{ficticio}</h1>
+<div class="mudo">{_esc(spec.get("descricao", ""))}</div>
+<div class="pedido"><span class="mudo">Pedido:</span> {_esc(spec.get("pedido", ""))}</div>
+<div class="mudo" style="margin-top:8px;font-size:12px">Dados de {_esc(dados.get("gerado_em", "—"))} · {_esc(dados.get("origem", ""))} · cores de docs/marca/marca.json{" (paleta do projeto, não é a marca da empresa)" if not marca.M.get("eh_marca_da_empresa") else ""}</div>
+</header>
+<nav>{"".join(abas)}<button class="tema" type="button">claro / escuro</button></nav>
+<main>{"".join(paginas)}</main>
+<footer><h2 style="font-size:13px">De onde vem cada número</h2>{fontes}
+<p class="mudo">Gerado por paineis_html/painel_html.py. Os números vêm só do resultado das consultas acima; o texto da especificação não tem número (regra H07). Conferência: <code>python3 paineis_html/painel_html.py conferir &lt;pasta&gt;</code>.</p></footer>
+<div class="dica" role="tooltip"></div>
+{_json_script("dados", dados)}
+{_json_script("spec", {"widgets": todos})}
+{_json_script("paleta", {"claro": marca.SERIES, "escuro": marca.SERIES_ESCURO})}
+<script>{JS}</script>
+</body></html>
+"""
+
+
+# ---------- conferência ----------
+
+def conferir(pasta: pathlib.Path) -> list[str]:
+    """O HTML carrega exatamente o dados.json (hash) e cada KPI escrito no HTML é a conta refeita do dado."""
+    spec, dados = ler(pasta)
+    texto = (pasta / "painel.html").read_text(encoding="utf-8")
+    ruins = []
+    m = re.search(r'<script type="application/json" id="dados">(.*?)</script>', texto, re.S)
+    embutido = json.loads(m.group(1).replace("<\\/", "</")) if m else None
+    if embutido is None or hash_dados(embutido) != hash_dados(dados):
+        ruins.append("H12: o dado embutido no HTML difere do dados.json")
+    meta = re.search(r'name="hash-dados" content="([0-9a-f]+)"', texto)
+    if not meta or meta.group(1) != hash_dados(dados):
+        ruins.append("H12: o hash declarado no HTML difere do dados.json")
+    escritos = dict(re.findall(r'data-kpi="(w\d+_\d+)" data-valor="([^"]+)"', texto))
+    for i, pag in enumerate(spec["paginas"]):
+        for j, w in enumerate(pag["widgets"]):
+            if w.get("tipo") != "kpi":
+                continue
+            wid = f"w{i}_{j}"
+            v, _ = valor_kpi(w, dados["datasets"][w["dataset"]])
+            if escritos.get(wid) != repr(v):
+                ruins.append(f"KPI {w.get('titulo', wid)}: HTML {escritos.get(wid)} ≠ dado {v!r}")
+    for n, ds in dados["datasets"].items():
+        if ds.get("hash") and ds["hash"] != hashlib.sha256(json.dumps(ds["linhas"], ensure_ascii=False).encode()).hexdigest()[:16]:
+            ruins.append(f"dataset {n}: hash das linhas não confere com o registrado na consulta")
+    return ruins
+
+
+# ---------- exemplo fictício ----------
+
+def dados_exemplo() -> dict:
+    """Números fictícios e determinísticos, só para mostrar o desenho (a H2 troca isso pelo warehouse)."""
+    rnd = random.Random(20261215)
+    meses = [f"{a}-{m:02d}" for a, m in [(2026, k) for k in range(1, 13)]]
+    faixas = ["1 a 30 dias", "31 a 60 dias", "61 a 90 dias", "91 a 180 dias", "acima de 180 dias"]
+    formas = ["boleto", "cartão de crédito", "débito em conta", "PIX"]
+    safras = [f"2025-{m:02d}" for m in range(1, 13, 2)]
+    ds = {}
+
+    def add(nome, colunas, linhas, sql_fonte):
+        ds[nome] = {"colunas": colunas, "linhas": linhas, "executado_em": "2026-12-15T21:00:00-03:00",
+                    "hash": hashlib.sha256(json.dumps(linhas, ensure_ascii=False).encode()).hexdigest()[:16]}
+
+    saldo, pend, ev = 41_500_000.0, 18_200, []
+    for m in meses:
+        saldo *= 1 + rnd.uniform(-0.035, 0.05)
+        pend = int(pend * (1 + rnd.uniform(-0.03, 0.045)))
+        ev.append([m, round(saldo, 2), pend, round(rnd.uniform(0.27, 0.36), 4)])
+    add("ds_evolucao", ["mes", "saldo_em_aberto", "pendencias_em_aberto", "pct_saldo_acima_60_dias"], ev, None)
+    pesos = [0.38, 0.22, 0.14, 0.14, 0.12]
+    fx = []
+    for m, s, *_ in ev[-6:]:
+        for f, p in zip(faixas, pesos):
+            fx.append([m, f, round(s * p * rnd.uniform(0.9, 1.1), 2)])
+    add("ds_faixa", ["mes", "faixa_atraso", "saldo_em_aberto"], fx, None)
+    rec = []
+    for m in meses[-6:]:
+        for c, base in zip(formas, [2.1e6, 1.4e6, 0.9e6, 0.6e6]):
+            rec.append([m, c, round(base * rnd.uniform(0.8, 1.25), 2)])
+    add("ds_recuperacao", ["mes", "forma_pagamento", "valor_recuperado"], rec, None)
+    add("ds_safra", ["safra", "taxa_recuperacao"], [[s, round(rnd.uniform(0.42, 0.78), 4)] for s in safras], None)
+    prod = ["Vida Individual", "Vida Prestamista", "Vida em Grupo", "Acidentes Pessoais", "Funeral"]
+    add("ds_produto", ["produto", "saldo_em_aberto", "pendencias_em_aberto", "ticket_medio_pendencia"],
+        [[p, round(v, 2), q, round(v / q, 2)] for p, v, q in
+         [(p, rnd.uniform(3e6, 16e6), rnd.randint(1500, 7000)) for p in prod]], None)
+    return {"gerado_em": "2026-12-15", "origem": "gerador fictício (painel_html.py exemplo)", "ficticio": True, "datasets": ds}
+
+
+def cmd_exemplo():
+    EXEMPLO.mkdir(parents=True, exist_ok=True)
+    dados = dados_exemplo()
+    (EXEMPLO / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    spec, _ = ler(EXEMPLO)
+    achados = [a for a in checar(spec, dados) if a["nivel"] == "erro"]
+    if achados:
+        sys.exit("exemplo com erro: " + "; ".join(f"{a['codigo']} {a['onde']}" for a in achados))
+    (EXEMPLO / "painel.html").write_text(desenhar(spec, dados), encoding="utf-8")
+    print(f"exemplo gerado em {EXEMPLO.relative_to(RAIZ)}")
+
+
+# ---------- testes ----------
+
+def testar() -> bool:
+    casos = []
+    spec = yaml.safe_load((EXEMPLO / "painel.yml").read_text(encoding="utf-8"))
+    dados = dados_exemplo()
+    cods = lambda s, d=dados: {a["codigo"] for a in checar(s, d) if a["nivel"] == "erro"}
+    casos.append(("exemplo passa sem erro", cods(spec) == set()))
+
+    def muda(f):
+        s = json.loads(json.dumps(spec))
+        f(s)
+        return s
+    casos.append(("H01 dataset inexistente", "H01" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(dataset="ds_nao")))))
+    casos.append(("H03 coluna que o dataset não tem", "H03" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(coluna="xx")))))
+    casos.append(("H04 KPI sem ficha", "H04" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(kpi="inventado")))))
+    casos.append(("H05 saldo semiaditivo somado", "H05" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(agregacao="soma")))))
+    casos.append(("H06 identificador pessoal no SQL", "H06" in cods(muda(lambda s: s["datasets"]["ds_evolucao"].update(sql="select cliente_id from x")))))
+    casos.append(("H07 número escrito no título", "H07" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(titulo="Saldo de R$ 42 mi")))))
+    casos.append(("H07 aceita ano e nome de coluna", "H07" not in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(titulo="Saldo em 2026 (faixa_60)")))))
+    casos.append(("H10 tipo desconhecido (pizza)", "H10" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(tipo="pizza")))))
+    casos.append(("H11 dataset sem fonte", "H11" in cods(muda(lambda s: s["datasets"]["ds_evolucao"].pop("fonte")))))
+    d2 = json.loads(json.dumps(dados))
+    d2["datasets"]["ds_evolucao"]["linhas"] = []
+    casos.append(("H02 dataset vazio", "H02" in cods(spec, d2)))
+    d3 = json.loads(json.dumps(dados))
+    d3["datasets"]["ds_safra"]["linhas"][0][1] = 63.5
+    casos.append(("H09 percentual fora de 0 a 1", "H09" in cods(spec, d3)))
+    d4 = json.loads(json.dumps(dados))
+    d4["datasets"]["ds_recuperacao"]["linhas"] += [["2026-12", f"forma {k}", 1.0] for k in range(6)]
+    casos.append(("H08 mais de 8 categorias avisa", any(a["codigo"] == "H08" for a in checar(spec, d4))))
+    casos.append(("variação de percentual em p.p.", fmt_delta(0.029, "percentual") == "2,9 p.p."))
+    casos.append(("formato brasileiro", (fmt(41_234_567.0, "moeda"), fmt(0.3125, "percentual"), fmt(18234, "quantidade"))
+                  == ("R$ 41,23 mi", "31,2%", "18.234")))
+    with tempfile.TemporaryDirectory() as t:
+        p = pathlib.Path(t)
+        (p / "painel.yml").write_text((EXEMPLO / "painel.yml").read_text(encoding="utf-8"), encoding="utf-8")
+        (p / "dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+        h = desenhar(spec, dados)
+        (p / "painel.html").write_text(h, encoding="utf-8")
+        casos.append(("HTML autocontido (sem http em src, link ou import)",
+                      not re.search(r'(src|href)="https?:|@import|<link ', h)))
+        casos.append(("conferir passa no HTML recém-gerado", conferir(p) == []))
+        (p / "painel.html").write_text(h.replace('data-valor="', 'data-valor="9', 1), encoding="utf-8")
+        casos.append(("conferir pega KPI adulterado no HTML", any("KPI" in x for x in conferir(p))))
+        d5 = json.loads(json.dumps(dados))
+        d5["datasets"]["ds_safra"]["linhas"][0][1] = 0.5
+        (p / "painel.html").write_text(h, encoding="utf-8")
+        (p / "dados.json").write_text(json.dumps(d5, ensure_ascii=False), encoding="utf-8")
+        casos.append(("conferir pega dado trocado depois do desenho", any("H12" in x for x in conferir(p))))
+        casos.append(("desenho determinístico", desenhar(spec, dados) == h))
+    falhas = 0
+    for nome, ok in casos:
+        print(f"{'ok   ' if ok else 'FALHA'} {nome}")
+        falhas += not ok
+    print(f"{len(casos) - falhas}/{len(casos)} testes passaram")
+    return falhas == 0
+
+
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else ""
+    if cmd == "testar":
+        sys.exit(0 if testar() else 1)
+    if cmd == "exemplo":
+        return cmd_exemplo()
+    if cmd in ("checar", "desenhar", "conferir") and len(a) > 1:
+        pasta = pathlib.Path(a[1])
+        if cmd == "conferir":
+            ruins = conferir(pasta)
+            print("\n".join(ruins) if ruins else "conferência ok: o HTML carrega o dados.json e os KPIs batem")
+            sys.exit(1 if ruins else 0)
+        spec, dados = ler(pasta)
+        achados = checar(spec, dados)
+        for x in achados:
+            print(f"{x['nivel'].upper():5} {x['codigo']} {x['onde']}: {x['texto']}{' (' + x['detalhe'] + ')' if x['detalhe'] else ''}")
+        erros = [x for x in achados if x["nivel"] == "erro"]
+        if cmd == "checar":
+            print(f"{len(erros)} erro(s), {len(achados) - len(erros)} aviso(s)")
+            sys.exit(1 if erros else 0)
+        if erros:
+            sys.exit("não desenho com erro na especificação")
+        if dados is None:
+            sys.exit("falta o dados.json")
+        (pasta / "painel.html").write_text(desenhar(spec, dados), encoding="utf-8")
+        print(f"{pasta / 'painel.html'} gerado")
+        return
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
