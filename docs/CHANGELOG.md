@@ -35,11 +35,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - O CI roda `painel_html.py testar`.
 - **Por quê:** o dono pediu painéis HTML ricos em detalhe a partir de um pedido em texto livre. A H1 é a parte sem
   modelo: o modelo especifica, o warehouse dá os números e o código desenha, então o modelo nunca escreve um número.
-- **Onde:** `paineis_html/` (novo), `referencias/fabrica_agentica/PAINEL_HTML.md`, `.github/workflows/ci.yml`.
+- **Onde:** `paineis_html/` (novo), `referencias/fabrica_agentica/PAINEL_HTML.md`, `.github/workflows/ci.yml` e
+  `docs/funcionalidades.py`, onde o painel HTML entrou na funcionalidade de consumo, com o 11 e o mapa regerados.
+  O primeiro push (`95c746d`) falhou no CI porque a linha nova do 09 não tinha funcionalidade; corrigido no commit
+  seguinte.
 - **Conferência:**
   - `python3 paineis_html/painel_html.py testar` → 20/20;
   - `checar paineis_html/exemplos/carteira` → 0 erros e 0 avisos;
   - `conferir` → ok;
+  - `docs/funcionalidades.py testar` → 0 falhas;
   - as três abas abertas no Chrome sem janela, em claro e escuro, conferidas na tela;
   - no navegador embutido, a dica da barra empilhada mostrou as 5 faixas e o total, e o "ver tabela" mostrou 30
     linhas.

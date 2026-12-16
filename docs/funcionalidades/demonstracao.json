@@ -1,5 +1,5 @@
 {
- "_quando": "15/12/2026 22:07 (Brasília)",
+ "_quando": "15/12/2026 22:25 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -42,7 +42,7 @@
  },
  "contratos/dqx_contrato.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.4
  },
  "governanca/kpis.py testar": {
   "ok": true,
@@ -63,6 +63,10 @@
  "governanca/paineis.py checar": {
   "ok": true,
   "segundos": 0.6
+ },
+ "paineis_html/painel_html.py testar": {
+  "ok": true,
+  "segundos": 0.1
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,

@@ -82,13 +82,15 @@ FUNCIONALIDADES = [
          onde=[("governanca/kpis/FICHAS.md", "fichas dos KPIs"), ("governanca/kpis/PARIDADE.md", "paridade")],
          demo=[("governanca/kpis.py", "testar")]),
     dict(id="consumo", nome="Ontologia, Genie, painéis e Power BI", pilares=["ontologia", "paineis", "genie_apps"],
-         blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI"],
+         blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI", "Painel HTML a partir de um pedido"],
          oque="Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, "
-              "painéis AI/BI publicados com as boas práticas conferidas e o projeto Power BI com paridade.",
+              "painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel "
+              "HTML autocontido gerado de um pedido em texto livre, com os números conferidos contra o dado.",
          onde=[("governanca/genie/scanner/TRIAGEM.md", "triagem da Genie"), ("governanca/paineis/API.md", "painéis"),
-               ("paineis_financeiros/powerbi/README.md", "Power BI")],
+               ("paineis_financeiros/powerbi/README.md", "Power BI"), ("paineis_html/README.md", "painel HTML")],
          demo=[("governanca/genie.py", "testar"), ("governanca/acesso_genie.py", "testar"),
-               ("governanca/paineis.py", "testar"), ("governanca/paineis.py", "checar")]),
+               ("governanca/paineis.py", "testar"), ("governanca/paineis.py", "checar"),
+               ("paineis_html/painel_html.py", "testar")]),
     dict(id="catalogo", nome="Catálogo, metadados e acesso", pilares=["catalogo"],
          blocos=["Governança e metadados", "Tags obrigatórias"],
          oque="Descrição em todas as tabelas e colunas principais, dado pessoal marcado por tag (sem máscara, por "

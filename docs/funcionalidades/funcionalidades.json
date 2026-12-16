@@ -189,7 +189,7 @@
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.4
     }
    ],
    "lacunas": 1
@@ -234,7 +234,7 @@
   {
    "id": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
-   "oque": "Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas e o projeto Power BI com paridade.",
+   "oque": "Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com os números conferidos contra o dado.",
    "onde": [
     [
      "governanca/genie/scanner/TRIAGEM.md",
@@ -247,12 +247,17 @@
     [
      "paineis_financeiros/powerbi/README.md",
      "Power BI"
+    ],
+    [
+     "paineis_html/README.md",
+     "painel HTML"
     ]
    ],
    "blocos": [
     "Ontologia, metric views e Genie",
     "Painéis AI/BI",
-    "Power BI"
+    "Power BI",
+    "Painel HTML a partir de um pedido (15/12, H1)"
    ],
    "pilares": [
     {
@@ -301,9 +306,14 @@
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
      "segundos": 0.6
+    },
+    {
+     "comando": "python3 paineis_html/painel_html.py testar",
+     "ok": true,
+     "segundos": 0.1
     }
    ],
-   "lacunas": 4
+   "lacunas": 5
   },
   {
    "id": "catalogo",
@@ -658,6 +668,16 @@
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
   },
   {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Painel HTML a partir de um pedido (15/12, H1)",
+   "falta": "o SQL do exemplo no warehouse; um pedido real conduzido pela skill `painel-html` (H2); Safari, Firefox, celular e impressão",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
    "funcionalidade": "catalogo",
    "nome": "Catálogo, metadados e acesso",
    "origem": "09 · Tags obrigatórias (P44)",
@@ -849,5 +869,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "15/12/2026 22:07 (Brasília)"
+ "demonstracao": "15/12/2026 22:25 (Brasília)"
 }
