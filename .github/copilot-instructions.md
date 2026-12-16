@@ -10,6 +10,11 @@ antes de responder ou mudar código. Os pontos que mais importam:
   aprovação, registradas em `specs/<nome-da-base>/`. A skill pronta é `/aplicar-base-bruta`
   ([skills/aplicar-base-bruta/SKILL.md](skills/aplicar-base-bruta/SKILL.md)); o prompt de `prompts/` só serve ao harness
   Local, que sai em fevereiro de 2027.
+- **Ao terminar qualquer mudança:** siga a skill `/fechar-entrega`
+  ([skills/fechar-entrega/SKILL.md](skills/fechar-entrega/SKILL.md)). Ela pede a entrada do CHANGELOG com o campo
+  **Não verificado** (obrigatório desde 16/12), o inventário, o `python3 docs/validar_docs.py` e, no fim da resposta,
+  o Outcome Brief, conferido por `python3 noturno/brief.py validar`. Cada prova diz se você a viu (`direct`) ou se só
+  outra fonte a relatou (`reported`).
 - **Próximo passo de uma base:** `python3 governanca/fabrica.py status --pasta specs/<apelido>` (sem rede). Siga o
   `NEXT=`; com `BLOQUEADO`, corrija o registro antes de seguir (P54).
 - **Nome real de base nunca vai para o Git:** rode `python3 governanca/apelidos.py verificar` antes de cada commit (R10).

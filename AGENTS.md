@@ -28,7 +28,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | Qual acelerador databricks-solutions ou projeto databrickslabs usar? | [OPCOES_PARA_LLM.md](referencias/databricks_solutions/OPCOES_PARA_LLM.md) ([opcoes.json](referencias/databricks_solutions/opcoes.json)): aplique as 9 regras de escolha e cite os campos |
 | Como reaplicar em outro case? | Passo 0 do [playbook](docs/02_PLAYBOOK.md) + mapa de gatilhos do [framework](docs/04_FRAMEWORK.md) |
 | Que skill usar, linhagem do estudo, ganho de cada skill; plano de ação para dado ruim; como a qualidade chega à Genie | [docs/05_SKILLS_E_GANHOS.md](docs/05_SKILLS_E_GANHOS.md) |
-| Aplicar o framework a outra base (base bruta de pendências no Databricks), com Copilot ou outro agente | execute o [spec](specs/aplicar-base-bruta/SPEC.md) (tarefas, verificações e gates, com o progresso em `specs/<nome-da-base>/`), com os comandos de cada tarefa no [passo a passo](specs/aplicar-base-bruta/PASSO_A_PASSO.md); o porquê está no [guia 06](docs/06_GUIA_BASE_BRUTA.md); skill `/aplicar-base-bruta` em `.github/skills/aplicar-base-bruta/SKILL.md` (fonte única; o Claude Code chega por `.claude/skills/`, com um ponteiro), que vale no Copilot e no Claude Code com qualquer modelo |
+| Aplicar o framework a outra base (base bruta de pendências no Databricks), com Copilot ou outro agente | execute o [spec](specs/aplicar-base-bruta/SPEC.md) (tarefas, verificações e gates, com o progresso em `specs/<nome-da-base>/`), com os comandos de cada tarefa no [passo a passo](specs/aplicar-base-bruta/PASSO_A_PASSO.md); o porquê está no [guia 06](docs/06_GUIA_BASE_BRUTA.md); skill `/aplicar-base-bruta` em `.github/skills/aplicar-base-bruta/SKILL.md` (fonte única; o Claude Code chega por `.claude/skills/`, com um ponteiro), que vale no Copilot e no Claude Code com qualquer modelo; a prova das duas portas em [PROVA_COPILOT.md](specs/aplicar-base-bruta/PROVA_COPILOT.md) |
 | Já existe modelo a partir da base escolhida? Linhagem, fatos e dimensões, Genie que a usa; assessment do que existe ou comparação com o modelo novo | `python3 governanca/linhagem_base.py verificar` (só API), depois `avaliar` (opção A) ou `comparar` (opção B); o porquê no SPEC § 14 e na P45; a escolha do dono em D-007 |
 | Que caminho cabe no meu acesso (só código, plataforma ou apps), o que falta e a quem pedir; simular tudo em código para subir depois | `python3 governanca/cenario.py detectar` (só leitura; `--nivel-max N0` simula o só código), com a saída em `specs/<nome>/CENARIO.md`; o deste workspace está em [governanca/cenario/](governanca/cenario/CENARIO.md), e a prova com um service principal sem privilégio, em `governanca/cenario/prova_n0/`; os caminhos N0 de cada bloco usam `--nivel N0` (conformidade, sustentação, semântica) ou `--linhagem api` (modelo de dados); P43 |
 | DQX sem o app (sem privilégio no catálogo) ou com o app | trilha A: [dqx_codigo/](dqx_codigo/README.md); trilha B: [dqx_studio/](dqx_studio/README.md); escolha pela etapa 0 do guia 06 (P38) |
@@ -209,6 +209,9 @@ Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são
 ## A cada mudança
 
 Siga a seção "Como manter esta documentação" de [docs/README.md](docs/README.md):
+
+Ao terminar, siga a skill `/fechar-entrega` (`.github/skills/fechar-entrega/SKILL.md`, com ponteiro em `.claude/skills/`), que faz
+estes passos e fecha com o Outcome Brief, igual no Copilot e no Claude Code.
 
 1. **CHANGELOG:** uma entrada no topo do dia, com o que mudou, por quê, onde, a conferência, o que **não foi
    verificado** (ou "nada"; obrigatório desde 16/12) e as docs atualizadas.

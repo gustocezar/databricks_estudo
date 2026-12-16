@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **32 lacunas**: 3 barram um nível de maturidade, 4 o agente pode fechar, 14 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 15/12/2026 21:42 (Brasília).
+**10 funcionalidades**, **32 lacunas**: 3 barram um nível de maturidade, 4 o agente pode fechar, 14 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 15/12/2026 21:54 (Brasília).
 
 ## 1 · Mapa
 
@@ -29,7 +29,7 @@
 - **Onde ver:** [modelo da gold](../docs/modelo_dados/gold.md); [caso integrado](../governanca/caso_integrado/RESPOSTA.md); [gerador da carga](../carga_diaria/gerar_carga.py).
 - **Blocos do 09:** Dados, medalhão e carga diária; Caso integrado (07/12, critério da próxima versão).
 - **Demonstração sem cota:**
-  - `python3 carga_diaria/conferir_dia.py testar`: ok (0.2 s)
+  - `python3 carga_diaria/conferir_dia.py testar`: ok (0.1 s)
   - `python3 carga_diaria/calendario.py testar`: ok (0.0 s)
   - `python3 governanca/caso_integrado.py testar`: ok (0.0 s)
 - **Lacunas:** 1 (na seção 3).
@@ -42,7 +42,7 @@
 - **Onde ver:** [DQX Studio (trilha B)](../dqx_studio/README.md); [DQX como código (trilha A)](../dqx_codigo/README.md); [qualidade central](../governanca/qualidade_central.py).
 - **Blocos do 09:** Qualidade: barreira e DQX; Score de qualidade (P51); Qualidade central (N50 a N53); Completude por coluna crítica (07/12, N56); Custo da qualidade (07/12, lacunas 9 e 3); POC de profiling (07/12, T4A.1).
 - **Demonstração sem cota:**
-  - `python3 governanca/qualidade_central.py testar`: ok (0.1 s)
+  - `python3 governanca/qualidade_central.py testar`: ok (0.0 s)
   - `python3 dqx_studio/regras/anonimizar_amostras.py testar`: ok (0.0 s)
 - **Lacunas:** 6 (na seção 3).
 
@@ -56,7 +56,7 @@
 - **Demonstração sem cota:**
   - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.1 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.5 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.6 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -67,9 +67,9 @@
 - **Onde ver:** [modelo de dados](../docs/modelo_dados/README.md); [contrato da gold](../contratos/README.md).
 - **Blocos do 09:** Modelo de dados e Wikis; Contrato de dados da gold.
 - **Demonstração sem cota:**
-  - `python3 governanca/contratos.py testar`: ok (0.4 s)
+  - `python3 governanca/contratos.py testar`: ok (0.3 s)
   - `python3 governanca/contratos.py validar`: ok (0.4 s)
-  - `python3 contratos/dqx_contrato.py testar`: ok (0.4 s)
+  - `python3 contratos/dqx_contrato.py testar`: ok (0.3 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 5. Métricas e KPIs
@@ -151,7 +151,7 @@
 - **Demonstração sem cota:**
   - `python3 noturno/noturno.py testar`: ok (0.1 s)
   - `python3 governanca/apelidos.py testar`: ok (0.0 s)
-  - `python3 governanca/deriva_deploy.py testar`: ok (0.4 s)
+  - `python3 governanca/deriva_deploy.py testar`: ok (0.3 s)
 - **Lacunas:** 2 (na seção 3).
 
 ## 3 · Lacunas, por impacto
@@ -178,7 +178,7 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 16 | dono | Operação: conformidade, custo e sustentação | o `comparar` antes e depois, se o dono aplicar uma recomendação; o `publicar` com `REPLACE WHERE` no warehouse (N43) | dono | 09 · Tuning das tabelas largas (P47) |
 | 17 | dono | Framework para outra base | a paridade com um modelo novo e atual (o do C08) | dono (C08) | 09 · Linhagem da base (P45) |
 | 18 | dono | Framework para outra base | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono | 09 · Cenário por nível de acesso (P43) |
-| 19 | dono | Framework para outra base | um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code | base real, dono | 09 · Fábrica, o próximo passo de cada base (13/12, P54) |
+| 19 | dono | Framework para outra base | um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro) e no Claude Code | base real, dono | 09 · Fábrica, o próximo passo de cada base (13/12, P54) |
 | 20 | dono | Automação: loop noturno e CI | a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0; a primeira noite real com o bloco (16/12) | dono | 09 · Loop noturno |
 | 21 | dono | Automação: loop noturno e CI | a validação dos bundles e os cenários BDD (C06) | segredos | 09 · CI |
 | 22 | pessoas | Ontologia, Genie, painéis e Power BI | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas | 09 · Ontologia, metric views e Genie |

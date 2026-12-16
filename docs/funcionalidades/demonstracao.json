@@ -1,8 +1,8 @@
 {
- "_quando": "15/12/2026 21:42 (Brasília)",
+ "_quando": "15/12/2026 21:54 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "carga_diaria/calendario.py testar": {
   "ok": true,
@@ -14,7 +14,7 @@
  },
  "governanca/qualidade_central.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "dqx_studio/regras/anonimizar_amostras.py testar": {
   "ok": true,
@@ -30,11 +30,11 @@
  },
  "regras/catalogo/eval_vigencia.py testar": {
   "ok": true,
-  "segundos": 0.5
+  "segundos": 0.6
  },
  "governanca/contratos.py testar": {
   "ok": true,
-  "segundos": 0.4
+  "segundos": 0.3
  },
  "governanca/contratos.py validar": {
   "ok": true,
@@ -42,7 +42,7 @@
  },
  "contratos/dqx_contrato.py testar": {
   "ok": true,
-  "segundos": 0.4
+  "segundos": 0.3
  },
  "governanca/kpis.py testar": {
   "ok": true,
@@ -130,6 +130,6 @@
  },
  "governanca/deriva_deploy.py testar": {
   "ok": true,
-  "segundos": 0.4
+  "segundos": 0.3
  }
 }

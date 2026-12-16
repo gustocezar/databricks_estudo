@@ -2,6 +2,7 @@
 """Outcome Brief do relatório noturno: o fecho que separa o que foi provado do que foi só relatado.
 
   python3 noturno/brief.py validar noturno/noites/AAAA-MM-DD.md   confere o bloco de um relatório
+  python3 noturno/brief.py validar -                              confere o bloco lido da entrada padrão
   python3 noturno/brief.py testar                                 casos sem rede (CI)
 
 O bloco segue o contrato do Outcome Brief (skill outcome-brief do brief-spec), entre `<!-- briefspec:outcome:v1 -->`
@@ -170,7 +171,8 @@ if __name__ == "__main__":
     if acao == "testar":
         sys.exit(0 if testar() else 1)
     elif acao == "validar" and len(sys.argv) > 2:
-        erros = validar(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+        alvo = sys.argv[2]
+        erros = validar(sys.stdin.read() if alvo == "-" else pathlib.Path(alvo).read_text(encoding="utf-8"))
         print("\n".join(erros) if erros else "Outcome Brief ok")
         sys.exit(1 if erros else 0)
     else:

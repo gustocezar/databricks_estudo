@@ -28,7 +28,7 @@
     {
      "comando": "python3 carga_diaria/conferir_dia.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 carga_diaria/calendario.py testar",
@@ -84,7 +84,7 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.6
     }
    ],
    "lacunas": 2
@@ -179,7 +179,7 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/contratos.py validar",
@@ -189,7 +189,7 @@
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.3
     }
    ],
    "lacunas": 1
@@ -520,7 +520,7 @@
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.3
     }
    ],
    "lacunas": 2
@@ -711,7 +711,7 @@
    "funcionalidade": "framework",
    "nome": "Framework para outra base",
    "origem": "09 · Fábrica, o próximo passo de cada base (13/12, P54)",
-   "falta": "um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code",
+   "falta": "um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro) e no Claude Code",
    "evidencia": "base real, dono",
    "quem": "dono",
    "impacto": "dono",
@@ -849,5 +849,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "15/12/2026 21:42 (Brasília)"
+ "demonstracao": "15/12/2026 21:54 (Brasília)"
 }

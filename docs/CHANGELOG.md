@@ -18,6 +18,41 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### O framework igual no Copilot e no Claude Code: skill `/fechar-entrega`, checagem das portas e roteiro de prova
+- **O que mudou:**
+  - Skill nova `/fechar-entrega`, com a fonte em `.github/skills/` e um ponteiro em `.claude/skills/`. Ela fecha
+    qualquer mudança: a entrada do CHANGELOG com **Não verificado**, o inventário, as checagens sem rede e o Outcome
+    Brief, conferido por `noturno/brief.py`. O contrato agora mora no repositório, não só nas skills e hooks do Mac do
+    dono.
+  - O `copilot-instructions.md` cita a skill, o **Não verificado** e o `brief.py validar`.
+  - O `noturno/brief.py validar -` lê o bloco da entrada padrão.
+  - Uma checagem nova do `docs/validar_docs.py` (no CI) pede três coisas:
+    - toda skill de `.github/skills/` tem o ponteiro do Claude Code com o mesmo name e description;
+    - nenhuma skill existe só no Claude Code;
+    - as 7 regras obrigatórias (`REGRAS_COPILOT`) e o nome de cada skill aparecem nas instruções do Copilot.
+  - Roteiro de prova `specs/aplicar-base-bruta/PROVA_COPILOT.md`: 3 provas sem rede para o dono rodar no Copilot (com
+    modelo Claude e com outro) e no Claude Code.
+- **Por quê:** o dono pediu que o framework rode no Copilot e no Claude. A skill do framework nunca tinha sido
+  carregada no Copilot (P54), e o formato de fechamento dependia de ferramentas instaladas só no Mac.
+- **Onde:**
+  - `.github/skills/fechar-entrega/`;
+  - `.claude/skills/fechar-entrega/`;
+  - `.claude/skills/aplicar-base-bruta/SKILL.md` (description igual à da fonte);
+  - `.github/copilot-instructions.md`;
+  - `docs/validar_docs.py`;
+  - `noturno/brief.py`;
+  - `specs/aplicar-base-bruta/PROVA_COPILOT.md` e SPEC (passo 6);
+  - `AGENTS.md`.
+- **Conferência:**
+  - `python3 docs/validar_docs.py` → documentação ok, com 2 skills nas duas portas e 7 regras no Copilot.
+  - A primeira rodada reprovou a description divergente do ponteiro da `aplicar-base-bruta` (achado real, corrigido).
+  - Sem o ponteiro da `fechar-entrega`, a checagem reprova. Com "Não verificado" trocado nas instruções do Copilot,
+    também reprova. As duas cópias foram restauradas.
+  - `brief.py testar` 15/15, `validar -` → Outcome Brief ok, `fabrica.py testar` 26 ok.
+- **Não verificado:** as skills carregadas de fato no Copilot (o agente não abre o VS Code). As 3 provas do roteiro
+  esperam o dono. Também não verifiquei se um modelo de outro fornecedor segue a `/fechar-entrega`.
+- **Docs atualizadas:** 09 (Fábrica, P54) · AGENTS.md · SPEC · `copilot-instructions.md`
+
 ### Outcome Brief no relatório noturno e o campo "Não verificado" no CHANGELOG (piloto A do brief-spec)
 - **O que mudou:**
   - O relatório da noite passa a fechar com um Outcome Brief: status, ação do dono, até 5 provas, lacunas, próximos
