@@ -3,9 +3,10 @@ name: aplicar-base-bruta
 description: Aplica o framework do pos_venda a uma base bruta (pendências de pagamento ou outra) que já está no Databricks, seguindo o SPEC de specs/aplicar-base-bruta, uma tarefa por vez, com os gates do dono e o próximo passo dado pela fábrica (governanca/fabrica.py). Use quando o pedido for aplicar o framework a uma base nova, retomar uma base em specs/<apelido>/ ou saber o próximo passo dela.
 argument-hint: apelido da base (ex.: piloto_credito) ou nada, para começar pelo G0
 ---
-
-<!-- Fonte única desta skill, para o Copilot (harness Copilot) e, por ponteiro, para o Claude Code
-     (.claude/skills/aplicar-base-bruta/SKILL.md) e o prompt antigo (.github/prompts/, harness Local, até 02/2027). -->
+<!-- GERADO por governanca/portas.py a partir de .agents/skills/aplicar-base-bruta/SKILL.md. Não edite: mude a fonte e rode `python3 governanca/portas.py gerar`. -->
+<!-- Fonte única desta skill, na porta aberta que o Codex lê. O Copilot (.github/skills/) e o Claude Code
+     (.claude/skills/) recebem cópias geradas por governanca/portas.py; o prompt antigo (.github/prompts/, harness
+     Local, até 02/2027) aponta para a cópia do Copilot. -->
 
 Você vai aplicar o framework deste repositório a uma base bruta de pendências de pagamento que já está no Databricks,
 seguindo o contrato [specs/aplicar-base-bruta/SPEC.md](../../../specs/aplicar-base-bruta/SPEC.md).

@@ -1,19 +1,23 @@
-# Prova das duas portas: o framework no Copilot e no Claude Code
+# Prova das portas: o framework no Copilot, no Codex e no Claude Code
 
-> Roteiro para o dono rodar à mão. O agente não abre o Copilot, e o `testar` só confere o formato e os links das
+> Roteiro para o dono rodar à mão. O agente não abre o Copilot nem o Codex, e o `testar` só confere o formato e os links das
 > skills. Leva uns 15 minutos por porta e **não usa o workspace Databricks**: as 3 provas são sem rede. Criado em
 > 15/12/2026, para fechar a pendência da P54 no [09](../../docs/09_TESTADO_E_PENDENTE.md).
 
 ## O que se prova
 
-O mesmo pedido dá a mesma resposta nas duas portas e com qualquer modelo:
+O mesmo pedido dá a mesma resposta nas três portas e com qualquer modelo:
 
 - **Copilot:** VS Code com o Copilot Chat em modo agente, no harness Copilot (o padrão). Rode duas vezes, uma com um
   modelo Claude e outra com um modelo de outro fornecedor.
+- **Codex:** CLI ou app, na raiz do repositório. Ele lê o `AGENTS.md` e as skills da fonte, `.agents/skills/`
+  (desde 15/12). Se o comando com barra não existir na sua versão, peça "use a skill aplicar-base-bruta" ou cite
+  o arquivo `.agents/skills/aplicar-base-bruta/SKILL.md`.
 - **Claude Code:** CLI ou app, na raiz do repositório.
 
 Antes de começar, rode `git pull` e confirme que `python3 docs/validar_docs.py` termina em "documentação ok". Isso
-garante que as skills e as regras estão iguais nas duas portas.
+garante que as skills e as regras estão iguais nas três portas (`python3 governanca/portas.py checar` dá o mesmo
+veredito só para as skills).
 
 ## As 3 provas
 
@@ -38,10 +42,13 @@ CHANGELOG, pela skill `/fechar-entrega`.
 |---|---|---|---|---|---|---|
 |  | Copilot (VS Code, agente) | Claude … |  |  |  |  |
 |  | Copilot (VS Code, agente) | outro fornecedor … |  |  |  |  |
+|  | Codex (CLI ou app) | … |  |  |  |  |
 |  | Claude Code | … |  |  |  |  |
 
 ## Se falhar
 
+- **A skill não aparece no Codex:** confira se a versão lê `.agents/skills/` no repositório. Anote a versão; as
+  regras continuam chegando pelo `AGENTS.md`.
 - **A skill não aparece no Copilot:** confira se a versão do VS Code e a do Copilot Chat leem `.github/skills/`. O
   harness Local lê só `.github/prompts/`; nesse caso, use o prompt `aplicar-base-bruta`, que aponta para a mesma fonte.
 - **O agente não fecha com o bloco:** anote o modelo. A regra está nas instruções do Copilot e na skill. Se um modelo

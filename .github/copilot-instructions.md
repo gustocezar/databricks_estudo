@@ -8,7 +8,8 @@ antes de responder ou mudar código. Os pontos que mais importam:
   [docs/06_GUIA_BASE_BRUTA.md](../docs/06_GUIA_BASE_BRUTA.md), etapa por etapa, com o critério de saída de cada uma.
   O contrato executável é o [spec](../specs/aplicar-base-bruta/SPEC.md): tarefas com verificação, saídas e gates de
   aprovação, registradas em `specs/<nome-da-base>/`. A skill pronta é `/aplicar-base-bruta`
-  ([skills/aplicar-base-bruta/SKILL.md](skills/aplicar-base-bruta/SKILL.md)); o prompt de `prompts/` só serve ao harness
+  ([skills/aplicar-base-bruta/SKILL.md](skills/aplicar-base-bruta/SKILL.md), cópia gerada da fonte em `.agents/skills/`;
+  não edite a cópia); o prompt de `prompts/` só serve ao harness
   Local, que sai em fevereiro de 2027.
 - **Ao terminar qualquer mudança:** siga a skill `/fechar-entrega`
   ([skills/fechar-entrega/SKILL.md](skills/fechar-entrega/SKILL.md)). Ela pede a entrada do CHANGELOG com o campo

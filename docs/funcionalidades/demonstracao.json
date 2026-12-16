@@ -1,5 +1,5 @@
 {
- "_quando": "15/12/2026 21:54 (Brasília)",
+ "_quando": "15/12/2026 22:07 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -30,7 +30,7 @@
  },
  "regras/catalogo/eval_vigencia.py testar": {
   "ok": true,
-  "segundos": 0.6
+  "segundos": 0.5
  },
  "governanca/contratos.py testar": {
   "ok": true,

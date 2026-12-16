@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.5
     }
    ],
    "lacunas": 2
@@ -420,7 +420,7 @@
   {
    "id": "framework",
    "nome": "Framework para outra base",
-   "oque": "O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a skill /aplicar-base-bruta (Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.",
+   "oque": "O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a skill /aplicar-base-bruta (Codex, Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.",
    "onde": [
     [
      "specs/aplicar-base-bruta/SPEC.md",
@@ -431,7 +431,7 @@
      "antes × depois"
     ],
     [
-     ".github/skills/aplicar-base-bruta/SKILL.md",
+     ".agents/skills/aplicar-base-bruta/SKILL.md",
      "skill"
     ]
    ],
@@ -711,7 +711,7 @@
    "funcionalidade": "framework",
    "nome": "Framework para outra base",
    "origem": "09 · Fábrica, o próximo passo de cada base (13/12, P54)",
-   "falta": "um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro) e no Claude Code",
+   "falta": "um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro), no Codex e no Claude Code",
    "evidencia": "base real, dono",
    "quem": "dono",
    "impacto": "dono",
@@ -849,5 +849,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "15/12/2026 21:54 (Brasília)"
+ "demonstracao": "15/12/2026 22:07 (Brasília)"
 }

@@ -18,6 +18,47 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### F0 da fábrica agêntica: a porta do Codex, com uma fonte só para as três portas
+- **O que mudou:**
+  - A fonte das skills passou de `.github/skills/` para `.agents/skills/`, a porta aberta que o Codex lê.
+  - O Copilot (`.github/skills/`) e o Claude Code (`.claude/skills/`) recebem **cópias completas geradas**, com a
+    marca GERADO. Antes, o Claude Code recebia um ponteiro. As três pastas têm a mesma profundidade, então os links
+    relativos valem nas cópias, e nenhum agente precisa seguir um ponteiro.
+  - `governanca/portas.py` (novo) tem três comandos:
+    - `gerar` escreve as cópias e apaga a cópia de skill que saiu da fonte;
+    - `checar` falha se uma cópia difere da fonte ou se existe skill só numa cópia;
+    - `testar` tem 11 casos numa pasta temporária.
+  - O `validar_docs.py` troca a checagem das duas portas pela das três: usa o `portas.checar` e confere as regras no
+    `copilot-instructions.md` e o nome de cada skill no `AGENTS.md`, que é o que o Codex lê.
+  - O `fabrica.py testar` passou a conferir a fonte nova e as cópias.
+  - O roteiro de prova ganhou a linha do Codex.
+- **Por quê:** é a F0 da [análise da fábrica agêntica](../referencias/fabrica_agentica/ANALISE.md) (seção 4.1). O dono
+  vai usar o Copilot e o Codex, e o Codex não via nenhuma skill do repositório.
+- **Onde:**
+  - `.agents/skills/` (fonte);
+  - `.github/skills/` e `.claude/skills/` (gerados);
+  - `governanca/portas.py`;
+  - `docs/validar_docs.py`;
+  - `governanca/fabrica.py`;
+  - `.github/workflows/ci.yml` (`portas.py testar` e `checar`);
+  - `AGENTS.md` (incluindo a tabela Fonte × gerado);
+  - `.github/copilot-instructions.md`;
+  - guia 06;
+  - `docs/funcionalidades.py`;
+  - SPEC e `PROVA_COPILOT.md`;
+  - `referencias/fabrica_agentica/ANALISE.md` (novo, a análise dos 8 projetos).
+- **Conferência:**
+  - `python3 governanca/portas.py testar`: 11/11.
+  - `portas.py checar`: portas ok.
+  - `fabrica.py testar`: 26 ok.
+  - `validar_docs.py`: documentação ok, com 2 skills nas três portas.
+  - `funcionalidades.py testar`: 0 falhas.
+- **Não verificado:**
+  - Se o Codex e o Copilot carregam de fato as skills dessas pastas. Os caminhos vêm dos instaladores do whyloom, do
+    delivery-graph e do converge, e não de teste nosso. A prova é o roteiro, que espera o dono.
+  - Se o Copilot também lê `.agents/skills/` direto. Se ler, ele verá a skill duas vezes, com o mesmo conteúdo.
+- **Docs atualizadas:** 09 (Fábrica) · AGENTS.md · guia 06 · SPEC · `PROVA_COPILOT.md` · `copilot-instructions.md`
+
 ### O framework igual no Copilot e no Claude Code: skill `/fechar-entrega`, checagem das portas e roteiro de prova
 - **O que mudou:**
   - Skill nova `/fechar-entrega`, com a fonte em `.github/skills/` e um ponteiro em `.claude/skills/`. Ela fecha

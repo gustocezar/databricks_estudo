@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **32 lacunas**: 3 barram um nível de maturidade, 4 o agente pode fechar, 14 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 15/12/2026 21:54 (Brasília).
+**10 funcionalidades**, **32 lacunas**: 3 barram um nível de maturidade, 4 o agente pode fechar, 14 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 15/12/2026 22:07 (Brasília).
 
 ## 1 · Mapa
 
@@ -56,7 +56,7 @@
 - **Demonstração sem cota:**
   - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.1 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.6 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.5 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -126,10 +126,10 @@
 
 ### 9. Framework para outra base
 
-<a id="framework"></a>O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a skill /aplicar-base-bruta (Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.
+<a id="framework"></a>O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a skill /aplicar-base-bruta (Codex, Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.
 
 - **Nível:** fora do quadro.
-- **Onde ver:** [spec](../specs/aplicar-base-bruta/SPEC.md); [antes × depois](../specs/piloto_credito/ANTES_DEPOIS.md); [skill](../.github/skills/aplicar-base-bruta/SKILL.md).
+- **Onde ver:** [spec](../specs/aplicar-base-bruta/SPEC.md); [antes × depois](../specs/piloto_credito/ANTES_DEPOIS.md); [skill](../.agents/skills/aplicar-base-bruta/SKILL.md).
 - **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Fábrica, o próximo passo de cada base (13/12, P54); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
 - **Demonstração sem cota:**
   - `python3 governanca/fabrica.py testar`: ok (0.1 s)
@@ -178,7 +178,7 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 16 | dono | Operação: conformidade, custo e sustentação | o `comparar` antes e depois, se o dono aplicar uma recomendação; o `publicar` com `REPLACE WHERE` no warehouse (N43) | dono | 09 · Tuning das tabelas largas (P47) |
 | 17 | dono | Framework para outra base | a paridade com um modelo novo e atual (o do C08) | dono (C08) | 09 · Linhagem da base (P45) |
 | 18 | dono | Framework para outra base | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono | 09 · Cenário por nível de acesso (P43) |
-| 19 | dono | Framework para outra base | um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro) e no Claude Code | base real, dono | 09 · Fábrica, o próximo passo de cada base (13/12, P54) |
+| 19 | dono | Framework para outra base | um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro), no Codex e no Claude Code | base real, dono | 09 · Fábrica, o próximo passo de cada base (13/12, P54) |
 | 20 | dono | Automação: loop noturno e CI | a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0; a primeira noite real com o bloco (16/12) | dono | 09 · Loop noturno |
 | 21 | dono | Automação: loop noturno e CI | a validação dos bundles e os cenários BDD (C06) | segredos | 09 · CI |
 | 22 | pessoas | Ontologia, Genie, painéis e Power BI | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas | 09 · Ontologia, metric views e Genie |

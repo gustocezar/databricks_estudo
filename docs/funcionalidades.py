@@ -110,9 +110,9 @@ FUNCIONALIDADES = [
                  "Módulos", "Módulo de governança e consumo", "Resiliência do framework"],
          oque="O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os "
               "módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a "
-              "skill /aplicar-base-bruta (Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.",
+              "skill /aplicar-base-bruta (Codex, Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.",
          onde=[("specs/aplicar-base-bruta/SPEC.md", "spec"), ("specs/piloto_credito/ANTES_DEPOIS.md", "antes × depois"),
-               (".github/skills/aplicar-base-bruta/SKILL.md", "skill")],
+               (".agents/skills/aplicar-base-bruta/SKILL.md", "skill")],
          demo=[("governanca/fabrica.py", "testar"), ("governanca/modulos.py", "testar"), ("governanca/modulos.py", "checar"),
                ("governanca/cenario.py", "testar"), ("governanca/linhagem_base.py", "testar"),
                ("governanca/antes_depois.py", "testar"), ("governanca/descobrir_base.py", "testar")]),

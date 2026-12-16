@@ -20,8 +20,11 @@
    skill. Se o comando não aparecer, cole o [prompt inicial](#prompt-inicial-para-colar-no-copilot) do fim deste guia.
    - **Modelo:** o Copilot deixa escolher um modelo Claude no seletor. Isso troca o modelo, não o harness: as
      instruções e a skill são as mesmas.
-   - **Claude Code:** a mesma skill responde por `/aplicar-base-bruta`, por um ponteiro em `.claude/skills/`.
+   - **Claude Code:** a mesma skill responde por `/aplicar-base-bruta`, pela cópia em `.claude/skills/`.
      O `CLAUDE.md` importa o `AGENTS.md`, então as regras também são as mesmas.
+   - **Codex:** a mesma skill está na fonte, `.agents/skills/`, a porta aberta que o Codex lê, e as regras vêm do
+     `AGENTS.md`, que ele lê sozinho. As cópias do Copilot e do Claude Code são geradas da fonte por
+     `python3 governanca/portas.py gerar`; não edite as cópias (desde 15/12).
 4. O agente cria `specs/<nome-da-base>/` a partir dos modelos e segue `TAREFAS.md`. Ele para em cada gate (G1 a G10)
    e, no fim de cada etapa, mostra o critério de aceite. Para retomar outro dia, rode a skill de novo: ela segue o `NEXT=`
    de `governanca/fabrica.py` (P54).

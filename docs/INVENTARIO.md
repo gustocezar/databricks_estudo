@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 15/12/2026 21:54. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 15/12/2026 22:07. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -96,6 +96,7 @@
 | `governanca/ontologia_readiness` | `implantar_app.py` | Implanta o genie-ontology-readiness v1.5.2 (desde 05/12; antes v1.5.0) com histórico no Lakebase (Autoscaling) do projeto do DQX Studio. |
 | `governanca` | `padroes_pii.py` | Fonte única da regra de nome de coluna que indica dado pessoal (LGPD, P15), item N73 do loop noturno. |
 | `governanca` | `paineis.py` | Validação dos painéis AI/BI (Lakeview): boas práticas, publicação, dado e consulta (P46). |
+| `governanca` | `portas.py` | As três portas das skills: uma fonte, cópias geradas para cada harness. |
 | `governanca` | `qualidade_central.py` | Visão central da qualidade (N50): o score e as falhas de todos os domínios num lugar só, com os campos padrão. |
 | `governanca` | `regressao_ensaios.py` | Ensaios de regressão (N80): os ensaios da revisão independente rodam no CI com o desfecho esperado de cada um. |
 | `governanca` | `schema_drift.py` | Schema drift: o que mudou no layout das tabelas e visões de um dia para o outro (direcionamento da diretoria de dados). |

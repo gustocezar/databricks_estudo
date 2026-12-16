@@ -225,33 +225,23 @@ def main():
     check(f"entrada do CHANGELOG com 'Não verificado' (desde {DESDE_NAO_VERIFICADO})", not sem,
           "; ".join(sem[:3]) if sem else f"{n} entrada(s) conferida(s)")
 
-    # as duas portas (Copilot e Claude Code): toda skill tem a fonte em .github/skills e um ponteiro em .claude/skills,
-    # com o mesmo name e description; as regras obrigatórias também estão nas instruções que o Copilot sempre carrega
-    def frente(arq):
-        t = arq.read_text(encoding="utf-8") if arq.exists() else ""
-        partes = t.split("---", 2)
-        return (dict(re.findall(r"^([a-z-]+):\s*(.+)$", partes[1], re.M)) if len(partes) == 3 else {}), t
-    ruins = []
-    fontes = sorted((RAIZ / ".github/skills").glob("*/SKILL.md"))
-    for f in fontes:
-        cf, _ = frente(f)
-        cc, tc = frente(RAIZ / ".claude/skills" / f.parent.name / "SKILL.md")
-        if cf.get("name") != f.parent.name or not re.fullmatch(r"[a-z0-9-]{1,64}", cf.get("name", "")) \
-                or not 0 < len(cf.get("description", "")) <= 1024:
-            ruins.append(f"{f.parent.name}: frontmatter da fonte")
-        if cc.get("name") != cf.get("name") or cc.get("description") != cf.get("description"):
-            ruins.append(f"{f.parent.name}: ponteiro do Claude Code ausente ou com name/description diferente")
-        elif f".github/skills/{f.parent.name}/SKILL.md" not in tc:
-            ruins.append(f"{f.parent.name}: ponteiro do Claude Code não aponta para a fonte")
-    for c in sorted((RAIZ / ".claude/skills").glob("*/SKILL.md")):
-        if not (RAIZ / ".github/skills" / c.parent.name / "SKILL.md").exists():
-            ruins.append(f"{c.parent.name}: skill só no Claude Code")
+    # as três portas (Codex, Copilot e Claude Code): a fonte em .agents/skills e as cópias geradas iguais a ela
+    # (governanca/portas.py); as regras obrigatórias e o nome de cada skill nas instruções que o Copilot sempre carrega
+    # e no AGENTS.md, que o Codex lê
+    sys.path.insert(0, str(RAIZ / "governanca"))
+    import portas
+    ruins = portas.checar()
+    fontes = sorted(p.name for p in (RAIZ / portas.FONTE).iterdir() if p.is_dir())
     copilot = (RAIZ / ".github/copilot-instructions.md").read_text(encoding="utf-8")
-    faltam = [r for r in REGRAS_COPILOT + [f"/{f.parent.name}" for f in fontes] if r not in copilot]
+    agents = (RAIZ / "AGENTS.md").read_text(encoding="utf-8")
+    faltam = [r for r in REGRAS_COPILOT + [f"/{f}" for f in fontes] if r not in copilot]
     if faltam:
         ruins.append(f"copilot-instructions.md sem {faltam}")
-    check("skills e regras iguais no Copilot e no Claude Code", not ruins and fontes,
-          "; ".join(ruins[:3]) if ruins else f"{len(fontes)} skill(s) nas duas portas, {len(REGRAS_COPILOT)} regras no Copilot")
+    faltam = [f"/{f}" for f in fontes if f"/{f}" not in agents]
+    if faltam:
+        ruins.append(f"AGENTS.md sem {faltam}")
+    check("skills e regras iguais no Codex, no Copilot e no Claude Code", not ruins and fontes,
+          "; ".join(ruins[:3]) if ruins else f"{len(fontes)} skill(s) nas três portas, {len(REGRAS_COPILOT)} regras no Copilot")
 
     print(f"\n{'documentação ok' if not falhas else str(len(falhas)) + ' checagem(ns) falharam'}")
     sys.exit(1 if falhas else 0)

@@ -1,11 +1,11 @@
 ---
 name: fechar-entrega
-description: Fecha uma mudança neste repositório do mesmo jeito no Copilot e no Claude Code, com qualquer modelo. Registra o CHANGELOG com a conferência e o que não foi verificado, gera o inventário, roda as checagens sem rede e termina com um Outcome Brief que separa o que foi provado do que foi só relatado. Use ao terminar qualquer mudança, antes de pedir o sim para o commit, e no relatório do loop noturno.
+description: Fecha uma mudança neste repositório do mesmo jeito no Copilot, no Codex e no Claude Code, com qualquer modelo. Registra o CHANGELOG com a conferência e o que não foi verificado, gera o inventário, roda as checagens sem rede e termina com um Outcome Brief que separa o que foi provado do que foi só relatado. Use ao terminar qualquer mudança, antes de pedir o sim para o commit, e no relatório do loop noturno.
 argument-hint: nada, ou o assunto da mudança
 ---
-
-<!-- Fonte única desta skill, para o Copilot (harness Copilot) e, por ponteiro, para o Claude Code
-     (.claude/skills/fechar-entrega/SKILL.md). Não depende de plugin nem de hook instalado na máquina:
+<!-- GERADO por governanca/portas.py a partir de .agents/skills/fechar-entrega/SKILL.md. Não edite: mude a fonte e rode `python3 governanca/portas.py gerar`. -->
+<!-- Fonte única desta skill, na porta aberta que o Codex lê. O Copilot (.github/skills/) e o Claude Code
+     (.claude/skills/) recebem cópias geradas por governanca/portas.py. Não depende de plugin nem de hook instalado na máquina:
      o contrato está aqui e quem confere é o noturno/brief.py, que também roda no CI. -->
 
 Você terminou uma mudança neste repositório. Feche-a assim, nesta ordem.
