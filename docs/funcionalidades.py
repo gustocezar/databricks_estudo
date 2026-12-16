@@ -129,7 +129,7 @@ IMPACTO = ["barra o nível", "agente", "dono", "pessoas", "não anotado"]
 QUEM = [  # (padrão na coluna Espera, quem destrava), na ordem: o primeiro que casar vence
     (r"pessoas|time de dados|windows|neg[oó]cio", "pessoas"),
     (r"dono|segredos|base real|sim do", "dono"),
-    (r"cota|tempo|agenda|gerador|um dia", "agente"),
+    (r"agente|cota|tempo|agenda|gerador|um dia", "agente"),  # "agente" escrito no 09 (Completude, N56)
 ]
 NIVEIS = {0: "ausente", 1: "existe", 2: "medido", 3: "gerido"}
 
@@ -389,6 +389,9 @@ def cmd_testar():
         caso("linha com 5 colunas é erro (célula partida no 09)", True)
     caso("quem destrava: cota → agente, segredos → dono, pessoas → pessoas, vazio → não anotado",
          [quem_destrava(x) for x in ("cota", "segredos", "pessoas e dono", "")] == ["agente", "dono", "pessoas", "não anotado"])
+    caso("quem destrava: Espera \"agente\" → agente; com pessoas ou dono, vence o primeiro padrão",
+         [quem_destrava(x) for x in ("agente", "Agente", "pessoas e agente", "dono e agente")]
+         == ["agente", "agente", "pessoas", "dono"])
     mat = [dict(id="qualidade", nome="Qualidade", nivel=2, rotulo="medido",
                 criterios=[dict(nivel=2, criterio="a", ok=True, evidencia="", fonte="x"),
                            dict(nivel=3, criterio="meta do score", ok=False, evidencia="sem meta", fonte="y"),

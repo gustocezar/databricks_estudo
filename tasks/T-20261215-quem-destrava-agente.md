@@ -28,10 +28,14 @@ execution_backend: claude-code
 signed_off: true
 signed_off_by: dono
 signed_off_at: 2026-12-16T00:35:01Z
-accepted: false
-accepted_by: (none)
-accepted_at: (none)
+accepted: true
+accepted_by: dono
+accepted_at: 2026-12-16T00:35:52Z
 signed_off_sig: hmac-sha256-v3:3b57e5e5:ec36de002985e06c22429ea0b232978c27895339bbff78fa5ae4108d47726617
+accepted_tier: 1
+accepted_attempt_id: a1e7d799-b6da-4b07-9dde-a5c82bc8e090
+accepted_authorization_ref: hmac-sha256-v3:3b57e5e5:ec36de002985e06c22429ea0b232978c27895339bbff78fa5ae4108d47726617
+acceptance_record_digest: sha256:4b52014024d518edb046383d01253115010b2e7f92cd14ab3cf9215b48ed9a64
 ---
 
 # A regra QUEM reconhece "agente" na coluna Espera do 09
