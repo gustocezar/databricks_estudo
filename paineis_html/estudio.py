@@ -1,6 +1,7 @@
 """Estúdio de painéis: a tela em que a pessoa escreve o que quer ver e escolhe o painel (protótipo local).
 
   python3 paineis_html/estudio.py servir [porta]           abre a tela em http://127.0.0.1:8787, com dados fictícios
+                                                           (8787 ocupada: usa a próxima livre e diz qual)
   python3 paineis_html/estudio.py servir --genie [porta]   o mesmo, com a Genie e os dados do Databricks (gasta cota)
   python3 paineis_html/estudio.py testar                   testes sem rede
 
@@ -8,11 +9,12 @@ Caminho: texto livre -> assuntos -> visões dos dados -> galeria de layouts -> t
 (camada do AppKit) ou a especificação painel.yml.
 
 Sem --genie, os dados são os FICTÍCIOS do exemplo, sem rede e sem modelo de IA: `interpretar` entende o texto por
-palavras de estudio/biblioteca.yml. Com --genie, o texto vira perguntas, a Genie escreve o SQL, e as checagens e o
+palavras de estudio/biblioteca.yml. A única exceção é o botão "Verificar o meu acesso", que lê a API do Databricks. Com --genie, o texto vira perguntas, a Genie escreve o SQL, e as checagens e o
 warehouse dão os números (estudio_genie.py), com o acesso de quem abriu o estúdio. O servidor só atende esta máquina.
 O desenho, o checador (H01 a H14) e a camada React são os do painel_html.py: aqui não há outro gerador de HTML.
 
-O navegador nunca manda SQL nem número: manda o texto, o nome do layout e os ajustes, e a especificação é remontada aqui.
+O navegador nunca manda SQL nem número: manda o texto, o nome do layout, os ajustes e, se quiser, a marca da empresa
+(estudio_marca.py), e a especificação é remontada aqui. Como entregar o painel é a recomendação do estudio_entrega.py.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ import io
 import json
 import pathlib
 import re
+import socket
 import sys
 import tempfile
 import threading
@@ -32,7 +35,9 @@ import yaml
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
+import estudio_entrega as E  # noqa: E402
 import estudio_genie as G  # noqa: E402
+import estudio_marca as M  # noqa: E402
 import painel_html as P  # noqa: E402
 
 TELA = AQUI / "estudio" / "tela.html"
@@ -220,15 +225,24 @@ def painel(texto: str, layout: str = "abas", ajustes: dict | None = None, cont: 
 
 # ---------- 4. servidor local ----------
 
-def yaml_texto(spec: dict) -> str:
+def yaml_texto(spec: dict, marca: dict | None = None) -> str:
     return ("# Especificação montada em paineis_html/estudio.py: os mesmos passos checar, desenhar e appkit valem para ela.\n"
+            + (f"# Na tela, o painel usou a marca {marca['nome']}. A marca não vai neste arquivo: o comando desenhar usa docs/marca.\n" if marca else "")
             + yaml.safe_dump(spec, allow_unicode=True, sort_keys=False, width=120))
 
 
-def zip_react(spec: dict) -> bytes:
+def zip_react(spec: dict, marca: dict | None = None) -> bytes:
+    with M.vestir(marca):
+        arqs = P.gerar_appkit(spec)
+    if marca:
+        ts = "client/src/pages/painel/spec.ts"
+        if marca["cores"]:
+            arqs[ts] = M._trocar(arqs[ts], "// Cores de docs/marca/marca.json (paleta do projeto)",
+                                 "// Cores da marca informada no estúdio (marca/MARCA.md), completadas com as do projeto")
+        arqs |= M.arquivos_react(marca)
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
-        for nome, txt in P.gerar_appkit(spec).items():
+        for nome, txt in arqs.items():
             z.writestr(nome, txt)
     return b.getvalue()
 
@@ -275,11 +289,30 @@ class Databricks:
         return G.conteudo(texto, achadas, self.defs)
 
 
-def responder(caminho: str, corpo: dict, dbx: Databricks | None = None) -> tuple[str, bytes]:
+class Sessao:
+    """O que vale enquanto o estúdio está aberto, só na memória: a marca enviada e o acesso já verificado."""
+
+    def __init__(self, transporte=E.transporte, limite_apps: int = E.LIMITE_APPS):
+        self.marca, self.caps, self.transporte, self.limite_apps = None, None, transporte, limite_apps
+
+
+def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Sessao | None = None) -> tuple[str, bytes]:
     """(tipo, conteúdo) de cada POST da tela. Com dbx, os dados vêm das consultas já feitas por /api/buscar."""
+    ses = ses or Sessao()
+    js = lambda o: ("application/json", json.dumps(o, ensure_ascii=False).encode())
+    if caminho == "/api/marca":                     # corpo vazio: só diz qual marca está valendo
+        if corpo.get("limpar"):
+            ses.marca = None
+        elif corpo:
+            ses.marca = M.ler(corpo)
+        return js(M.resumo(ses.marca))
+    if caminho == "/api/entrega":
+        if ses.caps is None or corpo.get("de_novo"):
+            ses.caps = E.detectar(ses.transporte(), ses.limite_apps)
+        return js(E.recomendar(ses.caps, corpo.get("publico"), corpo.get("atual"), corpo.get("teams") is True))
+    marca = ses.marca
     texto, aj, cont = corpo.get("texto", ""), corpo.get("ajustes") or {}, None
     if dbx:
-        js = lambda o: ("application/json", json.dumps(o, ensure_ascii=False).encode())
         if caminho == "/api/perguntas":
             return js({"perguntas": G.separar(validar_texto(texto)), "limite": G.MAX_PERGUNTAS})
         if caminho == "/api/buscar":
@@ -291,17 +324,17 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None) -> tuple
         for i, (nome, para, oque, _) in LAYOUTS.items():
             r = painel(texto, i, cont=cont)
             saida.update(entendido=r["entendido"], fora=r["fora"])
-            saida["layouts"].append({"id": i, "nome": nome, "para": para, "oque": oque, "html": P.desenhar(r["spec"], r["dados"])})
+            saida["layouts"].append({"id": i, "nome": nome, "para": para, "oque": oque, "html": M.desenhar(r["spec"], r["dados"], marca)})
         return "application/json", json.dumps(saida, ensure_ascii=False).encode()
     r = painel(texto, corpo.get("layout", ""), aj, cont)
     if caminho == "/api/painel":
-        return "application/json", json.dumps({"html": P.desenhar(r["spec"], r["dados"]), "visoes": r["visoes"]}, ensure_ascii=False).encode()
+        return "application/json", json.dumps({"html": M.desenhar(r["spec"], r["dados"], marca), "visoes": r["visoes"]}, ensure_ascii=False).encode()
     if caminho == "/api/html":
-        return "text/html", P.desenhar(r["spec"], r["dados"]).encode()
+        return "text/html", M.desenhar(r["spec"], r["dados"], marca).encode()
     if caminho == "/api/react":
-        return "application/zip", zip_react(r["spec"])
+        return "application/zip", zip_react(r["spec"], marca)
     if caminho == "/api/yml":
-        return "application/yaml", yaml_texto(r["spec"]).encode()
+        return "application/yaml", yaml_texto(r["spec"], marca).encode()
     raise KeyError(caminho)
 
 
@@ -333,30 +366,83 @@ class Tela(http.server.BaseHTTPRequestHandler):
             return self._enviar(403, "text/plain", b"recusado")
         try:
             n = int(self.headers.get("Content-Length", 0))
-            if n > 50_000:
-                raise Pedido("O pedido está longo demais.")
+            if n > (2 * M.MAX_LOGO if self.path == "/api/marca" else 50_000):
+                self.close_connection = True
+                raise Pedido("O logo passa de 300 kB. Envie uma versão menor." if self.path == "/api/marca" else "O pedido está longo demais.")
             corpo = json.loads(self.rfile.read(n) or b"{}")
-            self._enviar(200, *responder(self.path, corpo, self.server.dbx))
+            self._enviar(200, *responder(self.path, corpo, self.server.dbx, self.server.ses))
         except KeyError:
             self._enviar(404, "application/json", b'{"erro": "caminho desconhecido"}')
         except G.Recusa as e:
             self._enviar(400, "application/json", json.dumps({"erro": str(e), "sugestoes": e.sugestoes}, ensure_ascii=False).encode())
         except (ValueError, TypeError, AttributeError) as e:
-            msg = str(e) if isinstance(e, Pedido) else "Não entendi o que a tela mandou. Recarregue a página."
+            msg = str(e) if isinstance(e, (Pedido, M.MarcaInvalida, E.EscolhaInvalida)) else "Não entendi o que a tela mandou. Recarregue a página."
             self._enviar(400, "application/json", json.dumps({"erro": msg}, ensure_ascii=False).encode())
 
     def log_message(self, *a):      # o texto do pedido não vai para o log
         pass
 
 
-def abrir_servidor(porta: int, dbx: Databricks | None = None):
+PORTA = 8787
+
+
+def ocupante(porta: int) -> str | None:
+    """None se o endereço está livre; "estudio" se quem responde é outro estúdio; "outro" se é outro programa.
+
+    Pergunta por conexão, e não só tentando abrir: no Mac, dois programas conseguem abrir a mesma porta (um em todos os
+    endereços, outro só em 127.0.0.1), e a pessoa cairia no errado. Olha também o ::1, que é para onde o navegador pode
+    levar o nome localhost."""
+    import http.client
+    for host in ("127.0.0.1", "::1"):
+        try:
+            socket.create_connection((host, porta), timeout=1).close()
+        except OSError:
+            continue
+        try:
+            c = http.client.HTTPConnection(host, porta, timeout=2)
+            c.request("GET", "/")
+            return "estudio" if b"<title>Est\xc3\xbadio de pain\xc3\xa9is</title>" in c.getresponse().read(2000) else "outro"
+        except (OSError, http.client.HTTPException):
+            return "outro"
+    return None
+
+
+def abrir_servidor(porta: int, dbx: Databricks | None = None, ses: Sessao | None = None):
     s = http.server.ThreadingHTTPServer(("127.0.0.1", porta), Tela)
-    s.dbx = dbx
+    s.dbx, s.ses = dbx, ses or Sessao()
     return s
 
 
-def servir(porta: int, genie: bool):
-    s = abrir_servidor(porta, Databricks() if genie else None)
+def abrir_livre(porta: int | None, dbx: Databricks | None = None, ses: Sessao | None = None, inicio: int = PORTA, tentativas: int = 20):
+    """(servidor, avisos). Porta escolhida pela pessoa e ocupada: para e diz qual está livre. Sem escolha: usa a próxima livre."""
+    avisos, s = [], None
+    for p in range(porta or inicio, min((porta or inicio) + tentativas, 65536)):
+        quem = ocupante(p)
+        if quem is None:
+            try:
+                s = abrir_servidor(p, dbx, ses)
+                break
+            except OSError:                         # alguém abriu entre a pergunta e agora, ou a porta é reservada
+                quem = "outro"
+        avisos.append(f"O endereço http://127.0.0.1:{p} já está em uso por " + ("outro estúdio aberto." if quem == "estudio" else "outro programa."))
+    if s is None:
+        raise Pedido(avisos[0] + " Não achei endereço livre por perto: escolha outra porta, por exemplo servir 9300.")
+    if porta and s.server_address[1] != porta:
+        livre = s.server_address[1]
+        s.server_close()
+        raise Pedido(avisos[0] + f" Livre agora: servir {livre}.")
+    return s, avisos
+
+
+def servir(porta: int | None, genie: bool, limite_apps: int = E.LIMITE_APPS):
+    if porta is not None and not 1024 <= porta <= 65535:
+        sys.exit("A porta vai de 1024 a 65535.")
+    try:
+        s, avisos = abrir_livre(porta, Databricks() if genie else None, Sessao(limite_apps=limite_apps))
+    except Pedido as e:
+        sys.exit(str(e))
+    for a in avisos:
+        print(a)
     print(f"Estúdio de painéis ({'dados do Databricks, pela Genie' if genie else 'dados fictícios'}): http://127.0.0.1:{s.server_address[1]}  ·  Ctrl+C para parar", flush=True)
     try:
         s.serve_forever()
@@ -591,8 +677,135 @@ def testar() -> int:
     finally:
         s.shutdown()
         s.server_close()
+    testar_entrega(caso)
+    testar_marca(caso, tudo)
+    testar_porta(caso)
     print(f"{sum(casos)}/{len(casos)} casos")
     return 0 if all(casos) else 1
+
+
+def testar_entrega(caso):
+    class Falso:
+        def __init__(self, apps=3, painel=True, me=True, warehouse=True):
+            self.r = {"/api/2.0/preview/scim/v2/Me": {"userName": "pessoa@exemplo.test"} if me else None,
+                      "/api/2.0/sql/warehouses": {"warehouses": [{"id": "abc"}] if warehouse else []},
+                      "/api/2.0/apps": {"apps": [{"name": "painel-x" if painel and not i else f"app-{i}", "url": "https://segredo.test"} for i in range(apps)]},
+                      "/api/2.0/lakeview/dashboards?page_size=1": {"dashboards": []}}
+            self.metodos = set()
+
+        def chamar(self, metodo, caminho, corpo=None):
+            self.metodos.add(metodo)
+            return (True, self.r[caminho]) if self.r.get(caminho) is not None else (False, "recusado")
+
+    class SemCLI:
+        def chamar(self, *a):
+            raise FileNotFoundError("databricks")
+    melhor = lambda T, p, a, **k: E.recomendar(E.detectar(T), p, a, **k)["recomendada"]
+    cheio = Falso()
+    caps = E.detectar(cheio)
+    caso("entrega: a detecção só lê, e não devolve usuário nem endereço", cheio.metodos == {"GET"} and "exemplo.test" not in str(caps) and "segredo" not in str(caps))
+    caso("entrega: sem vaga e com app de painel, recomenda a página no app que já existe", melhor(Falso(), "com_acesso", True) == "app_existente")
+    caso("entrega: com vaga e sem app de painel, recomenda app novo", melhor(Falso(1, False), "com_acesso", True) == "app_novo")
+    caso("entrega: sem vaga e sem app de painel, recomenda AI/BI", melhor(Falso(3, False), "com_acesso", True) == "aibi")
+    caso("entrega: só para mim e sem app, recomenda React nesta máquina", melhor(Falso(3, False), "eu", True) == "react_local")
+    caso("entrega: de fora e sempre atual, recomenda React + BFF externo, com o que confirmar",
+         (lambda r: r["recomendada"] == "react_externo" and len(r["opcoes"][0]["confirmar"]) == 4)(E.recomendar(caps, "fora", True)))
+    caso("entrega: foto de agora é o arquivo HTML, para qualquer público", all(melhor(Falso(), p, False) == "html" for p in E.PUBLICOS))
+    for nome, T in (("sem conexão", Falso(me=False)), ("sem o CLI", SemCLI()), ("sem warehouse", Falso(warehouse=False))):
+        r = E.recomendar(E.detectar(T), "com_acesso", True)
+        caso(f"entrega: {nome}, cai no HTML, avisa que não se atualiza e diz o que falta",
+             r["recomendada"] == "html" and "não se atualiza" in r["avisos"][0] and all(o["falta"] for o in r["opcoes"][1:]))
+    caso("entrega: toda combinação tem uma opção que não precisa de nada", all("html" in v for v in E.ORDEM.values())
+         and set(E.ORDEM) == {(p, a) for p in E.PUBLICOS for a in (True, False)})
+    caso("entrega: o que não dá para ver nunca sai como 'cabe'", all(o["cabe"] != "sim" or o["id"] in ("html", "react_local")
+         for p, a in E.ORDEM for o in E.recomendar(caps, p, a)["opcoes"]))
+    caso("entrega: a nota do Teams só aparece quando pedida", "teams" in E.recomendar(caps, "eu", True, True)["opcoes"][0]
+         and "teams" not in E.recomendar(caps, "eu", True)["opcoes"][0])
+    ses = Sessao(lambda: cheio)
+    r = json.loads(responder("/api/entrega", {"publico": "eu", "atual": True}, None, ses)[1])
+    cheio.metodos.clear()
+    responder("/api/entrega", {"publico": "fora", "atual": True}, None, ses)
+    caso("entrega: a tela recebe a recomendação, e trocar a resposta não lê a API de novo", r["recomendada"] == "app_existente" and not cheio.metodos)
+
+
+def testar_marca(caso, tudo):
+    import base64
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 40
+    url = lambda b, t="image/png": f"data:{t};base64," + base64.b64encode(b).decode()
+    boa = {"nome": "Seguradora Exemplo", "cores": "#7A1FA2, 00695C", "logo": url(png), "autorizado": True, "regras": "Nunca use o logo sobre foto."}
+
+    def erro(**k):
+        try:
+            M.ler({**boa, **k})
+        except M.MarcaInvalida as e:
+            return str(e)
+        return ""
+    m, r = M.ler(boa), painel(tudo, "abas")
+    antes = P.desenhar(r["spec"], r["dados"])
+    h = M.desenhar(r["spec"], r["dados"], m)
+    caso("marca: cores, logo e nome entram no painel", '["#7a1fa2", "#00695c"' in h and url(png) in h and "marca Seguradora Exemplo" in h
+         and "paleta do projeto, não é a marca" not in h)
+    caso("marca: os números não mudam, e a conferência passa", P.hash_dados(r["dados"]) in h and h.count("data-kpi") == antes.count("data-kpi"))
+    caso("marca: depois de desenhar, volta a paleta do projeto", P.desenhar(r["spec"], r["dados"]) == antes == M.desenhar(r["spec"], r["dados"]))
+    caso("marca: sempre oito séries, as da empresa primeiro", all(len(x["claro"]) == len(x["escuro"]) == 8 == len(set(x["claro"])) and x["claro"][:n] == x["cores"]
+         for x, n in ((m, 2), (M.ler({**boa, "cores": "#2a78d6"}), 1), (M.ler({**boa, "cores": "#ffffff #000000 #ff0000"}), 3))))
+    caso("marca: no modo escuro, toda cor da empresa se lê", all(M.contraste(x, P.marca.M["painel"]["cartao"]["dark"]) >= 3 for x in M.ler({**boa, "cores": "#000000 #14213d"})["escuro"][:2]))
+    caso("marca: cor clara e par confuso geram aviso, não troca", (lambda x: x["claro"][:3] == ["#ffee58", "#4a5fd0", "#6250d6"] and sum("contraste" in a or "daltonismo" in a for a in x["avisos"]) == 2)(
+        M.ler({**boa, "cores": "#FFEE58 #4a5fd0 #6250d6"})))
+    caso("marca: a paleta do projeto passa no mesmo critério de cores vizinhas", all(M.distancia(a, b) >= M.MINIMO for s in (P.marca.SERIES, P.marca.SERIES_ESCURO) for a, b in zip(s, s[1:])))
+    caso("marca: cor proibida nunca completa a paleta", "#eb6834" not in M.ler({**boa, "proibidas": "#eb6834"})["claro"] and "proibidas" in erro(proibidas="#7a1fa2"))
+    caso("marca: recusa o que está errado e diz por quê", "formato" in erro(cores="azul") and "nome" in erro(nome=" ") and "oficial" in erro(autorizado=False)
+         and "logo ou uma cor" in erro(cores="", logo="") and "fonte" in erro(fonte_texto='x";}body{') and "até 8" in erro(cores=" ".join(f"#00000{i}" for i in range(9))))
+    caso("marca: logo com conteúdo trocado, tipo errado ou grande demais é recusado", "conteúdo" in erro(logo=url(b"GIF89a")) and "PNG, JPG ou SVG" in erro(logo=url(png, "text/html"))
+         and "300 kB" in erro(logo=url(png + b"0" * M.MAX_LOGO)))
+    svg = lambda x: erro(logo=url(f'<svg xmlns="http://www.w3.org/2000/svg">{x}</svg>'.encode(), "image/svg+xml"))
+    caso("marca: SVG simples entra, com gradiente interno também", svg('<path d="M0 0h9"/>') == "" == svg('<rect fill="url(#g)"/><use href="#a"/><image href="data:image/png;base64,AA"/>'))
+    for ruim in ("<script>1</script>", '<rect onload="x()"/>', '<image href="https://x.test/a.png"/>', "<image href='//x.test/a'/>", '<a href = "javascript:1"/>',
+                 '<rect fill="url(http://x.test)"/>', "<style>@import 'x'</style>", '<image href="data:image/svg+xml;base64,AA"/>', "<rect fill=\"url('http://x.test')\"/>"):
+        caso(f"marca: SVG recusado: {ruim[:34]}", "SVG" in svg(ruim))
+    caso("marca: nome com HTML sai escapado", "<b>x" not in M.desenhar(r["spec"], r["dados"], M.ler({**boa, "nome": '<b>x"'})))
+    with zipfile.ZipFile(io.BytesIO(zip_react(r["spec"], m))) as z:
+        caso("marca: o app React leva as cores, o logo e as regras", "#7a1fa2" in z.read("client/src/pages/painel/spec.ts").decode()
+             and z.read("marca/logo.png") == png and "sobre foto" in z.read("marca/MARCA.md").decode())
+    ses, pede = Sessao(), {"texto": "safra", "layout": "abas"}
+    responder("/api/marca", boa, None, ses)
+    com = responder("/api/html", pede, None, ses)[1]
+    caso("marca: a tela envia uma vez e vale até tirar", b"Seguradora Exemplo" in com and json.loads(responder("/api/marca", {}, None, ses)[1])["logo"]
+         and responder("/api/marca", {"limpar": True}, None, ses)[1] == b"{}" and b"Seguradora Exemplo" not in responder("/api/html", pede, None, ses)[1])
+    ses.marca, saidas = m, []
+    fios = [threading.Thread(target=lambda s=s: saidas.append((s is ses, b"#7a1fa2" in responder("/api/html", pede, None, s)[1]))) for s in [ses, Sessao()] * 10]
+    [f.start() for f in fios], [f.join() for f in fios]
+    caso("marca: pedidos ao mesmo tempo não misturam as paletas", len(saidas) == 20 and all(a == b for a, b in saidas))
+
+
+def testar_porta(caso):
+    class Outro(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    outro = http.server.ThreadingHTTPServer(("0.0.0.0", 0), Outro)              # um programa qualquer, em todos os endereços
+    p = outro.server_address[1]
+    meu = None
+    threading.Thread(target=outro.serve_forever, daemon=True).start()
+    try:
+        s, avisos = abrir_livre(None, inicio=p)
+        meu = s
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        livre = s.server_address[1]
+        caso("porta: ocupada por outro programa, usa a próxima livre e avisa", livre > p and "outro programa" in avisos[0])
+        caso("porta: reconhece outro estúdio aberto", ocupante(livre) == "estudio")
+        try:
+            abrir_livre(p)[0].server_close()
+            parou = ""
+        except Pedido as e:
+            parou = str(e)
+        caso("porta: a que a pessoa escolheu não é trocada em silêncio", "já está em uso" in parou and "Livre agora: servir" in parou)
+    finally:
+        outro.shutdown()
+        outro.server_close()
+        if meu:
+            meu.shutdown()
+            meu.server_close()
+    caso("porta: livre depois de fechar", ocupante(p) is None)
 
 
 if __name__ == "__main__":
@@ -600,7 +813,12 @@ if __name__ == "__main__":
     if cmd == "testar":
         sys.exit(testar())
     if cmd == "servir":
-        resto = [a for a in sys.argv[2:] if a != "--genie"]
-        servir(int(resto[0]) if resto else 8787, "--genie" in sys.argv)
+        import argparse
+        a = argparse.ArgumentParser(prog="estudio.py servir")
+        a.add_argument("porta", nargs="?", type=int)
+        a.add_argument("--genie", action="store_true")
+        a.add_argument("--limite-apps", type=int, default=E.LIMITE_APPS, help="quantos apps o workspace aceita (Free Edition: 3)")
+        a = a.parse_args(sys.argv[2:])
+        servir(a.porta, a.genie, a.limite_apps)
     else:
         sys.exit(__doc__)

@@ -18,6 +18,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Estúdio de painéis: endereço livre, marca da empresa, como entregar e manual; pesquisa do Teams
+- **O que mudou:**
+  - `servir` confere se o endereço já está em uso, usa o próximo livre e avisa. Porta escolhida e ocupada não é trocada;
+  - a tela aceita a marca da empresa (logo, cores, cores proibidas, fontes e regras), só na memória;
+  - "Como entregar" lê o acesso da pessoa e recomenda HTML, Databricks App, AI/BI ou React + BFF, com o que falta e a
+    quem pedir;
+  - manual de uso com o desenho do fluxo (`paineis_html/MANUAL.md`) e a seção 9 do `PAINEL_HTML.md`, sobre o Teams.
+- **Por quê:** pedido do dono em 16/12.
+- **Onde:** `paineis_html/` (`estudio_marca.py` e `estudio_entrega.py`, novos). No workspace, só leitura pela API, sem
+  warehouse. Nenhum objeto mudou.
+- **Conferência:**
+  - `estudio.py testar`: 112 de 112, 42 deles novos;
+  - dois estúdios abertos ao mesmo tempo: o segundo foi para a 8788; `servir 8931` ocupada parou e sugeriu a 8932;
+  - a tela usada no navegador, no tamanho de computador e de celular, com marca e logo fictícios;
+  - acesso real lido: 3 de 3 apps em uso, então a recomendação para colegas é a página nova no `painel-carteira`;
+  - `painel_html.py` não mudou.
+- **Não verificado:**
+  - nada foi ligado ao Teams, e nenhum painel foi aberto dentro dele;
+  - uma marca real e a recomendação num workspace com outro acesso (só simulada nos testes);
+  - a camada React com a marca compilando. Ela traz o logo e as regras numa pasta, mas a página ainda não mostra o logo;
+  - o teste do estúdio ainda não roda no CI.
+- **Docs atualizadas:** `paineis_html/MANUAL.md` (novo) · `paineis_html/README.md` · `PAINEL_HTML.md` (seção 9) · README ·
+  docs/README (Situação) · 09 · AGENTS
+
 ### Recuperação por corte: mês, acumulado e janelas de 7 e 30 dias fecham no período da carteira
 - **O que mudou:** em `mv_recuperacao`, `Valor recuperado no mês`, `no mês anterior`, `acumulado no mês`, `acumulado no ano`
   e `nos 7` e `nos 30 dias anteriores` contam até o último dia da carteira, e não até a última baixa de cada corte. As

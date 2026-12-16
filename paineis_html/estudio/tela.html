@@ -38,7 +38,17 @@ textarea{width:100%;min-height:76px;resize:vertical;background:var(--cartao);bor
 .opcoes button{padding:4px 9px;font-size:12.5px}
 button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px var(--selecao);font-weight:600}
 #vista{width:100%;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo)}
-@media (max-width:900px){.galeria,.editor,form{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}}
+details.caixa{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px}
+details.caixa summary{cursor:pointer;font-weight:600}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;padding-top:12px}
+.campos label,.campos fieldset{display:grid;gap:4px;font-size:13px;align-content:start}.campos .todo{grid-column:1/-1}
+.campos input:not([type=checkbox]):not([type=radio]),.campos textarea{width:100%;min-height:0;background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font:inherit;color:inherit}
+label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;font-weight:600}
+.amostras{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}.amostras i{width:30px;height:20px;border-radius:5px;border:1px solid var(--linha)}
+.entrega{display:grid;gap:10px;background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px 18px}
+.caminho{border-top:1px solid var(--linha);padding-top:10px;display:grid;gap:4px}.caminho.melhor{border:1px solid var(--selecao);border-radius:10px;padding:12px 14px}
+.caminho ul{margin:0;padding-left:20px;font-size:13px}
+@media (max-width:900px){.campos{grid-template-columns:minmax(0,1fr)}.galeria,.editor,form{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}}
 </style></head>
 <body>
 <header class="topo">
@@ -48,6 +58,21 @@ button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px
   <button class="principal" id="montar">Montar painéis</button></form>
   <div class="exemplos"><span class="mudo pequeno">Exemplos:</span>
     EXEMPLOS</div>
+  <details class="caixa" id="marca"><summary>Marca da empresa <span class="mudo pequeno" id="marca-estado">(opcional: logo, cores e regras)</span></summary>
+    <form id="form-marca" class="campos">
+      <label>Nome da empresa ou da marca<input name="nome" maxlength="60"></label>
+      <label>Logo (PNG, JPG ou SVG, até 300 kB)<input name="arquivo" type="file" accept=".png,.jpg,.jpeg,.svg"></label>
+      <label>Cores, na ordem de uso<input name="cores" placeholder="#1A2B3C, #D4AF37"></label>
+      <label>Cores que não podem ser usadas<input name="proibidas" placeholder="#FF0000"></label>
+      <label>Fonte dos títulos<input name="fonte_titulo" maxlength="40"></label>
+      <label>Fonte do texto<input name="fonte_texto" maxlength="40"></label>
+      <label class="todo">Regras de uso da marca<textarea name="regras" rows="3" maxlength="2000" placeholder="Ex.: não colocar o logo sobre foto"></textarea></label>
+      <label class="todo marcar"><input name="autorizado" type="checkbox">O logo é o arquivo oficial e posso usá-lo.</label>
+      <div class="todo amostras" id="amostras" aria-hidden="true"></div>
+      <div class="todo barra"><button class="principal" type="submit">Usar esta marca</button><button type="button" id="tirar-marca" hidden>Tirar a marca</button>
+        <span class="mudo pequeno">Fica só nesta máquina, enquanto o estúdio estiver aberto.</span></div>
+      <div class="todo pequeno" id="marca-avisos" role="status"></div>
+    </form></details>
   <p id="aviso" role="status" hidden></p>
   <ul id="perguntas" aria-live="polite" hidden></ul>
 </header>
@@ -56,7 +81,24 @@ button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px
 </section>
 <section class="area" id="passo-editor" hidden>
   <div class="barra"><button id="voltar">Ver os outros modelos</button><h2 id="nome" tabindex="-1"></h2>
-    <span class="fim"></span><button data-baixar="yml">Baixar especificação</button><button data-baixar="react">Baixar app React</button><button class="principal" data-baixar="html">Baixar HTML</button></div>
+    <span class="fim"></span><button id="entregar" aria-expanded="false" aria-controls="entrega">Como entregar</button><button data-baixar="yml">Baixar especificação</button><button data-baixar="react">Baixar app React</button><button class="principal" data-baixar="html">Baixar HTML</button></div>
+  <div class="entrega" id="entrega" hidden>
+    <h3>Como entregar este painel</h3>
+    <form id="form-entrega" class="campos">
+      <fieldset><legend>Quem vai ver?</legend>
+        <label class="marcar"><input type="radio" name="publico" value="eu">Só eu</label>
+        <label class="marcar"><input type="radio" name="publico" value="com_acesso" checked>Colegas com acesso ao Databricks</label>
+        <label class="marcar"><input type="radio" name="publico" value="sem_acesso">Colegas sem acesso ao Databricks</label>
+        <label class="marcar"><input type="radio" name="publico" value="fora">Pessoas de fora da empresa</label></fieldset>
+      <fieldset><legend>Os números precisam se atualizar?</legend>
+        <label class="marcar"><input type="radio" name="atual" value="sim" checked>Sim, sempre atuais</label>
+        <label class="marcar"><input type="radio" name="atual" value="nao">Não, basta a foto de agora</label>
+        <label class="marcar" style="margin-top:8px"><input type="checkbox" name="teams">Quero abrir pelo Microsoft Teams</label></fieldset>
+      <div class="todo barra"><button class="principal" type="submit">Verificar o meu acesso</button>
+        <span class="mudo pequeno">Lê o seu acesso no Databricks. Não muda nada e não gasta cota.</span></div>
+    </form>
+    <div id="caminhos" aria-live="polite"></div>
+  </div>
   <div class="editor"><div class="lateral" id="itens" aria-label="Gráficos do painel"></div><iframe id="vista" title="Painel montado" sandbox="allow-scripts"></iframe></div>
 </section>
 <script>
@@ -102,6 +144,20 @@ async function buscarDados(texto) {
     } }));
   return ok.filter(Boolean);
 }
+async function galeria(texto = pedido, perguntas = prontas) {
+  const g = await (await chamar('/api/galeria', {texto, perguntas})).json();
+  // a seção aparece antes: gráfico desenhado em área escondida sai com a largura errada
+  $('#passo-editor').hidden = true; $('#passo-galeria').hidden = false;
+  $('#galeria').replaceChildren(...g.layouts.map(l => {
+    const f = no('iframe', {srcdoc: l.html, tabIndex: -1, title: 'Prévia do modelo ' + l.nome}); f.setAttribute('sandbox', 'allow-scripts');
+    const b = no('button', {className: 'modelo', type: 'button'}, no('span', {className: 'moldura'}, f),
+      no('span', {className: 'texto'}, no('b', {textContent: l.nome}), no('span', {className: 'mudo pequeno', textContent: `Para ${l.para}: ${l.oque}.`})));
+    b.setAttribute('aria-label', `Usar o modelo ${l.nome}, para ${l.para}`);
+    b.onclick = () => abrir(l.id, l.nome);
+    return b; }));
+  ajustarMolduras();
+  return g;
+}
 async function montar() {
   if ($('#montar').disabled) return;
   const texto = $('#texto').value.trim();
@@ -109,19 +165,9 @@ async function montar() {
   try {
     const achadas = GENIE ? await buscarDados(texto) : [];
     if (GENIE && !achadas.length) throw new Error('Nenhuma pergunta trouxe dados. Veja o motivo de cada uma abaixo.');
-    const g = await (await chamar('/api/galeria', {texto, perguntas: achadas})).json();
+    const g = await galeria(texto, achadas);
     pedido = GENIE ? achadas.join('; ') : texto; prontas = achadas;   // o painel cita só o que foi respondido
     avisar(GENIE ? 'A Genie traduziu o pedido e os números vieram do Databricks. Trocar de modelo ou de gráfico não consulta de novo.' : 'Entendi: ' + g.entendido.join(', ') + '.' + (g.fora.length ? ' Este protótipo ainda não atende: ' + g.fora.join(', ') + '.' : ''));
-    // a seção aparece antes: gráfico desenhado em área escondida sai com a largura errada
-    $('#passo-editor').hidden = true; $('#passo-galeria').hidden = false;
-    $('#galeria').replaceChildren(...g.layouts.map(l => {
-      const f = no('iframe', {srcdoc: l.html, tabIndex: -1, title: 'Prévia do modelo ' + l.nome}); f.setAttribute('sandbox', 'allow-scripts');
-      const b = no('button', {className: 'modelo', type: 'button'}, no('span', {className: 'moldura'}, f),
-        no('span', {className: 'texto'}, no('b', {textContent: l.nome}), no('span', {className: 'mudo pequeno', textContent: `Para ${l.para}: ${l.oque}.`})));
-      b.setAttribute('aria-label', `Usar o modelo ${l.nome}, para ${l.para}`);
-      b.onclick = () => abrir(l.id, l.nome);
-      return b; }));
-    ajustarMolduras();
     $('#passo-galeria h2').focus();
   } catch (e) { avisar(e.message); }
   $('#montar').disabled = false;
@@ -174,10 +220,54 @@ async function baixar(tipo) {
     avisar(tipo === 'react' ? 'Baixei painel_react.zip. É a camada do painel: o LEIA.md dentro dele diz como montar o app no AppKit.' : 'Baixei ' + nome + '.');
   } catch (e) { avisar(e.message); }
 }
+// ---- marca da empresa: vai uma vez para o estúdio e vale para todos os painéis até tirar ----
+const lerArquivo = f => new Promise((ok, erro) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = () => erro(new Error('Não consegui ler o arquivo do logo.')); l.readAsDataURL(f); });
+function mostrarMarca(m) {
+  $('#marca-estado').textContent = m.nome ? `(em uso: ${m.nome})` : '(opcional: logo, cores e regras)';
+  $('#tirar-marca').hidden = !m.nome;
+  $('#amostras').replaceChildren(...(m.cores || []).map(c => { const i = no('i', {title: c}); i.style.background = c; return i; }));
+  $('#marca-avisos').replaceChildren(...(m.avisos || []).map(a => no('p', {textContent: a})));
+}
+async function trocarMarca(corpo) {
+  try { mostrarMarca(await (await chamar('/api/marca', corpo)).json()); }
+  catch (e) { $('#marca-avisos').replaceChildren(no('p', {textContent: e.message})); return; }
+  if (!$('#passo-editor').hidden) atualizar();          // as prévias já abertas trocam de cor na hora
+  else if (!$('#passo-galeria').hidden) galeria().catch(e => avisar(e.message));
+}
+$('#form-marca').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target.elements, corpo = {autorizado: f.autorizado.checked};
+  for (const k of ['nome', 'cores', 'proibidas', 'fonte_titulo', 'fonte_texto', 'regras']) corpo[k] = f[k].value;
+  const arq = f.arquivo.files[0];
+  if (arq && arq.size > 300000) return $('#marca-avisos').replaceChildren(no('p', {textContent: 'O logo passa de 300 kB. Envie uma versão menor.'}));
+  if (arq) corpo.logo = await lerArquivo(arq).catch(() => 'ilegível');
+  trocarMarca(corpo);
+};
+$('#tirar-marca').onclick = () => { $('#form-marca').reset(); trocarMarca({limpar: true}); };
+chamar('/api/marca', {}).then(r => r.json()).then(mostrarMarca).catch(() => {});
+
+// ---- como entregar: o estúdio lê o acesso e recomenda ----
+const CABE = {sim: 'Cabe no seu acesso', confirmar: 'Cabe, com pontos a confirmar', nao: 'Não cabe hoje'};
+$('#entregar').onclick = () => { const a = $('#entrega').hidden; $('#entrega').hidden = !a; $('#entregar').setAttribute('aria-expanded', a); };
+$('#form-entrega').onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), b = e.target.querySelector('button');
+  b.disabled = true; $('#caminhos').replaceChildren(no('p', {className: 'mudo', textContent: 'Lendo o seu acesso no Databricks…'}));
+  try {
+    const r = await (await chamar('/api/entrega', {publico: f.get('publico'), atual: f.get('atual') === 'sim', teams: f.has('teams'), de_novo: true})).json();
+    const lista = (t, xs) => xs.length ? [no('p', {className: 'pequeno', textContent: t}), no('ul', {}, ...xs.map(x => no('li', {textContent: `${x.oque}. Peça a: ${x.peca_a}.`})))] : [];
+    $('#caminhos').replaceChildren(...r.avisos.map(a => no('p', {textContent: a})), ...r.opcoes.map(o =>
+      no('div', {className: 'caminho' + (o.id === r.recomendada ? ' melhor' : '')},
+        no('h3', {textContent: (o.id === r.recomendada ? 'Recomendado: ' : '') + o.nome}), no('p', {className: 'mudo pequeno', textContent: `${CABE[o.cabe]}. ${o.oque}`}),
+        ...(o.teams ? [no('p', {className: 'pequeno', textContent: 'No Teams: ' + o.teams})] : []),
+        ...lista('Falta:', o.falta), ...lista('Confirmar antes:', o.confirmar))));
+  } catch (x) { $('#caminhos').replaceChildren(no('p', {textContent: x.message})); }
+  b.disabled = false;
+};
 $('#form').onsubmit = e => { e.preventDefault(); montar(); };
 $('#texto').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); montar(); } };
 document.querySelectorAll('.exemplos button').forEach(b => b.onclick = () => { $('#texto').value = b.textContent; montar(); });
 document.querySelectorAll('[data-baixar]').forEach(b => b.onclick = () => baixar(b.dataset.baixar));
-$('#voltar').onclick = () => { $('#passo-editor').hidden = true; $('#passo-galeria').hidden = false; ajustarMolduras(); };
+$('#voltar').onclick = () => galeria().catch(e => avisar(e.message));
 </script>
 </body></html>

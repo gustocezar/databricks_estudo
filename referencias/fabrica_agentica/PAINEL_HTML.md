@@ -224,3 +224,64 @@ governança do Unity Catalog), sem o modelo escrever número em nenhum dos dois.
 - [Embedding for external users](https://docs.databricks.com/aws/en/dashboards/share/embedding/external-embed) e [Beyond embedding: secure AI/BI dashboards](https://www.databricks.com/blog/beyond-embedding-how-secure-aibi-dashboards-every-viewer)
 - [Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
 - [Databricks SQL Driver for Node.js](https://docs.databricks.com/aws/en/dev-tools/nodejs-sql-driver)
+
+## 9. Pedir e receber pelo Microsoft Teams
+
+Pedido do dono em 16/12: pedir o painel por texto no Teams e receber HTML, React ou app, dentro do Teams ou por link.
+Pesquisa de 16/12 nos dois repositórios (52 e 152 projetos, pela API do GitHub) e na documentação. Nada foi ligado.
+
+### 9.1 O que já existe
+
+| Solução | De quem | O que devolve no Teams | Situação |
+|---|---|---|---|
+| [App Databricks Genie para o Teams](https://docs.databricks.com/aws/en/integrations/msft-teams) | Databricks, oficial | texto com fontes, gráfico como imagem e, em conversa direta, documento em PDF | pronto: o admin do Teams instala pela loja da Microsoft |
+| [chatx](https://github.com/databrickslabs/chatx) | databrickslabs | cartão com tabela, a partir da Genie | experimental, "não use em produção"; último envio em 09/2025 |
+| [databricks-bot-service](https://github.com/databricks-solutions/databricks-bot-service) | databricks-solutions | texto e cartões, a partir de um agente em Model Serving | exemplo; último envio em 11/2025; consulta como a pessoa |
+| [Copilot Studio com a Genie](https://docs.databricks.com/aws/en/integrations/msft-genie) | Microsoft e Databricks | resposta de um agente do Copilot | a Databricks recomenda o app oficial antes dele |
+
+**Nenhuma delas devolve painel HTML, React, app ou AI/BI.** Todas respondem perguntas. Montar o painel e devolver o link é
+a parte que a fábrica acrescenta.
+
+### 9.2 O que o Teams aceita
+
+- **HTML na mensagem:** não. O bot responde com texto, imagem ou cartão (Adaptive Card).
+- **Gráfico na mensagem:** sim. [O cartão tem gráficos nativos](https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/charts-in-adaptive-cards)
+  de linha, barra, pizza, rosca e medidor.
+- **Site dentro de uma aba:** sim, com HTTPS, permissão para ser incorporado e login que não use redirecionamento
+  ([requisitos da aba](https://learn.microsoft.com/en-us/microsoftteams/platform/tabs/how-to/tab-requirements)). Um site
+  próprio (React + BFF) pode cumprir os três.
+- **Databricks App dentro de uma aba:** em dúvida. O login do Databricks usa redirecionamento, e o Teams avisa que
+  página de login não abre em quadro incorporado. O link sempre serve.
+- **Painel AI/BI dentro de uma aba:** o admin precisa
+  [liberar o domínio](https://docs.databricks.com/aws/en/ai-bi/admin/embed) e o navegador, aceitar cookies de terceiros.
+
+### 9.3 Proposta
+
+```mermaid
+flowchart LR
+    P["Pessoa no Teams<br/>escreve o pedido"] --> B["Bot da fábrica"]
+    B --> G["Genie escreve a consulta<br/>como a pessoa"]
+    G --> C["Checagens do estúdio"]
+    C --> D["Cartão na conversa<br/>indicadores e um gráfico"]
+    C --> L["Link do painel completo"]
+    L --> X["Databricks App<br/>quem tem acesso"]
+    L --> Y["Site React + BFF<br/>aba do Teams ou fora dele"]
+```
+
+| Fase | Entrega | O que pede |
+|---|---|---|
+| T1 | app oficial da Genie instalado e o espaço do analista fixado num canal | admin do Teams; e-mail igual no Teams e no Databricks; sem código |
+| T2 | bot da fábrica: pedido em texto, cartão com indicadores e link do painel | registro no Microsoft Entra ID, Azure Bot, um servidor e um lugar para guardar o painel |
+| T3 | o painel dentro de uma aba do Teams | o site React + BFF (opção B da seção 8) com o login do Teams |
+
+**Recomendação:** T1 primeiro, porque mostra em pouco tempo se as pessoas querem pedir pelo Teams. T2 só se elas
+pedirem o painel, e não só a resposta.
+
+### 9.4 Não verificado
+
+- O app oficial neste workspace: a documentação não diz se o Free Edition o aceita, e o app não deixa escolher o
+  warehouse, então cada pergunta gasta a cota do projeto.
+- Databricks App e AI/BI dentro de uma aba do Teams. O `painel-carteira` estava parado em 16/12, e o cabeçalho de
+  incorporação não pôde ser lido.
+- As licenças dos dois bots: o GitHub não as reconhece; a do `chatx` é a Databricks License. Leia antes de copiar código.
+- O custo do Azure Bot e da hospedagem.

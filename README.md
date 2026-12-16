@@ -38,6 +38,9 @@ flowchart TD
     P4 -.- ciclo
 ```
 
+**Pedir um painel em texto livre:** o [manual do estúdio](paineis_html/MANUAL.md) tem o desenho do fluxo, do pedido à
+entrega (HTML, Databricks App, AI/BI ou React).
+
 ## Para LLMs e agentes
 
 Se você é uma LLM ou um agente lendo este repositório, siga o **[AGENTS.md](AGENTS.md)**. Ele traz:

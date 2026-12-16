@@ -1,0 +1,107 @@
+# Manual do estúdio de painéis
+
+Para quem quer um painel e não quer escrever código. Você escreve o que quer ver, escolhe um modelo, ajusta os gráficos e
+leva o resultado. Detalhes técnicos: [README](README.md).
+
+## O caminho
+
+```mermaid
+flowchart TD
+    A["1 · Você escreve o pedido<br/>com as suas palavras"] --> B{"Como o estúdio foi aberto?"}
+    B -- "sem --genie" --> C["Dados fictícios<br/>para conhecer a tela"]
+    B -- "com --genie" --> D["A Genie escreve a consulta"]
+    D --> E["O estúdio confere a consulta<br/>só leitura, sem dado pessoal,<br/>só fontes autorizadas"]
+    E --> F["O Databricks dá os números<br/>com o seu acesso"]
+    C --> G["2 · Você escolhe um dos quatro modelos"]
+    F --> G
+    M["Opcional: marca da empresa<br/>logo, cores e regras"] -.-> G
+    G --> H["3 · Você troca gráfico, tamanho e ordem"]
+    H --> I["4 · Como entregar<br/>o estúdio lê o seu acesso e recomenda"]
+    I --> J["Arquivo HTML"]
+    I --> K["Databricks App"]
+    I --> L["Painel AI/BI"]
+    I --> N["React + BFF<br/>nesta máquina ou num site da empresa"]
+```
+
+## Abrir
+
+O estúdio roda no seu computador. Ele não tem endereço na internet, e ninguém mais consegue abri-lo.
+
+```bash
+python3 paineis_html/estudio.py servir
+```
+
+Com os dados do Databricks (gasta a cota do dia):
+
+```bash
+python3 paineis_html/estudio.py servir --genie
+```
+
+O comando mostra o endereço, normalmente `http://127.0.0.1:8787`. Se ele já estiver em uso, o estúdio diz por quem, usa o
+próximo livre e mostra o novo endereço. Se você escolher a porta (`servir 8800`) e ela estiver ocupada, ele para e
+sugere uma livre. Para fechar, use Ctrl+C.
+
+## Usar
+
+1. **Escreva o pedido.** Exemplo: "carteira em aberto, atraso por faixa e saldo por produto". Com a Genie, cada assunto
+   vira uma pergunta, até quatro por painel. Pergunta sem resposta volta com sugestões.
+2. **Escolha um modelo:** Executivo (diretoria, uma tela), Por assunto (uma aba para cada), Mosaico (tudo junto) ou
+   Relatório (cada gráfico com a tabela, para ler ou imprimir).
+3. **Ajuste.** Em cada gráfico, troque a forma (linha, colunas, empilhadas, barras deitadas, tabela), o tamanho e a
+   ordem, ou tire o gráfico. Nada disso consulta o Databricks de novo.
+4. **Entregue.** "Como entregar" recomenda o caminho. "Baixar HTML", "Baixar app React" e "Baixar especificação" levam
+   o resultado.
+
+## Marca da empresa (opcional)
+
+Abra "Marca da empresa" e informe o que tiver: logo, cores na ordem de uso, cores proibidas, fontes e regras.
+
+| O que você informa | O que o estúdio faz |
+|---|---|
+| Logo (PNG, JPG ou SVG, até 300 kB) | põe no topo do painel; pede que você confirme que o arquivo é o oficial |
+| Cores | usa na ordem; se faltarem, completa com cores do projeto e avisa |
+| Cores proibidas | nunca as usa nos gráficos |
+| Fontes | usa a fonte se o computador de quem abre já a tiver |
+| Regras escritas | guarda junto do app React baixado, para uma pessoa conferir; **não as aplica sozinho** |
+
+Cor difícil de ler ou parecida com a vizinha gera um aviso, não uma troca. A marca fica só na memória, até você tirá-la
+ou fechar o estúdio. Para valer em todos os painéis do projeto, siga [docs/marca](../docs/marca/README.md).
+
+## Como entregar
+
+Responda quem vai ver e se os números precisam se atualizar. O estúdio lê o seu acesso (sem mudar nada e sem gastar
+cota) e recomenda a primeira opção que cabe:
+
+| Quem vai ver | Basta a foto de agora | Sempre atual |
+|---|---|---|
+| Só você | HTML | página no app que já existe → app novo → React nesta máquina |
+| Colegas com acesso ao Databricks | HTML | página no app que já existe → app novo → AI/BI → React externo |
+| Colegas sem acesso ao Databricks | HTML | AI/BI → React externo |
+| Pessoas de fora | HTML | React externo |
+
+Se nada couber, a resposta é o HTML, com o aviso de que ele não se atualiza. O que a leitura não consegue provar aparece
+em "Confirmar antes", com a pessoa a quem pedir.
+
+**A recomendação não publica nada.** Publicar um app ou um site é um passo à parte, com o sim do dono. O botão "Baixar
+app React" dá a camada do painel para o AppKit, usada nos dois caminhos de app. O React fora do Databricks ainda não tem
+gerador: falta o servidor do site (o BFF) e o login.
+
+## De onde vêm os dados
+
+| Fonte | Na tela de texto livre | Pelo agente (`/painel-html`) |
+|---|---|---|
+| Genie | sim, o espaço do analista | — |
+| Metric view | sim, por meio da Genie | sim, é o caminho preferido |
+| Tabela ou view | só as que o espaço da Genie usa | sim, com SQL de leitura e sem dado pessoal |
+| App | não é fonte: é um lugar de entrega | não é fonte |
+
+## Microsoft Teams
+
+O Teams ainda não está ligado ao estúdio. O que dá para fazer, e o que cada caminho pede, está em
+[PAINEL_HTML.md, seção 9](../referencias/fabrica_agentica/PAINEL_HTML.md#9-pedir-e-receber-pelo-microsoft-teams).
+
+## Cuidados
+
+- O arquivo baixado com `--genie` tem dado real: não envie ao Git nem a quem não pode ver os números.
+- Confira a pergunta antes de usar o número numa decisão: a Genie pode entender diferente do que você quis dizer. O
+  rodapé do painel mostra a consulta de cada número.
