@@ -208,7 +208,7 @@ Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são
 - **Regra de cálculo:** mude a função e os cenários em `regras/`, rode os cenários e a paridade, e só então troque o
   SQL (L56).
 - **Portão novo ou alterado (fábrica, E9, qualidade):** escreva antes o mutante que tira a trava, em
-  `governanca/mutantes.py`, e veja o `VIVO`. Depois escreva o código e o caso do `testar`, até `mutantes.py rodar` dar
+  `governanca/mutantes.py`, e veja o `VIVO`. Depois escreva o código e o caso do `testar`, até `mutantes.py checar` dar
   todos pegos (sem rede, cerca de 3 s). Teste também o código de saída do comando, não só a função (L151).
 - **Relatório de ferramenta de avaliação ou de IA:** faça a triagem achado por achado antes de aplicar. Aprovação
   sem dado de entrada conta como "não avaliado" (L41, L71).

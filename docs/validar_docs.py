@@ -218,7 +218,7 @@ def main():
     for dia, corpo in re.findall(r"^## (\d{2}/\d{2}/\d{4})\n(.*?)(?=^## \d{2}/\d{2}/\d{4}|\Z)", ch, re.M | re.S):
         if "-".join(reversed(dia.split("/"))) < DESDE_NAO_VERIFICADO:
             continue
-        for titulo, entrada in re.findall(r"^### (.+)\n(.*?)(?=^### |\Z)", corpo, re.M | re.S):
+        for titulo, entrada in re.findall(r"^### ([^\n]+)\n(.*?)(?=^### |\Z)", corpo, re.M | re.S):
             n += 1
             if "- **Não verificado:**" not in entrada:
                 sem.append(f"{dia} · {titulo[:50]}")

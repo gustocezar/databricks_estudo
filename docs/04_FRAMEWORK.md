@@ -1631,7 +1631,7 @@ Os outros documentos complementam este:
   - o loop noturno traz o `NEXT=` de cada base como item `FAB-<base>-<tarefa>` (`noturno.py testar`, 4 casos; sem
     rede, o coletor deu `FAB-ensaio_pos_venda_bronze-T3.1` e `FAB-piloto_sinistros-T9.2`, ambos B).
   - Em 14/12, a CLI retornou PRONTO para um checklist vazio e para G0 ainda aberto com o texto “aguardando escolha do dono”. Corrigido no mesmo dia: checklist sem tarefa dá `BLOQUEADO` (saída 2); só uma dispensa explícita no começo do Resultado (`DE_LADO`: "não rodado", "não feito", "não se aplica", "fora do plano", "de lado") põe tarefa de lado, e a de gate só com a D-### do dono registrada. A contraprova da rodada deu `BLOQUEADO` e `ESPERA_DONO`; `fabrica.py testar` 26/26. [rodada de 14/12](../analise_independente/rodada_2026-12-14/README.md).
-  - Em 16/12, `governanca/mutantes.py rodar` tirou uma trava por vez dos portões (fábrica, E9 e qualidade): 6 de 20
+  - Em 16/12, `governanca/mutantes.py checar` tirou uma trava por vez dos portões (fábrica, E9 e qualidade): 6 de 20
     mutantes passavam pelos testes; com os casos novos, 20 de 20 são pegos (`fabrica.py testar` 27/27, L151).
   - **Não verificado:** um agente conduzindo uma base nova só pelo `NEXT=`; uma noite real com itens `FAB-`; a skill
     carregada no Copilot.

@@ -74,6 +74,8 @@ jobs:
           python carga_diaria/calendario.py testar
           python contratos/dqx_contrato.py testar
           python governanca/fabrica.py testar
+          python governanca/mutantes.py testar
+          python governanca/mutantes.py checar
           python regras/catalogo/eval_vigencia.py testar
           python regras/catalogo/eval_vigencia.py avaliar
       - name: Tags obrigatórias nos bundles (C02, P44, sem rede)

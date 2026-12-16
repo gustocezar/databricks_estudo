@@ -731,7 +731,7 @@
    "funcionalidade": "framework",
    "nome": "Framework para outra base",
    "origem": "09 · Fábrica, o próximo passo de cada base (13/12, P54)",
-   "falta": "o `mutantes.py` no CI; um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro), no Codex e no Claude Code",
+   "falta": "um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro), no Codex e no Claude Code",
    "evidencia": "base real, dono",
    "quem": "dono",
    "impacto": "dono",

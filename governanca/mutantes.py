@@ -6,7 +6,7 @@ As revisões de 14/12 acharam "pronto sem prova" em dois deles com os testes pas
 trava do código numa cópia do repositório e roda o `testar` do script: o teste tem de reprovar. É a ideia do
 `taskspec eval-audit`, sem o CLI, para rodar em qualquer máquina. Sem rede, sem cota; não muda o repositório.
 
-    python3 governanca/mutantes.py rodar [--portao <nome>]   # fabrica, e9 ou qualidade
+    python3 governanca/mutantes.py checar [--portao <nome>]   # fabrica, e9 ou qualidade
     python3 governanca/mutantes.py testar                     # o próprio avaliador, num script de brinquedo
 
 | Veredito | Quer dizer | Passa? |
@@ -115,11 +115,11 @@ def avaliar(raiz, script, mutantes):
     return out
 
 
-def cmd_rodar(argv):
+def cmd_checar(argv):
     nomes = list(PORTOES)
     if argv:
         if len(argv) != 2 or argv[0] != "--portao" or argv[1] not in PORTOES:
-            sys.exit(f"uso: rodar [--portao {'|'.join(PORTOES)}]")
+            sys.exit(f"uso: checar [--portao {'|'.join(PORTOES)}]")
         nomes = [argv[1]]
     total = ruins = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -178,7 +178,7 @@ def cmd_testar(_argv):
 
 
 if __name__ == "__main__":
-    cmds = {"rodar": cmd_rodar, "testar": cmd_testar}
+    cmds = {"checar": cmd_checar, "testar": cmd_testar}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     sys.exit(cmds[sys.argv[1]](sys.argv[2:]))
