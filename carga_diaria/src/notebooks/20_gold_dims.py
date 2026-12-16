@@ -408,8 +408,263 @@ FROM inicio
 WINDOW w AS (PARTITION BY cliente_id ORDER BY data_extracao)
 """),
 ]
+# descrição das colunas, de governanca/descricoes_colunas.py (L152)
+DESCRICOES = {
+    'dim_cliente': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'cliente_bairro': 'Bairro do cliente. Dado pessoal (class.location).',
+        'cliente_celular': 'Celular do cliente. Dado pessoal (class.phone_number): não exponha.',
+        'cliente_cep': 'CEP do cliente (8 dígitos). Dado pessoal (class.location).',
+        'cliente_cidade': 'Cidade do cliente. Dado pessoal (class.location); use em agregados.',
+        'cliente_complemento': 'Complemento do endereço do cliente. Dado pessoal (class.street_address).',
+        'cliente_cpf': 'CPF do cliente. Dado pessoal (class.br_cpf): não exponha.',
+        'cliente_cpf_valido': 'Verdadeiro se o dígito verificador do CPF confere.',
+        'cliente_data_cadastro': 'Data de cadastro do cliente.',
+        'cliente_data_nascimento': 'Data de nascimento do cliente. Dado pessoal (class.date_of_birth).',
+        'cliente_email': 'E-mail do cliente. Dado pessoal (class.email_address): não exponha.',
+        'cliente_endereco_completo': 'Endereço completo do cliente. Dado pessoal (class.street_address): não exponha.',
+        'cliente_estado_civil': 'Estado civil do cliente. Dado pessoal (class.marital_status).',
+        'cliente_faixa_etaria': 'Faixa etária do cliente (preferir a idade exata em análises agregadas).',
+        'cliente_fumante': 'Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.',
+        'cliente_id': 'Identificador técnico do cliente (use para ligar pendências ao mesmo cliente).',
+        'cliente_idade': 'Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).',
+        'cliente_logradouro': 'Logradouro do endereço do cliente. Dado pessoal (class.street_address).',
+        'cliente_nome': 'Nome do cliente. Dado pessoal (class.name): não exponha em respostas.',
+        'cliente_numero': 'Número do endereço do cliente. Dado pessoal (class.street_address).',
+        'cliente_profissao': 'Profissão do cliente. Dado pessoal (class.employment_status).',
+        'cliente_renda_faixa': 'Faixa de renda em salários mínimos. Dado pessoal (class.compensation).',
+        'cliente_rg': 'RG do cliente. Dado pessoal (class.br_rg): não exponha.',
+        'cliente_rg_data_emissao': 'Data de emissão do RG.',
+        'cliente_rg_orgao_emissor': 'Órgão emissor do RG.',
+        'cliente_rg_uf_emissor': 'UF emissora do RG.',
+        'cliente_sexo': 'Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.',
+        'cliente_sk': 'Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.',
+        'cliente_telefone_fixo': 'Telefone fixo do cliente. Dado pessoal (class.phone_number): não exponha.',
+        'cliente_uf': 'UF do cliente (uma das 27 siglas; outra é barrada).',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'dq_cpf_invalido': 'Aviso de qualidade: CPF com dígito verificador inválido.',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+    },
+    'dim_apolice': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'apolice_sk': 'Chave substituta da apólice (xxhash64 do número) para dim_apolice.',
+        'capital_segurado_principal': 'Capital segurado da cobertura principal em R$.',
+        'capital_segurado_total': 'Capital segurado somando todas as coberturas em R$.',
+        'data_emissao': 'Data de emissão da apólice.',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'data_fim_vigencia_atual': 'Fim da vigência atual da apólice.',
+        'data_inicio_vigencia': 'Início da vigência da apólice.',
+        'data_ultimo_endosso': 'Data do último endosso da apólice.',
+        'dia_vencimento': 'Dia do mês em que as parcelas da apólice vencem.',
+        'numero_apolice': 'Número da apólice de vida (ex.: VID000289125).',
+        'numero_ultimo_endosso': 'Número do último endosso da apólice.',
+        'parentesco_beneficiario_principal': 'Parentesco do beneficiário principal com o segurado.',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+        'possui_assistencia_funeral': 'Apólice tem assistência funeral.',
+        'possui_dit': 'Apólice tem a cobertura DIT (diária por incapacidade temporária).',
+        'possui_doencas_graves': 'Apólice tem a cobertura de doenças graves.',
+        'possui_ifpd': 'Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).',
+        'possui_ipta': 'Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).',
+        'qtd_beneficiarios': 'Quantidade de beneficiários da apólice.',
+        'qtd_coberturas': 'Quantidade de coberturas da apólice.',
+        'qtd_endossos': 'Quantidade de endossos (alterações) da apólice.',
+        'status_apolice': 'Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.',
+        'tipo_ultimo_endosso': 'Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).',
+        'valor_premio_periodico': 'Valor do prêmio por parcela em R$.',
+    },
+    'dim_produto': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'categoria_produto': 'Categoria do produto: TEMPORARIO, VITALICIO, FAMILIAR, RENDA, DOENCAS_GRAVES, PREMIUM ou RESGATAVEL.',
+        'cobertura_principal_codigo': 'Código da cobertura principal do produto.',
+        'cobertura_principal_nome': 'Nome da cobertura principal do produto.',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+        'produto_codigo': 'Código do produto de vida (ex.: VID-ESS).',
+        'produto_nome': 'Nome do produto de vida (ex.: Vida Essencial).',
+        'produto_sk': 'Chave substituta do produto para dim_produto.',
+        'ramo': 'Ramo de seguro (vida).',
+    },
+    'dim_cobertura': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'cobertura_codigo': 'Código da cobertura.',
+        'cobertura_nome': 'Nome da cobertura.',
+        'cobertura_sk': 'Chave substituta da cobertura para dim_cobertura.',
+        'grupo_cobertura': 'Grupo da cobertura (morte, invalidez, doença, renda, assistência).',
+    },
+    'bridge_apolice_cobertura': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'apolice_sk': 'Chave substituta da apólice (xxhash64 do número) para dim_apolice.',
+        'capital_segurado_cobertura': 'Capital segurado desta cobertura na apólice em R$.',
+        'capital_segurado_principal': 'Capital segurado da cobertura principal em R$.',
+        'cobertura_principal_codigo': 'Código da cobertura principal do produto.',
+        'cobertura_sk': 'Chave substituta da cobertura para dim_cobertura.',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'numero_apolice': 'Número da apólice de vida (ex.: VID000289125).',
+        'papel_cobertura': 'Papel da cobertura na apólice: PRINCIPAL ou ADICIONAL.',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+        'possui_assistencia_funeral': 'Apólice tem assistência funeral.',
+        'possui_dit': 'Apólice tem a cobertura DIT (diária por incapacidade temporária).',
+        'possui_doencas_graves': 'Apólice tem a cobertura de doenças graves.',
+        'possui_ifpd': 'Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).',
+        'possui_ipta': 'Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).',
+    },
+    'dim_corretor': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'corretor_comissao_pct': 'Percentual de comissão do corretor.',
+        'corretor_data_credenciamento': 'Data de credenciamento do corretor.',
+        'corretor_documento': 'CPF ou CNPJ do corretor. Dado classificado: não exponha.',
+        'corretor_id': 'Identificador do corretor (nulo em vendas DIGITAL e TELEVENDAS; NAO_INFORMADO na gold).',
+        'corretor_nome': 'Nome do corretor. Dado classificado (class.name): não exponha em relatórios.',
+        'corretor_regional': 'Regional do corretor.',
+        'corretor_registro_susep': 'Registro do corretor na SUSEP.',
+        'corretor_sk': 'Chave substituta do corretor para dim_corretor (NAO_INFORMADO quando não há corretor).',
+        'corretor_status': 'Situação do corretor no credenciamento.',
+        'corretor_tipo_pessoa': 'Tipo de pessoa do corretor: PF ou PJ.',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+    },
+    'dim_ponto_venda': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'canal_venda': 'Canal de venda da apólice: CORRETOR, BANCASSURANCE, DIGITAL ou TELEVENDAS.',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+        'ponto_venda_cidade': 'Cidade do ponto de venda.',
+        'ponto_venda_codigo': 'Código do ponto de venda.',
+        'ponto_venda_nome': 'Nome do ponto de venda (escritório, agência, plataforma ou central).',
+        'ponto_venda_regional': 'Regional comercial do ponto de venda.',
+        'ponto_venda_sk': 'Chave substituta do ponto de venda para dim_ponto_venda.',
+        'ponto_venda_tipo': 'Tipo do ponto de venda: ESCRITORIO_CORRETOR, AGENCIA_BANCARIA, plataforma digital ou televendas.',
+        'ponto_venda_uf': 'UF do ponto de venda.',
+    },
+    'dim_periodicidade': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'meses_periodicidade': 'Meses entre parcelas (1, 3, 6 ou 12).',
+        'parcelas_por_ano': 'Parcelas por ano (12, 4, 2 ou 1).',
+        'periodicidade_pagamento': 'Periodicidade do prêmio: MENSAL, TRIMESTRAL, SEMESTRAL ou ANUAL.',
+        'periodicidade_sk': 'Chave substituta da periodicidade para dim_periodicidade.',
+    },
+    'dim_forma_pagamento': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'forma_pagamento': 'Forma de pagamento: DEBITO_CONTA, BOLETO, CARTAO_CREDITO ou PIX_AUTOMATICO (valores fora disso são inválidos).',
+        'forma_pagamento_sk': 'Chave substituta da forma de pagamento para dim_forma_pagamento (pode ficar órfã se a forma não for cadastrada).',
+        'grupo_forma_pagamento': 'Grupo da forma de pagamento: AUTOMATICO, CARTAO ou BOLETO.',
+    },
+    'dim_status_cobranca': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'em_aberto': 'Verdadeiro se o status mantém a pendência em aberto (todos menos PAGA).',
+        'fase_cobranca': 'Fase da cobrança: INICIAL, INTERNA, NEGOCIACAO, EXTERNA ou ENCERRADA.',
+        'ordem_fase': 'Ordem da fase no ciclo de cobrança (1 = PENDENTE ... 6 = PAGA).',
+        'status_cobranca': 'Status da cobrança: PENDENTE, EM_COBRANCA, PROMESSA_PAGAMENTO, NEGOCIADO, COBRANCA_EXTERNA ou PAGA.',
+        'status_cobranca_sk': 'Chave substituta do status de cobrança para dim_status_cobranca.',
+    },
+    'dim_motivo_pendencia': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'grupo_motivo': 'Grupo do motivo: FINANCEIRO, CADASTRAL, AUTORIZACAO ou OPERACIONAL.',
+        'motivo_pendencia': 'Motivo do não pagamento (depende da forma de pagamento). Ver dim_motivo_pendencia.',
+        'motivo_pendencia_sk': 'Chave substituta do motivo para dim_motivo_pendencia.',
+    },
+    'dim_faixa_atraso': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'descricao_faixa': 'Descrição legível da faixa de atraso.',
+        'dias_max': 'Maior número de dias de atraso da faixa (nulo na última faixa).',
+        'dias_min': 'Menor número de dias de atraso da faixa.',
+        'faixa_atraso': 'Código da faixa de atraso (aging), ex.: 03_31_A_60.',
+        'faixa_atraso_sk': 'Chave substituta da faixa de atraso para dim_faixa_atraso (calculada no dia da foto).',
+        'ordem_faixa': 'Ordem da faixa de atraso, para ordenar o aging.',
+    },
+    'dim_data': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        'ano': 'Ano do calendário (ex.: 2026).',
+        'ano_mes': 'Ano e mês (yyyy-MM).',
+        'data': 'Data do calendário.',
+        'data_sk': 'Chave da data (yyyyMMdd).',
+        'dia': 'Dia do mês (1 a 31).',
+        'dia_semana': 'Dia da semana (número).',
+        'dia_util': 'Verdadeiro de segunda a sexta, fora dos feriados nacionais. Ponto facultativo conta como dia útil (use ponto_facultativo para tirar).',
+        'feriado_nacional': 'Verdadeiro nos feriados nacionais da lei federal (portaria anual do Ministério da Gestão): 8 fixos, Paixão de Cristo e, desde 2024, 20/11 (Lei 14.759/2023).',
+        'fim_de_semana': 'Verdadeiro em sábado e domingo.',
+        'mes': 'Mês do ano, de 1 a 12.',
+        'nome_dia_semana': 'Nome do dia da semana.',
+        'nome_feriado': 'Nome do feriado nacional ou do ponto facultativo do dia; nulo nos outros dias.',
+        'nome_mes': 'Nome do mês por extenso.',
+        'numero_dia_util_mes': 'Ordem do dia útil dentro do mês (1 = primeiro dia útil); nulo em dia não útil. Para prazos em D+N úteis.',
+        'periodo_contabil': 'Período contábil no formato yyyy-MM. Hoje é o mês civil; a coluna existe para o dono trocar a regra sem mudar as consultas.',
+        'ponto_facultativo': 'Verdadeiro nos pontos facultativos federais que não são feriado: Carnaval (segunda e terça), Quarta-feira de Cinzas e Corpus Christi.',
+        'semana_ano': 'Número da semana no ano (1 a 53).',
+        'semestre': 'Semestre (1 ou 2).',
+        'trimestre': 'Trimestre (1 a 4).',
+        'ultimo_dia_mes': 'Verdadeiro no último dia do mês (útil para saldo de fim de mês).',
+        'ultimo_dia_util_mes': 'Verdadeiro no último dia útil do mês.',
+    },
+    'dim_apolice_versao': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        '_silver_ts': 'Momento em que o evento foi processado na silver.',
+        'apolice_sk': 'Chave substituta da apólice (xxhash64 do número) para dim_apolice.',
+        'apolice_versao_sk': 'Chave da versão da apólice (xxhash64 do número e do início da vigência) para dim_apolice_versao: a versão vigente no dia da linha (SCD2).',
+        'capital_segurado_principal': 'Capital segurado da cobertura principal em R$.',
+        'capital_segurado_total': 'Capital segurado somando todas as coberturas em R$.',
+        'data_emissao': 'Data de emissão da apólice.',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'data_fim_vigencia_atual': 'Fim da vigência atual da apólice.',
+        'data_inicio_vigencia': 'Início da vigência da apólice.',
+        'data_ultimo_endosso': 'Data do último endosso da apólice.',
+        'dia': 'Dia de extração dos eventos.',
+        'dia_vencimento': 'Dia do mês em que as parcelas da apólice vencem.',
+        'numero_apolice': 'Número da apólice de vida (ex.: VID000289125).',
+        'numero_ultimo_endosso': 'Número do último endosso da apólice.',
+        'parentesco_beneficiario_principal': 'Parentesco do beneficiário principal com o segurado.',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+        'possui_assistencia_funeral': 'Apólice tem assistência funeral.',
+        'possui_dit': 'Apólice tem a cobertura DIT (diária por incapacidade temporária).',
+        'possui_doencas_graves': 'Apólice tem a cobertura de doenças graves.',
+        'possui_ifpd': 'Apólice tem a cobertura IFPD (invalidez funcional permanente por doença).',
+        'possui_ipta': 'Apólice tem a cobertura IPTA (invalidez permanente total ou parcial por acidente).',
+        'qtd_beneficiarios': 'Quantidade de beneficiários da apólice.',
+        'qtd_coberturas': 'Quantidade de coberturas da apólice.',
+        'qtd_endossos': 'Quantidade de endossos (alterações) da apólice.',
+        'status_apolice': 'Status da apólice: ATIVA, SUSPENSA, REDUZIDA ou CANCELADA_INADIMPLENCIA.',
+        'tipo_ultimo_endosso': 'Tipo do último endosso (ex.: ALTERACAO_CAPITAL, REAJUSTE_ANUAL).',
+        'valor_premio_periodico': 'Valor do prêmio por parcela em R$.',
+        'versao': 'Número da versão da chave, em ordem de vigência (1 = a primeira vista).',
+        'versao_atual': 'Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.',
+        'vigente_ate': 'Dia em que a versão deixou de valer, exclusivo (o vigente_de da versão seguinte). Nulo na versão atual.',
+        'vigente_de': 'Primeiro dia em que a versão vale (dia do evento em que algum atributo mudou). Vigência fechada à esquerda: [vigente_de, vigente_ate).',
+    },
+    'dim_cliente_versao': {
+        '_carga_ts': 'Momento em que a linha foi gravada pela carga (na fato de movimentos, quando o movimento entrou; nas dimensões, a última regravação).',
+        '_silver_ts': 'Momento em que o evento foi processado na silver.',
+        'cliente_cidade': 'Cidade do cliente. Dado pessoal (class.location); use em agregados.',
+        'cliente_estado_civil': 'Estado civil do cliente. Dado pessoal (class.marital_status).',
+        'cliente_faixa_etaria': 'Faixa etária do cliente (preferir a idade exata em análises agregadas).',
+        'cliente_fumante': 'Cliente declarou ser fumante. Dado de saúde (class.health_data): uso restrito.',
+        'cliente_id': 'Identificador técnico do cliente (use para ligar pendências ao mesmo cliente).',
+        'cliente_idade': 'Idade do cliente em anos no dia do evento (precisa ser 18 ou mais). Dado pessoal (class.age).',
+        'cliente_profissao': 'Profissão do cliente. Dado pessoal (class.employment_status).',
+        'cliente_renda_faixa': 'Faixa de renda em salários mínimos. Dado pessoal (class.compensation).',
+        'cliente_sexo': 'Sexo do cliente. Dado pessoal (class.gender): não use para decidir cobrança.',
+        'cliente_sk': 'Chave substituta do cliente (xxhash64 de cliente_id) para dim_cliente.',
+        'cliente_uf': 'UF do cliente (uma das 27 siglas; outra é barrada).',
+        'cliente_versao_sk': 'Chave da versão do perfil do cliente (xxhash64 de cliente_id e do início da vigência) para dim_cliente_versao: a versão vigente no dia da linha (SCD2).',
+        'data_extracao': 'Dia em que o evento foi extraído do sistema de origem (dia do evento).',
+        'dia': 'Dia de extração dos eventos.',
+        'pendencia_id': 'Identificador da pendência: PD + número da apólice sem prefixo + parcela com 3 dígitos.',
+        'versao': 'Número da versão da chave, em ordem de vigência (1 = a primeira vista).',
+        'versao_atual': 'Verdadeiro na versão em vigor hoje (vigente_ate nulo); é a que bate com a dimensão atual.',
+        'vigente_ate': 'Dia em que a versão deixou de valer, exclusivo (o vigente_de da versão seguinte). Nulo na versão atual.',
+        'vigente_de': 'Primeiro dia em que a versão vale (dia do evento em que algum atributo mudou). Vigência fechada à esquerda: [vigente_de, vigente_ate).',
+    },
+}
 
 resultado = {}
+sem_descricao = []   # coluna nova fora do dicionário: entra na tabela, e o resultado avisa
+
+
+def comentar(tabela, coluna):
+    """COMMENT com a descrição da coluna; vazio se o dicionário não a tem."""
+    texto = DESCRICOES[tabela].get(coluna)
+    return " COMMENT '" + texto.replace("'", "\\'") + "'" if texto else ""
+
+
 CARGA_TS = "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107)."
 for nome, pk, comentario, sql in DIMS:
     fq = f"{CAT}.gold.{nome}"
@@ -421,17 +676,25 @@ for nome, pk, comentario, sql in DIMS:
         campos = spark.sql(f"SELECT * FROM ({sql}) LIMIT 0").schema.fields
         for i, f in enumerate(campos):
             if f.name not in tem:
-                spark.sql(f"ALTER TABLE {fq} ADD COLUMNS ({f.name} {f.dataType.simpleString()} AFTER {campos[i - 1].name})")
+                spark.sql(f"ALTER TABLE {fq} ADD COLUMNS ({f.name} {f.dataType.simpleString()}{comentar(nome, f.name)} AFTER {campos[i - 1].name})")
                 tem.add(f.name)
+                if not comentar(nome, f.name):
+                    sem_descricao.append(f"{nome}.{f.name}")
     if not spark.catalog.tableExists(fq):
         spark.sql(f"CREATE TABLE {fq} COMMENT '{comentario}' AS {sql}")
         for c in [x.strip() for x in pk.split(",")]:
             spark.sql(f"ALTER TABLE {fq} ALTER COLUMN {c} SET NOT NULL")
         spark.sql(f"ALTER TABLE {fq} ADD CONSTRAINT pk_{nome} PRIMARY KEY ({pk}) RELY")
+        for f in spark.table(fq).schema:
+            if comentar(nome, f.name):
+                spark.sql(f"ALTER TABLE {fq} ALTER COLUMN {f.name}{comentar(nome, f.name)}")
         acao = "criada"
     else:
         spark.sql(f"INSERT OVERWRITE TABLE {fq} BY NAME {sql}")
         acao = "atualizada"
     resultado[nome] = [acao, spark.table(fq).count()]
+if sem_descricao:
+    print("Colunas novas sem descrição (inclua em governanca/descricoes_colunas.py):", ", ".join(sem_descricao))
+    resultado["sem_descricao"] = sem_descricao
 
 dbutils.notebook.exit(json.dumps(resultado))

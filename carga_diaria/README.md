@@ -101,6 +101,11 @@ trilha B, ela liga o app e falha com a instrução do que fazer se o app não ex
 `python3 conferir_dia.py ler` lê a carga do dia, o campo `versoes` da fato (C19), o campo `lakebase` dessa tarefa e
 a avaliação do Studio, sem gravar nada (rotina diária de `docs/07_SUSTENTACAO.md`).
 
+**Coluna nova de dimensão já nasce com a descrição** (L152). O notebook 20 leva os textos de
+`governanca/descricoes_colunas.py` e os põe no `ALTER TABLE ... ADD COLUMNS`. Coluna fora do dicionário entra assim
+mesmo, para a carga não parar, e sai em `sem_descricao` no resultado da tarefa. Mudou o dicionário? Rode
+`python3 gerar_carga.py`. O teste sem rede é `python3 ensaios/descricao_coluna_nova.py testar`.
+
 ## Regenerar os notebooks e o SQL
 
 Os notebooks e o SQL do pipeline saem de `gerar_carga.py`:

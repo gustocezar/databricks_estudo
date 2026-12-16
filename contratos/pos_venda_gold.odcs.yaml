@@ -1665,42 +1665,53 @@ schema:
     physicalName: feriado_nacional
     logicalType: boolean
     physicalType: boolean
+    description: 'Verdadeiro nos feriados nacionais da lei federal (portaria anual do Ministério da Gestão): 8 fixos, Paixão
+      de Cristo e, desde 2024, 20/11 (Lei 14.759/2023).'
     required: false
     classification: internal
   - name: ponto_facultativo
     physicalName: ponto_facultativo
     logicalType: boolean
     physicalType: boolean
+    description: 'Verdadeiro nos pontos facultativos federais que não são feriado: Carnaval (segunda e terça), Quarta-feira
+      de Cinzas e Corpus Christi.'
     required: false
     classification: internal
   - name: nome_feriado
     physicalName: nome_feriado
     logicalType: string
     physicalType: string
+    description: Nome do feriado nacional ou do ponto facultativo do dia; nulo nos outros dias.
     required: false
     classification: internal
   - name: dia_util
     physicalName: dia_util
     logicalType: boolean
     physicalType: boolean
+    description: Verdadeiro de segunda a sexta, fora dos feriados nacionais. Ponto facultativo conta como dia útil (use ponto_facultativo
+      para tirar).
     required: false
     classification: internal
   - name: numero_dia_util_mes
     physicalName: numero_dia_util_mes
     logicalType: integer
     physicalType: int
+    description: Ordem do dia útil dentro do mês (1 = primeiro dia útil); nulo em dia não útil. Para prazos em D+N úteis.
     required: false
     classification: internal
   - name: ultimo_dia_util_mes
     physicalName: ultimo_dia_util_mes
     logicalType: boolean
     physicalType: boolean
+    description: Verdadeiro no último dia útil do mês.
     required: false
     classification: internal
   - name: periodo_contabil
     physicalName: periodo_contabil
     logicalType: string
     physicalType: string
+    description: Período contábil no formato yyyy-MM. Hoje é o mês civil; a coluna existe para o dono trocar a regra sem mudar
+      as consultas.
     required: false
     classification: internal
   - name: _carga_ts

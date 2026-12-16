@@ -571,7 +571,7 @@
    "funcionalidade": "dados",
    "nome": "Dados, medalhão e carga diária",
    "origem": "09 · Dados, medalhão e carga diária",
-   "falta": "a coerência das versões dentro da carga, que começa em 05/12 ; o estorno de mês fechado com dado real (a base não tem estorno que desfaça pagamento); o `_execucao_id` casado com `sustentacao.execucoes_tarefa`; a reabertura de um mês no workspace (cria versão permanente, espera motivo real do dono); as tarefas 36 e 37 pela agenda e o tempo delas no SLA",
+   "falta": "o notebook 20 que grava a descrição da coluna nova, no workspace (espera o deploy da carga); a coerência das versões dentro da carga, que começa em 05/12 ; o estorno de mês fechado com dado real (a base não tem estorno que desfaça pagamento); o `_execucao_id` casado com `sustentacao.execucoes_tarefa`; a reabertura de um mês no workspace (cria versão permanente, espera motivo real do dono); as tarefas 36 e 37 pela agenda e o tempo delas no SLA",
    "evidencia": "tempo",
    "quem": "agente",
    "impacto": "agente",

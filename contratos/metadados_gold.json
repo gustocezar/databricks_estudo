@@ -1300,7 +1300,7 @@
      "tipo_completo": "boolean"
     },
     {
-     "comentario": "",
+     "comentario": "Verdadeiro nos feriados nacionais da lei federal (portaria anual do Ministério da Gestão): 8 fixos, Paixão de Cristo e, desde 2024, 20/11 (Lei 14.759/2023).",
      "nome": "feriado_nacional",
      "nulo": true,
      "tags": {},
@@ -1308,7 +1308,7 @@
      "tipo_completo": "boolean"
     },
     {
-     "comentario": "",
+     "comentario": "Verdadeiro nos pontos facultativos federais que não são feriado: Carnaval (segunda e terça), Quarta-feira de Cinzas e Corpus Christi.",
      "nome": "ponto_facultativo",
      "nulo": true,
      "tags": {},
@@ -1316,7 +1316,7 @@
      "tipo_completo": "boolean"
     },
     {
-     "comentario": "",
+     "comentario": "Nome do feriado nacional ou do ponto facultativo do dia; nulo nos outros dias.",
      "nome": "nome_feriado",
      "nulo": true,
      "tags": {},
@@ -1324,7 +1324,7 @@
      "tipo_completo": "string"
     },
     {
-     "comentario": "",
+     "comentario": "Verdadeiro de segunda a sexta, fora dos feriados nacionais. Ponto facultativo conta como dia útil (use ponto_facultativo para tirar).",
      "nome": "dia_util",
      "nulo": true,
      "tags": {},
@@ -1332,7 +1332,7 @@
      "tipo_completo": "boolean"
     },
     {
-     "comentario": "",
+     "comentario": "Ordem do dia útil dentro do mês (1 = primeiro dia útil); nulo em dia não útil. Para prazos em D+N úteis.",
      "nome": "numero_dia_util_mes",
      "nulo": true,
      "tags": {},
@@ -1340,7 +1340,7 @@
      "tipo_completo": "int"
     },
     {
-     "comentario": "",
+     "comentario": "Verdadeiro no último dia útil do mês.",
      "nome": "ultimo_dia_util_mes",
      "nulo": true,
      "tags": {},
@@ -1348,7 +1348,7 @@
      "tipo_completo": "boolean"
     },
     {
-     "comentario": "",
+     "comentario": "Período contábil no formato yyyy-MM. Hoje é o mês civil; a coluna existe para o dono trocar a regra sem mudar as consultas.",
      "nome": "periodo_contabil",
      "nulo": true,
      "tags": {},

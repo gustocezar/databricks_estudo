@@ -15,6 +15,7 @@ Uso: python3 gerar_carga.py   (le as colunas da one-table no Unity Catalog via C
 """
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -682,7 +683,20 @@ dim("dim_cliente_versao", "cliente_versao_sk",
     "Dimensao cliente versionada (SCD2), so com o perfil que muda no tempo e sem identificador pessoal: uma linha por versao, com a vigencia [vigente_de, vigente_ate).",
     versoes("cliente_id", ATRIB_CLIENTE, "cliente_versao_sk", "cliente_sk", False))
 
+sys.path.insert(0, str(ROOT.parent / "governanca"))
+import descricoes_colunas as DESC  # noqa: E402
+
+
+def descricoes_da_dimensao(nome, sql):
+    """Textos do dicionário para os nomes que aparecem no SQL da dimensão (L152): a coluna nova já nasce descrita."""
+    nomes = sorted(set(re.findall(r"\w+", sql)) | {"_carga_ts"})
+    return {c: DESC.descricao(f"gold.{nome}", c) for c in nomes if DESC.descricao(f"gold.{nome}", c)}
+
+
 dims_py = "DIMS = [\n" + "".join(f'    ({n!r}, {pk!r}, {c!r}, """\n{s}\n"""),\n' for n, pk, c, s in DIMS) + "]\n"
+dims_py += ("# descrição das colunas, de governanca/descricoes_colunas.py (L152)\nDESCRICOES = {\n"
+            + "".join(f"    {n!r}: {{\n" + "".join(f"        {c!r}: {t!r},\n" for c, t in descricoes_da_dimensao(n, s).items())
+                      + "    },\n" for n, _, _, s in DIMS) + "}\n")
 
 NB_DIMS = r'''# Databricks notebook source
 # MAGIC %md
@@ -701,6 +715,15 @@ import json
 CAT = "pos_venda"
 @@DIMS@@
 resultado = {}
+sem_descricao = []   # coluna nova fora do dicionário: entra na tabela, e o resultado avisa
+
+
+def comentar(tabela, coluna):
+    """COMMENT com a descrição da coluna; vazio se o dicionário não a tem."""
+    texto = DESCRICOES[tabela].get(coluna)
+    return " COMMENT '" + texto.replace("'", "\\'") + "'" if texto else ""
+
+
 CARGA_TS = "Momento em que a linha foi gravada pela carga (na dimensao, a ultima regravacao; N107)."
 for nome, pk, comentario, sql in DIMS:
     fq = f"{CAT}.gold.{nome}"
@@ -712,18 +735,26 @@ for nome, pk, comentario, sql in DIMS:
         campos = spark.sql(f"SELECT * FROM ({sql}) LIMIT 0").schema.fields
         for i, f in enumerate(campos):
             if f.name not in tem:
-                spark.sql(f"ALTER TABLE {fq} ADD COLUMNS ({f.name} {f.dataType.simpleString()} AFTER {campos[i - 1].name})")
+                spark.sql(f"ALTER TABLE {fq} ADD COLUMNS ({f.name} {f.dataType.simpleString()}{comentar(nome, f.name)} AFTER {campos[i - 1].name})")
                 tem.add(f.name)
+                if not comentar(nome, f.name):
+                    sem_descricao.append(f"{nome}.{f.name}")
     if not spark.catalog.tableExists(fq):
         spark.sql(f"CREATE TABLE {fq} COMMENT '{comentario}' AS {sql}")
         for c in [x.strip() for x in pk.split(",")]:
             spark.sql(f"ALTER TABLE {fq} ALTER COLUMN {c} SET NOT NULL")
         spark.sql(f"ALTER TABLE {fq} ADD CONSTRAINT pk_{nome} PRIMARY KEY ({pk}) RELY")
+        for f in spark.table(fq).schema:
+            if comentar(nome, f.name):
+                spark.sql(f"ALTER TABLE {fq} ALTER COLUMN {f.name}{comentar(nome, f.name)}")
         acao = "criada"
     else:
         spark.sql(f"INSERT OVERWRITE TABLE {fq} BY NAME {sql}")
         acao = "atualizada"
     resultado[nome] = [acao, spark.table(fq).count()]
+if sem_descricao:
+    print("Colunas novas sem descrição (inclua em governanca/descricoes_colunas.py):", ", ".join(sem_descricao))
+    resultado["sem_descricao"] = sem_descricao
 
 dbutils.notebook.exit(json.dumps(resultado))
 '''.replace("@@DIMS@@", dims_py)
@@ -897,8 +928,6 @@ dbutils.notebook.exit(json.dumps({"intervalo": [INI, FIM], "linhas_no_intervalo"
 # ====================================================================================== 35_fato_baixa
 # Fato de movimentos financeiros (N101, C42 opção B) e a visão fact_baixa sobre ela. O SQL vem de movimentos.py.
 import movimentos as MOVS  # noqa: E402
-sys.path.insert(0, str(ROOT.parent / "governanca"))
-import descricoes_colunas as DESC  # noqa: E402
 
 _MOV_FQ, _EV_FQ, _GOLD = f"{CAT}.gold.{MOVS.TABELA}", f"{CAT}.silver.pendencia_evento", f"{CAT}.gold"
 _q = lambda t: t.replace("'", "\\'")

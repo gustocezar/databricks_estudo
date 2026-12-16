@@ -18,6 +18,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Coluna nova de dimensão nasce com a descrição, e o contrato com as 7 da `dim_data`
+- **O que mudou:**
+  - `carga_diaria/gerar_carga.py`: o notebook `20_gold_dims` leva os textos de `governanca/descricoes_colunas.py` e os
+    põe no `ALTER TABLE ... ADD COLUMNS`. A dimensão criada do zero também ganha a descrição de cada coluna;
+  - coluna fora do dicionário entra assim mesmo, para a carga não parar, e sai em `sem_descricao` no resultado da tarefa;
+  - `carga_diaria/ensaios/descricao_coluna_nova.py` (novo): roda o notebook gerado com um spark falso, sem rede;
+  - o contrato da gold foi lido de novo pela API, sem warehouse, e gerado com as 7 descrições de 16/12.
+- **Por quê:** as 7 colunas de 13/12 nasceram sem descrição, e nada no código impedia a repetição (L152).
+- **Onde:** os arquivos acima, `carga_diaria/src/notebooks/20_gold_dims.py`, `contratos/metadados_gold.json` e
+  `contratos/pos_venda_gold.odcs.yaml`. Nada mudou no workspace: só leitura de metadados, sem deploy.
+- **Conferência:**
+  - `descricao_coluna_nova.py testar`: antes da mudança, 6 dos 7 casos reprovaram; depois, 7 de 7, e os 4 defeitos
+    plantados foram pegos;
+  - `contratos.py ler --api`: 20 tabelas e 312 colunas, nenhuma sem descrição; a diferença são só as 7 da `dim_data`;
+  - `contratos.py gerar`: 123 regras, válido no esquema oficial; a conferência diária (`contrato_diario.py`) não mudou;
+  - numa cópia do repositório fora do worktree: os 14 passos sem rede do `ci.yml` sem falha, `validar_docs.py` com
+    "documentação ok" e o teste novo aprovado; `mutantes.py checar` com 101 de 101 pegos.
+- **Não verificado:**
+  - o notebook novo no workspace: falta o `bundle deploy` da carga, que espera o sim do dono. Até lá, a carga das 05:00
+    roda a versão antiga;
+  - o `ALTER TABLE` com `COMMENT` e `AFTER` juntos num Spark de verdade: o teste confere o texto do comando;
+  - o teste novo ainda não está no `ci.yml`;
+  - as outras camadas (bronze e silver), que não passam por esse notebook.
+- **Docs atualizadas:** lições (L152) · 09 (carga e contrato) · docs/README.md (situação) · `carga_diaria/README.md`
+
 ### Quadro de maturidade refeito: um falso positivo de dado pessoal e 7 colunas sem descrição
 - **O que mudou:**
   - `governanca/padroes_pii.py`: `nome_feriado` (nome exato) entrou nas exceções, com 2 casos de teste. O SQL da
@@ -38,14 +63,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - `conformidade.pendencias`: a LGPD01 de `nome_feriado` e as 7 DOC03 da `dim_data` sumiram;
   - auditoria: 2.440 de 2.440 colunas principais descritas, 0 coluna pessoal sem tag;
   - `paineis.py conferir --api --executar-widgets`: 9 painéis, 0 erros e 4 avisos já conhecidos, em 34 min 48 s;
-  - `maturidade.py avaliar`: catálogo no 2 e painéis no 3, os mesmos níveis de 09/12.
+  - `maturidade.py avaliar`: catálogo no 2 e painéis no 3, os mesmos níveis de 09/12;
+  - CI no GitHub, depois do push do `380f2e6`
+    ([execução](https://github.com/gustocezar/databricks_estudo/actions/runs/49876995784)): verde, com 101 de 101
+    mutantes pegos.
 - **Não verificado:**
   - a próxima carga diária com as descrições gravadas. O `INSERT OVERWRITE` da carga já manteve as das outras colunas;
-  - a carga continua criando coluna nova sem descrição: nada no código impede a repetição;
+  - a carga continua criando coluna nova sem descrição: corrigido no código na entrada acima, sem deploy;
   - 13 colunas de `conformidade.dqx_contrato_diario` seguem sem descrição (DOC03). Ficam fora dos schemas principais e
-    não contam no quadro;
-  - `contratos/metadados_gold.json` e o contrato ainda não trazem as 7 descrições: falta rodar `contratos.py ler` e
-    `gerar`.
+    não contam no quadro.
 - **Docs atualizadas:** lições (L152) · framework (P53) · 09 (painéis e maturidade) · docs/README.md (situação)
 
 ### Mutantes nos módulos, na maturidade e no Outcome Brief: 101 de 101 pegos
