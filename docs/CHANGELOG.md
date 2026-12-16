@@ -18,6 +18,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Estúdio de painéis com a Genie: o pedido em texto livre traz os dados do Databricks
+- **O que mudou:** `estudio.py servir --genie` transforma o pedido em até quatro perguntas, a Genie escreve o SQL, e os
+  números vêm do warehouse (`paineis_html/estudio_genie.py`, novo). O SQL só roda se for de leitura, sem dado pessoal e
+  com as fontes do espaço do analista. Saldo somado entre dias é recusado. Sem `--genie`, tudo continua fictício.
+- **Por quê:** pedido do dono ("Sim, liga a Genie"), com o gasto de cota aprovado.
+- **Onde:** `paineis_html/`. No workspace, só leitura: perguntas ao espaço do analista e consultas. Nenhum objeto mudou.
+- **Conferência:**
+  - `estudio.py testar`: 70 de 70, 35 deles do modo Genie, com a Genie e o warehouse simulados;
+  - sete travas tiradas uma a uma: cinco pegas. As outras duas (só leitura e dado pessoal) têm uma segunda barreira no
+    `consultar` do `painel_html.py`, que recusou no lugar delas;
+  - sete perguntas reais (fechamento por mês e por regional, saldo por faixa e por produto, ticket médio, recuperação
+    por mês e forma de pagamento, taxa por safra) comparadas com SQL escrito à parte sobre a gold e a silver: todos os
+    pontos batem, menos um, de R$ 9,47, que vem da metric view (L153);
+  - a tela usada no navegador com dado real: quatro perguntas num painel, galeria, troca de gráfico e pedido recusado
+    com sugestões; os quatro layouts com dado real passaram no checador e no `conferir`.
+- **Não verificado:**
+  - a camada React baixada compilando; ela mostra os códigos sem o rótulo legível;
+  - a resposta da Genie varia: a mesma pergunta de "últimos três meses" trouxe ora três, ora quatro meses, porque às
+    vezes ela conta pelo relógio. O painel avisa, não corrige;
+  - cota esgotada e limite de perguntas por minuto só foram tratados no código, sem acontecer de verdade;
+  - várias pessoas ao mesmo tempo: o estúdio atende uma máquina, com o acesso de quem o abriu;
+  - o teste ainda não está no `ci.yml`.
+- **Docs atualizadas:** `paineis_html/README.md` · `PAINEL_HTML.md` (H5, fase 2) · lições (L153) · 09 (painel HTML) ·
+  docs/README.md (situação) · `AGENTS.md`
+
 ### Estúdio de painéis: a tela para pedir em texto livre e escolher o layout (protótipo local)
 - **O que mudou:** `paineis_html/estudio.py` (novo) abre uma tela local em que a pessoa escreve o que quer ver, escolhe
   entre quatro layouts, troca a forma, o tamanho e a ordem de cada gráfico e baixa o HTML, a camada do app React ou o

@@ -603,6 +603,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   PK e declare de novo; o `CASCADE` apaga as FKs que apontam para ela, então recrie-as no mesmo script. Resultado: 9 → 0
   junções, resultado idêntico. (`governanca/aplicar_rely.py`)
 
+- **L153** "Saldo de fechamento" (janela `semiadditive: last`) usa o último dia **de cada grupo**, não o da carteira. Em
+  16/12, o fechamento de janeiro por regional trazia R$ 9,47 em "Regional não identificada", que só existiu até o dia
+  15, e a foto mais recente era a do dia 17. O total sem corte está certo; a soma dos cortes passa dele.
+  → ao abrir o fechamento por uma dimensão, confira a soma com o total, ou filtre a foto (`Foto mais recente`, `Fim de
+  mês`). A metric view não mudou: é decisão do dono. (`mv_carteira_em_aberto`; aviso em `paineis_html/estudio_genie.py`)
+
 ## Genie
 
 - **L33** Instruções curtas e específicas (desambiguação, período, semiaditivo, privacidade) com menos de 2.000 caracteres funcionam melhor.

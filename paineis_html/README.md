@@ -46,29 +46,43 @@ Implantado em 15/12 como `painel-carteira` (R2, a última vaga de app), com o pe
 HTML. Em `system.query.history`, as consultas do painel rodam com o usuário da pessoa, e a mesma leitura feita pela
 conta do app falha por falta de acesso ao catálogo. O `LEIA.md` gerado traz o que a implantação pede (L150).
 
-## O estúdio: a tela para pedir e escolher (protótipo local)
+## O estúdio: a tela para pedir e escolher (roda nesta máquina)
 
 ```bash
-python3 paineis_html/estudio.py servir
+python3 paineis_html/estudio.py servir            # dados fictícios, sem rede
+python3 paineis_html/estudio.py servir --genie    # dados do Databricks, pela Genie (gasta cota)
 ```
 
 Abra `http://127.0.0.1:8787` (outra porta: `servir 8800`). A pessoa escreve o que quer ver, escolhe um dos quatro
 modelos (executivo, por assunto, mosaico, relatório), troca a forma, o tamanho e a ordem de cada gráfico e baixa o HTML,
 a camada do app React ou o `painel.yml`.
 
-**É um protótipo: dados fictícios do exemplo, sem conexão com o Databricks e sem modelo de IA.** O texto é entendido por
-palavras de [estudio/biblioteca.yml](estudio/biblioteca.yml), em cinco assuntos. O que ele não atende (corretor, região,
-cliente, período) a tela avisa; pedido sem assunto conhecido é recusado.
+**Sem `--genie`**, os dados são os fictícios do exemplo, e o texto é entendido por palavras de
+[estudio/biblioteca.yml](estudio/biblioteca.yml), em cinco assuntos.
+
+**Com `--genie`**, o pedido vira até quatro perguntas (uma por assunto), e cada uma segue este caminho:
+
+1. a Genie (espaço do analista) escreve o SQL; o texto e os números que ela escreve não entram no painel;
+2. o SQL só roda se for de leitura, sem dado pessoal e só com as fontes do espaço;
+3. o warehouse roda o SQL com o acesso de quem abriu o estúdio, e o formato do resultado define os gráficos possíveis;
+4. o resultado fica na memória: trocar de modelo ou de gráfico não consulta de novo.
+
+O painel recusa saldo somado entre dias e avisa quando o período foi contado pelo relógio (os dados do projeto vão além
+da data de hoje), quando há registro vazio fora da conta, quando a conta não usa as medidas oficiais e quando um corte já
+zerado pode aparecer no fechamento (L153). Pergunta sem resposta volta com as sugestões da Genie.
+
+O app React baixado roda o mesmo SQL, mas mostra os códigos como estão no dado (`CARTAO_CREDITO`): os rótulos legíveis e
+a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados têm dado real: não envie ao Git.
 
 | Arquivo | O que é |
 |---|---|
 | `estudio.py` | o servidor local, o entendimento do texto (`interpretar`), as formas que cabem em cada dado (`formas`) e os layouts (`LAYOUTS`) |
+| `estudio_genie.py` | o modo Genie: separar as perguntas, checar o SQL (`checar_sql`), buscar e escolher os gráficos (`visoes`) |
 | `estudio/biblioteca.yml` | os assuntos, as palavras e o que cada gráfico mostra |
 | `estudio/tela.html` | a tela; as cores e as fontes vêm de `docs/marca/marca.json` |
 
 - O desenho, o checador e a camada React são os do `painel_html.py`.
 - O navegador manda só o texto, o layout e os ajustes, nunca SQL nem número. O servidor só atende esta máquina.
-- Na próxima fase, a Genie entra no lugar de `interpretar`, com o sim do dono para a cota.
 - Teste sem rede: `python3 paineis_html/estudio.py testar`.
 
 ## O HTML

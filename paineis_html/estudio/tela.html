@@ -21,6 +21,8 @@ button:hover:not(:disabled){border-color:var(--selecao)}button:disabled{opacity:
 form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch}
 textarea{width:100%;min-height:76px;resize:vertical;background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
 .exemplos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exemplos button{font-size:13px;padding:5px 12px;border-radius:99px}
+#perguntas{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+#perguntas li{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
 #aviso{border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;padding:10px 14px}
 .area{max-width:1500px;margin:0 auto;padding:0 28px 40px;display:grid;gap:14px}
 .galeria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -40,16 +42,14 @@ button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px
 </style></head>
 <body>
 <header class="topo">
-  <div><h1>O que você quer ver?<span class="selo">DADOS FICTÍCIOS</span></h1>
+  <div><h1>O que você quer ver?<span class="selo">SELO_DADOS</span></h1>
   <p class="mudo">Escreva com as suas palavras. Depois, escolha um modelo e troque os gráficos como quiser.</p></div>
   <form id="form"><textarea id="texto" maxlength="1000" aria-label="Seu pedido" placeholder="Ex.: quero ver a carteira em aberto, o atraso por faixa e o saldo por produto"></textarea>
   <button class="principal" id="montar">Montar painéis</button></form>
   <div class="exemplos"><span class="mudo pequeno">Exemplos:</span>
-    <button type="button">Carteira em aberto e atraso por faixa</button>
-    <button type="button">Quanto recuperamos por forma de pagamento e por safra</button>
-    <button type="button">Saldo e ticket médio por produto</button>
-    <button type="button">Visão geral para a diretoria</button></div>
+    EXEMPLOS</div>
   <p id="aviso" role="status" hidden></p>
+  <ul id="perguntas" aria-live="polite" hidden></ul>
 </header>
 <section class="area" id="passo-galeria" hidden>
   <h2 tabindex="-1">Escolha um modelo</h2><div class="galeria" id="galeria"></div>
@@ -60,17 +60,18 @@ button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px
   <div class="editor"><div class="lateral" id="itens" aria-label="Gráficos do painel"></div><iframe id="vista" title="Painel montado" sandbox="allow-scripts"></iframe></div>
 </section>
 <script>
+const GENIE = MODO_GENIE;
 const $ = s => document.querySelector(s);
 const FORMAS = {linha: 'Linha', barra: 'Colunas', empilhada: 'Empilhadas', barra_h: 'Barras deitadas', tabela: 'Tabela'};
 const LARGURAS = [[4, 'Pequeno'], [6, 'Médio'], [8, 'Grande'], [12, 'Inteiro']];
 const novo = () => ({ordem: [], formas: {}, larguras: {}, fora: []});
-let pedido = '', layout = '', ajustes = novo(), visoes = [], vez = 0;
+let prontas = [], pedido = '', layout = '', ajustes = novo(), visoes = [], vez = 0;
 
 async function chamar(caminho, corpo) {
   let r;
   try { r = await fetch(caminho, {method: 'POST', body: JSON.stringify(corpo)}); }
   catch { throw new Error('A tela perdeu o contato com o estúdio. Veja se o comando "estudio.py servir" ainda está rodando.'); }
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Algo deu errado. Tente de novo.');
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.erro || 'Algo deu errado. Tente de novo.'), {sugestoes: j.sugestoes || []}); }
   return r;
 }
 function avisar(t) { $('#aviso').textContent = t || ''; $('#aviso').hidden = !t; }
@@ -79,13 +80,38 @@ function no(tag, props = {}, ...filhos) { const e = Object.assign(document.creat
 function ajustarMolduras() { document.querySelectorAll('.moldura').forEach(m => { m.firstChild.style.transform = `scale(${m.clientWidth / 1200}) translateY(-256px)`; }); }
 addEventListener('resize', ajustarMolduras);
 
+// com a Genie: uma pergunta para cada assunto, todas ao mesmo tempo; a que falhar não derruba as outras
+async function buscarDados(texto) {
+  const {perguntas, limite} = await (await chamar('/api/perguntas', {texto})).json();
+  avisar('Buscando os dados no Databricks. Costuma levar até um minuto.');
+  $('#passo-galeria').hidden = $('#passo-editor').hidden = true; $('#perguntas').hidden = false;
+  const linhas = perguntas.map(p => {
+    const estado = no('span', {className: 'mudo pequeno', textContent: 'Buscando…'}), li = no('li', {}, no('b', {textContent: p}), estado);
+    return {p, li, estado}; });
+  $('#perguntas').replaceChildren(...linhas.map(l => l.li));
+  linhas.slice(limite).forEach(l => l.estado.textContent = `Ficou de fora: são até ${limite} perguntas por painel.`);
+  const ok = await Promise.all(linhas.slice(0, limite).map(async l => {
+    try {
+      const r = await (await chamar('/api/buscar', {pergunta: l.p})).json();
+      l.estado.textContent = `Pronto: ${r.linhas} ${r.linhas === 1 ? 'linha' : 'linhas'}.` + (r.oficial ? '' : ' Atenção: a conta não usa as medidas oficiais.');
+      return l.p;
+    } catch (e) {
+      l.estado.textContent = e.message + (e.sugestoes?.length ? ' Experimente:' : '');
+      if (e.sugestoes?.length) l.li.append(no('div', {className: 'opcoes'}, ...e.sugestoes.map(s =>
+        no('button', {type: 'button', textContent: s, onclick: () => { $('#texto').value = [...perguntas.filter(x => x !== l.p), s].join('\n'); montar(); }}))));
+    } }));
+  return ok.filter(Boolean);
+}
 async function montar() {
+  if ($('#montar').disabled) return;
   const texto = $('#texto').value.trim();
   $('#montar').disabled = true;
   try {
-    const g = await (await chamar('/api/galeria', {texto})).json();
-    pedido = texto;
-    avisar('Entendi: ' + g.entendido.join(', ') + '.' + (g.fora.length ? ' Este protótipo ainda não atende: ' + g.fora.join(', ') + '.' : ''));
+    const achadas = GENIE ? await buscarDados(texto) : [];
+    if (GENIE && !achadas.length) throw new Error('Nenhuma pergunta trouxe dados. Veja o motivo de cada uma abaixo.');
+    const g = await (await chamar('/api/galeria', {texto, perguntas: achadas})).json();
+    pedido = GENIE ? achadas.join('; ') : texto; prontas = achadas;   // o painel cita só o que foi respondido
+    avisar(GENIE ? 'A Genie traduziu o pedido e os números vieram do Databricks. Trocar de modelo ou de gráfico não consulta de novo.' : 'Entendi: ' + g.entendido.join(', ') + '.' + (g.fora.length ? ' Este protótipo ainda não atende: ' + g.fora.join(', ') + '.' : ''));
     // a seção aparece antes: gráfico desenhado em área escondida sai com a largura errada
     $('#passo-editor').hidden = true; $('#passo-galeria').hidden = false;
     $('#galeria').replaceChildren(...g.layouts.map(l => {
@@ -109,7 +135,7 @@ async function abrir(id, nome) {
 async function atualizar(tentativa = ajustes, mexido = '') {
   const minha = ++vez;
   try {
-    const r = await (await chamar('/api/painel', {texto: pedido, layout, ajustes: tentativa})).json();
+    const r = await (await chamar('/api/painel', {texto: pedido, perguntas: prontas, layout, ajustes: tentativa})).json();
     if (minha !== vez) return false;                 // chegou depois de um clique mais novo
     ajustes = tentativa; visoes = r.visoes; $('#vista').srcdoc = r.html + irPara(visoes.find(v => v.id === mexido)); itens(); return true;
   } catch (e) { avisar(e.message); return false; }
@@ -143,7 +169,7 @@ function itens() {
 async function baixar(tipo) {
   const nome = {html: 'painel.html', react: 'painel_react.zip', yml: 'painel.yml'}[tipo];
   try {
-    const b = await (await chamar('/api/' + tipo, {texto: pedido, layout, ajustes})).blob(), u = URL.createObjectURL(b);
+    const b = await (await chamar('/api/' + tipo, {texto: pedido, perguntas: prontas, layout, ajustes})).blob(), u = URL.createObjectURL(b);
     no('a', {href: u, download: nome}).click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
     avisar(tipo === 'react' ? 'Baixei painel_react.zip. É a camada do painel: o LEIA.md dentro dele diz como montar o app no AppKit.' : 'Baixei ' + nome + '.');
   } catch (e) { avisar(e.message); }
