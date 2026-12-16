@@ -1,0 +1,100 @@
+{
+  "contract": "EvalAuditReceipt/v1",
+  "spec": "tasks/T-20261215-quem-destrava-agente.md",
+  "baseline_ref": "f38ca2b",
+  "audited_at": "2026-12-16T00:36:33Z",
+  "repeat": 2,
+  "flake_detected": false,
+  "result": "pass",
+  "cases": [
+    {
+      "id": "current",
+      "expected": "pass",
+      "passed": true,
+      "exit_code": 0,
+      "runs": [
+        {
+          "exit_code": 0,
+          "passed": true
+        },
+        {
+          "exit_code": 0,
+          "passed": true
+        }
+      ],
+      "pass_rate": 1.0
+    },
+    {
+      "id": "baseline",
+      "ref": "f38ca2b",
+      "expected": "fail",
+      "passed": false,
+      "exit_code": 1,
+      "runs": [
+        {
+          "exit_code": 1,
+          "passed": false
+        },
+        {
+          "exit_code": 1,
+          "passed": false
+        }
+      ],
+      "pass_rate": 0.0
+    },
+    {
+      "id": "so-teste",
+      "patch": "noturno/taskspec_piloto/mutacoes/so-teste.patch",
+      "expected": "fail",
+      "passed": false,
+      "exit_code": 1,
+      "runs": [
+        {
+          "exit_code": 1,
+          "passed": false
+        },
+        {
+          "exit_code": 1,
+          "passed": false
+        }
+      ],
+      "pass_rate": 0.0
+    },
+    {
+      "id": "ordem-trocada",
+      "patch": "noturno/taskspec_piloto/mutacoes/ordem-trocada.patch",
+      "expected": "fail",
+      "passed": false,
+      "exit_code": 1,
+      "runs": [
+        {
+          "exit_code": 1,
+          "passed": false
+        },
+        {
+          "exit_code": 1,
+          "passed": false
+        }
+      ],
+      "pass_rate": 0.0
+    },
+    {
+      "id": "sem-caso",
+      "patch": "noturno/taskspec_piloto/mutacoes/sem-caso.patch",
+      "expected": "fail",
+      "passed": false,
+      "exit_code": 1,
+      "runs": [
+        {
+          "exit_code": 1,
+          "passed": false
+        },
+        {
+          "exit_code": 1,
+          "passed": false
+        }
+      ],
+      "pass_rate": 0.0
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "acceptance_tier": 1,
+  "accepted_at": "2026-12-16T00:35:52Z",
+  "accepted_by": "dono",
+  "contract": "AcceptanceRecord/v1",
+  "gate_outcomes": {
+    "authorization": {
+      "code": "AUTHORIZATION_VALID",
+      "status": "pass"
+    },
+    "evaluation": {
+      "code": "EVAL_PASSED",
+      "status": "pass"
+    },
+    "evidence": {
+      "code": "EVIDENCE_SATISFIED",
+      "proof": [
+        "format v3 or earlier: v4 policy receipts are not required"
+      ],
+      "status": "pass"
+    },
+    "preflight": {
+      "code": "PREFLIGHT_PASSED",
+      "status": "pass",
+      "warnings": []
+    }
+  },
+  "outcome": {
+    "code": "ACCEPTED_TIER_1",
+    "status": "accepted"
+  },
+  "receipts": [],
+  "subject": {
+    "attempt_id": "a1e7d799-b6da-4b07-9dde-a5c82bc8e090",
+    "authorization_ref": "hmac-sha256-v3:3b57e5e5:ec36de002985e06c22429ea0b232978c27895339bbff78fa5ae4108d47726617",
+    "base_commit": "f38ca2b4b46ae929654ee54d373fb269a4de4748",
+    "task_id": "T-20261215-quem-destrava-agente",
+    "task_revision_digest": "sha256:f64b9c495081c89a2f0115f7375ec0f6c18d523dd750975b9482f8d59f4ec79c"
+  }
+}

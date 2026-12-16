@@ -1,0 +1,13 @@
+diff --git a/docs/funcionalidades.py b/docs/funcionalidades.py
+index c8ae63a..72b8690 100644
+--- a/docs/funcionalidades.py
++++ b/docs/funcionalidades.py
+@@ -129,7 +129,7 @@ IMPACTO = ["barra o nível", "agente", "dono", "pessoas", "não anotado"]
+ QUEM = [  # (padrão na coluna Espera, quem destrava), na ordem: o primeiro que casar vence
+     (r"pessoas|time de dados|windows|neg[oó]cio", "pessoas"),
+     (r"dono|segredos|base real|sim do", "dono"),
+-    (r"agente|cota|tempo|agenda|gerador|um dia", "agente"),  # "agente" escrito no 09 (Completude, N56)
++    (r"cota|tempo|agenda|gerador|um dia", "agente"),  # "agente" escrito no 09 (Completude, N56)
+ ]
+ NIVEIS = {0: "ausente", 1: "existe", 2: "medido", 3: "gerido"}
+ 

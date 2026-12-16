@@ -1,0 +1,62 @@
+api_version: taskspec.dev/v1
+kind: TaskPlan
+approved: true
+metadata:
+  name: quem-destrava-agente
+  source: noturno/TASKSPEC.md
+units:
+  - id: T-20261215-quem-destrava-agente
+    title: A regra QUEM reconhece "agente" na coluna Espera do 09
+    effort: XS
+    profile: standard
+    agent: any
+    execution_backend: claude-code
+    depends_on: []
+    touches_paths:
+      - docs/funcionalidades.py
+    creates_paths: []
+    source_note: docs/11_FUNCIONALIDADES.md, lacuna 28 (Espera "agente" classificada como "não anotado")
+    why: 'O 09 anota "agente" na coluna Espera do bloco Completude por coluna crítica, mas a regra QUEM de docs/funcionalidades.py só reconhece cota, tempo, agenda, gerador e um dia. A lacuna cai em "não anotado", no fim da ordem de impacto, e o mapa de funcionalidades conta uma lacuna de agente a menos.'
+    goal: 'quem_destrava devolve "agente" quando a Espera diz "agente", sem mudar a ordem das regras (pessoas, depois dono, depois agente) nem o "não anotado" da Espera vazia; o testar do script ganha o caso.'
+    context: 'Só a fonte docs/funcionalidades.py. Os arquivos gerados (docs/11_FUNCIONALIDADES.md, docs/funcionalidades/*) não se editam à mão: o gerar roda depois do aceite, fora desta tarefa (tabela Fonte x gerado do AGENTS.md). Sem rede, sem Databricks.'
+    behaviors:
+      - id: B-1
+        given: a coluna Espera do 09 com o texto "agente" (sozinho ou com outras palavras de agente)
+        when: quem_destrava classifica a Espera
+        then: devolve "agente"
+      - id: B-2
+        given: Esperas que já casavam antes (pessoas, dono, cota) ou vazias
+        when: quem_destrava classifica
+        then: o resultado não muda, e "pessoas e agente" continua "pessoas" (o primeiro padrão vence)
+      - id: B-3
+        given: o testar sem rede do script
+        when: roda
+        then: tem um caso próprio para a Espera "agente" e esse caso passa
+    evals:
+      - id: eval_1
+        description: tabela de Esperas reais e de borda classificada pela função (independe do teste que o executor escreve)
+        command: 'python3 -c "import sys; sys.path.insert(0, ''docs''); import funcionalidades as f; c = {''agente'': ''agente'', ''Agente'': ''agente'', ''agente; cota'': ''agente'', ''pessoas e agente'': ''pessoas'', ''dono e agente'': ''dono'', ''segredos'': ''dono'', ''cota'': ''agente'', '''': ''não anotado'', ''o 09 não diz o que espera'': ''não anotado''}; r = {k: f.quem_destrava(k) for k in c}; assert r == c, r"'
+        verifies:
+          - B-1
+          - B-2
+        terminal: false
+        expected_duration_sec: 5
+      - id: eval_2
+        description: o testar do script tem o caso da Espera "agente" e ele passa
+        command: 'python3 -c "import subprocess, sys; o = subprocess.run([sys.executable, ''docs/funcionalidades.py'', ''testar''], capture_output=True, text=True).stdout; ok = [l for l in o.splitlines() if l.startswith(''ok    '') and ''agente'' in l and ''Espera'' in l]; sys.exit(0 if ok else 1)"'
+        verifies:
+          - B-3
+        terminal: true
+        expected_duration_sec: 10
+    anti_patterns:
+      - Editar docs/11_FUNCIONALIDADES.md ou docs/funcionalidades/* à mão (são gerados).
+      - Mudar a ordem de QUEM ou criar uma regra que faça "pessoas e agente" virar "agente".
+      - Fazer o testar passar por um caso que não chama quem_destrava.
+    do_not_touch:
+      - docs/11_FUNCIONALIDADES.md
+      - docs/funcionalidades/
+      - docs/CHANGELOG.md
+      - docs/validar_docs.py
+      - .github/workflows/ci.yml
+      - noturno/noites/
+      - noturno/PROMPT.md

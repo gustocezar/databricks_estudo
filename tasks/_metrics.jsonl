@@ -1,0 +1,2 @@
+{"acceptance_record_digest":"sha256:4b52014024d518edb046383d01253115010b2e7f92cd14ab3cf9215b48ed9a64","acceptance_tier":1,"attempt_id":"a1e7d799-b6da-4b07-9dde-a5c82bc8e090","author":"dono","event":"accepted","schema_version":1,"task":"T-20261215-quem-destrava-agente","ts":"2026-12-16T00:35:52Z"}
+{"schema_version":1,"ts":"2026-12-16T00:36:52Z","task":"T-20261215-quem-destrava-agente","event":"status_change","from":"ready","to":"done","reason":"aceito pelo taskspec accept, Tier 1"}

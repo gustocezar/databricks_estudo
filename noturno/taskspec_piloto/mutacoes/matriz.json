@@ -1,0 +1,4 @@
+{"contract": "MutationMatrix/v1", "stack": "python", "experimental": true, "mutations": [
+  {"id": "so-teste", "patch": "so-teste.patch"},
+  {"id": "ordem-trocada", "patch": "ordem-trocada.patch"},
+  {"id": "sem-caso", "patch": "sem-caso.patch"}]}
