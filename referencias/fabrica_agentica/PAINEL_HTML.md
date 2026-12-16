@@ -102,6 +102,7 @@ SQL sobre as metric views.
 | H1 (feita em 15/12) | formato do `painel.yml`, o checador (passo 3) e o gerador HTML (passo 5) com dados de exemplo | `painel_html.py testar` sem rede; um HTML de exemplo aberto no navegador e conferido na tela | não |
 | H2 (feita em 15/12) | a skill `painel-html` nas três portas, os passos 1, 2, 4, 6 e 7 | um pedido real no pos_venda vira um HTML com a conferência dos números OK | sim, só leitura, com o seu sim |
 | H3 | saída também em AI/BI a partir do mesmo `painel.yml` | `paineis.py checar` passa no `.lvdash.json` gerado | só se publicar |
+| H5, fase 1 (protótipo, 16/12) | a tela em que a pessoa escreve o pedido, escolhe o layout e troca os gráficos: [`paineis_html/estudio.py`](../../paineis_html/README.md), com dados fictícios e texto entendido por palavras | `estudio.py testar` sem rede e a tela usada no navegador | não; a fase 2 (Genie, H4) e a 3 (publicar no `painel-carteira`) pedem o sim do dono |
 | H4 | Genie como tradutora opcional | pergunta conferida contra o agregado de referência | sim, com o seu sim |
 
 ## 6. Decisões do dono

@@ -1,0 +1,61 @@
+# Biblioteca da tela: os assuntos que o protótipo entende e as visões de cada um. Fonte, escrita à mão.
+# Os datasets (fonte e SQL) vêm do painel.yml do exemplo; os números, do dados.json fictício do exemplo.
+# Cada visão diz o que mostrar (eixo, medida, série); a forma do gráfico quem sugere é o código, pelo formato do dado.
+assuntos:
+  carteira:
+    nome: Carteira em aberto
+    palavras: [carteira, saldo, em aberto, penden, devedor]
+    kpis:
+      - {kpi: saldo_em_aberto, titulo: Saldo no último fechamento, dataset: ds_evolucao, coluna: saldo_em_aberto,
+         agregacao: ultimo, comparacao: anterior, rotulo_comparacao: frente ao mês anterior, formato: moeda}
+      - {kpi: pendencias_em_aberto, titulo: Pendências no último fechamento, dataset: ds_evolucao, coluna: pendencias_em_aberto,
+         agregacao: ultimo, comparacao: anterior, rotulo_comparacao: frente ao mês anterior, formato: quantidade}
+    visoes:
+      - {id: saldo_mes, titulo: Saldo em aberto no fechamento do mês, dataset: ds_evolucao, eixo: mes, medida: saldo_em_aberto,
+         rotulo: Saldo em aberto, formato: moeda, nota: "Cada ponto é a foto do fim do mês, sem somar meses."}
+      - {id: pendencias_mes, titulo: Pendências em aberto no fechamento do mês, dataset: ds_evolucao, eixo: mes,
+         medida: pendencias_em_aberto, rotulo: Pendências, formato: quantidade}
+  atraso:
+    nome: Atraso
+    palavras: [atraso, atrasad, vencid, inadimpl, faixa, aging]
+    kpis:
+      - {kpi: pct_saldo_acima_60_dias, dataset: ds_evolucao, coluna: pct_saldo_acima_60_dias, agregacao: ultimo,
+         comparacao: anterior, rotulo_comparacao: frente ao mês anterior, formato: percentual}
+    visoes:
+      - {id: faixa_mes, titulo: Saldo por faixa de atraso, dataset: ds_faixa, eixo: mes, medida: saldo_em_aberto,
+         serie: faixa_atraso, rotulo: Saldo em aberto, rotulo_serie: Faixa de atraso, formato: moeda,
+         nota: Composição do saldo no fechamento de cada mês.}
+      - {id: pct_atraso_mes, titulo: Parte do saldo acima do limite de atraso, dataset: ds_evolucao, eixo: mes,
+         medida: pct_saldo_acima_60_dias, rotulo: Percentual do saldo, formato: percentual}
+  recuperacao:
+    nome: Recuperação
+    palavras: [recupera, pagamento, pago, paga, baixa, recebid]
+    kpis:
+      - {kpi: valor_recuperado, titulo: Valor recuperado nos meses fechados, dataset: ds_recuperacao, coluna: valor_recuperado,
+         agregacao: soma, formato: moeda}
+    visoes:
+      - {id: recuperado_forma, titulo: Valor recuperado por forma de pagamento, dataset: ds_recuperacao, eixo: mes,
+         medida: valor_recuperado, serie: forma_pagamento, rotulo: Valor recuperado, rotulo_serie: Forma de pagamento,
+         formato: moeda, nota: Só meses fechados; o mês em curso fica de fora.}
+  safra:
+    nome: Safra
+    palavras: [safra, coorte, mês de entrada]
+    visoes:
+      - {id: taxa_safra, titulo: Taxa de recuperação por safra, dataset: ds_safra, eixo: safra, categoria: true,
+         medida: taxa_recuperacao, rotulo: Taxa de recuperação, formato: percentual,
+         nota: Safras recentes tiveram menos tempo para pagar; compare safras de mesma idade.}
+  produto:
+    nome: Produto
+    palavras: [produto, seguro, ramo]
+    visoes:
+      - {id: saldo_produto, titulo: Saldo em aberto por produto, dataset: ds_produto, eixo: produto, categoria: true,
+         medida: saldo_em_aberto, rotulo: Saldo em aberto, formato: moeda}
+      - {id: ticket_produto, titulo: Ticket médio por produto, dataset: ds_produto, eixo: produto, categoria: true,
+         medida: ticket_medio_pendencia, rotulo: Ticket médio, formato: moeda}
+tudo: [tudo, completo, completa, visão geral, panorama, resumo geral]
+# o que a pessoa pode pedir e o protótipo ainda não atende: a tela avisa, em vez de ignorar em silêncio
+fora:
+  corretor: [corretor]
+  região: [região, regiao, estado, uf, cidade]
+  cliente: [cliente, segurado, profissão, idade]
+  período ou filtro escolhido no texto: [último, última, últimos, últimas, meses, semana, trimestre, semestre, ano passado, "20\\d\\d"]

@@ -46,6 +46,31 @@ Implantado em 15/12 como `painel-carteira` (R2, a última vaga de app), com o pe
 HTML. Em `system.query.history`, as consultas do painel rodam com o usuário da pessoa, e a mesma leitura feita pela
 conta do app falha por falta de acesso ao catálogo. O `LEIA.md` gerado traz o que a implantação pede (L150).
 
+## O estúdio: a tela para pedir e escolher (protótipo local)
+
+```bash
+python3 paineis_html/estudio.py servir
+```
+
+Abra `http://127.0.0.1:8787` (outra porta: `servir 8800`). A pessoa escreve o que quer ver, escolhe um dos quatro
+modelos (executivo, por assunto, mosaico, relatório), troca a forma, o tamanho e a ordem de cada gráfico e baixa o HTML,
+a camada do app React ou o `painel.yml`.
+
+**É um protótipo: dados fictícios do exemplo, sem conexão com o Databricks e sem modelo de IA.** O texto é entendido por
+palavras de [estudio/biblioteca.yml](estudio/biblioteca.yml), em cinco assuntos. O que ele não atende (corretor, região,
+cliente, período) a tela avisa; pedido sem assunto conhecido é recusado.
+
+| Arquivo | O que é |
+|---|---|
+| `estudio.py` | o servidor local, o entendimento do texto (`interpretar`), as formas que cabem em cada dado (`formas`) e os layouts (`LAYOUTS`) |
+| `estudio/biblioteca.yml` | os assuntos, as palavras e o que cada gráfico mostra |
+| `estudio/tela.html` | a tela; as cores e as fontes vêm de `docs/marca/marca.json` |
+
+- O desenho, o checador e a camada React são os do `painel_html.py`.
+- O navegador manda só o texto, o layout e os ajustes, nunca SQL nem número. O servidor só atende esta máquina.
+- Na próxima fase, a Genie entra no lugar de `interpretar`, com o sim do dono para a cota.
+- Teste sem rede: `python3 paineis_html/estudio.py testar`.
+
 ## O HTML
 
 - Um arquivo só, sem rede nem fonte externa; abre direto no navegador e pode ir por e-mail.

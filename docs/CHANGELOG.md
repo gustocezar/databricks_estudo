@@ -18,6 +18,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Estúdio de painéis: a tela para pedir em texto livre e escolher o layout (protótipo local)
+- **O que mudou:** `paineis_html/estudio.py` (novo) abre uma tela local em que a pessoa escreve o que quer ver, escolhe
+  entre quatro layouts, troca a forma, o tamanho e a ordem de cada gráfico e baixa o HTML, a camada do app React ou o
+  `painel.yml`. O desenho, o checador e a camada React continuam os do `painel_html.py`, que não mudou.
+- **Por quê:** pedido do dono. Nenhum repositório da databricks-solutions nem da databrickslabs entrega a tela completa
+  (texto livre, dado do Databricks e escolha de layout); o mais próximo é o `genie-visualization-interface`.
+- **Onde:** `paineis_html/estudio.py`, `paineis_html/estudio/biblioteca.yml` e `paineis_html/estudio/tela.html`. Nada
+  mudou no workspace e nenhuma cota foi gasta.
+- **Conferência:**
+  - `estudio.py testar`: 35 de 35, com todas as formas de todos os gráficos nos quatro layouts pelo checador, a
+    conferência dos números em cada layout, SQL vindo do navegador ignorado e outro site recusado;
+  - a tela usada no navegador do app: pedido, galeria, troca de forma, tamanho, ordem, tirar gráfico, pedido recusado,
+    celular (375 px) e modo escuro;
+  - um `painel.yml` baixado passou no `checar`, no `desenhar` e no `conferir` do `painel_html.py`.
+- **Não verificado:**
+  - dado real e Genie: o texto é entendido por palavras, em cinco assuntos, e período ou filtro não é aplicado;
+  - a camada React baixada compilando com os gráficos trocados (o zip foi gerado, o app não foi montado);
+  - o teste novo ainda não está no `ci.yml`;
+  - Safari e Firefox; a tela com leitor de tela.
+- **Docs atualizadas:** `paineis_html/README.md` · `PAINEL_HTML.md` (fase H5) · 09 (painel HTML) · docs/README.md
+  (situação) · `AGENTS.md`
+
 ### Coluna nova de dimensão nasce com a descrição, e o contrato com as 7 da `dim_data`
 - **O que mudou:**
   - `carga_diaria/gerar_carga.py`: o notebook `20_gold_dims` leva os textos de `governanca/descricoes_colunas.py` e os
