@@ -42,6 +42,10 @@ vem do `dados.json`, e a conferência prova isso.
 Conferido com o AppKit 0.84 em 15/12: a camada sobre o projeto do `apps init` passa no `tsc` (0 erros nos arquivos do
 painel) e no `vite build`.
 
+Implantado em 15/12 como `painel-carteira` (R2, a última vaga de app), com o pedido real. Os 4 KPIs saem iguais aos do
+HTML. Em `system.query.history`, as consultas do painel rodam com o usuário da pessoa, e a mesma leitura feita pela
+conta do app falha por falta de acesso ao catálogo. O `LEIA.md` gerado traz o que a implantação pede (L150).
+
 ## O HTML
 
 - Um arquivo só, sem rede nem fonte externa; abre direto no navegador e pode ir por e-mail.

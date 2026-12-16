@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 15/12/2026 22:46. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 15/12/2026 23:14. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -134,6 +134,7 @@
 | `pos_venda_finops` | `finops/databricks.yml` |
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |
 | `pos_venda_paineis_financeiros` | `paineis_financeiros/databricks.yml` |
+| `painel-carteira` | `specs/.local/paineis/carteira_diretoria/app/databricks.yml` |
 | `pos_venda_sustentacao` | `sustentacao/databricks.yml` |
 | `pos_venda_tuning` | `tuning/databricks.yml` |
 
@@ -201,6 +202,7 @@
 |---|---|
 | dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
+| painel-carteira | ACTIVE |
 
 ## Metadados (última auditoria)
 

@@ -18,6 +18,51 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 15/12/2026
 
+### Painel interativo em React: R2 (o app implantado, consultando como a pessoa)
+- **O que mudou:**
+  - O app `painel-carteira` foi implantado com o pedido real. Ocupa a terceira e última vaga de app, com o sim do dono
+    nesta data (decisão 4), e usa a política de uso `pos-venda`.
+  - O projeto fica fora do Git, em `specs/.local/paineis/carteira_diretoria/app/`, com uma página `/prova` que mostra
+    quem executa cada consulta.
+  - O gerador ganhou duas correções do que a abertura mostrou:
+    - a barra vai com `orientation="vertical"`: no AppKit 0.84, sem ela, a barra de eixo de categoria deita;
+    - a barra empilhada recebe as séries prontas: a vertical do 0.84 só empilha área.
+  - Mais um teste: 33/33.
+  - O `LEIA.md` gerado ganhou "Como implantar".
+  - O app novo entrou no perfil `pos-venda` de `governanca/tags_obrigatorias.yml`, e o `AGENTS.md` registra as 3 vagas
+    em uso.
+  - Lição nova L150.
+- **Por quê:** a R2 da seção 8 de `PAINEL_HTML.md`: provar que o front React lê o dado com o acesso de quem abre, e
+  não com o de quem publicou.
+- **Onde:**
+  - `paineis_html/appkit_modelo/PainelPage.tsx` e `paineis_html/painel_html.py`;
+  - o exemplo em `paineis_html/exemplos/carteira/appkit/`;
+  - `paineis_html/README.md` e `PAINEL_HTML.md`;
+  - `governanca/tags_obrigatorias.yml` e `AGENTS.md`;
+  - L150 e o quadro 09.
+- **Conferência:**
+  - Três deploys:
+    - o 1º subiu 0 arquivos, porque a pasta é ignorada (L74); a correção foi o `sync.include`;
+    - o 2º falhou no build: o `generate-types` rodou como a conta do app, sem `USE CATALOG` em `pos_venda`;
+    - o 3º passou, com os tipos gerados na máquina. O app ficou `ACTIVE` e `RUNNING`, com o escopo `sql` e a política
+      `pos-venda`.
+  - O consentimento OAuth foi dado pelo dono. O warehouse levou cerca de 1 minuto para ligar.
+  - A página `/prova`:
+    - `current_user()` dá o e-mail da pessoa no `.obo.sql` e o id da conta do app no `.sql`;
+    - o quadro por produto dá 10 linhas como a pessoa, e erro como a conta do app.
+  - O painel, nas 3 abas: os 4 KPIs (R$ 31,96 mi; 255.378; 63,6%; R$ 40,63 mi) são iguais aos `data-valor` do HTML.
+  - `system.query.history` desde 02:00 UTC: 5 consultas do painel `FINISHED` com o usuário da pessoa; com a conta do
+    app, `current_user()` `FINISHED` e as 2 leituras do dado `FAILED`.
+  - `painel_html.py testar` → 33/33; `tags_obrigatorias.py checar` → 0 falhas.
+- **Não verificado:**
+  - duas pessoas com acessos diferentes: o workspace só tem uma, então a prova compara a pessoa com a conta do app;
+  - o modo escuro do app;
+  - os rótulos do eixo de valor da barra deitada (safra) se encostam num cartão estreito;
+  - o app para sozinho em 24 horas no Free Edition e não foi religado;
+  - os filtros (R3).
+- **Docs atualizadas:** `paineis_html/README.md`, `PAINEL_HTML.md` (decisão 4 e R2), `AGENTS.md` (vagas),
+  `tags_obrigatorias.yml`, L150 e quadro 09.
+
 ### Painel interativo em React: R1 (gerador do app AppKit a partir do `painel.yml`)
 - **O que mudou:**
   - `painel_html.py appkit <pasta>` (novo) gera `<pasta>/appkit/`, o mesmo painel como app React do AppKit:

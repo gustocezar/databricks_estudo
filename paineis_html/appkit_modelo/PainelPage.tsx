@@ -93,7 +93,14 @@ function Grafico({ w }: { w: Widget }) {
     const { dados, series } = w.serie ? pivotar(r.linhas, w.x!, w.serie, ys[0]) : colunas(r.linhas, w.x!, ys, w.rotulos);
     const props = { data: dados, xKey: w.x, yKey: series, colors: CORES, valueFormatter: fmtValor,
       height: w.altura ?? 300, showLegend: series.length > 1, ariaLabel: w.titulo };
-    corpo = w.tipo === 'linha' ? <LineChart {...props} /> : <BarChart {...props} stacked={w.empilhada ?? false} />;
+    // No AppKit 0.84, barra sem orientation com eixo de categoria vira horizontal (base.js): a vertical vai explícita.
+    // E a barra vertical só empilha área (options.js): a empilhada recebe as séries prontas, com as mesmas cores e formato.
+    const empilhada = w.tipo === 'barra' && w.empilhada
+      ? { series: series.map((s, i) => ({ name: s, type: 'bar', stack: 'total', data: dados.map((d) => d[s] ?? null),
+          color: CORES[i % CORES.length], tooltip: { valueFormatter: (v: unknown) => fmt(v, w.formato) } })) }
+      : undefined;
+    corpo = w.tipo === 'linha' ? <LineChart {...props} />
+      : <BarChart {...props} orientation="vertical" stacked={w.empilhada ?? false} options={empilhada} />;
   }
   return (
     <Card className="h-full min-w-0">

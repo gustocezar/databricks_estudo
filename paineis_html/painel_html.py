@@ -618,8 +618,20 @@ as permissões dela, e a auditoria registra quem consultou. Nenhum número está
    `{{ path: '/painel', element: <PainelPage /> }}` e um link para ela.
 4. Rode `npm run typecheck` e `npm run build`.
 
-O deploy (`databricks bundle deploy`) cria um app no workspace: no Free Edition, ocupa uma das três vagas. Peça o sim
-do dono antes (R2).
+## Como implantar (R2, só com o sim do dono)
+
+O deploy (`databricks bundle deploy`) cria um app no workspace: no Free Edition, ocupa uma das três vagas. O que a R2
+ensinou (L150):
+
+- **Tipos gerados na sua máquina.** O `npm run build` do Databricks roda o `appkit generate-types` como a conta do
+  app, que não lê o catálogo (de propósito), e o build falha. Rode `npx appkit generate-types --wait` com o seu perfil,
+  troque o `prebuild` do `package.json` por `npm run sync` e envie a pasta `shared/`.
+- **Pasta ignorada pelo Git.** O deploy segue o `.gitignore` (L74). Se o projeto estiver em `specs/.local/`, liste os
+  arquivos em `sync.include` do `databricks.yml` (`app.yaml`, `package*.json`, `client/**`, `config/**`, `server/**`,
+  `shared/**` e os `tsconfig*.json`), senão nada sobe.
+- **Política de uso.** Ponha `budget_policy_id` da política do perfil (`governanca/tags_obrigatorias.yml`) no app.
+- **Consentimento.** Na primeira abertura, cada pessoa autoriza o app a consultar em nome dela (OAuth).
+- **Warehouse parado.** A primeira consulta espera o warehouse ligar (cerca de 1 minuto).
 """
 
 
@@ -807,6 +819,9 @@ def testar() -> bool:
     casos.append(("appkit: cores da marca e ficha do KPI no spec.ts",
                   all(c in app["client/src/pages/painel/spec.ts"] for c in marca.SERIES) and "ficha: saldo_em_aberto" in app["client/src/pages/painel/spec.ts"]))
     casos.append(("appkit: determinístico", gerar_appkit(spec) == app))
+    pag = app["client/src/pages/painel/PainelPage.tsx"]
+    casos.append(("appkit: barra vertical explícita e barra_h horizontal (o 0.84 deita a barra sem orientation)",
+                  'orientation="vertical"' in pag and 'orientation="horizontal"' in pag and "stack: 'total'" in pag))
     try:
         gerar_appkit(muda(lambda s: s["datasets"]["ds_evolucao"].update(sql="DELETE FROM x")))
         barrou = False

@@ -441,6 +441,12 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   única reprovação era essa (a chave `NOT NULL` contra o esperado anulável). Gere com
   `strict_schema_validation=False`: o modo permissivo confere nome e tipo, e a obrigatória já vira `is_not_null`.
   Antes de aplicar checagem gerada, rode uma vez e confronte com uma contagem direta. (CHANGELOG de 13/12)
+- **L150** App do AppKit que consulta como a pessoa (`.obo.sql`) não compila no Databricks se a conta do app não lê
+  o catálogo. O `prebuild` roda `appkit generate-types` no build, como a conta do app, e o `DESCRIBE QUERY` falha com
+  `INSUFFICIENT_PERMISSIONS`. Dar o catálogo à conta do app desfaria a governança. A saída: gerar os tipos na máquina
+  de quem desenvolve, com o perfil dela, enviar `shared/` e tirar o `generate-types` do `prebuild`. No mesmo deploy:
+  projeto em pasta ignorada precisa de `sync.include` (L74), e o AppKit 0.84 deita a barra sem `orientation` e só
+  empilha área na vertical. Visto em 15/12, na R2 do painel React (`painel-carteira`).
 - **L95** No ensaio de vigência (26/11), o DQX 0.17.2 aceitou duas checagens com o **mesmo nome** e `filter`
   complementares pela data do dado, e o resultado de cada linha trouxe o `user_metadata` da versão que a julgou. A
   versão 1 reprovou 105 eventos e a versão 2, 68; as 15 checagens bateram com a mesma conta em SQL → para versionar

@@ -110,8 +110,8 @@ SQL sobre as metric views.
 2. **Quem usa:** só o time, pelo agente (skill), ou pessoas de negócio sozinhas (exigiria um app e a última vaga, e
    um modelo no Model Serving; o Free Edition não tem Claude).
 3. **Onde ficam os painéis gerados:** decidido em 15/12: fora do Git, em `specs/.local/paineis/`; só o exemplo fictício fica no repositório.
-4. **Front interativo próprio (seção 8):** usar a última vaga de app para um app React com AppKit e consulta como
-   a pessoa (opção A, recomendada para uso interno), ou ficar fora do Databricks (opções B ou C).
+4. **Front interativo próprio (seção 8):** decidido em 15/12: a última vaga de app vai para o app React com AppKit e
+   consulta como a pessoa (opção A), o `painel-carteira`.
 
 ## 7. Não verificado
 
@@ -124,7 +124,8 @@ SQL sobre as metric views.
 - Seção 8: nenhuma das opções A, B, C e E foi implantada nem testada aqui; os limites (token de uma hora, 20
   carregamentos por segundo, 24 horas de app no Free Edition) vêm da documentação e de posts da Databricks de 15/12;
   a incorporação de painel no Free Edition não foi confirmada. A R1 (gerador AppKit) compila, mas a página não foi
-  aberta com dado: isso precisa do app rodando (local contra o warehouse, ou implantado na R2).
+  aberta com dado: isso precisa do app rodando (local contra o warehouse, ou implantado na R2). A R2 abriu o app
+  implantado com dado; falta a prova com duas pessoas de acessos diferentes, porque o workspace só tem uma.
 
 ## 8. Front próprio, interativo e governado (React)
 
@@ -210,7 +211,7 @@ governança do Unity Catalog), sem o modelo escrever número em nenhum dos dois.
 | Fase | Entrega | Prova de saída | Workspace |
 |---|---|---|---|
 | R1 (feita em 15/12) | gerador do projeto AppKit a partir do `painel.yml`, testado sem rede (arquivos gerados, SQL igual ao da H2) | `testar` no CI; a camada compila sobre um projeto do `apps init` (AppKit 0.84) | não |
-| R2 | o app implantado com `.obo.sql`, lendo como a pessoa | a mesma consulta, feita por duas pessoas com permissões diferentes, mostra só o que cada uma pode ver | sim: a última vaga de app, com o seu sim |
+| R2 (feita em 15/12) | o app implantado com `.obo.sql`, lendo como a pessoa | o workspace tem uma pessoa só: a prova compara a pessoa com a conta do app (`current_user()` de cada lado; o mesmo dado, lido pela pessoa e negado à conta do app); duas pessoas ficam para quando houver a segunda | sim: a última vaga, `painel-carteira` |
 | R3 | filtros interativos (período, produto) como parâmetros | o filtro muda o número e a conferência continua passando | sim |
 
 ### 8.6 Fontes da seção 8

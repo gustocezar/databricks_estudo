@@ -25,8 +25,8 @@ computacao:
       tags: {project: pos_venda, team: squad-pos-venda, cost_center: cc-pos-venda}
       politica: pos-venda          # nome da política de uso na tela (Settings > Compute > Serverless usage policies)
       politica_id: "0436008d-bb82-4018-b8d5-75e712a4600f"            # cole aqui o ID depois de criar a política; a partir daí o CI exige o vínculo
-      recursos: "jobs e pipelines dos bundles do pos_venda, o job dqx-studio-task-runner e os apps dqx-studio e genie-ontology-readiness"
-      apps: [dqx-studio, genie-ontology-readiness]   # app não tem tag: o custo dele ganha as tags pela política
+      recursos: "jobs e pipelines dos bundles do pos_venda, o job dqx-studio-task-runner e os apps dqx-studio, genie-ontology-readiness e painel-carteira"
+      apps: [dqx-studio, genie-ontology-readiness, painel-carteira]   # app não tem tag: o custo dele ganha as tags pela política
     observabilidade:
       tags: {project: observabilidade-framework, team: engenharia-dados, cost_center: cc-plataforma}
       politica: observabilidade

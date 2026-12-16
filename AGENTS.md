@@ -75,7 +75,8 @@ Não reabra estas decisões sem pedido do dono do projeto.
 
 - **Plataforma: Databricks Free Edition.**
   - 1 SQL warehouse (`5f010b8396e591fb`), com cota diária de computação.
-  - No máximo 3 apps; 2 em uso (`dqx-studio` e `genie-ontology-readiness`).
+  - No máximo 3 apps, os 3 em uso: `dqx-studio`, `genie-ontology-readiness` e `painel-carteira` (desde 15/12, o painel
+    React que consulta como a pessoa, R2 de `referencias/fabrica_agentica/PAINEL_HTML.md`).
   - 1 projeto Lakebase (`dqx-studio-db`), já em uso.
   - Sem modelos Claude no Model Serving.
 - **Dado pessoal marcado por tag (`dado_pessoal`), sem máscara.** A validação de qualidade usa os valores reais. Não
