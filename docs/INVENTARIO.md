@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 17/12/2026 17:49. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 17/12/2026 20:29. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -122,6 +122,7 @@
 | `paineis_html/teams` | `testes_sdk.py` | O bot pelo SDK da Microsoft, com o serviço do Teams trocado por um servidor desta máquina. Sem rede e sem registro. |
 | `powerbi_migracao` | `dax.py` | Traduz DAX para SQL do Databricks respeitando o contexto de filtro de cada visual. Sem modelo de linguagem: o que o |
 | `powerbi_migracao` | `desenho.py` | Do inventário do Power BI ao plano de migração, e do plano às três entregas: HTML, app React (AppKit) e painel AI/BI. |
+| `powerbi_migracao` | `homologar.py` | Homologação do relatório migrado contra o Power BI de origem: valores, indicadores, descrições e estrutura, numa |
 | `powerbi_migracao` | `leitor.py` | Lê um relatório do Power BI (.pbip em pasta, .pbix, .pbit ou link) e devolve um inventário único: modelo semântico, |
 | `powerbi_migracao` | `migrar.py` | Migra um relatório do Power BI que lê o Databricks: aponte o link ou o arquivo, e saem a linhagem, o modelo semântico, |
 | `powerbi_migracao` | `prova.py` | Prova da tradução sem Databricks: dados fictícios do modelo Power BI do projeto, o SQL traduzido rodando no DuckDB e as |

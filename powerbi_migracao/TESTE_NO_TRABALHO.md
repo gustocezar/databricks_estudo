@@ -70,6 +70,16 @@ python3 powerbi_migracao/migrar.py conferir relatorio_teste
 
 Diferença quase sempre é data: um modelo importado mostra o dado da última atualização.
 
+## 5b · Homologação (o agente confere, explica e refaz)
+
+```bash
+python3 powerbi_migracao/migrar.py homologar relatorio_teste --perfil <perfil>
+```
+
+Abra `HOMOLOGACAO.md`: o parecer no topo, a seção "Por que não bate" e a matriz. Se a causa é do agente, ele corrige
+`decisoes.yml` e roda `refazer` (usa o warehouse, até 3 rodadas). Se é sua (dado de outro dia, uma divergência que você
+aceita), escreva em `decisoes.yml` → `aceites` o id da linha, o `motivo` e o seu nome em `aprovado_por`.
+
 ## 6 · Publicar, se valer a pena
 
 - **AI/BI:** `python3 powerbi_migracao/migrar.py publicar relatorio_teste --perfil <perfil> --warehouse <warehouse>` mostra o
@@ -95,6 +105,7 @@ Diferença quase sempre é data: um modelo importado mostra o dado da última at
 | Quantos visuais: iguais, com troca, pendentes? | |
 | Que funções DAX ficaram pendentes? | |
 | Quantos números bateram e quantos não? | |
+| Parecer da homologação e quantas rodadas até ele? As causas apontadas estavam certas? | |
 | A recomendação da matriz fez sentido? Que peso você mudaria? | |
 | Quanto tempo levou? | |
 

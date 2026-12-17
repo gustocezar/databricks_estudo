@@ -5,6 +5,10 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
   tudo       <link|arquivo> --nome <apelido>   lê, traduz e gera tudo, sem rede no Databricks e sem gastar cota
   consultar  <apelido>       roda as consultas (só leitura) e põe os números no HTML; usa o warehouse
   conferir   <apelido>       compara com o Power BI de origem: pelo link, sozinho; pelo arquivo, com o CONFERENCIA.csv
+  homologar  <apelido>       matriz de validação contra o Power BI (valores, indicadores, descrições e estrutura), o
+                             diagnóstico de cada valor que não bate e o parecer; o catálogo é lido só pela API
+  refazer    <apelido>       relê a origem com as correções de decisoes.yml, consulta (warehouse) e homologa de novo;
+                             no máximo 3 rodadas sem o sim do dono (--mais)
   publicar   <apelido>       só mostra o comando que cria o painel AI/BI; quem decide rodar é a pessoa
   exemplo                    o Power BI deste projeto com dados fictícios, para ver o resultado antes de usar o seu
   testar [--exigir-contas]   testes sem rede; com a opção, ou no GitHub Actions, reprova se o DuckDB faltar
@@ -45,6 +49,7 @@ DECISOES = """# Respostas às pendências (PENDENCIAS.md). Só entra o que você
 # fontes:    {"Tabela do modelo": {sql: "SELECT ... com as colunas com o nome do modelo", motivo: "..."}}
 # filtros:   {"Tabela[Coluna]": {dax: "'Tabela'[Coluna] >= TODAY() - 30", motivo: "..."}}   ou {ignorar: true, motivo: "..."}
 # visuais:   {"Página/Título": {limite: 10, motivo: "Top 10 pela medida"}}   ou {sql: "SELECT ...", motivo: "..."}   ou {ignorar: true, motivo: "..."}
+# aceites:   {"<id da HOMOLOGACAO.csv>": {motivo: "...", aprovado_por: "nome do dono"}}   só o dono escreve; o agente propõe e não aceita
 """
 
 
@@ -326,10 +331,11 @@ def _bate(a, b, tol=None) -> bool:
         return str(a)[:10] == str(b)[:10] if re.match(r"\d{4}-\d\d-\d\d", str(a)) else str(a) == str(b)
 
 
-def conferir(pasta: pathlib.Path, perguntar=None) -> tuple[int, int, list[str], list[str]]:
-    """(valores iguais, diferentes, diferenças, o que não foi conferido). perguntar(dax) → linhas do modelo de origem."""
+def comparar(pasta: pathlib.Path, perguntar=None) -> tuple[list[dict], list[str]]:
+    """Cada valor do Databricks ao lado do Power BI: [{dataset, coluna, chave, rotulo, databricks, power_bi, igual}] e o que não
+    foi conferido. Pelo link, pergunta ao modelo de origem em DAX; pelo arquivo, lê o CONFERENCIA.csv."""
     plano, dados = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("plano.json", "dados.json"))
-    ok, dif, fora = 0, [], [f"{n}: {m}" for n, m in dados["bloqueados"].items()]
+    comps, fora = [], [f"{n}: {m}" for n, m in dados["bloqueados"].items()]
     if perguntar:
         for n, d in plano["datasets"].items():
             if n not in dados["datasets"]:
@@ -351,24 +357,31 @@ def conferir(pasta: pathlib.Path, perguntar=None) -> tuple[int, int, list[str], 
                 vs = list(ln.values())
                 if any(x is not None for x in vs[nk:]):
                     deles[tuple(norma(x) for x in vs[:nk])] = vs[nk:]
-            for k in sorted(set(nosso) | set(deles)):
+            for k in sorted(set(nosso) | set(deles), key=lambda k: tuple(map(str, k))):
                 a, b = nosso.get(k), deles.get(k)
                 for j, r in enumerate(d["rotulos"][nk:]):
                     x, y = a[j] if a else None, b[j] if b else None
-                    if _bate(x, y):
-                        ok += 1
-                    else:
-                        dif.append(f"{n} {' · '.join(k) or 'total'} · {r}: Databricks {x} × Power BI {y}")
+                    comps.append({"dataset": n, "coluna": d["colunas"][nk + j], "chave": [str(c) for c in k], "rotulo": r, "databricks": x, "power_bi": y, "igual": _bate(x, y)})
     else:
+        col = {(pg["titulo"], v["titulo"] or "", c["rotulo"]): (v.get("total") or v.get("dataset"), c["nome"]) for pg in plano["paginas"] for v in pg["visuais"] for c in v.get("colunas", [])}
         with (pasta / "CONFERENCIA.csv").open(encoding="utf-8-sig", newline="") as a:
             for r in csv.DictReader(a, delimiter=";"):
                 y, casas = numero(r["power_bi"] or "")
+                ds, c = col.get((r["pagina"], r["visual"], r["valor"]), (f"{r['pagina']}/{r['visual']}", r["valor"]))
                 if y is None:
                     fora.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: sem valor anotado")
-                elif _bate(numero(r["databricks"])[0], y, 0.5000001 * 10 ** -casas):     # até o arredondamento do que foi digitado
-                    ok += 1
-                else:
-                    dif.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: Databricks {r['databricks']} × Power BI {r['power_bi']}")
+                else:              # até o arredondamento do que foi digitado
+                    comps.append({"dataset": ds, "coluna": c, "chave": [], "rotulo": r["valor"], "databricks": numero(r["databricks"])[0], "power_bi": y,
+                                  "igual": _bate(numero(r["databricks"])[0], y, 0.5000001 * 10 ** -casas)})
+    return comps, fora
+
+
+def conferir(pasta: pathlib.Path, perguntar=None) -> tuple[int, int, list[str], list[str]]:
+    """(valores iguais, diferentes, diferenças, o que não foi conferido). perguntar(dax) → linhas do modelo de origem."""
+    plano, dados = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("plano.json", "dados.json"))
+    comps, fora = comparar(pasta, perguntar)
+    ok = sum(c["igual"] for c in comps)
+    dif = [f"{c['dataset']} {' · '.join(c['chave']) or 'total'} · {c['rotulo']}: Databricks {c['databricks']} × Power BI {c['power_bi']}" for c in comps if not c["igual"]]
     o = [f"# Conferência · {plano['nome']}", "", f"{ok} valores iguais, {len(dif)} diferentes e {len(fora)} não conferidos, em {dt.date.today():%d/%m/%Y}. Os dados do Databricks são de {dados['gerado_em']}.", ""]
     o += ["Se há diferença, veja antes a data da última atualização do Power BI: um modelo importado mostra o dado daquele dia.", ""] if dif else []
     for t, xs in (("Diferenças", dif), ("Não conferidos", fora)):
@@ -398,12 +411,56 @@ def executor(perfil=None, warehouse=None):
     return sql_util.executar
 
 
+def catalogo_cli(perfil=None):
+    """Descrição de tabela e colunas no Unity Catalog, só pela API (sem warehouse, sem cota)."""
+    import subprocess
+
+    def ler(objeto):
+        r = subprocess.run(["databricks", "tables", "get", objeto, "-o", "json"] + (["--profile", perfil] if perfil else []), capture_output=True, text=True, timeout=60)
+        if r.returncode:
+            raise leitor.Erro((r.stderr or r.stdout).strip()[:200] or "o catálogo não respondeu")
+        t = json.loads(r.stdout)
+        return {"comentario": t.get("comment") or "", "colunas": {c["name"]: c.get("comment") or "" for c in t.get("columns", [])}}
+    return ler
+
+
+def sondas(pasta, perguntar=None, executar=None) -> dict:
+    """Último dia com dado dos dois lados, pela tabela de datas do modelo: explica diferença de dados de dias diferentes."""
+    inv = json.loads((pasta / "inventario.json").read_text(encoding="utf-8"))
+    out = {}
+    for n, t in inv["modelo"]["tabelas"].items():
+        chave = next((c for c, x in t["colunas"].items() if x.get("chave") or (x.get("tipo") or "").lower().startswith("date")), None)
+        if not t.get("data") or not chave:
+            continue
+        obj, fonte = (t.get("origem") or {}).get("objeto"), t["colunas"][chave].get("fonte") or chave
+        try:
+            if perguntar:
+                r = perguntar(f"EVALUATE ROW(\"d\", MAX('{n.replace(chr(39), chr(39) * 2)}'[{chave}]))")
+                out["pbi_ultima_data"] = next(iter(r[0].values())) if r else None
+            if executar and obj and SO_LEITURA.match(f"SELECT max(`{fonte}`) AS d FROM {obj}"):
+                st, _, ls = executar(f"SELECT max(`{fonte}`) AS d FROM {obj}")
+                out["db_ultima_data"] = ls[0]["d"] if st == "SUCCEEDED" and ls else None
+        except Exception:          # noqa: BLE001 — a sonda só explica; sem ela, o diagnóstico segue pelos números
+            pass
+        break
+    return out
+
+
+def homologar_pasta(pasta, perguntar=None, catalogo=None, executar=None, rodada=None):
+    import homologar as H
+    comps, fora = comparar(pasta, perguntar)
+    dec = yaml.safe_load((pasta / "decisoes.yml").read_text(encoding="utf-8")) if (pasta / "decisoes.yml").exists() else {}
+    return H.homologar(pasta, comps, fora, catalogo, (dec or {}).get("aceites"), sondas(pasta, perguntar, executar) if (perguntar or executar) else {}, rodada)
+
+
 def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     pasta = SAIDA / Q.apelido(nome)
     dec = {}
     if (pasta / "decisoes.yml").exists():
         dec = yaml.safe_load((pasta / "decisoes.yml").read_text(encoding="utf-8")) or {}
         for grupo, itens in dec.items():
+            if grupo == "aceites":
+                continue
             if grupo not in ("medidas", "fontes", "filtros", "visuais"):
                 raise SystemExit(f"decisoes.yml: não conheço '{grupo}'")
             for k, x in (itens or {}).items():
@@ -411,6 +468,7 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
                     raise SystemExit(f"decisoes.yml: {grupo}/{k} precisa de um motivo")
     inv = leitor.ler(origem, modelo)
     inv["nome"] = titulo or inv["nome"]
+    grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo}, ensure_ascii=False) + "\n")     # para o `refazer`
     for f in ("dados.json", "CONFERENCIA.md"):           # números e conferência de uma leitura anterior não valem para esta
         (pasta / f).unlink(missing_ok=True)
     for d in ("react", "sql"):
@@ -464,6 +522,33 @@ def main(args=None) -> int:
         if cmd == "testar":
             import testes
             return testes.testar("--exigir-contas" in args or os.environ.get("GITHUB_ACTIONS") == "true")
+        if cmd in ("homologar", "refazer") and alvo:
+            import homologar as H
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "plano.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            rod = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
+            if cmd == "refazer":
+                if not H.pode_refazer(len(rod), "--mais" in args):
+                    sys.exit(f"{len(rod)} rodadas já feitas: o limite é {H.MAX_RODADAS}. Leve as causas ao dono; com o sim dele, `refazer --mais`")
+                o = json.loads((pasta / "origem.json").read_text(encoding="utf-8"))
+                tudo(o["origem"], alvo, o.get("modelo"), o.get("titulo"))
+                d = consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
+                print(f"releitura e consulta: {len(d['datasets'])} consultas, {len(d['bloqueados'])} fora")
+            elif not (pasta / "dados.json").exists():
+                sys.exit("rode `consultar` antes (usa o warehouse: peça o sim do dono)")
+            api = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
+            ex = executor(op.get("perfil"), op.get("warehouse")) if cmd == "refazer" else None
+            p, itens = homologar_pasta(pasta, perguntador(api) if api and api.get("modelo") else None, catalogo_cli(op.get("perfil")), ex, len(rod) + 1)
+            r = [i for i in itens if i["resultado"] == H.REPROVADO]
+            print(f"parecer: {p} · {sum(i['resultado'] == H.APROVADO for i in itens)} aprovados, {len(r)} reprovados, {sum(i['resultado'] == H.NAO_CONFERIDO for i in itens)} não conferidos · HOMOLOGACAO.md")
+            for i in r[:10]:
+                print(f"- {i['item']}: " + (f"{i['diagnostico']['causa']} → {i['diagnostico']['acao']}" if i.get("diagnostico") else i["evidencia"]))
+            print("NEXT=" + {H.HOMOLOGADO: "homologado: leve HOMOLOGACAO.md ao dono para o aceite final e a publicação",
+                             H.RESSALVAS: "leve as ressalvas de HOMOLOGACAO.md ao dono",
+                             H.NAO_CONCLUSIVO: "faltam valores do Power BI: dê acesso ao modelo (link) ou preencha a coluna power_bi do CONFERENCIA.csv",
+                             H.REPROVADO_P: "corrija em decisoes.yml o que o diagnóstico aponta ao agente e rode `refazer`; o que aponta ao dono vai para ele"}[p])
+            return H.codigo(p)
         if cmd in ("consultar", "conferir", "publicar") and alvo:
             pasta = SAIDA / Q.apelido(alvo)
             if not (pasta / "plano.json").exists():

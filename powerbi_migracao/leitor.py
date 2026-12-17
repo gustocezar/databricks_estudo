@@ -139,7 +139,7 @@ def ler_tmdl(arquivos: dict[str, str]) -> dict:
                         t["colunas"][n] = {"tipo": _prop(f, "dataType"), "formato": _prop(f, "formatString"), "fonte": _prop(f, "sourceColumn"),
                                            "dax": _expressao(f, r) if r.startswith("=") else None, "chave": bool(_prop(f, "isKey")),
                                            "ordenar_por": _nome(_prop(f, "sortByColumn"))[0] if _prop(f, "sortByColumn") else None,
-                                           "oculta": bool(_prop(f, "isHidden"))}
+                                           "oculta": bool(_prop(f, "isHidden")), "descricao": f["desc"]}
                     elif k == "partition":
                         _, r = _nome(r)
                         src = next((x for x in f["filhos"] if re.match(r"source\b", x["s"])), None)
@@ -223,7 +223,7 @@ def ler_pbixray(px) -> dict:
         tipo = c.get("DataType")
         t["colunas"][c["Name"]] = {"tipo": TIPOS_AS.get(tipo, str(tipo or "").lower() or None), "formato": c.get("FormatString"),
                                    "fonte": c.get("SourceColumn") or c["Name"], "dax": c.get("Expression") if c.get("Type") == 2 else None,
-                                   "chave": bool(c.get("IsKey")), "ordenar_por": None, "oculta": bool(c.get("IsHidden"))}
+                                   "chave": bool(c.get("IsKey")), "ordenar_por": None, "oculta": bool(c.get("IsHidden")), "descricao": c.get("Description") or ""}
     for c in regs(px.dax_measures):
         t = m["tabelas"].setdefault(c["TableName"], tabela_vazia())
         t["medidas"][c["Name"]] = {"dax": c.get("Expression") or "", "formato": None, "descricao": c.get("Description") or "", "oculta": False}

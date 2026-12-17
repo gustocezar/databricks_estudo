@@ -270,13 +270,20 @@ class Plano:
                 a.update(grupos=[g for g in grupos if g["_p"] == "coluna"], ordem=[], limite=None)
                 if not d.get("limite"):
                     r = X.traduzir_visual(self.m, **a)
-                    base["total"] = self._dataset(i, {**base, "titulo": (base["titulo"] or "tabela") + " total"}, r, X.traduzir_visual(self.m, **a, modo="html")["sql"])
+                    base["total"] = self._dataset(i, {**base, "titulo": (base["titulo"] or "tabela") + " total"}, r, X.traduzir_visual(self.m, **a, modo="html")["sql"], a)
         self._anota(pg, v, base["tipo"], estado, nota, base["titulo"])
 
     def _cols_sql(self, grupos, medidas):
         usados = set()
         return [{"nome": X.apelido_sql(c.get("rotulo") or c.get("nivel") or c["nome"], usados), "rotulo": c.get("rotulo") or c.get("nivel") or c["nome"], "papel": "", "formato": self._fmt(c),
                  "tipo": "num" if c["t"] in ("med", "agg") else X.TIPO.get((self.m["tabelas"].get(c["tabela"], {}).get("colunas", {}).get(c["nome"]) or {}).get("tipo") or "", "?")} for c in grupos + medidas]
+
+    def _desc(self, c) -> str:
+        """A descrição do modelo de origem vai junto: aparece ao passar o mouse e é conferida na homologação."""
+        if c["t"] not in ("med", "col"):
+            return ""
+        t = self.m["tabelas"].get(c.get("tabela"), {})
+        return ((t.get("medidas") if c["t"] == "med" else t.get("colunas")) or {}).get(c["nome"], {}).get("descricao") or ""
 
     def _fmt(self, c):
         t = self.m["tabelas"].get(c.get("tabela"), {})
@@ -291,7 +298,8 @@ class Plano:
                 f = formato(col["formato"], col["tipo"])
                 if c.get("nivel") and f["t"] == "numero":
                     f = {"t": "ano"}
-                out.append({"nome": col["nome"], "rotulo": col["rotulo"], "papel": c["_p"], "f": f})
+                orig = {"t": c["t"], "tabela": c.get("tabela"), "nome": c["nome"]}
+                out.append({"nome": col["nome"], "rotulo": col["rotulo"], "papel": c["_p"], "f": f, "origem": orig, "descricao": self._desc(c)})
         base["colunas"] = out
 
     def _indicadores(self, i, kpis, filtros, ps):
@@ -309,7 +317,7 @@ class Plano:
     def _dax(self, a) -> str | None:
         """A mesma pergunta em DAX, para conferir contra o modelo de origem. None quando o visual tem algo além de campo e lista."""
         ref = lambda c: "'" + c["tabela"].replace("'", "''") + "'[" + c["nome"].replace("]", "]]") + "]"     # noqa: E731
-        if a.get("limite") or any(g["t"] != "col" for g in a["grupos"]) or any(m.get("func") == "DISTINCT" for m in a["medidas"]):
+        if (a.get("limite") and not a["medidas"]) or any(g["t"] != "col" for g in a["grupos"]) or any(m.get("func") == "DISTINCT" for m in a["medidas"]):
             return None
         fs = []
         for f in a["filtros"]:
@@ -318,7 +326,8 @@ class Plano:
                     return None
                 fs.append("TREATAS({" + ", ".join('"' + v.replace('"', '""') + '"' if isinstance(v, str) else str(v) for v in c[2]) + "}, " + ref(c[1]) + ")")
         ms = [f'"v{k}", ' + (f"{m['func']}({ref(m)})" if m["t"] == "agg" else "[" + m["nome"].replace("]", "]]") + "]") for k, m in enumerate(a["medidas"])]
-        return f"EVALUATE SUMMARIZECOLUMNS({', '.join([ref(g) for g in a['grupos']] + fs + ms)})" if a["grupos"] or fs else f"EVALUATE ROW({', '.join(ms)})"
+        q = f"SUMMARIZECOLUMNS({', '.join([ref(g) for g in a['grupos']] + fs + ms)})" if a["grupos"] or fs else f"ROW({', '.join(ms)})"
+        return f"EVALUATE TOPN({int(a['limite'])}, {q}, [v0], DESC)" if a.get("limite") else f"EVALUATE {q}"
 
     def _campos(self, a) -> list[str]:
         """Nomes, no modelo e na tabela, das colunas que aparecem com o próprio valor: é por eles que se acha dado pessoal."""
@@ -618,7 +627,9 @@ def _widget(v, plano, notas, pg):
     cols, t = v["colunas"], v["tipo"]
     de = lambda *p: [c for c in cols if c["papel"] in p]           # noqa: E731
     cp = lambda c: {"name": c["nome"], "expression": f"`{c['nome']}`"}      # noqa: E731
-    frame = {"showTitle": True, "title": v["titulo"] or cols[0]["rotulo"], **({"showDescription": True, "description": v["subtitulo"]} if v.get("subtitulo") else {})}
+    descs = list(dict.fromkeys(c.get("descricao") for c in cols if c["papel"] in ("valor", "meta") and c.get("descricao")))
+    desc = v.get("subtitulo") or " · ".join(descs)
+    frame = {"showTitle": True, "title": v["titulo"] or cols[0]["rotulo"], **({"showDescription": True, "description": desc} if desc else {})}
     onde = f"{pg['titulo']} / {frame['title']}"
 
     def eixo(c, tipo=None):

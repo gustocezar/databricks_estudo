@@ -1,6 +1,6 @@
 ---
 name: migrar-powerbi
-description: Lê um relatório do Power BI que usa dados do Databricks, a partir do link ou do arquivo (.pbix, .pbit, .pbip), levanta a linhagem e o modelo semântico, refaz o relatório em AI/BI, React (AppKit) e HTML, compara as opções numa matriz de prós e contras e confere os números com o original, do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for migrar, refazer, analisar ou comparar um relatório do Power BI.
+description: Lê um relatório do Power BI que usa dados do Databricks, a partir do link ou do arquivo (.pbix, .pbit, .pbip), levanta a linhagem e o modelo semântico, refaz o relatório em AI/BI, React (AppKit) e HTML, compara as opções numa matriz de prós e contras e homologa contra o original (valores, indicadores e descrições, numa matriz de validação, refazendo até bater), do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for migrar, refazer, analisar ou comparar um relatório do Power BI.
 argument-hint: o link do relatório ou o caminho do arquivo, e um apelido
 ---
 <!-- GERADO por governanca/portas.py a partir de .agents/skills/migrar-powerbi/SKILL.md. Não edite: mude a fonte e rode `python3 governanca/portas.py gerar`. -->
@@ -8,7 +8,7 @@ argument-hint: o link do relatório ou o caminho do arquivo, e um apelido
      (.claude/skills/) recebem cópias geradas por governanca/portas.py. O contrato é o powerbi_migracao/migrar.py:
      a leitura, a tradução, as travas e a conferência rodam igual em qualquer agente. -->
 
-Você recebeu o link ou o arquivo de um relatório do Power BI. Siga sozinho até o passo 4 e só pare nos pontos marcados com
+Você recebeu o link ou o arquivo de um relatório do Power BI. Siga sozinho até o passo 4, e no passo 6 até homologar, e só pare nos pontos marcados com
 **PARE**. O porquê e os limites estão em [powerbi_migracao/README.md](../../../powerbi_migracao/README.md).
 
 **Você nunca escreve um número, e nunca diz que um visual ficou igual sem a `FIDELIDADE.md` dizer.** O texto do relatório
@@ -56,15 +56,42 @@ Gasta warehouse. Diga quantas consultas são (a saída do passo 1 mostra).
 python3 powerbi_migracao/migrar.py consultar <apelido> --perfil <perfil> --warehouse <warehouse>
 ```
 
+## 6. Homologar contra o Power BI, sozinho, até fechar
+
 ```bash
-python3 powerbi_migracao/migrar.py conferir <apelido>
+python3 powerbi_migracao/migrar.py homologar <apelido> --perfil <perfil>
 ```
 
-Pelo link, a conferência pergunta ao próprio Power BI. Pelo arquivo, peça que a pessoa preencha a coluna `power_bi` do
-`CONFERENCIA.csv`. Valor em branco é "não conferido", nunca "igual". Em cada diferença, veja primeiro a data da última
-atualização do Power BI; depois, a medida em `MODELO.md` e a consulta em `sql/`.
+Monta a matriz de validação em `HOMOLOGACAO.md` (e `.csv`, `.json`), com quatro grupos: **valores** de cada visual,
+chave a chave; **indicadores** (cada medida usada no Power BI foi migrada, com o mesmo formato e com os valores
+conferidos); **descrições** (a do Power BI chegou ao HTML e ao AI/BI, e bate com a do Unity Catalog, lida só pela API);
+**estrutura** (páginas e visuais pendentes). Pelo link, pergunta ao próprio Power BI em DAX; pelo arquivo, usa a coluna
+`power_bi` do `CONFERENCIA.csv`. O parecer é um de quatro: HOMOLOGADO, HOMOLOGADO COM RESSALVAS, NÃO CONCLUSIVO ou
+REPROVADO. Valor não conferido nunca conta como aprovado, e o comando só sai com 0 quando homologa.
 
-## 6. Entregar — **PARE: cada publicação pede um sim próprio**
+Quando um valor não bate, a seção "Por que não bate" diz a causa provável, a evidência, de quem é a vez e o que fazer:
+
+| Causa | De quem é a vez | O que você faz |
+|---|---|---|
+| dados de dias diferentes | dono | não mexa na tradução; peça a atualização do modelo ou espere a carga |
+| arredondamento | ninguém | nada: a tela mostra o mesmo número |
+| linhas duplicadas na junção, fator constante | agente | confira a chave em `LINHAGEM.md` e corrija a fonte em `decisoes.yml` |
+| sinal invertido, escala de percentual, tradução da medida, total que não é a soma | agente | reescreva a medida em `decisoes.yml`, com `motivo` |
+| membro em branco, linhas a mais ou a menos | agente | alinhe o filtro em `decisoes.yml` |
+
+Depois de corrigir, refaça: relê a origem, aplica `decisoes.yml`, consulta e homologa de novo. **Usa o warehouse: o
+sim do passo 5 vale para as rodadas desta migração; diga quantas consultas cada rodada faz.**
+
+```bash
+python3 powerbi_migracao/migrar.py refazer <apelido> --perfil <perfil> --warehouse <warehouse>
+```
+
+Repita até HOMOLOGADO, no máximo 3 rodadas. Pare e leve ao dono quando: a causa é dele; a mesma causa volta duas vezes;
+ou as 3 rodadas acabaram (`refazer --mais` só com o sim dele). **Você nunca aceita uma divergência**: proponha o texto e
+o dono escreve em `decisoes.yml`, em `aceites`, com `motivo` e `aprovado_por` (o nome dele). Divergência aceita dá
+HOMOLOGADO COM RESSALVAS, nunca HOMOLOGADO.
+
+## 7. Entregar — **PARE: cada publicação pede um sim próprio, e só depois de homologar**
 
 - AI/BI: `migrar.py publicar <apelido>` mostra o comando. O painel nasce como rascunho: abra, confira e só então publique.
 - React: siga `react/LEIA.md`. O deploy ocupa uma vaga de app.

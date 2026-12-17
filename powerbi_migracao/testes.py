@@ -272,11 +272,19 @@ def testar(exigir_contas=False) -> int:
                 n = rot[q]
                 return [{f"c{i}": x + (muda if i == len(ln) - 1 and isinstance(x, float) else 0) if isinstance(x, float) else x for i, x in enumerate(ln)} for ln in M._todos(dd["datasets"][n])]
             o, n, _, fora = M.conferir(pasta, origem)
-            ok("conferência pelo link: tudo igual, e o Top N fica como não conferido", o > 20 and n == 0 and any("topo" in x for x in fora))
+            ok("conferência pelo link: tudo igual, o Top N e os totais das tabelas também", o > 20 and n == 0 and not fora)
             ok("conferência pelo link: diferença de R$ 1 aparece", M.conferir(pasta, lambda q: origem(q, 1))[1] > 5)
+
+            import homologar as H
+            (pasta / "inventario.json").write_text(json.dumps(inv, default=str))
+            uc = lambda o: {"comentario": "", "colunas": {}}          # noqa: E731
+            ok("homologação pelo link: tudo igual dá HOMOLOGADO", M.homologar_pasta(pasta, origem, uc)[0] == H.HOMOLOGADO)
+            p, it = M.homologar_pasta(pasta, lambda q: [{k: x / 2 if isinstance(x, float) else x for k, x in ln.items()} for ln in origem(q)], uc)
+            ok("homologação pelo link: o dobro reprova e diz que a junção duplica linhas", p == H.REPROVADO_P and {i["diagnostico"]["causa"] for i in it if i.get("diagnostico")} == {"linhas duplicadas na junção"})
 
             def recusa(_):
                 raise L.Erro("recusado")
+            ok("homologação com o Power BI que recusa a pergunta não homologa", M.homologar_pasta(pasta, recusa, uc)[0] == H.NAO_CONCLUSIVO)
             ok("Power BI que recusa a pergunta não conta como igual", M.conferir(pasta, recusa)[0] == 0)
             f = pasta / "CONFERENCIA.csv"
             t = f.read_text(encoding="utf-8-sig")
@@ -293,6 +301,8 @@ def testar(exigir_contas=False) -> int:
     with contextlib.redirect_stdout(io.StringIO()):
         ok("comando sem apelido ou com arquivo que não existe para com erro", erro(M.main, ["tudo", "x.pbix"]) and "Não achei" in erro(M.main, ["tudo", "nao_existe.pbix", "--nome", "x"]) and M.main([]) == 2)
 
+    import homologar as H
+    casos += H.casos()
     for n, c in casos:
         print(f"{'ok  ' if c else 'ERRO'}  {n}")
     ruins = sum(not c for _, c in casos)

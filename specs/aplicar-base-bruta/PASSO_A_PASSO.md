@@ -171,7 +171,7 @@ relatório real; siga o [guia de teste](../../powerbi_migracao/TESTE_NO_TRABALHO
 |---|---|---|
 | ler e refazer | `python3 powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>`, ou a skill `/migrar-powerbi` | linhagem, modelo, matriz e o relatório em HTML, React e AI/BI; o que não traduz aparece em `PENDENCIAS.md` |
 | decidir | o dono lê `MATRIZ.md` e responde às pendências em `decisoes.yml` | caminho escolhido e nenhuma pendência aberta |
-| consultar e conferir | `migrar.py consultar` (gasta cota: peça o sim do dono) e `migrar.py conferir` | números iguais aos do Power BI |
+| consultar e homologar | `migrar.py consultar` (gasta cota: peça o sim do dono), `migrar.py homologar` e, quando não bate, `migrar.py refazer` (até 3 rodadas) | `HOMOLOGACAO.md` com o parecer HOMOLOGADO |
 
 A saída fica em `specs/.local/powerbi/`, fora do Git. Publicar é decisão do dono (G6): o `publicar` só mostra o comando.
 

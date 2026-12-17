@@ -18,6 +18,44 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Homologação da migração do Power BI: matriz de validação, porquê de cada diferença e refazer
+- **O que mudou:** `migrar.py homologar <apelido>` compara o que a migração criou com o Power BI de origem e grava
+  `HOMOLOGACAO.md`, `.csv` e `.json`. A matriz de validação tem quatro grupos:
+  - valores, chave a chave;
+  - indicadores: cada medida usada no Power BI foi migrada, com o formato e com os valores conferidos;
+  - descrições: a do Power BI chegou ao HTML e ao AI/BI e bate com o comentário do Unity Catalog, lido só pela API;
+  - estrutura: páginas e pendências.
+
+  O parecer é HOMOLOGADO, HOMOLOGADO COM RESSALVAS, NÃO CONCLUSIVO ou REPROVADO. O comando só sai com 0 quando homologa.
+  Cada valor que não bate recebe a causa provável, a evidência, de quem é a vez e o que fazer. São 7 causas que se leem
+  nos números: dias diferentes, arredondamento, junção que duplica, sinal, escala de percentual, membro em branco e
+  linhas a mais ou a menos; o que não se encaixa fica como "tradução da medida". `migrar.py refazer` relê a origem com
+  as correções de `decisoes.yml`, consulta e homologa de novo, até 3 rodadas (`--mais` só com o sim do dono), e as
+  rodadas ficam em `rodadas.json`. Divergência só é aceita pelo dono, em `decisoes.yml` → `aceites`, com `motivo` e
+  `aprovado_por`; o agente não aceita.
+
+  A migração também passou a levar a descrição de cada medida e coluna:
+  - ao HTML, ao passar o mouse;
+  - ao AI/BI, na descrição do visual (o exemplo ganhou as descrições do Power BI do projeto).
+
+  Os totais das tabelas e o Top N passaram a ser conferidos pelo link (`TOPN` em DAX); antes, ficavam como "não
+  conferido". O leitor guarda a descrição das colunas, que antes se perdia. A skill `/migrar-powerbi` ganhou o passo 6,
+  em que o agente homologa e refaz sozinho.
+- **Por quê:** pedido do dono: validar valores, indicadores e descrições contra o Power BI, de forma agêntica e
+  autônoma, com matriz de validação, e, quando não bate, entender por quê e refazer com a informação nova.
+- **Onde:** `powerbi_migracao/homologar.py` (novo), `migrar.py`, `desenho.py`, `leitor.py`, `motor.js`, `testes.py`,
+  `exemplo/`, `governanca/mutantes.py` (portão `homologacao`), skill `migrar-powerbi` e as cópias.
+- **Conferência:** sem rede, em 17/12:
+  - `migrar.py testar` 89/89 (eram 62), com a homologação de ponta a ponta no DuckDB;
+  - `homologar.py testar` 24/24 também sem o DuckDB, como roda no passo dos mutantes do CI;
+  - `mutantes.py checar` 115/115, com os 14 novos pegos. O mutante "sem valor comparado" ficou VIVO na primeira rodada
+    e ganhou o caso que faltava.
+- **Não verificado:** a homologação contra um Power BI real (link e `.pbix`); o `refazer` de ponta a ponta, que usa o
+  warehouse; a sonda das datas; a leitura dos comentários do Unity Catalog pela API num relatório real. O diagnóstico
+  aponta a causa provável pelos números, não a prova.
+- **Docs atualizadas:** powerbi_migracao/README · TESTE_NO_TRABALHO · skill migrar-powerbi · AGENTS · 02 · 09 ·
+  PASSO_A_PASSO · INVENTARIO · 11 e mapa das funcionalidades
+
 ### Versão v1.9.0: migração de relatório do Power BI
 - **O que mudou:** seção da v1.9.0 em `docs/VERSOES.md`, com o que entra, o que mudou no workspace e as limitações. A tag anotada
   `v1.9.0` vai no commit desta entrada, depois do CI verde, e a release sai com as mesmas notas.

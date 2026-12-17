@@ -2,7 +2,8 @@
 Task-Spec, noturno/TASKSPEC.md § 7).
 
 Um portão decide se algo conta como pronto: a fábrica (P54), o fechamento do E9 (P49), o score de qualidade (P51), os
-módulos (P50), a maturidade (P53) e o Outcome Brief do relatório noturno (`noturno/brief.py`).
+módulos (P50), a maturidade (P53), o Outcome Brief do relatório noturno (`noturno/brief.py`) e a homologação
+da migração do Power BI (`powerbi_migracao/homologar.py`).
 As revisões de 14/12 acharam "pronto sem prova" em dois deles com os testes passando. Aqui, cada mutante tira uma
 trava do código numa cópia do repositório e roda o `testar` do script: o teste tem de reprovar. É a ideia do
 `taskspec eval-audit`, sem o CLI, para rodar em qualquer máquina. Sem rede, sem cota; não muda o repositório.
@@ -161,6 +162,29 @@ PORTOES = {
         ("regra-sem-dado", ' and n.get("regras_sem_dados") == "0"', "", "regra sem dado passa"),
         ("sla-sem-job", 'return n.get("jobs_com_sla", 0) >= 1 and', "return", "nenhum job com SLA passa"),
         ("sla-desvio", ' and n.get("desvios_invalidos", 1) == 0, \\', ", \\", "desvio inválido no SLA passa"),
+    ]),
+    "homologacao": ("powerbi_migracao/homologar.py", [
+        ("codigo-sempre-zero", "    return 0 if p == HOMOLOGADO else 1", "    return 0", "o comando sai com 0 sem homologar"),
+        ("nao-conferido-aprova", 'if any(i["bloqueia"] and i["resultado"] == NAO_CONFERIDO for i in itens) or', "if False or",
+         "valor que ninguém conferiu homologa (L41)"),
+        ("sem-valor-conclui", ' or not any(i["categoria"] == "valor" and i["resultado"] == APROVADO for i in itens):', ":",
+         "homologa sem nenhum valor comparado"),
+        ("reprovado-passa", '    if any(i["bloqueia"] and i["resultado"] == REPROVADO for i in itens):', "    if False:", "valor diferente homologa"),
+        ("ressalva-vira-limpo", "    if any(i[\"resultado\"] in (REPROVADO, ACEITO) for i in itens):", "    if False:",
+         "divergência aceita sai como homologado limpo"),
+        ("agente-aceita", ' or str(a["aprovado_por"]).strip().lower() in ("agente", "claude", "copilot", "codex", "ia")', "",
+         "o próprio agente aceita a divergência"),
+        ("aceite-sem-motivo", 'if not isinstance(a, dict) or not a.get("motivo") or', "if not isinstance(a, dict) or", "aceite sem motivo"),
+        ("arredondamento-largo", "return a is not None and b is not None and round(a, _casas(f)) == round(b, _casas(f))",
+         "return a is not None and b is not None", "qualquer diferença vira arredondamento e aprova"),
+        ("catalogo-mudo-aprova", 'NAO_CONFERIDO, False, f"{obj}: {str(e)[:120]}")', 'APROVADO, False, f"{obj}: {str(e)[:120]}")',
+         "catálogo sem resposta conta como descrição igual"),
+        ("descricao-nao-chega", "APROVADO if no_html and no_aibi else REPROVADO", "APROVADO", "descrição perdida na migração passa"),
+        ("medida-esquecida", "    for n in sorted(em_visual - set(usadas)):", "    for n in []:", "medida do Power BI que não foi migrada passa"),
+        ("indicador-ignora-valor", "res = next((r for r in (REPROVADO, NAO_CONFERIDO, ACEITO) if r in rs), APROVADO)", "res = APROVADO",
+         "indicador aprovado com valor reprovado"),
+        ("dias-diferentes", 'if extra.get("pbi_ultima_data") and', "if False and", "dado de outro dia vira erro de tradução"),
+        ("laco-sem-fim", "    return feitas < MAX_RODADAS or mais", "    return True", "o agente refaz para sempre, sem levar ao dono"),
     ]),
     "brief": ("noturno/brief.py", [
         ("bloco-aberto", "return resto.split(FECHA, 1)[0] if FECHA in resto else None", "return resto.split(FECHA, 1)[0]",

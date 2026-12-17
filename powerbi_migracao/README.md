@@ -57,6 +57,30 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `aibi/painel.lvdash.json` | painel AI/BI pronto para criar |
 | `sql/` | uma consulta por visual |
 | `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI |
+| `HOMOLOGACAO.md`, `.csv` e `.json` | a matriz de validação (valores, indicadores, descrições e estrutura), o diagnóstico do que não bate e o parecer |
+| `rodadas.json` | cada rodada do `refazer`: parecer, reprovados e causas |
+
+## Homologação: o agente confere, explica e refaz
+
+`migrar.py homologar <apelido>` compara o que foi criado com o Power BI de origem e monta a matriz de validação:
+
+| Grupo | O que confere | Bloqueia? |
+|---|---|---|
+| valores | cada valor de cada visual, chave a chave, pelo link (DAX no próprio Power BI) ou pelo `CONFERENCIA.csv` | sim |
+| indicadores | cada medida usada no Power BI está no relatório novo, com valores conferidos; formato e nome ao lado | valor e presença, sim; formato, não |
+| descrições | a descrição de cada medida e coluna do Power BI chegou ao HTML (ao passar o mouse) e ao AI/BI (descrição do visual); e bate com o comentário do Unity Catalog, lido só pela API | não |
+| estrutura | páginas e visuais pendentes; trocas de desenho ficam como informação | sim |
+
+O parecer é HOMOLOGADO, HOMOLOGADO COM RESSALVAS, NÃO CONCLUSIVO ou REPROVADO. Não conferido nunca conta como aprovado
+(L41), e o comando só sai com 0 quando homologa. Cada valor que não bate recebe uma causa provável, com a evidência, de
+quem é a vez e o que fazer: dados de dias diferentes (pela última data dos dois lados), arredondamento abaixo da casa
+mostrada, linhas duplicadas na junção (todas as linhas no mesmo múltiplo), sinal invertido, escala de percentual,
+membro em branco, linhas a mais ou a menos, total que não é a soma ou tradução da medida.
+
+Com a causa, o agente corrige `decisoes.yml` e roda `migrar.py refazer <apelido>`: relê a origem, aplica as correções,
+consulta (warehouse) e homologa de novo, até 3 rodadas; depois, só com o sim do dono (`--mais`). Divergência que fica é
+aceita só pelo dono, em `decisoes.yml` → `aceites`, com `motivo` e `aprovado_por`; o agente não aceita, e o parecer
+vira HOMOLOGADO COM RESSALVAS. As travas têm 14 mutantes em `governanca/mutantes.py` (portão `homologacao`).
 
 ## O que ele não faz
 
@@ -91,6 +115,7 @@ Nenhum desses projetos refaz um relatório inteiro a partir do link ou do `.pbix
 | `dax.py` | lê o DAX e traduz para SQL do Databricks, ou recusa com o motivo |
 | `desenho.py`, `motor.js`, `motor.css`, `react_modelo/` | o plano de cada página e as três saídas; HTML e React usam o mesmo motor |
 | `migrar.py` | os comandos, os documentos, a matriz e a conferência |
+| `homologar.py` | a matriz de validação, o diagnóstico e o parecer; `homologar.py testar` roda sem rede e sem DuckDB |
 | `testes.py`, `prova.py` | `migrar.py testar`: sem rede; com o DuckDB, refaz as 51 medidas do projeto por outra conta e compara |
 
 `exemplo/` é gerado por `python3 powerbi_migracao/migrar.py exemplo` (pede o DuckDB). Não edite.

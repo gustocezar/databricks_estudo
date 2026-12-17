@@ -2442,7 +2442,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Saldo em aberto"
+                "title": "Saldo em aberto",
+                "showDescription": true,
+                "description": "Saldo em aberto na foto do contexto (último dia). Nunca soma dias diferentes."
               }
             }
           },
@@ -2490,7 +2492,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Pendências em aberto"
+                "title": "Pendências em aberto",
+                "showDescription": true,
+                "description": "Pendências em aberto na foto do contexto."
               }
             }
           },
@@ -2539,7 +2543,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Ticket médio da pendência"
+                "title": "Ticket médio da pendência",
+                "showDescription": true,
+                "description": "Saldo em aberto / pendências em aberto."
               }
             }
           },
@@ -2588,7 +2594,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Multa e juros em aberto"
+                "title": "Multa e juros em aberto",
+                "showDescription": true,
+                "description": "Multa e juros acumulados na foto do contexto."
               }
             }
           },
@@ -2657,7 +2665,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Saldo por faixa de atraso"
+                "title": "Saldo por faixa de atraso",
+                "showDescription": true,
+                "description": "Saldo em aberto na foto do contexto (último dia). Nunca soma dias diferentes."
               }
             }
           },
@@ -2726,7 +2736,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Saldo por status de cobrança"
+                "title": "Saldo por status de cobrança",
+                "showDescription": true,
+                "description": "Saldo em aberto na foto do contexto (último dia). Nunca soma dias diferentes."
               }
             }
           },
@@ -2980,7 +2992,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Carteira por produto e canal"
+                "title": "Carteira por produto e canal",
+                "showDescription": true,
+                "description": "Saldo em aberto na foto do contexto (último dia). Nunca soma dias diferentes. · Pendências em aberto na foto do contexto. · Indicador de risco: saldo acima de 60 dias / saldo em aberto. · Saldo em aberto / pendências em aberto."
               }
             }
           },
@@ -3891,7 +3905,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Valor recuperado por mês e forma de pagamento"
+                "title": "Valor recuperado por mês e forma de pagamento",
+                "showDescription": true,
+                "description": "Valor pago nas baixas."
               }
             }
           },
@@ -3959,7 +3975,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Em que faixa de atraso as pendências são pagas"
+                "title": "Em que faixa de atraso as pendências são pagas",
+                "showDescription": true,
+                "description": "Quantidade de baixas."
               }
             }
           },
@@ -4072,7 +4090,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Recuperação por produto e canal"
+                "title": "Recuperação por produto e canal",
+                "showDescription": true,
+                "description": "Valor pago nas baixas. · Quantidade de baixas."
               }
             }
           },
@@ -4938,7 +4958,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Taxa de recuperação por safra e canal"
+                "title": "Taxa de recuperação por safra e canal",
+                "showDescription": true,
+                "description": "Pendências pagas / pendências que entraram."
               }
             }
           },
@@ -5005,7 +5027,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Taxa de recuperação por forma de pagamento"
+                "title": "Taxa de recuperação por forma de pagamento",
+                "showDescription": true,
+                "description": "Pendências pagas / pendências que entraram."
               }
             }
           },
@@ -5116,7 +5140,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Safras por produto"
+                "title": "Safras por produto",
+                "showDescription": true,
+                "description": "Pendências pagas / pendências que entraram."
               }
             }
           },
@@ -5732,7 +5758,9 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Eventos recebidos por dia: aptos e barrados"
+                "title": "Eventos recebidos por dia: aptos e barrados",
+                "showDescription": true,
+                "description": "Passaram na barreira e entraram nos números. · Foram para a quarentena e não entram nos números."
               }
             }
           },
