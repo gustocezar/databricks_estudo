@@ -598,6 +598,16 @@
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
   },
   {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Painéis AI/BI",
+   "falta": "o `conferir --executar-widgets` dos painéis novos da sustentação, implantados em 16/12",
+   "evidencia": "cota",
+   "quem": "agente",
+   "impacto": "agente",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
    "funcionalidade": "operacao",
    "nome": "Operação: conformidade, custo e sustentação",
    "origem": "09 · Sustentação",
@@ -653,16 +663,6 @@
    "origem": "09 · Contrato de dados da gold",
    "falta": "as contagens da rodada agendada (checagens e reprovações em `dqx_contrato_diario`); as 52 regras `sql` e a de texto, que o DQX pula",
    "evidencia": "dono",
-   "quem": "dono",
-   "impacto": "dono",
-   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
-  },
-  {
-   "funcionalidade": "consumo",
-   "nome": "Ontologia, Genie, painéis e Power BI",
-   "origem": "09 · Painéis AI/BI",
-   "falta": "os painéis novos da sustentação no workspace (falta o `bundle deploy`) e o `conferir --executar-widgets` depois dele",
-   "evidencia": "dono (deploy)",
    "quem": "dono",
    "impacto": "dono",
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"

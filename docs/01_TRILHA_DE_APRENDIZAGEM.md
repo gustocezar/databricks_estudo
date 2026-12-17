@@ -1,6 +1,6 @@
 # Trilha de aprendizagem · pos_venda
 
-> Documento incremental. Cada fase nova entra no fim, com a mesma estrutura. Última atualização: **07/12/2026**.
+> Documento incremental. Cada fase nova entra no fim, com a mesma estrutura. Última atualização: **16/12/2026**.
 > Mudanças pontuais vão para o [CHANGELOG](CHANGELOG.md); regras gerais que surgirem viram itens nas
 > [lições aprendidas](03_LICOES_APRENDIDAS.md) e passos no [playbook](02_PLAYBOOK.md).
 
@@ -973,3 +973,30 @@ um está sem escrever estado à mão.
 - Heurística de dado pessoal por nome de coluna erra para os dois lados. A coluna `nome` sozinha era nome de KPI, e
   o medidor achou os 3 falsos positivos na primeira rodada.
 - Completude por regra e completude por coluna se completam: a taxa por coluna mostra o que nenhuma regra cobre.
+
+## Fase 35 · Painéis a partir de um pedido, e portões que provam que reprovam
+
+**Objetivo:** deixar a pessoa pedir um painel com as próprias palavras, e mostrar que as checagens do projeto reprovam
+mesmo um defeito.
+
+**O que fizemos (14 a 16/12/2026):**
+- **Portões testados com defeitos plantados (L151).** `governanca/mutantes.py` tira uma trava de cada vez e confere se o
+  teste acusa. São 101 defeitos, todos pegos, em todo push.
+- **Três portas, uma fonte.** As skills ficam em `.agents/skills/`, e `governanca/portas.py` gera as cópias do Copilot e do
+  Claude Code.
+- **Painel em HTML e em React.** A skill `/painel-html` transforma o pedido numa especificação, consulta só para leitura e
+  desenha. O mesmo painel virou um Databricks App que consulta com o acesso de quem abre (`painel-carteira`).
+- **Estúdio de painéis.** Uma tela local em que a pessoa escreve o pedido, escolhe entre dados fictícios e a Genie, troca
+  layout e gráficos, põe a marca da empresa e vê como entregar pelo acesso que tem.
+- **Bot do Teams.** Devolve um cartão com os números e o link do painel. Só rodou em simulação.
+- **Duas correções que os painéis mostraram.** As medidas abertas por corte (L153) e a coluna nova sem descrição (L152).
+
+**Onde está:** [paineis_html/](../paineis_html/README.md) e o [manual](../paineis_html/MANUAL.md),
+`governanca/mutantes.py`, `governanca/portas.py`.
+
+**Como conferir:** `python3 paineis_html/estudio.py testar` e `python3 governanca/mutantes.py checar`, sem rede.
+
+**O que aprendemos:**
+- Um teste que nunca viu um defeito não prova nada: plante o defeito e veja o teste falhar (L151).
+- O total pode estar certo e o corte errado. O painel por produto mostrou um saldo que o total escondia (L153).
+- Testar com a Genie real mostra o que a simulação não mostra: uma nota falsa e um mês que ainda não fechou.

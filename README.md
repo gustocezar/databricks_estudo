@@ -2,10 +2,86 @@
 
 Domínio **pós-venda de seguro de vida** (parcelas pendentes de pagamento) construído de ponta a ponta no **Databricks
 Free Edition**: dados sintéticos, medalhão, carga diária com histórico, qualidade (pipeline + DQX Studio), governança no
-Unity Catalog, ontologia com metric views, Genie para o financeiro, painéis AI/BI e uma opção Power BI para comparação.
+Unity Catalog, ontologia com metric views, Genie para o financeiro, painéis AI/BI, painéis a partir de um pedido em texto
+livre e uma opção Power BI para comparação.
 
 Os dados de clientes são **sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen)
 (semente fixa em `01_gerar_one_table.py`).
+
+## Fluxograma do projeto
+
+O caminho do dado, da origem até quem usa, e o que confere cada trecho. As caixas laranja barram ou avisam; as azuis são
+o que as pessoas abrem.
+
+```mermaid
+flowchart TD
+    O["Dados sintéticos<br/>one-table, 500 mil linhas"]
+
+    subgraph carga ["Carga diária · 05:00"]
+        direction TB
+        PR{{"Portão: 36 cenários<br/>de regra de negócio<br/>se um falha, nada roda"}}
+        B["Bronze<br/>eventos como chegaram"]
+        BA{{"Barreira de qualidade"}}
+        QT["Quarentena<br/>a linha com erro e o motivo"]
+        SI["Silver<br/>histórico e estado atual"]
+        GO["Gold · modelo estrela<br/>saldo do dia, baixas, movimentos<br/>e mês fechado"]
+        PR -- "passou" --> B --> BA
+        BA -- "erro" --> QT
+        BA -- "certo ou com aviso" --> SI --> GO
+    end
+
+    O --> PR
+
+    subgraph significado ["Significado único"]
+        CT["Contrato da gold<br/>colunas, chaves, dono e prazo"]
+        MV["Ontologia e metric views<br/>cada métrica definida uma vez"]
+        CT ~~~ MV
+    end
+
+    GO --> MV
+    CT -. "diz o que a gold promete" .-> GO
+
+    subgraph uso ["Quem usa"]
+        GE["Genie<br/>pergunta em português"]
+        AB["Painéis AI/BI"]
+        PB["Power BI<br/>em avaliação"]
+        ES["Estúdio de painéis<br/>pedido em texto livre"]
+        TE["Bot do Teams<br/>em simulação"]
+        EN["HTML ou app React"]
+    end
+
+    MV --> GE
+    MV --> AB
+    MV --> PB
+    GE -- "escreve a consulta" --> ES
+    ES --> EN
+    ES --> TE
+
+    subgraph vigia ["Conferência de todo dia"]
+        direction LR
+        V1{{"06:20 · alerta<br/>atraso e falha"}}
+        V2{{"06:30 · DQX Studio<br/>regras de qualidade"}}
+        V3{{"06:45 · sonda<br/>contrato, chaves e KPIs"}}
+        V1 ~~~ V2 ~~~ V3
+    end
+
+    GO -.-> vigia
+
+    classDef trava fill:#FBE6DA,stroke:#A94A14,color:#14213D
+    classDef pessoa fill:#DCE8F1,stroke:#2F6690,color:#14213D
+    class PR,BA,V1,V2,V3 trava
+    class GE,AB,PB,ES,TE,EN pessoa
+```
+
+| Trecho | Onde está no repositório |
+|---|---|
+| Origem e carga | `01_gerar_one_table.py`, [`carga_diaria/`](carga_diaria/README.md), [`regras/`](regras/README.md) |
+| Significado único | [`contratos/`](contratos/README.md), [`governanca/`](governanca/README.md) |
+| Quem usa | `governanca/genie.py`, [`paineis_financeiros/`](paineis_financeiros/README.md), [`paineis_html/`](paineis_html/README.md) |
+| Conferência de todo dia | [`sustentacao/`](sustentacao/README.md), [`dqx_studio/`](dqx_studio/README.md), [`conformidade/`](conformidade/README.md) |
+
+Tudo isso é código: um script gera cada peça, o dono aprova o deploy e o CI testa em todo push. O custo de cada parte está
+em [`finops/`](finops/README.md).
 
 ## Fluxo do framework
 
@@ -60,6 +136,7 @@ Atalhos:
 | Qual é o estado atual? | Tabela "Situação" de [docs/README.md](docs/README.md) e o [CHANGELOG](docs/CHANGELOG.md) |
 | Como aplicar numa base bruta de pendências no Databricks? | [Guia 06](docs/06_GUIA_BASE_BRUTA.md), etapas 0 a 8; no Copilot ou no Claude Code, a skill `/aplicar-base-bruta` |
 | Algo falhou ou está lento? O que fazer no dia a dia? | [Manual de sustentação](docs/07_SUSTENTACAO.md): runbooks, rotina, SLAs e reprocessamento |
+| Quero um painel e só sei dizer o que quero ver | [Manual do estúdio](paineis_html/MANUAL.md); num agente de código, a skill `/painel-html` |
 | O que já foi testado e o que falta testar? | [Quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md): por bloco, por etapa do spec e por prática, com o motivo de cada pendência (cota, sim do dono, negócio, segredos do CI, Windows, base real) |
 
 ## Aplicar numa base sua (com o Copilot)
@@ -84,7 +161,7 @@ que já está no Databricks.
 | Documento | Responde |
 |---|---|
 | [docs/README.md](docs/README.md) | mapa da documentação e situação de cada bloco |
-| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 34) |
+| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 35) |
 | [Playbook](docs/02_PLAYBOOK.md) | como recriar a estrutura ou aplicá-la a outra base |
 | [Lições aprendidas](docs/03_LICOES_APRENDIDAS.md) | armadilhas reais e a regra que ficou (`L##`) |
 | [Framework](docs/04_FRAMEWORK.md) | as 54 práticas aplicadas: de onde vieram, como aplicamos, por quê e quando reaplicar |
@@ -96,7 +173,7 @@ que já está no Databricks.
 | [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | o que já foi provado, com a data e o número, e o que ainda não rodou de verdade, com o motivo |
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |
-| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (v1.0.0 e v1.1.0 em 04/12) |
+| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.8.0, em preparo) |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |
 
 ## Pastas
@@ -108,18 +185,24 @@ que já está no Databricks.
 | [`carga_diaria/`](carga_diaria/README.md) | job diário com histórico e portão de regras |
 | [`dqx_studio/`](dqx_studio/README.md) | regras de qualidade, DQX Studio e painel de qualidade (trilha B: DQX como app) |
 | [`dqx_codigo/`](dqx_codigo/README.md) | DQX como código, sem app: checagens em YAML, notebook e bundle (trilha A, modelo) |
-| [`.github/`](.github/copilot-instructions.md) | instruções e a skill `aplicar-base-bruta` (fonte única, também usada pelo Claude Code) para aplicar o framework a outra base |
+| [`specs/`](specs/aplicar-base-bruta/SPEC.md) | o spec para aplicar o framework a outra base e o progresso de cada base, só com apelidos |
+| `dominios/` | os pilotos: crédito (do medalhão aos painéis) e sinistros (só regras e qualidade) |
+| [`contratos/`](contratos/README.md) | o contrato de dados da gold (ODCS) e a conferência diária |
+| `.agents/skills/` | as skills, fonte única para o Codex; `.github/skills/` e `.claude/skills/` são cópias geradas para o Copilot e o Claude Code |
 | [`governanca/`](governanca/README.md) | descrições, tags, ontologia, metric views e espaços Genie |
 | [`regras/`](regras/README.md) | regras de negócio como funções do Unity Catalog testadas por cenários (BDD) |
 | [`paineis_financeiros/`](paineis_financeiros/README.md) | painéis AI/BI e projeto Power BI (PBIP) |
+| [`paineis_html/`](paineis_html/README.md) | painéis a partir de um pedido em texto livre: estúdio local, app React e bot do Teams em simulação ([manual](paineis_html/MANUAL.md)) |
 | [`finops/`](finops/README.md) | custo e uso do workspace no padrão FOCUS: por funcionalidade, projeto, time de plataforma e squad, com boas práticas |
 | [`conformidade/`](conformidade/README.md) | conformidade dos dados e do workspace (descrições, tags governadas, LGPD, estrutura, uso, jobs e alertas) e a avaliação da observabilidade existente |
 | [`tuning/`](tuning/README.md) | tuning e performance das tabelas largas: colunas fora da janela de estatística do Delta, uso medido nas consultas e recomendação para o dono (P47) |
 | [`sustentacao/`](sustentacao/README.md) | sustentação em produção: tempo de execução dos jobs e do pipeline diários, linha de base, desvios, SLA, volume, matriz por tarefa, painel e alerta |
+| [`noturno/`](noturno/README.md) | o loop noturno: plano, limites, backlog e o relatório de cada noite |
+| [`docs/`](docs/README.md) | a documentação, as versões, a marca e o inventário |
 | [`referencias/`](referencias/databricks_solutions/OPCOES_PARA_LLM.md) | catálogo dos 149 repositórios databricks-solutions, os 42 ativos da databrickslabs e o guia de opções para LLM (qual usar a seguir) |
 
 ## Para rodar no seu workspace
 
-Os arquivos apontam para o workspace e o warehouse do autor (`host` nos `databricks.yml`, parâmetros `Host` e `HttpPath`
-do Power BI). Troque pelos seus e siga o [roteiro de reconstrução](docs/02_PLAYBOOK.md#roteiro-de-reconstrução-do-pos_venda).
+O workspace vem do perfil do Databricks CLI. O warehouse e os parâmetros `Host` e `HttpPath` do Power BI apontam para os do
+autor. Troque pelos seus e siga o [roteiro de reconstrução](docs/02_PLAYBOOK.md#roteiro-de-reconstrução-do-pos_venda).
 Nenhum token ou senha fica no repositório: a autenticação é a do Databricks CLI (`~/.databrickscfg`).

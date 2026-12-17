@@ -154,6 +154,16 @@ Recriou uma view? Rode `aplicar_semantica.py` de novo: `CREATE OR REPLACE VIEW` 
 | T6.2 | `python3 genie.py avaliar` | acerto ≥ meta (no pos_venda, 30 de 30 desde 01/12/2026) |
 | T6.3 ⛔ G6 | `python3 <pasta>/paineis_financeiros/gerar_paineis.py` e `bundle deploy`; depois `python3 governanca/paineis.py checar --painel <nome>`, `api --painel <nome>` e `conferir --painel <nome> --gravar --saida specs/<apelido>` (gasta cota); se houver Power BI: `gerar_powerbi.py visoes`, depois `gerar_powerbi.py`, depois `gerar_powerbi.py referencia` | "conferência: ok"; 0 erros nos três portões do P46 (dataset sem dado e widget que não compila são erro); PARIDADE 100%; dimensões do BI com chave única (L101) |
 
+**Opcional, sem tarefa própria: painel a partir de um pedido em texto livre.** Serve para a pessoa ver o dado antes de
+decidir qual painel fixo vale a pena.
+
+| Caminho | Comando | Esperado |
+|---|---|---|
+| tela local, para quem não programa | `python3 paineis_html/estudio.py servir` (dados fictícios) ou `servir --genie` (usa os espaços da T6.1 e gasta cota: peça o sim do dono) | o painel na tela, com a consulta de cada gráfico; "Como entregar" recomenda o caminho pelo acesso |
+| agente de código | skill `/painel-html` | `painel_html.py checar` e `conferir` sem erro |
+
+Painel com dado real fica em `specs/.local/paineis/`, fora do Git. O [manual](../../paineis_html/MANUAL.md) explica a tela.
+
 ## E7 · Operação, custo e conformidade
 
 | Passo | Comando | Esperado |

@@ -18,6 +18,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Três bundles implantados, fluxograma do projeto no README e documentação em dia com a v1.8.0
+- **O que mudou:**
+  - deploy de `carga_diaria`, `sustentacao` e `dominios/piloto_credito`, que estavam atrasados. Nenhum job foi executado;
+  - README: fluxograma do projeto, da origem até quem usa, com o que confere cada trecho; pastas e versões em dia;
+  - playbook (M4, M7, M8 e o roteiro), spec 2.9 com o passo a passo, guia 06, guia 10 e trilha (fase 35) com os painéis a
+    partir de um pedido. No spec, é opção: tarefas e gates não mudaram;
+  - manual do cliente: as 7 perguntas passaram a trazer a resposta em vigor. Um especialista simulado respondeu e o dono
+    aprovou em 09/12; falta uma pessoa do financeiro confirmar;
+  - cinco apresentações em dia no Claude, ainda privadas do dono. Quatro ganharam um slide sobre o painel a partir de um pedido.
+- **Por quê:** pedidos do dono: implantar os três e pôr a documentação em dia.
+- **Onde:** `README.md`, `docs/`, `specs/aplicar-base-bruta/` e as apresentações da seção 13 do manual do cliente.
+- **Conferência:**
+  - agendas iguais às de antes; `deriva_deploy.py verificar`: 0 de 11 bundles com deriva; `paineis.py api`: 9 painéis, 0 erros
+    e 0 avisos; o notebook implantado da gold já tem as descrições;
+  - fluxograma desenhado no navegador, sem erro; os slides mudados, desenhados e sem texto cortado;
+  - números das apresentações tirados dos arquivos gravados. A Genie saiu de 30 de 30 para 29 de 30, a última rodada (06/12).
+- **Não verificado:**
+  - a carga com o notebook novo: a primeira é a de 17/12, às 05:00;
+  - a visão `execucoes_job` do piloto segue na forma antiga no workspace. O `aplicar` usa o warehouse e não foi pedido; hoje
+    não muda número;
+  - as apresentações ainda não foram vistas por nenhum dos públicos.
+- **Docs atualizadas:** README · trilha (fase 35) · playbook (M4, M7, M8) · spec 2.9 · 06 · 08 · 10 · VERSOES · docs/README
+
 ### Versão v1.8.0 preparada: painéis a partir de um pedido em texto livre
 - **O que mudou:**
   - notas da v1.8.0 em `docs/VERSOES.md`, ainda sem tag, release nem deploy;

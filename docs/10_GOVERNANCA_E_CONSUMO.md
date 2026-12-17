@@ -2,7 +2,7 @@
 
 > Para o time de dados e para quem vai aplicar o framework em outra base. Junta num só lugar o que está espalhado em
 > cerca de 25 práticas (P13 a P26, P35 a P52) e em 6 módulos do spec (`governanca`, `modelo_dados`, `semantica`,
-> `genie`, `paineis` e `operacao`). Última atualização: **07/12/2026**.
+> `genie`, `paineis` e `operacao`). Última atualização: **16/12/2026**.
 >
 > O estado de cada pilar não é escrito aqui à mão: ele vem do quadro
 > [MATURIDADE.md](../governanca/maturidade/MATURIDADE.md), que `python3 governanca/maturidade.py avaliar` gera, sem
@@ -507,6 +507,7 @@ de comparar.
 | sustentação | `sustentacao/gerar_sustentacao.py` |
 | tuning | `tuning/tuning.py painel` |
 | piloto C08: qualidade, crédito e sustentação | `dominios/piloto_credito/gerar_painel*.py`, `gerar_sustentacao.py --dominio` |
+| painel a partir de um pedido em texto livre: HTML, app React e estúdio local | `paineis_html/painel_html.py` e `paineis_html/estudio.py` ([manual](../paineis_html/MANUAL.md)) |
 | Power BI lendo as visões `bi` agregadas das metric views | `paineis_financeiros/powerbi/gerar_powerbi.py`, [auditoria](../paineis_financeiros/powerbi/auditoria/README.md) |
 
 Todas as cores vêm de `docs/marca/marca.json`. Ainda não há marca da empresa, e as cores do projeto não se chamam
@@ -595,7 +596,7 @@ python3 governanca/genie.py avaliar
 |---|---|---|
 | `dqx-studio` | regras e avaliação de qualidade (trilha B), com Lakebase `dqx-studio-db` | em uso, avalia às 06:30 |
 | `genie-ontology-readiness` | nota de prontidão da ontologia (P25) | em uso; sem acesso aos catálogos `main` e `workspace` |
-| terceira vaga | livre; o Genie Workbench está adiado para não ocupá-la | decisão do dono |
+| `painel-carteira` | painel React que consulta com o acesso de quem abre; ocupa a terceira e última vaga desde 15/12 (o Genie Workbench continua adiado) | `paineis_html/painel_html.py appkit` |
 
 Os limites do Free Edition são 3 apps, 1 projeto Lakebase e 1 warehouse (L03, L49). Todo app recebe as tags
 obrigatórias (pilar 1) e entra no custo por funcionalidade (pilar 8). Quem não pode conceder privilégio no catálogo

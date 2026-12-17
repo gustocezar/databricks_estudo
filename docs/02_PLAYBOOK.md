@@ -1,6 +1,6 @@
 # Playbook · domínio de dados com qualidade, governança e IA no Databricks
 
-> Documento incremental. Última atualização: **07/12/2026**. Cada módulo tem um **critério de saída** verificável;
+> Documento incremental. Última atualização: **16/12/2026**. Cada módulo tem um **critério de saída** verificável;
 > quando o projeto mudar, atualize o módulo afetado e registre no [CHANGELOG](CHANGELOG.md).
 
 Este playbook transforma o que foi feito no pos_venda num **framework reaproveitável**. Ele serve para duas coisas:
@@ -113,11 +113,11 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
 - **Critério de saída:** nenhuma FK órfã fora dos incidentes conhecidos (`gold.dq_fato_orfas_diarias`);
   `aplicar_rely.py conferir` = 17 PK com `RELY` e as FKs das duas fatos sem (17 e 13); o plano de uma consulta que não
   usa a dimensão não lê a dimensão; a versão atual bate com a dimensão atual em todos os atributos; a fato transacional
-  soma o mesmo que os eventos de origem.
+  soma o mesmo que os eventos de origem; toda coluna da gold descrita, também a que nasceu nesta carga.
 - **Armadilhas:** chave substituta sequencial quebra a fato histórica quando a dimensão é reescrita; não existe `ALTER
   CONSTRAINT ... RELY`: a PK é removida e declarada de novo, e o `CASCADE` apaga as FKs que apontam para ela (L72); uma
   entidade que lê o evento direto, sem as dimensões, mostra rótulos diferentes dos da outra fato (L111); coluna nova numa
-  fato gravada por posição vai no fim (L112).
+  fato gravada por posição vai no fim (L112); coluna criada pela carga nasce sem descrição, se a própria carga não a puser (L152).
 
 ### M5 · Qualidade: métricas, DQX e janelas
 
@@ -214,7 +214,8 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
      é comparada todo dia pela tarefa `kpis` da sonda.
 - **Modelo:** `governanca/gerar_ontologia_sql.py` (dicionário `DESCR` injeta descrições no YAML).
 - **Critério de saída:** cada medida nova conferida contra SQL escrito à mão (no pos_venda: 64 de 64 combinações produto × mês); `kpis.py conferir` sem divergência e `v_kpi_divergencias` vazia.
-- **Armadilhas:** semiaditivo é por fatia; ranking não combina com medidas de janela; recriar metric view apaga tags e Wiki
+- **Armadilhas:** semiaditivo é por fatia: aberta por um corte, a medida usa a última data de cada fatia, e não a da
+  carteira. Confira a medida no total **e** em cada corte (L153); ranking não combina com medidas de janela; recriar metric view apaga tags e Wiki
   (rode `aplicar_semantica.py` depois).
 
 ### M8 · Consumo: Genie e painéis
@@ -223,7 +224,11 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
 - **Passos:**
   1. **Genie** por público: instruções < 2.000 caracteres (desambiguação, período, regra semiaditiva, privacidade), exemplos de SQL, perguntas de avaliação vindas das Pages; validar todo SQL antes de publicar.
   2. **Painéis** gerados por código sobre as metric views, com conferência da estrutura e teste de cada dataset; **uma página por fato** em cada público (diretoria abre numa visão executiva); KPI com comparação; link para a Genie do público.
-  3. **Outra ferramenta de BI (ex.: Power BI)**, quando pedirem para avaliar: visões agregadas em `bi` **a partir das mesmas metric views** + projeto PBIP gerado por código (modelo TMDL, relatórios PBIR com as mesmas páginas), validado contra os esquemas oficiais e com paridade de números contra o painel.
+  3. **Painel a partir de um pedido em texto livre**, quando a pessoa sabe o que quer ver e não há painel pronto:
+     `paineis_html/estudio.py servir` abre a tela local, com dados fictícios ou com a Genie (só leitura, gasta cota). A
+     pessoa escolhe o layout, troca os gráficos e vê como entregar pelo acesso que tem: HTML, app React, AI/BI. No agente
+     de código, a skill `/painel-html` faz o mesmo. O bot do Teams é opção e só rodou em simulação.
+  4. **Outra ferramenta de BI (ex.: Power BI)**, quando pedirem para avaliar: visões agregadas em `bi` **a partir das mesmas metric views** + projeto PBIP gerado por código (modelo TMDL, relatórios PBIR com as mesmas páginas), validado contra os esquemas oficiais e com paridade de números contra o painel.
 - **Marca:** antes de qualquer painel, relatório ou apresentação, procure a marca da empresa em
   [docs/marca/](marca/README.md). As cores do projeto saem de `docs/marca/marca.json`, e paleta nova de séries só entra
   depois do validador (L97).
@@ -231,8 +236,9 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
   - o time técnico: a documentação, com o guia 10 para governança e consumo;
   - o cliente: o [manual e playbook](08_MANUAL_DO_CLIENTE.md);
   - cada público: a sua apresentação.
-- **Modelo:** `governanca/genie.py`, `paineis_financeiros/gerar_paineis.py`, `paineis_financeiros/powerbi/gerar_powerbi.py`.
-- **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%.
+- **Modelo:** `governanca/genie.py`, `paineis_financeiros/gerar_paineis.py`, `paineis_financeiros/powerbi/gerar_powerbi.py`,
+  `paineis_html/painel_html.py` e `paineis_html/estudio.py` ([manual](../paineis_html/MANUAL.md)).
+- **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%; painel em texto livre com `painel_html.py checar` e `conferir` sem erro e os números iguais aos da consulta direta.
 - **Armadilhas:** gabarito desatualizado reprova resposta certa; mês incompleto distorce variação de fluxo (compare só meses completos); texto de painel ou instrução com data fixa ("foto de 24/12") envelhece com a carga diária: diga "foto mais recente"; no Power BI o saldo semiaditivo precisa de medida com último dia do contexto (não `SUM`).
 
 ### M9 · Avaliação e operação
@@ -414,6 +420,7 @@ Ordem para recriar tudo do zero num workspace (perfil `dbx-workshop`). Cada pass
 | 13 | Genie | `python3 genie.py gerar && python3 genie.py validar && python3 genie.py criar && python3 genie.py avaliar` | 100% das perguntas |
 | 14 | Painéis financeiros | `cd paineis_financeiros && python3 gerar_paineis.py && databricks bundle deploy -t dev` | conferência ok, 2 painéis × 5 páginas (uma por fato) publicados |
 | 14b | Opção Power BI (opcional) | `cd paineis_financeiros/powerbi && ../../regras/.venv/bin/python gerar_powerbi.py visoes && python3 gerar_powerbi.py && ../../regras/.venv/bin/python gerar_powerbi.py referencia` | schema `bi` com 8 visões; 102 arquivos válidos; paridade 21/21 |
+| 14c | Painéis em texto livre (opcional) | `python3 paineis_html/estudio.py testar`; depois `python3 paineis_html/estudio.py servir`, e `servir --genie` para o dado do Databricks (gasta cota) | 147 de 147; a tela abre no endereço que o comando mostra |
 | 15 | Avaliação independente (opcional) | `governanca/genie/avaliacao_boas_praticas/extrair.py` e `rodar.py` | relatórios + triagem |
 | 16 | Agendar o Studio (nasce pausado) | `cd dqx_studio/regras && python3 registro_studio.py agendar` | 12 tabelas agendadas para 06:30, pausadas |
 | 17 | Ligar as agendas (quando decidir) | `databricks bundle deploy -t dev` sem `--var` na carga, na sustentação e na conformidade (valem as escolhas do target `dev`, L106) e `python3 registro_studio.py ligar` | jobs e alerta UNPAUSED e 12 agendamentos ativos |

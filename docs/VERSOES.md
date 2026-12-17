@@ -50,10 +50,11 @@ a release esperam o sim do dono.**
 - App `painel-carteira`, implantado em 15/12. Ocupa a terceira e última vaga de app.
 - `mv_carteira_em_aberto` e `mv_recuperacao` corrigidas em 16/12, com tags, dono e permissões iguais.
 - `gold.dim_data` com a descrição das 7 colunas do calendário, e a visão `conformidade.colunas` recriada.
-- **No Git e ainda não implantado** (três bundles esperam o sim do dono):
-  - `carga_diaria`: a descrição da coluna nova;
+- Três bundles atrasados, implantados em 16/12 com as agendas iguais às de antes:
+  - `carga_diaria`: a carga que descreve a coluna nova, em uso a partir da carga de 17/12;
   - `sustentacao`: o painel com as cores e a semana aberta;
-  - `dominios/piloto_credito`: o mesmo painel e a contagem de dias processados quando a carga avança sozinha.
+  - `dominios/piloto_credito`: o mesmo painel. A visão `execucoes_job` do piloto segue na forma
+    antiga: falta o `aplicar`, que usa o warehouse. Não muda número, porque o job do piloto não recebe intervalo de datas.
 
 ### Como foi conferida
 
@@ -62,8 +63,8 @@ a release esperam o sim do dono.**
 - App React baixado do estúdio: 21 variações sem erro no `tsc`, e uma aberta no navegador com respostas simuladas.
 - Métricas: totais iguais antes e depois; por corte, iguais à conta feita à parte; `kpis.py conferir` 38/38 e
   `genie.py validar` 43/43.
-- Implantado, pela API em 16/12: `paineis.py api` com 9 painéis, 0 erros e 2 avisos (os dois painéis de sustentação, pelo
-  deploy que falta); 3 de 11 bundles com deriva; 11 de 19 jobs e pipelines com as 4 tags (os outros 8 são de fora do repositório).
+- Implantado, pela API em 16/12: `paineis.py api` com 9 painéis, 0 erros e 0 avisos; 0 de 11 bundles com
+  deriva, depois dos três deploys; 11 de 19 jobs e pipelines com as 4 tags (os outros 8 são de fora do repositório).
 
 ### Limitações conhecidas
 

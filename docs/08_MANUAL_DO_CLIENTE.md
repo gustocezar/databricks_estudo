@@ -3,7 +3,7 @@
 > **Para quem:** a área dona do dado, o financeiro do pós-venda de seguro de vida. Vale para analistas, gestores e
 > diretoria. No [contrato de dados](../contratos/README.md), o dono é a equipe `financeiro_pos_venda`.
 >
-> **Última atualização:** 07/12/2026.
+> **Última atualização:** 16/12/2026.
 >
 > **Dados:** 100% sintéticos. Nenhum cliente é real.
 >
@@ -20,7 +20,7 @@
 | Que perguntas os dados respondem? | carteira em aberto, recuperação, safras e qualidade dos dados ([seção 2](#2--os-quatro-fatos-e-o-que-cada-um-responde)) |
 | Quando o dado do dia chega? | a carga começa às 05:00, e a meta é terminar até as 06:15 (horário de Brasília). Antes disso, você vê o dia anterior ([seção 5](#5--quando-o-dado-chega)) |
 | Posso somar o saldo de vários dias? | **não**. O saldo é a foto de um dia; para um período, use o saldo do último dia ou a média diária ([seção 3](#3--como-ler-os-números)) |
-| Como sei que o número é confiável? | barreira de qualidade todo dia, nota de qualidade diária, o mesmo KPI conferido todo dia em todos os lugares (38 de 38 iguais em 07/12), Genie conferida em 30 de 30 perguntas, Power BI igual ao painel em 23 de 23 números e um contrato que diz o que a gold promete ([seção 4](#4--por-que-confiar-e-até-onde)) |
+| Como sei que o número é confiável? | barreira de qualidade todo dia, nota de qualidade diária, o mesmo KPI conferido todo dia em todos os lugares (38 de 38 iguais em 07/12), Genie conferida (29 de 30 perguntas certas na última rodada, em 06/12), Power BI igual ao painel em 23 de 23 números e um contrato que diz o que a gold promete ([seção 4](#4--por-que-confiar-e-até-onde)) |
 | Qual é o meu papel? | dizer o que é dado certo, triar as falhas toda semana e aprovar cada mudança de regra ([Parte 2](#parte-2--playbook-como-trabalhamos-juntos)) |
 | Algo parece errado. E agora? | mande ao squad pós-venda o que viu, onde e a data da foto ([seção 11](#11--como-reportar-um-problema)) |
 
@@ -38,6 +38,7 @@
 | Painel **pos_venda · KPIs financeiros · Analista** | analistas | Painéis (Dashboards) | uma página por fato e filtros de produto, canal e forma de pagamento, com o botão **Ask Genie** ligado ao espaço do analista |
 | Painel **pos_venda · Qualidade de dados** | dono das regras e analistas | Painéis (Dashboards) | quanto do que chega da origem é barrado ou entra com aviso, por regra e por semana |
 | Power BI **pos_venda_diretoria** | quem usa Power BI | projeto em [paineis_financeiros/powerbi/](../paineis_financeiros/powerbi/README.md) | as mesmas páginas e os mesmos números do painel. **Em avaliação:** ainda não foi aberto no Power BI Desktop, que precisa de Windows |
+| **Estúdio de painéis** | quem quer um painel que ainda não existe | no computador de quem usa, com a ajuda do time de dados ([manual](../paineis_html/MANUAL.md)) | você escreve o que quer ver e recebe o painel, com dados fictícios ou com a Genie. **Primeira versão:** ainda não foi usado pela área |
 | Glossário: 18 Pages de conceitos e a Wiki de cada tabela | todos | Discover → Domínios → Pós-venda | o que cada termo quer dizer, a regra, onde está nos dados, o que pode, o que não pode e como validar |
 | Contrato de dados da gold | quem consome a gold ou audita | [contratos/](../contratos/README.md) | as tabelas, colunas, chaves, dados pessoais, o dono, o horário de entrega e as regras que provam cada promessa |
 
@@ -94,13 +95,13 @@ Estas regras valem para os painéis, a Genie e o Power BI. Cada uma tem uma Page
 - **O mesmo KPI em todo lugar.** Cada KPI tem uma ficha com definição, dono e versão
   ([fichas](../governanca/kpis/FICHAS.md)) e é conferido todo dia às 06:45 na Genie, nos painéis e no Power BI. Em
   07/12, 38 de 38 conferências deram o mesmo número (P52).
-- **Genie conferida.** Acertou 30 de 30 perguntas de avaliação em 01/12, comparando o resultado inteiro, não só o
+- **Genie conferida.** Acertou 30 de 30 perguntas de avaliação em 04/12 e 29 de 30 na última rodada, em 06/12, comparando o resultado inteiro, não só o
   total.
 - **Power BI igual ao painel.** 23 de 23 números iguais na foto de 09/01/2027 (paridade de 01/12).
 - **A conta fecha.** A pergunta "quantos clientes ativos, em quais produtos, quantas parcelas pagas e quantos
   inadimplentes" é respondida da gold e conferida em 12 pontos: 12 de 12 em 07/12
   ([resposta](../governanca/caso_integrado/RESPOSTA.md)).
-- **Contrato da gold.** Promete 17 tabelas, 213 colunas e 87 regras, com o horário de entrega
+- **Contrato da gold.** Promete 20 tabelas, 312 colunas e 114 regras, com o horário de entrega
   ([contratos/](../contratos/README.md)).
 - **Glossário completo.** Toda tabela, visão e coluna do catálogo tem descrição (3.927 colunas na auditoria de
   07/12), e todo ativo tem Wiki (184 de 184 em 07/12).
@@ -218,18 +219,24 @@ O prazo de resposta ainda não foi combinado. Ele entra neste manual quando o do
 
 ### 12 · O que está em aberto com você
 
-| # | Pergunta | Por que importa |
-|---|---|---|
-| 1 | As periodicidades `QUINZENAL` e `BIMESTRAL` são um produto novo ou um erro da origem? | hoje só avisam |
-| 2 | O estorno passa a ser um evento válido? A partir de quando? | hoje é barrado |
-| 3 | Status com outra grafia (`EM COBRANCA`, `pendente`) e status novos (`CANCELADO`, `PAGO`): normalizar, aceitar ou barrar? | hoje dividem a carteira |
-| 4 | Parcela zero ou negativa é estorno (regra errada) ou erro de lançamento (dado ruim)? | 1.025 eventos barrados |
-| 5 | No dia do vencimento a parcela já tem multa de 2%. A regra está certa? | o cenário a marca como "regra atual" |
-| 6 | Que taxa de e-mail ausente é aceitável? | 2.995 avisos em 2 semanas, sem limite |
-| 7 | Quem tria as falhas, e quando começa o rito semanal? | a primeira fila foi triada pelo time em 30/11 |
+As sete perguntas do questionário foram respondidas por um **especialista financeiro simulado**, e o dono do projeto
+aprovou em 09/12. **Ninguém do financeiro confirmou ainda.** Leia cada resposta e confirme, ou corrija:
 
-As perguntas vêm do [questionário do negócio](../regras/questionario/QUESTIONARIO_NEGOCIO.md), estado de 26/11/2026.
-A decisão entre máscara e permissões antes de abrir a Genie (C01) foi tomada em 05/12: permissões, sem máscara.
+| # | Assunto | Resposta em vigor |
+|---|---|---|
+| 1 | periodicidades `QUINZENAL` e `BIMESTRAL` | erro da origem, até o cadastro de produtos confirmar um lançamento; só avisam |
+| 2 | estorno | é aceito e reabre a pendência, desde 11/01/2027 |
+| 3 | status com outra grafia e status novos | a grafia é corrigida e `CANCELADO` é aceito, desde 11/01/2027; `PAGO` continua barrado |
+| 4 | parcela zero ou negativa | erro de lançamento; fica barrada |
+| 5 | multa de 2% no dia do vencimento | só começa com 1 dia de atraso, desde 11/01/2027 |
+| 6 | e-mail ausente | até 10% é aceitável, e a meta é 5% |
+| 7 | quem tria as falhas | um analista de qualidade do time de cobrança, às segundas, 30 minutos; **falta o nome** |
+
+As datas são as do dado: o que veio antes continua julgado pela regra antiga. O porquê de cada resposta está no
+[questionário do negócio](../regras/questionario/QUESTIONARIO_NEGOCIO.md).
+
+Também falta dizer **quem entra no grupo que lê a Genie** ([seção 6](#6--dado-pessoal-e-acesso)) e o **prazo de resposta**
+a um problema reportado ([seção 11](#11--como-reportar-um-problema)).
 
 ### 13 · Onde aprender mais
 
@@ -255,5 +262,5 @@ A decisão entre máscara e permissões antes de abrir a Genie (C01) foi tomada 
 |---|---|
 | Cliente: o financeiro do pós-venda | "Pós-venda: seus produtos de dados" |
 | Diretoria do cliente | "Pós-venda: visão para a diretoria" |
-| Diretoria de dados | "Pós-venda: visão para o diretor de dados" (10 slides, 15/12: números da v1.7.0 e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
+| Diretoria de dados | "Pós-venda: visão para o diretor de dados" (11 slides, 16/12: o estado na v1.8.0 e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
 | Time técnico | "Pós-venda: apresentação para o time técnico" |

@@ -411,6 +411,9 @@ validação. Numa base real, aplique máscaras ou ABAC **antes** de abrir a Geni
   a paleta do projeto (`marca.json`) e diga isso (L97).
 - **Painéis:** um painel AI/BI por público, com uma página por fato (P22). O Power BI é opcional e lê extratos das
   metric views (P23). Dimensão do BI precisa ter chave única (L101).
+- **Painel a partir de um pedido (opcional):** com a Genie no ar, a pessoa escreve o que quer ver no
+  [estúdio](../paineis_html/MANUAL.md) e recebe o painel. Use para descobrir qual painel fixo vale a pena, ou quando não
+  há acesso para publicar. Confira cada medida também por corte, e não só no total (L153).
 
 **Reconferir depois de cada carga relevante.** Em 24/11, a reconferência no pos_venda achou uma diferença que só
 aparece com grupos que nascem no meio do mês (L86), e outra com chave órfã na Genie (L87). As duas foram corrigidas, e a
