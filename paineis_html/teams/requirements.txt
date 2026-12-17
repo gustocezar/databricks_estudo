@@ -1,0 +1,3 @@
+# Bot do Teams (paineis_html/estudio_teams.py bot). Python 3.11 ou mais novo. O simulador e os testes sem rede só pedem o pyyaml.
+microsoft-teams-apps==2.3.0
+pyyaml

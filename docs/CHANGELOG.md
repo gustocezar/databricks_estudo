@@ -18,6 +18,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Bot do Teams que devolve o link do painel, como opção
+- **O que mudou:**
+  - `paineis_html/estudio_teams.py` (novo): a pessoa escreve o pedido e recebe um cartão com os números, um gráfico e o link do
+    painel. Usa o motor e as checagens do estúdio e o SDK atual da Microsoft para o Teams;
+  - `simular` abre a conversa no navegador, sem Teams nem Azure; `pacote` gera o arquivo de instalação, fora do Git;
+  - o bot só atende uma lista de pessoas, em conversa individual. O link vale por um dia e só abre para quem pediu;
+  - "Como entregar" diz que o bot existe e o que falta. Com o Teams marcado, ele vem logo depois do app oficial.
+- **Por quê:** pedido do dono. Nenhuma solução pronta devolve painel. Os dois bots de exemplo usam o Bot Framework em Python,
+  que a Microsoft arquivou, e não serviram de base.
+- **Onde:** `paineis_html/estudio_teams.py`, `paineis_html/teams/` e `estudio_entrega.py`. No workspace, só leitura pela API.
+- **Conferência:**
+  - `estudio.py testar`: 142 de 142, 21 deles do bot;
+  - `estudio_teams.py testar_sdk`: 13 de 13, com o SDK 2.3.0 e um servidor local no lugar do Teams: mensagem sem assinatura
+    recusada, cartão entregue, link fechado para outra pessoa. O teste pegou o link que não lia o login, já corrigido;
+  - manifesto do pacote válido no esquema oficial 1.25 da Microsoft;
+  - simulação usada no navegador, no tamanho de computador e de celular, com o link aberto.
+- **Não verificado:** o bot num Teams, num Azure Bot e num App Service de verdade (pede registro e admin); o desenho do
+  cartão no Teams; o bot com a Genie real (só com a Genie simulada, para não gastar cota); `testar_sdk` não roda no CI.
+- **Docs atualizadas:** `paineis_html/teams/README.md` (novo) · `MANUAL.md` · `paineis_html/README.md` · `PAINEL_HTML.md` (seção 9) · 09 · AGENTS
+
 ### CI: o teste do estúdio de painéis roda em todo push
 - **O que mudou:** o job `verificacoes` roda `paineis_html/estudio.py testar` logo depois do `painel_html.py testar`. O
   teste cobre a tela, a Genie, a marca, a entrega e a porta ocupada, com a Genie, o warehouse e a API simulados.

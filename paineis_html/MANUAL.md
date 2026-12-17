@@ -85,7 +85,7 @@ cota) e recomenda a primeira opção que cabe:
 | Quem vai perguntar | Opções, da melhor para a última |
 |---|---|
 | Só você | Genie no Databricks → app oficial no Teams |
-| Colegas com acesso ao Databricks | Genie no Databricks → app oficial no Teams → Genie num site da empresa → app próprio de conversa → bot próprio. Marcando o Teams, o app oficial vem primeiro |
+| Colegas com acesso ao Databricks | Genie no Databricks → app oficial no Teams → Genie num site da empresa → app próprio de conversa → bot próprio. Marcando o Teams, vêm primeiro o app oficial e o bot próprio |
 | Colegas sem acesso, ou pessoas de fora | conversa num site, com conta técnica (a construir) |
 
 Algumas opções trazem "Projetos para começar": exemplos de `databrickslabs` e `databricks-solutions`. São código sem
@@ -109,7 +109,15 @@ gerador: falta o servidor do site (o BFF) e o login.
 
 ## Microsoft Teams
 
-O Teams ainda não está ligado ao estúdio. O que dá para fazer, e o que cada caminho pede, está em
+Há um bot pronto no código: a pessoa escreve o pedido e recebe os números, um gráfico e o link do painel. Para ver a
+conversa no navegador, sem Teams e com dados fictícios:
+
+```bash
+python3 paineis_html/estudio_teams.py simular
+```
+
+Ele ainda não está ligado a um Teams de verdade: pede registro no Azure, um servidor e o admin do Teams. Os passos, e quem
+vê o quê, estão em [teams/README.md](teams/README.md). Os outros caminhos estão em
 [PAINEL_HTML.md, seção 9](../referencias/fabrica_agentica/PAINEL_HTML.md#9-pedir-e-receber-pelo-microsoft-teams).
 
 ## Cuidados

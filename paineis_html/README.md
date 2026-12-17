@@ -82,6 +82,7 @@ a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados tê
 | `estudio.py` | o servidor local, o entendimento do texto (`interpretar`), as formas que cabem em cada dado (`formas`) e os layouts (`LAYOUTS`) |
 | `estudio_genie.py` | o modo Genie: separar as perguntas, checar o SQL (`checar_sql`), buscar e escolher os gráficos (`visoes`) |
 | `estudio_marca.py` | a marca da empresa na sessão: confere logo, cores e fontes (`ler`) e aplica só durante o desenho (`vestir`) |
+| `estudio_teams.py` | o bot do Teams que devolve o cartão e o link do painel (`simular`, `bot`, `pacote`, `testar_sdk`); passo a passo em [teams/README.md](teams/README.md) |
 | `estudio_entrega.py` | como entregar: lê o acesso pela API (`detectar`) e recomenda (`recomendar`); as regras ficam em `ORDEM`, `ORDEM_PERGUNTAR`, `OPCOES` e `PRECISA`, e os projetos de partida em `MODELOS` |
 | `estudio/biblioteca.yml` | os assuntos, as palavras e o que cada gráfico mostra |
 | `estudio/tela.html` | a tela; as cores e as fontes vêm de `docs/marca/marca.json` |

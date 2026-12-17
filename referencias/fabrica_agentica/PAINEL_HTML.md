@@ -276,7 +276,7 @@ entra com o próprio login.
 ```mermaid
 flowchart LR
     P["Pessoa no Teams<br/>escreve o pedido"] --> B["Bot da fábrica"]
-    B --> G["Genie escreve a consulta<br/>como a pessoa"]
+    B --> G["Genie escreve a consulta<br/>com a conta do servidor"]
     G --> C["Checagens do estúdio"]
     C --> D["Cartão na conversa<br/>indicadores e um gráfico"]
     C --> L["Link do painel completo"]
@@ -287,14 +287,20 @@ flowchart LR
 | Fase | Entrega | O que pede |
 |---|---|---|
 | T1 | app oficial da Genie instalado e o espaço do analista fixado num canal | admin do Teams; e-mail igual no Teams e no Databricks; sem código |
-| T2 | bot da fábrica: pedido em texto, cartão com indicadores e link do painel | registro no Microsoft Entra ID, Azure Bot, um servidor e um lugar para guardar o painel |
+| T2 | bot da fábrica: pedido em texto, cartão com indicadores e link do painel. **Código pronto em 16/12**, testado com o Teams simulado ([passo a passo](../../paineis_html/teams/README.md)) | registro no Microsoft Entra ID, Azure Bot, um servidor e a instalação pelo admin do Teams |
 | T3 | o painel dentro de uma aba do Teams | o site React + BFF (opção B da seção 8) com o login do Teams |
 
 **Recomendação:** T1 primeiro, porque mostra em pouco tempo se as pessoas querem pedir pelo Teams. T2 só se elas
 pedirem o painel, e não só a resposta.
 
+**Como o T2 ficou:** o painel abre por link no servidor do bot, com o login da Microsoft na frente, e só para quem pediu. A
+consulta usa a conta do servidor, e não a da pessoa; por isso o bot só atende uma lista de pessoas. Consultar como cada
+pessoa pediria o login do Databricks dentro do Teams e fica para depois. O Bot Framework em Python, usado pelo `chatx` e pelo
+`databricks-bot-service`, foi arquivado pela Microsoft; o bot usa o [SDK atual](https://github.com/microsoft/teams.py).
+
 ### 9.4 Não verificado
 
+- O bot da fábrica num Teams, num Azure Bot e num App Service de verdade, e o desenho do cartão no Teams.
 - O app oficial neste workspace: a documentação não diz se o Free Edition o aceita, e o app não deixa escolher o
   warehouse, então cada pergunta gasta a cota do projeto.
 - Databricks App e AI/BI dentro de uma aba do Teams. O `painel-carteira` estava parado em 16/12, e o cabeçalho de

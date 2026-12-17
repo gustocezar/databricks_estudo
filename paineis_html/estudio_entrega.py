@@ -36,6 +36,8 @@ PRECISA = {
     "email_igual": ("o mesmo e-mail no Teams e no Databricks, para cada pessoa", "TI da empresa"),
     "incorporar": ("o endereço do site liberado para incorporar a Genie", "admin do workspace"),
     "azure_bot": ("um bot registrado no Azure e no Microsoft Entra ID", "TI da empresa"),
+    "pacote_teams": ("o app do bot instalado no Teams, pelo pacote que o estúdio gera", "admin do Teams"),
+    "pessoas_bot": ("a lista de quem pode usar o bot; todas veem tudo o que a conta técnica lê", "dono do dado"),
     "modelo_ia": ("um modelo de IA no Model Serving, que escolhe o gráfico", "admin do workspace"),
     "quem_ve_o_que": ("uma tabela dizendo que linhas cada pessoa pode ver", "dono do dado"),
 }
@@ -68,8 +70,8 @@ OPCOES = {
                        ["conectado", "warehouse", "genie", "incorporar", "dado_por_pessoa"], "Numa aba, o login do Databricks pode não abrir: precisa de teste."),
     "genie_app": ("App próprio de conversa, com gráficos", "Um Databricks App em que a pessoa pergunta e recebe o gráfico escolhido por um modelo de IA.",
                   ["conectado", "warehouse", "genie", "vaga_app", "criar_app", "modelo_ia", "dado_por_pessoa"], "Vai como link."),
-    "genie_bot": ("Bot próprio no Teams", "Um bot da empresa leva a pergunta à Genie. É o caminho para devolver também o link de um painel, parte ainda a construir.",
-                  ["conectado", "warehouse", "genie", "azure_bot", "hospedagem", "dado_por_pessoa"], "Roda dentro do Teams, com tabela e gráfico em cartão."),
+    "genie_bot": ("Bot próprio no Teams", "Um bot da empresa recebe o pedido e devolve os números, um gráfico e o link do painel completo. O código já está nesta pasta, com simulação; falta registrar no Azure e hospedar.",
+                  ["conectado", "warehouse", "genie", "azure_bot", "pacote_teams", "hospedagem", "conta_tecnica", "pessoas_bot"], "Roda dentro do Teams, em conversa individual. O painel abre pelo link, no navegador."),
     "genie_tecnica": ("Conversa num site, com conta técnica", "O site pergunta à Genie por uma conta técnica, e quem usa não precisa de login no Databricks. A construir.",
                       ["conectado", "warehouse", "genie", "hospedagem", "login_empresa", "conta_tecnica", "quem_ve_o_que"], "Pode abrir dentro de uma aba, com o login do Teams."),
 }
@@ -85,8 +87,8 @@ MODELOS = {
                       ("firefly", _L + "firefly", "um site em Next.js com apps do Databricks dentro")],
     "genie_app": [("genie-visualization-interface", _S + "genie-visualization-interface", "conversa com a Genie e gráfico automático, em Angular"),
                   ("dbx-unifiedchat", _S + "dbx-unifiedchat", "uma conversa só para vários espaços da Genie; pede Lakebase e Model Serving")],
-    "genie_bot": [("chatx", _L + "chatx", "bot que responde pela Genie com tabela; experimental"),
-                  ("databricks-bot-service", _S + "databricks-bot-service", "bot com login da pessoa; fala com um agente, não com a Genie")],
+    "genie_bot": [("chatx", _L + "chatx", "bot que responde pela Genie com tabela; experimental, com o SDK que a Microsoft arquivou"),
+                  ("databricks-bot-service", _S + "databricks-bot-service", "bot com login da pessoa, que fala com um agente; usa o SDK que a Microsoft arquivou")],
 }
 
 # (público, sempre atual) -> opções, da melhor para a última
@@ -153,7 +155,8 @@ def recomendar(caps: dict, publico: str, atual: bool, teams: bool = False, pergu
         raise EscolhaInvalida("Diga quem vai ver o painel e se ele precisa estar sempre atualizado.")
     opcoes, ordem = [], ORDEM_PERGUNTAR[publico] if perguntar else ORDEM[publico, atual]
     if perguntar and teams and "genie_teams" in ordem:              # quem já disse Teams quer a conversa lá
-        ordem = ["genie_teams"] + [i for i in ordem if i != "genie_teams"]
+        no_teams = [i for i in ("genie_teams", "genie_bot") if i in ordem]
+        ordem = no_teams + [i for i in ordem if i not in no_teams]
     for i in ordem:
         nome, oque, precisa, no_teams = OPCOES[i]
         # usar sozinho não depende do acesso de colega nenhum

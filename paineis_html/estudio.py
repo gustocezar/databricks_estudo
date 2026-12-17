@@ -3,7 +3,7 @@
   python3 paineis_html/estudio.py servir [porta]           abre a tela em http://127.0.0.1:8787, com dados fictícios
                                                            (8787 ocupada: usa a próxima livre e diz qual)
   python3 paineis_html/estudio.py servir --genie [porta]   a mesma tela, já aberta na opção da Genie (gasta cota)
-  python3 paineis_html/estudio.py testar                   testes sem rede
+  python3 paineis_html/estudio.py testar                   testes sem rede, com os do bot do Teams (estudio_teams.py)
 
 Caminho: texto livre -> assuntos -> visões dos dados -> galeria de layouts -> troca de gráficos -> baixar HTML, app React
 (camada do AppKit) ou a especificação painel.yml.
@@ -688,6 +688,7 @@ def testar() -> int:
     testar_entrega(caso)
     testar_marca(caso, tudo)
     testar_porta(caso)
+    testar_teams(caso, falsa, rodar)
     print(f"{sum(casos)}/{len(casos)} casos")
     return 0 if all(casos) else 1
 
@@ -798,6 +799,106 @@ def testar_marca(caso, tudo):
     fios = [threading.Thread(target=lambda s=s: saidas.append((s is ses, b"#7a1fa2" in responder("/api/html", pede, None, s)[1]))) for s in [ses, Sessao()] * 10]
     [f.start() for f in fios], [f.join() for f in fios]
     caso("marca: pedidos ao mesmo tempo não misturam as paletas", len(saidas) == 20 and all(a == b for a, b in saidas))
+
+
+def testar_teams(caso, falsa, rodar):
+    """O bot sem o SDK: pedido, cartão, guarda dos links, configuração e simulador. Com o SDK: estudio_teams.py testar_sdk."""
+    import datetime
+    import http.client
+
+    import estudio_teams as T
+    bot = T.Bot("https://bot.exemplo.test/")
+    r = bot.atender("<at>Estúdio</at> saldo por m&ecirc;s e recupera&ccedil;&atilde;o por forma de pagamento", "ana")
+    c = r.get("cartao", {"body": [], "actions": [{"url": ""}]})
+    txt = json.dumps(c, ensure_ascii=False)
+    link = c["actions"][0]["url"]
+    i = link.rsplit("/", 1)[-1]
+    caso("teams: o pedido vira cartão, com os números, um gráfico e o link", link.startswith("https://bot.exemplo.test/painel/") and "Chart.Line" in txt and "R$ 41,25 mi" in txt)
+    caso("teams: o cartão diz que os dados são fictícios e quem abre o link", "Dados fictícios" in txt and "só abre para você" in txt)
+    caso("teams: todo gráfico tem texto para quem não o mostra, e o cartão cabe no limite", all("fallback" in x for x in c["body"] if x["type"].startswith("Chart.")) and len(txt.encode()) < 28_000)
+    caso("teams: o link traz o painel completo para quem pediu", bot.guarda.abrir(i, "ana")[0] == 200 and "data-widget" in bot.guarda.abrir(i, "ana")[1])
+    caso("teams: outra pessoa e link inexistente recebem a mesma resposta", bot.guarda.abrir(i, "bia") == bot.guarda.abrir("nada", "ana") == bot.guarda.abrir(i, None)
+         and bot.guarda.abrir(i, "bia")[0] == 404)
+    hora = [0.0]
+    g = T.Guarda(lambda: hora[0])
+    v = g.por("<p>x</p>", "ana")
+    hora[0] = T.VALIDADE
+    caso("teams: o link vence em um dia", g.abrir(v, "ana")[0] == 404)
+    for _ in range(T.MAX_PAINEIS + 5):
+        g.por("x", "ana")
+    caso("teams: a memória tem teto", len(g.itens) == T.MAX_PAINEIS)
+    caso("teams: rótulo vindo do dado não vira link nem formatação", T.limpo("[clique](http://x.test) **a**") == "clique http://x.test a")
+    caso("teams: saudação e assunto desconhecido respondem em texto", bot.atender("Oi!", "ana") == {"texto": T.AJUDA} and "entende" in bot.atender("previsão do tempo", "ana")["texto"])
+    curto = T.Bot("https://b.exemplo.test", limite=1, hoje=lambda: datetime.date(2026, 12, 16))
+    curto.atender("saldo por mês", "ana")
+    caso("teams: o limite por dia é de cada pessoa", "limite" in curto.atender("saldo por mês", "ana").get("texto", "") and "cartao" in curto.atender("saldo por mês", "bia"))
+    curto.ocupados.add("caio")
+    caso("teams: um pedido por vez", "anterior" in curto.atender("saldo por mês", "caio")["texto"])
+
+    criados = []
+
+    def novo():
+        criados.append(1)
+        return T.S.Databricks(lambda p: _recusar(T) if "clima" in p else falsa(p), rodar)
+    b = T.Bot("https://b.exemplo.test", novo)
+    r = b.atender("recuperado por mês; o clima de amanhã", "ana")
+    caso("teams: pela Genie, o que deu certo vira painel e o que falhou é dito", "Dados do Databricks" in json.dumps(r, ensure_ascii=False) and "Ficou de fora: o clima de amanhã" in json.dumps(r, ensure_ascii=False))
+    b.atender("recuperado por mês", "bia")
+    caso("teams: cada pedido consulta de novo, sem número guardado de outra conversa", len(criados) == 2)
+    caso("teams: se nada deu certo, a recusa da Genie chega em texto", "não achou" in b.atender("o clima de amanhã", "ana").get("texto", ""))
+    quebrado = T.Bot("https://b.exemplo.test", lambda: 1 / 0)
+    erro, sys.stderr = sys.stderr, io.StringIO()
+    try:
+        r, log = quebrado.atender("pedido sigiloso", "ana"), sys.stderr.getvalue()
+    finally:
+        sys.stderr = erro
+    caso("teams: erro inesperado não vaza detalhe nem o texto do pedido, e libera a pessoa", "ZeroDivision" not in str(r) and "sigiloso" not in log and not quebrado.ocupados)
+
+    um, dois = "1" * 8 + "-0000-0000-0000-" + "0" * 12, "2" * 8 + "-0000-0000-0000-" + "0" * 12
+    bom = {"CLIENT_ID": um, "CLIENT_SECRET": "x", "TENANT_ID": dois, "BOT_ENDERECO": "https://bot.exemplo.com", "BOT_PESSOAS": um, "BOT_LOGIN": "azure-app-service"}
+
+    def recusada(**k):
+        try:
+            T.config({**bom, **k})
+        except T.ConfigInvalida:
+            return True
+        return False
+    caso("teams: a configuração completa passa", T.config(bom)["pessoas"] == {um})
+    caso("teams: sem qualquer um dos campos, o bot não liga", all(recusada(**{k: ""}) for k in bom))
+    caso("teams: lista aberta, e-mail, endereço sem https, login desconhecido e conferência desligada não passam",
+         recusada(BOT_PESSOAS="*") and recusada(BOT_PESSOAS="ana@exemplo.test") and recusada(BOT_ENDERECO="http://bot.exemplo.com")
+         and recusada(BOT_LOGIN="nenhum") and recusada(DANGEROUSLY_ALLOW_UNAUTHENTICATED_REQUESTS="1"))
+    with tempfile.TemporaryDirectory() as t:
+        z = zipfile.ZipFile(T.pacote(um, "https://bot.exemplo.com", pathlib.Path(t) / "a" / "p.zip"))
+        m = json.loads(z.read("manifest.json"))
+        caso("teams: o pacote tem manifesto e ícones, só para conversa individual e sem segredo", sorted(z.namelist()) == ["color.png", "manifest.json", "outline.png"]
+             and m["bots"][0]["scopes"] == ["personal"] and m["validDomains"] == ["bot.exemplo.com"] and "SECRET" not in str(m).upper()
+             and len(m["name"]["short"]) <= 30 and len(m["description"]["short"]) <= 80)
+        z.close()
+    s = T.abrir_simulador(0)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    porta = s.server_address[1]
+
+    def pedir(metodo, caminho, corpo=None, **cab):
+        h = http.client.HTTPConnection("127.0.0.1", porta, timeout=20)
+        h.request(metodo, caminho, corpo, cab)
+        x = h.getresponse()
+        return x.status, x.read().decode()
+    try:
+        tela_ok = pedir("GET", "/")
+        cod, corpo = pedir("POST", "/api/mensagem", json.dumps({"texto": "saldo por mês"}))
+        url = json.loads(corpo)["cartao"]["actions"][0]["url"]
+        caso("teams: a simulação abre, responde com cartão e o link funciona", tela_ok[0] == cod == 200 and "dados fictícios" in tela_ok[1] and "/*" not in tela_ok[1].split("</style>")[0].replace("/* ", "")
+             and pedir("GET", url.removeprefix(f"http://127.0.0.1:{porta}"))[0] == 200)
+        caso("teams: a simulação recusa outro site e mensagem inválida", pedir("GET", "/", Host="site.exemplo.test")[0] == 403
+             and pedir("POST", "/api/mensagem", "{}", Origin="http://site.exemplo.test")[0] == 403 and pedir("POST", "/api/mensagem", "[1]")[0] == 400)
+    finally:
+        s.shutdown()
+        s.server_close()
+
+
+def _recusar(T):
+    raise T.G.Recusa("A Genie não achou como responder com os dados do pós-venda.")
 
 
 def testar_porta(caso):

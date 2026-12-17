@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 16/12/2026 21:56. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 16/12/2026 22:16. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -114,7 +114,9 @@
 | `paineis_html` | `estudio_entrega.py` | Como entregar o painel: lê o que o acesso permite (só leitura, pela API) e recomenda o caminho, com o motivo. |
 | `paineis_html` | `estudio_genie.py` | A parte do estúdio que fala com o Databricks: pergunta em texto -> Genie -> SQL -> checagem -> warehouse -> visões. |
 | `paineis_html` | `estudio_marca.py` | Marca da empresa no estúdio: logo, cores, fontes e regras que a pessoa envia para a sessão. |
+| `paineis_html` | `estudio_teams.py` | Bot do Teams: a pessoa escreve o pedido e recebe um cartão com os números, um gráfico e o link do painel (opção T2). |
 | `paineis_html` | `painel_html.py` | Painel HTML a partir de um pedido em texto livre: o agente especifica, o warehouse dá os números, o código desenha. |
+| `paineis_html/teams` | `testes_sdk.py` | O bot pelo SDK da Microsoft, com o serviço do Teams trocado por um servidor desta máquina. Sem rede e sem registro. |
 | `regras/catalogo` | `eval_vigencia.py` | Eval da vigência das regras (P41): cada linha é julgada pela versão da regra que vale na data do dado. |
 | `regras/catalogo/features` | `environment.py` | Ganchos do behave do catálogo: reaproveita o cliente `uc` de regras/ e confere que o catálogo existe. |
 | `regras/catalogo/features/steps` | `catalogo_steps.py` | Passos do catálogo de regras: frase de negócio → um SELECT no warehouse → conferência. |
