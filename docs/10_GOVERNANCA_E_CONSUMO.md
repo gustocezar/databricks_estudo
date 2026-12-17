@@ -508,6 +508,7 @@ de comparar.
 | tuning | `tuning/tuning.py painel` |
 | piloto C08: qualidade, crédito e sustentação | `dominios/piloto_credito/gerar_painel*.py`, `gerar_sustentacao.py --dominio` |
 | painel a partir de um pedido em texto livre: HTML, app React e estúdio local | `paineis_html/painel_html.py` e `paineis_html/estudio.py` ([manual](../paineis_html/MANUAL.md)) |
+| relatório do Power BI refeito em AI/BI, React ou HTML, a partir do link ou do arquivo (em teste) | `powerbi_migracao/migrar.py` ([README](../powerbi_migracao/README.md)) |
 | Power BI lendo as visões `bi` agregadas das metric views | `paineis_financeiros/powerbi/gerar_powerbi.py`, [auditoria](../paineis_financeiros/powerbi/auditoria/README.md) |
 
 Todas as cores vêm de `docs/marca/marca.json`. Ainda não há marca da empresa, e as cores do projeto não se chamam

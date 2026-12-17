@@ -136,7 +136,7 @@ def erro(f, *a, tipo=(L.Erro, X.NaoTraduz, SystemExit), **k) -> str:
     return ""
 
 
-def testar() -> int:
+def testar(exigir_contas=False) -> int:
     casos: list[tuple[str, bool]] = []
     ok = lambda n, c: casos.append((n, bool(c)))        # noqa: E731
     import importlib.util
@@ -251,7 +251,7 @@ def testar() -> int:
         ok("`gerar` grava os documentos e as três entregas", all((pasta / f).exists() for f in ("LINHAGEM.md", "MODELO.md", "FIDELIDADE.md", "PENDENCIAS.md", "MATRIZ.md", "decisoes.yml", "html/relatorio.html", "aibi/painel.lvdash.json", "react/LEIA.md")))
         pl = json.loads((pasta / "plano.json").read_text())
         nunca = lambda s: 1 / 0                  # noqa: E731
-        for ruim in ("DROP TABLE x", "SELECT 1; DROP TABLE x", "WITH a AS (SELECT 1) INSERT INTO b SELECT 1"):
+        for ruim in ("DROP TABLE x", "SHOW TABLES", "SELECT 1; SELECT 2", "SELECT 1; DROP TABLE x", "WITH a AS (SELECT 1) INSERT INTO b SELECT 1"):
             (pasta / "plano.json").write_text(json.dumps({**pl, "datasets": {"x": {**pl["datasets"]["p1_indicadores"], "sql_html": ruim}}}))
             ok(f"não roda {ruim!r}", "leitura" in erro(M.consultar, pasta, nunca))
         (pasta / "plano.json").write_text(json.dumps({**pl, "escolhas": {}, "datasets": {"p1_indicadores": {**pl["datasets"]["p1_indicadores"], "campos": ["CPF do cliente"]}}}))
@@ -297,4 +297,4 @@ def testar() -> int:
         print(f"{'ok  ' if c else 'ERRO'}  {n}")
     ruins = sum(not c for _, c in casos)
     print(f"{len(casos) - ruins} de {len(casos)} testes passaram" + ("" if duck else " · SEM DuckDB: as contas da tradução NÃO foram conferidas (pip install duckdb)"))
-    return 1 if ruins else 0
+    return 1 if ruins or (exigir_contas and not duck) else 0

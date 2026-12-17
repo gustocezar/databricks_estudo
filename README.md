@@ -3,7 +3,7 @@
 Domínio **pós-venda de seguro de vida** (parcelas pendentes de pagamento) construído de ponta a ponta no **Databricks
 Free Edition**: dados sintéticos, medalhão, carga diária com histórico, qualidade (pipeline + DQX Studio), governança no
 Unity Catalog, ontologia com metric views, Genie para o financeiro, painéis AI/BI, painéis a partir de um pedido em texto
-livre e uma opção Power BI para comparação.
+livre, uma opção Power BI para comparação e a migração de um relatório do Power BI para AI/BI, React ou HTML.
 
 Os dados de clientes são **sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen)
 (semente fixa em `01_gerar_one_table.py`).
@@ -45,6 +45,7 @@ flowchart TD
         GE["Genie<br/>pergunta em português"]
         AB["Painéis AI/BI"]
         PB["Power BI<br/>em avaliação"]
+        MI["Migração do Power BI<br/>link ou arquivo, em teste"]
         ES["Estúdio de painéis<br/>pedido em texto livre"]
         TE["Bot do Teams<br/>em simulação"]
         EN["HTML ou app React"]
@@ -53,7 +54,9 @@ flowchart TD
     MV --> GE
     MV --> AB
     MV --> PB
-    PB -. "migrar: link ou arquivo" .-> EN
+    PB --> MI
+    MI -- "refaz" --> EN
+    MI -- "refaz" --> AB
     GE -- "escreve a consulta" --> ES
     ES --> EN
     ES --> TE
@@ -71,14 +74,14 @@ flowchart TD
     classDef trava fill:#FBE6DA,stroke:#A94A14,color:#14213D
     classDef pessoa fill:#DCE8F1,stroke:#2F6690,color:#14213D
     class PR,BA,V1,V2,V3 trava
-    class GE,AB,PB,ES,TE,EN pessoa
+    class GE,AB,PB,MI,ES,TE,EN pessoa
 ```
 
 | Trecho | Onde está no repositório |
 |---|---|
 | Origem e carga | `01_gerar_one_table.py`, [`carga_diaria/`](carga_diaria/README.md), [`regras/`](regras/README.md) |
 | Significado único | [`contratos/`](contratos/README.md), [`governanca/`](governanca/README.md) |
-| Quem usa | `governanca/genie.py`, [`paineis_financeiros/`](paineis_financeiros/README.md), [`paineis_html/`](paineis_html/README.md) |
+| Quem usa | `governanca/genie.py`, [`paineis_financeiros/`](paineis_financeiros/README.md), [`paineis_html/`](paineis_html/README.md), [`powerbi_migracao/`](powerbi_migracao/README.md) |
 | Conferência de todo dia | [`sustentacao/`](sustentacao/README.md), [`dqx_studio/`](dqx_studio/README.md), [`conformidade/`](conformidade/README.md) |
 
 Tudo isso é código: um script gera cada peça, o dono aprova o deploy e o CI testa em todo push. O custo de cada parte está
@@ -117,6 +120,9 @@ flowchart TD
 
 **Pedir um painel em texto livre:** o [manual do estúdio](paineis_html/MANUAL.md) tem o desenho do fluxo, do pedido à
 entrega (HTML, Databricks App, AI/BI ou React).
+
+**Refazer um relatório do Power BI:** o [README da migração](powerbi_migracao/README.md) tem o desenho do fluxo, do link ou
+arquivo à conferência dos números, e o [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) leva a outra empresa.
 
 ## Para LLMs e agentes
 
@@ -163,7 +169,7 @@ que já está no Databricks.
 | Documento | Responde |
 |---|---|
 | [docs/README.md](docs/README.md) | mapa da documentação e situação de cada bloco |
-| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 35) |
+| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 36) |
 | [Playbook](docs/02_PLAYBOOK.md) | como recriar a estrutura ou aplicá-la a outra base |
 | [Lições aprendidas](docs/03_LICOES_APRENDIDAS.md) | armadilhas reais e a regra que ficou (`L##`) |
 | [Framework](docs/04_FRAMEWORK.md) | as 54 práticas aplicadas: de onde vieram, como aplicamos, por quê e quando reaplicar |

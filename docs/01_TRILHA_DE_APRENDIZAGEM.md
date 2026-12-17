@@ -1000,3 +1000,27 @@ mesmo um defeito.
 - Um teste que nunca viu um defeito não prova nada: plante o defeito e veja o teste falhar (L151).
 - O total pode estar certo e o corte errado. O painel por produto mostrou um saldo que o total escondia (L153).
 - Testar com a Genie real mostra o que a simulação não mostra: uma nota falsa e um mês que ainda não fechou.
+
+## Fase 36 · Um relatório do Power BI refeito a partir do link ou do arquivo
+
+**Objetivo:** trazer um relatório que já existe no Power BI para o Databricks, sabendo de onde vem cada número e o que se
+perde no caminho.
+
+**O que fizemos (17/12/2026):**
+- **Leitura.** O link, o `.pbix`, o `.pbit` e o `.pbip` viram a mesma estrutura: páginas, visuais, medidas, relações e
+  tabelas de origem.
+- **Tradução do DAX para SQL do Databricks.** O que não traduz com certeza vira pendência, e não um número aproximado.
+- **Três saídas e uma matriz.** HTML, React (AppKit) e AI/BI, com prós e contras de cinco opções e uma recomendação.
+- **Três portas.** A skill `/migrar-powerbi`, o comando e uma caixa na tela do estúdio.
+
+**Onde está:** [powerbi_migracao/](../powerbi_migracao/README.md) e o
+[guia de teste](../powerbi_migracao/TESTE_NO_TRABALHO.md) para outra empresa.
+
+**Como conferir:** `python3 powerbi_migracao/migrar.py testar --exigir-contas`, sem rede (precisa do DuckDB).
+
+**Resultado:** nas 51 medidas do relatório do projeto, 11.679 valores com dados fictícios, comparados com uma conta à parte,
+nenhum diferente. **Não verificado:** um relatório real, o warehouse e a comparação com o Power BI de verdade.
+
+**O que aprendemos:**
+- Um teste que pula a parte difícil quando falta uma biblioteca fica verde sem provar nada. No CI, a falta reprova.
+- O defeito plantado achou uma trava sem teste: a que só deixa passar leitura. Ganhou dois casos (L151).

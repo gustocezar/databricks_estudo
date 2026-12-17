@@ -92,7 +92,7 @@ FUNCIONALIDADES = [
                ("powerbi_migracao/README.md", "migrar um relatório do Power BI")],
          demo=[("governanca/genie.py", "testar"), ("governanca/acesso_genie.py", "testar"),
                ("governanca/paineis.py", "testar"), ("governanca/paineis.py", "checar"),
-               ("paineis_html/painel_html.py", "testar")]),
+               ("paineis_html/painel_html.py", "testar"), ("powerbi_migracao/migrar.py", "testar")]),
     dict(id="catalogo", nome="Catálogo, metadados e acesso", pilares=["catalogo"],
          blocos=["Governança e metadados", "Tags obrigatórias"],
          oque="Descrição em todas as tabelas e colunas principais, dado pessoal marcado por tag (sem máscara, por "

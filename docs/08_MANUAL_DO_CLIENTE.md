@@ -39,6 +39,7 @@
 | Painel **pos_venda · Qualidade de dados** | dono das regras e analistas | Painéis (Dashboards) | quanto do que chega da origem é barrado ou entra com aviso, por regra e por semana |
 | Power BI **pos_venda_diretoria** | quem usa Power BI | projeto em [paineis_financeiros/powerbi/](../paineis_financeiros/powerbi/README.md) | as mesmas páginas e os mesmos números do painel. **Em avaliação:** ainda não foi aberto no Power BI Desktop, que precisa de Windows |
 | **Estúdio de painéis** | quem quer um painel que ainda não existe | no computador de quem usa, com a ajuda do time de dados ([manual](../paineis_html/MANUAL.md)) | você escreve o que quer ver e recebe o painel, com dados fictícios ou com a Genie. **Primeira versão:** ainda não foi usado pela área |
+| **Migração de relatório do Power BI** | quem já tem um relatório no Power BI sobre estes dados | envie o link ou o arquivo ao time de dados ([como funciona](../powerbi_migracao/README.md)) | o mesmo relatório refeito no Databricks ou num arquivo, com a lista do que mudou e do que não deu para converter. **Em teste:** ainda não rodou com um relatório real |
 | Glossário: 18 Pages de conceitos e a Wiki de cada tabela | todos | Discover → Domínios → Pós-venda | o que cada termo quer dizer, a regra, onde está nos dados, o que pode, o que não pode e como validar |
 | Contrato de dados da gold | quem consome a gold ou audita | [contratos/](../contratos/README.md) | as tabelas, colunas, chaves, dados pessoais, o dono, o horário de entrega e as regras que provam cada promessa |
 

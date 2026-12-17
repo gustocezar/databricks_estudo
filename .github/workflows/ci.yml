@@ -106,6 +106,8 @@ jobs:
           python governanca/portas.py checar
           python paineis_html/painel_html.py testar
           python paineis_html/estudio.py testar   # Genie, warehouse e API simulados; abre portas só na própria máquina
+          pip install --quiet "duckdb==2.0.1"   # refaz as medidas do Power BI por outra conta; sem ele, o teste abaixo reprova
+          python powerbi_migracao/migrar.py testar
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar
           python governanca/antes_depois.py testar

@@ -414,6 +414,8 @@ validação. Numa base real, aplique máscaras ou ABAC **antes** de abrir a Geni
 - **Painel a partir de um pedido (opcional):** com a Genie no ar, a pessoa escreve o que quer ver no
   [estúdio](../paineis_html/MANUAL.md) e recebe o painel. Use para descobrir qual painel fixo vale a pena, ou quando não
   há acesso para publicar. Confira cada medida também por corte, e não só no total (L153).
+- **Relatório do Power BI que já existe (opcional):** a [migração](../powerbi_migracao/README.md) lê o link ou o arquivo e o
+  refaz em AI/BI, React ou HTML, com a linhagem e uma matriz para decidir. Está em teste, sem prova com relatório real.
 
 **Reconferir depois de cada carga relevante.** Em 24/11, a reconferência no pos_venda achou uma diferença que só
 aparece com grupos que nascem no meio do mês (L86), e outra com chave órfã na Genie (L87). As duas foram corrigidas, e a

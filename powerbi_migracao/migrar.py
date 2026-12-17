@@ -7,7 +7,7 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
   conferir   <apelido>       compara com o Power BI de origem: pelo link, sozinho; pelo arquivo, com o CONFERENCIA.csv
   publicar   <apelido>       só mostra o comando que cria o painel AI/BI; quem decide rodar é a pessoa
   exemplo                    o Power BI deste projeto com dados fictícios, para ver o resultado antes de usar o seu
-  testar                     testes sem rede
+  testar [--exigir-contas]   testes sem rede; com a opção, ou no GitHub Actions, reprova se o DuckDB faltar
 
 Opções: --modelo <arquivo ou link>  quando o relatório está separado do modelo · --perfil e --warehouse do Databricks
 A saída fica em specs/.local/powerbi/<apelido>/, fora do Git. O que o tradutor não resolve vai para PENDENCIAS.md, e a
@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -462,7 +463,7 @@ def main(args=None) -> int:
             return 0
         if cmd == "testar":
             import testes
-            return testes.testar()
+            return testes.testar("--exigir-contas" in args or os.environ.get("GITHUB_ACTIONS") == "true")
         if cmd in ("consultar", "conferir", "publicar") and alvo:
             pasta = SAIDA / Q.apelido(alvo)
             if not (pasta / "plano.json").exists():

@@ -229,6 +229,15 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
      pessoa escolhe o layout, troca os gráficos e vê como entregar pelo acesso que tem: HTML, app React, AI/BI. No agente
      de código, a skill `/painel-html` faz o mesmo. O bot do Teams é opção e só rodou em simulação.
   4. **Outra ferramenta de BI (ex.: Power BI)**, quando pedirem para avaliar: visões agregadas em `bi` **a partir das mesmas metric views** + projeto PBIP gerado por código (modelo TMDL, relatórios PBIR com as mesmas páginas), validado contra os esquemas oficiais e com paridade de números contra o painel.
+  5. **Relatório do Power BI que já existe**, quando pedirem para trazê-lo ao Databricks: a skill `/migrar-powerbi` ou
+     `powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>`. Nesta ordem:
+     - leia a linhagem e a matriz de prós e contras, e deixe o dono escolher entre AI/BI, React, HTML, o `/importBI`
+       oficial ou manter o Power BI;
+     - resolva as pendências com quem conhece a medida; o que não traduz com certeza não vira número;
+     - recrie a segurança por linha no Unity Catalog antes de abrir o relatório novo;
+     - consulte o warehouse (gasta cota: peça o sim do dono) e compare com o Power BI.
+
+     Ainda não foi provado com um relatório real ([guia de teste](../powerbi_migracao/TESTE_NO_TRABALHO.md)).
 - **Marca:** antes de qualquer painel, relatório ou apresentação, procure a marca da empresa em
   [docs/marca/](marca/README.md). As cores do projeto saem de `docs/marca/marca.json`, e paleta nova de séries só entra
   depois do validador (L97).
@@ -237,8 +246,9 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
   - o cliente: o [manual e playbook](08_MANUAL_DO_CLIENTE.md);
   - cada público: a sua apresentação.
 - **Modelo:** `governanca/genie.py`, `paineis_financeiros/gerar_paineis.py`, `paineis_financeiros/powerbi/gerar_powerbi.py`,
-  `paineis_html/painel_html.py` e `paineis_html/estudio.py` ([manual](../paineis_html/MANUAL.md)).
-- **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%; painel em texto livre com `painel_html.py checar` e `conferir` sem erro e os números iguais aos da consulta direta.
+  `paineis_html/painel_html.py` e `paineis_html/estudio.py` ([manual](../paineis_html/MANUAL.md)),
+  `powerbi_migracao/migrar.py` ([README](../powerbi_migracao/README.md)).
+- **Critério de saída:** `genie.py avaliar` com 100%; `governanca/paineis.py checar`, `api` e `conferir` com 0 erros (P46): boas práticas, publicado, todo dataset com dado e toda consulta de widget compilando; `gerar_powerbi.py` com conferência ok e `referencia` com paridade 100%; painel em texto livre com `painel_html.py checar` e `conferir` sem erro e os números iguais aos da consulta direta; relatório migrado com `migrar.py conferir` sem diferença e sem pendência aberta.
 - **Armadilhas:** gabarito desatualizado reprova resposta certa; mês incompleto distorce variação de fluxo (compare só meses completos); texto de painel ou instrução com data fixa ("foto de 24/12") envelhece com a carga diária: diga "foto mais recente"; no Power BI o saldo semiaditivo precisa de medida com último dia do contexto (não `SUM`).
 
 ### M9 · Avaliação e operação

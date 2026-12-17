@@ -18,6 +18,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Teste da migração do Power BI no CI
+- **O que mudou:** o `migrar.py testar` roda em todo push, com o DuckDB 2.0.1 fixado. No GitHub Actions, ou com a opção nova `--exigir-contas`, o teste reprova
+  quando o DuckDB falta, para o CI não passar sem refazer as contas. O teste entrou também nas demonstrações do mapa.
+- **Por quê:** pedido do dono. Sem isso, um erro na tradução do DAX só apareceria para quem rodasse o teste à mão.
+- **Onde:** `.github/workflows/ci.yml`, `powerbi_migracao/testes.py`, `powerbi_migracao/migrar.py` e `docs/funcionalidades.py`.
+- **Conferência:**
+  - 62 de 62 com as contas; sem o DuckDB, sai com erro quando a opção é usada e sem erro quando não é;
+  - 6 defeitos plantados: 5 pegos de primeira. O sexto, sem a trava que só deixa passar leitura, passava; com 2 casos novos,
+    também é pego.
+- **Não verificado:** nada
+- **Docs atualizadas:** 09 · 11
+
+### Documentação e apresentações com a migração do Power BI
+- **O que mudou:**
+  - README: o fluxograma ganhou a caixa da migração, do Power BI para AI/BI, React e HTML;
+  - playbook (M8), spec 2.10 e passo a passo (E6): a migração entra como opção, sem tarefa nem gate novo;
+  - trilha (fase 36), guia 06, manual do cliente e guia 10;
+  - as 5 apresentações: a migração, sempre com o aviso de que falta um relatório real. Duas ainda diziam que a v1.8.0 estava em preparo.
+- **Por quê:** pedido do dono.
+- **Onde:** `README.md`, `docs/`, `specs/aplicar-base-bruta/` e as apresentações no Claude.
+- **Conferência:** fluxograma desenhado sem erro; os 9 slides mudados vistos no Chrome, sem texto cortado; links conferidos.
+- **Não verificado:** a leitura das apresentações por cada público (P48)
+- **Docs atualizadas:** README · 01 (fase 36) · 02 (M8) · 04 · 05 · 06 · 08 · 10 · spec
+
 ### Migrar um relatório do Power BI a partir do link ou do arquivo
 - **O que mudou:**
   - módulo novo que lê um relatório do Power BI (link, `.pbix`, `.pbit` ou `.pbip`), levanta a linhagem e o modelo
@@ -37,7 +61,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - um `.pbix` real e um link real: só foram simulados;
   - as consultas no warehouse e a comparação com um Power BI de verdade;
   - o app React num projeto do AppKit (só a checagem de tipos à parte, que não resolve o import do CSS) e o painel AI/BI criado no workspace;
-  - a skill no Copilot e no Codex. O `migrar.py testar` ainda não está no CI; os casos da tela estão, pelo `estudio.py testar`.
+  - a skill no Copilot e no Codex.
 - **Docs atualizadas:** README · AGENTS · manual do estúdio · 09 · 11 · docs/README
 
 ### Recriar uma view não traz mais a descrição antiga da coluna

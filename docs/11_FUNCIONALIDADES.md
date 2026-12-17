@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **34 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 15 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 17/12/2026 16:37 (Brasília).
+**10 funcionalidades**, **34 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 15 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 17/12/2026 17:40 (Brasília).
 
 ## 1 · Mapa
 
@@ -13,7 +13,7 @@
 | 3 | [Regras de negócio e de qualidade com vigência](#regras) | Qualidade e completude: 3 · gerido | 3 de 3 ok | 2 |
 | 4 | [Modelo de dados e contrato](#modelo) | Modelo de dados e contratos: 3 · gerido | 3 de 3 ok | 1 |
 | 5 | [Métricas e KPIs](#metricas) | Métricas e KPIs: 3 · gerido | 1 de 1 ok | 1 |
-| 6 | [Ontologia, Genie, painéis e Power BI](#consumo) | Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido | 5 de 5 ok | 6 |
+| 6 | [Ontologia, Genie, painéis e Power BI](#consumo) | Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido | 6 de 6 ok | 6 |
 | 7 | [Catálogo, metadados e acesso](#catalogo) | Catálogo, metadados e acesso: 2 · medido | 4 de 4 ok | 3 |
 | 8 | [Operação: conformidade, custo e sustentação](#operacao) | Operação: conformidade, custo e sustentação: 3 · gerido | 3 de 3 ok | 4 |
 | 9 | [Framework para outra base](#framework) | fora do quadro | 7 de 7 ok | 8 |
@@ -56,7 +56,7 @@
 - **Demonstração sem cota:**
   - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.2 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (1.6 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (1.0 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -67,9 +67,9 @@
 - **Onde ver:** [modelo de dados](../docs/modelo_dados/README.md); [contrato da gold](../contratos/README.md).
 - **Blocos do 09:** Modelo de dados e Wikis; Contrato de dados da gold.
 - **Demonstração sem cota:**
-  - `python3 governanca/contratos.py testar`: ok (0.7 s)
-  - `python3 governanca/contratos.py validar`: ok (0.9 s)
-  - `python3 contratos/dqx_contrato.py testar`: ok (1.0 s)
+  - `python3 governanca/contratos.py testar`: ok (0.5 s)
+  - `python3 governanca/contratos.py validar`: ok (0.8 s)
+  - `python3 contratos/dqx_contrato.py testar`: ok (0.7 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 5. Métricas e KPIs
@@ -93,9 +93,10 @@
 - **Demonstração sem cota:**
   - `python3 governanca/genie.py testar`: ok (0.1 s)
   - `python3 governanca/acesso_genie.py testar`: ok (0.1 s)
-  - `python3 governanca/paineis.py testar`: ok (0.2 s)
+  - `python3 governanca/paineis.py testar`: ok (0.1 s)
   - `python3 governanca/paineis.py checar`: ok (0.6 s)
-  - `python3 paineis_html/painel_html.py testar`: ok (0.2 s)
+  - `python3 paineis_html/painel_html.py testar`: ok (0.1 s)
+  - `python3 powerbi_migracao/migrar.py testar`: ok (4.4 s)
 - **Lacunas:** 6 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
@@ -109,7 +110,7 @@
   - `python3 governanca/tags_obrigatorias.py testar`: ok (0.1 s)
   - `python3 governanca/tags_obrigatorias.py checar`: ok (0.1 s)
   - `python3 governanca/padroes_pii.py testar`: ok (0.0 s)
-  - `python3 governanca/aplicar_semantica.py testar`: ok (0.2 s)
+  - `python3 governanca/aplicar_semantica.py testar`: ok (0.1 s)
 - **Lacunas:** 3 (na seção 3).
 
 ### 8. Operação: conformidade, custo e sustentação
@@ -120,7 +121,7 @@
 - **Onde ver:** [conformidade](../conformidade/README.md); [FinOps](../finops/README.md); [sustentação](../sustentacao/README.md); [tuning](../tuning/README.md).
 - **Blocos do 09:** Custo e uso (FinOps); Conformidade e observabilidade; Sustentação; Tuning das tabelas largas (P47); Schema drift (07/12).
 - **Demonstração sem cota:**
-  - `python3 governanca/schema_drift.py testar`: ok (0.1 s)
+  - `python3 governanca/schema_drift.py testar`: ok (0.0 s)
   - `python3 tuning/tuning.py testar`: ok (0.2 s)
   - `python3 governanca/sql_util.py testar`: ok (0.1 s)
 - **Lacunas:** 4 (na seção 3).
@@ -134,7 +135,7 @@
 - **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Fábrica, o próximo passo de cada base (13/12, P54); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
 - **Demonstração sem cota:**
   - `python3 governanca/fabrica.py testar`: ok (0.1 s)
-  - `python3 governanca/modulos.py testar`: ok (0.3 s)
+  - `python3 governanca/modulos.py testar`: ok (0.1 s)
   - `python3 governanca/modulos.py checar`: ok (0.1 s)
   - `python3 governanca/cenario.py testar`: ok (0.2 s)
   - `python3 governanca/linhagem_base.py testar`: ok (0.2 s)
@@ -150,9 +151,9 @@
 - **Onde ver:** [loop noturno](../noturno/README.md); [CI](../.github/workflows/ci.yml).
 - **Blocos do 09:** Loop noturno; CI.
 - **Demonstração sem cota:**
-  - `python3 noturno/noturno.py testar`: ok (0.6 s)
-  - `python3 governanca/apelidos.py testar`: ok (0.1 s)
-  - `python3 governanca/deriva_deploy.py testar`: ok (0.9 s)
+  - `python3 noturno/noturno.py testar`: ok (0.2 s)
+  - `python3 governanca/apelidos.py testar`: ok (0.0 s)
+  - `python3 governanca/deriva_deploy.py testar`: ok (0.7 s)
 - **Lacunas:** 2 (na seção 3).
 
 ## 3 · Lacunas, por impacto

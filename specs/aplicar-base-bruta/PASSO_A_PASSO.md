@@ -164,6 +164,17 @@ decidir qual painel fixo vale a pena.
 
 Painel com dado real fica em `specs/.local/paineis/`, fora do Git. O [manual](../../paineis_html/MANUAL.md) explica a tela.
 
+**Opcional, sem tarefa própria: refazer um relatório do Power BI que já existe sobre a base.** Ainda não foi provado com um
+relatório real; siga o [guia de teste](../../powerbi_migracao/TESTE_NO_TRABALHO.md).
+
+| Passo | Comando | Esperado |
+|---|---|---|
+| ler e refazer | `python3 powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>`, ou a skill `/migrar-powerbi` | linhagem, modelo, matriz e o relatório em HTML, React e AI/BI; o que não traduz aparece em `PENDENCIAS.md` |
+| decidir | o dono lê `MATRIZ.md` e responde às pendências em `decisoes.yml` | caminho escolhido e nenhuma pendência aberta |
+| consultar e conferir | `migrar.py consultar` (gasta cota: peça o sim do dono) e `migrar.py conferir` | números iguais aos do Power BI |
+
+A saída fica em `specs/.local/powerbi/`, fora do Git. Publicar é decisão do dono (G6): o `publicar` só mostra o comando.
+
 ## E7 · Operação, custo e conformidade
 
 | Passo | Comando | Esperado |
