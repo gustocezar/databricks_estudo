@@ -235,6 +235,8 @@ def yaml_texto(spec: dict, marca: dict | None = None) -> str:
 def zip_react(spec: dict, marca: dict | None = None) -> bytes:
     with M.vestir(marca):
         arqs = P.gerar_appkit(spec)
+    # o CLI novo pede o pnpm se ninguém disser nada; o npm vem com o Node
+    arqs["LEIA.md"] = M._trocar(arqs["LEIA.md"], "databricks apps init --name", "databricks apps init --package-manager npm --name")
     if marca:
         ts = "client/src/pages/painel/spec.ts"
         if marca["cores"]:
@@ -544,6 +546,8 @@ def testar() -> int:
                           [{"Produto": "A", "s": "9"}, {"Produto": "B", "s": "8"}]),
         "produto identificado": (f"SELECT `Produto`, MEASURE(`Saldo em aberto`) AS s FROM {mv} WHERE `Foto mais recente` AND `Produto` IS NOT NULL GROUP BY ALL",
                                  [{"Produto": "A", "s": "9"}, {"Produto": "Produto não identificado", "s": "8"}]),
+        "saldo mensal": (f"SELECT `Mês de referência`, MEASURE(`Saldo de fechamento`) AS s FROM {mv} GROUP BY ALL",
+                         [{"Mês de referência": "2026-11-01", "s": "8"}, {"Mês de referência": "2026-12-01", "s": "9"}]),
         "conta própria": ("SELECT produto_nome, count(*) AS n FROM pos_venda.ontologia.pendencia GROUP BY 1",
                           [{"produto_nome": "A", "n": "9"}, {"produto_nome": "B", "n": "8"}]),
         "um número com filtro": (f"SELECT `Regional`, {m_saldo} FROM {mv} WHERE `Regional` = 'SUL' GROUP BY ALL", [{"Regional": "SUL", "saldo": "3"}]),
@@ -614,6 +618,11 @@ def testar() -> int:
         next(w for _, w in P.widgets(r["spec"]) if w["tipo"] == "kpi")))
     caso("genie: o painel não diz que o dado é fictício, e leva o SQL que rodou", "DADOS FICTÍCIOS" not in P.desenhar(r["spec"], r["dados"])
          and r["spec"]["datasets"]["g0"]["sql"] == respostas["saldo por mês"][0])
+    caso("genie: saldo por mês avisa que o último mês pode não ter fechado", "pode não ter fechado" in json.dumps(genie("saldo mensal")["spec"], ensure_ascii=False))
+    r = genie("saldo mensal")
+    caso("genie: o topo do painel diz quando foi a consulta, e não chama isso de data do dado",
+         "Consultado em " in M.desenhar(r["spec"], r["dados"]) and "Dados de 20" not in M.desenhar(r["spec"], r["dados"]))
+    caso("react: o LEIA.md diz o npm, que vem com o Node", b"--package-manager npm" in zipfile.ZipFile(io.BytesIO(zip_react(r["spec"]))).read("LEIA.md"))
     caso("genie: filtro de vazio numa dimensão que já troca o vazio por rótulo não vira nota falsa",
          "não entram" not in json.dumps(genie("produto identificado")["spec"], ensure_ascii=False))
     caso("genie: conta fora das medidas oficiais entra com aviso", "medidas oficiais" in json.dumps(genie("conta própria")["spec"], ensure_ascii=False))

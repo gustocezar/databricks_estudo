@@ -18,6 +18,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Versão v1.8.0 preparada: painéis a partir de um pedido em texto livre
+- **O que mudou:**
+  - notas da v1.8.0 em `docs/VERSOES.md`, ainda sem tag, release nem deploy;
+  - a camada React baixada do estúdio foi compilada pela primeira vez. O `LEIA.md` que vai nela agora pede o `npm`: sem isso,
+    o CLI procura o `pnpm` e para em máquina que não o tem;
+  - painéis com a Genie: saldo por mês avisa que o mês mais recente pode não ter fechado, e o topo diz "Consultado em", e não
+    "Dados de";
+  - `governanca/tags_inventario.json` lido de novo, com o app `painel-carteira`.
+- **Por quê:** pedido do dono para fechar a primeira versão do estúdio e do bot.
+- **Onde:** `paineis_html/estudio.py`, `estudio_genie.py` e `estudio_marca.py`. No workspace, só leitura pela API.
+- **Conferência:**
+  - 21 zips do estúdio sobre um projeto do `apps init` (AppKit 0.84): os 4 layouts com todas as formas de gráfico, um com
+    marca e quatro no formato da Genie, com acento e espaço nos nomes das colunas. `tsc` com 0 erros nos arquivos do painel em
+    todos, e um erro plantado foi acusado;
+  - `vite build` ok em dois deles; um foi aberto no navegador com respostas simuladas: as duas abas desenham, sem erro;
+  - `estudio.py testar`: 147 de 147, 3 deles novos;
+  - `paineis.py api`: 9 painéis, 0 erros e 2 avisos; `deriva_deploy.py verificar`: 3 de 11 bundles com deriva.
+- **Não verificado:**
+  - a camada baixada do estúdio com dado real. O app do mesmo gerador já roda no workspace (`painel-carteira`);
+  - o `npm run build` inteiro, que gera os tipos no warehouse; o `eslint` do AppKit aponta 3 erros de estilo;
+  - os três deploys atrasados: `carga_diaria`, `sustentacao` e `dominios/piloto_credito`.
+- **Docs atualizadas:** `docs/VERSOES.md` · docs/README (Situação) · 09 · `paineis_html/README.md`
+
 ### Bot do Teams testado com a Genie real, e uma nota falsa corrigida nos painéis
 - **O que mudou:**
   - painéis do estúdio e cartão: a nota "Registros sem produto não entram" saía mesmo quando a metric view já troca o vazio por

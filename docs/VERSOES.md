@@ -23,6 +23,61 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.8.0 · 16/12/2026 · painéis a partir de um pedido em texto livre
+
+Versão menor sobre a v1.7.0. A pessoa escreve o que quer ver e recebe um painel com números do Databricks: numa tela, com
+layouts e gráficos à escolha, ou num bot do Teams, que por enquanto só roda em simulação. Entram também as skills nas três
+ferramentas de código, os portões testados com defeitos plantados e duas correções nas métricas. **Preparada em 16/12: a tag e
+a release esperam o sim do dono.**
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Painel HTML a partir de um pedido | skill `/painel-html`: especificação checada, consulta só de leitura, HTML num arquivo só e conferência dos números | `paineis_html/painel_html.py` |
+| Painel como app React | o mesmo painel num Databricks App (AppKit), que consulta com o acesso de quem abre | `painel_html.py appkit`, app `painel-carteira` |
+| Estúdio de painéis | tela local: pedido em texto livre, dados fictícios ou a Genie, 4 layouts, troca de gráficos, marca da empresa, downloads e recomendação de como entregar pelo acesso da pessoa | `paineis_html/estudio.py`, [manual](../paineis_html/MANUAL.md) |
+| Bot do Teams | devolve um cartão com os números e o link do painel; roda em simulação, sem Teams | `paineis_html/estudio_teams.py`, [passo a passo](../paineis_html/teams/README.md) |
+| Métricas por corte (L153) | saldo de fechamento e recuperação (mês, acumulado, 7 e 30 dias) abertos por corte fecham no período da carteira; os totais não mudaram | `governanca/gerar_ontologia_sql.py` |
+| Coluna nova já nasce descrita (L152) | a carga põe a descrição ao criar a coluna, e avisa a que faltar | `carga_diaria/gerar_carga.py` |
+| Portões que reprovam defeito plantado (L151) | 101 mutantes, todos pegos, em todo push | `governanca/mutantes.py` |
+| Três portas com uma fonte só | as skills para Codex, Copilot e Claude Code, e a nova `/fechar-entrega` | `.agents/skills/`, `governanca/portas.py` |
+| Mapa das funcionalidades | cada funcionalidade a fundo e as lacunas por impacto | [docs/11](11_FUNCIONALIDADES.md) |
+| Registro honesto | campo "Não verificado" obrigatório no CHANGELOG e Outcome Brief no relatório da noite | `docs/validar_docs.py`, `noturno/brief.py` |
+
+### O que mudou no workspace
+
+- App `painel-carteira`, implantado em 15/12. Ocupa a terceira e última vaga de app.
+- `mv_carteira_em_aberto` e `mv_recuperacao` corrigidas em 16/12, com tags, dono e permissões iguais.
+- `gold.dim_data` com a descrição das 7 colunas do calendário, e a visão `conformidade.colunas` recriada.
+- **No Git e ainda não implantado** (três bundles esperam o sim do dono):
+  - `carga_diaria`: a descrição da coluna nova;
+  - `sustentacao`: o painel com as cores e a semana aberta;
+  - `dominios/piloto_credito`: o mesmo painel e a contagem de dias processados quando a carga avança sozinha.
+
+### Como foi conferida
+
+- `estudio.py testar` 147 de 147, no CI; `estudio_teams.py testar_sdk` 13 de 13, com o Teams simulado, fora do CI.
+- Genie real: os números dos painéis e do cartão iguais aos da consulta direta às visões de base.
+- App React baixado do estúdio: 21 variações sem erro no `tsc`, e uma aberta no navegador com respostas simuladas.
+- Métricas: totais iguais antes e depois; por corte, iguais à conta feita à parte; `kpis.py conferir` 38/38 e
+  `genie.py validar` 43/43.
+- Implantado, pela API em 16/12: `paineis.py api` com 9 painéis, 0 erros e 2 avisos (os dois painéis de sustentação, pelo
+  deploy que falta); 3 de 11 bundles com deriva; 11 de 19 jobs e pipelines com as 4 tags (os outros 8 são de fora do repositório).
+
+### Limitações conhecidas
+
+- O bot nunca rodou num Teams, num Azure Bot nem num servidor de verdade. Ele lê com a conta do servidor, e não com a de quem pede.
+- O estúdio roda na máquina de quem o abre, com o acesso dessa pessoa. Não foi usado por várias pessoas nem com a cota esgotada.
+- Marca real, painel numa aba do Teams, React fora do Databricks e conversa para quem não tem acesso não foram testados.
+- A página React não mostra o logo da marca; ele vai numa pasta à parte, com as regras.
+- O último mês pode estar incompleto: o painel avisa, e não corrige. A mesma pergunta à Genie pode trazer um período diferente.
+- As medidas de recuperação ficaram mais lentas: a bateria de 31 consultas passou de 125 para 217 segundos. A avaliação
+  completa da Genie, com 29 perguntas, não foi refeita.
+- No CI, os bundles e os cenários BDD continuam sem os segredos do Databricks (C06). Os relatórios do Power BI não foram
+  abertos no Desktop.
+- As lacunas do projeto inteiro, por impacto, estão em [docs/11](11_FUNCIONALIDADES.md). Continuam também as da v1.7.0.
+
 ## v1.7.0 · 13/12/2026 · gold financeira: movimentos, ciclo e mês fechado que não muda
 
 Versão menor sobre a v1.6.1. A gold passa a responder às perguntas de um time financeiro: o que entrou e saiu (com o

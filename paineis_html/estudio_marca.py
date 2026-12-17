@@ -204,6 +204,9 @@ def desenhar(spec: dict, dados: dict, m: dict | None = None) -> str:
         origem_padrao = ORIGEM if not P.marca.M.get("eh_marca_da_empresa") else ORIGEM.replace(" (paleta do projeto, não é a marca da empresa)", "")
     with vestir(m):
         h = P.desenhar(spec, dados)
+    if not dados.get("ficticio"):                   # é o dia da consulta, e o dado pode ser de outro dia
+        dia = html.escape(str(dados.get("gerado_em", "—")))
+        h = _trocar(h, f">Dados de {dia} · ", f">Consultado em {'/'.join(reversed(dia[:10].split('-')))} · ")
     if not m:
         return h
     nome = html.escape(m["nome"], quote=True)

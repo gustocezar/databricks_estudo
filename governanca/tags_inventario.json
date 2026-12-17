@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-13",
+ "gerado_em": "2026-12-16",
  "obrigatorias": [
   "project",
   "team",
@@ -333,6 +333,17 @@
    "tipo": "app",
    "id": "genie-ontology-readiness",
    "nome": "genie-ontology-readiness",
+   "gerido_por": "app (sem tags: o custo ganha as tags pela política)",
+   "perfil": "pos-venda",
+   "faltam": [],
+   "fora_do_perfil": [],
+   "tags": {},
+   "politica_efetiva": "0436008d-bb82-4018-b8d5-75e712a4600f"
+  },
+  {
+   "tipo": "app",
+   "id": "painel-carteira",
+   "nome": "painel-carteira",
    "gerido_por": "app (sem tags: o custo ganha as tags pela política)",
    "perfil": "pos-venda",
    "faltam": [],

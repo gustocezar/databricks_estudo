@@ -307,6 +307,8 @@ def visoes(i: int, c: dict, defs: dict) -> dict:
         notas = [nota] if nota else []
         if tempo and "Mês" in eixo and not m["semi"]:
             notas.append("O mês mais recente pode estar incompleto.")
+        elif tempo and "Mês" in eixo and "`Fim de mês`" not in s:     # saldo: o mês em curso traz a foto mais recente
+            notas.append("O mês mais recente pode não ter fechado: nele, o valor é o da foto mais recente.")
         vs.append({**base, "id": f"{n}_{j}", "titulo": sem_numero(f"{m['rotulo']} por {' e '.join(por)}"), "eixo": eixo, "medida": m["medida"],
                    "rotulo": m["rotulo"], "formato": m["formato"], **({"nota": " ".join(notas)} if notas else {}),
                    **({"serie": serie, "rotulo_serie": humano(serie)} if serie else {}),
