@@ -6,7 +6,8 @@ SELECT` mantém tudo; a view perde as tags. Por isso:
 
   - se a view já existe com a mesma definição, não faz nada (o caso de todo dia);
   - se não existe, cria;
-  - se a definição mudou, guarda tags, tags de coluna, descrições explícitas e Wiki, recria e devolve tudo.
+  - se a definição mudou, guarda tags, tags de coluna, descrições explícitas e Wiki, recria e devolve tudo. A exceção é
+    a coluna que o DDL descreve: vale a descrição do DDL, que é a do código (17/12/2026).
 
 Usado pelo job diário (embutido no notebook 25 por gerar_carga.py), pelo replay (dqx_studio/regras/rodar_ciclos.py)
 e pelas views do painel (dqx_studio/painel/aplicar_e_testar.py).
@@ -57,13 +58,19 @@ def _tag(api, tipo, entidade, chave, valor):
     return st == 200 or "already" in json.dumps(r).lower()
 
 
-def _devolver(nome, foto, sql, api, log):
+def _descritas(ddl, consulta):
+    """As colunas que o DDL descreve (`coluna COMMENT '...'` na lista antes do AS)."""
+    lista = re.sub(r"'(?:[^'\\]|\\.)*'", "''", (ddl or "").split(consulta)[0], flags=re.S)     # o texto das descrições não conta
+    return set(re.findall(r"[(,]\s*`?(\w+)`?\s+COMMENT\s+''", lista))
+
+
+def _devolver(nome, foto, sql, api, log, do_ddl=frozenset()):
     cat, sch, tab = nome.split(".")
     agora = {r["column_name"]: r["comment"] for r in sql(
         f"SELECT column_name, comment FROM {cat}.information_schema.columns WHERE table_schema = '{sch}' AND table_name = '{tab}'")}
     n_desc = 0
     for col, txt in foto["descricoes"].items():
-        if col in agora and agora[col] != txt:
+        if col in agora and col not in do_ddl and agora[col] != txt:
             sql(f"COMMENT ON COLUMN {nome}.`{col}` IS '{_q(txt)}'")
             n_desc += 1
     ok_tags = ok_col = 0
@@ -82,7 +89,8 @@ def garantir_view(nome, comentario, consulta, sql, api=None, log=print, ddl=None
     """Cria a view se não existe, recria só se a definição mudou (devolvendo a governança). Retorna o que fez.
 
     ddl: DDL completo a executar no lugar do `CREATE OR REPLACE VIEW nome COMMENT .. AS consulta` montado aqui
-    (por exemplo, com a lista de colunas e seus COMMENT). A comparação de definição continua usando `consulta`.
+    (por exemplo, com a lista de colunas e seus COMMENT). A comparação de definição continua usando `consulta`: mudar só
+    uma descrição do DDL devolve "igual" e não chega à view.
     """
     cat, sch, tab = nome.split(".")
     atual = sql(f"SELECT view_definition FROM {cat}.information_schema.views WHERE table_schema = '{sch}' AND table_name = '{tab}'")
@@ -93,7 +101,7 @@ def garantir_view(nome, comentario, consulta, sql, api=None, log=print, ddl=None
     if foto is None:
         log(f"  {nome}: criada (rode governanca/aplicar_semantica.py para tags e Wiki)")
         return "criada"
-    _devolver(nome, foto, sql, api, log)
+    _devolver(nome, foto, sql, api, log, _descritas(ddl, consulta))
     return "recriada"
 
 

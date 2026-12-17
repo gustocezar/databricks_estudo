@@ -18,6 +18,26 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Recriar uma view não traz mais a descrição antiga da coluna
+- **O que mudou:** `garantir_view` deixa valer a descrição que vem no DDL. Antes, ao recriar a view, ela devolvia as
+  descrições guardadas por cima das novas. Coluna que o DDL não descreve, tags e Wiki continuam voltando como antes.
+- **Por quê:** pedido do dono, depois do defeito visto na visão `execucoes_job` do piloto.
+- **Onde:** `carga_diaria/views_preservadas.py`, os notebooks 25, 35 e 37 gerados de novo e o teste
+  `carga_diaria/ensaios/descricoes_views.py`.
+- **Conferência:**
+  - o teste, sem rede, reprovou a função antiga (7 de 9) e passa com a nova (9 de 9). Ele também confere que os três
+    notebooks levam a função de hoje;
+  - nos DDLs reais da carga, as 58 colunas descritas foram reconhecidas (24 na `fact_baixa`, 14 e 20 nas visões do fechamento);
+  - o workspace comparado com o código pela API, sem warehouse: 69 de 449 descrições diferentes, todas em
+    `pos_venda.finops` (67 na `focus_custo_uso`, 1 na `uso_consultas_diario` e 1 na `uso_jobs_diario`). As 58 da gold estão iguais.
+- **Não verificado:**
+  - as 69 descrições seguem antigas no workspace. Duas estão erradas: `PrincipalId` e `RequesterDetails` dizem que a
+    coluna é nula, mas desde a C34 ela traz quem rodou. O `aplicar` do FinOps não as corrige, porque a definição é a mesma;
+  - mudar só a descrição no DDL, sem mudar a consulta, ainda devolve "igual" e não chega à view;
+  - sem deploy: a carga diária segue com a função antiga, e o `carga_diaria` fica com deriva até ele;
+  - o teste novo ainda não roda no CI.
+- **Docs atualizadas:** nenhuma
+
 ### Estúdio de painéis: entrar no Databricks pelo navegador
 - **O que mudou:**
   - botão "Entrar no Databricks" na tela. A pessoa cola o endereço do workspace, faz o login na página do Databricks e
@@ -50,8 +70,8 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - as 7 visões conferidas em volta dela respondem.
 - **Não verificado:**
   - o ramo novo com dado: nenhuma execução do piloto usa `proximo`, então `dias_processados` continua nulo;
-  - `garantir_view`, quando recebe um `ddl` com descrições novas, devolve as antigas por cima. Aconteceu aqui numa coluna,
-    corrigida à mão. A função não foi mudada; `carga_diaria` e `finops` também a chamam com `ddl`.
+  - `garantir_view`, quando recebia um `ddl` com descrições novas, devolvia as antigas por cima. Aconteceu aqui numa coluna,
+    corrigida à mão. A função foi corrigida no mesmo dia, na entrada "Recriar uma view não traz mais a descrição antiga".
 - **Docs atualizadas:** VERSOES
 
 ### Versão v1.8.0 publicada: tag e release no GitHub
