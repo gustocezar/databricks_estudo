@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+"""Migra um relatório do Power BI que lê o Databricks: aponte o link ou o arquivo, e saem a linhagem, o modelo semântico,
+o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visual e a matriz de prós e contras.
+
+  tudo       <link|arquivo> --nome <apelido>   lê, traduz e gera tudo, sem rede no Databricks e sem gastar cota
+  consultar  <apelido>       roda as consultas (só leitura) e põe os números no HTML; usa o warehouse
+  conferir   <apelido>       compara com o Power BI de origem: pelo link, sozinho; pelo arquivo, com o CONFERENCIA.csv
+  publicar   <apelido>       só mostra o comando que cria o painel AI/BI; quem decide rodar é a pessoa
+  exemplo                    o Power BI deste projeto com dados fictícios, para ver o resultado antes de usar o seu
+  testar                     testes sem rede
+
+Opções: --modelo <arquivo ou link>  quando o relatório está separado do modelo · --perfil e --warehouse do Databricks
+A saída fica em specs/.local/powerbi/<apelido>/, fora do Git. O que o tradutor não resolve vai para PENDENCIAS.md, e a
+resposta, para decisoes.yml: rode `tudo` de novo e ela entra, marcada como "traduzido pelo agente"."""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import pathlib
+import re
+import shutil
+import sys
+
+import yaml
+
+AQUI = pathlib.Path(__file__).resolve().parent
+RAIZ = AQUI.parent
+for p in (AQUI, RAIZ / "governanca"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+import dax  # noqa: E402
+import desenho as Q  # noqa: E402
+import leitor  # noqa: E402
+
+SAIDA = RAIZ / "specs" / ".local" / "powerbi"
+EXEMPLO = AQUI / "exemplo"
+MAX_LINHAS = 50_000
+PESSOAL = re.compile(r"(^|_)(cliente_id|cpf|cnpj|rg|nome_cliente|nome_do_cliente|segurado|e_?mail|telefone|celular|data_nascimento|nascimento|endereco)(_|$)", re.I)
+SO_LEITURA = re.compile(r"^\s*(SELECT|WITH)\b", re.I)
+ESCRITA = re.compile(r"\b(INSERT|UPDATE|DELETE|MERGE|CREATE|DROP|ALTER|TRUNCATE|GRANT|REVOKE|COPY|OPTIMIZE|VACUUM|CALL|REFRESH|SET|USE)\b", re.I)
+DECISOES = """# Respostas às pendências (PENDENCIAS.md). Só entra o que você preencher; tudo aqui sai marcado para conferência.
+# medidas:   {"Nome da medida": {dax: "a mesma conta com funções que o tradutor conhece", motivo: "..."}}
+# fontes:    {"Tabela do modelo": {sql: "SELECT ... com as colunas com o nome do modelo", motivo: "..."}}
+# filtros:   {"Tabela[Coluna]": {dax: "'Tabela'[Coluna] >= TODAY() - 30", motivo: "..."}}   ou {ignorar: true, motivo: "..."}
+# visuais:   {"Página/Título": {limite: 10, motivo: "Top 10 pela medida"}}   ou {sql: "SELECT ...", motivo: "..."}   ou {ignorar: true, motivo: "..."}
+"""
+
+
+def grava(f: pathlib.Path, txt: str):
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(txt, encoding="utf-8")
+
+
+def limpa(s) -> str:
+    return re.sub(r"\s+", " ", str(s if s is not None else "")).replace("|", "\\|").strip()
+
+
+# ---------- documentos ----------
+
+def doc_linhagem(inv, plano) -> str:
+    m = inv["modelo"]
+    o = [f"# Linhagem · {plano['nome']}", "", "Do visual à tabela do Databricks. As medidas seguem as que elas chamam.", "", "## Tabelas do modelo e origem no Databricks", "",
+         "| Tabela do modelo | Origem | Conector | Filtros e renomes na carga | Pendência |", "|---|---|---|---|---|"]
+    for n, t in m["tabelas"].items():
+        r = t.get("origem") or {}
+        fi = "; ".join([f"{c} {op} {v}" for c, op, v in r.get("filtros", [])] + [f"{b} → {a}" for a, b in r.get("renomes", {}).items()])
+        o.append(f"| {limpa(n)} | {limpa(r.get('objeto') or ('SQL próprio' if r.get('sql') else '—'))} | {limpa(r.get('conector'))} | {limpa(fi) or '—'} | {limpa('; '.join(r.get('pendencias', []))) or '—'} |")
+    o += ["", "## Do visual às colunas", "", "| Página | Visual | Medidas | Tabelas lidas | Colunas usadas |", "|---|---|---|---|---|"]
+    for pg in inv["relatorio"]["paginas"]:
+        for v in pg["visuais"]:
+            cs = [c for x in v["papeis"].values() for c in x if c["t"] != "?"]
+            if not cs:
+                continue
+            md, tb, cl = [], [], []
+            for c in cs:
+                if c["t"] == "med":
+                    d = Q.dependencias(m, c["nome"])
+                    for a, b in ((md, d["medidas"]), (tb, d["tabelas"]), (cl, d["colunas"])):
+                        a += [x for x in b if x not in a]
+                else:
+                    tb += [c["tabela"]] if c["tabela"] not in tb else []
+                    k = f"{c['tabela']}[{c['nome']}]"
+                    cl += [k] if k not in cl else []
+            reais = [(m["tabelas"].get(t, {}).get("origem") or {}).get("objeto") or t for t in tb]
+            o.append(f"| {limpa(pg['titulo'])} | {limpa(v['titulo'] if isinstance(v['titulo'], str) and v['titulo'] else v['tipo'])} | {limpa(', '.join(md)) or '—'} | {limpa(', '.join(reais))} | {limpa(', '.join(cl))} |")
+    return "\n".join(o) + "\n"
+
+
+def doc_modelo(inv, plano) -> str:
+    m = inv["modelo"]
+    med = [(t, n, x) for t, tt in m["tabelas"].items() for n, x in tt["medidas"].items()]
+    usadas = {d for pg in inv["relatorio"]["paginas"] for v in pg["visuais"] for c in [*(c for x in v["papeis"].values() for c in x), *([v["subtitulo"]] if isinstance(v["subtitulo"], dict) else [])]
+              if c["t"] == "med" for d in Q.dependencias(m, c["nome"])["medidas"]}
+    o = [f"# Modelo semântico · {plano['nome']}", "", f"{len(m['tabelas'])} tabelas, {len(med)} medidas ({len(usadas)} usadas no relatório) e {len(m['relacoes'])} relações.", "", "## Relações", "",
+         "| De (muitos) | Para (um) | Ativa | Filtra nos dois sentidos |", "|---|---|---|---|"]
+    o += [f"| {limpa('.'.join(r['de']))} | {limpa('.'.join(r['para']))} | {'sim' if r['ativa'] else 'não'} | {'sim' if r['dois_lados'] else 'não'} |" for r in m["relacoes"]]
+    o += ["", "## Medidas", "", "| Medida | Tabela | Usada | Formato | DAX |", "|---|---|---|---|---|"]
+    o += [f"| {limpa(n)} | {limpa(t)} | {'sim' if n in usadas else 'não'} | {limpa(x['formato']) or '—'} | `{limpa(x['dax']).replace('`', chr(39))}` |" for t, n, x in med]
+    calc = [(t, n, c) for t, tt in m["tabelas"].items() for n, c in tt["colunas"].items() if c["dax"]]
+    if calc:
+        o += ["", "## Colunas calculadas", "", "| Coluna | DAX |", "|---|---|"] + [f"| {limpa(t)}[{limpa(n)}] | `{limpa(c['dax']).replace('`', chr(39))}` |" for t, n, c in calc]
+    if m.get("papeis"):
+        o += ["", "## Segurança por linha (RLS)", "", "**Os papéis abaixo não são migrados.** Recrie cada regra no Unity Catalog (filtro de linha na tabela) antes de abrir o relatório novo a alguém.", "",
+              "| Papel | Tabela | Regra em DAX |", "|---|---|---|"] + [f"| {limpa(p.get('papel'))} | {limpa(p.get('tabela'))} | `{limpa(p.get('dax')).replace('`', chr(39))}` |" for p in m["papeis"]]
+    return "\n".join(o) + "\n"
+
+
+ROTULO = {"kpi": "número", "linha": "linha", "area": "área", "barra": "colunas", "barra_h": "barras", "pizza": "pizza", "dispersao": "dispersão", "tabela": "tabela", "matriz": "matriz", "texto": "texto", "filtro": "filtro"}
+
+
+def doc_fidelidade(plano, notas, avisos) -> str:
+    c = contagem(plano)
+    o = [f"# Fidelidade · {plano['nome']}", "", f"De {c['total']} visuais com conteúdo: {c['igual']} iguais, {c['trocado']} com troca, {c['agente']} traduzidos pelo agente (a conferir) e {c['pendente']} pendentes.", "",
+         "Vale para as três entregas: o destaque cruzado ao clicar num gráfico, os indicadores (bookmarks), o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. "
+         "Cores por regra dentro de tabela também não.", ""]
+    if avisos:
+        o += ["## Avisos da leitura", ""] + [f"- {a}" for a in avisos] + [""]
+    o += ["## Visual por visual", "", "| Página | Visual | No Power BI | Aqui | Situação | Nota |", "|---|---|---|---|---|---|"]
+    o += [f"| {limpa(f['pagina'])} | {limpa(f['visual'])} | {limpa(f['de'])} | {ROTULO.get(f['para'], f['para'])} | {f['estado']} | {limpa(f['nota']) or '—'} |" for f in plano["fidelidade"]]
+    o += ["", "## O que muda só no AI/BI", ""] + ([f"- {n}" for n in notas] or ["Nada além do que está na tabela."])
+    return "\n".join(o) + "\n"
+
+
+def contagem(plano) -> dict:
+    fs = [f for f in plano["fidelidade"] if f["estado"] != Q.FORA]
+    n = lambda e: sum(f["estado"] == e for f in fs)        # noqa: E731
+    return {"total": len(fs), "igual": n(Q.IGUAL), "trocado": n(Q.TROCADO), "agente": n(Q.AGENTE), "pendente": n(Q.PENDENTE)}
+
+
+def doc_pendencias(plano, inv) -> str:
+    o = [f"# Pendências · {plano['nome']}", "", "O que o tradutor não converteu com certeza. Cada item espera uma resposta em `decisoes.yml`; depois, rode `tudo` de novo.", ""]
+    pend = [f for f in plano["fidelidade"] if f["estado"] == Q.PENDENTE]
+    for f in pend:
+        o.append(f"- **{f['pagina']}/{f['visual']}** ({f['de']}): {f['nota']}")
+        med = next((c for pg in inv["relatorio"]["paginas"] if pg["titulo"] == f["pagina"] for v in pg["visuais"] if v["titulo"] == f["visual"] for x in v["papeis"].values() for c in x if c["t"] == "med"), None)
+        if med:
+            for n in Q.dependencias(inv["modelo"], med["nome"])["medidas"]:
+                x = next(t["medidas"][n]["dax"] for t in inv["modelo"]["tabelas"].values() if n in t["medidas"])
+                o.append(f"  - `{n}` = `{limpa(x).replace('`', chr(39))[:400]}`")
+    if not pend:
+        o.append("Nenhuma.")
+    return "\n".join(o) + "\n"
+
+
+# ---------- matriz ----------
+
+def matriz(inv, plano, notas) -> tuple[dict, str]:
+    """Notas de 0 a 3 por critério. As que dependem do relatório saem do que foi lido; as outras são fixas e explicadas."""
+    c, m = contagem(plano), inv["modelo"]
+    feito = (c["total"] - c["pendente"]) / max(1, c["total"])
+    nota = lambda x: 3 if x >= .95 else 2 if x >= .8 else 1 if x >= .5 else 0       # noqa: E731
+    perde = sum("subtítulo" in n or "vira" in n or "nível" in n for n in notas) + sum(bool(v.get("total")) for pg in plano["paginas"] for v in pg["visuais"])
+    filtros, per = max((len(p["filtros"]) for p in plano["paginas"]), default=0), any(e["periodo"] for e in plano["escolhas"].values())
+    rls, vis = bool(m.get("papeis")), c["total"]
+    fa = nota(feito * (1 - .5 * min(1, perde / max(1, vis))))
+    crit = ["Fidelidade a este relatório", "Filtros deste relatório", "Permissão por pessoa", "Dado em dia", "Manutenção pela área", "Abrir para quem não usa o Databricks", "Custo e esforço para pôr no ar"]
+    op = {
+        "AI/BI gerado aqui": ([fa, 3, 1 if rls else 2, 3, 3, 2, 3],
+                              "Nativo, editável na tela, com agenda e Genie ao lado.", f"Desenho na grade de 12 colunas. Neste relatório, {perde} item(ns) muda(m) (FIDELIDADE.md)."),
+        "React (AppKit)": ([nota(feito), 3, 3, 3, 1, 2, 1],
+                           "O mais parecido com o original, com filtros combinados e cada pessoa vendo só o que pode.", "É um app: pede computação ligada, deploy e alguém que mexa em código."),
+        "HTML": ([nota(feito) if not per else min(2, nota(feito)), 1 if filtros > 1 or per else 2, 0, 1, 1, 3, 3],
+                 "Um arquivo que abre em qualquer navegador, até sem rede.", "Retrato do dia; um filtro por vez; quem tem o arquivo tem os dados" + (" (e este modelo tem segurança por linha)" if rls else "") + "."),
+        "Genie Code /importBI (oficial)": ([2, 2, 2, 3, 3, 2, 2],
+                                           "Do próprio Databricks: lê o .pbit e cria o painel e as metric views, que servem a outros painéis e à Genie.", "Precisa do recurso de IA de parceiros ligado; não lê .pbix nem link; não foi testado aqui com este relatório."),
+        "Manter o Power BI sobre o Databricks": ([3, 3, 3, 2, 3, 2, 2],
+                                                 "Nada muda para quem usa; segurança por linha e interações continuam.", "Continua a licença e a regra fica em DAX, fora do Unity Catalog."),
+    }
+    pesos = [3, 2, 3 if rls else 2, 2, 2, 1, 2]
+    total = {k: round(sum(a * b for a, b in zip(v[0], pesos)) / (3 * sum(pesos)) * 100) for k, v in op.items()}
+    if feito < .7:
+        rec, pq = "Manter o Power BI sobre o Databricks", f"só {feito:.0%} dos visuais foram convertidos com certeza; resolva as pendências e rode de novo"
+    elif rls:
+        rec, pq = "React (AppKit)", "o modelo tem segurança por linha, e o app consulta como a pessoa; recrie a regra no Unity Catalog antes"
+    else:
+        rec = max(("AI/BI gerado aqui", "React (AppKit)"), key=lambda k: (total[k], k == "AI/BI gerado aqui"))
+        pq = "é a entrega daqui com a maior nota para este relatório" + (" e não pede app no ar" if rec.startswith("AI") else "")
+    pb = "Manter o Power BI sobre o Databricks"
+    fica = f"Se trocar de ferramenta não é uma meta, manter o Power BI fica com {total[pb]} contra {total[rec]}: compare antes de decidir. " if rec != pb and total[pb] >= total[rec] else ""
+    o = [f"# Matriz de prós e contras · {plano['nome']}", "", f"**Recomendação: {rec}**, porque {pq}. {fica}O HTML serve de complemento, para mandar uma foto do relatório a alguém.", "",
+         "Notas de 0 (não atende) a 3 (atende bem). As duas primeiras linhas saem deste relatório; as outras são uma avaliação do projeto e podem mudar com os pesos da sua empresa.", "",
+         "| Critério (peso) | " + " | ".join(op) + " |", "|---|" + "---|" * len(op)]
+    for i, k in enumerate(crit):
+        o.append(f"| {k} ({pesos[i]}) | " + " | ".join(str(v[0][i]) for v in op.values()) + " |")
+    o += ["| **Nota final (0 a 100)** | " + " | ".join(f"**{total[k]}**" for k in op) + " |", "", "| Opção | A favor | Contra |", "|---|---|---|"]
+    o += [f"| {k} | {v[1]} | {v[2]} |" for k, v in op.items()]
+    o += ["", "## Como escolher", "", "- **A área quer continuar mexendo no painel sozinha:** AI/BI.", "- **O desenho precisa ficar igual, ou cada pessoa vê só a sua parte:** React.",
+          "- **Precisa mandar por e-mail ou Teams para quem não tem acesso:** HTML, só se os números puderem sair.", "- **As medidas vão servir a vários painéis e à Genie:** comece pelo `/importBI`, que cria metric views, e use a saída daqui para conferir os números.",
+          "- **O relatório depende de detalhamento, indicadores ou visuais personalizados:** mantenha no Power BI, apontado para o Databricks.", "- **A maioria só faz perguntas ao dado:** um espaço Genie sobre as mesmas tabelas pode bastar, sem refazer o painel."]
+    return {"recomendacao": rec, "porque": pq, "notas": total}, "\n".join(o) + "\n"
+
+
+# ---------- comandos ----------
+
+def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: dict | None = None) -> dict:
+    P = Q.Plano(inv, decisoes)
+    plano = P.dic()
+    if inv["modelo"].get("papeis"):
+        inv["avisos"] = list(dict.fromkeys(inv["avisos"] + ["O modelo tem segurança por linha (RLS). Ela não é migrada: recrie a regra no Unity Catalog antes de abrir o relatório novo a alguém."]))
+    painel, lugar, notas = Q.aibi(plano)
+    veredito, txt = matriz(inv, plano, notas)
+    grava(pasta / "LINHAGEM.md", doc_linhagem(inv, plano))
+    grava(pasta / "MODELO.md", doc_modelo(inv, plano))
+    grava(pasta / "FIDELIDADE.md", doc_fidelidade(plano, notas, inv["avisos"]))
+    grava(pasta / "PENDENCIAS.md", doc_pendencias(plano, inv))
+    grava(pasta / "MATRIZ.md", txt)
+    grava(pasta / "plano.json", json.dumps({**plano, "lugar": lugar, "veredito": veredito}, ensure_ascii=False, indent=1) + "\n")
+    grava(pasta / "aibi" / "painel.lvdash.json", json.dumps(painel, ensure_ascii=False, indent=2) + "\n")
+    for k, t in Q.react(plano).items():
+        grava(pasta / "react" / k, t)
+    for n, d in plano["datasets"].items():
+        grava(pasta / "sql" / f"{n}.sql", d["sql"] + "\n")
+    if not (pasta / "decisoes.yml").exists():
+        grava(pasta / "decisoes.yml", DECISOES)
+    html(pasta, plano, dados)
+    return {**contagem(plano), "datasets": len(plano["datasets"]), **veredito}
+
+
+def html(pasta, plano, dados):
+    dados = dados or {"gerado_em": None, "datasets": {}, "escolhas": {}}
+    plano = json.loads(json.dumps(plano))
+    for pg in plano["paginas"]:
+        for v in pg["visuais"]:
+            if v.get("dataset") in dados.get("bloqueados", {}):
+                v["pendente"] = dados["bloqueados"][v["dataset"]]
+    grava(pasta / "html" / "relatorio.html", Q.html(plano, dados))
+
+
+def consultar(pasta: pathlib.Path, executar, agora=None) -> dict:
+    """Só leitura. Coluna com cara de dado pessoal não entra no HTML: o arquivo não tem controle de acesso."""
+    plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))
+    for n, d in plano["datasets"].items():
+        if not SO_LEITURA.match(d["sql_html"]) or ";" in re.sub(r"'(?:[^']|'')*'", "", d["sql_html"]) or ESCRITA.search(re.sub(r"'(?:[^']|'')*'|`[^`]*`", "", d["sql_html"])):
+            raise SystemExit(f"{n}: só rodo consulta de leitura (SELECT), uma por vez")
+    ds, bloq = {}, {}
+    for n, d in plano["datasets"].items():
+        pess = [c for c in d["campos"] if pessoal(c)]
+        if pess:
+            bloq[n] = f"tem coluna de dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
+            continue
+        estado, erro, linhas = executar(d["sql_html"])
+        if estado != "SUCCEEDED":
+            bloq[n] = "a consulta falhou: " + limpa(erro)[:300]
+            continue
+        if len(linhas) > MAX_LINHAS:
+            bloq[n] = f"{len(linhas)} linhas, acima do limite de {MAX_LINHAS} do HTML: use o React ou o AI/BI"
+            continue
+        pess = [c for c in d["colunas"][d["chaves"]:] if pessoal(c) and any(isinstance(valor(ln[c]), str) for ln in linhas)]
+        if pess:                           # contagem de CPF inválido é número e passa; texto, não
+            bloq[n] = f"tem dado pessoal em texto ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
+            continue
+        k, nums = [f"filtro_{i + 1}" for i in range(len(d["filtros"]))], d["chaves"]
+        ds[n] = {"filtros": d["filtros"], "colunas": d["colunas"], "linhas": [[ln[c] for c in k] + [valor(ln[c], j < nums) for j, c in enumerate(d["colunas"])] for ln in linhas]}
+    esc = {}
+    for p, e in plano["escolhas"].items():
+        if not e["periodo"] and not pessoal(p):
+            estado, erro, linhas = executar(e["sql"])
+            if estado == "SUCCEEDED":
+                esc[p] = [ln["valor"] for ln in linhas]
+    dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq}
+    grava(pasta / "dados.json", json.dumps(dados, ensure_ascii=False, default=str) + "\n")
+    html(pasta, plano, dados)
+    modelo_csv(pasta, plano, dados)
+    return dados
+
+
+def pessoal(nome: str) -> bool:
+    return bool(PESSOAL.search(Q.apelido(nome)))
+
+
+def valor(v, chave=False):
+    """A API devolve tudo como texto; medida numérica vira número, categoria fica como veio."""
+    if v is None or chave or not isinstance(v, str):
+        return float(v) if type(v).__name__ == "Decimal" else v
+    return float(v) if re.fullmatch(r"-?\d+(\.\d+)?([eE][+-]?\d+)?", v) else v
+
+
+def _todos(d):
+    """Linhas sem filtro de tela."""
+    n = len(d["filtros"])
+    return [ln[n:] for ln in d["linhas"] if all(x == dax.TODOS for x in ln[:n])]
+
+
+def modelo_csv(pasta, plano, dados):
+    f = pasta / "CONFERENCIA.csv"
+    antes = {}
+    if f.exists():
+        with f.open(encoding="utf-8-sig", newline="") as a:
+            antes = {(r["pagina"], r["visual"], r["valor"]): r["power_bi"] for r in csv.DictReader(a, delimiter=";")}
+    with f.open("w", encoding="utf-8-sig", newline="") as a:
+        w = csv.writer(a, delimiter=";")
+        w.writerow(["pagina", "visual", "valor", "databricks", "power_bi"])
+        for pg in plano["paginas"]:
+            for v in pg["visuais"]:
+                d = dados["datasets"].get(v.get("total") or v.get("dataset"))
+                if not d or v["tipo"] not in ("kpi", "tabela") or not _todos(d):
+                    continue
+                for c in v["colunas"]:
+                    x = _todos(d)[0][d["colunas"].index(c["nome"])] if c["papel"] in ("valor", "meta") and c["nome"] in d["colunas"] else None
+                    if isinstance(x, (int, float)):
+                        k = (pg["titulo"], v["titulo"] or "", c["rotulo"])
+                        w.writerow([*k, f"{x:.6f}".rstrip("0").rstrip(".").replace(".", ","), antes.get(k, "")])
+
+
+def numero(s: str):
+    """Número digitado em pt-BR, com R$, % e milhar."""
+    p, s = "%" in s, re.sub(r"[^\d,.\-]", "", s)
+    if not re.search(r"\d", s):
+        return None, 0
+    if "," in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"-?\d{1,3}(\.\d{3})+", s):
+        s = s.replace(".", "")
+    casas = len(s.split(".")[1]) if "." in s else 0
+    return float(s) / (100 if p else 1), casas + (2 if p else 0)
+
+
+def _bate(a, b, tol=None) -> bool:
+    if a is None or b is None or a == "" or b == "":
+        return a in (None, "") and b in (None, "")
+    try:
+        return abs(float(a) - float(b)) <= (tol if tol is not None else max(1e-6 * abs(float(b)), 1e-6))
+    except (TypeError, ValueError):
+        return str(a)[:10] == str(b)[:10] if re.match(r"\d{4}-\d\d-\d\d", str(a)) else str(a) == str(b)
+
+
+def conferir(pasta: pathlib.Path, perguntar=None) -> tuple[int, int, list[str], list[str]]:
+    """(valores iguais, diferentes, diferenças, o que não foi conferido). perguntar(dax) → linhas do modelo de origem."""
+    plano, dados = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("plano.json", "dados.json"))
+    ok, dif, fora = 0, [], [f"{n}: {m}" for n, m in dados["bloqueados"].items()]
+    if perguntar:
+        for n, d in plano["datasets"].items():
+            if n not in dados["datasets"]:
+                continue
+            if not d["dax"]:
+                fora.append(f"{n}: a pergunta não tem tradução direta para DAX")
+                continue
+            try:
+                certo = perguntar(d["dax"])
+            except leitor.Erro as e:
+                fora.append(f"{n}: {e}")
+                continue
+            nk, nosso = d["chaves"], {}
+            norma = lambda x: str(x)[:10] if re.match(r"\d{4}-\d\d-\d\dT", str(x)) else str(x)      # noqa: E731
+            for ln in _todos(dados["datasets"][n]):
+                nosso[tuple(norma(x) for x in ln[:nk])] = ln[nk:]
+            deles = {}
+            for ln in certo:
+                vs = list(ln.values())
+                if any(x is not None for x in vs[nk:]):
+                    deles[tuple(norma(x) for x in vs[:nk])] = vs[nk:]
+            for k in sorted(set(nosso) | set(deles)):
+                a, b = nosso.get(k), deles.get(k)
+                for j, r in enumerate(d["rotulos"][nk:]):
+                    x, y = a[j] if a else None, b[j] if b else None
+                    if _bate(x, y):
+                        ok += 1
+                    else:
+                        dif.append(f"{n} {' · '.join(k) or 'total'} · {r}: Databricks {x} × Power BI {y}")
+    else:
+        with (pasta / "CONFERENCIA.csv").open(encoding="utf-8-sig", newline="") as a:
+            for r in csv.DictReader(a, delimiter=";"):
+                y, casas = numero(r["power_bi"] or "")
+                if y is None:
+                    fora.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: sem valor anotado")
+                elif _bate(numero(r["databricks"])[0], y, 0.5000001 * 10 ** -casas):     # até o arredondamento do que foi digitado
+                    ok += 1
+                else:
+                    dif.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: Databricks {r['databricks']} × Power BI {r['power_bi']}")
+    o = [f"# Conferência · {plano['nome']}", "", f"{ok} valores iguais, {len(dif)} diferentes e {len(fora)} não conferidos, em {dt.date.today():%d/%m/%Y}. Os dados do Databricks são de {dados['gerado_em']}.", ""]
+    o += ["Se há diferença, veja antes a data da última atualização do Power BI: um modelo importado mostra o dado daquele dia.", ""] if dif else []
+    for t, xs in (("Diferenças", dif), ("Não conferidos", fora)):
+        o += [f"## {t}", ""] + ([f"- {limpa(x)}" for x in xs[:200]] or ["Nenhum."]) + ([f"- … e mais {len(xs) - 200}"] if len(xs) > 200 else []) + [""]
+    grava(pasta / "CONFERENCIA.md", "\n".join(o))
+    return ok, len(dif), dif, fora
+
+
+def perguntador(api: dict, token=leitor.token_az, http=leitor.pedir_http):
+    """Pergunta em DAX ao modelo de origem, com o login da pessoa (API Execute Queries, só leitura)."""
+    tk = token("https://analysis.windows.net/powerbi/api")
+
+    def perguntar(q):
+        st, _, corpo = http("POST", f"{leitor.PBI}/v1.0/myorg{api['grupo']}/datasets/{api['modelo']}/executeQueries", tk, {"queries": [{"query": q}], "serializerSettings": {"includeNulls": True}})
+        if st != 200:
+            raise leitor.Erro(f"o Power BI respondeu {st} à pergunta em DAX" + (" (precisa de permissão de criação no modelo e da API liberada pelo administrador)" if st in (401, 403) else ""))
+        r = json.loads(corpo)["results"][0]
+        if r.get("error"):
+            raise leitor.Erro("o Power BI não aceitou a pergunta em DAX")
+        return r["tables"][0]["rows"]
+    return perguntar
+
+
+def executor(perfil=None, warehouse=None):
+    import sql_util
+    sql_util.PERFIL, sql_util.WAREHOUSE = perfil or sql_util.PERFIL, warehouse or sql_util.WAREHOUSE
+    return sql_util.executar
+
+
+def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
+    pasta = SAIDA / Q.apelido(nome)
+    dec = {}
+    if (pasta / "decisoes.yml").exists():
+        dec = yaml.safe_load((pasta / "decisoes.yml").read_text(encoding="utf-8")) or {}
+        for grupo, itens in dec.items():
+            if grupo not in ("medidas", "fontes", "filtros", "visuais"):
+                raise SystemExit(f"decisoes.yml: não conheço '{grupo}'")
+            for k, x in (itens or {}).items():
+                if not isinstance(x, dict) or not x.get("motivo"):
+                    raise SystemExit(f"decisoes.yml: {grupo}/{k} precisa de um motivo")
+    inv = leitor.ler(origem, modelo)
+    inv["nome"] = titulo or inv["nome"]
+    for f in ("dados.json", "CONFERENCIA.md"):           # números e conferência de uma leitura anterior não valem para esta
+        (pasta / f).unlink(missing_ok=True)
+    for d in ("react", "sql"):
+        shutil.rmtree(pasta / d, ignore_errors=True)
+    grava(pasta / "inventario.json", json.dumps(inv, ensure_ascii=False, indent=1, default=str) + "\n")
+    return pasta, gerar(inv, pasta, dec)
+
+
+def exemplo():
+    """O Power BI de negócio deste projeto, com dados fictícios rodados no DuckDB."""
+    import prova
+    inv = leitor.ler(str(prova.PBIP / "pos_venda_negocio.pbip"))
+    inv["nome"] = "Pós-venda · negócio (exemplo fictício)"
+    r = gerar(inv, EXEMPLO)
+    con = prova.conexao(prova.dados_ficticios())
+
+    def rodar(sql):
+        c, ls = prova.rodar(con, sql)
+        return "SUCCEEDED", "", [dict(zip(c, (str(x) if isinstance(x, dt.date) else x for x in ln))) for ln in ls]
+    dados = consultar(EXEMPLO, rodar, dt.datetime(2026, 12, 17, 8))
+    dados["ficticio"] = True
+    html(EXEMPLO, json.loads((EXEMPLO / "plano.json").read_text(encoding="utf-8")), dados)
+    for f in ("dados.json", "CONFERENCIA.csv", "decisoes.yml", "plano.json"):      # fica só o que se lê; `tudo` gera o resto
+        (EXEMPLO / f).unlink(missing_ok=True)
+    for d in ("react", "sql"):
+        shutil.rmtree(EXEMPLO / d, ignore_errors=True)
+    return r
+
+
+def main(args=None) -> int:
+    args = list(sys.argv[1:] if args is None else args)
+    op = {}
+    for k in ("--nome", "--modelo", "--perfil", "--warehouse"):
+        if k in args:
+            i = args.index(k)
+            op[k[2:]] = args[i + 1] if i + 1 < len(args) else sys.exit(f"falta o valor de {k}")
+            del args[i:i + 2]
+    cmd, alvo = (args + [None, None])[:2]
+    try:
+        if cmd == "tudo" and alvo:
+            nome = op.get("nome") or sys.exit("dê um apelido com --nome (ele vira a pasta de saída; não use o nome real da base)")
+            pasta, r = tudo(alvo, nome, op.get("modelo"))
+            rel = pasta.relative_to(RAIZ)
+            print(f"{r['total']} visuais: {r['igual']} iguais, {r['trocado']} com troca, {r['agente']} pelo agente, {r['pendente']} pendentes · {r['datasets']} consultas")
+            print(f"recomendação: {r['recomendacao']} ({r['porque']})\nsaída: {rel}")
+            print("NEXT=" + ("PENDENCIAS.md: responda em decisoes.yml e rode tudo de novo" if r["pendente"] else f"consultar {pasta.name} (usa o warehouse: peça o sim do dono)"))
+            return 0
+        if cmd == "exemplo":
+            print(exemplo())
+            return 0
+        if cmd == "testar":
+            import testes
+            return testes.testar()
+        if cmd in ("consultar", "conferir", "publicar") and alvo:
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "plano.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            if cmd == "consultar":
+                d = consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
+                print(f"{len(d['datasets'])} consultas no HTML, {len(d['bloqueados'])} fora" + "".join(f"\n- {k}: {v}" for k, v in d["bloqueados"].items()))
+                return 1 if d["bloqueados"] else 0
+            if cmd == "conferir":
+                if not (pasta / "dados.json").exists():
+                    sys.exit("rode `consultar` antes")
+                api = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
+                ok, n, dif, fora = conferir(pasta, perguntador(api) if api and api.get("modelo") else None)
+                print(f"{ok} valores iguais, {n} diferentes, {len(fora)} não conferidos · CONFERENCIA.md" + "".join(f"\n- {x}" for x in dif[:10]))
+                return 1 if n or not ok else 0
+            l = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))["lugar"]
+            print("Isto cria um painel no workspace. Rode só com o sim do dono:\n")
+            print(f"databricks lakeview create --display-name {alvo} --warehouse-id {op.get('warehouse') or '<warehouse>'}" + (f" --dataset-catalog {l['catalogo']}" if l["catalogo"] else "") + (f" --dataset-schema {l['schema']}" if l["schema"] else "")
+                  + f" --serialized-dashboard \"$(cat {(pasta / 'aibi' / 'painel.lvdash.json').relative_to(RAIZ)})\" --profile {op.get('perfil') or '<perfil>'}")
+            return 0
+    except (leitor.Erro, dax.NaoTraduz) as e:
+        sys.exit(str(e))
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

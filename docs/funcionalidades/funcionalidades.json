@@ -38,7 +38,7 @@
     {
      "comando": "python3 governanca/caso_integrado.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 1
@@ -84,12 +84,12 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 6
@@ -131,7 +131,7 @@
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py validar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 1.6
     }
    ],
    "lacunas": 2
@@ -179,17 +179,17 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.7
     },
     {
      "comando": "python3 governanca/contratos.py validar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.9
     },
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 1.0
     }
    ],
    "lacunas": 1
@@ -226,7 +226,7 @@
     {
      "comando": "python3 governanca/kpis.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 1
@@ -251,13 +251,18 @@
     [
      "paineis_html/README.md",
      "painel HTML"
+    ],
+    [
+     "powerbi_migracao/README.md",
+     "migrar um relatório do Power BI"
     ]
    ],
    "blocos": [
     "Ontologia, metric views e Genie",
     "Painéis AI/BI",
     "Power BI",
-    "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)"
+    "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
+    "Migrar um relatório do Power BI (17/12)"
    ],
    "pilares": [
     {
@@ -290,30 +295,30 @@
     {
      "comando": "python3 governanca/genie.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/acesso_genie.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/paineis.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.6
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     }
    ],
-   "lacunas": 5
+   "lacunas": 6
   },
   {
    "id": "catalogo",
@@ -363,7 +368,7 @@
     {
      "comando": "python3 governanca/aplicar_semantica.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     }
    ],
    "lacunas": 3
@@ -412,17 +417,17 @@
     {
      "comando": "python3 governanca/schema_drift.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 tuning/tuning.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 4
@@ -466,27 +471,27 @@
     {
      "comando": "python3 governanca/modulos.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/modulos.py checar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/cenario.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/linhagem_base.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
@@ -520,17 +525,17 @@
     {
      "comando": "python3 noturno/noturno.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.6
     },
     {
      "comando": "python3 governanca/apelidos.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.9
     }
    ],
    "lacunas": 2
@@ -672,6 +677,16 @@
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
    "falta": "o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir`",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Migrar um relatório do Power BI (17/12)",
+   "falta": "um `.pbix` real pela biblioteca `pbixray`; o link com um login real; as consultas no warehouse e a conferência contra o Power BI real; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -869,5 +884,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "16/12/2026 15:43 (Brasília)"
+ "demonstracao": "17/12/2026 16:37 (Brasília)"
 }

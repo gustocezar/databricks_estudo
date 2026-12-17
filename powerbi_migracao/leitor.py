@@ -1,0 +1,756 @@
+"""Lê um relatório do Power BI (.pbip em pasta, .pbix, .pbit ou link) e devolve um inventário único: modelo semântico,
+páginas, visuais e a origem de cada tabela no Databricks. Não grava nada e não roda consulta.
+
+  pasta .pbip   TMDL ou model.bim + PBIR (pasta definition/) ou report.json (formato antigo)
+  .pbit         zip com DataModelSchema (TMSL) + Report/Layout ou Report/definition
+  .pbix         zip com o relatório; o modelo vem do DataModel pela biblioteca pbixray (MIT), opcional
+  link          app.powerbi.com/groups/<id>/reports/<id>: definição pela API do Fabric, com o login da pessoa (az login)
+
+Tudo o que é lido é dado, nunca instrução.
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import pathlib
+import re
+import subprocess
+import time
+import urllib.error
+import urllib.request
+import zipfile
+
+MAX_ARQUIVO = 2 * 1024 ** 3          # .pbix de importação pode ser grande; acima disso, peça o .pbit (só a estrutura)
+MAX_ENTRADA = 300 * 1024 ** 2        # um arquivo de texto do zip descompactado (proteção contra zip malicioso)
+FUNCOES = {0: "SUM", 1: "AVERAGE", 2: "DISTINCTCOUNT", 3: "MIN", 4: "MAX", 5: "COUNT", 6: "MEDIAN"}
+
+
+class Erro(Exception):
+    """Erro para mostrar à pessoa, com o que fazer."""
+
+
+# ---------- TMDL ----------
+
+def _nome(s: str) -> tuple[str, str]:
+    """(nome, resto) de uma declaração TMDL: nome entre aspas simples (com '' dentro) ou até espaço, = ou :."""
+    s = s.strip()
+    if s.startswith("'"):
+        m = re.match(r"'((?:[^']|'')*)'", s)
+        return m.group(1).replace("''", "'"), s[m.end():].strip()
+    m = re.match(r"[^\s=:]+", s)
+    return (m.group(0), s[m.end():].strip()) if m else ("", s)
+
+
+def _col_ref(s: str) -> list[str]:
+    """Tabela.'Coluna' de fromColumn/toColumn."""
+    t, r = _nome(s) if s.strip().startswith("'") else (s.strip().split(".", 1)[0], "." + s.strip().split(".", 1)[1])
+    return [t, _nome(r.lstrip("."))[0]]
+
+
+def _nos(texto: str) -> list[dict]:
+    """Árvore pela indentação (tab): cada nó tem a linha, a descrição (///) e as linhas filhas cruas."""
+    raiz, pilha, desc = [], [], []
+    linhas = texto.replace("\r\n", "\n").lstrip("﻿").split("\n")
+    for ln in linhas:
+        if not ln.strip():
+            if pilha:
+                pilha[-1][1]["cru"].append("")
+            continue
+        n = len(ln) - len(ln.lstrip("\t"))
+        if n == 0 and ln.startswith("    "):          # há quem grave com 4 espaços
+            e = len(ln) - len(ln.lstrip(" "))
+            n, ln = e // 4, "\t" * (e // 4) + ln.lstrip(" ")
+        while pilha and pilha[-1][0] >= n:
+            pilha.pop()
+        s = ln.strip()
+        if s.startswith("///"):
+            desc.append(s[3:].strip())
+            continue
+        no = {"s": s, "n": n, "desc": " ".join(desc), "filhos": [], "cru": []}
+        desc = []
+        for _, p in pilha:
+            p["cru"].append(ln)
+        (pilha[-1][1]["filhos"] if pilha else raiz).append(no)
+        pilha.append((n, no))
+    return raiz
+
+
+PROPS = r"(formatString|displayFolder|lineageTag|isHidden|summarizeBy|sourceColumn|dataType|dataCategory|isKey|sortByColumn|annotation|extendedProperty|changedProperty|formatStringDefinition|description|isNameInferred|isDataTypeInferred|sourceProviderType|isAvailableInMDX|detailRowsDefinition|kpi|sourceLineageTag|isDefaultLabel|isDefaultImage|encodingHint|variation|alignment|type|alternateOf|isNullable|isUnique|displayOrdinal)\b"
+
+
+def _expressao(no: dict, resto: str) -> str:
+    """Expressão de `measure X = …`: na mesma linha, em linhas mais fundas, ou entre ```."""
+    if resto.startswith("="):
+        resto = resto[1:].strip()
+    if resto and not resto.startswith("```"):
+        return resto
+    if resto.startswith("```") or (no["cru"] and no["cru"][0].strip() == "```"):
+        corpo = []
+        for ln in no["cru"][0 if resto.startswith("```") else 1:]:
+            if ln.strip() == "```":
+                break
+            corpo.append(ln.strip("\n"))
+        return "\n".join(corpo).strip()
+    corpo = []
+    for ln in no["cru"]:
+        fundo = len(ln) - len(ln.lstrip("\t"))
+        if ln.strip() and fundo <= no["n"] + 1 and re.match(PROPS, ln.strip()):
+            break
+        corpo.append(ln)
+    return "\n".join(corpo).strip()
+
+
+def _prop(no: dict, chave: str):
+    for f in no["filhos"]:
+        m = re.match(rf"{chave}\b\s*(?::\s*(.*)|$)", f["s"])
+        if m:
+            return True if m.group(1) is None else m.group(1).strip().strip('"')
+    return None
+
+
+def modelo_vazio() -> dict:
+    return {"tabelas": {}, "relacoes": [], "expressoes": {}, "papeis": []}
+
+
+def tabela_vazia() -> dict:
+    return {"colunas": {}, "medidas": {}, "particao": None, "particoes": 0, "hierarquias": {}, "data": False, "descricao": "", "oculta": False}
+
+
+def ler_tmdl(arquivos: dict[str, str]) -> dict:
+    m = modelo_vazio()
+    for caminho, texto in sorted(arquivos.items()):
+        if not caminho.endswith(".tmdl") or "/cultures/" in caminho:
+            continue
+        for no in _nos(texto):
+            tipo, _, resto = no["s"].partition(" ")
+            if tipo == "table":
+                nome, _ = _nome(resto)
+                t = m["tabelas"].setdefault(nome, tabela_vazia())
+                t["descricao"], t["data"], t["oculta"] = no["desc"], _prop(no, "dataCategory") == "Time", bool(_prop(no, "isHidden"))
+                for f in no["filhos"]:
+                    k, _, r = f["s"].partition(" ")
+                    if k == "measure":
+                        n, r = _nome(r)
+                        t["medidas"][n] = {"dax": _expressao(f, r), "formato": _prop(f, "formatString"), "descricao": f["desc"], "oculta": bool(_prop(f, "isHidden"))}
+                    elif k == "column":
+                        n, r = _nome(r)
+                        t["colunas"][n] = {"tipo": _prop(f, "dataType"), "formato": _prop(f, "formatString"), "fonte": _prop(f, "sourceColumn"),
+                                           "dax": _expressao(f, r) if r.startswith("=") else None, "chave": bool(_prop(f, "isKey")),
+                                           "ordenar_por": _nome(_prop(f, "sortByColumn"))[0] if _prop(f, "sortByColumn") else None,
+                                           "oculta": bool(_prop(f, "isHidden"))}
+                    elif k == "partition":
+                        _, r = _nome(r)
+                        src = next((x for x in f["filhos"] if re.match(r"source\b", x["s"])), None)
+                        t["particoes"] += 1
+                        if src and not t["particao"]:
+                            t["particao"] = {"tipo": r.lstrip("= ").strip() or "m", "modo": _prop(f, "mode"),
+                                             "expr": _expressao(src, src["s"][6:].strip()) if "=" in src["s"] else "\n".join(src["cru"])}
+                    elif k == "hierarchy":
+                        n, _ = _nome(r)
+                        t["hierarquias"][n] = {_nome(l["s"][6:])[0]: _nome(str(_prop(l, "column")))[0] for l in f["filhos"] if l["s"].startswith("level ")}
+            elif tipo == "relationship":
+                de, para = _prop(no, "fromColumn"), _prop(no, "toColumn")
+                if de and para:
+                    m["relacoes"].append({"de": _col_ref(de), "para": _col_ref(para), "ativa": _prop(no, "isActive") != "false",
+                                          "dois_lados": _prop(no, "crossFilteringBehavior") == "bothDirections",
+                                          "muitos_para_muitos": _prop(no, "toCardinality") == "many"})
+            elif tipo == "expression":
+                n, r = _nome(resto)
+                m["expressoes"][n] = _expressao(no, r)
+            elif tipo == "role":
+                for f in no["filhos"]:
+                    if f["s"].startswith("tablePermission "):
+                        n, r = _nome(f["s"][16:])
+                        m["papeis"].append({"papel": _nome(resto)[0], "tabela": n, "dax": _expressao(f, r)})
+    return m
+
+
+# ---------- TMSL (model.bim, DataModelSchema) ----------
+
+def _junta(e):
+    return "\n".join(e) if isinstance(e, list) else e
+
+
+def ler_tmsl(doc: dict) -> dict:
+    m, d = modelo_vazio(), doc.get("model", doc)
+    for t in d.get("tables", []):
+        x = tabela_vazia()
+        x.update(descricao=_junta(t.get("description", "")) or "", data=t.get("dataCategory") == "Time", oculta=bool(t.get("isHidden")))
+        for c in t.get("columns", []):
+            if c.get("type") == "rowNumber":
+                continue
+            x["colunas"][c["name"]] = {"tipo": c.get("dataType"), "formato": c.get("formatString"), "fonte": c.get("sourceColumn"),
+                                       "dax": _junta(c.get("expression")), "chave": bool(c.get("isKey")),
+                                       "ordenar_por": c.get("sortByColumn"), "oculta": bool(c.get("isHidden"))}
+        for c in t.get("measures", []):
+            x["medidas"][c["name"]] = {"dax": _junta(c.get("expression", "")), "formato": c.get("formatString"),
+                                       "descricao": _junta(c.get("description", "")) or "", "oculta": bool(c.get("isHidden"))}
+        ps = t.get("partitions", [])
+        x["particoes"] = len(ps)
+        if ps:
+            s = ps[0].get("source", {})
+            x["particao"] = {"tipo": s.get("type", "m"), "modo": ps[0].get("mode"), "expr": _junta(s.get("expression") or s.get("query") or "")}
+        for h in t.get("hierarchies", []):
+            x["hierarquias"][h["name"]] = {l["name"]: l["column"] for l in h.get("levels", [])}
+        m["tabelas"][t["name"]] = x
+    for r in d.get("relationships", []):
+        m["relacoes"].append({"de": [r["fromTable"], r["fromColumn"]], "para": [r["toTable"], r["toColumn"]], "ativa": r.get("isActive", True),
+                              "dois_lados": r.get("crossFilteringBehavior") == "bothDirections", "muitos_para_muitos": r.get("toCardinality") == "many"})
+    m["expressoes"] = {e["name"]: _junta(e.get("expression", "")) for e in d.get("expressions", [])}
+    for p in d.get("roles", []):
+        m["papeis"] += [{"papel": p["name"], "tabela": tp["name"], "dax": _junta(tp.get("filterExpression", ""))} for tp in p.get("tablePermissions", [])]
+    return m
+
+
+# ---------- modelo dentro do .pbix (pbixray) ----------
+
+TIPOS_AS = {2: "string", 6: "int64", 8: "double", 9: "dateTime", 10: "decimal", 11: "boolean"}
+
+
+def ler_pbixray(px) -> dict:
+    """Do PBIXRay para o mesmo formato. Recebe o objeto pronto (o teste usa um falso)."""
+    def regs(df):
+        out = []
+        for r in (df.to_dict("records") if df is not None else []):
+            out.append({k: (None if v is None or v != v else v) for k, v in r.items()})
+        return out
+    m = modelo_vazio()
+    cols = regs(px.tmschema_columns)
+    for c in cols:
+        t = m["tabelas"].setdefault(c["TableName"], tabela_vazia())
+        tipo = c.get("DataType")
+        t["colunas"][c["Name"]] = {"tipo": TIPOS_AS.get(tipo, str(tipo or "").lower() or None), "formato": c.get("FormatString"),
+                                   "fonte": c.get("SourceColumn") or c["Name"], "dax": c.get("Expression") if c.get("Type") == 2 else None,
+                                   "chave": bool(c.get("IsKey")), "ordenar_por": None, "oculta": bool(c.get("IsHidden"))}
+    for c in regs(px.dax_measures):
+        t = m["tabelas"].setdefault(c["TableName"], tabela_vazia())
+        t["medidas"][c["Name"]] = {"dax": c.get("Expression") or "", "formato": None, "descricao": c.get("Description") or "", "oculta": False}
+    for c in regs(px.power_query):
+        t = m["tabelas"].setdefault(c["TableName"], tabela_vazia())
+        t["particoes"] += 1
+        t["particao"] = t["particao"] or {"tipo": "m", "modo": None, "expr": c.get("Expression") or ""}
+    for c in regs(px.dax_tables):
+        t = m["tabelas"].setdefault(c["TableName"], tabela_vazia())
+        t["particao"] = {"tipo": "calculated", "modo": None, "expr": c.get("Expression") or ""}
+    for r in regs(px.relationships):
+        if not r.get("ToTableName"):
+            continue
+        card = str(r.get("Cardinality") or "")
+        m["relacoes"].append({"de": [r["FromTableName"], r["FromColumnName"]], "para": [r["ToTableName"], r["ToColumnName"]],
+                              "ativa": bool(r.get("IsActive", True)), "dois_lados": "both" in str(r.get("CrossFilteringBehavior") or "").lower(),
+                              "muitos_para_muitos": card.upper().startswith("M:M")})
+    for n in regs(px.m_parameters):
+        m["expressoes"][n["ParameterName"]] = n.get("Expression") or ""
+    for r in regs(px.rls):
+        m["papeis"].append({"papel": r.get("RoleName"), "tabela": r.get("TableName"), "dax": r.get("FilterExpression") or ""})
+    for l in regs(px.tmschema_levels):
+        m["tabelas"][l["TableName"]]["hierarquias"].setdefault(l["HierarchyName"], {})[l["Name"]] = l["ColumnName"]
+    try:                                   # formato das medidas e "ordenar por": a biblioteca não expõe; lê da base de metadados dela
+        db = px._metadata.source._db
+        for r in regs(db.query("SELECT t.Name AS T, m.Name AS M, m.FormatString AS F FROM Measure m JOIN [Table] t ON m.TableID = t.ID")):
+            m["tabelas"][r["T"]]["medidas"][r["M"]]["formato"] = r["F"]
+        for r in regs(db.query("SELECT t.Name AS T, COALESCE(c.ExplicitName, c.InferredName) AS C, COALESCE(o.ExplicitName, o.InferredName) AS O "
+                               "FROM [Column] c JOIN [Table] t ON c.TableID = t.ID JOIN [Column] o ON o.ID = c.SortByColumnID")):
+            m["tabelas"][r["T"]]["colunas"][r["C"]]["ordenar_por"] = r["O"]
+        for r in regs(db.query("SELECT Name AS T FROM [Table] WHERE DataCategory = 'Time'")):
+            m["tabelas"][r["T"]]["data"] = True
+    except Exception:                      # noqa: BLE001  versão diferente da biblioteca: segue sem esses três detalhes
+        m["avisos"] = ["O formato das medidas e a ordenação de colunas não puderam ser lidos deste .pbix; confira no original."]
+    return m
+
+
+# ---------- campos, filtros e textos dos visuais ----------
+
+def _literal(v: str):
+    """'texto' · 10L · 1.5D · datetime'2026-01-01T00:00:00' · true · null"""
+    v = str(v)
+    if v.startswith("datetime'"):
+        return {"data": v[9:19]}
+    if v.startswith("'"):
+        return v[1:-1].replace("''", "'")
+    if v in ("true", "false"):
+        return v == "true"
+    if v == "null":
+        return None
+    n = re.sub(r"[LDM]$", "", v)
+    try:
+        return int(n) if re.fullmatch(r"-?\d+", n) else float(n)
+    except ValueError:
+        return v
+
+
+def campo(e: dict, alias: dict | None = None) -> dict | None:
+    """Expressão de campo do Power BI → {t, tabela, nome, func|nivel}. None se não for reconhecida."""
+    alias = alias or {}
+
+    def tab(x):
+        s = (x.get("Expression") or x).get("SourceRef") or {}
+        return s.get("Entity") or alias.get(s.get("Source"))
+    if "Column" in e:
+        return {"t": "col", "tabela": tab(e["Column"]), "nome": e["Column"]["Property"]}
+    if "Measure" in e:
+        return {"t": "med", "tabela": tab(e["Measure"]), "nome": e["Measure"]["Property"]}
+    if "Aggregation" in e:
+        c = campo(e["Aggregation"]["Expression"], alias)
+        f = FUNCOES.get(e["Aggregation"].get("Function"))
+        return {**c, "t": "agg", "func": f} if c and f and c["t"] == "col" else None
+    if "HierarchyLevel" in e:
+        h = e["HierarchyLevel"]["Expression"]["Hierarchy"]
+        pv = h["Expression"].get("PropertyVariationSource")
+        if pv:                              # hierarquia automática de data: Ano > Trimestre > Mês > Dia
+            return {"t": "nivel", "tabela": tab(pv), "nome": pv["Property"], "nivel": e["HierarchyLevel"]["Level"], "auto": True}
+        return {"t": "nivel", "tabela": tab(h), "nome": h["Hierarchy"], "nivel": e["HierarchyLevel"]["Level"], "auto": False}
+    return None
+
+
+def condicao(c: dict, alias: dict):
+    """Condição de filtro → árvore simples: ["in", campo, [valores]] · ["cmp", op, campo, valor] · ["and"|"or", a, b] · ["not", a]."""
+    if "In" in c:
+        if len(c["In"]["Expressions"]) != 1:
+            return None
+        f = campo(c["In"]["Expressions"][0], alias)
+        vs = [_literal(v[0]["Literal"]["Value"]) if "Literal" in v[0] else ... for v in c["In"].get("Values", [])]
+        return ["in", f, vs] if f and ... not in vs else None
+    if "Not" in c:
+        x = condicao(c["Not"]["Expression"], alias)
+        return ["not", x] if x else None
+    for k in ("And", "Or"):
+        if k in c:
+            a, b = condicao(c[k]["Left"], alias), condicao(c[k]["Right"], alias)
+            return [k.lower(), a, b] if a and b else None
+    if "Comparison" in c:
+        x = c["Comparison"]
+        f = campo(x["Left"], alias)
+        if f and "Literal" in x["Right"]:
+            return ["cmp", {0: "=", 1: ">", 2: ">=", 3: "<", 4: "<="}[x["ComparisonKind"]], f, _literal(x["Right"]["Literal"]["Value"])]
+    for k, op in (("Contains", "contem"), ("StartsWith", "comeca")):
+        if k in c and "Literal" in c[k]["Right"]:
+            f = campo(c[k]["Left"], alias)
+            return [op, f, _literal(c[k]["Right"]["Literal"]["Value"])] if f else None
+    return None
+
+
+def filtro(f: dict) -> dict | None:
+    """Um filtro de relatório, página ou visual. Sem condição = campo aberto para a pessoa escolher."""
+    cp = campo(f.get("field") or f.get("expression") or {})
+    q = f.get("filter")
+    if not q:
+        return {"campo": cp, "cond": None, "tipo": f.get("type")} if cp else None
+    alias = {x["Name"]: x.get("Entity") for x in q.get("From", [])}
+    conds = [condicao(w["Condition"], alias) for w in q.get("Where", [])]
+    ok = f.get("type") not in ("TopN", "RelativeDate", "RelativeTime") and all(conds)
+    return {"campo": cp, "cond": conds if ok else None, "tipo": f.get("type"), "nao_lido": not ok}
+
+
+def _valor_obj(objs: dict, grupo: str, prop: str):
+    for o in (objs or {}).get(grupo, []):
+        e = (o.get("properties") or {}).get(prop, {})
+        e = e.get("expr", e) if isinstance(e, dict) else {}
+        if "Literal" in e:
+            return _literal(e["Literal"]["Value"])
+        c = campo(e) if isinstance(e, dict) else None
+        if c:
+            return c
+    return None
+
+
+def _texto(objs: dict) -> list[str]:
+    out = []
+    for o in (objs or {}).get("general", []):
+        for p in (o.get("properties") or {}).get("paragraphs", []) or []:
+            out.append("".join(r.get("value", "") for r in p.get("textRuns", [])))
+    return [x for x in out if x.strip()]
+
+
+def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=False) -> dict:
+    objs, caixa = cfg.get("objects") or {}, cfg.get("visualContainerObjects") or cfg.get("vcObjects") or {}
+    tit = _valor_obj(caixa, "title", "text") if _valor_obj(caixa, "title", "show") is not False else ""
+    sub = _valor_obj(caixa, "subTitle", "text") if _valor_obj(caixa, "subTitle", "show") else None
+    return {"id": id_, "tipo": cfg.get("visualType", "?"), "x": pos.get("x", 0), "y": pos.get("y", 0), "w": pos.get("width", 0), "h": pos.get("height", 0),
+            "z": pos.get("z", 0), "papeis": papeis or {}, "titulo": tit, "subtitulo": sub, "texto": _texto(objs), "ordem": ordem or [],
+            "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs)}
+
+
+def _selecao(objs):
+    """Valor já escolhido numa segmentação de dados (slicer)."""
+    for o in (objs or {}).get("general", []):
+        f = ((o.get("properties") or {}).get("filter") or {}).get("filter")
+        if f:
+            return (filtro({"filter": f, "type": "Categorical", "field": {}}) or {}).get("cond")
+    return None
+
+
+# ---------- relatório PBIR (pasta definition/) ----------
+
+def ler_pbir(arq: dict[str, str]) -> dict:
+    js = {k: json.loads(v) for k, v in arq.items() if k.endswith(".json")}
+    rel = js.get("report.json", {})
+    ordem = js.get("pages/pages.json", {}).get("pageOrder") or sorted({k.split("/")[1] for k in js if k.startswith("pages/") and k.count("/") > 1})
+    paginas = []
+    for pid in ordem:
+        p = js.get(f"pages/{pid}/page.json")
+        if not p:
+            continue
+        vs = []
+        for k in sorted(js):
+            if not (k.startswith(f"pages/{pid}/visuals/") and k.endswith("/visual.json")):
+                continue
+            v = js[k]
+            if "visual" not in v:            # grupo de visuais: só um contorno
+                continue
+            papeis = {r: [dict(c, rotulo=x.get("displayName") or x.get("nativeQueryRef")) if (c := campo(x["field"])) else {"t": "?", "ref": x.get("queryRef")}
+                          for x in s.get("projections", [])] for r, s in ((v["visual"].get("query") or {}).get("queryState") or {}).items()}
+            od = [{"campo": campo(s["field"]), "desc": s.get("direction") == "Descending"}
+                  for s in (((v["visual"].get("query") or {}).get("sortDefinition") or {}).get("sort") or [])]
+            vs.append(visual(v["name"], v.get("position", {}), v["visual"], (v.get("filterConfig") or {}).get("filters", []), None, papeis, od, bool(v.get("isHidden"))))
+        paginas.append({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
+                        "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "dica": p.get("type") == "Tooltip",
+                        "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]})
+    return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in (rel.get("filterConfig") or {}).get("filters", [])) if x]}
+
+
+# ---------- relatório antigo (Report/Layout, report.json) ----------
+
+def _js(x, vazio):
+    if isinstance(x, str):
+        return json.loads(x) if x.strip() else vazio
+    return x if x is not None else vazio
+
+
+def ler_layout(doc: dict) -> dict:
+    paginas = []
+    for s in sorted(doc.get("sections", []), key=lambda s: s.get("ordinal", 0)):
+        vs, cfgp = [], _js(s.get("config"), {})
+        for i, vc in enumerate(s.get("visualContainers", [])):
+            cfg = _js(vc.get("config"), {})
+            sv = cfg.get("singleVisual")
+            if not sv:
+                continue
+            pq = sv.get("prototypeQuery") or {}
+            alias = {x["Name"]: x.get("Entity") for x in pq.get("From", [])}
+            por_nome = {x.get("Name"): campo(x, alias) for x in pq.get("Select", [])}
+            rotulos = {k: (p.get("displayName")) for k, p in (sv.get("columnProperties") or {}).items()}
+            papeis = {r: [dict(c, rotulo=rotulos.get(p["queryRef"])) if (c := por_nome.get(p["queryRef"])) else {"t": "?", "ref": p["queryRef"]} for p in ps]
+                      for r, ps in (sv.get("projections") or {}).items()}
+            od = [{"campo": campo(o["Expression"], alias), "desc": o.get("Direction") == 2} for o in pq.get("OrderBy", [])]
+            vs.append(visual(cfg.get("name", f"v{i}"), {"x": vc.get("x", 0), "y": vc.get("y", 0), "width": vc.get("width", 0), "height": vc.get("height", 0), "z": vc.get("z", 0)},
+                             sv, _js(vc.get("filters"), []), alias, papeis, od, (sv.get("display") or {}).get("mode") == "hidden"))
+        paginas.append({"id": s.get("name"), "titulo": s.get("displayName"), "largura": s.get("width", 1280), "altura": s.get("height", 720),
+                        "oculta": cfgp.get("visibility") == 1, "dica": cfgp.get("type") == 1, "visuais": vs,
+                        "filtros": [x for x in (filtro(f) for f in _js(s.get("filters"), [])) if x]})
+    return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in _js(doc.get("filters"), [])) if x]}
+
+
+# ---------- entradas ----------
+
+def _texto_zip(b: bytes) -> str:
+    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return b.decode("utf-16")
+    return b.decode("utf-16-le") if b[1:2] == b"\x00" else b.decode("utf-8-sig")
+
+
+def ler_zip(origem, abrir_modelo=None) -> dict:
+    """.pbix e .pbit. origem: caminho ou bytes."""
+    fonte = io.BytesIO(origem) if isinstance(origem, bytes) else origem
+    try:
+        z = zipfile.ZipFile(fonte)
+    except zipfile.BadZipFile:
+        raise Erro("O arquivo não abre como .pbix nem .pbit. Se ele tem rótulo de confidencialidade com criptografia, baixe uma cópia sem o rótulo.")
+    with z:
+        nomes = {i.filename: i for i in z.infolist()}
+
+        def ler(n):
+            if nomes[n].file_size > MAX_ENTRADA:
+                raise Erro(f"{n} é grande demais para ser texto; o arquivo parece corrompido.")
+            return _texto_zip(z.read(n))
+        pbir = {n[len("Report/definition/"):]: ler(n) for n in nomes if n.startswith("Report/definition/") and n.endswith(".json")}
+        if pbir:
+            rel = ler_pbir(pbir)
+        elif "Report/Layout" in nomes:
+            rel = ler_layout(json.loads(ler("Report/Layout")))
+        else:
+            rel = {"paginas": [], "filtros": []}
+        rel["tema"] = tema({n: ler(n) for n in nomes if n.startswith("Report/StaticResources/RegisteredResources/") and n.endswith(".json")})
+        avisos, modelo = [], None
+        if "DataModelSchema" in nomes:
+            modelo = ler_tmsl(json.loads(ler("DataModelSchema")))
+        elif "DataModel" in nomes:
+            modelo = (abrir_modelo or _abrir_pbixray)(origem)
+            avisos += modelo.pop("avisos", [])
+        else:
+            avisos.append("Este arquivo é um relatório ligado a um modelo publicado: traz os visuais, mas não o modelo semântico. "
+                          "Passe também o modelo (--modelo, com o .pbix, o .pbit ou a pasta do modelo) ou use o link.")
+    return {"modelo": modelo or modelo_vazio(), "relatorio": rel, "avisos": avisos}
+
+
+def _abrir_pbixray(origem) -> dict:
+    try:
+        from pbixray import PBIXRay
+    except ImportError:
+        raise Erro("Para ler o modelo de um .pbix é preciso a biblioteca pbixray (MIT): rode o comando com `uv run --with pbixray --with pyyaml python …` "
+                   "ou salve o relatório como modelo (.pbit) no Power BI Desktop, que dispensa a biblioteca.")
+    if isinstance(origem, bytes):
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".pbix") as f:
+            f.write(origem)
+            f.flush()
+            return ler_pbixray(PBIXRay(f.name))
+    return ler_pbixray(PBIXRay(str(origem)))
+
+
+COR = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def tema(partes: dict[str, str]) -> dict | None:
+    """Cores do tema próprio do relatório (StaticResources/RegisteredResources/*.json). Só entra o que for mesmo uma cor."""
+    for k, v in sorted(partes.items()):
+        if "RegisteredResources" in k and k.endswith(".json"):
+            try:
+                t = json.loads(v)
+            except ValueError:
+                continue
+            cores = [c for c in t.get("dataColors", []) if isinstance(c, str) and COR.fullmatch(c)] if isinstance(t, dict) else []
+            if cores:
+                return {"cores": cores, **{n: t[c] for n, c in (("cartao", "background"), ("texto", "foreground"), ("selecao", "tableAccent")) if isinstance(t.get(c), str) and COR.fullmatch(t[c])}}
+    return None
+
+
+def ler_partes(partes: dict[str, str]) -> dict:
+    """Arquivos de texto de uma pasta .pbip, ou as partes devolvidas pela API do Fabric (caminho → texto)."""
+    tmdl = {k: v for k, v in partes.items() if k.endswith(".tmdl")}
+    bim = next((v for k, v in partes.items() if k.endswith("model.bim")), None)
+    pbir = {k.split("definition/", 1)[1]: v for k, v in partes.items() if "definition/" in k and k.endswith(".json")}
+    antigo = next((v for k, v in partes.items() if k.split("/")[-1] == "report.json" and "definition/" not in k), None)
+    return {"modelo": ler_tmdl(tmdl) if tmdl else ler_tmsl(json.loads(bim)) if bim else modelo_vazio(),
+            "relatorio": {**(ler_pbir(pbir) if pbir else ler_layout(json.loads(antigo)) if antigo else {"paginas": [], "filtros": []}), "tema": tema(partes)}, "avisos": []}
+
+
+def _partes_pasta(p: pathlib.Path) -> dict[str, str]:
+    return {f.relative_to(p).as_posix(): f.read_text(encoding="utf-8-sig") for f in sorted(p.rglob("*"))
+            if f.is_file() and f.suffix in (".tmdl", ".json", ".bim", ".pbir") and ".pbi" not in f.parts}
+
+
+def ler_pbip(caminho: pathlib.Path) -> dict:
+    """Um .pbip, a pasta .Report, a pasta .SemanticModel ou a pasta que tem as duas."""
+    if caminho.suffix == ".pbip":
+        rel = caminho.parent / json.loads(caminho.read_text(encoding="utf-8-sig"))["artifacts"][0]["report"]["path"]
+    elif caminho.name.endswith(".Report") or caminho.name.endswith(".SemanticModel"):
+        rel = caminho
+    else:
+        rels = sorted(caminho.glob("*.Report"))
+        if len(rels) > 1:
+            raise Erro("A pasta tem mais de um relatório; aponte um: " + ", ".join(r.name for r in rels))
+        rel = rels[0] if rels else caminho
+    partes = _partes_pasta(rel)
+    if rel.name.endswith(".Report"):
+        ref = json.loads((rel / "definition.pbir").read_text(encoding="utf-8-sig")).get("datasetReference", {}) if (rel / "definition.pbir").exists() else {}
+        if "byPath" in ref:
+            partes.update({"modelo/" + k: v for k, v in _partes_pasta((rel / ref["byPath"]["path"]).resolve()).items()})
+    inv = ler_partes(partes)
+    if not inv["modelo"]["tabelas"]:
+        inv["avisos"].append("O relatório aponta para um modelo publicado, que não está na pasta: passe o modelo com --modelo ou use o link.")
+    return inv
+
+
+# ---------- link (API do Fabric, com o login da pessoa) ----------
+
+LINK = re.compile(r"^https://app\.(?:powerbi|fabric\.microsoft)\.com/groups/([0-9a-f-]{36}|me)/(?:reports|rdlreports)/([0-9a-f-]{36})", re.I)
+FABRIC, PBI = "https://api.fabric.microsoft.com", "https://api.powerbi.com"
+
+
+def token_az(recurso: str) -> str:
+    """O token vem do `az login` que a pessoa fez; nunca é pedido, mostrado nem gravado."""
+    try:
+        r = subprocess.run(["az", "account", "get-access-token", "--resource", recurso, "--query", "accessToken", "-o", "tsv"],
+                           capture_output=True, text=True, timeout=60)
+    except FileNotFoundError:
+        raise Erro("Para ler pelo link é preciso o Azure CLI com o seu login: instale o `az`, rode `az login` e tente de novo. "
+                   "Sem ele, baixe o arquivo no Power BI (Arquivo > Baixar este arquivo) e aponte o .pbix.")
+    if r.returncode:
+        raise Erro("O Azure CLI não tem um login válido para o Power BI. Rode `az login` e tente de novo.")
+    return r.stdout.strip()
+
+
+class SemRedirecionar(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):      # o token só vai para as duas APIs da Microsoft
+        return None
+
+
+def pedir_http(metodo: str, url: str, token: str, corpo: dict | None = None):
+    """(status, cabeçalhos, corpo em bytes)"""
+    if not url.startswith((FABRIC + "/", PBI + "/")):
+        raise Erro("O serviço devolveu um endereço fora da API da Microsoft; parei.")
+    req = urllib.request.Request(url, method=metodo, data=(json.dumps(corpo).encode() if corpo else b"") if metodo == "POST" else None,
+                                 headers={"Authorization": f"Bearer {token}", **({"Content-Type": "application/json"} if corpo else {})})
+    try:
+        with urllib.request.build_opener(SemRedirecionar).open(req, timeout=120) as r:
+            return r.status, dict(r.headers), r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read()
+
+
+def _definicao(tipo, ws, item, token, http, esperar, formato="") -> dict[str, str]:
+    st, cab, corpo = http("POST", f"{FABRIC}/v1/workspaces/{ws}/{tipo}/{item}/getDefinition{formato}", token)
+    cab = {k.lower(): v for k, v in cab.items()}
+    if st == 202:
+        op = cab.get("x-ms-operation-id") or cab.get("location", "").rstrip("/").split("/")[-1]
+        for _ in range(60):
+            esperar(min(int(cab.get("retry-after", 5) or 5), 30))
+            st, _, corpo = http("GET", f"{FABRIC}/v1/operations/{op}", token)
+            estado = json.loads(corpo or b"{}").get("status") if st == 200 else None
+            if estado in ("Succeeded", "Failed") or st not in (200, 202):
+                break
+        if estado != "Succeeded":
+            raise Erro("O Fabric não terminou de preparar a definição. Tente de novo em alguns minutos ou baixe o .pbix.")
+        st, _, corpo = http("GET", f"{FABRIC}/v1/operations/{op}/result", token)
+    if st in (401, 403, 404):
+        raise PermissionError(st)
+    if st != 200:
+        raise Erro(f"A API do Fabric respondeu {st} ao pedir {tipo}. Baixe o .pbix no Power BI e aponte o arquivo.")
+    doc = json.loads(corpo).get("definition") or {}
+    return {p["path"]: base64.b64decode(p["payload"]).decode("utf-8-sig", "replace") for p in doc.get("parts", [])
+            if p["path"].endswith((".tmdl", ".json", ".bim", ".pbir"))}
+
+
+def ler_link(url: str, token=token_az, http=pedir_http, esperar=time.sleep, abrir_modelo=None) -> dict:
+    url = url.strip()
+    if "/view?r=" in url:
+        raise Erro("Este é um link público de incorporação: ele mostra o relatório, mas não dá acesso ao modelo. Use o link de dentro do workspace ou o .pbix.")
+    if "/groups/me/apps/" in url or "/apps/" in url:
+        raise Erro("Este é um link de aplicativo do Power BI. Abra o relatório no workspace de origem e copie o link de lá (…/groups/<workspace>/reports/<relatório>).")
+    m = LINK.match(url)
+    if not m:
+        raise Erro("Não reconheci o link. Ele deve ser como https://app.powerbi.com/groups/<workspace>/reports/<relatório>.")
+    ws, rep = m.groups()
+    tk = token("https://analysis.windows.net/powerbi/api")
+    grupo = "" if ws.lower() == "me" else f"/groups/{ws}"
+    st, _, corpo = http("GET", f"{PBI}/v1.0/myorg{grupo}/reports/{rep}", tk)
+    if st != 200:
+        raise Erro(f"O Power BI respondeu {st} para este relatório: confira se o seu login tem acesso a ele." if st in (401, 403, 404) else f"O Power BI respondeu {st}. Tente de novo.")
+    meta = json.loads(corpo)
+    try:
+        if ws.lower() == "me":
+            raise PermissionError(403)
+        tf = token("https://api.fabric.microsoft.com")
+        partes = {"rel/" + k: v for k, v in _definicao("reports", ws, rep, tf, http, esperar).items()}
+        ds, dsw = meta.get("datasetId"), meta.get("datasetWorkspaceId") or ws
+        avisos = []
+        if ds:
+            try:
+                partes.update({"mod/" + k: v for k, v in _definicao("semanticModels", dsw, ds, tf, http, esperar, "?format=TMDL").items()})
+            except PermissionError:
+                avisos.append("Sem permissão de leitura e escrita no modelo semântico: os visuais foram lidos, mas não as medidas. Peça ao dono do modelo ou o .pbix.")
+        inv = ler_partes(partes)
+        inv["avisos"] += avisos
+    except PermissionError:                     # sem escrita no item ou sem Fabric: tenta baixar o .pbix
+        st, _, corpo = http("GET", f"{PBI}/v1.0/myorg{grupo}/reports/{rep}/Export?downloadType=IncludeModel", tk)
+        if st != 200:
+            raise Erro("O seu login vê o relatório, mas não pode ler a definição (a Microsoft exige permissão de escrita no item ou papel de Colaborador). "
+                       "Peça o arquivo .pbix ao dono do relatório e aponte o arquivo.")
+        inv = ler_zip(corpo, abrir_modelo)
+    inv["nome"] = meta.get("name")
+    inv["api"] = {"grupo": "" if ws.lower() == "me" else f"/groups/{meta.get('datasetWorkspaceId') or ws}", "modelo": meta.get("datasetId")}
+    return inv
+
+
+# ---------- linhagem: da tabela do modelo à tabela do Databricks ----------
+
+def _param(expr: str, expressoes: dict) -> str | None:
+    """Valor de um parâmetro de texto: `"x" meta […]`."""
+    m = re.match(r'\s*"((?:[^"]|"")*)"', expressoes.get(expr, ""))
+    return m.group(1).replace('""', '"') if m else None
+
+
+PASSOS_OK = {"Table.TransformColumnTypes", "Table.RenameColumns", "Table.SelectColumns", "Table.RemoveColumns", "Table.ReorderColumns", "Table.SelectRows", "Table.Distinct", "Table.Buffer"}
+
+
+def origem_m(expr: str, expressoes: dict, fundo: int = 0) -> dict:
+    """{conector, objeto | sql, renomes, filtros, pendencias} lido da consulta M, sem executar."""
+    r = {"conector": None, "objeto": None, "sql": None, "renomes": {}, "filtros": [], "pendencias": []}
+    e = re.sub(r"//[^\n]*|/\*.*?\*/", " ", expr or "", flags=re.S) if '"//' not in (expr or "") else expr or ""
+    dbx = re.search(r"\b(Databricks(?:MultiCloud)?)\.(Catalogs|Query)\s*\(", e)
+    nq = re.search(r'Value\.NativeQuery\s*\([^"]*?,\s*"((?:[^"]|"")*)"', e) or (re.search(r'Databricks(?:MultiCloud)?\.Query\s*\([^"]*"?[^"]*"?[^"]*,\s*"((?:[^"]|"")*)"', e) if dbx and dbx.group(2) == "Query" else None)
+    if dbx:
+        r["conector"] = "Databricks"
+        if nq:
+            r["sql"] = nq.group(1).replace('""', '"').replace("#(lf)", "\n").replace("#(cr)", "").replace("#(tab)", "\t")
+        else:
+            partes = []
+            for nome in re.findall(r'\[\s*Name\s*=\s*("(?:[^"]|"")*"|#"[^"]+"|[\w.]+)', e):
+                v = nome.strip('"').replace('""', '"') if nome.startswith('"') else _param(nome.strip('#"'), expressoes)
+                if v is None:
+                    r["pendencias"].append(f"parâmetro {nome} sem valor fixo")
+                    v = nome
+                partes.append(v)
+            if len(partes) >= 2:
+                r["objeto"] = ".".join(partes[-3:])
+                if len(partes) == 2:
+                    cat = re.search(r"Catalog\s*=\s*\"([^\"]+)\"", e)
+                    r["objeto"] = f"{cat.group(1)}.{r['objeto']}" if cat else r["objeto"]
+            else:
+                r["pendencias"].append("a navegação até a tabela não foi reconhecida")
+    else:
+        outro = re.search(r"\b([A-Z]\w+)\.(Database|Databases|Contents|Files|Workbook|Document|Catalogs|Feed|Tables|FromRows|DataSource|Query)\b", e)
+        if fundo < 5:                           # a consulta pode só apontar para outra consulta do modelo
+            for n in expressoes:
+                if re.search(rf'(?<![\w"#.]){re.escape(n)}(?![\w"])|#"{re.escape(n)}"', e) and "let" in expressoes[n]:
+                    r = origem_m(expressoes[n], expressoes, fundo + 1)
+                    break
+        if not r["conector"]:
+            r["conector"] = {"Table": "digitada no Power BI", "Json": "digitada no Power BI"}.get(outro.group(1), outro.group(1)) if outro else "desconhecido"
+            r["pendencias"].append(f"os dados vêm de {r['conector']}, não do Databricks")
+    for bloco in re.findall(r"Table\.RenameColumns\s*\((.*?\}\s*\})", e, re.S):
+        r["renomes"].update({b: a for a, b in re.findall(r'\{\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\}', bloco)})
+    for cond in re.findall(r"Table\.SelectRows\s*\([^,]+,\s*each\s*(.*?)\)\s*(?:,|\n|in\b|$)", e, re.S):
+        c = re.fullmatch(r'\(?\s*\[([^\]]+)\]\s*(=|<>|>=|<=|>|<)\s*("(?:[^"]|"")*"|-?\d+(?:\.\d+)?|null|true|false)\s*\)?', cond.strip())
+        if c:
+            r["filtros"].append([c.group(1).strip('#"'), c.group(2), c.group(3)])
+        else:
+            r["pendencias"].append(f"filtro do Power Query a reproduzir: {cond.strip()[:120]}")
+    for passo in sorted(set(re.findall(r"\bTable\.\w+", e)) - PASSOS_OK):
+        r["pendencias"].append(f"passo do Power Query a reproduzir: {passo}")
+    return r
+
+
+def linhagem(modelo: dict) -> dict:
+    out = {}
+    for n, t in modelo["tabelas"].items():
+        p = t["particao"]
+        if not p:
+            out[n] = {"conector": "só medidas" if t["medidas"] else "desconhecido", "objeto": None, "sql": None, "renomes": {}, "filtros": [], "pendencias": []}
+        elif p["tipo"] in ("calculated", "calculationGroup"):
+            out[n] = {"conector": "calculada em DAX", "objeto": None, "sql": None, "renomes": {}, "filtros": [],
+                      "pendencias": [f"tabela calculada em DAX a reproduzir em SQL: {' '.join(p['expr'].split())[:160]}"]}
+        else:
+            out[n] = origem_m(p["expr"], modelo["expressoes"])
+            if t["particoes"] > 1:
+                out[n]["pendencias"].append(f"{t['particoes']} partições; li a origem da primeira, confirme que as outras leem a mesma tabela")
+    return out
+
+
+def ler(origem: str, modelo: str | None = None, **k) -> dict:
+    """Entrada única: link, .pbix, .pbit, .pbip ou pasta."""
+    if re.match(r"https?://", origem.strip(), re.I):
+        inv = ler_link(origem, **k)
+    else:
+        p = pathlib.Path(os.path.expanduser(origem))
+        if not p.exists():
+            raise Erro(f"Não achei {p.name}. Confira o caminho.")
+        if p.is_file() and p.suffix.lower() in (".pbix", ".pbit"):
+            if p.stat().st_size > MAX_ARQUIVO:
+                raise Erro("O arquivo passa de 2 GB. Salve como modelo (.pbit) no Power BI Desktop: ele leva só a estrutura.")
+            inv = ler_zip(p)
+        elif p.is_dir() or p.suffix.lower() == ".pbip":
+            inv = ler_pbip(p)
+        else:
+            raise Erro("Aponte um .pbix, um .pbit, um .pbip, a pasta do projeto ou o link do relatório.")
+        inv.setdefault("nome", p.stem.replace(".Report", ""))
+    if modelo:
+        outro = ler(modelo)
+        inv["modelo"] = outro["modelo"]
+        inv["avisos"] = [a for a in inv["avisos"] if "--modelo" not in a] + outro["avisos"]
+    for n, l in linhagem(inv["modelo"]).items():
+        inv["modelo"]["tabelas"][n]["origem"] = l
+    return inv

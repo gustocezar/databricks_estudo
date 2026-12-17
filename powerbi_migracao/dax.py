@@ -1,0 +1,987 @@
+"""Traduz DAX para SQL do Databricks respeitando o contexto de filtro de cada visual. Sem modelo de linguagem: o que o
+tradutor não sabe fazer vira NaoTraduz, com o motivo, e vai para a lista do agente. Nunca devolve um SQL "parecido".
+
+Como funciona: cada visual vira uma tabela de linhas possíveis (c0, as categorias do gráfico). Cada agregação do DAX vira
+uma etapa que junta essas linhas com a tabela de fatos, pelos filtros que valem naquele ponto da fórmula. CALCULATE,
+ALL, REMOVEFILTERS e as funções de data só mudam essa lista de filtros, como no Power BI.
+"""
+from __future__ import annotations
+
+import re
+from typing import NamedTuple
+
+
+class NaoTraduz(Exception):
+    """A fórmula tem algo que o tradutor não cobre. O texto diz o quê."""
+
+
+# ---------- leitura da fórmula ----------
+
+TOKEN = re.compile(r"""\s+|//[^\n]*|--[^\n]*|/\*.*?\*/
+ |(?P<num>\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+)
+ |(?P<txt>"(?:[^"]|"")*")
+ |(?P<tab>'(?:[^']|'')*')
+ |(?P<col>\[(?:[^\]]|\]\])*\])
+ |(?P<nome>[^\W\d][\w.]*)
+ |(?P<op><>|<=|>=|==|&&|\|\||[-+*/^&=<>(),{};])""", re.X | re.S)
+
+
+def fichas(s: str) -> list[tuple[str, str]]:
+    out, i = [], 0
+    while i < len(s):
+        m = TOKEN.match(s, i)
+        if not m:
+            raise NaoTraduz(f"símbolo não reconhecido: {s[i:i + 12]!r}")
+        if m.lastgroup:
+            out.append((m.lastgroup, m.group(m.lastgroup)))
+        i = m.end()
+    return out
+
+
+PRECED = [("||", "OR"), ("&&", "AND"), ("=", "==", "<>", "<", ">", "<=", ">=", "IN"), ("&",), ("+", "-"), ("*", "/"), ("^",)]
+
+
+class Leitor:
+    """Fórmula DAX → árvore: ("num", v) ("txt", v) ("col", tabela|None, nome) ("tab", nome) ("fn", NOME, args) ("op", op, a, b)
+    ("neg", a) ("not", a) ("lista", itens) ("var", [(nome, expr)], retorno) ("nome", n)"""
+
+    def __init__(self, s):
+        self.t, self.i = fichas(s), 0
+
+    def olha(self, k=0):
+        return self.t[self.i + k] if self.i + k < len(self.t) else ("fim", "")
+
+    def pega(self, v=None):
+        t = self.olha()
+        if v and t[1].upper() != v:
+            raise NaoTraduz(f"esperava {v} e veio {t[1] or 'o fim da fórmula'}")
+        self.i += 1
+        return t
+
+    def tudo(self):
+        e = self.expr()
+        if self.olha()[0] != "fim":
+            raise NaoTraduz(f"sobrou texto na fórmula a partir de {self.olha()[1]!r}")
+        return e
+
+    def expr(self):
+        if self.olha() [0] == "nome" and self.olha()[1].upper() == "VAR":
+            vs = []
+            while self.olha()[1].upper() == "VAR" and self.olha()[0] == "nome":
+                self.pega()
+                n = self.pega()[1]
+                self.pega("=")
+                vs.append((n.upper(), self.expr()))
+            self.pega("RETURN")
+            return ("var", vs, self.expr())
+        return self.nivel(0)
+
+    def nivel(self, p):
+        if p == len(PRECED):
+            return self.unario()
+        a = self.nivel(p + 1)
+        while self.olha()[0] in ("op", "nome") and self.olha()[1].upper() in PRECED[p]:
+            op = self.pega()[1].upper()
+            b = self.nivel(p + 1)
+            a = ("op", {"==": "=", "AND": "&&", "OR": "||"}.get(op, op), a, b)
+        return a
+
+    def unario(self):
+        k, v = self.olha()
+        if v == "-" and k == "op":
+            self.pega()
+            return ("neg", self.nivel(6))
+        if v == "+" and k == "op":
+            self.pega()
+            return self.unario()
+        if k == "nome" and v.upper() == "NOT":
+            self.pega()
+            return ("not", self.nivel(2))
+        return self.primario()
+
+    def args(self, fim=")"):
+        out = []
+        while self.olha()[1] != fim:
+            out.append(("vazio",) if self.olha()[1] in (",", ";") else self.expr())
+            if self.olha()[1] in (",", ";"):
+                self.pega()
+            elif self.olha()[1] != fim:
+                raise NaoTraduz(f"esperava vírgula ou {fim} e veio {self.olha()[1] or 'o fim da fórmula'}")
+        self.pega()
+        return out
+
+    def primario(self):
+        k, v = self.pega()
+        if k == "num":
+            return ("num", v)
+        if k == "txt":
+            return ("txt", v[1:-1].replace('""', '"'))
+        if k == "col":
+            return ("col", None, v[1:-1].replace("]]", "]"))
+        if k in ("tab", "nome"):
+            n = v[1:-1].replace("''", "'") if k == "tab" else v
+            if self.olha()[0] == "col":
+                return ("col", n, self.pega()[1][1:-1].replace("]]", "]"))
+            if k == "nome" and self.olha()[1] == "(":
+                self.pega()
+                return ("fn", v.upper(), self.args())
+            return ("tab", n) if k == "tab" else ("nome", n)
+        if v == "(":
+            e = self.expr()
+            if self.olha()[1] == ",":
+                raise NaoTraduz("tupla de valores")
+            self.pega(")")
+            return e
+        if v == "{":
+            return ("lista", self.args("}"))
+        raise NaoTraduz(f"não esperava {v or 'o fim da fórmula'}")
+
+
+def ler(s: str):
+    return Leitor(s).tudo()
+
+
+# ---------- SQL ----------
+
+def q(n: str) -> str:
+    return "`" + n.replace("`", "``") + "`"
+
+
+def lit(v) -> str:
+    if v is None:
+        return "NULL"
+    if isinstance(v, bool):
+        return "TRUE" if v else "FALSE"
+    if isinstance(v, dict):
+        return f"DATE'{v['data']}'"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    return "'" + str(v).replace("\\", "\\\\").replace("'", "\\'" if "\\" in str(v) else "''") + "'"
+
+
+def ficha(t, c):
+    return f"⟦{t}¦{c}⟧"
+
+
+FICHA = re.compile(r"⟦([^¦]+)¦([^⟧]+)⟧")
+
+
+class V(NamedTuple):
+    sql: str
+    tipo: str = "?"          # num · txt · data · bool · ?
+
+
+class F(NamedTuple):
+    """Um filtro do contexto."""
+    tabela: str
+    colunas: frozenset
+    sql: str
+    de: str = "filtro"       # grupo (categoria do visual) ou filtro (página, visual, segmentação)
+
+
+TIPO = {"string": "txt", "int64": "num", "double": "num", "decimal": "num", "dateTime": "data", "boolean": "bool"}
+NIVEIS = {"year": "ano", "ano": "ano", "quarter": "tri", "trimestre": "tri", "month": "mes", "mês": "mes", "mes": "mes", "day": "dia", "dia": "dia"}
+AGREGA = {"SUM": "SUM", "MIN": "MIN", "MAX": "MAX", "AVERAGE": "AVG", "COUNT": "COUNT", "COUNTA": "COUNT", "DISTINCTCOUNT": "DISTINCT", "DISTINCTCOUNTNOBLANK": "DISTINCTNB"}
+ITERA = {"SUMX": "SUM", "AVERAGEX": "AVG", "MINX": "MIN", "MAXX": "MAX", "COUNTX": "COUNT"}
+DATAS = {"DATEADD", "DATESYTD", "DATESMTD", "DATESQTD", "SAMEPERIODLASTYEAR", "PREVIOUSMONTH", "PREVIOUSYEAR", "PREVIOUSDAY", "PARALLELPERIOD", "DATESBETWEEN", "DATESINPERIOD"}
+
+
+class Tradutor:
+    """Traduz um conjunto de medidas num mesmo contexto (um visual)."""
+
+    def __init__(self, modelo: dict, fontes: dict | None = None):
+        self.m, self.fontes = modelo, fontes or {}
+        self.etapas, self.cols, self.memo = [], [], {}     # etapas c1…cn; colunas de s
+        self.usadas: dict[str, set] = {}                   # tabela → colunas físicas usadas
+        self.pilha: list[str] = []
+        self.medidas = {}
+        for t, x in modelo["tabelas"].items():
+            for n in x["medidas"]:
+                self.medidas.setdefault(n.lower(), (t, n))
+        self.liga: dict[str, list] = {}
+        for r in modelo["relacoes"]:
+            if r["ativa"]:
+                self.liga.setdefault(r["de"][0], []).append(r)
+        self.alvo_data = {tuple(r["para"]) for r in modelo["relacoes"] if self._tipo(*r["para"]) == "data"}
+
+    # --- modelo
+
+    def _col(self, t, c):
+        x = self.m["tabelas"].get(t) or next((v for k, v in self.m["tabelas"].items() if k.lower() == (t or "").lower()), None)
+        return x["colunas"].get(c) or next((v for k, v in x["colunas"].items() if k.lower() == c.lower()), None) if x else None
+
+    def _certo(self, t, c=None):
+        """Nome como está no modelo (o DAX não diferencia maiúsculas)."""
+        tt = next((k for k in self.m["tabelas"] if k.lower() == (t or "").lower()), None)
+        if tt is None:
+            raise NaoTraduz(f"a tabela {t} não existe no modelo")
+        if c is None:
+            return tt
+        cc = next((k for k in self.m["tabelas"][tt]["colunas"] if k.lower() == c.lower()), None)
+        if cc is None:
+            raise NaoTraduz(f"a coluna {t}[{c}] não existe no modelo")
+        return tt, cc
+
+    def _tipo(self, t, c):
+        x = self._col(t, c)
+        return TIPO.get((x or {}).get("tipo") or "", "?")
+
+    def caminho(self, de: str, ate: str):
+        """Relações ativas do lado muitos para o lado um, de `de` até `ate`. None se não chega."""
+        if de == ate:
+            return []
+        fila, visto = [(de, [])], {de}
+        while fila:
+            t, cam = fila.pop(0)
+            for r in self.liga.get(t, []):
+                p = r["para"][0]
+                if p in visto:
+                    continue
+                if p == ate:
+                    return cam + [r]
+                visto.add(p)
+                fila.append((p, cam + [r]))
+        return None
+
+    def expandida(self, t):
+        return {x for x in self.m["tabelas"] if self.caminho(t, x) is not None}
+
+    # --- agregação: uma etapa
+
+    def agrega(self, func: str, tabela: str, valor: str, ctx: tuple, tipo="num") -> V:
+        """valor: expressão de linha com fichas ⟦T¦c⟧ da tabela (ou das que ela alcança)."""
+        vale = []
+        for f in ctx:
+            if self.caminho(tabela, f.tabela) is not None:
+                vale.append(f)
+            elif any(r["dois_lados"] and tabela in (r["de"][0], r["para"][0]) for r in self.m["relacoes"]):
+                raise NaoTraduz(f"filtro nos dois sentidos entre {f.tabela} e {tabela}")
+        chave = (func, tabela, valor, tuple(sorted(set(f.sql for f in vale))))
+        if chave in self.memo:
+            return V(f"s.{self.memo[chave]}", tipo)
+        nomes, tabs, juncoes = {}, {tabela: "t0"}, []
+
+        def apelido(t):
+            for r in self.caminho(tabela, t) or []:
+                p = r["para"][0]
+                if p not in tabs:
+                    if r["muitos_para_muitos"]:
+                        raise NaoTraduz(f"relação muitos para muitos entre {r['de'][0]} e {p}")
+                    tabs[p] = f"t{len(tabs)}"
+                    juncoes.append(f"LEFT JOIN {self.cte(p)} {tabs[p]} ON {self.fisica(r['de'][0], r['de'][1], tabs)} = {self.fisica(p, r['para'][1], tabs)}")
+            return tabs[t]
+
+        def resolve(sql):
+            def troca(m):
+                t, c = m.groups()
+                if self.caminho(tabela, t) is None:
+                    raise NaoTraduz(f"{t}[{c}] não é alcançada a partir de {tabela}")
+                apelido(t)
+                return self.fisica(t, c, tabs, resolve)
+            return FICHA.sub(troca, sql)
+
+        conds = []
+        for sql in dict.fromkeys(f.sql for f in vale):
+            def fora(m):
+                return "j." + nomes.setdefault(m.groups(), f"k{len(nomes)}")
+            conds.append(FICHA.sub(fora, sql))
+        dentro = [f"{resolve(ficha(*k))} AS {n}" for k, n in nomes.items()]
+        v = resolve(valor)
+        parc = {"SUM": f"SUM({v}) AS v", "MIN": f"MIN({v}) AS v", "MAX": f"MAX({v}) AS v", "COUNT": f"COUNT({v}) AS v",
+                "AVG": f"SUM({v}) AS v, COUNT({v}) AS n", "DISTINCT": f"{v} AS v, 1 AS u", "DISTINCTNB": f"{v} AS v"}[func]
+        fim = {"SUM": "SUM(j.v)", "MIN": "MIN(j.v)", "MAX": "MAX(j.v)", "COUNT": "NULLIF(SUM(j.v), 0)",
+               "AVG": "CAST(SUM(j.v) AS DOUBLE) / NULLIF(SUM(j.n), 0)", "DISTINCTNB": "NULLIF(COUNT(DISTINCT j.v), 0)",
+               "DISTINCT": "NULLIF(COUNT(DISTINCT j.v) + COALESCE(MAX(CASE WHEN j.u = 1 AND j.v IS NULL THEN 1 END), 0), 0)"}[func]
+        n = f"x{len(self.etapas) + 1}"
+        base = f"{self.cte(tabela)} t0" + "".join(f"\n      {j}" for j in juncoes)
+        s = ", ".join(f"s.{c}" for c in self.cols)
+        self.etapas.append(f"SELECT {s}, {fim} AS {n}\n  FROM c{len(self.etapas)} s LEFT JOIN (\n      SELECT {', '.join(dentro + [parc])}\n      FROM {base}\n      "
+                           f"GROUP BY ALL) j\n    ON {' AND '.join(conds) or 'TRUE'}\n  GROUP BY ALL")
+        self.cols.append(n)
+        self.memo[chave] = n
+        return V(f"s.{n}", tipo)
+
+    def cte(self, t):
+        self.usadas.setdefault(t, set())
+        return self.nome_cte(t)
+
+    def nome_cte(self, t):
+        import unicodedata
+        s = re.sub(r"[^a-z0-9]+", "_", unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()).strip("_")
+        return f"t_{s or 'tabela'}" + ("" if sum(1 for x in self.m["tabelas"] if self._igual(x, t)) == 1 else f"_{list(self.m['tabelas']).index(t)}")
+
+    @staticmethod
+    def _igual(a, b):
+        return re.sub(r"\W+", "_", a.lower()) == re.sub(r"\W+", "_", b.lower())
+
+    def fisica(self, t, c, tabs, resolve=None):
+        if "§" in c:                                    # nível de data derivado de uma coluna
+            b, nivel = c.split("§")
+            x = self.fisica(t, b, tabs, resolve)
+            return {"ano": f"YEAR({x})", "tri": f"QUARTER({x})", "mes": f"MONTH({x})", "dia": f"DAY({x})"}[nivel]
+        x = self._col(t, c)
+        if x is None:
+            raise NaoTraduz(f"a coluna {t}[{c}] não existe no modelo")
+        if x["dax"]:
+            chave = f"{t}[{c}]"
+            if chave in self.pilha:
+                raise NaoTraduz(f"referência circular em {chave}")
+            self.pilha.append(chave)
+            try:
+                v = self.linha(ler(x["dax"]), t, (), {})
+            finally:
+                self.pilha.pop()
+            return "(" + (resolve or (lambda s: FICHA.sub(lambda m: self.fisica(m.group(1), m.group(2), tabs), s)))(v.sql) + ")"
+        self.cte(t)
+        self.usadas[t].add(c)
+        return f"{tabs[t]}.{q(c)}"
+
+    def sql_fontes(self) -> list[str]:
+        out = []
+        for t, cols in self.usadas.items():
+            o, x = self.m["tabelas"][t].get("origem") or {}, self.m["tabelas"][t]
+            ren = o.get("renomes", {})
+            if t in self.fontes:
+                base, ren = f"({self.fontes[t].strip().rstrip(';')})", {}
+            elif o.get("pendencias"):
+                raise NaoTraduz(f"origem da tabela {t}: " + "; ".join(o["pendencias"]))
+            elif o.get("sql"):
+                base = f"({o['sql'].strip().rstrip(';')})"
+            elif o.get("objeto"):
+                base = ".".join(q(p) if not re.fullmatch(r"[A-Za-z_]\w*", p) else p for p in o["objeto"].split("."))
+            else:
+                raise NaoTraduz(f"a tabela {t} não tem origem no Databricks ({o.get('conector', 'sem origem')})")
+
+            def de(c):
+                f = x["colunas"].get(c, {}).get("fonte") or c
+                return ren.get(f, f)
+            onde = [f"{q(ren.get(c, c))} {op} {v if not v.startswith(chr(34)) else lit(v[1:-1])}" if v != "null" else f"{q(ren.get(c, c))} IS {'NOT ' if op == '<>' else ''}NULL"
+                    for c, op, v in o.get("filtros", [])] if t not in self.fontes else []
+            corpo = ", ".join(q(c) if de(c) == c else f"{q(de(c))} AS {q(c)}" for c in sorted(cols)) or "1 AS um"
+            out.append(f"{self.nome_cte(t)} AS (SELECT {corpo} FROM {base}{' WHERE ' + ' AND '.join(onde) if onde else ''})")
+        return out
+
+    # --- expressão de linha (colunas calculadas, SUMX, FILTER)
+
+    def linha(self, e, t, ctx, var) -> V:
+        return self.valor(e, ctx, var, t)
+
+    # --- expressão escalar
+
+    def valor(self, e, ctx, var, linha=None) -> V:
+        """linha: tabela do contexto de linha; sem ela, coluna solta não tem valor."""
+        k = e[0]
+        rec = lambda x: self.valor(x, ctx, var, linha)           # noqa: E731
+        if k == "num":
+            return V(e[1], "num")
+        if k == "txt":
+            return V(lit(e[1]), "txt")
+        if k == "nome":
+            if e[1].upper() in var:
+                return var[e[1].upper()]
+            if e[1].upper() in ("TRUE", "FALSE"):
+                return V(e[1].upper(), "bool")
+            raise NaoTraduz(f"nome não reconhecido: {e[1]}")
+        if k == "var":
+            var = dict(var)
+            for n, x in e[1]:
+                try:
+                    var[n] = self.valor(x, ctx, var, linha)
+                except NaoTraduz as erro:                     # variável que guarda uma tabela só falha se for usada
+                    var[n] = erro
+            return self._sem_erro(self.valor(e[2], ctx, {a: b for a, b in var.items() if not isinstance(b, NaoTraduz)} | self._erros(var), linha))
+        if k == "neg":
+            return V(f"(-{rec(e[1]).sql})", "num")
+        if k == "not":
+            return V(f"(NOT {rec(e[1]).sql})", "bool")
+        if k == "col":
+            return self._coluna(e, ctx, var, linha)
+        if k == "op":
+            return self._op(e, rec)
+        if k == "fn":
+            return self._fn(e[1], e[2], ctx, var, linha, rec)
+        raise NaoTraduz("tabela usada onde o DAX espera um valor" if k in ("tab", "lista") else f"trecho não reconhecido ({k})")
+
+    @staticmethod
+    def _erros(var):
+        class Adia(NamedTuple):
+            erro: Exception
+        return {a: Adia(b) for a, b in var.items() if isinstance(b, NaoTraduz)}
+
+    @staticmethod
+    def _sem_erro(v):
+        if not isinstance(v, V):
+            raise v.erro
+        return v
+
+    def _coluna(self, e, ctx, var, linha) -> V:
+        _, t, c = e
+        achada = self.medidas.get(c.lower())
+        if achada and (t is None or self._col(t, c) is None) and not (linha and t is None and self._col(linha, c)):
+            if linha:
+                raise NaoTraduz(f"a medida [{c}] calculada linha a linha (transição de contexto)")
+            return self.medida(*achada, ctx)
+        if linha:
+            t, c = self._certo(t or linha, c)
+            if t != linha and self.caminho(linha, t) is None:
+                raise NaoTraduz(f"{t}[{c}] não é alcançada a partir de {linha}")
+            return V(ficha(t, c), self._tipo(t, c))
+        raise NaoTraduz(f"{(t + '[' + c + ']') if t else '[' + c + ']'} sem agregação" if t else f"a medida [{c}] não existe no modelo")
+
+    def medida(self, t, n, ctx) -> V:
+        chave = f"{t}[{n}]"
+        if chave in self.pilha:
+            raise NaoTraduz(f"referência circular em {chave}")
+        self.pilha.append(chave)
+        try:
+            return self.valor(ler(self.m["tabelas"][t]["medidas"][n]["dax"]), ctx, {})
+        finally:
+            self.pilha.pop()
+
+    def _op(self, e, rec) -> V:
+        _, op, ea, eb = e
+        if op == "IN":
+            if eb[0] != "lista":
+                raise NaoTraduz("IN com uma tabela calculada")
+            a = rec(ea)
+            return V(f"({a.sql} IN ({', '.join(rec(x).sql for x in eb[1])}))", "bool")
+        a, b = self._sem_erro(rec(ea)), self._sem_erro(rec(eb))
+        if op in ("&&", "||"):
+            return V(f"({a.sql} {'AND' if op == '&&' else 'OR'} {b.sql})", "bool")
+        if op == "&":
+            def t(v):
+                return f"COALESCE({v.sql if v.tipo == 'txt' else f'CAST({v.sql} AS STRING)'}, '')" if not v.sql.startswith("'") else v.sql
+            return V(f"concat({t(a)}, {t(b)})", "txt")
+        if op in ("+", "-"):
+            if "data" in (a.tipo, b.tipo):
+                if a.tipo == b.tipo == "data":
+                    return V(f"DATEDIFF({a.sql}, {b.sql})", "num") if op == "-" else (_ for _ in ()).throw(NaoTraduz("soma de duas datas"))
+                return V(f"({a.sql} {op} CAST({b.sql} AS INT))" if a.tipo == "data" else f"({b.sql} + CAST({a.sql} AS INT))", "data")
+            if b.sql.replace(".", "").isdigit() or a.sql.replace(".", "").isdigit():
+                def z(v):
+                    return v.sql if v.sql.replace(".", "").isdigit() else f"COALESCE({v.sql}, 0)"
+                return V(f"({z(a)} {op} {z(b)})", "num")
+            return V(f"(CASE WHEN {a.sql} IS NOT NULL OR {b.sql} IS NOT NULL THEN COALESCE({a.sql}, 0) {op} COALESCE({b.sql}, 0) END)", "num")
+        if op == "*":
+            return V(f"({a.sql} * {b.sql})", "num")
+        if op == "/":
+            return V(f"(CAST({a.sql} AS DOUBLE) / NULLIF({b.sql}, 0))", "num")
+        if op == "^":
+            return V(f"POWER({a.sql}, {b.sql})", "num")
+        if "NULL" in (a.sql, b.sql) and op in ("=", "<>"):
+            x = b if a.sql == "NULL" else a
+            return V(f"({x.sql} IS {'NOT ' if op == '<>' else ''}NULL)", "bool")
+        sa, sb = a.sql, b.sql
+        if a.tipo == b.tipo == "num":                 # BLANK conta como zero na comparação
+            sa, sb = (x if re.fullmatch(r"[\d.]+|\(-[\d.]+\)", x) or (FICHA.search(x) and op == "=" and y != "0") else f"COALESCE({x}, 0)" for x, y in ((sa, sb), (sb, sa)))
+        elif "''" in (sa, sb):
+            sa, sb = (x if x == "''" else f"COALESCE({x}, '')" for x in (sa, sb))
+        elif op == "<>":
+            return V(f"({sa} IS DISTINCT FROM {sb})", "bool")
+        return V(f"({sa} {op} {sb})", "bool")
+
+    # --- funções
+
+    def _fn(self, n, a, ctx, var, linha, rec) -> V:
+        def arg(i):
+            return self._sem_erro(rec(a[i]))
+        if n in AGREGA:
+            if n in ("MIN", "MAX") and len(a) == 2:
+                return V(f"{'LEAST' if n == 'MIN' else 'GREATEST'}({arg(0).sql}, {arg(1).sql})", arg(0).tipo)
+            if a[0][0] != "col":
+                raise NaoTraduz(f"{n} de uma expressão")
+            if linha:
+                raise NaoTraduz(f"{n} dentro de um cálculo linha a linha")
+            if a[0][1] is None:
+                raise NaoTraduz(f"{n} sem o nome da tabela")
+            t, c = self._certo(a[0][1], a[0][2])
+            tp = self._tipo(t, c) if n in ("MIN", "MAX") else "num"
+            return self.agrega(AGREGA[n], t, ficha(t, c), ctx, tp)
+        if n == "COUNTROWS":
+            if linha:
+                raise NaoTraduz("COUNTROWS dentro de um cálculo linha a linha")
+            if not a:
+                raise NaoTraduz("COUNTROWS sem tabela")
+            if a[0][0] == "fn" and a[0][1] in ("VALUES", "DISTINCT") and a[0][2][0][0] == "col":
+                t, c = self._certo(*a[0][2][0][1:])
+                return self.agrega("DISTINCT", t, ficha(t, c), ctx)
+            t, ctx2 = self.tabela(a[0], ctx, var)
+            return self.agrega("COUNT", t, "1", ctx2)
+        if n in ITERA:
+            if linha:
+                raise NaoTraduz(f"{n} dentro de outro cálculo linha a linha")
+            t, ctx2 = self.tabela(a[0], ctx, var)
+            v = self._sem_erro(self.valor(a[1], ctx2, var, t))
+            return self.agrega(ITERA[n], t, v.sql, ctx2, v.tipo if n in ("MINX", "MAXX") else "num")
+        if n in ("CALCULATE", "CALCULATETABLE"):
+            if linha:
+                raise NaoTraduz("CALCULATE dentro de um cálculo linha a linha (transição de contexto)")
+            if n == "CALCULATETABLE":
+                raise NaoTraduz("CALCULATETABLE como valor")
+            return self.valor(a[0], self.calcula(a[1:], ctx, var), var)
+        if n in ("TOTALYTD", "TOTALMTD", "TOTALQTD"):
+            if len(a) > 3 or (len(a) == 3 and a[2][0] == "txt"):
+                raise NaoTraduz(f"{n} com ano fiscal")
+            return self.valor(a[0], self.calcula([("fn", "DATES" + n[5:], [a[1]])] + a[2:], ctx, var), var)
+        if n == "RELATED":
+            if not linha:
+                raise NaoTraduz("RELATED fora de um cálculo linha a linha")
+            return rec(a[0])
+        if n == "DIVIDE":
+            x, y = arg(0), arg(1)
+            base = f"(CAST({x.sql} AS DOUBLE) / NULLIF({y.sql}, 0))"
+            return V(f"(CASE WHEN COALESCE({y.sql}, 0) = 0 THEN {arg(2).sql} ELSE {base} END)" if len(a) > 2 else base, "num")
+        if n == "IF":
+            s, f = arg(1), arg(2) if len(a) > 2 else None
+            return V(f"(CASE WHEN {arg(0).sql} THEN {s.sql}" + (f" ELSE {f.sql}" if f else "") + " END)", s.tipo if s.sql != "NULL" else f.tipo if f else "?")
+        if n == "IFERROR":
+            return V(f"COALESCE({arg(0).sql}, {arg(1).sql})", arg(0).tipo)
+        if n == "SWITCH":
+            pares, resto = a[1:], None
+            if len(pares) % 2:
+                resto, pares = pares[-1], pares[:-1]
+            livre = a[0] == ("fn", "TRUE", []) or (a[0][0] == "nome" and a[0][1].upper() == "TRUE")
+            quando, tp = [], "?"
+            for c, v in zip(pares[::2], pares[1::2]):
+                cs = rec(c).sql if livre else self._op(("op", "=", a[0], c), rec).sql
+                vv = self._sem_erro(rec(v))
+                tp = vv.tipo if vv.sql != "NULL" else tp
+                quando.append(f"WHEN {cs} THEN {vv.sql}")
+            return V(f"(CASE {' '.join(quando)}{' ELSE ' + rec(resto).sql if resto else ''} END)", tp)
+        if n == "BLANK":
+            return V("NULL", "?")
+        if n in ("TRUE", "FALSE"):
+            return V(n, "bool")
+        if n == "ISBLANK":
+            return V(f"({arg(0).sql} IS NULL)", "bool")
+        if n in ("AND", "OR"):
+            return V(f"({arg(0).sql} {n} {arg(1).sql})", "bool")
+        if n == "NOT":
+            return V(f"(NOT {arg(0).sql})", "bool")
+        if n == "COALESCE":
+            return V(f"COALESCE({', '.join(rec(x).sql for x in a)})", arg(0).tipo)
+        if n in ("SELECTEDVALUE", "HASONEVALUE", "VALUES") and a and a[0][0] == "col" and not linha:
+            t, c = self._certo(*a[0][1:])
+            tp = self._tipo(t, c)
+            mi, ma = self.agrega("MIN", t, ficha(t, c), ctx, tp), self.agrega("MAX", t, ficha(t, c), ctx, tp)
+            if n == "HASONEVALUE":
+                return V(f"COALESCE({mi.sql} = {ma.sql}, FALSE)", "bool")
+            return V(f"(CASE WHEN {mi.sql} = {ma.sql} THEN {ma.sql}" + (f" ELSE {arg(1).sql}" if len(a) > 1 else "") + " END)", tp)
+        if n in ("ISFILTERED", "ISINSCOPE"):
+            t, c = self._certo(*a[0][1:])
+            fs = [f for f in ctx if f.tabela == t and c in f.colunas and (f.de == "grupo" or n == "ISFILTERED")]
+            if any(f.de == "escolha" for f in fs):
+                raise NaoTraduz("ISFILTERED sobre um campo que a pessoa filtra na tela")
+            return V("TRUE" if fs else "FALSE", "bool")
+        if n == "EOMONTH":
+            d, k = arg(0), arg(1).sql
+            return V(f"last_day({d.sql if k == '0' else f'add_months({d.sql}, {k})'})", "data")
+        if n == "EDATE":
+            return V(f"add_months({arg(0).sql}, {arg(1).sql})", "data")
+        if n == "DATE":
+            return V(f"make_date({arg(0).sql}, {arg(1).sql}, {arg(2).sql})", "data")
+        if n in ("YEAR", "MONTH", "DAY", "QUARTER"):
+            return V(f"{n}({arg(0).sql})", "num")
+        if n == "WEEKDAY":
+            tp = a[1][1] if len(a) > 1 else "1"
+            if tp not in ("1", "2"):
+                raise NaoTraduz(f"WEEKDAY com tipo {tp}")
+            return V(f"dayofweek({arg(0).sql})" if tp == "1" else f"(weekday({arg(0).sql}) + 1)", "num")
+        if n in ("TODAY", "UTCTODAY"):
+            return V("current_date()", "data")
+        if n == "DATEDIFF":
+            u = a[2][1].upper() if a[2][0] == "nome" else ""
+            x, y = arg(0).sql, arg(1).sql
+            f = {"DAY": f"DATEDIFF({y}, {x})", "MONTH": f"((YEAR({y}) - YEAR({x})) * 12 + MONTH({y}) - MONTH({x}))", "YEAR": f"(YEAR({y}) - YEAR({x}))"}.get(u)
+            if not f:
+                raise NaoTraduz(f"DATEDIFF em {u or '?'}")
+            return V(f, "num")
+        simples = {"ABS": "ABS", "SQRT": "SQRT", "EXP": "EXP", "LN": "LN", "UPPER": "UPPER", "LOWER": "LOWER", "TRIM": "TRIM", "LEN": "LENGTH", "INT": "FLOOR",
+                   "ROUND": "ROUND", "SIGN": "SIGN", "LEFT": "LEFT", "RIGHT": "RIGHT", "POWER": "POWER", "TRUNC": None, "MOD": None}
+        if simples.get(n):
+            return V(f"{simples[n]}({', '.join(rec(x).sql for x in a)})", "txt" if n in ("UPPER", "LOWER", "TRIM", "LEFT", "RIGHT") else "num")
+        if n == "MID":
+            return V(f"SUBSTRING({arg(0).sql}, {arg(1).sql}, {arg(2).sql})", "txt")
+        if n == "MOD":
+            return V(f"({arg(0).sql} - {arg(1).sql} * FLOOR({arg(0).sql} / {arg(1).sql}))", "num")
+        if n == "CONCATENATE":
+            return self._op(("op", "&", a[0], a[1]), rec)
+        if n in ("SEARCH", "FIND", "CONTAINSSTRING"):
+            x, y = arg(1).sql, arg(0).sql
+            if n == "CONTAINSSTRING":
+                return V(f"(POSITION(LOWER({x}) IN LOWER({y})) > 0)", "bool")
+            raise NaoTraduz(f"a função {n}")
+        if n == "FORMAT":
+            return self._formato(arg(0), a[1])
+        raise NaoTraduz(f"a função {n}" + (" (calcula linha a linha sobre medidas)" if n in ("RANKX", "TOPN", "CONCATENATEX") else ""))
+
+    @staticmethod
+    def _formato(v: V, f) -> V:
+        if f[0] != "txt":
+            raise NaoTraduz("FORMAT com máscara calculada")
+        m = f[1]
+        if v.tipo == "data":
+            p = re.sub(r"m", "M", m.lower()) if re.fullmatch(r"[dmy/\-. ]+", m.lower()) else None
+            if not p or re.search(r"MMM|ddd", p):
+                raise NaoTraduz(f"FORMAT de data com a máscara {m}")
+            return V(f"date_format({v.sql}, '{p}')", "txt")
+
+        def parte(mask, x):
+            g = re.fullmatch(r"([^0#,.%]*)([0#,.]+)(%?)(.*)", mask)
+            if not g:
+                raise NaoTraduz(f"FORMAT com a máscara {m}")
+            pre, num, pct, pos = g.groups()
+            casas = len(num.split(".")[1]) if "." in num else 0
+            base = f"format_number({x}{' * 100' if pct else ''}, {casas})"
+            base = f"translate({base}, ',.', '.,')" if "," in num else f"translate({base}, '.,', ',')"
+            return "concat(" + ", ".join(filter(None, [lit(pre.replace("\\", "")) if pre else "", base, lit(pct + pos) if pct + pos else ""])) + ")"
+        ps = m.split(";")
+        pos = parte(ps[0], v.sql)
+        sql = f"CASE WHEN {v.sql} < 0 THEN {parte(ps[1], f'ABS({v.sql})')} ELSE {pos} END" if len(ps) > 1 and ps[1] else pos
+        return V(f"({sql})", "txt")
+
+    # --- tabelas e CALCULATE
+
+    def tabela(self, e, ctx, var) -> tuple[str, tuple]:
+        """Tabela sobre a qual se itera → (nome, contexto com os filtros dela)."""
+        if e[0] in ("tab", "nome"):
+            return self._certo(e[1]), ctx
+        if e[0] == "fn" and e[1] == "FILTER":
+            t, ctx2 = self.tabela(e[2][0], ctx, var)
+            return t, ctx2 + (self._filtro_linha(e[2][1], t, ctx, var),)
+        if e[0] == "fn" and e[1] in ("ALL", "ALLSELECTED") and e[2] and e[2][0][0] in ("tab", "nome"):
+            t = self._certo(e[2][0][1])
+            return t, self._limpa(ctx, e)
+        if e[0] == "fn" and e[1] == "CALCULATETABLE":
+            t, _ = self.tabela(e[2][0], ctx, var)
+            return t, self.calcula(e[2][1:], ctx, var)
+        raise NaoTraduz(f"cálculo linha a linha sobre {e[1] if e[0] == 'fn' else 'uma tabela calculada'}")
+
+    def _filtro_linha(self, cond, t, ctx, var) -> F:
+        v = self._sem_erro(self.valor(cond, ctx, var, t))
+        cs = frozenset(c for _, c in FICHA.findall(v.sql))
+        return F(t, cs, v.sql)
+
+    def _limpa(self, ctx, e):
+        """ALL, REMOVEFILTERS, ALLSELECTED, ALLEXCEPT: tira filtros do contexto."""
+        n, a = e[1], e[2]
+        so_grupo = n == "ALLSELECTED"
+
+        def sai(f, tabelas, cols=None):
+            return f.tabela in tabelas and (cols is None or f.colunas & cols) and (not so_grupo or f.de == "grupo")
+        if not a:
+            return tuple(f for f in ctx if so_grupo and f.de != "grupo")
+        if n == "ALLEXCEPT":
+            t = self._certo(a[0][1])
+            ficam = {self._certo(*x[1:]) for x in a[1:]}
+            return tuple(f for f in ctx if f.tabela not in self.expandida(t) or all((f.tabela, c) in ficam for c in f.colunas))
+        for x in a:
+            if x[0] in ("tab", "nome"):
+                ctx = tuple(f for f in ctx if not sai(f, self.expandida(self._certo(x[1]))))
+            elif x[0] == "col":
+                t, c = self._certo(*x[1:])
+                ctx = tuple(f for f in ctx if not sai(f, {t}, {c} | {f"{c}§{v}" for v in ("ano", "tri", "mes", "dia")}))
+            else:
+                raise NaoTraduz(f"{n} sobre uma expressão")
+        return ctx
+
+    def _condicao(self, e, ctx, var) -> F:
+        """T[c] = valor, T[c] IN {…}, com && e || na mesma tabela. O valor é calculado no contexto de fora."""
+        tabs = set()
+
+        def anda(x):
+            if x[0] == "col" and (self._col(x[1], x[2]) if x[1] else None):
+                tabs.add(self._certo(x[1], x[2])[0])
+            elif x[0] == "fn" and x[1] in AGREGA or x[0] == "fn" and x[1] in ("CALCULATE", "SELECTEDVALUE"):
+                return
+            elif x[0] in ("op", "neg", "not", "lista", "fn"):
+                for y in (x[2:] if x[0] == "op" else x[1:] if x[0] != "lista" and x[0] != "fn" else x[1] if x[0] == "lista" else x[2]):
+                    anda(y)
+        anda(e)
+        if len(tabs) != 1:
+            raise NaoTraduz("condição do CALCULATE sobre mais de uma tabela" if tabs else "condição do CALCULATE sem coluna")
+        t = tabs.pop()
+
+        def val(x):                              # coluna da tabela é a linha; o resto é valor do contexto de fora
+            if x[0] == "col" and x[1] and self._col(x[1], x[2]) is not None:
+                tt, c = self._certo(x[1], x[2])
+                return V(ficha(tt, c), self._tipo(tt, c))
+            if x[0] == "op":
+                return self._op(x, val)
+            if x[0] == "not":
+                return V(f"(NOT {val(x[1]).sql})", "bool")
+            if x[0] == "fn" and x[1] in ("YEAR", "MONTH", "DAY", "QUARTER", "ISBLANK", "LEFT", "RIGHT", "UPPER", "LOWER", "NOT", "AND", "OR"):
+                return self._fn(x[1], x[2], ctx, var, None, val)
+            return self._sem_erro(self.valor(x, ctx, var))
+        v = val(e)
+        return F(t, frozenset(c for _, c in FICHA.findall(v.sql)), v.sql)
+
+    def calcula(self, args, ctx, var) -> tuple:
+        """Contexto novo do CALCULATE: primeiro saem os filtros (ALL…), depois entram os novos, lidos no contexto de fora."""
+        novo, entram = ctx, []
+        for x in args:
+            if x[0] == "nome" and x[1].upper() in var:
+                raise NaoTraduz("filtro guardado em variável")
+            if x[0] == "fn" and x[1] in ("ALL", "REMOVEFILTERS", "ALLSELECTED", "ALLEXCEPT", "ALLNOBLANKROW"):
+                novo = self._limpa(novo, x)
+            elif x[0] == "fn" and x[1] == "KEEPFILTERS":
+                entram.append((self._condicao(x[2][0], ctx, var), False))
+            elif x[0] == "fn" and x[1] in ("VALUES", "DISTINCT") and x[2][0][0] == "col":
+                t, c = self._certo(*x[2][0][1:])
+                fs = [f for f in ctx if f.tabela == t]
+                if any(f.colunas != {c} for f in fs) and not (self._col(t, c)["chave"] or (t, c) in {tuple(r["para"]) for r in self.m["relacoes"]}):
+                    raise NaoTraduz(f"VALUES({t}[{c}]) com filtro em outra coluna da tabela")
+                entram += [(f, False) for f in fs]
+            elif x[0] == "fn" and x[1] == "FILTER":
+                t, c2 = self.tabela(x[2][0], ctx, var) if x[2][0][0] in ("tab", "nome") else (None, None)
+                if t:
+                    entram.append((self._filtro_linha(x[2][1], t, ctx, var), False))
+                elif x[2][0][0] == "fn" and x[2][0][1] in ("ALL", "ALLSELECTED", "VALUES", "DISTINCT"):
+                    d = x[2][0]
+                    if d[1] in ("ALL", "ALLSELECTED"):
+                        novo = self._limpa(novo, d)
+                    t = self._certo(d[2][0][1])
+                    entram.append((self._filtro_linha(x[2][1], t, ctx, var), False))
+                else:
+                    raise NaoTraduz("FILTER sobre uma tabela calculada")
+            elif x[0] == "fn" and x[1] in DATAS:
+                entram.append((self._datas(x[1], x[2], ctx, var), True))
+            elif x[0] == "fn" and x[1] in ("USERELATIONSHIP", "CROSSFILTER", "TREATAS"):
+                raise NaoTraduz(f"{x[1]} (relação trocada dentro da medida)")
+            else:
+                entram.append((self._condicao(x, ctx, var), True))
+        for f, troca in entram:
+            if troca:
+                data = any((f.tabela, c) in self.alvo_data for c in f.colunas) or (self.m["tabelas"][f.tabela]["data"] and any(self._tipo(f.tabela, c) == "data" for c in f.colunas))
+                novo = tuple(g for g in novo if g.tabela != f.tabela or not (data or {c.split("§")[0] for c in g.colunas} & f.colunas))
+        return novo + tuple(f for f, _ in entram if f not in novo)
+
+    def _datas(self, n, a, ctx, var) -> F:
+        if a[0][0] != "col":
+            raise NaoTraduz(f"{n} sobre uma expressão")
+        t, c = self._certo(*a[0][1:])
+        col = ficha(t, c)
+
+        def faixa(i, f):
+            return F(t, frozenset({c}), f"({col} >= {i} AND {col} <= {f})")
+        if n == "DATESBETWEEN":
+            i, f = self._sem_erro(self.valor(a[1], ctx, var)), self._sem_erro(self.valor(a[2], ctx, var))
+            return F(t, frozenset({c}), "(" + " AND ".join(x for x in ("" if i.sql == "NULL" else f"{col} >= {i.sql}", "" if f.sql == "NULL" else f"{col} <= {f.sql}") if x) + ")")
+        if n == "DATESINPERIOD":
+            f, k, u = self._sem_erro(self.valor(a[1], ctx, var)).sql, self.valor(a[2], ctx, var).sql.strip("()"), a[3][1].upper()
+            if not k.startswith("-") or not k[1:].isdigit() or u not in ("DAY", "MONTH", "YEAR"):
+                raise NaoTraduz("DATESINPERIOD para a frente ou com número calculado")
+            i = f"({f} - {k[1:]} + 1)" if u == "DAY" else f"(add_months({f}, {int(k) * (12 if u == 'YEAR' else 1)}) + 1)"
+            return faixa(i, f)
+        mi, ma = self.agrega("MIN", t, col, ctx, "data").sql, self.agrega("MAX", t, col, ctx, "data").sql
+        if n in ("DATESYTD", "DATESMTD", "DATESQTD"):
+            if len(a) > 1:
+                raise NaoTraduz(f"{n} com ano fiscal")
+            return faixa(f"CAST(date_trunc('{ {'Y': 'YEAR', 'M': 'MONTH', 'Q': 'QUARTER'}[n[5]] }', {ma}) AS DATE)", ma)
+        if n == "SAMEPERIODLASTYEAR":
+            k, u = -1, "YEAR"
+        elif n in ("DATEADD", "PARALLELPERIOD"):
+            ks = self.valor(a[1], ctx, var).sql.strip("()")
+            if not re.fullmatch(r"-?\d+", ks):
+                raise NaoTraduz(f"{n} com número calculado")
+            k, u = int(ks), a[2][1].upper()
+        else:
+            k, u = -1, n[8:]
+        if u == "DAY":
+            return faixa(f"({mi} + {k})", f"({ma} + {k})") if n != "PREVIOUSDAY" else faixa(f"({mi} - 1)", f"({mi} - 1)")
+        meses = k * {"MONTH": 1, "QUARTER": 3, "YEAR": 12}.get(u, 0)
+        if not meses:
+            raise NaoTraduz(f"{n} em {u}")
+        if n in ("PARALLELPERIOD", "PREVIOUSMONTH", "PREVIOUSYEAR"):      # período inteiro
+            base = mi if n.startswith("PREV") else None
+            return faixa(f"CAST(date_trunc('{u}', add_months({base or mi}, {meses})) AS DATE)",
+                         f"last_day(add_months(CAST(date_trunc('{u}', {base or ma}) AS DATE), {meses + {'MONTH': 0, 'QUARTER': 2, 'YEAR': 11}[u]}))")
+        fim = f"CASE WHEN {mi} < {ma} AND {ma} = last_day({ma}) THEN last_day(add_months({ma}, {meses})) ELSE add_months({ma}, {meses}) END"
+        return faixa(f"add_months({mi}, {meses})", fim)
+
+
+# ---------- um visual inteiro ----------
+
+TODOS = "Todos"
+
+
+def apelido_sql(s: str, usados: set) -> str:
+    import unicodedata
+    b = re.sub(r"[^a-z0-9]+", "_", unicodedata.normalize("NFKD", s.replace("%", " pct ")).encode("ascii", "ignore").decode().lower()).strip("_") or "coluna"
+    b = ("c_" + b if b[0].isdigit() else b)[:60]
+    n, i = b, 2
+    while n in usados:
+        n, i = f"{b}_{i}", i + 1
+    usados.add(n)
+    return n
+
+
+def _coluna_de(tr: Tradutor, c: dict) -> tuple[str, str, str]:
+    """(tabela, coluna ou nível de data, tipo)"""
+    if c["t"] == "nivel":
+        if not c.get("auto"):
+            alvo = tr.m["tabelas"][tr._certo(c["tabela"])]["hierarquias"].get(c["nome"], {}).get(c["nivel"])
+            if not alvo:
+                raise NaoTraduz(f"hierarquia {c['nome']} sem o nível {c['nivel']}")
+            t, n = tr._certo(c["tabela"], alvo)
+            return t, n, tr._tipo(t, n)
+        t, n = tr._certo(c["tabela"], c["nome"])
+        nv = NIVEIS.get(c["nivel"].lower())
+        if not nv:
+            raise NaoTraduz(f"nível de data {c['nivel']}")
+        return t, f"{n}§{nv}", "num"
+    t, n = tr._certo(c["tabela"], c["nome"])
+    return t, n, tr._tipo(t, n)
+
+
+def _cond_sql(tr: Tradutor, c) -> tuple[str, set]:
+    k = c[0]
+    if k in ("and", "or"):
+        a, b = _cond_sql(tr, c[1]), _cond_sql(tr, c[2])
+        return f"({a[0]} {k.upper()} {b[0]})", a[1] | b[1]
+    if k == "not":
+        a = _cond_sql(tr, c[1])
+        return f"(NOT COALESCE({a[0]}, FALSE))", a[1]
+    cp = c[2] if k == "cmp" else c[1]
+    if cp["t"] not in ("col", "nivel"):
+        raise NaoTraduz("filtro do visual sobre o resultado de uma medida")
+    t, n, _ = _coluna_de(tr, cp)
+    f = ficha(t, n)
+    if k == "in":
+        vs = [v for v in c[2] if v is not None]
+        ps = ([f"{f} IN ({', '.join(lit(v) for v in vs)})"] if vs else []) + ([f"{f} IS NULL"] if None in c[2] else [])
+        return "(" + " OR ".join(ps or ["FALSE"]) + ")", {(t, n)}
+    if k == "cmp":
+        return (f"({f} IS NULL)" if c[3] is None else f"({f} {c[1]} {lit(c[3])})"), {(t, n)}
+    v = lit(str(c[2]).lower())
+    return f"({'POSITION' if k == 'contem' else 'startswith'}({v + ' IN LOWER(' + f + ')) > 0' if k == 'contem' else 'LOWER(' + f + '), ' + v + ')'})", {(t, n)}
+
+
+def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtros: list[dict] = (), escolhas: list[dict] = (), ordem: list[dict] = (),
+                    fontes: dict | None = None, medidas_dax: dict | None = None, modo: str = "param", limite: int | None = None) -> dict:
+    """SQL de um visual. escolhas: campos que a pessoa filtra na tela: [{campo, parametro}]. modo "param" usa :parametro
+    (AI/BI e React); modo "html" calcula de uma vez "Todos" e cada valor de cada escolha, uma escolha por vez."""
+    tr = Tradutor(modelo, fontes)
+    for n, d in (medidas_dax or {}).items():
+        alvo = tr.medidas.get(n.lower())
+        if alvo:
+            modelo["tabelas"][alvo[0]]["medidas"][alvo[1]]["dax_trocado"] = d
+    ctx, usados, saida, por_tab = [], set(), [], {}
+    for i, g in enumerate(grupos):
+        t, c, tp = _coluna_de(tr, g)
+        por_tab.setdefault(t, []).append((c, f"g{i}"))
+        ctx.append(F(t, frozenset({c}), f"({ficha(t, c)} IS NOT DISTINCT FROM s.g{i})", "grupo"))
+        saida.append({"nome": apelido_sql(g.get("rotulo") or g.get("nivel") or g["nome"], usados), "rotulo": g.get("rotulo") or g.get("nivel") or g["nome"], "sql": f"s.g{i}",
+                      "tipo": tp, "papel": "grupo", "formato": (tr._col(t, c.split("§")[0]) or {}).get("formato"), "campo": [t, c]})
+    onde_tab: dict[str, list] = {}
+    for f in filtros:
+        for c in f["cond"] or []:
+            if c[0] == "dax":                                  # filtro que o leitor não leu, escrito pelo agente em DAX
+                x = tr._condicao(ler(c[1]), (), {})
+                if "s.x" in x.sql:
+                    raise NaoTraduz("filtro que depende do resultado de uma agregação")
+                sql, alvo = x.sql, {(x.tabela, n) for n in x.colunas}
+            else:
+                sql, alvo = _cond_sql(tr, c)
+            if len({t for t, _ in alvo}) != 1:
+                raise NaoTraduz("filtro com colunas de tabelas diferentes")
+            t = next(iter(alvo))[0]
+            ctx.append(F(t, frozenset(n for _, n in alvo), sql))
+            onde_tab.setdefault(t, []).append(sql)
+    feitos = []
+    for i, e in enumerate(escolhas):
+        t, c, _ = _coluna_de(tr, e["campo"])
+        if e.get("periodo"):                                   # de/até: só quando a consulta roda na hora (React e AI/BI)
+            if modo == "param":
+                sql = f"({ficha(t, c)} >= CAST(:{e['parametro']}_de AS DATE) AND {ficha(t, c)} <= CAST(:{e['parametro']}_ate AS DATE))"
+                ctx.append(F(t, frozenset({c}), sql, "escolha"))
+                onde_tab.setdefault(t, []).append(sql)
+            continue
+        ref = f":{e['parametro']}" if modo == "param" else f"s.f{i}"
+        sql = f"({ref} = '{TODOS}' OR CAST({ficha(t, c)} AS STRING) = {ref})"
+        ctx.append(F(t, frozenset({c}), sql, "escolha"))
+        feitos.append((t, c, f"f{i}", e["parametro"]))
+        if modo == "param":
+            onde_tab.setdefault(t, []).append(sql)
+    # c0: as linhas possíveis do visual
+    partes, ordem_extra = [], {}
+    for t, cs in por_tab.items():
+        tabs = {t: "t0"}
+
+        def res(sql):
+            def troca(m):
+                if m.group(1) != t:
+                    raise NaoTraduz("categoria calculada com coluna de outra tabela")
+                return tr.fisica(t, m.group(2), tabs, res)
+            return FICHA.sub(troca, sql)
+        sel = [f"{res(ficha(t, c))} AS {n}" for c, n in cs]
+        for c, n in cs:
+            por = (tr._col(t, c) or {}).get("ordenar_por")
+            if por:
+                sel.append(f"{res(ficha(t, por))} AS o{n}")
+                ordem_extra[n] = f"o{n}"
+        onde = " AND ".join(res(x) for x in onde_tab.get(t, []))
+        corpo = f"SELECT DISTINCT {', '.join(sel)} FROM {tr.cte(t)} t0" + (f" WHERE {onde}" if onde else "")
+        alvo = any(r["para"][0] == t for r in modelo["relacoes"])
+        if alvo and not onde:                                 # linha em branco do Power BI: fato sem par na dimensão
+            corpo += " UNION SELECT " + ", ".join(["NULL"] * len(sel))
+        partes.append(f"({corpo}) p{len(partes)}")
+    cols0 = [n for cs in por_tab.values() for _, n in cs] + list(ordem_extra.values())
+    if modo == "html" and feitos:
+        linhas = ["SELECT " + ", ".join(f"'{TODOS}' AS {n}" for *_, n, _ in feitos)]
+        for t, c, n, _ in feitos:
+            x = tr.fisica(t, c, {t: "t0"})
+            linhas.append("SELECT DISTINCT " + ", ".join(f"CAST({x} AS STRING)" if n == m else f"'{TODOS}'" for *_, m, _ in feitos) + f" FROM {tr.cte(t)} t0 WHERE {x} IS NOT NULL")
+        partes.append("(" + " UNION ALL ".join(linhas) + ") pf")
+        cols0 += [n for *_, n, _ in feitos]
+    tr.cols = cols0 or ["um"]
+    c0 = f"SELECT {', '.join(tr.cols)} FROM " + " CROSS JOIN ".join(partes) if partes else "SELECT 1 AS um"
+    if modo == "html" and feitos:
+        cond = [f"({n} = '{TODOS}' OR CAST({g} AS STRING) = {n})" for t, c, n, _ in feitos for cc, g in por_tab.get(t, []) if cc == c]
+        c0 += " WHERE " + " AND ".join(cond) if cond else ""
+    for m in medidas:
+        if m["t"] == "agg":
+            t, c = tr._certo(m["tabela"], m["nome"])
+            if m["func"] not in AGREGA:
+                raise NaoTraduz(f"agregação {m['func']}")
+            v = tr.agrega(AGREGA[m["func"]], t, ficha(t, c), tuple(ctx), tr._tipo(t, c) if m["func"] in ("MIN", "MAX") else "num")
+            fm, rot = (tr._col(t, c) or {}).get("formato"), m.get("rotulo") or f"{m['nome']}"
+        else:
+            achada = tr.medidas.get(m["nome"].lower())
+            if not achada:
+                raise NaoTraduz(f"a medida [{m['nome']}] não existe no modelo")
+            x = modelo["tabelas"][achada[0]]["medidas"][achada[1]]
+            v = tr._sem_erro(tr.valor(ler(x["dax_trocado"]), tuple(ctx), {}) if x.get("dax_trocado") else tr.medida(*achada, tuple(ctx)))
+            fm, rot = x["formato"], m.get("rotulo") or m["nome"]
+        saida.append({"nome": apelido_sql(rot, usados), "rotulo": rot, "sql": v.sql, "tipo": v.tipo, "papel": "medida", "formato": fm, "campo": [m.get("tabela"), m["nome"]]})
+    if not medidas and len(por_tab) > 1:
+        raise NaoTraduz("tabela só com colunas de tabelas diferentes, sem medida")
+    med = [c for c in saida if c["papel"] == "medida"]
+    escolhidas = [{"nome": f"filtro_{i + 1}", "sql": f"s.f{i}"} for i in range(len(feitos))] if modo == "html" else []
+    sel = ", ".join(f"{c['sql']} AS {c['nome']}" for c in escolhidas + saida)
+    onde = " OR ".join(f"{c['sql']} IS NOT NULL" for c in med) if med and grupos else ""
+    ords = [c["nome"] for c in escolhidas]
+    chave = {tuple(c["campo"]) + (c["papel"],): c for c in saida}
+    for o in ordem or []:
+        cp = o.get("campo") or {}
+        if cp.get("t") in ("med", "agg"):
+            c = next((x for x in med if x["campo"][1] == cp["nome"]), None)
+        elif cp:
+            c = chave.get((*_coluna_de(tr, cp)[:2], "grupo"))
+        else:
+            c = None
+        if c:
+            g = c["sql"][2:]
+            ords.append((f"s.{ordem_extra[g]}" if g in ordem_extra else c["nome"]) + (" DESC" if o["desc"] else ""))
+    for i, c in enumerate(x for x in saida if x["papel"] == "grupo"):
+        o = f"s.{ordem_extra[f'g{i}']}" if f"g{i}" in ordem_extra else c["nome"]
+        if o not in ords and o + " DESC" not in ords:
+            ords.append(o)
+    ctes = tr.sql_fontes() + [f"c0 AS ({c0})"] + [f"c{i + 1} AS ({e})" for i, e in enumerate(tr.etapas)]
+    sql = ("WITH " + ",\n".join(ctes) + f"\nSELECT {sel}\nFROM c{len(tr.etapas)} s" + (f"\nWHERE {onde}" if onde else "")
+           + (f"\nQUALIFY ROW_NUMBER() OVER ({'PARTITION BY ' + ', '.join(c['nome'] for c in escolhidas) + ' ' if escolhidas else ''}ORDER BY {med[0]['sql']} DESC NULLS LAST) <= {int(limite)}" if limite and med else "")
+           + (f"\nORDER BY {', '.join(ords)}" if ords else ""))
+    if "⟦" in sql:
+        raise NaoTraduz("sobrou uma coluna sem tabela na tradução")
+    return {"sql": sql, "colunas": [{k: c[k] for k in ("nome", "rotulo", "tipo", "papel", "formato")} for c in saida], "filtros": [p for *_, p in feitos], "periodos": [e["parametro"] for e in escolhas if e.get("periodo")] if modo == "param" else [],
+            "tabelas": sorted(tr.usadas)}

@@ -53,6 +53,7 @@ flowchart TD
     MV --> GE
     MV --> AB
     MV --> PB
+    PB -. "migrar: link ou arquivo" .-> EN
     GE -- "escreve a consulta" --> ES
     ES --> EN
     ES --> TE
@@ -136,6 +137,7 @@ Atalhos:
 | Qual é o estado atual? | Tabela "Situação" de [docs/README.md](docs/README.md) e o [CHANGELOG](docs/CHANGELOG.md) |
 | Como aplicar numa base bruta de pendências no Databricks? | [Guia 06](docs/06_GUIA_BASE_BRUTA.md), etapas 0 a 8; no Copilot ou no Claude Code, a skill `/aplicar-base-bruta` |
 | Algo falhou ou está lento? O que fazer no dia a dia? | [Manual de sustentação](docs/07_SUSTENTACAO.md): runbooks, rotina, SLAs e reprocessamento |
+| Tenho um relatório do Power BI e quero refazê-lo em outra ferramenta | [powerbi_migracao](powerbi_migracao/README.md); num agente de código, a skill `/migrar-powerbi` |
 | Quero um painel e só sei dizer o que quero ver | [Manual do estúdio](paineis_html/MANUAL.md); num agente de código, a skill `/painel-html` |
 | O que já foi testado e o que falta testar? | [Quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md): por bloco, por etapa do spec e por prática, com o motivo de cada pendência (cota, sim do dono, negócio, segredos do CI, Windows, base real) |
 
@@ -193,6 +195,7 @@ que já está no Databricks.
 | [`regras/`](regras/README.md) | regras de negócio como funções do Unity Catalog testadas por cenários (BDD) |
 | [`paineis_financeiros/`](paineis_financeiros/README.md) | painéis AI/BI e projeto Power BI (PBIP) |
 | [`paineis_html/`](paineis_html/README.md) | painéis a partir de um pedido em texto livre: estúdio local, app React e bot do Teams em simulação ([manual](paineis_html/MANUAL.md)) |
+| [`powerbi_migracao/`](powerbi_migracao/README.md) | um relatório do Power BI, pelo link ou arquivo, refeito em AI/BI, React e HTML, com linhagem, matriz de prós e contras e [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) |
 | [`finops/`](finops/README.md) | custo e uso do workspace no padrão FOCUS: por funcionalidade, projeto, time de plataforma e squad, com boas práticas |
 | [`conformidade/`](conformidade/README.md) | conformidade dos dados e do workspace (descrições, tags governadas, LGPD, estrutura, uso, jobs e alertas) e a avaliação da observabilidade existente |
 | [`tuning/`](tuning/README.md) | tuning e performance das tabelas largas: colunas fora da janela de estatística do Delta, uso medido nas consultas e recomendação para o dono (P47) |

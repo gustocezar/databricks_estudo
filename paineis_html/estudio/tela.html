@@ -41,7 +41,7 @@ textarea{width:100%;min-height:76px;resize:vertical;background:var(--cartao);bor
 .opcoes{display:flex;flex-wrap:wrap;gap:6px}
 .opcoes button{padding:4px 9px;font-size:12.5px}
 button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px var(--selecao);font-weight:600}
-#vista{width:100%;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo)}
+#vista,#pbi-vista{width:100%;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo)}
 details.caixa{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px}
 details.caixa summary{cursor:pointer;font-weight:600}
 .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;padding-top:12px}
@@ -51,6 +51,7 @@ label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0
 .amostras{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}.amostras i{width:30px;height:20px;border-radius:5px;border:1px solid var(--linha)}
 fieldset:disabled{opacity:.45}a{color:var(--selecao)}
 .entrega{display:grid;gap:10px;background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px 18px}
+.rolar{overflow-x:auto}.rolar table{border-collapse:collapse;font-size:13px;width:100%}.rolar th,.rolar td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
 .caminho{border-top:1px solid var(--linha);padding-top:10px;display:grid;gap:4px}.caminho.melhor{border:1px solid var(--selecao);border-radius:10px;padding:12px 14px}
 .caminho ul{margin:0;padding-left:20px;font-size:13px}
 @media (max-width:900px){.campos{grid-template-columns:minmax(0,1fr)}.galeria,.editor,form{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}}
@@ -89,11 +90,26 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
         <span class="mudo pequeno">Fica só nesta máquina, enquanto o estúdio estiver aberto.</span></div>
       <div class="todo pequeno" id="marca-avisos" role="status"></div>
     </form></details>
+  <details class="caixa" id="pbi"><summary>Trazer um relatório do Power BI <span class="mudo pequeno">(cole o link ou escolha o arquivo)</span></summary>
+    <form id="form-pbi" class="campos">
+      <label class="todo">Link do relatório, ou caminho do arquivo nesta máquina<input name="fonte" autocomplete="off" spellcheck="false" placeholder="https://app.powerbi.com/groups/…/reports/…"></label>
+      <label>Ou escolha o arquivo (.pbix ou .pbit)<input name="arquivo" type="file" accept=".pbix,.pbit"></label>
+      <label>Apelido do relatório<input name="nome" maxlength="60" required placeholder="Ex.: vendas mensal"></label>
+      <div class="todo barra"><button class="principal" type="submit">Analisar relatório</button>
+        <span class="mudo pequeno">Analisar não usa o Databricks nem gasta cota. Pelo link, vale o seu login da Microsoft (az login).</span></div>
+      <p class="todo pequeno" id="pbi-aviso" role="status"></p>
+    </form></details>
   <p id="aviso" role="status" hidden></p>
   <ul id="perguntas" aria-live="polite" hidden></ul>
 </header>
 <section class="area" id="passo-galeria" hidden>
   <h2 tabindex="-1">Escolha um modelo</h2><div class="galeria" id="galeria"></div>
+</section>
+<section class="area" id="passo-pbi" hidden>
+  <div class="barra"><h2 tabindex="-1" id="pbi-nome"></h2><span class="fim"></span>
+    <button type="button" id="pbi-numeros">Buscar os números no Databricks</button><button type="button" id="pbi-zip">Baixar tudo</button><button type="button" class="principal" id="pbi-html">Baixar HTML</button></div>
+  <div class="entrega" id="pbi-resumo"></div>
+  <iframe id="pbi-vista" title="Relatório refeito" sandbox="allow-scripts"></iframe>
 </section>
 <section class="area" id="passo-editor" hidden>
   <div class="barra"><button id="voltar">Ver os outros modelos</button><h2 id="nome" tabindex="-1"></h2>
@@ -193,7 +209,7 @@ $('#conta-warehouse select').onchange = e => conta({acao: 'warehouse', id: e.tar
 async function buscarDados(texto) {
   const {perguntas, limite} = await (await chamar('/api/perguntas', {texto})).json();
   avisar('Buscando os dados no Databricks. Costuma levar até um minuto.');
-  $('#passo-galeria').hidden = $('#passo-editor').hidden = true; $('#perguntas').hidden = false;
+  $('#passo-galeria').hidden = $('#passo-editor').hidden = $('#passo-pbi').hidden = true; $('#perguntas').hidden = false;
   const linhas = perguntas.map(p => {
     const estado = no('span', {className: 'mudo pequeno', textContent: 'Buscando…'}), li = no('li', {}, no('b', {textContent: p}), estado);
     return {p, li, estado}; });
@@ -214,7 +230,7 @@ async function buscarDados(texto) {
 async function galeria(texto = pedido, perguntas = prontas) {
   const g = await (await chamar('/api/galeria', {texto, perguntas})).json();
   // a seção aparece antes: gráfico desenhado em área escondida sai com a largura errada
-  $('#passo-editor').hidden = true; $('#passo-galeria').hidden = false;
+  $('#passo-editor').hidden = $('#passo-pbi').hidden = true; $('#passo-galeria').hidden = false;
   $('#galeria').replaceChildren(...g.layouts.map(l => {
     const f = no('iframe', {srcdoc: l.html, tabIndex: -1, title: 'Prévia do modelo ' + l.nome}); f.setAttribute('sandbox', 'allow-scripts');
     const b = no('button', {className: 'modelo', type: 'button'}, no('span', {className: 'moldura'}, f),
@@ -337,6 +353,50 @@ $('#form-entrega').onsubmit = async e => {
   } catch (x) { $('#caminhos').replaceChildren(no('p', {textContent: x.message})); }
   b.disabled = false;
 };
+// Power BI: a análise é feita no servidor local; a tela só mostra
+let pbi = null;
+function mostrarPbi(r) {
+  pbi = r;
+  const s = r.resumo, [cab, ...ls] = r.matriz;
+  $('#pbi-nome').textContent = r.nome;
+  $('#pbi-resumo').replaceChildren(
+    no('h3', {textContent: 'Recomendação: ' + r.recomendacao}), no('p', {className: 'pequeno', textContent: 'Porque ' + r.porque + '.'}),
+    no('p', {textContent: `${s.total} visuais: ${s.igual} iguais, ${s.trocado} com troca, ${s.agente} traduzidos pelo agente, ${s.pendente} pendentes.`}),
+    no('p', {className: 'mudo pequeno', id: 'pbi-estado', role: 'status', textContent: 'O relatório abaixo ainda está sem números. Os documentos ficaram em ' + r.pasta + '.'}),
+    ...(r.pendencias.length ? [no('details', {open: s.pendente > 0}, no('summary', {textContent: 'Pendências'}), no('ul', {className: 'pequeno'}, ...r.pendencias.map(x => no('li', {textContent: x}))),
+      no('p', {className: 'mudo pequeno', textContent: 'Peça ao agente para resolver, com a skill /migrar-powerbi.'}))] : []),
+    no('details', {}, no('summary', {textContent: 'Prós e contras de cada entrega'}), no('div', {className: 'rolar'}, no('table', {}, no('thead', {}, no('tr', {}, ...cab.map(c => no('th', {textContent: c})))),
+      no('tbody', {}, ...ls.map(l => no('tr', {}, ...l.map(c => no('td', {textContent: c})))))))));
+  $('#pbi-vista').srcdoc = r.html;
+  $('#passo-galeria').hidden = $('#passo-editor').hidden = true; $('#passo-pbi').hidden = false; $('#pbi-nome').focus();
+}
+$('#form-pbi').onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), arq = f.get('arquivo'), b = e.target.querySelector('button');
+  b.disabled = true; $('#pbi-aviso').textContent = 'Lendo o relatório. Pelo link, pode levar um minuto…';
+  try {
+    let r;
+    if (arq && arq.size) {
+      if (!/\.pbi[xt]$/i.test(arq.name) || arq.size > 3e8) throw new Error('Envie um .pbix ou .pbit de até 300 MB. Maior que isso, salve como modelo (.pbit) no Power BI Desktop.');
+      r = await fetch('/api/powerbi/arquivo?' + new URLSearchParams({nome: f.get('nome'), ext: arq.name.slice(arq.name.lastIndexOf('.')).toLowerCase()}), {method: 'POST', body: arq});
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Não consegui ler o arquivo.');
+    } else r = await chamar('/api/powerbi', {origem: f.get("fonte"), nome: f.get('nome')});
+    mostrarPbi(await r.json()); $('#pbi-aviso').textContent = '';
+  } catch (x) { $('#pbi-aviso').textContent = x.message; }
+  b.disabled = false;
+};
+$('#pbi-numeros').onclick = async e => {
+  e.target.disabled = true; $('#pbi-estado').textContent = 'Consultando o warehouse (só leitura; usa a cota do dia)…';
+  try {
+    const r = await (await chamar('/api/powerbi/numeros', {nome: pbi.nome})).json();
+    pbi.html = r.html; $('#pbi-vista').srcdoc = r.html;
+    $('#pbi-estado').textContent = `${r.consultas} consultas com números.` + (r.fora.length ? ` Ficaram fora: ${r.fora.join('; ')}.` : '') + ' Confira com o original antes de mostrar a alguém.';
+  } catch (x) { $('#pbi-estado').textContent = x.message; $('#conta').hidden = false; conta(); }
+  e.target.disabled = false;
+};
+function salvar(blob, nome) { const a = no('a', {href: URL.createObjectURL(blob), download: nome}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$('#pbi-html').onclick = () => salvar(new Blob([pbi.html], {type: 'text/html'}), 'relatorio.html');
+$('#pbi-zip').onclick = async () => { try { salvar(await (await chamar('/api/powerbi/zip', {nome: pbi.nome})).blob(), 'migracao_powerbi.zip'); } catch (x) { $('#pbi-estado').textContent = x.message; } };
 document.querySelectorAll('[name=origem]').forEach(r => r.onchange = () => origem(r.value === 'genie'));
 origem(GENIE);
 $('#form').onsubmit = e => { e.preventDefault(); montar(); };

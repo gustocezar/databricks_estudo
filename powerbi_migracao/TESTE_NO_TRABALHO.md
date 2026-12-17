@@ -1,0 +1,101 @@
+# Guia de teste no trabalho
+
+Para testar com um relatório real. A análise não usa o Databricks; só o passo 4 gasta warehouse.
+
+## Antes
+
+1. **Escolha um relatório simples**, com até 5 páginas, que leia o Databricks, e que você possa usar em teste.
+2. **Confirme que pode** copiar a definição dele para a sua máquina. Ela tem nomes de tabelas, regras e textos. O agente de
+   código também lê esses documentos: use um que a empresa autorize.
+3. Tenha Python 3.10 ou mais novo com `pyyaml`, e o Databricks CLI com um perfil que leia as tabelas do relatório.
+4. Na primeira vez, dê um **apelido** ao relatório, e nunca o nome real. Tudo fica em `specs/.local/`, fora do Git.
+
+Teste da instalação:
+
+```bash
+python3 powerbi_migracao/migrar.py testar
+```
+
+## 1 · Arquivo (comece por aqui)
+
+No Power BI Desktop: Arquivo > Exportar > Modelo do Power BI (`.pbit`). Ele não leva os dados.
+
+```bash
+python3 powerbi_migracao/migrar.py tudo "caminho/do/relatorio.pbit" --nome relatorio_teste
+```
+
+Com `.pbix`, o leitor do modelo entra junto. Se a empresa bloqueia a instalação de pacotes, use o `.pbit`:
+
+```bash
+uv run --no-project --with pbixray --with pyyaml python powerbi_migracao/migrar.py tudo "caminho/do/relatorio.pbix" --nome relatorio_teste
+```
+
+## 2 · Link
+
+Precisa do Azure CLI e de permissão de **Colaborador** (Contributor) no workspace do Power BI. O login é seu, na página
+da Microsoft; nenhum token é guardado.
+
+```bash
+az login --allow-no-subscriptions
+```
+
+```bash
+python3 powerbi_migracao/migrar.py tudo "https://app.powerbi.com/groups/<workspace>/reports/<relatorio>" --nome relatorio_teste
+```
+
+## 3 · Leia o resultado
+
+Abra em `specs/.local/powerbi/relatorio_teste/`, nesta ordem: `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md`.
+Se houver pendência, peça ao agente: `/migrar-powerbi resolva as pendências de relatorio_teste`.
+
+## 4 · Números (usa o warehouse)
+
+Só leitura, com o seu acesso. O `<warehouse>` é o id que aparece em SQL Warehouses.
+
+```bash
+python3 powerbi_migracao/migrar.py consultar relatorio_teste --perfil <perfil> --warehouse <warehouse>
+```
+
+Abra `html/relatorio.html` ao lado do original.
+
+## 5 · Conferência
+
+- **Pelo link:** o comando pergunta cada número ao próprio Power BI e compara. O administrador precisa ter liberado a API
+  de consultas (Execute Queries).
+- **Pelo arquivo:** preencha a coluna `power_bi` de `CONFERENCIA.csv` com o que o original mostra, sem filtro, e rode.
+
+```bash
+python3 powerbi_migracao/migrar.py conferir relatorio_teste
+```
+
+Diferença quase sempre é data: um modelo importado mostra o dado da última atualização.
+
+## 6 · Publicar, se valer a pena
+
+- **AI/BI:** `python3 powerbi_migracao/migrar.py publicar relatorio_teste --perfil <perfil> --warehouse <warehouse>` mostra o
+  comando de criação, sem rodar.
+- **React:** siga `react/LEIA.md`.
+- **HTML:** é só enviar o arquivo, se os números puderem sair. Quem tem o arquivo tem os dados.
+
+## Se algo falhar
+
+| Mensagem | O que fazer |
+|---|---|
+| "relatório ligado a um modelo publicado" | o `.pbix` está ligado a um modelo publicado: use o link, ou `--modelo` |
+| pbixray | salve como `.pbit`, ou use o comando com `uv run` |
+| confidencialidade | o arquivo tem rótulo que o criptografa: use o link, ou peça uma cópia sem rótulo |
+| 401 ou 403 no link | falta a permissão de Colaborador, ou o administrador bloqueou a API |
+| a consulta falhou | o seu perfil não lê a tabela, ou a coluna mudou: veja em `LINHAGEM.md` |
+| muitos visuais pendentes | o relatório usa recursos que o tradutor não cobre: a matriz já recomenda manter o Power BI |
+
+## O que anotar
+
+| Pergunta | Resposta |
+|---|---|
+| Quantos visuais: iguais, com troca, pendentes? | |
+| Que funções DAX ficaram pendentes? | |
+| Quantos números bateram e quantos não? | |
+| A recomendação da matriz fez sentido? Que peso você mudaria? | |
+| Quanto tempo levou? | |
+
+Traga de volta só a tabela, sem nome de tabela, de medida nem de pessoa. Este repositório é público.

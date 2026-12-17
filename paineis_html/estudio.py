@@ -13,6 +13,7 @@ rede e sem modelo de IA: `interpretar` entende o texto por palavras de estudio/b
 perguntas, a Genie escreve o SQL, e as checagens e o warehouse dão os números (estudio_genie.py), com o acesso de quem
 entrou pelo botão "Entrar no Databricks" (estudio_login.py) ou já tinha o perfil do projeto na máquina. O botão
 "Verificar o meu acesso" lê a API do Databricks nas duas. O servidor só atende esta máquina.
+Um relatório do Power BI entra por link ou arquivo (estudio_powerbi.py, sobre powerbi_migracao/).
 O desenho, o checador (H01 a H14) e a camada React são os do painel_html.py: aqui não há outro gerador de HTML.
 
 O navegador nunca manda SQL nem número: manda o texto, o nome do layout, os ajustes e, se quiser, a marca da empresa
@@ -31,6 +32,7 @@ import sys
 import tempfile
 import threading
 import unicodedata
+import urllib.parse
 import zipfile
 
 import yaml
@@ -41,6 +43,7 @@ import estudio_entrega as E  # noqa: E402
 import estudio_genie as G  # noqa: E402
 import estudio_login as L  # noqa: E402
 import estudio_marca as M  # noqa: E402
+import estudio_powerbi as B  # noqa: E402
 import painel_html as P  # noqa: E402
 
 TELA = AQUI / "estudio" / "tela.html"
@@ -325,6 +328,9 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
         if ses.caps is None or corpo.get("de_novo"):        # sem conta, a recomendação ainda sai: o arquivo HTML
             ses.caps = E.detectar(ses.transporte() if ses.login.perfil else E.SemConta(), ses.limite_apps)
         return js(E.recomendar(ses.caps, corpo.get("publico"), corpo.get("atual"), corpo.get("teams") is True, corpo.get("perguntar") is True))
+    if caminho.startswith("/api/powerbi"):
+        r = B.responder(caminho, corpo, ses.login)
+        return ("application/zip", r) if isinstance(r, bytes) else js(r)
     marca = ses.marca
     texto, aj, cont = corpo.get("texto", ""), corpo.get("ajustes") or {}, None
     if dbx:
@@ -382,6 +388,11 @@ class Tela(http.server.BaseHTTPRequestHandler):
             return self._enviar(403, "text/plain", b"recusado")
         try:
             n = int(self.headers.get("Content-Length", 0))
+            caminho, _, q = self.path.partition("?")
+            if caminho == "/api/powerbi/arquivo":       # o arquivo vem cru e vai direto para um temporário
+                q = {k: v[0] for k, v in urllib.parse.parse_qs(q).items()}
+                self.close_connection = True
+                return self._enviar(200, "application/json", json.dumps(B.arquivo(self.rfile, n, q.get("ext", "").lower(), q.get("nome", "")), ensure_ascii=False).encode())
             if n > (2 * M.MAX_LOGO if self.path == "/api/marca" else 50_000):
                 self.close_connection = True
                 raise Pedido("O logo passa de 300 kB. Envie uma versão menor." if self.path == "/api/marca" else "O pedido está longo demais.")
@@ -392,7 +403,7 @@ class Tela(http.server.BaseHTTPRequestHandler):
         except G.Recusa as e:
             self._enviar(400, "application/json", json.dumps({"erro": str(e), "sugestoes": e.sugestoes}, ensure_ascii=False).encode())
         except (ValueError, TypeError, AttributeError) as e:
-            msg = str(e) if isinstance(e, (Pedido, M.MarcaInvalida, E.EscolhaInvalida, L.LoginInvalido)) else "Não entendi o que a tela mandou. Recarregue a página."
+            msg = str(e) if isinstance(e, (Pedido, B.Recusado, M.MarcaInvalida, E.EscolhaInvalida, L.LoginInvalido)) else "Não entendi o que a tela mandou. Recarregue a página."
             self._enviar(400, "application/json", json.dumps({"erro": msg}, ensure_ascii=False).encode())
 
     def log_message(self, *a):      # o texto do pedido não vai para o log
@@ -718,6 +729,7 @@ def testar() -> int:
     testar_entrega(caso)
     testar_marca(caso, tudo)
     testar_login(caso)
+    B.testar(caso)
     testar_porta(caso)
     testar_teams(caso, falsa, rodar)
     print(f"{sum(casos)}/{len(casos)} casos")

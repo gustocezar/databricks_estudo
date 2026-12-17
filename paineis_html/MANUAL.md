@@ -43,6 +43,18 @@ O comando mostra o endereço, normalmente `http://127.0.0.1:8787`. Se ele já es
 próximo livre e mostra o novo endereço. Se você escolher a porta (`servir 8800`) e ela estiver ocupada, ele para e
 sugere uma livre. Para fechar, use Ctrl+C.
 
+## Trazer um relatório do Power BI
+
+Em vez de escrever um pedido, abra a caixa **Trazer um relatório do Power BI**:
+
+1. cole o link do relatório ou escolha o arquivo (`.pbit` é o mais simples; `.pbix` pede a biblioteca `pbixray`);
+2. dê um apelido e clique em **Analisar relatório**. Isso não usa o Databricks;
+3. veja a recomendação, as pendências e a tabela de prós e contras. O relatório refeito aparece ainda sem números;
+4. clique em **Buscar os números no Databricks**. Usa a sua conta e a cota do dia;
+5. compare com o original e baixe o HTML ou o pacote com as três versões.
+
+Os limites e o que cada arquivo traz estão em [powerbi_migracao](../powerbi_migracao/README.md).
+
 ## Entrar no Databricks
 
 Na origem "Databricks, pela Genie", a tela mostra com que conta você está. Se não houver nenhuma:

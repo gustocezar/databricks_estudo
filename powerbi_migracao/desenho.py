@@ -1,0 +1,693 @@
+"""Do inventário do Power BI ao plano de migração, e do plano às três entregas: HTML, app React (AppKit) e painel AI/BI.
+
+O plano mantém página, posição, tamanho, título, ordem, formato e cores do original. O que muda é registrado na
+fidelidade; o que não dá para converter com certeza fica como pendência à vista, nunca como um número aproximado."""
+from __future__ import annotations
+
+import copy
+import json
+import pathlib
+import re
+import sys
+import unicodedata
+
+import dax as X
+
+AQUI = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent / "docs" / "marca"))
+import marca  # noqa: E402
+
+IGUAL, TROCADO, AGENTE, PENDENTE, FORA = "igual", "trocado", "pelo agente", "pendente", "sem dado"
+
+# tipo do Power BI → (tipo aqui, opções, o que muda)
+TIPOS = {
+    "card": ("kpi", {}, None), "cardVisual": ("kpi", {}, None), "multiRowCard": ("kpi", {}, None),
+    "gauge": ("kpi", {}, "o medidor vira um número com a meta embaixo"), "kpi": ("kpi", {}, None),
+    "lineChart": ("linha", {}, None), "areaChart": ("area", {}, None), "stackedAreaChart": ("area", {"empilhada": True}, None),
+    "columnChart": ("barra", {"empilhada": True}, None), "clusteredColumnChart": ("barra", {}, None), "hundredPercentStackedColumnChart": ("barra", {"empilhada": True, "pct100": True}, None),
+    "barChart": ("barra_h", {"empilhada": True}, None), "clusteredBarChart": ("barra_h", {}, None), "hundredPercentStackedBarChart": ("barra_h", {"empilhada": True, "pct100": True}, None),
+    "lineClusteredColumnComboChart": ("barra", {}, None), "lineStackedColumnComboChart": ("barra", {"empilhada": True}, None),
+    "pieChart": ("pizza", {}, None), "donutChart": ("pizza", {"rosca": True}, None), "scatterChart": ("dispersao", {}, None),
+    "tableEx": ("tabela", {}, None), "table": ("tabela", {}, None), "pivotTable": ("matriz", {}, "sem subtotais por nível e sem expandir ou recolher; a linha de total geral fica"), "matrix": ("matriz", {}, None),
+    "treemap": ("barra_h", {}, "o mapa de árvore vira barras, com os mesmos valores"), "funnel": ("barra_h", {}, "o funil vira barras, com os mesmos valores"),
+    "map": ("barra_h", {}, "o mapa vira barras por local"), "filledMap": ("barra_h", {}, "o mapa vira barras por local"), "azureMap": ("barra_h", {}, "o mapa vira barras por local"), "shapeMap": ("barra_h", {}, "o mapa vira barras por local"),
+    "ribbonChart": ("barra", {"empilhada": True}, "o gráfico de faixas vira colunas empilhadas"), "waterfallChart": ("barra", {}, "a cascata vira colunas com a variação de cada item, sem o encadeamento"),
+    "textbox": ("texto", {}, None), "slicer": ("filtro", {}, None), "advancedSlicerVisual": ("filtro", {}, None), "listSlicer": ("filtro", {}, None),
+}
+ENFEITE = {"image": "imagem", "shape": "forma", "basicShape": "forma", "actionButton": "botão", "pageNavigator": "navegador de páginas", "bookmarkNavigator": "navegador de indicadores"}
+PAPEL = {"Category": "eixo", "Series": "serie", "Y": "valor", "Y2": "linha2", "Values": "valor", "Rows": "linha", "Columns": "coluna", "X": "x", "Size": "tamanho", "Group": "eixo", "Details": "eixo",
+         "Location": "eixo", "Legend": "serie", "Data": "valor", "Fields": "valor", "Indicator": "valor", "Goal": "meta", "TargetValue": "meta", "TrendLine": "eixo", "Breakdown": "serie", "Play": "eixo"}
+
+
+def apelido(s: str, n=40) -> str:
+    b = re.sub(r"[^a-z0-9]+", "_", unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()).strip("_")[:n].strip("_")
+    return b if b and b[0].isalpha() else "x_" + b if b else "x"
+
+
+def formato(fs: str | None, tipo: str) -> dict:
+    """Máscara do Power BI → formato de tela."""
+    fs = (fs or "").split(";")[0]
+    if tipo == "data":
+        return {"t": "data", **({"mes": True} if re.search(r"m", fs, re.I) and not re.search(r"d", fs, re.I) else {})}
+    if tipo in ("txt", "bool"):
+        return {"t": "texto"}
+    g = re.search(r"[0#][0#,.]*", fs)
+    if not g:
+        return {"t": "numero"}
+    casas = len(g[0].split(".")[1].rstrip("#")) if "." in g[0] else 0
+    if "%" in fs:
+        return {"t": "percentual", "casas": casas}
+    limpa = lambda x: re.sub(r"\[\$([^\]-]*)[^\]]*\]", r"\1", x).replace('"', "").replace("\\", "")      # noqa: E731
+    if g[0] == "0" and not fs[:g.start()].strip():
+        return {"t": "ano"}
+    return {"t": "numero", "casas": casas, "pre": limpa(fs[:g.start()]), "suf": limpa(fs[g.end():])}
+
+
+def _chave(c: dict) -> str:
+    return f"{c.get('tabela')}[{c.get('nome')}]" + (f".{c['nivel']}" if c.get("nivel") else "")
+
+
+def _agg(c: dict) -> dict:
+    """Coluna solta num cartão: o Power BI mostra o primeiro valor."""
+    return {**c, "t": "agg", "func": "MIN"} if c["t"] == "col" else c
+
+
+class Plano:
+    def __init__(self, inv: dict, decisoes: dict | None = None):
+        self.inv, self.m, self.dec = inv, copy.deepcopy(inv["modelo"]), decisoes or {}
+        self.datasets, self.escolhas, self.fid, self.paginas, self.nomes = {}, {}, [], [], set()
+        self.fontes = {t: d["sql"] for t, d in (self.dec.get("fontes") or {}).items()}
+        self.trocas = self.dec.get("medidas") or {}
+        for n, d in self.trocas.items():
+            alvo = next((x["medidas"] for x in self.m["tabelas"].values() if n in x["medidas"]), None)
+            if alvo is None:
+                raise X.NaoTraduz(f"decisoes.yml fala da medida {n}, que não está no modelo")
+            alvo[n]["dax"] = d["dax"]
+        tema = inv["relatorio"].get("tema") or {}
+        p = marca.M["painel"]
+        self.cores = tema.get("cores") or marca.SERIES
+        self.tema = {"origem": "tema do relatório original" if tema else "docs/marca/marca.json", "fundo": p["fundo"]["light"], "cartao": tema.get("cartao") or p["cartao"]["light"],
+                     "texto": tema.get("texto") or p["texto"]["light"], "selecao": tema.get("selecao") or p["selecao"]["light"]}
+        rel = inv["relatorio"]
+        for i, pg in enumerate(x for x in rel["paginas"] if not x.get("dica")):
+            self._pagina(i + 1, pg, rel["filtros"])
+        for pg in rel["paginas"]:
+            if pg.get("dica"):
+                self.fid.append({"pagina": pg["titulo"], "visual": "página de dica de ferramenta", "de": "tooltip", "para": "—", "estado": FORA, "nota": "a dica ao passar o mouse mostra os valores do próprio gráfico"})
+
+    # --- filtros
+
+    def _param(self, campo: dict, rotulo=None, padrao=None) -> str:
+        k = _chave(campo)
+        for p, e in self.escolhas.items():
+            if e["chave"] == k:
+                return p
+        p = apelido(campo.get("nivel") or campo["nome"], 24)
+        while p in self.escolhas:
+            p += "_2"
+        col = X.Tradutor(self.m, self.fontes)
+        t, c, tipo = X._coluna_de(col, campo)
+        e = {"chave": k, "rotulo": rotulo or campo.get("rotulo") or campo.get("nivel") or campo["nome"], "campo": campo, "periodo": tipo == "data", "padrao": padrao or X.TODOS}
+        if tipo != "data":
+            r = X.traduzir_visual(self.m, [campo], [], fontes=self.fontes)
+            v = r["colunas"][0]["nome"]
+            e["sql"] = f"SELECT '{X.TODOS}' AS valor, 0 AS ordem UNION ALL SELECT DISTINCT CAST({v} AS STRING), 1 FROM ({r['sql']}) WHERE {v} IS NOT NULL ORDER BY ordem, valor"
+        self.escolhas[p] = e
+        return p
+
+    def _filtros(self, lista, onde) -> tuple[list, list, list]:
+        """(com condição, abertos, problemas)"""
+        com, abertos, ruins = [], [], []
+        for f in lista:
+            k = _chave(f["campo"]) if f.get("campo") else "?"
+            d = (self.dec.get("filtros") or {}).get(k)
+            if f["cond"]:
+                com.append(f)
+            elif f.get("nao_lido") and d:
+                if not d.get("ignorar"):
+                    com.append({"campo": f["campo"], "cond": [["dax", d["dax"]]]})
+            elif f.get("nao_lido"):
+                ruins.append(f"filtro {onde} em {k} do tipo {f.get('tipo')}")
+            elif f.get("campo") and f["campo"]["t"] in ("col", "nivel"):
+                abertos.append(f["campo"])
+        return com, abertos, ruins
+
+    # --- páginas e visuais
+
+    def _pagina(self, i, pg, do_rel):
+        rc, ra, rr = self._filtros(do_rel, "do relatório")
+        pc, pa, pr = self._filtros(pg["filtros"], "da página")
+        ps, vis, kpis = [], [], []
+        for c in ra + pa:
+            try:
+                ps.append(self._param(c))
+            except X.NaoTraduz as e:
+                self._anota(pg, {"titulo": c["nome"], "tipo": "filtro"}, "filtro", PENDENTE, str(e))
+        for v in pg["visuais"]:
+            if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and not v["oculto"]:
+                for c in [c for cs in v["papeis"].values() for c in cs if c["t"] in ("col", "nivel")][:1]:
+                    sel, nota = v.get("selecao"), None
+                    pad = str(sel[0][2][0]) if sel and len(sel) == 1 and sel[0][0] == "in" and len(sel[0][2]) == 1 else None
+                    if sel and not pad:
+                        nota = "o original abre com mais de um valor escolhido; aqui abre em Todos"
+                    try:
+                        p = self._param(c, v["titulo"] or None, pad)
+                        if p not in ps:
+                            ps.append(p)
+                        if self.escolhas[p]["periodo"]:
+                            nota = "filtro de período (de/até): no React e no AI/BI; o HTML mostra o período inteiro"
+                        self._anota(pg, v, "filtro", TROCADO if nota else IGUAL, nota or "um valor por vez")
+                    except X.NaoTraduz as e:
+                        self._anota(pg, v, "filtro", PENDENTE, str(e))
+        ps = list(dict.fromkeys(ps))
+        comuns, ruins = rc + pc, rr + pr
+        for j, v in enumerate(sorted(pg["visuais"], key=lambda v: (v["y"], v["x"]))):
+            para, op, muda = TIPOS.get(v["tipo"], (None, {}, None))
+            if para == "filtro":
+                continue
+            if v["oculto"]:
+                self._anota(pg, v, "—", FORA, "está oculto no original")
+                continue
+            if v["tipo"] in ENFEITE:
+                self._anota(pg, v, "—", FORA, f"{ENFEITE[v['tipo']]}: enfeite ou navegação, sem dado")
+                continue
+            base = {"id": f"p{i}_{j + 1}", "tipo": para or "tabela", **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, "subtitulo": v["subtitulo"] if isinstance(v["subtitulo"], str) else None, **op}
+            if para == "texto":
+                if v["texto"]:
+                    vis.append({**base, "texto": v["texto"]})
+                    self._anota(pg, v, "texto", IGUAL)
+                continue
+            if v["titulo"] is None:
+                base["titulo"] = self._titulo_padrao(v)
+            vc, _, vr = self._filtros(v["filtros"], "do visual")
+            d = (self.dec.get("visuais") or {}).get(f"{pg['titulo']}/{base['titulo']}") or (self.dec.get("visuais") or {}).get(v["id"]) or {}
+            if d.get("ignorar"):
+                self._anota(pg, v, "—", FORA, d.get("motivo", "fora da migração por decisão"))
+                continue
+            try:
+                if not para and not d.get("sql"):
+                    if not any(c["t"] != "?" for cs in v["papeis"].values() for c in cs):
+                        raise X.NaoTraduz(f"visual do tipo {v['tipo']}, sem equivalente")
+                    muda = f"o tipo {v['tipo']} não tem equivalente: vira tabela com os mesmos campos"
+                probs = [x for x in ruins + vr if not (d.get("sql") or d.get("limite") and "TopN" in x)]
+                if probs:
+                    raise X.NaoTraduz("; ".join(probs))
+                self._visual(i, pg, v, base, comuns + vc, ps, d, muda, kpis if not vc else None)
+                vis.append(base)
+            except X.NaoTraduz as e:
+                base["pendente"] = str(e)
+                base["colunas"] = []
+                vis.append(base)
+                self._anota(pg, v, base["tipo"], PENDENTE, str(e), base["titulo"])
+        if kpis:
+            self._indicadores(i, kpis, comuns, ps)
+        self.paginas.append({"id": f"p{i}", "titulo": pg["titulo"], "largura": pg["largura"], "altura": pg["altura"], "oculta": pg["oculta"], "filtros": ps, "visuais": vis})
+
+    def _titulo_padrao(self, v) -> str:
+        """O título automático do Power BI: medidas por categoria."""
+        ms = [c.get("rotulo") or c["nome"] for cs in v["papeis"].values() for c in cs if c["t"] in ("med", "agg")]
+        gs = [c.get("rotulo") or c["nome"] for cs in v["papeis"].values() for c in cs if c["t"] in ("col", "nivel")]
+        if TIPOS.get(v["tipo"], ("",))[0] in ("tabela", "matriz", "kpi"):
+            return ", ".join(ms[:1]) if len(ms) == 1 and not gs else ""
+        return " e ".join(ms[:3]) + (" por " + " e ".join(gs[:2]) if gs else "")
+
+    def _visual(self, i, pg, v, base, filtros, ps, d, muda, kpis):
+        campos, grupos, medidas = [], [], []
+        for papel, cs in v["papeis"].items():
+            if papel in ("Tooltips", "Gradient", "MinValue", "MaxValue"):
+                if papel == "Tooltips" and cs:
+                    muda = "; ".join(filter(None, [muda, "os campos extras da dica ficam de fora"]))
+                continue
+            for c in cs:
+                if c["t"] == "?":
+                    raise X.NaoTraduz(f"campo não lido em {papel}")
+                p = PAPEL.get(papel, "valor")
+                if base["tipo"] == "kpi" and papel != "TrendLine":
+                    c = _agg(c)
+                elif base["tipo"] in ("tabela", "matriz") and c["t"] in ("col", "nivel") and p != "coluna":
+                    p = "linha"
+                elif p in ("valor", "linha2", "x", "tamanho", "meta") and c["t"] in ("col", "nivel"):
+                    if base["tipo"] == "dispersao":
+                        raise X.NaoTraduz(f"dispersão com a coluna {c['nome']} sem agregação")
+                    p = "eixo"
+                campos.append((p, c))
+        if base["tipo"] == "kpi" and any(p == "eixo" for p, _ in campos):
+            base["tipo"], muda = "linha", "o KPI com tendência vira um gráfico de linha"
+            campos = [("valor" if p == "meta" else p, c) for p, c in campos]
+        vistos = {}
+        for p, c in campos:
+            k = (_chave(c), c["t"], c.get("func"))
+            if k not in vistos:
+                vistos[k] = p
+                (grupos if c["t"] in ("col", "nivel") else medidas).append(dict(c, _p=p))
+        if not grupos and not medidas:
+            raise X.NaoTraduz("visual sem campos")
+        sub = v["subtitulo"] if isinstance(v["subtitulo"], dict) else None
+        if sub and sub["t"] == "med" and not grupos:
+            medidas.append(dict(sub, _p="sub", rotulo=None))
+        elif sub:
+            muda = "; ".join(filter(None, [muda, "o subtítulo calculado fica de fora"]))
+        ordem = v["ordem"]
+        if not ordem and grupos and medidas and base["tipo"] in ("barra", "barra_h", "pizza"):
+            ordem = [{"campo": medidas[0], "desc": True}]          # o padrão do Power BI: do maior para o menor
+        feito = [n for n in self.trocas if self._usa(medidas, n)] + [t for t in self.fontes if self._le(medidas + grupos, t)] + (["SQL do visual"] if d.get("sql") else []) + (["limite"] if d.get("limite") else [])
+        estado = AGENTE if feito or any(c[0] == "dax" for f in filtros for c in f["cond"]) else TROCADO if muda else IGUAL
+        nota = "; ".join(filter(None, [muda, f"traduzido pelo agente, confira: {', '.join(feito)}" if feito else None]))
+        esc = [{"campo": self.escolhas[p]["campo"], "parametro": p, "periodo": self.escolhas[p]["periodo"]} for p in ps]
+        a = {"grupos": grupos, "medidas": medidas, "filtros": filtros, "escolhas": esc, "ordem": ordem, "fontes": self.fontes, "limite": d.get("limite")}
+        if kpis is not None and base["tipo"] == "kpi" and not grupos and not d:
+            X.traduzir_visual(self.m, **a)                         # falha aqui, sozinho, antes de entrar na consulta conjunta
+            kpis.append((base, medidas))
+        elif d.get("sql"):
+            cols = self._cols_sql(grupos, medidas)
+            base["dataset"] = self._dataset(i, base, {"sql": d["sql"].strip().rstrip(";"), "colunas": cols, "filtros": [], "periodos": [], "tabelas": []}, None)
+            self._papeis(base, cols, grupos + medidas)
+        else:
+            r = X.traduzir_visual(self.m, **a)
+            base["dataset"] = self._dataset(i, base, r, X.traduzir_visual(self.m, **a, modo="html")["sql"], a)
+            self._papeis(base, r["colunas"], grupos + medidas)
+            if base["tipo"] in ("tabela", "matriz") and medidas and grupos:
+                a.update(grupos=[g for g in grupos if g["_p"] == "coluna"], ordem=[], limite=None)
+                if not d.get("limite"):
+                    r = X.traduzir_visual(self.m, **a)
+                    base["total"] = self._dataset(i, {**base, "titulo": (base["titulo"] or "tabela") + " total"}, r, X.traduzir_visual(self.m, **a, modo="html")["sql"])
+        self._anota(pg, v, base["tipo"], estado, nota, base["titulo"])
+
+    def _cols_sql(self, grupos, medidas):
+        usados = set()
+        return [{"nome": X.apelido_sql(c.get("rotulo") or c.get("nivel") or c["nome"], usados), "rotulo": c.get("rotulo") or c.get("nivel") or c["nome"], "papel": "", "formato": self._fmt(c),
+                 "tipo": "num" if c["t"] in ("med", "agg") else X.TIPO.get((self.m["tabelas"].get(c["tabela"], {}).get("colunas", {}).get(c["nome"]) or {}).get("tipo") or "", "?")} for c in grupos + medidas]
+
+    def _fmt(self, c):
+        t = self.m["tabelas"].get(c.get("tabela"), {})
+        return ((t.get("medidas") if c["t"] == "med" else t.get("colunas")) or {}).get(c["nome"], {}).get("formato")
+
+    def _papeis(self, base, cols, campos):
+        out = []
+        for col, c in zip(cols, campos):
+            if c["_p"] == "sub":
+                base["sub_coluna"] = col["nome"]
+            else:
+                f = formato(col["formato"], col["tipo"])
+                if c.get("nivel") and f["t"] == "numero":
+                    f = {"t": "ano"}
+                out.append({"nome": col["nome"], "rotulo": col["rotulo"], "papel": c["_p"], "f": f})
+        base["colunas"] = out
+
+    def _indicadores(self, i, kpis, filtros, ps):
+        """Os cartões de uma página saem de uma consulta só: menos consultas no warehouse."""
+        todas = [m for _, ms in kpis for m in ms]
+        esc = [{"campo": self.escolhas[p]["campo"], "parametro": p, "periodo": self.escolhas[p]["periodo"]} for p in ps]
+        a = {"grupos": [], "medidas": todas, "filtros": filtros, "escolhas": esc, "fontes": self.fontes}
+        r = X.traduzir_visual(self.m, **a)
+        ds, k = self._dataset(i, {"titulo": "indicadores"}, r, X.traduzir_visual(self.m, **a, modo="html")["sql"], a), 0
+        for base, ms in kpis:
+            base["dataset"] = ds
+            self._papeis(base, r["colunas"][k:k + len(ms)], ms)
+            k += len(ms)
+
+    def _dax(self, a) -> str | None:
+        """A mesma pergunta em DAX, para conferir contra o modelo de origem. None quando o visual tem algo além de campo e lista."""
+        ref = lambda c: "'" + c["tabela"].replace("'", "''") + "'[" + c["nome"].replace("]", "]]") + "]"     # noqa: E731
+        if a.get("limite") or any(g["t"] != "col" for g in a["grupos"]) or any(m.get("func") == "DISTINCT" for m in a["medidas"]):
+            return None
+        fs = []
+        for f in a["filtros"]:
+            for c in f["cond"]:
+                if c[0] != "in" or c[1]["t"] != "col" or not all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in c[2]):
+                    return None
+                fs.append("TREATAS({" + ", ".join('"' + v.replace('"', '""') + '"' if isinstance(v, str) else str(v) for v in c[2]) + "}, " + ref(c[1]) + ")")
+        ms = [f'"v{k}", ' + (f"{m['func']}({ref(m)})" if m["t"] == "agg" else "[" + m["nome"].replace("]", "]]") + "]") for k, m in enumerate(a["medidas"])]
+        return f"EVALUATE SUMMARIZECOLUMNS({', '.join([ref(g) for g in a['grupos']] + fs + ms)})" if a["grupos"] or fs else f"EVALUATE ROW({', '.join(ms)})"
+
+    def _campos(self, a) -> list[str]:
+        """Nomes, no modelo e na tabela, das colunas que aparecem com o próprio valor: é por eles que se acha dado pessoal."""
+        cs = [g for g in a["grupos"] if g["t"] == "col"] + [m for m in a["medidas"] if m.get("func") in ("MIN", "MAX")]
+        return sorted({x for c in cs for x in (c["nome"], (self.m["tabelas"].get(c["tabela"], {}).get("colunas", {}).get(c["nome"]) or {}).get("fonte")) if x})
+
+    def _dataset(self, i, base, r, sql_html, a=None) -> str:
+        n = b = f"p{i}_{apelido(base['titulo'] or base.get('tipo', 'x'), 36)}"
+        k = 2
+        while n in self.datasets:
+            n, k = f"{b}_{k}", k + 1
+        self.datasets[n] = {"sql": r["sql"], "sql_html": sql_html or r["sql"], "filtros": r["filtros"], "periodos": r["periodos"], "colunas": [c["nome"] for c in r["colunas"]], "tabelas": r["tabelas"],
+                            "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), "campos": self._campos(a) if a else [], "dax": self._dax(a) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
+        return n
+
+    def _usa(self, campos, medida) -> bool:
+        return any(medida in dependencias(self.m, c["nome"])["medidas"] for c in campos if c["t"] == "med")
+
+    def _le(self, campos, tabela) -> bool:
+        return any(tabela in (dependencias(self.m, c["nome"])["tabelas"] if c["t"] == "med" else [c.get("tabela")]) for c in campos)
+
+    def _anota(self, pg, v, para, estado, nota=None, titulo=None):
+        self.fid.append({"pagina": pg["titulo"], "visual": titulo or (v["titulo"] if isinstance(v.get("titulo"), str) and v["titulo"] else (v.get("texto") or [v["tipo"]])[0][:60]), "de": v["tipo"], "para": para, "estado": estado, "nota": nota or ""})
+
+    def dic(self) -> dict:
+        return {"nome": self.inv.get("nome") or "Relatório", "cores": self.cores, "tema": self.tema, "escolhas": self.escolhas, "paginas": self.paginas, "datasets": self.datasets, "fidelidade": self.fid}
+
+
+# ---------- linhagem ----------
+
+def dependencias(modelo: dict, medida: str, visto=None) -> dict:
+    """Medidas, tabelas e colunas de que uma medida depende, seguindo as medidas que ela chama."""
+    visto = visto if visto is not None else set()
+    out = {"medidas": [], "tabelas": [], "colunas": []}
+    achada = next(((t, n) for t, x in modelo["tabelas"].items() for n in x["medidas"] if n.lower() == medida.lower()), None)
+    if not achada or achada[1] in visto:
+        return out
+    visto.add(achada[1])
+    out["medidas"].append(achada[1])
+    try:
+        arv = X.ler(modelo["tabelas"][achada[0]]["medidas"][achada[1]]["dax"])
+    except X.NaoTraduz:
+        return out
+    minha = {n.lower() for x in modelo["tabelas"].values() for n in x["medidas"]}
+
+    def anda(e):
+        if isinstance(e, (list, tuple)):
+            if len(e) == 3 and e[0] == "col" and isinstance(e[2], str):
+                if e[2].lower() in minha and (e[1] is None or e[2] not in modelo["tabelas"].get(e[1], {"colunas": {}})["colunas"]):
+                    d = dependencias(modelo, e[2], visto)
+                    for k in out:
+                        out[k] += [x for x in d[k] if x not in out[k]]
+                elif e[1]:
+                    for k, x in (("tabelas", e[1]), ("colunas", f"{e[1]}[{e[2]}]")):
+                        if x not in out[k]:
+                            out[k].append(x)
+                return
+            if len(e) == 2 and e[0] in ("tab", "nome") and e[1] in modelo["tabelas"] and e[1] not in out["tabelas"]:
+                out["tabelas"].append(e[1])
+            for x in e:
+                anda(x)
+    anda(arv)
+    return out
+
+
+# ---------- HTML ----------
+
+def _json(x) -> str:
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":"), default=str).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
+def _esc(s) -> str:
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+PAGINA_JS = r"""
+const P = JSON.parse(document.getElementById('plano').textContent), D = JSON.parse(document.getElementById('dados').textContent);
+let aba = 0, filtro = null;
+const $ = (id) => document.getElementById(id), paginas = P.paginas.filter((p) => !p.oculta);
+function linhas(nome) {
+  const d = nome && D.datasets[nome]; if (!d) return null;
+  const n = d.filtros.length, i = filtro ? d.filtros.indexOf(filtro[0]) : -1;
+  return d.linhas.filter((l) => { for (let k = 0; k < n; k++) if (l[k] !== (k === i ? filtro[1] : 'Todos')) return false; return true; })
+    .map((l) => Object.fromEntries(d.colunas.map((c, k) => [c, l[n + k]])));
+}
+function desenhar() {
+  const p = paginas[aba], tela = $('tela');
+  [...$('abas').children].forEach((b, i) => b.setAttribute('aria-selected', i === aba));
+  tela.textContent = ''; tela.style.cssText = `width:${p.largura}px;height:${p.altura}px;zoom:${Math.max(0.6, Math.min(1.4, $('area').clientWidth / p.largura))}`;
+  const barra = $('filtros'); barra.textContent = '';
+  for (const k of p.filtros) {
+    const e = P.escolhas[k]; if (e.periodo) continue;
+    const l = document.createElement('label'); l.textContent = e.rotulo;
+    const s = document.createElement('select'); s.dataset.k = k;
+    for (const v of D.escolhas[k] || ['Todos']) { const o = document.createElement('option'); o.textContent = v; s.appendChild(o); }
+    s.value = filtro && filtro[0] === k ? filtro[1] : 'Todos';
+    s.onchange = () => { filtro = s.value === 'Todos' ? null : [k, s.value]; desenhar(); const q = document.querySelector(`[data-k="${k}"]`); if (q) q.focus(); };
+    l.appendChild(s); barra.appendChild(l);
+  }
+  if (p.filtros.filter((k) => !P.escolhas[k].periodo).length > 1) { const n = document.createElement('span'); n.className = 'pm-sub'; n.textContent = 'Um filtro por vez: escolher outro limpa o anterior.'; barra.appendChild(n); }
+  for (const v of p.visuais) {
+    const d = document.createElement('section'); d.className = 'pm-v' + (v.tipo === 'texto' ? ' pm-t' : '');
+    d.style.cssText = `left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px`; tela.appendChild(d);
+    Motor.visual(d, v, linhas(v.dataset), linhas(v.total), P.cores);
+  }
+}
+paginas.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.titulo; b.setAttribute('role', 'tab'); b.onclick = () => { aba = i; desenhar(); }; $('abas').appendChild(b); });
+const ini = Object.entries(P.escolhas).find(([k, e]) => e.padrao !== 'Todos' && !e.periodo && (D.escolhas[k] || []).includes(e.padrao)); if (ini) filtro = [ini[0], ini[1].padrao];
+let larg = 0; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; desenhar(); } });
+desenhar();
+"""
+
+
+def html(plano: dict, dados: dict) -> str:
+    t, ficticio = plano["tema"], dados.get("ficticio")
+    fontes = "".join(f"<details><summary><b>{_esc(n)}</b></summary><pre>{_esc(d['sql_html'])}</pre></details>" for n, d in plano["datasets"].items())
+    fid = "".join(f"<tr><td>{_esc(f['pagina'])}</td><td>{_esc(f['visual'])}</td><td>{_esc(f['estado'])}</td><td>{_esc(f['nota'])}</td></tr>" for f in plano["fidelidade"] if f["estado"] != IGUAL)
+    magro = {**{k: plano[k] for k in ("nome", "cores", "paginas")}, "escolhas": {k: {x: e[x] for x in ("rotulo", "periodo", "padrao")} for k, e in plano["escolhas"].items()}}
+    css = (AQUI / "motor.css").read_text(encoding="utf-8")
+    return f"""<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>{_esc(plano['nome'])}</title><style>
+:root{{--pm-fundo:{t['fundo']};--pm-cartao:{t['cartao']};--pm-texto:{t['texto']};--pm-sel:{t['selecao']};color-scheme:light}}
+body{{margin:0;background:var(--pm-fundo)}}.quadro{{max-width:1800px;margin:0 auto;padding:16px 20px 32px}}
+header{{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}}h1{{font-size:18px;margin:0}}
+#abas{{display:flex;gap:2px;flex-wrap:wrap;margin:10px 0 12px;border-bottom:1px solid var(--pm-linha)}}
+#abas button{{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;padding:8px 12px;cursor:pointer}}#abas button[aria-selected=true]{{border-color:var(--pm-sel);font-weight:600}}
+#area{{overflow-x:auto}}footer{{margin-top:20px;font-size:12px}}footer details{{margin:6px 0}}footer pre{{white-space:pre-wrap;font-size:11px}}.aviso{{font-weight:600;font-size:12px}}
+{css}</style></head><body><div class="pm quadro">
+<header><h1>{_esc(plano['nome'])}</h1><span class="pm-sub">Migrado do Power BI · {_esc('dados de ' + dados['gerado_em'] if dados.get('gerado_em') else 'ainda sem números')}</span>{'<span class="aviso">Dados fictícios</span>' if ficticio else ''}</header>
+<nav id="abas" role="tablist"></nav><div id="filtros" class="pm-filtros"></div><div id="area"><div id="tela" class="pm-tela"></div></div>
+<footer><details><summary>O que mudou em relação ao original ({sum(f['estado'] != IGUAL for f in plano['fidelidade'])} de {len(plano['fidelidade'])} itens)</summary><div class="pm-rolagem"><table><thead><tr><th>Página</th><th>Visual</th><th>Situação</th><th>Nota</th></tr></thead><tbody>{fid}</tbody></table></div></details>
+<details><summary>De onde vem cada número: as consultas</summary>{fontes}</details></footer></div>
+<script type="application/json" id="plano">{_json(magro)}</script><script type="application/json" id="dados">{_json(dados)}</script>
+<script>{(AQUI / 'motor.js').read_text(encoding='utf-8')}</script><script>{PAGINA_JS}</script></body></html>
+"""
+
+
+# ---------- React (AppKit) ----------
+
+GERADO = "Gerado por powerbi_migracao/migrar.py: não edite, gere de novo."
+
+
+def react(plano: dict) -> dict[str, str]:
+    arqs, cab = {}, f"// {GERADO}\n"
+    for n, d in plano["datasets"].items():
+        ps = "".join(f"-- @param {p} STRING\n" for p in d["filtros"]) + "".join(f"-- @param {p}_{x} DATE\n" for p in d["periodos"] for x in ("de", "ate"))
+        arqs[f"config/queries/{n}.obo.sql"] = f"-- {GERADO} Roda como a pessoa que abriu o app.\n{ps}{d['sql']}\n"
+    for p, e in plano["escolhas"].items():
+        if not e["periodo"]:
+            arqs[f"config/queries/opcoes_{p}.obo.sql"] = f"-- {GERADO}\n{e['sql']}\n"
+    magro = {"nome": plano["nome"], "cores": plano["cores"], "tema": plano["tema"], "paginas": [p for p in plano["paginas"] if not p["oculta"]],
+             "escolhas": {k: {x: e[x] for x in ("rotulo", "periodo", "padrao")} for k, e in plano["escolhas"].items()},
+             "datasets": {n: {"filtros": d["filtros"], "periodos": d["periodos"]} for n, d in plano["datasets"].items()}}
+    base = "client/src/pages/migrado/"
+    arqs[base + "plano.ts"] = cab + "import type { Plano } from './motor';\n\nexport const PLANO: Plano = " + json.dumps(magro, ensure_ascii=False, indent=1) + ";\n"
+    arqs[base + "motor.js"] = "/* eslint-disable */\n" + cab + (AQUI / "motor.js").read_text(encoding="utf-8") + "export default Motor;\n"
+    arqs[base + "motor.css"] = f"/* {GERADO} */\n" + (AQUI / "motor.css").read_text(encoding="utf-8")
+    for n in ("motor.d.ts", "PainelMigrado.tsx"):
+        arqs[base + n] = cab + (AQUI / "react_modelo" / n).read_text(encoding="utf-8")
+    nome = re.sub(r"[^a-z0-9]+", "-", apelido(plano["nome"], 26)).strip("-")
+    arqs["LEIA.md"] = (AQUI / "react_modelo" / "LEIA.md").read_text(encoding="utf-8").replace("{nome}", plano["nome"]).replace("{app}", nome)
+    return arqs
+
+
+# ---------- AI/BI (Lakeview) ----------
+
+def _grade(vs: list[dict], largura: float) -> list[tuple[dict, dict]]:
+    """Posições em pixels → grade de 12 colunas, sem sobreposição e sem buraco: faixas na ordem do original."""
+    out, y, resto = [], 0, sorted(vs, key=lambda v: (v["y"], v["x"]))
+    alt = lambda v: {"kpi": 3, "texto": 2}.get(v["tipo"], max(5, min(12, round(v["h"] / 42))))      # noqa: E731
+    while resto:
+        topo = resto[0]
+        faixa = [v for v in resto if v["y"] < topo["y"] + topo["h"] * 0.6]
+        resto = [v for v in resto if v not in faixa]
+        pilhas: list[list] = []
+        for v in sorted(faixa, key=lambda v: (v["x"], v["y"])):     # um embaixo do outro = mesma coluna
+            for p in pilhas:
+                if min(v["x"] + v["w"], p[0]["x"] + p[0]["w"]) - max(v["x"], p[0]["x"]) > 0.5 * min(v["w"], p[0]["w"]):
+                    p.append(v)
+                    break
+            else:
+                pilhas.append([v])
+        for k in range(0, len(pilhas), 6):
+            lote = pilhas[k:k + 6]
+            tot, larg = sum(p[0]["w"] for p in lote), []
+            larg = [max(2, int(12 * p[0]["w"] / tot)) for p in lote]
+            while sum(larg) > 12:
+                larg[larg.index(max(larg))] -= 1
+            for j in sorted(range(len(lote)), key=lambda j: -(12 * lote[j][0]["w"] / tot - larg[j])):
+                if sum(larg) < 12:
+                    larg[j] += 1
+            larg[-1] += 12 - sum(larg)
+            h, x = max(sum(alt(v) for v in p) for p in lote), 0
+            for p, w in zip(lote, larg):
+                yy = y
+                for n, v in enumerate(p):
+                    hh = y + h - yy if n == len(p) - 1 else alt(v)
+                    out.append((v, {"x": x, "y": yy, "width": w, "height": hh}))
+                    yy += hh
+                x += w
+            y += h
+    return out
+
+
+def _fmt_aibi(f: dict, curto=True) -> dict | None:
+    casas = f.get("casas", 2)
+    d = {"type": "exact", "places": casas}
+    if f["t"] == "percentual":
+        return {"type": "number-percent", "decimalPlaces": d}
+    if f["t"] != "numero":
+        return None
+    moeda = next((m for s, m in (("R$", "BRL"), ("US$", "USD"), ("$", "USD"), ("€", "EUR"), ("£", "GBP")) if s in f.get("pre", "")), None)
+    base = {"type": "number-currency", "currencyCode": moeda} if moeda else {"type": "number"}
+    return {**base, **({"abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 2}} if curto else {"decimalPlaces": d})}
+
+
+def aibi(plano: dict) -> tuple[dict, dict, list[str]]:
+    """(painel, {catalogo, schema}, notas). Nome de tabela sem catálogo e schema quando todos são os mesmos (P22)."""
+    notas: list[str] = []
+    objs = sorted({o for d in plano["datasets"].values() for o in re.findall(r"\bFROM ((?:`[^`]+`|[A-Za-z_]\w*)(?:\.(?:`[^`]+`|[A-Za-z_]\w*)){2})", d["sql"])})
+    cat, sch = ({o.split(".")[k] for o in objs if "`" not in o} for k in (0, 1))
+    so_cat, so_sch = len(cat) == 1 and not any("`" in o for o in objs), len(cat) == 1 and len(sch) == 1 and not any("`" in o for o in objs)
+
+    def curto(sql):
+        for o in objs:
+            p = o.split(".")
+            sql = re.sub(rf"\bFROM {re.escape(o)}(?![\w.])", "FROM " + (p[2] if so_sch else f"{p[1]}.{p[2]}" if so_cat else o), sql)
+        return sql
+
+    def linhas(sql):
+        return [x + "\n" for x in sql.split("\n")]
+    ds, paginas = [], []
+    for n, d in plano["datasets"].items():
+        sql, ps = curto(d["sql"]), []
+        for p in d["filtros"]:
+            ps.append({"displayName": plano["escolhas"][p]["rotulo"], "keyword": p, "dataType": "STRING", "defaultSelection": {"values": {"dataType": "STRING", "values": [{"value": plano["escolhas"][p]["padrao"]}]}}})
+        for p in d["periodos"]:
+            sql = sql.replace(f"CAST(:{p}_de AS DATE)", f":{p}.min").replace(f"CAST(:{p}_ate AS DATE)", f":{p}.max")
+            ps.append({"displayName": plano["escolhas"][p]["rotulo"], "keyword": p, "dataType": "DATE", "complexType": "RANGE",
+                       "defaultSelection": {"range": {"dataType": "DATE", "min": {"value": "1900-01-01T00:00:00.000"}, "max": {"value": "2999-12-31T00:00:00.000"}}}})
+        ds.append({"name": n, "displayName": n, "queryLines": linhas(sql), **({"parameters": ps} if ps else {})})
+    usadas = {p for pg in plano["paginas"] if not pg["oculta"] for p in pg["filtros"]}
+    ds += [{"name": f"opcoes_{p}", "displayName": f"Opções de {e['rotulo']}", "queryLines": linhas(curto(e["sql"]))} for p, e in plano["escolhas"].items() if not e["periodo"] and p in usadas]
+    vistos = set()
+    for pg in plano["paginas"]:
+        if pg["oculta"]:
+            continue
+        vis = [v for v in pg["visuais"] if not v.get("pendente")]
+        if not any(v["tipo"] == "texto" and v["y"] <= min(u["y"] for u in vis) for v in vis):
+            vis.insert(0, {"id": pg["id"] + "_cab", "tipo": "texto", "texto": [pg["titulo"]], "x": 0, "y": -50, "w": pg["largura"], "h": 40})
+        grade, lay, df = _grade(vis, pg["largura"]), [], 0
+        meus = {v["dataset"] for v in vis if v.get("dataset")}
+        vistos |= meus
+        fs = [p for p in pg["filtros"] if any(p in plano["datasets"][d]["filtros"] + plano["datasets"][d]["periodos"] for d in meus)]
+        if fs:
+            topo = next((pos["height"] for v, pos in grade if pos["y"] == 0 and v["tipo"] == "texto" and pos["width"] == 12), 0)
+            for k, p in enumerate(fs):
+                lote = fs[k // 4 * 4:k // 4 * 4 + 4]
+                w = 12 // len(lote)
+                pos = {"x": k % 4 * w, "y": topo + k // 4 * 2, "width": w if k % 4 < len(lote) - 1 else 12 - w * (len(lote) - 1), "height": 2}
+                lay.append({"widget": _filtro_aibi(pg["id"], p, plano, sorted(meus)), "position": pos})
+            df = (len(fs) + 3) // 4 * 2
+        for v, pos in grade:
+            w = _widget(v, plano, notas, pg)
+            lay.append({"widget": w, "position": {**pos, "y": pos["y"] + (df if not (pos["y"] == 0 and v["tipo"] == "texto" and pos["width"] == 12) else 0)}})
+        paginas.append({"name": pg["id"], "displayName": pg["titulo"], "pageType": "PAGE_TYPE_CANVAS", "layoutVersion": "GRID_V1", "layout": lay})
+    tema = marca.tema_aibi()
+    if plano["cores"] != marca.SERIES:
+        tema["visualizationColors"] = plano["cores"]
+        notas.append("cores das séries: as do tema do relatório original")
+    ds = [d for d in ds if d["name"] in vistos or d["name"].startswith("opcoes_")]
+    if any(v.get("total") for pg in plano["paginas"] for v in pg["visuais"]):
+        notas.append("a tabela do AI/BI não tem linha de total calculada pela medida: o total fica no HTML e no React")
+    return {"datasets": ds, "pages": paginas, "uiSettings": {"theme": tema}}, {"catalogo": cat.pop() if so_cat else None, "schema": sch.pop() if so_sch else None}, list(dict.fromkeys(notas))
+
+
+def _filtro_aibi(pid, p, plano, datasets):
+    e = plano["escolhas"][p]
+    k = "periodos" if e["periodo"] else "filtros"
+    qs = [{"name": f"q_{d}", "query": {"datasetName": d, "parameters": [{"name": p, "keyword": p}], "disaggregated": False}} for d in datasets if p in plano["datasets"][d][k]]
+    campos = [{"parameterName": p, "queryName": q["name"]} for q in qs]
+    if not e["periodo"]:
+        qs.insert(0, {"name": "q_opcoes", "query": {"datasetName": f"opcoes_{p}", "fields": [{"name": "valor", "expression": "`valor`"}], "disaggregated": False}})
+        campos.insert(0, {"fieldName": "valor", "displayName": e["rotulo"], "queryName": "q_opcoes"})
+    spec = {"version": 2, "widgetType": "filter-date-range-picker" if e["periodo"] else "filter-single-select", "encodings": {"fields": campos}, "frame": {"showTitle": True, "title": e["rotulo"]}}
+    if not e["periodo"]:
+        spec["selection"] = {"defaultSelection": {"values": {"dataType": "STRING", "values": [{"value": e["padrao"]}]}}}
+    return {"name": f"{pid}_filtro_{p}", "queries": qs, "spec": spec}
+
+
+def _widget(v, plano, notas, pg):
+    if v["tipo"] == "texto":
+        ls = [f"## {v['texto'][0]}\n"] + ["\n" + t + "\n" for t in v["texto"][1:]] if len(v["texto"]) > 1 or v["h"] <= 60 else [v["texto"][0]]
+        return {"name": v["id"], "multilineTextboxSpec": {"lines": ls}}
+    cols, t = v["colunas"], v["tipo"]
+    de = lambda *p: [c for c in cols if c["papel"] in p]           # noqa: E731
+    cp = lambda c: {"name": c["nome"], "expression": f"`{c['nome']}`"}      # noqa: E731
+    frame = {"showTitle": True, "title": v["titulo"] or cols[0]["rotulo"], **({"showDescription": True, "description": v["subtitulo"]} if v.get("subtitulo") else {})}
+    onde = f"{pg['titulo']} / {frame['title']}"
+
+    def eixo(c, tipo=None):
+        return {"fieldName": c["nome"], "displayName": c["rotulo"], "scale": {"type": tipo or ("temporal" if c["f"]["t"] == "data" else "categorical")}}
+
+    def medidas(cs):
+        f = _fmt_aibi(cs[0]["f"])
+        b = {"fieldName": cs[0]["nome"], "displayName": cs[0]["rotulo"]} if len(cs) == 1 else {"fields": [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in cs]}
+        return {**b, "scale": {"type": "quantitative"}, **({"format": f} if f else {})}
+    usa, spec = cols, {}
+    if t == "kpi":
+        c, mt = de("valor")[0], de("meta")
+        f = _fmt_aibi(c["f"])
+        enc = {"value": {"fieldName": c["nome"], "displayName": c["rotulo"], **({"format": f} if f else {})}}
+        if mt:
+            enc["target"] = {"fieldName": mt[0]["nome"], "displayName": mt[0]["rotulo"], **({"format": f} if f else {})}
+        usa = [c] + mt[:1]
+        if len(de("valor")) > 1:
+            spec, usa = {"version": 2, "widgetType": "table", "encodings": {"columns": _cols_tab(cols)}}, cols
+            notas.append(f"{onde}: cartão com vários valores vira tabela de uma linha")
+        else:
+            spec = {"version": 2, "widgetType": "counter", "encodings": enc}
+        if v.get("sub_coluna"):
+            notas.append(f"{onde}: o subtítulo calculado não existe no contador do AI/BI; ele fica no HTML e no React")
+    elif t == "matriz" and de("coluna"):
+        spec = {"version": 3, "widgetType": "pivot", "encodings": {"rows": [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in de("linha")], "columns": [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in de("coluna")],
+                "cell": {"type": "multi-cell", "fields": [{"fieldName": f"max({c['nome']})", "displayName": c["rotulo"], "cellType": "text", **({"format": _fmt_aibi(c["f"], False)} if _fmt_aibi(c["f"], False) else {})} for c in de("valor")]}}}
+        q = [cp(c) for c in de("linha", "coluna")] + [{"name": f"max({c['nome']})", "expression": f"MAX(`{c['nome']}`)"} for c in de("valor")]
+        return {"name": v["id"], "queries": [{"name": "main_query", "query": {"datasetName": v["dataset"], "fields": q, "disaggregated": False}}], "spec": {**spec, "frame": frame}}
+    elif t in ("tabela", "matriz"):
+        spec = {"version": 2, "widgetType": "table", "encodings": {"columns": _cols_tab(cols)}}
+    elif t == "pizza" and len(de("valor")) == 1 and de("eixo", "serie"):
+        c = de("eixo", "serie")[0]
+        spec = {"version": 3, "widgetType": "pie", "encodings": {"angle": {"fieldName": de("valor")[0]["nome"], "displayName": de("valor")[0]["rotulo"], "scale": {"type": "quantitative"}}, "color": eixo(c, "categorical"), "label": {"show": True}}}
+    elif t == "dispersao":
+        enc = {"x": medidas(de("x")), "y": medidas(de("valor")[:1])}
+        if de("tamanho"):
+            enc["size"] = {"fieldName": de("tamanho")[0]["nome"], "displayName": de("tamanho")[0]["rotulo"], "scale": {"type": "quantitative"}}
+        if de("serie"):
+            enc["color"] = eixo(de("serie")[0], "categorical")
+        if de("eixo"):
+            enc["extra"] = [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in de("eixo")]
+        spec = {"version": 3, "widgetType": "scatter", "encodings": enc}
+    elif not de("eixo") or not de("valor"):
+        spec = {"version": 2, "widgetType": "table", "encodings": {"columns": _cols_tab(cols)}}
+        notas.append(f"{onde}: gráfico sem categoria ou sem valor vira tabela")
+    elif de("linha2"):
+        spec = {"version": 1, "widgetType": "combo", "encodings": {"x": eixo(de("eixo")[0]), "y": {"scale": {"type": "quantitative"}, "primary": {"fields": [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in de("valor")]},
+                "secondary": {"fields": [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in de("linha2")]}}, "label": {"show": False}}}
+        usa = de("eixo")[:1] + de("valor", "linha2")
+    else:
+        x, y, tipo = eixo(de("eixo")[0]), medidas(de("valor")), {"linha": "line", "area": "area"}.get(t, "bar")
+        if t in ("barra", "barra_h") and x["scale"]["type"] == "categorical":
+            x["scale"]["sort"] = {"by": "natural-order"}
+        enc = {"x": y, "y": x} if t == "barra_h" else {"x": x, "y": y}
+        if de("serie"):
+            enc["color"] = eixo(de("serie")[0], "categorical")
+            enc["x" if t == "barra_h" else "y"] = medidas(de("valor")[:1])
+        usa = de("eixo")[:1] + (de("valor")[:1] if de("serie") else de("valor")) + de("serie")[:1]
+        spec = {"version": 3, "widgetType": tipo, "encodings": enc}
+        if tipo == "bar" and not v.get("empilhada"):
+            spec["mark"] = {"layout": "group"}
+        elif v.get("pct100"):
+            spec["mark"] = {"layout": "stack-100"}
+        if len(de("eixo")) > 1:
+            notas.append(f"{onde}: só o primeiro nível do eixo vai para o AI/BI")
+            spec, usa = {"version": 2, "widgetType": "table", "encodings": {"columns": _cols_tab(cols)}}, cols
+    return {"name": v["id"], "queries": [{"name": "main_query", "query": {"datasetName": v["dataset"], "fields": [cp(c) for c in usa], "disaggregated": True}}], "spec": {**spec, "frame": frame}}
+
+
+def _cols_tab(cols):
+    return [{"fieldName": c["nome"], "displayName": c["rotulo"], **({"format": _fmt_aibi(c["f"], False)} if _fmt_aibi(c["f"], False) else {})} for c in cols]

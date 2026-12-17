@@ -18,6 +18,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Migrar um relatório do Power BI a partir do link ou do arquivo
+- **O que mudou:**
+  - módulo novo que lê um relatório do Power BI (link, `.pbix`, `.pbit` ou `.pbip`), levanta a linhagem e o modelo
+    semântico, traduz o DAX para SQL do Databricks e refaz o relatório em AI/BI, React (AppKit) e HTML;
+  - matriz de prós e contras com cinco opções, incluídas o `/importBI` oficial e manter o Power BI, e uma recomendação;
+  - o que não traduz com certeza vira pendência; a resposta do agente entra marcada para conferência;
+  - três portas: a skill `/migrar-powerbi`, o comando e uma caixa na tela do estúdio. Há um guia de teste para outra empresa.
+- **Por quê:** pedido do dono, que vai testar no trabalho.
+- **Onde:** `powerbi_migracao/` (novo), `.agents/skills/migrar-powerbi/` e as cópias, `paineis_html/estudio_powerbi.py`
+  (novo), `paineis_html/estudio.py` e `estudio/tela.html`.
+- **Conferência:**
+  - `migrar.py testar` 60 de 60, sem rede; `estudio.py testar` 170 de 170 (eram 163);
+  - as 51 medidas do Power BI do projeto: 11.679 valores com dados fictícios, comparados com uma conta à parte, 0 diferentes;
+  - os dois relatórios do projeto (36 e 48 visuais) convertidos sem troca, e os painéis AI/BI sem erro no validador;
+  - o HTML aberto no Chrome, nas 4 páginas, com filtro e no celular; o envio de um `.pbit` pela tela do estúdio.
+- **Não verificado:**
+  - um `.pbix` real e um link real: só foram simulados;
+  - as consultas no warehouse e a comparação com um Power BI de verdade;
+  - o app React num projeto do AppKit (só a checagem de tipos à parte, que não resolve o import do CSS) e o painel AI/BI criado no workspace;
+  - a skill no Copilot e no Codex. O `migrar.py testar` ainda não está no CI; os casos da tela estão, pelo `estudio.py testar`.
+- **Docs atualizadas:** README · AGENTS · manual do estúdio · 09 · 11 · docs/README
+
 ### Recriar uma view não traz mais a descrição antiga da coluna
 - **O que mudou:** `garantir_view` deixa valer a descrição que vem no DDL. Antes, ao recriar a view, ela devolvia as
   descrições guardadas por cima das novas. Coluna que o DDL não descreve, tags e Wiki continuam voltando como antes.

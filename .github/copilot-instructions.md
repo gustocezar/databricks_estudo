@@ -16,6 +16,9 @@ antes de responder ou mudar código. Os pontos que mais importam:
   **Não verificado** (obrigatório desde 16/12), o inventário, o `python3 docs/validar_docs.py` e, no fim da resposta,
   o Outcome Brief, conferido por `python3 noturno/brief.py validar`. Cada prova diz se você a viu (`direct`) ou se só
   outra fonte a relatou (`reported`).
+- **Migrar ou refazer um relatório do Power BI (link ou arquivo):** siga a skill `/migrar-powerbi`
+  ([skills/migrar-powerbi/SKILL.md](skills/migrar-powerbi/SKILL.md)). O código lê, traduz e confere; o que ele não traduz
+  fica pendente, e consultar ou publicar pede o sim do dono.
 - **Painel HTML a partir de um pedido em texto livre:** siga a skill `/painel-html`
   ([skills/painel-html/SKILL.md](skills/painel-html/SKILL.md)). Você escreve a especificação e o SQL; o número vem do
   warehouse e a `conferir` de `paineis_html/painel_html.py` prova isso. Painel com dado real fica fora do Git.
