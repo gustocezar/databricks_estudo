@@ -18,6 +18,42 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Estúdio de painéis: entrar no Databricks pelo navegador
+- **O que mudou:**
+  - botão "Entrar no Databricks" na tela. A pessoa cola o endereço do workspace, faz o login na página do Databricks e
+    passa a ler com o próprio acesso. A tela mostra a conta, deixa escolher o warehouse, cancelar, trocar de conta e sair;
+  - perfil e warehouse deixaram de ser fixos no estúdio. O login fica num perfil só dele, `estudio-paineis`, e os outros
+    perfis da máquina não mudam. O bot do Teams segue com a conta do servidor;
+  - trocar de conta ou sair apaga da memória o que a conta anterior consultou.
+- **Por quê:** ideia do dono, para ser mais simples: antes, o login pedia um comando no terminal.
+- **Onde:** `paineis_html/estudio_login.py` (novo), `estudio.py`, `estudio_entrega.py`, `estudio_genie.py` e `estudio/tela.html`.
+- **Conferência:**
+  - `estudio.py testar` 163 de 163 (eram 147), sem rede;
+  - a tela percorrida no Chrome com um CLI simulado: sem conta, endereço recusado, entrando, dentro, outro warehouse,
+    cancelado e saída, sem erro de JavaScript nem sobra lateral no celular;
+  - com o CLI real: a tela reconheceu a conta do projeto, o warehouse e o espaço da Genie, só pela API; o comando de login
+    chegou ao endereço da página sem perguntar nada no terminal.
+- **Não verificado:**
+  - o login real até o fim pelo botão: falta uma pessoa fazer na página do Databricks;
+  - duas contas reais, uma conta sem acesso aos dados, e Windows;
+  - sem o Databricks CLI instalado, o botão não funciona: a tela avisa.
+- **Docs atualizadas:** manual do estúdio · README de paineis_html · 09 · docs/README
+
+### Visão `execucoes_job` do piloto atualizada no workspace
+- **O que mudou:** a visão de sustentação do piloto de crédito passou à forma que já estava no código: com o parâmetro
+  `proximo`, a execução conta 1 dia processado. Só ela foi recriada.
+- **Por quê:** pedido do dono. Era a pendência registrada na v1.8.0.
+- **Onde:** `catalogo_piloto.sustentacao.execucoes_job` (apelido).
+- **Conferência:**
+  - antes, 14 das 15 visões iguais ao código, e só esta diferente; depois, definição e 22 descrições iguais ao código;
+  - as mesmas 16 execuções, com a mesma assinatura das colunas; dono e permissões iguais (ela não tinha tag nem Wiki);
+  - as 7 visões conferidas em volta dela respondem.
+- **Não verificado:**
+  - o ramo novo com dado: nenhuma execução do piloto usa `proximo`, então `dias_processados` continua nulo;
+  - `garantir_view`, quando recebe um `ddl` com descrições novas, devolve as antigas por cima. Aconteceu aqui numa coluna,
+    corrigida à mão. A função não foi mudada; `carga_diaria` e `finops` também a chamam com `ddl`.
+- **Docs atualizadas:** VERSOES
+
 ### Versão v1.8.0 publicada: tag e release no GitHub
 - **O que mudou:** tag anotada `v1.8.0` no commit `05ab88d` e release com as notas da versão. As frases "em preparo" e
   "esperam o sim do dono" saíram dos documentos.

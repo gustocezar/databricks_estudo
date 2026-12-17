@@ -9,7 +9,8 @@ leva o resultado. Detalhes técnicos: [README](README.md).
 flowchart TD
     A["1 · Você escreve o pedido<br/>com as suas palavras"] --> B{"De onde vêm os dados?"}
     B -- "fictícios" --> C["Dados fictícios<br/>para conhecer a tela"]
-    B -- "Databricks" --> D["A Genie escreve a consulta"]
+    B -- "Databricks" --> O["Você entra no Databricks<br/>pelo navegador"]
+    O --> D["A Genie escreve a consulta"]
     D --> E["O estúdio confere a consulta<br/>só leitura, sem dado pessoal,<br/>só fontes autorizadas"]
     E --> F["O Databricks dá os números<br/>com o seu acesso"]
     C --> G["2 · Você escolhe um dos quatro modelos"]
@@ -41,6 +42,25 @@ python3 paineis_html/estudio.py servir --genie
 O comando mostra o endereço, normalmente `http://127.0.0.1:8787`. Se ele já estiver em uso, o estúdio diz por quem, usa o
 próximo livre e mostra o novo endereço. Se você escolher a porta (`servir 8800`) e ela estiver ocupada, ele para e
 sugere uma livre. Para fechar, use Ctrl+C.
+
+## Entrar no Databricks
+
+Na origem "Databricks, pela Genie", a tela mostra com que conta você está. Se não houver nenhuma:
+
+1. cole o endereço do seu workspace, como aparece no navegador;
+2. clique em **Entrar no Databricks** e faça o login na página do Databricks que abre. O estúdio não vê a sua senha;
+3. volte à tela, que continua sozinha e mostra o seu nome.
+
+| Situação | O que acontece |
+|---|---|
+| O computador já tem o perfil do projeto | a tela já abre com ele; "Entrar com outra conta" troca |
+| Mais de um SQL warehouse | você escolhe na tela |
+| Trocar de conta ou sair | o painel recomeça, e o que a conta anterior consultou é apagado da memória |
+| "Sair" | apaga só o acesso criado por este botão; o perfil do projeto fica, e volta a valer quando o estúdio reabre |
+| Sem conta no workspace, ou sem acesso ao espaço da Genie | não dá para buscar dados; a tela diz a quem pedir |
+
+É preciso ter o [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install.html) instalado. O acesso fica na
+configuração dele, só neste computador, para você não entrar toda vez. Num computador compartilhado, use "Sair".
 
 ## Usar
 

@@ -22,6 +22,9 @@ form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch}
 textarea{width:100%;min-height:76px;resize:vertical;background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
 .exemplos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exemplos button{font-size:13px;padding:5px 12px;border-radius:99px}
 .origem{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}.origem legend{float:left;margin:0 4px 0 0}
+#conta{display:grid;gap:8px;background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
+#conta form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}#conta label{display:grid;gap:4px;font-size:13px}
+#conta input{width:min(420px,78vw)}#conta input,#conta select{background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font:inherit;color:inherit}
 #perguntas{display:grid;gap:8px;list-style:none;margin:0;padding:0}
 #perguntas li{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
 #aviso{border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;padding:10px 14px}
@@ -59,6 +62,14 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
   <fieldset class="origem"><legend>De onde vêm os dados?</legend>
     <label class="marcar"><input type="radio" name="origem" value="ficticio">Dados fictícios, para conhecer</label>
     <label class="marcar"><input type="radio" name="origem" value="genie">Databricks, pela Genie <span class="mudo">(usa a cota do dia)</span></label></fieldset>
+  <section id="conta" aria-label="Conta do Databricks" hidden>
+    <div class="barra"><p id="conta-texto" role="status" tabindex="-1"></p><span class="fim"></span>
+      <label id="conta-warehouse" hidden>Warehouse<select></select></label>
+      <button type="button" id="conta-cancelar" hidden>Cancelar</button><button type="button" id="conta-outra" hidden>Entrar com outra conta</button><button type="button" id="conta-sair" hidden>Sair</button></div>
+    <form id="conta-form" hidden><label>Endereço do seu workspace<input name="host" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…" required></label>
+      <button class="principal" type="submit">Entrar no Databricks</button></form>
+    <p class="mudo pequeno" id="conta-nota" hidden>O login abre na página do Databricks, no navegador. O estúdio não vê a sua senha. O acesso fica guardado só nesta máquina.</p>
+  </section>
   <form id="form"><textarea id="texto" maxlength="1000" aria-label="Seu pedido" placeholder="Ex.: quero ver a carteira em aberto, o atraso por faixa e o saldo por produto"></textarea>
   <button class="principal" id="montar">Montar painéis</button></form>
   <div class="exemplos"><span class="mudo pequeno">Exemplos:</span>
@@ -137,8 +148,47 @@ function origem(g) {
   $('#selo').textContent = g ? 'DADOS DO DATABRICKS' : 'DADOS FICTÍCIOS';
   document.querySelector(`[name=origem][value=${g ? 'genie' : 'ficticio'}]`).checked = true;
   document.querySelectorAll('.exemplos button').forEach(b => b.hidden = b.dataset.genie !== String(g));
+  $('#conta').hidden = !g; if (g) conta();
   prontas = []; avisar(''); $('#perguntas').hidden = $('#passo-galeria').hidden = $('#passo-editor').hidden = true;
 }
+// ---- conta do Databricks: o login é na página do Databricks; aqui só se pergunta como ele está ----
+let dentro = null, relogio = 0, voltas = 0;
+function mostrarConta(c) {
+  const t = $('#conta-texto'), antes = dentro;
+  dentro = c.estado === 'dentro' ? c : null;
+  const partes = {
+    dentro: () => [no('b', {textContent: 'Você entrou como ' + c.nome}), no('span', {className: 'mudo', textContent: ' · ' + c.host.replace('https://', '')})],
+    entrando: () => ['Termine o login na página do Databricks que abriu no navegador. Esta tela continua sozinha.'],
+    sem_cli: () => ['Falta o programa Databricks CLI nesta máquina. Instale, ou peça à TI, e recarregue a página.'],
+    fora: () => ['Entre para usar os dados que o seu acesso permite.']};
+  t.replaceChildren(...partes[c.estado]());
+  const problemas = [c.erro, dentro && !c.espaco && 'A sua conta não vê o espaço da Genie que o estúdio usa. Peça acesso ao dono dos dados.',
+    dentro && !c.warehouses.length && 'A sua conta não tem um SQL warehouse para usar. Peça ao admin do workspace.'].filter(Boolean);
+  problemas.forEach(p => t.append(no('br'), p));
+  $('#conta-form').hidden = $('#conta-nota').hidden = c.estado !== 'fora';
+  $('#conta-cancelar').hidden = c.estado !== 'entrando';
+  $('#conta-outra').hidden = !dentro; $('#conta-sair').hidden = !dentro || !c.proprio;
+  $('#conta-warehouse').hidden = !dentro || c.warehouses.length < 2;
+  if (dentro) $('#conta-warehouse select').replaceChildren(...c.warehouses.map(w => no('option', {value: w.id, textContent: w.nome, selected: w.id === c.warehouse})));
+  if (c.host && !$('#conta-form input').value) $('#conta-form input').value = c.host;
+  clearTimeout(relogio);
+  if (c.estado === 'entrando') relogio = setTimeout(() => conta(), 2000);
+  else if (dentro && !antes && voltas) t.focus();
+  voltas++;
+}
+async function conta(corpo = {}) {
+  if (!voltas) $('#conta-texto').textContent = 'Conferindo a sua conta no Databricks…';
+  try { mostrarConta(await (await chamar('/api/conta', corpo)).json()); return true; }
+  catch (e) { clearTimeout(relogio); $('#conta-texto').textContent = e.message; return false; }
+}
+// trocar de conta recomeça: um painel nunca junta o que duas contas podem ver
+async function trocarConta(corpo) { if ($('#montar').disabled) return avisar('Espere a busca terminar para trocar de conta.'); if (await conta(corpo)) { vez++; prontas = []; avisar(''); $('#perguntas').hidden = $('#passo-galeria').hidden = $('#passo-editor').hidden = true; } }
+$('#conta-form').onsubmit = e => { e.preventDefault(); trocarConta({acao: 'entrar', host: e.target.elements.host.value}); };
+$('#conta-outra').onclick = () => { $('#conta-form').hidden = $('#conta-nota').hidden = false; $('#conta-outra').hidden = true; $('#conta-form input').focus(); };
+$('#conta-sair').onclick = () => trocarConta({acao: 'sair'});
+$('#conta-cancelar').onclick = () => conta({acao: 'cancelar'});
+$('#conta-warehouse select').onchange = e => conta({acao: 'warehouse', id: e.target.value});
+
 // com a Genie: uma pergunta para cada assunto, todas ao mesmo tempo; a que falhar não derruba as outras
 async function buscarDados(texto) {
   const {perguntas, limite} = await (await chamar('/api/perguntas', {texto})).json();
@@ -178,6 +228,7 @@ async function galeria(texto = pedido, perguntas = prontas) {
 async function montar() {
   if ($('#montar').disabled) return;
   const texto = $('#texto').value.trim();
+  if (GENIE && !dentro) { avisar(voltas ? 'Entre no Databricks primeiro, no topo da tela.' : 'Ainda estou conferindo a sua conta. Tente de novo em instantes.'); return $('#conta-form input').focus(); }
   $('#montar').disabled = true;
   document.querySelectorAll('[name=origem]').forEach(r => r.disabled = true);      // sem troca de origem no meio da busca
   try {

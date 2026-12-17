@@ -19,7 +19,7 @@ PUBLICOS = {"eu": "só eu", "com_acesso": "colegas com acesso ao Databricks", "s
 
 # o que a opção precisa: (chave, o que é, a quem pedir)
 PRECISA = {
-    "conectado": ("o Databricks CLI conectado nesta máquina", "você: databricks auth login"),
+    "conectado": ("o Databricks CLI conectado nesta máquina", "você: botão Entrar no Databricks, no topo do estúdio"),
     "warehouse": ("um SQL warehouse que você possa usar", "admin do workspace"),
     "vaga_app": ("uma vaga livre para um app novo", "admin do workspace"),
     "app_painel": ("um app de painéis já instalado", "dono do app"),
@@ -115,6 +115,13 @@ def transporte():
     from cenario import TransporteCLI
     from sql_util import PERFIL
     return TransporteCLI(PERFIL)
+
+
+class SemConta:
+    """No lugar do transporte quando a pessoa saiu da conta: nada vai ao Databricks."""
+
+    def chamar(self, *a):
+        return False, "sem conta"
 
 
 def detectar(T, limite_apps: int = LIMITE_APPS) -> dict:

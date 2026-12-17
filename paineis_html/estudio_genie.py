@@ -333,7 +333,7 @@ def conteudo(texto: str, consultas: list[dict], defs: dict) -> dict:
 # ---------- rede ----------
 
 def perguntar_genie(pergunta: str, espera=240) -> dict:
-    """Uma pergunta ao espaço do analista, pelo CLI e com o perfil do projeto."""
+    """Uma pergunta ao espaço do analista, pelo CLI e com o perfil em uso (estudio_login.py)."""
     import time
 
     import genie
@@ -349,7 +349,7 @@ def perguntar_genie(pergunta: str, espera=240) -> dict:
     except RuntimeError as e:
         limite = re.search(r"limit|quota|429", str(e), re.I)
         raise Recusa("O Databricks atingiu o limite de uso. Tente mais tarde." if limite
-                     else "Não consegui falar com a Genie. Confira o acesso ao Databricks nesta máquina.") from e
+                     else "Não consegui falar com a Genie. Confira o acesso ao Databricks.") from e
     if msg.get("status") != "COMPLETED":
         raise Recusa("A Genie não terminou a resposta. Tente de novo ou escreva de outro jeito.")
     q = next((a["query"] for a in msg.get("attachments") or [] if a.get("query")), {})

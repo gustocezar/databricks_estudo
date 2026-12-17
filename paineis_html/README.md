@@ -67,7 +67,7 @@ a camada do app React ou o `painel.yml`.
 
 1. a Genie (espaço do analista) escreve o SQL; o texto e os números que ela escreve não entram no painel;
 2. o SQL só roda se for de leitura, sem dado pessoal e só com as fontes do espaço;
-3. o warehouse roda o SQL com o acesso de quem abriu o estúdio, e o formato do resultado define os gráficos possíveis;
+3. o warehouse roda o SQL com o acesso de quem entrou, e o formato do resultado define os gráficos possíveis;
 4. o resultado fica na memória: trocar de modelo ou de gráfico não consulta de novo.
 
 O painel recusa saldo somado entre dias e avisa quando o período foi contado pelo relógio (os dados do projeto vão além
@@ -81,6 +81,7 @@ a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados tê
 |---|---|
 | `estudio.py` | o servidor local, o entendimento do texto (`interpretar`), as formas que cabem em cada dado (`formas`) e os layouts (`LAYOUTS`) |
 | `estudio_genie.py` | o modo Genie: separar as perguntas, checar o SQL (`checar_sql`), buscar e escolher os gráficos (`visoes`) |
+| `estudio_login.py` | entrar e sair pelo navegador, escolher o warehouse e dizer com que conta a pessoa está (`Login`) |
 | `estudio_marca.py` | a marca da empresa na sessão: confere logo, cores e fontes (`ler`) e aplica só durante o desenho (`vestir`) |
 | `estudio_teams.py` | o bot do Teams que devolve o cartão e o link do painel (`simular`, `bot`, `pacote`, `testar_sdk`); passo a passo em [teams/README.md](teams/README.md) |
 | `estudio_entrega.py` | como entregar: lê o acesso pela API (`detectar`) e recomenda (`recomendar`); as regras ficam em `ORDEM`, `ORDEM_PERGUNTAR`, `OPCOES` e `PRECISA`, e os projetos de partida em `MODELOS` |
@@ -89,7 +90,10 @@ a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados tê
 
 - O desenho, o checador e a camada React são os do `painel_html.py`.
 - O navegador manda só o texto, o layout, os ajustes e a marca, nunca SQL nem número. O servidor só atende esta máquina.
-- A marca e o acesso lido ficam na memória: nada vai para o disco. SVG com script ou endereço externo é recusado.
+- O login (`estudio_login.py`) é o `databricks auth login`, num perfil só do estúdio (`estudio-paineis`) na configuração do
+  CLI. Só aceita endereço do Databricks; nem senha nem token passam pelo estúdio. Os warehouses vêm da conta, mas o espaço
+  da Genie é o deste projeto: noutro workspace, a tela avisa que a conta não o vê.
+- A marca e o acesso lido ficam na memória: não vão para o disco. SVG com script ou endereço externo é recusado.
 - "Verificar o meu acesso" faz cinco leituras na API pelo CLI, sem warehouse. Em workspace com outro limite de apps,
   abra com `--limite-apps N`.
 - Teste sem rede: `python3 paineis_html/estudio.py testar`.

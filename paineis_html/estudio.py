@@ -11,7 +11,8 @@ Caminho: texto livre -> assuntos -> visões dos dados -> galeria de layouts -> t
 A tela tem duas origens: "Dados fictícios" e "Databricks, pela Genie". Nos fictícios, os dados são os do exemplo, sem
 rede e sem modelo de IA: `interpretar` entende o texto por palavras de estudio/biblioteca.yml. Na Genie, o texto vira
 perguntas, a Genie escreve o SQL, e as checagens e o warehouse dão os números (estudio_genie.py), com o acesso de quem
-abriu o estúdio. O botão "Verificar o meu acesso" lê a API do Databricks nas duas. O servidor só atende esta máquina.
+entrou pelo botão "Entrar no Databricks" (estudio_login.py) ou já tinha o perfil do projeto na máquina. O botão
+"Verificar o meu acesso" lê a API do Databricks nas duas. O servidor só atende esta máquina.
 O desenho, o checador (H01 a H14) e a camada React são os do painel_html.py: aqui não há outro gerador de HTML.
 
 O navegador nunca manda SQL nem número: manda o texto, o nome do layout, os ajustes e, se quiser, a marca da empresa
@@ -38,6 +39,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import estudio_entrega as E  # noqa: E402
 import estudio_genie as G  # noqa: E402
+import estudio_login as L  # noqa: E402
 import estudio_marca as M  # noqa: E402
 import painel_html as P  # noqa: E402
 
@@ -274,6 +276,11 @@ class Databricks:
         self.perguntar, self.executar, self.defs = perguntar, executar, G.medidas()
         self.feitas, self.trava = {}, threading.Lock()
 
+    def esquecer(self):
+        """Trocou a conta: o que a anterior consultou não aparece para a nova."""
+        with self.trava:
+            self.feitas = {}
+
     def buscar(self, pergunta: str) -> dict:
         chave = re.sub(r"\s+", " ", str(pergunta)).strip().lower()
         with self.trava:
@@ -293,10 +300,11 @@ class Databricks:
 
 
 class Sessao:
-    """O que vale enquanto o estúdio está aberto, só na memória: a marca enviada e o acesso já verificado."""
+    """O que vale enquanto o estúdio está aberto, só na memória: a marca enviada, a conta e o acesso já verificado."""
 
-    def __init__(self, transporte=E.transporte, limite_apps: int = E.LIMITE_APPS):
+    def __init__(self, transporte=E.transporte, limite_apps: int = E.LIMITE_APPS, login: L.Login | None = None):
         self.marca, self.caps, self.transporte, self.limite_apps = None, None, transporte, limite_apps
+        self.login = login or L.Login()
 
 
 def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Sessao | None = None) -> tuple[str, bytes]:
@@ -311,9 +319,11 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
         elif corpo:
             ses.marca = M.ler(corpo)
         return js(M.resumo(ses.marca))
+    if caminho == "/api/conta":
+        return js(L.responder(ses.login, corpo))
     if caminho == "/api/entrega":
-        if ses.caps is None or corpo.get("de_novo"):
-            ses.caps = E.detectar(ses.transporte(), ses.limite_apps)
+        if ses.caps is None or corpo.get("de_novo"):        # sem conta, a recomendação ainda sai: o arquivo HTML
+            ses.caps = E.detectar(ses.transporte() if ses.login.perfil else E.SemConta(), ses.limite_apps)
         return js(E.recomendar(ses.caps, corpo.get("publico"), corpo.get("atual"), corpo.get("teams") is True, corpo.get("perguntar") is True))
     marca = ses.marca
     texto, aj, cont = corpo.get("texto", ""), corpo.get("ajustes") or {}, None
@@ -321,6 +331,7 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
         if caminho == "/api/perguntas":
             return js({"perguntas": G.separar(validar_texto(texto)), "limite": G.MAX_PERGUNTAS})
         if caminho == "/api/buscar":
+            ses.login.exigir()
             c = dbx.buscar(corpo.get("pergunta", ""))
             return js({"linhas": len(c["dataset"]["linhas"]), "oficial": bool(c["medidas"])})
         cont = dbx.conteudo(texto, corpo.get("perguntas") or [])
@@ -381,7 +392,7 @@ class Tela(http.server.BaseHTTPRequestHandler):
         except G.Recusa as e:
             self._enviar(400, "application/json", json.dumps({"erro": str(e), "sugestoes": e.sugestoes}, ensure_ascii=False).encode())
         except (ValueError, TypeError, AttributeError) as e:
-            msg = str(e) if isinstance(e, (Pedido, M.MarcaInvalida, E.EscolhaInvalida)) else "Não entendi o que a tela mandou. Recarregue a página."
+            msg = str(e) if isinstance(e, (Pedido, M.MarcaInvalida, E.EscolhaInvalida, L.LoginInvalido)) else "Não entendi o que a tela mandou. Recarregue a página."
             self._enviar(400, "application/json", json.dumps({"erro": msg}, ensure_ascii=False).encode())
 
     def log_message(self, *a):      # o texto do pedido não vai para o log
@@ -416,6 +427,11 @@ def abrir_servidor(porta: int, dbx: Databricks | None = None, ses: Sessao | None
     """genie: a origem que já vem marcada. Criar o Databricks() não usa a rede: só a busca usa."""
     s = http.server.ThreadingHTTPServer(("127.0.0.1", porta), Tela)
     s.dbx, s.ses, s.genie = dbx or Databricks(), ses or Sessao(), genie
+
+    def trocou():
+        s.dbx.esquecer()
+        s.ses.caps = None
+    s.ses.login.ao_trocar = trocou
     return s
 
 
@@ -447,6 +463,7 @@ def servir(porta: int | None, genie: bool, limite_apps: int = E.LIMITE_APPS):
         s, avisos = abrir_livre(porta, Sessao(limite_apps=limite_apps), genie)
     except Pedido as e:
         sys.exit(str(e))
+    s.ses.login.preparar()
     for a in avisos:
         print(a)
     print(f"Estúdio de painéis (abre em {'Databricks, pela Genie' if genie else 'dados fictícios'}; a origem se troca na tela): http://127.0.0.1:{s.server_address[1]}  ·  Ctrl+C para parar", flush=True)
@@ -700,6 +717,7 @@ def testar() -> int:
         s.server_close()
     testar_entrega(caso)
     testar_marca(caso, tudo)
+    testar_login(caso)
     testar_porta(caso)
     testar_teams(caso, falsa, rodar)
     print(f"{sum(casos)}/{len(casos)} casos")
@@ -914,6 +932,144 @@ def testar_teams(caso, falsa, rodar):
 
 def _recusar(T):
     raise T.G.Recusa("A Genie não achou como responder com os dados do pós-venda.")
+
+
+def testar_login(caso):
+    """O login com um CLI de mentira: nenhum navegador abre e nada vai à rede."""
+    import time
+
+    class Processo:
+        def __init__(self):
+            self.fim, self.codigo, self.morto = threading.Event(), 0, False
+
+        def wait(self, timeout=None):
+            self.fim.wait(5)
+            return self.codigo
+
+        def kill(self):
+            self.morto, self.codigo = True, -9
+            self.fim.set()
+
+    class CLIFalso:
+        def __init__(self, instalado=True, **contas):
+            self.p, self.contas, self.instalado, self.pedidos, self.saiu = None, contas, instalado, [], 0
+
+        def perfis(self):
+            if not self.instalado:
+                raise FileNotFoundError("databricks")
+            return {n.replace("_", "-"): "https://a.databricks.com" for n in self.contas}
+
+        def entrar(self, host):
+            self.pedidos.append(host)
+            self.p = Processo()
+            return self.p
+
+        def sair(self):
+            self.saiu += 1
+            self.contas.pop("estudio_paineis", None)
+            return True
+
+        def api(self, perfil):
+            conta = self.contas.get(perfil.replace("-", "_"))
+
+            class T:
+                def chamar(_, metodo, caminho, corpo=None):
+                    if conta is None or metodo != "GET":
+                        return False, "recusado"
+                    if caminho.endswith("/Me"):
+                        return True, {"displayName": conta}
+                    return (True, {"warehouses": [{"id": "w1", "name": "Um"}, {"id": "w2", "name": "Dois"}]}) if "warehouses" in caminho else (conta != "Sem espaço", {})
+            return T()
+
+    class PadraoFalso:
+        def __init__(self):
+            self.v = ("projeto", "outro")
+
+        def ler(self):
+            return self.v
+
+        def gravar(self, *v):
+            self.v = v
+
+    def novo(**k):
+        cli, pad = CLIFalso(**k), PadraoFalso()
+        lg = L.Login(cli, pad, "espaco")
+        return lg, cli, pad
+
+    def esperar(lg):
+        for _ in range(200):
+            if lg.processo is None:
+                break
+            time.sleep(0.01)
+        return lg.estado()
+
+    def invalido(f, *a):
+        try:
+            f(*a)
+        except L.LoginInvalido:
+            return True
+        return False
+
+    ruins = ("", None, "http://a.databricks.com", "https://exemplo.test", "https://a.databricks.com.exemplo.test", "https://exemplo.test/a.databricks.com",
+             "https://eu@a.databricks.com", "https://a.databricks.com:99", "--host", "https://accounts.databricks.com", "https://a.databricks.com\n--debug")
+    caso("login: só aceita endereço de workspace do Databricks", all(invalido(L.endereco, x) for x in ruins)
+         and L.endereco(" https://Dbc-1.a.databricks.com/?o=12#x ") == "https://dbc-1.a.databricks.com" == L.endereco("dbc-1.a.databricks.com")
+         and L.endereco("https://adb-1.2.azuredatabricks.net") == "https://adb-1.2.azuredatabricks.net")
+    lg, cli, pad = novo(projeto="Pessoa A")
+    e = lg.estado()
+    caso("login: quem já tem o perfil do projeto entra com ele, sem botão de sair", e["estado"] == "dentro" and e["nome"] == "Pessoa A" and not e["proprio"])
+    caso("login: warehouse que a conta não tem é trocado por um dela, e a pessoa pode escolher", e["warehouse"] == "w1" and lg.escolher("w2")["warehouse"] == "w2"
+         and pad.v == ("projeto", "w2") and invalido(lg.escolher, "de-outro"))
+    lg.sair()
+    caso("login: sair não mexe no perfil do projeto", cli.saiu == 0 and pad.v[0] == "projeto")
+
+    dbx = Databricks(lambda p: {}, lambda s: ("", "", []))
+    s = abrir_servidor(0, dbx, Sessao(lambda: None, login=lg), True)
+    try:
+        dbx.feitas, s.ses.caps = {"da pessoa a": {}}, {"x": 1}
+        caso("login: enquanto a pessoa entra, a tela espera e nada é buscado", lg.entrar("https://b.databricks.com")["estado"] == "entrando" == lg.estado()["estado"]
+             and lg.entrar("https://b.databricks.com")["estado"] == "entrando" and len(cli.pedidos) == 1
+             and invalido(responder, "/api/buscar", {"genie": True, "pergunta": "x"}, dbx, s.ses))
+        cli.contas["estudio_paineis"] = "Pessoa B"
+        cli.p.fim.set()
+        e = esperar(lg)
+        caso("login: terminou, vale a conta nova, no perfil só do estúdio", e["nome"] == "Pessoa B" and e["proprio"] and pad.v[0] == L.PROPRIO and cli.pedidos == ["https://b.databricks.com"])
+        caso("login: trocar de conta apaga o que a anterior consultou e o acesso lido", dbx.feitas == {} and s.ses.caps is None)
+        lg.entrar("https://c.databricks.com")
+        e = lg.cancelar()
+        time.sleep(0.05)
+        caso("login: cancelar para o login e mantém a conta em uso", cli.p.morto and e["nome"] == "Pessoa B" and "cancelado" in e["erro"] and lg.estado()["nome"] == "Pessoa B")
+        lg.entrar("https://c.databricks.com")
+        cli.p.codigo = 1
+        cli.p.fim.set()
+        e = esperar(lg)
+        caso("login: login que falha avisa e mantém a conta em uso", e["nome"] == "Pessoa B" and "não terminou" in e["erro"])
+        dbx.feitas = {"da pessoa b": {}}
+        e = lg.sair()
+        r = json.loads(responder("/api/entrega", {"publico": "com_acesso", "atual": True, "de_novo": True}, dbx, s.ses)[1])
+        caso("login: sair apaga só o perfil do estúdio, esquece os dados e barra a busca", cli.saiu == 1 and e["estado"] == "fora" and dbx.feitas == {} and pad.v[0] is None
+             and invalido(responder, "/api/buscar", {"genie": True, "pergunta": "x"}, dbx, s.ses) and "Pessoa" not in str(e))
+        caso("login: sem conta, a recomendação de entrega ainda sai e cai no HTML", r["recomendada"] == "html")
+    finally:
+        s.server_close()
+    lg, cli, pad = novo(projeto="Pessoa A", estudio_paineis="Pessoa B")
+    lg.preparar()
+    caso("login: ao reabrir o estúdio, volta a conta que entrou por ele", lg.estado()["nome"] == "Pessoa B")
+    caso("login: sem o CLI ou sem perfil, diz o que falta", novo(instalado=False)[0].estado()["estado"] == "sem_cli" and novo()[0].estado()["estado"] == "fora")
+    caso("login: conta que não vê o espaço da Genie é avisada", novo(projeto="Sem espaço")[0].estado()["espaco"] is False)
+    caso("login: ação desconhecida é recusada", invalido(L.responder, lg, {"acao": "token"}))
+    de_verdade = L.Padrao().ler()
+    caso("login: o perfil em uso chega às consultas e à Genie", _perfil_chega(de_verdade))
+
+
+def _perfil_chega(antes):
+    import genie
+    import sql_util
+    try:
+        L.Padrao().gravar("p-teste", "w-teste")
+        return (sql_util.PERFIL, sql_util.WAREHOUSE, genie.PERFIL, E.transporte().perfil) == ("p-teste", "w-teste", "p-teste", "p-teste")
+    finally:
+        L.Padrao().gravar(*antes)
 
 
 def testar_porta(caso):
