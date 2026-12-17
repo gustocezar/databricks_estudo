@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Versão v1.9.0: migração de relatório do Power BI
+- **O que mudou:** seção da v1.9.0 em `docs/VERSOES.md`, com o que entra, o que mudou no workspace e as limitações. A tag anotada
+  `v1.9.0` vai no commit desta entrada, depois do CI verde, e a release sai com as mesmas notas.
+- **Por quê:** pedido do dono ("fecha a versão v1.9.0 com a migração do Power BI").
+- **Onde:** `docs/VERSOES.md`, `docs/README.md`, `README.md`, `docs/08_MANUAL_DO_CLIENTE.md`, GitHub e três apresentações.
+- **Conferência:** só pela API, em 17/12: 9 painéis com 0 erros e 0 avisos; 0 de 11 bundles com deriva; 11 de 19 jobs e pipelines
+  com as 4 tags. Os testes do CI rodaram antes numa cópia limpa.
+- **Não verificado:** a migração com um relatório real, no warehouse e contra o Power BI de verdade
+- **Docs atualizadas:** VERSOES · docs/README · README · 08
+
 ### Teste da migração do Power BI no CI
 - **O que mudou:** o `migrar.py testar` roda em todo push, com o DuckDB 2.0.1 fixado. No GitHub Actions, ou com a opção nova `--exigir-contas`, o teste reprova
   quando o DuckDB falta, para o CI não passar sem refazer as contas. O teste entrou também nas demonstrações do mapa.

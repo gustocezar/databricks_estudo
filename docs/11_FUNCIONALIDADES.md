@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **34 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 15 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 17/12/2026 17:40 (Brasília).
+**10 funcionalidades**, **34 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 15 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 17/12/2026 17:49 (Brasília).
 
 ## 1 · Mapa
 
@@ -67,7 +67,7 @@
 - **Onde ver:** [modelo de dados](../docs/modelo_dados/README.md); [contrato da gold](../contratos/README.md).
 - **Blocos do 09:** Modelo de dados e Wikis; Contrato de dados da gold.
 - **Demonstração sem cota:**
-  - `python3 governanca/contratos.py testar`: ok (0.5 s)
+  - `python3 governanca/contratos.py testar`: ok (0.6 s)
   - `python3 governanca/contratos.py validar`: ok (0.8 s)
   - `python3 contratos/dqx_contrato.py testar`: ok (0.7 s)
 - **Lacunas:** 1 (na seção 3).
@@ -96,7 +96,7 @@
   - `python3 governanca/paineis.py testar`: ok (0.1 s)
   - `python3 governanca/paineis.py checar`: ok (0.6 s)
   - `python3 paineis_html/painel_html.py testar`: ok (0.1 s)
-  - `python3 powerbi_migracao/migrar.py testar`: ok (4.4 s)
+  - `python3 powerbi_migracao/migrar.py testar`: ok (4.6 s)
 - **Lacunas:** 6 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
@@ -135,7 +135,7 @@
 - **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Fábrica, o próximo passo de cada base (13/12, P54); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
 - **Demonstração sem cota:**
   - `python3 governanca/fabrica.py testar`: ok (0.1 s)
-  - `python3 governanca/modulos.py testar`: ok (0.1 s)
+  - `python3 governanca/modulos.py testar`: ok (0.2 s)
   - `python3 governanca/modulos.py checar`: ok (0.1 s)
   - `python3 governanca/cenario.py testar`: ok (0.2 s)
   - `python3 governanca/linhagem_base.py testar`: ok (0.2 s)

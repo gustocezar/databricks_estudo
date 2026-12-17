@@ -23,6 +23,52 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.9.0 · 17/12/2026 · um relatório do Power BI refeito a partir do link ou do arquivo
+
+Versão menor sobre a v1.8.0. Aponte o link ou o arquivo de um relatório do Power BI que lê o Databricks e receba a linhagem, o
+modelo semântico, o relatório refeito em AI/BI, React e HTML e uma matriz para decidir. Entram também o login no Databricks
+pela tela do estúdio e uma correção nas descrições das views. **A migração ainda não foi provada com um relatório real.**
+Fechada em 17/12 a pedido do dono ("fecha a versão v1.9.0 com a migração do Power BI").
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Migração do Power BI | lê o link, o `.pbix`, o `.pbit` ou o `.pbip`, traduz o DAX para SQL do Databricks e refaz o relatório em AI/BI, React (AppKit) e HTML; o que não traduz com certeza vira pendência | [`powerbi_migracao/`](../powerbi_migracao/README.md) |
+| Matriz para decidir | prós e contras de cinco opções, incluídas o `/importBI` oficial e manter o Power BI, com uma recomendação | [exemplo](../powerbi_migracao/exemplo/MATRIZ.md) |
+| Três portas | a skill `/migrar-powerbi` (Codex, Copilot e Claude Code), o comando e uma caixa na tela do estúdio | `.agents/skills/migrar-powerbi/`, `paineis_html/estudio_powerbi.py` |
+| Guia para testar em outra empresa | o que instalar, o que pedir e como conferir os números | [guia de teste](../powerbi_migracao/TESTE_NO_TRABALHO.md) |
+| Login pela tela do estúdio | a pessoa entra no Databricks pelo navegador e lê com o próprio acesso, sem comando no terminal | `paineis_html/estudio_login.py` |
+| Descrição nova da coluna vale | ao recriar uma view, a descrição antiga não volta mais por cima da nova | `carga_diaria/views_preservadas.py` |
+| Spec 2.10 e fluxograma | a migração entra no consumo (E6) como opção; tarefas e gates não mudam | [SPEC](../specs/aplicar-base-bruta/SPEC.md), [README](../README.md) |
+
+### O que mudou no workspace
+
+- Bundle `carga_diaria` implantado em 17/12, sem rodar o job: 3 notebooks com a função corrigida, agenda e tarefas iguais.
+- 69 descrições de coluna de `pos_venda.finops` gravadas de novo; duas estavam erradas.
+- Visão `execucoes_job` do piloto atualizada, sem mudar número.
+- A migração do Power BI não criou nada no workspace.
+
+### Como foi conferida
+
+- `migrar.py testar` 62 de 62 e `estudio.py testar` 170 de 170, sem rede, no CI.
+- As 51 medidas do relatório do projeto: 11.679 valores com dados fictícios, comparados com uma conta à parte, nenhum diferente.
+- Os dois relatórios do projeto (36 e 48 visuais) convertidos sem pendência, e o HTML aberto no Chrome e em tela de celular.
+- Seis defeitos plantados no teste: cinco pegos de primeira e o sexto depois de dois casos novos.
+- Implantado, pela API em 17/12: `paineis.py api` com 9 painéis, 0 erros e 0 avisos; 0 de 11 bundles com deriva; 11 de 19 jobs
+  e pipelines com as 4 tags (os outros 8 são de fora do repositório).
+
+### Limitações conhecidas
+
+- Nenhum `.pbix` real nem link real foi lido: os dois só foram simulados. Falta também comparar com o Power BI de verdade.
+- As consultas da migração não rodaram no warehouse, e o painel AI/BI não foi criado no workspace. O app React não foi
+  compilado num projeto do AppKit.
+- Segurança por linha, indicadores (bookmarks), detalhamento, filtro Top N e parte do DAX não são convertidos. A lista está no
+  [README da migração](../powerbi_migracao/README.md).
+- A skill `/migrar-powerbi` não foi testada no Copilot nem no Codex, e o login real pela tela do estúdio também não.
+- A função corrigida das views roda pela primeira vez na carga de 18/12, às 05:00.
+- Continuam as limitações da v1.8.0, como o bot do Teams só em simulação e o CI sem os segredos do Databricks (C06).
+
 ## v1.8.0 · 16/12/2026 · painéis a partir de um pedido em texto livre
 
 Versão menor sobre a v1.7.0. A pessoa escreve o que quer ver e recebe um painel com números do Databricks: numa tela, com
