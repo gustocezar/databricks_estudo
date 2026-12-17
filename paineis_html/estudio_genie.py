@@ -12,6 +12,7 @@ O que a Genie faz e o que não faz aqui:
 """
 from __future__ import annotations
 
+import functools
 import json
 import pathlib
 import re
@@ -69,6 +70,14 @@ def medidas() -> dict:
                               "ultimo_do_grupo": any(w.get("semiadditive") == "last" for w in m.get("window") or []),
                               "ficha": fichas.get(m["name"])}
     return out
+
+
+@functools.lru_cache(1)
+def sem_vazio() -> dict:
+    """{metric view: dimensões que já trocam o vazio por um rótulo, como "Produto não identificado"}: ali o filtro não esconde nada."""
+    s = (P.RAIZ / "governanca" / "ontologia.sql").read_text(encoding="utf-8")
+    return {v: {d["name"].lower() for d in yaml.safe_load(b).get("dimensions", []) if re.fullmatch(r"COALESCE\(\w+, '[^']+'\)", str(d["expr"]))}
+            for v, b in re.findall(r"VIEW (pos_venda\.ontologia\.mv_\w+).*?AS \$\$(.*?)\$\$", s, re.S)}
 
 
 # ---------- pedido -> perguntas ----------
@@ -244,6 +253,7 @@ def visoes(i: int, c: dict, defs: dict) -> dict:
         avisos.append("Atenção: o período foi contado pela data do relógio, que pode não ser a do dado mais recente.")
     # filtro de vazio, da Genie ou nosso, pode esconder dinheiro (L87): o painel sempre diz
     vazios = list(dict.fromkeys(x.lower() for x in re.findall(r"`([^`]+)`\s+IS\s+NOT\s+NULL", s, re.I)))
+    vazios = [v for v in vazios if not all(v in sem_vazio().get(f.strip().lower(), ()) for f in c["fonte"].split(","))]
     if vazios:
         avisos.append(f"Registros sem {' ou sem '.join(vazios)} não entram.")
 

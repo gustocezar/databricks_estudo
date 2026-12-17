@@ -6,7 +6,8 @@ A pessoa escreve o pedido numa conversa. O bot responde com um cartão: os núme
 É uma opção, ao lado do app oficial da Genie, que só responde perguntas. A comparação está em
 [PAINEL_HTML.md, seção 9](../../referencias/fabrica_agentica/PAINEL_HTML.md#9-pedir-e-receber-pelo-microsoft-teams).
 
-**Situação em 16/12/2026:** pronto no código e testado com o Teams simulado. Nunca foi ligado a um Teams de verdade: faltam
+**Situação em 16/12/2026:** pronto no código e testado com o Teams simulado, também com a Genie real (cada pergunta leva cerca
+de vinte segundos; um pedido com três, um minuto). Nunca foi ligado a um Teams de verdade: faltam
 o registro no Azure, o servidor e a instalação pelo admin.
 
 ## Experimentar agora, sem Teams

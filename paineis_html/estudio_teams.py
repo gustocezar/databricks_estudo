@@ -89,9 +89,15 @@ def limpo(s) -> str:
     return " ".join(re.sub(r"[\[\]()*_`<>#]+", " ", str(s)).split())[:120]
 
 
-def _mes(v) -> str:
-    m = re.fullmatch(r"(\d{4})-(\d{2})", str(v))
-    return f"{m[2]}/{m[1]}" if m else limpo(v)
+def datas(valores):
+    """Função que escreve os valores de um eixo. Data toda em dia 1 é mês (a Genie devolve 2026-12-01); senão, dia inteiro."""
+    ds = [re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", str(v)) for v in valores]
+    mensal = all(m and m[3] in (None, "01") for m in ds)
+
+    def escrever(v):
+        m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", str(v))
+        return limpo(v) if not m else f"{m[2]}/{m[1]}" if mensal or not m[3] else f"{m[3]}/{m[2]}/{m[1]}"
+    return escrever
 
 
 def _grafico(w: dict, ds: dict) -> list[dict]:
@@ -99,6 +105,7 @@ def _grafico(w: dict, ds: dict) -> list[dict]:
     ls, pct = P.linhas_dict(ds), w["formato"] == "percentual"
     eixo, y = w.get("x") or w.get("categoria"), w["y"]
     num = lambda v: round(v * 100, 2) if pct else v
+    _mes = datas([l[eixo] for l in ls])
     if w["tipo"] == "barra_h":
         ls = sorted(ls, key=lambda l: -(l[y] or 0)) if w.get("ordenar") != "nao" else ls
         ls = [l for l in ls if l[y] is not None][:10]
@@ -117,14 +124,15 @@ def _grafico(w: dict, ds: dict) -> list[dict]:
             else [(_mes(l[eixo]), l[y]) for v in series.values() for l in v[-6:]]
     g["yAxisTitle" if g["type"] != "Chart.HorizontalBar" else "xAxisTitle"] = {"moeda": "R$", "percentual": "%"}.get(w["formato"], "Quantidade")
     g["fallback"] = {"type": "FactSet", "facts": [{"title": a, "value": P.fmt(b, w["formato"])} for a, b in fatos]}
-    return [{"type": "TextBlock", "text": limpo(w["titulo"]), "weight": "Bolder", "wrap": True, "spacing": "Large"}, g]
+    return [{"type": "TextBlock", "text": limpo(w["titulo"]), "weight": "Bolder", "wrap": True, "spacing": "Large"}, g,
+            *([{"type": "TextBlock", "text": limpo(w["nota"]), "isSubtle": True, "wrap": True}] if w.get("nota") else [])]
 
 
 def cartao(spec: dict, dados: dict, link: str, avisos: list[str] = ()) -> dict:
     ws = [w for p in spec["paginas"] for w in p["widgets"]]
     ficticio = bool(dados.get("ficticio"))
     corpo = [{"type": "TextBlock", "text": limpo(spec["titulo"]), "size": "Large", "weight": "Bolder", "wrap": True},
-             {"type": "TextBlock", "text": ("Dados fictícios" if ficticio else "Dados do Databricks") + f", de {_quando(dados)}",
+             {"type": "TextBlock", "text": f"Dados fictícios, gerados em {_quando(dados)}" if ficticio else f"Dados do Databricks, consultados em {_quando(dados)}",
               "isSubtle": True, "wrap": True, "spacing": "None"}]
     for w in [w for w in ws if w["tipo"] == "kpi"][:4]:
         v, antes = P.valor_kpi(w, dados["datasets"][w["dataset"]])

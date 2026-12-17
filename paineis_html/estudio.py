@@ -542,6 +542,8 @@ def testar() -> int:
         "soma um mês": (f"SELECT MEASURE(`Saldo em aberto`) AS s FROM {mv} WHERE `Mês de referência` = '2026-12-01'", [{"s": "9"}]),
         "saldo de hoje": (f"SELECT `Produto`, MEASURE(`Saldo em aberto`) AS s FROM {mv} WHERE `Foto mais recente` GROUP BY ALL",
                           [{"Produto": "A", "s": "9"}, {"Produto": "B", "s": "8"}]),
+        "produto identificado": (f"SELECT `Produto`, MEASURE(`Saldo em aberto`) AS s FROM {mv} WHERE `Foto mais recente` AND `Produto` IS NOT NULL GROUP BY ALL",
+                                 [{"Produto": "A", "s": "9"}, {"Produto": "Produto não identificado", "s": "8"}]),
         "conta própria": ("SELECT produto_nome, count(*) AS n FROM pos_venda.ontologia.pendencia GROUP BY 1",
                           [{"produto_nome": "A", "n": "9"}, {"produto_nome": "B", "n": "8"}]),
         "um número com filtro": (f"SELECT `Regional`, {m_saldo} FROM {mv} WHERE `Regional` = 'SUL' GROUP BY ALL", [{"Regional": "SUL", "saldo": "3"}]),
@@ -612,6 +614,8 @@ def testar() -> int:
         next(w for _, w in P.widgets(r["spec"]) if w["tipo"] == "kpi")))
     caso("genie: o painel não diz que o dado é fictício, e leva o SQL que rodou", "DADOS FICTÍCIOS" not in P.desenhar(r["spec"], r["dados"])
          and r["spec"]["datasets"]["g0"]["sql"] == respostas["saldo por mês"][0])
+    caso("genie: filtro de vazio numa dimensão que já troca o vazio por rótulo não vira nota falsa",
+         "não entram" not in json.dumps(genie("produto identificado")["spec"], ensure_ascii=False))
     caso("genie: conta fora das medidas oficiais entra com aviso", "medidas oficiais" in json.dumps(genie("conta própria")["spec"], ensure_ascii=False))
     caso("genie: mês mais recente da recuperação avisa que pode estar incompleto", "incompleto" in json.dumps(genie("recuperado por mês")["spec"]))
     r = genie("dia único")
@@ -828,6 +832,8 @@ def testar_teams(caso, falsa, rodar):
         g.por("x", "ana")
     caso("teams: a memória tem teto", len(g.itens) == T.MAX_PAINEIS)
     caso("teams: rótulo vindo do dado não vira link nem formatação", T.limpo("[clique](http://x.test) **a**") == "clique http://x.test a")
+    caso("teams: mês da Genie sai como mês, e dia sai como dia", T.datas(["2026-11-01", "2026-12-01"])("2026-12-01") == "12/2026"
+         and T.datas(["2026-12-01", "2026-12-02"])("2026-12-01") == "01/12/2026" and T.datas(["pix"])("pix") == "pix")
     caso("teams: saudação e assunto desconhecido respondem em texto", bot.atender("Oi!", "ana") == {"texto": T.AJUDA} and "entende" in bot.atender("previsão do tempo", "ana")["texto"])
     curto = T.Bot("https://b.exemplo.test", limite=1, hoje=lambda: datetime.date(2026, 12, 16))
     curto.atender("saldo por mês", "ana")

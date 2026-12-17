@@ -18,6 +18,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Bot do Teams testado com a Genie real, e uma nota falsa corrigida nos painéis
+- **O que mudou:**
+  - painéis do estúdio e cartão: a nota "Registros sem produto não entram" saía mesmo quando a metric view já troca o vazio por
+    "Produto não identificado" e nada some. Agora a nota só sai quando o filtro esconde registro de verdade;
+  - cartão: mês da Genie aparece como 12/2026, e não 2026-12-01; a data é a da consulta, e diz isso; a nota do gráfico vai junto.
+- **Por quê:** pedido do dono para testar o bot com a Genie real. O teste mostrou os três pontos.
+- **Onde:** `paineis_html/estudio_genie.py` (`sem_vazio`) e `paineis_html/estudio_teams.py`. No workspace, só leitura.
+- **Conferência:**
+  - seis pedidos na simulação, com 10 perguntas à Genie: 8 viraram painel; a previsão do tempo e o nome com CPF foram recusados;
+  - contra a consulta direta às visões de base: os 9 saldos de fechamento, os 5 valores recuperados, a quantidade de
+    pendências (275.367) e os 9 percentuais por produto são iguais;
+  - tempo: de 18 a 19 segundos com uma pergunta, 46 com duas e 61 com três;
+  - `estudio.py testar`: 144 de 144, 2 deles novos; os casos do bot passaram no GitHub (CI 49949807039).
+- **Não verificado:** o bot num Teams, num Azure Bot e num servidor de verdade. O topo do painel ainda diz "Dados de" com a
+  data da consulta; a frase é do `painel_html.py`, que outra sessão está mudando.
+- **Docs atualizadas:** `paineis_html/teams/README.md` · 09
+
 ### Bot do Teams que devolve o link do painel, como opção
 - **O que mudou:**
   - `paineis_html/estudio_teams.py` (novo): a pessoa escreve o pedido e recebe um cartão com os números, um gráfico e o link do
@@ -35,7 +52,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - manifesto do pacote válido no esquema oficial 1.25 da Microsoft;
   - simulação usada no navegador, no tamanho de computador e de celular, com o link aberto.
 - **Não verificado:** o bot num Teams, num Azure Bot e num App Service de verdade (pede registro e admin); o desenho do
-  cartão no Teams; o bot com a Genie real (só com a Genie simulada, para não gastar cota); `testar_sdk` não roda no CI.
+  cartão no Teams; `testar_sdk` não roda no CI. O bot com a Genie real foi testado depois (entrada acima).
 - **Docs atualizadas:** `paineis_html/teams/README.md` (novo) · `MANUAL.md` · `paineis_html/README.md` · `PAINEL_HTML.md` (seção 9) · 09 · AGENTS
 
 ### CI: o teste do estúdio de painéis roda em todo push
