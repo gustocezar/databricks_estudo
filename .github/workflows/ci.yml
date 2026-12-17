@@ -117,6 +117,7 @@ jobs:
       - name: Tarefa 40 e conferência da manhã (L130, C19, sem rede)
         run: |
           python carga_diaria/ensaios/ligar_dqx_studio.py testar
+          python carga_diaria/ensaios/descricoes_views.py testar   # descrição de coluna ao recriar view
           python carga_diaria/conferir_dia.py testar
       - name: Resiliência do framework (N78, N79, N80, sem rede)
         run: |

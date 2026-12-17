@@ -23,19 +23,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   descrições guardadas por cima das novas. Coluna que o DDL não descreve, tags e Wiki continuam voltando como antes.
 - **Por quê:** pedido do dono, depois do defeito visto na visão `execucoes_job` do piloto.
 - **Onde:** `carga_diaria/views_preservadas.py`, os notebooks 25, 35 e 37 gerados de novo e o teste
-  `carga_diaria/ensaios/descricoes_views.py`.
+  `carga_diaria/ensaios/descricoes_views.py`, que roda em todo push (`.github/workflows/ci.yml`).
 - **Conferência:**
   - o teste, sem rede, reprovou a função antiga (7 de 9) e passa com a nova (9 de 9). Ele também confere que os três
     notebooks levam a função de hoje;
   - nos DDLs reais da carga, as 58 colunas descritas foram reconhecidas (24 na `fact_baixa`, 14 e 20 nas visões do fechamento);
   - o workspace comparado com o código pela API, sem warehouse: 69 de 449 descrições diferentes, todas em
     `pos_venda.finops` (67 na `focus_custo_uso`, 1 na `uso_consultas_diario` e 1 na `uso_jobs_diario`). As 58 da gold estão iguais.
+  - deploy do `carga_diaria` no mesmo dia, com o sim do dono e sem executar o job: os 3 notebooks no workspace iguais ao
+    repositório, agenda e 10 tarefas iguais às de antes (só entrou o número de deploy do CLI), 0 de 11 bundles com deriva.
+  - as 69 descrições do FinOps gravadas no mesmo dia, com o sim do dono: 0 de 391 diferentes do código; definição, dono,
+    colunas e as 12 tags iguais às de antes. Duas estavam erradas: `PrincipalId` e `RequesterDetails` diziam que a coluna
+    era nula, e desde a C34 ela traz quem rodou. O `aplicar` do FinOps não as corrigiria, porque a definição é a mesma.
 - **Não verificado:**
-  - as 69 descrições seguem antigas no workspace. Duas estão erradas: `PrincipalId` e `RequesterDetails` dizem que a
-    coluna é nula, mas desde a C34 ela traz quem rodou. O `aplicar` do FinOps não as corrige, porque a definição é a mesma;
   - mudar só a descrição no DDL, sem mudar a consulta, ainda devolve "igual" e não chega à view;
-  - sem deploy: a carga diária segue com a função antiga, e o `carga_diaria` fica com deriva até ele;
-  - o teste novo ainda não roda no CI.
+  - a função nova numa execução da carga: a primeira é a de 18/12, às 05:00, e a função só age se alguma view mudar.
 - **Docs atualizadas:** nenhuma
 
 ### Estúdio de painéis: entrar no Databricks pelo navegador
