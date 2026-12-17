@@ -27,8 +27,8 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 
 Versão menor sobre a v1.7.0. A pessoa escreve o que quer ver e recebe um painel com números do Databricks: numa tela, com
 layouts e gráficos à escolha, ou num bot do Teams, que por enquanto só roda em simulação. Entram também as skills nas três
-ferramentas de código, os portões testados com defeitos plantados e duas correções nas métricas. **Preparada em 16/12: a tag e
-a release esperam o sim do dono.**
+ferramentas de código, os portões testados com defeitos plantados e duas correções nas métricas. Fechada em 17/12 a
+pedido do dono ("Sim, cria as duas").
 
 ### O que entra
 
@@ -51,7 +51,7 @@ a release esperam o sim do dono.**
 - `mv_carteira_em_aberto` e `mv_recuperacao` corrigidas em 16/12, com tags, dono e permissões iguais.
 - `gold.dim_data` com a descrição das 7 colunas do calendário, e a visão `conformidade.colunas` recriada.
 - Três bundles atrasados, implantados em 16/12 com as agendas iguais às de antes:
-  - `carga_diaria`: a carga que descreve a coluna nova, em uso a partir da carga de 17/12;
+  - `carga_diaria`: a carga que descreve a coluna nova, em uso desde a carga de 17/12, que terminou com sucesso;
   - `sustentacao`: o painel com as cores e a semana aberta;
   - `dominios/piloto_credito`: o mesmo painel. A visão `execucoes_job` do piloto segue na forma
     antiga: falta o `aplicar`, que usa o warehouse. Não muda número, porque o job do piloto não recebe intervalo de datas.

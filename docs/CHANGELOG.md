@@ -16,6 +16,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 17/12/2026
+
+### Versão v1.8.0 publicada: tag e release no GitHub
+- **O que mudou:** tag anotada `v1.8.0` no commit `05ab88d` e release com as notas da versão. As frases "em preparo" e
+  "esperam o sim do dono" saíram dos documentos.
+- **Por quê:** pedido do dono ("Sim, cria as duas").
+- **Onde:** GitHub, `docs/VERSOES.md`, `docs/README.md` e `README.md`.
+- **Conferência:**
+  - a tag remota aponta para `05ab88d`, com o CI 49957872499 verde; a release está publicada e marcada como a mais recente; os
+    links das notas abrem (200);
+  - a carga de 17/12, às 05:00 (run 428297882992417, pela agenda), terminou com as 10 tarefas em sucesso, na primeira
+    tentativa. Era a primeira com o notebook novo, pendente na entrada de 16/12.
+- **Não verificado:**
+  - o log da carga não foi lido: sei que ela terminou bem, e não se a descrição automática chegou a agir numa coluna nova;
+  - a página `VERSOES.md` dentro da tag ainda diz "preparada": o acerto veio depois dela. As notas da release estão certas.
+- **Docs atualizadas:** VERSOES · docs/README · README
+
 ## 16/12/2026
 
 ### Três bundles implantados, fluxograma do projeto no README e documentação em dia com a v1.8.0
