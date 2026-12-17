@@ -242,6 +242,22 @@ Pesquisa de 16/12 nos dois repositórios (52 e 152 projetos, pela API do GitHub)
 **Nenhuma delas devolve painel HTML, React, app ou AI/BI.** Todas respondem perguntas. Montar o painel e devolver o link é
 a parte que a fábrica acrescenta.
 
+**Outros projetos que servem**, lidos em 16/12 (README; nenhum foi instalado). A tela "Como entregar" os mostra na opção
+em que cabem:
+
+| Projeto | Para quê | O que pede |
+|---|---|---|
+| [genie-visualization-interface](https://github.com/databricks-solutions/genie-visualization-interface) | conversa com a Genie e gráfico automático, em Angular | vaga de app e Model Serving |
+| [dbx-unifiedchat](https://github.com/databricks-solutions/dbx-unifiedchat) | uma conversa para vários espaços da Genie | vaga de app, Lakebase e Model Serving |
+| [genie-api-cache-queue](https://github.com/databricks-solutions/genie-api-cache-queue) | guarda a consulta de perguntas parecidas e enfileira as demais, para gastar menos | vaga de app e Lakebase |
+| [genie-a2a-agent](https://github.com/databricks-solutions/genie-a2a-agent) | deixa outro agente perguntar à Genie | vaga de app |
+| [databricks-aibi-design-first-accelerator](https://github.com/databricks-solutions/databricks-aibi-design-first-accelerator) | metric views, painel AI/BI e Genie a partir de KPIs | deploy por bundle |
+| [apx](https://github.com/databricks-solutions/apx) | cria e publica apps em React e FastAPI | vaga de app |
+
+A Genie também pode entrar como quadro num site da empresa
+([incorporação da Genie](https://docs.databricks.com/aws/en/genie-agents/embed)): o admin libera o endereço, e cada pessoa
+entra com o próprio login.
+
 ### 9.2 O que o Teams aceita
 
 - **HTML na mensagem:** não. O bot responde com texto, imagem ou cartão (Adaptive Card).

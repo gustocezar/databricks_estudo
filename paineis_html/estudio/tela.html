@@ -21,6 +21,7 @@ button:hover:not(:disabled){border-color:var(--selecao)}button:disabled{opacity:
 form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch}
 textarea{width:100%;min-height:76px;resize:vertical;background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
 .exemplos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exemplos button{font-size:13px;padding:5px 12px;border-radius:99px}
+.origem{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}.origem legend{float:left;margin:0 4px 0 0}
 #perguntas{display:grid;gap:8px;list-style:none;margin:0;padding:0}
 #perguntas li{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
 #aviso{border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;padding:10px 14px}
@@ -45,6 +46,7 @@ details.caixa summary{cursor:pointer;font-weight:600}
 .campos input:not([type=checkbox]):not([type=radio]),.campos textarea{width:100%;min-height:0;background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font:inherit;color:inherit}
 label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;font-weight:600}
 .amostras{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}.amostras i{width:30px;height:20px;border-radius:5px;border:1px solid var(--linha)}
+fieldset:disabled{opacity:.45}a{color:var(--selecao)}
 .entrega{display:grid;gap:10px;background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px 18px}
 .caminho{border-top:1px solid var(--linha);padding-top:10px;display:grid;gap:4px}.caminho.melhor{border:1px solid var(--selecao);border-radius:10px;padding:12px 14px}
 .caminho ul{margin:0;padding-left:20px;font-size:13px}
@@ -52,8 +54,11 @@ label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0
 </style></head>
 <body>
 <header class="topo">
-  <div><h1>O que você quer ver?<span class="selo">SELO_DADOS</span></h1>
+  <div><h1>O que você quer ver?<span class="selo" id="selo"></span></h1>
   <p class="mudo">Escreva com as suas palavras. Depois, escolha um modelo e troque os gráficos como quiser.</p></div>
+  <fieldset class="origem"><legend>De onde vêm os dados?</legend>
+    <label class="marcar"><input type="radio" name="origem" value="ficticio">Dados fictícios, para conhecer</label>
+    <label class="marcar"><input type="radio" name="origem" value="genie">Databricks, pela Genie <span class="mudo">(usa a cota do dia)</span></label></fieldset>
   <form id="form"><textarea id="texto" maxlength="1000" aria-label="Seu pedido" placeholder="Ex.: quero ver a carteira em aberto, o atraso por faixa e o saldo por produto"></textarea>
   <button class="principal" id="montar">Montar painéis</button></form>
   <div class="exemplos"><span class="mudo pequeno">Exemplos:</span>
@@ -90,10 +95,14 @@ label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0
         <label class="marcar"><input type="radio" name="publico" value="com_acesso" checked>Colegas com acesso ao Databricks</label>
         <label class="marcar"><input type="radio" name="publico" value="sem_acesso">Colegas sem acesso ao Databricks</label>
         <label class="marcar"><input type="radio" name="publico" value="fora">Pessoas de fora da empresa</label></fieldset>
-      <fieldset><legend>Os números precisam se atualizar?</legend>
+      <fieldset><legend>O que essas pessoas vão fazer?</legend>
+        <label class="marcar"><input type="radio" name="uso" value="ver" checked>Ver este painel</label>
+        <label class="marcar"><input type="radio" name="uso" value="perguntar">Fazer perguntas em texto, com a Genie</label></fieldset>
+      <fieldset id="atualizar"><legend>Os números precisam se atualizar?</legend>
         <label class="marcar"><input type="radio" name="atual" value="sim" checked>Sim, sempre atuais</label>
         <label class="marcar"><input type="radio" name="atual" value="nao">Não, basta a foto de agora</label>
-        <label class="marcar" style="margin-top:8px"><input type="checkbox" name="teams">Quero abrir pelo Microsoft Teams</label></fieldset>
+        </fieldset>
+      <label class="marcar"><input type="checkbox" name="teams">Quero usar pelo Microsoft Teams</label>
       <div class="todo barra"><button class="principal" type="submit">Verificar o meu acesso</button>
         <span class="mudo pequeno">Lê o seu acesso no Databricks. Não muda nada e não gasta cota.</span></div>
     </form>
@@ -102,7 +111,7 @@ label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0
   <div class="editor"><div class="lateral" id="itens" aria-label="Gráficos do painel"></div><iframe id="vista" title="Painel montado" sandbox="allow-scripts"></iframe></div>
 </section>
 <script>
-const GENIE = MODO_GENIE;
+let GENIE = MODO_GENIE;
 const $ = s => document.querySelector(s);
 const FORMAS = {linha: 'Linha', barra: 'Colunas', empilhada: 'Empilhadas', barra_h: 'Barras deitadas', tabela: 'Tabela'};
 const LARGURAS = [[4, 'Pequeno'], [6, 'Médio'], [8, 'Grande'], [12, 'Inteiro']];
@@ -111,7 +120,7 @@ let prontas = [], pedido = '', layout = '', ajustes = novo(), visoes = [], vez =
 
 async function chamar(caminho, corpo) {
   let r;
-  try { r = await fetch(caminho, {method: 'POST', body: JSON.stringify(corpo)}); }
+  try { r = await fetch(caminho, {method: 'POST', body: JSON.stringify(caminho === '/api/marca' ? corpo : {genie: GENIE, ...corpo})}); }
   catch { throw new Error('A tela perdeu o contato com o estúdio. Veja se o comando "estudio.py servir" ainda está rodando.'); }
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.erro || 'Algo deu errado. Tente de novo.'), {sugestoes: j.sugestoes || []}); }
   return r;
@@ -122,6 +131,14 @@ function no(tag, props = {}, ...filhos) { const e = Object.assign(document.creat
 function ajustarMolduras() { document.querySelectorAll('.moldura').forEach(m => { m.firstChild.style.transform = `scale(${m.clientWidth / 1200}) translateY(-256px)`; }); }
 addEventListener('resize', ajustarMolduras);
 
+// trocar a origem recomeça: um painel nunca mistura dado fictício com dado do Databricks
+function origem(g) {
+  GENIE = g; vez++;
+  $('#selo').textContent = g ? 'DADOS DO DATABRICKS' : 'DADOS FICTÍCIOS';
+  document.querySelector(`[name=origem][value=${g ? 'genie' : 'ficticio'}]`).checked = true;
+  document.querySelectorAll('.exemplos button').forEach(b => b.hidden = b.dataset.genie !== String(g));
+  prontas = []; avisar(''); $('#perguntas').hidden = $('#passo-galeria').hidden = $('#passo-editor').hidden = true;
+}
 // com a Genie: uma pergunta para cada assunto, todas ao mesmo tempo; a que falhar não derruba as outras
 async function buscarDados(texto) {
   const {perguntas, limite} = await (await chamar('/api/perguntas', {texto})).json();
@@ -162,6 +179,7 @@ async function montar() {
   if ($('#montar').disabled) return;
   const texto = $('#texto').value.trim();
   $('#montar').disabled = true;
+  document.querySelectorAll('[name=origem]').forEach(r => r.disabled = true);      // sem troca de origem no meio da busca
   try {
     const achadas = GENIE ? await buscarDados(texto) : [];
     if (GENIE && !achadas.length) throw new Error('Nenhuma pergunta trouxe dados. Veja o motivo de cada uma abaixo.');
@@ -171,6 +189,7 @@ async function montar() {
     $('#passo-galeria h2').focus();
   } catch (e) { avisar(e.message); }
   $('#montar').disabled = false;
+  document.querySelectorAll('[name=origem]').forEach(r => r.disabled = false);
 }
 async function abrir(id, nome) {
   layout = id; ajustes = novo(); $('#nome').textContent = 'Modelo ' + nome;
@@ -249,21 +268,26 @@ chamar('/api/marca', {}).then(r => r.json()).then(mostrarMarca).catch(() => {});
 // ---- como entregar: o estúdio lê o acesso e recomenda ----
 const CABE = {sim: 'Cabe no seu acesso', confirmar: 'Cabe, com pontos a confirmar', nao: 'Não cabe hoje'};
 $('#entregar').onclick = () => { const a = $('#entrega').hidden; $('#entrega').hidden = !a; $('#entregar').setAttribute('aria-expanded', a); };
+document.querySelectorAll('[name=uso]').forEach(r => r.onchange = () => $('#atualizar').disabled = r.value === 'perguntar');
 $('#form-entrega').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), b = e.target.querySelector('button');
   b.disabled = true; $('#caminhos').replaceChildren(no('p', {className: 'mudo', textContent: 'Lendo o seu acesso no Databricks…'}));
   try {
-    const r = await (await chamar('/api/entrega', {publico: f.get('publico'), atual: f.get('atual') === 'sim', teams: f.has('teams'), de_novo: true})).json();
+    const r = await (await chamar('/api/entrega', {publico: f.get('publico'), atual: f.get('uso') === 'perguntar' || f.get('atual') === 'sim', teams: f.has('teams'), perguntar: f.get('uso') === 'perguntar', de_novo: true})).json();
     const lista = (t, xs) => xs.length ? [no('p', {className: 'pequeno', textContent: t}), no('ul', {}, ...xs.map(x => no('li', {textContent: `${x.oque}. Peça a: ${x.peca_a}.`})))] : [];
     $('#caminhos').replaceChildren(...r.avisos.map(a => no('p', {textContent: a})), ...r.opcoes.map(o =>
       no('div', {className: 'caminho' + (o.id === r.recomendada ? ' melhor' : '')},
         no('h3', {textContent: (o.id === r.recomendada ? 'Recomendado: ' : '') + o.nome}), no('p', {className: 'mudo pequeno', textContent: `${CABE[o.cabe]}. ${o.oque}`}),
         ...(o.teams ? [no('p', {className: 'pequeno', textContent: 'No Teams: ' + o.teams})] : []),
-        ...lista('Falta:', o.falta), ...lista('Confirmar antes:', o.confirmar))));
+        ...lista('Falta:', o.falta), ...lista('Confirmar antes:', o.confirmar),
+        ...(o.modelos.length ? [no('p', {className: 'pequeno', textContent: 'Projetos para começar:'}), no('ul', {}, ...o.modelos.map(m =>
+          no('li', {}, no('a', {href: m.url, target: '_blank', rel: 'noopener noreferrer', textContent: m.nome}), ': ' + m.oque + '.')))] : []))));
   } catch (x) { $('#caminhos').replaceChildren(no('p', {textContent: x.message})); }
   b.disabled = false;
 };
+document.querySelectorAll('[name=origem]').forEach(r => r.onchange = () => origem(r.value === 'genie'));
+origem(GENIE);
 $('#form').onsubmit = e => { e.preventDefault(); montar(); };
 $('#texto').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); montar(); } };
 document.querySelectorAll('.exemplos button').forEach(b => b.onclick = () => { $('#texto').value = b.textContent; montar(); });

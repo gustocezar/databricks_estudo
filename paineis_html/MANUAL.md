@@ -7,9 +7,9 @@ leva o resultado. Detalhes técnicos: [README](README.md).
 
 ```mermaid
 flowchart TD
-    A["1 · Você escreve o pedido<br/>com as suas palavras"] --> B{"Como o estúdio foi aberto?"}
-    B -- "sem --genie" --> C["Dados fictícios<br/>para conhecer a tela"]
-    B -- "com --genie" --> D["A Genie escreve a consulta"]
+    A["1 · Você escreve o pedido<br/>com as suas palavras"] --> B{"De onde vêm os dados?"}
+    B -- "fictícios" --> C["Dados fictícios<br/>para conhecer a tela"]
+    B -- "Databricks" --> D["A Genie escreve a consulta"]
     D --> E["O estúdio confere a consulta<br/>só leitura, sem dado pessoal,<br/>só fontes autorizadas"]
     E --> F["O Databricks dá os números<br/>com o seu acesso"]
     C --> G["2 · Você escolhe um dos quatro modelos"]
@@ -31,7 +31,8 @@ O estúdio roda no seu computador. Ele não tem endereço na internet, e ningué
 python3 paineis_html/estudio.py servir
 ```
 
-Com os dados do Databricks (gasta a cota do dia):
+No topo da tela, escolha de onde vêm os dados: **fictícios**, para conhecer, ou **Databricks, pela Genie**, que usa a
+cota do dia. Trocar a origem recomeça o painel, para nunca misturar os dois. Para já abrir na Genie:
 
 ```bash
 python3 paineis_html/estudio.py servir --genie
@@ -79,6 +80,17 @@ cota) e recomenda a primeira opção que cabe:
 | Colegas sem acesso ao Databricks | HTML | AI/BI → React externo |
 | Pessoas de fora | HTML | React externo |
 
+**Se as pessoas querem perguntar**, e não só ver, escolha "Fazer perguntas em texto, com a Genie":
+
+| Quem vai perguntar | Opções, da melhor para a última |
+|---|---|
+| Só você | Genie no Databricks → app oficial no Teams |
+| Colegas com acesso ao Databricks | Genie no Databricks → app oficial no Teams → Genie num site da empresa → app próprio de conversa → bot próprio. Marcando o Teams, o app oficial vem primeiro |
+| Colegas sem acesso, ou pessoas de fora | conversa num site, com conta técnica (a construir) |
+
+Algumas opções trazem "Projetos para começar": exemplos de `databrickslabs` e `databricks-solutions`. São código sem
+suporte da Databricks. Leia a licença antes de copiar.
+
 Se nada couber, a resposta é o HTML, com o aviso de que ele não se atualiza. O que a leitura não consegue provar aparece
 em "Confirmar antes", com a pessoa a quem pedir.
 
@@ -102,6 +114,6 @@ O Teams ainda não está ligado ao estúdio. O que dá para fazer, e o que cada 
 
 ## Cuidados
 
-- O arquivo baixado com `--genie` tem dado real: não envie ao Git nem a quem não pode ver os números.
+- O arquivo baixado com os dados do Databricks tem dado real: não envie ao Git nem a quem não pode ver os números.
 - Confira a pergunta antes de usar o número numa decisão: a Genie pode entender diferente do que você quis dizer. O
   rodapé do painel mostra a consulta de cada número.

@@ -49,8 +49,8 @@ conta do app falha por falta de acesso ao catálogo. O `LEIA.md` gerado traz o q
 ## O estúdio: a tela para pedir e escolher (roda nesta máquina)
 
 ```bash
-python3 paineis_html/estudio.py servir            # dados fictícios, sem rede
-python3 paineis_html/estudio.py servir --genie    # dados do Databricks, pela Genie (gasta cota)
+python3 paineis_html/estudio.py servir            # abre em dados fictícios; a origem se troca na tela
+python3 paineis_html/estudio.py servir --genie    # já abre em Databricks, pela Genie (gasta cota)
 ```
 
 **Para usar a tela, leia o [manual](MANUAL.md)**, que tem o desenho do fluxo. Aqui fica a parte técnica.
@@ -60,10 +60,10 @@ escolhida (`servir 8800`) e ocupada não é trocada: o comando para e sugere uma
 modelos (executivo, por assunto, mosaico, relatório), troca a forma, o tamanho e a ordem de cada gráfico e baixa o HTML,
 a camada do app React ou o `painel.yml`.
 
-**Sem `--genie`**, os dados são os fictícios do exemplo, e o texto é entendido por palavras de
+**Em "Dados fictícios"**, os dados são os fictícios do exemplo, e o texto é entendido por palavras de
 [estudio/biblioteca.yml](estudio/biblioteca.yml), em cinco assuntos.
 
-**Com `--genie`**, o pedido vira até quatro perguntas (uma por assunto), e cada uma segue este caminho:
+**Em "Databricks, pela Genie"**, o pedido vira até quatro perguntas (uma por assunto), e cada uma segue este caminho:
 
 1. a Genie (espaço do analista) escreve o SQL; o texto e os números que ela escreve não entram no painel;
 2. o SQL só roda se for de leitura, sem dado pessoal e só com as fontes do espaço;
@@ -82,14 +82,14 @@ a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados tê
 | `estudio.py` | o servidor local, o entendimento do texto (`interpretar`), as formas que cabem em cada dado (`formas`) e os layouts (`LAYOUTS`) |
 | `estudio_genie.py` | o modo Genie: separar as perguntas, checar o SQL (`checar_sql`), buscar e escolher os gráficos (`visoes`) |
 | `estudio_marca.py` | a marca da empresa na sessão: confere logo, cores e fontes (`ler`) e aplica só durante o desenho (`vestir`) |
-| `estudio_entrega.py` | como entregar: lê o acesso pela API (`detectar`) e recomenda (`recomendar`); as regras ficam em `ORDEM`, `OPCOES` e `PRECISA` |
+| `estudio_entrega.py` | como entregar: lê o acesso pela API (`detectar`) e recomenda (`recomendar`); as regras ficam em `ORDEM`, `ORDEM_PERGUNTAR`, `OPCOES` e `PRECISA`, e os projetos de partida em `MODELOS` |
 | `estudio/biblioteca.yml` | os assuntos, as palavras e o que cada gráfico mostra |
 | `estudio/tela.html` | a tela; as cores e as fontes vêm de `docs/marca/marca.json` |
 
 - O desenho, o checador e a camada React são os do `painel_html.py`.
 - O navegador manda só o texto, o layout, os ajustes e a marca, nunca SQL nem número. O servidor só atende esta máquina.
 - A marca e o acesso lido ficam na memória: nada vai para o disco. SVG com script ou endereço externo é recusado.
-- "Verificar o meu acesso" faz quatro leituras na API pelo CLI, sem warehouse. Em workspace com outro limite de apps,
+- "Verificar o meu acesso" faz cinco leituras na API pelo CLI, sem warehouse. Em workspace com outro limite de apps,
   abra com `--limite-apps N`.
 - Teste sem rede: `python3 paineis_html/estudio.py testar`.
 

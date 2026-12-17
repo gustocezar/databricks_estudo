@@ -18,6 +18,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### Estúdio de painéis: a Genie como opção na tela, e as opções dos repositórios em "Como entregar"
+- **O que mudou:**
+  - a origem dos dados se escolhe na tela: fictícios ou Databricks, pela Genie. Antes, só reiniciando com `--genie`. Trocar
+    a origem recomeça o painel;
+  - "Como entregar" pergunta se as pessoas vão ver o painel ou fazer perguntas. Para perguntas, seis opções novas: Genie no
+    Databricks, app oficial no Teams, Genie num site, app próprio, bot próprio e conversa com conta técnica;
+  - cada opção mostra os projetos de `databrickslabs` e `databricks-solutions` que servem de partida.
+- **Por quê:** pedido do dono ("quero a opção com genie e outras que tenha nos links enviados").
+- **Onde:** `paineis_html/` e `PAINEL_HTML.md` (seção 9). No workspace, uma pergunta à Genie e leituras pela API.
+- **Conferência:** `estudio.py testar` 121 de 121; na tela, uma pergunta real ("saldo de fechamento por mês", 9 linhas),
+  as opções de conversa com o acesso real e a volta aos dados fictícios.
+- **Não verificado:** nenhum dos projetos foi instalado (só o README foi lido); o app oficial do Teams neste workspace; as
+  opções de conversa num site e o bot que devolve painel continuam a construir.
+- **Docs atualizadas:** `paineis_html/MANUAL.md` · `paineis_html/README.md` · `PAINEL_HTML.md` (seção 9) · 09 · AGENTS
+
 ### Estúdio de painéis: endereço livre, marca da empresa, como entregar e manual; pesquisa do Teams
 - **O que mudou:**
   - `servir` confere se o endereço já está em uso, usa o próximo livre e avisa. Porta escolhida e ocupada não é trocada;

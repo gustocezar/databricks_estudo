@@ -2,15 +2,16 @@
 
   python3 paineis_html/estudio.py servir [porta]           abre a tela em http://127.0.0.1:8787, com dados fictícios
                                                            (8787 ocupada: usa a próxima livre e diz qual)
-  python3 paineis_html/estudio.py servir --genie [porta]   o mesmo, com a Genie e os dados do Databricks (gasta cota)
+  python3 paineis_html/estudio.py servir --genie [porta]   a mesma tela, já aberta na opção da Genie (gasta cota)
   python3 paineis_html/estudio.py testar                   testes sem rede
 
 Caminho: texto livre -> assuntos -> visões dos dados -> galeria de layouts -> troca de gráficos -> baixar HTML, app React
 (camada do AppKit) ou a especificação painel.yml.
 
-Sem --genie, os dados são os FICTÍCIOS do exemplo, sem rede e sem modelo de IA: `interpretar` entende o texto por
-palavras de estudio/biblioteca.yml. A única exceção é o botão "Verificar o meu acesso", que lê a API do Databricks. Com --genie, o texto vira perguntas, a Genie escreve o SQL, e as checagens e o
-warehouse dão os números (estudio_genie.py), com o acesso de quem abriu o estúdio. O servidor só atende esta máquina.
+A tela tem duas origens: "Dados fictícios" e "Databricks, pela Genie". Nos fictícios, os dados são os do exemplo, sem
+rede e sem modelo de IA: `interpretar` entende o texto por palavras de estudio/biblioteca.yml. Na Genie, o texto vira
+perguntas, a Genie escreve o SQL, e as checagens e o warehouse dão os números (estudio_genie.py), com o acesso de quem
+abriu o estúdio. O botão "Verificar o meu acesso" lê a API do Databricks nas duas. O servidor só atende esta máquina.
 O desenho, o checador (H01 a H14) e a camada React são os do painel_html.py: aqui não há outro gerador de HTML.
 
 O navegador nunca manda SQL nem número: manda o texto, o nome do layout, os ajustes e, se quiser, a marca da empresa
@@ -259,8 +260,8 @@ def tela(genie: bool = False) -> str:
     p, t = P.marca.M["painel"], P.marca.M["tipografia"]
     cor = lambda m: "".join(f"--{k}:{p[k][m]};" for k in ("fundo", "cartao", "texto", "selecao"))
     s = TELA.read_text(encoding="utf-8").replace("/*CLARO*/", cor("light")).replace("/*ESCURO*/", cor("dark"))
-    s = s.replace("MODO_GENIE", "true" if genie else "false").replace("SELO_DADOS", "DADOS DO DATABRICKS" if genie else "DADOS FICTÍCIOS")
-    s = s.replace("EXEMPLOS<", "\n    ".join(f'<button type="button">{e}</button>' for e in EXEMPLOS[genie]) + "<")
+    s = s.replace("MODO_GENIE", "true" if genie else "false")
+    s = s.replace("EXEMPLOS<", "\n    ".join(f'<button type="button" data-genie="{json.dumps(g)}">{e}</button>' for g in EXEMPLOS for e in EXEMPLOS[g]) + "<")
     return s.replace("TIPO_TITULO", t["titulo"]).replace("TIPO_CORPO", t["corpo"])
 
 
@@ -297,8 +298,10 @@ class Sessao:
 
 
 def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Sessao | None = None) -> tuple[str, bytes]:
-    """(tipo, conteúdo) de cada POST da tela. Com dbx, os dados vêm das consultas já feitas por /api/buscar."""
+    """(tipo, conteúdo) de cada POST da tela. Só com a origem Genie escolhida na tela os dados vêm do Databricks, e das
+    consultas já feitas por /api/buscar; sem a escolha, são os fictícios."""
     ses = ses or Sessao()
+    dbx = dbx if corpo.get("genie") is True else None
     js = lambda o: ("application/json", json.dumps(o, ensure_ascii=False).encode())
     if caminho == "/api/marca":                     # corpo vazio: só diz qual marca está valendo
         if corpo.get("limpar"):
@@ -309,7 +312,7 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
     if caminho == "/api/entrega":
         if ses.caps is None or corpo.get("de_novo"):
             ses.caps = E.detectar(ses.transporte(), ses.limite_apps)
-        return js(E.recomendar(ses.caps, corpo.get("publico"), corpo.get("atual"), corpo.get("teams") is True))
+        return js(E.recomendar(ses.caps, corpo.get("publico"), corpo.get("atual"), corpo.get("teams") is True, corpo.get("perguntar") is True))
     marca = ses.marca
     texto, aj, cont = corpo.get("texto", ""), corpo.get("ajustes") or {}, None
     if dbx:
@@ -359,7 +362,7 @@ class Tela(http.server.BaseHTTPRequestHandler):
             return self._enviar(403, "text/plain", b"recusado")
         if self.path.split("?")[0] != "/":
             return self._enviar(404, "text/plain", "não existe".encode())
-        self._enviar(200, "text/html", tela(bool(self.server.dbx)).encode())
+        self._enviar(200, "text/html", tela(self.server.genie).encode())
 
     def do_POST(self):
         if not self._daqui():
@@ -407,20 +410,21 @@ def ocupante(porta: int) -> str | None:
     return None
 
 
-def abrir_servidor(porta: int, dbx: Databricks | None = None, ses: Sessao | None = None):
+def abrir_servidor(porta: int, dbx: Databricks | None = None, ses: Sessao | None = None, genie: bool = False):
+    """genie: a origem que já vem marcada. Criar o Databricks() não usa a rede: só a busca usa."""
     s = http.server.ThreadingHTTPServer(("127.0.0.1", porta), Tela)
-    s.dbx, s.ses = dbx, ses or Sessao()
+    s.dbx, s.ses, s.genie = dbx or Databricks(), ses or Sessao(), genie
     return s
 
 
-def abrir_livre(porta: int | None, dbx: Databricks | None = None, ses: Sessao | None = None, inicio: int = PORTA, tentativas: int = 20):
+def abrir_livre(porta: int | None, ses: Sessao | None = None, genie: bool = False, inicio: int = PORTA, tentativas: int = 20):
     """(servidor, avisos). Porta escolhida pela pessoa e ocupada: para e diz qual está livre. Sem escolha: usa a próxima livre."""
     avisos, s = [], None
     for p in range(porta or inicio, min((porta or inicio) + tentativas, 65536)):
         quem = ocupante(p)
         if quem is None:
             try:
-                s = abrir_servidor(p, dbx, ses)
+                s = abrir_servidor(p, None, ses, genie)
                 break
             except OSError:                         # alguém abriu entre a pergunta e agora, ou a porta é reservada
                 quem = "outro"
@@ -438,12 +442,12 @@ def servir(porta: int | None, genie: bool, limite_apps: int = E.LIMITE_APPS):
     if porta is not None and not 1024 <= porta <= 65535:
         sys.exit("A porta vai de 1024 a 65535.")
     try:
-        s, avisos = abrir_livre(porta, Databricks() if genie else None, Sessao(limite_apps=limite_apps))
+        s, avisos = abrir_livre(porta, Sessao(limite_apps=limite_apps), genie)
     except Pedido as e:
         sys.exit(str(e))
     for a in avisos:
         print(a)
-    print(f"Estúdio de painéis ({'dados do Databricks, pela Genie' if genie else 'dados fictícios'}): http://127.0.0.1:{s.server_address[1]}  ·  Ctrl+C para parar", flush=True)
+    print(f"Estúdio de painéis (abre em {'Databricks, pela Genie' if genie else 'dados fictícios'}; a origem se troca na tela): http://127.0.0.1:{s.server_address[1]}  ·  Ctrl+C para parar", flush=True)
     try:
         s.serve_forever()
     except KeyboardInterrupt:
@@ -631,16 +635,20 @@ def testar() -> int:
     n = len(rodadas)
     genie(*boas, lay="mosaico", aj={"larguras": {"g0_0": 12}})
     caso("genie: trocar layout e gráfico não consulta de novo", len(rodadas) == n)
-    sg = abrir_servidor(0, dbx)
+    sg = abrir_servidor(0, dbx, genie=True)
     threading.Thread(target=sg.serve_forever, daemon=True).start()
     try:
         def pedir_g(caminho, corpo=None):
             c = http.client.HTTPConnection("127.0.0.1", sg.server_address[1], timeout=10)
-            c.request("POST" if corpo else "GET", caminho, json.dumps(corpo) if corpo else None)
+            c.request("POST" if corpo else "GET", caminho, json.dumps({"genie": True, **corpo}) if corpo else None)
             x = c.getresponse()
             return x.status, x.read().decode()
         c, b = pedir_g("/")
-        caso("genie: a tela diz de onde vem o dado", c == 200 and "DADOS DO DATABRICKS" in b and "FICTÍCIOS</span>" not in b and "const GENIE = true" in b)
+        caso("genie: a tela abre na origem pedida e traz as duas", c == 200 and "let GENIE = true" in b and "let GENIE = false" in tela() and b.count('name="origem"') == 2)
+        n = len(rodadas)
+        c, b = pedir_g("/api/html", {"texto": "safra", "layout": "abas", "genie": False})
+        caso("genie: sem a escolha na tela, o painel é o fictício e nada é consultado", c == 200 and "DADOS FICTÍCIOS" in b and len(rodadas) == n)
+        caso("genie: sem a escolha, buscar no Databricks não existe", pedir_g("/api/buscar", {"pergunta": "saldo por mês", "genie": False})[0] != 200 and len(rodadas) == n)
         c, b = pedir_g("/api/buscar", {"pergunta": "sem sql"})
         caso("genie: pergunta sem resposta volta com sugestões", c == 400 and json.loads(b)["sugestoes"] == ["outra pergunta"])
         caso("genie: painel só com pergunta já buscada", pedir_g("/api/galeria", {"texto": "x", "perguntas": ["nunca feita"]})[0] == 400
@@ -686,11 +694,12 @@ def testar() -> int:
 
 def testar_entrega(caso):
     class Falso:
-        def __init__(self, apps=3, painel=True, me=True, warehouse=True):
+        def __init__(self, apps=3, painel=True, me=True, warehouse=True, genie=True):
             self.r = {"/api/2.0/preview/scim/v2/Me": {"userName": "pessoa@exemplo.test"} if me else None,
                       "/api/2.0/sql/warehouses": {"warehouses": [{"id": "abc"}] if warehouse else []},
                       "/api/2.0/apps": {"apps": [{"name": "painel-x" if painel and not i else f"app-{i}", "url": "https://segredo.test"} for i in range(apps)]},
-                      "/api/2.0/lakeview/dashboards?page_size=1": {"dashboards": []}}
+                      "/api/2.0/lakeview/dashboards?page_size=1": {"dashboards": []},
+                      "/api/2.0/genie/spaces": {"spaces": [{"space_id": "abc"}] if genie else []}}
             self.metodos = set()
 
         def chamar(self, metodo, caminho, corpo=None):
@@ -721,6 +730,19 @@ def testar_entrega(caso):
          for p, a in E.ORDEM for o in E.recomendar(caps, p, a)["opcoes"]))
     caso("entrega: a nota do Teams só aparece quando pedida", "teams" in E.recomendar(caps, "eu", True, True)["opcoes"][0]
          and "teams" not in E.recomendar(caps, "eu", True)["opcoes"][0])
+    caso("perguntar: com acesso, a Genie do Databricks; com Teams, o app oficial", melhor(Falso(), "com_acesso", True, perguntar=True) == "genie_databricks"
+         and melhor(Falso(), "com_acesso", True, perguntar=True, teams=True) == "genie_teams")
+    r = E.recomendar(caps, "fora", True, perguntar=True)
+    caso("perguntar: de fora, conta técnica, com o aviso do alcance dela", r["recomendada"] == "genie_tecnica" and "tudo o que a conta técnica lê" in str(r["avisos"]))
+    for nome, T in (("sem Genie", Falso(genie=False)), ("sem conexão", Falso(me=False))):
+        r = [E.recomendar(E.detectar(T), p, True, perguntar=True) for p in E.PUBLICOS]
+        caso(f"perguntar: {nome}, cai no HTML e diz que ele não responde", all(x["recomendada"] == "html" and "não responde" in x["avisos"][0] for x in r))
+    caso("perguntar: nenhuma opção de conversa sai como 'cabe' sem confirmar, salvo a Genie só para mim", all(o["cabe"] != "sim" or o["id"] == "html" or (p, o["id"]) == ("eu", "genie_databricks")
+         for p in E.PUBLICOS for o in E.recomendar(caps, p, True, perguntar=True)["opcoes"]))
+    caso("modelos: só projetos dos dois repositórios, em opções que existem", set(E.MODELOS) <= set(E.OPCOES) and all(
+        u in (E._S + n, E._L + n) for v in E.MODELOS.values() for n, u, _ in v))
+    caso("toda opção aparece em alguma lista, e toda exigência tem a quem pedir", set(E.OPCOES) == {i for v in [*E.ORDEM.values(), *E.ORDEM_PERGUNTAR.values()] for i in v}
+         and {k for o in E.OPCOES.values() for k in o[2]} == set(E.PRECISA))
     ses = Sessao(lambda: cheio)
     r = json.loads(responder("/api/entrega", {"publico": "eu", "atual": True}, None, ses)[1])
     cheio.metodos.clear()
