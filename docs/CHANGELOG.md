@@ -24,8 +24,9 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Por quê:** pedido do dono. Até aqui, o teste só rodava à mão.
 - **Onde:** `.github/workflows/ci.yml`.
 - **Conferência:** numa cópia limpa, com Python 3.12, sem o Databricks CLI e só com as bibliotecas do CI: 121 de 121, três
-  vezes seguidas. Com um limite do código trocado de propósito, o comando sai com erro.
-- **Não verificado:** a execução no Linux do GitHub, que só acontece depois do push.
+  vezes seguidas. Com um limite do código trocado de propósito, o comando sai com erro. No Linux do GitHub, a primeira
+  execução (CI 49945776717) deu 121 de 121, com os quatro casos de porta ocupada.
+- **Não verificado:** nada.
 - **Docs atualizadas:** 09 (painel HTML)
 
 ### Estúdio de painéis: a Genie como opção na tela, e as opções dos repositórios em "Como entregar"
@@ -63,7 +64,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   - nada foi ligado ao Teams, e nenhum painel foi aberto dentro dele;
   - uma marca real e a recomendação num workspace com outro acesso (só simulada nos testes);
   - a camada React com a marca compilando. Ela traz o logo e as regras numa pasta, mas a página ainda não mostra o logo;
-  - o teste do estúdio ainda não roda no CI.
+  - o teste do estúdio não rodava no CI nesta entrega; passou a rodar no mesmo dia (entrada acima).
 - **Docs atualizadas:** `paineis_html/MANUAL.md` (novo) · `paineis_html/README.md` · `PAINEL_HTML.md` (seção 9) · README ·
   docs/README (Situação) · 09 · AGENTS
 
