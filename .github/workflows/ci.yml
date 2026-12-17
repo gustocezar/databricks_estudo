@@ -105,6 +105,7 @@ jobs:
           python governanca/portas.py testar
           python governanca/portas.py checar
           python paineis_html/painel_html.py testar
+          python paineis_html/estudio.py testar   # Genie, warehouse e API simulados; abre portas só na própria máquina
           python carga_diaria/ensaios/coerencia_versoes.py testar
           python governanca/contratos.py testar
           python governanca/antes_depois.py testar

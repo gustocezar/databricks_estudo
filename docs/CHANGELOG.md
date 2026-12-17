@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 16/12/2026
 
+### CI: o teste do estúdio de painéis roda em todo push
+- **O que mudou:** o job `verificacoes` roda `paineis_html/estudio.py testar` logo depois do `painel_html.py testar`. O
+  teste cobre a tela, a Genie, a marca, a entrega e a porta ocupada, com a Genie, o warehouse e a API simulados.
+- **Por quê:** pedido do dono. Até aqui, o teste só rodava à mão.
+- **Onde:** `.github/workflows/ci.yml`.
+- **Conferência:** numa cópia limpa, com Python 3.12, sem o Databricks CLI e só com as bibliotecas do CI: 121 de 121, três
+  vezes seguidas. Com um limite do código trocado de propósito, o comando sai com erro.
+- **Não verificado:** a execução no Linux do GitHub, que só acontece depois do push.
+- **Docs atualizadas:** 09 (painel HTML)
+
 ### Estúdio de painéis: a Genie como opção na tela, e as opções dos repositórios em "Como entregar"
 - **O que mudou:**
   - a origem dos dados se escolhe na tela: fictícios ou Databricks, pela Genie. Antes, só reiniciando com `--genie`. Trocar
