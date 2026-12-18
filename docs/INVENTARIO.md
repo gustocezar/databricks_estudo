@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 17/12/2026 23:13. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 18/12/2026 08:20. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -105,6 +105,7 @@
 | `governanca` | `schema_drift.py` | Schema drift: o que mudou no layout das tabelas e visões de um dia para o outro (direcionamento da diretoria de dados). |
 | `governanca` | `sql_util.py` | Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition. |
 | `governanca` | `tags_obrigatorias.py` | Tags obrigatórias de computação e de tabelas (C02, P44). |
+| `governanca` | `workflows.py` | Segurança do CI: regras dos workflows do GitHub (`.github/workflows/*.yml`) e tokens em qualquer arquivo do Git. |
 | `medalhao` | `gerar_sql.py` | Gera o SQL do medalhão pos_venda (bronze -> silver -> gold/star schema) nas DUAS abordagens: |
 | `noturno` | `brief.py` | Outcome Brief do relatório noturno: o fecho que separa o que foi provado do que foi só relatado. |
 | `noturno` | `noturno.py` | Loop noturno do pos_venda: preflight, vigia das fontes, backlog de lacunas e as verificações do CI. |
@@ -220,7 +221,7 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | STOPPED |
+| dqx-studio | ACTIVE |
 | genie-ontology-readiness | STOPPED |
 | painel-carteira | STOPPED |
 

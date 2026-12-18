@@ -3,8 +3,8 @@ Task-Spec, noturno/TASKSPEC.md § 7).
 
 Um portão decide se algo conta como pronto: a fábrica (P54), o fechamento do E9 (P49), o score de qualidade (P51), os
 módulos (P50), a maturidade (P53), o Outcome Brief do relatório noturno (`noturno/brief.py`) a homologação,
-o assessment, a ligação com o Unity Catalog e o lote da migração do Power BI (`powerbi_migracao/`)
-e a tela dela no estúdio.
+o assessment, a ligação com o Unity Catalog e o lote da migração do Power BI (`powerbi_migracao/`),
+a tela dela no estúdio e a segurança do CI (`governanca/workflows.py`).
 As revisões de 14/12 acharam "pronto sem prova" em dois deles com os testes passando. Aqui, cada mutante tira uma
 trava do código numa cópia do repositório e roda o `testar` do script: o teste tem de reprovar. É a ideia do
 `taskspec eval-audit`, sem o CLI, para rodar em qualquer máquina. Sem rede, sem cota; não muda o repositório.
@@ -254,6 +254,19 @@ PORTOES = {
          "relatório sem modelo não pega o modelo de outra versão"),
         ("lote-diferente-sai-zero", ' and not x["diferencas"] for x in linhas) else 1', " for x in linhas) else 1", "lote com versões diferentes sai com 0"),
         ("chave-literal", "        t = SUFIXOS.sub(\"\", s).strip(\" _.-\")", "        t = s", "'Vendas (1)' e 'Vendas' viram dois relatórios"),
+    ]),
+    "workflows": ("governanca/workflows.py", [
+        ("action-por-tag", 'if not re.fullmatch(r"[^@]+@[0-9a-f]{40}", alvo):', "if False:", "action por tag ou branch passa"),
+        ("permissao-solta", "    if not isinstance(perm, dict) or any(", "    if isinstance(perm, dict) and any(", "workflow sem permissions passa"),
+        ("permissao-no-job", 'or job.get("permissions") == "write-all":', "and False:", "job com escrita passa"),
+        ("segredo-no-job", 'SEGREDO.search(t) for t in _textos(job.get("env"))', 'False for t in _textos(job.get("env"))', "todo passo do job vê o token"),
+        ("segredo-no-topo", 'SEGREDO.search(t) for t in _textos(d.get("env"))', 'False for t in _textos(d.get("env"))', "todo job vê o token"),
+        ("injecao", 'if DE_FORA.search(str(p.get("run") or "")):', "if False:", "texto de fora vira comando"),
+        ("bundle-esquecido", 'or falta or sobra:', "or sobra:", "bundle novo fica fora do deploy sem ninguém ver"),
+        ("cli-solto", 'and not com.get("version"):', "and False:", "o CLI muda sozinho no deploy"),
+        ("credencial-no-disco", 'com.get("persist-credentials") is not False:', 'com.get("persist-credentials") is True:', "o checkout deixa o token do Git no disco"),
+        ("fork-com-segredo", "if g in nomes]", "if False]", "código de fork roda com os segredos"),
+        ("token-na-saida", "({m.group(0)[:4]}…)", "({m.group(0)})", "a checagem mostra o token no log público"),
     ]),
     "brief": ("noturno/brief.py", [
         ("bloco-aberto", "return resto.split(FECHA, 1)[0] if FECHA in resto else None", "return resto.split(FECHA, 1)[0]",

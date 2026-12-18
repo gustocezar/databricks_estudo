@@ -28,7 +28,7 @@
     {
      "comando": "python3 carga_diaria/conferir_dia.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 carga_diaria/calendario.py testar",
@@ -38,7 +38,7 @@
     {
      "comando": "python3 governanca/caso_integrado.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 1
@@ -84,12 +84,12 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.0
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 6
@@ -131,7 +131,7 @@
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py validar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 1.0
+     "segundos": 0.5
     }
    ],
    "lacunas": 2
@@ -179,17 +179,17 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/contratos.py validar",
      "ok": true,
-     "segundos": 0.8
+     "segundos": 0.4
     },
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.7
+     "segundos": 0.3
     }
    ],
    "lacunas": 1
@@ -226,7 +226,7 @@
     {
      "comando": "python3 governanca/kpis.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 1
@@ -295,12 +295,12 @@
     {
      "comando": "python3 governanca/genie.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/acesso_genie.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/paineis.py testar",
@@ -310,7 +310,7 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.3
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
@@ -320,7 +320,7 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 5.4
+     "segundos": 2.4
     }
    ],
    "lacunas": 6
@@ -427,12 +427,12 @@
     {
      "comando": "python3 tuning/tuning.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 4
@@ -476,12 +476,12 @@
     {
      "comando": "python3 governanca/modulos.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/modulos.py checar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/cenario.py testar",
@@ -491,17 +491,17 @@
     {
      "comando": "python3 governanca/linhagem_base.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     }
    ],
    "lacunas": 8
@@ -509,7 +509,7 @@
   {
    "id": "automacao",
    "nome": "Automação: loop noturno e CI",
-   "oque": "Agente agendado das 00:30 às 04:15 que trabalha o backlog, vigia as fontes e segue a fábrica; CI em todo push com varredura de segredos, compilação, YAML, testes sem rede e links.",
+   "oque": "Agente agendado das 00:30 às 04:15 que trabalha o backlog, vigia as fontes e segue a fábrica; CI em todo push com varredura de segredos, checagem dos próprios workflows, compilação, YAML, testes sem rede e links.",
    "onde": [
     [
      "noturno/README.md",
@@ -521,6 +521,7 @@
     ]
    ],
    "blocos": [
+    "Segurança do CI (18/12)",
     "Loop noturno",
     "CI"
    ],
@@ -530,7 +531,12 @@
     {
      "comando": "python3 noturno/noturno.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/workflows.py testar",
+     "ok": true,
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/apelidos.py testar",
@@ -540,10 +546,10 @@
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.3
     }
    ],
-   "lacunas": 2
+   "lacunas": 3
   }
  ],
  "lacunas": [
@@ -760,6 +766,16 @@
   {
    "funcionalidade": "automacao",
    "nome": "Automação: loop noturno e CI",
+   "origem": "09 · Segurança do CI (18/12)",
+   "falta": "a validação dos bundles, os cenários BDD e o deploy pelo GitHub, que pedem os segredos (C06)",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "automacao",
+   "nome": "Automação: loop noturno e CI",
    "origem": "09 · Loop noturno",
    "falta": "a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0; a primeira noite real com o bloco (16/12)",
    "evidencia": "dono",
@@ -889,5 +905,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "17/12/2026 23:12 (Brasília)"
+ "demonstracao": "18/12/2026 08:20 (Brasília)"
 }

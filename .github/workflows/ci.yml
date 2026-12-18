@@ -3,10 +3,13 @@
 # - verificacoes: roda em todo push e pull request, sem segredo e sem tocar no Databricks. Faz a varredura de
 #   segredos e e-mails (L70), compila os scripts Python, lê os YAML, testa o catálogo de regras (P41) e confere os
 #   links relativos da documentação.
-# - bundles: valida os 7 bundles e roda os 36 cenários BDD das regras de negócio contra o workspace. Só roda quando
-#   os segredos DATABRICKS_HOST e DATABRICKS_TOKEN existem (Settings > Secrets and variables > Actions).
+# - bundles: valida todos os bundles do repositório e roda os 36 cenários BDD das regras de negócio contra o workspace.
+#   Só roda quando os segredos DATABRICKS_HOST e DATABRICKS_TOKEN existem (Settings > Secrets and variables > Actions).
 # - deploy: manual (workflow_dispatch), um bundle por vez, no ambiente "dev" do GitHub. Configure revisores nesse
 #   ambiente para exigir aprovação. Agendas e alertas continuam como as variáveis de cada bundle mandam.
+#
+# Segurança (governanca/workflows.py): actions fixadas no commit, segredo só no passo que o usa, CLI com versão escrita.
+# Para atualizar uma action, troque o commit e o comentário da versão juntos.
 name: ci
 
 on:
@@ -16,9 +19,11 @@ on:
   workflow_dispatch:
     inputs:
       bundle:
-        description: "Bundle para o deploy (pasta): carga_diaria, medalhao, paineis_financeiros, dqx_studio/painel, dqx_codigo, sustentacao, conformidade, tuning ou finops"
+        description: "Bundle para o deploy (pasta)"
         required: false
-        default: ""
+        type: choice
+        default: nenhum
+        options: [nenhum, carga_diaria, conformidade, dominios/piloto_credito, dominios/piloto_sinistros, dqx_codigo, dqx_studio/painel, finops, medalhao, paineis_financeiros, sustentacao, tuning]
 
 permissions:
   contents: read
@@ -27,8 +32,10 @@ jobs:
   verificacoes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Varredura de segredos, e-mails e caminhos locais (L70)
@@ -42,11 +49,17 @@ jobs:
           # C31: amostras do DQX sem e-mail de provedor real, CPF com dígito válido nem caminho local
           python dqx_studio/regras/anonimizar_amostras.py testar
           python dqx_studio/regras/anonimizar_amostras.py checar
+      - name: Workflows e tokens (W1 a W8 e S1, sem rede)
+        run: |
+          pip install --quiet "pyyaml==6.0.5" "actionlint-py==1.7.12.25"
+          python governanca/workflows.py testar
+          python governanca/workflows.py checar
+          actionlint
       - name: Scripts Python compilam
         run: python -m compileall -q -x '(\.venv|node_modules|__pycache__)' .
       - name: YAML legíveis
         run: |
-          pip install --quiet pyyaml "jsonschema==4.26.0"   # jsonschema: esquema oficial do ODCS (governanca/contratos.py)
+          pip install --quiet "jsonschema==4.26.0"   # jsonschema: esquema oficial do ODCS (governanca/contratos.py)
           python - <<'EOF'
           import pathlib, sys, yaml
           erros = []
@@ -126,7 +139,7 @@ jobs:
           python governanca/aplicar_semantica.py testar
           python governanca/deriva_deploy.py testar
           python governanca/regressao_ensaios.py testar
-          pip install --quiet duckdb   # o teste de reaplicação da revisão independente usa duckdb
+          pip install --quiet "duckdb==2.0.1"   # o teste de reaplicação da revisão independente usa duckdb
           python governanca/regressao_ensaios.py rodar
       - name: Documentação consistente (contagens, P## e L##, gatilhos, CHANGELOG)
         run: python docs/validar_docs.py
@@ -150,51 +163,67 @@ jobs:
   bundles:
     needs: verificacoes
     runs-on: ubuntu-latest
-    env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Segredos do Databricks presentes?
         id: segredos
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
           if [ -n "$DATABRICKS_TOKEN" ] && [ -n "$DATABRICKS_HOST" ]; then echo "ok=true" >> "$GITHUB_OUTPUT";
           else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::Sem DATABRICKS_HOST/DATABRICKS_TOKEN: validação dos bundles pulada."; fi
-      - uses: databricks/setup-cli@main
+      - uses: databricks/setup-cli@f4149eb6f0fc4dea80433c0bbdc4b543dbcb9848 # v1.31.0
         if: steps.segredos.outputs.ok == 'true'
-      - name: Validar os bundles
+        with:
+          version: 1.31.0
+      - name: Validar todos os bundles do repositório
         if: steps.segredos.outputs.ok == 'true'
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
-          set -e
-          for b in carga_diaria medalhao paineis_financeiros dqx_studio/painel dqx_codigo sustentacao conformidade tuning finops; do
-            echo "== $b"
-            (cd "$b" && databricks bundle validate -t dev)
+          set -eo pipefail
+          git ls-files '*/databricks.yml' | while read -r f; do   # lidos do Git: bundle novo entra sozinho
+            echo "== $(dirname "$f")"
+            (cd "$(dirname "$f")" && databricks bundle validate -t dev < /dev/null)
           done
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: steps.segredos.outputs.ok == 'true'
         with:
           python-version: "3.12"
+      - name: Dependências dos cenários BDD   # num passo à parte: a instalação não vê o token
+        if: steps.segredos.outputs.ok == 'true'
+        run: pip install --quiet -r regras/requirements.txt
       - name: Cenários BDD das regras de negócio (36, contra as funções do Unity Catalog)
         if: steps.segredos.outputs.ok == 'true'
         working-directory: regras
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
-          pip install --quiet -r requirements.txt
           behave
           behave catalogo/features --no-junit   # catálogo de regras: fora do portão da carga (P41)
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.bundle != ''
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.bundle != 'nenhum'
     needs: bundles
     runs-on: ubuntu-latest
     environment: dev
-    env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: databricks/setup-cli@main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: databricks/setup-cli@f4149eb6f0fc4dea80433c0bbdc4b543dbcb9848 # v1.31.0
+        with:
+          version: 1.31.0
       - name: Deploy do bundle escolhido
         working-directory: ${{ github.event.inputs.bundle }}
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
           databricks bundle validate -t dev
           databricks bundle deploy -t dev

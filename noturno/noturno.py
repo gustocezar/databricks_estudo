@@ -990,8 +990,11 @@ def gerar_backlog_md(d):
 # o mesmo padrão do CI (L70), partido em pedaços para a varredura não achar o próprio texto
 VARREDURA = (r"dapi[0-9a-f]{20,}|ghp_[A-Za-z0-9]{20,}|/Users/[A-Za-z]|/priv" r"ate/tmp|"
              r"[A-Za-z0-9._%+-]+@gm" r"ail\.com")
-BUNDLES = ["carga_diaria", "medalhao", "paineis_financeiros", "dqx_studio/painel", "dqx_codigo", "sustentacao",
-           "conformidade"]
+
+def bundles_do_git():
+    """Pastas com databricks.yml no Git: bundle novo entra sozinho na validação."""
+    r = subprocess.run(["git", "ls-files", "*/databricks.yml"], cwd=RAIZ, capture_output=True, text=True, check=True)
+    return [os.path.dirname(x) for x in r.stdout.split()]
 
 
 def hosts_fixos(textos=None):
@@ -1184,7 +1187,7 @@ def checar(bundles=False, bdd=False):
     hosts = hosts_fixos()
     passos.append(("nenhum databricks.yml com host fixo (C30)", not hosts, "\n".join(hosts)))
     if bundles:
-        for b in BUNDLES:
+        for b in bundles_do_git():
             passo(f"bundle {b}: validate -t dev", ["databricks", "bundle", "validate", "-t", "dev", "--profile", PERFIL],
                   cwd=RAIZ / b)
     if bdd:

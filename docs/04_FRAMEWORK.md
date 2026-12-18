@@ -162,7 +162,9 @@ Os outros documentos complementam este:
 - **Reaplique quando:** sempre. É pré-requisito para CI/CD (`databricks-dab-examples`).
 - **Prova:** nenhum token nos arquivos enviados; o GitHub tem os mesmos arquivos que o commit local. Desde 24/11, o
   CI (`.github/workflows/ci.yml`) repete a varredura, compila os scripts, lê os YAML e confere os links em todo push;
-  com os segredos do Databricks, valida os 7 bundles e roda os 36 cenários BDD.
+  com os segredos do Databricks, valida todos os bundles do repositório e roda os 36 cenários BDD. Desde 18/12,
+  `governanca/workflows.py checar` barra action sem commit fixo, segredo fora do passo que o usa, bundle fora da lista do
+  deploy e token em qualquer arquivo do Git.
   **Não verificado:** no CI, a validação dos bundles e os cenários BDD, que só rodam com os segredos do Databricks no GitHub (C06). A varredura, a compilação, os YAML, os testes sem rede e os links rodam em todo push.
 
 ---

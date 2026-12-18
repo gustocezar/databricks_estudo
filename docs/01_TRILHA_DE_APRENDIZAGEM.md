@@ -729,7 +729,8 @@ Copilot.
   dispara às 06:20. O medalhão da primeira versão continua pausado. Para ligar o Studio, foi preciso reabilitar o
   endpoint do Lakebase e reiniciar o app (L19).
 - **CI.** O `.github/workflows/ci.yml` roda a varredura, a compilação, os YAML e os links em todo push. Com os segredos
-  do Databricks, também valida os bundles e roda os cenários BDD; o deploy é manual.
+  do Databricks, também valida os bundles e roda os cenários BDD; o deploy é manual. Desde 18/12, a própria segurança do CI é conferida
+  (`governanca/workflows.py`).
 - **Ensaio do spec.** As etapas 0 a 2 rodaram só com leitura sobre a bronze, tratada como base nova
   (`specs/ensaio_pos_venda_bronze/`). O ensaio ajustou o spec: a consulta do dono, as consultas do perfil na ficha, as
   variantes de grafia no de-para e um aviso de chave repetida (L93).

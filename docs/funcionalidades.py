@@ -120,11 +120,11 @@ FUNCIONALIDADES = [
          demo=[("governanca/fabrica.py", "testar"), ("governanca/modulos.py", "testar"), ("governanca/modulos.py", "checar"),
                ("governanca/cenario.py", "testar"), ("governanca/linhagem_base.py", "testar"),
                ("governanca/antes_depois.py", "testar"), ("governanca/descobrir_base.py", "testar")]),
-    dict(id="automacao", nome="Automação: loop noturno e CI", pilares=[], blocos=["Loop noturno", "CI"],
+    dict(id="automacao", nome="Automação: loop noturno e CI", pilares=[], blocos=["Loop noturno", "CI", "Segurança do CI"],
          oque="Agente agendado das 00:30 às 04:15 que trabalha o backlog, vigia as fontes e segue a fábrica; CI em "
-              "todo push com varredura de segredos, compilação, YAML, testes sem rede e links.",
+              "todo push com varredura de segredos, checagem dos próprios workflows, compilação, YAML, testes sem rede e links.",
          onde=[("noturno/README.md", "loop noturno"), (".github/workflows/ci.yml", "CI")],
-         demo=[("noturno/noturno.py", "testar"), ("governanca/apelidos.py", "testar"), ("governanca/deriva_deploy.py", "testar")]),
+         demo=[("noturno/noturno.py", "testar"), ("governanca/workflows.py", "testar"), ("governanca/apelidos.py", "testar"), ("governanca/deriva_deploy.py", "testar")]),
 ]
 
 # Ordem das lacunas: primeiro o que barra o próximo nível de um pilar (o quadro de maturidade sobe com ela); depois

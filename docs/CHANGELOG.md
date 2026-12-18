@@ -16,6 +16,30 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 18/12/2026
+
+### CI mais seguro: versões fixas, segredo só onde é usado e nenhum bundle esquecido
+- **O que mudou:** o `ci.yml` passou a fixar as três actions no commit da versão e a versão do Databricks CLI (1.31.0). Antes, o
+  `setup-cli` vinha do `main` num job com o token. Também:
+  - os segredos saíram do job e ficaram só nos passos que os usam; a instalação de pacotes não vê mais o token;
+  - a validação lê os bundles do Git: eram 9 na lista escrita à mão, são 11. O loop noturno tinha a mesma lista, com 7, e
+    também passou a ler do Git;
+  - o deploy manual escolhe o bundle numa lista, em vez de texto livre;
+  - `checkout` e `setup-python` saíram do Node 20, descontinuado;
+  - `governanca/workflows.py` (novo) barra a volta de cada um desses problemas (W1 a W8) e procura 9 tipos de token nos
+    arquivos do Git (S1). O `actionlint` roda junto.
+- **Por quê:** pedido do dono. O item saiu da pesquisa de melhorias de 17/12.
+- **Onde:** `.github/workflows/ci.yml`, `governanca/workflows.py`, `governanca/mutantes.py` (portão `workflows`),
+  `noturno/noturno.py`, `regras/requirements.txt`.
+- **Conferência:**
+  - a checagem acusou 15 achados no `ci.yml` antigo e nenhum no novo; `workflows.py testar` 13/13 e 11 de 11 mutantes pegos.
+    Um mutante passou na primeira rodada e ganhou caso;
+  - `actionlint` sem achados;
+  - os 11 bundles validam (`bundle validate -t dev`) num clone limpo;
+  - no GitHub, a varredura de segredos e o bloqueio de push já estavam ligados, e o token do workflow é só de leitura.
+- **Não verificado:** a validação dos bundles, os cenários BDD e o deploy dentro do GitHub, que pedem os segredos (C06)
+- **Docs atualizadas:** framework (P03) · trilha · 09 · AGENTS · inventário · funcionalidades
+
 ## 17/12/2026
 
 ### Assessment do Power BI: os ajustes do guia da Microsoft, para quem fica e para quem migra

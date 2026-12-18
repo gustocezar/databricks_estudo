@@ -1,2 +1,2 @@
-behave>=1.2.6
-databricks-sdk>=0.30.0
+behave==1.3.3
+databricks-sdk==0.171.0
