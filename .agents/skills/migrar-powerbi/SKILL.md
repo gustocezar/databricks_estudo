@@ -57,7 +57,7 @@ permissão: não diga que a tabela não existe. Mesmo nome não prova a mesma co
 troca. Se o documento avisa que o Power BI aponta para outro workspace, **PARE** e pergunte qual perfil usar.
 
 A pessoa prefere uma tela? `python3 paineis_html/estudio.py servir` mostra o mesmo, lido da mesma pasta: o que existe, a
-origem, a conferência (com os campos para digitar os números do Power BI) e o tempo. O que ela digitar lá vale aqui.
+origem, a conferência (com os campos para digitar os números do Power BI), o tempo, a escolha do que migrar e os dados fictícios. O que ela digitar lá vale aqui.
 
 ## 2. Entender
 
@@ -76,7 +76,7 @@ Escreva a resposta em `escopo.yml` e rode `python3 powerbi_migracao/migrar.py es
 
 ### Sem acesso à origem
 
-Se as tabelas não estão no Databricks, ou a pessoa não lê a origem, rode `python3 powerbi_migracao/migrar.py ficticio
+É opcional: com acesso à origem, siga para o passo 5, com os dados reais. Se as tabelas não estão no Databricks, ou a pessoa não lê a origem, rode `python3 powerbi_migracao/migrar.py ficticio
 <apelido>` (com o `duckdb`; volumes em `--volumes 10000,100000`). Mostre `ficticio/html/relatorio.html`, o
 `FICTICIO.md` e o `SIMULACAO.md`. **Diga sempre que os números são inventados e que o tempo é simulação local.** Nunca copie
 `ficticio/` para a entrega, nem homologue com ele. Criar as tabelas fictícias no workspace (`--destino`) pede o sim do dono.

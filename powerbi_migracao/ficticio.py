@@ -486,6 +486,19 @@ def sinais(sql: str) -> list[str]:
     return o
 
 
+def melhora(s) -> tuple[list[dict], list[str]]:
+    """(uma linha por tabela já somada, com o veredito; os visuais em que ela mudaria o valor)"""
+    ls, muda = [], []
+    for g in s["agregadas"]:
+        ok = [c for c in g["consultas"] if c["igual"]]
+        muda += [c["visual"] for c in g["consultas"] if not c["igual"]]
+        de, para = g["consultas"][0]["de"], max(c["para"] for c in g["consultas"])
+        a, b = sum(c["antes"] for c in ok), sum(c["depois"] for c in ok)
+        ls.append({"que": " e ".join(f"{t['tabela']} por {', '.join(t['por']) or 'nada (um total só)'}" for t in g["tabelas"]), "de": de, "para": para, "iguais": len(ok), "consultas": len(g["consultas"]), "antes": a, "depois": b,
+                   "vale": "não: o valor muda" if not ok else "não: quase não reduz" if de < 5 * para else "sim" if b < a * .9 else "só com volume maior: o tempo aqui não mudou"})
+    return ls, muda
+
+
 def doc_simulacao(nome, s) -> str:
     n = lambda x: f"{x:,}".replace(",", ".")                 # noqa: E731
     vs = s["volumes"]
@@ -497,17 +510,10 @@ def doc_simulacao(nome, s) -> str:
         a, b = c["ms"][vs[0]], c["ms"][vs[-1]]
         o.append(f"| {c['visual'].replace('|', '/')} (`{c['consulta']}`) | " + " | ".join(f"{c['ms'][v]:.1f} ms".replace(".", ",") for v in vs) + f" | {b / a:.1f}x".replace(".", ",") + f" | {'; '.join(c['sinais']) or 'leitura da tabela de fato'} |" if a else f"| {c['visual']} | — |")
     o += ["", "## O que melhora", ""]
+    ms, muda = melhora(s)
     o += [f"Cada consulta rodou de novo com a tabela de fato trocada por uma já somada nas colunas que ela usa, no volume de {n(vs[-1])} linhas. O resultado foi comparado com o da tabela inteira.", "",
           "| Tabela agregada | Linhas lidas, antes e depois | Consultas com o mesmo resultado | Tempo somado | Vale? |", "|---|---:|---:|---:|---|"]
-    muda = []
-    for g in s["agregadas"]:
-        ok = [c for c in g["consultas"] if c["igual"]]
-        muda += [c["visual"] for c in g["consultas"] if not c["igual"]]
-        de, para = g["consultas"][0]["de"], max(c["para"] for c in g["consultas"])
-        a, b = sum(c["antes"] for c in ok), sum(c["depois"] for c in ok)
-        que = " e ".join(f"{t['tabela']} por {', '.join(t['por']) or 'nada (um total só)'}" for t in g["tabelas"])
-        vale = "não: o valor muda" if not ok else "não: quase não reduz" if de < 5 * para else "sim" if b < a * .9 else "só com volume maior: o tempo aqui não mudou"
-        o.append(f"| {que.replace('|', '/')} | {n(de)} → {n(para)} | {len(ok)} de {len(g['consultas'])} | " + (f"{a:.1f} → {b:.1f} ms".replace(".", ",") if ok else "—") + f" | {vale} |")
+    o += [f"| {x['que'].replace('|', '/')} | {n(x['de'])} → {n(x['para'])} | {x['iguais']} de {x['consultas']} | " + (f"{x['antes']:.1f} → {x['depois']:.1f} ms".replace(".", ",") if x["iguais"] else "—") + f" | {x['vale']} |" for x in ms]
     if muda:
         o += ["", "Não use a tabela agregada nestes visuais, porque o valor muda (média ou contagem não se soma): " + "; ".join(muda) + "."]
     o += ["", "## Outras melhorias", ""]
@@ -520,9 +526,19 @@ def doc_simulacao(nome, s) -> str:
 
 # ---------- saídas ----------
 
-def doc(inv, motor, onde, trocadas, dados, so_aqui, linhas) -> str:
+def pedir(inv, motor) -> list[list[str]]:
+    """O que cada tabela precisa trazer para o dado de verdade entrar no lugar do fictício: tabela, coluna, tipo, uso e papel."""
     usadas = {c for p in inv["relatorio"]["paginas"] for v in p["visuais"] for cs in v["papeis"].values() for f in cs for c in
               (Q.dependencias(inv["modelo"], f["nome"])["colunas"] if f["t"] == "med" else [f"{f.get('tabela')}[{f.get('nome')}]"])}
+    o = []
+    for t, x in motor.tabelas().items():
+        for c, tipo, _ in x["colunas"]:
+            mae = motor.mae.get((t, c))
+            o.append([t, c, tipo, "sim" if f"{t}[{c}]" in usadas else "só no modelo", "chave, sem repetição" if c in motor.chaves[t] else f"liga com {mae[0]}[{mae[1]}]" if mae else ""])
+    return o
+
+
+def doc(inv, motor, onde, trocadas, dados, so_aqui, linhas) -> str:
     n = lambda x: f"{x:,}".replace(",", ".")                 # noqa: E731
     o = [f"# Dados fictícios · {inv.get('nome') or 'Relatório'}", "", "**Todos os números desta pasta são inventados.** Servem para ver o relatório novo funcionando sem a origem. Não homologam nada e não vão para quem decide.", "",
          f"- Consultas que rodaram: {len(dados['datasets'])}. Que falharam ou ficaram de fora: {len(dados['bloqueados'])}.",
@@ -534,10 +550,7 @@ def doc(inv, motor, onde, trocadas, dados, so_aqui, linhas) -> str:
         o += ["", "## Só funciona aqui", "", f"{len(so_aqui)} visuais têm número nesta pasta e continuam pendentes na entrega, porque a origem deles ainda não está no Databricks:", ""] + [f"- {x}" for x in so_aqui]
     o += ["", "## O que pedir a quem tem o dado", "", "Para trocar o fictício pelo real, cada tabela precisa destas colunas. Com a tabela no Databricks, escreva em `decisoes.yml` (`fontes`) o `SELECT` que entrega as colunas com estes nomes e rode `tudo` de novo.", "",
           "| Tabela | Coluna | Tipo | Usada no relatório | Papel |", "|---|---|---|---|---|"]
-    for t, x in motor.tabelas().items():
-        for c, tipo, _ in x["colunas"]:
-            mae = motor.mae.get((t, c))
-            o.append(f"| {t} | {c} | {tipo} | {'sim' if f'{t}[{c}]' in usadas else 'só no modelo'} | {'chave, sem repetição' if c in motor.chaves[t] else f'liga com {mae[0]}[{mae[1]}]' if mae else ''} |")
+    o += [f"| {' | '.join(x)} |" for x in pedir(inv, motor)]
     o += ["", "## Comparar com o Power BI sem a origem", "", "Os arquivos de `csv/` têm as mesmas linhas. No Power BI Desktop, numa cópia do relatório, troque a origem de cada tabela pelo CSV de mesmo nome e atualize. "
           "Os dois relatórios passam a ler o mesmo dado: anote os valores do Power BI em `CONFERENCIA.csv` e rode `migrar.py conferir <apelido> --ficticio`. Isso confere a tradução das fórmulas. Não confere o dado."]
     return "\n".join(o) + "\n"
@@ -625,6 +638,10 @@ def rodar(pasta: pathlib.Path, inv: dict, decisoes=None, hoje=None, linhas=LINHA
         sim = simular(motor, onde, bons, sorted(set(volumes)))
         M.grava(alvo / "SIMULACAO.md", doc_simulacao(inv.get("nome") or "Relatório", sim))
     vazias = [n for n, d in dados["datasets"].items() if not d["linhas"] or all(x is None for ln in d["linhas"] for x in ln[len(d["filtros"]) + plano["datasets"][n]["chaves"]:])]
+    M.grava(alvo / "resumo.json", json.dumps({"quando": dados["gerado_em"], "consultas": len(dados["datasets"]), "fora": [f"{k}: {v}" for k, v in dados["bloqueados"].items()], "periodo": [f"{motor.ini:%d/%m/%Y}", f"{motor.hoje:%d/%m/%Y}"],
+                                              "tabelas": [[t, x["linhas"]] for t, x in motor.tabelas().items()], "so_aqui": so_aqui, "pedir": pedir(falso, motor),
+                                              "simulacao": sim and {"volumes": sim["volumes"], "consultas": sorted(([c["visual"], [c["ms"][v] for v in sim["volumes"]], "; ".join(c["sinais"])] for c in sim["consultas"]), key=lambda c: -c[1][-1]),
+                                                                    "melhora": melhora(sim)[0], "muda": melhora(sim)[1]}}, ensure_ascii=False, indent=1) + "\n")
     return {"pasta": alvo, "tabelas": len(onde), "trocadas": trocadas, "consultas": len(dados["datasets"]), "fora": dados["bloqueados"], "vazias": vazias, "so_aqui": so_aqui, "pendentes": sorted(pend(plano)), "simulacao": sim}
 
 

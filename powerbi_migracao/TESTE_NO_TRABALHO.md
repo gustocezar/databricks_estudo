@@ -83,6 +83,8 @@ O `LINHAGEM.md` passa a ir do visual até a base bruta. Tabela "não achada" pod
 
 ## 3c · Escolher, acrescentar e ver sem a origem (opcional, sem Databricks)
 
+Na tela do estúdio, são as abas **O que migrar** e **Dados fictícios**. Pelo comando:
+
 1. Edite `escopo.yml`: marque `nao` no que não vai, escolha o `modelo` e ponha um indicador seu em `novos`.
 2. Rode `python3 powerbi_migracao/migrar.py escopo relatorio_teste`.
 3. Sem acesso à origem? `python3 powerbi_migracao/migrar.py ficticio relatorio_teste` e abra `ficticio/html/relatorio.html`.

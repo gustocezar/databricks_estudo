@@ -33,7 +33,7 @@ flowchart LR
 | Porta | Como |
 |---|---|
 | Agente (Copilot, Codex, Claude Code) | skill `/migrar-powerbi <link ou arquivo>`: conduz tudo e resolve as pendências com você |
-| Tela | `python3 paineis_html/estudio.py servir` e a caixa "Trazer um relatório do Power BI": link, arquivo ou pasta, com abas para o assessment, a origem, a conferência e o tempo ([manual](../paineis_html/MANUAL.md)) |
+| Tela | `python3 paineis_html/estudio.py servir` e a caixa "Trazer um relatório do Power BI": link, arquivo ou pasta, com abas para a escolha do que migrar, o assessment, a origem, a conferência, o tempo e os dados fictícios ([manual](../paineis_html/MANUAL.md)) |
 | Comando | `python3 powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>` |
 | Pasta | `python3 powerbi_migracao/migrar.py lote <pasta> --nome <lote>`: vários relatórios de uma vez |
 
@@ -56,6 +56,8 @@ Link público ("Publicar na Web") e link de aplicativo não servem: eles não d�
 
 O `tudo` deixa na pasta do relatório o `escopo.yml`, com a lista de páginas, visuais e indicadores. Edite e rode o `tudo` de
 novo, ou `migrar.py escopo <apelido>`, que não relê o arquivo.
+
+Na tela, é a aba **O que migrar** do estúdio, que grava o mesmo arquivo.
 
 | Chave | O que faz |
 |---|---|
@@ -81,6 +83,8 @@ parte migrada: o indicador novo não tem par no Power BI, e quem confere o núme
 
 ## Sem acesso aos dados de origem
 
+Isto é opcional. Com acesso à origem no Databricks, use o `consultar`, que traz os dados reais.
+
 Com o arquivo (`.pbit`, `.pbip` ou `.pbix`) e sem a origem, a leitura recupera páginas, visuais, medidas, relações e nomes
 de tabela. Falta o dado. O comando abaixo cria um dado fictício que segue o modelo, na sua máquina:
 
@@ -88,7 +92,7 @@ de tabela. Falta o dado. O comando abaixo cria um dado fictício que segue o mod
 python3 powerbi_migracao/migrar.py ficticio <apelido> --volumes 10000,100000,1000000
 ```
 
-Pede a biblioteca `duckdb`. O dado respeita as chaves, as relações, o calendário, os valores citados nas medidas e nos
+Na tela, é a aba **Dados fictícios**. Pede a biblioteca `duckdb`. O dado respeita as chaves, as relações, o calendário, os valores citados nas medidas e nos
 filtros, e a parte nunca passa do todo num percentual. Sai em `ficticio/`, separado da entrega:
 
 | Arquivo | O que é |

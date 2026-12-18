@@ -1,5 +1,5 @@
 {
- "_quando": "18/12/2026 11:27 (Brasília)",
+ "_quando": "18/12/2026 12:06 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -30,11 +30,11 @@
  },
  "regras/catalogo/eval_vigencia.py testar": {
   "ok": true,
-  "segundos": 0.6
+  "segundos": 0.5
  },
  "governanca/contratos.py testar": {
   "ok": true,
-  "segundos": 0.4
+  "segundos": 0.3
  },
  "governanca/contratos.py validar": {
   "ok": true,
@@ -70,7 +70,7 @@
  },
  "powerbi_migracao/migrar.py testar": {
   "ok": true,
-  "segundos": 3.2
+  "segundos": 3.1
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,
@@ -142,6 +142,6 @@
  },
  "governanca/deriva_deploy.py testar": {
   "ok": true,
-  "segundos": 0.4
+  "segundos": 0.3
  }
 }

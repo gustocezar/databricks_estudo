@@ -56,16 +56,18 @@ def menu(inv) -> dict:
     return {"paginas": [p["titulo"] for p in inv["relatorio"]["paginas"] if not p.get("dica")], "visuais": [n for _, n, _ in _visuais(inv)], "indicadores": _medidas(inv)}
 
 
-def modelo_yml(inv) -> str:
-    """O arquivo que a pessoa recebe: tudo marcado, na ordem do relatório."""
+def modelo_yml(inv, e=None) -> str:
+    """O arquivo que a pessoa recebe, na ordem do relatório: tudo marcado ou, quando a escolha vem da tela, como ela marcou."""
+    e = e or {}
+    nv = {"indicadores": (e.get("novos") or {}).get("indicadores") or {}, "visuais": (e.get("novos") or {}).get("visuais") or []}
     q = lambda s: json.dumps(s, ensure_ascii=False)          # noqa: E731
-    o = ["# O que migrar. modo: as-is leva tudo e ignora as marcas abaixo; parcial leva só o que está em sim.", "modo: as-is",
-         "# Modelo de página: " + " · ".join(f"{k} ({v})" for k, v in MODELOS.items()), "modelo: original", ""]
+    o = ["# O que migrar. modo: as-is leva tudo e ignora as marcas abaixo; parcial leva só o que está em sim.", f"modo: {e.get('modo', 'as-is')}",
+         "# Modelo de página: " + " · ".join(f"{k} ({v})" for k, v in MODELOS.items()), f"modelo: {e.get('modelo', 'original')}", ""]
     for g, itens in menu(inv).items():
-        o += [f"{g}:"] + [f"  {q(i)}: sim" for i in itens] + ([] if itens else ["  {}"]) + [""]
+        o += [f"{g}:"] + [f"  {q(i)}: {'sim' if _sim((e.get(g) or {}).get(i, 'sim'), i) else 'nao'}" for i in itens] + ([] if itens else ["  {}"]) + [""]
     o += ["# O que acrescentar. Vale nos dois modos. Exemplo:", "# novos:", "#   indicadores:", '#     "Ticket médio novo": {dax: "DIVIDE([Valor], [Quantidade])", formato: "R$ #,0.00", descricao: "Valor por unidade"}',
           "#   visuais:", f'#     - {{pagina: "...", titulo: "Ticket por mês", tipo: linha, eixo: "Calendário[Mês]", valores: ["Ticket médio novo"]}}', f"#   tipos: {', '.join(TIPOS)}; serie: \"Tabela[Coluna]\" é opcional",
-          "novos: {indicadores: {}, visuais: []}", ""]
+          "novos: {indicadores: {}, visuais: []}" if not nv["indicadores"] and not nv["visuais"] else "novos: " + json.dumps(nv, ensure_ascii=False, indent=2).replace("\n", "\n  "), ""]
     return "\n".join(o)
 
 
@@ -297,6 +299,9 @@ def casos() -> list[tuple[str, bool]]:
     base = Q.Plano(inv).dic()
     out.append(("escopo: o arquivo inicial leva tudo e dá o mesmo plano", {**fid(e0)} == base))
     vis, ind = list(e0["visuais"]), list(e0["indicadores"])
+    e9 = {"modo": "parcial", "modelo": "executivo", "paginas": {}, "visuais": {vis[0]: "nao"}, "indicadores": {}, "novos": {"indicadores": {'A "b": c': {"dax": '[V] & "x"', "formato": "0", "descricao": "linha 1\nlinha 2 # não é comentário"}}, "visuais": []}}
+    lido = yaml.safe_load(modelo_yml(inv, e9))
+    out.append(("escopo: a escolha gravada volta igual, com aspas, quebra de linha e cerquilha", all(lido[k] == e9[k] for k in ("modo", "modelo", "novos")) and [n for n, v in lido["visuais"].items() if v == "nao"] == [vis[0]] and set(lido["visuais"]) == set(vis)))
     out.append(("escopo: as-is ignora a marca nao", fid({**e0, "visuais": {vis[0]: "nao"}}) == base))
     p1 = fid({**e0, "modo": "parcial", "visuais": {vis[0]: "nao"}})
     out.append(("escopo: o visual marcado nao sai da tela e aparece como fora por escolha", sum(len(p["visuais"]) for p in p1["paginas"]) == sum(len(p["visuais"]) for p in base["paginas"]) - 1

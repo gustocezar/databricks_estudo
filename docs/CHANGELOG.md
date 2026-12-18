@@ -18,6 +18,24 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 18/12/2026
 
+### Telas do estúdio: escolher o que migrar e ver o relatório com dados fictícios
+- **O que mudou:** o relatório do Power BI no estúdio ganhou duas abas:
+  - **O que migrar:** tudo ou só uma parte, o modelo de página, indicadores e gráficos novos. Grava o `escopo.yml` e refaz o
+    relatório; a escolha que não serve é recusada e não apaga nada;
+  - **Dados fictícios**, opcional: o relatório com números inventados, o que pedir a quem tem o dado e a simulação de volume. Com
+    acesso à origem, o caminho continua sendo buscar os números reais. Um não se mistura com o outro.
+  Sem a origem no Databricks, o próximo passo passou a dizer isso, em vez de mandar resolver pendências.
+- **Por quê:** sim do dono ("Sim, as telas"), na sequência da entrada abaixo.
+- **Onde:** `paineis_html/estudio_powerbi.py`, `estudio/tela.html`, `estudio.py`; `powerbi_migracao/escopo.py` e `ficticio.py`;
+  `governanca/mutantes.py`.
+- **Conferência:**
+  - `estudio.py testar` 201/201, `migrar.py testar` 198/198 e 12 de 12 mutantes do portão `tela_powerbi` pegos;
+  - no navegador, com o relatório da diretoria e a origem fora do Databricks: uma página a menos, um indicador e um gráfico
+    novos, o modelo executivo e o dado fictício com simulação até 100 mil linhas; 33 consultas com número. Em tela de celular, sem
+    rolagem lateral; fórmula errada mostra o motivo e mantém a escolha.
+- **Não verificado:** as telas com um relatório real de outra empresa
+- **Docs atualizadas:** manual do estúdio · migração (README, guia de teste) · skill · 09 · inventário · funcionalidades
+
 ### Migração do Power BI: só uma parte, indicadores novos e dados fictícios quando falta a origem
 - **O que mudou:** duas opções novas em `migrar.py`:
   - `escopo`: o `escopo.yml` de cada relatório diz o que vai (tudo ou só uma parte), o modelo de página (original, organizado,
@@ -36,7 +54,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
     navegador;
   - com 1 milhão de linhas, as consultas deram o mesmo resultado na tabela inteira e na já somada.
 - **Não verificado:** o notebook do dbldatagen e o `dados.sql` no Databricks; a comparação das fórmulas no Power BI Desktop; um
-  relatório real de outra empresa. As telas do estúdio ainda não têm essas opções
+  relatório real de outra empresa
 - **Docs atualizadas:** README · migração (README, guia de teste) · skill · playbook · lições (L154) · AGENTS · 09 · inventário ·
   funcionalidades
 

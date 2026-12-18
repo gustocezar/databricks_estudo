@@ -54,15 +54,23 @@ Em vez de escrever um pedido, abra a caixa **Trazer um relatório do Power BI**:
 3. siga a linha **Próximo passo**, no alto. Ela diz o que falta;
 4. clique em **Buscar os números no Databricks** quando quiser ver os valores. Usa a sua conta e a cota do dia.
 
-O relatório abre com cinco abas:
+O relatório abre com sete abas:
 
 | Aba | O que mostra | O que você faz |
 |---|---|---|
 | Relatório refeito | a recomendação, as pendências, os prós e contras e o relatório novo | olha todas as páginas |
+| O que migrar | as páginas, os visuais e os indicadores do relatório, e quatro modelos de página | escolhe tudo ou só uma parte, acrescenta indicador ou gráfico novo e clica em **Aplicar a escolha** |
 | O que existe hoje | quantas tabelas, colunas, joins, indicadores, regras e páginas, os riscos e as melhorias propostas | lê antes de decidir |
 | Origem | de qual tabela do Databricks cada dado vem, até a base bruta, e as colunas que faltam | clica em **Ligar ao Unity Catalog**. Não gasta cota |
 | Conferência | se os números batem com o Power BI e, quando não batem, a causa provável e de quem é a vez | pelo arquivo, digita os números que vê no Power BI; pelo link, é automático |
 | Tempo | quanto leva cada página e cada visual no Power BI e no Databricks | envia a exportação do Analisador de desempenho |
+| Dados fictícios (opcional) | o relatório com números inventados, o que pedir a quem tem o dado e a simulação de volume | usa só se não tiver acesso à origem. Pede a biblioteca `duckdb` |
+
+**Dado real ou fictício?** Com acesso à origem no Databricks, use **Buscar os números no Databricks**: são os dados reais.
+O fictício é opcional, para ver o relatório enquanto a origem não chega. Os dois nunca se misturam: o número inventado não vai
+para a conferência, nem para **Baixar HTML** e **Baixar tudo**.
+
+Aplicar outra escolha apaga os números já buscados, a conferência e os dados fictícios, porque valiam para a escolha anterior.
 
 O que ficar em branco na conferência sai como **não conferido**, nunca como certo. O que for erro de tradução, peça ao
 agente para corrigir, com a skill `/migrar-powerbi`. Só o dono do relatório aceita uma diferença, e isso continua sendo

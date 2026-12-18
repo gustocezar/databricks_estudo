@@ -18,12 +18,16 @@ sys.path.insert(0, str(PBI))
 import assessment as A  # noqa: E402
 import catalogo_uc as C  # noqa: E402
 import desenho as Q  # noqa: E402
+import escopo as S  # noqa: E402
+import ficticio as F  # noqa: E402
 import homologar as H  # noqa: E402
 import lote  # noqa: E402
 import migrar as M  # noqa: E402
 
 MAX_ARQUIVO = 300_000_000
 MAX_TEXTO = 20_000_000          # exportação do Analisador de desempenho
+MAX_ESCOPO = 400_000             # a escolha do que migrar, num relatório grande
+MAX_LINHAS = 1_000_000          # volume da simulação pela tela; mais que isso, pelo comando
 MAX_ITENS = 300                  # linhas da matriz de validação na tela; a inteira está no HOMOLOGACAO.csv
 NUMERO = re.compile(r"-?\s*(?:R\$)?\s*-?[\d.,]{1,30}\s*%?")
 
@@ -93,8 +97,69 @@ def _homologacao(pasta) -> dict | None:
             "itens": [[i["categoria"], str(i["item"]), str(i["power_bi"]), str(i["databricks"]), i["resultado"], "sim" if i["bloqueia"] else "não", str(i["evidencia"])] for i in its[:MAX_ITENS]]}
 
 
+def _escopo(pasta) -> dict:
+    """A escolha gravada, com tudo o que dá para marcar e os campos para montar um gráfico novo."""
+    inv = _json(pasta, "inventario.json")
+    erro = ""
+    try:
+        e = S.validar(S.ler(pasta) or {}, inv)
+    except SystemExit as x:                  # o arquivo foi editado à mão e não se lê: a tela mostra o motivo e o ponto de partida
+        e, erro = {}, str(x)
+    tem, nv = S.menu(inv), e.get("novos") or {}
+    nao = {g: [n for n, v in (e.get(g) or {}).items() if not S._sim(v, n)] for g in S.GRUPOS}
+    visuais = {p: [] for p in tem["paginas"]}
+    for pg, n, _ in S._visuais(inv):
+        visuais[pg["titulo"]].append(n)
+    ts = inv["modelo"]["tabelas"]
+    return {"modo": e.get("modo", "as-is"), "modelo": e.get("modelo", "original"), "modelos": [[k, v] for k, v in S.MODELOS.items()], "tipos": list(S.TIPOS), "paginas": [[p, v] for p, v in visuais.items()],
+            "indicadores": tem["indicadores"], "nao": nao, "novos": {"indicadores": nv.get("indicadores") or {}, "visuais": nv.get("visuais") or []},
+            "colunas": sorted(f"{t}[{c}]" for t, x in ts.items() for c, d in x["colunas"].items() if not d.get("oculta")), "medidas": sorted(n for x in ts.values() for n in x["medidas"]), "erro": erro}
+
+
+def escolher(pasta, corpo) -> None:
+    """Grava a escolha da tela em escopo.yml e refaz o relatório. A escolha que não serve não apaga nada."""
+    e, inv = corpo.get("escopo"), _json(pasta, "inventario.json")
+    textos = lambda x: isinstance(x, list) and all(isinstance(i, str) for i in x)          # noqa: E731
+    if not isinstance(e, dict) or not isinstance(e.get("nao"), dict) or set(e["nao"]) - set(S.GRUPOS) or not all(map(textos, e["nao"].values())):
+        raise Recusado("Não entendi a escolha. Abra o relatório de novo.")
+    novo = {"modo": e.get("modo"), "modelo": e.get("modelo"), "novos": e.get("novos") or {}, **{g: {n: "nao" for n in e["nao"].get(g, [])} for g in S.GRUPOS}}
+    f = pasta / S.ARQUIVO
+    antes = f.read_text(encoding="utf-8") if f.exists() else None
+    with _claro("Não consegui aplicar a escolha"):
+        try:
+            S.aplicar(inv, novo)
+            M.grava(f, S.modelo_yml(inv, novo))
+            M.reescopo(pasta)
+        except (Exception, SystemExit) as x:
+            if antes is not None:
+                M.grava(f, antes)
+            if not isinstance(x, SystemExit):
+                raise
+            raise Recusado(str(x).replace("escopo.yml: ", "")[:400]) from None
+
+
+def ficticio(pasta, corpo) -> None:
+    """Opcional, para quem não tem a origem: o mesmo relatório com dado inventado, em <pasta>/ficticio/. Não mexe nos números reais."""
+    v = corpo.get("linhas")
+    if type(v) is not int or not 1000 <= v <= MAX_LINHAS:
+        raise Recusado("Escolha um dos volumes da lista.")
+    vs = [x for x in (10_000, 100_000, MAX_LINHAS) if x <= v] if corpo.get("simular") is True else []
+    with _claro("Não consegui criar os dados fictícios"):
+        try:
+            F.rodar(pasta, _json(pasta, "inventario.json"), M.ler_decisoes(pasta), linhas=min(v, F.LINHAS), volumes=vs)
+        except ImportError:
+            raise Recusado("Falta a biblioteca duckdb nesta máquina. Instale com pip install duckdb, ou peça à TI, e tente de novo.") from None
+
+
+def _ficticio(pasta) -> dict | None:
+    r = _json(pasta / "ficticio", "resumo.json")
+    return r and {**r, "html": (pasta / "ficticio" / "html" / "relatorio.html").read_text(encoding="utf-8")}
+
+
 def _proximo(pend, dados, databricks, origem, hom, em_branco=True) -> str:
     """Uma frase: o que a pessoa faz agora."""
+    if pend and not databricks:
+        return "as tabelas deste relatório não estão no Databricks. Peça a origem a quem tem o dado. Enquanto isso, se quiser, veja o relatório com dados fictícios, na aba de mesmo nome."
     if pend:
         return "peça ao agente para resolver as pendências, com a skill /migrar-powerbi."
     if databricks and not origem:
@@ -117,14 +182,14 @@ def _tudo(pasta, nome=None) -> dict:
     tempos = _json(pasta, "desempenho.json") if (pasta / "tempos.json").exists() or (pasta / "analisador.json").exists() else None
     origem, hom, pl = _origem(pasta), _homologacao(pasta), _planilha(pasta)
     databricks = a["fontes no Databricks"]["conectores"].get("Databricks", 0)
-    return {"nome": nome or pasta.name, "apelido": pasta.name, "resumo": {k: s[k] for k in ("total", "igual", "trocado", "agente", "pendente")},
+    return {"nome": nome or pasta.name, "apelido": pasta.name, "resumo": {k: s[k] for k in ("total", "igual", "trocado", "agente", "pendente", "novo", "fora")},
             "recomendacao": plano["veredito"]["recomendacao"], "porque": plano["veredito"]["porque"],
             "matriz": _tabela((pasta / "MATRIZ.md").read_text(encoding="utf-8")), "pendencias": pend[:30], "html": (pasta / "html" / "relatorio.html").read_text(encoding="utf-8"),
             "pasta": pasta.relative_to(M.RAIZ).as_posix() if pasta.is_relative_to(M.RAIZ) else pasta.name,
             "numeros": dados and {"quando": dados["gerado_em"], "consultas": len(dados["datasets"]), "fora": [f"{k}: {v}" for k, v in dados["bloqueados"].items()]},
             "assessment": {"numeros": [list(x) for x in A.big_numbers(a)], "riscos": a["riscos"], "melhorias": a["melhorias"], "se_ficar": a.get("se_ficar"), "mudou": a["deriva"],
                            "baseline": _json(pasta, "baseline.json", {}).get("criada_em"), "databricks": databricks, "tabelas": a["tabelas"]["total"]},
-            "origem": origem, "homologacao": hom, "tempo": tempos and tempos[-1],
+            "escopo": _escopo(pasta), "ficticio": _ficticio(pasta), "origem": origem, "homologacao": hom, "tempo": tempos and tempos[-1],
             "pelo_link": bool((_json(pasta, "inventario.json", {}).get("api") or {}).get("modelo")), "planilha": [[r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"]] for r in pl],
             "proximo": _proximo(s["pendente"], dados, databricks, origem, hom, any(not r["power_bi"] for r in pl))}
 
@@ -214,6 +279,12 @@ def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
     pasta = _pasta(nome)
     if caminho == "/api/powerbi/abrir":
         return _tudo(pasta, nome)
+    if caminho == "/api/powerbi/escopo":
+        escolher(pasta, corpo)
+        return _tudo(pasta, nome)
+    if caminho == "/api/powerbi/ficticio":          # roda nesta máquina: não pede conta nem gasta cota
+        ficticio(pasta, corpo)
+        return _tudo(pasta, nome)
     if caminho == "/api/powerbi/numeros":
         login.exigir()
         with _claro("A consulta falhou"):
@@ -240,6 +311,15 @@ def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
             M.grava(pasta / "analisador.json", json.dumps(an, ensure_ascii=False) + "\n")
             A.desempenho(pasta)
         return _tudo(pasta, nome)
+    if caminho == "/api/powerbi/ficticio/zip":
+        if not (pasta / "ficticio" / "resumo.json").exists():
+            raise Recusado("Crie os dados fictícios antes.")
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted((pasta / "ficticio").rglob("*")):
+                if f.is_file():
+                    z.write(f, "dados_ficticios/" + f.relative_to(pasta / "ficticio").as_posix())
+        return b.getvalue()
     if caminho == "/api/powerbi/zip":       # o inventário, o caminho da origem e os dados soltos ficam na máquina; o HTML leva os números que mostra
         b = io.BytesIO()
         with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
@@ -303,6 +383,7 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     lg.dentro = False
     caso("power bi: ligar a origem e comparar exigem a conta", "entre" in recusa(pedir, "origem") and "entre" in recusa(pedir, "homologar"))
     lg.dentro = True
+    casos_da_escolha(caso, pasta, pedir, recusa)
     antes = C.ligar_pasta, M.catalogo_cli
     visto = []
 
@@ -353,6 +434,64 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     caso("power bi: a pasta com vários mostra cada relatório e o que ficou fora", [x["situacao"] for x in l["relatorios"]] == ["migrado"] * 2 and len(l["fora"]) == 2 and l["relatorios"][0]["porque"].startswith("uma versão só"))
     caso("power bi: cada relatório da pasta abre, e todos estão na lista", all(responder("/api/powerbi/abrir", {"nome": x["apelido"]}, lg)["apelido"] == x["apelido"] for x in l["relatorios"])
          and {x["apelido"] for x in l["relatorios"]} | {pasta.name} == {x["apelido"] for x in responder("/api/powerbi/lista", {}, lg)["relatorios"]})
+
+
+def casos_da_escolha(caso, pasta, pedir, recusa):
+    """O que migrar e os dados fictícios. Com o duckdb, o dado é criado de verdade; sem ele, o motor é simulado."""
+    arq, de_fabrica = pasta / S.ARQUIVO, (pasta / S.ARQUIVO).read_text(encoding="utf-8")
+    e = pedir("abrir")["escopo"]
+    caso("power bi: a tela recebe as páginas, os indicadores, os modelos e os campos para escolher", e["modo"] == "as-is" and e["paginas"] and all(v.startswith(p + "/") for p, vs in e["paginas"] for v in vs)
+         and "V" in e["indicadores"] and len(e["modelos"]) == 4 and any(c.startswith("Lojas[") for c in e["colunas"]) and not any(e["nao"].values()))
+    sai = e["paginas"][0][1][0]
+    nova = {"modo": "parcial", "modelo": "organizado", "nao": {"paginas": [], "visuais": [sai], "indicadores": []},
+            "novos": {"indicadores": {"Novo": {"dax": "[V] * 2", "formato": "#,0", "descricao": "o dobro"}}, "visuais": [{"pagina": "Extra", "titulo": "Novo por loja", "tipo": "barra", "eixo": "Lojas[uf]", "valores": ["Novo"]}]}}
+    M.grava(pasta / "dados.json", '{"gerado_em": "x", "datasets": {}, "bloqueados": {}}')
+    r = pedir("escopo", escopo=nova)
+    caso("power bi: aplicar a escolha refaz o relatório, conta o que saiu e o que é novo, e apaga os números de antes", r["resumo"]["fora"] == 1 and r["resumo"]["novo"] == 1 and r["numeros"] is None and "Novo por loja" in r["html"])
+    caso("power bi: a escolha reabre como a pessoa deixou", pedir("abrir")["escopo"] == {**r["escopo"], "modo": "parcial", "modelo": "organizado", "nao": nova["nao"], "novos": nova["novos"]})
+    gravado = arq.read_text(encoding="utf-8")
+    ruins = ({**nova, "nao": {"visuais": ["não existe"]}}, {**nova, "nao": {"outro": []}}, {**nova, "modelo": "x"}, {**nova, "modo": None}, {**nova, "novos": {"indicadores": {"V": {"dax": "1"}}}}, {**nova, "novos": []} | {"novos": [1]}, "x", None)
+    motivos = [recusa(pedir, "escopo", escopo=x) for x in ruins]
+    caso("power bi: escolha que não serve é recusada com o motivo, sem nome de arquivo, e nada muda", all(motivos) and not any("escopo.yml" in m for m in motivos) and arq.read_text(encoding="utf-8") == gravado and pedir("abrir")["resumo"] == r["resumo"])
+    gerar = M.gerar
+    M.gerar = lambda *a, **k: 1 / 0
+    try:
+        quebrou = recusa(pedir, "escopo", escopo={**nova, "modelo": "detalhado"})
+    finally:
+        M.gerar = gerar
+    caso("power bi: se refazer falhar no meio, a escolha anterior continua gravada", "Não consegui aplicar" in quebrou and arq.read_text(encoding="utf-8") == gravado)
+    M.grava(arq, "modo: talvez\n")
+    caso("power bi: arquivo da escolha escrito errado à mão aparece com o motivo, e a tela abre", "modo é" in pedir("abrir")["escopo"]["erro"])
+    M.grava(arq, de_fabrica)
+    M.reescopo(pasta)
+
+    def motor(p, inv, dec=None, linhas=0, volumes=()):
+        M.grava(p / "ficticio" / "resumo.json", json.dumps({"consultas": 1, "simulacao": {"volumes": list(volumes)} if volumes else None}))
+        M.grava(p / "ficticio" / "html" / "relatorio.html", "DADOS FICTÍCIOS")
+    rodar = F.rodar
+    try:
+        F.rodar = motor
+        f = pedir("ficticio", linhas=100_000, simular=True)
+        caso("power bi: o dado fictício é opcional, não vira número do relatório e traz a simulação pedida", f["ficticio"]["simulacao"]["volumes"] == [10_000, 100_000] and "DADOS FICTÍCIOS" in f["ficticio"]["html"] and f["numeros"] is None and "DADOS FICTÍCIOS" not in f["html"]
+             and "Busque os números" in recusa(pedir, "homologar"))
+        caso("power bi: sem pedir a simulação, só o relatório; volume fora da lista é recusado", pedir("ficticio", linhas=20_000, simular=False)["ficticio"]["simulacao"] is None and all("volumes da lista" in recusa(pedir, "ficticio", linhas=x) for x in (0, 10**8, "20000", True, None)))
+        z = zipfile.ZipFile(io.BytesIO(pedir("ficticio/zip"))).namelist()
+        caso("power bi: o pacote fictício sai à parte, numa pasta com esse nome", z and all(x.startswith("dados_ficticios/") for x in z))
+        M.reescopo(pasta)
+        caso("power bi: outra escolha tira o dado fictício da anterior", pedir("abrir")["ficticio"] is None and "antes" in recusa(pedir, "ficticio/zip"))
+
+        def sem_biblioteca(*a, **k):
+            raise ImportError("duckdb")
+        F.rodar = sem_biblioteca
+        caso("power bi: sem o duckdb, a tela diz o que falta", "duckdb" in recusa(pedir, "ficticio", linhas=20_000))
+    finally:
+        F.rodar = rodar
+    caso("power bi: sem a origem no Databricks, o próximo passo é pedir a origem, e o dado fictício aparece como opção", "se quiser" in _proximo(3, None, 0, None, None) and "resolver" in _proximo(3, None, 2, None, None))
+    import importlib.util
+    if importlib.util.find_spec("duckdb"):
+        f = pedir("ficticio", linhas=10_000, simular=True)["ficticio"]
+        caso("power bi: com o duckdb, o relatório fictício abre com números, o que pedir e o que melhora", f["consultas"] > 5 and "DADOS FICTÍCIOS" in f["html"] and f["pedir"] and f["simulacao"]["melhora"] and all(len(x) == 5 for x in f["pedir"]))
+        M.reescopo(pasta)
 
 
 if __name__ == "__main__":               # python3 paineis_html/estudio_powerbi.py testar (os mutantes deste portão rodam aqui; o CI roda pelo estudio.py)

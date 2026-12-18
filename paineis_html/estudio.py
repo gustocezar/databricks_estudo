@@ -393,7 +393,7 @@ class Tela(http.server.BaseHTTPRequestHandler):
                 q = {k: v[0] for k, v in urllib.parse.parse_qs(q).items()}
                 self.close_connection = True
                 return self._enviar(200, "application/json", json.dumps(B.arquivo(self.rfile, n, q.get("ext", "").lower(), q.get("nome", "")), ensure_ascii=False).encode())
-            if n > {"/api/marca": 2 * M.MAX_LOGO, "/api/powerbi/tempo": B.MAX_TEXTO}.get(self.path, 50_000):
+            if n > {"/api/marca": 2 * M.MAX_LOGO, "/api/powerbi/tempo": B.MAX_TEXTO, "/api/powerbi/escopo": B.MAX_ESCOPO}.get(self.path, 50_000):
                 self.close_connection = True
                 raise Pedido("O logo passa de 300 kB. Envie uma versão menor." if self.path == "/api/marca" else "O pedido está longo demais.")
             corpo = json.loads(self.rfile.read(n) or b"{}")
