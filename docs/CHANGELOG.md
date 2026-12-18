@@ -18,6 +18,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 18/12/2026
 
+### FinOps separa o tempo parado do warehouse, e o cancelar do estúdio passa a parar a consulta
+- **O que mudou:**
+  - **custo efetivo:** a `focus_custo_uso` lê o valor do Databricks (`system.billing.cost`), com as promoções da conta. O Lakebase,
+    com 50% de desconto, caiu para a metade; os outros produtos ficaram iguais;
+  - **tempo parado:** o rateio do SQL ganhou `custo_ativo_usd` e `custo_parado_usd`, que somam o custo da consulta. O painel
+    FinOps mostra os dois por origem, em "Latência e custo por origem";
+  - **estúdio:** cancelar logo depois do envio dizia "cancelado", mas a consulta seguia até o fim no Databricks. Agora ela para.
+- **Por quê:** sim do dono para as duas correções de custo da comparação com o Databricks. O defeito do cancelar apareceu no
+  primeiro teste com o warehouse de verdade; o teste simulado não o via.
+- **Onde:** `finops/gerar_finops.py`, `finops/gerar_painel.py`, `governanca/conexao.py`, `governanca/mutantes.py`,
+  `paineis_html/estudio.py`; no workspace, 4 visões recriadas, 2 colunas novas na tabela `rateio_sql_consulta`, refeita em 31 dias,
+  e o painel e o SQL do job implantados.
+- **Conferência:**
+  - `conferir --sem-contagem` 23/23: custo efetivo igual ao do Databricks (US$ 1.669,5196 até D-2) e ativo + parado igual ao custo de
+    cada consulta, sem negativo. A primeira rodada reprovou por US$ 0,0022, um arredondamento nosso, corrigido (L157);
+  - de 18/11 a 18/12: US$ 464,41 de SQL, US$ 45,79 trabalhando e US$ 415,88 parado; 46 linhas ainda sem a informação do Databricks;
+  - `paineis.py checar` e `api` com 0 erros; o deploy mudou 1 recurso, o painel, e a agenda das 07:00 continua ligada;
+  - estúdio com o Databricks de verdade: 24 de 24 consultas em 38 s, com a barra andando; o cancelar aparece como `CANCELED` no
+    histórico do warehouse; uma pergunta à Genie respondida em 20 s;
+  - `estudio.py testar` 233/233, `migrar.py testar` 199/199, 202 de 202 mutantes pegos.
+- **Não verificado:** a primeira execução do job pela agenda, em 19/12, às 07:00, com as colunas novas; o painel aberto no
+  navegador; a barra e o cancelar durante uma pergunta à Genie
+- **Docs atualizadas:** FinOps (README e comparação) · estúdio (README e manual) · lições (L156 e L157) · framework · 09 ·
+  Situação · inventário · funcionalidades
+
 ### Estúdio: aguenta queda e lentidão da conexão, mostra o progresso e ganhou telas novas
 - **O que mudou:**
   - **conexão:** toda chamada da tela ao Databricks tem prazo. Queda de rede tenta de novo até três vezes; login vencido e cota

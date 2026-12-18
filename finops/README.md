@@ -33,7 +33,7 @@ das 28 visões falhavam: a base `v_focus_cost_usage` guardou o struct `usage_met
 |---|---|---|
 | `focus_custo_uso` | todos | dataset FOCUS 1.5 Cost and Usage: as 69 colunas mais as colunas `x_` (projeto, time, funcionalidade, BRL, canal da Genie) |
 | `custo_por_funcionalidade` | todos | custo por mês e funcionalidade do Databricks (SQL warehouse, Jobs, Genie, Lakebase, Apps...), com a categoria FOCUS e a participação no mês |
-| `custo_sql_por_consulta` | plataforma e squad | custo do warehouse rateado por consulta, pelo tempo de trabalho; horas sem consulta ficam como "Warehouse ocioso". Desde 12/12 lê a tabela `rateio_sql_consulta` (N106) |
+| `custo_sql_por_consulta` | plataforma e squad | custo do warehouse rateado por consulta, pelo tempo de trabalho; horas sem consulta ficam como "Warehouse ocioso". Desde 12/12 lê a tabela `rateio_sql_consulta` (N106). Desde 18/12, separa o custo trabalhando (`custo_ativo_usd`) do tempo parado (`custo_parado_usd`) |
 | `custo_sql_por_consulta_calc` | conferência | o mesmo rateio calculado na hora, sobre o `query.history` inteiro (minutos por leitura, L148): grava e confere a tabela |
 | `custo_por_projeto_diario` | plataforma e squad | custo por dia, projeto, time e funcionalidade; o SQL entra rateado por consulta e o total bate com a base |
 | `uso_paineis_diario` | squad | aberturas da versão publicada e do rascunho, consultas e usuários de cada painel |
@@ -76,7 +76,7 @@ empresa) e a credencial embutida (C32).
 | Área usuária | diretor da área | cartões do pos_venda (custo, variação, custo por pergunta, abertura, consulta e execução); Genie pessoas × automação; painel publicado × rascunho; tabela por projeto com filtro |
 | Consumo | cientistas e analistas | consumidores por pseudônimo: consultas, falhas, custo SQL e direto, Genie e painéis; custo por dia e tipo |
 | Anomalias e Forecast | plataforma e diretor | custo diário com a média de 7 dias; o que puxou cada dia anômalo; forecast por série |
-| Consultas | plataforma e squads | regressões (p50 antes e agora, GB lidos, fila, causa provável, `statement_id` de exemplo); latência e falhas por origem |
+| Consultas | plataforma e squads | regressões (p50 antes e agora, GB lidos, fila, causa provável, `statement_id` de exemplo); latência, falhas e custo por origem, com o trabalhando e o parado |
 | Erros | plataforma e squads | falhas por semana e origem; classes de erro da semana passada × anterior; a taxa de falha dos alertas SQL |
 
 **Alertas SQL** (no mesmo bundle, nascem pausados, D4; ligar é decisão do dono com `--var="alerta_status=UNPAUSED"`):
@@ -97,7 +97,8 @@ FOCUS 1.4. A base deste projeto segue essa consulta, com cinco diferenças:
 | Coluna | Aqui | Por quê |
 |---|---|---|
 | `BilledCost` | 0 | A FOCUS exige o valor faturado, não estimado, e o Free Edition não emite fatura. Em workspace pago, `config_custo.faturado = true` usa o custo efetivo até a fatura sair |
-| `ContractedCost`, `EffectiveCost` | `ListCost × (1 − desconto global)` | O desconto vem de `finops.observability.v_focus_price_config`. Não há `account_prices`, um recurso em preview, nem descontos por compromisso |
+| `EffectiveCost` | `effective_cost` de `system.billing.cost` (Beta) | Traz as promoções da conta, como os 50% do Lakebase. Registro que ainda não chegou lá usa o `ContractedCost` (18/12) |
+| `ContractedCost` | `ListCost × (1 − desconto global)` | O desconto vem de `finops.observability.v_focus_price_config`. Não há `account_prices`, um recurso em preview, nem descontos por compromisso |
 | `ResourceId` da Genie | o espaço (`usage_metadata.genie.agent_id`) | A consulta de referência deixava `GENIE` |
 | Colunas novas da FOCUS 1.5 `AllocatedServiceName` e `CredentialId` | NULL | Condicionais: não há alocação dividida, e as tabelas de sistema não trazem a credencial ([FOCUS_1_5.md](FOCUS_1_5.md)) |
 | `PrincipalId` e `RequesterDetails` (FOCUS 1.5, atribuição por solicitante) | `identity_metadata.run_as` e o array JSON com a entrada `Principal` (`Type` User com `Email`, ou `Type` Service Principal) | Decisão do dono em 09/12 (C34): o custo vai para quem rodou. É e-mail, dado pessoal: as duas colunas e o `x_ExecutadoPor` têm a tag `dado_pessoal = contato` |
@@ -217,10 +218,13 @@ inteiro caiu para 2 s e o `custo_por_projeto_diario` para 22 s.
   últimos 3 dias com `INSERT ... REPLACE WHERE`, numa operação só, porque o billing chega com atraso. O rateio é por
   hora e warehouse, então cada hora refeita sai igual ao cálculo completo (40 s em 12/12).
 - **Conferência:** `conferir` compara a tabela com a `custo_sql_por_consulta_calc` até D-2 (custo e linhas).
+- **Trabalhando e parado (18/12):** `custo_ativo_usd` vem de `system.billing.attributed_cost` (Beta) e `custo_parado_usd` é o resto
+  do custo da consulta. Ficam vazios antes de 18/11, às 23h, e nas horas que o Databricks ainda não publicou.
 - **Se a agenda for pausada,** a tabela só anda quando alguém roda o `materializar`: o painel mostra o SQL até a última
   atualização.
 - **Comparação com o Databricks (18/12):** o total bate com `system.billing.cost`; o rateio difere do `attributed_cost`
-  porque inclui o tempo parado. Números e propostas em [COMPARACAO_DATABRICKS.md](COMPARACAO_DATABRICKS.md).
+  porque inclui o tempo parado. Os dois ajustes que saíram dela, o custo efetivo
+  e o tempo parado, estão feitos. Números em [COMPARACAO_DATABRICKS.md](COMPARACAO_DATABRICKS.md).
 
 ## O que os números mostram (22/06 a 23/11/2026, a preço de lista)
 

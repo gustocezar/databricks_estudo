@@ -771,7 +771,7 @@ def testar_quedas(caso):
     usados, ids = set(re.findall(r"\$\('#([\w-]+)", js)), set(re.findall(r'id="([\w-]+)"', html)) | set(re.findall(r"id: '([\w-]+)'", js))
     caso("tela: todo elemento que o código procura existe na página", len(usados) > 40 and not {u for u in usados - ids if not u.endswith("-")})      # "passo-" + nome
 
-    def vencido(cmd, prazo=None):
+    def vencido(cmd, prazo=None, folga=0):
         enviados.append(cmd)
         return 1, "", erro[0]
     enviados, erro = [], ["dial tcp: lookup x: no such host"]

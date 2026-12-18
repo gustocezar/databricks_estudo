@@ -894,3 +894,10 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   do Databricks insiste calado por mais de 40 s, e a tela parecia travada. → separe quatro casos: rede, login, cota e erro
   da própria consulta. Só a rede merece nova tentativa. Ponha prazo em toda chamada, grave só quando tudo terminou, e cancele no
   Databricks a consulta de que a tela desistiu. (`governanca/conexao.py`)
+- **L156** Cancelar só funciona com o número da consulta em mãos. Em 18/12, com o Databricks simulado, o cancelar do estúdio passava;
+  com o warehouse de verdade, a tela dizia "cancelado" e a consulta ia até o fim. O envio esperava até 10 s pelo resultado, e o
+  número só chegava depois. → envie sem esperar (`wait_timeout` de `0s`), dê ao cancelar alguns segundos para receber o número, e
+  confira no `system.query.history` ou no histórico do warehouse que ficou `CANCELED`. (`governanca/conexao.py`)
+- **L157** `coalesce` de decimais com tipos diferentes corta casas sem avisar. Em 18/12, o custo efetivo saía com 6 casas em
+  vez de 15, e a soma de 37 mil linhas ficava US$ 0,0022 acima da do Databricks. → converta os dois lados para o mesmo
+  tipo antes do `coalesce`, e não afrouxe a tolerância da conferência para ela passar. (`finops/gerar_finops.py`)

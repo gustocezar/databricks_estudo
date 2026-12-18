@@ -20,6 +20,7 @@ import time
 TEMPO_CHAMADA = 30          # segundos de uma chamada do CLI. Sem rede, ele mesmo insiste calado por minutos (medido em 18/12)
 TEMPO_RESULTADO = 90        # o mesmo, quando a resposta traz os dados
 DEVAGAR = 12                # segundos até a tela avisar que está demorando
+FOLGA = 5                   # segundos que o cancelar espera pelo número da consulta recém-enviada
 TEMPO_CONSULTA = 600        # segundos de uma consulta; depois disso, é cancelada no Databricks
 ESPERAS = (1, 3, 6)         # segundos entre uma tentativa e a seguinte, só em falha de conexão que volta logo
 MAX_TAREFAS = 200
@@ -122,9 +123,9 @@ class Tarefas:
         return {"cancelada": bool(t)}
 
 
-def _rodar(cmd: list, prazo: float) -> tuple[int | None, str, str]:
-    """(código, saída, erro) do CLI; código None: passou do prazo. Cancelar na tela encerra o comando na hora."""
-    t, t0 = atual(), time.monotonic()
+def _rodar(cmd: list, prazo: float, folga: float = 0) -> tuple[int | None, str, str]:
+    """(código, saída, erro) do CLI; código None: passou do prazo. Cancelar na tela encerra o comando na hora, ou depois da folga."""
+    t, t0, pediu = atual(), time.monotonic(), None
     with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
         try:
             while True:
@@ -132,7 +133,10 @@ def _rodar(cmd: list, prazo: float) -> tuple[int | None, str, str]:
                     saida, erro = p.communicate(timeout=0.25)
                     return p.returncode, saida, erro
                 except subprocess.TimeoutExpired:
-                    t.checar()
+                    if t.fim.is_set():
+                        pediu = pediu or time.monotonic()
+                        if time.monotonic() - pediu >= folga:
+                            t.checar()
                     passou = time.monotonic() - t0
                     if passou > prazo:
                         return None, "", ""
@@ -143,7 +147,7 @@ def _rodar(cmd: list, prazo: float) -> tuple[int | None, str, str]:
                 p.kill()
 
 
-def cli(args: list, corpo=None, repetir=True, prazo=TEMPO_CHAMADA) -> dict:
+def cli(args: list, corpo=None, repetir=True, prazo=TEMPO_CHAMADA, folga=0) -> dict:
     """Uma chamada do CLI com o perfil em uso. Falha de conexão tenta de novo; login vencido e cota param na hora.
 
     repetir=False: para o que não pode acontecer duas vezes, como mandar a pergunta à Genie."""
@@ -152,7 +156,7 @@ def cli(args: list, corpo=None, repetir=True, prazo=TEMPO_CHAMADA) -> dict:
     cmd = ["databricks", *args, "--profile", str(sql_util.PERFIL), "-o", "json"] + (["--json", json.dumps(corpo)] if corpo is not None else [])
     for vez in range(len(ESPERAS) + 1):
         t.checar()
-        codigo, saida, erro = _rodar(cmd, prazo)
+        codigo, saida, erro = _rodar(cmd, prazo, folga)
         if codigo is None:              # o CLI já insistiu esse tempo todo: repetir só faria a pessoa esperar mais
             raise Falha()
         if codigo == 0:
@@ -178,13 +182,15 @@ def executar(sql: str):
     """Igual ao sql_util.executar, para a tela: (estado, erro, linhas). Problema de conexão ou de acesso levanta Falha."""
     import sql_util
     t = atual()
-    r = cli(["api", "post", "/api/2.0/sql/statements"], {"warehouse_id": sql_util.WAREHOUSE, "statement": sql, "wait_timeout": "10s", "on_wait_timeout": "CONTINUE"}, prazo=TEMPO_RESULTADO)
-    ident, t0 = r.get("statement_id"), time.monotonic()
+    # 0s: o número da consulta volta na hora. Esperando aqui, quem cancelasse não teria o que mandar parar, e ela rodaria até o fim
+    r = cli(["api", "post", "/api/2.0/sql/statements"], {"warehouse_id": sql_util.WAREHOUSE, "statement": sql, "wait_timeout": "0s"}, prazo=TEMPO_RESULTADO, folga=FOLGA)
+    ident, t0, pausa = r.get("statement_id"), time.monotonic(), 0.2
     try:
         while r.get("status", {}).get("state") in ("PENDING", "RUNNING"):
             if time.monotonic() - t0 > TEMPO_CONSULTA:
                 raise Demorou()
-            t.dormir(2)
+            t.dormir(pausa)
+            pausa = min(2, pausa * 2)
             r = cli(["api", "get", f"/api/2.0/sql/statements/{ident}"], prazo=TEMPO_RESULTADO)
     except Falha:
         _parar_no_databricks(ident)
@@ -220,15 +226,19 @@ def _parar_no_databricks(ident):
 
 def casos(caso):
     from unittest.mock import patch
-    feitas = []
+    feitas, no_envio = [], []
 
     def respostas(*rs):
         fila = list(rs)
 
-        def rodar(cmd, prazo=None, **k):
+        def rodar(cmd, prazo=None, folga=0, **k):
             feitas.append((cmd, prazo))
             if "/cancel" in " ".join(cmd):
                 return 0, "{}", ""
+            if no_envio and not no_envio[0].fim.is_set():
+                no_envio[0].fim.set()
+                if not folga:               # como o _rodar de verdade: sem folga, o envio morre antes da resposta
+                    raise Cancelada()
             r = fila.pop(0)
             return (None, "", "") if r is None else (0, json.dumps(r), "") if isinstance(r, dict) else (1, "", r)
         feitas.clear()
@@ -263,6 +273,13 @@ def casos(caso):
             caso("conexão: caiu com a consulta rodando, pede ao Databricks para parar", tenta(lambda: executar("x")) == "conexao" and "/cancel" in " ".join(feitas[-1][0]))
         with respostas(correndo, *[correndo] * 9), patch.object(time, "monotonic", side_effect=[0, 0, 1, TEMPO_CONSULTA + 2] + [TEMPO_CONSULTA + 2] * 9):
             caso("conexão: consulta que não termina é cancelada no Databricks", tenta(lambda: executar("x")) == "demora" and "/cancel" in " ".join(feitas[-1][0]))
+        with respostas(correndo, correndo):
+            t = _aqui.tarefa = Tarefa()
+            no_envio.append(t)              # cancelou com o envio no ar: o número chega, e a consulta para
+            r = tenta(lambda: executar("x"))
+            _aqui.tarefa = None
+            no_envio.clear()
+            caso("conexão: cancelar durante o envio também para a consulta no Databricks", r == "cancelado" and "/cancel" in " ".join(feitas[-1][0]) and '"wait_timeout": "0s"' in " ".join(feitas[0][0]))
         with respostas({**linha, "manifest": {**linha["manifest"], "total_row_count": 2}}):
             caso("conexão: resultado pela metade não vira número", executar("x")[0] == "FAILED")
         with respostas({"status": {"state": "FAILED", "error": {"message": "TABLE_OR_VIEW_NOT_FOUND"}}}):
@@ -275,6 +292,7 @@ def casos(caso):
         r = _rodar(["sleep", "5"], 0.4)
         caso("conexão: comando que não responde é encerrado no prazo, com aviso de demora", r[0] is None and time.monotonic() - t0 < 3 and "demorando" in aviso.aviso)
         aviso.fim.set()
+        caso("conexão: cancelar com folga ainda espera a resposta do envio", tenta(lambda: _rodar(["sh", "-c", "sleep 0.6; echo n1"], 9, folga=3)) == (0, "n1\n", ""))
         t0 = time.monotonic()
         caso("conexão: cancelar encerra o comando sem esperar", tenta(lambda: _rodar(["sleep", "5"], 9)) == "cancelado" and time.monotonic() - t0 < 3)
         _aqui.tarefa = None

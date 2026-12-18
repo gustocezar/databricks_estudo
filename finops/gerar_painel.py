@@ -205,7 +205,8 @@ FROM consultas_regressao"""),
 FROM consultas_regressao WHERE regressao ORDER BY razao_p50 DESC"""),
         ("ds_latencia", "Consultas no warehouse por origem (30 dias)", """SELECT origem, sum(execucoes) AS execucoes, sum(falhas) AS falhas,
   round(100 * sum(falhas) / nullif(sum(execucoes), 0), 2) AS taxa_falha_pct, round(max(duracao_p95_s), 2) AS pior_p95_diario_s,
-  round(avg(duracao_p50_s), 2) AS p50_medio_s, round(avg(fila_media_s), 2) AS fila_media_s, sum(custo_lista_usd) AS custo_lista_usd
+  round(avg(duracao_p50_s), 2) AS p50_medio_s, round(avg(fila_media_s), 2) AS fila_media_s, sum(custo_lista_usd) AS custo_lista_usd,
+  sum(custo_ativo_usd) AS custo_ativo_usd, sum(custo_parado_usd) AS custo_parado_usd
 FROM uso_consultas_diario WHERE dia >= date_sub(current_date(), 30) GROUP BY origem ORDER BY execucoes DESC"""),
         # Erros
         ("ds_erros_kpi", "Erros: semana passada × anterior e alertas SQL", """WITH s AS (SELECT date_sub(CAST(date_trunc('WEEK', current_date()) AS DATE), 7) AS passada)
@@ -331,11 +332,13 @@ def paginas():
                                                ("exemplo_statement_id", "Exemplo (statement_id)", None)],
                "Regressões", pos(0, 5, 12, 7)),
         barras_agrupadas("g_latencia", "ds_latencia", "origem", [("execucoes", "Execuções"), ("falhas", "Falhas")],
-                         "Consultas e falhas no warehouse por origem (30 dias)", pos(0, 12, 6, 7), "Origem"),
+                         "Consultas e falhas no warehouse por origem (30 dias)", pos(0, 12, 12, 7), "Origem"),
         tabela("t_latencia", "ds_latencia", [("origem", "Origem", None), ("execucoes", "Execuções", None), ("taxa_falha_pct", "Falha (%)", NUM),
                                              ("p50_medio_s", "p50 médio (s)", NUM), ("pior_p95_diario_s", "Pior p95 diário (s)", NUM),
-                                             ("fila_media_s", "Fila média (s)", NUM), ("custo_lista_usd", "Custo", USD)],
-               "Latência por origem (30 dias)", pos(6, 12, 6, 7)),
+                                             ("fila_media_s", "Fila média (s)", NUM), ("custo_lista_usd", "Custo", USD),
+                                             ("custo_ativo_usd", "Trabalhando", USD), ("custo_parado_usd", "Parado", USD)],
+               "Latência e custo por origem (30 dias)", pos(0, 19, 12, 6),
+               "Trabalhando: o warehouse rodando a consulta. Parado: ligado, esperando. As últimas horas ainda não separadas ficam só no custo."),
     ]))
     P.append(("erros", "Erros", [
         texto("h_erros", ["## Erros de consulta: semana × semana",

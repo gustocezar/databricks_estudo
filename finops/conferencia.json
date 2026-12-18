@@ -5,39 +5,45 @@
   "linhas_focus": 37349.0,
   "custo_billing": 1722.33114,
   "custo_focus": 1722.33114,
-  "custo_focus_total": 1768.152545,
-  "custo_funcionalidade": 1768.152545,
-  "custo_projeto": 1768.152612,
+  "custo_focus_total": 1778.464312,
+  "custo_funcionalidade": 1778.464312,
+  "custo_projeto": 1778.464392,
   "custo_projeto_corte": 1722.331269,
-  "custo_sql_focus": 1310.124875,
-  "custo_sql_rateado": 1310.124942,
+  "custo_sql_focus": 1315.347607,
+  "custo_sql_rateado": 1315.347687,
   "custo_rateio_tabela": 1280.322775,
   "custo_rateio_calc": 1280.322775,
+  "efetivo_focus": 1669.5196296318975,
+  "efetivo_databricks": 1669.5196296318952,
+  "ativo_parado_dif": 0.0,
+  "ativo_parado_negativo": 0.0,
+  "ativo_tabela": 42.618884,
+  "ativo_databricks": 42.75344460903483,
   "linhas_rateio_tabela": 36433.0,
   "linhas_rateio_calc": 36433.0,
   "categoria_fora_da_focus": 0.0,
   "perguntas_uso": 673.0,
   "perguntas_mv": 673.0,
   "perguntas_canais_mv": 673.0,
-  "aberturas_uso": 6657.0,
-  "aberturas_mv": 6657.0,
+  "aberturas_uso": 6696.0,
+  "aberturas_mv": 6696.0,
   "custo_genie_uso": 0.057865,
   "custo_genie_mv": 0.057865,
   "obrigatorias_nulas": 0.0,
-  "linhas_com_principal": 4253.0,
+  "linhas_com_principal": 4315.0,
   "solicitante_fora_da_regra": 0.0,
-  "exec_projetos": 1768.152612,
-  "projeto_agora": 1768.152612,
+  "exec_projetos": 1778.464392,
+  "projeto_agora": 1778.464392,
   "exec_total_dif": 0.0,
-  "pessoa_sql": 1307.441118,
-  "sql_consultas": 1307.441118,
+  "pessoa_sql": 1312.663863,
+  "sql_consultas": 1312.663863,
   "anomalia_dif": 5.5e-05,
   "dias_anomalos": 18.0,
   "series_fora": 0.0,
   "forecast_fora": 0.0,
   "series": 11.0,
   "regressao_colunas_extras": 0.0,
-  "assinaturas": 580.0,
+  "assinaturas": 581.0,
   "regressoes": 4.0,
   "erros_semana": 4218.0,
   "erros_qh": 4218.0,
@@ -61,7 +67,7 @@
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1768.1525"
+   "detalhe": "1778.4643"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS (até D-2)",
@@ -71,12 +77,27 @@
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
    "ok": true,
-   "detalhe": "1310.1249 = 1310.1249"
+   "detalhe": "1315.3477 = 1315.3476"
   },
   {
    "check": "tabela do rateio = cálculo completo (até D-2, N106)",
    "ok": true,
    "detalhe": "1280.3228 = 1280.3228; 36433 = 36433 linhas"
+  },
+  {
+   "check": "custo efetivo = system.billing.cost (até D-2)",
+   "ok": true,
+   "detalhe": "1669.5196 = 1669.5196"
+  },
+  {
+   "check": "SQL: ativo + parado = custo da consulta, sem negativo",
+   "ok": true,
+   "detalhe": "diferença 0.0; 0 negativas"
+  },
+  {
+   "check": "SQL: ativo = attributed_cost, até 2% a menos (até D-2)",
+   "ok": true,
+   "detalhe": "42.6189 de 42.7534"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -91,7 +112,7 @@
   {
    "check": "FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)",
    "ok": true,
-   "detalhe": "4253 linhas com principal; 0 fora da regra"
+   "detalhe": "4315 linhas com principal; 0 fora da regra"
   },
   {
    "check": "mv_finops_uso: perguntas = uso_genie_diario",
@@ -101,7 +122,7 @@
   {
    "check": "mv_finops_uso: aberturas = uso_paineis_diario",
    "ok": true,
-   "detalhe": "6657 = 6657"
+   "detalhe": "6696 = 6696"
   },
   {
    "check": "mv_finops_uso: custo da Genie = uso_genie_diario",
@@ -111,7 +132,7 @@
   {
    "check": "exec_custo_mensal (sem Total) = custo por projeto",
    "ok": true,
-   "detalhe": "1768.1526 = 1768.1526"
+   "detalhe": "1778.4644 = 1778.4644"
   },
   {
    "check": "exec_custo_mensal: Total = soma dos projetos",
@@ -121,7 +142,7 @@
   {
    "check": "consumo_por_pessoa: custo SQL = rateio das consultas",
    "ok": true,
-   "detalhe": "1307.4411 = 1307.4411"
+   "detalhe": "1312.6639 = 1312.6639"
   },
   {
    "check": "anomalia_impacto: deltas somam o delta do dia",
@@ -141,7 +162,7 @@
   {
    "check": "consultas_regressao: sem coluna de texto (R11)",
    "ok": true,
-   "detalhe": "580 assinaturas, 4 regressões"
+   "detalhe": "581 assinaturas, 4 regressões"
   },
   {
    "check": "erros_tendencia: falhas da semana passada = query.history",

@@ -1,8 +1,13 @@
 -- Gerado por finops/gerar_finops.py (N106): não edite à mão.
 -- Refaz os últimos 3 dias da tabela pos_venda.finops.rateio_sql_consulta (o billing chega com atraso).
 INSERT INTO pos_venda.finops.rateio_sql_consulta REPLACE WHERE hora >= date_sub(current_date(), 3)
-SELECT hora, warehouse_id, statement_id, origem, projeto, time, tipo_time, situacao, duracao_s, fila_s, peso_ms, gb_lidos, custo_lista_usd, custo_efetivo_usd, custo_lista_brl, executado_por, current_timestamp() AS _atualizado_em FROM (
-WITH horas AS (
+SELECT hora, warehouse_id, statement_id, origem, projeto, time, tipo_time, situacao, duracao_s, fila_s, peso_ms, gb_lidos, custo_lista_usd, custo_efetivo_usd, custo_lista_brl, custo_ativo_usd, custo_parado_usd, executado_por, current_timestamp() AS _atualizado_em FROM (
+WITH atv AS (
+  SELECT usage_metadata.sql.statement_id AS statement_id, sum(active_usage_list_cost) AS ativo FROM system.billing.attributed_cost
+  WHERE usage_metadata.sql.statement_id IS NOT NULL GROUP BY ALL),
+cob AS (   -- horas que o Databricks já publicou; a primeira fica fora, porque começa no meio
+  SELECT date_trunc('HOUR', min(start_time)) + INTERVAL 1 HOUR AS ini, date_trunc('HOUR', max(end_time)) AS fim FROM system.billing.attributed_cost),
+horas AS (
   SELECT ResourceId AS warehouse_id, date_trunc('HOUR', ChargePeriodStart) AS hora,
     sum(ListCost) AS custo_lista_usd, sum(EffectiveCost) AS custo_efetivo_usd, sum(x_CustoListaBRL) AS custo_lista_brl
   FROM pos_venda.finops.focus_custo_uso WHERE x_TipoRecurso = 'warehouse' AND ChargePeriodStart >= date_sub(current_date(), 3) GROUP BY ALL),
@@ -59,7 +64,8 @@ c AS (
 ca AS (
   SELECT c.*, g.projeto, g.time, g.tipo_time FROM c
   LEFT JOIN pos_venda.finops.config_atribuicao g ON g.tipo_recurso = c.tipo_recurso AND c.recurso LIKE g.padrao
-  QUALIFY row_number() OVER (PARTITION BY c.statement_id ORDER BY g.ordem) = 1)
+  QUALIFY row_number() OVER (PARTITION BY c.statement_id ORDER BY g.ordem) = 1),
+x AS (
 SELECT ca.hora, ca.warehouse_id, ca.statement_id, ca.origem,
   coalesce(ca.projeto, 'não atribuído') AS projeto, coalesce(ca.time, 'Não atribuído') AS time, coalesce(ca.tipo_time, 'não atribuído') AS tipo_time,
   ca.situacao, ca.duracao_s, ca.fila_s, ca.peso_ms, ca.gb_lidos,
@@ -72,5 +78,9 @@ UNION ALL
 SELECT hr.hora, hr.warehouse_id, CAST(NULL AS STRING), 'Warehouse ocioso', 'compartilhado', 'Plataforma (compartilhado)', 'compartilhado',
   CAST(NULL AS STRING), CAST(NULL AS DOUBLE), CAST(NULL AS DOUBLE), CAST(NULL AS BIGINT), CAST(NULL AS DOUBLE),
   hr.custo_lista_usd, hr.custo_efetivo_usd, hr.custo_lista_brl, CAST(NULL AS STRING)
-FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) x ON x.warehouse_id = hr.warehouse_id AND x.hora = hr.hora
+FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) t ON t.warehouse_id = hr.warehouse_id AND t.hora = hr.hora)
+SELECT x.hora, x.warehouse_id, x.statement_id, x.origem, x.projeto, x.time, x.tipo_time, x.situacao, x.duracao_s, x.fila_s, x.peso_ms, x.gb_lidos,
+  x.custo_lista_usd, x.custo_efetivo_usd, x.custo_lista_brl,
+  CASE WHEN x.hora >= cob.ini AND x.hora < cob.fim THEN least(coalesce(atv.ativo, 0), x.custo_lista_usd) END AS custo_ativo_usd, x.custo_lista_usd - CASE WHEN x.hora >= cob.ini AND x.hora < cob.fim THEN least(coalesce(atv.ativo, 0), x.custo_lista_usd) END AS custo_parado_usd, x.executado_por
+FROM x CROSS JOIN cob LEFT JOIN atv ON atv.statement_id = x.statement_id
 );

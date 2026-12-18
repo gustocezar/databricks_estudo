@@ -9,7 +9,7 @@
 1. **O total está certo.** O nosso custo de lista bate com `system.billing.cost` em todos os registros de uso.
 2. **O rateio do SQL responde a outra pergunta.** O nosso divide a hora inteira do warehouse entre as consultas, com o
    tempo parado junto. O `attributed_cost` conta só o tempo de trabalho: cerca de 10% do que o warehouse custou.
-3. **Três pontos nossos a corrigir,** na seção "O que fazer". O primeiro foi corrigido no mesmo dia.
+3. **Três pontos nossos a corrigir,** na seção "O que fazer". Os três foram corrigidos no mesmo dia.
 
 ## Total por produto: bate
 
@@ -20,7 +20,7 @@
 | Custo de lista | US$ 1.768,15 nos dois |
 | Registros só em `cost` | 38, todos de 18/12 (US$ 3,99): ainda não tinham chegado em `usage` |
 | Genie sem preço na nossa base | 317 registros de `GENIE_FREE_USAGE`: o Databricks também dá custo zero |
-| Custo efetivo | **não bate:** US$ 1.768,15 aqui, US$ 53,46 a menos no Databricks, pela promoção de 50% no Lakebase |
+| Custo efetivo | antes, US$ 53,46 a mais aqui, pela promoção de 50% no Lakebase; **corrigido:** a visão agora lê o valor do Databricks |
 
 ## SQL por consulta: duas perguntas diferentes
 
@@ -69,8 +69,15 @@ As outras origens (App, Catalog Explorer e Outro) ficam fora desta tabela, e as 
 | # | Achado | Efeito | Proposta |
 |---|---|---|---|
 | 1 | O job do rateio está pausado, e a tabela parou em 12/12, às 19h | US$ 66,96 de SQL até 18/12 sem dono por consulta e projeto; o total geral está certo | **feito em 18/12:** tabela refeita e agenda das 07:00 ligada |
-| 2 | O tempo parado aparece como custo da consulta | a lista de consultas caras aponta o alerta, e não a espera | separar `custo_ativo_usd` e `custo_parado_usd`; o total não muda |
-| 3 | `EffectiveCost` ignora a promoção do Lakebase | US$ 53,46 a mais no custo efetivo | ler `effective_cost` de `system.billing.cost`, com a conta atual de reserva |
+| 2 | O tempo parado aparece como custo da consulta | a lista de consultas caras aponta o alerta, e não a espera | **feito em 18/12:** o rateio, a `uso_consultas_diario` e o painel mostram `custo_ativo_usd` e `custo_parado_usd`; o total não mudou |
+| 3 | `EffectiveCost` ignora a promoção do Lakebase | US$ 53,46 a mais no custo efetivo | **feito em 18/12:** lê `effective_cost` de `system.billing.cost`; registro que ainda não chegou lá usa a conta antiga |
+
+**Depois da separação,** de 18/11, 23h, a 18/12: US$ 464,41 de SQL, dos quais US$ 45,79 trabalhando e US$ 415,88 parado. O
+resto são 46 linhas de horas que o Databricks ainda não publicou: ficam vazias, e não zero, até a atualização seguinte.
+
+**Limite do custo ativo.** Em 71 consultas, o Databricks dá um custo ativo maior que a parte da hora que coube a elas (US$ 0,29 no
+total), quase sempre porque o custo da hora ainda não tinha chegado. O ativo não passa do custo da consulta, e por isso fica
+um pouco abaixo do `attributed_cost`: US$ 42,62 de US$ 42,75 até D-2.
 
 As tabelas são Beta: devem complementar a nossa base, não substituir. O `attributed_cost` só tem dados desde 18/11
 neste workspace e, pela documentação, chega em até 24 horas.

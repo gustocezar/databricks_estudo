@@ -174,7 +174,7 @@ CREATE OR REPLACE VIEW pos_venda.finops.focus_custo_uso (
   ContractedCost COMMENT 'FOCUS 1.5 (obrigatória): custo após desconto negociado = ListCost × (1 − desconto global da configuração).',
   ContractedUnitPrice COMMENT 'FOCUS 1.5 (condicional): preço unitário após desconto negociado, em USD.',
   CredentialId COMMENT 'FOCUS 1.5 (condicional, nova na 1.5): credencial usada no consumo; as tabelas de sistema não trazem (NULL).',
-  EffectiveCost COMMENT 'FOCUS 1.5 (obrigatória): custo efetivo amortizado; igual ao ContractedCost (sem descontos por compromisso).',
+  EffectiveCost COMMENT 'FOCUS 1.5 (obrigatória): custo efetivo, com as promoções e os descontos da conta, de system.billing.cost (Beta). Registro que ainda não chegou lá usa o ContractedCost.',
   HostProviderName COMMENT 'FOCUS 1.5 (obrigatória): nuvem que hospeda o recurso (ex.: Amazon Web Services).',
   InvoiceDetailId COMMENT 'FOCUS 1.5 (condicional): item da fatura; não disponível (NULL).',
   InvoiceId COMMENT 'FOCUS 1.5 (condicional): fatura; não disponível (NULL).',
@@ -233,6 +233,11 @@ precos AS (
          coalesce(price_end_time, TIMESTAMP '2999-12-31') AS price_end_time,
          CAST(pricing.default AS DECIMAL(30, 15)) AS preco
   FROM system.billing.list_prices WHERE currency_code = 'USD'),
+-- custo já com as promoções e os descontos da conta, pelo próprio Databricks (Beta); registro sem par usa a nossa conta
+ce AS (
+  -- 15 casas dos dois lados do coalesce: com tipos diferentes, ele cortava em 6 e a soma saía do valor do Databricks
+  SELECT related_usage_record_id AS record_id, CAST(sum(effective_cost) AS DECIMAL(30, 15)) AS efetivo FROM system.billing.cost
+  WHERE currency_code = 'USD' GROUP BY ALL),
 pipelines AS (
   SELECT pipeline_id, name FROM system.lakeflow.pipelines
   QUALIFY row_number() OVER (PARTITION BY pipeline_id ORDER BY change_time DESC) = 1),
@@ -297,7 +302,7 @@ SELECT
   CAST(NULL AS STRING) AS AllocatedServiceName,
   CAST(NULL AS STRING) AS AllocatedTags,
   CAST(NULL AS STRING) AS AvailabilityZone,
-  CAST(CASE WHEN cfg.faturado THEN coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) ELSE 0 END AS DECIMAL(30, 15)) AS BilledCost,
+  CAST(CASE WHEN cfg.faturado THEN coalesce(ce.efetivo, CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15))) ELSE 0 END AS DECIMAL(30, 15)) AS BilledCost,
   r.account_id AS BillingAccountId,
   r.account_id AS BillingAccountName,
   CAST(NULL AS STRING) AS BillingAccountType,
@@ -326,7 +331,7 @@ SELECT
   CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS ContractedCost,
   CAST(r.preco * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS ContractedUnitPrice,
   CAST(NULL AS STRING) AS CredentialId,
-  CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS EffectiveCost,
+  CAST(coalesce(ce.efetivo, CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15))) AS DECIMAL(30, 15)) AS EffectiveCost,
   CASE r.cloud WHEN 'AWS' THEN 'Amazon Web Services' WHEN 'AZURE' THEN 'Microsoft Azure' WHEN 'GCP' THEN 'Google Cloud Platform' ELSE r.cloud END AS HostProviderName,
   CAST(NULL AS STRING) AS InvoiceDetailId,
   CAST(NULL AS STRING) AS InvoiceId,
@@ -336,7 +341,7 @@ SELECT
   'Standard' AS PricingCategory,
   cfg.moeda_cobranca AS PricingCurrency,
   CAST(r.preco * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS PricingCurrencyContractedUnitPrice,
-  CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15)) AS PricingCurrencyEffectiveCost,
+  CAST(coalesce(ce.efetivo, CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15))) AS DECIMAL(30, 15)) AS PricingCurrencyEffectiveCost,
   CAST(r.preco AS DECIMAL(30, 15)) AS PricingCurrencyListUnitPrice,
   CAST(r.usage_quantity AS DECIMAL(30, 15)) AS PricingQuantity,
   r.usage_unit AS PricingUnit,
@@ -421,12 +426,13 @@ SELECT
   r.run_as AS x_ExecutadoPor,
   cfg.cambio_usd_brl AS x_CambioUsdBrl,
   CAST(coalesce(r.usage_quantity * r.preco, 0) * cfg.cambio_usd_brl AS DECIMAL(30, 6)) AS x_CustoListaBRL,
-  CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) * cfg.cambio_usd_brl AS DECIMAL(30, 6)) AS x_CustoEfetivoBRL,
+  CAST(coalesce(ce.efetivo, CAST(coalesce(r.usage_quantity * r.preco, 0) * (1 - cfg.desconto_global_pct / 100) AS DECIMAL(30, 15))) * cfg.cambio_usd_brl AS DECIMAL(30, 6)) AS x_CustoEfetivoBRL,
   cfg.plano AS x_Plano,
   r.preco IS NULL AS x_SemPreco
 FROM r
 CROSS JOIN cfg
-LEFT JOIN a ON a.record_id = r.record_id;
+LEFT JOIN a ON a.record_id = r.record_id
+LEFT JOIN ce ON ce.record_id = r.record_id;
 
 CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta_calc (
   hora COMMENT 'Hora de início, truncada na hora cheia.',
@@ -444,10 +450,17 @@ CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta_calc (
   custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
   custo_efetivo_usd COMMENT 'Custo efetivo, em USD (FOCUS EffectiveCost).',
   custo_lista_brl COMMENT 'Custo a preço de lista, em reais.',
+  custo_ativo_usd COMMENT 'Parte do custo de lista em que o warehouse trabalhou na consulta, em USD, de system.billing.attributed_cost (Beta). 0: a consulta não gerou trabalho. NULL: o Databricks ainda não publicou a hora, ou ela é anterior a 18/11/2026.',
+  custo_parado_usd COMMENT 'Resto do custo de lista: o warehouse ligado, esperando, em USD (custo_lista_usd − custo_ativo_usd). NULL quando o custo ativo é NULL.',
   executado_por COMMENT 'Quem rodou (executed_by do query.history ou PrincipalId da FOCUS): e-mail da pessoa ou id do service principal. Dado pessoal (tag dado_pessoal = contato), como no C34.'
 )
 COMMENT 'Rateio do SQL warehouse por consulta calculado na hora, sobre o system.query.history inteiro (leitura de minutos, L148). Usado para gravar e conferir a tabela rateio_sql_consulta; as outras visões leem a tabela, pela custo_sql_por_consulta.'
-AS WITH horas AS (
+AS WITH atv AS (
+  SELECT usage_metadata.sql.statement_id AS statement_id, sum(active_usage_list_cost) AS ativo FROM system.billing.attributed_cost
+  WHERE usage_metadata.sql.statement_id IS NOT NULL GROUP BY ALL),
+cob AS (   -- horas que o Databricks já publicou; a primeira fica fora, porque começa no meio
+  SELECT date_trunc('HOUR', min(start_time)) + INTERVAL 1 HOUR AS ini, date_trunc('HOUR', max(end_time)) AS fim FROM system.billing.attributed_cost),
+horas AS (
   SELECT ResourceId AS warehouse_id, date_trunc('HOUR', ChargePeriodStart) AS hora,
     sum(ListCost) AS custo_lista_usd, sum(EffectiveCost) AS custo_efetivo_usd, sum(x_CustoListaBRL) AS custo_lista_brl
   FROM pos_venda.finops.focus_custo_uso WHERE x_TipoRecurso = 'warehouse' GROUP BY ALL),
@@ -504,7 +517,8 @@ c AS (
 ca AS (
   SELECT c.*, g.projeto, g.time, g.tipo_time FROM c
   LEFT JOIN pos_venda.finops.config_atribuicao g ON g.tipo_recurso = c.tipo_recurso AND c.recurso LIKE g.padrao
-  QUALIFY row_number() OVER (PARTITION BY c.statement_id ORDER BY g.ordem) = 1)
+  QUALIFY row_number() OVER (PARTITION BY c.statement_id ORDER BY g.ordem) = 1),
+x AS (
 SELECT ca.hora, ca.warehouse_id, ca.statement_id, ca.origem,
   coalesce(ca.projeto, 'não atribuído') AS projeto, coalesce(ca.time, 'Não atribuído') AS time, coalesce(ca.tipo_time, 'não atribuído') AS tipo_time,
   ca.situacao, ca.duracao_s, ca.fila_s, ca.peso_ms, ca.gb_lidos,
@@ -517,7 +531,11 @@ UNION ALL
 SELECT hr.hora, hr.warehouse_id, CAST(NULL AS STRING), 'Warehouse ocioso', 'compartilhado', 'Plataforma (compartilhado)', 'compartilhado',
   CAST(NULL AS STRING), CAST(NULL AS DOUBLE), CAST(NULL AS DOUBLE), CAST(NULL AS BIGINT), CAST(NULL AS DOUBLE),
   hr.custo_lista_usd, hr.custo_efetivo_usd, hr.custo_lista_brl, CAST(NULL AS STRING)
-FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) x ON x.warehouse_id = hr.warehouse_id AND x.hora = hr.hora;
+FROM horas hr LEFT ANTI JOIN (SELECT DISTINCT warehouse_id, hora FROM c) t ON t.warehouse_id = hr.warehouse_id AND t.hora = hr.hora)
+SELECT x.hora, x.warehouse_id, x.statement_id, x.origem, x.projeto, x.time, x.tipo_time, x.situacao, x.duracao_s, x.fila_s, x.peso_ms, x.gb_lidos,
+  x.custo_lista_usd, x.custo_efetivo_usd, x.custo_lista_brl,
+  CASE WHEN x.hora >= cob.ini AND x.hora < cob.fim THEN least(coalesce(atv.ativo, 0), x.custo_lista_usd) END AS custo_ativo_usd, x.custo_lista_usd - CASE WHEN x.hora >= cob.ini AND x.hora < cob.fim THEN least(coalesce(atv.ativo, 0), x.custo_lista_usd) END AS custo_parado_usd, x.executado_por
+FROM x CROSS JOIN cob LEFT JOIN atv ON atv.statement_id = x.statement_id;
 
 CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta (
   hora COMMENT 'Hora de início, truncada na hora cheia.',
@@ -535,10 +553,12 @@ CREATE OR REPLACE VIEW pos_venda.finops.custo_sql_por_consulta (
   custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
   custo_efetivo_usd COMMENT 'Custo efetivo, em USD (FOCUS EffectiveCost).',
   custo_lista_brl COMMENT 'Custo a preço de lista, em reais.',
+  custo_ativo_usd COMMENT 'Parte do custo de lista em que o warehouse trabalhou na consulta, em USD, de system.billing.attributed_cost (Beta). 0: a consulta não gerou trabalho. NULL: o Databricks ainda não publicou a hora, ou ela é anterior a 18/11/2026.',
+  custo_parado_usd COMMENT 'Resto do custo de lista: o warehouse ligado, esperando, em USD (custo_lista_usd − custo_ativo_usd). NULL quando o custo ativo é NULL.',
   executado_por COMMENT 'Quem rodou (executed_by do query.history ou PrincipalId da FOCUS): e-mail da pessoa ou id do service principal. Dado pessoal (tag dado_pessoal = contato), como no C34.'
 )
 COMMENT 'Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como ''Warehouse ocioso''. Lê a tabela rateio_sql_consulta, atualizada todo dia (N106).'
-AS SELECT hora, warehouse_id, statement_id, origem, projeto, time, tipo_time, situacao, duracao_s, fila_s, peso_ms, gb_lidos, custo_lista_usd, custo_efetivo_usd, custo_lista_brl, executado_por FROM pos_venda.finops.rateio_sql_consulta;
+AS SELECT hora, warehouse_id, statement_id, origem, projeto, time, tipo_time, situacao, duracao_s, fila_s, peso_ms, gb_lidos, custo_lista_usd, custo_efetivo_usd, custo_lista_brl, custo_ativo_usd, custo_parado_usd, executado_por FROM pos_venda.finops.rateio_sql_consulta;
 
 CREATE OR REPLACE VIEW pos_venda.finops.custo_por_funcionalidade (
   mes COMMENT 'Primeiro dia do mês.',
@@ -674,14 +694,17 @@ CREATE OR REPLACE VIEW pos_venda.finops.uso_consultas_diario (
   fila_media_s COMMENT 'Espera média na fila, em segundos.',
   pct_com_fila COMMENT 'Consultas que esperaram mais de 1 s, em %.',
   gb_lidos COMMENT 'Gigabytes lidos.',
-  custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).'
+  custo_lista_usd COMMENT 'Custo a preço de lista, em USD (FOCUS ListCost).',
+  custo_ativo_usd COMMENT 'Parte do custo de lista em que o warehouse trabalhou na consulta, em USD, de system.billing.attributed_cost (Beta). 0: a consulta não gerou trabalho. NULL: o Databricks ainda não publicou a hora, ou ela é anterior a 18/11/2026.',
+  custo_parado_usd COMMENT 'Resto do custo de lista: o warehouse ligado, esperando, em USD (custo_lista_usd − custo_ativo_usd). NULL quando o custo ativo é NULL.'
 )
 COMMENT 'Consultas SQL por dia, origem e projeto: execuções, falhas, duração, fila e custo rateado (a partir de custo_sql_por_consulta).'
 AS SELECT CAST(hora AS DATE) AS dia, origem, projeto, time, tipo_time,
   count(*) AS execucoes, count_if(situacao = 'FAILED') AS falhas,
   round(percentile_approx(duracao_s, 0.5), 2) AS duracao_p50_s, round(percentile_approx(duracao_s, 0.95), 2) AS duracao_p95_s,
   round(avg(fila_s), 2) AS fila_media_s, round(100 * avg(CASE WHEN fila_s > 1 THEN 1 ELSE 0 END), 2) AS pct_com_fila,
-  round(sum(gb_lidos), 3) AS gb_lidos, sum(custo_lista_usd) AS custo_lista_usd
+  round(sum(gb_lidos), 3) AS gb_lidos, sum(custo_lista_usd) AS custo_lista_usd,
+  sum(custo_ativo_usd) AS custo_ativo_usd, sum(custo_parado_usd) AS custo_parado_usd
 FROM pos_venda.finops.custo_sql_por_consulta WHERE statement_id IS NOT NULL GROUP BY ALL;
 
 CREATE OR REPLACE VIEW pos_venda.finops.uso_jobs_diario (

@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **35 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 16 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 18/12/2026 12:28 (Brasília).
+**10 funcionalidades**, **35 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 16 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 18/12/2026 13:23 (Brasília).
 
 ## 1 · Mapa
 
@@ -42,7 +42,7 @@
 - **Onde ver:** [DQX Studio (trilha B)](../dqx_studio/README.md); [DQX como código (trilha A)](../dqx_codigo/README.md); [qualidade central](../governanca/qualidade_central.py).
 - **Blocos do 09:** Qualidade: barreira e DQX; Score de qualidade (P51); Qualidade central (N50 a N53); Completude por coluna crítica (07/12, N56); Custo da qualidade (07/12, lacunas 9 e 3); POC de profiling (07/12, T4A.1).
 - **Demonstração sem cota:**
-  - `python3 governanca/qualidade_central.py testar`: ok (0.0 s)
+  - `python3 governanca/qualidade_central.py testar`: ok (0.1 s)
   - `python3 dqx_studio/regras/anonimizar_amostras.py testar`: ok (0.0 s)
 - **Lacunas:** 6 (na seção 3).
 
@@ -67,9 +67,9 @@
 - **Onde ver:** [modelo de dados](../docs/modelo_dados/README.md); [contrato da gold](../contratos/README.md).
 - **Blocos do 09:** Modelo de dados e Wikis; Contrato de dados da gold.
 - **Demonstração sem cota:**
-  - `python3 governanca/contratos.py testar`: ok (0.3 s)
+  - `python3 governanca/contratos.py testar`: ok (0.4 s)
   - `python3 governanca/contratos.py validar`: ok (0.4 s)
-  - `python3 contratos/dqx_contrato.py testar`: ok (0.4 s)
+  - `python3 contratos/dqx_contrato.py testar`: ok (0.3 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 5. Métricas e KPIs
@@ -154,7 +154,7 @@
   - `python3 noturno/noturno.py testar`: ok (0.1 s)
   - `python3 governanca/workflows.py testar`: ok (0.0 s)
   - `python3 governanca/apelidos.py testar`: ok (0.0 s)
-  - `python3 governanca/deriva_deploy.py testar`: ok (0.3 s)
+  - `python3 governanca/deriva_deploy.py testar`: ok (0.4 s)
 - **Lacunas:** 3 (na seção 3).
 
 ## 3 · Lacunas, por impacto
@@ -176,10 +176,10 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 11 | dono | Regras de negócio e de qualidade com vigência | os cenários no CI (C06); a multa v2 em linha apta com 0 dia de atraso (a barreira recusa o vencimento no próprio dia) | segredos; o gerador não produz o caso | 09 · Regras de cálculo (BDD) |
 | 12 | dono | Regras de negócio e de qualidade com vigência | a reabertura de uma pendência que já tinha sido paga (os estornos plantados caem em pendências nunca pagas) | agenda da trilha A; gerador; sim do dono | 09 · Catálogo de regras com vigência |
 | 13 | dono | Modelo de dados e contrato | as contagens da rodada agendada (checagens e reprovações em `dqx_contrato_diario`); as 52 regras `sql` e a de texto, que o DQX pula | dono | 09 · Contrato de dados da gold |
-| 14 | dono | Ontologia, Genie, painéis e Power BI | a barra de progresso e o cancelar com uma consulta real no warehouse e com uma pergunta real à Genie; o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir` | dono | 09 · Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2) |
-| 15 | dono | Ontologia, Genie, painéis e Power BI | o notebook do dbldatagen e o `dados.sql` rodados no Databricks; a conferência das fórmulas no Power BI Desktop com o dado fictício; a escolha e o dado fictício nas telas com um relatório real; um `.pbix` real pela biblioteca `pbixray`, também para os modos de armazenamento; os ajustes do guia num modelo real em DirectQuery; o link com um login real; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com o warehouse e com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex | dono | 09 · Migrar um relatório do Power BI (17/12) |
+| 14 | dono | Ontologia, Genie, painéis e Power BI | a barra de progresso e o cancelar durante uma pergunta real à Genie; o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir` | dono | 09 · Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2) |
+| 15 | dono | Ontologia, Genie, painéis e Power BI | o notebook do dbldatagen e o `dados.sql` rodados no Databricks; a conferência das fórmulas no Power BI Desktop com o dado fictício; a escolha e o dado fictício nas telas com um relatório real; um `.pbix` real pela biblioteca `pbixray`, também para os modos de armazenamento; os ajustes do guia num modelo real em DirectQuery; o link com um login real; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex | dono | 09 · Migrar um relatório do Power BI (17/12) |
 | 16 | dono | Catálogo, metadados e acesso | as tags nos 8 fora do repositório; os 6 jobs da observabilidade sem política; o PLT01 e as tags no billing, que a sonda e o dia seguinte medem | dono | 09 · Tags obrigatórias (P44) |
-| 17 | dono | Operação: conformidade, custo e sustentação | um disparo real de cada alerta (pausados até o dono ligar); o forecast subestimou o backtest (US$ 162,66 × US$ 297,20); os limiares, a rever em 2 semanas (D2); a primeira execução pela agenda do job do rateio (ligada em 18/12, às 07:00); o desconto do Lakebase no custo efetivo e a separação do tempo parado | dono; tempo | 09 · Custo e uso (FinOps) |
+| 17 | dono | Operação: conformidade, custo e sustentação | um disparo real de cada alerta (pausados até o dono ligar); o forecast subestimou o backtest (US$ 162,66 × US$ 297,20); os limiares, a rever em 2 semanas (D2); a primeira execução pela agenda do job do rateio, em 19/12, às 07:00, já com as colunas novas | dono; tempo | 09 · Custo e uso (FinOps) |
 | 18 | dono | Operação: conformidade, custo e sustentação | o `comparar` antes e depois, se o dono aplicar uma recomendação; o `publicar` com `REPLACE WHERE` no warehouse (N43) | dono | 09 · Tuning das tabelas largas (P47) |
 | 19 | dono | Framework para outra base | a paridade com um modelo novo e atual (o do C08) | dono (C08) | 09 · Linhagem da base (P45) |
 | 20 | dono | Framework para outra base | a semântica N0 e a Genie aplicadas por uma identidade sem privilégio | dono | 09 · Cenário por nível de acesso (P43) |

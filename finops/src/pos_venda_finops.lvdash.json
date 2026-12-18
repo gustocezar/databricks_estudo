@@ -156,7 +156,8 @@
    "queryLines": [
     "SELECT origem, sum(execucoes) AS execucoes, sum(falhas) AS falhas,\n",
     "  round(100 * sum(falhas) / nullif(sum(execucoes), 0), 2) AS taxa_falha_pct, round(max(duracao_p95_s), 2) AS pior_p95_diario_s,\n",
-    "  round(avg(duracao_p50_s), 2) AS p50_medio_s, round(avg(fila_media_s), 2) AS fila_media_s, sum(custo_lista_usd) AS custo_lista_usd\n",
+    "  round(avg(duracao_p50_s), 2) AS p50_medio_s, round(avg(fila_media_s), 2) AS fila_media_s, sum(custo_lista_usd) AS custo_lista_usd,\n",
+    "  sum(custo_ativo_usd) AS custo_ativo_usd, sum(custo_parado_usd) AS custo_parado_usd\n",
     "FROM uso_consultas_diario WHERE dia >= date_sub(current_date(), 30) GROUP BY origem ORDER BY execucoes DESC\n"
    ]
   },
@@ -3028,7 +3029,7 @@
      "position": {
       "x": 0,
       "y": 12,
-      "width": 6,
+      "width": 12,
       "height": 7
      }
     },
@@ -3068,6 +3069,14 @@
           {
            "name": "custo_lista_usd",
            "expression": "`custo_lista_usd`"
+          },
+          {
+           "name": "custo_ativo_usd",
+           "expression": "`custo_ativo_usd`"
+          },
+          {
+           "name": "custo_parado_usd",
+           "expression": "`custo_parado_usd`"
           }
          ],
          "disaggregated": true
@@ -3143,20 +3152,48 @@
             "places": 2
            }
           }
+         },
+         {
+          "fieldName": "custo_ativo_usd",
+          "displayName": "Trabalhando",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "custo_parado_usd",
+          "displayName": "Parado",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "USD",
+           "abbreviation": "compact",
+           "decimalPlaces": {
+            "type": "max",
+            "places": 2
+           }
+          }
          }
         ]
        },
        "frame": {
         "showTitle": true,
-        "title": "Latência por origem (30 dias)"
+        "title": "Latência e custo por origem (30 dias)",
+        "showDescription": true,
+        "description": "Trabalhando: o warehouse rodando a consulta. Parado: ligado, esperando. As últimas horas ainda não separadas ficam só no custo."
        }
       }
      },
      "position": {
-      "x": 6,
-      "y": 12,
-      "width": 6,
-      "height": 7
+      "x": 0,
+      "y": 19,
+      "width": 12,
+      "height": 6
      }
     }
    ]

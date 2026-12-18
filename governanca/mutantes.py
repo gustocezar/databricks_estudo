@@ -257,6 +257,8 @@ PORTOES = {
         ("insiste-no-login", 'if f.tipo != "conexao" or not repetir', "if not repetir", "login vencido ou cota esgotada ficam tentando, e a pessoa espera à toa"),
         ("repete-a-genie", " or not repetir or vez", " or vez", "a pergunta vai duas vezes à Genie e gasta a cota em dobro"),
         ("consulta-orfa", "    except Falha:\n        _parar_no_databricks(ident)\n        raise", "    except Falha:\n        raise", "a tela desiste, e a consulta segue gastando a cota"),
+        ("cancela-sem-numero", "prazo=TEMPO_RESULTADO, folga=FOLGA)", "prazo=TEMPO_RESULTADO)", "quem cancela logo depois do envio não para a consulta, e ela gasta a cota até o fim"),
+        ("envio-que-espera", '"wait_timeout": "0s"}', '"wait_timeout": "10s"}', "o envio segura o número da consulta por até 10 s, e o cancelar não tem o que parar"),
         ("resultado-pela-metade", "if man.get(\"truncated\") or (total is not None and int(total) != len(dados)):", "if False:", "resultado cortado vira número na tela"),
     ]),
     "tela_powerbi": ("paineis_html/estudio_powerbi.py", [

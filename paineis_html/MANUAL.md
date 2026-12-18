@@ -115,8 +115,8 @@ configuração dele, só neste computador, para você não entrar toda vez. Num 
 
 ## Se a conexão cair ou demorar
 
-Enquanto o estúdio trabalha, uma barra mostra o que está sendo feito, quanto falta e há quanto tempo. **Cancelar** para na hora
-e manda o Databricks parar a consulta. O que já estava na tela continua lá.
+Enquanto o estúdio trabalha, uma barra mostra o que está sendo feito, quanto falta e há quanto tempo. **Cancelar** para em
+poucos segundos e manda o Databricks parar a consulta. O que já estava na tela continua lá.
 
 | O que a tela diz | O que aconteceu | O que fazer |
 |---|---|---|

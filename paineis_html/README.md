@@ -72,7 +72,8 @@ a camada do app React ou o `painel.yml`.
 
 **Queda e demora.** Toda chamada ao Databricks feita pela tela passa por `governanca/conexao.py`: prazo em cada chamada, até
 três novas tentativas quando a rede cai, e nenhuma quando o login venceu ou a cota acabou. A pergunta à Genie não se repete, para
-não gastar a cota duas vezes. Desistir ou cancelar também cancela a consulta no warehouse. A tela acompanha por
+não gastar a cota duas vezes. Desistir ou cancelar também cancela a consulta no warehouse,
+mesmo no instante do envio: o cancelar espera até 5 segundos pelo número da consulta, que é o que permite pará-la. A tela acompanha por
 `/api/andamento` e cancela por `/api/cancelar`; falha de conexão chega como 503, com o tipo (`conexao`, `login`, `cota`, `demora`
 ou `cancelado`).
 
