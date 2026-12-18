@@ -84,7 +84,7 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
@@ -189,7 +189,7 @@
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.4
     }
    ],
    "lacunas": 1
@@ -320,7 +320,7 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 3.2
+     "segundos": 3.3
     }
    ],
    "lacunas": 6
@@ -546,7 +546,7 @@
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.3
     }
    ],
    "lacunas": 3
@@ -687,7 +687,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
-   "falta": "a barra de progresso e o cancelar durante uma pergunta real à Genie; o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir`",
+   "falta": "o painel por tabela com uma fonte de outra empresa ou do `hive_metastore`, e um CSV real de empresa; a barra de progresso e o cancelar durante uma pergunta real à Genie; o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir`",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -905,5 +905,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "18/12/2026 13:23 (Brasília)"
+ "demonstracao": "18/12/2026 14:06 (Brasília)"
 }

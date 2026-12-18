@@ -18,6 +18,35 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 18/12/2026
 
+### Estúdio: painel por tabela, visão, metric view ou arquivo CSV, sem depender da Genie
+- **O que mudou:** a pergunta "De onde vêm os dados?" passou de duas para quatro opções. "Databricks, por tabela" aceita o nome completo
+  ou a escolha numa lista, depois do login. "Arquivo CSV" faz a conta na própria máquina, sem login. A tela e o manual dizem o
+  que usar quando a empresa bloqueia um recurso.
+- **Por quê:** pedido do dono: nem toda empresa libera a Genie, o CLI ou o catálogo, e a mesma tarefa precisa de mais de um caminho.
+- **Onde:** `paineis_html/estudio_fontes.py` (novo), `estudio.py`, `estudio_genie.py`, `estudio/tela.html` e `governanca/mutantes.py`.
+- **Travas:** o SQL é montado no servidor, só com colunas da fonte; coluna que parece pessoal não aparece; saldo só soma com a data
+  escolhida; resultado com mais de 2.000 linhas é recusado, não cortado.
+- **Conferência:** `estudio.py testar` 281/281 (48 casos novos), 16 de 16 mutantes pegos; no navegador, a lista real do catálogo até a
+  metric view da carteira, só pela API, e um CSV fictício até o painel, com a recusa do saldo somado entre dias.
+- **Com o warehouse de verdade, com o sim do dono:** fato diária, visão das baixas e metric view. O saldo de 19/01/2027 deu
+  R$ 34.759.690,02 pela tabela, pela metric view e pela consulta direta; o pago por mês também bateu. O teste achou dois erros, já
+  corrigidos (L158): a soma de todos os dias da fato passava calada, e a data em número não servia para filtrar. Agora a
+  recusa vem antes de gastar a cota, e a tela já abre a fonte diária no dia mais recente.
+- **Não verificado:** tabela de outra empresa, `hive_metastore` e um CSV real de empresa
+- **Docs atualizadas:** manual e README do estúdio · AGENTS · VERSOES · 09 · Situação · playbook · README · lições (L158)
+
+### Versão v1.11.0 preparada: migrar sem acesso à origem, e um estúdio que aguenta queda
+- **O que mudou:** as notas da v1.11.0, com o que entra, o que mudou no workspace e o que falta provar. README, spec (2.12),
+  Situação e manual do cliente apontam para ela. Quatro apresentações foram atualizadas: diretor de dados, framework, time
+  técnico e cliente. A da diretoria do cliente não citava nada que mudou.
+- **Por quê:** pedido do dono, para fechar a versão.
+- **Onde:** `docs/VERSOES.md`, `README.md`, `specs/aplicar-base-bruta/SPEC.md`, `docs/README.md`, `docs/08_MANUAL_DO_CLIENTE.md`,
+  `docs/02_PLAYBOOK.md`, `governanca/deriva/` e `governanca/tags_inventario.json`.
+- **Conferência:** pela API, 9 painéis com 0 erros e 0 avisos, 0 de 11 bundles com deriva e 11 de 19 jobs e pipelines com as 4 tags;
+  os testes sem rede do CI passaram numa cópia limpa; boas práticas de custo relidas: 11 de 15.
+- **Não verificado:** a tag e a release, que esperam o sim do dono
+- **Docs atualizadas:** VERSOES · README · SPEC · playbook · Situação · manual do cliente · inventário
+
 ### FinOps separa o tempo parado do warehouse, e o cancelar do estúdio passa a parar a consulta
 - **O que mudou:**
   - **custo efetivo:** a `focus_custo_uso` lê o valor do Databricks (`system.billing.cost`), com as promoções da conta. O Lakebase,

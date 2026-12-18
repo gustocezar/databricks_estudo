@@ -182,10 +182,18 @@ def buscar(pergunta: str, perguntar, executar) -> dict:
     fontes = checar_sql(sql)
     if (r.get("linhas") or 0) > P.MAX_LINHAS:
         raise Recusa("A resposta tem linhas demais para um painel. Peça por mês, produto ou regional.")
-    spec = {"titulo": "consulta", "datasets": {"q": {"fonte": ", ".join(fontes), "sql": sql}}, "paginas": []}
+    c = rodar(sql, ", ".join(fontes), executar, r.get("sugestoes", []))
+    apelidos = {}
+    for nome, a, b in MEDIDA.findall(sql):
+        apelidos[a or b or f"measure({nome})"] = nome
+    return {**c, "pergunta": pergunta, "fonte": ", ".join(fontes), "medidas": apelidos}
 
 
-    def rodar(s):
+def rodar(sql: str, fonte: str, executar, sugestoes=()) -> dict:
+    """{sql, dataset, gerado_em} de um SQL já conferido, com as travas do painel_html.consultar (só leitura, sem dado pessoal, agregado)."""
+    spec = {"titulo": "consulta", "datasets": {"q": {"fonte": fonte, "sql": sql}}, "paginas": []}
+
+    def uma(s):
         estado, erro, linhas = executar(s)
         vazia = coluna_de_tempo_com_vazio(linhas) if estado == "SUCCEEDED" else None
         if vazia and "`" not in vazia:
@@ -195,17 +203,13 @@ def buscar(pergunta: str, perguntar, executar) -> dict:
     with tempfile.TemporaryDirectory() as t:
         (pathlib.Path(t) / "painel.yml").write_text(yaml.safe_dump(spec, allow_unicode=True), encoding="utf-8")
         try:
-            dados = P.consultar(pathlib.Path(t), rodar)
+            dados = P.consultar(pathlib.Path(t), uma)
         except SystemExit as e:
             raise Recusa(f"A consulta não pôde ser usada: {str(e)[:200]}") from e
     ds = dados["datasets"]["q"]
     if not ds["linhas"]:
-        raise Recusa("A consulta rodou, mas não trouxe nenhuma linha. Confira o período ou o filtro.", r.get("sugestoes", []))
-    apelidos = {}
-    for nome, a, b in MEDIDA.findall(sql):
-        apelidos[a or b or f"measure({nome})"] = nome
-    return {"pergunta": pergunta, "sql": spec["datasets"]["q"]["sql"], "fonte": ", ".join(fontes), "dataset": ds, "medidas": apelidos,
-            "gerado_em": dados["gerado_em"]}
+        raise Recusa("A consulta rodou, mas não trouxe nenhuma linha. Confira o período ou o filtro.", sugestoes)
+    return {"sql": spec["datasets"]["q"]["sql"], "dataset": ds, "gerado_em": dados["gerado_em"]}
 
 
 # ---------- dado -> visões ----------
@@ -222,7 +226,7 @@ def humano(coluna: str) -> str:
 
 def visoes(i: int, c: dict, defs: dict) -> dict:
     """{nome, kpis, visoes} de uma consulta, pelo formato do resultado. Recusa saldo somado entre dias."""
-    ds, n = c["dataset"], f"g{i}"
+    ds, n, defs = c["dataset"], f"g{i}", c.get("defs", defs)       # medida de outra metric view não herda a definição das nossas
     ls = [dict(zip(ds["colunas"], l)) for l in ds["linhas"]]
     por_caixa = {k.lower(): v for k, v in c["medidas"].items()}
 
@@ -237,7 +241,7 @@ def visoes(i: int, c: dict, defs: dict) -> dict:
     s = c["sql"]
     # um dia só; ou um dia por ponto do eixo: a própria data, ou o fim de cada mês. Filtrar um mês soma os dias dele.
     dia = {"data de referência"} | {(a or b).lower() for a, b in re.findall(r"`Data de referência`\s+AS\s+(?:`([^`]+)`|(\w+))", s, re.I)}
-    uma_foto = (re.search(r"`Foto mais recente`(?!\s*=\s*false)", s, re.I) or re.search(r"`Data de referência`\s*=\s*", s)
+    uma_foto = (c.get("foto") or re.search(r"`Foto mais recente`(?!\s*=\s*false)", s, re.I) or re.search(r"`Data de referência`\s*=\s*", s)
                 or any(t.lower() in dia for t in tempo) or (tempo and "`Fim de mês`" in s))
     if semi and not uma_foto:
         raise Recusa(f"A consulta somaria {semi[0].lower()} de dias diferentes, e isso infla o valor. "
@@ -249,7 +253,7 @@ def visoes(i: int, c: dict, defs: dict) -> dict:
     todas_dims, dims = dims, [d for d in dims if d not in unicos]
     tempo = [d for d in tempo if d in dims]
     cats = [d for d in dims if d not in tempo]
-    avisos = []
+    avisos = list(c.get("avisos", []))
     if re.search(r"\b(current_date|current_timestamp|now|getdate)\b", s, re.I):
         avisos.append("Atenção: o período foi contado pela data do relógio, que pode não ser a do dado mais recente.")
     # filtro de vazio, da Genie ou nosso, pode esconder dinheiro (L87): o painel sempre diz
@@ -277,7 +281,7 @@ def visoes(i: int, c: dict, defs: dict) -> dict:
     if cats and any(defs.get(m, {}).get("ultimo_do_grupo") for m in por_caixa.values()):
         # o último dia é o de cada grupo: um corte que zerou no meio do mês continua com o saldo do dia em que existiu
         avisos.append("Um corte que zerou antes do fechamento ainda aparece, com o valor do último dia em que existiu.")
-    if not por_caixa:
+    if not por_caixa and not c.get("arquivo"):
         avisos.append("Atenção: esta conta não usa as medidas oficiais da camada semântica.")
     nota = " ".join(contextos + avisos)
     cols = [{"coluna": d, "rotulo": humano(d), "formato": "texto"} for d in todas_dims] + \
@@ -290,7 +294,7 @@ def visoes(i: int, c: dict, defs: dict) -> dict:
     so_tabela = (not ms or len(resto) > 1 or len(set(chaves)) < len(chaves) or any(l[d] is None for l in ls for d in dims)
                  or (serie and len({l[serie] for l in ls}) > P.MAX_CATEGORIAS) or (not tempo and len({l.get(eixo) for l in ls}) > MAX_BARRAS))
     nome_pag = c["pergunta"] if len(c["pergunta"]) <= 42 else c["pergunta"][:40].rsplit(" ", 1)[0] + "…"
-    fora = "medida da consulta da Genie, sem ficha"
+    fora = "medida sem ficha de KPI"
     kpi = lambda m, **k: {"dataset": n, "coluna": m["medida"], "formato": m["formato"], **k,
                           **({"kpi": m["ficha"]} if m["ficha"] else {"fora_das_fichas": fora})}
     base = {"dataset": n, "colunas": cols, **({"nota": nota} if nota else {})}
@@ -325,9 +329,9 @@ def conteudo(texto: str, consultas: list[dict], defs: dict) -> dict:
     ass = [visoes(i, c, defs) for i, c in enumerate(consultas)]
     tits = list(dict.fromkeys(re.split(r" por |: ", (a["visoes"] or a["kpis"])[0]["titulo"])[0] for a in ass))
     return {"assuntos": ass, "titulo": ", ".join(tits[:3]), "fora": [], "entendido": [a["nome"] for a in ass],
-            "spec": {f"g{i}": {"fonte": f'{c["fonte"]} · SQL montado pela Genie para "{c["pergunta"]}"', "sql": c["sql"]}
+            "spec": {f"g{i}": {"fonte": f'{c["fonte"]} · ' + (c.get("autor") or f'SQL montado pela Genie para "{c["pergunta"]}"'), "sql": c["sql"]}
                      for i, c in enumerate(consultas)},
-            "dados": {"gerado_em": max(c["gerado_em"] for c in consultas), "origem": "Databricks (consulta só leitura)", "ficticio": False,
+            "dados": {"gerado_em": max(c["gerado_em"] for c in consultas), "origem": "Arquivo CSV enviado pela pessoa" if any(c.get("arquivo") for c in consultas) else "Databricks (consulta só leitura)", "ficticio": False,
                       "datasets": {f"g{i}": c["dataset"] for i, c in enumerate(consultas)}}}
 
 

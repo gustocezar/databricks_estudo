@@ -10,7 +10,11 @@ flowchart TD
     A["1 · Você escreve o pedido<br/>com as suas palavras"] --> B{"De onde vêm os dados?"}
     B -- "fictícios" --> C["Dados fictícios<br/>para conhecer a tela"]
     B -- "Databricks" --> O["Você entra no Databricks<br/>pelo navegador"]
-    O --> D["A Genie escreve a consulta"]
+    B -- "arquivo CSV" --> V["A conta é feita<br/>na sua máquina, sem login"]
+    O -- "pela Genie" --> D["A Genie escreve a consulta"]
+    O -- "por tabela" --> T["Você escolhe a tabela, o que medir<br/>e como separar"]
+    T --> E
+    V --> G
     D --> E["O estúdio confere a consulta<br/>só leitura, sem dado pessoal,<br/>só fontes autorizadas"]
     E --> F["O Databricks dá os números<br/>com o seu acesso"]
     C --> G["2 · Você escolhe um dos quatro modelos"]
@@ -32,8 +36,9 @@ O estúdio roda no seu computador. Ele não tem endereço na internet, e ningué
 python3 paineis_html/estudio.py servir
 ```
 
-No topo da tela, escolha de onde vêm os dados: **fictícios**, para conhecer, ou **Databricks, pela Genie**, que usa a
-cota do dia. Trocar a origem recomeça o painel, para nunca misturar os dois. Para já abrir na Genie:
+No topo da tela, escolha de onde vêm os dados: **dados fictícios**, **Databricks, pela Genie**, **Databricks, por tabela** ou
+**arquivo CSV** ([como funciona cada um](#de-onde-vêm-os-dados)). Trocar a origem recomeça o painel, para nunca misturar
+dados. Para já abrir na Genie:
 
 ```bash
 python3 paineis_html/estudio.py servir --genie
@@ -44,7 +49,7 @@ próximo livre e mostra o novo endereço. Se você escolher a porta (`servir 880
 sugere uma livre. Para fechar, use Ctrl+C.
 
 A tela começa com uma pergunta, **O que você quer fazer?**, e dois botões: **Criar um painel** ou **Refazer um relatório do
-Power BI**. "Voltar ao início", no alto, traz você de volta a ela. O selo no canto diz se os dados são fictícios ou do Databricks.
+Power BI**. "Voltar ao início", no alto, traz você de volta a ela. O selo no canto diz se os dados são fictícios, do Databricks ou do arquivo.
 
 ## Trazer um relatório do Power BI
 
@@ -105,7 +110,8 @@ configuração dele, só neste computador, para você não entrar toda vez. Num 
 ## Usar
 
 1. **Escreva o pedido.** Exemplo: "carteira em aberto, atraso por faixa e saldo por produto". Com a Genie, cada assunto
-   vira uma pergunta, até quatro por painel. Pergunta sem resposta volta com sugestões.
+   vira uma pergunta, até quatro por painel. Pergunta sem resposta volta com sugestões. Por tabela ou por arquivo, em vez
+   de escrever, você escolhe o que medir e como separar, e adiciona até quatro gráficos.
 2. **Escolha um modelo:** Executivo (diretoria, uma tela), Por assunto (uma aba para cada), Mosaico (tudo junto) ou
    Relatório (cada gráfico com a tabela, para ler ou imprimir).
 3. **Ajuste.** Em cada gráfico, troque a forma (linha, colunas, empilhadas, barras deitadas, tabela), o tamanho e a
@@ -177,12 +183,37 @@ gerador: falta o servidor do site (o BFF) e o login.
 
 ## De onde vêm os dados
 
-| Fonte | Na tela de texto livre | Pelo agente (`/painel-html`) |
+| Opção na tela | Para quê | O que precisa |
 |---|---|---|
-| Genie | sim, o espaço do analista | — |
-| Metric view | sim, por meio da Genie | sim, é o caminho preferido |
-| Tabela ou view | só as que o espaço da Genie usa | sim, com SQL de leitura e sem dado pessoal |
-| App | não é fonte: é um lugar de entrega | não é fonte |
+| Dados fictícios | conhecer a tela | nada |
+| Databricks, pela Genie | perguntar em texto | login, warehouse e acesso ao espaço da Genie do projeto |
+| Databricks, por tabela | usar uma tabela, visão, visão materializada ou metric view que você já conhece | login, warehouse e leitura da fonte |
+| Arquivo CSV | usar dados exportados de qualquer sistema | nada: a conta é feita na sua máquina |
+
+**Por tabela:** digite o nome completo (`catalogo.esquema.tabela`) ou clique em **Escolher numa lista**, que mostra o que a sua conta
+pode ver. Abrir a lista e a fonte não gasta cota; buscar os números gasta. Numa metric view, prefira as medidas dela: já têm a
+definição oficial.
+
+Há tabelas que repetem as mesmas linhas a cada dia, como a carteira em aberto. Somar dias diferentes infla o valor, então o estúdio já
+abre essas fontes no dia mais recente e recusa a soma de vários dias, a menos que você marque "Todas as datas". Chave de
+ligação (`produto_sk`) não aparece: para separar por nome, use uma visão ou metric view que já traga os nomes.
+
+**Arquivo CSV:** até 30 MB, com os nomes das colunas na primeira linha. Aceita vírgula ou ponto decimal. Ao escolher o que medir, a
+tela mostra o menor e o maior valor: confira ali se o número foi lido certo. O arquivo não é gravado nem enviado. O painel
+sai só em HTML, porque o app React e a especificação consultam o Databricks. Planilha do Excel: salve antes como CSV.
+
+Nas duas opções, coluna que parece dado pessoal não aparece, e o painel mostra só totais.
+
+### Se algo estiver bloqueado na sua empresa
+
+| O que está bloqueado | O que usar no lugar |
+|---|---|
+| A Genie, ou o espaço do projeto | Databricks, por tabela |
+| Ver a lista de catálogos | o nome completo da tabela, digitado |
+| Abrir a tabela pelo nome (comum no `hive_metastore`) | **Ler pelo warehouse**, que aparece junto do erro e usa a cota |
+| O programa do Databricks, o login ou o warehouse | Arquivo CSV |
+| Criar app ou publicar painel | o painel em HTML |
+| O estúdio inteiro | a skill [`/painel-html`](README.md), pelo agente de código, com SQL de leitura |
 
 ## Microsoft Teams
 

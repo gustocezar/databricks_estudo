@@ -2,26 +2,29 @@
   {
     "pasta": "carga_diaria",
     "bundle": "pos_venda_carga_diaria",
-    "commit": "631618e",
-    "lidos": 24,
-    "situacao": "em dia no que roda (docs ou gerador mudaram)",
-    "arquivos": []
+    "commit": "53d4df3",
+    "lidos": 26,
+    "situacao": "em dia",
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "conformidade",
     "bundle": "pos_venda_conformidade",
-    "commit": "9eabd31",
-    "lidos": 6,
+    "commit": "1a94e6e",
+    "lidos": 8,
     "situacao": "em dia no que roda (docs ou gerador mudaram)",
-    "arquivos": []
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "dominios/piloto_credito",
     "bundle": "piloto_credito_medalhao",
-    "commit": "a0750ff",
+    "commit": "0b49283",
     "lidos": 23,
     "situacao": "em dia",
-    "arquivos": []
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "dominios/piloto_sinistros",
@@ -29,54 +32,70 @@
     "commit": "a0750ff",
     "lidos": 7,
     "situacao": "em dia",
-    "arquivos": []
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "dqx_codigo",
     "bundle": "dqx_codigo",
-    "commit": "a7191d5",
+    "commit": "be1c664",
     "lidos": 3,
     "situacao": "em dia no que roda (docs ou gerador mudaram)",
-    "arquivos": []
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "dqx_studio/painel",
     "bundle": "pos_venda_painel_qualidade",
-    "commit": "d1f925d",
+    "commit": "773f109",
     "lidos": 3,
     "situacao": "em dia no que roda (docs ou gerador mudaram)",
-    "arquivos": []
+    "arquivos": [],
+    "edicao_local": 0
+  },
+  {
+    "pasta": "finops",
+    "bundle": "pos_venda_finops",
+    "commit": "17e4afe",
+    "lidos": 5,
+    "situacao": "em dia no que roda (docs ou gerador mudaram)",
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "medalhao",
     "bundle": "pos_venda_medalhao",
-    "commit": "5519b76",
+    "commit": "a27dd4b",
     "lidos": 23,
     "situacao": "em dia",
-    "arquivos": []
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "paineis_financeiros",
     "bundle": "pos_venda_paineis_financeiros",
-    "commit": "a5a89ff",
+    "commit": "a27dd4b",
     "lidos": 3,
-    "situacao": "em dia no que roda (docs ou gerador mudaram)",
-    "arquivos": []
+    "situacao": "em dia",
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "sustentacao",
     "bundle": "pos_venda_sustentacao",
-    "commit": "52c9625",
+    "commit": "0b49283",
     "lidos": 3,
-    "situacao": "em dia no que roda (docs ou gerador mudaram)",
-    "arquivos": []
+    "situacao": "em dia",
+    "arquivos": [],
+    "edicao_local": 0
   },
   {
     "pasta": "tuning",
     "bundle": "pos_venda_tuning",
-    "commit": "5237d58",
+    "commit": "a27dd4b",
     "lidos": 3,
     "situacao": "em dia",
-    "arquivos": []
+    "arquivos": [],
+    "edicao_local": 0
   }
 ]

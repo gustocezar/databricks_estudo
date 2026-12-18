@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 18/12/2026 13:23. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 18/12/2026 14:06. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -115,6 +115,7 @@
 | `paineis_financeiros/powerbi` | `gerar_powerbi.py` | Opção Power BI dos painéis financeiros do Pós-venda (para comparar com os painéis AI/BI do Databricks). |
 | `paineis_html` | `estudio.py` | Estúdio de painéis: a tela em que a pessoa escreve o que quer ver e escolhe o painel (protótipo local). |
 | `paineis_html` | `estudio_entrega.py` | Como entregar o painel: lê o que o acesso permite (só leitura, pela API) e recomenda o caminho, com o motivo. |
+| `paineis_html` | `estudio_fontes.py` | Origens do estúdio que não passam pela Genie: tabela, visão ou metric view do Databricks, e arquivo CSV. |
 | `paineis_html` | `estudio_genie.py` | A parte do estúdio que fala com o Databricks: pergunta em texto -> Genie -> SQL -> checagem -> warehouse -> visões. |
 | `paineis_html` | `estudio_login.py` | Entrar no Databricks pelo navegador, a partir do estúdio: cada pessoa lê com o próprio acesso. |
 | `paineis_html` | `estudio_marca.py` | Marca da empresa no estúdio: logo, cores, fontes e regras que a pessoa envia para a sessão. |

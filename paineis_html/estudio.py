@@ -42,6 +42,7 @@ sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(AQUI.parent / "governanca"))
 import conexao  # noqa: E402
 import estudio_entrega as E  # noqa: E402
+import estudio_fontes as F  # noqa: E402
 import estudio_genie as G  # noqa: E402
 import estudio_login as L  # noqa: E402
 import estudio_marca as M  # noqa: E402
@@ -269,7 +270,7 @@ def tela(genie: bool = False) -> str:
     p, t = P.marca.M["painel"], P.marca.M["tipografia"]
     cor = lambda m: "".join(f"--{k}:{p[k][m]};" for k in ("fundo", "cartao", "texto", "selecao"))
     s = TELA.read_text(encoding="utf-8").replace("/*CLARO*/", cor("light")).replace("/*ESCURO*/", cor("dark"))
-    s = s.replace("MODO_GENIE", "true" if genie else "false")
+    s = s.replace("MODO_ORIGEM", "genie" if genie else "ficticio")
     s = s.replace("EXEMPLOS<", "\n    ".join(f'<button type="button" data-genie="{json.dumps(g)}">{e}</button>' for g in EXEMPLOS for e in EXEMPLOS[g]) + "<")
     return s.replace("TIPO_TITULO", t["titulo"]).replace("TIPO_CORPO", t["corpo"])
 
@@ -277,22 +278,48 @@ def tela(genie: bool = False) -> str:
 class Databricks:
     """As consultas já feitas nesta sessão, só na memória: repetir a pergunta ou trocar o gráfico não gasta cota."""
 
-    def __init__(self, perguntar=G.perguntar_genie, executar=G.executar_sql):
-        self.perguntar, self.executar, self.defs = perguntar, executar, G.medidas()
+    def __init__(self, perguntar=G.perguntar_genie, executar=G.executar_sql, listar=conexao.cli):
+        self.perguntar, self.executar, self.listar, self.defs = perguntar, executar, listar, G.medidas()
         self.feitas, self.trava = {}, threading.Lock()
+        self.tabelas, self.arquivo = {}, None                           # fontes abertas, para conferir a escolha da pessoa
 
     def esquecer(self):
         """Trocou a conta: o que a anterior consultou não aparece para a nova."""
         with self.trava:
-            self.feitas = {}
+            self.feitas, self.tabelas = {}, {}
 
     def buscar(self, pergunta: str) -> dict:
-        chave = re.sub(r"\s+", " ", str(pergunta)).strip().lower()
+        return self._uma_vez(str(pergunta), lambda: G.buscar(str(pergunta), self.perguntar, self.executar))
+
+    def fonte(self, corpo: dict) -> dict:
+        """Abre uma fonte do Databricks: pela API; com pelo_warehouse, por DESCRIBE, que usa a cota."""
+        t = F.descrever(corpo.get("nome"), self.listar, self.executar if corpo.get("pelo_warehouse") is True else None)
+        with self.trava:
+            self.tabelas[t["nome"]] = t
+        return t
+
+    def receber(self, dados: bytes, nome: str) -> dict:
+        a = F.Arquivo(dados, nome)
+        with self.trava:                                                # outro arquivo: as contas do anterior não valem mais
+            self.arquivo, self.feitas = a, {}
+        return a.tabela
+
+    def escolher(self, nome, escolha) -> tuple[str, dict]:
+        """(chave, consulta) de um gráfico escolhido na tela. nome None: o arquivo enviado."""
+        a = self.arquivo
+        t = a and a.tabela if nome is None else self.tabelas.get(nome) if isinstance(nome, str) else None
+        if not t:
+            raise Pedido("Esta fonte não está mais aberta. Abra de novo.")
+        m = F.montar(t, escolha)
+        return m["chave"], self._uma_vez(m["chave"], lambda: F.buscar(t, m, a.executar if t["arquivo"] else self.executar))
+
+    def _uma_vez(self, pergunta: str, fazer) -> dict:
+        chave = re.sub(r"\s+", " ", pergunta).strip().lower()
         with self.trava:
             vez = self.feitas.setdefault(chave, {"trava": threading.Lock(), "c": None})
         with vez["trava"]:                                              # dois cliques na mesma pergunta: uma consulta
             if vez["c"] is None:
-                c = G.buscar(str(pergunta), self.perguntar, self.executar)
+                c = fazer()
                 G.visoes(0, c, self.defs)                               # recusa agora o que não vira gráfico
                 vez["c"] = c
         return vez["c"]
@@ -343,7 +370,20 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
             ses.login.exigir()
             c = dbx.buscar(corpo.get("pergunta", ""))
             return js({"linhas": len(c["dataset"]["linhas"]), "oficial": bool(c["medidas"])})
+        if caminho == "/api/fontes/lista":
+            ses.login.exigir()
+            return js(F.listar(corpo.get("catalogo"), corpo.get("esquema"), dbx.listar))
+        if caminho == "/api/fontes/abrir":
+            ses.login.exigir()
+            return js(dbx.fonte(corpo))
+        if caminho == "/api/fontes/buscar":
+            if corpo.get("nome") is not None:                           # o arquivo é desta máquina: não pede login
+                ses.login.exigir()
+            chave, c = dbx.escolher(corpo.get("nome"), corpo.get("escolha"))
+            return js({"chave": chave, "titulo": c["pergunta"], "linhas": len(c["dataset"]["linhas"])})
         cont = dbx.conteudo(texto, corpo.get("perguntas") or [])
+        if not cont["dados"]["ficticio"] and cont["dados"]["origem"].startswith("Arquivo") and caminho in ("/api/react", "/api/yml"):
+            raise Pedido("Com um arquivo, o painel sai em HTML. O app React e o painel.yml consultam o Databricks, e estes dados não estão lá.")
     if caminho == "/api/galeria":
         saida = {"layouts": []}
         for i, (nome, para, oque, _) in LAYOUTS.items():
@@ -398,6 +438,12 @@ class Tela(http.server.BaseHTTPRequestHandler):
                 q = {k: v[0] for k, v in urllib.parse.parse_qs(q).items()}
                 self.close_connection = True
                 return self._enviar(200, "application/json", json.dumps(B.arquivo(self.rfile, n, q.get("ext", "").lower(), q.get("nome", "")), ensure_ascii=False).encode())
+            if caminho == "/api/fontes/arquivo":
+                if n > F.MAX_ARQUIVO:
+                    self.close_connection = True
+                    raise G.Recusa("O arquivo passa de 30 MB. Exporte menos colunas ou um período menor.")
+                nome = urllib.parse.parse_qs(q).get("nome", [""])[0]
+                return self._enviar(200, "application/json", json.dumps(self.server.dbx.receber(self.rfile.read(n), nome), ensure_ascii=False).encode())
             if n > {"/api/marca": 2 * M.MAX_LOGO, "/api/powerbi/tempo": B.MAX_TEXTO, "/api/powerbi/escopo": B.MAX_ESCOPO}.get(self.path, 50_000):
                 self.close_connection = True
                 raise Pedido("O logo passa de 300 kB. Envie uma versão menor." if self.path == "/api/marca" else "O pedido está longo demais.")
@@ -705,7 +751,7 @@ def testar() -> int:
             x = c.getresponse()
             return x.status, x.read().decode()
         c, b = pedir_g("/")
-        caso("genie: a tela abre na origem pedida e traz as duas", c == 200 and "let GENIE = true" in b and "let GENIE = false" in tela() and b.count('name="origem"') == 2)
+        caso("genie: a tela abre na origem pedida e traz as duas", c == 200 and "let ORIGEM = 'genie'" in b and "let ORIGEM = 'ficticio'" in tela() and b.count('name="origem"') == 4)
         n = len(rodadas)
         c, b = pedir_g("/api/html", {"texto": "safra", "layout": "abas", "genie": False})
         caso("genie: sem a escolha na tela, o painel é o fictício e nada é consultado", c == 200 and "DADOS FICTÍCIOS" in b and len(rodadas) == n)
@@ -752,6 +798,7 @@ def testar() -> int:
     testar_quedas(caso)
     testar_login(caso)
     B.testar(caso)
+    F.testar(caso, sys.modules[__name__])
     testar_porta(caso)
     testar_teams(caso, falsa, rodar)
     print(f"{sum(casos)}/{len(casos)} casos")

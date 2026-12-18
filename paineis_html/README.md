@@ -70,6 +70,12 @@ a camada do app React ou o `painel.yml`.
 3. o warehouse roda o SQL com o acesso de quem entrou, e o formato do resultado define os gráficos possíveis;
 4. o resultado fica na memória: trocar de modelo ou de gráfico não consulta de novo.
 
+**Em "Databricks, por tabela"**, a Genie não participa. A lista e as colunas vêm da API do Unity Catalog, sem warehouse. A pessoa
+escolhe a medida, a conta, até duas separações e a data; `estudio_fontes.montar` confere cada nome contra as colunas da
+fonte e escreve o SQL. Metric view usa `MEASURE`. O que a API não descreve pode ser lido por `DESCRIBE`, com a cota.
+
+**Em "Arquivo CSV"**, a mesma escolha vira SQL do sqlite, na memória desta máquina: sem login, sem CLI e sem rede.
+
 **Queda e demora.** Toda chamada ao Databricks feita pela tela passa por `governanca/conexao.py`: prazo em cada chamada, até
 três novas tentativas quando a rede cai, e nenhuma quando o login venceu ou a cota acabou. A pergunta à Genie não se repete, para
 não gastar a cota duas vezes. Desistir ou cancelar também cancela a consulta no warehouse,
@@ -88,6 +94,7 @@ a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados tê
 |---|---|
 | `estudio.py` | o servidor local, o entendimento do texto (`interpretar`), as formas que cabem em cada dado (`formas`) e os layouts (`LAYOUTS`) |
 | `estudio_genie.py` | o modo Genie: separar as perguntas, checar o SQL (`checar_sql`), buscar e escolher os gráficos (`visoes`) |
+| `estudio_fontes.py` | tabela, visão, metric view e CSV: listar e abrir (`listar`, `descrever`, `Arquivo`) e montar o SQL da escolha (`montar`) |
 | `estudio_login.py` | entrar e sair pelo navegador, escolher o warehouse e dizer com que conta a pessoa está (`Login`) |
 | `estudio_marca.py` | a marca da empresa na sessão: confere logo, cores e fontes (`ler`) e aplica só durante o desenho (`vestir`) |
 | `estudio_teams.py` | o bot do Teams que devolve o cartão e o link do painel (`simular`, `bot`, `pacote`, `testar_sdk`); passo a passo em [teams/README.md](teams/README.md) |
@@ -96,7 +103,7 @@ a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados tê
 | `estudio/tela.html` | a tela; as cores e as fontes vêm de `docs/marca/marca.json` |
 
 - O desenho, o checador e a camada React são os do `painel_html.py`.
-- O navegador manda só o texto, o layout, os ajustes e a marca, nunca SQL nem número. O servidor só atende esta máquina.
+- O navegador manda só o texto, a fonte e as colunas escolhidas, o layout, os ajustes, a marca e o arquivo CSV, nunca SQL. O servidor só atende esta máquina.
 - O login (`estudio_login.py`) é o `databricks auth login`, num perfil só do estúdio (`estudio-paineis`) na configuração do
   CLI. Só aceita endereço do Databricks; nem senha nem token passam pelo estúdio. Os warehouses vêm da conta, mas o espaço
   da Genie é o deste projeto: noutro workspace, a tela avisa que a conta não o vê.

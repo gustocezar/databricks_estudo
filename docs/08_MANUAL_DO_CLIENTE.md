@@ -263,5 +263,5 @@ a um problema reportado ([seção 11](#11--como-reportar-um-problema)).
 |---|---|
 | Cliente: o financeiro do pós-venda | "Pós-venda: seus produtos de dados" |
 | Diretoria do cliente | "Pós-venda: visão para a diretoria" |
-| Diretoria de dados | "Pós-venda: visão para o diretor de dados" (11 slides, 17/12: o estado na v1.10.0 e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
+| Diretoria de dados | "Pós-venda: visão para o diretor de dados" (11 slides, 18/12: o estado na v1.11.0 e as decisões pendentes); o histórico completo está em "Pós-venda: entrega final" (24 slides, números de 04/12) |
 | Time técnico | "Pós-venda: apresentação para o time técnico" |

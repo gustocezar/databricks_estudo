@@ -23,6 +23,52 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.11.0 · 18/12/2026 · migrar sem acesso à origem, e um estúdio que aguenta queda
+
+Versão menor sobre a v1.10.0. Com o arquivo do Power BI em mãos e sem acesso aos dados, já dá para escolher o que migrar, pedir
+indicadores novos e ver o relatório funcionando com dados fictícios. O estúdio ganhou telas novas, barra de progresso e
+retomada quando a conexão cai, e aceita tabela, metric view ou arquivo CSV além da Genie. O custo passou a seguir os valores do Databricks. **A migração ainda não foi provada com um
+relatório real de outra empresa.**
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Migrar só uma parte | tudo ou só algumas páginas e visuais, com 4 modelos de página, indicadores e gráficos novos | `migrar.py escopo`, aba "O que migrar" |
+| Dados fictícios, opcionais | sem a origem, o relatório abre com números inventados que seguem o modelo, com simulação de volume; esse dado nunca homologa | `migrar.py ficticio`, aba "Dados fictícios" |
+| Painel sem a Genie | tabela, visão ou metric view, pelo nome ou por uma lista do catálogo, e arquivo CSV sem login; cada opção cobre o bloqueio de outra | `paineis_html/estudio_fontes.py`, [manual](../paineis_html/MANUAL.md) |
+| Estúdio que aguenta queda | prazo em toda chamada, nova tentativa quando a rede cai, barra de progresso, cancelar que para a consulta no Databricks e retomada só do que faltou | `governanca/conexao.py` |
+| Telas novas do estúdio | a entrada pergunta o que a pessoa quer fazer; tema escuro e celular | [manual](../paineis_html/MANUAL.md) |
+| Custo igual ao do Databricks | custo efetivo com as promoções da conta; o SQL separa o tempo trabalhando do parado | [comparação](../finops/COMPARACAO_DATABRICKS.md) |
+| Ajustes para quem fica no Power BI | o assessment ganhou as recomendações do guia da Microsoft | `powerbi_migracao/assessment.py` |
+| CI mais seguro | versões fixas, segredo só onde é usado e nenhum bundle esquecido | `governanca/workflows.py` |
+| Spec 2.12 e documentação | o consumo (E6) diz o que fazer sem acesso à origem; tarefas e gates não mudam | [SPEC](../specs/aplicar-base-bruta/SPEC.md), [playbook](02_PLAYBOOK.md) |
+
+### O que mudou no workspace
+
+- FinOps: 4 visões recriadas, 2 colunas novas na tabela do rateio, refeita em 31 dias, e o painel implantado de novo.
+- O job do rateio do SQL roda todo dia às 07:00.
+- A migração do Power BI e o estúdio não criaram nada no workspace.
+
+### Como foi conferida
+
+- `migrar.py testar` 199 de 199, `estudio.py testar` 281 de 281 e `mutantes.py checar` 218 de 218, sem rede, no CI.
+- Estúdio com o Databricks de verdade: 24 de 24 consultas do relatório do projeto em 38 s, o cancelar registrado no histórico do
+  warehouse e uma pergunta respondida pela Genie em 20 s.
+- FinOps: 23 de 23 checagens; custo efetivo igual ao do Databricks, US$ 1.669,52 até dois dias antes.
+- Implantado, pela API em 18/12: `paineis.py api` com 9 painéis, 0 erros e 0 avisos; 0 de 11 bundles com deriva; 11 de 19 jobs
+  e pipelines com as 4 tags (os outros 8 são de fora do repositório).
+
+### Limitações conhecidas
+
+- Nenhum `.pbix` nem link real de outra empresa foi lido, e nada foi comparado com o Power BI de verdade.
+- O notebook que gera dado fictício em volume no Databricks (dbldatagen) não foi rodado lá.
+- O painel por tabela foi conferido nas fontes deste projeto, não nas de outra empresa; o CSV, só com arquivo fictício.
+- A primeira execução do rateio pela agenda é em 19/12, às 07:00.
+- A barra e o cancelar não foram vistos durante uma pergunta à Genie. O login pelo botão não foi feito por uma pessoa até o fim.
+- As tabelas de custo do Databricks usadas na comparação estão em Beta.
+- Continuam as limitações da v1.10.0, como a skill sem teste no Copilot e no Codex e as telas sem leitor de tela.
+
 ## v1.10.0 · 17/12/2026 · a migração do Power BI que se confere sozinha, com telas
 
 Versão menor sobre a v1.9.0. Antes de migrar, a pessoa vê o tamanho e os riscos do relatório e de onde vem cada tabela, até a

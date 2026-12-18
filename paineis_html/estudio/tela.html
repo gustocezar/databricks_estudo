@@ -35,8 +35,9 @@ button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px
 .origem label{border:1px solid var(--linha);border-radius:10px;padding:10px 12px}.origem label:has(:checked){border-color:var(--selecao);background:var(--tom)}
 #lugar-criar,#lugar-pbi{display:contents}#conta{display:grid;gap:10px;background:var(--tom);border-radius:10px;padding:12px 14px}
 #conta form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}#conta label{display:grid;gap:4px;font-size:13px}#conta input{width:min(420px,78vw);background:var(--cartao)}
-#perguntas{display:grid;gap:8px;list-style:none;margin:0;padding:0}
-#perguntas li{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
+#fontes,#fonte-aberta{display:grid;gap:14px}#fonte-aberta{border-top:1px solid var(--linha);padding-top:14px}#fontes .campos{align-items:start}#montar-fontes{justify-self:start}
+#perguntas,#escolhidos{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+#perguntas li,#escolhidos li{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
 #aviso{border-left:3px solid var(--selecao);background:var(--tom);border-radius:0 10px 10px 0;padding:10px 14px}
 .area{max-width:1500px;margin:0 auto;padding:20px 28px 48px;display:grid;gap:16px}
 .galeria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -91,7 +92,15 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
   <section class="folha" id="criar" aria-label="Criar um painel">
   <fieldset class="origem"><legend>De onde vêm os dados?</legend>
     <label class="marcar"><input type="radio" name="origem" value="ficticio"><span>Dados fictícios<br><span class="mudo pequeno">Para conhecer, sem login</span></span></label>
-    <label class="marcar"><input type="radio" name="origem" value="genie"><span>Databricks, pela Genie<br><span class="mudo pequeno">Dados reais; usa a cota do dia</span></span></label></fieldset>
+    <label class="marcar"><input type="radio" name="origem" value="genie"><span>Databricks, pela Genie<br><span class="mudo pequeno">Você pergunta em texto; usa a cota do dia</span></span></label>
+    <label class="marcar"><input type="radio" name="origem" value="tabela"><span>Databricks, por tabela<br><span class="mudo pequeno">Tabela, visão ou metric view, sem a Genie</span></span></label>
+    <label class="marcar"><input type="radio" name="origem" value="arquivo"><span>Arquivo CSV<br><span class="mudo pequeno">Fica nesta máquina, sem login</span></span></label></fieldset>
+  <details class="caixa" id="bloqueado"><summary>Algo bloqueado na sua empresa?</summary>
+    <ul class="pequeno"><li><b>Sem a Genie:</b> use "Databricks, por tabela".</li>
+      <li><b>A lista de catálogos não abre:</b> digite o nome completo da tabela.</li>
+      <li><b>O nome também não abre:</b> tente "Ler pelo warehouse", que aparece junto do erro.</li>
+      <li><b>Sem o programa do Databricks, sem login ou sem warehouse:</b> exporte os dados em CSV e use "Arquivo CSV".</li>
+      <li><b>Sem instalar app nem publicar painel:</b> baixe o painel em HTML, que abre em qualquer navegador.</li></ul></details>
   <div id="lugar-criar"><section id="conta" aria-label="Conta do Databricks" hidden>
     <div class="barra"><p id="conta-texto" role="status" tabindex="-1"></p><span class="fim"></span>
       <label id="conta-warehouse" hidden>Warehouse<select></select></label>
@@ -100,6 +109,18 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
       <button class="principal" type="submit">Entrar no Databricks</button></form>
     <p class="mudo pequeno" id="conta-nota" hidden>O login abre na página do Databricks, no navegador. O estúdio não vê a sua senha. O acesso fica guardado só nesta máquina.</p>
   </section></div>
+  <section id="fontes" aria-label="Escolher a fonte e os gráficos" hidden>
+    <form id="form-nome" class="campos">
+      <label class="todo">Nome da tabela, visão ou metric view<input name="nome" autocomplete="off" spellcheck="false" placeholder="catalogo.esquema.tabela"></label>
+      <div class="todo barra"><button type="submit">Abrir</button><button type="button" id="ver-lista" aria-expanded="false">Escolher numa lista</button></div></form>
+    <div id="lista-fontes" class="campos" hidden>
+      <label>Catálogo<select id="f-catalogo"></select></label><label>Esquema<select id="f-esquema" disabled></select></label>
+      <label class="todo">Tabela, visão ou metric view<select id="f-tabela" disabled></select></label></div>
+    <form id="form-csv" class="campos" hidden><label class="todo">Arquivo CSV, até 30 MB, com os nomes das colunas na primeira linha<input name="arquivo" type="file" accept=".csv,.txt,.tsv"></label></form>
+    <div id="fonte-estado" role="status"></div>
+    <div id="fonte-aberta" hidden></div>
+    <ul id="escolhidos" aria-live="polite" hidden></ul>
+    <button type="button" class="principal" id="montar-fontes" hidden>Montar painéis</button></section>
   <form id="form"><label for="texto" style="font-weight:600">O que você quer ver?</label>
     <textarea id="texto" maxlength="1000" placeholder="Ex.: quero ver a carteira em aberto, o atraso por faixa e o saldo por produto"></textarea>
   <button class="principal" id="montar">Montar painéis</button></form>
@@ -190,7 +211,7 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
   <div class="editor"><div class="lateral" id="itens" aria-label="Gráficos do painel"></div><iframe id="vista" title="Painel montado" sandbox="allow-scripts"></iframe></div>
 </section>
 <script>
-let GENIE = MODO_GENIE;
+let ORIGEM = 'MODO_ORIGEM', GENIE = ORIGEM !== 'ficticio';        // GENIE: os números vêm de consultas já feitas, e não do exemplo
 const $ = s => document.querySelector(s);
 const FORMAS = {linha: 'Linha', barra: 'Colunas', empilhada: 'Empilhadas', barra_h: 'Barras deitadas', tabela: 'Tabela'};
 const LARGURAS = [[4, 'Pequeno'], [6, 'Médio'], [8, 'Grande'], [12, 'Inteiro']];
@@ -264,7 +285,7 @@ function modo(m, focar) {
   for (const [k, id] of [['criar', 'criar'], ['pbi', 'pbi']]) { $('#' + id).hidden = k !== m; $('#modo-' + k).setAttribute('aria-pressed', k === m); }
   avisar(''); ir('entrada'); $('#perguntas').hidden = true; $('#criar-andamento').replaceChildren();
   $('#selo').hidden = m === 'pbi';
-  if (m === 'pbi') listarPbi(); else $('#conta').hidden = !GENIE;
+  if (m === 'pbi') listarPbi(); else $('#conta').hidden = !usaConta();
   if (focar) $('#modo-' + m).focus();
 }
 function avisar(t) { $('#aviso').textContent = t || ''; $('#aviso').hidden = !t; }
@@ -274,14 +295,106 @@ function ajustarMolduras() { document.querySelectorAll('.moldura').forEach(m => 
 addEventListener('resize', ajustarMolduras);
 
 // trocar a origem recomeça: um painel nunca mistura dado fictício com dado do Databricks
-function origem(g) {
-  GENIE = g; vez++;
-  $('#selo').textContent = g ? 'DADOS DO DATABRICKS' : 'DADOS FICTÍCIOS';
-  document.querySelector(`[name=origem][value=${g ? 'genie' : 'ficticio'}]`).checked = true;
+const usaConta = () => ORIGEM === 'genie' || ORIGEM === 'tabela';
+function origem(o) {
+  ORIGEM = o; GENIE = o !== 'ficticio'; vez++;
+  const g = o === 'genie', porTexto = g || o === 'ficticio';
+  $('#selo').textContent = {ficticio: 'DADOS FICTÍCIOS', arquivo: 'DADOS DO ARQUIVO'}[o] || 'DADOS DO DATABRICKS';
+  document.querySelector(`[name=origem][value=${o}]`).checked = true;
   document.querySelectorAll('.exemplos button').forEach(b => b.hidden = b.dataset.genie !== String(g));
-  $('#conta').hidden = !g; if (g) conta();
-  prontas = []; avisar(''); $('#criar-andamento').replaceChildren(); ir('entrada'); $('#conta').hidden = !g; $('#perguntas').hidden = true;
+  $('#form').hidden = $('.exemplos').hidden = !porTexto; $('#fontes').hidden = porTexto;
+  $('#form-nome').hidden = o !== 'tabela'; $('#form-csv').hidden = o !== 'arquivo'; $('#lista-fontes').hidden = true; $('#ver-lista').setAttribute('aria-expanded', false);
+  fecharFonte(); $('#form-csv').reset();
+  document.querySelectorAll('[data-baixar=react],[data-baixar=yml]').forEach(b => b.hidden = o === 'arquivo');
+  if (usaConta()) conta();
+  prontas = []; avisar(''); $('#criar-andamento').replaceChildren(); ir('entrada'); $('#conta').hidden = !usaConta(); $('#perguntas').hidden = true;
 }
+// ---- fonte escolhida pela pessoa: tabela, visão, metric view ou arquivo. O SQL é montado no servidor; daqui só vão nomes ----
+const MAX_GRAFICOS = 4;
+let fonte = null, escolhas = [];
+function fecharFonte() { fonte = null; escolhas = []; $('#fonte-aberta').hidden = true; $('#fonte-estado').replaceChildren(); mostrarEscolhas(); }
+async function encher(sel, corpo, rotulo) {
+  const r = await (await comAndamento($('#fonte-estado'), 'Lendo o catálogo', tarefa => chamar('/api/fontes/lista', {...corpo, tarefa}))).json();
+  sel.replaceChildren(no('option', {value: '', textContent: r.itens.length ? rotulo : 'Nada à vista para a sua conta'}), ...r.itens.map(i => no('option', {value: i.nome, textContent: i.nome + (i.tipo ? ` (${i.tipo})` : '')})));
+  sel.disabled = !r.itens.length;
+  if (!r.tudo) $('#fonte-estado').replaceChildren(P('A lista é longa e veio só uma parte. Se não achar, digite o nome completo.', 'pequeno'));
+}
+const limpar = (...ids) => ids.forEach(i => { $(i).replaceChildren(); $(i).disabled = true; });
+$('#ver-lista').onclick = async () => {
+  if (!dentro) return pedirConta();
+  const abrir = $('#lista-fontes').hidden; $('#lista-fontes').hidden = !abrir; $('#ver-lista').setAttribute('aria-expanded', abrir);
+  if (abrir && !$('#f-catalogo').options.length) await encher($('#f-catalogo'), {}, 'Escolha o catálogo').catch(() => {});
+};
+$('#f-catalogo').onchange = e => { limpar('#f-esquema', '#f-tabela'); if (e.target.value) encher($('#f-esquema'), {catalogo: e.target.value}, 'Escolha o esquema').catch(() => {}); };
+$('#f-esquema').onchange = e => { limpar('#f-tabela'); if (e.target.value) encher($('#f-tabela'), {catalogo: $('#f-catalogo').value, esquema: e.target.value}, 'Escolha a tabela').catch(() => {}); };
+$('#f-tabela').onchange = e => { if (!e.target.value) return;
+  const nome = [$('#f-catalogo').value, $('#f-esquema').value, e.target.value].map(x => /[.\s/]/.test(x) ? '`' + x + '`' : x).join('.');
+  $('#form-nome').elements.nome.value = nome; abrirFonte(nome); };
+$('#form-nome').onsubmit = e => { e.preventDefault(); abrirFonte(e.target.elements.nome.value.trim()); };
+function pedirConta() { avisar(voltas ? 'Entre no Databricks primeiro, no topo da tela.' : 'Ainda estou conferindo a sua conta. Tente de novo em instantes.'); $('#conta-form input').focus(); }
+async function abrirFonte(nome, pelo_warehouse = false) {
+  if (!dentro) return pedirConta();
+  avisar('');
+  try { mostrarFonte(await (await comAndamento($('#fonte-estado'), pelo_warehouse ? 'Lendo pelo warehouse' : 'Abrindo a fonte', tarefa => chamar('/api/fontes/abrir', {nome, pelo_warehouse, tarefa}), {cancela: pelo_warehouse})).json()); }
+  catch (x) { $('#fonte-aberta').hidden = true; fonte = null;
+    if (!x.tipo && !pelo_warehouse && nome.split('.').length > 2) $('#fonte-estado').append(no('div', {className: 'opcoes'}, botao('Ler pelo warehouse', () => abrirFonte(nome, true)), no('span', {className: 'mudo pequeno', textContent: 'Usa a cota do dia.'}))); }
+}
+$('#form-csv').elements.arquivo.onchange = async e => {
+  const a = e.target.files[0]; if (!a) return;
+  fecharFonte();
+  try { mostrarFonte(await (await comAndamento($('#fonte-estado'), 'Lendo o arquivo', () => receber(() => fetch('/api/fontes/arquivo?' + new URLSearchParams({nome: a.name}), {method: 'POST', body: a})))).json()); }
+  catch { /* já está na tela */ }
+};
+function mostrarFonte(t) {
+  fonte = t;
+  const mv = t.tipo === 'metric view', op = (v, x) => no('option', {value: v, textContent: x}), campo = (x, e) => no('label', {}, x, e);
+  const medidas = t.colunas.filter(c => (!mv || c.medida) && c.classe === 'numero'), dims = t.colunas.filter(c => !c.medida), datas = dims.filter(c => c.classe === 'data');
+  const medir = no('select', {}, ...(mv ? [] : [op('', 'Quantidade de linhas')]), ...medidas.map(c => op(c.nome, c.nome)));
+  const conta = no('select', {}, op('soma', 'Soma'), op('media', 'Média'), op('maior', 'Maior valor'), op('menor', 'Menor valor')), lConta = campo('Que conta fazer', conta);
+  const cortes = vazio => [op('', vazio), ...dims.flatMap(c => c.classe === 'data' ? [op('mes|' + c.nome, c.nome + ', por mês'), op('dia|' + c.nome, c.nome + ', por dia')] : [op('|' + c.nome, c.nome)])];
+  const por = no('select', {}, ...cortes('Nada: um número só')), e2 = no('select', {}, ...cortes('Nada')), foto = no('select', {}, op('', 'Sem filtro de data'), ...datas.map(c => op(c.nome, 'Só a mais recente de ' + c.nome)), op('todas', 'Todas as datas'));
+  const dica = P('', 'mudo pequeno todo');
+  const ver = () => { lConta.hidden = mv || !medir.value; const c = t.colunas.find(x => x.nome === medir.value); dica.textContent = c?.nota || ''; };
+  // fonte que repete as linhas a cada dia já abre no dia mais recente; separar por data pede os dias todos
+  let mexeu = false; foto.onchange = () => { mexeu = true; };
+  const sugerir = () => { if (!mexeu) foto.value = (t.diaria || mv) && t.dias.length && ![por, e2].some(s => /^(dia|mes)\|/.test(s.value)) ? t.dias[0] : ''; };
+  medir.onchange = ver; por.onchange = e2.onchange = sugerir; ver(); sugerir();
+  const f = no('form', {className: 'campos'}, campo('O que medir', medir), lConta, campo('Separar por', por), campo('E também por', e2), ...(datas.length ? [campo('Que datas entram', foto)] : []), dica,
+    no('div', {className: 'todo barra'}, no('button', {type: 'submit', textContent: 'Adicionar gráfico'}), P(`Até ${MAX_GRAFICOS} gráficos por painel.`, 'mudo pequeno')));
+  f.onsubmit = e => { e.preventDefault(); avisar('');
+    if (escolhas.length >= MAX_GRAFICOS) return avisar(`São até ${MAX_GRAFICOS} gráficos por painel. Tire um para pôr outro.`);
+    const corte = s => { const [grao, ...n] = s.value.split('|'); return {coluna: n.join('|'), ...(grao ? {grao} : {})}; };
+    escolhas.push({nome: t.arquivo ? null : t.nome, arquivo: t.arquivo, escolha: {medida: medir.value, conta: conta.value, por: [por, e2].filter(s => s.value).map(corte), foto: foto.value},
+      texto: (lConta.hidden ? '' : conta.selectedOptions[0].textContent + ' de ') + medir.selectedOptions[0].textContent + [por, e2].filter(s => s.value).map((s, i) => (i ? ' e ' : ' por ') + s.selectedOptions[0].textContent).join('') + (foto.value ? ' · ' + foto.selectedOptions[0].textContent.toLowerCase() : '') + ' · ' + t.nome});
+    mostrarEscolhas(); $('#montar-fontes').focus(); };
+  $('#fonte-aberta').replaceChildren(no('h3', {textContent: t.nome}), P([t.tipo, t.linhas ? t.linhas.toLocaleString('pt-BR') + ' linhas' : '', `${t.colunas.length} colunas para usar`].filter(Boolean).join(' · '), 'mudo pequeno'),
+    ...(t.descricao ? [P(t.descricao, 'pequeno')] : []), ...(t.chaves ? [P(`${t.chaves} ${t.chaves === 1 ? 'chave de ligação não aparece' : 'chaves de ligação não aparecem'} aqui, porque são só números. Para separar por nome, use uma visão ou metric view que já traga os nomes.`, 'pequeno')] : []), ...(t.pessoais ? [P(`${t.pessoais} ${t.pessoais === 1 ? 'coluna parece' : 'colunas parecem'} dado pessoal e não ${t.pessoais === 1 ? 'aparece' : 'aparecem'} aqui. O painel só mostra totais.`, 'pequeno')] : []),
+    ...(mv && !medidas.length ? [P('Não achei nenhuma medida nesta metric view.', 'pequeno')] : [f]));
+  $('#fonte-aberta').hidden = false;
+}
+function mostrarEscolhas() {
+  $('#escolhidos').hidden = $('#montar-fontes').hidden = !escolhas.length;
+  escolhas.forEach(x => { x.estado = no('div', {className: 'mudo pequeno'}); });
+  $('#escolhidos').replaceChildren(...escolhas.map(x => no('li', {}, no('div', {className: 'barra'}, no('b', {textContent: x.texto}), no('span', {className: 'fim'}), botao('Tirar', () => { escolhas = escolhas.filter(y => y !== x); mostrarEscolhas(); })), x.estado)));
+}
+$('#montar-fontes').onclick = async () => {
+  if ($('#montar').disabled) return;
+  if (usaConta() && !dentro) return pedirConta();
+  travar(true); avisar('');
+  try {
+    const rs = await Promise.all(escolhas.map(async x => {
+      try { const r = await (await comAndamento(x.estado, 'Buscando', tarefa => chamar('/api/fontes/buscar', {nome: x.nome, escolha: x.escolha, tarefa}), {cancela: !x.arquivo})).json();
+        x.estado.textContent = `Pronto: ${r.linhas} ${r.linhas === 1 ? 'linha' : 'linhas'}.`; return r; } catch { return null; } }));
+    const bons = rs.filter(Boolean);
+    if (!bons.length) throw new Error('Nenhum gráfico trouxe dados. Veja o motivo de cada um.');
+    const chaves = [...new Set(bons.map(r => r.chave))], texto = [...new Set(bons.map(r => r.titulo))].join('; ').slice(0, 1000);
+    await galeria(texto, chaves); pedido = texto; prontas = chaves;
+    avisar((bons.length < rs.length ? 'Um dos gráficos ficou de fora; veja o motivo no início. ' : '') + (ORIGEM === 'arquivo' ? 'Os números vieram do arquivo. Nada saiu desta máquina.' : 'Os números vieram do Databricks. Trocar de modelo ou de gráfico não consulta de novo.'));
+    $('#passo-galeria').scrollIntoView({block: 'start'}); $('#passo-galeria h2').focus({preventScroll: true});
+  } catch (e) { if (!$('#galeria').querySelector('.modelo')) ir('entrada'); $('#conta').hidden = !usaConta(); avisar(e.message); }
+  travar(false);
+};
+function travar(sim) { $('#montar').disabled = $('#montar-fontes').disabled = sim; document.querySelectorAll('[name=origem]').forEach(r => r.disabled = sim); }
 // ---- conta do Databricks: o login é na página do Databricks; aqui só se pergunta como ele está ----
 let dentro = null, relogio = 0, voltas = 0;
 function mostrarConta(c) {
@@ -290,11 +403,11 @@ function mostrarConta(c) {
   const partes = {
     dentro: () => [no('b', {textContent: 'Você entrou como ' + c.nome}), no('span', {className: 'mudo', textContent: ' · ' + c.host.replace('https://', '')})],
     entrando: () => ['Termine o login na página do Databricks que abriu no navegador. Esta tela continua sozinha.'],
-    sem_cli: () => ['Falta o programa Databricks CLI nesta máquina. Instale, ou peça à TI, e recarregue a página.'],
+    sem_cli: () => ['Falta o programa Databricks CLI nesta máquina. Instale, ou peça à TI, e recarregue a página. Sem ele, dá para usar a opção "Arquivo CSV".'],
     sem_conexao: () => ['Não consegui falar com o Databricks. Confira a internet ou a VPN.'],
     fora: () => ['Entre para usar os dados que o seu acesso permite.']};
   t.replaceChildren(...partes[c.estado]());
-  const problemas = [c.erro, dentro && !c.espaco && 'A sua conta não vê o espaço da Genie que o estúdio usa. Peça acesso ao dono dos dados.',
+  const problemas = [c.erro, dentro && ORIGEM === 'genie' && !c.espaco && 'A sua conta não vê o espaço da Genie que o estúdio usa. Peça acesso ao dono dos dados.',
     dentro && !c.warehouses.length && 'A sua conta não tem um SQL warehouse para usar. Peça ao admin do workspace.'].filter(Boolean);
   problemas.forEach(p => t.append(no('br'), p));
   $('#conta-form').hidden = $('#conta-nota').hidden = c.estado !== 'fora';
@@ -315,7 +428,7 @@ async function conta(corpo = {}) {
   catch (e) { clearTimeout(relogio); $('#conta-texto').textContent = e.message; return false; }
 }
 // trocar de conta recomeça: um painel nunca junta o que duas contas podem ver
-async function trocarConta(corpo) { if ($('#montar').disabled) return avisar('Espere a busca terminar para trocar de conta.'); if (await conta(corpo) && $('#passo-pbi').hidden) { vez++; prontas = []; avisar(''); const c = $('#conta').hidden; ir('entrada'); $('#conta').hidden = c; $('#perguntas').hidden = true; } }
+async function trocarConta(corpo) { if ($('#montar').disabled) return avisar('Espere a busca terminar para trocar de conta.'); if (await conta(corpo) && $('#passo-pbi').hidden) { vez++; if (ORIGEM === 'tabela') { fecharFonte(); limpar('#f-catalogo', '#f-esquema', '#f-tabela'); $('#lista-fontes').hidden = true; } prontas = []; avisar(''); const c = $('#conta').hidden; ir('entrada'); $('#conta').hidden = c; $('#perguntas').hidden = true; } }
 $('#conta-form').onsubmit = e => { e.preventDefault(); trocarConta({acao: 'entrar', host: e.target.elements.host.value}); };
 $('#conta-outra').onclick = () => { $('#conta-form').hidden = $('#conta-nota').hidden = false; $('#conta-outra').hidden = true; $('#conta-form input').focus(); };
 $('#conta-sair').onclick = () => trocarConta({acao: 'sair'});
@@ -347,7 +460,7 @@ async function buscarDados(texto) {
 }
 async function galeria(texto = pedido, perguntas = prontas) {
   // a seção aparece antes: gráfico desenhado em área escondida sai com a largura errada
-  ir('galeria'); $('#conta').hidden = !GENIE; $('#passo-galeria').scrollIntoView({block: 'start'});
+  ir('galeria'); $('#conta').hidden = !usaConta(); $('#passo-galeria').scrollIntoView({block: 'start'});
   $('#galeria').replaceChildren(...Array.from({length: 4}, () => no('div', {className: 'osso'})));
   const g = await (await chamar('/api/galeria', {texto, perguntas})).json().catch(() => { throw new Error('A resposta veio incompleta. Tente de novo.'); });
   $('#galeria').replaceChildren(...g.layouts.map(l => {
@@ -364,8 +477,7 @@ async function montar() {
   if ($('#montar').disabled) return;
   const texto = $('#texto').value.trim();
   if (GENIE && !dentro) { avisar(voltas ? 'Entre no Databricks primeiro, no topo da tela.' : 'Ainda estou conferindo a sua conta. Tente de novo em instantes.'); return $('#conta-form input').focus(); }
-  $('#montar').disabled = true;
-  document.querySelectorAll('[name=origem]').forEach(r => r.disabled = true);      // sem troca de origem no meio da busca
+  travar(true);                                                                   // sem troca de origem no meio da busca
   try {
     const achadas = GENIE ? await buscarDados(texto) : [];
     if (GENIE && !achadas.length) throw new Error('Nenhuma pergunta trouxe dados. Veja o motivo de cada uma abaixo.');
@@ -373,14 +485,13 @@ async function montar() {
     pedido = GENIE ? achadas.join('; ') : texto; prontas = achadas;   // o painel cita só o que foi respondido
     avisar(GENIE ? 'A Genie traduziu o pedido e os números vieram do Databricks. Trocar de modelo ou de gráfico não consulta de novo.' : 'Entendi: ' + g.entendido.join(', ') + '.' + (g.fora.length ? ' Este protótipo ainda não atende: ' + g.fora.join(', ') + '.' : ''));
     $('#passo-galeria').scrollIntoView({block: 'start'}); $('#passo-galeria h2').focus({preventScroll: true});
-  } catch (e) { if (!$('#galeria').querySelector('.modelo')) ir('entrada'); $('#conta').hidden = !GENIE; avisar(e.message); }
-  $('#montar').disabled = false;
-  document.querySelectorAll('[name=origem]').forEach(r => r.disabled = false);
+  } catch (e) { if (!$('#galeria').querySelector('.modelo')) ir('entrada'); $('#conta').hidden = !usaConta(); avisar(e.message); }
+  travar(false);
 }
 async function abrir(id, nome) {
   layout = id; ajustes = novo(); $('#nome').textContent = 'Modelo ' + nome;
   quadro('#vista', ''); $('#itens').replaceChildren(); avisar(''); ir('editor'); scrollTo(0, 0);
-  if (await atualizar()) $('#nome').focus({preventScroll: true}); else { ir('galeria'); $('#conta').hidden = !GENIE; }
+  if (await atualizar()) $('#nome').focus({preventScroll: true}); else { ir('galeria'); $('#conta').hidden = !usaConta(); }
 }
 async function atualizar(tentativa = ajustes, mexido = '') {
   const minha = ++vez;
@@ -714,8 +825,8 @@ $('#pbi-numeros').onclick = () => agir('/api/powerbi/numeros', {}, 'Buscando os 
 function salvar(blob, nome) { const a = no('a', {href: URL.createObjectURL(blob), download: nome}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 $('#pbi-html').onclick = () => salvar(new Blob([pbi.html], {type: 'text/html'}), 'relatorio.html');
 $('#pbi-zip').onclick = async () => { try { salvar(await (await chamar('/api/powerbi/zip', {nome: pbi.nome})).blob(), 'migracao_powerbi.zip'); } catch (x) { $('#pbi-estado').textContent = x.message; } };
-document.querySelectorAll('[name=origem]').forEach(r => r.onchange = () => origem(r.value === 'genie'));
-origem(GENIE);
+document.querySelectorAll('[name=origem]').forEach(r => r.onchange = () => origem(r.value));
+origem(ORIGEM);
 $('#form').onsubmit = e => { e.preventDefault(); montar(); };
 $('#texto').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); montar(); } };
 document.querySelectorAll('.exemplos button').forEach(b => b.onclick = () => { $('#texto').value = b.textContent; montar(); });

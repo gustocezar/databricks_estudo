@@ -901,3 +901,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
 - **L157** `coalesce` de decimais com tipos diferentes corta casas sem avisar. Em 18/12, o custo efetivo saía com 6 casas em
   vez de 15, e a soma de 37 mil linhas ficava US$ 0,0022 acima da do Databricks. → converta os dois lados para o mesmo
   tipo antes do `coalesce`, e não afrouxe a tolerância da conferência para ela passar. (`finops/gerar_finops.py`)
+- **L158** Trava contra somar dias diferentes não pode depender do nome da coluna. Em 18/12, o estúdio barrava "saldo", mas somou
+  `valor_total_pendente` da fato diária inteira: R$ 4,6 bilhões em vez de R$ 34,8 milhões. O dia era um número
+  (`data_referencia_sk`), e os testes simulados só tinham coluna do tipo data. → reconheça a fonte diária pela descrição e pela data de
+  referência, aceite só essa data como "um dia" (vencimento não serve) e teste com a tabela real. (`paineis_html/estudio_fontes.py`)

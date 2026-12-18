@@ -398,6 +398,7 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
 | Cota diária do Free Edition | "free daily limit" ou warehouse recusa | scripts param com `CotaEsgotada`; esperar a renovação, que não tem hora documentada (L125); depois, conferir se a carga e a sonda criaram execução e refazer o dia por backfill; não rodar cargas no dia de demonstração |
 | Token expirado no meio do processo | HTTP 401 | cliente da API renova o token e repete (`carregar_regras.py`) |
 | Rede instável | DNS ou timeout | retentativas com espera crescente; processos retomáveis por ciclo |
+| A empresa bloqueia a Genie, a lista do catálogo, o CLI ou o login no estúdio | a tela diz o que não abriu e o que usar no lugar | tabela pelo nome, leitura pelo warehouse ou arquivo CSV ([manual](../paineis_html/MANUAL.md#se-algo-estiver-bloqueado-na-sua-empresa)) |
 | Conexão cai, fica lenta ou o login vence no estúdio | a tela mostra o motivo, com "Tentar de novo" ou "Entrar" | prazo e até 3 novas tentativas em `governanca/conexao.py`; a consulta é cancelada no Databricks e os números anteriores ficam (L155) |
 | Lakebase do DQX Studio desligado | app com `lakebase_connection_unavailable` | `databricks postgres update-endpoint ... spec.disabled=false` e reiniciar o app |
 | App do Studio parado | app para após 24 h no Free Edition; agendamento do Studio não dispara | a tarefa `ligar_dqx_studio` no fim do job liga o app; à mão: `databricks apps start dqx-studio` |
@@ -441,7 +442,7 @@ Ordem para recriar tudo do zero num workspace (perfil `dbx-workshop`). Cada pass
 | 13 | Genie | `python3 genie.py gerar && python3 genie.py validar && python3 genie.py criar && python3 genie.py avaliar` | 100% das perguntas |
 | 14 | Painéis financeiros | `cd paineis_financeiros && python3 gerar_paineis.py && databricks bundle deploy -t dev` | conferência ok, 2 painéis × 5 páginas (uma por fato) publicados |
 | 14b | Opção Power BI (opcional) | `cd paineis_financeiros/powerbi && ../../regras/.venv/bin/python gerar_powerbi.py visoes && python3 gerar_powerbi.py && ../../regras/.venv/bin/python gerar_powerbi.py referencia` | schema `bi` com 8 visões; 102 arquivos válidos; paridade 21/21 |
-| 14c | Painéis em texto livre (opcional) | `python3 paineis_html/estudio.py testar`; depois `python3 paineis_html/estudio.py servir`, e `servir --genie` para o dado do Databricks (gasta cota) | 147 de 147; a tela abre no endereço que o comando mostra |
+| 14c | Painéis em texto livre (opcional) | `python3 paineis_html/estudio.py testar`; depois `python3 paineis_html/estudio.py servir`, e `servir --genie` para o dado do Databricks (gasta cota) | todos os casos passam; a tela abre no endereço que o comando mostra |
 | 15 | Avaliação independente (opcional) | `governanca/genie/avaliacao_boas_praticas/extrair.py` e `rodar.py` | relatórios + triagem |
 | 16 | Agendar o Studio (nasce pausado) | `cd dqx_studio/regras && python3 registro_studio.py agendar` | 12 tabelas agendadas para 06:30, pausadas |
 | 17 | Ligar as agendas (quando decidir) | `databricks bundle deploy -t dev` sem `--var` na carga, na sustentação e na conformidade (valem as escolhas do target `dev`, L106) e `python3 registro_studio.py ligar` | jobs e alerta UNPAUSED e 12 agendamentos ativos |
