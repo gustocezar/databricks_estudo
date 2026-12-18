@@ -1,6 +1,8 @@
 # SPEC · Aplicar o framework do pos_venda a uma base bruta de pendências
 
-> Versão 2.10 · 17/12/2026: o consumo (E6) ganha, como opção, refazer no Databricks um relatório do Power BI que já existe,
+> Versão 2.11 · 17/12/2026: a migração do Power BI no consumo (E6) ganha o assessment com a baseline e as melhorias
+> propostas, a leitura de uma pasta com vários relatórios, a homologação com a matriz de validação e o refazer, o tempo
+> Power BI × Databricks e a observabilidade. As tarefas e os gates não mudam. A 2.10, de 17/12/2026: o consumo (E6) ganha, como opção, refazer no Databricks um relatório do Power BI que já existe,
 > pelo link ou pelo arquivo (skill `/migrar-powerbi`). As tarefas e os gates não mudam. A 2.9, de 16/12/2026: o consumo (E6) ganha, como opção, o painel a partir de um pedido em texto livre, pelo estúdio ou
 > pela skill `/painel-html`. As tarefas e os gates não mudam. A 2.8, de 06/12/2026: o framework se aplica por módulos (§ 15, P50). Depois do núcleo, um assessment por módulo
 > (`governanca/modulos.py avaliar`) diz o que a base precisa e o que já existe; o dono escolhe um, alguns ou todos os

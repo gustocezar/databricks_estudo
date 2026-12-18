@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **07/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **54 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 36 da
+Este framework reúne as **54 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 37 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,

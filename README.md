@@ -45,7 +45,8 @@ flowchart TD
         GE["Genie<br/>pergunta em português"]
         AB["Painéis AI/BI"]
         PB["Power BI<br/>em avaliação"]
-        MI["Migração do Power BI<br/>link ou arquivo, em teste"]
+        MI["Migração do Power BI<br/>link, arquivo ou pasta, em teste"]
+        HO{{"Assessment e homologação<br/>baseline, valores, tempo"}}
         ES["Estúdio de painéis<br/>pedido em texto livre"]
         TE["Bot do Teams<br/>em simulação"]
         EN["HTML ou app React"]
@@ -57,6 +58,8 @@ flowchart TD
     PB --> MI
     MI -- "refaz" --> EN
     MI -- "refaz" --> AB
+    MI --> HO
+    HO -. "não bate: causa e refazer" .-> MI
     GE -- "escreve a consulta" --> ES
     ES --> EN
     ES --> TE
@@ -121,8 +124,12 @@ flowchart TD
 **Pedir um painel em texto livre:** o [manual do estúdio](paineis_html/MANUAL.md) tem o desenho do fluxo, do pedido à
 entrega (HTML, Databricks App, AI/BI ou React).
 
-**Refazer um relatório do Power BI:** o [README da migração](powerbi_migracao/README.md) tem o desenho do fluxo, do link ou
-arquivo à conferência dos números, e o [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) leva a outra empresa.
+**Refazer um relatório do Power BI:** aponte o link, o arquivo ou uma pasta com vários relatórios e versões. A leitura
+faz um assessment com os big numbers (tabelas, joins, regras, indicadores) e melhorias propostas, e grava a baseline. A
+homologação compara valores, indicadores e descrições com o Power BI numa matriz de validação, diz por que cada
+diferença aparece e refaz até bater. O tempo de cada indicador e de cada página é comparado entre as duas versões, e a
+observabilidade mostra a etapa e o parecer de cada relatório. O [README da migração](powerbi_migracao/README.md) tem o
+desenho do fluxo, e o [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) leva a outra empresa.
 
 ## Para LLMs e agentes
 
@@ -169,7 +176,7 @@ que já está no Databricks.
 | Documento | Responde |
 |---|---|
 | [docs/README.md](docs/README.md) | mapa da documentação e situação de cada bloco |
-| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 36) |
+| [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 37) |
 | [Playbook](docs/02_PLAYBOOK.md) | como recriar a estrutura ou aplicá-la a outra base |
 | [Lições aprendidas](docs/03_LICOES_APRENDIDAS.md) | armadilhas reais e a regra que ficou (`L##`) |
 | [Framework](docs/04_FRAMEWORK.md) | as 54 práticas aplicadas: de onde vieram, como aplicamos, por quê e quando reaplicar |
@@ -201,7 +208,7 @@ que já está no Databricks.
 | [`regras/`](regras/README.md) | regras de negócio como funções do Unity Catalog testadas por cenários (BDD) |
 | [`paineis_financeiros/`](paineis_financeiros/README.md) | painéis AI/BI e projeto Power BI (PBIP) |
 | [`paineis_html/`](paineis_html/README.md) | painéis a partir de um pedido em texto livre: estúdio local, app React e bot do Teams em simulação ([manual](paineis_html/MANUAL.md)) |
-| [`powerbi_migracao/`](powerbi_migracao/README.md) | um relatório do Power BI, pelo link ou arquivo, refeito em AI/BI, React e HTML, com linhagem, matriz de prós e contras e [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) |
+| [`powerbi_migracao/`](powerbi_migracao/README.md) | um relatório do Power BI, pelo link, arquivo ou pasta, refeito em AI/BI, React e HTML, com assessment e baseline, linhagem, matriz de prós e contras, homologação, tempo e observabilidade e [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) |
 | [`finops/`](finops/README.md) | custo e uso do workspace no padrão FOCUS: por funcionalidade, projeto, time de plataforma e squad, com boas práticas |
 | [`conformidade/`](conformidade/README.md) | conformidade dos dados e do workspace (descrições, tags governadas, LGPD, estrutura, uso, jobs e alertas) e a avaliação da observabilidade existente |
 | [`tuning/`](tuning/README.md) | tuning e performance das tabelas largas: colunas fora da janela de estatística do Delta, uso medido nas consultas e recomendação para o dono (P47) |

@@ -18,6 +18,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Documentação e apresentações com a migração do Power BI que se confere sozinha
+- **O que mudou:**
+  - o README ganhou no fluxograma o nó do assessment e da homologação, com a volta "não bate: causa e refazer", e o
+    parágrafo da migração com a pasta, o assessment, a homologação, o tempo e a observabilidade;
+  - o spec passou à versão 2.11; o passo a passo ganhou a pasta, o assessment e o passo de tempo e acompanhamento;
+  - o playbook (E6, item 5) ganhou o assessment, a homologação com o refazer, o tempo e o `observar`;
+  - a trilha ganhou a fase 37; o README, o framework e o guia 05 passaram a citar as fases 0 a 37;
+  - quatro apresentações foram atualizadas: a do time técnico (linha da migração na semântica), a do cliente (o
+    cartão do Power BI), a do framework agêntico (a entrega) e a do diretor de dados (a novidade da v1.9.0). A da
+    diretoria ficou igual, porque o slide dela só traz indicadores do negócio.
+- **Por quê:** pedido do dono, depois do commit 4120c74.
+- **Onde:** `README.md`, `specs/aplicar-base-bruta/SPEC.md`, `PASSO_A_PASSO.md`, `docs/02_PLAYBOOK.md`,
+  `docs/01_TRILHA_DE_APRENDIZAGEM.md`, `docs/04_FRAMEWORK.md`, `docs/05_SKILLS_E_GANHOS.md` e as apresentações.
+- **Conferência:** cópia limpa do CI com 14 passos ok e as 2 falhas de sempre (segredos e `behave`); `apelidos.py
+  verificar` limpo; varredura do diff sem caminho, e-mail nem token. Antes de editar, li a versão atual de cada slide,
+  porque duas apresentações tinham mudado depois da última edição.
+- **Não verificado:** a aparência dos slides editados no navegador (só o texto mudou, sem mudança de layout).
+- **Docs atualizadas:** as listadas em Onde, funcionalidades e inventário.
+
 ### Migração do Power BI: assessment com baseline e melhorias, tempo Power BI × Databricks, observabilidade e uma pasta com vários relatórios
 - **O que mudou:** toda leitura grava o `ASSESSMENT.md` com os big numbers do Power BI:
   - tabelas e fontes no Databricks;

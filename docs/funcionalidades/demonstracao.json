@@ -1,8 +1,8 @@
 {
- "_quando": "17/12/2026 21:06 (Brasília)",
+ "_quando": "17/12/2026 21:23 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "carga_diaria/calendario.py testar": {
   "ok": true,
@@ -34,11 +34,11 @@
  },
  "governanca/contratos.py testar": {
   "ok": true,
-  "segundos": 0.7
+  "segundos": 0.6
  },
  "governanca/contratos.py validar": {
   "ok": true,
-  "segundos": 0.8
+  "segundos": 1.0
  },
  "contratos/dqx_contrato.py testar": {
   "ok": true,
@@ -50,19 +50,19 @@
  },
  "governanca/genie.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.2
  },
  "governanca/acesso_genie.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.4
  },
  "governanca/paineis.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.3
  },
  "governanca/paineis.py checar": {
   "ok": true,
-  "segundos": 0.7
+  "segundos": 1.1
  },
  "paineis_html/painel_html.py testar": {
   "ok": true,
@@ -70,7 +70,7 @@
  },
  "powerbi_migracao/migrar.py testar": {
   "ok": true,
-  "segundos": 5.4
+  "segundos": 6.9
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,
@@ -82,11 +82,11 @@
  },
  "governanca/padroes_pii.py testar": {
   "ok": true,
-  "segundos": 0.0
+  "segundos": 0.1
  },
  "governanca/aplicar_semantica.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.2
  },
  "governanca/schema_drift.py testar": {
   "ok": true,
@@ -106,7 +106,7 @@
  },
  "governanca/modulos.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.2
  },
  "governanca/modulos.py checar": {
   "ok": true,
@@ -122,22 +122,22 @@
  },
  "governanca/antes_depois.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.3
  },
  "governanca/descobrir_base.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.2
  },
  "noturno/noturno.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.3
  },
  "governanca/apelidos.py testar": {
   "ok": true,
-  "segundos": 0.0
+  "segundos": 0.1
  },
  "governanca/deriva_deploy.py testar": {
   "ok": true,
-  "segundos": 0.7
+  "segundos": 0.8
  }
 }

@@ -1024,3 +1024,33 @@ nenhum diferente. **Não verificado:** um relatório real, o warehouse e a compa
 **O que aprendemos:**
 - Um teste que pula a parte difícil quando falta uma biblioteca fica verde sem provar nada. No CI, a falta reprova.
 - O defeito plantado achou uma trava sem teste: a que só deixa passar leitura. Ganhou dois casos (L151).
+
+## Fase 37 · A migração do Power BI que se confere sozinha: assessment, homologação, tempo e observabilidade
+
+**Objetivo:** saber, antes de migrar, o tamanho e os riscos do relatório; depois, provar que o relatório novo mostra o
+mesmo que o original, explicar cada diferença e mostrar se ficou mais rápido.
+
+**O que fizemos (17/12/2026):**
+- **Assessment e baseline.** A leitura grava os big numbers (tabelas, colunas, joins, regras, indicadores, páginas e
+  visuais), os riscos e melhorias propostas em desempenho, governança, ontologia e segurança, cada uma com a prática.
+  A primeira leitura é a baseline; se a origem muda no meio da migração, a homologação avisa.
+- **Pasta com vários relatórios.** O lote junta as versões do mesmo relatório (`.pbix` com ou sem modelo, `.pbit`,
+  `.pbip`), escolhe a melhor fonte e para quando as versões diferem.
+- **Homologação.** Uma matriz de validação de valores, indicadores, descrições e estrutura, com o parecer. Cada valor que
+  não bate recebe a causa provável e o que fazer; o `refazer` corrige e homologa de novo, até 3 rodadas. Só o dono
+  aceita uma divergência.
+- **Tempo e observabilidade.** O tempo de cada indicador e da abertura de cada página no Power BI e no Databricks, e um
+  painel com a etapa e o parecer de cada relatório.
+
+**Onde está:** [powerbi_migracao/](../powerbi_migracao/README.md) (`homologar.py`, `assessment.py`, `lote.py`).
+
+**Como conferir:** `python3 powerbi_migracao/migrar.py testar` e `python3 governanca/mutantes.py checar`, sem rede.
+
+**Resultado:** 120 de 120 testes e 134 de 134 mutantes, 33 deles nas travas da migração. **Não verificado:** um relatório,
+uma pasta, um warehouse e um Power BI reais; a exportação real do Performance Analyzer.
+
+**O que aprendemos:**
+- Um caso com duas falhas esconde a segunda: o mutante "origem mudou e homologa limpo" ficou vivo porque o caso já tinha
+  outra ressalva. Cada caso prova uma trava só.
+- O diagnóstico lê os números (dobro em todas as linhas, sinal trocado, fator de 100) e aponta a causa provável, não a
+  prova: a decisão de aceitar continua com o dono.

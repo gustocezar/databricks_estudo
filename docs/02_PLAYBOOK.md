@@ -230,12 +230,17 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
      de código, a skill `/painel-html` faz o mesmo. O bot do Teams é opção e só rodou em simulação.
   4. **Outra ferramenta de BI (ex.: Power BI)**, quando pedirem para avaliar: visões agregadas em `bi` **a partir das mesmas metric views** + projeto PBIP gerado por código (modelo TMDL, relatórios PBIR com as mesmas páginas), validado contra os esquemas oficiais e com paridade de números contra o painel.
   5. **Relatório do Power BI que já existe**, quando pedirem para trazê-lo ao Databricks: a skill `/migrar-powerbi` ou
-     `powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>`. Nesta ordem:
+     `powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>` (vários relatórios numa pasta: `lote <pasta>`). Nesta ordem:
+     - leia o `ASSESSMENT.md`: big numbers, riscos e melhorias propostas em desempenho, governança, ontologia e
+       segurança; a primeira leitura vira a baseline. No lote, se as versões do mesmo relatório diferem, o dono escolhe;
      - leia a linhagem e a matriz de prós e contras, e deixe o dono escolher entre AI/BI, React, HTML, o `/importBI`
        oficial ou manter o Power BI;
      - resolva as pendências com quem conhece a medida; o que não traduz com certeza não vira número;
      - recrie a segurança por linha no Unity Catalog antes de abrir o relatório novo;
-     - consulte o warehouse (gasta cota: peça o sim do dono) e compare com o Power BI.
+     - consulte o warehouse (gasta cota: peça o sim do dono) e homologue (`migrar.py homologar`): valores, indicadores e
+       descrições contra o Power BI. Quando não bate, o diagnóstico diz a causa; corrija em `decisoes.yml` e rode
+       `refazer`, até 3 rodadas. Só o dono aceita uma divergência;
+     - compare o tempo de cada indicador e de cada página (`DESEMPENHO.md`) e acompanhe tudo em `migrar.py observar`.
 
      Ainda não foi provado com um relatório real ([guia de teste](../powerbi_migracao/TESTE_NO_TRABALHO.md)).
 - **Marca:** antes de qualquer painel, relatório ou apresentação, procure a marca da empresa em
