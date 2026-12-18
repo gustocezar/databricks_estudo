@@ -17,6 +17,8 @@ flowchart LR
     C --> E["React (AppKit)"]
     C --> F["AI/BI"]
     B --> G["Linhagem, modelo<br/>e matriz"]
+    G --> U["Unity Catalog<br/>existe? de onde vem?"]
+    U --> AS
     D --> H["Homologação<br/>valores, indicadores, descrições"]
     AS --> H
     H -- "não bate: causa e refazer" --> C
@@ -56,6 +58,34 @@ O `.pbix` só do relatório, sem modelo, pega o modelo de outra versão do grupo
 recente, diz o que difere e sai com 1 para o dono confirmar. `.pbids` (conexão), `.rdl` (paginado) e `.pbiviz` ficam
 fora, com o motivo. Saem o `LOTE.md` e a observabilidade do lote em `specs/.local/powerbi/lote_<lote>/`, e uma pasta
 por relatório, como no `tudo`.
+
+## Quando a origem é o Databricks
+
+A leitura reconhece o conector do Databricks em cada tabela do modelo e diz quantas leem de lá. Com isso:
+
+```bash
+python3 powerbi_migracao/migrar.py linhagem <apelido> --perfil <perfil>
+```
+
+liga cada tabela ao Unity Catalog, só pela API (metadados, sem warehouse e sem cota), e responde:
+
+| Pergunta | Onde aparece |
+|---|---|
+| A tabela existe? É tabela, view ou metric view? | `LINHAGEM.md` e matriz de validação |
+| De onde ela vem, nível a nível, até a base bruta? | `LINHAGEM.md`, "Caminho completo" |
+| As colunas que o Power BI lê existem lá? | `LINHAGEM.md`; na homologação, coluna que falta dá ressalva |
+| Tem chave, tags e contrato de dados no caminho? | `LINHAGEM.md` |
+| Já há metric view com medida de mesmo nome que o indicador? | `LINHAGEM.md` e melhorias do assessment |
+| Lê direto da camada bruta, falta descrição, há dado pessoal sem tag? | melhorias do `ASSESSMENT.md` |
+
+A homologação refaz essa leitura. O comando sai com 0 só quando todo objeto foi achado, com as colunas e a linhagem lidas.
+
+Três cuidados. A API não separa "não existe" de "sem permissão": tabela não achada fica **não conferida**. A linhagem é a
+que o Unity Catalog observou nas execuções: caminho vazio não prova que não há origem. E medida de mesmo nome não prova a
+mesma conta: compare as definições. Se o Power BI aponta para outro workspace que não o do perfil, o documento avisa.
+
+Para SQL escrito no Power BI, ele acha as tabelas de três partes (`catálogo.schema.tabela`) do `FROM` e do `JOIN`, mas não
+confere as colunas.
 
 ## Desempenho: o tempo de cada versão
 
@@ -97,7 +127,7 @@ A primeira leitura vira a **baseline** (`baseline.json`, com a assinatura do mod
 sozinha. As leituras seguintes, o `refazer` e a homologação comparam com ela. Se a origem mudou no meio da migração, a
 homologação dá ressalva. `migrar.py assessment <apelido> --nova-baseline` troca a referência, com o sim do dono.
 
-Cada etapa (leitura, consulta, homologação e cada rodada) vai para `eventos.jsonl`. `migrar.py observar` monta o
+Cada etapa (leitura, catálogo, consulta, homologação e cada rodada) vai para `eventos.jsonl`. `migrar.py observar` monta o
 `OBSERVABILIDADE.md`, `.json` e `.html` de todos os relatórios da saída. Cada um aparece com a etapa, o parecer, as
 rodadas, os big numbers, os pendentes, a cobertura e se a origem mudou. No fim, uma tabela mostra as causas das
 diferenças em todas as homologações.
@@ -108,7 +138,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 
 | Arquivo | O que é |
 |---|---|
-| `LINHAGEM.md` | do visual à medida, à coluna e à tabela do Databricks |
+| `LINHAGEM.md` e `catalogo_uc.json` | do visual à medida, à coluna e à tabela do Databricks; depois do `linhagem`, da tabela até a base bruta |
 | `MODELO.md` | relações, medidas (usadas ou não), colunas calculadas e segurança por linha |
 | `FIDELIDADE.md` | cada visual: igual, trocado, traduzido pelo agente ou pendente |
 | `PENDENCIAS.md` e `decisoes.yml` | o que não foi convertido com certeza e a resposta |
@@ -133,6 +163,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | valores | cada valor de cada visual, chave a chave, pelo link (DAX no próprio Power BI) ou pelo `CONFERENCIA.csv` | sim |
 | indicadores | cada medida usada no Power BI está no relatório novo, com valores conferidos; formato e nome ao lado | valor e presença, sim; formato, não |
 | descrições | a descrição de cada medida e coluna do Power BI chegou ao HTML (ao passar o mouse) e ao AI/BI (descrição do visual); e bate com o comentário do Unity Catalog, lido só pela API | não |
+| linhagem | cada objeto do Databricks existe no Unity Catalog, com as colunas que o Power BI lê | não |
 | estrutura | páginas e visuais pendentes; trocas de desenho ficam como informação | sim |
 
 O parecer é HOMOLOGADO, HOMOLOGADO COM RESSALVAS, NÃO CONCLUSIVO ou REPROVADO. Não conferido nunca conta como aprovado
@@ -144,7 +175,7 @@ membro em branco, linhas a mais ou a menos, total que não é a soma ou traduç�
 Com a causa, o agente corrige `decisoes.yml` e roda `migrar.py refazer <apelido>`: relê a origem, aplica as correções,
 consulta (warehouse) e homologa de novo, até 3 rodadas; depois, só com o sim do dono (`--mais`). Divergência que fica é
 aceita só pelo dono, em `decisoes.yml` → `aceites`, com `motivo` e `aprovado_por`; o agente não aceita, e o parecer
-vira HOMOLOGADO COM RESSALVAS. As travas têm 14 mutantes em `governanca/mutantes.py` (portão `homologacao`).
+vira HOMOLOGADO COM RESSALVAS. As travas têm mutantes em `governanca/mutantes.py` (portão `homologacao`).
 
 ## O que ele não faz
 

@@ -3,7 +3,7 @@ Task-Spec, noturno/TASKSPEC.md § 7).
 
 Um portão decide se algo conta como pronto: a fábrica (P54), o fechamento do E9 (P49), o score de qualidade (P51), os
 módulos (P50), a maturidade (P53), o Outcome Brief do relatório noturno (`noturno/brief.py`) a homologação,
-o assessment e o lote da migração do Power BI (`powerbi_migracao/`).
+o assessment, a ligação com o Unity Catalog e o lote da migração do Power BI (`powerbi_migracao/`).
 As revisões de 14/12 acharam "pronto sem prova" em dois deles com os testes passando. Aqui, cada mutante tira uma
 trava do código numa cópia do repositório e roda o `testar` do script: o teste tem de reprovar. É a ideia do
 `taskspec eval-audit`, sem o CLI, para rodar em qualquer máquina. Sem rede, sem cota; não muda o repositório.
@@ -174,6 +174,8 @@ PORTOES = {
          "divergência aceita sai como homologado limpo"),
         ("agente-aceita", ' or str(a["aprovado_por"]).strip().lower() in ("agente", "claude", "copilot", "codex", "ia")', "",
          "o próprio agente aceita a divergência"),
+        ("ligacao-inventada", "x, None, NAO_CONFERIDO, False, u[\"erro\"]", "x, None, APROVADO, False, u[\"erro\"]", "tabela não achada no catálogo aprovada"),
+        ("coluna-sumida-aprovada", 'else REPROVADO) if t["ausentes"] else APROVADO', 'else APROVADO) if t["ausentes"] else APROVADO', "coluna que falta na origem aprovada"),
         ("tempo-barra", "p[\"databricks_ms\"], INFO, False, ev))", "p[\"databricks_ms\"], REPROVADO, True, ev))", "tempo pior vira reprovação de valor"),
         ("baseline-ignorada", 'REPROVADO, False, "a origem mudou desde a baseline', 'APROVADO, False, "a origem mudou desde a baseline',
          "origem que mudou no meio da migração homologa limpo"),
@@ -205,6 +207,19 @@ PORTOES = {
         ("melhoria-fora-de-ordem", "    o.sort(key=lambda x: (PRIORIDADE[x[\"prioridade\"]], x[\"area\"]))", "", "melhoria de prioridade baixa antes da alta"),
         ("html-sem-trava", "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">", "",
          "a página da observabilidade perde a trava de conteúdo"),
+    ]),
+    "catalogo_uc": ("powerbi_migracao/catalogo_uc.py", [
+        ("nao-achado-passa", 'all(o["achado"] and not o["linhagem_erro"] for o in r["objetos"].values())', "True", "tabela não achada no catálogo conta como ligada"),
+        ("sem-permissao-vira-sem-origem", 'return {}, str(e)[:160]\n    for nivel', "return {}, None\n    for nivel", "linhagem sem permissão aparece como tabela sem origem"),
+        ("vazio-completo", 'return bool(r["objetos"]) and', "return", "modelo sem tabela no Databricks passa por ligado"),
+        ("coluna-sumida", "return sorted({ren.get(f, f) for f in fs if ren.get(f, f).lower() not in tem})", "return []", "coluna que sumiu da origem passa"),
+        ("renome-ignorado", 'ren = (t.get("origem") or {}).get("renomes") or {}', "ren = {}", "coluna renomeada no Power Query aparece como sumida"),
+        ("dimensao-vira-medida", 'if meta.get("metric_view.type") == "measure":', "if True:", "dimensão da metric view vira medida candidata"),
+        ("pessoal-sem-tag", 'g is not None and "dado_pessoal" not in g', "False", "dado pessoal sem a tag no catálogo passa calado"),
+        ("tag-nao-lida", 'g is not None and "dado_pessoal" not in g', '"dado_pessoal" not in (g or {})', "tag que não deu para ler vira acusação"),
+        ("contagem-vira-pessoal", " and not CONTAGEM.search(Q.apelido(coluna))", "", "contagem de CPF inválido é apontada como dado pessoal"),
+        ("outro-workspace", 'if r["mesmo_workspace"] is False:', "if False:", "tabela de outro workspace passa pela mesma"),
+        ("corte-calado", "                        cortou = True", "                        cortou = False", "linhagem cortada no limite parece completa"),
     ]),
     "lote": ("powerbi_migracao/lote.py", [
         ("versoes-iguais-sempre", '        if len({v["assinatura"][k] for v in grupo}) > 1:', "        if False:", "versões diferentes do mesmo relatório passam caladas"),

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 17/12/2026 21:23. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 17/12/2026 21:56. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -121,6 +121,7 @@
 | `paineis_html` | `painel_html.py` | Painel HTML a partir de um pedido em texto livre: o agente especifica, o warehouse dá os números, o código desenha. |
 | `paineis_html/teams` | `testes_sdk.py` | O bot pelo SDK da Microsoft, com o serviço do Teams trocado por um servidor desta máquina. Sem rede e sem registro. |
 | `powerbi_migracao` | `assessment.py` | Assessment do Power BI na leitura: os big numbers do que existe (tabelas, colunas, joins, regras, indicadores, páginas e |
+| `powerbi_migracao` | `catalogo_uc.py` | Liga a origem do Power BI ao Unity Catalog: cada tabela do modelo que lê o Databricks é procurada no catálogo, e a |
 | `powerbi_migracao` | `dax.py` | Traduz DAX para SQL do Databricks respeitando o contexto de filtro de cada visual. Sem modelo de linguagem: o que o |
 | `powerbi_migracao` | `desenho.py` | Do inventário do Power BI ao plano de migração, e do plano às três entregas: HTML, app React (AppKit) e painel AI/BI. |
 | `powerbi_migracao` | `homologar.py` | Homologação do relatório migrado contra o Power BI de origem: valores, indicadores, descrições e estrutura, numa |

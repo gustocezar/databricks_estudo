@@ -235,6 +235,31 @@ def baseline(pasta) -> list[dict]:
             for k, x in enumerate(d)]
 
 
+def ligacao(pasta, inv) -> list[dict]:
+    """A origem do Power BI existe no Unity Catalog, com as colunas que ele lê? Não bloqueia: quem prova o número é o valor."""
+    import catalogo_uc as C
+    if not C.fontes(inv["modelo"]):
+        return []
+    r = C.ler(pasta)
+    if not r:
+        return [_item("L:catalogo", "linhagem", "origem no Unity Catalog", None, None, NAO_CONFERIDO, False, "rode `migrar.py linhagem` (só API)")]
+    out = []
+    if r["mesmo_workspace"] is False:
+        out.append(_item("L:workspace", "linhagem", "workspace", "", "", NAO_CONFERIDO, False, "o Power BI aponta para outro workspace: confirme que a tabela é a mesma"))
+    for x, u in r["objetos"].items():
+        if not u["achado"]:
+            out.append(_item(f"L:{x}", "linhagem", x, x, None, NAO_CONFERIDO, False, u["erro"]))
+        else:
+            out.append(_item(f"L:{x}", "linhagem", x, x, u["tipo"], APROVADO, False, f"linhagem não lida: {u['linhagem_erro']}" if u["linhagem_erro"] else C._camadas(u["niveis"])))
+    for n, t in r["tabelas"].items():
+        if t["ausentes"] is None:
+            out.append(_item(f"C:{n}", "linhagem", f"colunas de {n}", "", "", NAO_CONFERIDO, False, "SQL próprio ou objeto não achado: as colunas não foram comparadas"))
+        else:
+            out.append(_item(f"C:{n}", "linhagem", f"colunas de {n}", "", "", (NAO_CONFERIDO if t["ausencia_duvidosa"] else REPROVADO) if t["ausentes"] else APROVADO, False,
+                             "não existem no objeto: " + ", ".join(t["ausentes"]) if t["ausentes"] else "todas existem no objeto"))
+    return out
+
+
 def estrutura(inv, plano) -> list[dict]:
     pgs = [p for p in inv["relatorio"]["paginas"] if not p.get("oculta") and not p.get("dica")]
     out = [_item("E:paginas", "estrutura", "páginas", len(pgs), len(plano["paginas"]), APROVADO if len(pgs) == len(plano["paginas"]) else REPROVADO, True)]
@@ -309,7 +334,7 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
     aceites = validar_aceites(aceites)
     iv = valores(plano, comps, fora, mapa)
     aplicar_aceites(iv, aceites)              # antes dos indicadores: a medida do valor aceito fica aceita, não reprovada
-    itens = baseline(pasta) + estrutura(inv, plano) + iv + indicadores(inv, plano, mapa, iv) + descricoes(inv, plano, mapa, html, painel, catalogo)
+    itens = baseline(pasta) + ligacao(pasta, inv) + estrutura(inv, plano) + iv + indicadores(inv, plano, mapa, iv) + descricoes(inv, plano, mapa, html, painel, catalogo)
     itens += list(extras)
     p = parecer(itens, aceites)
     rodadas = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
@@ -435,6 +460,16 @@ def casos() -> list[tuple[str, bool]]:
         p, it = homologar(pasta, comps(lambda x, k: x / 2, alvo), [], uc, None, None, rodada=2)
         md = (pasta / "HOMOLOGACAO.md").read_text(encoding="utf-8")
         ok("as rodadas ficam registradas, com a causa de cada uma", "## Rodadas" in md and "linhas duplicadas na junção" in md and len(json.loads((pasta / "rodadas.json").read_text(encoding="utf-8"))) == 2)
+    import catalogo_uc as C
+    alvos = C.fontes(inv["modelo"])
+    tab = next(iter(alvos))
+    with tempfile.TemporaryDirectory() as tmp:
+        def com(achado, ausentes):
+            o = {"achado": True, "tipo": "TABLE", "niveis": [["a.b.c"]], "linhagem_erro": None} if achado else {"achado": False, "erro": "sem permissão"}
+            (pathlib.Path(tmp) / "catalogo_uc.json").write_text(json.dumps({"mesmo_workspace": None, "objetos": {"a.b.c": o}, "tabelas": {tab: {"ausentes": ausentes, "ausencia_duvidosa": False}}}), encoding="utf-8")
+            return {i["id"]: i["resultado"] for i in ligacao(pathlib.Path(tmp), inv)}
+        ok("homologação: tabela não achada no catálogo fica não conferida; achada, aprovada", com(False, None)["L:a.b.c"] == NAO_CONFERIDO and com(True, [])["L:a.b.c"] == APROVADO)
+        ok("homologação: coluna que o Power BI lê e a origem não tem reprova", com(True, ["x"])[f"C:{tab}"] == REPROVADO and com(True, [])[f"C:{tab}"] == APROVADO)
     its = itens_desempenho({"paginas": [{"pagina": "P", "databricks_ms": 900.0, "power_bi_ms": 100.0, "ganho_pct": -800}]})
     ok("tempo pior que o do Power BI vai à matriz como informação, sem barrar", its and its[0]["resultado"] == INFO and not its[0]["bloqueia"])
     ok("o laço do agente para no limite de rodadas, salvo com o sim do dono", pode_refazer(MAX_RODADAS - 1, False) and not pode_refazer(MAX_RODADAS, False) and pode_refazer(MAX_RODADAS, True))

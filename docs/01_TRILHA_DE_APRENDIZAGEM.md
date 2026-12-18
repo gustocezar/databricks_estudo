@@ -1039,6 +1039,8 @@ mesmo que o original, explicar cada diferença e mostrar se ficou mais rápido.
 - **Homologação.** Uma matriz de validação de valores, indicadores, descrições e estrutura, com o parecer. Cada valor que
   não bate recebe a causa provável e o que fazer; o `refazer` corrige e homologa de novo, até 3 rodadas. Só o dono
   aceita uma divergência.
+- **Origem no Databricks.** Cada tabela do Power BI que lê o Databricks é ligada ao Unity Catalog pela API: existe, tem as
+  colunas, de onde vem até a base bruta, e se já há medida de mesmo nome numa metric view.
 - **Tempo e observabilidade.** O tempo de cada indicador e da abertura de cada página no Power BI e no Databricks, e um
   painel com a etapa e o parecer de cada relatório.
 
@@ -1046,7 +1048,8 @@ mesmo que o original, explicar cada diferença e mostrar se ficou mais rápido.
 
 **Como conferir:** `python3 powerbi_migracao/migrar.py testar` e `python3 governanca/mutantes.py checar`, sem rede.
 
-**Resultado:** 120 de 120 testes e 134 de 134 mutantes, 33 deles nas travas da migração. **Não verificado:** um relatório,
+**Resultado:** 143 de 143 testes e 147 de 147 mutantes, 46 deles nas travas da migração. No Power BI do projeto, as 8
+tabelas foram achadas no Unity Catalog e rastreadas para cima. **Não verificado:** um relatório,
 uma pasta, um warehouse e um Power BI reais; a exportação real do Performance Analyzer.
 
 **O que aprendemos:**

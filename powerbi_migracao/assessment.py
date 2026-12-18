@@ -23,7 +23,7 @@ FUNCOES = {
     "iteradores": {"SUMX", "AVERAGEX", "MINX", "MAXX", "COUNTX", "PRODUCTX", "CONCATENATEX", "RANKX"},
     "tabela virtual": {"SUMMARIZE", "SUMMARIZECOLUMNS", "ADDCOLUMNS", "SELECTCOLUMNS", "FILTER", "TOPN", "VALUES", "DISTINCT", "GENERATE", "CROSSJOIN", "UNION", "EXCEPT", "INTERSECT"},
 }
-ETAPAS = ["leitura", "consulta", "homologacao"]
+ETAPAS = ["leitura", "catalogo", "consulta", "homologacao"]
 
 
 def _funcoes(dax: str) -> list[str]:
@@ -147,9 +147,11 @@ def gravar(pasta: pathlib.Path, inv: dict, plano: dict | None, nova_baseline=Fal
         M.grava(fb, json.dumps({"criada_em": dt.datetime.now().strftime("%d/%m/%Y %H:%M"), **{k: v for k, v in b.items() if k != "migração"}}, ensure_ascii=False, indent=1) + "\n")
     base = json.loads(fb.read_text(encoding="utf-8"))
     deriva = comparar(base, b)
-    ms = melhorias(inv, b)
+    import catalogo_uc as C
+    uc = C.ler(pasta)
+    ms = melhorias(inv, b, uc)
     M.grava(pasta / "assessment.json", json.dumps({**b, "deriva": deriva, "riscos": riscos(b), "melhorias": ms}, ensure_ascii=False, indent=1) + "\n")
-    M.grava(pasta / "ASSESSMENT.md", documento(inv.get("nome") or "Relatório", b, base, deriva, ms))
+    M.grava(pasta / "ASSESSMENT.md", documento(inv.get("nome") or "Relatório", b, base, deriva, ms, C.resumo(uc) if uc else None))
     return b, deriva
 
 
@@ -163,11 +165,20 @@ def big_numbers(b: dict) -> list[tuple[str, object, str]]:
             ("páginas", b["relatório"]["páginas"], f"{b['relatório']['visuais']} visuais")]
 
 
-def documento(nome, b, base, deriva, ms=()) -> str:
+def documento(nome, b, base, deriva, ms=(), uc=None) -> str:
     import migrar as M
     o = [f"# Assessment · {nome}", "", f"O que existe no Power BI lido. A baseline é de {base['criada_em']}: a homologação compara com ela.", "", "## Big numbers", "",
          "| | Total | Detalhe |", "|---|---:|---|"]
     o += [f"| {k} | {v} | {d} |" for k, v, d in big_numbers(b)]
+    con = b["fontes no Databricks"]["conectores"]
+    o += ["", "## Origem no Databricks", ""]
+    if uc:
+        o += [f"- {x}" for x in uc] + ["", "O caminho de cada tabela até a base bruta está no `LINHAGEM.md`."]
+    elif con.get("Databricks"):
+        o += [f"{con['Databricks']} de {b['tabelas']['total']} tabelas do modelo leem o Databricks, de {b['fontes no Databricks']['objetos']} objeto(s) reconhecidos. "
+              "Ainda não ligadas ao Unity Catalog: rode `migrar.py linhagem <apelido>` (só API, sem warehouse)."]
+    else:
+        o += ["Nenhuma tabela do modelo lê o Databricks."]
     if "migração" in b:
         mg = b["migração"]
         o += ["", "## O que a migração cobre", "", "| | |", "|---|---|",
@@ -198,10 +209,10 @@ def _ex(xs, n=3) -> str:
     return ", ".join(xs[:n]) + (f" e mais {len(xs) - n}" if len(xs) > n else "")
 
 
-def melhorias(inv: dict, b: dict) -> list[dict]:
+def melhorias(inv: dict, b: dict, uc: dict | None = None) -> list[dict]:
     """O que vale melhorar ao migrar, em desempenho, governança, ontologia e segurança, cada um com a prática do framework
     (docs/04_FRAMEWORK.md). Só aponta o que a leitura mostra; nada aqui muda o workspace."""
-    import migrar as M
+    import catalogo_uc as C
     m = inv["modelo"]
     ts = m["tabelas"]
     med = {n: (t, x) for t, tb in ts.items() for n, x in tb["medidas"].items()}
@@ -261,12 +272,15 @@ def melhorias(inv: dict, b: dict) -> list[dict]:
         mel("ontologia", "média", "inteligência de tempo sem tabela de datas marcada", "use a dimensão de calendário da gold, marcada como data, nos acumulados e no mês anterior", "P19")
     if m.get("papeis"):
         mel("segurança", "alta", f"segurança por linha em {len({p['papel'] for p in m['papeis']})} papel(éis)", "recrie como filtro de linha no Unity Catalog (ou como permissão por grupo) antes de abrir o relatório novo; ela não migra sozinha", "P15")
-    pess = sorted({f"{t}[{c}]" for t, tb in ts.items() for c, x in tb["colunas"].items() if M.pessoal(c) or (x.get("fonte") and M.pessoal(x["fonte"]))})
+    pess = sorted({f"{t}[{c}]" for t, tb in ts.items() for c, x in tb["colunas"].items() if C.pessoal(x.get("fonte") or c) or C.pessoal(c)})
     if pess:
         mel("segurança", "alta", f"{len(pess)} coluna(s) com cara de dado pessoal: {_ex(pess)}",
             "marque com a tag `dado_pessoal` no Unity Catalog e não leve ao HTML (a migração já bloqueia); a ontologia liga entidades por chave substituta, nunca pelo identificador", "P15, P17")
     if (j["dois sentidos"] or j["muitos para muitos"]) and m.get("papeis"):
         mel("segurança", "alta", "segurança por linha com join nos dois sentidos", "o filtro em dois sentidos pode abrir linhas que o papel deveria esconder: revise antes de recriar a regra", "P15")
+    if uc:
+        for x in C.melhorias(uc):
+            mel(*x)
     o.sort(key=lambda x: (PRIORIDADE[x["prioridade"]], x["area"]))
     return o
 

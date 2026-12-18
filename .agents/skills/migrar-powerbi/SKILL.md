@@ -41,6 +41,20 @@ regras, indicadores (quantos são complexos), páginas e visuais, mais os riscos
 de cada uma). Melhoria é proposta: nenhuma muda o workspace sem o sim do dono. A primeira leitura
 grava a baseline. Se uma leitura seguinte avisa que a origem mudou desde a baseline, diga isso antes de seguir.
 
+### Origem no Databricks: ligue ao Unity Catalog
+
+A saída do passo 1 diz quantas tabelas do modelo leem o Databricks. Se alguma lê, rode (só API, sem warehouse; o perfil é
+o da pessoa, não escolha por ela):
+
+```bash
+python3 powerbi_migracao/migrar.py linhagem <apelido> --perfil <perfil>
+```
+
+Diga à pessoa, do `LINHAGEM.md` e do `ASSESSMENT.md`: de onde cada tabela vem até a base bruta, o que não foi achado, as
+colunas que faltam e os indicadores que já têm medida de mesmo nome numa metric view. Não achado pode ser falta de
+permissão: não diga que a tabela não existe. Mesmo nome não prova a mesma conta: compare as definições antes de propor a
+troca. Se o documento avisa que o Power BI aponta para outro workspace, **PARE** e pergunte qual perfil usar.
+
 ## 2. Entender
 
 Leia, em `specs/.local/powerbi/<apelido>/`: `ASSESSMENT.md`, `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md` e `MODELO.md`. Se o
@@ -76,7 +90,7 @@ python3 powerbi_migracao/migrar.py consultar <apelido> --perfil <perfil> --wareh
 python3 powerbi_migracao/migrar.py homologar <apelido> --perfil <perfil>
 ```
 
-Monta a matriz de validação em `HOMOLOGACAO.md` (e `.csv`, `.json`), com quatro grupos: **valores** de cada visual,
+Monta a matriz de validação em `HOMOLOGACAO.md` (e `.csv`, `.json`), com cinco grupos: **linhagem** (a origem existe no Unity Catalog, com as colunas que o Power BI lê); **valores** de cada visual,
 chave a chave; **indicadores** (cada medida usada no Power BI foi migrada, com o mesmo formato e com os valores
 conferidos); **descrições** (a do Power BI chegou ao HTML e ao AI/BI, e bate com a do Unity Catalog, lida só pela API);
 **estrutura** (páginas e visuais pendentes). Pelo link, pergunta ao próprio Power BI em DAX; pelo arquivo, usa a coluna

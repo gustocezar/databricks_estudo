@@ -171,6 +171,7 @@ relatório real; siga o [guia de teste](../../powerbi_migracao/TESTE_NO_TRABALHO
 |---|---|---|
 | ler e refazer | `python3 powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>` (uma pasta: `lote <pasta> --nome <lote>`), ou a skill `/migrar-powerbi` | `ASSESSMENT.md` com big numbers, riscos e melhorias, e a baseline; linhagem, modelo, matriz e o relatório em HTML, React e AI/BI; o que não traduz aparece em `PENDENCIAS.md` |
 | decidir | o dono lê `MATRIZ.md` e responde às pendências em `decisoes.yml` | caminho escolhido e nenhuma pendência aberta |
+| ligar a origem ao Unity Catalog | `migrar.py linhagem <apelido> --perfil <perfil>` (só API, sem warehouse) | `LINHAGEM.md` do visual à base bruta; sai com 1 se faltar tabela, coluna ou acesso à linhagem |
 | consultar e homologar | `migrar.py consultar` (gasta cota: peça o sim do dono), `migrar.py homologar` e, quando não bate, `migrar.py refazer` (até 3 rodadas) | `HOMOLOGACAO.md` com o parecer HOMOLOGADO |
 | tempo e acompanhamento | `migrar.py desempenho <apelido>` (pelo arquivo, `--analisador` com a exportação do Performance Analyzer) e `migrar.py observar` | `DESEMPENHO.md` com Power BI × Databricks por indicador e página; `OBSERVABILIDADE.md` com a etapa e o parecer de cada relatório |
 

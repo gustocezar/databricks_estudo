@@ -233,6 +233,8 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
      `powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>` (vários relatórios numa pasta: `lote <pasta>`). Nesta ordem:
      - leia o `ASSESSMENT.md`: big numbers, riscos e melhorias propostas em desempenho, governança, ontologia e
        segurança; a primeira leitura vira a baseline. No lote, se as versões do mesmo relatório diferem, o dono escolhe;
+     - se ele lê o Databricks, rode `migrar.py linhagem` (só API): liga cada tabela ao Unity Catalog até a base bruta e
+       mostra coluna que falta e indicador que já tem medida de mesmo nome em metric view;
      - leia a linhagem e a matriz de prós e contras, e deixe o dono escolher entre AI/BI, React, HTML, o `/importBI`
        oficial ou manter o Power BI;
      - resolva as pendências com quem conhece a medida; o que não traduz com certeza não vira número;

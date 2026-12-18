@@ -62,6 +62,16 @@ e o que a migração cobre. Ele também é a baseline: a homologação vai compa
 Abra em `specs/.local/powerbi/relatorio_teste/`, nesta ordem: `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md`.
 Se houver pendência, peça ao agente: `/migrar-powerbi resolva as pendências de relatorio_teste`.
 
+## 3b · De onde vêm as tabelas (só API, sem warehouse)
+
+Se o relatório lê o Databricks, ligue as tabelas dele ao Unity Catalog, com o seu acesso:
+
+```bash
+python3 powerbi_migracao/migrar.py linhagem relatorio_teste --perfil <perfil>
+```
+
+O `LINHAGEM.md` passa a ir do visual até a base bruta. Tabela "não achada" pode ser só falta de permissão.
+
 ## 4 · Números (usa o warehouse)
 
 Só leitura, com o seu acesso. O `<warehouse>` é o id que aparece em SQL Warehouses.
@@ -130,6 +140,7 @@ python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arqu
 | Quantos números bateram e quantos não? | |
 | Parecer da homologação e quantas rodadas até ele? As causas apontadas estavam certas? | |
 | Os big numbers do assessment batem com o que você sabe do relatório? | |
+| A origem de cada tabela, até a base bruta, está certa? Faltou alguma? | |
 | As melhorias propostas fazem sentido? Qual você aplicaria primeiro? | |
 | Tempo de abertura das páginas: Power BI × Databricks? | |
 | Na pasta, o agrupamento das versões acertou? | |

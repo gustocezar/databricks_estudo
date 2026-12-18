@@ -1,5 +1,5 @@
 {
- "_quando": "17/12/2026 21:23 (Brasília)",
+ "_quando": "17/12/2026 21:56 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -10,11 +10,11 @@
  },
  "governanca/caso_integrado.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/qualidade_central.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "dqx_studio/regras/anonimizar_amostras.py testar": {
   "ok": true,
@@ -22,7 +22,7 @@
  },
  "regras/catalogo/gerar_catalogo.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "regras/catalogo/gerar_catalogo.py validar": {
   "ok": true,
@@ -30,47 +30,47 @@
  },
  "regras/catalogo/eval_vigencia.py testar": {
   "ok": true,
-  "segundos": 1.2
+  "segundos": 0.6
  },
  "governanca/contratos.py testar": {
   "ok": true,
-  "segundos": 0.6
+  "segundos": 0.3
  },
  "governanca/contratos.py validar": {
   "ok": true,
-  "segundos": 1.0
+  "segundos": 0.4
  },
  "contratos/dqx_contrato.py testar": {
   "ok": true,
-  "segundos": 0.8
+  "segundos": 0.4
  },
  "governanca/kpis.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/genie.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.0
  },
  "governanca/acesso_genie.py testar": {
   "ok": true,
-  "segundos": 0.4
+  "segundos": 0.0
  },
  "governanca/paineis.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.1
  },
  "governanca/paineis.py checar": {
   "ok": true,
-  "segundos": 1.1
+  "segundos": 0.3
  },
  "paineis_html/painel_html.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "powerbi_migracao/migrar.py testar": {
   "ok": true,
-  "segundos": 6.9
+  "segundos": 2.8
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,
@@ -82,11 +82,11 @@
  },
  "governanca/padroes_pii.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/aplicar_semantica.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/schema_drift.py testar": {
   "ok": true,
@@ -94,7 +94,7 @@
  },
  "tuning/tuning.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/sql_util.py testar": {
   "ok": true,
@@ -106,38 +106,38 @@
  },
  "governanca/modulos.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/modulos.py checar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/cenario.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/linhagem_base.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/antes_depois.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.1
  },
  "governanca/descobrir_base.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "noturno/noturno.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.1
  },
  "governanca/apelidos.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/deriva_deploy.py testar": {
   "ok": true,
-  "segundos": 0.8
+  "segundos": 0.3
  }
 }

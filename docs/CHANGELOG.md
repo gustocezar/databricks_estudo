@@ -18,6 +18,33 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Migração do Power BI: a origem no Databricks ligada ao Unity Catalog, até a base bruta
+- **O que mudou:** a leitura diz quantas tabelas do Power BI leem o Databricks, e o comando novo
+  `migrar.py linhagem <apelido>` liga cada uma ao Unity Catalog, só pela API:
+  - se o objeto existe, o tipo, a chave, as tags e se há contrato de dados no caminho;
+  - de onde ele vem, nível a nível, até a base bruta, no mesmo `LINHAGEM.md` que começa no visual;
+  - as colunas que o Power BI lê e não existem no objeto;
+  - os indicadores que já têm medida de mesmo nome numa metric view.
+
+  O assessment ganhou a seção "Origem no Databricks" e melhorias que só o catálogo mostra: leitura direta da camada
+  bruta, descrição que falta, dado pessoal sem tag, metric view já existente. A homologação refaz a leitura e ganhou o
+  grupo "linhagem", que não bloqueia. Contagem como `cpf_invalido` deixou de ser apontada como dado pessoal nas
+  melhorias; a trava que tira dado pessoal do HTML não mudou.
+- **Por quê:** pergunta do dono: em vários casos o Power BI tem origem no Databricks, e a linhagem precisa ligar as duas
+  pontas. Antes, ela parava no nome da tabela.
+- **Onde:** `powerbi_migracao/catalogo_uc.py` (novo), `migrar.py`, `assessment.py`, `homologar.py`, `leitor.py` e
+  `testes.py`; `governanca/mutantes.py` (portão `catalogo_uc`). A leitura da API é a de `governanca/linhagem_base.py`.
+- **Conferência:**
+  - no workspace, só leitura e sem warehouse, com o Power BI do projeto: 8 de 8 tabelas achadas, nenhuma coluna
+    faltando, 8 rastreadas para cima, 5 com contrato no caminho e 23 indicadores do relatório com medida de mesmo nome
+    em metric view. A de formas de pagamento para na gold, porque o Unity Catalog não registra origem acima dela;
+  - `migrar.py testar` 143/143 e `mutantes.py checar` 147/147. Dois mutantes da homologação ficaram VIVOS na primeira
+    rodada, porque o caso só existia no teste do módulo novo; cada um ganhou o seu.
+- **Não verificado:** um relatório de outra empresa; SQL escrito no Power BI e permissão parcial no catálogo (só
+  simulados); o aviso de outro workspace com um link real.
+- **Docs atualizadas:** README da migração, guia de teste, skill `/migrar-powerbi`, AGENTS, playbook, passo a passo,
+  trilha, quadro de testes, funcionalidades e inventário.
+
 ### Documentação e apresentações com a migração do Power BI que se confere sozinha
 - **O que mudou:**
   - o README ganhou no fluxograma o nó do assessment e da homologação, com a volta "não bate: causa e refazer", e o

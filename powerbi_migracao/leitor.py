@@ -674,6 +674,8 @@ def origem_m(expr: str, expressoes: dict, fundo: int = 0) -> dict:
     nq = re.search(r'Value\.NativeQuery\s*\([^"]*?,\s*"((?:[^"]|"")*)"', e) or (re.search(r'Databricks(?:MultiCloud)?\.Query\s*\([^"]*"?[^"]*"?[^"]*,\s*"((?:[^"]|"")*)"', e) if dbx and dbx.group(2) == "Query" else None)
     if dbx:
         r["conector"] = "Databricks"
+        h = re.match(r'\s*("(?:[^"]|"")*"|#"[^"]+"|[\w.]+)', e[dbx.end():])        # o workspace: só para comparar com o do perfil
+        r["host"] = (h.group(1).strip('"') if h.group(1).startswith('"') else _param(h.group(1).strip('#"'), expressoes)) if h else None
         if nq:
             r["sql"] = nq.group(1).replace('""', '"').replace("#(lf)", "\n").replace("#(cr)", "").replace("#(tab)", "\t")
         else:

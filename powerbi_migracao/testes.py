@@ -305,6 +305,8 @@ def testar(exigir_contas=False) -> int:
     casos += H.casos()
     import assessment as A
     casos += A.casos()
+    import catalogo_uc as C
+    casos += C.casos()
     for n, c in casos:
         print(f"{'ok  ' if c else 'ERRO'}  {n}")
     ruins = sum(not c for _, c in casos)

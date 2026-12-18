@@ -13,6 +13,10 @@ O que existe no Power BI lido. A baseline é de 17/12/2026 20:45: a homologaçã
 | regras | 3 | 3 filtros, 0 papéis de RLS |
 | páginas | 4 | 36 visuais |
 
+## Origem no Databricks
+
+8 de 8 tabelas do modelo leem o Databricks, de 8 objeto(s) reconhecidos. Ainda não ligadas ao Unity Catalog: rode `migrar.py linhagem <apelido>` (só API, sem warehouse).
+
 ## O que a migração cobre
 
 | | |
@@ -38,7 +42,6 @@ Boas práticas do framework (docs/04_FRAMEWORK.md) para aplicar na migração. N
 |---|---|---|---|---|
 | desempenho | alta | 5 indicador(es) complexo(s) nos visuais: % do saldo acima de 60 dias, Ticket médio da pendência, Fechamento do mês anterior e mais 2 | leve o cálculo para a gold ou para uma metric view, em vez de repetir o iterador a cada consulta | P18, P19 |
 | ontologia | alta | 30 indicador(es) usados no relatório | registre cada um numa ficha de KPI (definição, dono, versão) e numa metric view com sinônimos, para a Genie, o painel e o Power BI darem o mesmo número | P18, P52 |
-| segurança | alta | 2 coluna(s) com cara de dado pessoal: Qualidade[cpf_invalido], Qualidade[email_ausente] | marque com a tag `dado_pessoal` no Unity Catalog e não leve ao HTML (a migração já bloqueia); a ontologia liga entidades por chave substituta, nunca pelo identificador | P15, P17 |
 | governança | média | sem descrição: 0 tabela(s), 47 coluna(s) e 16 indicador(es) | descreva no Unity Catalog (comentário e Wiki) e use a mesma descrição no relatório novo; a homologação confere as duas | P13, P14 |
 | desempenho | baixa | 17 indicador(es) sem uso: % acima de 60 dias 30 dias antes, Crescimento da carteira no mês, Eventos duplicados e mais 14 | não migre; se outro relatório usa o modelo, confirme antes de apagar | P29 |
 

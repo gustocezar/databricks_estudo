@@ -7,6 +7,8 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
                              sem dados, .pbit, .pbip ou a pasta do projeto), escolhe a melhor fonte e roda `tudo` em cada um
   assessment <apelido> [--nova-baseline]   big numbers do Power BI lido (tabelas, joins, regras, indicadores...) e se a
                              origem mudou desde a baseline, que nasce na primeira leitura
+  linhagem   <apelido>       liga as tabelas do Power BI que leem o Databricks ao Unity Catalog: existem, têm as colunas,
+                             de onde vêm até a base bruta, metric view e contrato no caminho; só API, sem warehouse
   desempenho <apelido> [--analisador <arquivo.json>]   tempo de cada indicador e de abertura de cada página: Power BI
                              (pelo link ou pela exportação do Performance Analyzer) × Databricks, e o ganho
   observar   [<apelido>]     observabilidade da migração: etapa, parecer e big numbers de cada relatório, em .md e .html
@@ -493,7 +495,7 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     inv = leitor.ler(origem, modelo)
     inv["nome"] = titulo or inv["nome"]
     grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo}, ensure_ascii=False) + "\n")     # para o `refazer`
-    for f in ("dados.json", "CONFERENCIA.md"):           # números e conferência de uma leitura anterior não valem para esta
+    for f in ("dados.json", "CONFERENCIA.md", "catalogo_uc.json"):           # números e conferência de uma leitura anterior não valem para esta
         (pasta / f).unlink(missing_ok=True)
     for d in ("react", "sql"):
         shutil.rmtree(pasta / d, ignore_errors=True)
@@ -545,6 +547,8 @@ def main(args=None) -> int:
             for d in r["deriva"]:
                 print(f"ATENÇÃO, origem mudou desde a baseline: {d}")
             print(f"recomendação: {r['recomendacao']} ({r['porque']})\nsaída: {rel}")
+            con = json.loads((pasta / "assessment.json").read_text(encoding="utf-8"))["fontes no Databricks"]["conectores"]
+            print(f"origem: {con.get('Databricks', 0)} de {sum(con.values())} tabelas leem o Databricks" + (f"; ligue ao Unity Catalog com `migrar.py linhagem {pasta.name}` (só API)" if con.get("Databricks") else ""))
             print("NEXT=" + ("PENDENCIAS.md: responda em decisoes.yml e rode tudo de novo" if r["pendente"] else f"consultar {pasta.name} (usa o warehouse: peça o sim do dono)"))
             return 0
         if cmd == "lote" and alvo:
@@ -567,6 +571,20 @@ def main(args=None) -> int:
                 print(f"{k:<12} {v:>6}  {d}")
             print("\n".join(f"origem mudou: {x}" for x in deriva) or "origem igual à baseline")
             return 0
+        if cmd == "linhagem" and alvo:
+            import catalogo_uc as C
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "inventario.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            r = C.ligar_pasta(pasta, op.get("perfil"))
+            print("\n".join(C.resumo(r)) + "\nLINHAGEM.md e ASSESSMENT.md")
+            for x, u in r["objetos"].items():
+                if not u["achado"] or u["linhagem_erro"]:
+                    print(f"- {x}: {u.get('erro') or 'linhagem não lida: ' + u['linhagem_erro']}")
+            for n, t in r["tabelas"].items():
+                if t["ausentes"]:
+                    print(f"- {n}: colunas que não existem no objeto: {', '.join(t['ausentes'])}")
+            return 0 if C.completo(r) else 1
         if cmd == "desempenho" and alvo:
             import assessment as A
             pasta = SAIDA / Q.apelido(alvo)
@@ -603,6 +621,8 @@ def main(args=None) -> int:
                 sys.exit("rode `consultar` antes (usa o warehouse: peça o sim do dono)")
             api = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
             ex = executor(op.get("perfil"), op.get("warehouse")) if cmd == "refazer" else None
+            import catalogo_uc as C
+            C.ligar_pasta(pasta, op.get("perfil"))
             p, itens = homologar_pasta(pasta, perguntador(api) if api and api.get("modelo") else None, catalogo_cli(op.get("perfil")), ex, len(rod) + 1)
             r = [i for i in itens if i["resultado"] == H.REPROVADO]
             print(f"parecer: {p} · {sum(i['resultado'] == H.APROVADO for i in itens)} aprovados, {len(r)} reprovados, {sum(i['resultado'] == H.NAO_CONFERIDO for i in itens)} não conferidos · HOMOLOGACAO.md")
