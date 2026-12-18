@@ -64,6 +64,23 @@ origem, a conferência (com os campos para digitar os números do Power BI) e o 
 Leia, em `specs/.local/powerbi/<apelido>/`: `ASSESSMENT.md`, `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md` e `MODELO.md`. Se o
 modelo tem segurança por linha, diga isso antes de tudo: ela não é migrada.
 
+### Só uma parte, ou algo novo
+
+Pergunte uma vez, na mesma mensagem dos big numbers: o relatório vai inteiro ou só alguns pontos? Falta algum indicador?
+Escreva a resposta em `escopo.yml` e rode `python3 powerbi_migracao/migrar.py escopo <apelido>`:
+
+- `modo: parcial` e `nao` no que não vai. Nunca tire nada por conta própria, nem para esconder uma pendência.
+- `modelo`: `original`, `organizado`, `executivo` ou `detalhado`.
+- `novos`: o indicador em DAX, com `descricao`, e o visual. Diga à pessoa a fórmula em uma frase e peça que ela confirme a
+  regra. O novo não entra na homologação: não diga que ele foi conferido com o Power BI.
+
+### Sem acesso à origem
+
+Se as tabelas não estão no Databricks, ou a pessoa não lê a origem, rode `python3 powerbi_migracao/migrar.py ficticio
+<apelido>` (com o `duckdb`; volumes em `--volumes 10000,100000`). Mostre `ficticio/html/relatorio.html`, o
+`FICTICIO.md` e o `SIMULACAO.md`. **Diga sempre que os números são inventados e que o tempo é simulação local.** Nunca copie
+`ficticio/` para a entrega, nem homologue com ele. Criar as tabelas fictícias no workspace (`--destino`) pede o sim do dono.
+
 ## 3. Resolver as pendências
 
 Para cada item de `PENDENCIAS.md`, escreva a resposta em `decisoes.yml` (o formato está no topo do arquivo) e rode o passo 1

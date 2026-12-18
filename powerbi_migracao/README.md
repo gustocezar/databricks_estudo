@@ -13,6 +13,9 @@ flowchart LR
     B --> C["Tradução<br/>DAX para SQL do Databricks"]
     C -- "não traduz com certeza" --> P["Pendência<br/>o agente propõe, você confere"]
     P --> C
+    B --> ES["escopo.yml<br/>o que migrar, o modelo de página<br/>e o que entra de novo"]
+    ES --> C
+    ES --> FI["Dados fictícios<br/>sem acesso à origem"]
     C --> D["HTML"]
     C --> E["React (AppKit)"]
     C --> F["AI/BI"]
@@ -48,6 +51,58 @@ Para ver o resultado sem Power BI nem Databricks, abra o [exemplo](exemplo/html/
 | link `app.powerbi.com/groups/…/reports/…` | sim | sim | `az login` e permissão de Colaborador no workspace do Power BI |
 
 Link público ("Publicar na Web") e link de aplicativo não servem: eles não dão acesso à definição.
+
+## Escolher o que migrar e acrescentar indicadores
+
+O `tudo` deixa na pasta do relatório o `escopo.yml`, com a lista de páginas, visuais e indicadores. Edite e rode o `tudo` de
+novo, ou `migrar.py escopo <apelido>`, que não relê o arquivo.
+
+| Chave | O que faz |
+|---|---|
+| `modo` | `as-is` traz tudo; `parcial` deixa de fora o que estiver com `nao` |
+| `modelo` | o modelo de página pronto: `original`, `organizado`, `executivo` (um resumo na frente) ou `detalhado`. Para trocar só isto: `migrar.py escopo <apelido> --pagina executivo` |
+| `novos` → `indicadores` | um indicador que o Power BI não tem, em DAX, com formato e descrição |
+| `novos` → `visuais` | um cartão, linha, área, barra, pizza ou tabela novo, numa página que existe ou numa nova |
+
+```yaml
+modo: parcial
+modelo: executivo
+paginas:
+  "Recuperação": nao
+novos:
+  indicadores:
+    "Saldo médio": {dax: "DIVIDE([Saldo em aberto], [Pendências em aberto])", formato: "R$ #,0.00", descricao: "Saldo por pendência"}
+  visuais:
+    - {pagina: "Análises novas", titulo: "Saldo médio por produto", tipo: barra_h, eixo: "Produto[Produto]", valores: ["Saldo médio"]}
+```
+
+O que sai aparece na `FIDELIDADE.md` como **fora por escolha**, e o que entra, como **novo**. A homologação compara só a
+parte migrada: o indicador novo não tem par no Power BI, e quem confere o número dele é você. Nome errado para com erro.
+
+## Sem acesso aos dados de origem
+
+Com o arquivo (`.pbit`, `.pbip` ou `.pbix`) e sem a origem, a leitura recupera páginas, visuais, medidas, relações e nomes
+de tabela. Falta o dado. O comando abaixo cria um dado fictício que segue o modelo, na sua máquina:
+
+```bash
+python3 powerbi_migracao/migrar.py ficticio <apelido> --volumes 10000,100000,1000000
+```
+
+Pede a biblioteca `duckdb`. O dado respeita as chaves, as relações, o calendário, os valores citados nas medidas e nos
+filtros, e a parte nunca passa do todo num percentual. Sai em `ficticio/`, separado da entrega:
+
+| Arquivo | O que é |
+|---|---|
+| `html/relatorio.html` | o relatório funcionando, com o aviso DADOS FICTÍCIOS |
+| `FICTICIO.md` | o que foi criado, o que só funciona ali e o que pedir a quem tem o dado |
+| `SIMULACAO.md` | o tempo de cada consulta em cada volume, o que pesa e o que melhora com uma tabela já somada, com o resultado conferido |
+| `dados.sql` | as tabelas em SQL do Databricks; com `--destino catalogo.schema`, saem também o AI/BI e o React lendo de lá |
+| `csv/` e `CONFERENCIA.csv` | para carregar o mesmo dado no Power BI Desktop e comparar as fórmulas: `migrar.py conferir <apelido> --ficticio` |
+| `volume_databricks.py` | notebook para gerar volume grande com o [dbldatagen](https://github.com/databrickslabs/dbldatagen) |
+
+Três limites. Os números são inventados: não homologam nada, e o `homologar` recusa. O tempo é uma simulação no DuckDB da sua
+máquina, e não o do Databricks. E a entrega de verdade continua precisando das tabelas no Databricks: quando chegarem,
+aponte cada uma em `decisoes.yml` → `fontes`, e rode `consultar` e `homologar`.
 
 ## Uma pasta com vários relatórios
 
@@ -156,6 +211,8 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `LINHAGEM.md` e `catalogo_uc.json` | do visual à medida, à coluna e à tabela do Databricks; depois do `linhagem`, da tabela até a base bruta |
 | `MODELO.md` | relações, medidas (usadas ou não), colunas calculadas e segurança por linha |
 | `FIDELIDADE.md` | cada visual: igual, trocado, traduzido pelo agente ou pendente |
+| `escopo.yml` | o que migrar, o modelo de página e o que entra de novo; você edita |
+| `ficticio/` | o relatório com dados fictícios, a simulação de volume e o dado criado |
 | `PENDENCIAS.md` e `decisoes.yml` | o que não foi convertido com certeza e a resposta |
 | `MATRIZ.md` | prós e contras das 5 opções, com notas e recomendação |
 | `html/relatorio.html` | um arquivo só, que abre sem rede |
@@ -198,7 +255,8 @@ vira HOMOLOGADO COM RESSALVAS. As travas têm mutantes em `governanca/mutantes.p
   `USERELATIONSHIP`, transição de contexto em iteradores, filtro Top N e filtro nos dois sentidos caem aqui.
 - Não migra segurança por linha, indicadores (bookmarks), detalhamento, destaque cruzado, dicas personalizadas nem visuais
   de fabricantes. A segurança por linha precisa ser recriada no Unity Catalog **antes** de abrir o relatório novo.
-- Não refaz passos complexos do Power Query nem dado que vem de fora do Databricks: ele aponta a tabela e o passo.
+- Não refaz passos complexos do Power Query nem traz para o Databricks o dado que vem de fora: ele aponta a tabela e o
+  passo. Até lá, o `ficticio` mostra o relatório com dado inventado.
 - O HTML aplica um filtro por vez e não tem filtro de período. Nele, coluna com nome de dado pessoal fica de fora. A
   trava usa o nome da coluna, então confira antes de enviar o arquivo a alguém.
 - Nada é publicado: `publicar` só mostra o comando.
@@ -228,6 +286,8 @@ Nenhum desses projetos refaz um relatório inteiro a partir do link ou do `.pbix
 | `homologar.py` | a matriz de validação, o diagnóstico e o parecer; `homologar.py testar` roda sem rede e sem DuckDB |
 | `assessment.py` | big numbers, baseline, diário e observabilidade; `assessment.py testar` também roda os testes do lote |
 | `lote.py` | a pasta com vários relatórios: descobre, agrupa as versões, escolhe a fonte e migra cada um |
+| `escopo.py` | a escolha do que migrar, os modelos de página, os indicadores e visuais novos |
+| `ficticio.py` | o motor de dados fictícios, a simulação de volume e o notebook do dbldatagen |
 | `testes.py`, `prova.py` | `migrar.py testar`: sem rede; com o DuckDB, refaz as 51 medidas do projeto por outra conta e compara |
 
 `exemplo/` é gerado por `python3 powerbi_migracao/migrar.py exemplo` (pede o DuckDB). Não edite.

@@ -18,6 +18,28 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 18/12/2026
 
+### Migração do Power BI: só uma parte, indicadores novos e dados fictícios quando falta a origem
+- **O que mudou:** duas opções novas em `migrar.py`:
+  - `escopo`: o `escopo.yml` de cada relatório diz o que vai (tudo ou só uma parte), o modelo de página (original, organizado,
+    executivo ou detalhado) e os indicadores e gráficos novos. A homologação compara só a parte migrada;
+  - `ficticio`: cria um dado inventado que segue o modelo do Power BI e mostra o relatório funcionando sem a origem. Com
+    `--volumes`, simula o tempo por volume e testa tabelas já somadas. O `homologar` recusa esse dado, e o pacote do
+    estúdio não o leva.
+- **Por quê:** pedido do dono: migrar com o arquivo do Power BI e sem acesso aos dados de origem.
+- **Onde:** `powerbi_migracao/escopo.py` e `ficticio.py` (novos), `migrar.py`, `desenho.py`, `homologar.py`, `catalogo_uc.py`,
+  `testes.py`, `paineis_html/estudio_powerbi.py`, `governanca/mutantes.py`, skill `/migrar-powerbi`.
+- **Conferência:**
+  - `migrar.py testar` 197/197; portões `escopo` 5/5, `dados_ficticios` 6/6, `homologacao` 19/19 e `tela_powerbi` 9/9 mutantes
+    pegos;
+  - relatório da diretoria com a origem trocada para fora do Databricks: 43 visuais pendentes na entrega e nenhum com o
+    dado fictício. Com duas páginas a menos, um indicador e dois gráficos novos, 27 consultas rodaram, e a tela foi vista no
+    navegador;
+  - com 1 milhão de linhas, as consultas deram o mesmo resultado na tabela inteira e na já somada.
+- **Não verificado:** o notebook do dbldatagen e o `dados.sql` no Databricks; a comparação das fórmulas no Power BI Desktop; um
+  relatório real de outra empresa. As telas do estúdio ainda não têm essas opções
+- **Docs atualizadas:** README · migração (README, guia de teste) · skill · playbook · lições (L154) · AGENTS · 09 · inventário ·
+  funcionalidades
+
 ### FinOps: rateio do SQL em dia e com a agenda ligada
 - **O que mudou:** a tabela `rateio_sql_consulta`, parada desde 12/12, foi refeita nos últimos 7 dias, e o job
   `pos_venda_finops_rateio_sql` passou a rodar todo dia às 07:00.

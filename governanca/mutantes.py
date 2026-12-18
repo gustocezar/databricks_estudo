@@ -18,11 +18,13 @@ trava do código numa cópia do repositório e roda o `testar` do script: o test
 | `VIVO` | o `testar` passou com a trava fora: falta um caso | não |
 | `QUEBROU` | o `testar` morreu sem apontar um caso em FALHA: o mutante não prova nada | não |
 | `OBSOLETO` | o trecho não aparece exatamente uma vez no script: atualize o mutante | não |
+| `AVISO` | o portão precisa de uma biblioteca que não está instalada: não foi avaliado | não conta |
 | `BASE` | o `testar` já falha sem mutante: nada do portão foi avaliado | não |
 
 Quem muda um portão escreve aqui o mutante da trava nova **antes** do código, e vê o `VIVO` virar `pego`. O mutante só
 prova contra o afrouxamento que alguém escreveu na lista; trava sem mutante continua sem prova.
 """
+import importlib.util
 import os
 import pathlib
 import re
@@ -165,6 +167,7 @@ PORTOES = {
         ("sla-desvio", ' and n.get("desvios_invalidos", 1) == 0, \\', ", \\", "desvio inválido no SLA passa"),
     ]),
     "homologacao": ("powerbi_migracao/homologar.py", [
+        ("ficticio-homologa", 'raise SystemExit("estes números são fictícios', 'print("estes números são fictícios', "dado inventado homologa relatório"),
         ("codigo-sempre-zero", "    return 0 if p == HOMOLOGADO else 1", "    return 0", "o comando sai com 0 sem homologar"),
         ("nao-conferido-aprova", 'if any(i["bloqueia"] and i["resultado"] == NAO_CONFERIDO for i in itens) or', "if False or",
          "valor que ninguém conferiu homologa (L41)"),
@@ -191,6 +194,21 @@ PORTOES = {
          "indicador aprovado com valor reprovado"),
         ("dias-diferentes", 'if extra.get("pbi_ultima_data") and', "if False and", "dado de outro dia vira erro de tradução"),
         ("laco-sem-fim", "    return feitas < MAX_RODADAS or mais", "    return True", "o agente refaz para sempre, sem levar ao dono"),
+    ]),
+    "dados_ficticios": ("powerbi_migracao/ficticio.py", [
+        ("sem-marca", "dados = M.consultar(alvo, executor(con), ficticio=True)", "dados = M.consultar(alvo, executor(con))", "dado inventado sai sem o aviso e vira número de verdade"),
+        ("agregada-sem-prova", "igual = _mesmas(certo, veio)", "igual = True", "recomenda a tabela agregada onde o valor muda"),
+        ("linhas-a-mais", "(sum(v[i] for v in usadas) for i in (1, 2))", "(sum(v[i] for v in prontas.values()) for i in (1, 2))", "a simulação infla as linhas lidas"),
+        ("orfa-demais", "{ORFAS} = 0 THEN", "{ORFAS} > 0 THEN", "quase toda linha aponta para cadastro que não existe"),
+        ("parte-maior", 'f"(0.05 + 0.5 * {u})"', 'f"(0.05 + 5 * {u})"', "a parte passa do todo e a taxa passa de 100%"),
+        ("destino-livre", "    if destino and not re.fullmatch(", "    if False and not re.fullmatch(", "o destino entra no SQL sem conferência"),
+    ]),
+    "escopo": ("powerbi_migracao/escopo.py", [
+        ("nome-errado-passa", 'if not _sim(v, f"{g}/{n}") and n not in tem[g]:', "if False:", "a pessoa tira um visual com o nome errado e ele vai mesmo assim"),
+        ("as-is-corta", '    if e.get("modo") == "parcial":', "    if True:", "o as-is perde visual"),
+        ("novo-vira-migrado", '"selecao": None, "acao": None, "novo": True,', '"selecao": None, "acao": None,', "o visual novo conta como migrado do Power BI"),
+        ("novo-na-homologacao", "    if not any(v.get(\"novo\") for p in plano[\"paginas\"]", "    if True or not any(v.get(\"novo\") for p in plano[\"paginas\"]", "o que é novo entra na comparação com o Power BI"),
+        ("sem-registro", "        tira = lambda p, v, porque: fora.append(", "        tira = lambda p, v, porque: [].append(", "o que ficou de fora some sem aviso"),
     ]),
     "assessment": ("powerbi_migracao/assessment.py", [
         ("baseline-reescrita", "    if nova_baseline or not fb.exists():", "    if True:", "cada leitura vira a baseline e a deriva some"),
@@ -242,6 +260,7 @@ PORTOES = {
         ("formula-na-planilha", "not NUMERO.fullmatch(v) or ", "", "fórmula digitada na tela vai para a planilha"),
         ("valores-deslocados", "len(valores) != len(ls) or ", "", "valor digitado cai na linha de outro visual"),
         ("caminho-no-pacote", '"plano.json", "origem.json", "eventos.jsonl"', '"plano.json", "eventos.jsonl"', "o pacote leva o caminho do arquivo na máquina da pessoa"),
+        ("ficticio-no-pacote", '"ficticio" not in f.relative_to(pasta).parts and ', "", "o pacote da entrega leva número inventado"),
         ("nao-achado-calado", "\"tipo\": u[\"tipo\"] if u[\"achado\"] else f\"não achado: {u['erro']}\"", "\"tipo\": u.get(\"tipo\") or \"TABLE\"", "tabela não achada aparece como achada"),
         ("pendencia-esquecida", "    if pend:\n        return", "    if False:\n        return", "a tela manda seguir com visual pendente"),
     ]),
@@ -294,6 +313,10 @@ PORTOES = {
 }
 
 
+# portão cujos casos só rodam com uma biblioteca: sem ela, o mutante sairia VIVO sem ter sido avaliado
+PRECISA = {"dados_ficticios": "duckdb"}
+
+
 def copiar(destino):
     """Copia a árvore de trabalho (versionados e novos, sem os ignorados) para o destino."""
     nomes = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=RAIZ, capture_output=True,
@@ -344,17 +367,21 @@ def cmd_checar(argv):
         if len(argv) != 2 or argv[0] != "--portao" or argv[1] not in PORTOES:
             sys.exit(f"uso: checar [--portao {'|'.join(PORTOES)}]")
         nomes = [argv[1]]
-    total = ruins = 0
+    total, ruins, pulados = 0, 0, []
     with tempfile.TemporaryDirectory() as tmp:
         copiar(pathlib.Path(tmp))
         for nome in nomes:
             script, mutantes = PORTOES[nome]
+            if (b := PRECISA.get(nome)) and not importlib.util.find_spec(b):
+                print(f"AVISO    {nome}: NÃO AVALIADO, falta a biblioteca {b} ({len(mutantes)} mutantes)")
+                pulados.append(nome)
+                continue
             for mid, veredito, detalhe in avaliar(tmp, script, mutantes):
                 total += 1
                 ruins += veredito != "pego"
                 print(f"{veredito:<8} {nome}/{mid}: {detalhe[:150]}")
-    print(f"{total - ruins} de {total} mutantes pegos")
-    return 1 if ruins else 0
+    print(f"{total - ruins} de {total} mutantes pegos" + (f"; não avaliado: {', '.join(pulados)}" if pulados else ""))
+    return 1 if ruins or not total else 0
 
 
 BRINQUEDO = '''import sys

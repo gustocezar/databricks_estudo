@@ -14,11 +14,16 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
   observar   [<apelido>]     observabilidade da migração: etapa, parecer e big numbers de cada relatório, em .md e .html
   consultar  <apelido>       roda as consultas (só leitura) e põe os números no HTML; usa o warehouse
   conferir   <apelido>       compara com o Power BI de origem: pelo link, sozinho; pelo arquivo, com o CONFERENCIA.csv
+                             com --ficticio, compara os dois relatórios lendo o mesmo dado fictício: prova só as fórmulas
   homologar  <apelido>       matriz de validação contra o Power BI (valores, indicadores, descrições e estrutura), o
                              diagnóstico de cada valor que não bate e o parecer; o catálogo é lido só pela API
   refazer    <apelido>       relê a origem com as correções de decisoes.yml, consulta (warehouse) e homologa de novo;
                              no máximo 3 rodadas sem o sim do dono (--mais)
   publicar   <apelido>       só mostra o comando que cria o painel AI/BI; quem decide rodar é a pessoa
+  escopo     <apelido> [--pagina original|organizado|executivo|detalhado]   aplica escopo.yml (o relatório inteiro ou só o que
+                             está marcado, indicadores e visuais novos) e gera de novo, sem reler o arquivo
+  ficticio   <apelido> [--linhas N] [--volumes 10000,1000000] [--destino catalogo.schema]   sem acesso à origem: inventa
+                             dados que respeitam o modelo, mostra o relatório com números e simula volume, tudo nesta máquina
   exemplo                    o Power BI deste projeto com dados fictícios, para ver o resultado antes de usar o seu
   testar [--exigir-contas]   testes sem rede; com a opção, ou no GitHub Actions, reprova se o DuckDB faltar
 
@@ -45,6 +50,7 @@ for p in (AQUI, RAIZ / "governanca"):
         sys.path.insert(0, str(p))
 import dax  # noqa: E402
 import desenho as Q  # noqa: E402
+import escopo as S  # noqa: E402
 import leitor  # noqa: E402
 
 SAIDA = RAIZ / "specs" / ".local" / "powerbi"
@@ -65,6 +71,10 @@ DECISOES = """# Respostas às pendências (PENDENCIAS.md). Só entra o que você
 def grava(f: pathlib.Path, txt: str):
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(txt, encoding="utf-8")
+
+
+def onde(p: pathlib.Path) -> str:
+    return (p.relative_to(RAIZ) if p.is_relative_to(RAIZ) else p).as_posix()
 
 
 def limpa(s) -> str:
@@ -126,7 +136,8 @@ ROTULO = {"kpi": "número", "linha": "linha", "area": "área", "barra": "colunas
 
 def doc_fidelidade(plano, notas, avisos) -> str:
     c = contagem(plano)
-    o = [f"# Fidelidade · {plano['nome']}", "", f"De {c['total']} visuais com conteúdo: {c['igual']} iguais, {c['trocado']} com troca, {c['agente']} traduzidos pelo agente (a conferir) e {c['pendente']} pendentes.", "",
+    o = [f"# Fidelidade · {plano['nome']}", "", f"De {c['total']} visuais com conteúdo: {c['igual']} iguais, {c['trocado']} com troca, {c['agente']} traduzidos pelo agente (a conferir) e {c['pendente']} pendentes."
+         + (f" Novos, que não existem no Power BI: {c['novo']}." if c["novo"] else "") + (f" Fora por escolha em `escopo.yml`: {c['fora']}." if c["fora"] else ""), "",
          "Vale para as três entregas: o destaque cruzado ao clicar num gráfico, os indicadores (bookmarks), o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. "
          "Cores por regra dentro de tabela também não.", ""]
     if avisos:
@@ -138,9 +149,10 @@ def doc_fidelidade(plano, notas, avisos) -> str:
 
 
 def contagem(plano) -> dict:
-    fs = [f for f in plano["fidelidade"] if f["estado"] != Q.FORA]
+    fs = [f for f in plano["fidelidade"] if f["estado"] not in (Q.FORA, Q.ESCOLHA, Q.NOVO) and not f.get("novo")]
     n = lambda e: sum(f["estado"] == e for f in fs)        # noqa: E731
-    return {"total": len(fs), "igual": n(Q.IGUAL), "trocado": n(Q.TROCADO), "agente": n(Q.AGENTE), "pendente": n(Q.PENDENTE)}
+    return {"total": len(fs), "igual": n(Q.IGUAL), "trocado": n(Q.TROCADO), "agente": n(Q.AGENTE), "pendente": n(Q.PENDENTE),
+            "novo": sum(bool(f.get("novo")) for f in plano["fidelidade"]), "fora": sum(f["estado"] == Q.ESCOLHA for f in plano["fidelidade"])}
 
 
 def doc_pendencias(plano, inv) -> str:
@@ -209,6 +221,10 @@ def matriz(inv, plano, notas) -> tuple[dict, str]:
 # ---------- comandos ----------
 
 def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: dict | None = None) -> dict:
+    e = S.ler(pasta)
+    if S.intocado(e):
+        grava(pasta / S.ARQUIVO, S.modelo_yml(inv))
+    original, inv = inv, S.aplicar(inv, e)
     P = Q.Plano(inv, decisoes)
     plano = P.dic()
     if inv["modelo"].get("papeis"):
@@ -230,7 +246,7 @@ def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: d
         grava(pasta / "decisoes.yml", DECISOES)
     html(pasta, plano, dados)
     import assessment as A
-    _, deriva = A.gravar(pasta, inv, plano)
+    _, deriva = A.gravar(pasta, original, plano)
     return {**contagem(plano), "datasets": len(plano["datasets"]), **veredito, "deriva": deriva}
 
 
@@ -244,7 +260,7 @@ def html(pasta, plano, dados):
     grava(pasta / "html" / "relatorio.html", Q.html(plano, dados))
 
 
-def consultar(pasta: pathlib.Path, executar, agora=None) -> dict:
+def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False) -> dict:
     """Só leitura. Coluna com cara de dado pessoal não entra no HTML: o arquivo não tem controle de acesso."""
     plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))
     for n, d in plano["datasets"].items():
@@ -278,12 +294,13 @@ def consultar(pasta: pathlib.Path, executar, agora=None) -> dict:
             estado, erro, linhas = executar(e["sql"])
             if estado == "SUCCEEDED":
                 esc[p] = [ln["valor"] for ln in linhas]
-    dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq}
+    dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq, **({"ficticio": True} if ficticio else {})}
     esquecer_parecer(pasta)
     grava(pasta / "dados.json", json.dumps(dados, ensure_ascii=False, default=str) + "\n")
-    grava(pasta / "tempos.json", json.dumps({"quando": dt.datetime.now().isoformat(timespec="seconds"), "databricks_ms": tempos}, ensure_ascii=False) + "\n")
     import assessment as A
-    A.evento(pasta, "consulta", "ok" if not dados["bloqueados"] else "com bloqueios", consultas=len(dados["datasets"]), bloqueadas=len(dados["bloqueados"]))
+    if not ficticio:                       # o tempo desta máquina não é o do Databricks, e dado inventado não é etapa da migração
+        grava(pasta / "tempos.json", json.dumps({"quando": dt.datetime.now().isoformat(timespec="seconds"), "databricks_ms": tempos}, ensure_ascii=False) + "\n")
+        A.evento(pasta, "consulta", "ok" if not dados["bloqueados"] else "com bloqueios", consultas=len(dados["datasets"]), bloqueadas=len(dados["bloqueados"]))
     html(pasta, plano, dados)
     modelo_csv(pasta, plano, dados)
     return dados
@@ -309,7 +326,7 @@ def _todos(d):
 def linhas_da_planilha(plano, dados) -> list[dict]:
     """O que a pessoa confere à mão: o total de cada cartão e tabela e, da medida que só aparece em gráfico ou como texto,
     até 3 pontos (o último, o do meio e o primeiro). Sem esses pontos, a medida nunca teria valor conferido."""
-    out, cobertas = [], set()
+    out, cobertas, plano = [], set(), S.so_migrado(plano)
     med = lambda c: (c.get("origem") or {}).get("nome") if (c.get("origem") or {}).get("t") == "med" else None      # noqa: E731
     vs = [(pg["titulo"], v) for pg in plano["paginas"] for v in pg["visuais"]]
     for pg, v in vs:
@@ -379,7 +396,8 @@ def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) ->
     """Cada valor do Databricks ao lado do Power BI: [{dataset, coluna, chave, rotulo, databricks, power_bi, igual}] e o que não
     foi conferido. Pelo link, pergunta ao modelo de origem em DAX; pelo arquivo, lê o CONFERENCIA.csv."""
     plano, dados = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("plano.json", "dados.json"))
-    comps, fora = [], [f"{n}: {m}" for n, m in dados["bloqueados"].items()]
+    plano = S.so_migrado(plano)
+    comps, fora = [], [f"{n}: {m}" for n, m in dados["bloqueados"].items() if n in plano["datasets"]]
     if perguntar:
         for n, d in plano["datasets"].items():
             if n not in dados["datasets"]:
@@ -524,8 +542,33 @@ def esquecer_parecer(pasta: pathlib.Path):
         (pasta / f).unlink(missing_ok=True)
 
 
-def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
-    pasta = SAIDA / Q.apelido(nome)
+def reescopo(pasta: pathlib.Path, pagina=None) -> dict:
+    """Aplica escopo.yml ao relatório já lido. Os números e o parecer de antes saem: valiam para outra escolha."""
+    inv = json.loads((pasta / "inventario.json").read_text(encoding="utf-8"))
+    if pagina:
+        if pagina not in S.MODELOS:
+            raise SystemExit(f"--pagina é uma de {', '.join(S.MODELOS)}")
+        if not (pasta / S.ARQUIVO).exists():
+            grava(pasta / S.ARQUIVO, S.modelo_yml(inv))
+        t = (pasta / S.ARQUIVO).read_text(encoding="utf-8")
+        t = re.sub(r"(?m)^modelo:.*$", f"modelo: {pagina}", t) if re.search(r"(?m)^modelo:", t) else f"modelo: {pagina}\n{t}"
+        grava(pasta / S.ARQUIVO, t)
+    S.aplicar(inv, S.ler(pasta))                          # erro no arquivo aparece antes de apagar qualquer coisa
+    dec = ler_decisoes(pasta)
+    limpar_leitura(pasta)
+    return gerar(inv, pasta, dec)
+
+
+def limpar_leitura(pasta: pathlib.Path):
+    """Números e conferência de uma leitura ou escolha anterior não valem para esta."""
+    esquecer_parecer(pasta)
+    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json"):
+        (pasta / f).unlink(missing_ok=True)
+    for d in ("react", "sql", "ficticio"):
+        shutil.rmtree(pasta / d, ignore_errors=True)
+
+
+def ler_decisoes(pasta: pathlib.Path) -> dict:
     dec = {}
     if (pasta / "decisoes.yml").exists():
         dec = yaml.safe_load((pasta / "decisoes.yml").read_text(encoding="utf-8")) or {}
@@ -537,14 +580,16 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
             for k, x in (itens or {}).items():
                 if not isinstance(x, dict) or not x.get("motivo"):
                     raise SystemExit(f"decisoes.yml: {grupo}/{k} precisa de um motivo")
+    return dec
+
+
+def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
+    pasta = SAIDA / Q.apelido(nome)
+    dec = ler_decisoes(pasta)
     inv = leitor.ler(origem, modelo)
     inv["nome"] = titulo or inv["nome"]
     grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo}, ensure_ascii=False) + "\n")     # para o `refazer`
-    esquecer_parecer(pasta)
-    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json"):           # números e conferência de uma leitura anterior não valem para esta
-        (pasta / f).unlink(missing_ok=True)
-    for d in ("react", "sql"):
-        shutil.rmtree(pasta / d, ignore_errors=True)
+    limpar_leitura(pasta)
     grava(pasta / "inventario.json", json.dumps(inv, ensure_ascii=False, indent=1, default=str) + "\n")
     r = gerar(inv, pasta, dec)
     import assessment as A
@@ -566,7 +611,7 @@ def exemplo():
     dados = consultar(EXEMPLO, rodar, dt.datetime(2026, 12, 17, 8))
     dados["ficticio"] = True
     html(EXEMPLO, json.loads((EXEMPLO / "plano.json").read_text(encoding="utf-8")), dados)
-    for f in ("dados.json", "CONFERENCIA.csv", "decisoes.yml", "plano.json", "eventos.jsonl", "assessment.json", "tempos.json", "desempenho.json", "DESEMPENHO.md"):      # fica só o que se lê; `tudo` gera o resto
+    for f in ("dados.json", "CONFERENCIA.csv", "decisoes.yml", "plano.json", "eventos.jsonl", "assessment.json", "tempos.json", "desempenho.json", "DESEMPENHO.md", S.ARQUIVO):      # fica só o que se lê; `tudo` gera o resto
         (EXEMPLO / f).unlink(missing_ok=True)
     for d in ("react", "sql"):
         shutil.rmtree(EXEMPLO / d, ignore_errors=True)
@@ -576,7 +621,7 @@ def exemplo():
 def main(args=None) -> int:
     args = list(sys.argv[1:] if args is None else args)
     op = {}
-    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador"):
+    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador", "--pagina", "--linhas", "--volumes", "--destino"):
         if k in args:
             i = args.index(k)
             op[k[2:]] = args[i + 1] if i + 1 < len(args) else sys.exit(f"falta o valor de {k}")
@@ -590,6 +635,8 @@ def main(args=None) -> int:
             print(f"{r['total']} visuais: {r['igual']} iguais, {r['trocado']} com troca, {r['agente']} pelo agente, {r['pendente']} pendentes · {r['datasets']} consultas")
             import assessment as A
             print("big numbers: " + " · ".join(f"{v} {k}" for k, v, _ in A.big_numbers(json.loads((pasta / "assessment.json").read_text(encoding="utf-8")))) + " (ASSESSMENT.md)")
+            if r["novo"] or r["fora"]:
+                print(f"escopo.yml: {r['fora']} fora por escolha, {r['novo']} novos")
             for d in r["deriva"]:
                 print(f"ATENÇÃO, origem mudou desde a baseline: {d}")
             print(f"recomendação: {r['recomendacao']} ({r['porque']})\nsaída: {rel}")
@@ -644,6 +691,28 @@ def main(args=None) -> int:
             if not r["fonte_power_bi"]:
                 print("Power BI sem tempo: rode `homologar` pelo link ou passe --analisador <exportação do Performance Analyzer>")
             return 0
+        if cmd in ("escopo", "ficticio") and alvo:
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "inventario.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            if cmd == "escopo":
+                r = reescopo(pasta, op.get("pagina"))
+                print(f"{r['total']} visuais migrados, {r['fora']} fora por escolha, {r['novo']} novos, {r['pendente']} pendentes · {r['datasets']} consultas\n"
+                      f"edite {onde(pasta / S.ARQUIVO)} e rode de novo para mudar a escolha")
+                return 0
+            import ficticio as F
+            num = lambda s: int(re.sub(r"[._]", "", s)) if re.fullmatch(r"[\d._]+", s.strip()) else sys.exit(f"não entendi o número {s}")      # noqa: E731
+            inv, dec = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")), ler_decisoes(pasta)
+            r = F.rodar(pasta, inv, dec, linhas=num(op.get("linhas", str(F.LINHAS))), volumes=[num(v) for v in op["volumes"].split(",")] if op.get("volumes") else (), destino=op.get("destino"))
+            print(f"DADOS FICTÍCIOS: {r['tabelas']} tabelas criadas, {r['consultas']} consultas com resultado, {len(r['fora'])} fora, {len(r['pendentes'])} visuais pendentes")
+            for k, v in r["fora"].items():
+                print(f"- {k}: {v}")
+            if r["vazias"]:
+                print(f"- sem nenhum valor: {', '.join(r['vazias'])} (o dado inventado não atende ao filtro ou à fórmula)")
+            if r["so_aqui"]:
+                print(f"{len(r['so_aqui'])} visuais só têm número aqui: na entrega, esperam a origem no Databricks")
+            print(f"abra {onde(r['pasta'] / 'html' / 'relatorio.html')} e leia FICTICIO.md" + (" e SIMULACAO.md" if r["simulacao"] else ""))
+            return 1 if r["fora"] else 0
         if cmd == "exemplo":
             print(exemplo())
             return 0
@@ -686,11 +755,15 @@ def main(args=None) -> int:
                 print(f"{len(d['datasets'])} consultas no HTML, {len(d['bloqueados'])} fora" + "".join(f"\n- {k}: {v}" for k, v in d["bloqueados"].items()))
                 return 1 if d["bloqueados"] else 0
             if cmd == "conferir":
+                fict = "--ficticio" in args
+                pasta = pasta / "ficticio" if fict else pasta
+                if fict and not (pasta / "dados.json").exists():
+                    sys.exit("rode `ficticio` antes")
                 if not (pasta / "dados.json").exists():
                     sys.exit("rode `consultar` antes")
-                api = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
+                api = None if fict else json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
                 ok, n, dif, fora = conferir(pasta, perguntador(api) if api and api.get("modelo") else None)
-                print(f"{ok} valores iguais, {n} diferentes, {len(fora)} não conferidos · CONFERENCIA.md" + "".join(f"\n- {x}" for x in dif[:10]))
+                print(f"{ok} valores iguais, {n} diferentes, {len(fora)} não conferidos · CONFERENCIA.md" + (" · só as fórmulas: o dado é fictício e não homologa" if fict else "") + "".join(f"\n- {x}" for x in dif[:10]))
                 return 1 if n or not ok else 0
             l = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))["lugar"]
             print("Isto cria um painel no workspace. Rode só com o sim do dono:\n")

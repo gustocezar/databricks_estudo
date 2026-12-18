@@ -18,6 +18,7 @@ sys.path.insert(0, str(AQUI.parent / "docs" / "marca"))
 import marca  # noqa: E402
 
 IGUAL, TROCADO, AGENTE, PENDENTE, FORA = "igual", "trocado", "pelo agente", "pendente", "sem dado"
+NOVO, ESCOLHA = "novo", "fora por escolha"          # de escopo.yml: nenhum dos dois conta como migrado
 
 # tipo do Power BI → (tipo aqui, opções, o que muda)
 TIPOS = {
@@ -91,6 +92,7 @@ class Plano:
         rel = inv["relatorio"]
         for i, pg in enumerate(x for x in rel["paginas"] if not x.get("dica")):
             self._pagina(i + 1, pg, rel["filtros"])
+        self.fid += [{"pagina": f["pagina"], "visual": f["visual"], "de": f["de"], "para": "—", "estado": ESCOLHA, "nota": f["nota"]} for f in inv.get("fora_por_escolha", [])]
         for pg in rel["paginas"]:
             if pg.get("dica"):
                 self.fid.append({"pagina": pg["titulo"], "visual": "página de dica de ferramenta", "de": "tooltip", "para": "—", "estado": FORA, "nota": "a dica ao passar o mouse mostra os valores do próprio gráfico"})
@@ -171,7 +173,7 @@ class Plano:
             if v["tipo"] in ENFEITE:
                 self._anota(pg, v, "—", FORA, f"{ENFEITE[v['tipo']]}: enfeite ou navegação, sem dado")
                 continue
-            base = {"id": f"p{i}_{j + 1}", "tipo": para or "tabela", **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, "subtitulo": v["subtitulo"] if isinstance(v["subtitulo"], str) else None, **op}
+            base = {"id": f"p{i}_{j + 1}", "tipo": para or "tabela", **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, "subtitulo": v["subtitulo"] if isinstance(v["subtitulo"], str) else None, **op, **({"novo": True} if v.get("novo") else {})}
             if para == "texto":
                 if v["texto"]:
                     vis.append({**base, "texto": v["texto"]})
@@ -192,7 +194,7 @@ class Plano:
                 probs = [x for x in ruins + vr if not (d.get("sql") or d.get("limite") and "TopN" in x)]
                 if probs:
                     raise X.NaoTraduz("; ".join(probs))
-                self._visual(i, pg, v, base, comuns + vc, ps, d, muda, kpis if not vc else None)
+                self._visual(i, pg, v, base, comuns + vc, ps, d, muda, kpis if not vc and not v.get("novo") else None)
                 vis.append(base)
             except X.NaoTraduz as e:
                 base["pendente"] = str(e)
@@ -201,7 +203,7 @@ class Plano:
                 self._anota(pg, v, base["tipo"], PENDENTE, str(e), base["titulo"])
         if kpis:
             self._indicadores(i, kpis, comuns, ps)
-        self.paginas.append({"id": f"p{i}", "titulo": pg["titulo"], "largura": pg["largura"], "altura": pg["altura"], "oculta": pg["oculta"], "filtros": ps, "visuais": vis})
+        self.paginas.append({"id": f"p{i}", "titulo": pg["titulo"], "largura": pg["largura"], "altura": pg["altura"], "oculta": pg["oculta"], "filtros": ps, "visuais": vis, **({"novo": True} if pg.get("novo") else {})})
 
     def _titulo_padrao(self, v) -> str:
         """O título automático do Power BI: medidas por categoria."""
@@ -350,7 +352,10 @@ class Plano:
         return any(tabela in (dependencias(self.m, c["nome"])["tabelas"] if c["t"] == "med" else [c.get("tabela")]) for c in campos)
 
     def _anota(self, pg, v, para, estado, nota=None, titulo=None):
-        self.fid.append({"pagina": pg["titulo"], "visual": titulo or (v["titulo"] if isinstance(v.get("titulo"), str) and v["titulo"] else (v.get("texto") or [v["tipo"]])[0][:60]), "de": v["tipo"], "para": para, "estado": estado, "nota": nota or ""})
+        novo = v.get("novo") or pg.get("novo")
+        if novo and estado in (IGUAL, TROCADO, AGENTE):
+            estado, nota = NOVO, "; ".join(filter(None, ["não existe no Power BI de origem", nota]))
+        self.fid.append({**({"novo": True} if novo else {}), "pagina": pg["titulo"], "visual": titulo or (v["titulo"] if isinstance(v.get("titulo"), str) and v["titulo"] else (v.get("texto") or [v["tipo"]])[0][:60]), "de": v["tipo"], "para": para, "estado": estado, "nota": nota or ""})
 
     def dic(self) -> dict:
         return {"nome": self.inv.get("nome") or "Relatório", "cores": self.cores, "tema": self.tema, "escolhas": self.escolhas, "paginas": self.paginas, "datasets": self.datasets, "fidelidade": self.fid}

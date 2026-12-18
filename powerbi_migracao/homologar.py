@@ -269,6 +269,8 @@ def estrutura(inv, plano) -> list[dict]:
             out.append(_item(f"E:{alvo}", "estrutura", alvo, f["de"], "pendente", REPROVADO, True, f["nota"]))
         elif f["estado"] == Q.AGENTE:
             out.append(_item(f"E:{alvo}", "estrutura", alvo, f["de"], f["para"], INFO, False, "traduzido pelo agente: vale o que os valores mostrarem"))
+        elif f["estado"] == Q.ESCOLHA:
+            out.append(_item(f"E:{alvo}:escolha", "estrutura", alvo, f["de"], "fora", INFO, False, f["nota"]))
         elif f["estado"] == Q.TROCADO:
             out.append(_item(f"E:{alvo}", "estrutura", alvo, f["de"], f["para"], INFO, False, f["nota"]))
     return out
@@ -326,6 +328,10 @@ def itens_desempenho(d: dict | None) -> list[dict]:
 def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, sondas=None, rodada=None, extras=()) -> tuple[str, list[dict]]:
     import migrar as M
     inv, plano = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json"))
+    import escopo as S
+    if json.loads((pasta / "dados.json").read_text(encoding="utf-8")).get("ficticio") if (pasta / "dados.json").exists() else False:
+        raise SystemExit("estes números são fictícios: dado inventado não homologa relatório. Rode `consultar` com a origem de verdade.")
+    plano, inv = S.so_migrado(plano), S.aplicar(inv, S.ler(pasta), com_novos=False)      # o novo não tem par no Power BI; o que ficou de fora foi escolha
     inv["linhagem"] = inv.get("linhagem") or {n: t.get("origem") or {} for n, t in inv["modelo"]["tabelas"].items()}
     plano["_sondas"] = sondas or {}
     html = (pasta / "html" / "relatorio.html").read_text(encoding="utf-8") if (pasta / "html" / "relatorio.html").exists() else ""
@@ -456,6 +462,22 @@ def casos() -> list[tuple[str, bool]]:
         p, it = rodar(comps())
         ok("homologação: origem que mudou desde a baseline dá ressalva, não homologação limpa", p == RESSALVAS and any(i["categoria"] == "baseline" and i["resultado"] == REPROVADO for i in it))
         (pasta / "assessment.json").write_text(json.dumps(a), encoding="utf-8")
+        antigos = (pasta / "dados.json").read_text(encoding="utf-8") if (pasta / "dados.json").exists() else None
+        (pasta / "dados.json").write_text('{"ficticio": true}', encoding="utf-8")
+        ok("homologação: dado fictício não homologa", "fictícios" in str(_erro(rodar, comps())))
+        (pasta / "dados.json").write_text(antigos, encoding="utf-8") if antigos else (pasta / "dados.json").unlink()
+        import escopo as S
+        guardado = {f: (pasta / f).read_text(encoding="utf-8") for f in (S.ARQUIVO, "plano.json")}
+        alvo_nome = next(n for n in S.menu(inv)["visuais"] if n.endswith("/Topo"))
+        (pasta / S.ARQUIVO).write_text(json.dumps({"modo": "parcial", "visuais": {alvo_nome: "nao"}, "novos": {"visuais": [{"pagina": "Vendas", "titulo": "Extra", "tipo": "cartao", "valores": ["V"]}]}}), encoding="utf-8")
+        M.gerar(copy.deepcopy(inv), pasta, dec)
+        novo_plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))
+        fica = S.so_migrado(novo_plano)["datasets"]
+        p, it = rodar([c for c in comps() if c["dataset"] in fica])
+        ok("homologação parcial: o que saiu por escolha não reprova e fica escrito; o visual novo não entra", p in (HOMOLOGADO, RESSALVAS) and any(i["id"].endswith(":escolha") for i in it) and not any("Extra" in str(i["item"]) for i in it)
+           and len(novo_plano["datasets"]) > len(fica))
+        for f, t in guardado.items():
+            (pasta / f).write_text(t, encoding="utf-8")
         p, it = homologar(pasta, comps(), [], uc, None, None, rodada=1)
         p, it = homologar(pasta, comps(lambda x, k: x / 2, alvo), [], uc, None, None, rodada=2)
         md = (pasta / "HOMOLOGACAO.md").read_text(encoding="utf-8")

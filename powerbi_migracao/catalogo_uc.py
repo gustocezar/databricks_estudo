@@ -318,10 +318,11 @@ def ligar_pasta(pasta: pathlib.Path, perfil=None) -> dict:
 
 def aplicar(pasta, inv, r):
     import assessment as A
+    import escopo as S
     import migrar as M
     M.grava(pasta / "catalogo_uc.json", json.dumps(r, ensure_ascii=False, indent=1) + "\n")
     plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))
-    M.grava(pasta / "LINHAGEM.md", M.doc_linhagem(inv, plano) + "\n".join(secao(r)) + "\n")
+    M.grava(pasta / "LINHAGEM.md", M.doc_linhagem(S.aplicar(inv, S.ler(pasta)), plano) + "\n".join(secao(r)) + "\n")
     A.gravar(pasta, inv, plano)
 
 

@@ -238,6 +238,8 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
      - quem não usa comandos faz os mesmos passos na tela (`paineis_html/estudio.py servir`);
      - leia a linhagem e a matriz de prós e contras, e deixe o dono escolher entre AI/BI, React, HTML, o `/importBI`
        oficial ou manter o Power BI;
+     - diga em `escopo.yml` o que vai e o que entra de novo; sem acesso à origem, `migrar.py ficticio` mostra o relatório com
+       dado inventado e diz o que pedir a quem tem o dado;
      - resolva as pendências com quem conhece a medida; o que não traduz com certeza não vira número;
      - recrie a segurança por linha no Unity Catalog antes de abrir o relatório novo;
      - consulte o warehouse (gasta cota: peça o sim do dono) e homologue (`migrar.py homologar`): valores, indicadores e

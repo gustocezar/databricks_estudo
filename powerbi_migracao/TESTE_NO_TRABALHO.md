@@ -81,6 +81,13 @@ python3 powerbi_migracao/migrar.py linhagem relatorio_teste --perfil <perfil>
 
 O `LINHAGEM.md` passa a ir do visual até a base bruta. Tabela "não achada" pode ser só falta de permissão.
 
+## 3c · Escolher, acrescentar e ver sem a origem (opcional, sem Databricks)
+
+1. Edite `escopo.yml`: marque `nao` no que não vai, escolha o `modelo` e ponha um indicador seu em `novos`.
+2. Rode `python3 powerbi_migracao/migrar.py escopo relatorio_teste`.
+3. Sem acesso à origem? `python3 powerbi_migracao/migrar.py ficticio relatorio_teste` e abra `ficticio/html/relatorio.html`.
+   Os números são inventados. `FICTICIO.md` diz o que pedir a quem tem o dado.
+
 ## 4 · Números (usa o warehouse)
 
 Só leitura, com o seu acesso. O `<warehouse>` é o id que aparece em SQL Warehouses.
@@ -153,6 +160,8 @@ python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arqu
 | As melhorias propostas fazem sentido? Qual você aplicaria primeiro? | |
 | Tempo de abertura das páginas: Power BI × Databricks? | |
 | Na pasta, o agrupamento das versões acertou? | |
+| Deu para deixar de fora e acrescentar o que você queria? | |
+| O dado fictício pareceu plausível? O que ficou estranho? | |
 | A recomendação da matriz fez sentido? Que peso você mudaria? | |
 | Quanto tempo levou? | |
 

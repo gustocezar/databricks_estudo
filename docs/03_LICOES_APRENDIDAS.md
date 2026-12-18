@@ -885,3 +885,8 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   da foto não se adivinha (P07).
   (`governanca/descobrir_base.py`, `governanca/genie.py`, `governanca/sql_util.py`, `governanca/exportar_historicos.py`,
   `noturno/noturno.py`, `carga_diaria/conferir_dia.py`, `governanca/linhagem_base.py`; CHANGELOG de 02/12 e 04/12)
+- **L154** Dado fictício sorteado coluna a coluna dá um relatório que roda e engana. Em 18/12, o primeiro teste mostrou 127,8%
+  do saldo acima de 60 dias: a parte e o todo eram sorteados sem ligação. → leia o modelo antes de sortear: a parte sai do
+  todo, a chave do fato sai do cadastro, o mês sai da data, e o valor citado no filtro precisa existir. Marque o dado como
+  fictício no arquivo e no HTML, e faça a homologação recusá-lo. (`powerbi_migracao/ficticio.py`)
+

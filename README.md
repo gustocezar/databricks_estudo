@@ -128,7 +128,8 @@ entrega (HTML, Databricks App, AI/BI ou React).
 faz um assessment com os big numbers (tabelas, joins, regras, indicadores) e melhorias propostas, e grava a baseline. A
 homologação compara valores, indicadores e descrições com o Power BI numa matriz de validação, diz por que cada
 diferença aparece e refaz até bater. O tempo de cada indicador e de cada página é comparado entre as duas versões, e a
-observabilidade mostra a etapa e o parecer de cada relatório. O [README da migração](powerbi_migracao/README.md) tem o
+observabilidade mostra a etapa e o parecer de cada relatório. Dá para migrar só uma parte e acrescentar indicadores; sem
+acesso à origem, o relatório abre com dados fictícios que seguem o modelo. O [README da migração](powerbi_migracao/README.md) tem o
 desenho do fluxo, e o [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) leva a outra empresa.
 
 ## Para LLMs e agentes
