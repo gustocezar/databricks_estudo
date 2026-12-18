@@ -3,7 +3,8 @@ Task-Spec, noturno/TASKSPEC.md § 7).
 
 Um portão decide se algo conta como pronto: a fábrica (P54), o fechamento do E9 (P49), o score de qualidade (P51), os
 módulos (P50), a maturidade (P53), o Outcome Brief do relatório noturno (`noturno/brief.py`) a homologação,
-o assessment, a ligação com o Unity Catalog e o lote da migração do Power BI (`powerbi_migracao/`).
+o assessment, a ligação com o Unity Catalog e o lote da migração do Power BI (`powerbi_migracao/`)
+e a tela dela no estúdio.
 As revisões de 14/12 acharam "pronto sem prova" em dois deles com os testes passando. Aqui, cada mutante tira uma
 trava do código numa cópia do repositório e roda o `testar` do script: o teste tem de reprovar. É a ideia do
 `taskspec eval-audit`, sem o CLI, para rodar em qualquer máquina. Sem rede, sem cota; não muda o repositório.
@@ -202,6 +203,8 @@ PORTOES = {
          "a abertura da página soma consultas que correm juntas"),
         ("ganho-inventado", "ganho = lambda p, d: round(100 * (p - d) / p) if p and d is not None else None",
          "ganho = lambda p, d: round(100 * ((p or 0) - (d or 0)) / (p or 1))", "ganho sem o tempo do Power BI"),
+        ("ganho-de-pagina-sem-par", "for p in (dois or pags) if p[k] is not None", "for p in pags if p[k] is not None", "o ganho soma páginas que só um dos lados mediu"),
+        ("ganho-de-visual-sem-par", "pares = [p for p in pares if None not in p] or pares ", "pares = pares ", "a página compara visuais diferentes dos dois lados"),
         ("rls-sem-melhoria", '    if m.get("papeis"):\n        mel("segurança"', '    if False:\n        mel("segurança"', "RLS sem a recomendação de recriar no Unity Catalog"),
         ("pessoal-sem-melhoria", "    if pess:\n        mel(", "    if False:\n        mel(", "coluna de dado pessoal sem a recomendação da tag"),
         ("melhoria-fora-de-ordem", "    o.sort(key=lambda x: (PRIORIDADE[x[\"prioridade\"]], x[\"area\"]))", "", "melhoria de prioridade baixa antes da alta"),
@@ -220,6 +223,17 @@ PORTOES = {
         ("contagem-vira-pessoal", " and not CONTAGEM.search(Q.apelido(coluna))", "", "contagem de CPF inválido é apontada como dado pessoal"),
         ("outro-workspace", 'if r["mesmo_workspace"] is False:', "if False:", "tabela de outro workspace passa pela mesma"),
         ("corte-calado", "                        cortou = True", "                        cortou = False", "linhagem cortada no limite parece completa"),
+    ]),
+    "tela_powerbi": ("paineis_html/estudio_powerbi.py", [
+        ("origem-sem-conta", 'if caminho == "/api/powerbi/origem":\n        login.exigir()', 'if caminho == "/api/powerbi/origem":', "a tela lê o catálogo sem a pessoa ter entrado"),
+        ("comparar-sem-conta", 'anotar(pasta, corpo["valores"])        # antes do login: o que a pessoa digitou não se perde\n        login.exigir()',
+         'anotar(pasta, corpo["valores"])', "a tela compara com a conta de outro perfil"),
+        ("numeros-sem-conta", 'if caminho == "/api/powerbi/numeros":\n        login.exigir()', 'if caminho == "/api/powerbi/numeros":', "a tela gasta cota sem a pessoa ter entrado"),
+        ("formula-na-planilha", "not NUMERO.fullmatch(v) or ", "", "fórmula digitada na tela vai para a planilha"),
+        ("valores-deslocados", "len(valores) != len(ls) or ", "", "valor digitado cai na linha de outro visual"),
+        ("caminho-no-pacote", '"plano.json", "origem.json", "eventos.jsonl"', '"plano.json", "eventos.jsonl"', "o pacote leva o caminho do arquivo na máquina da pessoa"),
+        ("nao-achado-calado", "\"tipo\": u[\"tipo\"] if u[\"achado\"] else f\"não achado: {u['erro']}\"", "\"tipo\": u.get(\"tipo\") or \"TABLE\"", "tabela não achada aparece como achada"),
+        ("pendencia-esquecida", "    if pend:\n        return", "    if False:\n        return", "a tela manda seguir com visual pendente"),
     ]),
     "lote": ("powerbi_migracao/lote.py", [
         ("versoes-iguais-sempre", '        if len({v["assinatura"][k] for v in grupo}) > 1:', "        if False:", "versões diferentes do mesmo relatório passam caladas"),

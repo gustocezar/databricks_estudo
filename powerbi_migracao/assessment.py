@@ -317,7 +317,7 @@ def desempenho(pasta: pathlib.Path, pbi_ms: dict | None = None, rodada=None) -> 
     fonte_pbi = "Performance Analyzer" if an else "pergunta DAX pelo link" if pbi else None
     inds, pags = [], []
     for pg in plano["paginas"]:
-        a_db, a_pbi = [], []
+        pares = []
         for v in pg["visuais"]:
             ds = v.get("dataset")
             if not ds:
@@ -325,15 +325,17 @@ def desempenho(pasta: pathlib.Path, pbi_ms: dict | None = None, rodada=None) -> 
             x = db.get(ds)
             y = an.get(v.get("id") or "") or an.get(v.get("titulo") or "") if an else pbi.get(ds)
             inds.append({"pagina": pg["titulo"], "visual": v.get("titulo") or v["tipo"], "dataset": ds, "databricks_ms": x, "power_bi_ms": y})
-            a_db += [x] if x is not None else []
-            a_pbi += [y] if y is not None else []
+            pares.append((x, y))
+        pares = [p for p in pares if None not in p] or pares         # só o que foi medido nos dois lados se compara
+        a_db, a_pbi = ([p[i] for p in pares if p[i] is not None] for i in (0, 1))
         pags.append({"pagina": pg["titulo"], "databricks_ms": max(a_db) if a_db else None, "power_bi_ms": max(a_pbi) if a_pbi else None})
     ganho = lambda p, d: round(100 * (p - d) / p) if p and d is not None else None      # noqa: E731
     for x in inds + pags:
         x["ganho_pct"] = ganho(x["power_bi_ms"], x["databricks_ms"])
-    tot = {k: sum(p[k] for p in pags if p[k] is not None) if any(p[k] is not None for p in pags) else None for k in ("databricks_ms", "power_bi_ms")}
+    dois = [p for p in pags if p["databricks_ms"] is not None and p["power_bi_ms"] is not None]      # total e ganho só do que foi medido nos dois lados
+    tot = {k: sum(p[k] for p in (dois or pags) if p[k] is not None) if any(p[k] is not None for p in pags) else None for k in ("databricks_ms", "power_bi_ms")}
     res = {"quando": dt.datetime.now().strftime("%d/%m/%Y %H:%M"), "rodada": rodada, "fonte_power_bi": fonte_pbi, "paginas": pags, "indicadores": inds,
-           "total": {**tot, "ganho_pct": ganho(tot["power_bi_ms"], tot["databricks_ms"])}}
+           "total": {**tot, "ganho_pct": ganho(tot["power_bi_ms"], tot["databricks_ms"]) if dois else None, "comparadas": len(dois), "paginas": len(pags)}}
     hist_f = pasta / "desempenho.json"
     hist = json.loads(hist_f.read_text(encoding="utf-8")) if hist_f.exists() else []
     hist = [h for h in hist if h.get("rodada") != rodada or rodada is None] + [res]
@@ -351,7 +353,7 @@ def doc_desempenho(nome, r, hist) -> str:
          "Databricks: cada consulta do `consultar`, no warehouse. A abertura da página é a consulta mais lenta dela, porque elas correm juntas.", "",
          "Leia com cuidado: o tempo do Databricks é o da consulta do HTML, que já traz todos os valores de filtro, e muda com o warehouse frio ou com o cache. "
          "Meça mais de uma vez antes de concluir.", "",
-         f"**Total das páginas:** Power BI {_ms(r['total']['power_bi_ms'])} · Databricks {_ms(r['total']['databricks_ms'])}" +
+         f"**Total das páginas{f' medidas nos dois lados ({r['total']['comparadas']} de {r['total']['paginas']})' if r['total'].get('comparadas') else ''}:** Power BI {_ms(r['total']['power_bi_ms'])} · Databricks {_ms(r['total']['databricks_ms'])}" +
          ("" if r["total"]["ganho_pct"] is None else f" · ganho {r['total']['ganho_pct']}%"), "",
          "## Abertura de cada página", "", "| Página | Power BI | Databricks | Ganho |", "|---|---:|---:|---:|"]
     o += [f"| {p['pagina']} | {_ms(p['power_bi_ms'])} | {_ms(p['databricks_ms'])} | {'' if p['ganho_pct'] is None else str(p['ganho_pct']) + '%'} |" for p in r["paginas"]]
@@ -512,8 +514,17 @@ def casos() -> list[tuple[str, bool]]:
             desempenho(pasta, {d: 2000.0 for d in dss}, rodada=2)
             md = (pasta / "DESEMPENHO.md").read_text(encoding="utf-8")
             ok("desempenho: cada rodada fica para o comparativo entre versões", "## Entre as rodadas" in md and len(json.loads((pasta / "desempenho.json").read_text(encoding="utf-8"))) == 2)
+            uma = next(i["dataset"] for i in r["indicadores"] if i["databricks_ms"] is not None)
+            guardado = (pasta / "plano.json").read_text(encoding="utf-8")                      # uma segunda página, medida só no Databricks
+            (pasta / "plano.json").write_text(json.dumps({**plano, "paginas": plano["paginas"][:1] + [{"titulo": "Outra", "visuais": [{"tipo": "kpi", "titulo": "o", "dataset": "outra"}]}]}), encoding="utf-8")
+            (pasta / "tempos.json").write_text(json.dumps({"databricks_ms": {**{d: 100.0 * (k + 1) for k, d in enumerate(dict.fromkeys(dss))}, "outra": 900.0}}), encoding="utf-8")
+            so = desempenho(pasta, {uma: 1000.0})
+            (pasta / "plano.json").write_text(guardado, encoding="utf-8")
+            ok("desempenho: o ganho só compara a página e o visual medidos nos dois lados", so["total"]["databricks_ms"] == sum(p["databricks_ms"] for p in so["paginas"] if p["power_bi_ms"] is not None)
+               and (so["total"]["comparadas"], so["total"]["paginas"]) == (1, 2)
+               and all(p["databricks_ms"] == max(i["databricks_ms"] for i in so["indicadores"] if i["pagina"] == p["pagina"] and i["power_bi_ms"] is not None) for p in so["paginas"] if p["power_bi_ms"] is not None))
             sem = desempenho(pasta)
-            ok("desempenho: sem o tempo do Power BI não há ganho inventado", sem["total"]["ganho_pct"] is None and sem["fonte_power_bi"] is None)
+            ok("desempenho: sem o tempo do Power BI não há ganho inventado", sem["total"]["ganho_pct"] is None and sem["fonte_power_bi"] is None and all(x["ganho_pct"] is None for x in sem["paginas"] + sem["indicadores"]))
             v0 = next(v for v in plano["paginas"][0]["visuais"] if v.get("dataset"))
             ex = {"version": "1.1.0", "events": [{"name": "Visual Container Lifecycle", "start": "2026-12-17T10:00:00.000Z", "end": "2026-12-17T10:00:01.500Z", "metrics": {"visualId": v0["id"], "visualTitle": "x"}}]}
             an = ler_analisador(json.dumps(ex))

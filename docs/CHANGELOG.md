@@ -18,6 +18,31 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Telas do estúdio para a migração do Power BI: assessment, origem, conferência, tempo e pasta
+- **O que mudou:** a caixa "Trazer um relatório do Power BI" passou a aceitar também uma pasta com vários relatórios e a
+  listar os já lidos na máquina. Cada relatório abre com uma linha de próximo passo e cinco abas: relatório refeito, o que
+  existe hoje, origem (até a base bruta), conferência (os números do Power BI se digitam ali; pelo link, é automático) e
+  tempo. Percorrer a tela até o fim achou quatro defeitos que também valiam no comando, corrigidos:
+  - pelo arquivo, a medida que só aparece em gráfico ou como texto nunca era conferida, e o relatório não chegava a
+    homologado. A planilha passou a trazer até 3 pontos de cada uma;
+  - o ganho de tempo comparava 1 página medida no Power BI com 4 do Databricks. Só entra o que foi medido nos dois lados;
+  - uma leitura ou consulta nova mantinha o parecer antigo. Agora ele sai, e o histórico fica em `rodadas.json`;
+  - numa pasta, o modelo semântico compartilhado aparecia como relatório "não migrado".
+
+  O pacote para baixar deixou de levar o `origem.json`, que tem o caminho do arquivo na máquina da pessoa.
+- **Por quê:** pedido do dono. O que a migração ganhou em 17/12 só existia em comandos.
+- **Onde:** `paineis_html/estudio_powerbi.py`, `estudio/tela.html` e `estudio.py`; `powerbi_migracao/migrar.py`,
+  `assessment.py` e `lote.py`; `governanca/mutantes.py` (portão `tela_powerbi` e dois no `assessment`).
+- **Conferência:**
+  - `estudio.py testar` 186/186, `migrar.py testar` 146/146 e `mutantes.py checar` 157/157, sem rede;
+  - no navegador, com os dois relatórios do projeto e dados fictícios: pasta, abas, teclado, erro de digitação, tela de
+    celular sem estouro de largura e tema escuro. A aba Origem leu o Unity Catalog de verdade (8 de 8 tabelas, só API);
+  - com todos os valores digitados iguais, os dois relatórios dão HOMOLOGADO COM RESSALVAS, só por descrições.
+- **Não verificado:** "Buscar os números" contra o warehouse (usa cota) e a conferência por um link real; a exportação
+  real do Analisador de desempenho; leitor de tela.
+- **Docs atualizadas:** manual do estúdio, README da migração, guia de teste, skill `/migrar-powerbi`, playbook, trilha,
+  quadro de testes, funcionalidades e inventário.
+
 ### Migração do Power BI: a origem no Databricks ligada ao Unity Catalog, até a base bruta
 - **O que mudou:** a leitura diz quantas tabelas do Power BI leem o Databricks, e o comando novo
   `migrar.py linhagem <apelido>` liga cada uma ao Unity Catalog, só pela API:

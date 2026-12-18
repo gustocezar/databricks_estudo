@@ -279,6 +279,7 @@ def consultar(pasta: pathlib.Path, executar, agora=None) -> dict:
             if estado == "SUCCEEDED":
                 esc[p] = [ln["valor"] for ln in linhas]
     dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq}
+    esquecer_parecer(pasta)
     grava(pasta / "dados.json", json.dumps(dados, ensure_ascii=False, default=str) + "\n")
     grava(pasta / "tempos.json", json.dumps({"quando": dt.datetime.now().isoformat(timespec="seconds"), "databricks_ms": tempos}, ensure_ascii=False) + "\n")
     import assessment as A
@@ -305,6 +306,39 @@ def _todos(d):
     return [ln[n:] for ln in d["linhas"] if all(x == dax.TODOS for x in ln[:n])]
 
 
+def linhas_da_planilha(plano, dados) -> list[dict]:
+    """O que a pessoa confere à mão: o total de cada cartão e tabela e, da medida que só aparece em gráfico ou como texto,
+    até 3 pontos (o último, o do meio e o primeiro). Sem esses pontos, a medida nunca teria valor conferido."""
+    out, cobertas = [], set()
+    med = lambda c: (c.get("origem") or {}).get("nome") if (c.get("origem") or {}).get("t") == "med" else None      # noqa: E731
+    vs = [(pg["titulo"], v) for pg in plano["paginas"] for v in pg["visuais"]]
+    for pg, v in vs:
+        n = v.get("total") or v.get("dataset")
+        d = dados["datasets"].get(n)
+        if not d or v["tipo"] not in ("kpi", "tabela") or not _todos(d):
+            continue
+        for c in v["colunas"]:
+            y = _todos(d)[0][d["colunas"].index(c["nome"])] if c["papel"] in ("valor", "meta") and c["nome"] in d["colunas"] else None
+            if isinstance(y, (int, float)):
+                out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"], "x": y, "dataset": n, "coluna": c["nome"], "chave": []})
+                cobertas.add(med(c))
+    for pg, v in vs:
+        d = dados["datasets"].get(v.get("dataset"))
+        for c in v.get("colunas", []) if d else []:
+            m, nk = med(c), plano["datasets"][v["dataset"]]["chaves"]
+            if not m or m in cobertas or c["nome"] not in d["colunas"]:
+                continue
+            j = d["colunas"].index(c["nome"])
+            ls = [ln for ln in _todos(d) if ln[j] is not None]
+            for k in sorted({len(ls) - 1, len(ls) // 2, 0}, reverse=True) if ls else []:
+                chave = [str(z) for z in ls[k][:nk]]
+                onde = " · ".join(re.sub(r"^(\d{4})-(\d\d)-(\d\d).*$", r"\3/\2/\1", z) for z in chave)
+                out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"] + (f" em {onde}" if onde else ""), "x": ls[k][j], "dataset": v["dataset"], "coluna": c["nome"], "chave": chave})
+            if ls:
+                cobertas.add(m)
+    return out
+
+
 def modelo_csv(pasta, plano, dados):
     f = pasta / "CONFERENCIA.csv"
     antes = {}
@@ -314,16 +348,9 @@ def modelo_csv(pasta, plano, dados):
     with f.open("w", encoding="utf-8-sig", newline="") as a:
         w = csv.writer(a, delimiter=";")
         w.writerow(["pagina", "visual", "valor", "databricks", "power_bi"])
-        for pg in plano["paginas"]:
-            for v in pg["visuais"]:
-                d = dados["datasets"].get(v.get("total") or v.get("dataset"))
-                if not d or v["tipo"] not in ("kpi", "tabela") or not _todos(d):
-                    continue
-                for c in v["colunas"]:
-                    x = _todos(d)[0][d["colunas"].index(c["nome"])] if c["papel"] in ("valor", "meta") and c["nome"] in d["colunas"] else None
-                    if isinstance(x, (int, float)):
-                        k = (pg["titulo"], v["titulo"] or "", c["rotulo"])
-                        w.writerow([*k, f"{x:.6f}".rstrip("0").rstrip(".").replace(".", ","), antes.get(k, "")])
+        for r in linhas_da_planilha(plano, dados):
+            k = (r["pagina"], r["visual"], r["valor"])
+            w.writerow([*k, f"{r['x']:.6f}".rstrip("0").rstrip(".").replace(".", ",") if isinstance(r["x"], (int, float)) else limpa(r["x"]), antes.get(k, "")])
 
 
 def numero(s: str):
@@ -384,16 +411,19 @@ def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) ->
                     x, y = a[j] if a else None, b[j] if b else None
                     comps.append({"dataset": n, "coluna": d["colunas"][nk + j], "chave": [str(c) for c in k], "rotulo": r, "databricks": x, "power_bi": y, "igual": _bate(x, y)})
     else:
-        col = {(pg["titulo"], v["titulo"] or "", c["rotulo"]): (v.get("total") or v.get("dataset"), c["nome"]) for pg in plano["paginas"] for v in pg["visuais"] for c in v.get("colunas", [])}
+        linha = {(r["pagina"], r["visual"], r["valor"]): r for r in linhas_da_planilha(plano, dados)}
         with (pasta / "CONFERENCIA.csv").open(encoding="utf-8-sig", newline="") as a:
             for r in csv.DictReader(a, delimiter=";"):
-                y, casas = numero(r["power_bi"] or "")
-                ds, c = col.get((r["pagina"], r["visual"], r["valor"]), (f"{r['pagina']}/{r['visual']}", r["valor"]))
+                onde = linha.get((r["pagina"], r["visual"], r["valor"]), {"dataset": f"{r['pagina']}/{r['visual']}", "coluna": r["valor"], "chave": [], "x": 0})
+                base, dig = {"dataset": onde["dataset"], "coluna": onde["coluna"], "chave": onde["chave"], "rotulo": r["valor"]}, (r["power_bi"] or "").strip()
+                if not isinstance(onde["x"], (int, float)) and dig:             # medida de texto, como "Sim" e "Não"
+                    comps.append({**base, "databricks": r["databricks"], "power_bi": dig, "igual": dig.casefold() == r["databricks"].strip().casefold()})
+                    continue
+                y, casas = numero(dig)
                 if y is None:
                     fora.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: sem valor anotado")
                 else:              # até o arredondamento do que foi digitado
-                    comps.append({"dataset": ds, "coluna": c, "chave": [], "rotulo": r["valor"], "databricks": numero(r["databricks"])[0], "power_bi": y,
-                                  "igual": _bate(numero(r["databricks"])[0], y, 0.5000001 * 10 ** -casas)})
+                    comps.append({**base, "databricks": numero(r["databricks"])[0], "power_bi": y, "igual": _bate(numero(r["databricks"])[0], y, 0.5000001 * 10 ** -casas)})
     return comps, fora
 
 
@@ -479,6 +509,21 @@ def homologar_pasta(pasta, perguntar=None, catalogo=None, executar=None, rodada=
     return p, itens
 
 
+def validar(pasta: pathlib.Path, perfil=None, executar=None):
+    """Uma rodada de homologação: religa a origem ao Unity Catalog e compara com o Power BI. É a mesma na linha de comando e na tela."""
+    rod = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
+    api = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
+    import catalogo_uc as C
+    C.ligar_pasta(pasta, perfil)
+    return homologar_pasta(pasta, perguntador(api) if api and api.get("modelo") else None, catalogo_cli(perfil), executar, len(rod) + 1)
+
+
+def esquecer_parecer(pasta: pathlib.Path):
+    """O parecer vale só para os números que ele comparou: com leitura ou consulta nova, sai. O histórico fica em rodadas.json."""
+    for f in ("homologacao.json", "HOMOLOGACAO.md", "HOMOLOGACAO.csv"):
+        (pasta / f).unlink(missing_ok=True)
+
+
 def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     pasta = SAIDA / Q.apelido(nome)
     dec = {}
@@ -495,7 +540,8 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     inv = leitor.ler(origem, modelo)
     inv["nome"] = titulo or inv["nome"]
     grava(pasta / "origem.json", json.dumps({"origem": str(origem), "modelo": modelo, "titulo": titulo}, ensure_ascii=False) + "\n")     # para o `refazer`
-    for f in ("dados.json", "CONFERENCIA.md", "catalogo_uc.json"):           # números e conferência de uma leitura anterior não valem para esta
+    esquecer_parecer(pasta)
+    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json"):           # números e conferência de uma leitura anterior não valem para esta
         (pasta / f).unlink(missing_ok=True)
     for d in ("react", "sql"):
         shutil.rmtree(pasta / d, ignore_errors=True)
@@ -614,16 +660,14 @@ def main(args=None) -> int:
                 if not H.pode_refazer(len(rod), "--mais" in args):
                     sys.exit(f"{len(rod)} rodadas já feitas: o limite é {H.MAX_RODADAS}. Leve as causas ao dono; com o sim dele, `refazer --mais`")
                 o = json.loads((pasta / "origem.json").read_text(encoding="utf-8"))
+                if not o.get("origem"):
+                    sys.exit("o arquivo foi enviado pela tela, que não guarda cópia: rode `tudo <arquivo> --nome " + alvo + "` uma vez e depois `refazer`")
                 tudo(o["origem"], alvo, o.get("modelo"), o.get("titulo"))
                 d = consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
                 print(f"releitura e consulta: {len(d['datasets'])} consultas, {len(d['bloqueados'])} fora")
             elif not (pasta / "dados.json").exists():
                 sys.exit("rode `consultar` antes (usa o warehouse: peça o sim do dono)")
-            api = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
-            ex = executor(op.get("perfil"), op.get("warehouse")) if cmd == "refazer" else None
-            import catalogo_uc as C
-            C.ligar_pasta(pasta, op.get("perfil"))
-            p, itens = homologar_pasta(pasta, perguntador(api) if api and api.get("modelo") else None, catalogo_cli(op.get("perfil")), ex, len(rod) + 1)
+            p, itens = validar(pasta, op.get("perfil"), executor(op.get("perfil"), op.get("warehouse")) if cmd == "refazer" else None)
             r = [i for i in itens if i["resultado"] == H.REPROVADO]
             print(f"parecer: {p} · {sum(i['resultado'] == H.APROVADO for i in itens)} aprovados, {len(r)} reprovados, {sum(i['resultado'] == H.NAO_CONFERIDO for i in itens)} não conferidos · HOMOLOGACAO.md")
             for i in r[:10]:

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 17/12/2026 21:56. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 17/12/2026 22:32. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -116,7 +116,7 @@
 | `paineis_html` | `estudio_genie.py` | A parte do estúdio que fala com o Databricks: pergunta em texto -> Genie -> SQL -> checagem -> warehouse -> visões. |
 | `paineis_html` | `estudio_login.py` | Entrar no Databricks pelo navegador, a partir do estúdio: cada pessoa lê com o próprio acesso. |
 | `paineis_html` | `estudio_marca.py` | Marca da empresa no estúdio: logo, cores, fontes e regras que a pessoa envia para a sessão. |
-| `paineis_html` | `estudio_powerbi.py` | Estúdio: trazer um relatório do Power BI (link ou arquivo). Quem lê, traduz e gera é powerbi_migracao/migrar.py; aqui |
+| `paineis_html` | `estudio_powerbi.py` | Estúdio: trazer um relatório do Power BI (link, arquivo ou pasta com vários). Quem lê, traduz e gera é powerbi_migracao/migrar.py; aqui |
 | `paineis_html` | `estudio_teams.py` | Bot do Teams: a pessoa escreve o pedido e recebe um cartão com os números, um gráfico e o link do painel (opção T2). |
 | `paineis_html` | `painel_html.py` | Painel HTML a partir de um pedido em texto livre: o agente especifica, o warehouse dá os números, o código desenha. |
 | `paineis_html/teams` | `testes_sdk.py` | O bot pelo SDK da Microsoft, com o serviço do Teams trocado por um servidor desta máquina. Sem rede e sem registro. |

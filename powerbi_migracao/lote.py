@@ -99,12 +99,13 @@ def escolher(versoes: list[dict]) -> dict:
     rel = sorted(rels, key=ordem)[0]
     mod = rel if rel["tem_modelo"] else (sorted(mods, key=ordem)[0] if mods else None)
     porque = ("as versões diferem: usei a mais recente; confirme com o dono" if difs else
-              f"versões iguais: {rel['formato']} é a fonte mais completa do grupo") + ("" if mod is rel else f"; o modelo vem de {mod['caminho'].name}" if mod else "; nenhuma versão tem o modelo")
+              f"uma versão só, em {rel['formato']}" if len(lidas) == 1 and len(versoes) == 1 else f"versões iguais: {rel['formato']} é a fonte mais completa do grupo") + ("" if mod is rel else f"; o modelo vem de {mod['caminho'].name}" if mod else "; nenhuma versão tem o modelo")
     return {"ok": mod is not None, "relatorio": rel, "modelo": mod, "diferencas": difs, "porque": porque,
             "motivo": None if mod else "o relatório está ligado a um modelo publicado e nenhuma versão da pasta traz o modelo: use o link"}
 
 
-def rodar(origem: str, nome: str, executar_tudo=None) -> int:
+def processar(origem: str, nome: str, executar_tudo=None) -> tuple[list[dict], list[dict], list[dict], pathlib.Path]:
+    """Lê a pasta inteira e grava o LOTE.md. Devolve (relatórios, arquivos achados, o que ficou fora, pasta de saída)."""
     import assessment as A
     import migrar as M
     pasta = pathlib.Path(origem).expanduser()
@@ -114,6 +115,8 @@ def rodar(origem: str, nome: str, executar_tudo=None) -> int:
     grupos: dict[str, list[dict]] = {}
     for a in achados:
         grupos.setdefault(chave(a["caminho"].name.rsplit(".", 1)[0] if a["formato"] != "pasta" else a["caminho"].name), []).append(a)
+    for k in [k for k, ms in grupos.items() if all(a.get("so_modelo") for a in ms)]:      # modelo de mais de um relatório, ou sem relatório na pasta
+        fora += [{"arquivo": a["caminho"].relative_to(pasta).as_posix(), "motivo": "modelo semântico sem relatório de mesmo nome: cada relatório lê o modelo que o projeto dele aponta"} for a in grupos.pop(k)]
     tudo = executar_tudo or M.tudo
     linhas, apelidos = [], []
     for k, membros in sorted(grupos.items()):
@@ -135,7 +138,13 @@ def rodar(origem: str, nome: str, executar_tudo=None) -> int:
     destino = M.SAIDA / Q.apelido(f"_lote_{nome}", 60)
     M.grava(destino / "lote.json", json.dumps({"origem": pasta.name, "relatorios": linhas, "fora": fora}, ensure_ascii=False, indent=1) + "\n")
     M.grava(destino / "LOTE.md", documento(nome, linhas, fora))
-    A.observar(M.SAIDA, apelidos, destino)
+    A.observar(M.SAIDA, apelidos, destino) if apelidos else None
+    return linhas, achados, fora, destino
+
+
+def rodar(origem: str, nome: str, executar_tudo=None) -> int:
+    import migrar as M
+    linhas, achados, fora, destino = processar(origem, nome, executar_tudo)
     mig = sum(x["situacao"] == "migrado" for x in linhas)
     print(f"{len(achados)} arquivo(s) em {len(linhas)} relatório(s): {mig} migrado(s), {sum(bool(x['diferencas']) for x in linhas)} com versões diferentes, {len(fora)} fora")
     for x in linhas:

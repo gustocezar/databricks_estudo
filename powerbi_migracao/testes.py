@@ -293,6 +293,22 @@ def testar(exigir_contas=False) -> int:
             ok("conferência à mão: valor digitado em reais", M.conferir(pasta)[:2] == (1, 0))
             f.write_text(t.replace("Vendas;Total;V;560;", "Vendas;Total;V;560;561"), encoding="utf-8")
             ok("conferência à mão: diferença aparece", M.conferir(pasta)[:2] == (0, 1))
+    c = lambda n, m: {"nome": n, "rotulo": n, "papel": "valor", "f": {}, "origem": {"t": "med", "nome": m}}      # noqa: E731
+    pl = {"datasets": {"t": {"chaves": 0}, "g": {"chaves": 1}}, "paginas": [{"titulo": "P", "visuais": [{"titulo": "T", "tipo": "kpi", "dataset": "t", "colunas": [c("a", "A")]},
+          {"titulo": "G", "tipo": "linha", "dataset": "g", "colunas": [c("a", "A"), c("b", "B"), c("s", "S")]}]}]}
+    da = {"bloqueados": {}, "datasets": {"t": {"filtros": [], "colunas": ["a"], "linhas": [[5]]}, "g": {"filtros": [], "colunas": ["dia", "a", "b", "s"], "linhas": [[f"2026-01-0{k}", k, k * 10, "Sim"] for k in range(1, 8)]}}}
+    ls = M.linhas_da_planilha(pl, da)
+    ok("conferência à mão: medida só de gráfico ou de texto entra com até 3 pontos; a que já está num cartão, não", [(r["valor"], r["x"]) for r in ls if r["coluna"] != "s"] ==
+       [("a", 5), ("b em 07/01/2026", 70), ("b em 04/01/2026", 40), ("b em 01/01/2026", 10)] and len([r for r in ls if r["coluna"] == "s"]) == 3)
+    with tempfile.TemporaryDirectory() as tmp:
+        pt = pathlib.Path(tmp)
+        (pt / "plano.json").write_text(json.dumps(pl))
+        (pt / "dados.json").write_text(json.dumps(da))
+        M.modelo_csv(pt, pl, da)
+        f = pt / "CONFERENCIA.csv"
+        f.write_text(f.read_text(encoding="utf-8-sig").replace("07/01/2026;70;", "07/01/2026;70;70").replace("07/01/2026;Sim;", "07/01/2026;Sim;não").replace("04/01/2026;Sim;", "04/01/2026;Sim;sim"), encoding="utf-8")
+        cs, fora = M.comparar(pt)
+        ok("conferência à mão: o ponto do gráfico e o texto são comparados na chave certa", [(x["coluna"], x["chave"], x["igual"]) for x in cs] == [("b", ["2026-01-07"], True), ("s", ["2026-01-07"], False), ("s", ["2026-01-04"], True)] and len(fora) == 4)
     ok("número digitado: milhar, percentual e vazio", [M.numero(x) for x in ("1.234.567", "43,3%", "", "R$ 1.234,50")] == [(1234567.0, 0), (43.3 / 100, 3), (None, 0), (1234.5, 2)])
     resp = lambda st, c=b"": (lambda *a: (st, {}, c))         # noqa: E731
     api = {"grupo": "", "modelo": "m"}

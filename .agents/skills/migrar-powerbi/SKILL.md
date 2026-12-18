@@ -55,6 +55,9 @@ colunas que faltam e os indicadores que já têm medida de mesmo nome numa metri
 permissão: não diga que a tabela não existe. Mesmo nome não prova a mesma conta: compare as definições antes de propor a
 troca. Se o documento avisa que o Power BI aponta para outro workspace, **PARE** e pergunte qual perfil usar.
 
+A pessoa prefere uma tela? `python3 paineis_html/estudio.py servir` mostra o mesmo, lido da mesma pasta: o que existe, a
+origem, a conferência (com os campos para digitar os números do Power BI) e o tempo. O que ela digitar lá vale aqui.
+
 ## 2. Entender
 
 Leia, em `specs/.local/powerbi/<apelido>/`: `ASSESSMENT.md`, `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md` e `MODELO.md`. Se o

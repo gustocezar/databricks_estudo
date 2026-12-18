@@ -47,11 +47,28 @@ sugere uma livre. Para fechar, use Ctrl+C.
 
 Em vez de escrever um pedido, abra a caixa **Trazer um relatório do Power BI**:
 
-1. cole o link do relatório ou escolha o arquivo (`.pbit` é o mais simples; `.pbix` pede a biblioteca `pbixray`);
-2. dê um apelido e clique em **Analisar relatório**. Isso não usa o Databricks;
-3. veja a recomendação, as pendências e a tabela de prós e contras. O relatório refeito aparece ainda sem números;
-4. clique em **Buscar os números no Databricks**. Usa a sua conta e a cota do dia;
-5. compare com o original e baixe o HTML ou o pacote com as três versões.
+1. cole o link do relatório, escolha o arquivo (`.pbit` é o mais simples; `.pbix` pede a biblioteca `pbixray`) ou escreva o
+   caminho de uma **pasta com vários relatórios**;
+2. dê um apelido e clique em **Analisar relatório**. Isso não usa o Databricks. Uma pasta abre uma lista: clique em **Abrir**
+   no relatório que quer ver;
+3. siga a linha **Próximo passo**, no alto. Ela diz o que falta;
+4. clique em **Buscar os números no Databricks** quando quiser ver os valores. Usa a sua conta e a cota do dia.
+
+O relatório abre com cinco abas:
+
+| Aba | O que mostra | O que você faz |
+|---|---|---|
+| Relatório refeito | a recomendação, as pendências, os prós e contras e o relatório novo | olha todas as páginas |
+| O que existe hoje | quantas tabelas, colunas, joins, indicadores, regras e páginas, os riscos e as melhorias propostas | lê antes de decidir |
+| Origem | de qual tabela do Databricks cada dado vem, até a base bruta, e as colunas que faltam | clica em **Ligar ao Unity Catalog**. Não gasta cota |
+| Conferência | se os números batem com o Power BI e, quando não batem, a causa provável e de quem é a vez | pelo arquivo, digita os números que vê no Power BI; pelo link, é automático |
+| Tempo | quanto leva cada página e cada visual no Power BI e no Databricks | envia a exportação do Analisador de desempenho |
+
+O que ficar em branco na conferência sai como **não conferido**, nunca como certo. O que for erro de tradução, peça ao
+agente para corrigir, com a skill `/migrar-powerbi`. Só o dono do relatório aceita uma diferença, e isso continua sendo
+feito no arquivo `decisoes.yml`, não na tela.
+
+Para voltar a um relatório outro dia, abra a mesma caixa: **Relatórios já lidos nesta máquina** traz todos, com o parecer.
 
 Os limites e o que cada arquivo traz estão em [powerbi_migracao](../powerbi_migracao/README.md).
 

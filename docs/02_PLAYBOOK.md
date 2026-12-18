@@ -235,6 +235,7 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
        segurança; a primeira leitura vira a baseline. No lote, se as versões do mesmo relatório diferem, o dono escolhe;
      - se ele lê o Databricks, rode `migrar.py linhagem` (só API): liga cada tabela ao Unity Catalog até a base bruta e
        mostra coluna que falta e indicador que já tem medida de mesmo nome em metric view;
+     - quem não usa comandos faz os mesmos passos na tela (`paineis_html/estudio.py servir`);
      - leia a linhagem e a matriz de prós e contras, e deixe o dono escolher entre AI/BI, React, HTML, o `/importBI`
        oficial ou manter o Power BI;
      - resolva as pendências com quem conhece a medida; o que não traduz com certeza não vira número;

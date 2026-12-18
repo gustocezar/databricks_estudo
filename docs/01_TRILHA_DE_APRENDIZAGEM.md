@@ -1041,6 +1041,8 @@ mesmo que o original, explicar cada diferença e mostrar se ficou mais rápido.
   aceita uma divergência.
 - **Origem no Databricks.** Cada tabela do Power BI que lê o Databricks é ligada ao Unity Catalog pela API: existe, tem as
   colunas, de onde vem até a base bruta, e se já há medida de mesmo nome numa metric view.
+- **Na tela do estúdio.** Link, arquivo ou pasta, com abas para o que existe, a origem, a conferência e o tempo, e uma
+  linha com o próximo passo.
 - **Tempo e observabilidade.** O tempo de cada indicador e da abertura de cada página no Power BI e no Databricks, e um
   painel com a etapa e o parecer de cada relatório.
 
@@ -1048,12 +1050,15 @@ mesmo que o original, explicar cada diferença e mostrar se ficou mais rápido.
 
 **Como conferir:** `python3 powerbi_migracao/migrar.py testar` e `python3 governanca/mutantes.py checar`, sem rede.
 
-**Resultado:** 143 de 143 testes e 147 de 147 mutantes, 46 deles nas travas da migração. No Power BI do projeto, as 8
+**Resultado:** 146 de 146 testes e 157 de 157 mutantes, 56 deles nas travas da migração. No Power BI do projeto, as 8
 tabelas foram achadas no Unity Catalog e rastreadas para cima. **Não verificado:** um relatório,
 uma pasta, um warehouse e um Power BI reais; a exportação real do Performance Analyzer.
 
 **O que aprendemos:**
 - Um caso com duas falhas esconde a segunda: o mutante "origem mudou e homologa limpo" ficou vivo porque o caso já tinha
   outra ressalva. Cada caso prova uma trava só.
+- Percorrer a tela até o fim achou o que 143 testes não viram: pelo arquivo, a medida que só aparece em gráfico nunca era
+  conferida, e nenhum relatório assim chegaria a homologado.
+- Comparar 1 página de um lado com 4 do outro dava um ganho de tempo falso. Só entra o que foi medido nos dois lados.
 - O diagnóstico lê os números (dobro em todas as linhas, sinal trocado, fator de 100) e aponta a causa provável, não a
   prova: a decisão de aceitar continua com o dono.

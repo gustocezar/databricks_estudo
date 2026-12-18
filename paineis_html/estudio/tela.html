@@ -54,6 +54,11 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
 .rolar{overflow-x:auto}.rolar table{border-collapse:collapse;font-size:13px;width:100%}.rolar th,.rolar td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
 .caminho{border-top:1px solid var(--linha);padding-top:10px;display:grid;gap:4px}.caminho.melhor{border:1px solid var(--selecao);border-radius:10px;padding:12px 14px}
 .caminho ul{margin:0;padding-left:20px;font-size:13px}
+.topo,.area,.entrega{grid-template-columns:minmax(0,1fr)}
+.abas{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--linha);padding-bottom:10px}.abas button[aria-selected=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px var(--selecao);font-weight:600}
+.numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.numeros div{border:1px solid var(--linha);border-radius:10px;padding:10px 12px}.numeros b{display:block;font-size:24px;line-height:1.2}
+.rolar .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rolar input{width:140px;background:var(--fundo);border:1px solid var(--linha);border-radius:6px;padding:5px 8px;font:inherit;color:inherit;text-align:right}
+.rolar.alta{max-height:460px;overflow:auto}.entrega ul{margin:0;padding-left:20px}
 @media (max-width:900px){.campos{grid-template-columns:minmax(0,1fr)}.galeria,.editor,form{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}}
 </style></head>
 <body>
@@ -90,15 +95,17 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
         <span class="mudo pequeno">Fica só nesta máquina, enquanto o estúdio estiver aberto.</span></div>
       <div class="todo pequeno" id="marca-avisos" role="status"></div>
     </form></details>
-  <details class="caixa" id="pbi"><summary>Trazer um relatório do Power BI <span class="mudo pequeno">(cole o link ou escolha o arquivo)</span></summary>
+  <details class="caixa" id="pbi"><summary>Trazer um relatório do Power BI <span class="mudo pequeno">(link, arquivo ou pasta)</span></summary>
     <form id="form-pbi" class="campos">
-      <label class="todo">Link do relatório, ou caminho do arquivo nesta máquina<input name="fonte" autocomplete="off" spellcheck="false" placeholder="https://app.powerbi.com/groups/…/reports/…"></label>
+      <label class="todo">Link do relatório, ou caminho nesta máquina (arquivo, projeto ou pasta com vários relatórios)<input name="fonte" autocomplete="off" spellcheck="false" placeholder="https://app.powerbi.com/groups/…/reports/…"></label>
       <label>Ou escolha o arquivo (.pbix ou .pbit)<input name="arquivo" type="file" accept=".pbix,.pbit"></label>
       <label>Apelido do relatório<input name="nome" maxlength="60" required placeholder="Ex.: vendas mensal"></label>
       <div class="todo barra"><button class="principal" type="submit">Analisar relatório</button>
         <span class="mudo pequeno">Analisar não usa o Databricks nem gasta cota. Pelo link, vale o seu login da Microsoft (az login).</span></div>
       <p class="todo pequeno" id="pbi-aviso" role="status"></p>
-    </form></details>
+    </form>
+    <div id="pbi-lote" aria-live="polite" hidden></div>
+    <div id="pbi-lista" hidden></div></details>
   <p id="aviso" role="status" hidden></p>
   <ul id="perguntas" aria-live="polite" hidden></ul>
 </header>
@@ -108,8 +115,21 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
 <section class="area" id="passo-pbi" hidden>
   <div class="barra"><h2 tabindex="-1" id="pbi-nome"></h2><span class="fim"></span>
     <button type="button" id="pbi-numeros">Buscar os números no Databricks</button><button type="button" id="pbi-zip">Baixar tudo</button><button type="button" class="principal" id="pbi-html">Baixar HTML</button></div>
-  <div class="entrega" id="pbi-resumo"></div>
-  <iframe id="pbi-vista" title="Relatório refeito" sandbox="allow-scripts"></iframe>
+  <p id="pbi-proximo"></p>
+  <p class="pequeno" id="pbi-estado" role="status"></p>
+  <div class="abas" role="tablist" aria-label="O que ver deste relatório" id="pbi-abas">
+    <button type="button" role="tab" id="aba-relatorio" aria-controls="pbi-relatorio">Relatório refeito</button>
+    <button type="button" role="tab" id="aba-existe" aria-controls="pbi-existe">O que existe hoje</button>
+    <button type="button" role="tab" id="aba-origem" aria-controls="pbi-origem">Origem</button>
+    <button type="button" role="tab" id="aba-conferencia" aria-controls="pbi-conferencia">Conferência</button>
+    <button type="button" role="tab" id="aba-tempo" aria-controls="pbi-tempo">Tempo</button></div>
+  <div role="tabpanel" id="pbi-relatorio" aria-labelledby="aba-relatorio" class="paineis-pbi" style="display:grid;gap:14px">
+    <div class="entrega" id="pbi-resumo"></div>
+    <iframe id="pbi-vista" title="Relatório refeito" sandbox="allow-scripts"></iframe></div>
+  <div role="tabpanel" id="pbi-existe" aria-labelledby="aba-existe" class="entrega paineis-pbi" tabindex="0" hidden></div>
+  <div role="tabpanel" id="pbi-origem" aria-labelledby="aba-origem" class="entrega paineis-pbi" tabindex="0" hidden></div>
+  <div role="tabpanel" id="pbi-conferencia" aria-labelledby="aba-conferencia" class="entrega paineis-pbi" tabindex="0" hidden></div>
+  <div role="tabpanel" id="pbi-tempo" aria-labelledby="aba-tempo" class="entrega paineis-pbi" tabindex="0" hidden></div>
 </section>
 <section class="area" id="passo-editor" hidden>
   <div class="barra"><button id="voltar">Ver os outros modelos</button><h2 id="nome" tabindex="-1"></h2>
@@ -353,27 +373,122 @@ $('#form-entrega').onsubmit = async e => {
   } catch (x) { $('#caminhos').replaceChildren(no('p', {textContent: x.message})); }
   b.disabled = false;
 };
-// Power BI: a análise é feita no servidor local; a tela só mostra
-let pbi = null;
-function mostrarPbi(r) {
+// Power BI: a análise é feita no servidor local; a tela só mostra o que está gravado na pasta do relatório
+let pbi = null, ocupado = false, rascunho = {};          // rascunho: o que a pessoa digitou na conferência e ainda não comparou
+const P = (textContent, className = '') => no('p', {textContent, className});
+const lista = xs => no('ul', {className: 'pequeno'}, ...xs.map(t => no('li', {textContent: t})));
+const dobra = (titulo, aberto, ...f) => no('details', {open: aberto}, no('summary', {textContent: titulo}), ...f);
+const botao = (textContent, onclick, className = '') => no('button', {type: 'button', textContent, onclick, className});
+function tabela(cab, linhas, {num = [], alta = false, rotulo = ''} = {}) {
+  const t = no('div', {className: 'rolar' + (alta ? ' alta' : ''), tabIndex: 0}, no('table', {}, no('thead', {}, no('tr', {}, ...cab.map((c, i) => no('th', {scope: 'col', textContent: c, className: num.includes(i) ? 'num' : ''})))),
+    no('tbody', {}, ...linhas.map(l => no('tr', {}, ...l.map((c, i) => no('td', {className: num.includes(i) ? 'num' : ''}, c instanceof Node ? c : String(c ?? ''))))))));
+  t.setAttribute('role', 'region'); t.setAttribute('aria-label', rotulo || cab.join(', '));
+  return t;
+}
+const ms = x => x == null ? 'não medido' : Math.round(x).toLocaleString('pt-BR') + ' ms';
+function aba(nome, focar) {
+  document.querySelectorAll('#pbi-abas button').forEach(b => { const sim = b.id === 'aba-' + nome; b.setAttribute('aria-selected', sim); b.tabIndex = sim ? 0 : -1; if (sim && focar) b.focus(); });
+  document.querySelectorAll('.paineis-pbi').forEach(d => { d.hidden = d.id !== 'pbi-' + nome; });
+}
+document.querySelectorAll('#pbi-abas button').forEach(b => b.onclick = () => aba(b.id.slice(4)));
+$('#pbi-abas').onkeydown = e => {
+  const bs = [...document.querySelectorAll('#pbi-abas button')], i = bs.indexOf(document.activeElement), k = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bs.length - 1}[e.key];
+  if (k === undefined || i < 0) return;
+  e.preventDefault(); aba(bs[(k + bs.length) % bs.length].id.slice(4), true);
+};
+// cada ação devolve o relatório inteiro de novo: as abas nunca mostram partes de leituras diferentes
+async function agir(caminho, extra, espera, pronto) {
+  if (ocupado) return;
+  ocupado = true; $('#pbi-estado').textContent = espera;
+  const bs = [...document.querySelectorAll('#passo-pbi button:not([role=tab]), #form-pbi button, #pbi-lista button, #pbi-lote button')].filter(b => !b.disabled); bs.forEach(b => b.disabled = true);
+  try { pintar(await (await chamar(caminho, {nome: pbi.nome, ...extra})).json()); $('#pbi-estado').textContent = pronto(pbi); if ($('#pbi').open) listarPbi(); }
+  catch (x) { $('#pbi-estado').textContent = x.message; if (/entre no databricks|termine o login/i.test(x.message)) { $('#conta').hidden = false; conta(); } }
+  bs.forEach(b => b.disabled = false); ocupado = false;
+}
+function pintar(r) {
+  const novoHtml = !pbi || pbi.html !== r.html;
   pbi = r;
-  const s = r.resumo, [cab, ...ls] = r.matriz;
+  const s = r.resumo, [cab, ...ls] = r.matriz, a = r.assessment, o = r.origem, h = r.homologacao, t = r.tempo;
   $('#pbi-nome').textContent = r.nome;
+  $('#pbi-proximo').replaceChildren(no('b', {textContent: 'Próximo passo: '}), r.proximo);
+  // 1. relatório refeito
   $('#pbi-resumo').replaceChildren(
-    no('h3', {textContent: 'Recomendação: ' + r.recomendacao}), no('p', {className: 'pequeno', textContent: 'Porque ' + r.porque + '.'}),
-    no('p', {textContent: `${s.total} visuais: ${s.igual} iguais, ${s.trocado} com troca, ${s.agente} traduzidos pelo agente, ${s.pendente} pendentes.`}),
-    no('p', {className: 'mudo pequeno', id: 'pbi-estado', role: 'status', textContent: 'O relatório abaixo ainda está sem números. Os documentos ficaram em ' + r.pasta + '.'}),
-    ...(r.pendencias.length ? [no('details', {open: s.pendente > 0}, no('summary', {textContent: 'Pendências'}), no('ul', {className: 'pequeno'}, ...r.pendencias.map(x => no('li', {textContent: x}))),
-      no('p', {className: 'mudo pequeno', textContent: 'Peça ao agente para resolver, com a skill /migrar-powerbi.'}))] : []),
-    no('details', {}, no('summary', {textContent: 'Prós e contras de cada entrega'}), no('div', {className: 'rolar'}, no('table', {}, no('thead', {}, no('tr', {}, ...cab.map(c => no('th', {textContent: c})))),
-      no('tbody', {}, ...ls.map(l => no('tr', {}, ...l.map(c => no('td', {textContent: c})))))))));
-  $('#pbi-vista').srcdoc = r.html;
+    no('h3', {textContent: 'Recomendação: ' + r.recomendacao}), P('Porque ' + r.porque + '.', 'pequeno'),
+    P(`${s.total} visuais: ${s.igual} iguais, ${s.trocado} com troca, ${s.agente} traduzidos pelo agente, ${s.pendente} pendentes.`),
+    P((r.numeros ? `Números de ${r.numeros.quando}, em ${r.numeros.consultas} consultas.` : 'O relatório abaixo ainda está sem números.') + ' Os documentos ficaram em ' + r.pasta + '.', 'mudo pequeno'),
+    ...(r.numeros?.fora.length ? [dobra(`Consultas sem número: ${r.numeros.fora.length}`, true, lista(r.numeros.fora))] : []),
+    ...(r.pendencias.length ? [dobra('Pendências', s.pendente > 0, lista(r.pendencias), P('Peça ao agente para resolver, com a skill /migrar-powerbi.', 'mudo pequeno'))] : []),
+    dobra('Prós e contras de cada entrega', false, tabela(cab, ls)));
+  if (novoHtml) $('#pbi-vista').srcdoc = r.html;
+  // 2. o que existe hoje no Power BI
+  $('#pbi-existe').replaceChildren(
+    no('h3', {textContent: 'O que existe hoje no Power BI'}),
+    no('div', {className: 'numeros'}, ...a.numeros.map(([k, v, d]) => no('div', {}, no('b', {textContent: v}), k, no('span', {className: 'mudo pequeno', textContent: ' · ' + d})))),
+    ...(a.mudou.length ? [no('h3', {textContent: 'A origem mudou desde a primeira leitura'}), lista(a.mudou)] : [P(`A origem é a mesma da primeira leitura, de ${a.baseline}.`, 'mudo pequeno')]),
+    no('h3', {textContent: 'Riscos'}), a.riscos.length ? lista(a.riscos) : P('Nenhum dos riscos conhecidos.'),
+    no('h3', {textContent: 'Melhorias propostas'}), P('Nada disto muda o workspace: cada uma pede o sim de quem responde pelos dados.', 'mudo pequeno'),
+    a.melhorias.length ? tabela(['Área', 'Prioridade', 'O que a leitura mostra', 'Recomendação'], a.melhorias.map(m => [m.area, m.prioridade, m.achado, m.recomendacao])) : P('Nenhuma.'));
+  // 3. origem, até a base bruta
+  const ligar = botao(o ? 'Ler de novo' : 'Ligar ao Unity Catalog', () => agir('/api/powerbi/origem', {}, 'Lendo o Unity Catalog com a sua conta. Pode levar um minuto…', x => x.origem.completo ? 'Todas as tabelas foram achadas, com as colunas e a linhagem.' : 'Ficou coisa por achar. Veja na aba Origem.'), o ? '' : 'principal');
+  $('#pbi-origem').replaceChildren(no('h3', {textContent: 'De onde vêm as tabelas'}),
+    ...(!a.databricks ? [P('Nenhuma tabela deste relatório lê o Databricks.')] : [
+      P(`${a.databricks} de ${a.tabelas} tabelas do modelo leem o Databricks.` + (o ? '' : ' Ligue ao Unity Catalog para ver de onde cada uma vem, até a base bruta.')),
+      no('div', {className: 'barra'}, ligar, no('span', {className: 'mudo pequeno', textContent: 'Usa a sua conta. Lê só a descrição das tabelas: não gasta cota.'}))]),
+    ...(o ? [
+      ...(o.outro_workspace ? [no('p', {}, no('b', {textContent: 'Atenção: '}), 'o Power BI aponta para outro workspace, que não é o da sua conta. O nome pode ser o mesmo e a tabela, outra.')] : []),
+      lista(o.resumo), P(`Lido em ${o.quando}. Tabela não achada pode ser só falta de permissão.`, 'mudo pequeno'),
+      tabela(['Tabela do Power BI', 'No Databricks', 'Tipo', 'Vem de', 'Colunas que faltam', 'Contrato'], o.tabelas.map(l => [l.tabela, l.objeto, l.tipo, l.vem, l.falta, l.contrato])),
+      dobra('Caminho completo, tabela por tabela', false, ...o.tabelas.filter(l => l.niveis.length).map(l => no('div', {}, no('b', {className: 'pequeno', textContent: l.objeto}), lista(l.niveis.map((n, i) => `${i + 1}º nível: ${n.join(', ')}`))))),
+      ...(o.indicadores.length ? [dobra(`Indicadores que já têm medida de mesmo nome no Databricks: ${new Set(o.indicadores.map(i => i[0])).size}`, false, P('Mesmo nome não prova a mesma conta: compare as definições.', 'mudo pequeno'), tabela(['Indicador', 'Metric view', 'Medida'], o.indicadores))] : [])] : []));
+  // 4. conferência com o Power BI
+  const campos = r.planilha.map(l => { const i = no('input', {value: rascunho[l.slice(0, 3).join('|')] ?? l[4], inputMode: 'text', autocomplete: 'off', maxLength: 40, oninput: e => { rascunho[l.slice(0, 3).join('|')] = e.target.value; }}); i.setAttribute('aria-label', `Valor no Power BI: ${l[1] || l[0]}, ${l[2]}`); return i; });
+  const comparar = botao(h ? 'Comparar de novo' : 'Comparar', () => agir('/api/powerbi/homologar', r.pelo_link ? {} : {valores: campos.map(c => c.value)}, 'Comparando com o Power BI. Pode levar um minuto…', x => 'Parecer: ' + x.homologacao.parecer + '.'), 'principal');
+  $('#pbi-conferencia').replaceChildren(no('h3', {textContent: 'O relatório novo bate com o Power BI?'}),
+    ...(h ? [no('p', {}, no('b', {textContent: h.parecer}), ` · ${h.aprovados} aprovados, ${h.reprovados} reprovados (${h.impedem} impedem a aprovação), ${h.nao_conferidos} não conferidos, ${h.aceitos} aceitos · rodada ${h.rodada}, ${h.quando}`)] : []),
+    ...(h?.porque.length ? [no('h3', {textContent: 'Por que não bate'}), tabela(['Item', 'Causa provável', 'Evidência', 'De quem é a vez', 'O que fazer'], h.porque.map(d => [d.item, d.causa, d.evidencia, d.quem, d.acao]))] : []),
+    ...(!r.numeros ? [P('Primeiro, busque os números no Databricks. Depois, compare aqui.')] : [
+      P(r.pelo_link ? 'O estúdio pergunta cada número ao próprio Power BI, com o seu login da Microsoft.' : r.planilha.length ? 'Abra o relatório no Power BI, sem filtros, e escreva o número que aparece em cada visual. Percentual leva o sinal, como 52,5%. O que ficar em branco sai como não conferido.' : 'Este relatório não tem cartões nem totais para digitar. Pelo link do Power BI, a comparação é automática.'),
+      ...(r.pelo_link || !r.planilha.length ? [] : [tabela(['Página', 'Visual', 'Valor', 'Databricks', 'Power BI'], r.planilha.map((l, i) => [l[0], l[1], l[2], l[3], campos[i]]), {num: [3, 4], alta: true, rotulo: 'Valores para conferir'})]),
+      no('div', {className: 'barra'}, comparar, no('span', {className: 'mudo pequeno', textContent: 'Confere também as tabelas no Unity Catalog. Não gasta cota.'}))]),
+    ...(h ? [dobra(`Tudo o que foi conferido (${h.total})`, !h.porque.length && h.parecer !== 'HOMOLOGADO', ...(h.total > h.itens.length ? [P(`Aqui estão os ${h.itens.length} primeiros. A lista inteira está no HOMOLOGACAO.csv, em "Baixar tudo".`, 'mudo pequeno')] : []),
+      tabela(['Grupo', 'Item', 'Power BI', 'Databricks', 'Resultado', 'Bloqueia', 'Evidência'], h.itens, {alta: true}))] : []));
+  // 5. tempo
+  const ganho = x => x == null ? '' : x >= 0 ? `${x}% mais rápido` : `${-x}% mais lento`;
+  const env = no('input', {type: 'file', accept: '.json', onchange: async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 1.9e7) return $('#pbi-estado').textContent = 'O arquivo passa de 19 MB. Exporte uma página por vez.';
+    agir('/api/powerbi/tempo', {texto: await f.text()}, 'Lendo os tempos…', () => 'Tempos do Power BI lidos.'); }});
+  $('#pbi-tempo').replaceChildren(no('h3', {textContent: 'Quanto tempo leva para abrir'}),
+    ...(t ? [P(`Total das páginas${t.total.comparadas ? ` medidas nos dois lados (${t.total.comparadas} de ${t.total.paginas})` : ''}: Power BI ${ms(t.total.power_bi_ms)}, Databricks ${ms(t.total.databricks_ms)}${t.total.ganho_pct == null ? '' : ' · ' + ganho(t.total.ganho_pct)}.`),
+      tabela(['Página', 'Power BI', 'Databricks', 'Databricks em relação ao Power BI'], t.paginas.map(p => [p.pagina, ms(p.power_bi_ms), ms(p.databricks_ms), ganho(p.ganho_pct)]), {num: [1, 2]}),
+      dobra('Cada visual', false, tabela(['Página', 'Visual', 'Power BI', 'Databricks', 'Databricks em relação ao Power BI'], [...t.indicadores].sort((x, y) => (y.databricks_ms || 0) - (x.databricks_ms || 0)).map(v => [v.pagina, v.visual, ms(v.power_bi_ms), ms(v.databricks_ms), ganho(v.ganho_pct)]), {num: [2, 3], alta: true})),
+      P('Meça mais de uma vez antes de concluir: o primeiro acesso do dia é mais lento, e o Databricks guarda resultados repetidos.', 'mudo pequeno')] : [P('Os tempos do Databricks aparecem quando você busca os números.')]),
+    no('label', {className: 'pequeno', style: 'display:grid;gap:4px'}, 'Tempos do Power BI: no Power BI Desktop, abra Exibir > Analisador de desempenho, atualize os visuais, clique em Exportar e escolha o arquivo aqui.', env));
+}
+function mostrarPbi(r) {
+  pbi = null; rascunho = {}; pintar(r); aba('relatorio'); $('#pbi-estado').textContent = '';
   $('#passo-galeria').hidden = $('#passo-editor').hidden = true; $('#passo-pbi').hidden = false; $('#pbi-nome').focus();
 }
+async function abrirPbi(nome) { $('#pbi-aviso').textContent = 'Abrindo…'; try { mostrarPbi(await (await chamar('/api/powerbi/abrir', {nome})).json()); $('#pbi-aviso').textContent = ''; } catch (x) { $('#pbi-aviso').textContent = x.message; } }
+function mostrarLote(l) {
+  const ok = l.relatorios.filter(x => x.situacao === 'migrado').length;
+  $('#pbi-lote').replaceChildren(no('h3', {textContent: `Pasta ${l.nome}: ${ok} de ${l.relatorios.length} relatórios lidos`}),
+    tabela(['Relatório', 'Versões', 'Situação', 'Visuais', 'Pendentes', 'Observação', ''], l.relatorios.map(x => [x.relatorio, x.versoes, x.situacao, x.visuais, x.pendentes,
+      x.diferencas.length ? 'As versões são diferentes. Usei a mais recente: confirme com o dono. ' + x.diferencas.join('; ') : x.porque, x.situacao === 'migrado' ? botao('Abrir', () => abrirPbi(x.apelido)) : '']), {num: [1, 3, 4]}),
+    ...(l.fora.length ? [dobra(`Arquivos que ficaram fora: ${l.fora.length}`, false, lista(l.fora))] : []));
+  $('#pbi-lote').hidden = false;
+}
+async function listarPbi() {
+  try {
+    const {relatorios: rs} = await (await chamar('/api/powerbi/lista', {})).json();
+    $('#pbi-lista').hidden = !rs.length;
+    $('#pbi-lista').replaceChildren(no('h3', {textContent: 'Relatórios já lidos nesta máquina', style: 'padding-top:12px'}), tabela(['Relatório', 'Parecer', 'Visuais', 'Indicadores', 'Pendentes', 'Última ação', ''],
+      rs.map(x => [x.apelido, x.parecer === '—' ? 'não comparado' : x.parecer.toLowerCase(), x.visuais, x.indicadores, x.pendentes, x.ultimo ? new Date(x.ultimo).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : '', botao('Abrir', () => abrirPbi(x.apelido))]), {num: [2, 3, 4]}));
+  } catch (x) { $('#pbi-aviso').textContent = x.message; }
+}
+$('#pbi').ontoggle = e => { if (e.target.open) listarPbi(); };
 $('#form-pbi').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), arq = f.get('arquivo'), b = e.target.querySelector('button');
-  b.disabled = true; $('#pbi-aviso').textContent = 'Lendo o relatório. Pelo link, pode levar um minuto…';
+  b.disabled = true; $('#pbi-lote').hidden = true; $('#pbi-aviso').textContent = 'Lendo. Pelo link ou numa pasta com vários, pode levar alguns minutos…';
   try {
     let r;
     if (arq && arq.size) {
@@ -381,19 +496,13 @@ $('#form-pbi').onsubmit = async e => {
       r = await fetch('/api/powerbi/arquivo?' + new URLSearchParams({nome: f.get('nome'), ext: arq.name.slice(arq.name.lastIndexOf('.')).toLowerCase()}), {method: 'POST', body: arq});
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Não consegui ler o arquivo.');
     } else r = await chamar('/api/powerbi', {origem: f.get("fonte"), nome: f.get('nome')});
-    mostrarPbi(await r.json()); $('#pbi-aviso').textContent = '';
+    r = await r.json(); $('#pbi-aviso').textContent = '';
+    if (r.lote) mostrarLote(r.lote); else mostrarPbi(r);
+    listarPbi();
   } catch (x) { $('#pbi-aviso').textContent = x.message; }
   b.disabled = false;
 };
-$('#pbi-numeros').onclick = async e => {
-  e.target.disabled = true; $('#pbi-estado').textContent = 'Consultando o warehouse (só leitura; usa a cota do dia)…';
-  try {
-    const r = await (await chamar('/api/powerbi/numeros', {nome: pbi.nome})).json();
-    pbi.html = r.html; $('#pbi-vista').srcdoc = r.html;
-    $('#pbi-estado').textContent = `${r.consultas} consultas com números.` + (r.fora.length ? ` Ficaram fora: ${r.fora.join('; ')}.` : '') + ' Confira com o original antes de mostrar a alguém.';
-  } catch (x) { $('#pbi-estado').textContent = x.message; $('#conta').hidden = false; conta(); }
-  e.target.disabled = false;
-};
+$('#pbi-numeros').onclick = () => agir('/api/powerbi/numeros', {}, 'Consultando o warehouse (só leitura; usa a cota do dia)…', x => `${x.numeros.consultas} consultas com números.` + (x.numeros.fora.length ? ` Ficaram fora: ${x.numeros.fora.length}.` : '') + ' Confira com o original antes de mostrar a alguém.');
 function salvar(blob, nome) { const a = no('a', {href: URL.createObjectURL(blob), download: nome}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 $('#pbi-html').onclick = () => salvar(new Blob([pbi.html], {type: 'text/html'}), 'relatorio.html');
 $('#pbi-zip').onclick = async () => { try { salvar(await (await chamar('/api/powerbi/zip', {nome: pbi.nome})).blob(), 'migracao_powerbi.zip'); } catch (x) { $('#pbi-estado').textContent = x.message; } };

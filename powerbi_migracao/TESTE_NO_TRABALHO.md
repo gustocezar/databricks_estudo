@@ -30,6 +30,15 @@ Com `.pbix`, o leitor do modelo entra junto. Se a empresa bloqueia a instalaçã
 uv run --no-project --with pbixray --with pyyaml python powerbi_migracao/migrar.py tudo "caminho/do/relatorio.pbix" --nome relatorio_teste
 ```
 
+## 1a · Pela tela, sem comandos
+
+Abra o estúdio e a caixa **Trazer um relatório do Power BI**. Tudo o que vem a seguir também se faz por lá, nas cinco abas
+([manual](../paineis_html/MANUAL.md)):
+
+```bash
+python3 paineis_html/estudio.py servir
+```
+
 ## 1b · Uma pasta com vários relatórios
 
 Ponha numa pasta os arquivos que tiver, mesmo que sejam o mesmo relatório em formatos diferentes (`.pbix` com dados,

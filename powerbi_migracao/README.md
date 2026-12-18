@@ -30,7 +30,7 @@ flowchart LR
 | Porta | Como |
 |---|---|
 | Agente (Copilot, Codex, Claude Code) | skill `/migrar-powerbi <link ou arquivo>`: conduz tudo e resolve as pendências com você |
-| Tela | `python3 paineis_html/estudio.py servir` e a caixa "Trazer um relatório do Power BI" |
+| Tela | `python3 paineis_html/estudio.py servir` e a caixa "Trazer um relatório do Power BI": link, arquivo ou pasta, com abas para o assessment, a origem, a conferência e o tempo ([manual](../paineis_html/MANUAL.md)) |
 | Comando | `python3 powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>` |
 | Pasta | `python3 powerbi_migracao/migrar.py lote <pasta> --nome <lote>`: vários relatórios de uma vez |
 
@@ -92,7 +92,8 @@ confere as colunas.
 O `consultar` mede cada consulta no Databricks, e a homologação pelo link mede cada pergunta DAX ao Power BI. Pelo
 arquivo, exporte o Performance Analyzer do Power BI Desktop e passe com
 `migrar.py desempenho <apelido> --analisador <arquivo.json>`. Sai o `DESEMPENHO.md`, com o tempo de cada indicador
-(visual), a abertura de cada página (a consulta mais lenta dela, porque correm juntas), o total, o ganho em % e o
+(visual), a abertura de cada página (a consulta mais lenta dela, porque correm juntas), o total, o ganho em % (só do que
+foi medido nos dois lados) e o
 comparativo entre as rodadas do `refazer`. O tempo entra na matriz de validação só como informação: não barra a
 homologação. Meça mais de uma vez: o tempo do Databricks muda com o warehouse frio e com o cache, e a consulta do HTML
 já traz todos os valores de filtro.
@@ -147,7 +148,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `react/` | camada para um app do AppKit; cada consulta roda como a pessoa que abriu |
 | `aibi/painel.lvdash.json` | painel AI/BI pronto para criar |
 | `sql/` | uma consulta por visual |
-| `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI |
+| `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI: o total de cada cartão e tabela e, da medida que só aparece em gráfico ou como texto, até 3 pontos |
 | `ASSESSMENT.md`, `assessment.json` e `baseline.json` | big numbers da origem, riscos, cobertura da migração e a baseline |
 | `eventos.jsonl` | o diário: cada leitura, consulta e homologação |
 | `DESEMPENHO.md`, `desempenho.json` e `tempos.json` | tempo de cada indicador e de abertura de cada página, Power BI × Databricks, por rodada |
