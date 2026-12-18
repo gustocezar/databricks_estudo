@@ -48,6 +48,7 @@ RAIZ = AQUI.parent
 for p in (AQUI, RAIZ / "governanca"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
+import conexao  # noqa: E402
 import dax  # noqa: E402
 import desenho as Q  # noqa: E402
 import escopo as S  # noqa: E402
@@ -260,22 +261,35 @@ def html(pasta, plano, dados):
     grava(pasta / "html" / "relatorio.html", Q.html(plano, dados))
 
 
-def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False) -> dict:
-    """Só leitura. Coluna com cara de dado pessoal não entra no HTML: o arquivo não tem controle de acesso."""
+def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardado: dict | None = None) -> dict:
+    """Só leitura. Se a conexão cai no meio, para sem gravar nada: os números de antes continuam. guardado: o que já foi
+    consultado nesta tentativa ({sql: (linhas, ms)}), para a próxima seguir de onde parou. Coluna com cara de dado pessoal não entra no HTML: o arquivo não tem controle de acesso."""
     plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))
     for n, d in plano["datasets"].items():
         if not SO_LEITURA.match(d["sql_html"]) or ";" in re.sub(r"'(?:[^']|'')*'", "", d["sql_html"]) or ESCRITA.search(re.sub(r"'(?:[^']|'')*'|`[^`]*`", "", d["sql_html"])):
             raise SystemExit(f"{n}: só rodo consulta de leitura (SELECT), uma por vez")
     ds, bloq, tempos = {}, {}, {}
     import time
-    for n, d in plano["datasets"].items():
+    tarefa, guardado = conexao.atual(), {} if guardado is None else guardado
+    listas = [p for p, e in plano["escolhas"].items() if not e["periodo"] and not pessoal(p)]
+
+    def rodar(sql):
+        if sql in guardado:
+            return "SUCCEEDED", "", *guardado[sql]
+        t0 = time.perf_counter()
+        estado, erro, linhas = executar(sql)
+        t = round((time.perf_counter() - t0) * 1000, 1)
+        if estado == "SUCCEEDED":
+            guardado[sql] = linhas, t
+        return estado, erro, linhas, t
+    for i, (n, d) in enumerate(plano["datasets"].items()):
+        tarefa.passo(i, len(plano["datasets"]) + len(listas), "Consultando os números")
+        tarefa.checar()
         pess = [c for c in d["campos"] if pessoal(c)]
         if pess:
             bloq[n] = f"tem coluna de dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
             continue
-        t0 = time.perf_counter()
-        estado, erro, linhas = executar(d["sql_html"])
-        tempos[n] = round((time.perf_counter() - t0) * 1000, 1)
+        estado, erro, linhas, tempos[n] = rodar(d["sql_html"])
         if estado != "SUCCEEDED":
             bloq[n] = "a consulta falhou: " + limpa(erro)[:300]
             continue
@@ -289,11 +303,12 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False) -> dict
         k, nums = [f"filtro_{i + 1}" for i in range(len(d["filtros"]))], d["chaves"]
         ds[n] = {"filtros": d["filtros"], "colunas": d["colunas"], "linhas": [[ln[c] for c in k] + [valor(ln[c], j < nums) for j, c in enumerate(d["colunas"])] for ln in linhas]}
     esc = {}
-    for p, e in plano["escolhas"].items():
-        if not e["periodo"] and not pessoal(p):
-            estado, erro, linhas = executar(e["sql"])
-            if estado == "SUCCEEDED":
-                esc[p] = [ln["valor"] for ln in linhas]
+    for i, p in enumerate(listas):
+        tarefa.passo(len(plano["datasets"]) + i, len(plano["datasets"]) + len(listas), "Lendo as opções dos filtros")
+        tarefa.checar()
+        estado, erro, linhas, _ = rodar(plano["escolhas"][p]["sql"])
+        if estado == "SUCCEEDED":
+            esc[p] = [ln["valor"] for ln in linhas]
     dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq, **({"ficticio": True} if ficticio else {})}
     esquecer_parecer(pasta)
     grava(pasta / "dados.json", json.dumps(dados, ensure_ascii=False, default=str) + "\n")

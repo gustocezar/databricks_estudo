@@ -1,5 +1,5 @@
 {
- "_quando": "18/12/2026 12:06 (Brasília)",
+ "_quando": "18/12/2026 12:28 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -70,7 +70,7 @@
  },
  "powerbi_migracao/migrar.py testar": {
   "ok": true,
-  "segundos": 3.1
+  "segundos": 3.2
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,

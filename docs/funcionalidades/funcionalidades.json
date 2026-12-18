@@ -320,7 +320,7 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 3.1
+     "segundos": 3.2
     }
    ],
    "lacunas": 6
@@ -687,7 +687,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
-   "falta": "o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir`",
+   "falta": "a barra de progresso e o cancelar com uma consulta real no warehouse e com uma pergunta real à Genie; o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir`",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -905,5 +905,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "18/12/2026 12:06 (Brasília)"
+ "demonstracao": "18/12/2026 12:28 (Brasília)"
 }

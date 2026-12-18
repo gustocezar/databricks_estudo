@@ -146,6 +146,10 @@ mesma conta: compare as definições. Se o Power BI aponta para outro workspace 
 Para SQL escrito no Power BI, ele acha as tabelas de três partes (`catálogo.schema.tabela`) do `FROM` e do `JOIN`, mas não
 confere as colunas.
 
+**Se a conexão cair no meio**, nada é gravado pela metade: `dados.json` e `catalogo_uc.json` continuam como estavam, e o
+comando ou a tela diz se foi a rede, o login ou a cota. Na tela, a tentativa seguinte faz só as consultas que faltaram
+([manual](../paineis_html/MANUAL.md)).
+
 ## Desempenho: o tempo de cada versão
 
 O `consultar` mede cada consulta no Databricks, e a homologação pelo link mede cada pergunta DAX ao Power BI. Pelo

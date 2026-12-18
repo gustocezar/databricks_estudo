@@ -24,6 +24,7 @@ import yaml
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(AQUI.parent / "governanca"))
+import conexao  # noqa: E402
 import painel_html as P  # noqa: E402
 
 ESPACO = "analista"
@@ -332,20 +333,28 @@ def conteudo(texto: str, consultas: list[dict], defs: dict) -> dict:
 
 # ---------- rede ----------
 
+FASES = {"FETCHING_METADATA": "A Genie está lendo as tabelas", "FILTERING_CONTEXT": "A Genie está lendo as tabelas", "ASKING_AI": "A Genie está montando a consulta",
+         "PENDING_WAREHOUSE": "Ligando o warehouse", "EXECUTING_QUERY": "Rodando a consulta da Genie"}
+
+
 def perguntar_genie(pergunta: str, espera=240) -> dict:
     """Uma pergunta ao espaço do analista, pelo CLI e com o perfil em uso (estudio_login.py)."""
     import time
-
-    import genie
     sid = json.loads((P.RAIZ / "governanca" / "genie" / "espacos.json").read_text(encoding="utf-8"))[ESPACO]
+    tarefa = conexao.atual()
+    tarefa.passo(0, 0, "Mandando a pergunta à Genie")
     try:
-        conv = genie.cli(["genie", "start-conversation", sid, pergunta, "--no-wait"])
+        # a pergunta não é repetida: se a resposta se perdeu, a segunda gastaria a cota de novo
+        conv = conexao.cli(["genie", "start-conversation", sid, pergunta, "--no-wait"], repetir=False)
         t0, msg = time.time(), {}
         while time.time() - t0 < espera:
-            msg = genie.cli(["genie", "get-message", sid, conv["conversation_id"], conv["message_id"]])
+            msg = conexao.cli(["genie", "get-message", sid, conv["conversation_id"], conv["message_id"]])
+            tarefa.passo(0, 0, FASES.get(msg.get("status"), "A Genie está trabalhando"))
             if msg.get("status") in ("COMPLETED", "FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED"):
                 break
-            time.sleep(3)
+            tarefa.dormir(3)
+    except conexao.Falha:
+        raise
     except RuntimeError as e:
         limite = re.search(r"limit|quota|429", str(e), re.I)
         raise Recusa("O Databricks atingiu o limite de uso. Tente mais tarde." if limite
@@ -358,8 +367,5 @@ def perguntar_genie(pergunta: str, espera=240) -> dict:
 
 
 def executar_sql(sql: str):
-    import sql_util
-    try:
-        return sql_util.executar(sql)
-    except sql_util.CotaEsgotada as e:
-        raise Recusa("A cota diária do Databricks acabou. Os painéis já montados continuam aqui; tente amanhã.") from e
+    conexao.atual().passo(0, 0, "Rodando a consulta no warehouse")
+    return conexao.executar(sql)

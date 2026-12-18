@@ -12,6 +12,7 @@ import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "governanca"))
+import conexao  # noqa: E402
 
 LIMITE_APPS = 3                     # Free Edition; outro workspace: servir --limite-apps N
 PUBLICOS = {"eu": "só eu", "com_acesso": "colegas com acesso ao Databricks", "sem_acesso": "colegas sem acesso ao Databricks",
@@ -114,7 +115,7 @@ class EscolhaInvalida(ValueError):
 def transporte():
     from cenario import TransporteCLI
     from sql_util import PERFIL
-    return TransporteCLI(PERFIL)
+    return TransporteCLI(PERFIL, prazo=conexao.TEMPO_CHAMADA)
 
 
 class SemConta:

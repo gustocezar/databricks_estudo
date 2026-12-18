@@ -250,7 +250,14 @@ PORTOES = {
         ("tag-nao-lida", 'g is not None and "dado_pessoal" not in g', '"dado_pessoal" not in (g or {})', "tag que não deu para ler vira acusação"),
         ("contagem-vira-pessoal", " and not CONTAGEM.search(Q.apelido(coluna))", "", "contagem de CPF inválido é apontada como dado pessoal"),
         ("outro-workspace", 'if r["mesmo_workspace"] is False:', "if False:", "tabela de outro workspace passa pela mesma"),
+        ("queda-vira-ausencia", "    if f:\n        raise f from None", "    if False:\n        raise f from None", "a conexão cai, e as tabelas aparecem como não achadas"),
         ("corte-calado", "                        cortou = True", "                        cortou = False", "linhagem cortada no limite parece completa"),
+    ]),
+    "conexao": ("governanca/conexao.py", [
+        ("insiste-no-login", 'if f.tipo != "conexao" or not repetir', "if not repetir", "login vencido ou cota esgotada ficam tentando, e a pessoa espera à toa"),
+        ("repete-a-genie", " or not repetir or vez", " or vez", "a pergunta vai duas vezes à Genie e gasta a cota em dobro"),
+        ("consulta-orfa", "    except Falha:\n        _parar_no_databricks(ident)\n        raise", "    except Falha:\n        raise", "a tela desiste, e a consulta segue gastando a cota"),
+        ("resultado-pela-metade", "if man.get(\"truncated\") or (total is not None and int(total) != len(dados)):", "if False:", "resultado cortado vira número na tela"),
     ]),
     "tela_powerbi": ("paineis_html/estudio_powerbi.py", [
         ("origem-sem-conta", 'if caminho == "/api/powerbi/origem":\n        login.exigir()', 'if caminho == "/api/powerbi/origem":', "a tela lê o catálogo sem a pessoa ter entrado"),
@@ -265,6 +272,9 @@ PORTOES = {
         ("volume-livre", "not 1000 <= v <= MAX_LINHAS", "False", "a tela aceita um volume que trava a máquina"),
         ("ficticio-no-pacote", '"ficticio" not in f.relative_to(pasta).parts and ', "", "o pacote da entrega leva número inventado"),
         ("nao-achado-calado", "\"tipo\": u[\"tipo\"] if u[\"achado\"] else f\"não achado: {u['erro']}\"", "\"tipo\": u.get(\"tipo\") or \"TABLE\"", "tabela não achada aparece como achada"),
+        ("guardado-de-outra-conta", "chave = time.monotonic(), (pasta.name, login.perfil, getattr(login, \"vez\", 0))", "chave = time.monotonic(), (pasta.name, login.perfil, 0)",
+         "o que uma conta consultou aparece para a conta seguinte"),
+        ("guardado-velho", "if agora - t > GUARDA or ", "if ", "número consultado ontem entra como se fosse de agora"),
         ("pendencia-esquecida", "    if pend:\n        return", "    if False:\n        return", "a tela manda seguir com visual pendente"),
     ]),
     "lote": ("powerbi_migracao/lote.py", [

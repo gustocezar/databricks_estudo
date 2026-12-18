@@ -889,4 +889,8 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   do saldo acima de 60 dias: a parte e o todo eram sorteados sem ligação. → leia o modelo antes de sortear: a parte sai do
   todo, a chave do fato sai do cadastro, o mês sai da data, e o valor citado no filtro precisa existir. Marque o dado como
   fictício no arquivo e no HTML, e faça a homologação recusá-lo. (`powerbi_migracao/ficticio.py`)
-
+- **L155** Queda de conexão tratada como resposta vira dado errado. Em 18/12, uma queda no meio das consultas do estúdio trocava
+  números bons por "bloqueado", e a mesma queda na leitura do catálogo fazia a tabela aparecer como "não achada". Sem rede, o CLI
+  do Databricks insiste calado por mais de 40 s, e a tela parecia travada. → separe quatro casos: rede, login, cota e erro
+  da própria consulta. Só a rede merece nova tentativa. Ponha prazo em toda chamada, grave só quando tudo terminou, e cancele no
+  Databricks a consulta de que a tela desistiu. (`governanca/conexao.py`)

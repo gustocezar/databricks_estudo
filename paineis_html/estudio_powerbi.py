@@ -11,12 +11,14 @@ import pathlib
 import re
 import sys
 import tempfile
+import time
 import zipfile
 
 PBI = pathlib.Path(__file__).resolve().parent.parent / "powerbi_migracao"
 sys.path.insert(0, str(PBI))
 import assessment as A  # noqa: E402
 import catalogo_uc as C  # noqa: E402
+import conexao  # noqa: E402
 import desenho as Q  # noqa: E402
 import escopo as S  # noqa: E402
 import ficticio as F  # noqa: E402
@@ -30,6 +32,10 @@ MAX_ESCOPO = 400_000             # a escolha do que migrar, num relatório grand
 MAX_LINHAS = 1_000_000          # volume da simulação pela tela; mais que isso, pelo comando
 MAX_ITENS = 300                  # linhas da matriz de validação na tela; a inteira está no HOMOLOGACAO.csv
 NUMERO = re.compile(r"-?\s*(?:R\$)?\s*-?[\d.,]{1,30}\s*%?")
+
+
+GUARDA = 1800                    # segundos que as consultas prontas de uma busca interrompida valem para a tentativa seguinte
+_guardadas: dict = {}            # {(relatório, conta): (quando, {sql: resultado})}, só na memória
 
 
 class Recusado(ValueError):
@@ -199,7 +205,7 @@ def _claro(oque):
     """Qualquer falha vira uma frase para a pessoa, sem conteúdo do relatório nem endereço."""
     try:
         yield
-    except Recusado:
+    except (Recusado, conexao.Falha):      # queda, login e cota têm mensagem e botão próprios na tela
         raise
     except (M.leitor.Erro, M.dax.NaoTraduz, SystemExit) as e:
         raise Recusado(str(e)[:400]) from None
@@ -266,6 +272,21 @@ def anotar(pasta, valores):
             w.writerows(ls)
 
 
+def buscar_numeros(pasta, login, executar):
+    """Interrompida no meio, não grava nada: os números de antes continuam, e a tentativa seguinte só faz o que faltou."""
+    agora, chave = time.monotonic(), (pasta.name, login.perfil, getattr(login, "vez", 0))      # vez muda ao trocar de conta
+    for k in [k for k, (t, _) in _guardadas.items() if agora - t > GUARDA or k[1:] != chave[1:]]:
+        _guardadas.pop(k, None)
+    prontas = _guardadas.setdefault(chave, (agora, {}))[1]
+    try:
+        M.consultar(pasta, executar, guardado=prontas)
+    except conexao.Falha as e:
+        if prontas and e.tipo in ("conexao", "demora", "cancelado"):
+            raise type(e)(f"{e} {len(prontas)} {'consulta pronta fica guardada' if len(prontas) == 1 else 'consultas prontas ficam guardadas'} por meia hora: a próxima busca segue daí.") from None
+        raise
+    _guardadas.pop(chave, None)
+
+
 def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
     if caminho == "/api/powerbi/lista":
         ps = sorted(p for p in M.SAIDA.iterdir() if (p / "plano.json").exists() and (p / "assessment.json").exists()) if M.SAIDA.exists() else []
@@ -288,7 +309,7 @@ def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
     if caminho == "/api/powerbi/numeros":
         login.exigir()
         with _claro("A consulta falhou"):
-            M.consultar(pasta, executar or M.executor())
+            buscar_numeros(pasta, login, executar or conexao.executar)
             A.desempenho(pasta)
         return _tudo(pasta, nome)
     if caminho == "/api/powerbi/origem":
@@ -347,6 +368,8 @@ def testar(caso):
             f(*a, **k)
         except Recusado as e:
             return str(e)
+        except (conexao.Falha, OSError):        # passou da trava e chegou à rede: não é recusa
+            return ""
         return ""
     with tempfile.TemporaryDirectory() as tmp:
         M.SAIDA = pathlib.Path(tmp)
@@ -383,6 +406,7 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     lg.dentro = False
     caso("power bi: ligar a origem e comparar exigem a conta", "entre" in recusa(pedir, "origem") and "entre" in recusa(pedir, "homologar"))
     lg.dentro = True
+    casos_da_conexao(caso, pasta, lg)
     casos_da_escolha(caso, pasta, pedir, recusa)
     antes = C.ligar_pasta, M.catalogo_cli
     visto = []
@@ -434,6 +458,61 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     caso("power bi: a pasta com vários mostra cada relatório e o que ficou fora", [x["situacao"] for x in l["relatorios"]] == ["migrado"] * 2 and len(l["fora"]) == 2 and l["relatorios"][0]["porque"].startswith("uma versão só"))
     caso("power bi: cada relatório da pasta abre, e todos estão na lista", all(responder("/api/powerbi/abrir", {"nome": x["apelido"]}, lg)["apelido"] == x["apelido"] for x in l["relatorios"])
          and {x["apelido"] for x in l["relatorios"]} | {pasta.name} == {x["apelido"] for x in responder("/api/powerbi/lista", {}, lg)["relatorios"]})
+
+
+def casos_da_conexao(caso, pasta, login):
+    """Queda no meio das consultas: o que havia continua, e a tentativa seguinte só faz o que faltou."""
+    from unittest.mock import patch
+    _guardadas.clear()
+    feitas, cair = [], [10**9]
+
+    def executar(sql):
+        if len(feitas) >= cair[0]:
+            raise conexao.Falha()
+        feitas.append(sql)
+        return "SUCCEEDED", "", []
+
+    def buscar(quem=login):
+        try:
+            return responder("/api/powerbi/numeros", {"nome": "Vendas teste"}, quem, executar)
+        except conexao.Falha as e:
+            return str(e)
+    buscar()
+    todas, bons = len(set(feitas)), (pasta / "dados.json").read_bytes()
+    feitas.clear()
+    cair[0] = todas - 1
+    r = buscar()
+    caso("power bi: a conexão cai no meio, os números de antes continuam e a pessoa sabe o que ficou guardado", todas > 2 and isinstance(r, str) and "guardada" in r and (pasta / "dados.json").read_bytes() == bons)
+    cair[0] = 10**9
+    caso("power bi: tentar de novo faz só as consultas que faltaram", isinstance(buscar(), dict) and len(feitas) == todas and not _guardadas)
+    feitas.clear()
+    cair[0] = 1
+    buscar()
+    outra = type("Outra", (), {"perfil": login.perfil, "vez": 99, "exigir": lambda s: None})()
+    cair[0] = 10**9
+    feitas.clear()
+    buscar(outra)
+    caso("power bi: o que uma conta consultou não aparece para outra", len(feitas) == todas)
+    cair[0] = 1
+    feitas.clear()
+    buscar()
+    feitas.clear()
+    cair[0] = 10**9
+    with patch.object(time, "monotonic", lambda real=time.monotonic: real() + GUARDA + 60):
+        buscar()
+    caso("power bi: consulta guardada há mais de meia hora é refeita", len(feitas) == todas)
+    antes = C.ler(pasta)
+    import linhagem_base as LB
+
+    def fora(*a):
+        raise SystemExit("/api: dial tcp: lookup x: no such host")
+    try:
+        with patch.object(conexao, "conferir", lambda: None), patch.object(LB, "ler_tabela", fora), patch.object(LB, "ler_linhagem", fora), patch.object(C, "mesmo_host", lambda *a: None):
+            responder("/api/powerbi/origem", {"nome": "Vendas teste"}, login)
+        r = None
+    except conexao.Falha as e:
+        r = e.tipo
+    caso("power bi: queda na leitura do catálogo não vira tabela que falta", r == "conexao" and C.ler(pasta) == antes)
 
 
 def casos_da_escolha(caso, pasta, pedir, recusa):

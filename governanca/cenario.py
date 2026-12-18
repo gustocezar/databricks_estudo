@@ -228,14 +228,17 @@ class CotaEsgotada(Exception):
 class TransporteCLI:
     """REST pelo Databricks CLI, com o perfil de quem roda na própria máquina."""
 
-    def __init__(self, perfil):
-        self.perfil = perfil
+    def __init__(self, perfil, prazo=None):
+        self.perfil, self.prazo = perfil, prazo          # prazo em segundos, para quem tem uma pessoa esperando na tela
 
     def chamar(self, metodo, caminho, corpo=None):
         args = ["databricks", "api", metodo.lower(), caminho, "--profile", self.perfil]
         if corpo is not None:
             args += ["--json", json.dumps(corpo)]
-        out = subprocess.run(args, capture_output=True, text=True)
+        try:
+            out = subprocess.run(args, capture_output=True, text=True, timeout=self.prazo)
+        except subprocess.TimeoutExpired:
+            return False, "i/o timeout"
         if out.returncode != 0:
             return False, limpar(out.stderr or out.stdout or "falhou")
         try:

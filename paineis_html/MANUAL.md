@@ -43,9 +43,12 @@ O comando mostra o endereço, normalmente `http://127.0.0.1:8787`. Se ele já es
 próximo livre e mostra o novo endereço. Se você escolher a porta (`servir 8800`) e ela estiver ocupada, ele para e
 sugere uma livre. Para fechar, use Ctrl+C.
 
+A tela começa com uma pergunta, **O que você quer fazer?**, e dois botões: **Criar um painel** ou **Refazer um relatório do
+Power BI**. "Voltar ao início", no alto, traz você de volta a ela. O selo no canto diz se os dados são fictícios ou do Databricks.
+
 ## Trazer um relatório do Power BI
 
-Em vez de escrever um pedido, abra a caixa **Trazer um relatório do Power BI**:
+Na tela inicial, clique em **Refazer um relatório do Power BI**:
 
 1. cole o link do relatório, escolha o arquivo (`.pbit` é o mais simples; `.pbix` pede a biblioteca `pbixray`) ou escreva o
    caminho de uma **pasta com vários relatórios**;
@@ -109,6 +112,23 @@ configuração dele, só neste computador, para você não entrar toda vez. Num 
    ordem, ou tire o gráfico. Nada disso consulta o Databricks de novo.
 4. **Entregue.** "Como entregar" recomenda o caminho. "Baixar HTML", "Baixar app React" e "Baixar especificação" levam
    o resultado.
+
+## Se a conexão cair ou demorar
+
+Enquanto o estúdio trabalha, uma barra mostra o que está sendo feito, quanto falta e há quanto tempo. **Cancelar** para na hora
+e manda o Databricks parar a consulta. O que já estava na tela continua lá.
+
+| O que a tela diz | O que aconteceu | O que fazer |
+|---|---|---|
+| "O Databricks está demorando para responder" | o Databricks está lento ou ligando o warehouse | esperar ou cancelar |
+| "A conexão falhou. Tentando de novo" | queda curta | nada: o estúdio tenta mais três vezes |
+| "A conexão com o Databricks caiu" | a internet ou a VPN caiu | conferir a rede e clicar em **Tentar de novo** |
+| "O seu login no Databricks venceu" | o acesso passou da validade | clicar em **Entrar no Databricks** |
+| "A cota diária do Databricks acabou" | a cota do dia acabou | tentar no dia seguinte |
+| "Sem contato com o estúdio" | o comando `estudio.py servir` parou | abrir de novo no mesmo endereço; a tela volta sozinha |
+
+Ao buscar os números de um relatório do Power BI, as consultas que já terminaram ficam guardadas por meia hora. A próxima
+tentativa faz só as que faltaram. Os números anteriores só são trocados quando a busca termina inteira.
 
 ## Marca da empresa (opcional)
 

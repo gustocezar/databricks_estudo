@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 18/12/2026 12:06. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 18/12/2026 12:28. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -77,6 +77,7 @@
 | `governanca` | `caso_integrado.py` | Caso integrado: a pergunta da diretoria respondida da gold, com a conta que fecha entre as partes. |
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |
 | `governanca` | `cenario_prova.py` | Prova do N0 (P43): roda o detector de cenário com a identidade de um service principal de teste, sem admin. |
+| `governanca` | `conexao.py` | A conexão do estúdio com o Databricks: o que fazer quando ela cai, demora ou a pessoa cancela. |
 | `governanca` | `contratos.py` | Contrato de dados ODCS v3.1.0 da gold do pos_venda (estrela: fatos, dimensões e ponte). |
 | `governanca` | `deriva_deploy.py` | Deriva do deploy (N79): o que está no workspace é o que está no Git? |
 | `governanca` | `descobrir_base.py` | Descoberta guiada pelos dados: grão, chave e ótica financeira de cada base de origem (só leitura). |
@@ -142,7 +143,6 @@
 | `regras` | `funcoes.py` | Regras de negócio do pós-venda como funções SQL do Unity Catalog (fonte única da regra). |
 | `regras` | `paridade.py` | Paridade: as funções de regra devolvem exatamente o que o pipeline já gravou? |
 | `regras` | `uc.py` | Cliente mínimo da Statement Execution API (SDK do Databricks), usado pelas funções, pelos cenários e pela paridade. |
-| `specs/.local/powerbi/zz_tela/ficticio` | `volume_databricks.py` |  |
 | `specs/aplicar-base-bruta` | `base_ficticia.py` | Base bruta fictícia de carteira de crédito, para ensaiar o spec /aplicar-base-bruta numa base que não é o pos_venda. |
 | `specs/aplicar-base-bruta` | `base_ficticia_sinistros.py` | Segunda base bruta fictícia, de sinistros de seguro de vida, para provar a P50 (framework por módulos) numa base que |
 | `sustentacao` | `gerar_sustentacao.py` | Sustentação: tempo de execução dos jobs e pipelines diários do pos_venda, no schema pos_venda.sustentacao. |

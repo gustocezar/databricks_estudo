@@ -39,6 +39,8 @@ import yaml
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
+sys.path.insert(0, str(AQUI.parent / "governanca"))
+import conexao  # noqa: E402
 import estudio_entrega as E  # noqa: E402
 import estudio_genie as G  # noqa: E402
 import estudio_login as L  # noqa: E402
@@ -308,6 +310,7 @@ class Sessao:
     def __init__(self, transporte=E.transporte, limite_apps: int = E.LIMITE_APPS, login: L.Login | None = None):
         self.marca, self.caps, self.transporte, self.limite_apps = None, None, transporte, limite_apps
         self.login = login or L.Login()
+        self.tarefas = conexao.Tarefas()
 
 
 def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Sessao | None = None) -> tuple[str, bytes]:
@@ -361,6 +364,8 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
 
 
 class Tela(http.server.BaseHTTPRequestHandler):
+    timeout = 120           # segundos sem chegar nada do navegador: solta a conexão
+
     def _enviar(self, codigo, tipo, corpo):
         self.send_response(codigo)
         self.send_header("Content-Type", tipo + ("" if tipo == "application/zip" else "; charset=utf-8"))
@@ -397,7 +402,20 @@ class Tela(http.server.BaseHTTPRequestHandler):
                 self.close_connection = True
                 raise Pedido("O logo passa de 300 kB. Envie uma versão menor." if self.path == "/api/marca" else "O pedido está longo demais.")
             corpo = json.loads(self.rfile.read(n) or b"{}")
-            self._enviar(200, *responder(self.path, corpo, self.server.dbx, self.server.ses))
+            ses = self.server.ses
+            if self.path in ("/api/andamento", "/api/cancelar"):
+                numero = corpo.get("tarefa")
+                r = ses.tarefas.ver(numero) if self.path == "/api/andamento" else ses.tarefas.cancelar(numero)
+                return self._enviar(200, "application/json", json.dumps(r, ensure_ascii=False).encode())
+            with ses.tarefas.abrir(corpo.pop("tarefa", None)):
+                r = responder(self.path, corpo, self.server.dbx, ses)
+            self._enviar(200, *r)
+        except conexao.Falha as e:
+            if e.tipo in ("login", "conexao"):
+                self.server.ses.login.esquecer_conta()
+            self._enviar(503, "application/json", json.dumps({"erro": str(e), "tipo": e.tipo}, ensure_ascii=False).encode())
+        except (BrokenPipeError, ConnectionResetError):      # a pessoa fechou a aba: não há para quem responder
+            self.close_connection = True
         except KeyError:
             self._enviar(404, "application/json", b'{"erro": "caminho desconhecido"}')
         except G.Recusa as e:
@@ -405,6 +423,8 @@ class Tela(http.server.BaseHTTPRequestHandler):
         except (ValueError, TypeError, AttributeError) as e:
             msg = str(e) if isinstance(e, (Pedido, B.Recusado, M.MarcaInvalida, E.EscolhaInvalida, L.LoginInvalido)) else "Não entendi o que a tela mandou. Recarregue a página."
             self._enviar(400, "application/json", json.dumps({"erro": msg}, ensure_ascii=False).encode())
+        except Exception as e:      # noqa: BLE001 — sem resposta, a tela acharia que o estúdio caiu
+            self._enviar(500, "application/json", json.dumps({"erro": f"Algo deu errado no estúdio ({type(e).__name__}). O que está na tela continua aqui; tente de novo."}, ensure_ascii=False).encode())
 
     def log_message(self, *a):      # o texto do pedido não vai para o log
         pass
@@ -728,12 +748,90 @@ def testar() -> int:
         s.server_close()
     testar_entrega(caso)
     testar_marca(caso, tudo)
+    conexao.casos(caso)
+    testar_quedas(caso)
     testar_login(caso)
     B.testar(caso)
     testar_porta(caso)
     testar_teams(caso, falsa, rodar)
     print(f"{sum(casos)}/{len(casos)} casos")
     return 0 if all(casos) else 1
+
+
+def testar_quedas(caso):
+    """A tela diante de queda, demora, login vencido e erro que ninguém previu. Nada vai à rede."""
+    import http.client
+    import time
+    from unittest.mock import patch
+
+    html = (pathlib.Path(__file__).parent / "estudio" / "tela.html").read_text(encoding="utf-8")
+    js = html.split("<script>", 1)[1]
+    nomes = re.findall(r"^(?:async )?(?:function|const|let) (\w+)", js, re.M)
+    caso("tela: nenhum nome declarado duas vezes, o que deixaria a página morta", len(nomes) > 40 and len(nomes) == len(set(nomes)))
+    usados, ids = set(re.findall(r"\$\('#([\w-]+)", js)), set(re.findall(r'id="([\w-]+)"', html)) | set(re.findall(r"id: '([\w-]+)'", js))
+    caso("tela: todo elemento que o código procura existe na página", len(usados) > 40 and not {u for u in usados - ids if not u.endswith("-")})      # "passo-" + nome
+
+    def vencido(cmd, prazo=None):
+        enviados.append(cmd)
+        return 1, "", erro[0]
+    enviados, erro = [], ["dial tcp: lookup x: no such host"]
+    with patch.object(conexao, "_rodar", vencido), patch.object(conexao.Tarefa, "dormir", lambda s, t: None):
+        try:
+            G.perguntar_genie("x")
+            tipo = None
+        except conexao.Falha as e:
+            tipo = e.tipo
+    caso("queda: a pergunta à Genie não vai duas vezes", tipo == "conexao" and len(enviados) == 1)
+
+    lg = L.Login(type("CLI", (), {"perfis": lambda s: {"projeto": "https://a.databricks.com"},
+                                  "api": lambda s, p: type("T", (), {"chamar": lambda s, *a: (False, erro[0])})()})(), type("P", (), {"ler": lambda s: ("projeto", "w"), "gravar": lambda s, *v: None})(), "espaco")
+    sem_rede = lg.estado()["estado"]
+    erro[0] = '{"error":"invalid_grant"}'
+    e = lg.estado()
+    caso("queda: sem rede não pede outro login; login vencido pede e diz o motivo", sem_rede == "sem_conexao" and e["estado"] == "fora" and e["erro"] == conexao.SemLogin.frase)
+
+    s = abrir_servidor(0, None, Sessao(lambda: None, login=lg), False)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+
+    def pedir(caminho, corpo):
+        c = http.client.HTTPConnection("127.0.0.1", s.server_address[1], timeout=10)
+        try:
+            c.request("POST", caminho, json.dumps(corpo), {"Content-Type": "application/json"})
+            r = c.getresponse()
+            return r.status, json.loads(r.read())
+        finally:
+            c.close()
+    recebido, comecou = [], threading.Event()
+
+    def responde(caminho, corpo, dbx, ses):
+        recebido.append(dict(corpo))
+        if corpo["f"] == "espera":
+            t = conexao.atual()
+            t.passo(2, 9, "Saldo")
+            comecou.set()
+            t.dormir(20)
+        raise {"caiu": conexao.Falha(), "login": conexao.SemLogin(), "bug": ZeroDivisionError("x")}[corpo["f"]]
+    try:
+        with patch.dict(globals(), {"responder": responde}):
+            c, r = pedir("/api/x", {"f": "caiu", "tarefa": "abcdef1"})
+            caso("queda: a tela recebe o tipo do problema e uma frase clara", c == 503 and r["tipo"] == "conexao" and "caiu" in r["erro"] and "tarefa" not in recebido[0])
+            c, r = pedir("/api/x", {"f": "login"})
+            caso("queda: login vencido chega como login", c == 503 and r["tipo"] == "login")
+            c, r = pedir("/api/x", {"f": "bug"})
+            caso("queda: erro que ninguém previu ainda devolve mensagem", c == 500 and "tente de novo" in r["erro"])
+            fim = []
+            x = threading.Thread(target=lambda: fim.append(pedir("/api/x", {"f": "espera", "tarefa": "abcdef2"})))
+            t0 = time.monotonic()
+            x.start()
+            comecou.wait(5)
+            v = pedir("/api/andamento", {"tarefa": "abcdef2"})[1]
+            pedir("/api/cancelar", {"tarefa": "abcdef2"})
+            x.join(5)
+            caso("queda: a tela acompanha o andamento e cancela na hora", (v["feito"], v["total"], v["agora"]) == (2, 9, "Saldo")
+                 and fim and fim[0][1]["tipo"] == "cancelado" and time.monotonic() - t0 < 5)
+    finally:
+        s.shutdown()
+        s.server_close()
 
 
 def testar_entrega(caso):

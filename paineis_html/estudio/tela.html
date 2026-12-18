@@ -3,82 +3,105 @@
 <title>Estúdio de painéis</title>
 <!-- Tela do protótipo, servida por paineis_html/estudio.py, que põe aqui as cores e as fontes de docs/marca/marca.json. -->
 <style>
-:root{/*CLARO*/color-scheme:light;--linha:color-mix(in srgb,var(--texto) 16%,transparent);--mudo:color-mix(in srgb,var(--texto) 68%,transparent)}
-@media (prefers-color-scheme:dark){:root{/*ESCURO*/color-scheme:dark}}
+:root{/*CLARO*/color-scheme:light;--linha:color-mix(in srgb,var(--texto) 14%,transparent);--mudo:color-mix(in srgb,var(--texto) 68%,transparent);--tom:color-mix(in srgb,var(--selecao) 9%,var(--cartao));--sombra:0 1px 2px color-mix(in srgb,#000 7%,transparent),0 6px 20px color-mix(in srgb,#000 5%,transparent)}
+@media (prefers-color-scheme:dark){:root{/*ESCURO*/color-scheme:dark;--sombra:none}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.5 "TIPO_CORPO",system-ui,-apple-system,"Segoe UI",sans-serif}
-h1,h2,h3{font-family:"TIPO_TITULO",system-ui,sans-serif;line-height:1.25;margin:0}
-h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}
+h1,h2,h3{font-family:"TIPO_TITULO",system-ui,sans-serif;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:28px;letter-spacing:-.01em}h2{font-size:20px}h3{font-size:15px}
 p{margin:0}.mudo{color:var(--mudo)}.pequeno{font-size:13px}
-button,textarea{font:inherit;color:inherit}
-button{background:var(--cartao);border:1px solid var(--linha);border-radius:8px;padding:8px 14px;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--selecao)}button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:2px solid var(--selecao);outline-offset:2px}
-.principal{background:var(--selecao);border-color:var(--selecao);color:var(--cartao);font-weight:600}
-.topo{max-width:1500px;margin:0 auto;padding:28px 28px 20px;display:grid;gap:14px}
-.selo{border:1px solid currentColor;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;margin-left:10px;vertical-align:middle;white-space:nowrap}
-form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch}
-textarea{width:100%;min-height:76px;resize:vertical;background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
-.exemplos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exemplos button{font-size:13px;padding:5px 12px;border-radius:99px}
-.origem{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}.origem legend{float:left;margin:0 4px 0 0}
-#conta{display:grid;gap:8px;background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
-#conta form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}#conta label{display:grid;gap:4px;font-size:13px}
-#conta input{width:min(420px,78vw)}#conta input,#conta select{background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font:inherit;color:inherit}
+button,textarea,select{font:inherit;color:inherit}
+button{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .12s,background .12s}
+button:hover:not(:disabled){border-color:var(--selecao);background:var(--tom)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--selecao);outline-offset:2px}h2:focus-visible,h1:focus-visible{outline:none}
+.principal{background:var(--selecao);border-color:var(--selecao);color:var(--cartao);font-weight:600}.principal:hover:not(:disabled){background:color-mix(in srgb,var(--selecao) 88%,var(--texto))}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:9px 12px;font:inherit;color:inherit}
+input[type=radio],input[type=checkbox]{accent-color:var(--selecao)}
+input[type=file]::file-selector-button{font:inherit;font-size:13px;color:inherit;background:var(--cartao);border:1px solid var(--linha);border-radius:8px;padding:4px 10px;margin-right:10px;cursor:pointer}
+.faixa{border-bottom:1px solid var(--linha);background:var(--cartao)}.faixa>div{max-width:1500px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:12px;min-height:54px}
+.faixa b{font-family:"TIPO_TITULO",system-ui,sans-serif;font-size:16px}.faixa svg{color:var(--selecao);flex:none}
+.selo{border:1px solid currentColor;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;margin-left:auto}
+#sem-contato{position:sticky;top:0;z-index:5;background:var(--texto);color:var(--fundo);padding:10px 28px;text-align:center;font-weight:600}
+.topo{max-width:1040px;margin:0 auto;padding:36px 28px 24px;display:grid;gap:18px}.topo.larga{max-width:1500px;padding-top:20px;padding-bottom:0}
+.modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.modos button{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;text-align:left;padding:16px 18px;border-radius:14px;box-shadow:var(--sombra)}
+.modos svg{grid-row:1/3;color:var(--selecao);align-self:center}.modos b{font-size:16px}
+button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px var(--selecao);font-weight:600}.modos button[aria-pressed=true]{background:var(--tom);font-weight:400}
+.folha{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:20px 22px;display:grid;gap:16px;box-shadow:var(--sombra)}
+#form{display:grid;gap:10px;justify-items:start}textarea{width:100%;min-height:92px;resize:vertical}
+.exemplos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exemplos button{font-size:13px;padding:5px 12px;border-radius:99px;text-align:left}
+.origem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.origem legend{margin-bottom:8px}
+.origem label{border:1px solid var(--linha);border-radius:10px;padding:10px 12px}.origem label:has(:checked){border-color:var(--selecao);background:var(--tom)}
+#lugar-criar,#lugar-pbi{display:contents}#conta{display:grid;gap:10px;background:var(--tom);border-radius:10px;padding:12px 14px}
+#conta form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}#conta label{display:grid;gap:4px;font-size:13px}#conta input{width:min(420px,78vw);background:var(--cartao)}
 #perguntas{display:grid;gap:8px;list-style:none;margin:0;padding:0}
 #perguntas li{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px;display:grid;gap:6px}
-#aviso{border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;padding:10px 14px}
-.area{max-width:1500px;margin:0 auto;padding:0 28px 40px;display:grid;gap:14px}
+#aviso{border-left:3px solid var(--selecao);background:var(--tom);border-radius:0 10px 10px 0;padding:10px 14px}
+.area{max-width:1500px;margin:0 auto;padding:20px 28px 48px;display:grid;gap:16px}
 .galeria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.modelo{display:block;width:100%;text-align:left;padding:0;border-radius:12px;overflow:hidden;background:var(--cartao)}
+.modelo{display:block;width:100%;text-align:left;padding:0;border-radius:14px;overflow:hidden;background:var(--cartao);box-shadow:var(--sombra)}
 .modelo .texto{display:block;padding:12px 16px 14px}.modelo b{display:block;font-size:16px}
 .moldura{display:block;position:relative;height:400px;overflow:hidden;border-bottom:1px solid var(--linha)}
 .moldura iframe{position:absolute;inset:0 auto auto 0;width:1200px;height:1500px;border:0;transform-origin:0 0;pointer-events:none}
+.osso{border-radius:14px;height:472px;background:linear-gradient(100deg,var(--cartao) 40%,var(--tom) 50%,var(--cartao) 60%) 0 0/200% 100%;border:1px solid var(--linha);animation:osso 1.4s linear infinite}@keyframes osso{from{background-position:120% 0}to{background-position:-80% 0}}
 .editor{display:grid;grid-template-columns:370px minmax(0,1fr);gap:18px;align-items:start}
 .lateral{display:grid;gap:10px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:2px}
 .barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barra .fim{margin-left:auto}
-.item{background:var(--cartao);border-radius:10px;padding:12px 14px;display:grid;gap:8px}.item.apagado h3{opacity:.55}
+.item{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;display:grid;gap:8px}.item.apagado h3{opacity:.55}
 .opcoes{display:flex;flex-wrap:wrap;gap:6px}
-.opcoes button{padding:4px 9px;font-size:12.5px}
-button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px var(--selecao);font-weight:600}
-#vista,#pbi-vista,#pbi-vista-ficticia{width:100%;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo)}
-details.caixa{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 14px}
-details.caixa summary{cursor:pointer;font-weight:600}
-.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;padding-top:12px}
+.opcoes button{padding:4px 9px;font-size:12.5px;border-radius:8px}
+#vista,#pbi-vista,#pbi-vista-ficticia{width:100%;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--linha);border-radius:14px;background:var(--fundo);transition:opacity .15s}#vista[aria-busy=true]{opacity:.5}
+details summary{cursor:pointer;border-radius:6px}details.caixa{border-top:1px solid var(--linha);padding-top:14px}
+details.caixa summary{font-weight:600}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}details .campos{padding-top:12px}
 .campos label,.campos fieldset{display:grid;gap:4px;font-size:13px;align-content:start}.campos .todo{grid-column:1/-1}
-.campos input:not([type=checkbox]):not([type=radio]),.campos textarea{width:100%;min-height:0;background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font:inherit;color:inherit}
-label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;font-weight:600}
+.campos input:not([type=checkbox]):not([type=radio]),.campos textarea,.campos select{width:100%}.campos textarea{min-height:0}
+label.marcar{display:flex!important;gap:8px;align-items:center}fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;margin-bottom:4px;font-weight:600}
 .amostras{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}.amostras i{width:30px;height:20px;border-radius:5px;border:1px solid var(--linha)}
 fieldset:disabled{opacity:.45}a{color:var(--selecao)}
-.entrega{display:grid;gap:10px;background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px 18px}
-.rolar{overflow-x:auto}.rolar table{border-collapse:collapse;font-size:13px;width:100%}.rolar th,.rolar td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
+.entrega{display:grid;gap:12px;background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:18px 20px;box-shadow:var(--sombra)}
+.rolar{overflow-x:auto}.rolar table{border-collapse:collapse;font-size:13px;width:100%}.rolar th,.rolar td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha);vertical-align:top}.rolar th{color:var(--mudo);font-weight:600;position:sticky;top:0;background:var(--cartao)}
 .caminho{border-top:1px solid var(--linha);padding-top:10px;display:grid;gap:4px}.caminho.melhor{border:1px solid var(--selecao);border-radius:10px;padding:12px 14px}
 .caminho ul{margin:0;padding-left:20px;font-size:13px}
-.topo,.area,.entrega{grid-template-columns:minmax(0,1fr)}
-.abas{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--linha);padding-bottom:10px}.abas button[aria-selected=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px var(--selecao);font-weight:600}
-.numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.numeros div{border:1px solid var(--linha);border-radius:10px;padding:10px 12px}.numeros b{display:block;font-size:24px;line-height:1.2}
-.rolar .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rolar input{width:140px;background:var(--fundo);border:1px solid var(--linha);border-radius:6px;padding:5px 8px;font:inherit;color:inherit;text-align:right}
-.marcas{display:grid;gap:6px;padding:8px 0 4px 26px}.marcas label,.pagina-pbi>label{font-size:14px}.pagina-pbi{border-top:1px solid var(--linha);padding:8px 0}.entrega .campos select{width:100%;background:var(--fundo);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font:inherit;color:inherit}
-.inventado{border-left:3px solid var(--selecao);padding:8px 12px;background:var(--fundo);border-radius:0 8px 8px 0}.estreita{justify-self:start;max-width:100%}
+.topo,.area,.entrega,.folha{grid-template-columns:minmax(0,1fr)}
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--linha);overflow-x:auto;scrollbar-width:none}.abas button{border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:none;padding:10px 14px;white-space:nowrap}.abas button:focus-visible{outline-offset:-3px}
+.abas button[aria-selected=true]{border-bottom-color:var(--selecao);color:var(--selecao);font-weight:600}
+.passo{background:var(--tom);border-radius:12px;padding:12px 16px}
+.numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.numeros div{border:1px solid var(--linha);border-radius:12px;padding:10px 14px;font-size:13px}.numeros b{display:block;font-size:24px;line-height:1.25}
+.rolar .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rolar input:not([type=checkbox]){width:140px;border-radius:8px;padding:5px 8px;text-align:right}.rolar td button{padding:4px 12px;font-size:13px}
+.marcas{display:grid;gap:6px;padding:8px 0 4px 26px}.marcas label,.pagina-pbi>label{font-size:14px}.pagina-pbi{border-top:1px solid var(--linha);padding:8px 0}
+.inventado{border-left:3px solid var(--selecao);padding:8px 12px;background:var(--tom);border-radius:0 8px 8px 0}
 .rolar.alta{max-height:460px;overflow:auto}.entrega ul{margin:0;padding-left:20px}
-@media (max-width:900px){.campos{grid-template-columns:minmax(0,1fr)}.galeria,.editor,form{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}}
+.andamento{display:grid;gap:8px;background:var(--tom);border-radius:12px;padding:12px 16px}.andamento .barra{justify-content:space-between}.andamento button{padding:4px 12px;font-size:13px}
+progress{appearance:none;width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;background:var(--linha)}progress::-webkit-progress-bar{background:var(--linha)}progress::-webkit-progress-value{background:var(--selecao);transition:width .3s}progress::-moz-progress-bar{background:var(--selecao)}
+progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--selecao) 50%,var(--linha) 65%) 0 0/250% 100%;animation:corre 1.4s linear infinite}progress:indeterminate::-webkit-progress-bar{background:transparent}progress:indeterminate::-moz-progress-bar{background:transparent}@keyframes corre{from{background-position:125% 0}to{background-position:-25% 0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:6s!important;transition:none!important}.osso{animation:none}}
+@media (max-width:900px){.campos,.modos,.origem,.galeria,.editor{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}.topo{padding-top:24px}.faixa>div{padding:10px 16px}h1{font-size:23px}.folha,.entrega{padding:16px}.barra .fim{display:none}}
 </style></head>
 <body>
+<div class="faixa"><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><b>Estúdio de painéis</b><span class="selo" id="selo"></span></div></div>
+<p id="sem-contato" role="alert" hidden></p>
 <header class="topo">
-  <div><h1>O que você quer ver?<span class="selo" id="selo"></span></h1>
-  <p class="mudo">Escreva com as suas palavras. Depois, escolha um modelo e troque os gráficos como quiser.</p></div>
+  <div id="entrada" style="display:grid;gap:18px">
+  <h1>O que você quer fazer?</h1>
+  <div class="modos" role="group" aria-label="O que fazer">
+    <button type="button" id="modo-criar" aria-pressed="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 16v-3M12 16V8M16 16v-5"/></svg><b>Criar um painel</b><span class="mudo pequeno">Escreva o que quer ver e escolha um modelo</span></button>
+    <button type="button" id="modo-pbi" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11A8 8 0 0 0 6 6.3L4 8M4 4v4h4M4 13a8 8 0 0 0 14 4.7l2-1.7M20 20v-4h-4"/></svg><b>Refazer um relatório do Power BI</b><span class="mudo pequeno">A partir do link, do arquivo ou de uma pasta</span></button></div>
+  <section class="folha" id="criar" aria-label="Criar um painel">
   <fieldset class="origem"><legend>De onde vêm os dados?</legend>
-    <label class="marcar"><input type="radio" name="origem" value="ficticio">Dados fictícios, para conhecer</label>
-    <label class="marcar"><input type="radio" name="origem" value="genie">Databricks, pela Genie <span class="mudo">(usa a cota do dia)</span></label></fieldset>
-  <section id="conta" aria-label="Conta do Databricks" hidden>
+    <label class="marcar"><input type="radio" name="origem" value="ficticio"><span>Dados fictícios<br><span class="mudo pequeno">Para conhecer, sem login</span></span></label>
+    <label class="marcar"><input type="radio" name="origem" value="genie"><span>Databricks, pela Genie<br><span class="mudo pequeno">Dados reais; usa a cota do dia</span></span></label></fieldset>
+  <div id="lugar-criar"><section id="conta" aria-label="Conta do Databricks" hidden>
     <div class="barra"><p id="conta-texto" role="status" tabindex="-1"></p><span class="fim"></span>
       <label id="conta-warehouse" hidden>Warehouse<select></select></label>
-      <button type="button" id="conta-cancelar" hidden>Cancelar</button><button type="button" id="conta-outra" hidden>Entrar com outra conta</button><button type="button" id="conta-sair" hidden>Sair</button></div>
+      <button type="button" id="conta-denovo" hidden>Tentar de novo</button><button type="button" id="conta-cancelar" hidden>Cancelar</button><button type="button" id="conta-outra" hidden>Entrar com outra conta</button><button type="button" id="conta-sair" hidden>Sair</button></div>
     <form id="conta-form" hidden><label>Endereço do seu workspace<input name="host" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…" required></label>
       <button class="principal" type="submit">Entrar no Databricks</button></form>
     <p class="mudo pequeno" id="conta-nota" hidden>O login abre na página do Databricks, no navegador. O estúdio não vê a sua senha. O acesso fica guardado só nesta máquina.</p>
-  </section>
-  <form id="form"><textarea id="texto" maxlength="1000" aria-label="Seu pedido" placeholder="Ex.: quero ver a carteira em aberto, o atraso por faixa e o saldo por produto"></textarea>
+  </section></div>
+  <form id="form"><label for="texto" style="font-weight:600">O que você quer ver?</label>
+    <textarea id="texto" maxlength="1000" placeholder="Ex.: quero ver a carteira em aberto, o atraso por faixa e o saldo por produto"></textarea>
   <button class="principal" id="montar">Montar painéis</button></form>
   <div class="exemplos"><span class="mudo pequeno">Exemplos:</span>
     EXEMPLOS</div>
@@ -96,29 +119,32 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
       <div class="todo barra"><button class="principal" type="submit">Usar esta marca</button><button type="button" id="tirar-marca" hidden>Tirar a marca</button>
         <span class="mudo pequeno">Fica só nesta máquina, enquanto o estúdio estiver aberto.</span></div>
       <div class="todo pequeno" id="marca-avisos" role="status"></div>
-    </form></details>
-  <details class="caixa" id="pbi"><summary>Trazer um relatório do Power BI <span class="mudo pequeno">(link, arquivo ou pasta)</span></summary>
+    </form></details></section>
+  <section class="folha" id="pbi" aria-label="Refazer um relatório do Power BI" hidden>
     <form id="form-pbi" class="campos">
       <label class="todo">Link do relatório, ou caminho nesta máquina (arquivo, projeto ou pasta com vários relatórios)<input name="fonte" autocomplete="off" spellcheck="false" placeholder="https://app.powerbi.com/groups/…/reports/…"></label>
       <label>Ou escolha o arquivo (.pbix ou .pbit)<input name="arquivo" type="file" accept=".pbix,.pbit"></label>
       <label>Apelido do relatório<input name="nome" maxlength="60" required placeholder="Ex.: vendas mensal"></label>
       <div class="todo barra"><button class="principal" type="submit">Analisar relatório</button>
         <span class="mudo pequeno">Analisar não usa o Databricks nem gasta cota. Pelo link, vale o seu login da Microsoft (az login).</span></div>
-      <p class="todo pequeno" id="pbi-aviso" role="status"></p>
     </form>
+    <div id="pbi-aviso" role="status"></div>
     <div id="pbi-lote" aria-live="polite" hidden></div>
-    <div id="pbi-lista" hidden></div></details>
+    <div id="pbi-lista" hidden></div></section>
+  </div>
   <p id="aviso" role="status" hidden></p>
+  <div id="criar-andamento"></div>
   <ul id="perguntas" aria-live="polite" hidden></ul>
 </header>
 <section class="area" id="passo-galeria" hidden>
-  <h2 tabindex="-1">Escolha um modelo</h2><div class="galeria" id="galeria"></div>
+  <h2 tabindex="-1">Escolha um modelo</h2><p class="mudo">Todos mostram os mesmos números. Depois você troca os gráficos.</p><div class="galeria" id="galeria"></div>
 </section>
 <section class="area" id="passo-pbi" hidden>
-  <div class="barra"><h2 tabindex="-1" id="pbi-nome"></h2><span class="fim"></span>
+  <div class="barra"><button type="button" id="pbi-voltar">Voltar ao início</button><h2 tabindex="-1" id="pbi-nome"></h2><span class="fim"></span>
     <button type="button" id="pbi-numeros">Buscar os números no Databricks</button><button type="button" id="pbi-zip">Baixar tudo</button><button type="button" class="principal" id="pbi-html">Baixar HTML</button></div>
-  <p id="pbi-proximo"></p>
-  <p class="pequeno" id="pbi-estado" role="status"></p>
+  <p id="pbi-proximo" class="passo"></p>
+  <div id="lugar-pbi"></div>
+  <div id="pbi-estado" role="status"></div>
   <div class="abas" role="tablist" aria-label="O que ver deste relatório" id="pbi-abas">
     <button type="button" role="tab" id="aba-relatorio" aria-controls="pbi-relatorio">Relatório refeito</button>
     <button type="button" role="tab" id="aba-escopo" aria-controls="pbi-escopo">O que migrar</button>
@@ -138,7 +164,7 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
   <div role="tabpanel" id="pbi-ficticio" aria-labelledby="aba-ficticio" class="paineis-pbi" style="display:grid;gap:14px" hidden><div class="entrega" id="pbi-ficticio-texto"></div></div>
 </section>
 <section class="area" id="passo-editor" hidden>
-  <div class="barra"><button id="voltar">Ver os outros modelos</button><h2 id="nome" tabindex="-1"></h2>
+  <div class="barra"><button id="inicio">Voltar ao início</button><button id="voltar">Ver os outros modelos</button><h2 id="nome" tabindex="-1"></h2>
     <span class="fim"></span><button id="entregar" aria-expanded="false" aria-controls="entrega">Como entregar</button><button data-baixar="yml">Baixar especificação</button><button data-baixar="react">Baixar app React</button><button class="principal" data-baixar="html">Baixar HTML</button></div>
   <div class="entrega" id="entrega" hidden>
     <h3>Como entregar este painel</h3>
@@ -172,11 +198,74 @@ const novo = () => ({ordem: [], formas: {}, larguras: {}, fora: []});
 let prontas = [], pedido = '', layout = '', ajustes = novo(), visoes = [], vez = 0;
 
 async function chamar(caminho, corpo) {
+  return receber(() => fetch(caminho, {method: 'POST', body: JSON.stringify(caminho === '/api/marca' ? corpo : {genie: GENIE, ...corpo})}));
+}
+async function receber(mandar) {
   let r;
-  try { r = await fetch(caminho, {method: 'POST', body: JSON.stringify(caminho === '/api/marca' ? corpo : {genie: GENIE, ...corpo})}); }
-  catch { throw new Error('A tela perdeu o contato com o estúdio. Veja se o comando "estudio.py servir" ainda está rodando.'); }
-  if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.erro || 'Algo deu errado. Tente de novo.'), {sugestoes: j.sugestoes || []}); }
+  try { r = await mandar(); }
+  catch { perdeuContato(); throw new Error('A tela perdeu o contato com o estúdio. O que você já fez continua aqui.'); }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.erro || 'Algo deu errado. Tente de novo.'), {sugestoes: j.sugestoes || [], tipo: j.tipo || ''}); }
   return r;
+}
+// o estúdio parou ou travou: a tela fica como está, avisa e percebe sozinha quando ele volta
+let semContato = false;
+async function perdeuContato() {
+  if (semContato) return;
+  semContato = true; const f = $('#sem-contato');
+  f.textContent = 'Sem contato com o estúdio. Veja se o comando "estudio.py servir" ainda está rodando. Esta tela volta sozinha.'; f.hidden = false;
+  for (;;) {
+    await new Promise(ok => setTimeout(ok, 2000));
+    try { if ((await fetch('/api/andamento', {method: 'POST', body: '{}'})).ok) break; } catch { /* ainda fora */ }
+  }
+  semContato = false; f.textContent = 'O estúdio voltou. Pode continuar de onde parou.'; setTimeout(() => { if (!semContato) f.hidden = true; }, 5000);
+}
+// toda ação longa passa por aqui: barra com quanto falta, tempo, cancelar e, se falhar, o botão que resolve
+const DEMORA = 30;
+let correndo = 0;
+addEventListener('beforeunload', e => { if (correndo) e.preventDefault(); });
+async function comAndamento(caixa, texto, mandar, {cancela = false, refazer = null} = {}) {
+  const tarefa = [...crypto.getRandomValues(new Uint8Array(10))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const fala = no('b', {textContent: texto}), conta = no('span', {className: 'mudo pequeno'}), aviso = no('span', {className: 'pequeno'}), p = no('progress');
+  conta.setAttribute('aria-hidden', 'true'); p.setAttribute('aria-label', texto);
+  const parar = botao('Cancelar', async () => { parar.disabled = true; parar.textContent = 'Cancelando…'; await chamar('/api/cancelar', {tarefa}).catch(() => {}); });
+  const t0 = Date.now(); let fim = false;
+  const mostra = setTimeout(() => caixa.replaceChildren(no('div', {className: 'andamento'}, no('div', {className: 'barra'}, fala, ...(cancela ? [parar] : [])), p, conta, aviso)), 250);
+  correndo++;
+  (async () => {
+    while (!fim) {
+      await new Promise(ok => setTimeout(ok, 700));
+      if (fim) return;
+      const s = Math.round((Date.now() - t0) / 1000); let a = {};
+      try { a = await (await fetch('/api/andamento', {method: 'POST', body: JSON.stringify({tarefa})})).json(); } catch { /* quem avisa é a própria ação */ }
+      if (a.total) { p.max = a.total; p.value = a.feito; }
+      conta.textContent = [a.agora || '', a.total ? `${Math.min(a.feito + 1, a.total)} de ${a.total}` : '', s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`].filter(Boolean).join(' · ');
+      aviso.textContent = a.aviso || (s > DEMORA ? 'Está demorando mais que o comum.' + (cancela ? ' Se o warehouse estava desligado, ele leva um tempo para ligar. Você pode esperar ou cancelar.' : ' Pode deixar a tela aberta.') : '');
+    }
+  })();
+  try { return await mandar(tarefa); }
+  catch (x) { x.mostrado = true; clearTimeout(mostra); falhou(caixa, x, refazer); throw x; }
+  finally { fim = true; correndo--; clearTimeout(mostra); if (caixa.querySelector(':scope > .andamento:not(.falha)')) caixa.replaceChildren(); }
+}
+function falhou(caixa, x, refazer) {
+  if (x.tipo === 'login') abrirConta();
+  const b = refazer && x.tipo !== 'cota' && (x.tipo || !x.sugestoes) ? [botao('Tentar de novo', refazer)] : [];
+  caixa.replaceChildren(no('div', {className: 'andamento falha'}, no('p', {textContent: x.message}), ...(b.length ? [no('div', {className: 'opcoes'}, ...b)] : [])));
+}
+function abrirConta() { $('#conta').hidden = false; conta().then(() => { $('#conta').scrollIntoView({block: 'center'}); if (!$('#conta-form').hidden) $('#conta-form button').focus(); }); }
+// uma etapa por vez na tela: a entrada some quando há um painel ou um relatório aberto
+function ir(onde) {
+  for (const p of ['galeria', 'editor', 'pbi']) $('#passo-' + p).hidden = p !== onde;
+  $('#entrada').hidden = onde === 'editor' || onde === 'pbi'; $('.topo').classList.toggle('larga', $('#entrada').hidden);
+  if ($('#entrada').hidden) $('#perguntas').hidden = true;
+  $(onde === 'pbi' || (onde !== 'editor' && !$('#pbi').hidden) ? '#lugar-pbi' : '#lugar-criar').append($('#conta'));
+  if (onde === 'pbi') $('#conta').hidden = true;
+}
+function modo(m, focar) {
+  for (const [k, id] of [['criar', 'criar'], ['pbi', 'pbi']]) { $('#' + id).hidden = k !== m; $('#modo-' + k).setAttribute('aria-pressed', k === m); }
+  avisar(''); ir('entrada'); $('#perguntas').hidden = true; $('#criar-andamento').replaceChildren();
+  $('#selo').hidden = m === 'pbi';
+  if (m === 'pbi') listarPbi(); else $('#conta').hidden = !GENIE;
+  if (focar) $('#modo-' + m).focus();
 }
 function avisar(t) { $('#aviso').textContent = t || ''; $('#aviso').hidden = !t; }
 function no(tag, props = {}, ...filhos) { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; }
@@ -191,7 +280,7 @@ function origem(g) {
   document.querySelector(`[name=origem][value=${g ? 'genie' : 'ficticio'}]`).checked = true;
   document.querySelectorAll('.exemplos button').forEach(b => b.hidden = b.dataset.genie !== String(g));
   $('#conta').hidden = !g; if (g) conta();
-  prontas = []; avisar(''); $('#perguntas').hidden = $('#passo-galeria').hidden = $('#passo-editor').hidden = true;
+  prontas = []; avisar(''); $('#criar-andamento').replaceChildren(); ir('entrada'); $('#conta').hidden = !g; $('#perguntas').hidden = true;
 }
 // ---- conta do Databricks: o login é na página do Databricks; aqui só se pergunta como ele está ----
 let dentro = null, relogio = 0, voltas = 0;
@@ -202,12 +291,14 @@ function mostrarConta(c) {
     dentro: () => [no('b', {textContent: 'Você entrou como ' + c.nome}), no('span', {className: 'mudo', textContent: ' · ' + c.host.replace('https://', '')})],
     entrando: () => ['Termine o login na página do Databricks que abriu no navegador. Esta tela continua sozinha.'],
     sem_cli: () => ['Falta o programa Databricks CLI nesta máquina. Instale, ou peça à TI, e recarregue a página.'],
+    sem_conexao: () => ['Não consegui falar com o Databricks. Confira a internet ou a VPN.'],
     fora: () => ['Entre para usar os dados que o seu acesso permite.']};
   t.replaceChildren(...partes[c.estado]());
   const problemas = [c.erro, dentro && !c.espaco && 'A sua conta não vê o espaço da Genie que o estúdio usa. Peça acesso ao dono dos dados.',
     dentro && !c.warehouses.length && 'A sua conta não tem um SQL warehouse para usar. Peça ao admin do workspace.'].filter(Boolean);
   problemas.forEach(p => t.append(no('br'), p));
   $('#conta-form').hidden = $('#conta-nota').hidden = c.estado !== 'fora';
+  $('#conta-denovo').hidden = c.estado !== 'sem_conexao';
   $('#conta-cancelar').hidden = c.estado !== 'entrando';
   $('#conta-outra').hidden = !dentro; $('#conta-sair').hidden = !dentro || !c.proprio;
   $('#conta-warehouse').hidden = !dentro || c.warehouses.length < 2;
@@ -219,15 +310,16 @@ function mostrarConta(c) {
   voltas++;
 }
 async function conta(corpo = {}) {
-  if (!voltas) $('#conta-texto').textContent = 'Conferindo a sua conta no Databricks…';
+  if (!voltas || $('#conta-denovo').matches(':focus')) $('#conta-texto').textContent = 'Conferindo a sua conta no Databricks…';
   try { mostrarConta(await (await chamar('/api/conta', corpo)).json()); return true; }
   catch (e) { clearTimeout(relogio); $('#conta-texto').textContent = e.message; return false; }
 }
 // trocar de conta recomeça: um painel nunca junta o que duas contas podem ver
-async function trocarConta(corpo) { if ($('#montar').disabled) return avisar('Espere a busca terminar para trocar de conta.'); if (await conta(corpo)) { vez++; prontas = []; avisar(''); $('#perguntas').hidden = $('#passo-galeria').hidden = $('#passo-editor').hidden = true; } }
+async function trocarConta(corpo) { if ($('#montar').disabled) return avisar('Espere a busca terminar para trocar de conta.'); if (await conta(corpo) && $('#passo-pbi').hidden) { vez++; prontas = []; avisar(''); const c = $('#conta').hidden; ir('entrada'); $('#conta').hidden = c; $('#perguntas').hidden = true; } }
 $('#conta-form').onsubmit = e => { e.preventDefault(); trocarConta({acao: 'entrar', host: e.target.elements.host.value}); };
 $('#conta-outra').onclick = () => { $('#conta-form').hidden = $('#conta-nota').hidden = false; $('#conta-outra').hidden = true; $('#conta-form input').focus(); };
 $('#conta-sair').onclick = () => trocarConta({acao: 'sair'});
+$('#conta-denovo').onclick = () => conta();
 $('#conta-cancelar').onclick = () => conta({acao: 'cancelar'});
 $('#conta-warehouse select').onchange = e => conta({acao: 'warehouse', id: e.target.value});
 
@@ -235,28 +327,29 @@ $('#conta-warehouse select').onchange = e => conta({acao: 'warehouse', id: e.tar
 async function buscarDados(texto) {
   const {perguntas, limite} = await (await chamar('/api/perguntas', {texto})).json();
   avisar('Buscando os dados no Databricks. Costuma levar até um minuto.');
-  $('#passo-galeria').hidden = $('#passo-editor').hidden = $('#passo-pbi').hidden = true; $('#perguntas').hidden = false;
+  ir('entrada'); $('#conta').hidden = false; $('#perguntas').hidden = false;
   const linhas = perguntas.map(p => {
-    const estado = no('span', {className: 'mudo pequeno', textContent: 'Buscando…'}), li = no('li', {}, no('b', {textContent: p}), estado);
+    const estado = no('div', {className: 'mudo pequeno'}), li = no('li', {}, no('b', {textContent: p}), estado);
     return {p, li, estado}; });
   $('#perguntas').replaceChildren(...linhas.map(l => l.li));
   linhas.slice(limite).forEach(l => l.estado.textContent = `Ficou de fora: são até ${limite} perguntas por painel.`);
   const ok = await Promise.all(linhas.slice(0, limite).map(async l => {
     try {
-      const r = await (await chamar('/api/buscar', {pergunta: l.p})).json();
+      const r = await (await comAndamento(l.estado, 'Buscando', tarefa => chamar('/api/buscar', {pergunta: l.p, tarefa}), {cancela: true, refazer: montar})).json();
       l.estado.textContent = `Pronto: ${r.linhas} ${r.linhas === 1 ? 'linha' : 'linhas'}.` + (r.oficial ? '' : ' Atenção: a conta não usa as medidas oficiais.');
       return l.p;
     } catch (e) {
-      l.estado.textContent = e.message + (e.sugestoes?.length ? ' Experimente:' : '');
+      if (e.sugestoes?.length) l.estado.textContent = e.message + ' Experimente:';
       if (e.sugestoes?.length) l.li.append(no('div', {className: 'opcoes'}, ...e.sugestoes.map(s =>
         no('button', {type: 'button', textContent: s, onclick: () => { $('#texto').value = [...perguntas.filter(x => x !== l.p), s].join('\n'); montar(); }}))));
     } }));
   return ok.filter(Boolean);
 }
 async function galeria(texto = pedido, perguntas = prontas) {
-  const g = await (await chamar('/api/galeria', {texto, perguntas})).json();
   // a seção aparece antes: gráfico desenhado em área escondida sai com a largura errada
-  $('#passo-editor').hidden = $('#passo-pbi').hidden = true; $('#passo-galeria').hidden = false;
+  ir('galeria'); $('#conta').hidden = !GENIE; $('#passo-galeria').scrollIntoView({block: 'start'});
+  $('#galeria').replaceChildren(...Array.from({length: 4}, () => no('div', {className: 'osso'})));
+  const g = await (await chamar('/api/galeria', {texto, perguntas})).json().catch(() => { throw new Error('A resposta veio incompleta. Tente de novo.'); });
   $('#galeria').replaceChildren(...g.layouts.map(l => {
     const f = no('iframe', {srcdoc: l.html, tabIndex: -1, title: 'Prévia do modelo ' + l.nome}); f.setAttribute('sandbox', 'allow-scripts');
     const b = no('button', {className: 'modelo', type: 'button'}, no('span', {className: 'moldura'}, f),
@@ -279,25 +372,28 @@ async function montar() {
     const g = await galeria(texto, achadas);
     pedido = GENIE ? achadas.join('; ') : texto; prontas = achadas;   // o painel cita só o que foi respondido
     avisar(GENIE ? 'A Genie traduziu o pedido e os números vieram do Databricks. Trocar de modelo ou de gráfico não consulta de novo.' : 'Entendi: ' + g.entendido.join(', ') + '.' + (g.fora.length ? ' Este protótipo ainda não atende: ' + g.fora.join(', ') + '.' : ''));
-    $('#passo-galeria h2').focus();
-  } catch (e) { avisar(e.message); }
+    $('#passo-galeria').scrollIntoView({block: 'start'}); $('#passo-galeria h2').focus({preventScroll: true});
+  } catch (e) { if (!$('#galeria').querySelector('.modelo')) ir('entrada'); $('#conta').hidden = !GENIE; avisar(e.message); }
   $('#montar').disabled = false;
   document.querySelectorAll('[name=origem]').forEach(r => r.disabled = false);
 }
 async function abrir(id, nome) {
   layout = id; ajustes = novo(); $('#nome').textContent = 'Modelo ' + nome;
-  $('#vista').srcdoc = ''; $('#itens').replaceChildren(); $('#passo-galeria').hidden = true; $('#passo-editor').hidden = false;
-  scrollTo(0, $('#passo-editor').offsetTop - 12);
-  if (await atualizar()) $('#nome').focus({preventScroll: true}); else { $('#passo-editor').hidden = true; $('#passo-galeria').hidden = false; }
+  quadro('#vista', ''); $('#itens').replaceChildren(); avisar(''); ir('editor'); scrollTo(0, 0);
+  if (await atualizar()) $('#nome').focus({preventScroll: true}); else { ir('galeria'); $('#conta').hidden = !GENIE; }
 }
 async function atualizar(tentativa = ajustes, mexido = '') {
   const minha = ++vez;
+  $('#vista').setAttribute('aria-busy', 'true');
   try {
     const r = await (await chamar('/api/painel', {texto: pedido, perguntas: prontas, layout, ajustes: tentativa})).json();
     if (minha !== vez) return false;                 // chegou depois de um clique mais novo
-    ajustes = tentativa; visoes = r.visoes; $('#vista').srcdoc = r.html + irPara(visoes.find(v => v.id === mexido)); itens(); return true;
+    ajustes = tentativa; visoes = r.visoes; quadro('#vista', r.html + irPara(visoes.find(v => v.id === mexido))); itens(); return true;
   } catch (e) { avisar(e.message); return false; }
+  finally { if (minha === vez) $('#vista').setAttribute('aria-busy', 'false'); }
 }
+// quadro novo a cada desenho: trocar o srcdoc de um quadro já usado pode deixar a prévia em branco, e enche o histórico do navegador
+function quadro(id, html) { const v = $(id), n = v.cloneNode(false); n.srcdoc = html; v.replaceWith(n); }
 // a prévia recarrega a cada mudança: abre na aba do gráfico mexido e rola até ele (só na prévia, não no arquivo baixado)
 function irPara(v) {
   if (!v || !v.widget) return '';
@@ -365,9 +461,9 @@ document.querySelectorAll('[name=uso]').forEach(r => r.onchange = () => $('#atua
 $('#form-entrega').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), b = e.target.querySelector('button');
-  b.disabled = true; $('#caminhos').replaceChildren(no('p', {className: 'mudo', textContent: 'Lendo o seu acesso no Databricks…'}));
+  b.disabled = true;
   try {
-    const r = await (await chamar('/api/entrega', {publico: f.get('publico'), atual: f.get('uso') === 'perguntar' || f.get('atual') === 'sim', teams: f.has('teams'), perguntar: f.get('uso') === 'perguntar', de_novo: true})).json();
+    const r = await (await comAndamento($('#caminhos'), 'Lendo o seu acesso no Databricks', tarefa => chamar('/api/entrega', {tarefa, publico: f.get('publico'), atual: f.get('uso') === 'perguntar' || f.get('atual') === 'sim', teams: f.has('teams'), perguntar: f.get('uso') === 'perguntar', de_novo: true}), {refazer: () => e.target.requestSubmit()})).json();
     const lista = (t, xs) => xs.length ? [no('p', {className: 'pequeno', textContent: t}), no('ul', {}, ...xs.map(x => no('li', {textContent: `${x.oque}. Peça a: ${x.peca_a}.`})))] : [];
     $('#caminhos').replaceChildren(...r.avisos.map(a => no('p', {textContent: a})), ...r.opcoes.map(o =>
       no('div', {className: 'caminho' + (o.id === r.recomendada ? ' melhor' : '')},
@@ -376,7 +472,7 @@ $('#form-entrega').onsubmit = async e => {
         ...lista('Falta:', o.falta), ...lista('Confirmar antes:', o.confirmar),
         ...(o.modelos.length ? [no('p', {className: 'pequeno', textContent: 'Projetos para começar:'}), no('ul', {}, ...o.modelos.map(m =>
           no('li', {}, no('a', {href: m.url, target: '_blank', rel: 'noopener noreferrer', textContent: m.nome}), ': ' + m.oque + '.')))] : []))));
-  } catch (x) { $('#caminhos').replaceChildren(no('p', {textContent: x.message})); }
+  } catch (x) { if (!x.mostrado) $('#caminhos').replaceChildren(no('p', {textContent: x.message})); }
   b.disabled = false;
 };
 // Power BI: a análise é feita no servidor local; a tela só mostra o que está gravado na pasta do relatório
@@ -403,12 +499,13 @@ $('#pbi-abas').onkeydown = e => {
   e.preventDefault(); aba(bs[(k + bs.length) % bs.length].id.slice(4), true);
 };
 // cada ação devolve o relatório inteiro de novo: as abas nunca mostram partes de leituras diferentes
+const CANCELAVEL = ['/api/powerbi/numeros', '/api/powerbi/origem', '/api/powerbi/homologar'];
 async function agir(caminho, extra, espera, pronto) {
   if (ocupado) return;
-  ocupado = true; $('#pbi-estado').textContent = espera;
+  ocupado = true; const meu = pbi.nome;
   const bs = [...document.querySelectorAll('#passo-pbi button:not([role=tab]), #form-pbi button, #pbi-lista button, #pbi-lote button')].filter(b => !b.disabled); bs.forEach(b => b.disabled = true);
-  try { const r = await (await chamar(caminho, {nome: pbi.nome, ...extra})).json(); if (caminho === '/api/powerbi/escopo') escPbi = null; pintar(r); $('#pbi-estado').textContent = pronto(pbi); if ($('#pbi').open) listarPbi(); }
-  catch (x) { $('#pbi-estado').textContent = x.message; if (/entre no databricks|termine o login/i.test(x.message)) { $('#conta').hidden = false; conta(); } }
+  try { const r = await (await comAndamento($('#pbi-estado'), espera, tarefa => chamar(caminho, {nome: meu, tarefa, ...extra}), {cancela: CANCELAVEL.includes(caminho), refazer: () => agir(caminho, extra, espera, pronto)})).json(); if (caminho === '/api/powerbi/escopo') escPbi = null; pintar(r); $('#pbi-estado').textContent = pronto(pbi); }
+  catch (x) { if (!x.mostrado) $('#pbi-estado').textContent = x.message; if (/entre no databricks|termine o login/i.test(x.message)) abrirConta(); }
   bs.forEach(b => b.disabled = false); ocupado = false;
 }
 function pintar(r) {
@@ -420,12 +517,12 @@ function pintar(r) {
   // 1. relatório refeito
   $('#pbi-resumo').replaceChildren(
     no('h3', {textContent: 'Recomendação: ' + r.recomendacao}), P('Porque ' + r.porque + '.', 'pequeno'),
-    P(`${s.total} visuais: ${s.igual} iguais, ${s.trocado} com troca, ${s.agente} traduzidos pelo agente, ${s.pendente} pendentes.` + (s.novo ? ` Novos: ${s.novo}.` : '') + (s.fora ? ` Fora por escolha: ${s.fora}.` : '')),
+    no('div', {className: 'numeros'}, ...[[s.total, 'visuais do Power BI'], [s.igual, 'iguais'], [s.trocado, 'com troca'], [s.agente, 'traduzidos pelo agente'], [s.pendente, 'pendentes'], ...(s.novo ? [[s.novo, 'novos']] : []), ...(s.fora ? [[s.fora, 'fora por escolha']] : [])].map(([v, k]) => no('div', {}, no('b', {textContent: v}), k))),
     P((r.numeros ? `Números de ${r.numeros.quando}, em ${r.numeros.consultas} consultas.` : 'O relatório abaixo ainda está sem números.') + ' Os documentos ficaram em ' + r.pasta + '.', 'mudo pequeno'),
     ...(r.numeros?.fora.length ? [dobra(`Consultas sem número: ${r.numeros.fora.length}`, true, lista(r.numeros.fora))] : []),
     ...(r.pendencias.length ? [dobra('Pendências', s.pendente > 0, lista(r.pendencias), P('Peça ao agente para resolver, com a skill /migrar-powerbi.', 'mudo pequeno'))] : []),
     dobra('Prós e contras de cada entrega', false, tabela(cab, ls)));
-  if (novoHtml) $('#pbi-vista').srcdoc = r.html;
+  if (novoHtml) quadro('#pbi-vista', r.html);
   if (!escPbi) escPbi = {...structuredClone(r.escopo), rascunho: {}, mudou: false};
   pintarEscopo(); pintarFicticio(r, novoHtml);
   // 2. o que existe hoje no Power BI
@@ -440,7 +537,7 @@ function pintar(r) {
     !a.se_ficar ? P('Não avaliado: este arquivo não deixou ler os modos de armazenamento. Exporte o .pbit e analise de novo.') :
       a.se_ficar.length ? tabela(['Prioridade', 'O que a leitura mostra', 'No Power BI', 'Na migração'], a.se_ficar.map(m => [m.prioridade, m.achado, m.recomendacao, m.na_migracao])) : P('Nenhum ajuste do guia a apontar.'));
   // 3. origem, até a base bruta
-  const ligar = botao(o ? 'Ler de novo' : 'Ligar ao Unity Catalog', () => agir('/api/powerbi/origem', {}, 'Lendo o Unity Catalog com a sua conta. Pode levar um minuto…', x => x.origem.completo ? 'Todas as tabelas foram achadas, com as colunas e a linhagem.' : 'Ficou coisa por achar. Veja na aba Origem.'), o ? '' : 'principal');
+  const ligar = botao(o ? 'Ler de novo' : 'Ligar ao Unity Catalog', () => agir('/api/powerbi/origem', {}, 'Lendo o Unity Catalog com a sua conta', x => x.origem.completo ? 'Todas as tabelas foram achadas, com as colunas e a linhagem.' : 'Ficou coisa por achar. Veja na aba Origem.'), o ? '' : 'principal');
   $('#pbi-origem').replaceChildren(no('h3', {textContent: 'De onde vêm as tabelas'}),
     ...(!a.databricks ? [P('Nenhuma tabela deste relatório lê o Databricks.')] : [
       P(`${a.databricks} de ${a.tabelas} tabelas do modelo leem o Databricks.` + (o ? '' : ' Ligue ao Unity Catalog para ver de onde cada uma vem, até a base bruta.')),
@@ -453,7 +550,7 @@ function pintar(r) {
       ...(o.indicadores.length ? [dobra(`Indicadores que já têm medida de mesmo nome no Databricks: ${new Set(o.indicadores.map(i => i[0])).size}`, false, P('Mesmo nome não prova a mesma conta: compare as definições.', 'mudo pequeno'), tabela(['Indicador', 'Metric view', 'Medida'], o.indicadores))] : [])] : []));
   // 4. conferência com o Power BI
   const campos = r.planilha.map(l => { const i = no('input', {value: rascunho[l.slice(0, 3).join('|')] ?? l[4], inputMode: 'text', autocomplete: 'off', maxLength: 40, oninput: e => { rascunho[l.slice(0, 3).join('|')] = e.target.value; }}); i.setAttribute('aria-label', `Valor no Power BI: ${l[1] || l[0]}, ${l[2]}`); return i; });
-  const comparar = botao(h ? 'Comparar de novo' : 'Comparar', () => agir('/api/powerbi/homologar', r.pelo_link ? {} : {valores: campos.map(c => c.value)}, 'Comparando com o Power BI. Pode levar um minuto…', x => 'Parecer: ' + x.homologacao.parecer + '.'), 'principal');
+  const comparar = botao(h ? 'Comparar de novo' : 'Comparar', () => agir('/api/powerbi/homologar', r.pelo_link ? {} : {valores: campos.map(c => c.value)}, 'Comparando com o Power BI', x => 'Parecer: ' + x.homologacao.parecer + '.'), 'principal');
   $('#pbi-conferencia').replaceChildren(no('h3', {textContent: 'O relatório novo bate com o Power BI?'}),
     ...(h ? [no('p', {}, no('b', {textContent: h.parecer}), ` · ${h.aprovados} aprovados, ${h.reprovados} reprovados (${h.impedem} impedem a aprovação), ${h.nao_conferidos} não conferidos, ${h.aceitos} aceitos · rodada ${h.rodada}, ${h.quando}`)] : []),
     ...(h?.porque.length ? [no('h3', {textContent: 'Por que não bate'}), tabela(['Item', 'Causa provável', 'Evidência', 'De quem é a vez', 'O que fazer'], h.porque.map(d => [d.item, d.causa, d.evidencia, d.quem, d.acao]))] : []),
@@ -466,7 +563,7 @@ function pintar(r) {
   // 5. tempo
   const ganho = x => x == null ? '' : x >= 0 ? `${x}% mais rápido` : `${-x}% mais lento`;
   const env = no('input', {type: 'file', accept: '.json', onchange: async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 1.9e7) return $('#pbi-estado').textContent = 'O arquivo passa de 19 MB. Exporte uma página por vez.';
-    agir('/api/powerbi/tempo', {texto: await f.text()}, 'Lendo os tempos…', () => 'Tempos do Power BI lidos.'); }});
+    agir('/api/powerbi/tempo', {texto: await f.text()}, 'Lendo os tempos', () => 'Tempos do Power BI lidos.'); }});
   $('#pbi-tempo').replaceChildren(no('h3', {textContent: 'Quanto tempo leva para abrir'}),
     ...(t ? [P(`Total das páginas${t.total.comparadas ? ` medidas nos dois lados (${t.total.comparadas} de ${t.total.paginas})` : ''}: Power BI ${ms(t.total.power_bi_ms)}, Databricks ${ms(t.total.databricks_ms)}${t.total.ganho_pct == null ? '' : ' · ' + ganho(t.total.ganho_pct)}.`),
       tabela(['Página', 'Power BI', 'Databricks', 'Databricks em relação ao Power BI'], t.paginas.map(p => [p.pagina, ms(p.power_bi_ms), ms(p.databricks_ms), ganho(p.ganho_pct)]), {num: [1, 2]}),
@@ -514,7 +611,7 @@ function pintarEscopo(foco) {
     const faltou = porIndicador() === false || porGrafico() === false;
     pintarEscopo();
     if (faltou) return;
-    agir('/api/powerbi/escopo', {escopo: {modo: e.modo, modelo: e.modelo, nao: e.nao, novos: e.novos}}, 'Refazendo o relatório com a sua escolha…', x => {
+    agir('/api/powerbi/escopo', {escopo: {modo: e.modo, modelo: e.modelo, nao: e.nao, novos: e.novos}}, 'Refazendo o relatório com a sua escolha', x => {
       const s = x.resumo; return `Relatório refeito: ${s.total} visuais do Power BI` + (s.fora ? `, ${s.fora} fora por escolha` : '') + (s.novo ? `, ${s.novo} novos` : '') + (s.pendente ? `, ${s.pendente} pendentes` : '') + '.'; });
   };
   const abertas = new Set([...document.querySelectorAll('#pbi-escopo details[open]')].map(d => d.id));
@@ -547,7 +644,7 @@ function pintarEscopo(foco) {
 function pintarFicticio(r, novoHtml) {
   const f = r.ficticio, n = x => x.toLocaleString('pt-BR'), cx = $('#pbi-ficticio');
   const vol = no('select', {id: 'fic-linhas'}, ...[[20000, 'Só ver o relatório (20 mil linhas)'], [100000, 'Ver e simular até 100 mil linhas'], [1000000, 'Ver e simular até 1 milhão de linhas']].map(([v, t]) => no('option', {value: v, textContent: t, selected: v === (f?.simulacao ? Math.max(...f.simulacao.volumes) : 20000)})));
-  const criar = botao(f ? 'Criar de novo' : 'Criar dados fictícios', () => agir('/api/powerbi/ficticio', {linhas: +vol.value, simular: +vol.value > 20000}, 'Criando os dados e o relatório nesta máquina. Com 1 milhão de linhas, pode levar um minuto…', x => `Relatório fictício pronto: ${x.ficticio.consultas} consultas com números inventados.`), f ? '' : 'principal');
+  const criar = botao(f ? 'Criar de novo' : 'Criar dados fictícios', () => agir('/api/powerbi/ficticio', {linhas: +vol.value, simular: +vol.value > 20000}, 'Criando os dados e o relatório nesta máquina', x => `Relatório fictício pronto: ${x.ficticio.consultas} consultas com números inventados.`), f ? '' : 'principal');
   const s = f?.simulacao, t = x => x.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' ms';
   $('#pbi-ficticio-texto').replaceChildren(no('h3', {textContent: 'Ver o relatório sem ter os dados de origem'}),
     P('É opcional. Se você tem acesso à origem no Databricks, use "Buscar os números no Databricks", que traz os dados reais. Sem acesso, o estúdio inventa dados que seguem o modelo do Power BI: as mesmas tabelas, ligações, datas e filtros.'),
@@ -570,9 +667,16 @@ function pintarFicticio(r, novoHtml) {
 }
 function mostrarPbi(r) {
   pbi = null; rascunho = {}; escPbi = null; pintar(r); aba('relatorio'); $('#pbi-estado').textContent = '';
-  $('#passo-galeria').hidden = $('#passo-editor').hidden = true; $('#passo-pbi').hidden = false; $('#pbi-nome').focus();
+  avisar(''); ir('pbi'); scrollTo(0, 0); $('#pbi-nome').focus({preventScroll: true});
 }
-async function abrirPbi(nome) { $('#pbi-aviso').textContent = 'Abrindo…'; try { mostrarPbi(await (await chamar('/api/powerbi/abrir', {nome})).json()); $('#pbi-aviso').textContent = ''; } catch (x) { $('#pbi-aviso').textContent = x.message; } }
+async function abrirPbi(nome) {
+  if (ocupado) return; ocupado = true;
+  try { mostrarPbi(await (await comAndamento($('#pbi-aviso'), 'Abrindo o relatório', tarefa => chamar('/api/powerbi/abrir', {nome, tarefa}), {refazer: () => abrirPbi(nome)})).json()); } catch { /* já está na tela */ }
+  ocupado = false;
+}
+$('#pbi-voltar').onclick = () => { if (ocupado) return; modo('pbi', true); };
+$('#modo-criar').onclick = () => modo('criar'); $('#modo-pbi').onclick = () => modo('pbi');
+$('#inicio').onclick = () => modo('criar', true);
 function mostrarLote(l) {
   const ok = l.relatorios.filter(x => x.situacao === 'migrado').length;
   $('#pbi-lote').replaceChildren(no('h3', {textContent: `Pasta ${l.nome}: ${ok} de ${l.relatorios.length} relatórios lidos`}),
@@ -585,29 +689,28 @@ async function listarPbi() {
   try {
     const {relatorios: rs} = await (await chamar('/api/powerbi/lista', {})).json();
     $('#pbi-lista').hidden = !rs.length;
-    $('#pbi-lista').replaceChildren(no('h3', {textContent: 'Relatórios já lidos nesta máquina', style: 'padding-top:12px'}), tabela(['Relatório', 'Parecer', 'Visuais', 'Indicadores', 'Pendentes', 'Última ação', ''],
+    $('#pbi-lista').replaceChildren(no('h3', {textContent: 'Relatórios já lidos nesta máquina', style: 'padding-bottom:8px'}), tabela(['Relatório', 'Parecer', 'Visuais', 'Indicadores', 'Pendentes', 'Última ação', ''],
       rs.map(x => [x.apelido, x.parecer === '—' ? 'não comparado' : x.parecer.toLowerCase(), x.visuais, x.indicadores, x.pendentes, x.ultimo ? new Date(x.ultimo).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : '', botao('Abrir', () => abrirPbi(x.apelido))]), {num: [2, 3, 4]}));
   } catch (x) { $('#pbi-aviso').textContent = x.message; }
 }
-$('#pbi').ontoggle = e => { if (e.target.open) listarPbi(); };
 $('#form-pbi').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), arq = f.get('arquivo'), b = e.target.querySelector('button');
-  b.disabled = true; $('#pbi-lote').hidden = true; $('#pbi-aviso').textContent = 'Lendo. Pelo link ou numa pasta com vários, pode levar alguns minutos…';
+  if (ocupado) return;
+  b.disabled = ocupado = true; $('#pbi-lote').hidden = true; $('#pbi-aviso').replaceChildren();
+  const ler = mandar => comAndamento($('#pbi-aviso'), 'Lendo o relatório', mandar, {refazer: () => e.target.requestSubmit()});
   try {
     let r;
     if (arq && arq.size) {
       if (!/\.pbi[xt]$/i.test(arq.name) || arq.size > 3e8) throw new Error('Envie um .pbix ou .pbit de até 300 MB. Maior que isso, salve como modelo (.pbit) no Power BI Desktop.');
-      r = await fetch('/api/powerbi/arquivo?' + new URLSearchParams({nome: f.get('nome'), ext: arq.name.slice(arq.name.lastIndexOf('.')).toLowerCase()}), {method: 'POST', body: arq});
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Não consegui ler o arquivo.');
-    } else r = await chamar('/api/powerbi', {origem: f.get("fonte"), nome: f.get('nome')});
-    r = await r.json(); $('#pbi-aviso').textContent = '';
-    if (r.lote) mostrarLote(r.lote); else mostrarPbi(r);
-    listarPbi();
-  } catch (x) { $('#pbi-aviso').textContent = x.message; }
-  b.disabled = false;
+      r = await ler(() => receber(() => fetch('/api/powerbi/arquivo?' + new URLSearchParams({nome: f.get('nome'), ext: arq.name.slice(arq.name.lastIndexOf('.')).toLowerCase()}), {method: 'POST', body: arq})));
+    } else r = await ler(tarefa => chamar('/api/powerbi', {origem: f.get('fonte'), nome: f.get('nome'), tarefa}));
+    r = await r.json();
+    if (r.lote) { mostrarLote(r.lote); listarPbi(); } else mostrarPbi(r);
+  } catch (x) { if (!x.mostrado) $('#pbi-aviso').textContent = x.message; }
+  b.disabled = ocupado = false;
 };
-$('#pbi-numeros').onclick = () => agir('/api/powerbi/numeros', {}, 'Consultando o warehouse (só leitura; usa a cota do dia)…', x => `${x.numeros.consultas} consultas com números.` + (x.numeros.fora.length ? ` Ficaram fora: ${x.numeros.fora.length}.` : '') + ' Confira com o original antes de mostrar a alguém.');
+$('#pbi-numeros').onclick = () => agir('/api/powerbi/numeros', {}, 'Buscando os números no Databricks', x => `${x.numeros.consultas} consultas com números.` + (x.numeros.fora.length ? ` Ficaram fora: ${x.numeros.fora.length}.` : '') + ' Confira com o original antes de mostrar a alguém.');
 function salvar(blob, nome) { const a = no('a', {href: URL.createObjectURL(blob), download: nome}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 $('#pbi-html').onclick = () => salvar(new Blob([pbi.html], {type: 'text/html'}), 'relatorio.html');
 $('#pbi-zip').onclick = async () => { try { salvar(await (await chamar('/api/powerbi/zip', {nome: pbi.nome})).blob(), 'migracao_powerbi.zip'); } catch (x) { $('#pbi-estado').textContent = x.message; } };
@@ -617,6 +720,6 @@ $('#form').onsubmit = e => { e.preventDefault(); montar(); };
 $('#texto').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); montar(); } };
 document.querySelectorAll('.exemplos button').forEach(b => b.onclick = () => { $('#texto').value = b.textContent; montar(); });
 document.querySelectorAll('[data-baixar]').forEach(b => b.onclick = () => baixar(b.dataset.baixar));
-$('#voltar').onclick = () => galeria().catch(e => avisar(e.message));
+$('#voltar').onclick = () => galeria().then(() => $('#passo-galeria h2').focus()).catch(e => avisar(e.message));
 </script>
 </body></html>

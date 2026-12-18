@@ -13,7 +13,11 @@ import datetime as dt
 import json
 import pathlib
 import re
+import sys
 import unicodedata
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "governanca"))
+import conexao  # noqa: E402
 
 PROFUNDIDADE, MAX_NOS = 8, 150
 BRUTA = re.compile(r"(bronze|raw|landing|stag|bruta|fonte|origem)", re.I)
@@ -63,15 +67,28 @@ def _vizinhos(d: dict, lado: str) -> list[dict]:
             for i in (u.get("tableInfo") or {} for u in (d or {}).get(lado) or []) if i.get("name") and i.get("catalog_name") and i.get("schema_name")]
 
 
+def _caiu(e):
+    """Queda de conexão ou login vencido não é tabela que falta: para tudo, e o que estava gravado continua."""
+    f = conexao.classificar(str(e))
+    if f:
+        raise f from None
+
+
 def subir(objetos, ler_linhagem, profundidade=PROFUNDIDADE, limite=MAX_NOS) -> tuple[dict, dict, bool]:
     """Linhagem para cima, nível a nível, sem repetir nó. Devolve ({nó: {pais, tipo, erro}}, {metric views vistas}, cortou?)."""
     nos = {o: {"pais": [], "tipo": "", "erro": None} for o in objetos}
     mvs, fronteira, cortou = {}, list(objetos), False
 
+    t = conexao.atual()
+
     def ler(n):
+        t.checar()
         try:
-            return ler_linhagem(n), None
+            r = ler_linhagem(n)
+            t.passo(t.feito + 1, 0, "Seguindo a linhagem até a base bruta")
+            return r, None
         except (Exception, SystemExit) as e:          # noqa: BLE001 — sem permissão num nó não derruba os outros
+            _caiu(e)
             return {}, str(e)[:160]
     for nivel in range(profundidade + 1):
         if not fronteira:
@@ -142,11 +159,16 @@ def ligar(inv: dict, ler_tabela, ler_linhagem, ler_tags=None, com_contrato=(), m
     fs = fontes(m)
     objs = list(dict.fromkeys(o for f in fs.values() for o in f["objetos"]))
 
+    tarefa = conexao.atual()
+
     def ler(n):
+        tarefa.checar()
         try:
             t = ler_tabela(n)
+            tarefa.passo(tarefa.feito + 1, 0, "Lendo as tabelas do Unity Catalog")
             return (t, None) if t else ({}, "não existe ou sem permissão de leitura")
         except (Exception, SystemExit) as e:          # noqa: BLE001
+            _caiu(e)
             return {}, str(e)[:160]
     with cf.ThreadPoolExecutor(max_workers=3) as ex:
         uc = dict(zip(objs, ex.map(ler, objs)))
@@ -309,6 +331,7 @@ def ligar_pasta(pasta: pathlib.Path, perfil=None) -> dict:
     import linhagem_base as LB
     import migrar as M
     LB.PERFIL = perfil or LB.PERFIL
+    conexao.conferir()
     inv = json.loads((pasta / "inventario.json").read_text(encoding="utf-8"))
     r = ligar(inv, LB.ler_tabela, LB.ler_linhagem, LB.ler_tags, contratos(M.RAIZ), mesmo_host(inv, LB.PERFIL))
     aplicar(pasta, inv, r)
@@ -394,6 +417,15 @@ def casos() -> list[tuple[str, bool]]:
     ok("catálogo: outro workspace é avisado", "outro workspace" in "\n".join(secao({**r, "mesmo_workspace": False})) and "outro workspace" not in "\n".join(secao(r)))
     nos, _, cortou = subir(["a.b.n0"], lambda n: {"upstreams": [info(f"a.b.n{int(n[5:]) + 1}")]}, profundidade=3)
     ok("catálogo: linhagem funda para no limite e avisa", cortou and len(nos) == 4)
+
+    def ao_ler(erro):
+        def ler(n):
+            raise SystemExit(erro)
+        try:
+            return subir(["a.b.n0"], ler)[0]["a.b.n0"]["erro"]
+        except conexao.Falha as e:
+            return e.tipo
+    ok("catálogo: queda ou login vencido param a leitura; tabela sem permissão, não", [ao_ler("dial tcp: lookup x: no such host"), ao_ler('{"error":"invalid_grant"}'), ao_ler("PERMISSION_DENIED")] == ["conexao", "login", "PERMISSION_DENIED"])
     with tempfile.TemporaryDirectory() as tmp:
         pasta = pathlib.Path(tmp) / "saida" / "r1"
         salvo = (M.SAIDA, M.RAIZ)

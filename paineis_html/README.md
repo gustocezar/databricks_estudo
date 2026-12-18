@@ -70,6 +70,12 @@ a camada do app React ou o `painel.yml`.
 3. o warehouse roda o SQL com o acesso de quem entrou, e o formato do resultado define os gráficos possíveis;
 4. o resultado fica na memória: trocar de modelo ou de gráfico não consulta de novo.
 
+**Queda e demora.** Toda chamada ao Databricks feita pela tela passa por `governanca/conexao.py`: prazo em cada chamada, até
+três novas tentativas quando a rede cai, e nenhuma quando o login venceu ou a cota acabou. A pergunta à Genie não se repete, para
+não gastar a cota duas vezes. Desistir ou cancelar também cancela a consulta no warehouse. A tela acompanha por
+`/api/andamento` e cancela por `/api/cancelar`; falha de conexão chega como 503, com o tipo (`conexao`, `login`, `cota`, `demora`
+ou `cancelado`).
+
 O painel recusa saldo somado entre dias e avisa quando o período foi contado pelo relógio (os dados do projeto vão além
 da data de hoje), quando há registro vazio fora da conta, quando a conta não usa as medidas oficiais e quando a
 medida usa o último dia de cada corte (L153). Pergunta sem resposta volta com as sugestões da Genie.

@@ -18,6 +18,7 @@ import threading
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "governanca"))
+import conexao  # noqa: E402
 
 PROPRIO = "estudio-paineis"
 ESPERA = 300                        # segundos para a pessoa terminar o login no navegador
@@ -59,7 +60,7 @@ class CLI:
 
     def api(self, perfil: str):
         from cenario import TransporteCLI
-        return TransporteCLI(perfil)
+        return TransporteCLI(perfil, prazo=conexao.TEMPO_CHAMADA)
 
 
 class Padrao:
@@ -83,6 +84,7 @@ class Login:
         self.projeto = self.perfil
         self.conta, self.erro, self.processo, self.vez = None, "", None, 0
         self.ao_trocar = lambda: None
+        self.motivo = "conta"                       # por que a última leitura da conta falhou: conexao, login ou conta
         self.trava = threading.RLock()
 
     # ---- o que a tela pergunta ----
@@ -112,11 +114,18 @@ class Login:
         if not perfil or perfil not in perfis:
             return base
         conta = self._ler(perfil, perfis[perfil])
+        if not conta and self.motivo != "conta":    # a rede caiu: pedir outro login não resolveria
+            return {**base, "estado": "sem_conexao" if self.motivo == "conexao" else "fora", "erro": self.erro or (conexao.SemLogin.frase if self.motivo == "login" else "")}
         with self.trava:
             if vez == self.vez and conta:           # ninguém trocou de conta enquanto a API respondia
                 self._guardar(conta)
                 return {**conta, "warehouse": self.warehouse, "erro": self.erro}
         return base
+
+    def esquecer_conta(self):
+        """Uma consulta disse que o login venceu ou que a rede caiu: a próxima leitura confere de novo, sem trocar de conta."""
+        with self.trava:
+            self.conta = None
 
     def exigir(self):
         """Antes de consultar ou de ler o acesso: com a conta saída ou no meio do login, nada vai ao Databricks."""
@@ -211,6 +220,8 @@ class Login:
         try:
             ok, eu = T.chamar("GET", "/api/2.0/preview/scim/v2/Me")
             if not ok or not isinstance(eu, dict):
+                f = conexao.classificar(str(eu))
+                self.motivo = f.tipo if f else "conta"
                 return None
             ok, w = T.chamar("GET", "/api/2.0/sql/warehouses")
             lista = (w.get("warehouses") or []) if ok and isinstance(w, dict) else []

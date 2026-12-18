@@ -18,6 +18,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 18/12/2026
 
+### Estúdio: aguenta queda e lentidão da conexão, mostra o progresso e ganhou telas novas
+- **O que mudou:**
+  - **conexão:** toda chamada da tela ao Databricks tem prazo. Queda de rede tenta de novo até três vezes; login vencido e cota
+    acabada param na hora, cada um com a sua mensagem. Cancelar ou desistir também cancela a consulta no Databricks;
+  - **nada se perde:** uma queda no meio não troca mais os números bons, e a tentativa seguinte só faz as consultas que faltaram;
+  - **progresso:** barra com o que está rodando, quanto falta e o tempo, com **Cancelar** e **Tentar de novo**;
+  - **telas:** a entrada pergunta o que a pessoa quer fazer (criar um painel ou refazer um relatório do Power BI), com uma faixa no
+    alto, o selo da origem dos dados, "Voltar ao início", tema escuro e celular;
+  - a prévia do editor às vezes ficava em branco. Agora o quadro é trocado a cada desenho.
+- **Por quê:** pedido do dono: resiliência nas conexões, barra de carregar e telas intuitivas e bonitas.
+- **Onde:** `governanca/conexao.py` (novo), `governanca/cenario.py`, `governanca/mutantes.py`, `paineis_html/estudio*.py`,
+  `paineis_html/estudio/tela.html`, `powerbi_migracao/migrar.py` e `catalogo_uc.py`.
+- **Conferência:**
+  - `estudio.py testar` 231/231 e `migrar.py testar` 199/199; mutantes dos portões `conexao` 4/4, `tela_powerbi` 14/14 e
+    `catalogo_uc` 12/12 pegos;
+  - no navegador, com o Databricks simulado: queda na 9ª de 24 consultas, com 8 guardadas e a retomada a partir delas; cancelar em
+    menos de 0,1 s; login vencido; estúdio parado e reaberto, com a tela voltando sozinha; sem rolagem lateral no celular;
+  - com o login real vencido, a tela diz que venceu e pede para entrar.
+- **Não verificado:** o progresso e o cancelar com uma consulta real no warehouse e com uma pergunta real à Genie, porque o login
+  está vencido; outros navegadores
+- **Docs atualizadas:** manual e README do estúdio · migração (README) · playbook (matriz de resiliência) · lições (L155) ·
+  AGENTS · 09 · Situação · inventário · funcionalidades
+
 ### Telas do estúdio: escolher o que migrar e ver o relatório com dados fictícios
 - **O que mudou:** o relatório do Power BI no estúdio ganhou duas abas:
   - **O que migrar:** tudo ou só uma parte, o modelo de página, indicadores e gráficos novos. Grava o `escopo.yml` e refaz o
