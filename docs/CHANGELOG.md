@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Versão v1.10.0: a migração do Power BI que se confere sozinha, com telas
+- **O que mudou:** seção da v1.10.0 em `docs/VERSOES.md`, com o que entra, o que mudou no workspace (nada) e as limitações. A tag
+  anotada `v1.10.0` vai no commit desta entrada, depois do CI verde, e a release sai com as mesmas notas.
+- **Por quê:** pedido do dono ("Sim, fecha").
+- **Onde:** `docs/VERSOES.md`, `docs/README.md`, `README.md`, `docs/08_MANUAL_DO_CLIENTE.md`, GitHub e as apresentações do diretor de dados e do framework.
+- **Conferência:** só pela API, em 17/12: 9 painéis com 0 erros e 0 avisos; 0 de 11 bundles com deriva; 11 de 19 jobs e pipelines
+  com as 4 tags. Os testes do CI rodaram antes numa cópia limpa.
+- **Não verificado:** a migração com um relatório real, no warehouse e contra o Power BI de verdade
+- **Docs atualizadas:** VERSOES · docs/README · README · 08
+
 ### Telas do estúdio para a migração do Power BI: assessment, origem, conferência, tempo e pasta
 - **O que mudou:** a caixa "Trazer um relatório do Power BI" passou a aceitar também uma pasta com vários relatórios e a
   listar os já lidos na máquina. Cada relatório abre com uma linha de próximo passo e cinco abas: relatório refeito, o que

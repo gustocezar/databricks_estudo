@@ -23,6 +23,48 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.10.0 · 17/12/2026 · a migração do Power BI que se confere sozinha, com telas
+
+Versão menor sobre a v1.9.0. Antes de migrar, a pessoa vê o tamanho e os riscos do relatório e de onde vem cada tabela, até a
+base bruta. Depois, o agente compara o relatório novo com o Power BI, explica cada diferença e refaz. Tudo isso também
+aparece na tela do estúdio. **A migração ainda não foi provada com um relatório real.** Fechada em 17/12 a pedido do dono.
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Assessment e baseline | quantas tabelas, colunas, joins, regras, indicadores, páginas e visuais, com riscos e melhorias em desempenho, governança, ontologia e segurança; avisa se a origem mudar no meio da migração | `powerbi_migracao/assessment.py` |
+| Origem ligada ao Unity Catalog | cada tabela do Power BI que lê o Databricks, de onde vem até a base bruta, as colunas que faltam e os indicadores que já têm medida de mesmo nome | `migrar.py linhagem` |
+| Homologação | matriz de validação de valores, indicadores, descrições, estrutura e linhagem, com o parecer, a causa provável de cada diferença e até 3 rodadas de correção; só o dono aceita uma diferença | `migrar.py homologar` e `refazer` |
+| Tempo | cada visual e a abertura de cada página, Power BI × Databricks, só com o que foi medido nos dois lados | `migrar.py desempenho` |
+| Pasta com vários relatórios | junta as versões do mesmo relatório, escolhe a melhor fonte e avisa quando elas diferem; um painel mostra a etapa e o parecer de cada um | `migrar.py lote` e `observar` |
+| Telas no estúdio | link, arquivo ou pasta, com cinco abas e uma linha de próximo passo; os números do Power BI se digitam ali | [manual](../paineis_html/MANUAL.md) |
+| Spec 2.11 e documentação | a migração que se confere entra no consumo (E6) como opção; tarefas e gates não mudam | [SPEC](../specs/aplicar-base-bruta/SPEC.md), [playbook](02_PLAYBOOK.md) |
+
+### O que mudou no workspace
+
+- Nada. A migração só leu o Unity Catalog, pela API.
+
+### Como foi conferida
+
+- `migrar.py testar` 146 de 146, `estudio.py testar` 186 de 186 e `mutantes.py checar` 157 de 157, sem rede, no CI.
+- Com o Power BI do projeto e o catálogo real: 8 de 8 tabelas achadas, nenhuma coluna faltando, 7 rastreadas até a base bruta.
+- As telas percorridas no navegador, no computador e em tamanho de celular, com dados fictícios. Com todos os valores iguais, os
+  dois relatórios do projeto dão "homologado com ressalvas", só por descrições.
+- Implantado, pela API em 17/12: `paineis.py api` com 9 painéis, 0 erros e 0 avisos; 0 de 11 bundles com deriva; 11 de 19 jobs
+  e pipelines com as 4 tags (os outros 8 são de fora do repositório).
+
+### Limitações conhecidas
+
+- Nenhum relatório real foi lido, por link ou arquivo, e nada foi comparado com o Power BI de verdade.
+- As consultas da migração não rodaram no warehouse, então não há tempo real medido. A exportação real do Analisador de
+  desempenho também não foi lida.
+- No SQL escrito dentro do Power BI, as tabelas são achadas, mas as colunas não são conferidas. Permissão parcial no catálogo
+  só foi simulada.
+- As telas não foram testadas com leitor de tela, e aceitar uma diferença continua fora delas, no `decisoes.yml`.
+- Continuam as limitações da v1.9.0, como a lista do que não se converte, a skill sem teste no Copilot e no Codex e a função
+  corrigida das views, que roda pela primeira vez na carga de 18/12, às 05:00.
+
 ## v1.9.0 · 17/12/2026 · um relatório do Power BI refeito a partir do link ou do arquivo
 
 Versão menor sobre a v1.8.0. Aponte o link ou o arquivo de um relatório do Power BI que lê o Databricks e receba a linhagem, o
