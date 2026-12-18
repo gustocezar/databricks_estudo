@@ -2,8 +2,8 @@
 Task-Spec, noturno/TASKSPEC.md § 7).
 
 Um portão decide se algo conta como pronto: a fábrica (P54), o fechamento do E9 (P49), o score de qualidade (P51), os
-módulos (P50), a maturidade (P53), o Outcome Brief do relatório noturno (`noturno/brief.py`) e a homologação
-da migração do Power BI (`powerbi_migracao/homologar.py`).
+módulos (P50), a maturidade (P53), o Outcome Brief do relatório noturno (`noturno/brief.py`) a homologação,
+o assessment e o lote da migração do Power BI (`powerbi_migracao/`).
 As revisões de 14/12 acharam "pronto sem prova" em dois deles com os testes passando. Aqui, cada mutante tira uma
 trava do código numa cópia do repositório e roda o `testar` do script: o teste tem de reprovar. É a ideia do
 `taskspec eval-audit`, sem o CLI, para rodar em qualquer máquina. Sem rede, sem cota; não muda o repositório.
@@ -174,6 +174,9 @@ PORTOES = {
          "divergência aceita sai como homologado limpo"),
         ("agente-aceita", ' or str(a["aprovado_por"]).strip().lower() in ("agente", "claude", "copilot", "codex", "ia")', "",
          "o próprio agente aceita a divergência"),
+        ("tempo-barra", "p[\"databricks_ms\"], INFO, False, ev))", "p[\"databricks_ms\"], REPROVADO, True, ev))", "tempo pior vira reprovação de valor"),
+        ("baseline-ignorada", 'REPROVADO, False, "a origem mudou desde a baseline', 'APROVADO, False, "a origem mudou desde a baseline',
+         "origem que mudou no meio da migração homologa limpo"),
         ("aceite-sem-motivo", 'if not isinstance(a, dict) or not a.get("motivo") or', "if not isinstance(a, dict) or", "aceite sem motivo"),
         ("arredondamento-largo", "return a is not None and b is not None and round(a, _casas(f)) == round(b, _casas(f))",
          "return a is not None and b is not None", "qualquer diferença vira arredondamento e aprova"),
@@ -185,6 +188,33 @@ PORTOES = {
          "indicador aprovado com valor reprovado"),
         ("dias-diferentes", 'if extra.get("pbi_ultima_data") and', "if False and", "dado de outro dia vira erro de tradução"),
         ("laco-sem-fim", "    return feitas < MAX_RODADAS or mais", "    return True", "o agente refaz para sempre, sem levar ao dono"),
+    ]),
+    "assessment": ("powerbi_migracao/assessment.py", [
+        ("baseline-reescrita", "    if nova_baseline or not fb.exists():", "    if True:", "cada leitura vira a baseline e a deriva some"),
+        ("assinatura-cega", '        if base["assinatura"][k] != agora["assinatura"][k]:', "        if False:", "fórmula trocada sem mudar a contagem passa"),
+        ("joins-dois-sentidos", '"dois sentidos": sum(r["dois_lados"] for r in rs)', '"dois sentidos": 0', "join nos dois sentidos some dos big numbers"),
+        ("joins-inativos", '"inativos": sum(not r["ativa"] for r in rs)', '"inativos": 0', "join inativo some dos big numbers"),
+        ("complexo-vira-simples", 'if fs & (FUNCOES["iteradores"] | FUNCOES["tabela virtual"]) or cadeia > 2 or len(fs) > 5:', "if False:",
+         "indicador com iterador conta como simples"),
+        ("abertura-soma", '"databricks_ms": max(a_db) if a_db else None', '"databricks_ms": sum(a_db) if a_db else None',
+         "a abertura da página soma consultas que correm juntas"),
+        ("ganho-inventado", "ganho = lambda p, d: round(100 * (p - d) / p) if p and d is not None else None",
+         "ganho = lambda p, d: round(100 * ((p or 0) - (d or 0)) / (p or 1))", "ganho sem o tempo do Power BI"),
+        ("rls-sem-melhoria", '    if m.get("papeis"):\n        mel("segurança"', '    if False:\n        mel("segurança"', "RLS sem a recomendação de recriar no Unity Catalog"),
+        ("pessoal-sem-melhoria", "    if pess:\n        mel(", "    if False:\n        mel(", "coluna de dado pessoal sem a recomendação da tag"),
+        ("melhoria-fora-de-ordem", "    o.sort(key=lambda x: (PRIORIDADE[x[\"prioridade\"]], x[\"area\"]))", "", "melhoria de prioridade baixa antes da alta"),
+        ("html-sem-trava", "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">", "",
+         "a página da observabilidade perde a trava de conteúdo"),
+    ]),
+    "lote": ("powerbi_migracao/lote.py", [
+        ("versoes-iguais-sempre", '        if len({v["assinatura"][k] for v in grupo}) > 1:', "        if False:", "versões diferentes do mesmo relatório passam caladas"),
+        ("formato-ignorado", 'else (lambda v: (FORMATOS[v["formato"]], -v["mtime"]))', 'else (lambda v: -v["mtime"])', "o .pbix vence o .pbit só por ser mais novo"),
+        ("diferente-escolhe-formato", 'ordem = (lambda v: -v["mtime"]) if difs else', 'ordem = (lambda v: (FORMATOS[v["formato"]], -v["mtime"])) if difs else',
+         "com versões diferentes, escolhe pelo formato e não pela mais recente"),
+        ("modelo-emprestado", 'mod = rel if rel["tem_modelo"] else (sorted(mods, key=ordem)[0] if mods else None)', "mod = rel",
+         "relatório sem modelo não pega o modelo de outra versão"),
+        ("lote-diferente-sai-zero", ' and not x["diferencas"] for x in linhas) else 1', " for x in linhas) else 1", "lote com versões diferentes sai com 0"),
+        ("chave-literal", "        t = SUFIXOS.sub(\"\", s).strip(\" _.-\")", "        t = s", "'Vendas (1)' e 'Vendas' viram dois relatórios"),
     ]),
     "brief": ("noturno/brief.py", [
         ("bloco-aberto", "return resto.split(FECHA, 1)[0] if FECHA in resto else None", "return resto.split(FECHA, 1)[0]",

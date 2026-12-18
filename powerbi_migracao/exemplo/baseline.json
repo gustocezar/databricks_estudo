@@ -1,0 +1,80 @@
+{
+ "criada_em": "17/12/2026 20:45",
+ "tabelas": {
+  "total": 8,
+  "por modo": {
+   "import": 8
+  },
+  "de data": 1,
+  "ocultas": 0,
+  "com descrição": 8
+ },
+ "fontes no Databricks": {
+  "objetos": 8,
+  "conectores": {
+   "Databricks": 8
+  },
+  "com SQL próprio": 0,
+  "com pendência": 0
+ },
+ "colunas": {
+  "total": 47,
+  "calculadas": 0,
+  "ocultas": 34,
+  "com descrição": 0,
+  "hierarquias": 0
+ },
+ "joins": {
+  "total": 12,
+  "ativos": 12,
+  "inativos": 0,
+  "dois sentidos": 0,
+  "muitos para muitos": 0
+ },
+ "indicadores": {
+  "total": 51,
+  "usados nos visuais": 30,
+  "usados com as que eles chamam": 34,
+  "sem uso": 17,
+  "ocultos": 6,
+  "com descrição": 35,
+  "com formato": 45,
+  "complexidade": {
+   "simples": 15,
+   "média": 19,
+   "complexa": 17
+  },
+  "funções DAX": {
+   "contexto": 37,
+   "tempo": 6,
+   "iteradores": 0,
+   "tabela virtual": 1
+  }
+ },
+ "regras": {
+  "filtros": {
+   "relatório": 3,
+   "página": 0,
+   "visual": 0
+  },
+  "segurança por linha (papéis)": 0,
+  "parâmetros e expressões": 2
+ },
+ "relatório": {
+  "páginas": 4,
+  "páginas ocultas ou de dica": 0,
+  "visuais": 36,
+  "por tipo": {
+   "card": 16,
+   "clusteredColumnChart": 6,
+   "tableEx": 5,
+   "textbox": 4,
+   "lineChart": 3,
+   "columnChart": 2
+  }
+ },
+ "assinatura": {
+  "modelo": "30ab7dc7b521a742",
+  "relatorio": "8a64c949bb48ea6c"
+ }
+}

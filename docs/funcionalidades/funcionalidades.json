@@ -28,7 +28,7 @@
     {
      "comando": "python3 carga_diaria/conferir_dia.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 carga_diaria/calendario.py testar",
@@ -38,7 +38,7 @@
     {
      "comando": "python3 governanca/caso_integrado.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 1
@@ -84,7 +84,7 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
@@ -131,7 +131,7 @@
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py validar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 1.2
     }
    ],
    "lacunas": 2
@@ -179,17 +179,17 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.7
     },
     {
      "comando": "python3 governanca/contratos.py validar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.8
     },
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.8
     }
    ],
    "lacunas": 1
@@ -295,12 +295,12 @@
     {
      "comando": "python3 governanca/genie.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/acesso_genie.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/paineis.py testar",
@@ -310,17 +310,17 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.7
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 2.5
+     "segundos": 5.4
     }
    ],
    "lacunas": 6
@@ -427,12 +427,12 @@
     {
      "comando": "python3 tuning/tuning.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 4
@@ -481,22 +481,22 @@
     {
      "comando": "python3 governanca/modulos.py checar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/cenario.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/linhagem_base.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
@@ -530,7 +530,7 @@
     {
      "comando": "python3 noturno/noturno.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/apelidos.py testar",
@@ -540,7 +540,7 @@
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.7
     }
    ],
    "lacunas": 2
@@ -691,7 +691,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Migrar um relatório do Power BI (17/12)",
-   "falta": "um `.pbix` real pela biblioteca `pbixray`; o link com um login real; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
+   "falta": "um `.pbix` real pela biblioteca `pbixray`; o link com um login real; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -889,5 +889,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "17/12/2026 20:29 (Brasília)"
+ "demonstracao": "17/12/2026 21:06 (Brasília)"
 }

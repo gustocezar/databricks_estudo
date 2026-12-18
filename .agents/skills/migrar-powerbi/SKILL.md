@@ -1,6 +1,6 @@
 ---
 name: migrar-powerbi
-description: Lê um relatório do Power BI que usa dados do Databricks, a partir do link ou do arquivo (.pbix, .pbit, .pbip), levanta a linhagem e o modelo semântico, refaz o relatório em AI/BI, React (AppKit) e HTML, compara as opções numa matriz de prós e contras e homologa contra o original (valores, indicadores e descrições, numa matriz de validação, refazendo até bater), do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for migrar, refazer, analisar ou comparar um relatório do Power BI.
+description: Lê um relatório do Power BI que usa dados do Databricks, a partir do link, do arquivo (.pbix, .pbit, .pbip) ou de uma pasta com vários relatórios e versões, faz o assessment com os big numbers e a baseline, levanta a linhagem e o modelo semântico, refaz o relatório em AI/BI, React (AppKit) e HTML, compara as opções numa matriz de prós e contras e homologa contra o original (valores, indicadores e descrições, numa matriz de validação, refazendo até bater), do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for migrar, refazer, analisar ou comparar um relatório do Power BI.
 argument-hint: o link do relatório ou o caminho do arquivo, e um apelido
 ---
 
@@ -26,10 +26,24 @@ python3 powerbi_migracao/migrar.py tudo "<link ou arquivo>" --nome <apelido>
 - Link: usa o login da pessoa no Azure CLI. Sem login, peça que **ela** rode `az login --allow-no-subscriptions`. Não peça
   nem aceite token ou senha.
 - "não traz o modelo semântico": peça o arquivo do modelo (`--modelo`) ou o link.
+- **Uma pasta com vários relatórios** (às vezes o mesmo relatório em `.pbix` com dados, `.pbix` sem modelo, `.pbit` e
+  `.pbip`): use o lote, com um apelido genérico para o lote.
+
+  ```bash
+  python3 powerbi_migracao/migrar.py lote "<pasta>" --nome <lote>
+  ```
+
+  Leia o `LOTE.md`. Se ele diz que as versões de um relatório diferem, **PARE**: mostre ao dono o que difere e pergunte
+  qual versão vale. Não escolha por ele.
+
+A saída do passo 1 traz os big numbers do assessment. **Diga-os à pessoa logo depois da leitura**: tabelas, joins,
+regras, indicadores (quantos são complexos), páginas e visuais, mais os riscos e as melhorias propostas do `ASSESSMENT.md` (desempenho, governança, ontologia e segurança, com a prática
+de cada uma). Melhoria é proposta: nenhuma muda o workspace sem o sim do dono. A primeira leitura
+grava a baseline. Se uma leitura seguinte avisa que a origem mudou desde a baseline, diga isso antes de seguir.
 
 ## 2. Entender
 
-Leia, em `specs/.local/powerbi/<apelido>/`: `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md` e `MODELO.md`. Se o
+Leia, em `specs/.local/powerbi/<apelido>/`: `ASSESSMENT.md`, `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md` e `MODELO.md`. Se o
 modelo tem segurança por linha, diga isso antes de tudo: ela não é migrada.
 
 ## 3. Resolver as pendências
@@ -86,7 +100,11 @@ sim do passo 5 vale para as rodadas desta migração; diga quantas consultas cad
 python3 powerbi_migracao/migrar.py refazer <apelido> --perfil <perfil> --warehouse <warehouse>
 ```
 
-Repita até HOMOLOGADO, no máximo 3 rodadas. Pare e leve ao dono quando: a causa é dele; a mesma causa volta duas vezes;
+Repita até HOMOLOGADO, no máximo 3 rodadas. No fim, ou a cada relatório de um lote, rode `migrar.py observar` e
+mostre o `OBSERVABILIDADE.md`: a etapa, o parecer e os big numbers de cada relatório. Mostre também o
+`DESEMPENHO.md`: o tempo de cada indicador e de abertura de cada página no Power BI e no Databricks, e o ganho. Pelo
+arquivo, peça à pessoa a exportação do Performance Analyzer e rode `migrar.py desempenho <apelido> --analisador <arquivo>`.
+Não diga que ficou mais rápido com uma medida só. Pare e leve ao dono quando: a causa é dele; a mesma causa volta duas vezes;
 ou as 3 rodadas acabaram (`refazer --mais` só com o sim dele). **Você nunca aceita uma divergência**: proponha o texto e
 o dono escreve em `decisoes.yml`, em `aceites`, com `motivo` e `aprovado_por` (o nome dele). Divergência aceita dá
 HOMOLOGADO COM RESSALVAS, nunca HOMOLOGADO.

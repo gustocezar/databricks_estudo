@@ -7,7 +7,9 @@ relatório refeito em três formas, a situação de cada visual e uma matriz de 
 
 ```mermaid
 flowchart LR
+    L["Pasta com vários relatórios<br/>e versões do mesmo"] --> A
     A["Link, .pbix, .pbit<br/>ou projeto .pbip"] --> B["Leitura<br/>páginas, visuais, filtros,<br/>medidas, relações, origem"]
+    B --> AS["Assessment e baseline<br/>big numbers e assinatura"]
     B --> C["Tradução<br/>DAX para SQL do Databricks"]
     C -- "não traduz com certeza" --> P["Pendência<br/>o agente propõe, você confere"]
     P --> C
@@ -15,7 +17,10 @@ flowchart LR
     C --> E["React (AppKit)"]
     C --> F["AI/BI"]
     B --> G["Linhagem, modelo<br/>e matriz"]
-    D --> H["Conferência<br/>contra o Power BI"]
+    D --> H["Homologação<br/>valores, indicadores, descrições"]
+    AS --> H
+    H -- "não bate: causa e refazer" --> C
+    H --> O["Observabilidade<br/>etapa e parecer de cada um"]
 ```
 
 ## Três portas de entrada
@@ -25,6 +30,7 @@ flowchart LR
 | Agente (Copilot, Codex, Claude Code) | skill `/migrar-powerbi <link ou arquivo>`: conduz tudo e resolve as pendências com você |
 | Tela | `python3 paineis_html/estudio.py servir` e a caixa "Trazer um relatório do Power BI" |
 | Comando | `python3 powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>` |
+| Pasta | `python3 powerbi_migracao/migrar.py lote <pasta> --nome <lote>`: vários relatórios de uma vez |
 
 Para ver o resultado sem Power BI nem Databricks, abra o [exemplo](exemplo/html/relatorio.html), com dados fictícios, e a
 [matriz](exemplo/MATRIZ.md) dele.
@@ -40,6 +46,61 @@ Para ver o resultado sem Power BI nem Databricks, abra o [exemplo](exemplo/html/
 | link `app.powerbi.com/groups/…/reports/…` | sim | sim | `az login` e permissão de Colaborador no workspace do Power BI |
 
 Link público ("Publicar na Web") e link de aplicativo não servem: eles não dão acesso à definição.
+
+## Uma pasta com vários relatórios
+
+`migrar.py lote <pasta> --nome <lote>` procura em toda a pasta `.pbix`, `.pbit`, `.pbip` e pastas de projeto (`.Report`,
+`.SemanticModel`). Junta as versões do mesmo relatório pelo nome ("Vendas.pbit", "Vendas (1).pbix", "vendas_v2" e "Vendas -
+cópia" são um só) e lê cada versão. Se forem iguais, usa a fonte mais completa: projeto, depois `.pbit`, depois `.pbix`.
+O `.pbix` só do relatório, sem modelo, pega o modelo de outra versão do grupo. Se as versões diferem, usa a mais
+recente, diz o que difere e sai com 1 para o dono confirmar. `.pbids` (conexão), `.rdl` (paginado) e `.pbiviz` ficam
+fora, com o motivo. Saem o `LOTE.md` e a observabilidade do lote em `specs/.local/powerbi/lote_<lote>/`, e uma pasta
+por relatório, como no `tudo`.
+
+## Desempenho: o tempo de cada versão
+
+O `consultar` mede cada consulta no Databricks, e a homologação pelo link mede cada pergunta DAX ao Power BI. Pelo
+arquivo, exporte o Performance Analyzer do Power BI Desktop e passe com
+`migrar.py desempenho <apelido> --analisador <arquivo.json>`. Sai o `DESEMPENHO.md`, com o tempo de cada indicador
+(visual), a abertura de cada página (a consulta mais lenta dela, porque correm juntas), o total, o ganho em % e o
+comparativo entre as rodadas do `refazer`. O tempo entra na matriz de validação só como informação: não barra a
+homologação. Meça mais de uma vez: o tempo do Databricks muda com o warehouse frio e com o cache, e a consulta do HTML
+já traz todos os valores de filtro.
+
+## Assessment, baseline e observabilidade
+
+Toda leitura grava o `ASSESSMENT.md`, com os big numbers do que existe no Power BI e o que a migração cobre:
+
+| Grupo | O que conta |
+|---|---|
+| tabelas e fontes | total, por modo, de data, objetos do Databricks, origem com pendência |
+| colunas | total, calculadas, ocultas, com descrição, hierarquias |
+| joins | total, ativos, inativos, nos dois sentidos, muitos para muitos |
+| indicadores | total, usados nos visuais, sem uso, com descrição e formato, complexidade (simples, média, complexa) e funções DAX por família |
+| regras | filtros de relatório, de página e de visual, papéis de segurança por linha, parâmetros |
+| relatório | páginas, visuais e tipos |
+| migração | visuais por situação, indicadores migrados e cobertura, consultas conferíveis pelo link |
+
+O assessment também propõe **melhorias** para aplicar na migração, cada uma com a prática do
+[framework](../docs/04_FRAMEWORK.md) e a prioridade:
+
+| Área | Exemplos do que aponta |
+|---|---|
+| desempenho | join nos dois sentidos ou muitos-para-muitos (P05, P08), indicador complexo que vai melhor na gold ou numa metric view (P18, P19), coluna calculada em DAX, tabela com mais de 32 colunas (P47), página com muitos visuais, indicador sem uso |
+| governança | tabela fora do Databricks, SQL escrito no Power BI que deve virar view da gold (P05, P16), falta de descrição (P13, P14), indicador sem formato (P52) |
+| ontologia | ficha de KPI e metric view com sinônimos para cada indicador usado (P18, P52), saldo semiaditivo (P07, P19), a mesma fórmula com nomes diferentes, inteligência de tempo sem calendário |
+| segurança | segurança por linha a recriar no Unity Catalog, coluna com cara de dado pessoal a marcar com tag (P15, P17), RLS com join nos dois sentidos |
+
+Nada disso muda o workspace: cada melhoria pede o sim do dono.
+
+A primeira leitura vira a **baseline** (`baseline.json`, com a assinatura do modelo e do relatório), que não se reescreve
+sozinha. As leituras seguintes, o `refazer` e a homologação comparam com ela. Se a origem mudou no meio da migração, a
+homologação dá ressalva. `migrar.py assessment <apelido> --nova-baseline` troca a referência, com o sim do dono.
+
+Cada etapa (leitura, consulta, homologação e cada rodada) vai para `eventos.jsonl`. `migrar.py observar` monta o
+`OBSERVABILIDADE.md`, `.json` e `.html` de todos os relatórios da saída. Cada um aparece com a etapa, o parecer, as
+rodadas, os big numbers, os pendentes, a cobertura e se a origem mudou. No fim, uma tabela mostra as causas das
+diferenças em todas as homologações.
 
 ## O que sai
 
@@ -57,6 +118,9 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `aibi/painel.lvdash.json` | painel AI/BI pronto para criar |
 | `sql/` | uma consulta por visual |
 | `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI |
+| `ASSESSMENT.md`, `assessment.json` e `baseline.json` | big numbers da origem, riscos, cobertura da migração e a baseline |
+| `eventos.jsonl` | o diário: cada leitura, consulta e homologação |
+| `DESEMPENHO.md`, `desempenho.json` e `tempos.json` | tempo de cada indicador e de abertura de cada página, Power BI × Databricks, por rodada |
 | `HOMOLOGACAO.md`, `.csv` e `.json` | a matriz de validação (valores, indicadores, descrições e estrutura), o diagnóstico do que não bate e o parecer |
 | `rodadas.json` | cada rodada do `refazer`: parecer, reprovados e causas |
 
@@ -116,6 +180,8 @@ Nenhum desses projetos refaz um relatório inteiro a partir do link ou do `.pbix
 | `desenho.py`, `motor.js`, `motor.css`, `react_modelo/` | o plano de cada página e as três saídas; HTML e React usam o mesmo motor |
 | `migrar.py` | os comandos, os documentos, a matriz e a conferência |
 | `homologar.py` | a matriz de validação, o diagnóstico e o parecer; `homologar.py testar` roda sem rede e sem DuckDB |
+| `assessment.py` | big numbers, baseline, diário e observabilidade; `assessment.py testar` também roda os testes do lote |
+| `lote.py` | a pasta com vários relatórios: descobre, agrupa as versões, escolhe a fonte e migra cada um |
 | `testes.py`, `prova.py` | `migrar.py testar`: sem rede; com o DuckDB, refaz as 51 medidas do projeto por outra conta e compara |
 
 `exemplo/` é gerado por `python3 powerbi_migracao/migrar.py exemplo` (pede o DuckDB). Não edite.

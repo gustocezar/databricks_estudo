@@ -3,6 +3,13 @@
 o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visual e a matriz de prós e contras.
 
   tudo       <link|arquivo> --nome <apelido>   lê, traduz e gera tudo, sem rede no Databricks e sem gastar cota
+  lote       <pasta> --nome <lote>   lê uma pasta com vários relatórios: junta as versões do mesmo relatório (.pbix com ou
+                             sem dados, .pbit, .pbip ou a pasta do projeto), escolhe a melhor fonte e roda `tudo` em cada um
+  assessment <apelido> [--nova-baseline]   big numbers do Power BI lido (tabelas, joins, regras, indicadores...) e se a
+                             origem mudou desde a baseline, que nasce na primeira leitura
+  desempenho <apelido> [--analisador <arquivo.json>]   tempo de cada indicador e de abertura de cada página: Power BI
+                             (pelo link ou pela exportação do Performance Analyzer) × Databricks, e o ganho
+  observar   [<apelido>]     observabilidade da migração: etapa, parecer e big numbers de cada relatório, em .md e .html
   consultar  <apelido>       roda as consultas (só leitura) e põe os números no HTML; usa o warehouse
   conferir   <apelido>       compara com o Power BI de origem: pelo link, sozinho; pelo arquivo, com o CONFERENCIA.csv
   homologar  <apelido>       matriz de validação contra o Power BI (valores, indicadores, descrições e estrutura), o
@@ -220,7 +227,9 @@ def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: d
     if not (pasta / "decisoes.yml").exists():
         grava(pasta / "decisoes.yml", DECISOES)
     html(pasta, plano, dados)
-    return {**contagem(plano), "datasets": len(plano["datasets"]), **veredito}
+    import assessment as A
+    _, deriva = A.gravar(pasta, inv, plano)
+    return {**contagem(plano), "datasets": len(plano["datasets"]), **veredito, "deriva": deriva}
 
 
 def html(pasta, plano, dados):
@@ -239,13 +248,16 @@ def consultar(pasta: pathlib.Path, executar, agora=None) -> dict:
     for n, d in plano["datasets"].items():
         if not SO_LEITURA.match(d["sql_html"]) or ";" in re.sub(r"'(?:[^']|'')*'", "", d["sql_html"]) or ESCRITA.search(re.sub(r"'(?:[^']|'')*'|`[^`]*`", "", d["sql_html"])):
             raise SystemExit(f"{n}: só rodo consulta de leitura (SELECT), uma por vez")
-    ds, bloq = {}, {}
+    ds, bloq, tempos = {}, {}, {}
+    import time
     for n, d in plano["datasets"].items():
         pess = [c for c in d["campos"] if pessoal(c)]
         if pess:
             bloq[n] = f"tem coluna de dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
             continue
+        t0 = time.perf_counter()
         estado, erro, linhas = executar(d["sql_html"])
+        tempos[n] = round((time.perf_counter() - t0) * 1000, 1)
         if estado != "SUCCEEDED":
             bloq[n] = "a consulta falhou: " + limpa(erro)[:300]
             continue
@@ -266,6 +278,9 @@ def consultar(pasta: pathlib.Path, executar, agora=None) -> dict:
                 esc[p] = [ln["valor"] for ln in linhas]
     dados = {"gerado_em": (agora or dt.datetime.now()).strftime("%d/%m/%Y %H:%M"), "datasets": ds, "escolhas": esc, "bloqueados": bloq}
     grava(pasta / "dados.json", json.dumps(dados, ensure_ascii=False, default=str) + "\n")
+    grava(pasta / "tempos.json", json.dumps({"quando": dt.datetime.now().isoformat(timespec="seconds"), "databricks_ms": tempos}, ensure_ascii=False) + "\n")
+    import assessment as A
+    A.evento(pasta, "consulta", "ok" if not dados["bloqueados"] else "com bloqueios", consultas=len(dados["datasets"]), bloqueadas=len(dados["bloqueados"]))
     html(pasta, plano, dados)
     modelo_csv(pasta, plano, dados)
     return dados
@@ -331,7 +346,7 @@ def _bate(a, b, tol=None) -> bool:
         return str(a)[:10] == str(b)[:10] if re.match(r"\d{4}-\d\d-\d\d", str(a)) else str(a) == str(b)
 
 
-def comparar(pasta: pathlib.Path, perguntar=None) -> tuple[list[dict], list[str]]:
+def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) -> tuple[list[dict], list[str]]:
     """Cada valor do Databricks ao lado do Power BI: [{dataset, coluna, chave, rotulo, databricks, power_bi, igual}] e o que não
     foi conferido. Pelo link, pergunta ao modelo de origem em DAX; pelo arquivo, lê o CONFERENCIA.csv."""
     plano, dados = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("plano.json", "dados.json"))
@@ -344,7 +359,11 @@ def comparar(pasta: pathlib.Path, perguntar=None) -> tuple[list[dict], list[str]
                 fora.append(f"{n}: a pergunta não tem tradução direta para DAX")
                 continue
             try:
+                import time
+                t0 = time.perf_counter()
                 certo = perguntar(d["dax"])
+                if tempos is not None:
+                    tempos[n] = round((time.perf_counter() - t0) * 1000, 1)
             except leitor.Erro as e:
                 fora.append(f"{n}: {e}")
                 continue
@@ -448,9 +467,14 @@ def sondas(pasta, perguntar=None, executar=None) -> dict:
 
 def homologar_pasta(pasta, perguntar=None, catalogo=None, executar=None, rodada=None):
     import homologar as H
-    comps, fora = comparar(pasta, perguntar)
+    tempos = {}
+    comps, fora = comparar(pasta, perguntar, tempos)
+    import assessment as A
+    dz = A.desempenho(pasta, tempos, rodada)
     dec = yaml.safe_load((pasta / "decisoes.yml").read_text(encoding="utf-8")) if (pasta / "decisoes.yml").exists() else {}
-    return H.homologar(pasta, comps, fora, catalogo, (dec or {}).get("aceites"), sondas(pasta, perguntar, executar) if (perguntar or executar) else {}, rodada)
+    p, itens = H.homologar(pasta, comps, fora, catalogo, (dec or {}).get("aceites"), sondas(pasta, perguntar, executar) if (perguntar or executar) else {}, rodada, H.itens_desempenho(dz))
+    A.evento(pasta, "homologacao", p, rodada=rodada, reprovados=sum(i["resultado"] == H.REPROVADO for i in itens), nao_conferidos=sum(i["resultado"] == H.NAO_CONFERIDO for i in itens))
+    return p, itens
 
 
 def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
@@ -474,7 +498,10 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     for d in ("react", "sql"):
         shutil.rmtree(pasta / d, ignore_errors=True)
     grava(pasta / "inventario.json", json.dumps(inv, ensure_ascii=False, indent=1, default=str) + "\n")
-    return pasta, gerar(inv, pasta, dec)
+    r = gerar(inv, pasta, dec)
+    import assessment as A
+    A.evento(pasta, "leitura", "origem mudou desde a baseline" if r["deriva"] else "ok", visuais=r["total"], pendentes=r["pendente"], consultas=r["datasets"])
+    return pasta, r
 
 
 def exemplo():
@@ -491,7 +518,7 @@ def exemplo():
     dados = consultar(EXEMPLO, rodar, dt.datetime(2026, 12, 17, 8))
     dados["ficticio"] = True
     html(EXEMPLO, json.loads((EXEMPLO / "plano.json").read_text(encoding="utf-8")), dados)
-    for f in ("dados.json", "CONFERENCIA.csv", "decisoes.yml", "plano.json"):      # fica só o que se lê; `tudo` gera o resto
+    for f in ("dados.json", "CONFERENCIA.csv", "decisoes.yml", "plano.json", "eventos.jsonl", "assessment.json", "tempos.json", "desempenho.json", "DESEMPENHO.md"):      # fica só o que se lê; `tudo` gera o resto
         (EXEMPLO / f).unlink(missing_ok=True)
     for d in ("react", "sql"):
         shutil.rmtree(EXEMPLO / d, ignore_errors=True)
@@ -501,7 +528,7 @@ def exemplo():
 def main(args=None) -> int:
     args = list(sys.argv[1:] if args is None else args)
     op = {}
-    for k in ("--nome", "--modelo", "--perfil", "--warehouse"):
+    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador"):
         if k in args:
             i = args.index(k)
             op[k[2:]] = args[i + 1] if i + 1 < len(args) else sys.exit(f"falta o valor de {k}")
@@ -513,8 +540,45 @@ def main(args=None) -> int:
             pasta, r = tudo(alvo, nome, op.get("modelo"))
             rel = pasta.relative_to(RAIZ)
             print(f"{r['total']} visuais: {r['igual']} iguais, {r['trocado']} com troca, {r['agente']} pelo agente, {r['pendente']} pendentes · {r['datasets']} consultas")
+            import assessment as A
+            print("big numbers: " + " · ".join(f"{v} {k}" for k, v, _ in A.big_numbers(json.loads((pasta / "assessment.json").read_text(encoding="utf-8")))) + " (ASSESSMENT.md)")
+            for d in r["deriva"]:
+                print(f"ATENÇÃO, origem mudou desde a baseline: {d}")
             print(f"recomendação: {r['recomendacao']} ({r['porque']})\nsaída: {rel}")
             print("NEXT=" + ("PENDENCIAS.md: responda em decisoes.yml e rode tudo de novo" if r["pendente"] else f"consultar {pasta.name} (usa o warehouse: peça o sim do dono)"))
+            return 0
+        if cmd == "lote" and alvo:
+            import lote
+            nome = op.get("nome") or sys.exit("dê um apelido ao lote com --nome")
+            return lote.rodar(alvo, nome)
+        if cmd == "observar":
+            import assessment as A
+            ls = A.observar(SAIDA, [Q.apelido(alvo)] if alvo else None)
+            print(f"{len(ls)} relatório(s) · {sum(x['parecer'].startswith('HOMOLOGADO') for x in ls)} homologado(s) · OBSERVABILIDADE.md e observabilidade.html em {SAIDA.relative_to(RAIZ)}")
+            return 0
+        if cmd == "assessment" and alvo:
+            import assessment as A
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "inventario.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            inv, plano = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json"))
+            b, deriva = A.gravar(pasta, inv, plano, "--nova-baseline" in args)
+            for k, v, d in A.big_numbers(b):
+                print(f"{k:<12} {v:>6}  {d}")
+            print("\n".join(f"origem mudou: {x}" for x in deriva) or "origem igual à baseline")
+            return 0
+        if cmd == "desempenho" and alvo:
+            import assessment as A
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "plano.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            if op.get("analisador"):
+                an = A.ler_analisador(pathlib.Path(op["analisador"]).expanduser().read_text(encoding="utf-8-sig"))
+                grava(pasta / "analisador.json", json.dumps(an, ensure_ascii=False) + "\n")
+            r = A.desempenho(pasta)
+            print(f"total: Power BI {A._ms(r['total']['power_bi_ms'])} · Databricks {A._ms(r['total']['databricks_ms'])}" + ("" if r["total"]["ganho_pct"] is None else f" · ganho {r['total']['ganho_pct']}%") + " · DESEMPENHO.md")
+            if not r["fonte_power_bi"]:
+                print("Power BI sem tempo: rode `homologar` pelo link ou passe --analisador <exportação do Performance Analyzer>")
             return 0
         if cmd == "exemplo":
             print(exemplo())

@@ -30,6 +30,17 @@ Com `.pbix`, o leitor do modelo entra junto. Se a empresa bloqueia a instalaçã
 uv run --no-project --with pbixray --with pyyaml python powerbi_migracao/migrar.py tudo "caminho/do/relatorio.pbix" --nome relatorio_teste
 ```
 
+## 1b · Uma pasta com vários relatórios
+
+Ponha numa pasta os arquivos que tiver, mesmo que sejam o mesmo relatório em formatos diferentes (`.pbix` com dados,
+`.pbix` sem modelo, `.pbit`, `.pbip`):
+
+```bash
+python3 powerbi_migracao/migrar.py lote <pasta> --nome lote_teste
+```
+
+O `LOTE.md` mostra como os arquivos foram agrupados, a fonte escolhida e se as versões do mesmo relatório diferem.
+
 ## 2 · Link
 
 Precisa do Azure CLI e de permissão de **Colaborador** (Contributor) no workspace do Power BI. O login é seu, na página
@@ -44,6 +55,9 @@ python3 powerbi_migracao/migrar.py tudo "https://app.powerbi.com/groups/<workspa
 ```
 
 ## 3 · Leia o resultado
+
+Comece pelo `ASSESSMENT.md`: os big numbers (tabelas, colunas, joins, regras, indicadores, páginas e visuais), os riscos
+e o que a migração cobre. Ele também é a baseline: a homologação vai comparar com ele.
 
 Abra em `specs/.local/powerbi/relatorio_teste/`, nesta ordem: `MATRIZ.md`, `FIDELIDADE.md`, `PENDENCIAS.md`, `LINHAGEM.md`.
 Se houver pendência, peça ao agente: `/migrar-powerbi resolva as pendências de relatorio_teste`.
@@ -80,6 +94,15 @@ Abra `HOMOLOGACAO.md`: o parecer no topo, a seção "Por que não bate" e a matr
 `decisoes.yml` e roda `refazer` (usa o warehouse, até 3 rodadas). Se é sua (dado de outro dia, uma divergência que você
 aceita), escreva em `decisoes.yml` → `aceites` o id da linha, o `motivo` e o seu nome em `aprovado_por`.
 
+## 5c · Tempo: Power BI × Databricks
+
+Pelo link, a homologação já mede. Pelo arquivo: no Power BI Desktop, abra Exibir > Analisador de desempenho, clique
+em Iniciar gravação e em Atualizar visuais em cada página, depois em Exportar. Então:
+
+```bash
+python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arquivo exportado>.json
+```
+
 ## 6 · Publicar, se valer a pena
 
 - **AI/BI:** `python3 powerbi_migracao/migrar.py publicar relatorio_teste --perfil <perfil> --warehouse <warehouse>` mostra o
@@ -106,6 +129,10 @@ aceita), escreva em `decisoes.yml` → `aceites` o id da linha, o `motivo` e o s
 | Que funções DAX ficaram pendentes? | |
 | Quantos números bateram e quantos não? | |
 | Parecer da homologação e quantas rodadas até ele? As causas apontadas estavam certas? | |
+| Os big numbers do assessment batem com o que você sabe do relatório? | |
+| As melhorias propostas fazem sentido? Qual você aplicaria primeiro? | |
+| Tempo de abertura das páginas: Power BI × Databricks? | |
+| Na pasta, o agrupamento das versões acertou? | |
 | A recomendação da matriz fez sentido? Que peso você mudaria? | |
 | Quanto tempo levou? | |
 

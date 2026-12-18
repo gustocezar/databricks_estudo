@@ -18,6 +18,55 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Migração do Power BI: assessment com baseline e melhorias, tempo Power BI × Databricks, observabilidade e uma pasta com vários relatórios
+- **O que mudou:** toda leitura grava o `ASSESSMENT.md` com os big numbers do Power BI:
+  - tabelas e fontes no Databricks;
+  - colunas e joins (ativos, inativos, nos dois sentidos, muitos para muitos);
+  - regras (filtros de relatório, página e visual; segurança por linha; parâmetros);
+  - indicadores: usados, sem uso, com descrição e formato, complexidade e funções DAX por família;
+  - páginas e visuais;
+  - a cobertura da migração e os riscos;
+  - as melhorias propostas em desempenho, governança, ontologia e segurança, cada uma com a prática do framework
+    (P05, P07, P08, P13 a P19, P47, P52) e a prioridade. Nenhuma muda o workspace.
+
+  A primeira leitura vira a baseline (`baseline.json`, com a assinatura do modelo e do relatório) e não se reescreve
+  sozinha. As leituras seguintes e a homologação comparam com ela: se a origem mudou no meio da migração, a homologação
+  dá ressalva (`assessment --nova-baseline` troca a referência).
+
+  O tempo de cada versão é medido: o `consultar` mede cada consulta no Databricks, e a homologação pelo link mede cada
+  pergunta DAX ao Power BI. Pelo arquivo, `migrar.py desempenho --analisador` lê a exportação do Performance Analyzer.
+  O `DESEMPENHO.md` mostra cada indicador, a abertura de cada página (a consulta mais lenta), o ganho em % e o
+  comparativo entre as rodadas. Na matriz de validação, o tempo entra só como informação.
+
+  Cada etapa vai para `eventos.jsonl`, e `migrar.py observar` monta a observabilidade de todos os relatórios
+  (`OBSERVABILIDADE.md`, `.json` e `.html`): etapa, parecer, rodadas, big numbers e causas das diferenças.
+
+  `migrar.py lote <pasta>` lê uma pasta com vários relatórios e junta as versões do mesmo relatório pelo nome. Se as
+  versões são iguais, usa a fonte mais completa (projeto, `.pbit`, `.pbix`), e o `.pbix` sem modelo pega o modelo de
+  outra versão. Se diferem, usa a mais recente, diz o que difere e sai com 1 para o dono confirmar. `.pbids`, `.rdl` e
+  `.pbiviz` ficam de fora, com o motivo. O exemplo ganhou o `ASSESSMENT.md`, com 8 tabelas, 12 joins, 51 indicadores
+  (17 complexos) e 36 visuais, e 5 melhorias propostas.
+- **Por quê:** pedido do dono: um assessment na leitura, com a baseline para a validação posterior, os big numbers e a
+  observabilidade da migração; a opção de apontar uma pasta com vários relatórios e versões; e propor melhorias pelas
+  boas práticas e comparar o tempo de execução e de abertura dos indicadores entre as versões.
+- **Onde:** `powerbi_migracao/assessment.py` e `lote.py` (novos), `migrar.py`, `homologar.py`, `testes.py`, `exemplo/`,
+  `governanca/mutantes.py` (portões `assessment` e `lote`, mais 1 na `homologacao`), skill `migrar-powerbi` e as cópias.
+- **Conferência:** sem rede, em 17/12:
+  - `migrar.py testar` 120/120;
+  - `assessment.py testar` 28/28 e `homologar.py testar` 27/27, os dois também sem o DuckDB;
+  - `mutantes.py checar` 134/134. Três mutantes ficaram VIVOS na primeira rodada, e cada um ganhou o caso que faltava:
+    - "origem mudou e homologa limpo": outra ressalva do caso escondia a falha;
+    - "RLS sem a recomendação": a recomendação do join nos dois sentidos com RLS escondia a falha;
+    - "tempo barra a homologação": o caso só existia no teste do assessment.
+- **Não verificado:**
+  - o lote com uma pasta real e um `.pbix` com dados pela `pbixray`;
+  - os big numbers e as melhorias conferidos por quem conhece um relatório real;
+  - o tempo num warehouse e num Power BI reais;
+  - a exportação real do Performance Analyzer, cujo formato foi lido de forma tolerante e simulado no teste;
+  - a tela do estúdio, que ainda aceita um arquivo por vez.
+- **Docs atualizadas:** powerbi_migracao/README (fluxograma) · TESTE_NO_TRABALHO · skill migrar-powerbi · AGENTS · 09 ·
+  INVENTARIO · 11 e mapa das funcionalidades
+
 ### Homologação da migração do Power BI: matriz de validação, porquê de cada diferença e refazer
 - **O que mudou:** `migrar.py homologar <apelido>` compara o que a migração criou com o Power BI de origem e grava
   `HOMOLOGACAO.md`, `.csv` e `.json`. A matriz de validação tem quatro grupos:

@@ -303,6 +303,8 @@ def testar(exigir_contas=False) -> int:
 
     import homologar as H
     casos += H.casos()
+    import assessment as A
+    casos += A.casos()
     for n, c in casos:
         print(f"{'ok  ' if c else 'ERRO'}  {n}")
     ruins = sum(not c for _, c in casos)

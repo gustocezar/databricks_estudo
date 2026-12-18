@@ -223,6 +223,18 @@ def _uc(id_, alvo, d, catalogo, obj, coluna):
     return _item(id_, "descrição no catálogo", alvo, d, c, REPROVADO, False, f"{onde}: as duas descrições diferem; o dono escolhe uma")
 
 
+def baseline(pasta) -> list[dict]:
+    """A origem é a mesma da baseline do assessment? Se mudou no meio da migração, o relatório novo pode estar velho."""
+    f = pasta / "assessment.json"
+    if not f.exists():
+        return [_item("B:baseline", "baseline", "assessment da origem", None, None, NAO_CONFERIDO, False, "sem assessment: rode `tudo` de novo")]
+    d = json.loads(f.read_text(encoding="utf-8")).get("deriva") or []
+    if not d:
+        return [_item("B:baseline", "baseline", "origem igual à baseline", "", "", APROVADO, False, "assinatura do modelo e do relatório iguais às da primeira leitura")]
+    return [_item(f"B:{k}", "baseline", x, "", "", REPROVADO, False, "a origem mudou desde a baseline: confira se a migração ainda vale; `assessment --nova-baseline` com o sim do dono")
+            for k, x in enumerate(d)]
+
+
 def estrutura(inv, plano) -> list[dict]:
     pgs = [p for p in inv["relatorio"]["paginas"] if not p.get("oculta") and not p.get("dica")]
     out = [_item("E:paginas", "estrutura", "páginas", len(pgs), len(plano["paginas"]), APROVADO if len(pgs) == len(plano["paginas"]) else REPROVADO, True)]
@@ -275,7 +287,18 @@ def validar_aceites(aceites) -> dict:
     return out
 
 
-def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, sondas=None, rodada=None) -> tuple[str, list[dict]]:
+def itens_desempenho(d: dict | None) -> list[dict]:
+    """Tempo não bloqueia a homologação: vai à matriz como informação, página a página."""
+    out = []
+    for p in (d or {}).get("paginas", []):
+        if p["databricks_ms"] is None and p["power_bi_ms"] is None:
+            continue
+        ev = "sem o tempo do Power BI" if p["power_bi_ms"] is None else f"ganho de {p['ganho_pct']}%" if p["ganho_pct"] is not None else ""
+        out.append(_item(f"T:{p['pagina']}", "desempenho", f"abertura de {p['pagina']}", p["power_bi_ms"], p["databricks_ms"], INFO, False, ev))
+    return out
+
+
+def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, sondas=None, rodada=None, extras=()) -> tuple[str, list[dict]]:
     import migrar as M
     inv, plano = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json"))
     inv["linhagem"] = inv.get("linhagem") or {n: t.get("origem") or {} for n, t in inv["modelo"]["tabelas"].items()}
@@ -286,7 +309,8 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
     aceites = validar_aceites(aceites)
     iv = valores(plano, comps, fora, mapa)
     aplicar_aceites(iv, aceites)              # antes dos indicadores: a medida do valor aceito fica aceita, não reprovada
-    itens = estrutura(inv, plano) + iv + indicadores(inv, plano, mapa, iv) + descricoes(inv, plano, mapa, html, painel, catalogo)
+    itens = baseline(pasta) + estrutura(inv, plano) + iv + indicadores(inv, plano, mapa, iv) + descricoes(inv, plano, mapa, html, painel, catalogo)
+    itens += list(extras)
     p = parecer(itens, aceites)
     rodadas = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
     cont = lambda r: sum(i["resultado"] == r for i in itens)      # noqa: E731
@@ -402,10 +426,17 @@ def casos() -> list[tuple[str, bool]]:
         p, it = rodar(comps())
         ok("medida de um visual do Power BI que não foi migrada reprova", p == REPROVADO_P and any(i["id"] == "I:Margem nova:migrada" and i["resultado"] == REPROVADO for i in it))
         (pasta / "inventario.json").write_text(json.dumps(inv, default=str), encoding="utf-8")
+        a = json.loads((pasta / "assessment.json").read_text(encoding="utf-8"))
+        (pasta / "assessment.json").write_text(json.dumps({**a, "deriva": ["o modelo do Power BI mudou desde a baseline"]}), encoding="utf-8")
+        p, it = rodar(comps())
+        ok("homologação: origem que mudou desde a baseline dá ressalva, não homologação limpa", p == RESSALVAS and any(i["categoria"] == "baseline" and i["resultado"] == REPROVADO for i in it))
+        (pasta / "assessment.json").write_text(json.dumps(a), encoding="utf-8")
         p, it = homologar(pasta, comps(), [], uc, None, None, rodada=1)
         p, it = homologar(pasta, comps(lambda x, k: x / 2, alvo), [], uc, None, None, rodada=2)
         md = (pasta / "HOMOLOGACAO.md").read_text(encoding="utf-8")
         ok("as rodadas ficam registradas, com a causa de cada uma", "## Rodadas" in md and "linhas duplicadas na junção" in md and len(json.loads((pasta / "rodadas.json").read_text(encoding="utf-8"))) == 2)
+    its = itens_desempenho({"paginas": [{"pagina": "P", "databricks_ms": 900.0, "power_bi_ms": 100.0, "ganho_pct": -800}]})
+    ok("tempo pior que o do Power BI vai à matriz como informação, sem barrar", its and its[0]["resultado"] == INFO and not its[0]["bloqueia"])
     ok("o laço do agente para no limite de rodadas, salvo com o sim do dono", pode_refazer(MAX_RODADAS - 1, False) and not pode_refazer(MAX_RODADAS, False) and pode_refazer(MAX_RODADAS, True))
     return out
 
