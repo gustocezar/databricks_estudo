@@ -213,12 +213,14 @@ inteiro caiu para 2 s e o `custo_por_projeto_diario` para 22 s.
 - **Tabela:** `pos_venda.finops.rateio_sql_consulta`, com as colunas da `custo_sql_por_consulta` e `_atualizado_em`,
   clusterizada por `hora`. A primeira carga é o cálculo completo (1 min 38 s em 12/12).
 - **Atualização:** `python3 finops/gerar_finops.py materializar [dias]` ou o job `pos_venda_finops_rateio_sql`
-  (`resources/rateio.yml`, todo dia às 07:00, nasce pausado: `--var="rateio_status=UNPAUSED"`). Os dois refazem os
+  (`resources/rateio.yml`, todo dia às 07:00; ligado em 18/12 no target `dev`, e para pausar, `--var="rateio_status=PAUSED"`). Os dois refazem os
   últimos 3 dias com `INSERT ... REPLACE WHERE`, numa operação só, porque o billing chega com atraso. O rateio é por
   hora e warehouse, então cada hora refeita sai igual ao cálculo completo (40 s em 12/12).
 - **Conferência:** `conferir` compara a tabela com a `custo_sql_por_consulta_calc` até D-2 (custo e linhas).
-- **Com a agenda pausada,** a tabela só anda quando alguém roda o `materializar`: o painel mostra o SQL até a última
+- **Se a agenda for pausada,** a tabela só anda quando alguém roda o `materializar`: o painel mostra o SQL até a última
   atualização.
+- **Comparação com o Databricks (18/12):** o total bate com `system.billing.cost`; o rateio difere do `attributed_cost`
+  porque inclui o tempo parado. Números e propostas em [COMPARACAO_DATABRICKS.md](COMPARACAO_DATABRICKS.md).
 
 ## O que os números mostram (22/06 a 23/11/2026, a preço de lista)
 

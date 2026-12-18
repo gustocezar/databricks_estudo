@@ -28,7 +28,7 @@
     {
      "comando": "python3 carga_diaria/conferir_dia.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 carga_diaria/calendario.py testar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.6
     }
    ],
    "lacunas": 2
@@ -179,7 +179,7 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/contratos.py validar",
@@ -189,7 +189,7 @@
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.4
     }
    ],
    "lacunas": 1
@@ -320,7 +320,7 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 2.4
+     "segundos": 2.9
     }
    ],
    "lacunas": 6
@@ -432,7 +432,7 @@
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 4
@@ -717,7 +717,7 @@
    "funcionalidade": "operacao",
    "nome": "Operação: conformidade, custo e sustentação",
    "origem": "09 · Custo e uso (FinOps)",
-   "falta": "um disparo real de cada alerta (pausados até o dono ligar); o forecast subestimou o backtest (US$ 162,66 × US$ 297,20); os limiares, a rever em 2 semanas (D2); a agenda diária do job do rateio (pausada até o dono ligar)",
+   "falta": "um disparo real de cada alerta (pausados até o dono ligar); o forecast subestimou o backtest (US$ 162,66 × US$ 297,20); os limiares, a rever em 2 semanas (D2); a primeira execução pela agenda do job do rateio (ligada em 18/12, às 07:00); o desconto do Lakebase no custo efetivo e a separação do tempo parado",
    "evidencia": "dono; tempo",
    "quem": "dono",
    "impacto": "dono",
@@ -905,5 +905,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "18/12/2026 08:20 (Brasília)"
+ "demonstracao": "18/12/2026 09:13 (Brasília)"
 }

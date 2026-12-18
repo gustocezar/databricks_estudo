@@ -1,82 +1,82 @@
 {
  "contagem_das_visoes": "pulada (--sem-contagem)",
  "totais": {
-  "linhas_billing": 35395.0,
-  "linhas_focus": 35395.0,
-  "custo_billing": 1605.851635,
-  "custo_focus": 1605.851635,
-  "custo_focus_total": 1660.988923,
-  "custo_funcionalidade": 1660.988923,
-  "custo_projeto": 1660.989014,
-  "custo_projeto_corte": 1605.851745,
-  "custo_sql_focus": 1239.468324,
-  "custo_sql_rateado": 1239.468415,
-  "custo_rateio_tabela": 1206.493467,
-  "custo_rateio_calc": 1206.493467,
-  "linhas_rateio_tabela": 30734.0,
-  "linhas_rateio_calc": 30734.0,
+  "linhas_billing": 37349.0,
+  "linhas_focus": 37349.0,
+  "custo_billing": 1722.33114,
+  "custo_focus": 1722.33114,
+  "custo_focus_total": 1768.152545,
+  "custo_funcionalidade": 1768.152545,
+  "custo_projeto": 1768.152612,
+  "custo_projeto_corte": 1722.331269,
+  "custo_sql_focus": 1310.124875,
+  "custo_sql_rateado": 1310.124942,
+  "custo_rateio_tabela": 1280.322775,
+  "custo_rateio_calc": 1280.322775,
+  "linhas_rateio_tabela": 36433.0,
+  "linhas_rateio_calc": 36433.0,
   "categoria_fora_da_focus": 0.0,
-  "perguntas_uso": 631.0,
-  "perguntas_mv": 631.0,
-  "perguntas_canais_mv": 631.0,
-  "aberturas_uso": 6440.0,
-  "aberturas_mv": 6440.0,
+  "perguntas_uso": 673.0,
+  "perguntas_mv": 673.0,
+  "perguntas_canais_mv": 673.0,
+  "aberturas_uso": 6657.0,
+  "aberturas_mv": 6657.0,
   "custo_genie_uso": 0.057865,
   "custo_genie_mv": 0.057865,
   "obrigatorias_nulas": 0.0,
-  "linhas_com_principal": 3743.0,
+  "linhas_com_principal": 4253.0,
   "solicitante_fora_da_regra": 0.0,
-  "exec_projetos": 1660.989014,
-  "projeto_agora": 1660.989014,
+  "exec_projetos": 1768.152612,
+  "projeto_agora": 1768.152612,
   "exec_total_dif": 0.0,
-  "pessoa_sql": 1236.784591,
-  "sql_consultas": 1236.784591,
-  "anomalia_dif": 3.5e-05,
-  "dias_anomalos": 17.0,
+  "pessoa_sql": 1307.441118,
+  "sql_consultas": 1307.441118,
+  "anomalia_dif": 5.5e-05,
+  "dias_anomalos": 18.0,
   "series_fora": 0.0,
   "forecast_fora": 0.0,
-  "series": 9.0,
+  "series": 11.0,
   "regressao_colunas_extras": 0.0,
-  "assinaturas": 509.0,
-  "regressoes": 2.0,
-  "erros_semana": 3203.0,
-  "erros_qh": 3203.0,
+  "assinaturas": 580.0,
+  "regressoes": 4.0,
+  "erros_semana": 4218.0,
+  "erros_qh": 4218.0,
   "backtest_dias": 14.0,
-  "backtest_erro_medio_abs": 11.490598000320032,
-  "backtest_previsto_14d": 162.66036943661305,
-  "backtest_real_14d": 297.19537,
+  "backtest_erro_medio_abs": 5.966210050075496,
+  "backtest_previsto_14d": 227.9510226805561,
+  "backtest_real_14d": 303.046552,
   "backtest_dias_na_faixa": 14.0
  },
  "checks": [
   {
    "check": "linhas da base FOCUS = linhas do billing (até D-2)",
    "ok": true,
-   "detalhe": "35395 = 35395"
+   "detalhe": "37349 = 37349"
   },
   {
    "check": "custo FOCUS = uso × preço de lista (até D-2)",
    "ok": true,
-   "detalhe": "1605.8516 = 1605.8516"
+   "detalhe": "1722.3311 = 1722.3311"
   },
   {
    "check": "custo por funcionalidade = FOCUS",
    "ok": true,
-   "detalhe": "1660.9889"
+   "detalhe": "1768.1525"
   },
   {
    "check": "custo por projeto (com rateio SQL) = FOCUS (até D-2)",
    "ok": true,
-   "detalhe": "1605.8517 = 1605.8516"
+   "detalhe": "1722.3313 = 1722.3311"
   },
   {
    "check": "SQL rateado por consulta = SQL da FOCUS",
    "ok": true,
-   "detalhe": "1239.4684 = 1239.4683"
+   "detalhe": "1310.1249 = 1310.1249"
   },
   {
    "check": "tabela do rateio = cálculo completo (até D-2, N106)",
    "ok": true,
-   "detalhe": "1206.4935 = 1206.4935; 30734 = 30734 linhas"
+   "detalhe": "1280.3228 = 1280.3228; 36433 = 36433 linhas"
   },
   {
    "check": "ServiceCategory só com valores da FOCUS",
@@ -91,17 +91,17 @@
   {
    "check": "FOCUS 1.5: PrincipalId = quem rodou, com RequesterDetails (C34)",
    "ok": true,
-   "detalhe": "3743 linhas com principal; 0 fora da regra"
+   "detalhe": "4253 linhas com principal; 0 fora da regra"
   },
   {
    "check": "mv_finops_uso: perguntas = uso_genie_diario",
    "ok": true,
-   "detalhe": "631 = 631; pessoas + automação = 631"
+   "detalhe": "673 = 673; pessoas + automação = 673"
   },
   {
    "check": "mv_finops_uso: aberturas = uso_paineis_diario",
    "ok": true,
-   "detalhe": "6440 = 6440"
+   "detalhe": "6657 = 6657"
   },
   {
    "check": "mv_finops_uso: custo da Genie = uso_genie_diario",
@@ -111,7 +111,7 @@
   {
    "check": "exec_custo_mensal (sem Total) = custo por projeto",
    "ok": true,
-   "detalhe": "1660.9890 = 1660.9890"
+   "detalhe": "1768.1526 = 1768.1526"
   },
   {
    "check": "exec_custo_mensal: Total = soma dos projetos",
@@ -121,32 +121,32 @@
   {
    "check": "consumo_por_pessoa: custo SQL = rateio das consultas",
    "ok": true,
-   "detalhe": "1236.7846 = 1236.7846"
+   "detalhe": "1307.4411 = 1307.4411"
   },
   {
    "check": "anomalia_impacto: deltas somam o delta do dia",
    "ok": true,
-   "detalhe": "17 dias; maior diferença US$ 0.000035"
+   "detalhe": "18 dias; maior diferença US$ 0.000055"
   },
   {
    "check": "forecast_custo: 30 dias por série, mínimo ≤ previsto ≤ máximo",
    "ok": true,
-   "detalhe": "9 séries; 0 fora do horizonte; 0 linhas fora da faixa"
+   "detalhe": "11 séries; 0 fora do horizonte; 0 linhas fora da faixa"
   },
   {
    "check": "forecast_custo: backtest de 14 dias (informativo)",
    "ok": true,
-   "detalhe": "erro médio US$ 11.49/dia; previsto 162.66 × real 297.20; 14 de 14 dias na faixa"
+   "detalhe": "erro médio US$ 5.97/dia; previsto 227.95 × real 303.05; 14 de 14 dias na faixa"
   },
   {
    "check": "consultas_regressao: sem coluna de texto (R11)",
    "ok": true,
-   "detalhe": "509 assinaturas, 2 regressões"
+   "detalhe": "580 assinaturas, 4 regressões"
   },
   {
    "check": "erros_tendencia: falhas da semana passada = query.history",
    "ok": true,
-   "detalhe": "3203 = 3203"
+   "detalhe": "4218 = 4218"
   }
  ]
 }

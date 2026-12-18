@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 18/12/2026 08:20. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 18/12/2026 09:13. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -213,7 +213,7 @@
 | pos_venda_carga_setup | `539329578539712` | sem agenda |
 | pos_venda_conformidade_sonda | `358374474314446` | UNPAUSED |
 | pos_venda_dqx_codigo | `697712606677848` | sem agenda |
-| pos_venda_finops_rateio_sql | `1081304582567442` | PAUSED |
+| pos_venda_finops_rateio_sql | `1081304582567442` | UNPAUSED |
 | pos_venda_medalhao_lakeflow_job | `827822094941996` | PAUSED |
 | pos_venda_medalhao_sql | `446390966394300` | PAUSED |
 

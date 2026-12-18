@@ -18,6 +18,32 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 18/12/2026
 
+### FinOps: rateio do SQL em dia e com a agenda ligada
+- **O que mudou:** a tabela `rateio_sql_consulta`, parada desde 12/12, foi refeita nos últimos 7 dias, e o job
+  `pos_venda_finops_rateio_sql` passou a rodar todo dia às 07:00.
+- **Por quê:** sim do dono. Sem isso, o SQL depois de 12/12 ficava sem consulta nem projeto no painel.
+- **Onde:** `finops/databricks.yml` (target `dev`).
+- **Conferência:** `materializar 7` em 49 s; rateio igual à base em cada dia de 10 a 18/12 e no total (US$ 1.310,125), sem consulta
+  repetida; voltaram US$ 66,95, dos quais US$ 23,15 do pos_venda. O deploy mudou só a agenda do job (1 recurso), e a
+  API confirma `UNPAUSED`. `gerar_finops.py conferir --sem-contagem`: ok.
+- **Não verificado:** a primeira execução pela agenda, em 19/12, às 07:00
+- **Docs atualizadas:** FinOps · AGENTS · 09 · inventário · funcionalidades
+
+### Nosso custo comparado com as tabelas novas do Databricks
+- **O que mudou:** o estudo [COMPARACAO_DATABRICKS.md](../finops/COMPARACAO_DATABRICKS.md) compara a nossa base com
+  `system.billing.cost` e `system.billing.attributed_cost` (Beta). Nenhuma visão mudou.
+- **Por quê:** pedido do dono, item 3 da pesquisa de melhorias de 17/12.
+- **Onde:** `finops/COMPARACAO_DATABRICKS.md`, `finops/README.md`.
+- **Conferência:**
+  - custo de lista: 38.024 registros com par e nenhuma diferença (US$ 1.768,15);
+  - SQL de 18/11 a 12/12: US$ 388,53 no nosso rateio e US$ 37,10 no do Databricks, que não conta o tempo parado;
+  - três achados: o rateio estava parado desde 12/12 (corrigido na entrada acima), o tempo parado se mistura ao custo da consulta
+    e o custo efetivo ignora a promoção do Lakebase (US$ 53,46);
+  - carga de 18/12, com o `garantir_view` novo: 10 de 10 tarefas, 12 views iguais e nenhuma descrição perdida.
+- **Não verificado:** as duas correções que faltam (tempo parado e custo efetivo), que esperam o dono; a recriação de uma view na carga, porque nenhuma
+  definição mudou
+- **Docs atualizadas:** FinOps · 09 · inventário · funcionalidades
+
 ### CI mais seguro: versões fixas, segredo só onde é usado e nenhum bundle esquecido
 - **O que mudou:** o `ci.yml` passou a fixar as três actions no commit da versão e a versão do Databricks CLI (1.31.0). Antes, o
   `setup-cli` vinha do `main` num job com o token. Também:

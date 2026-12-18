@@ -24,3 +24,5 @@ targets:
     default: true
     # sem workspace.host: o host vem do perfil do CLI (--profile dbx-workshop ou DATABRICKS_CONFIG_PROFILE), para
     # reaplicar em outro workspace sem editar este arquivo (C30)
+    variables:
+      rateio_status: UNPAUSED   # ligado em 18/12/2026 (sim do dono); para pausar: --var="rateio_status=PAUSED"
