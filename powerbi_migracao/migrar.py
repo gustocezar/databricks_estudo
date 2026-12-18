@@ -178,7 +178,7 @@ def matriz(inv, plano, notas) -> tuple[dict, str]:
         "HTML": ([nota(feito) if not per else min(2, nota(feito)), 1 if filtros > 1 or per else 2, 0, 1, 1, 3, 3],
                  "Um arquivo que abre em qualquer navegador, até sem rede.", "Retrato do dia; um filtro por vez; quem tem o arquivo tem os dados" + (" (e este modelo tem segurança por linha)" if rls else "") + "."),
         "Genie Code /importBI (oficial)": ([2, 2, 2, 3, 3, 2, 2],
-                                           "Do próprio Databricks: lê o .pbit e cria o painel e as metric views, que servem a outros painéis e à Genie.", "Precisa do recurso de IA de parceiros ligado; não lê .pbix nem link; não foi testado aqui com este relatório."),
+                                           "Do próprio Databricks: lê o .pbit (ou só o modelo, em .tmdl), de um a 100 arquivos de um volume, cria o painel e as metric views, e pode conferir com o Power BI ao vivo (prévia).", "Precisa do recurso de IA de parceiros ligado; não lê .pbix nem link; usuários relatam falha em grupos de cálculo, parâmetros de campo e medidas entre fatos; não foi testado aqui com este relatório."),
         "Manter o Power BI sobre o Databricks": ([3, 3, 3, 2, 3, 2, 2],
                                                  "Nada muda para quem usa; segurança por linha e interações continuam.", "Continua a licença e a regra fica em DAX, fora do Unity Catalog."),
     }

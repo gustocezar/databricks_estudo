@@ -122,7 +122,7 @@ def _tudo(pasta, nome=None) -> dict:
             "matriz": _tabela((pasta / "MATRIZ.md").read_text(encoding="utf-8")), "pendencias": pend[:30], "html": (pasta / "html" / "relatorio.html").read_text(encoding="utf-8"),
             "pasta": pasta.relative_to(M.RAIZ).as_posix() if pasta.is_relative_to(M.RAIZ) else pasta.name,
             "numeros": dados and {"quando": dados["gerado_em"], "consultas": len(dados["datasets"]), "fora": [f"{k}: {v}" for k, v in dados["bloqueados"].items()]},
-            "assessment": {"numeros": [list(x) for x in A.big_numbers(a)], "riscos": a["riscos"], "melhorias": a["melhorias"], "mudou": a["deriva"],
+            "assessment": {"numeros": [list(x) for x in A.big_numbers(a)], "riscos": a["riscos"], "melhorias": a["melhorias"], "se_ficar": a.get("se_ficar"), "mudou": a["deriva"],
                            "baseline": _json(pasta, "baseline.json", {}).get("criada_em"), "databricks": databricks, "tabelas": a["tabelas"]["total"]},
             "origem": origem, "homologacao": hom, "tempo": tempos and tempos[-1],
             "pelo_link": bool((_json(pasta, "inventario.json", {}).get("api") or {}).get("modelo")), "planilha": [[r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"]] for r in pl],
@@ -294,6 +294,7 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     n, pasta = {"nome": "Vendas teste"}, _pasta("Vendas teste")
     pedir = lambda c, ex=None, **k: responder("/api/powerbi/" + c, {**n, **k}, lg, ex)      # noqa: E731
     caso("power bi: a tela recebe os big numbers, os riscos e as melhorias do assessment", len(r["assessment"]["numeros"]) == 6 and r["assessment"]["melhorias"] and r["assessment"]["databricks"] > 0)
+    caso("power bi: a tela recebe os ajustes para ficar no Power BI", isinstance(r["assessment"]["se_ficar"], list) and r["assessment"]["se_ficar"] and "na_migracao" in r["assessment"]["se_ficar"][0])
     caso("power bi: com pendência, o próximo passo é resolver; sem ligar a origem, é ligar", "pendências" in r["proximo"] and "Origem" in _proximo(0, None, 2, None, None)
          and "cota" in _proximo(0, None, 0, None, None) and "Conferência" in _proximo(0, {1: 1}, 2, {1: 1}, None))
     caso("power bi: o arquivo enviado não deixa o caminho do temporário gravado", _json(pasta, "origem.json")["origem"] is None)

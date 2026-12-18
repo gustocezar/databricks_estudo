@@ -18,6 +18,29 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 17/12/2026
 
+### Assessment do Power BI: os ajustes do guia da Microsoft, para quem fica e para quem migra
+- **O que mudou:** o `ASSESSMENT.md` e a aba "O que existe hoje" ganharam a seção "Se ficar no Power BI", com modo de
+  armazenamento, atualização incremental, integridade referencial, agregações, paralelismo, botões de filtro e endereço fixo na
+  consulta. Cada ajuste diz o que muda na migração. Também:
+  - tabela calculada em DAX entrou nas melhorias;
+  - integridade referencial já marcada virou risco, porque o Power BI esconde as linhas órfãs e o total novo pode sair maior;
+  - arquivo que não deixa ler os modos sai como "Não avaliado", e não como aprovado (L41);
+  - a matriz e o README dizem o que o `/importBI` oficial passou a aceitar (`.tmdl`, lote de 2 a 100 arquivos, conferência
+    ao vivo em prévia) e onde um usuário relatou falha.
+- **Por quê:** pedido do dono, depois da pesquisa das fontes oficiais. O leitor já trazia o modo de armazenamento, e nenhuma
+  regra o usava.
+- **Onde:** `powerbi_migracao/leitor.py`, `assessment.py`, `migrar.py`, `testes.py`, `README.md` e `exemplo/`;
+  `paineis_html/estudio_powerbi.py` e `estudio/tela.html`; `governanca/mutantes.py`; a skill `/migrar-powerbi`.
+- **Conferência:**
+  - `migrar.py testar` 164/164, `estudio.py testar` 187/187 e `mutantes.py checar` 166/166, sem rede;
+  - os nomes das propriedades foram conferidos em modelos públicos e no esquema oficial do relatório;
+  - no Power BI do projeto, a regra aponta 4 fatos em Import sem atualização incremental. A baseline gravada antes não acusa
+    mudança: o campo novo fica fora da assinatura;
+  - a seção vista no navegador, no estúdio, com o relatório do projeto.
+- **Não verificado:** um modelo real em DirectQuery e um `.pbix` real pela `pbixray` (o caminho foi testado com um banco de
+  metadados simulado); o `/importBI` não foi executado
+- **Docs atualizadas:** 09 · README da migração · skill migrar-powerbi · inventário · funcionalidades
+
 ### Versão v1.10.0: a migração do Power BI que se confere sozinha, com telas
 - **O que mudou:** seção da v1.10.0 em `docs/VERSOES.md`, com o que entra, o que mudou no workspace (nada) e as limitações. A tag
   anotada `v1.10.0` vai no commit desta entrada, depois do CI verde, e a release sai com as mesmas notas.

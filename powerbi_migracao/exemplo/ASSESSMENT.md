@@ -45,6 +45,14 @@ Boas práticas do framework (docs/04_FRAMEWORK.md) para aplicar na migração. N
 | governança | média | sem descrição: 0 tabela(s), 47 coluna(s) e 16 indicador(es) | descreva no Unity Catalog (comentário e Wiki) e use a mesma descrição no relatório novo; a homologação confere as duas | P13, P14 |
 | desempenho | baixa | 17 indicador(es) sem uso: % acima de 60 dias 30 dias antes, Crescimento da carteira no mês, Eventos duplicados e mais 14 | não migre; se outro relatório usa o modelo, confirme antes de apagar | P29 |
 
+## Se ficar no Power BI
+
+Ajustes do [guia da Microsoft para Power BI no Databricks](https://learn.microsoft.com/pt-br/azure/databricks/cheat-sheet/power-bi), com o que muda na migração.
+
+| Prioridade | O que a leitura mostra | No Power BI | Na migração |
+|---|---|---|---|
+| média | 4 fato(s) em Import, com carga completa a cada atualização: Carteira diária, Qualidade, Recuperação e mais 1 | avalie o DirectQuery no fato; se ficar em Import, ligue a atualização incremental | não há cópia para atualizar: o painel lê a gold |
+
 ## Detalhe
 
 ### Tabelas
@@ -85,6 +93,7 @@ Boas práticas do framework (docs/04_FRAMEWORK.md) para aplicar na migração. N
 | inativos | 0 |
 | dois sentidos | 0 |
 | muitos para muitos | 0 |
+| integridade assumida | 0 |
 
 ### Indicadores
 

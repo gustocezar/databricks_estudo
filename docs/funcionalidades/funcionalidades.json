@@ -84,12 +84,12 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     }
    ],
    "lacunas": 6
@@ -179,7 +179,7 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.6
     },
     {
      "comando": "python3 governanca/contratos.py validar",
@@ -320,7 +320,7 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 5.0
+     "segundos": 5.4
     }
    ],
    "lacunas": 6
@@ -476,7 +476,7 @@
     {
      "comando": "python3 governanca/modulos.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/modulos.py checar",
@@ -501,7 +501,7 @@
     {
      "comando": "python3 governanca/descobrir_base.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     }
    ],
    "lacunas": 8
@@ -691,7 +691,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Migrar um relatório do Power BI (17/12)",
-   "falta": "um `.pbix` real pela biblioteca `pbixray`; o link com um login real; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com o warehouse e com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
+   "falta": "um `.pbix` real pela biblioteca `pbixray`, também para os modos de armazenamento; os ajustes do guia num modelo real em DirectQuery; o link com um login real; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com o warehouse e com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -889,5 +889,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "17/12/2026 22:48 (Brasília)"
+ "demonstracao": "17/12/2026 23:12 (Brasília)"
 }

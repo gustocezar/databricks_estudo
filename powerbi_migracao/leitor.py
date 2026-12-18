@@ -78,6 +78,7 @@ def _nos(texto: str) -> list[dict]:
 
 
 PROPS = r"(formatString|displayFolder|lineageTag|isHidden|summarizeBy|sourceColumn|dataType|dataCategory|isKey|sortByColumn|annotation|extendedProperty|changedProperty|formatStringDefinition|description|isNameInferred|isDataTypeInferred|sourceProviderType|isAvailableInMDX|detailRowsDefinition|kpi|sourceLineageTag|isDefaultLabel|isDefaultImage|encodingHint|variation|alignment|type|alternateOf|isNullable|isUnique|displayOrdinal)\b"
+AJUSTES = {"dataSourceDefaultMaxConnections": "conexoes", "maxParallelismPerQuery": "paralelismo", "defaultMode": "modo_padrao"}      # do modelo, para o assessment
 
 
 def _expressao(no: dict, resto: str) -> str:
@@ -111,15 +112,17 @@ def _prop(no: dict, chave: str):
 
 
 def modelo_vazio() -> dict:
-    return {"tabelas": {}, "relacoes": [], "expressoes": {}, "papeis": []}
+    return {"tabelas": {}, "relacoes": [], "expressoes": {}, "papeis": [], "ajustes": {"lidos": False}}
 
 
 def tabela_vazia() -> dict:
-    return {"colunas": {}, "medidas": {}, "particao": None, "particoes": 0, "hierarquias": {}, "data": False, "descricao": "", "oculta": False}
+    return {"colunas": {}, "medidas": {}, "particao": None, "particoes": 0, "hierarquias": {}, "data": False, "descricao": "", "oculta": False,
+            "incremental": False, "agregacao": False}
 
 
 def ler_tmdl(arquivos: dict[str, str]) -> dict:
     m = modelo_vazio()
+    m["ajustes"]["lidos"] = True
     for caminho, texto in sorted(arquivos.items()):
         if not caminho.endswith(".tmdl") or "/cultures/" in caminho:
             continue
@@ -129,6 +132,8 @@ def ler_tmdl(arquivos: dict[str, str]) -> dict:
                 nome, _ = _nome(resto)
                 t = m["tabelas"].setdefault(nome, tabela_vazia())
                 t["descricao"], t["data"], t["oculta"] = no["desc"], _prop(no, "dataCategory") == "Time", bool(_prop(no, "isHidden"))
+                t["incremental"] = any(f["s"] == "refreshPolicy" for f in no["filhos"])
+                t["agregacao"] = any(x["s"] == "alternateOf" for f in no["filhos"] if f["s"].startswith("column ") for x in f["filhos"])
                 for f in no["filhos"]:
                     k, _, r = f["s"].partition(" ")
                     if k == "measure":
@@ -155,7 +160,10 @@ def ler_tmdl(arquivos: dict[str, str]) -> dict:
                 if de and para:
                     m["relacoes"].append({"de": _col_ref(de), "para": _col_ref(para), "ativa": _prop(no, "isActive") != "false",
                                           "dois_lados": _prop(no, "crossFilteringBehavior") == "bothDirections",
-                                          "muitos_para_muitos": _prop(no, "toCardinality") == "many"})
+                                          "muitos_para_muitos": _prop(no, "toCardinality") == "many",
+                                          "integridade": _prop(no, "relyOnReferentialIntegrity") in (True, "true")})
+            elif tipo == "model":
+                m["ajustes"].update({v: _prop(no, k) for k, v in AJUSTES.items() if _prop(no, k) is not None})
             elif tipo == "expression":
                 n, r = _nome(resto)
                 m["expressoes"][n] = _expressao(no, r)
@@ -175,9 +183,11 @@ def _junta(e):
 
 def ler_tmsl(doc: dict) -> dict:
     m, d = modelo_vazio(), doc.get("model", doc)
+    m["ajustes"] = {"lidos": True, **{v: str(d[k]) for k, v in AJUSTES.items() if d.get(k) is not None}}
     for t in d.get("tables", []):
         x = tabela_vazia()
-        x.update(descricao=_junta(t.get("description", "")) or "", data=t.get("dataCategory") == "Time", oculta=bool(t.get("isHidden")))
+        x.update(descricao=_junta(t.get("description", "")) or "", data=t.get("dataCategory") == "Time", oculta=bool(t.get("isHidden")),
+                 incremental=bool(t.get("refreshPolicy")), agregacao=any(c.get("alternateOf") for c in t.get("columns", [])))
         for c in t.get("columns", []):
             if c.get("type") == "rowNumber":
                 continue
@@ -197,7 +207,8 @@ def ler_tmsl(doc: dict) -> dict:
         m["tabelas"][t["name"]] = x
     for r in d.get("relationships", []):
         m["relacoes"].append({"de": [r["fromTable"], r["fromColumn"]], "para": [r["toTable"], r["toColumn"]], "ativa": r.get("isActive", True),
-                              "dois_lados": r.get("crossFilteringBehavior") == "bothDirections", "muitos_para_muitos": r.get("toCardinality") == "many"})
+                              "dois_lados": r.get("crossFilteringBehavior") == "bothDirections", "muitos_para_muitos": r.get("toCardinality") == "many",
+                              "integridade": bool(r.get("relyOnReferentialIntegrity"))})
     m["expressoes"] = {e["name"]: _junta(e.get("expression", "")) for e in d.get("expressions", [])}
     for p in d.get("roles", []):
         m["papeis"] += [{"papel": p["name"], "tabela": tp["name"], "dax": _junta(tp.get("filterExpression", ""))} for tp in p.get("tablePermissions", [])]
@@ -206,6 +217,7 @@ def ler_tmsl(doc: dict) -> dict:
 
 # ---------- modelo dentro do .pbix (pbixray) ----------
 
+MODOS_AS = {0: "import", 1: "directQuery", 3: "push", 4: "dual", 5: "directLake"}      # 2 é "o padrão do modelo"
 TIPOS_AS = {2: "string", 6: "int64", 8: "double", 9: "dateTime", 10: "decimal", 11: "boolean"}
 
 
@@ -240,7 +252,8 @@ def ler_pbixray(px) -> dict:
         card = str(r.get("Cardinality") or "")
         m["relacoes"].append({"de": [r["FromTableName"], r["FromColumnName"]], "para": [r["ToTableName"], r["ToColumnName"]],
                               "ativa": bool(r.get("IsActive", True)), "dois_lados": "both" in str(r.get("CrossFilteringBehavior") or "").lower(),
-                              "muitos_para_muitos": card.upper().startswith("M:M")})
+                              "muitos_para_muitos": card.upper().startswith("M:M"),
+                              "integridade": bool(r["RelyOnReferentialIntegrity"]) if r.get("RelyOnReferentialIntegrity") is not None else None})
     for n in regs(px.m_parameters):
         m["expressoes"][n["ParameterName"]] = n.get("Expression") or ""
     for r in regs(px.rls):
@@ -258,6 +271,20 @@ def ler_pbixray(px) -> dict:
             m["tabelas"][r["T"]]["data"] = True
     except Exception:                      # noqa: BLE001  versão diferente da biblioteca: segue sem esses três detalhes
         m["avisos"] = ["O formato das medidas e a ordenação de colunas não puderam ser lidos deste .pbix; confira no original."]
+    try:                                   # modo, atualização incremental e agregações: só para o assessment
+        db = px._metadata.source._db
+        modos = [(m["tabelas"].get(r["T"]), MODOS_AS.get(r["M"])) for r in regs(db.query("SELECT t.Name AS T, p.Mode AS M FROM [Partition] p JOIN [Table] t ON p.TableID = t.ID"))]
+        inc = [r["T"] for r in regs(db.query("SELECT t.Name AS T FROM RefreshPolicy rp JOIN [Table] t ON rp.TableID = t.ID"))]
+        agr = [r["T"] for r in regs(db.query("SELECT DISTINCT t.Name AS T FROM AlternateOf ao JOIN [Column] c ON ao.ColumnID = c.ID JOIN [Table] t ON c.TableID = t.ID"))]
+        for t, modo in modos:
+            if t and t["particao"] and modo and not t["particao"]["modo"]:
+                t["particao"]["modo"] = modo
+        for n, k in [(n, "incremental") for n in inc] + [(n, "agregacao") for n in agr]:
+            if n in m["tabelas"]:
+                m["tabelas"][n][k] = True
+        m["ajustes"]["lidos"] = bool(modos)
+    except Exception:                      # noqa: BLE001  sem esses dados o assessment diz que não leu, em vez de aprovar
+        m["ajustes"]["lidos"] = False
     return m
 
 
@@ -370,7 +397,8 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
     sub = _valor_obj(caixa, "subTitle", "text") if _valor_obj(caixa, "subTitle", "show") else None
     return {"id": id_, "tipo": cfg.get("visualType", "?"), "x": pos.get("x", 0), "y": pos.get("y", 0), "w": pos.get("width", 0), "h": pos.get("height", 0),
             "z": pos.get("z", 0), "papeis": papeis or {}, "titulo": tit, "subtitulo": sub, "texto": _texto(objs), "ordem": ordem or [],
-            "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs)}
+            "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs),
+            "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None}
 
 
 def _selecao(objs):
@@ -380,6 +408,12 @@ def _selecao(objs):
         if f:
             return (filtro({"filter": f, "type": "Categorical", "field": {}}) or {}).get("cond")
     return None
+
+
+def _aplica_filtros(cfg: dict) -> bool:
+    """O relatório já espera o botão "Aplicar" antes de consultar (opções de redução de consultas)?"""
+    s = (cfg or {}).get("slowDataSourceSettings") or {}
+    return bool(s.get("isApplyAllButtonEnabled") or s.get("isSlicerSelectionsButtonEnabled"))
 
 
 # ---------- relatório PBIR (pasta definition/) ----------
@@ -408,7 +442,7 @@ def ler_pbir(arq: dict[str, str]) -> dict:
         paginas.append({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
                         "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "dica": p.get("type") == "Tooltip",
                         "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]})
-    return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in (rel.get("filterConfig") or {}).get("filters", [])) if x]}
+    return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in (rel.get("filterConfig") or {}).get("filters", [])) if x], "aplica_filtros": _aplica_filtros(rel)}
 
 
 # ---------- relatório antigo (Report/Layout, report.json) ----------
@@ -440,7 +474,7 @@ def ler_layout(doc: dict) -> dict:
         paginas.append({"id": s.get("name"), "titulo": s.get("displayName"), "largura": s.get("width", 1280), "altura": s.get("height", 720),
                         "oculta": cfgp.get("visibility") == 1, "dica": cfgp.get("type") == 1, "visuais": vs,
                         "filtros": [x for x in (filtro(f) for f in _js(s.get("filters"), [])) if x]})
-    return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in _js(doc.get("filters"), [])) if x]}
+    return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in _js(doc.get("filters"), [])) if x], "aplica_filtros": _aplica_filtros(_js(doc.get("config"), {}))}
 
 
 # ---------- entradas ----------

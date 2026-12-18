@@ -117,12 +117,26 @@ O assessment também propõe **melhorias** para aplicar na migração, cada uma 
 
 | Área | Exemplos do que aponta |
 |---|---|
-| desempenho | join nos dois sentidos ou muitos-para-muitos (P05, P08), indicador complexo que vai melhor na gold ou numa metric view (P18, P19), coluna calculada em DAX, tabela com mais de 32 colunas (P47), página com muitos visuais, indicador sem uso |
+| desempenho | join nos dois sentidos ou muitos-para-muitos (P05, P08), indicador complexo que vai melhor na gold ou numa metric view (P18, P19), coluna ou tabela calculada em DAX, tabela com mais de 32 colunas (P47), página com muitos visuais, indicador sem uso |
 | governança | tabela fora do Databricks, SQL escrito no Power BI que deve virar view da gold (P05, P16), falta de descrição (P13, P14), indicador sem formato (P52) |
 | ontologia | ficha de KPI e metric view com sinônimos para cada indicador usado (P18, P52), saldo semiaditivo (P07, P19), a mesma fórmula com nomes diferentes, inteligência de tempo sem calendário |
 | segurança | segurança por linha a recriar no Unity Catalog, coluna com cara de dado pessoal a marcar com tag (P15, P17), RLS com join nos dois sentidos |
 
 Nada disso muda o workspace: cada melhoria pede o sim do dono.
+
+A seção **Se ficar no Power BI** traz os ajustes do
+[guia da Microsoft](https://learn.microsoft.com/pt-br/azure/databricks/cheat-sheet/power-bi), cada um com o que muda na migração:
+
+| O que confere | Quando aponta |
+|---|---|
+| modo de armazenamento | dimensão em DirectQuery junto de um fato em DirectQuery (o guia pede Dual) |
+| atualização incremental | fato em Import com uma partição só |
+| integridade referencial | join em DirectQuery sem a opção marcada; manda testar as órfãs antes. Já marcada, vira risco: o Power BI esconde as órfãs, e o total novo pode sair maior |
+| agregações e paralelismo | há DirectQuery sem tabela de agregação, ou com os limites no padrão |
+| botões de filtro | página com 2 ou mais filtros e sem "Aplicar todas as segmentações" |
+| parâmetros | endereço do workspace fixo na consulta |
+
+Se o arquivo não deixa ler os modos, a seção diz **Não avaliado**, e não "nada a apontar".
 
 A primeira leitura vira a **baseline** (`baseline.json`, com a assinatura do modelo e do relatório), que não se reescreve
 sozinha. As leituras seguintes, o `refazer` e a homologação comparam com ela. Se a origem mudou no meio da migração, a
@@ -193,7 +207,7 @@ vira HOMOLOGADO COM RESSALVAS. As travas têm mutantes em `governanca/mutantes.p
 
 | Opção | Quando usar |
 |---|---|
-| [Genie Code `/importBI`](https://docs.databricks.com/aws/en/dashboards/manage/import-bi) (oficial) | você tem o `.pbit` e o recurso de IA de parceiros ligado; cria também as metric views. Não lê `.pbix` nem link |
+| [Genie Code `/importBI`](https://docs.databricks.com/aws/en/dashboards/manage/import-bi) (oficial) | você tem o `.pbit` e o recurso de IA de parceiros ligado; cria também as metric views, aceita só o modelo (`.tmdl`), de 2 a 100 arquivos de um volume e confere com o Power BI ao vivo (prévia). Não lê `.pbix` nem link. Um [relato da comunidade](https://community.databricks.com/t5/genie-hub/how-good-is-the-new-importbi-genie-skill/td-p/162083) aponta falha em grupos de cálculo, parâmetros de campo e medidas entre fatos: homologue também o que ele gerar |
 | [Acelerador de migração do Power BI](https://github.com/databricks-solutions/powerbi-on-databricks-migration-accelerator) | quer manter o Power BI e só trocar a fonte para o Databricks SQL |
 | [automated-uc-metric-views](https://github.com/databrickslabs/automated-uc-metric-views) | quer gerar metric views a partir do que já existe |
 | [powerbi-analyzer](https://github.com/databricks-solutions/powerbi-analyzer) | quer auditar o modelo antes de decidir (já usado neste projeto) |

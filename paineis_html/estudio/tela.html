@@ -427,7 +427,10 @@ function pintar(r) {
     ...(a.mudou.length ? [no('h3', {textContent: 'A origem mudou desde a primeira leitura'}), lista(a.mudou)] : [P(`A origem é a mesma da primeira leitura, de ${a.baseline}.`, 'mudo pequeno')]),
     no('h3', {textContent: 'Riscos'}), a.riscos.length ? lista(a.riscos) : P('Nenhum dos riscos conhecidos.'),
     no('h3', {textContent: 'Melhorias propostas'}), P('Nada disto muda o workspace: cada uma pede o sim de quem responde pelos dados.', 'mudo pequeno'),
-    a.melhorias.length ? tabela(['Área', 'Prioridade', 'O que a leitura mostra', 'Recomendação'], a.melhorias.map(m => [m.area, m.prioridade, m.achado, m.recomendacao])) : P('Nenhuma.'));
+    a.melhorias.length ? tabela(['Área', 'Prioridade', 'O que a leitura mostra', 'Recomendação'], a.melhorias.map(m => [m.area, m.prioridade, m.achado, m.recomendacao])) : P('Nenhuma.'),
+    no('h3', {textContent: 'Se ficar no Power BI'}), P('Ajustes do guia da Microsoft para o Power BI sobre o Databricks.', 'mudo pequeno'),
+    !a.se_ficar ? P('Não avaliado: este arquivo não deixou ler os modos de armazenamento. Exporte o .pbit e analise de novo.') :
+      a.se_ficar.length ? tabela(['Prioridade', 'O que a leitura mostra', 'No Power BI', 'Na migração'], a.se_ficar.map(m => [m.prioridade, m.achado, m.recomendacao, m.na_migracao])) : P('Nenhum ajuste do guia a apontar.'));
   // 3. origem, até a base bruta
   const ligar = botao(o ? 'Ler de novo' : 'Ligar ao Unity Catalog', () => agir('/api/powerbi/origem', {}, 'Lendo o Unity Catalog com a sua conta. Pode levar um minuto…', x => x.origem.completo ? 'Todas as tabelas foram achadas, com as colunas e a linhagem.' : 'Ficou coisa por achar. Veja na aba Origem.'), o ? '' : 'principal');
   $('#pbi-origem').replaceChildren(no('h3', {textContent: 'De onde vêm as tabelas'}),

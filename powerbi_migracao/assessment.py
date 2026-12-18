@@ -53,7 +53,8 @@ def assinatura(inv: dict) -> dict:
     m = inv["modelo"]
     mod = {"t": {n: {"c": sorted((c, x.get("tipo"), x.get("dax")) for c, x in t["colunas"].items()), "m": sorted((k, x["dax"]) for k, x in t["medidas"].items()),
                      "o": (t.get("origem") or {}).get("objeto")} for n, t in sorted(m["tabelas"].items())},
-           "r": sorted(json.dumps(r, sort_keys=True) for r in m["relacoes"]), "p": sorted(json.dumps(p, sort_keys=True) for p in m.get("papeis") or [])}
+           "r": sorted(json.dumps({k: v for k, v in r.items() if k != "integridade"}, sort_keys=True) for r in m["relacoes"])      # fora: mudaria toda baseline já gravada
+          , "p": sorted(json.dumps(p, sort_keys=True) for p in m.get("papeis") or [])}
     rel = sorted((p["titulo"], sorted((v["tipo"], json.dumps(v.get("papeis"), sort_keys=True)) for v in p["visuais"])) for p in inv["relatorio"]["paginas"])
     h = lambda x: hashlib.sha256(json.dumps(x, sort_keys=True, default=str).encode()).hexdigest()[:16]      # noqa: E731
     return {"modelo": h(mod), "relatorio": h(rel)}
@@ -85,7 +86,7 @@ def avaliar(inv: dict, plano: dict | None = None) -> dict:
         "colunas": {"total": len(cols), "calculadas": sum(bool(c.get("dax")) for c in cols), "ocultas": sum(bool(c.get("oculta")) for c in cols),
                     "com descrição": sum(bool(c.get("descricao")) for c in cols), "hierarquias": sum(len(t.get("hierarquias") or {}) for t in ts.values())},
         "joins": {"total": len(rs), "ativos": sum(r["ativa"] for r in rs), "inativos": sum(not r["ativa"] for r in rs), "dois sentidos": sum(r["dois_lados"] for r in rs),
-                  "muitos para muitos": sum(r["muitos_para_muitos"] for r in rs)},
+                  "muitos para muitos": sum(r["muitos_para_muitos"] for r in rs), "integridade assumida": sum(bool(r.get("integridade")) for r in _joins_diretos(m))},
         "indicadores": {"total": len(medidas), "usados nos visuais": len(usadas & set(medidas)), "usados com as que eles chamam": len(usadas_tudo),
                         "sem uso": len(set(medidas) - usadas_tudo), "ocultos": sum(bool(x.get("oculta")) for _, x in medidas.values()),
                         "com descrição": sum(bool(x.get("descricao")) for _, x in medidas.values()), "com formato": sum(bool(x.get("formato")) for _, x in medidas.values()),
@@ -112,6 +113,8 @@ def riscos(b: dict) -> list[str]:
         o.append(f"{j['dois sentidos']} join(s) nos dois sentidos e {j['muitos para muitos']} muitos-para-muitos: o resultado depende do filtro e é o que mais diverge no SQL")
     if j["inativos"]:
         o.append(f"{j['inativos']} join(s) inativo(s): só valem com USERELATIONSHIP; confira as medidas que os usam")
+    if j.get("integridade assumida"):
+        o.append(f"{j['integridade assumida']} join(s) com integridade referencial assumida: o Power BI esconde as linhas órfãs; se houver alguma, o total novo sai maior. Conte as órfãs antes de culpar a tradução")
     if i["complexidade"]["complexa"]:
         o.append(f"{i['complexidade']['complexa']} indicador(es) complexo(s) (iterador, tabela virtual ou cadeia longa): é onde o agente mais trabalha e onde a homologação mais acha diferença")
     if r["segurança por linha (papéis)"]:
@@ -150,8 +153,9 @@ def gravar(pasta: pathlib.Path, inv: dict, plano: dict | None, nova_baseline=Fal
     import catalogo_uc as C
     uc = C.ler(pasta)
     ms = melhorias(inv, b, uc)
-    M.grava(pasta / "assessment.json", json.dumps({**b, "deriva": deriva, "riscos": riscos(b), "melhorias": ms}, ensure_ascii=False, indent=1) + "\n")
-    M.grava(pasta / "ASSESSMENT.md", documento(inv.get("nome") or "Relatório", b, base, deriva, ms, C.resumo(uc) if uc else None))
+    sf = se_ficar(inv)
+    M.grava(pasta / "assessment.json", json.dumps({**b, "deriva": deriva, "riscos": riscos(b), "melhorias": ms, "se_ficar": sf}, ensure_ascii=False, indent=1) + "\n")
+    M.grava(pasta / "ASSESSMENT.md", documento(inv.get("nome") or "Relatório", b, base, deriva, ms, C.resumo(uc) if uc else None, sf))
     return b, deriva
 
 
@@ -165,7 +169,7 @@ def big_numbers(b: dict) -> list[tuple[str, object, str]]:
             ("páginas", b["relatório"]["páginas"], f"{b['relatório']['visuais']} visuais")]
 
 
-def documento(nome, b, base, deriva, ms=(), uc=None) -> str:
+def documento(nome, b, base, deriva, ms=(), uc=None, sf=None) -> str:
     import migrar as M
     o = [f"# Assessment · {nome}", "", f"O que existe no Power BI lido. A baseline é de {base['criada_em']}: a homologação compara com ela.", "", "## Big numbers", "",
          "| | Total | Detalhe |", "|---|---:|---|"]
@@ -191,6 +195,14 @@ def documento(nome, b, base, deriva, ms=(), uc=None) -> str:
         o += ["", "## Melhorias propostas", "", "Boas práticas do framework (docs/04_FRAMEWORK.md) para aplicar na migração. Nada aqui muda o workspace: cada uma pede o sim do dono.", "",
               "| Área | Prioridade | O que a leitura mostra | Recomendação | Prática |", "|---|---|---|---|---|"]
         o += [f"| {x['area']} | {x['prioridade']} | {M.limpa(x['achado'])} | {M.limpa(x['recomendacao'])} | {x['pratica']} |" for x in ms]
+    o += ["", "## Se ficar no Power BI", "", f"Ajustes do [guia da Microsoft para Power BI no Databricks]({GUIA}), com o que muda na migração.", ""]
+    if sf is None:
+        o += ["**Não avaliado:** este arquivo não deixou ler os modos de armazenamento. Exporte o `.pbit` ou salve como `.pbip` e leia de novo."]
+    elif not sf:
+        o += ["Nenhum ajuste do guia a apontar."]
+    else:
+        o += ["| Prioridade | O que a leitura mostra | No Power BI | Na migração |", "|---|---|---|---|"]
+        o += [f"| {x['prioridade']} | {M.limpa(x['achado'])} | {M.limpa(x['recomendacao'])} | {M.limpa(x['na_migracao'])} |" for x in sf]
     o += ["", "## Detalhe", ""]
     for g in ("tabelas", "fontes no Databricks", "colunas", "joins", "indicadores", "regras", "relatório"):
         o += [f"### {g.capitalize()}", "", "| | |", "|---|---|"] + [f"| {k} | {M.limpa(json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else v)} |" for k, v in b[g].items()] + [""]
@@ -232,6 +244,9 @@ def melhorias(inv: dict, b: dict, uc: dict | None = None) -> list[dict]:
     calc = [f"{t}[{c}]" for t, tb in ts.items() for c, x in tb["colunas"].items() if x.get("dax")]
     if calc:
         mel("desempenho", "média", f"{len(calc)} coluna(s) calculada(s) em DAX: {_ex(calc)}", "calcule na view ou na tabela da gold: uma vez na carga, não a cada abertura", "P05")
+    virt = [n for n, t in ts.items() if (t.get("particao") or {}).get("tipo") == "calculated"]
+    if virt:
+        mel("desempenho", "média", f"{len(virt)} tabela(s) calculada(s) em DAX: {_ex(virt)}", "crie a tabela na gold: a do Power BI fica em memória e só o relatório a enxerga", "P05")
     largas = [n for n, t in ts.items() if len(t["colunas"]) > 32]
     if largas:
         mel("desempenho", "média", f"{len(largas)} tabela(s) com mais de 32 colunas: {_ex(largas)}",
@@ -282,6 +297,78 @@ def melhorias(inv: dict, b: dict, uc: dict | None = None) -> list[dict]:
         for x in C.melhorias(uc):
             mel(*x)
     o.sort(key=lambda x: (PRIORIDADE[x["prioridade"]], x["area"]))
+    return o
+
+
+GUIA = "https://learn.microsoft.com/pt-br/azure/databricks/cheat-sheet/power-bi"
+
+
+def _modo(m: dict, t: str) -> str:
+    """import, directquery, dual…; sem modo na tabela, vale o padrão do modelo (import, quando ele não diz)."""
+    return str((m["tabelas"][t].get("particao") or {}).get("modo") or (m.get("ajustes") or {}).get("modo_padrao") or "import").lower()
+
+
+def _le_databricks(m: dict, t: str) -> bool:
+    return (m["tabelas"].get(t, {}).get("origem") or {}).get("conector") == "Databricks"
+
+
+def _joins_diretos(m: dict) -> list[dict]:
+    """Joins ativos que o Power BI manda para o Databricks: um lado em DirectQuery e o outro em DirectQuery ou Dual."""
+    out = []
+    for r in m["relacoes"]:
+        ts = (r["de"][0], r["para"][0])
+        if r["ativa"] and all(t in m["tabelas"] and _le_databricks(m, t) for t in ts):
+            ms = {_modo(m, t) for t in ts}
+            if "directquery" in ms and ms <= {"directquery", "dual"}:
+                out.append(r)
+    return out
+
+
+def se_ficar(inv: dict) -> list[dict] | None:
+    """Ajustes do guia da Microsoft para o Power BI sobre o Databricks (GUIA): valem se o relatório ficar no Power BI, e
+    cada um diz o que muda na migração. None quando o arquivo não deixou ler os modos: não avaliado não é aprovado (L41)."""
+    m, rel = inv["modelo"], inv["relatorio"]
+    if not (m.get("ajustes") or {}).get("lidos"):
+        return None
+    ts, o = m["tabelas"], []
+
+    def mel(prio, achado, rec, migracao):
+        o.append({"prioridade": prio, "achado": achado, "recomendacao": rec, "na_migracao": migracao})
+    dbx = [t for t in ts if _le_databricks(m, t)]
+    diretas = [t for t in dbx if _modo(m, t) == "directquery"]
+    um, muitos = {r["para"][0] for r in m["relacoes"] if r["ativa"]}, {r["de"][0] for r in m["relacoes"] if r["ativa"]}
+    dims = sorted({r["para"][0] for r in _joins_diretos(m) if _modo(m, r["para"][0]) == "directquery" and _modo(m, r["de"][0]) == "directquery"} - muitos)
+    if dims:
+        mel("alta", f"{len(dims)} dimensão(ões) em DirectQuery: {_ex(dims)}", "ponha a dimensão no modo Dual e deixe o fato em DirectQuery: os filtros saem da memória e o join continua no Databricks",
+            "não se aplica: o painel novo consulta tudo no Databricks")
+    imp = sorted(t for t in dbx if t in muitos - um and _modo(m, t) == "import" and not ts[t].get("incremental") and ts[t]["particoes"] <= 1)
+    if imp:
+        mel("média", f"{len(imp)} fato(s) em Import, com carga completa a cada atualização: {_ex(imp)}", "avalie o DirectQuery no fato; se ficar em Import, ligue a atualização incremental",
+            "não há cópia para atualizar: o painel lê a gold")
+    sem = [r for r in _joins_diretos(m) if r.get("integridade") is False and not r["muitos_para_muitos"]]
+    if sem:
+        mel("média", f"{len(sem)} join(s) em DirectQuery sem integridade referencial: {_ex('.'.join(r['de']) for r in sem)}",
+            "teste se há órfãs e chave vazia; só com zero marque \"Assumir integridade referencial\": o join passa de externo a interno e fica mais rápido. Com órfãs, marcar esconde linhas",
+            "o mesmo teste decide se o join novo pode ser interno")
+    if diretas and not any(t.get("agregacao") for t in ts.values()):
+        mel("baixa", f"{len(diretas)} tabela(s) em DirectQuery e nenhuma tabela de agregação", "se os cartões e totais forem lentos, crie uma agregação na gold ou ligue as agregações automáticas",
+            "a metric view materializada faz esse papel")
+    aj = m["ajustes"]
+    if diretas and not (aj.get("conexoes") and aj.get("paralelismo")):
+        falta = [n for k, n in (("conexoes", "máximo de conexões por fonte"), ("paralelismo", "paralelismo por consulta")) if not aj.get(k)]
+        mel("baixa", f"paralelismo no padrão do Power BI ({' e '.join(falta)})", "ajuste junto com o tamanho do warehouse e meça: mais consultas ao mesmo tempo só ajudam se ele der conta",
+            "não se aplica: o warehouse decide")
+    if diretas and not rel.get("aplica_filtros"):
+        pg = [p["titulo"] for p in rel["paginas"] if sum((Q.TIPOS.get(v["tipo"]) or ("",))[0] == "filtro" for v in p["visuais"]) >= 2
+              and not any(str(v.get("acao") or "").lower() == "applyallslicers" for v in p["visuais"])]
+        if pg:
+            mel("média", f"{len(pg)} página(s) com 2 ou mais filtros e sem o botão de aplicar: {_ex(pg)}", "inclua os botões \"Aplicar todas as segmentações\" e \"Limpar todas as segmentações\": sem eles, cada clique dispara todas as consultas da página",
+                "o HTML filtra sem nova consulta; no AI/BI, o filtro pode consultar de novo")
+    fixo = sorted(t for t in dbx if re.search(r'\bDatabricks(?:MultiCloud)?\.(?:Catalogs|Query)\s*\(\s*"', (ts[t].get("particao") or {}).get("expr") or ""))
+    if fixo:
+        mel("média", f"{len(fixo)} tabela(s) com o endereço do workspace fixo na consulta: {_ex(fixo)}", "use parâmetros para servidor, caminho e catálogo, um valor por ambiente",
+            "no bundle, o ambiente é o target")
+    o.sort(key=lambda x: PRIORIDADE[x["prioridade"]])
     return o
 
 
@@ -502,6 +589,63 @@ def casos() -> list[tuple[str, bool]]:
             ok("melhorias: a alta prioridade vem primeiro", [PRIORIDADE[x["prioridade"]] for x in ms] == sorted(PRIORIDADE[x["prioridade"]] for x in ms))
             ok("melhorias: modelo sem RLS nem dado pessoal não recebe essas", not any(x["area"] == "segurança" for x in melhorias(inv, b)))
             ok("melhorias: vão ao ASSESSMENT.md", "## Melhorias propostas" in (pasta / "ASSESSMENT.md").read_text(encoding="utf-8"))
+
+            # guia da Microsoft: se ficar no Power BI
+            def guia(modos=None, rel_extra=None, **aj):
+                x = copy.deepcopy(inv)
+                for t, modo in (modos or {}).items():
+                    x["modelo"]["tabelas"][t]["particao"]["modo"] = modo
+                x["modelo"]["ajustes"].update(aj)
+                x["relatorio"].update(rel_extra or {})
+                return x
+            tem = lambda x, s: any(s in y["achado"] for y in se_ficar(x))      # noqa: E731
+            DQ = {"Vendas": "directQuery", "Lojas": "directQuery", "Cal": "dual"}
+            dq = guia(DQ)
+            ok("guia: dimensão em DirectQuery com fato em DirectQuery pede Dual; a que já é Dual, não", tem(dq, "1 dimensão(ões) em DirectQuery: Lojas") and not tem(guia({**DQ, "Lojas": "dual"}), "dimensão"))
+            ok("guia: o modo padrão do modelo vale para a tabela sem modo", tem(guia(modo_padrao="directQuery"), "2 dimensão(ões)") and not tem(inv, "em DirectQuery"))
+            ok("guia: fato em Import sem atualização incremental é apontado; com ela, não", tem(inv, "1 fato(s) em Import") and not tem(dq, "fato(s) em Import"))
+            x = guia()
+            x["modelo"]["tabelas"]["Vendas"]["incremental"] = True
+            ok("guia: a atualização incremental tira o achado do Import", not tem(x, "fato(s) em Import"))
+            x = guia(DQ)
+            x["modelo"]["relacoes"][0]["integridade"] = True
+            x["modelo"]["relacoes"][1]["integridade"] = None
+            ok("guia: join sem integridade manda testar as órfãs antes; assumida ou não lida não é acusada", tem(dq, "2 join(s) em DirectQuery sem integridade") and not tem(x, "sem integridade")
+               and any("teste se há órfãs" in y["recomendacao"] for y in se_ficar(dq)))
+            ok("guia: integridade assumida vira risco da homologação, só em DirectQuery", any("esconde as linhas órfãs" in r for r in riscos(avaliar(x))) and not any("órfãs" in r for r in riscos(avaliar(dq))))
+            ok("guia: a integridade não muda a assinatura, e a baseline antiga continua valendo", assinatura(x) == assinatura(dq))
+            ok("guia: agregação e paralelismo só são cobrados em DirectQuery", tem(dq, "nenhuma tabela de agregação") and tem(dq, "paralelismo no padrão") and not tem(inv, "agregação") and not tem(inv, "paralelismo")
+               and not tem(guia(DQ, conexoes="20", paralelismo="4"), "paralelismo"))
+            bot = copy.deepcopy(dq)
+            bot["relatorio"]["paginas"][0]["visuais"].append({"tipo": "actionButton", "acao": "ApplyAllSlicers", "papeis": {}})
+            ok("guia: 2 filtros sem botão de aplicar; com o botão ou com a opção do relatório, não", tem(dq, "sem o botão de aplicar") and not tem(bot, "sem o botão") and not tem(guia(DQ, {"aplica_filtros": True}), "sem o botão"))
+            x = guia()
+            p = x["modelo"]["tabelas"]["Lojas"]["particao"]
+            p["expr"] = p["expr"].replace("Catalogs(Servidor", 'Catalogs("exemplo"')
+            ok("guia: endereço fixo na consulta é apontado sem mostrar o endereço", tem(x, "1 tabela(s) com o endereço") and "exemplo" not in json.dumps(se_ficar(x)) and not tem(inv, "endereço"))
+            x = guia(lidos=False)
+            ok("guia: sem ler os modos, o documento diz que não avaliou (L41)", se_ficar(x) is None and "Não avaliado" in documento("r", b, {**b, "criada_em": "-"}, [], sf=None))
+            x = guia()
+            x["modelo"]["tabelas"]["Cal"]["particao"]["tipo"] = "calculated"
+            ok("melhorias: tabela calculada em DAX vai para a gold", any("tabela(s) calculada(s) em DAX: Cal" in y["achado"] for y in melhorias(x, avaliar(x))))
+            ok("guia: as recomendações vão ao ASSESSMENT.md com o que muda na migração", "| Prioridade | O que a leitura mostra | No Power BI | Na migração |" in (pasta / "ASSESSMENT.md").read_text(encoding="utf-8"))
+
+            # o que o leitor extrai para essas regras
+            import leitor as L
+            tm = L.ler_tmdl({"model.tmdl": "model Model\n\tdefaultMode: directQuery\n\tdataSourceDefaultMaxConnections: 20\n",
+                             "relationships.tmdl": "relationship a\n\trelyOnReferentialIntegrity\n\tfromColumn: F.k\n\ttoColumn: D.k\n\nrelationship b\n\tfromColumn: F.j\n\ttoColumn: D.j\n",
+                             "tables/F.tmdl": "table F\n\n\trefreshPolicy\n\t\tpolicyType: basic\n\n\tcolumn k\n\t\tsourceColumn: k\n\n\t\talternateOf\n\t\t\tbaseColumn: B.k\n\n\tpartition p = m\n\t\tmode: dual\n\t\tsource = 1\n",
+                             "tables/D.tmdl": "table D\n\n\tcolumn k\n\t\tsourceColumn: k\n"})
+            ok("leitor: TMDL traz integridade, incremental, agregação, modo e paralelismo", [r["integridade"] for r in tm["relacoes"]] == [True, False] and tm["tabelas"]["F"]["incremental"] and tm["tabelas"]["F"]["agregacao"]
+               and not tm["tabelas"]["D"]["incremental"] and _modo(tm, "F") == "dual" and _modo(tm, "D") == "directquery" and tm["ajustes"] == {"lidos": True, "modo_padrao": "directQuery", "conexoes": "20"})
+            tj = L.ler_tmsl({"model": {"maxParallelismPerQuery": 4, "tables": [{"name": "F", "refreshPolicy": {"policyType": "basic"}, "columns": [{"name": "k", "alternateOf": {"baseTable": "B"}}]}, {"name": "D"}],
+                                       "relationships": [{"fromTable": "F", "fromColumn": "k", "toTable": "D", "toColumn": "k", "relyOnReferentialIntegrity": True}]}})
+            ok("leitor: o modelo do .pbit traz os mesmos campos", tj["relacoes"][0]["integridade"] and tj["tabelas"]["F"]["incremental"] and tj["tabelas"]["F"]["agregacao"] and not tj["tabelas"]["D"]["agregacao"] and tj["ajustes"]["paralelismo"] == "4")
+            lit = lambda v: {"expr": {"Literal": {"Value": v}}}      # noqa: E731
+            bt = L.visual("b", {}, {"visualType": "actionButton", "visualContainerObjects": {"visualLink": [{"properties": {"type": lit("'ApplyAllSlicers'")}}]}}, [])
+            ok("leitor: o botão de aplicar e a opção de reduzir consultas são reconhecidos", bt["acao"] == "ApplyAllSlicers"
+               and L.ler_layout({"sections": [], "config": json.dumps({"slowDataSourceSettings": {"isApplyAllButtonEnabled": True}})})["aplica_filtros"]
+               and L.ler_pbir({"report.json": '{"slowDataSourceSettings": {"isSlicerSelectionsButtonEnabled": true}}'})["aplica_filtros"] and not L.ler_layout({"sections": []})["aplica_filtros"])
 
             # desempenho
             plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))

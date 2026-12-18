@@ -20,7 +20,7 @@ Notas de 0 (não atende) a 3 (atende bem). As duas primeiras linhas saem deste r
 | AI/BI gerado aqui | Nativo, editável na tela, com agenda e Genie ao lado. | Desenho na grade de 12 colunas. Neste relatório, 9 item(ns) muda(m) (FIDELIDADE.md). |
 | React (AppKit) | O mais parecido com o original, com filtros combinados e cada pessoa vendo só o que pode. | É um app: pede computação ligada, deploy e alguém que mexa em código. |
 | HTML | Um arquivo que abre em qualquer navegador, até sem rede. | Retrato do dia; um filtro por vez; quem tem o arquivo tem os dados. |
-| Genie Code /importBI (oficial) | Do próprio Databricks: lê o .pbit e cria o painel e as metric views, que servem a outros painéis e à Genie. | Precisa do recurso de IA de parceiros ligado; não lê .pbix nem link; não foi testado aqui com este relatório. |
+| Genie Code /importBI (oficial) | Do próprio Databricks: lê o .pbit (ou só o modelo, em .tmdl), de um a 100 arquivos de um volume, cria o painel e as metric views, e pode conferir com o Power BI ao vivo (prévia). | Precisa do recurso de IA de parceiros ligado; não lê .pbix nem link; usuários relatam falha em grupos de cálculo, parâmetros de campo e medidas entre fatos; não foi testado aqui com este relatório. |
 | Manter o Power BI sobre o Databricks | Nada muda para quem usa; segurança por linha e interações continuam. | Continua a licença e a regra fica em DAX, fora do Unity Catalog. |
 
 ## Como escolher

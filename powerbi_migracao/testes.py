@@ -151,6 +151,25 @@ def testar(exigir_contas=False) -> int:
     ok("projeto .pbip: 8 tabelas, 51 medidas, cores do tema", len(neg["modelo"]["tabelas"]) == 8 and sum(len(t["medidas"]) for t in neg["modelo"]["tabelas"].values()) == 51 and neg["relatorio"]["tema"]["cores"])
     falso = lambda _: L.ler_tmsl(tmsl())               # noqa: E731
     ok(".pbix: o modelo vem da biblioteca pbixray (simulada)", len(lido(arquivo(layout([]), extra={"DataModel": b"x"}), abrir_modelo=falso)["modelo"]["tabelas"]) == 3)
+    import sqlite3
+    import types
+    con = sqlite3.connect(":memory:")
+    con.executescript("""CREATE TABLE [Table](ID, Name, DataCategory); INSERT INTO [Table] VALUES (1,'F',NULL),(2,'D',NULL);
+        CREATE TABLE [Column](ID, TableID, ExplicitName, InferredName, SortByColumnID); INSERT INTO [Column] VALUES (10,1,'k',NULL,NULL);
+        CREATE TABLE Measure(Name, TableID, FormatString); CREATE TABLE [Partition](TableID, Mode); INSERT INTO [Partition] VALUES (1,1),(2,4);
+        CREATE TABLE RefreshPolicy(TableID); INSERT INTO RefreshPolicy VALUES (1); CREATE TABLE AlternateOf(ColumnID); INSERT INTO AlternateOf VALUES (10);""")
+    df = lambda rs: types.SimpleNamespace(to_dict=lambda _: rs)               # noqa: E731
+    def consulta(q, c=con):
+        cur = c.execute(q)
+        return df([dict(zip([d[0] for d in cur.description], r)) for r in cur.fetchall()])
+    px = types.SimpleNamespace(tmschema_columns=df([{"TableName": t, "Name": "k", "DataType": 6} for t in "FD"]), dax_measures=None, dax_tables=None, m_parameters=None, rls=None, tmschema_levels=None,
+                               power_query=df([{"TableName": t, "Expression": "x"} for t in "FD"]), _metadata=types.SimpleNamespace(source=types.SimpleNamespace(_db=types.SimpleNamespace(query=consulta))),
+                               relationships=df([{"FromTableName": "F", "FromColumnName": "k", "ToTableName": "D", "ToColumnName": "k", "Cardinality": "M:1", "RelyOnReferentialIntegrity": 1}]))
+    m = L.ler_pbixray(px)
+    ok(".pbix: modo, incremental, agregação e integridade saem dos metadados", [m["tabelas"][t]["particao"]["modo"] for t in "FD"] == ["directQuery", "dual"] and m["tabelas"]["F"]["incremental"]
+       and m["tabelas"]["F"]["agregacao"] and m["relacoes"][0]["integridade"] is True and m["ajustes"]["lidos"])
+    con.execute("DROP TABLE [Partition]")
+    ok(".pbix: sem conseguir ler os modos, fica como não lido", L.ler_pbixray(px)["ajustes"]["lidos"] is False)
     ok(".pbix ligado a modelo publicado avisa o que falta", "--modelo" in " ".join(lido(arquivo(layout([])))["avisos"]))
     ok("arquivo que não é .pbix explica o motivo", "confidencialidade" in erro(L.ler_zip, b"nada"))
     ok("tema só aceita cor de verdade", L.tema({"x/RegisteredResources/t.json": json.dumps({"dataColors": ["red;}</style>", "#112233"], "background": "url(x)"})}) == {"cores": ["#112233"]})

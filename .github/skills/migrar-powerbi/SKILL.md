@@ -38,7 +38,8 @@ python3 powerbi_migracao/migrar.py tudo "<link ou arquivo>" --nome <apelido>
 
 A saída do passo 1 traz os big numbers do assessment. **Diga-os à pessoa logo depois da leitura**: tabelas, joins,
 regras, indicadores (quantos são complexos), páginas e visuais, mais os riscos e as melhorias propostas do `ASSESSMENT.md` (desempenho, governança, ontologia e segurança, com a prática
-de cada uma). Melhoria é proposta: nenhuma muda o workspace sem o sim do dono. A primeira leitura
+de cada uma). Se a pessoa pensa em continuar no Power BI, mostre também a seção "Se ficar no Power BI"; se ela diz
+"Não avaliado", diga isso e peça o `.pbit`. Melhoria é proposta: nenhuma muda o workspace sem o sim do dono. A primeira leitura
 grava a baseline. Se uma leitura seguinte avisa que a origem mudou desde a baseline, diga isso antes de seguir.
 
 ### Origem no Databricks: ligue ao Unity Catalog
