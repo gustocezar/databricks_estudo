@@ -18,6 +18,18 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### A skill principal não carregava no Copilot (L161), e a primeira prova no Copilot CLI
+- **O que mudou:** o cabeçalho da `/aplicar-base-bruta` tinha dois-pontos sem aspas, e o Copilot a ignorava desde 15/12. Agora ela carrega, e o
+  `portas.py checar` reprova cabeçalho que não abre. As 3 provas rodaram no Copilot CLI: 2 passaram com ressalva e 1 falhou.
+- **Por quê:** o dono pediu os testes no Copilot. A checagem só comparava as cópias entre si, e não via que a skill não abria.
+- **Onde:** `.agents/skills/aplicar-base-bruta/` e as cópias, `governanca/portas.py`, `governanca/mutantes.py`, `PROVA_COPILOT.md` e
+  `specs/harness/SPEC.md`.
+- **Conferência:** `copilot skill list` acusava o erro antes e lista a skill depois; `portas.py testar` 16/16; 3 mutantes novos, todos pegos. Histórico
+  consultado antes do conserto: nada parecido.
+- **Não verificado:** o Copilot no VS Code, instalado hoje e ainda sem login; um modelo Claude no Copilot, que o plano da conta não libera; cada prova
+  rodou uma vez só.
+- **Docs atualizadas:** lições (L161) · 09 · roteiro da prova · spec do harness
+
 ### Harness aprovado: origem de cada fase, fase 8, trava do loop e roteiro do rastro
 - **O que mudou:** o spec diz de qual repositório vem cada fase e ganhou a fase 8 (diferença explicada, ideia do northwind). O loop noturno pula a
   pasta de `specs/` que tem `FORA_DO_LOOP.md`. A prova do Copilot ensina a ligar o rastro em arquivo, sem o texto da conversa.

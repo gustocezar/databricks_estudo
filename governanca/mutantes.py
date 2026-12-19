@@ -347,6 +347,11 @@ PORTOES = {
         ("fork-com-segredo", "if g in nomes]", "if False]", "código de fork roda com os segredos"),
         ("token-na-saida", "({m.group(0)[:4]}…)", "({m.group(0)})", "a checagem mostra o token no log público"),
     ]),
+    "portas": ("governanca/portas.py", [
+        ("cabecalho-quebrado", "    ruins += cabecalhos(raiz)\n", "", "a skill que o Copilot não carrega passa como igual (L161)"),
+        ("cabecalho-incompleto", "        if not isinstance(d, dict) or", "        if False and", "skill sem descrição passa"),
+        ("nome-ou-tamanho", '        elif d.get("name") != arq.parent.name or', "        elif False and", "skill com o nome de outra pasta passa"),
+    ]),
     "loop": ("noturno/noturno.py", [
         ("pasta-fora-do-loop", 'if (pathlib.Path(pasta) / "FORA_DO_LOOP.md").exists():', "if False:",
          "o loop pega tarefa de uma pasta que o dono tirou dele"),

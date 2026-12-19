@@ -118,6 +118,9 @@ coletor do `noturno.py` pula toda pasta que o tem. Para liberar, o dono manda ap
 
   Só o dono aceita uma diferença. O que a homologação já faz hoje (causas, parecer e aceite) continua; a classe soma, não substitui.
 
+**O que a prova no Copilot CLI já mostrou (19/12).** O Copilot recusou ler o `AGENTS.md` inteiro ("too large") e trocou o comando que confere o CHANGELOG.
+A fase 2 encurta o arquivo e separa, nas instruções, "o CHANGELOG é conferido por `validar_docs.py`" de "o Outcome Brief é conferido por `brief.py`".
+
 ## 8. Fora deste spec
 
 - Instalar qualquer um dos 17 repositórios.

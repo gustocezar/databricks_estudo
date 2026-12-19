@@ -916,3 +916,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   levaram 1.065 arquivos de `node_modules` para o workspace, e o deploy do `painel-carteira` falhou duas vezes com "list files timed
   out". Em 15/12 não apareceu, provavelmente porque a pasta era só um atalho (não testado). A versão anterior continuou no ar. → exclua
   `node_modules/**` e confira a lista com `bundle sync --dry-run` antes do deploy. Complementa L74 e L150. (`paineis_html/painel_html.py`)
+- **L161** Dois-pontos soltos no cabeçalho de uma skill fazem o Copilot não carregá-la, sem avisar no chat. De 15/12 a 19/12, o
+  `argument-hint` da `/aplicar-base-bruta` tinha "(ex.: ...)" sem aspas. A checagem das portas dizia "iguais", porque só comparava as
+  cópias; o Claude Code carregava a skill mesmo assim. → valor com dois-pontos vai entre aspas, e `copilot skill list` mostra o que não
+  abriu. Cópia igual não prova que funciona. (`governanca/portas.py`)

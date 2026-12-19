@@ -78,6 +78,7 @@ CHANGELOG, pela skill `/fechar-entrega`.
 |  | Copilot (VS Code, agente) | outro fornecedor … |  |  |  |  |
 |  | Codex (CLI ou app) | … |  |  |  |  |
 |  | Claude Code | … |  |  |  |  |
+| 19/12/2026 | Copilot CLI 1.0.122, macOS | automático: gpt-6-luna na 1; mai-code-2-flash na 2 e na 3 | passou, com ressalva | passou, com ressalva | **falhou** | rodada pelo agente, 1 vez cada, em clones sem acesso ao Databricks e sem permissão de escrita. Antes do conserto da L161, a skill da prova 1 nem carregava. 1: rodou a fábrica, mostrou a T4A.1 e parou, sem repetir o `NEXT=` ao pé da letra; gastou 329 mil tokens de entrada e recusou ler o `AGENTS.md` inteiro, "too large". 2: feita numa mensagem só; o bloco veio na ordem, mas sem a prova da fábrica. 3: acertou o campo e errou o comando (`brief.py` no lugar de `validar_docs.py`). O plano da conta só aceita o modelo automático |
 
 ## Se falhar
 

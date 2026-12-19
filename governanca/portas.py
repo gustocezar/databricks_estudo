@@ -2,7 +2,8 @@
 """As três portas das skills: uma fonte, cópias geradas para cada harness.
 
   python3 governanca/portas.py gerar    escreve as cópias do Copilot e do Claude Code a partir da fonte
-  python3 governanca/portas.py checar   falha se alguma cópia difere da fonte ou se há skill só numa cópia (CI)
+  python3 governanca/portas.py checar   falha se alguma cópia difere da fonte, se há skill só numa cópia ou se o cabeçalho de
+                                        uma skill não abre como YAML (o Copilot deixa de carregar a skill, L161) (CI)
   python3 governanca/portas.py testar   casos sem rede, numa pasta temporária (CI)
 
 A fonte é `.agents/skills/<nome>/`, a porta aberta de Agent Skills que o Codex lê. O Copilot lê `.github/skills/` e o
@@ -51,6 +52,25 @@ def _atuais(raiz):
             for a in sorted((raiz / d).rglob("*")) if a.is_file() and a.name != ".DS_Store"}
 
 
+def cabecalhos(raiz=RAIZ):
+    """Skills da fonte que o harness não carregaria: cabeçalho que não é YAML, ou sem nome e descrição em texto (L161)."""
+    import yaml
+    ruins = []
+    for arq in sorted((raiz / FONTE).glob("*/SKILL.md")):
+        partes = arq.read_text(encoding="utf-8").split("---", 2)
+        try:
+            d = yaml.safe_load(partes[1]) if len(partes) == 3 and not partes[0].strip() else None
+        except yaml.YAMLError as e:
+            ruins.append(f"{FONTE}/{arq.parent.name}/SKILL.md: o cabeçalho não abre como YAML ({str(e).splitlines()[0]}); "
+                         "ponha aspas no valor que tem dois-pontos")
+            continue
+        if not isinstance(d, dict) or not all(isinstance(d.get(c), str) and d[c].strip() for c in ("name", "description")):
+            ruins.append(f"{FONTE}/{arq.parent.name}/SKILL.md: cabeçalho sem name e description em texto")
+        elif d.get("name") != arq.parent.name or len(d.get("description") or "") > 1024:
+            ruins.append(f"{FONTE}/{arq.parent.name}/SKILL.md: name diferente da pasta, ou description com mais de 1024 caracteres")
+    return ruins
+
+
 def checar(raiz=RAIZ):
     """Lista de problemas (vazia = as três portas iguais)."""
     esp, atu = esperado(raiz), _atuais(raiz)
@@ -59,6 +79,7 @@ def checar(raiz=RAIZ):
     ruins = [f"falta {c} (rode portas.py gerar)" for c in esp if c not in atu]
     ruins += [f"{c} difere da fonte (rode portas.py gerar)" for c in esp if c in atu and atu[c].read_bytes() != esp[c]]
     ruins += [f"{c} não existe na fonte {FONTE}/" for c in atu if c not in esp]
+    ruins += cabecalhos(raiz)
     return ruins
 
 
@@ -104,6 +125,18 @@ def testar():
         gerar(r)
         casos.append(("gerar de novo corrige tudo e é idempotente", checar(r) == [] and gerar(r) == 4 and checar(r) == []))
         casos.append(("skill que só existia na cópia some", not (r / ".github/skills/so-copilot").exists()))
+        bom = (s / "SKILL.md").read_text()
+        for nome, cab, espera in (
+                ("cabeçalho com dois-pontos soltos é pego (L161)", "name: minha-skill\ndescription: x\nargument-hint: apelido (ex.: a) ou nada", "não abre como YAML"),
+                ("cabeçalho sem descrição é pego", "name: minha-skill", "sem name e description"),
+                ("nome diferente da pasta é pego", "name: outra\ndescription: x", "name diferente"),
+                ("descrição com mais de 1024 caracteres é pega", "name: minha-skill\ndescription: " + "x" * 1025, "1024")):
+            (s / "SKILL.md").write_text(f"---\n{cab}\n---\n\nCorpo.\n")
+            gerar(r)
+            casos.append((nome, any(espera in x for x in checar(r))))
+        (s / "SKILL.md").write_text(bom)
+        gerar(r)
+        casos.append(("com o cabeçalho bom de volta, checar passa", checar(r) == []))
         shutil.rmtree(s)
         gerar(r)
         casos.append(("skill removida da fonte some das cópias", not (r / ".claude/skills/minha-skill").exists()))

@@ -199,4 +199,5 @@ casos:
 
 # Lição nova que não voltou nem custou caro: só o que impede de novo e as parecidas que a busca achou.
 #   L161: {parecidas: [], trava: {tipo: teste, arquivo: caminho/script.py, trecho: "nome do caso"}}
-simples: {}
+simples:
+  L161: {parecidas: [], trava: {tipo: teste, arquivo: governanca/portas.py, trecho: "cabeçalho com dois-pontos soltos é pego (L161)"}}
