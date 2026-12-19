@@ -784,7 +784,9 @@ ensinou (L150):
   troque o `prebuild` do `package.json` por `npm run sync` e envie a pasta `shared/`.
 - **Pasta ignorada pelo Git.** O deploy segue o `.gitignore` (L74). Se o projeto estiver em `specs/.local/`, liste os
   arquivos em `sync.include` do `databricks.yml` (`app.yaml`, `package*.json`, `client/**`, `config/**`, `server/**`,
-  `shared/**` e os `tsconfig*.json`), senão nada sobe.
+  `shared/**` e os `tsconfig*.json`), senão nada sobe. Ponha também `node_modules/**` em `sync.exclude`: nome sem
+  caminho casa dentro dela, sobem mais de mil arquivos e o deploy falha por tempo (L160). Antes do deploy, confira a lista
+  com `databricks bundle sync --dry-run --full --output json`.
 - **Política de uso.** Ponha `budget_policy_id` da política do perfil (`governanca/tags_obrigatorias.yml`) no app.
 - **Consentimento.** Na primeira abertura, cada pessoa autoriza o app a consultar em nome dela (OAuth).
 - **Warehouse parado.** A primeira consulta espera o warehouse ligar (cerca de 1 minuto).
@@ -1036,6 +1038,8 @@ def testar() -> bool:
     pag = app["client/src/pages/painel/PainelPage.tsx"]
     casos.append(("appkit: barra vertical explícita e barra_h horizontal (o 0.84 deita a barra sem orientation)",
                   'orientation="vertical"' in pag and 'orientation="horizontal"' in pag and "stack: 'total'" in app["client/src/pages/painel/formato.ts"]))
+    casos.append(("appkit: o LEIA.md manda excluir node_modules do envio (L160)",
+                  "`node_modules/**` em `sync.exclude`" in app["LEIA.md"]))
     casos += casos_formato_ts(app["client/src/pages/painel/formato.ts"], pag)
     try:
         gerar_appkit(muda(lambda s: s["datasets"]["ds_evolucao"].update(sql="DELETE FROM x")))

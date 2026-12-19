@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 19/12/2026 16:34. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 19/12/2026 17:55. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -144,6 +144,7 @@
 | `regras` | `funcoes.py` | Regras de negócio do pós-venda como funções SQL do Unity Catalog (fonte única da regra). |
 | `regras` | `paridade.py` | Paridade: as funções de regra devolvem exatamente o que o pipeline já gravou? |
 | `regras` | `uc.py` | Cliente mínimo da Statement Execution API (SDK do Databricks), usado pelas funções, pelos cenários e pela paridade. |
+| `specs/.local/paineis/carteira_diretoria/app/node_modules/flatted/python` | `flatted.py` |  |
 | `specs/.local/paineis/qualidade_dados/app/node_modules/flatted/python` | `flatted.py` |  |
 | `specs/.local/paineis/qualidade_dados` | `simular.py` | Serve o front React compilado e responde /api/analytics/query/<dataset> com o dados.json (sem warehouse). Só teste local. |
 | `specs/aplicar-base-bruta` | `base_ficticia.py` | Base bruta fictícia de carteira de crédito, para ensaiar o spec /aplicar-base-bruta numa base que não é o pos_venda. |
@@ -231,7 +232,7 @@
 |---|---|
 | dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
-| painel-carteira | STOPPED |
+| painel-carteira | ACTIVE |
 
 ## Metadados (última auditoria)
 

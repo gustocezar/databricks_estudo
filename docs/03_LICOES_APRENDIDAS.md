@@ -909,3 +909,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   em que o DQX não rodou; no HTML, com o mesmo dado, a linha só acabava antes. O AppKit 0.84 preenche a falta com zero, e os KPIs
   batiam, então a conferência não via. → entregue as séries prontas, com o ausente como `null`, compare o gráfico com outra
   saída do mesmo dado e teste com uma série incompleta. (`paineis_html/appkit_modelo/formato.ts`)
+- **L160** Nome de arquivo sem caminho no `sync.include` do bundle casa em qualquer pasta. Em 19/12, `package.json` e `tsconfig*.json`
+  levaram 1.065 arquivos de `node_modules` para o workspace, e o deploy do `painel-carteira` falhou duas vezes com "list files timed
+  out". Em 15/12 não apareceu, provavelmente porque a pasta era só um atalho (não testado). A versão anterior continuou no ar. → exclua
+  `node_modules/**` e confira a lista com `bundle sync --dry-run` antes do deploy. Complementa L74 e L150. (`paineis_html/painel_html.py`)

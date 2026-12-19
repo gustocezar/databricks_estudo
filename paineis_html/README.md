@@ -71,7 +71,7 @@ painel) e no `vite build`. Em 16/12, o mesmo com o que o estúdio baixa, em 21 v
 
 Em 19/12, o painel de qualidade saiu nos dois formatos, com os mesmos números. Lado a lado, o React mostrava como zero o dia sem
 medição: o AppKit 0.84 troca o valor ausente por zero, muda o nome das séries e não empilha a barra em pé. `formato.ts` passou a
-entregar as séries prontas (L159). **O `painel-carteira` implantado ainda é o de antes desse conserto.**
+entregar as séries prontas (L159). O `painel-carteira` foi implantado de novo com o conserto no mesmo dia.
 
 Implantado em 15/12 como `painel-carteira` (R2, a última vaga de app), com o pedido real. Os 4 KPIs saem iguais aos do
 HTML. Em `system.query.history`, as consultas do painel rodam com o usuário da pessoa, e a mesma leitura feita pela

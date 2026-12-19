@@ -18,6 +18,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### `painel-carteira` implantado de novo, com o conserto do dado ausente
+- **O que mudou:** o app no ar recebeu o código da v1.12.0 (L159). O `LEIA.md` que o gerador escreve agora manda excluir `node_modules`
+  do envio e conferir a lista antes do deploy (L160).
+- **Por quê:** pedido do dono, depois da v1.12.0. As duas primeiras tentativas falharam, porque subiram mais de mil arquivos de biblioteca.
+- **Onde:** `paineis_html/painel_html.py`; o projeto do app fica em `specs/.local/`, fora do Git.
+- **Conferência:** terceira tentativa com 49 arquivos, deploy em `SUCCEEDED` e app em `RUNNING`; os 3 arquivos do painel no workspace iguais
+  aos locais; o mesmo código compilado, nesta máquina, com o dado gravado em 15/12: 3 abas e 4 KPIs iguais aos do HTML.
+  `painel_html.py testar` 45/45.
+- **Não verificado:** o app no ar aberto por uma pessoa depois do deploy (pede o login do dono) e as consultas dele ao warehouse.
+- **Docs atualizadas:** README do painel · lições (L160) · framework (P29) · 09 · Situação
+
 ### Versão v1.12.0 preparada: modelos de painel para escolher, e o mapa dos repositórios
 - **O que mudou:** a skill `/painel-html` mostra quatro modelos do mesmo pedido, sem consulta nova, e a pessoa escolhe; o README diz
   quando usar HTML e quando usar React. `eixo_zero` e `ordenar` valem nos dois. O `REPOSITORIOS.md` reúne 195 repositórios por
