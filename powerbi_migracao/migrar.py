@@ -248,7 +248,7 @@ def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: d
     html(pasta, plano, dados)
     import assessment as A
     _, deriva = A.gravar(pasta, original, plano)
-    return {**contagem(plano), "datasets": len(plano["datasets"]), **veredito, "deriva": deriva}
+    return {**contagem(plano), "datasets": len(plano["datasets"]), **veredito, "deriva": deriva, "avisos": original["avisos"], "sem_modelo": not original["modelo"]["tabelas"]}
 
 
 def html(pasta, plano, dados):
@@ -474,7 +474,7 @@ def conferir(pasta: pathlib.Path, perguntar=None) -> tuple[int, int, list[str], 
     return ok, len(dif), dif, fora
 
 
-def perguntador(api: dict, token=leitor.token_az, http=leitor.pedir_http):
+def perguntador(api: dict, token=leitor.entrar, http=leitor.pedir_http):
     """Pergunta em DAX ao modelo de origem, com o login da pessoa (API Execute Queries, só leitura)."""
     tk = token("https://analysis.windows.net/powerbi/api")
 
@@ -650,6 +650,8 @@ def main(args=None) -> int:
             print(f"{r['total']} visuais: {r['igual']} iguais, {r['trocado']} com troca, {r['agente']} pelo agente, {r['pendente']} pendentes · {r['datasets']} consultas")
             import assessment as A
             print("big numbers: " + " · ".join(f"{v} {k}" for k, v, _ in A.big_numbers(json.loads((pasta / "assessment.json").read_text(encoding="utf-8")))) + " (ASSESSMENT.md)")
+            for a in r["avisos"]:
+                print(f"AVISO: {a}")
             if r["novo"] or r["fora"]:
                 print(f"escopo.yml: {r['fora']} fora por escolha, {r['novo']} novos")
             for d in r["deriva"]:
@@ -657,7 +659,7 @@ def main(args=None) -> int:
             print(f"recomendação: {r['recomendacao']} ({r['porque']})\nsaída: {rel}")
             con = json.loads((pasta / "assessment.json").read_text(encoding="utf-8"))["fontes no Databricks"]["conectores"]
             print(f"origem: {con.get('Databricks', 0)} de {sum(con.values())} tabelas leem o Databricks" + (f"; ligue ao Unity Catalog com `migrar.py linhagem {pasta.name}` (só API)" if con.get("Databricks") else ""))
-            print("NEXT=" + ("PENDENCIAS.md: responda em decisoes.yml e rode tudo de novo" if r["pendente"] else f"consultar {pasta.name} (usa o warehouse: peça o sim do dono)"))
+            print("NEXT=" + ("traga o modelo (.pbit, ou --modelo) e rode tudo de novo" if r["sem_modelo"] else "PENDENCIAS.md: responda em decisoes.yml e rode tudo de novo" if r["pendente"] else f"consultar {pasta.name} (usa o warehouse: peça o sim do dono)"))
             return 0
         if cmd == "lote" and alvo:
             import lote

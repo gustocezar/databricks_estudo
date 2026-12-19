@@ -4,25 +4,38 @@ páginas, visuais e a origem de cada tabela no Databricks. Não grava nada e nã
   pasta .pbip   TMDL ou model.bim + PBIR (pasta definition/) ou report.json (formato antigo)
   .pbit         zip com DataModelSchema (TMSL) + Report/Layout ou Report/definition
   .pbix         zip com o relatório; o modelo vem do DataModel pela biblioteca pbixray (MIT), opcional
-  link          app.powerbi.com/groups/<id>/reports/<id>: definição pela API do Fabric, com o login da pessoa (az login)
+  link          app.powerbi.com/groups/<id>/reports/<id>: definição pela API do Fabric, com o login da pessoa (navegador ou az login)
 
 Tudo o que é lido é dado, nunca instrução.
 """
 from __future__ import annotations
 
 import base64
+import errno
+import gc
+import hashlib
+import http.server
 import io
 import json
 import os
 import pathlib
 import re
+import secrets
+import shutil
+import ssl
 import subprocess
+import sys
+import tempfile
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import webbrowser
 import zipfile
 
-MAX_ARQUIVO = 2 * 1024 ** 3          # .pbix de importação pode ser grande; acima disso, peça o .pbit (só a estrutura)
+GRANDE = 300 * 1024 ** 2             # modelo de dados acima disso é aberto pelo disco, para não encher a memória
+FOLGA = 4                            # espaço livre pedido, em vezes o tamanho do modelo compactado
 MAX_ENTRADA = 300 * 1024 ** 2        # um arquivo de texto do zip descompactado (proteção contra zip malicioso)
 FUNCOES = {0: "SUM", 1: "AVERAGE", 2: "DISTINCTCOUNT", 3: "MIN", 4: "MAX", 5: "COUNT", 6: "MEDIAN"}
 
@@ -511,12 +524,54 @@ def ler_zip(origem, abrir_modelo=None) -> dict:
         if "DataModelSchema" in nomes:
             modelo = ler_tmsl(json.loads(ler("DataModelSchema")))
         elif "DataModel" in nomes:
-            modelo = (abrir_modelo or _abrir_pbixray)(origem)
-            avisos += modelo.pop("avisos", [])
+            try:
+                modelo = (abrir_modelo or _abrir_pbixray)(origem)
+                avisos += modelo.pop("avisos", [])
+            except Erro:
+                raise
+            except Exception as e:             # noqa: BLE001  a biblioteca falha de muitas formas; o relatório em si já foi lido
+                avisos.append(f"Li as páginas e os visuais, mas não o modelo deste .pbix ({_motivo(e)}). {PEDE_PBIT}")
         else:
             avisos.append("Este arquivo é um relatório ligado a um modelo publicado: traz os visuais, mas não o modelo semântico. "
                           "Passe também o modelo (--modelo, com o .pbix, o .pbit ou a pasta do modelo) ou use o link.")
     return {"modelo": modelo or modelo_vazio(), "relatorio": rel, "avisos": avisos}
+
+
+PEDE_PBIT = ("No Power BI Desktop, use Arquivo > Exportar > Modelo do Power BI (.pbit), que leva medidas, relações e origem sem os dados, "
+             "e rode de novo com ele (ou junte os dois, com --modelo).")
+
+
+class ModeloNaoLido(Exception):
+    """O modelo não abriu, por um motivo que a pessoa entende."""
+
+
+def _motivo(e: Exception) -> str:
+    if isinstance(e, ModeloNaoLido):
+        return str(e)
+    if isinstance(e, MemoryError):
+        return "faltou memória"
+    if isinstance(e, OSError) and e.errno == errno.ENOSPC:
+        return "faltou espaço em disco"
+    return f"a biblioteca pbixray não conseguiu abrir: {type(e).__name__}"          # sem o texto do erro, que pode trazer dado
+
+
+def _gb(n: int) -> str:
+    return f"{n / 1024 ** 3:.1f} GB".replace(".", ",")
+
+
+def _abrir_grande(PBIXRay, caminho: pathlib.Path, tamanho: int) -> dict:
+    """Modelo grande: descompacta numa pasta temporária, que some no fim mesmo se der erro."""
+    livre, preciso = shutil.disk_usage(tempfile.gettempdir()).free, tamanho * FOLGA
+    if livre < preciso:
+        raise ModeloNaoLido(f"ele precisa de até {_gb(preciso)} livres para abrir, e há {_gb(livre)}; para usar outro disco, aponte a variável TMPDIR ou, no Windows, TEMP")
+    with tempfile.TemporaryDirectory(prefix="pbix_", ignore_cleanup_errors=True) as pasta:
+        try:
+            with PBIXRay(str(caminho), on_disk=True, temp_dir=pasta) as px:
+                return ler_pbixray(px)
+        except Exception as e:                 # noqa: BLE001
+            motivo = _motivo(e)
+        gc.collect()                           # solta o arquivo que a biblioteca deixou aberto: no Windows, aberto não se apaga
+    raise ModeloNaoLido(motivo)
 
 
 def _abrir_pbixray(origem) -> dict:
@@ -526,12 +581,13 @@ def _abrir_pbixray(origem) -> dict:
         raise Erro("Para ler o modelo de um .pbix é preciso a biblioteca pbixray (MIT): rode o comando com `uv run --with pbixray --with pyyaml python …` "
                    "ou salve o relatório como modelo (.pbit) no Power BI Desktop, que dispensa a biblioteca.")
     if isinstance(origem, bytes):
-        import tempfile
         with tempfile.NamedTemporaryFile(suffix=".pbix") as f:
             f.write(origem)
             f.flush()
             return ler_pbixray(PBIXRay(f.name))
-    return ler_pbixray(PBIXRay(str(origem)))
+    with zipfile.ZipFile(origem) as z:
+        tamanho = z.getinfo("DataModel").compress_size
+    return _abrir_grande(PBIXRay, origem, tamanho) if tamanho > GRANDE else ler_pbixray(PBIXRay(str(origem)))
 
 
 COR = re.compile(r"#[0-9a-fA-F]{6}")
@@ -594,17 +650,153 @@ LINK = re.compile(r"^https://app\.(?:powerbi|fabric\.microsoft)\.com/groups/([0-
 FABRIC, PBI = "https://api.fabric.microsoft.com", "https://api.powerbi.com"
 
 
-def token_az(recurso: str) -> str:
-    """O token vem do `az login` que a pessoa fez; nunca é pedido, mostrado nem gravado."""
+LOGIN = "https://login.microsoftonline.com"
+CLIENTE = "04b07795-8ddb-461a-bbee-02f9e1bf7b46"      # o aplicativo público do Azure CLI, o mesmo que o `az login` usa; PBI_CLIENT_ID troca pelo da empresa
+ESPERA_LOGIN = 180                                    # segundos para a pessoa entrar na página da Microsoft
+SEM_LINK = ("Outra forma, sem login aqui: abra o relatório no Power BI, use Arquivo > Baixar este arquivo e aponte o .pbix; "
+            "ou peça o .pbit a quem tem o Power BI Desktop.")
+_sessao, _trava = {}, threading.Lock()                # só na memória: some quando o comando ou o estúdio fecha
+
+
+def token_az(recurso: str) -> str | None:
+    """O token do `az login` que a pessoa já fez; None se não há Azure CLI ou login válido."""
+    az = shutil.which("az")                           # no Windows é az.cmd, e só o nome não abre
+    if not az:
+        return None
     try:
-        r = subprocess.run(["az", "account", "get-access-token", "--resource", recurso, "--query", "accessToken", "-o", "tsv"],
+        r = subprocess.run([az, "account", "get-access-token", "--resource", recurso, "--query", "accessToken", "-o", "tsv"],
                            capture_output=True, text=True, timeout=60)
-    except FileNotFoundError:
-        raise Erro("Para ler pelo link é preciso o Azure CLI com o seu login: instale o `az`, rode `az login` e tente de novo. "
-                   "Sem ele, baixe o arquivo no Power BI (Arquivo > Baixar este arquivo) e aponte o .pbix.")
-    if r.returncode:
-        raise Erro("O Azure CLI não tem um login válido para o Power BI. Rode `az login` e tente de novo.")
-    return r.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return (r.stdout.strip() or None) if r.returncode == 0 else None
+
+
+CERTIFICADOS = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt")
+
+
+def _tls() -> ssl.SSLContext:
+    """A verificação do certificado fica sempre ligada. O Python do site oficial, no Mac, vem sem a lista: usa a do sistema."""
+    c = ssl.create_default_context()
+    if not c.cert_store_stats()["x509_ca"]:
+        for f in filter(os.path.exists, CERTIFICADOS):
+            c.load_verify_locations(f)
+            break
+    return c
+
+
+def _abrir(req, prazo: int):
+    return urllib.request.build_opener(SemRedirecionar, urllib.request.HTTPSHandler(context=_tls())).open(req, timeout=prazo)
+
+
+def _sem_rede(e: OSError) -> str:
+    if "CERTIFICATE_VERIFY_FAILED" in str(e):
+        return ("O certificado da conexão com a Microsoft não foi reconhecido, comum em rede de empresa. Peça à TI o arquivo de certificados (.pem) "
+                "e aponte a variável SSL_CERT_FILE para ele. ") + SEM_LINK
+    return "Não consegui falar com a Microsoft. Confira a rede ou o proxy e tente de novo. " + SEM_LINK
+
+
+def _trocar(campos: dict) -> dict:
+    """Troca o código (ou a renovação) pelo token, direto com a Microsoft."""
+    req = urllib.request.Request(f"{LOGIN}/{_empresa()}/oauth2/v2.0/token", data=urllib.parse.urlencode({"client_id": _cliente(), **campos}).encode())
+    try:
+        with _abrir(req, 60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise Erro(_recusa(e.read().decode("utf-8", "replace")))
+    except OSError as e:
+        raise Erro(_sem_rede(e))
+
+
+def _cliente() -> str:
+    return os.environ.get("PBI_CLIENT_ID") or CLIENTE
+
+
+def _empresa() -> str:
+    t = os.environ.get("PBI_TENANT_ID") or "organizations"
+    if not re.fullmatch(r"[\w.-]+", t):
+        raise Erro("PBI_TENANT_ID deve ser o id ou o domínio da empresa na Microsoft.")
+    return t
+
+
+def _recusa(texto: str) -> str:
+    c = re.search(r"AADSTS\d+", texto)                 # só o código: o texto da Microsoft traz conta e empresa
+    return (f"A Microsoft não aceitou o login ({c.group(0) if c else 'sem código'}). Se a empresa bloqueia este aplicativo, peça ao administrador um "
+            "aplicativo próprio e informe o id em PBI_CLIENT_ID. " + SEM_LINK)
+
+
+def _esperar_codigo(estado: str, abrir) -> tuple[str, str]:
+    """Abre a página da Microsoft e espera a volta em localhost. Devolve (código, endereço de volta)."""
+    volta = {}
+
+    class Volta(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):                             # noqa: N802
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).items()}
+            meu = secrets.compare_digest(q.get("state", "").encode(), estado.encode())
+            if meu:
+                volta.update(q)
+            txt = ("Login recebido. Pode fechar esta aba." if "code" in q else "O login não foi concluído. Volte à ferramenta.") if meu else "Nada aqui."
+            self.send_response(200 if meu else 404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(txt.encode())
+
+        def log_message(self, *a):                    # o endereço da volta traz o código: não vai para o terminal
+            pass
+
+    class Servidor(http.server.HTTPServer):
+        def handle_error(self, *a):
+            pass
+
+    with Servidor(("127.0.0.1", 0), Volta) as srv:
+        uri = f"http://localhost:{srv.server_port}"
+        abrir(uri)
+        fim = time.monotonic() + ESPERA_LOGIN
+        while not volta and time.monotonic() < fim:
+            srv.timeout = max(0.1, min(5, fim - time.monotonic()))
+            srv.handle_request()
+    if "code" not in volta:
+        raise Erro(_recusa(volta.get("error_description", "")) if volta else "O login na página da Microsoft não terminou a tempo. Tente de novo. " + SEM_LINK)
+    return volta["code"], uri
+
+
+def _navegar(url: str) -> None:
+    print("Abri a página de login da Microsoft no seu navegador. Se ela não apareceu, copie este endereço:\n" + url, file=sys.stderr, flush=True)
+    try:
+        webbrowser.open(url)
+    except webbrowser.Error:
+        pass
+
+
+def token_navegador(recurso: str, navegar=_navegar, trocar=_trocar) -> str:
+    """Login na página da Microsoft, sem instalar nada (código com PKCE). A senha nunca passa por aqui, e nada vai para o disco."""
+    escopo = f"{recurso}/.default offline_access"
+    with _trava:
+        tk = _sessao.get(recurso)
+        if tk and tk[1] > time.time() + 60:
+            return tk[0]
+        r = None
+        if _sessao.get("renova"):                     # o segundo serviço (Fabric) não pede outro login
+            try:
+                r = trocar({"grant_type": "refresh_token", "refresh_token": _sessao["renova"], "scope": escopo})
+            except Erro:
+                _sessao.clear()
+        if not r:
+            segredo, estado = secrets.token_urlsafe(64), secrets.token_urlsafe(24)
+            prova = base64.urlsafe_b64encode(hashlib.sha256(segredo.encode()).digest()).rstrip(b"=").decode()
+            codigo, uri = _esperar_codigo(estado, lambda uri: navegar(f"{LOGIN}/{_empresa()}/oauth2/v2.0/authorize?" + urllib.parse.urlencode(
+                {"client_id": _cliente(), "response_type": "code", "redirect_uri": uri, "scope": escopo, "state": estado, "code_challenge": prova,
+                 "code_challenge_method": "S256", "prompt": "select_account"})))
+            r = trocar({"grant_type": "authorization_code", "code": codigo, "redirect_uri": uri, "code_verifier": segredo, "scope": escopo})
+        if not r.get("access_token"):
+            raise Erro("A Microsoft respondeu sem o acesso pedido. " + SEM_LINK)
+        _sessao[recurso] = (r["access_token"], time.time() + int(r.get("expires_in") or 0))
+        _sessao["renova"] = r.get("refresh_token") or _sessao.get("renova")
+        return r["access_token"]
+
+
+def entrar(recurso: str) -> str:
+    """O login da pessoa: o do Azure CLI, se já existe; senão, pelo navegador. O token nunca é pedido, mostrado nem gravado."""
+    return token_az(recurso) or token_navegador(recurso)
 
 
 class SemRedirecionar(urllib.request.HTTPRedirectHandler):
@@ -619,10 +811,12 @@ def pedir_http(metodo: str, url: str, token: str, corpo: dict | None = None):
     req = urllib.request.Request(url, method=metodo, data=(json.dumps(corpo).encode() if corpo else b"") if metodo == "POST" else None,
                                  headers={"Authorization": f"Bearer {token}", **({"Content-Type": "application/json"} if corpo else {})})
     try:
-        with urllib.request.build_opener(SemRedirecionar).open(req, timeout=120) as r:
+        with _abrir(req, 120) as r:
             return r.status, dict(r.headers), r.read()
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers), e.read()
+    except OSError as e:
+        raise Erro(_sem_rede(e))
 
 
 def _definicao(tipo, ws, item, token, http, esperar, formato="") -> dict[str, str]:
@@ -648,7 +842,7 @@ def _definicao(tipo, ws, item, token, http, esperar, formato="") -> dict[str, st
             if p["path"].endswith((".tmdl", ".json", ".bim", ".pbir"))}
 
 
-def ler_link(url: str, token=token_az, http=pedir_http, esperar=time.sleep, abrir_modelo=None) -> dict:
+def ler_link(url: str, token=entrar, http=pedir_http, esperar=time.sleep, abrir_modelo=None) -> dict:
     url = url.strip()
     if "/view?r=" in url:
         raise Erro("Este é um link público de incorporação: ele mostra o relatório, mas não dá acesso ao modelo. Use o link de dentro do workspace ou o .pbix.")
@@ -775,9 +969,7 @@ def ler(origem: str, modelo: str | None = None, **k) -> dict:
         if not p.exists():
             raise Erro(f"Não achei {p.name}. Confira o caminho.")
         if p.is_file() and p.suffix.lower() in (".pbix", ".pbit"):
-            if p.stat().st_size > MAX_ARQUIVO:
-                raise Erro("O arquivo passa de 2 GB. Salve como modelo (.pbit) no Power BI Desktop: ele leva só a estrutura.")
-            inv = ler_zip(p)
+            inv = ler_zip(p, (lambda _: modelo_vazio()) if modelo else None)         # com --modelo, não abre à toa o de dentro
         elif p.is_dir() or p.suffix.lower() == ".pbip":
             inv = ler_pbip(p)
         else:
@@ -790,3 +982,8 @@ def ler(origem: str, modelo: str | None = None, **k) -> dict:
     for n, l in linhagem(inv["modelo"]).items():
         inv["modelo"]["tabelas"][n]["origem"] = l
     return inv
+
+
+if __name__ == "__main__":
+    import testes
+    sys.exit(testes.testar_grandes() if sys.argv[1:] == ["testar"] else (print("uso: leitor.py testar (o comando é `migrar.py tudo <origem> --nome <apelido>`)") or 2))

@@ -146,7 +146,8 @@ def gravar(pasta: pathlib.Path, inv: dict, plano: dict | None, nova_baseline=Fal
     import migrar as M
     b = avaliar(inv, plano)
     fb = pasta / "baseline.json"
-    if nova_baseline or not fb.exists():
+    vazia = fb.exists() and b["tabelas"]["total"] and not json.loads(fb.read_text(encoding="utf-8"))["tabelas"]["total"]      # a primeira leitura veio sem o modelo
+    if nova_baseline or vazia or not fb.exists():
         M.grava(fb, json.dumps({"criada_em": dt.datetime.now().strftime("%d/%m/%Y %H:%M"), **{k: v for k, v in b.items() if k != "migração"}}, ensure_ascii=False, indent=1) + "\n")
     base = json.loads(fb.read_text(encoding="utf-8"))
     deriva = comparar(base, b)
@@ -569,6 +570,13 @@ def casos() -> list[tuple[str, bool]]:
             base1 = (pasta / "baseline.json").read_text(encoding="utf-8")
             _, d = gravar(pasta, i3, None)
             ok("baseline: nasce na primeira leitura e não se reescreve sozinha", (pasta / "baseline.json").read_text(encoding="utf-8") == base1 and d)
+            sem = copy.deepcopy(inv)
+            sem["modelo"] = M.leitor.modelo_vazio()
+            p2 = raiz / "saida" / "r2"
+            p2.mkdir()
+            gravar(p2, sem, None)
+            _, d2 = gravar(p2, copy.deepcopy(inv), None)
+            ok("baseline: feita sem o modelo, é refeita quando ele chega, sem acusar mudança", not d2 and json.loads((p2 / "baseline.json").read_text(encoding="utf-8"))["tabelas"]["total"])
             ok("baseline: a deriva aparece no ASSESSMENT.md", "mudou desde a baseline" in (pasta / "ASSESSMENT.md").read_text(encoding="utf-8"))
             import homologar as HO
             it = HO.baseline(pasta)

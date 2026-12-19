@@ -55,7 +55,8 @@ Power BI**. "Voltar ao início", no alto, traz você de volta a ela. O selo no c
 
 Na tela inicial, clique em **Refazer um relatório do Power BI**:
 
-1. cole o link do relatório, escolha o arquivo (`.pbit` é o mais simples; `.pbix` pede a biblioteca `pbixray`) ou escreva o
+1. cole o link do relatório, escolha o arquivo (`.pbit` é o mais simples; `.pbix` pede a biblioteca `pbixray`; com mais de 300 MB, escreva o
+   caminho dele em vez de enviar) ou escreva o
    caminho de uma **pasta com vários relatórios**;
 2. dê um apelido e clique em **Analisar relatório**. Isso não usa o Databricks. Uma pasta abre uma lista: clique em **Abrir**
    no relatório que quer ver;

@@ -46,9 +46,26 @@ Para ver o resultado sem Power BI nem Databricks, abra o [exemplo](exemplo/html/
 |---|---|---|---|
 | `.pbit` | sim | sim | nada; é o mais simples e não leva dado |
 | `.pbip` (pasta) | sim | sim | nada |
-| `.pbix` | sim | sim | biblioteca `pbixray` (MIT), que lê o modelo compactado |
+| `.pbix`, de qualquer tamanho | sim | sim | biblioteca `pbixray` (MIT), que lê o modelo compactado |
 | `.pbix` ligado a um modelo publicado | sim | não | `--modelo` com o arquivo do modelo, ou o link |
-| link `app.powerbi.com/groups/…/reports/…` | sim | sim | `az login` e permissão de Colaborador no workspace do Power BI |
+| link `app.powerbi.com/groups/…/reports/…` | sim | sim | o seu login na página da Microsoft (nada a instalar) e permissão de Colaborador no workspace do Power BI |
+
+**Login do link, sem instalar nada.** A página da Microsoft abre no navegador, você entra, e a ferramenta segue. O acesso fica só na
+memória e some quando ela fecha. Se o Azure CLI já existe e tem login, vale o dele.
+
+| Se a empresa bloqueia… | Use |
+|---|---|
+| o Azure CLI | o login pelo navegador, que já é o normal |
+| o aplicativo de login (a mensagem traz um código `AADSTS…`) | um aplicativo da empresa, com o id em `PBI_CLIENT_ID` e, se preciso, `PBI_TENANT_ID` |
+| o certificado da rede | o arquivo `.pem` da TI, na variável `SSL_CERT_FILE` |
+| a API do Power BI, ou qualquer login daqui | Arquivo > Baixar este arquivo, no Power BI do navegador, e aponte o `.pbix` |
+| a biblioteca `pbixray` | o `.pbit`, que não precisa dela |
+
+O aplicativo da empresa precisa ser público, com a volta `http://localhost`, e ter a leitura e escrita de relatórios e modelos do Power BI.
+
+**Arquivo grande.** Acima de 300 MB de modelo, a leitura usa o disco em vez da memória: reserve espaço livre de 4 vezes o tamanho do
+arquivo. A cópia temporária é apagada no fim. Se o modelo não abrir (falta de espaço, formato que a biblioteca não lê), as páginas e
+os visuais são lidos mesmo assim, e o aviso pede o `.pbit` só para o resto.
 
 Link público ("Publicar na Web") e link de aplicativo não servem: eles não dão acesso à definição.
 

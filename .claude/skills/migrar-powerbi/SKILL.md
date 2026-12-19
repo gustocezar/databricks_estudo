@@ -23,8 +23,10 @@ python3 powerbi_migracao/migrar.py tudo "<link ou arquivo>" --nome <apelido>
 ```
 
 - `.pbix` que pede a biblioteca: rode com `uv run --no-project --with pbixray --with pyyaml python powerbi_migracao/migrar.py …`.
-- Link: usa o login da pessoa no Azure CLI. Sem login, peça que **ela** rode `az login --allow-no-subscriptions`. Não peça
-  nem aceite token ou senha.
+- `.pbix` grande: não há limite de tamanho; a leitura usa o disco (4 vezes o tamanho, livre). Se aparecer `AVISO: Li as páginas e os
+  visuais, mas não o modelo`, peça o `.pbit` à pessoa e rode de novo. Não trate o relatório como lido por inteiro.
+- Link: a página de login da Microsoft abre no navegador, e **a pessoa** entra. Não precisa do Azure CLI; se ele já existe e tem login, é
+  usado. Login bloqueado pela empresa: siga a tabela "Se a empresa bloqueia" do README do módulo. Não peça nem aceite token ou senha.
 - "não traz o modelo semântico": peça o arquivo do modelo (`--modelo`) ou o link.
 - **Uma pasta com vários relatórios** (às vezes o mesmo relatório em `.pbix` com dados, `.pbix` sem modelo, `.pbit` e
   `.pbip`): use o lote, com um apelido genérico para o lote.

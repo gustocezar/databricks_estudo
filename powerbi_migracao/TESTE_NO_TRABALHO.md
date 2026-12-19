@@ -30,6 +30,9 @@ Com `.pbix`, o leitor do modelo entra junto. Se a empresa bloqueia a instalaçã
 uv run --no-project --with pbixray --with pyyaml python powerbi_migracao/migrar.py tudo "caminho/do/relatorio.pbix" --nome relatorio_teste
 ```
 
+O `.pbix` pode ter vários GB. A leitura usa o disco: deixe livre 4 vezes o tamanho do arquivo. Para usar outro disco, aponte a
+variável `TMPDIR` (no Windows, `TEMP`) para ele. Na tela do estúdio, o envio vai até 300 MB; acima disso, escreva o caminho do arquivo.
+
 ## 1a · Pela tela, sem comandos
 
 Abra o estúdio e a caixa **Trazer um relatório do Power BI**. Tudo o que vem a seguir também se faz por lá, nas cinco abas
@@ -52,12 +55,9 @@ O `LOTE.md` mostra como os arquivos foram agrupados, a fonte escolhida e se as v
 
 ## 2 · Link
 
-Precisa do Azure CLI e de permissão de **Colaborador** (Contributor) no workspace do Power BI. O login é seu, na página
-da Microsoft; nenhum token é guardado.
-
-```bash
-az login --allow-no-subscriptions
-```
+Precisa de permissão de **Colaborador** (Contributor) no workspace do Power BI. **Não precisa do Azure CLI:** a página da Microsoft
+abre no navegador, você entra, e o comando segue. Nenhum token é gravado. Se algo estiver bloqueado, veja as outras formas no
+[README](README.md#o-que-cada-entrada-traz).
 
 ```bash
 python3 powerbi_migracao/migrar.py tudo "https://app.powerbi.com/groups/<workspace>/reports/<relatorio>" --nome relatorio_teste
@@ -143,8 +143,12 @@ python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arqu
 | Mensagem | O que fazer |
 |---|---|
 | "relatório ligado a um modelo publicado" | o `.pbix` está ligado a um modelo publicado: use o link, ou `--modelo` |
+| "não o modelo deste .pbix" | as páginas já foram lidas; o aviso diz o que faltou. Rode de novo com o `.pbit`, ou libere espaço |
+| "acima do limite de 2 GB" | é um limite antigo da ferramenta, retirado em 18/12: atualize o repositório com `git pull` |
 | pbixray | salve como `.pbit`, ou use o comando com `uv run` |
 | confidencialidade | o arquivo tem rótulo que o criptografa: use o link, ou peça uma cópia sem rótulo |
+| `AADSTS…` no login | a empresa bloqueia o aplicativo de login: peça um à TI (`PBI_CLIENT_ID`), ou baixe o arquivo no Power BI |
+| certificado não reconhecido | peça o `.pem` à TI e aponte `SSL_CERT_FILE` para ele |
 | 401 ou 403 no link | falta a permissão de Colaborador, ou o administrador bloqueou a API |
 | a consulta falhou | o seu perfil não lê a tabela, ou a coluna mudou: veja em `LINHAGEM.md` |
 | muitos visuais pendentes | o relatório usa recursos que o tradutor não cobre: a matriz já recomenda manter o Power BI |

@@ -16,6 +16,36 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 19/12/2026
+
+### Link do Power BI sem instalar o Azure CLI
+- **O que mudou:** para ler um relatório pelo link, a página de login da Microsoft abre no navegador, só com o Python. O acesso fica na
+  memória, vale para os dois serviços (Power BI e Fabric) e some ao fechar. Quem já tem o Azure CLI com login continua com ele, agora também
+  no Windows, onde o `az` não era achado. O README diz o que usar para cada bloqueio da empresa.
+- **Também corrigido:** o Python do site oficial, no Mac, vem sem certificados, e o link falhava com um erro cru. Agora usa os do
+  sistema, com a verificação sempre ligada, e a falta do certificado da empresa tem mensagem própria.
+- **Por quê:** pedido do dono: se não der para instalar o Azure CLI no computador, precisa funcionar de outras formas.
+- **Onde:** `powerbi_migracao/leitor.py`, `migrar.py`, `testes.py`, `paineis_html/estudio/tela.html` e `governanca/mutantes.py`.
+- **Conferência:** `migrar.py testar` 222/222, com a volta do navegador de verdade em localhost e a Microsoft simulada; 6 mutantes
+  novos, todos pegos. Com a Microsoft de verdade, só a conexão e o
+  certificado foram conferidos: a página só acusa aplicativo ou endereço errado depois da conta.
+- **Não verificado:** o login até o fim com uma conta de empresa e a leitura de um link real; o bloqueio por regra da empresa; o Windows
+- **Docs atualizadas:** README e guia de teste da migração · skill · 09 · funcionalidades
+
+### Migração do Power BI: `.pbix` de qualquer tamanho
+- **O que mudou:** o leitor recusava arquivo acima de 2 GB antes de olhar dentro. O limite era nosso e saiu. Modelo com mais de 300 MB
+  abre pelo disco, numa pasta temporária que é apagada no fim, e só se houver espaço. Se o modelo não abrir, as páginas e os visuais
+  são lidos mesmo assim, e o aviso, no comando e na tela, diz o motivo e pede o `.pbit`. Com `--modelo`, o modelo de dentro do `.pbix`
+  nem é aberto. A linha de base feita sem o modelo é refeita quando ele chega, sem acusar mudança.
+- **Por quê:** um `.pbix` real de 2,9 GB foi recusado no teste do dono no trabalho.
+- **Onde:** `powerbi_migracao/leitor.py`, `migrar.py`, `assessment.py`, `testes.py`, `paineis_html/estudio_powerbi.py` e `governanca/mutantes.py`.
+- **Conferência:** um `.pbix` fictício de 2.916.966.353 bytes, com o modelo compactado no formato do Power BI (XPress9) e 5,8 GB
+  descompactado, lido pela `pbixray` de verdade em 12 s, sem sobra no disco. O mesmo arquivo com pouco espaço e com o modelo corrompido
+  entregou os visuais e o aviso. Num arquivo de 0,7 GB, o pico de memória caiu de 1.184 MB para 121 MB. `migrar.py testar`
+  222/222 ao final, `estudio.py testar` 282/282, 6 mutantes novos, todos pegos.
+- **Não verificado:** o `.pbix` real de 2,9 GB do trabalho; a limpeza do temporário no Windows; um modelo real com muitas tabelas
+- **Docs atualizadas:** README e guia de teste da migração · manual do estúdio · skill · 09 · funcionalidades
+
 ## 18/12/2026
 
 ### Estúdio: painel por tabela, visão, metric view ou arquivo CSV, sem depender da Genie

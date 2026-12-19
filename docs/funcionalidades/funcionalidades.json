@@ -179,7 +179,7 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/contratos.py validar",
@@ -189,7 +189,7 @@
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.3
     }
    ],
    "lacunas": 1
@@ -320,7 +320,7 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 3.3
+     "segundos": 3.2
     }
    ],
    "lacunas": 6
@@ -432,7 +432,7 @@
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 4
@@ -697,7 +697,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Migrar um relatório do Power BI (17/12)",
-   "falta": "o notebook do dbldatagen e o `dados.sql` rodados no Databricks; a conferência das fórmulas no Power BI Desktop com o dado fictício; a escolha e o dado fictício nas telas com um relatório real; um `.pbix` real pela biblioteca `pbixray`, também para os modos de armazenamento; os ajustes do guia num modelo real em DirectQuery; o link com um login real; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
+   "falta": "o notebook do dbldatagen e o `dados.sql` rodados no Databricks; a conferência das fórmulas no Power BI Desktop com o dado fictício; a escolha e o dado fictício nas telas com um relatório real; um `.pbix` real pela biblioteca `pbixray`, também para os modos de armazenamento; os ajustes do guia num modelo real em DirectQuery; o link com um login real, agora pelo navegador; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -905,5 +905,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "18/12/2026 14:06 (Brasília)"
+ "demonstracao": "19/12/2026 03:38 (Brasília)"
 }

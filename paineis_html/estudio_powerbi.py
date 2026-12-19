@@ -162,8 +162,10 @@ def _ficticio(pasta) -> dict | None:
     return r and {**r, "html": (pasta / "ficticio" / "html" / "relatorio.html").read_text(encoding="utf-8")}
 
 
-def _proximo(pend, dados, databricks, origem, hom, em_branco=True) -> str:
+def _proximo(pend, dados, databricks, origem, hom, em_branco=True, inv=None) -> str:
     """Uma frase: o que a pessoa faz agora."""
+    if inv and not inv["modelo"]["tabelas"]:
+        return " ".join(inv["avisos"]) or "o relatório veio sem o modelo de dados. Envie o .pbit."
     if pend and not databricks:
         return "as tabelas deste relatório não estão no Databricks. Peça a origem a quem tem o dado. Enquanto isso, se quiser, veja o relatório com dados fictícios, na aba de mesmo nome."
     if pend:
@@ -197,7 +199,7 @@ def _tudo(pasta, nome=None) -> dict:
                            "baseline": _json(pasta, "baseline.json", {}).get("criada_em"), "databricks": databricks, "tabelas": a["tabelas"]["total"]},
             "escopo": _escopo(pasta), "ficticio": _ficticio(pasta), "origem": origem, "homologacao": hom, "tempo": tempos and tempos[-1],
             "pelo_link": bool((_json(pasta, "inventario.json", {}).get("api") or {}).get("modelo")), "planilha": [[r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"]] for r in pl],
-            "proximo": _proximo(s["pendente"], dados, databricks, origem, hom, any(not r["power_bi"] for r in pl))}
+            "proximo": _proximo(s["pendente"], dados, databricks, origem, hom, any(not r["power_bi"] for r in pl), _json(pasta, "inventario.json"))}
 
 
 @contextlib.contextmanager
@@ -565,6 +567,7 @@ def casos_da_escolha(caso, pasta, pedir, recusa):
         caso("power bi: sem o duckdb, a tela diz o que falta", "duckdb" in recusa(pedir, "ficticio", linhas=20_000))
     finally:
         F.rodar = rodar
+    caso("power bi: sem o modelo, o próximo passo é o aviso da leitura, e não dado fictício", _proximo(3, None, 0, None, None, inv={"modelo": {"tabelas": {}}, "avisos": ["Envie o .pbit."]}) == "Envie o .pbit.")
     caso("power bi: sem a origem no Databricks, o próximo passo é pedir a origem, e o dado fictício aparece como opção", "se quiser" in _proximo(3, None, 0, None, None) and "resolver" in _proximo(3, None, 2, None, None))
     import importlib.util
     if importlib.util.find_spec("duckdb"):

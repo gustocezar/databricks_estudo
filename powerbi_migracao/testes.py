@@ -136,6 +136,158 @@ def erro(f, *a, tipo=(L.Erro, X.NaoTraduz, SystemExit), **k) -> str:
     return ""
 
 
+def grandes(ok):
+    """.pbix com modelo grande: abre pelo disco, confere o espaço, limpa o temporário e entrega as páginas se o modelo não abrir."""
+    import errno
+    import pathlib
+    import shutil
+    import sys
+    import tempfile
+    import types
+    usos, vazio, guarda = [], types.SimpleNamespace(to_dict=lambda _: []), (L.GRANDE, sys.modules.get("pbixray"), shutil.disk_usage)
+    colunas = types.SimpleNamespace(to_dict=lambda _: [{"TableName": "F", "Name": "k", "DataType": 6}])
+
+    class Falso:
+        falha = None
+
+        def __init__(self, caminho, on_disk=False, temp_dir=None):
+            self.tmschema_columns = colunas
+            usos.append({"disco": on_disk, "pasta": temp_dir, "fechou": False})
+            if temp_dir:
+                (pathlib.Path(temp_dir) / "x.pbixray").write_bytes(b"dado descompactado")
+            if Falso.falha:
+                raise Falso.falha
+
+        def __getattr__(self, _):
+            return vazio
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            usos[-1]["fechou"] = True
+            return False
+
+    with tempfile.TemporaryDirectory() as tmp:
+        p = pathlib.Path(tmp) / "r.pbix"
+        p.write_bytes(arquivo(layout(visuais_teste()), extra={"DataModel": bytes(range(256)) * 40}))
+        sys.modules["pbixray"] = types.SimpleNamespace(PBIXRay=Falso)
+        try:
+            ok("modelo pequeno abre na memória, como antes", L.ler(str(p))["modelo"]["tabelas"] and not usos[-1]["disco"])
+            L.GRANDE = 10
+            inv = L.ler(str(p))
+            ok("modelo grande abre pelo disco, sem limite de tamanho", inv["modelo"]["tabelas"] and usos[-1]["disco"] and usos[-1]["fechou"])
+            ok("modelo grande: a pasta temporária some no fim", usos[-1]["pasta"] and not pathlib.Path(usos[-1]["pasta"]).exists())
+            textos = []
+            for e in (ValueError("conteúdo sigiloso"), MemoryError(), OSError(errno.ENOSPC, "cheio")):
+                Falso.falha = e
+                inv = L.ler(str(p))
+                textos.append(" ".join(inv["avisos"]))
+                ok(f"modelo que não abre ({type(e).__name__}): páginas e visuais continuam, e nada fica no disco",
+                   len(inv["relatorio"]["paginas"][0]["visuais"]) == 12 and not inv["modelo"]["tabelas"] and ".pbit" in textos[-1] and not pathlib.Path(usos[-1]["pasta"]).exists())
+            ok("modelo que não abre: o aviso diz o motivo, sem o texto do erro", "sigiloso" not in textos[0] and "memória" in textos[1] and "espaço" in textos[2])
+            Falso.falha = None
+            n = len(usos)
+            shutil.disk_usage = lambda _: types.SimpleNamespace(free=100)
+            inv = L.ler(str(p))
+            ok("sem espaço para abrir, nem começa, e diz quanto falta", len(usos) == n and "TMPDIR" in " ".join(inv["avisos"]) and inv["relatorio"]["paginas"])
+            shutil.disk_usage = guarda[2]
+            m = pathlib.Path(tmp) / "m.pbit"
+            m.write_bytes(arquivo(layout([]), tmsl()))
+            inv = L.ler(str(p), str(m))
+            ok("com --modelo, o modelo de dentro do .pbix nem é aberto", len(usos) == n and len(inv["modelo"]["tabelas"]) == 3 and not inv["avisos"])
+            del sys.modules["pbixray"]
+            sys.modules["pbixray"] = None
+            ok("sem a biblioteca, continua dizendo como rodar", "uv run" in erro(L.ler, str(p)))
+        finally:
+            L.GRANDE, shutil.disk_usage = guarda[0], guarda[2]
+            sys.modules.pop("pbixray", None)
+            if guarda[1]:
+                sys.modules["pbixray"] = guarda[1]
+
+
+def logins(ok):
+    """Login sem o Azure CLI: a página da Microsoft e o navegador são simulados; a volta em localhost é de verdade."""
+    import shutil
+    import ssl
+    import subprocess
+    import threading
+    import types
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    guarda, abrir_ = (shutil.which, subprocess.run, L.token_navegador, L.ESPERA_LOGIN), L._abrir
+    paginas, trocas = [], []
+
+    def visita(url):
+        try:
+            return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=5).read().decode()
+        except urllib.error.HTTPError as e:
+            return str(e.code)
+
+    def navegador(volta, antes=None):
+        def abrir(url):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()}
+            paginas.append((url, q))
+            base = q["redirect_uri"].replace("localhost", "127.0.0.1")
+            threading.Thread(target=lambda: ([visita(base + a) for a in (antes or [])], visita(base + "/?" + urllib.parse.urlencode({"state": q["state"], **volta}))), daemon=True).start()
+        return abrir
+
+    def trocar(c):
+        trocas.append(c)
+        return {"access_token": f"t{len(trocas)}", "refresh_token": "r", "expires_in": 3600}
+
+    try:
+        L._sessao.clear()
+        L.ESPERA_LOGIN = 10
+        t = L.token_navegador("https://a.test", navegador({"code": "bom"}, ["/favicon.ico", "/?code=falso&state=errado"]), trocar)
+        url, q = paginas[0]
+        ok("login sem Azure CLI: abre a página da Microsoft e recebe o acesso", t == "t1" and url.startswith("https://login.microsoftonline.com/organizations/") and q["scope"].startswith("https://a.test/.default"))
+        ok("login: volta com outro estado é ignorada", trocas[0]["code"] == "bom")
+        prova = base64.urlsafe_b64encode(__import__("hashlib").sha256(trocas[0]["code_verifier"].encode()).digest()).rstrip(b"=").decode()
+        ok("login: o código só vale com o segredo desta máquina (PKCE), que não vai no endereço", q["code_challenge"] == prova and q["code_challenge_method"] == "S256" and trocas[0]["code_verifier"] not in url)
+        L.token_navegador("https://a.test", navegador({"code": "x"}), trocar)
+        L.token_navegador("https://b.test", navegador({"code": "x"}), trocar)
+        ok("login: uma vez só para os dois serviços da Microsoft", len(paginas) == 1 and [c["grant_type"] for c in trocas] == ["authorization_code", "refresh_token"])
+        L._sessao.clear()
+        m = erro(L.token_navegador, "https://a.test", navegador({"error": "access_denied", "error_description": "AADSTS65001: conta fulano@empresa.test"}), trocar)
+        ok("login recusado pela empresa: diz o código e as outras formas, sem a conta", "AADSTS65001" in m and "fulano" not in m and "PBI_CLIENT_ID" in m and "Baixar este arquivo" in m)
+        L.ESPERA_LOGIN = 0.3
+        ok("login que não termina: para e diz o que fazer", "a tempo" in erro(L.token_navegador, "https://a.test", lambda u: None, trocar))
+        c = L._tls()
+        ok("conexão com a Microsoft: certificado sempre verificado", c.verify_mode == ssl.CERT_REQUIRED and c.check_hostname)
+        def cai(motivo):
+            def f(*a):
+                raise urllib.error.URLError(motivo)
+            return f
+        L._abrir = cai("CERTIFICATE_VERIFY_FAILED")
+        ok("certificado da empresa não reconhecido: diz como resolver, no login e na leitura", "SSL_CERT_FILE" in erro(L._trocar, {}) and "SSL_CERT_FILE" in erro(L.pedir_http, "GET", L.PBI + "/x", "t"))
+        L._abrir = cai("sem rota")
+        ok("sem rede: erro claro, com a saída pelo arquivo", "proxy" in erro(L.pedir_http, "GET", L.PBI + "/x", "t"))
+        L._abrir = abrir_
+        chamadas = []
+        L.token_navegador = lambda r: "do navegador"
+        shutil.which = lambda n: None
+        ok("sem o Azure CLI, entra pelo navegador", L.entrar("https://a.test") == "do navegador")
+        shutil.which = lambda n: r"C:\\az.cmd"
+        subprocess.run = lambda a, **k: chamadas.append(a[0]) or types.SimpleNamespace(returncode=0, stdout="do az\n")
+        ok("com o Azure CLI e login, usa o dele, também no Windows", L.entrar("https://a.test") == "do az" and chamadas[0].endswith("az.cmd"))
+        subprocess.run = lambda a, **k: types.SimpleNamespace(returncode=1, stdout="")
+        ok("Azure CLI sem login: entra pelo navegador", L.entrar("https://a.test") == "do navegador")
+    finally:
+        L._abrir = abrir_
+        shutil.which, subprocess.run, L.token_navegador, L.ESPERA_LOGIN = guarda
+        L._sessao.clear()
+
+
+def testar_grandes() -> int:
+    casos = []
+    for f in (grandes, logins):
+        f(lambda n, c: casos.append(bool(c)) or print(("ok    " if c else "FALHA ") + n))
+    print(f"{sum(casos)}/{len(casos)}")
+    return 0 if casos and all(casos) else 1
+
+
 def testar(exigir_contas=False) -> int:
     casos: list[tuple[str, bool]] = []
     ok = lambda n, c: casos.append((n, bool(c)))        # noqa: E731
@@ -172,6 +324,8 @@ def testar(exigir_contas=False) -> int:
     ok(".pbix: sem conseguir ler os modos, fica como não lido", L.ler_pbixray(px)["ajustes"]["lidos"] is False)
     ok(".pbix ligado a modelo publicado avisa o que falta", "--modelo" in " ".join(lido(arquivo(layout([])))["avisos"]))
     ok("arquivo que não é .pbix explica o motivo", "confidencialidade" in erro(L.ler_zip, b"nada"))
+    grandes(ok)
+    logins(ok)
     ok("tema só aceita cor de verdade", L.tema({"x/RegisteredResources/t.json": json.dumps({"dataColors": ["red;}</style>", "#112233"], "background": "url(x)"})}) == {"cores": ["#112233"]})
 
     # link
