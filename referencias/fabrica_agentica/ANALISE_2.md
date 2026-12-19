@@ -88,6 +88,8 @@ Por padrão, o rastro do Copilot **não** grava o texto da conversa. Deixe assim
 
 ## 4. Plano, na ordem
 
+> O plano virou um spec executável em [specs/harness](../../specs/harness/SPEC.md), com a autonomia, as paradas e o CI de cada fase.
+
 | # | O que | Onde entra | Como conferir | Depende do dono? |
 |---|---|---|---|---|
 | **1** | **Prova do Copilot com o rastro ligado.** As 3 provas que já existem, agora com o arquivo de rastro | `specs/aplicar-base-bruta/PROVA_COPILOT.md` (a tabela está vazia) | tabela preenchida, com versão e modelo; o arquivo mostra qual skill carregou | **Sim**: só ele tem o Copilot aberto, e a empresa pode restringir |

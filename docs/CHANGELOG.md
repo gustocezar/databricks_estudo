@@ -18,6 +18,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Spec do harness: as 7 fases, com autonomia, paradas e CI
+- **O que mudou:** o plano da análise de 17 repositórios virou um spec com 22 tarefas. Cada fase diz o que o agente faz sozinho, onde para no
+  dono, como se prova e o que entra no CI. O agente tenta até 3 rodadas e então para. Nenhuma fase foi implementada.
+- **Por quê:** pedido do dono: preparar o harness antes de criar o framework numa base do trabalho.
+- **Onde:** `specs/harness/` (`SPEC.md`, `TAREFAS.md` e `DECISOES.md`), com link na `ANALISE_2.md` e na Situação.
+- **Conferência:** `fabrica.py status --pasta specs/harness` lê as 22 tarefas e dá `ESPERA_DONO` na T0.1 (G20), sem mudar o script;
+  `fabrica.py testar`, `noturno.py testar`, `validar_docs.py` e `apelidos.py verificar` sem falha.
+- **Não verificado:** as fases em si, que ainda não existem; se o Copilot conduz o spec pelo `NEXT=`; o loop noturno não tem trava em código para
+  um "não" do dono depois da T0.1.
+- **Docs atualizadas:** Situação · análise (link)
+
 ### Análise de 17 repositórios para a fábrica agêntica (parte 2)
 - **O que mudou:** documento novo com o veredito de cada um dos 17 repositórios, o cruzamento com os objetivos do dono (observabilidade,
   monitoramento, depuração, determinismo e apresentação final) e um plano de 7 itens. Nenhum é para instalar: 7 rendem ideias. Nada foi

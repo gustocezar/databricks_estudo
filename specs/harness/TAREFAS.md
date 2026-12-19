@@ -1,0 +1,98 @@
+# Tarefas · harness
+
+> Contrato: [SPEC](SPEC.md). Próximo passo: `python3 governanca/fabrica.py status --pasta specs/harness`. Marque `[x]` só depois de rodar a
+> **verificação** e anotar o comando e o que ele mostrou em "Resultado". Tarefa com **G#** para e pede o dono.
+
+## Fase 0 · Aprovação
+
+- [ ] **T0.1 · G20** Aprovar o spec e dizer se o loop noturno pode trabalhar nele.
+  - Verificação: decisão D-101 registrada.
+  - Resultado:
+
+## Fase 1 · Prova do Copilot
+
+- [ ] **T1.1** Escrever no roteiro da prova como ligar o rastro em arquivo, sem texto nem identidade, e onde guardá-lo.
+  - Verificação: `PROVA_COPILOT.md` cita as opções com o link da documentação, e `python3 docs/validar_docs.py` dá "documentação ok".
+    Falha quando a opção citada não existe na documentação do dia.
+  - Resultado:
+- [ ] **T1.2 · G21** Rodar as 3 provas no Copilot do VS Code, com o rastro ligado, e dizer o que a empresa permite.
+  - Verificação: a tabela do roteiro preenchida, com versão e modelo; decisão D-102 registrada.
+  - Resultado:
+
+## Fase 2 · Instruções enxutas
+
+- [ ] **T2.1** Levar a lista "Fonte × gerado" para um arquivo que o código também lê.
+  - Verificação: todo arquivo gerado da tabela de hoje está na lista nova. Falha quando um some.
+  - Resultado:
+- [ ] **T2.2** Encurtar o `AGENTS.md`, com a segurança no começo, e checar o tamanho em `portas.py`.
+  - Verificação: `python3 governanca/portas.py checar` sem falha com menos de 32.768 bytes; os casos de tamanho e de ordem em
+    `portas.py testar`; mutante pego por `python3 governanca/mutantes.py checar`.
+  - Resultado:
+- [ ] **T2.3 · G22** Commit e push da fase 2.
+  - Verificação: o CI do commit verde.
+  - Resultado:
+
+## Fase 3 · Hooks
+
+- [ ] **T3.1** Escrever `governanca/guarda.py` com os casos de permitir, negar e perguntar.
+  - Verificação: `python3 governanca/guarda.py testar` sem falha, com entrada quebrada, tempo de resposta e caminho de Windows entre os
+    casos; mutantes pegos. Falha quando uma ação proibida passa ou uma permitida é barrada.
+  - Resultado:
+- [ ] **T3.2** Ligar o script em `.github/hooks/harness.json` e acrescentá-lo ao CI.
+  - Verificação: `python3 governanca/guarda.py checar` confirma que cada evento aponta para um comando que existe; o `ci.yml` roda os dois.
+  - Resultado:
+- [ ] **T3.3 · G22** Commit e push da fase 3.
+  - Verificação: o CI do commit verde.
+  - Resultado:
+- [ ] **T3.4 · G23** Tentar no Copilot do VS Code editar um arquivo gerado e fazer um commit.
+  - Verificação: a edição foi negada e o commit pediu o sim, com a data e a versão anotadas.
+  - Resultado:
+
+## Fase 4 · Leitor do rastro
+
+- [ ] **T4.1** Escrever `governanca/rastro.py`: tempo, tokens, ferramenta que falhou, repetição e skill usada.
+  - Verificação: `python3 governanca/rastro.py testar` com rastro fictício; totais iguais ao esperado e nenhum texto ou nome na saída.
+  - Resultado:
+- [ ] **T4.2 · G21** Gravar outro rastro no VS Code, depois da fase 2; o agente lê os dois e compara.
+  - Verificação: os tokens e as ferramentas do resumo batem com a tela do Copilot; a comparação está anotada.
+  - Resultado:
+- [ ] **T4.3 · G22** Commit e push da fase 4.
+  - Verificação: o CI do commit verde, sem o arquivo de rastro no Git.
+  - Resultado:
+
+## Fase 5 · "Feito" só com prova
+
+- [ ] **T5.1** Criar `fabrica.py evidencia`, que roda a verificação e grava `PASS`, `FAIL` ou `UNPROVEN`.
+  - Verificação: `python3 governanca/fabrica.py testar` com os 3 resultados e o código de saída; mutantes pegos; o estado das bases que já
+    existem não muda. Falha quando uma tarefa sem comando sai como `PASS`.
+  - Resultado:
+- [ ] **T5.2 · G22** Commit e push da fase 5.
+  - Verificação: o CI do commit verde.
+  - Resultado:
+
+## Fase 6 · Avaliação da Genie com repetição
+
+- [ ] **T6.1** Acrescentar repetição, variação, tempo e tipo de falha ao `genie.py avaliar`.
+  - Verificação: `python3 governanca/genie.py testar` com respostas fictícias. Falha quando uma pergunta que acerta 2 de 3 conta como certa.
+  - Resultado:
+- [ ] **T6.2 · G24** Rodar a avaliação real, com 3 repetições.
+  - Verificação: o relatório traz o acerto, a variação e a cota gasta.
+  - Resultado:
+- [ ] **T6.3 · G22** Commit e push da fase 6.
+  - Verificação: o CI do commit verde.
+  - Resultado:
+
+## Fase 7 · Apresentação final
+
+- [ ] **T7.1 · G25** Definir público, data, formato e marca.
+  - Verificação: decisão D-103 registrada.
+  - Resultado:
+- [ ] **T7.2** Montar o material e o roteiro da demonstração, com a fonte de cada número.
+  - Verificação: a checagem das fontes passa no CI; o arquivo abre sem internet e sem o Claude.
+  - Resultado:
+- [ ] **T7.3 · G25** Ensaiar com tempo marcado e aprovar.
+  - Verificação: o tempo do ensaio e os ajustes anotados.
+  - Resultado:
+- [ ] **T7.4 · G22** Commit e push da fase 7.
+  - Verificação: o CI do commit verde.
+  - Resultado:
