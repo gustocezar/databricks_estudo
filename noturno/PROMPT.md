@@ -97,22 +97,24 @@ autonomia descrita nele e aqui.
 6. **Itens:** enquanto houver tempo e menos de 8 itens feitos na noite:
    1. `python3 noturno/noturno.py backlog proximo` e pegue o primeiro;
    2. `python3 noturno/noturno.py backlog marcar <id> em_andamento`;
-   3. faça o que o campo `como` pede, pelo caminho do projeto: gerador, script, doc. Num item `FAB-`:
+   3. se algo falhar, antes de tentar um conserto rode `python3 governanca/licoes.py buscar "<mensagem de erro>"` e não
+      repita o que o histórico já descartou (P55);
+   4. faça o que o campo `como` pede, pelo caminho do projeto: gerador, script, doc. Num item `FAB-`:
       - antes e depois, rode `python3 governanca/fabrica.py status --pasta specs/<base>`: a ordem vem das evidências,
         não do item;
       - siga o [passo a passo](../specs/aplicar-base-bruta/PASSO_A_PASSO.md) da tarefa e anote o Resultado com a
         prova; nunca invente Resultado, nunca registre decisão do dono e nunca passe de um gate (R2);
       - o que pedir o dono, o warehouse fora do teto ou algo proibido na regra 4 vira `aguardando_dono` com um item C;
-   4. confira pelo campo `conferir` e por `python3 noturno/noturno.py checar`. Use `checar --bundles` se mexeu em
+   5. confira pelo campo `conferir` e por `python3 noturno/noturno.py checar`. Use `checar --bundles` se mexeu em
       bundle e `checar --bdd` se mexeu em regra;
-   5. atualize as docs como manda o AGENTS.md:
+   6. atualize as docs como manda o AGENTS.md:
       - CHANGELOG com o que mudou, por quê, onde, a conferência e as docs atualizadas;
       - `python3 docs/gerar_inventario.py`;
       - lições, framework e Situação, conforme o caso.
-      Lição nova recebe o próximo `L##`; prática nova é decisão do dono e vira item C;
-   6. commit e push, espere o CI e rode `python3 noturno/noturno.py backlog marcar <id> feito "<conferência em uma
+      Lição nova entra também em `governanca/licoes/casos.yml`, com a trava, e recebe o próximo `L##`; prática nova é decisão do dono e vira item C;
+   7. commit e push, espere o CI e rode `python3 noturno/noturno.py backlog marcar <id> feito "<conferência em uma
       frase>"`;
-   7. se não der: `backlog marcar <id> bloqueado "<motivo>"`, ou `aguardando_dono` com um item C novo.
+   8. se não der: `backlog marcar <id> bloqueado "<motivo>"`, ou `aguardando_dono` com um item C novo.
 
    Achou outra lacuna no caminho? Use `python3 noturno/noturno.py backlog novo <ID> <classe> <prioridade> "<título>"
    "<como>" "<conferir>"` e volte ao item em que estava.

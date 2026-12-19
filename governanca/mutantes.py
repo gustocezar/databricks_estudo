@@ -2,7 +2,7 @@
 Task-Spec, noturno/TASKSPEC.md § 7).
 
 Um portão decide se algo conta como pronto: a fábrica (P54), o fechamento do E9 (P49), o score de qualidade (P51), os
-módulos (P50), a maturidade (P53), o Outcome Brief do relatório noturno (`noturno/brief.py`) a homologação,
+módulos (P50), a maturidade (P53), o histórico de erros (P55), o Outcome Brief do relatório noturno (`noturno/brief.py`) a homologação,
 o assessment, a ligação com o Unity Catalog e o lote da migração do Power BI (`powerbi_migracao/`),
 a tela dela no estúdio e a segurança do CI (`governanca/workflows.py`).
 As revisões de 14/12 acharam "pronto sem prova" em dois deles com os testes passando. Aqui, cada mutante tira uma
@@ -320,6 +320,19 @@ PORTOES = {
          "relatório sem modelo não pega o modelo de outra versão"),
         ("lote-diferente-sai-zero", ' and not x["diferencas"] for x in linhas) else 1', " for x in linhas) else 1", "lote com versões diferentes sai com 0"),
         ("chave-literal", "        t = SUFIXOS.sub(\"\", s).strip(\" _.-\")", "        t = s", "'Vendas (1)' e 'Vendas' viram dois relatórios"),
+    ]),
+    "licoes": ("governanca/licoes.py", [
+        ("trava-sumida", 'trava["trecho"] not in arq.read_text(encoding="utf-8")', "False", "a trava foi apagada, e o caso segue como resolvido"),
+        ("trava-sem-arquivo", "    if not arq.is_file():\n        return [f", "    if not arq.is_file():\n        return [] and [f", "a trava aponta para arquivo que não existe"),
+        ("volta-sem-tentativa", "if voltas(c) > 0 and not tent:", "if False:", "erro que voltou sem dizer o que já não serviu"),
+        ("volta-so-leitura", 'if voltas(c) > 0 and (trava or {}).get("tipo") == "leitura"', 'if False and (trava or {}).get("tipo") == "leitura"', "erro que voltou fecha só com a regra escrita"),
+        ("volta-em-data", ' - 1 + len(caso.get("voltou_em") or [])', " - 1", "volta sem lição nova não conta"),
+        ("descarte-sem-motivo", '("tentou", "resultado", "descartada"))]', '("tentou", "resultado"))]', "tentativa descartada sem o porquê"),
+        ("licao-nova-solta", "if int(lic[1:]) >= EXIGE_DESDE and lic not in vistos]", "if False]", "lição nova sem dizer o que impede de novo"),
+        ("sem-busca", "        if not isinstance(parecidas, list):", "        if parecidas is None:\n            pass\n        elif not isinstance(parecidas, list):", "lição nova sem dizer o que a busca achou"),
+        ("historico-velho", "if not e and (not arq.is_file() or", "if False and (not arq.is_file() or", "o HISTORICO.md velho passa"),
+        ("saida-zero", "    return 1 if e else 0", "    return 0", "o checar acha a falha e sai com código 0"),
+        ("busca-traz-tudo", "        if nota >= MINIMO:", "        if True:", "a busca responde com lição sem relação"),
     ]),
     "workflows": ("governanca/workflows.py", [
         ("action-por-tag", 'if not re.fullmatch(r"[^@]+@[0-9a-f]{40}", alvo):', "if False:", "action por tag ou branch passa"),

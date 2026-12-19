@@ -1153,6 +1153,7 @@ def checar(bundles=False, bdd=False):
     passo("varredura L70 (sem achados)", ["git", "grep", "--untracked", "-nIE", VARREDURA, "--", ":!referencias",
                                           ":!dqx_studio/regras/resultados", ":!.github/workflows/ci.yml"],
           ok_se_zero=False)
+    passo("histórico de erros em dia (P55)", [sys.executable, "governanca/licoes.py", "checar"])
     passo("scripts Python compilam", [sys.executable, "-m", "compileall", "-q", "-x", r"(\.venv|node_modules|__pycache__|\.claude)", "."])
     passo("YAML legíveis", [sys.executable, "-c", (
         "import pathlib, sys, yaml\n"

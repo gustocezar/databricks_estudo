@@ -18,6 +18,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Histórico de erros: procurar antes de consertar, e travar o que voltou (P55)
+- **O que mudou:** `licoes.py buscar` acha o erro parecido e mostra o que já foi tentado e não serviu. `casos.yml` guarda, em duplo
+  diamante, os 10 erros que voltaram; o `HISTORICO.md` é gerado dele. Erro que voltou só fecha com teste ou portão, ou com o que falta
+  e quem decide. Lição nova, depois da L160, precisa dizer o que impede de novo.
+- **Por quê:** pedido do dono: não errar duas vezes a mesma coisa. As lições já existiam, mas ninguém era levado a procurar, e a tentativa
+  que falhou não ficava registrada.
+- **Onde:** `governanca/licoes.py`, `governanca/licoes/`, `governanca/mutantes.py`, `noturno/`, a skill `/fechar-entrega`, o CI e o AGENTS.
+- **Conferência:** `licoes.py testar` sem falha e `checar` com 0 falhas; 11 mutantes novos, todos pegos. A busca mostrou que a L153 repetiu
+  a L27.
+- **Não verificado:** se evita erro de verdade (só o uso mostra); pergunta vaga: de 5 fora do ajuste, 2 acertaram de primeira, 2 depois de
+  corrigidas, e uma ainda traz casos genéricos; o uso pelo Copilot e pelo Codex. O
+  caso do loop noturno ainda depende de lembrar, até ele rodar na nuvem (C23).
+- **Docs atualizadas:** AGENTS · framework (P55) · lições · 09 · Situação · roteiro noturno · skill · funcionalidades
+
 ### `painel-carteira` implantado de novo, com o conserto do dado ausente
 - **O que mudou:** o app no ar recebeu o código da v1.12.0 (L159). O `LEIA.md` que o gerador escreve agora manda excluir `node_modules`
   do envio e conferir a lista antes do deploy (L160).

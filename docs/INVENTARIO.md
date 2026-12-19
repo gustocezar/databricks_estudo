@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 19/12/2026 17:55. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 19/12/2026 18:03. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -90,6 +90,7 @@
 | `governanca` | `genie.py` | Espaços Genie do domínio Pós-venda: analista financeiro, diretor financeiro e, fora do grupo da C01, a descoberta. |
 | `governanca` | `gerar_ontologia_sql.py` | Gera ontologia.sql: a camada de ontologia (pos_venda.ontologia) e as metric views financeiras. |
 | `governanca` | `kpis.py` | Observabilidade semântica (lacuna 5 da diretoria de dados): o mesmo KPI dá o mesmo número em todo consumidor. |
+| `governanca` | `licoes.py` | Histórico de erros: acha o que já deu errado, o que já foi tentado e o que impede de acontecer de novo (P55). |
 | `governanca` | `linhagem_base.py` | Linhagem da base escolhida e o que já existe a partir dela, antes de construir (G0, SPEC § 14, P45). |
 | `governanca` | `maturidade.py` | Medidor de maturidade do módulo de governança e consumo (docs/10_GOVERNANCA_E_CONSUMO.md, P53). |
 | `governanca` | `modelo_dados.py` | Modelo de entidade e relacionamento (ER) e linhagem de cada base do pos_venda, gerado do Unity Catalog. |

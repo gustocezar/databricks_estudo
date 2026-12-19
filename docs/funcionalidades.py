@@ -111,14 +111,14 @@ FUNCIONALIDADES = [
                ("tuning/README.md", "tuning")],
          demo=[("governanca/schema_drift.py", "testar"), ("tuning/tuning.py", "testar"), ("governanca/sql_util.py", "testar")]),
     dict(id="framework", nome="Framework para outra base", pilares=[],
-         blocos=["Linhagem da base", "Cenário por nível de acesso", "Fábrica", "Entrega por público", "Antes × depois",
+         blocos=["Linhagem da base", "Cenário por nível de acesso", "Histórico de erros", "Fábrica", "Entrega por público", "Antes × depois",
                  "Módulos", "Módulo de governança e consumo", "Resiliência do framework"],
          oque="O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os "
               "módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a "
               "skill /aplicar-base-bruta (Codex, Copilot e Claude Code). Dois pilotos prontos: crédito e sinistros.",
          onde=[("specs/aplicar-base-bruta/SPEC.md", "spec"), ("specs/piloto_credito/ANTES_DEPOIS.md", "antes × depois"),
                (".agents/skills/aplicar-base-bruta/SKILL.md", "skill")],
-         demo=[("governanca/fabrica.py", "testar"), ("governanca/modulos.py", "testar"), ("governanca/modulos.py", "checar"),
+         demo=[("governanca/fabrica.py", "testar"), ("governanca/licoes.py", "testar"), ("governanca/modulos.py", "testar"), ("governanca/modulos.py", "checar"),
                ("governanca/cenario.py", "testar"), ("governanca/linhagem_base.py", "testar"),
                ("governanca/antes_depois.py", "testar"), ("governanca/descobrir_base.py", "testar")]),
     dict(id="automacao", nome="Automação: loop noturno e CI", pilares=[], blocos=["Loop noturno", "CI", "Segurança do CI"],

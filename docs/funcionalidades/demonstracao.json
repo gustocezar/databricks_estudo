@@ -1,8 +1,8 @@
 {
- "_quando": "19/12/2026 16:14 (Brasília)",
+ "_quando": "19/12/2026 17:59 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.2
  },
  "carga_diaria/calendario.py testar": {
   "ok": true,
@@ -18,7 +18,7 @@
  },
  "dqx_studio/regras/anonimizar_amostras.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "regras/catalogo/gerar_catalogo.py testar": {
   "ok": true,
@@ -30,7 +30,7 @@
  },
  "regras/catalogo/eval_vigencia.py testar": {
   "ok": true,
-  "segundos": 1.0
+  "segundos": 1.1
  },
  "governanca/contratos.py testar": {
   "ok": true,
@@ -38,7 +38,7 @@
  },
  "governanca/contratos.py validar": {
   "ok": true,
-  "segundos": 0.7
+  "segundos": 0.8
  },
  "contratos/dqx_contrato.py testar": {
   "ok": true,
@@ -62,15 +62,15 @@
  },
  "governanca/paineis.py checar": {
   "ok": true,
-  "segundos": 2.1
+  "segundos": 3.9
  },
  "paineis_html/painel_html.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.4
  },
  "powerbi_migracao/migrar.py testar": {
   "ok": true,
-  "segundos": 5.8
+  "segundos": 6.0
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,
@@ -94,7 +94,7 @@
  },
  "tuning/tuning.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.2
  },
  "governanca/sql_util.py testar": {
   "ok": true,
@@ -103,6 +103,10 @@
  "governanca/fabrica.py testar": {
   "ok": true,
   "segundos": 0.1
+ },
+ "governanca/licoes.py testar": {
+  "ok": true,
+  "segundos": 0.2
  },
  "governanca/modulos.py testar": {
   "ok": true,
@@ -138,7 +142,7 @@
  },
  "governanca/apelidos.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/deriva_deploy.py testar": {
   "ok": true,

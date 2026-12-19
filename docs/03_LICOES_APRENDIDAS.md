@@ -1,7 +1,10 @@
 # Lições aprendidas · pos_venda
 
 > Documento incremental. Cada lição tem um código (`L##`) que não muda, para ser citada no playbook, no CHANGELOG e em
-> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **07/12/2026**.
+> revisões. Lição nova entra no fim do tema dela, com o próximo número livre. Última atualização: **19/12/2026**.
+
+Deu erro? Antes de consertar, procure: `python3 governanca/licoes.py buscar "<mensagem de erro>"`. O que voltou, com o que já foi
+tentado, está no [histórico](../governanca/licoes/HISTORICO.md).
 
 Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra está aplicada.
 

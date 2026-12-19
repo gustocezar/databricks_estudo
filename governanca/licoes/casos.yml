@@ -1,0 +1,202 @@
+# Histórico dos erros que voltaram ou custaram caro, em duplo diamante. Fonte do HISTORICO.md (gerado).
+# O texto de cada lição continua em docs/03_LICOES_APRENDIDAS.md; aqui fica só o que ela não guarda: os sinais para
+# achar o caso, o que já foi tentado e não serviu, e o que impede de novo. Formato e regras em governanca/licoes.py.
+casos:
+- id: envio-do-bundle
+  titulo: O deploy envia arquivo a mais ou a menos
+  licoes: [L74, L150, L160]
+  descobrir:
+    sintoma: o deploy apaga arquivo, não sobe nada ou falha por tempo, e a versão anterior do app continua no ar
+    sinais: ["list files timed out", "Error downloading source code", "reducing the number of files", "failed to reach SUCCEEDED", "deleted",
+             "node_modules", "sync.include", ".gitignore no deploy do bundle"]
+  definir:
+    causa: a lista de envio sai do .gitignore somado ao include e ao exclude do bundle, e nome sem caminho casa em qualquer pasta
+    prova: o dry-run de 19/12 mostrou 49 arquivos com node_modules excluído; sem isso tinham subido 1.157
+  desenvolver:
+  - tentou: só listar os arquivos em sync.include
+    resultado: funcionou em 15/12 e falhou em 19/12
+    descartada: sem o exclude, o include entra em node_modules
+  - tentou: repetir o deploy com bundle run, sem mudar nada
+    resultado: o mesmo erro, depois de mais alguns minutos
+    descartada: o tempo esgota pelo número de arquivos, não por instabilidade
+  entregar:
+    solucao: node_modules/** em sync.exclude e a lista conferida com bundle sync --dry-run antes do deploy
+    trava: {tipo: teste, arquivo: paineis_html/painel_html.py, trecho: "o LEIA.md manda excluir node_modules do envio"}
+
+- id: loop-noturno-nao-roda
+  titulo: O loop noturno não trabalha
+  licoes: [L117, L124]
+  voltou_em: ["17/12/2026: parou no preflight, com mudanças sem commit desde 15/12", "19/12/2026: o mesmo motivo"]
+  descobrir:
+    sintoma: não há relatório da noite, ou o relatório diz que a rodada parou no preflight
+    sinais: ["Clamshell Sleep", "DarkWake", "noite sem relatório", "loop noturno parado", "preflight ok false", "mudanças sem commit"]
+  definir:
+    causa: o Mac dorme com a tampa fechada, ou o clone tem trabalho sem commit à meia-noite e meia
+    prova: o pmset -g log de 01 a 03/12 e os relatórios de 17 e 19/12
+  desenvolver:
+  - tentou: o "manter acordado" do app
+    resultado: o Mac dormiu do mesmo jeito
+    descartada: só segura a suspensão por inatividade, não a da tampa fechada
+  - tentou: agendar um despertar com pmset
+    resultado: com a tampa fechada, o Mac volta a dormir em segundos
+    descartada: a rodada não cabe nesse intervalo
+  - tentou: só escrever a regra de fechar o dia com commit
+    resultado: o loop parou de novo em 17 e em 19/12
+    descartada: regra que depende de lembrar não segura
+  entregar:
+    solucao: tomada e tampa aberta, e nada sem commit antes das 00:30
+    trava: {tipo: leitura, arquivo: noturno/README.md, trecho: ""}
+    pendente: rodar o loop na nuvem, num clone próprio (C23, com o dono)
+
+- id: cota-esgotada
+  titulo: A cota diária acaba e ninguém avisa
+  licoes: [L01, L113, L125]
+  descobrir:
+    sintoma: o warehouse recusa consulta, e as agendas não criam execução nem falha
+    sinais: ["cota esgotada", "quota", "daily limit", "warehouse recusa consulta", "agenda sem execução"]
+  definir:
+    causa: o Free Edition corta a computação do dia e não informa a hora em que ela volta
+    prova: em 03/12, às 07:43, o SELECT 1 ainda era recusado, e nenhuma agenda tinha criado execução
+  desenvolver:
+  - tentou: contar com a volta à meia-noite UTC
+    resultado: em 02 e 03/12 não voltou
+    descartada: a documentação não promete hora
+  - tentou: limitar o gasto por system.billing.usage
+    resultado: a cota acabou com a tabela mostrando só 30,5 DBU
+    descartada: a tabela chega com horas de atraso; ficou só como proteção extra
+  entregar:
+    solucao: conferir com SELECT 1 antes de começar e parar com mensagem clara quando a cota acabar
+    trava: {tipo: portao, arquivo: governanca/sql_util.py, trecho: "class CotaEsgotada(Exception)"}
+
+- id: verificacao-que-aprova-sem-provar
+  titulo: A verificação aprova o que não conseguiu provar
+  licoes: [L71, L119, L151]
+  descobrir:
+    sintoma: tudo verde, e o defeito aparece numa revisão de fora
+    sinais: ["teste verde", "falso positivo de aprovação", "aprovou em branco", "código de saída 0 com erro", "não avaliado"]
+  definir:
+    causa: falta de dado contou como aprovação, ou o teste chamava a função e quem barra é o comando
+    prova: em 16/12, 6 de 20 mutantes passaram com os testes verdes
+  desenvolver:
+  - tentou: confiar nos casos que passam
+    resultado: 4 verificações aprovavam sem provar (02/12)
+    descartada: caso que passa não mostra o que a trava barra
+  - tentou: testar a função, sem o comando
+    resultado: o BLOQUEADO saía com código 0
+    descartada: quem chama o comando lê o código de saída
+  entregar:
+    solucao: para cada trava, um mutante que a tira, e o teste precisa reprovar
+    trava: {tipo: teste, arquivo: governanca/mutantes.py, trecho: "o `testar` passou com a trava fora: falta um caso"}
+
+- id: verificador-que-acusa-errado
+  titulo: O verificador acusa erro que não existe
+  licoes: [L41, L126, L131, L136]
+  descobrir:
+    sintoma: muitos erros de uma vez, em algo que funciona na tela
+    sinais: ["falso positivo", "erro do verificador", "dataset vazio C02", "coluna que o dataset não devolve C03", "P04", "achados genéricos"]
+  definir:
+    causa: regra escrita sem ser medida contra casos reais
+    prova: em 03/12, 1.058 erros em 40 painéis que o workspace aceita; em 04/12, 2 erros, os dois do verificador
+  desenvolver:
+  - tentou: aplicar os achados direto
+    resultado: parte deles era genérica ou falsa
+    descartada: cada achado pede um veredito conferido no dado
+  entregar:
+    solucao: triagem achado por achado; o conserto vai no verificador, com um caso de teste, nunca no painel para calar o erro
+    trava: {tipo: portao, arquivo: governanca/paineis.py, trecho: "PODE_FICAR_VAZIO = {"}
+
+- id: gravacao-pela-metade
+  titulo: Apagar e regravar em dois passos deixa um buraco
+  licoes: [L102]
+  voltou_em: ["03/12/2026: o publicar do tuning (N42)", "04/12/2026: a exportação dos históricos (N43)"]
+  descobrir:
+    sintoma: uma falha no meio deixa o dia, a tabela ou a pasta vazia ou misturada
+    sinais: ["DELETE e INSERT", "dia sem foto", "CSV novo com antigo", "0 linhas depois da falha", "REPLACE WHERE"]
+  definir:
+    causa: apagar e gravar são duas transações, e a queda entre elas fica visível para quem lê
+    prova: o ensaio carga_diaria/ensaios/fato_atomica.py
+  desenvolver:
+  - tentou: apagar o intervalo e inserir de novo, contando com o reprocessamento
+    resultado: painel, Genie e Power BI ficariam sem o dia até reprocessar
+    descartada: quem lê no meio vê o buraco
+  entregar:
+    solucao: INSERT INTO ... REPLACE WHERE na tabela; em arquivo, conferir na pasta temporária e trocar a pasta inteira
+    trava: {tipo: teste, arquivo: carga_diaria/ensaios/fato_atomica.py, trecho: "REPLACE WHERE"}
+
+- id: struct-do-billing
+  titulo: Visão sobre tabela de sistema quebra sozinha
+  licoes: [L76, L115]
+  descobrir:
+    sintoma: a visão para de responder sem ninguém ter mexido nela
+    sinais: ["usage_metadata", "system.billing.usage struct", "view não responde USO03", "DESCRIBE QUERY"]
+  definir:
+    causa: a visão guardou o struct inteiro, e o Databricks acrescenta campos sem aviso
+    prova: o struct foi de 50 para 58 campos, e 19 de 28 visões quebraram
+  desenvolver:
+  - tentou: recriar só a visão de base
+    resultado: não prova que as 20 visões dependentes voltam
+    descartada: cada definição precisa passar por DESCRIBE QUERY
+  entregar:
+    solucao: escolher os campos do struct um a um, e a sonda diária avisa quando uma visão não responde
+    trava: {tipo: portao, arquivo: conformidade/gerar_conformidade.py, trecho: "(\"USO03\", \"Atualização e uso\""}
+
+- id: app-no-ar-sem-banco
+  titulo: O app diz que está bem, mas o banco está desligado
+  licoes: [L19, L130]
+  descobrir:
+    sintoma: o app aparece RUNNING e toda tela de dado dá erro
+    sinais: ["503", "setup is required", "Lakebase desligado", "spec.disabled", "api/health ok"]
+  definir:
+    causa: a cota desliga o endpoint do Lakebase, e religar o app não religa o banco
+    prova: em 04/12, o health respondia ok e as rotas /api/v1 davam 503
+  desenvolver:
+  - tentou: ligar só o app
+    resultado: subiu sem banco
+    descartada: o endpoint continua desligado
+  - tentou: conferir pelo /api/health
+    resultado: respondeu ok com o banco desligado
+    descartada: não passa pelo banco; prove por uma rota de dados
+  entregar:
+    solucao: a tarefa da carga confere o endpoint, religa e reinicia o app
+    trava: {tipo: portao, arquivo: carga_diaria/gerar_carga.py, trecho: "ajuste a variável lakebase_studio do bundle"}
+
+- id: produto-orfao
+  titulo: Linha sem cadastro some da conta
+  licoes: [L87, L101]
+  descobrir:
+    sintoma: o total não fecha por uma diferença pequena, ou a dimensão tem chave repetida ou nula
+    sinais: ["produto órfão", "IS NOT NULL", "não identificado", "relação 1:N", "diferença no total por produto"]
+  definir:
+    causa: a fato tem produto sem cadastro, e o filtro de nulo ou a dimensão de BI o deixa de fora
+    prova: em 24/11, faltavam R$ 779,34 na resposta da Genie
+  desenvolver:
+  - tentou: confiar na paridade de valores
+    resultado: 21 de 21 iguais, com a dimensão ainda errada
+    descartada: a paridade não olha a chave da dimensão
+  entregar:
+    solucao: um membro explícito "não identificado" nas metric views e na dimensão do Power BI, com a chave testada como única
+    trava: {tipo: portao, arquivo: paineis_financeiros/powerbi/gerar_powerbi.py, trecho: "SELECT coalesce(produto_nome, 'Produto não identificado') AS produto"}
+
+- id: ultimo-dia-de-cada-corte
+  titulo: Saldo por corte usa o último dia do corte, não o da carteira
+  licoes: [L27, L153]
+  descobrir:
+    sintoma: o total bate, mas a soma por regional, produto ou forma de pagamento não fecha
+    sinais: ["semiadditive last", "soma das fatias maior que o total", "último dia de cada grupo", "saldo por corte não fecha"]
+  definir:
+    causa: o semiadditive last da metric view olha o último dia de cada grupo da consulta
+    prova: em 16/12, sobravam R$ 9,47 numa regional que só existiu até o dia 15; antes, R$ 240,33 por forma de pagamento
+  desenvolver:
+  - tentou: validar só as fatias de um corte (produto e canal)
+    resultado: bateu ali e sobrou dinheiro por forma de pagamento e, depois, por regional
+    descartada: o defeito só aparece no corte em que um grupo para antes do fim
+  - tentou: conferir só o total do KPI
+    resultado: o total estava certo, e nenhuma conferência pegou
+    descartada: o erro fica nas partes
+  entregar:
+    solucao: calcular o último dia da carteira inteira e devolver 0 quando o grupo não tem esse dia
+    trava: {tipo: portao, arquivo: governanca/gerar_ontologia_sql.py, trecho: "MAX(data_referencia) = MEASURE(`Último dia da carteira`) THEN MEASURE(`Auxiliar saldo no último dia do corte`)"}
+
+# Lição nova que não voltou nem custou caro: só o que impede de novo e as parecidas que a busca achou.
+#   L161: {parecidas: [], trava: {tipo: teste, arquivo: caminho/script.py, trecho: "nome do caso"}}
+simples: {}

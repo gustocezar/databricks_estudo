@@ -3,7 +3,7 @@
 > Documento incremental. Última atualização: **07/12/2026**. Cada prática tem um código (`P##`) que não muda.
 > Fontes conferidas em 22 e 23/11/2026 (todos os links responderam).
 
-Este framework reúne as **54 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 37 da
+Este framework reúne as **55 práticas** aplicadas no domínio pós-venda de seguro de vida (fases 0 a 37 da
 [trilha](01_TRILHA_DE_APRENDIZAGEM.md)), cada uma com:
 
 - **Origem:** de onde veio. Pode ser documentação oficial, acelerador da Databricks, Databricks Labs, Microsoft,
@@ -43,6 +43,7 @@ Os outros documentos complementam este:
   Mesmo KPI, mesmo número (P52): ficha do KPI e paridade diária entre todo consumidor
   Governança e consumo (P53): 8 pilares num módulo só, com a maturidade medida pelas evidências gravadas
   Um só próximo passo (P54): a fábrica lê as evidências da base e diz o que vem agora, e de quem é a vez
+  Histórico de erros (P55): antes de consertar, o que já foi tentado; erro que voltou precisa de trava
 ```
 
 ---
@@ -111,6 +112,7 @@ Os outros documentos complementam este:
 | O mesmo KPI aparece na Genie, num painel e no Power BI, e alguém pergunta por que os números não batem; KPI sem definição, dono ou versão | P52, P17, P23 |
 | "Onde estamos em governança?"; módulo único de governança, completude, métricas, ontologia, painéis e apps; maturidade por pilar | P53, P50, P49 |
 | "Qual é o próximo passo nesta base?"; retomar uma base parada; agente conduzindo a aplicação do framework sem pular etapa | P54, P50, P49 |
+| Um erro apareceu; o mesmo problema voltou; alguém vai tentar um conserto sem saber se já foi tentado | P55, P29 |
 | Escolher um acelerador databricks-solutions para a próxima fase | P27 |
 | Projeto longo, com várias pessoas ou agentes mexendo | P29, P03 |
 
@@ -1644,6 +1646,27 @@ Os outros documentos complementam este:
     mutantes passavam pelos testes; com os casos novos, 20 de 20 são pegos (`fabrica.py testar` 27/27, L151).
   - **Não verificado:** um agente conduzindo uma base nova só pelo `NEXT=`; uma noite real com itens `FAB-`; a skill
     carregada no Copilot.
+
+### P55 · Histórico de erros em duplo diamante: procurar antes de consertar, e travar o que voltou
+- **Origem:**
+  - pedido do dono em 19/12/2026: não errar duas vezes a mesma coisa nem procurar a mesma solução de novo;
+  - o duplo diamante do Design Council: descobrir, definir, desenvolver e entregar;
+  - no mesmo dia, o deploy do `painel-carteira` falhou por um envio de arquivos que a L74 e a L150 já rodeavam.
+- **Como aplicamos:**
+  - a lição continua sendo a fonte do que aconteceu; `governanca/licoes/casos.yml` acrescenta só o que faltava: os sinais para
+    achar o caso, o que já foi tentado e descartado, e a trava;
+  - `python3 governanca/licoes.py buscar "<mensagem de erro>"` mostra primeiro o que **não** repetir;
+  - o ciclo completo só vale para erro que voltou ou custou caro; os outros seguem com a lição curta;
+  - erro que voltou não fecha só com a regra escrita: precisa de teste ou portão, ou do que falta e de quem decide;
+  - lição nova, depois da L160, diz o que a busca achou de parecido e o que impede de novo.
+- **Por quê:** com 160 lições, ler todas antes de cada conserto não acontece. O que segura é a busca na hora do erro e a trava no
+  código, não a memória.
+- **Reaplique quando:** o projeto passar de algumas dezenas de lições, ou um erro aparecer pela segunda vez.
+- **Prova (19/12/2026):** `licoes.py testar`, sem rede, no CI, com 15 sintomas achando o caso certo em primeiro lugar; `mutantes.py checar --portao licoes` com 11 de 11 pegos; a primeira busca mostrou que a L153 repetia a L27, o que
+  ninguém tinha notado; [10 casos](../governanca/licoes/HISTORICO.md), 9 com teste ou portão.
+  **Não verificado:** se a busca evita erro de verdade, porque só o uso mostra: conte as voltas daqui a um mês; a busca em
+  pergunta vaga (de 5 testes fora do ajuste, 2 acertaram de primeira e 2 depois de corrigidos; "a Genie deu outro valor que o painel" ainda
+  traz casos genéricos); o uso pelo Copilot e pelo Codex.
 
 ---
 

@@ -20,6 +20,9 @@ Você terminou uma mudança neste repositório. Feche-a assim, nesta ordem.
 2. **O resto da documentação**, pela seção "A cada mudança" do [AGENTS.md](../../../AGENTS.md):
    - `python3 docs/gerar_inventario.py`;
    - trilha, playbook, lições (`L##`) e framework (`P##`), conforme o caso, sem renumerar o que existe;
+   - se houve erro no caminho, o histórico (P55): `python3 governanca/licoes.py buscar "<mensagem de erro>"`. Se ele voltou, some a
+     volta e a tentativa descartada ao caso em `governanca/licoes/casos.yml`. Se é novo, escreva a lição e registre em
+     `simples` o que impede de novo. Depois, `licoes.py gerar` e `licoes.py checar`;
    - a Situação em `docs/README.md`;
    - o [09](../../../docs/09_TESTADO_E_PENDENTE.md): o que passou a ser testado entra com a data; o que ficou sem
      testar entra com o motivo.

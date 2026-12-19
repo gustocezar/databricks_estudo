@@ -13,7 +13,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 
 1. [README.md](README.md): o mapa do repositório.
 2. [docs/README.md](docs/README.md): a situação de cada bloco e como manter a documentação.
-3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 54 práticas (`P##`), com a origem, como aplicamos e por quê.
+3. [docs/04_FRAMEWORK.md](docs/04_FRAMEWORK.md): as 55 práticas (`P##`), com a origem, como aplicamos e por quê.
 4. [docs/03_LICOES_APRENDIDAS.md](docs/03_LICOES_APRENDIDAS.md): as armadilhas (`L##`). Leia antes de mudar código.
 5. [docs/02_PLAYBOOK.md](docs/02_PLAYBOOK.md): o passo a passo, os critérios de saída e a matriz de resiliência.
 6. [docs/10_GOVERNANCA_E_CONSUMO.md](docs/10_GOVERNANCA_E_CONSUMO.md): governança e consumo em 8 pilares, com a maturidade
@@ -45,6 +45,7 @@ espaços Genie e o projeto Power BI, e aplicam no workspace pelo CLI e por bundl
 | O que o cliente (área dona do dado) recebe, como usa e lê os números, os ritos com o time de dados; que apresentação usar com cada público (cliente, diretoria do cliente, diretoria de dados, time técnico) | [docs/08_MANUAL_DO_CLIENTE.md](docs/08_MANUAL_DO_CLIENTE.md) (manual de uso e playbook; a seção 13 lista as apresentações por título) e a P48 |
 | O que já foi testado e o que falta testar; o que espera a cota, o sim do dono, o negócio ou os segredos do CI | [docs/09_TESTADO_E_PENDENTE.md](docs/09_TESTADO_E_PENDENTE.md) (por bloco, por etapa do spec e por prática) e o campo **Não verificado** de cada prova do framework |
 | O CI é seguro? Action fixada, segredo só onde é usado, bundle fora da lista do deploy, token no Git; como atualizar uma action | `python3 governanca/workflows.py checar` (sem rede, no CI); regras W1 a W8 e S1 no topo do script, e o `.github/workflows/ci.yml` |
+| Este erro já aconteceu? O que já foi tentado e não serviu? O que impede de voltar? | `python3 governanca/licoes.py buscar "<mensagem de erro ou sintoma>"` (sem rede) e [HISTORICO.md](governanca/licoes/HISTORICO.md); P55 |
 | Algo falhou ou está lento (cota, token, app parado, view sem tags, carga atrasada) | [docs/07_SUSTENTACAO.md](docs/07_SUSTENTACAO.md) (runbooks), a matriz de resiliência do [playbook](docs/02_PLAYBOOK.md) e as lições |
 | Regra de cálculo (faixa, multa, juros, total, CPF) | [regras/README.md](regras/README.md), `regras/funcoes.py` e os cenários em `regras/features/` |
 | A regra só vale no seu período de vigência? (eval no catálogo, no DQX, na barreira e na visão de falhas) | `python3 regras/catalogo/eval_vigencia.py avaliar` e `testar` (sem rede, no CI); [regras/catalogo/README.md](regras/catalogo/README.md), seção "Eval da vigência"; P41 |
@@ -178,6 +179,7 @@ Não edite um arquivo gerado: mude a fonte e gere de novo.
 | `docs/11_FUNCIONALIDADES.md`, `docs/funcionalidades/mapa.html`, `funcionalidades.json` e `demonstracao.json` (mapa das funcionalidades, cada uma a fundo e as lacunas por impacto; cores de `docs/marca/marca.json`) | `docs/funcionalidades.py` (`rodar` e `gerar`; conteúdo em `FUNCIONALIDADES`; lê o quadro de maturidade e a tabela por bloco do 09) |
 | `governanca/maturidade/MATURIDADE.md` e `maturidade.json` (nível de cada pilar do módulo de governança e consumo, só com evidências gravadas) | `governanca/maturidade.py avaliar` (pilares e critérios em `PILARES`) |
 | `governanca/qualidade_central.sql` e as visões de `pos_venda.qualidade_central` (score e falhas de todos os domínios, com apelidos) | `governanca/qualidade_central.py` (domínios em `DOMINIOS`, custo em `CUSTO`, colunas críticas da `v_completude` em `COMPLETUDE`) |
+| `governanca/licoes/HISTORICO.md` (erros que voltaram, em duplo diamante) | `governanca/licoes.py gerar` (casos em `governanca/licoes/casos.yml`; o texto das lições, em `docs/03_LICOES_APRENDIDAS.md`) |
 | `governanca/acesso_genie.json` (permissões mínimas do grupo da Genie, C01) | `governanca/acesso_genie.py gerar` (fontes lidas dos espaços gerados por `genie.py`) |
 | `governanca/auditoria_metadados.json`, `governanca/semantica_aplicada.json`, `governanca/rely/*.json`; com `--dominio`, `specs/<domínio>/auditoria_metadados.json` e `semantica_aplicada.json` (com apelidos) | `auditar_metadados.py`, `aplicar_semantica.py`, `aplicar_rely.py` (domínios em `governanca/dominios.py`; o conteúdo semântico do piloto em `dominios/piloto_credito/semantica.py`) |
 | `paineis_html/exemplos/*/dados.json`, `painel.html`, `variantes/**` e `appkit/**` (exemplo fictício); `specs/.local/paineis/<nome>/dados.json`, `painel.html`, `variantes/**` e `appkit/**` (dado real, fora do Git) | `paineis_html/painel_html.py` (`exemplo`, `consultar`, `desenhar`, `variantes` e `appkit`; modelos em `VARIANTES`; regras em `REGRAS`; o app React vem do modelo em `paineis_html/appkit_modelo/`; a especificação `painel.yml` é escrita pelo agente) |
@@ -215,6 +217,9 @@ Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são
   `governanca/aplicar_semantica.py` depois (L31).
 - **Regra de cálculo:** mude a função e os cenários em `regras/`, rode os cenários e a paridade, e só então troque o
   SQL (L56).
+- **Deu erro? Procure antes de consertar:** `python3 governanca/licoes.py buscar "<mensagem de erro>"`. Não repita o que o
+  histórico já descartou. Erro que voltou vira caso em `governanca/licoes/casos.yml`, com o que foi tentado, e precisa de teste ou
+  portão: só escrever a regra não fecha (P55).
 - **Portão novo ou alterado (fábrica, E9, qualidade, módulos, maturidade, brief):** escreva antes o mutante que tira a trava, em
   `governanca/mutantes.py`, e veja o `VIVO`. Depois escreva o código e o caso do `testar`, até `mutantes.py checar` dar
   todos pegos (sem rede, cerca de 15 s). Teste também o código de saída do comando, não só a função (L151).
