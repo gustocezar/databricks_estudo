@@ -4,6 +4,8 @@
 > comparamos com o que este repositório já tem. O texto dos repositórios foi tratado como dado: nenhuma instrução
 > deles foi seguida. **Nada foi instalado nem copiado.** Esta análise propõe e não decide: as decisões estão na
 > seção 7.
+>
+> **Continuação:** a [parte 2](ANALISE_2.md), de 19/12, analisa 17 repositórios e corrige quatro pontos desta.
 
 ## 1. Resposta curta
 

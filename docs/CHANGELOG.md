@@ -18,6 +18,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Análise de 17 repositórios para a fábrica agêntica (parte 2)
+- **O que mudou:** documento novo com o veredito de cada um dos 17 repositórios, o cruzamento com os objetivos do dono (observabilidade,
+  monitoramento, depuração, determinismo e apresentação final) e um plano de 7 itens. Nenhum é para instalar: 7 rendem ideias. Nada foi
+  implementado.
+- **Por quê:** pedido do dono, que vai usar o Copilot no VS Code no trabalho. A maior lacuna é não haver rastro do que o agente faz.
+- **Onde:** `referencias/fabrica_agentica/ANALISE_2.md`, com link na `ANALISE.md` e na Situação.
+- **Conferência:** 17 clones rasos lidos, com commit e licença anotados; 9 deles sem commit desde 15/12; as regras de hook, rastro e
+  configuração da empresa lidas na documentação do VS Code e do GitHub; `AGENTS.md` com 42.672 bytes, acima dos 32 KiB que o
+  Codex lê por padrão. `validar_docs.py` e `apelidos.py verificar` sem falha.
+- **Não verificado:** nada foi executado nos repositórios; rastro, hooks e skills no Copilot vêm da documentação; a política da empresa; o
+  corte do `AGENTS.md` numa sessão real do Codex; MLflow no Free Edition. A lista completa está na seção 7 do documento.
+- **Docs atualizadas:** Situação · análise de 15/12 (link)
+
 ### Histórico de erros: procurar antes de consertar, e travar o que voltou (P55)
 - **O que mudou:** `licoes.py buscar` acha o erro parecido e mostra o que já foi tentado e não serviu. `casos.yml` guarda, em duplo
   diamante, os 10 erros que voltaram; o `HISTORICO.md` é gerado dele. Erro que voltou só fecha com teste ou portão, ou com o que falta
