@@ -64,7 +64,7 @@ O backlog junta duas origens em [itens.json](itens.json), que o [BACKLOG.md](BAC
   - cada fonte que mudou;
   - a CLI ou o plugin atrás da versão nova;
   - o `NEXT=` da fábrica (`governanca/fabrica.py`, P54) de cada base em `specs/`, como item `FAB-<base>-<tarefa>`:
-    registro sem prova vira A de prioridade 1; a vez do agente, B; o gate do dono, C. Quando a fábrica avança, o item
+    registro sem prova vira A de prioridade 1; a vez do agente, B; o gate do dono, C; pasta com `FORA_DO_LOOP.md` fica de fora. Quando a fábrica avança, o item
     velho se fecha sozinho e nasce o da tarefa seguinte.
 - **Achadas durante a noite:** o agente registra com `backlog novo` e não desvia do item em que está.
 

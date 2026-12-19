@@ -1,7 +1,7 @@
-# Spec do harness: as 7 fases que faltam para a fábrica andar com segurança
+# Spec do harness: as 8 fases que faltam para a fábrica andar com segurança
 
 > Escrito em 19/12/2026, a pedido do dono, a partir da [análise de 17 repositórios](../../referencias/fabrica_agentica/ANALISE_2.md), seção 4.
-> **Nada daqui está implementado.** O progresso fica em [TAREFAS.md](TAREFAS.md), e as escolhas do dono, em [DECISOES.md](DECISOES.md).
+> O progresso fica em [TAREFAS.md](TAREFAS.md), e as escolhas do dono, em [DECISOES.md](DECISOES.md).
 
 ## 1. Para que serve
 
@@ -9,6 +9,19 @@ O harness é o que envolve o modelo: instruções, hooks, rastro, provas e avali
 criado numa base do trabalho, com o Copilot no VS Code. A base em si continua no [spec da base bruta](../aplicar-base-bruta/SPEC.md).
 
 A regra de todas as fases: **o modelo propõe, o código decide, a pessoa aprova o que é irreversível.**
+
+**De onde vem cada fase.** Nenhum repositório é instalado: entra a ideia, escrita por nós. Os que não têm licença (northwind, ws-5 e archflow)
+dão só a ideia, nunca o código.
+
+| Fase | Origem | O que pegamos |
+|---|---|---|
+| 1 e 2 | documentação do VS Code e do Codex | o rastro em arquivo; o limite de 32 KiB do Codex |
+| 3 | hooks do Copilot; **brief-spec** | barrar antes da ação; cobrar o resumo com provas no fim |
+| 4 | **ws-5-langfuse**; **ECC** (`skill-comply`) | um rastro por pedido; medir se a skill foi usada |
+| 5 | **intentwise**; **gsd-core** | o resultado "não provado"; cada verificação diz quando falha |
+| 6 | **ws-5-langfuse** | comparar versões com repetição; falha revisada vira pergunta do gabarito |
+| 7 | **archflow** | a arquitetura animada, com gerador e cores nossos |
+| 8 | **northwind** (`golden_match.py`); **ECC** (`metric-reconciliation`) | separar "igual ao antigo" de "certo pelo contrato"; o resíduo sem explicação bloqueia |
 
 ## 2. Como rodar
 
@@ -44,6 +57,7 @@ O agente nunca afrouxa a verificação, apaga teste nem aumenta limite para pass
 | **5. "Feito" só com prova** | `TAREFAS.md` de uma pasta | `fabrica.py evidencia`, com `PASS`, `FAIL` ou `UNPROVEN` | agente | G22 |
 | **6. Avaliação da Genie** | perguntas e gabarito que já existem | acerto, variação, tempo e tipo de falha, em 3 repetições | agente na lógica; pessoa na rodada real | G24 |
 | **7. Apresentação final** | Situação, antes × depois, quadro de maturidade | um arquivo que abre sem internet e sem o Claude, e o roteiro da demonstração | agente no rascunho; pessoa no ensaio | G25 |
+| **8. Diferença explicada** | comparação do modelo novo com o que já existe, e a homologação do Power BI | cada diferença com uma classe e um dono | agente; o aceite é da pessoa | G22 |
 
 ## 5. O que vai para o CI
 
@@ -59,6 +73,7 @@ sem cota e sem modelo**.
 | 5 | `fabrica.py testar`, mais os mutantes | uma tarefa sem prova sai como feita |
 | 6 | `genie.py testar`, com respostas fictícias | a conta do acerto ou da variação erra; a rodada real **nunca** roda no CI |
 | 7 | checagem das fontes do arquivo | um número do material não tem fonte, ou difere dela |
+| 8 | `linhagem_base.py testar` e `homologar.py testar`, mais os mutantes | uma diferença sem explicação deixa a comparação passar |
 
 CI verde prova que o código do harness funciona. Não prova que o Copilot obedece: isso só a fase 1 e o teste no VS Code (T3.4) mostram.
 
@@ -76,8 +91,8 @@ Os números começam em 20 para não se confundir com os gates G0 a G11 das base
 | **G25** | a apresentação: público, data, formato, marca e ensaio |
 
 **Cuidado com o loop noturno.** Ele lê o `NEXT=` de toda pasta de `specs/`. Enquanto a T0.1 estiver aberta, só mostra a espera do dono. Depois dela,
-as tarefas do agente entram no backlog como trabalho que ele pode fazer, e **não há trava em código** para um "não". Se o dono não quiser o
-loop aqui, a trava vem antes de marcar a T0.1.
+as tarefas do agente entrariam no backlog. O dono decidiu que o loop fica fora (D-101): a pasta tem o arquivo [FORA_DO_LOOP.md](FORA_DO_LOOP.md), e o
+coletor do `noturno.py` pula toda pasta que o tem. Para liberar, o dono manda apagar o arquivo.
 
 ## 7. Regras próprias de cada fase
 
@@ -97,18 +112,22 @@ loop aqui, a trava vem antes de marcar a T0.1.
   estava `[x]` continua valendo e aparece como "prova antiga". Cada verificação nova diz **quando falha**.
 - **Fase 6.** Compara versões só com o mesmo gabarito e as mesmas repetições. Falha revisada pelo dono pode virar pergunta nova do gabarito.
 - **Fase 7.** Cores de `docs/marca/marca.json`; sem marca da empresa, o material diz isso. Nenhum dado real de cliente.
+- **Fase 8.** São duas perguntas separadas: o número novo é igual ao antigo? O número novo está certo pelo contrato? Cada diferença recebe uma classe:
+  - explicadas: defeito na origem, defeito no sistema antigo ou mudança aprovada pelo dono;
+  - bloqueiam: defeito nosso, contrato ambíguo ou sem explicação.
+
+  Só o dono aceita uma diferença. O que a homologação já faz hoje (causas, parecer e aceite) continua; a classe soma, não substitui.
 
 ## 8. Fora deste spec
 
 - Instalar qualquer um dos 17 repositórios.
 - Langfuse e MLflow: só depois da fase 4, se o arquivo local não bastar.
-- Separar, na homologação e na comparação de modelos, "igual ao antigo" de "certo pelo contrato" (item 5 da análise): mexe em outro módulo e
-  fica para um passo próprio.
+- Avisar que o commit mudou depois da prova (ideia do brief-spec): fica para depois da fase 5.
 - Agente verificador e grafo de código: adiados na análise.
 
 ## 9. Pronto quando
 
 1. `fabrica.py status --pasta specs/harness` dá `PRONTO`, sem tarefa aberta.
-2. O CI está verde com as checagens das fases 2 a 7.
+2. O CI está verde com as checagens das fases 2 a 8.
 3. A mesma ação proibida foi tentada no Copilot do VS Code e foi barrada, com a data anotada.
 4. O rastro de antes e o de depois da fase 2 foram comparados.

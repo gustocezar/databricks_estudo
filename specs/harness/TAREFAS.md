@@ -5,16 +5,16 @@
 
 ## Fase 0 · Aprovação
 
-- [ ] **T0.1 · G20** Aprovar o spec e dizer se o loop noturno pode trabalhar nele.
+- [x] **T0.1 · G20** Aprovar o spec e dizer se o loop noturno pode trabalhar nele.
   - Verificação: decisão D-101 registrada.
-  - Resultado:
+  - Resultado: 19/12/2026, D-101: aprovado, com o loop fora. A trava é o `specs/harness/FORA_DO_LOOP.md`, com caso em `noturno.py testar` e 1 de 1 mutante pego.
 
 ## Fase 1 · Prova do Copilot
 
-- [ ] **T1.1** Escrever no roteiro da prova como ligar o rastro em arquivo, sem texto nem identidade, e onde guardá-lo.
+- [x] **T1.1** Escrever no roteiro da prova como ligar o rastro em arquivo, sem texto nem identidade, e onde guardá-lo.
   - Verificação: `PROVA_COPILOT.md` cita as opções com o link da documentação, e `python3 docs/validar_docs.py` dá "documentação ok".
     Falha quando a opção citada não existe na documentação do dia.
-  - Resultado:
+  - Resultado: 19/12/2026: seção "Ligar o rastro" em `specs/aplicar-base-bruta/PROVA_COPILOT.md`; as 9 opções citadas conferidas na página do VS Code do dia; `validar_docs.py`: documentação ok.
 - [ ] **T1.2 · G21** Rodar as 3 provas no Copilot do VS Code, com o rastro ligado, e dizer o que a empresa permite.
   - Verificação: a tabela do roteiro preenchida, com versão e modelo; decisão D-102 registrada.
   - Resultado:
@@ -94,5 +94,19 @@
   - Verificação: o tempo do ensaio e os ajustes anotados.
   - Resultado:
 - [ ] **T7.4 · G22** Commit e push da fase 7.
+  - Verificação: o CI do commit verde.
+  - Resultado:
+
+## Fase 8 · Diferença explicada
+
+- [ ] **T8.1** Dar a cada diferença da homologação do Power BI uma classe: defeito na origem, no antigo, mudança aprovada, defeito nosso,
+  contrato ambíguo ou sem explicação.
+  - Verificação: `python3 powerbi_migracao/migrar.py testar` sem falha e mutantes pegos. Falha quando uma diferença sem explicação deixa o
+    parecer sair `HOMOLOGADO`.
+  - Resultado:
+- [ ] **T8.2** Usar as mesmas classes em `linhagem_base.py comparar`.
+  - Verificação: `python3 governanca/linhagem_base.py testar` com um caso de cada classe e mutantes pegos.
+  - Resultado:
+- [ ] **T8.3 · G22** Commit e push da fase 8.
   - Verificação: o CI do commit verde.
   - Resultado:

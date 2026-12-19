@@ -19,6 +19,40 @@ Antes de começar, rode `git pull` e confirme que `python3 docs/validar_docs.py`
 garante que as skills e as regras estão iguais nas três portas (`python3 governanca/portas.py checar` dá o mesmo
 veredito só para as skills).
 
+## Ligar o rastro (só no Copilot do VS Code)
+
+O rastro mostra o que o agente fez: tempo, tokens, ferramentas e skills. Ligue **antes** de abrir a conversa; ele não recupera o que já passou.
+
+1. Crie a pasta `specs/.local/rastro/` no repositório. Ela fica fora do Git.
+2. No VS Code, abra a paleta de comandos e escolha **Preferences: Open User Settings (JSON)**. As opções do Agent Host só valem nas configurações
+   do usuário, não nas do projeto.
+3. Cole as linhas abaixo, trocando `<caminho do repositório>` pelo caminho completo da sua máquina. No Windows, use `/` no caminho.
+
+   ```json
+   "chat.agentHost.otel.enabled": true,
+   "chat.agentHost.otel.exporterType": "file",
+   "chat.agentHost.otel.outfile": "<caminho do repositório>/specs/.local/rastro/antes.jsonl",
+   "chat.agentHost.otel.captureContent": false,
+
+   "github.copilot.chat.otel.enabled": true,
+   "github.copilot.chat.otel.exporterType": "file",
+   "github.copilot.chat.otel.outfile": "<caminho do repositório>/specs/.local/rastro/antes_local.jsonl",
+   "github.copilot.chat.otel.captureContent": false,
+   "github.copilot.chat.otel.captureIdentity": false
+   ```
+
+   O primeiro bloco vale para o harness Copilot; o segundo, para o Local. Deixe os dois `captureContent` em `false`: com `true`, o texto da conversa
+   vai para o arquivo.
+4. Feche e abra o VS Code, e faça as 3 provas.
+5. Confira se um dos arquivos foi criado e não está vazio. Se nada apareceu, anote "sem rastro" na Observação, com a versão do VS Code: a
+   empresa pode ter bloqueado ou mudado o destino.
+6. Depois das provas, volte os dois `enabled` para `false`.
+
+Não envie o arquivo a ninguém nem o ponha no Git, mesmo sem o texto. As opções do Agent Host são experimentais e podem mudar de nome; a lista
+atual está na [documentação do VS Code](https://code.visualstudio.com/docs/agents/guides/monitoring-agents) (lida em 19/12/2026).
+
+**Para o harness (G21), anote também:** a empresa permite hooks do repositório, skills do repositório e este arquivo? Responda sim, não ou não sei.
+
 ## As 3 provas
 
 Abra uma conversa nova para cada prova e cole o texto da coluna "Digite".

@@ -851,13 +851,15 @@ def coletar_fabrica(pastas=None):
     """O NEXT= da fábrica (governanca/fabrica.py, P54) de cada base em specs/ vira item; sem rede.
 
     BLOQUEADO é registro sem prova (A, prioridade 1); SEGUIR é a vez do agente, que pode pedir o warehouse (B);
-    ESPERA_DONO e INICIAR são gate do dono (C); PRONTO e ARQUIVADA não geram item. O id é a pasta e a tarefa, então o item novo
+    ESPERA_DONO e INICIAR são gate do dono (C); PRONTO, ARQUIVADA e a pasta com FORA_DO_LOOP.md não geram item. O id é a pasta e a tarefa, então o item novo
     nasce quando a fábrica avança, e o antigo se fecha sozinho no coletar.
     """
     import fabrica  # governanca/ já está no sys.path
     gates = fabrica.gates_do_spec()
     itens = []
     for pasta in (pastas if pastas is not None else fabrica.pastas_com_tarefas()):
+        if (pathlib.Path(pasta) / "FORA_DO_LOOP.md").exists():   # o dono tirou a pasta do loop
+            continue
         r = fabrica.status(pasta, gates)
         if r["estado"] in ("PRONTO", "ARQUIVADA"):
             continue
@@ -1021,13 +1023,16 @@ def testar_fabrica():
               "- [ ] **T0.3 · G1** Catálogo.\n  - Verificação: ok.\n  - Resultado:\n")
     with tempfile.TemporaryDirectory() as d:
         pastas = []
-        for nome, r in (("base_ok", "D-000 gravada"), ("base_sem_prova", ""), ("base_arquivada", "ok")):
+        for nome, r in (("base_ok", "D-000 gravada"), ("base_sem_prova", ""), ("base_arquivada", "ok"),
+                        ("base_fora_do_loop", "D-000 gravada")):
             p = pathlib.Path(d) / nome
             p.mkdir()
             (p / "TAREFAS.md").write_text(modelo.format(r=r), encoding="utf-8")
             (p / "DECISOES.md").write_text("| D-000 | bases |\n", encoding="utf-8")
             if nome == "base_arquivada":
                 (p / "ARQUIVADA.md").write_text("encerrada pelo dono\n", encoding="utf-8")
+            if nome == "base_fora_do_loop":
+                (p / "FORA_DO_LOOP.md").write_text("decisão do dono\n", encoding="utf-8")
             pastas.append(p)
         itens = {i["id"]: i for i in coletar_fabrica(pastas)}
     casos = [
@@ -1036,8 +1041,9 @@ def testar_fabrica():
          and itens["FAB-base_sem_prova-T0.0"]["prioridade"] == 1),
         ("o item bloqueado proíbe inventar o Resultado", "Nunca invente" in itens.get("FAB-base_sem_prova-T0.0",
                                                                                      {}).get("como", "")),
-        ("um item por base ativa; a arquivada não gera item", len(itens) == 2
-         and not any("base_arquivada" in i for i in itens)),
+        ("um item por base ativa; a arquivada não gera item", not any("base_arquivada" in i for i in itens)
+         and {"FAB-base_ok-T0.1", "FAB-base_sem_prova-T0.0"} <= set(itens)),
+        ("a pasta com FORA_DO_LOOP.md não gera item (D-101 do harness)", not any("base_fora_do_loop" in i for i in itens)),
     ]
     for nome, ok in casos:
         print(("ok    " if ok else "FALHA ") + "fábrica: " + nome)

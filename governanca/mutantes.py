@@ -347,6 +347,10 @@ PORTOES = {
         ("fork-com-segredo", "if g in nomes]", "if False]", "código de fork roda com os segredos"),
         ("token-na-saida", "({m.group(0)[:4]}…)", "({m.group(0)})", "a checagem mostra o token no log público"),
     ]),
+    "loop": ("noturno/noturno.py", [
+        ("pasta-fora-do-loop", 'if (pathlib.Path(pasta) / "FORA_DO_LOOP.md").exists():', "if False:",
+         "o loop pega tarefa de uma pasta que o dono tirou dele"),
+    ]),
     "brief": ("noturno/brief.py", [
         ("bloco-aberto", "return resto.split(FECHA, 1)[0] if FECHA in resto else None", "return resto.split(FECHA, 1)[0]",
          "relatório cortado, sem o fecho do bloco, passa"),

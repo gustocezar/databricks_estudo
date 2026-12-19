@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Harness aprovado: origem de cada fase, fase 8, trava do loop e roteiro do rastro
+- **O que mudou:** o spec diz de qual repositório vem cada fase e ganhou a fase 8 (diferença explicada, ideia do northwind). O loop noturno pula a
+  pasta de `specs/` que tem `FORA_DO_LOOP.md`. A prova do Copilot ensina a ligar o rastro em arquivo, sem o texto da conversa.
+- **Por quê:** o dono aprovou o spec com o loop fora (D-101) e perguntou como ele se liga aos repositórios; o spec não dizia.
+- **Onde:** `specs/harness/`, `specs/aplicar-base-bruta/PROVA_COPILOT.md`, `noturno/noturno.py`, `noturno/README.md` e `governanca/mutantes.py`.
+- **Conferência:** o mutante da trava saiu `VIVO` sem o caso e `pego` com ele; `noturno.py testar`, `mutantes.py testar`, `fabrica.py testar`,
+  `validar_docs.py` e `apelidos.py verificar` sem falha; `fabrica.py status --pasta specs/harness` dá `ESPERA_DONO` na T1.2 (G21).
+- **Não verificado:** o rastro no VS Code, que vem da documentação; as fases 2 a 8, que ainda não existem; a trava numa noite real.
+- **Docs atualizadas:** Situação · README do loop · roteiro da prova
+
 ### Spec do harness: as 7 fases, com autonomia, paradas e CI
 - **O que mudou:** o plano da análise de 17 repositórios virou um spec com 22 tarefas. Cada fase diz o que o agente faz sozinho, onde para no
   dono, como se prova e o que entra no CI. O agente tenta até 3 rodadas e então para. Nenhuma fase foi implementada.
