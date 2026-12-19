@@ -111,7 +111,7 @@ FUNCIONALIDADES = [
                ("tuning/README.md", "tuning")],
          demo=[("governanca/schema_drift.py", "testar"), ("tuning/tuning.py", "testar"), ("governanca/sql_util.py", "testar")]),
     dict(id="framework", nome="Framework para outra base", pilares=[],
-         blocos=["Linhagem da base", "Cenário por nível de acesso", "Histórico de erros", "Fábrica", "Entrega por público", "Antes × depois",
+         blocos=["Linhagem da base", "Cenário por nível de acesso", "Histórico de erros", "Preparar a máquina", "Fábrica", "Entrega por público", "Antes × depois",
                  "Módulos", "Módulo de governança e consumo", "Resiliência do framework"],
          oque="O spec que aplica tudo isso a uma base bruta nova, com a fábrica que dá o próximo passo (NEXT=), os "
               "módulos à la carte, o caminho por nível de acesso, a linhagem do que já existe, o antes × depois e a "
