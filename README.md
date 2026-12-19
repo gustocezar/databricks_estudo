@@ -147,6 +147,7 @@ Atalhos:
 | Pergunta | Responda a partir de |
 |---|---|
 | Qual acelerador databricks-solutions ou projeto databrickslabs usar? | [OPCOES_PARA_LLM.md](referencias/databricks_solutions/OPCOES_PARA_LLM.md), aplicando as 9 regras de escolha |
+| O que faz cada repositório mapeado, que problema resolve e qual o impacto? | [REPOSITORIOS.md](referencias/databricks_solutions/REPOSITORIOS.md) |
 | Como reaplicar em outro case? | Passo 0 do [playbook](docs/02_PLAYBOOK.md) e o mapa de gatilhos do [framework](docs/04_FRAMEWORK.md) |
 | Por que foi feito assim? | [Framework](docs/04_FRAMEWORK.md) (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`) |
 | Qual é o estado atual? | Tabela "Situação" de [docs/README.md](docs/README.md) e o [CHANGELOG](docs/CHANGELOG.md) |
@@ -190,7 +191,7 @@ que já está no Databricks.
 | [Testado × falta testar](docs/09_TESTADO_E_PENDENTE.md) | o que já foi provado, com a data e o número, e o que ainda não rodou de verdade, com o motivo |
 | [Manual e playbook do cliente](docs/08_MANUAL_DO_CLIENTE.md) | para a área dona do dado: os produtos, como ler os números, até onde confiar, os ritos com o time de dados e as apresentações por público (P48) |
 | [CHANGELOG](docs/CHANGELOG.md) | o que mudou, quando e como foi conferido |
-| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.11.0, de 18/12) |
+| [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.12.0, de 19/12) |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |
 
 ## Pastas
@@ -217,7 +218,7 @@ que já está no Databricks.
 | [`sustentacao/`](sustentacao/README.md) | sustentação em produção: tempo de execução dos jobs e do pipeline diários, linha de base, desvios, SLA, volume, matriz por tarefa, painel e alerta |
 | [`noturno/`](noturno/README.md) | o loop noturno: plano, limites, backlog e o relatório de cada noite |
 | [`docs/`](docs/README.md) | a documentação, as versões, a marca e o inventário |
-| [`referencias/`](referencias/databricks_solutions/OPCOES_PARA_LLM.md) | catálogo dos 149 repositórios databricks-solutions, os 42 ativos da databrickslabs e o guia de opções para LLM (qual usar a seguir) |
+| [`referencias/`](referencias/databricks_solutions/OPCOES_PARA_LLM.md) | catálogo dos 152 repositórios databricks-solutions e dos 43 ativos da databrickslabs, o [mapa do que cada um resolve](referencias/databricks_solutions/REPOSITORIOS.md) e o guia de opções para LLM (qual usar a seguir) |
 
 ## Para rodar no seu workspace
 

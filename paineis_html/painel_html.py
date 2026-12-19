@@ -6,6 +6,9 @@
   python3 paineis_html/painel_html.py conferir <pasta>    todo número do HTML vem do dados.json (hash e KPIs refeitos)
   python3 paineis_html/painel_html.py consultar <pasta>   roda o SQL de cada dataset no warehouse (só leitura) e grava
                                                           o dados.json com os agregados, a hora e o hash (H2)
+  python3 paineis_html/painel_html.py variantes <pasta>   gera <pasta>/variantes/: o mesmo dado em modelos diferentes
+                                                          (executivo, gráficos alternativos, relatório) e uma galeria
+  python3 paineis_html/painel_html.py escolher <pasta> <variante>   adota o modelo escolhido como o painel.yml da pasta
   python3 paineis_html/painel_html.py appkit   <pasta>    gera <pasta>/appkit/: o mesmo painel como app React do AppKit,
                                                           com as consultas em config/queries/<dataset>.obo.sql (R1)
   python3 paineis_html/painel_html.py exemplo             (re)gera o exemplo fictício em paineis_html/exemplos/carteira
@@ -34,6 +37,7 @@ import math
 import pathlib
 import random
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -337,7 +341,7 @@ function eixos(svg, W, H, m, esc, xs, f, xPos) {
 function grafLinha(alvo, w, ls) {
   const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
   const xs = unicos(ls, w.x), ss = series(w, ls), vals = ss.flatMap(s => xs.map(s.val)).filter(v => v !== null);
-  const esc = escala(Math.max(...vals), Math.min(0, ...vals)), svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  const esc = escala(Math.max(...vals), w.eixo_zero === false ? Math.min(...vals) : Math.min(0, ...vals)), svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
   const X = i => m.l + (W - m.l - m.r) * (xs.length < 2 ? .5 : i / (xs.length - 1));
   const Y = v => m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
   eixos(svg, W, H, m, esc, xs, w.formato, X);
@@ -379,11 +383,13 @@ function grafBarra(alvo, w, ls) {
   alvo.replaceChildren(svg); return ss;
 }
 function grafBarraH(alvo, w, ls) {
-  const ord = [...ls].sort((a, b) => w.ordenar === 'nao' ? 0 : b[w.y] - a[w.y]), lin = 30, m = {t: 4, r: 90, b: 4, l: 150};
-  const W = alvo.clientWidth || 600, H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l => l[w.y]));
+  const ord = [...ls].sort((a, b) => w.ordenar === 'nao' ? 0 : b[w.y] - a[w.y]), lin = 30, W = alvo.clientWidth || 600;
+  // a margem segue o rótulo mais longo, até 45% da largura; o que passar disso é cortado com reticências (inteiro na dica)
+  const nomeDe = l => String(rot(l[w.categoria])), m = {t: 4, r: 90, b: 4, l: Math.min(W * .45, Math.max(150, 16 + 6.6 * Math.max(0, ...ord.map(l => nomeDe(l).length))))};
+  const cabe = Math.floor((m.l - 16) / 6.6), H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l => l[w.y]));
   const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'}), c = cores()[0];
   ord.forEach((l, i) => { const y = m.t + i * lin, larg = Math.max(2, (W - m.l - m.r) * l[w.y] / (max || 1));
-    const t = el('text', {x: m.l - 10, y: y + lin / 2 + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, svg); t.textContent = rot(l[w.categoria]);
+    const t = el('text', {x: m.l - 10, y: y + lin / 2 + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, svg); t.textContent = nomeDe(l).length > cabe ? nomeDe(l).slice(0, cabe - 1) + '…' : nomeDe(l);
     const b = el('path', {d: `M${m.l},${y + 6}H${m.l + larg - 4}q4,0 4,4V${y + lin - 10}q0,4 -4,4H${m.l}Z`, fill: c}, svg);
     const v = el('text', {x: m.l + larg + 6, y: y + lin / 2 + 4, 'font-size': 12, fill: 'currentColor', 'fill-opacity': .75}, svg); v.textContent = fmt(l[w.y], w.formato);
     const z = el('rect', {x: 0, y, width: W, height: lin, fill: 'transparent'}, svg);
@@ -586,11 +592,161 @@ def consultar(pasta: pathlib.Path, executar=None, agora=None) -> dict:
     return {"gerado_em": agora[:10], "origem": "warehouse do projeto (consulta só leitura)", "ficticio": False, "datasets": ds}
 
 
+# ---------- variantes: o mesmo dado em modelos diferentes, para a pessoa escolher ----------
+# Cada variante é uma função do painel.yml para outro painel.yml: muda o arranjo e a forma dos gráficos, nunca o SQL.
+# Então todas usam o mesmo dados.json, passam no mesmo checador e na mesma conferência.
+
+def _graficos(spec):
+    return [w for _, w in widgets(spec) if w["tipo"] in ("linha", "barra", "barra_h", "tabela")]
+
+
+def _kpis(spec):
+    return [w for _, w in widgets(spec) if w["tipo"] == "kpi"]
+
+
+def var_executivo(spec: dict) -> dict:
+    """Uma tela: os indicadores, a tendência principal em destaque e no máximo dois gráficos de apoio."""
+    import copy
+    ks = [dict(copy.deepcopy(w), largura=12 // max(1, min(4, len(_kpis(spec))))) for w in _kpis(spec)[:4]]
+    gs = [copy.deepcopy(w) for w in _graficos(spec) if w["tipo"] != "tabela"]
+    principal = next((w for w in gs if w["tipo"] == "linha"), gs[0] if gs else None)
+    apoio = [w for w in gs if w is not principal][:2]
+    ws = ks + ([dict(principal, largura=12)] if principal else []) + [dict(w, largura=6 if len(apoio) > 1 else 12) for w in apoio]
+    return {**spec, "paginas": [{"nome": "Resumo", "widgets": ws}]}
+
+
+def _trocar(w: dict) -> dict:
+    w = dict(w)
+    t = w["tipo"]
+    if t == "linha":
+        w["tipo"] = "barra"                          # tendência vira colunas por período
+        if w.get("serie"):
+            w["empilhada"] = False
+    elif t == "barra" and w.get("serie") and w.get("empilhada"):
+        w["tipo"], w["empilhada"] = "linha", False   # composição vira a tendência de cada parte
+    elif t == "barra" and w.get("serie"):
+        w["empilhada"] = True                        # comparação lado a lado vira o total com as partes
+    elif t == "barra_h":
+        y = w.pop("y")
+        w.update(tipo="barra", x=w.pop("categoria"), y=y, rotulos={y: w.pop("rotulo", y)})
+    return w
+
+
+def var_graficos(spec: dict) -> dict:
+    """Mesmas abas, outra forma em cada gráfico: linha ↔ coluna, empilhada ↔ linhas por parte, barra deitada ↔ coluna."""
+    return {**spec, "paginas": [{**p, "widgets": [_trocar(w) if w["tipo"] in ("linha", "barra", "barra_h") else w
+                                                   for w in p["widgets"]]} for p in spec["paginas"]]}
+
+
+def var_relatorio(spec: dict) -> dict:
+    """Relatório para ler de cima a baixo, imprimir ou mandar em PDF: uma página, sem abas, cada gráfico com a tabela."""
+    ws = [dict(w, largura=12 // max(1, min(4, len(_kpis(spec))))) for w in _kpis(spec)]
+    for w in _graficos(spec):
+        ws.append(dict(w, largura=12))
+        if w["tipo"] != "tabela":
+            rot = dict(w.get("rotulos", {}))
+            if w.get("rotulo"):
+                rot[w["y"]] = w["rotulo"]
+            cols = [{"coluna": c, "rotulo": rot.get(c, c.replace("_", " ")),
+                     **({"formato": w.get("formato", "numero")} if c in (w["y"] if isinstance(w["y"], list) else [w["y"]]) else {"formato": "texto"})}
+                    for c in colunas_do_widget(w)]
+            ws.append({"tipo": "tabela", "titulo": f"Dados de: {w.get('titulo', '')}", "dataset": w["dataset"],
+                       "colunas": cols, "largura": 12})
+    return {**spec, "paginas": [{"nome": "Relatório", "widgets": ws}]}
+
+
+VARIANTES = {
+    # nome: (função, para quem, o que muda)
+    "original": (lambda s: s, "quem pediu", "o painel como a especificação foi escrita, com abas"),
+    "executivo": (var_executivo, "diretoria, numa tela só",
+                  "os indicadores, a tendência principal em destaque e no máximo dois gráficos de apoio"),
+    "graficos": (var_graficos, "quem quer comparar formas de ver o mesmo número",
+                 "as mesmas abas com outra forma em cada gráfico: linha vira coluna, composição vira tendência de cada parte"),
+    "relatorio": (var_relatorio, "quem lê de cima a baixo, imprime ou manda em PDF",
+                  "uma página só, sem abas, cada gráfico seguido da tabela com os números"),
+}
+
+
+def _yaml(spec: dict) -> str:
+    class D(yaml.SafeDumper):
+        pass
+    D.add_representer(str, lambda d, v: d.represent_scalar("tag:yaml.org,2002:str", v, style="|" if "\n" in v else None))
+    return ("# Variante gerada por paineis_html/painel_html.py variantes: mesmo SQL e mesmo dado do painel de origem.\n"
+            + yaml.dump(spec, Dumper=D, allow_unicode=True, sort_keys=False, width=120))
+
+
+def galeria(spec: dict, nomes: list[str], htmls: dict[str, str] | None = None) -> str:
+    """Galeria autocontida: cada modelo vai embutido no iframe (srcdoc), então abre de qualquer lugar, até por e-mail."""
+    htmls = htmls or {}
+    p = marca.M["painel"]
+    cartoes = "".join(
+        f'<article><header><h2>{_esc(n)}</h2><p><b>Para:</b> {_esc(VARIANTES[n][1])}</p><p>{_esc(VARIANTES[n][2])}</p>'
+        f'<p><a href="{n}/painel.html" target="_blank">abrir</a> · escolher: '
+        f'<code>painel_html.py escolher &lt;pasta&gt; {n}</code></p></header>'
+        f'<div class="moldura"><iframe srcdoc="{_esc(htmls.get(n, ""))}" loading="lazy" title="{_esc(n)}"></iframe></div></article>'
+        for n in nomes)
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelos para escolher · {_esc(spec["titulo"])}</title>
+<style>
+body{{margin:0;padding:24px;font-family:"{marca.M["tipografia"]["corpo"]}",system-ui,sans-serif;background:{p["fundo"]["light"]};color:{p["texto"]["light"]}}}
+h1{{font-size:22px;margin:0 0 4px}} .mudo{{opacity:.7}}
+main{{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:20px;margin-top:20px}}
+article{{background:{p["cartao"]["light"]};border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden}}
+article header{{padding:14px 16px}} article h2{{margin:0 0 6px;font-size:16px}} article p{{margin:4px 0;font-size:13px}}
+a{{color:{p["selecao"]["light"]}}} code{{font-size:12px}}
+.moldura{{height:360px;overflow:hidden;border-top:1px solid rgba(0,0,0,.08);position:relative}}
+.moldura iframe{{width:1280px;height:900px;border:0;transform:scale(.42);transform-origin:0 0;pointer-events:none}}
+.app{{padding:14px 16px}}
+</style></head><body>
+<h1>{_esc(spec["titulo"])}: modelos para escolher</h1>
+<p class="mudo">Todos usam o mesmo resultado das consultas (mesmo dados.json e mesmo SQL); muda só o arranjo e a forma dos gráficos.
+Escolha um e o agente adota a especificação dele. Cores de docs/marca/marca.json.</p>
+<main>{cartoes}
+<article class="app"><h2>app React (AppKit)</h2><p><b>Para:</b> quem quer o painel vivo, com o acesso de cada pessoa</p>
+<p>Qualquer modelo acima vira um app do Databricks que consulta na hora, como a pessoa que abre (on-behalf-of-user):
+<code>painel_html.py appkit &lt;pasta&gt;</code>. Ocupa uma vaga de app no workspace: só com o sim do dono.</p></article>
+</main></body></html>
+"""
+
+
+def cmd_variantes(pasta: pathlib.Path) -> list[str]:
+    spec, dados = ler(pasta)
+    if dados is None:
+        raise SystemExit(f"{pasta}: falta o dados.json (rode consultar antes)")
+    feitos, htmls = [], {}
+    for nome, (f, _, _) in VARIANTES.items():
+        v = f(spec)
+        erros = [a for a in checar(v, dados) if a["nivel"] == "erro"]
+        if erros:
+            raise SystemExit(f"variante {nome} com erro: " + "; ".join(f"{a['codigo']} {a['onde']}" for a in erros))
+        d = pasta / "variantes" / nome
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "painel.yml").write_text(_yaml(v), encoding="utf-8")
+        (d / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
+        htmls[nome] = desenhar(v, dados)
+        (d / "painel.html").write_text(htmls[nome], encoding="utf-8")
+        feitos.append(nome)
+    (pasta / "variantes" / "index.html").write_text(galeria(spec, feitos, htmls), encoding="utf-8")
+    print(f"{pasta / 'variantes' / 'index.html'}: {len(feitos)} modelos ({', '.join(feitos)}) e a opção de app React")
+    return feitos
+
+
+def cmd_escolher(pasta: pathlib.Path, nome: str):
+    d = pasta / "variantes" / nome
+    if not (d / "painel.yml").exists():
+        raise SystemExit(f"variante {nome} não existe em {pasta / 'variantes'} (rode variantes antes)")
+    (pasta / "painel.yml").write_text((d / "painel.yml").read_text(encoding="utf-8"), encoding="utf-8")
+    spec, dados = ler(pasta)
+    (pasta / "painel.html").write_text(desenhar(spec, dados), encoding="utf-8")
+    print(f"{pasta}: painel.yml e painel.html agora seguem a variante {nome}")
+
+
 # ---------- app React com AppKit (R1) ----------
 
 MODELO_APPKIT = RAIZ / "paineis_html" / "appkit_modelo"
 CAMPOS_WIDGET = ("tipo", "titulo", "nota", "texto", "dataset", "coluna", "agregacao", "comparacao", "rotulo_comparacao",
-                 "formato", "x", "y", "serie", "categoria", "rotulo", "rotulos", "empilhada", "colunas", "altura", "largura")
+                 "formato", "x", "y", "serie", "categoria", "rotulo", "rotulos", "empilhada", "colunas", "altura", "largura", "eixo_zero", "ordenar")
 CABECALHO_TS = "// Gerado por paineis_html/painel_html.py appkit a partir do painel.yml: não edite, gere de novo.\n"
 
 LEIA_APPKIT = """# {titulo} · app React com AppKit
@@ -655,7 +811,7 @@ def spec_ts(spec: dict, fic: dict) -> str:
     tipo = ("export type Widget = {\n  tipo: string; titulo?: string; nota?: string; texto?: string; dataset?: string;\n"
             "  coluna?: string; agregacao?: string; comparacao?: string; rotulo_comparacao?: string; formato?: string;\n"
             "  x?: string; y?: string | string[]; serie?: string; categoria?: string; rotulo?: string;\n"
-            "  rotulos?: Record<string, string>; empilhada?: boolean; altura?: number; largura: number; ficha?: string;\n"
+            "  rotulos?: Record<string, string>; empilhada?: boolean; eixo_zero?: boolean; ordenar?: string; altura?: number; largura: number; ficha?: string;\n"
             "  colunas?: {{ coluna: string; rotulo?: string; formato?: string }}[];\n}};\n").replace("{{", "{").replace("}}", "}")
     return (CABECALHO_TS + tipo
             + "\n// Cores de docs/marca/marca.json (paleta do projeto), na ordem fixa: a cor segue a entidade.\n"
@@ -751,10 +907,44 @@ def cmd_exemplo():
         sys.exit("exemplo com erro: " + "; ".join(f"{a['codigo']} {a['onde']}" for a in achados))
     (EXEMPLO / "painel.html").write_text(desenhar(spec, dados), encoding="utf-8")
     cmd_appkit(EXEMPLO)
+    cmd_variantes(EXEMPLO)
     print(f"exemplo gerado em {EXEMPLO.relative_to(RAIZ)}")
 
 
 # ---------- testes ----------
+
+JS_AUSENTE = """
+const ls = [{d: '2027-01-12', f: 'código', v: 0.9}, {d: '2027-01-12', f: 'barreira', v: 1}, {d: '2027-01-13', f: 'barreira', v: 1}];
+const p = F.pivotar(ls, 'd', 'f', 'v');
+const l = F.opcoesVertical(p.dados, 'd', p.series, ['a', 'b'], {linha: true, eixo_zero: false});
+const b = F.opcoesVertical(p.dados, 'd', p.series, ['a', 'b'], {linha: false, empilhada: true, eixo_zero: false});
+const h = F.opcoesDeitada([{c: 'x', v: 1}, {c: 'y', v: 3}, {c: 'z', v: null}], 'c', 'v', 'V', 'a', {});
+const n = F.opcoesDeitada([{c: 'x', v: 1}, {c: 'y', v: 3}], 'c', 'v', 'V', 'a', {ordenar: 'nao'});
+console.log(JSON.stringify([l.series[0].data, l.series[0].name, l.yAxis.scale, b.yAxis.scale, b.series[0].stack,
+  h.yAxis.data, h.series[0].data, n.yAxis.data]));
+"""
+
+
+def casos_formato_ts(formato: str, pagina: str) -> list[tuple[str, bool]]:
+    """Dado ausente é ausente (L159). Roda o formato.ts de verdade quando o Node da máquina lê TypeScript (22.18 ou mais)."""
+    casos = [("appkit: todo gráfico usa as séries prontas, sem o zero que o AppKit põe no dado ausente",
+              "options: opcoesVertical(" in pagina and "options={opcoesDeitada(" in pagina and "data: dados.map((d) => num(d[s]))" in formato)]
+    with tempfile.TemporaryDirectory() as t:
+        f = pathlib.Path(t) / "formato.ts"
+        f.write_text(formato, encoding="utf-8")
+        js = f"import * as F from {json.dumps(f.as_uri())};\n{JS_AUSENTE}"
+        try:
+            r = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            r = None
+    if r is None or "ERR_UNKNOWN_FILE_EXTENSION" in r.stderr:
+        print("aviso: sem Node que leia TypeScript; o formato.ts foi conferido só pelo texto")
+        return casos
+    casos.append(("appkit: no Node, dia sem medição é null, a série guarda o nome e a barra segue a ordem do HTML",
+                  r.returncode == 0 and json.loads(r.stdout) == [[0.9, None], "código", True, False, "total",
+                                                                 ["z", "x", "y"], [None, 1, 3], ["y", "x"]]))
+    return casos
+
 
 def testar() -> bool:
     casos = []
@@ -818,10 +1008,35 @@ def testar() -> bool:
     casos.append(("appkit: nenhum número do dado no código React", not any(n in codigo for n in numeros)))
     casos.append(("appkit: cores da marca e ficha do KPI no spec.ts",
                   all(c in app["client/src/pages/painel/spec.ts"] for c in marca.SERIES) and "ficha: saldo_em_aberto" in app["client/src/pages/painel/spec.ts"]))
+    solto = json.loads(json.dumps(spec, ensure_ascii=False))
+    next(w for _, w in widgets(solto) if w["tipo"] == "linha")["eixo_zero"] = False
+    casos.append(("eixo_zero: false chega ao app React e muda o eixo da linha, e sem ele nada muda",
+                  '"eixo_zero": false' in gerar_appkit(solto)["client/src/pages/painel/spec.ts"]
+                  and '"eixo_zero"' not in app["client/src/pages/painel/spec.ts"]
+                  and "o.eixo_zero === false" in app["client/src/pages/painel/formato.ts"]))
     casos.append(("appkit: determinístico", gerar_appkit(spec) == app))
+    for nome_v, (f_v, _, _) in VARIANTES.items():
+        v = f_v(spec)
+        casos.append((f"variante {nome_v}: sem erro no checador e o mesmo SQL",
+                      not [x for x in checar(v, dados) if x["nivel"] == "erro"] and v["datasets"] == spec["datasets"]))
+    ex = var_executivo(spec)
+    casos.append(("variante executivo: uma página, com todos os KPIs até quatro",
+                  len(ex["paginas"]) == 1 and len(_kpis(ex)) == min(4, len(_kpis(spec)))))
+    gr = var_graficos(spec)
+    casos.append(("variante graficos: muda a forma de todo gráfico",
+                  all(a["tipo"] != b["tipo"] or a.get("empilhada") != b.get("empilhada")
+                      for (_, a), (_, b) in zip(widgets(spec), widgets(gr)) if a["tipo"] in ("linha", "barra", "barra_h"))))
+    re_ = var_relatorio(spec)
+    casos.append(("variante relatorio: uma página e uma tabela para cada gráfico",
+                  len(re_["paginas"]) == 1 and len([w for _, w in widgets(re_) if w["tipo"] == "tabela"])
+                  == len(_graficos(spec))
+                  and all(any(t["dataset"] == g["dataset"] and t["tipo"] == "tabela" for _, t in widgets(re_))
+                          for g in _graficos(spec))))
+    casos.append(("variante: o yaml gerado relê igual", yaml.safe_load(_yaml(re_)) == re_))
     pag = app["client/src/pages/painel/PainelPage.tsx"]
     casos.append(("appkit: barra vertical explícita e barra_h horizontal (o 0.84 deita a barra sem orientation)",
-                  'orientation="vertical"' in pag and 'orientation="horizontal"' in pag and "stack: 'total'" in pag))
+                  'orientation="vertical"' in pag and 'orientation="horizontal"' in pag and "stack: 'total'" in app["client/src/pages/painel/formato.ts"]))
+    casos += casos_formato_ts(app["client/src/pages/painel/formato.ts"], pag)
     try:
         gerar_appkit(muda(lambda s: s["datasets"]["ds_evolucao"].update(sql="DELETE FROM x")))
         barrou = False
@@ -863,6 +1078,10 @@ def main():
         sys.exit(0 if testar() else 1)
     if cmd == "exemplo":
         return cmd_exemplo()
+    if cmd == "variantes" and len(a) > 1:
+        return cmd_variantes(pathlib.Path(a[1]))
+    if cmd == "escolher" and len(a) > 2:
+        return cmd_escolher(pathlib.Path(a[1]), a[2])
     if cmd == "appkit" and len(a) > 1:
         return cmd_appkit(pathlib.Path(a[1]))
     if cmd == "consultar" and len(a) > 1:

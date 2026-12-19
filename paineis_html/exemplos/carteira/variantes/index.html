@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelos para escolher · Carteira em aberto e recuperação</title>
+<style>
+body{margin:0;padding:24px;font-family:"Inter",system-ui,sans-serif;background:#F7F8FA;color:#11171C}
+h1{font-size:22px;margin:0 0 4px} .mudo{opacity:.7}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:20px;margin-top:20px}
+article{background:#FFFFFF;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden}
+article header{padding:14px 16px} article h2{margin:0 0 6px;font-size:16px} article p{margin:4px 0;font-size:13px}
+a{color:#2272B4} code{font-size:12px}
+.moldura{height:360px;overflow:hidden;border-top:1px solid rgba(0,0,0,.08);position:relative}
+.moldura iframe{width:1280px;height:900px;border:0;transform:scale(.42);transform-origin:0 0;pointer-events:none}
+.app{padding:14px 16px}
+</style></head><body>
+<h1>Carteira em aberto e recuperação: modelos para escolher</h1>
+<p class="mudo">Todos usam o mesmo resultado das consultas (mesmo dados.json e mesmo SQL); muda só o arranjo e a forma dos gráficos.
+Escolha um e o agente adota a especificação dele. Cores de docs/marca/marca.json.</p>
+<main><article><header><h2>original</h2><p><b>Para:</b> quem pediu</p><p>o painel como a especificação foi escrita, com abas</p><p><a href="original/painel.html" target="_blank">abrir</a> · escolher: <code>painel_html.py escolher &lt;pasta&gt; original</code></p></header><div class="moldura"><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;gerador&quot; content=&quot;paineis_html/painel_html.py&quot;&gt;&lt;meta name=&quot;hash-dados&quot; content=&quot;312dfff96ee335cb78c1820a2e7d32c10ba6ebd994b9bd527930b86c0e69167d&quot;&gt;
+&lt;title&gt;Carteira em aberto e recuperação&lt;/title&gt;&lt;style&gt;
+:root{--fundo:#F7F8FA;--cartao:#FFFFFF;--texto:#11171C;--selecao:#2272B4;color-scheme:light}
+:root[data-tema=escuro]{--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:14px/1.45 &quot;Inter&quot;,system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif}
+.mudo{color:color-mix(in srgb,var(--texto) 62%,transparent)}
+.linha-fina{border-color:color-mix(in srgb,var(--texto) 12%,transparent)}
+header{padding:28px 32px 8px;max-width:1400px;margin:0 auto}
+h1{font:600 26px/1.2 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 6px}
+.pedido{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;font-size:13px}
+.ficticio{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}
+nav{display:flex;gap:4px;padding:16px 32px 0;max-width:1400px;margin:0 auto;flex-wrap:wrap;align-items:center}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;padding:8px 12px;cursor:pointer;opacity:.7}
+nav button[aria-selected=true]{border-bottom-color:var(--selecao);opacity:1;font-weight:600}
+nav .tema{margin-left:auto;border:1px solid color-mix(in srgb,var(--texto) 20%,transparent);border-radius:8px;padding:6px 10px;opacity:1}
+main{max-width:1400px;margin:0 auto;padding:16px 32px 32px}
+.pagina{display:none;grid-template-columns:repeat(12,1fr);gap:16px}.pagina.ativa{display:grid}
+.w{background:var(--cartao);border-radius:12px;padding:16px 18px;min-width:0;position:relative}
+.w h2{font:600 14px/1.3 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 2px}
+.w .nota{font-size:12px;margin:0 0 8px}
+.kpi .valor{font:600 30px/1.1 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:12px}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.alternar{position:absolute;top:12px;right:14px;background:none;border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);color:inherit;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--texto) 10%,transparent)}
+th{font-weight:600}td.n,th.n{text-align:right}
+.tabela-scroll{max-height:340px;overflow:auto}
+.dica{position:fixed;pointer-events:none;background:var(--cartao);color:var(--texto);border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:none;z-index:9;min-width:140px}
+.dica b{display:block;margin-bottom:4px}.dica div{display:flex;gap:8px;justify-content:space-between}.dica i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;font-size:12px}
+footer details{background:var(--cartao);border-radius:10px;padding:10px 14px;margin-top:8px}
+footer pre{white-space:pre-wrap;font-size:11.5px;margin:6px 0 0}
+@media (max-width:900px){.w{grid-column:span 12!important}}
+@media print{nav .tema,.alternar{display:none}.pagina{display:grid!important;break-inside:avoid}}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;Carteira em aberto e recuperação&lt;span class=&quot;ficticio&quot;&gt;DADOS FICTÍCIOS&lt;/span&gt;&lt;/h1&gt;
+&lt;div class=&quot;mudo&quot;&gt;Visão mensal da carteira de parcelas pendentes, da faixa de atraso e do que foi recuperado, para a diretoria.&lt;/div&gt;
+&lt;div class=&quot;pedido&quot;&gt;&lt;span class=&quot;mudo&quot;&gt;Pedido:&lt;/span&gt; Quero ver como está a carteira em aberto, se o saldo está subindo, quanto já passou de 60 dias, a composição por faixa de atraso nos últimos 6 meses, a recuperação por forma de pagamento e por safra, e um quadro por produto.&lt;/div&gt;
+&lt;div class=&quot;mudo&quot; style=&quot;margin-top:8px;font-size:12px&quot;&gt;Dados de 2026-12-15 · gerador fictício (painel_html.py exemplo) · cores de docs/marca/marca.json (paleta do projeto, não é a marca da empresa)&lt;/div&gt;
+&lt;/header&gt;
+&lt;nav&gt;&lt;button data-pagina=&quot;p0&quot; aria-selected=&quot;true&quot;&gt;Visão geral&lt;/button&gt;&lt;button data-pagina=&quot;p1&quot; aria-selected=&quot;false&quot;&gt;Atraso e recuperação&lt;/button&gt;&lt;button data-pagina=&quot;p2&quot; aria-selected=&quot;false&quot;&gt;Por produto&lt;/button&gt;&lt;button class=&quot;tema&quot; type=&quot;button&quot;&gt;claro / escuro&lt;/button&gt;&lt;/nav&gt;
+&lt;main&gt;&lt;div class=&quot;pagina ativa&quot; id=&quot;pagina-p0&quot;&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Saldo no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_0&quot; data-valor=&quot;41252700.37&quot;&gt;R$ 41,25 mi&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-625361.2100000009&quot;&gt;▼ R$ 625,4 mil frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: saldo_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Pendências no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_1&quot; data-valor=&quot;19048&quot;&gt;19.048&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-258&quot;&gt;▼ 258 frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pendencias_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Percentual do saldo acima de 60 dias&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_2&quot; data-valor=&quot;0.2914&quot;&gt;29,1%&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-0.028600000000000014&quot;&gt;▼ 2,9 p.p. frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pct_saldo_acima_60_dias · não aditivo (razão)&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Valor recuperado nos seis meses fechados&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_3&quot; data-valor=&quot;32123577.23&quot;&gt;R$ 32,12 mi&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: valor_recuperado · aditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 8&quot; data-widget=&quot;w0_4&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo em aberto no fechamento do mês&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Saldo é semiaditivo, então cada ponto é a foto do fim do mês, sem somar meses.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo em aberto no fechamento do mês&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 4&quot; data-widget=&quot;w0_5&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Parte do saldo acima do limite de atraso&lt;/h2&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Parte do saldo acima do limite de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;div class=&quot;pagina&quot; id=&quot;pagina-p1&quot;&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 7&quot; data-widget=&quot;w1_0&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo por faixa de atraso&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Composição do saldo no fechamento de cada mês.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo por faixa de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 5&quot; data-widget=&quot;w1_1&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Taxa de recuperação por safra&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Safras recentes tiveram menos tempo para pagar; compare safras de mesma idade.&lt;/p&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Taxa de recuperação por safra&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w1_2&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Valor recuperado por forma de pagamento&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Só meses fechados; o mês em curso fica de fora.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Valor recuperado por forma de pagamento&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;div class=&quot;pagina&quot; id=&quot;pagina-p2&quot;&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w2_0&quot;&gt;&lt;h2&gt;Carteira por produto&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Carteira por produto&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;/main&gt;
+&lt;footer&gt;&lt;h2 style=&quot;font-size:13px&quot;&gt;De onde vem cada número&lt;/h2&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_evolucao&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 12 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Mês de referência` AS mes,
+       MEASURE(`Saldo de fechamento`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto no fechamento`) AS pendencias_em_aberto,
+       MEASURE(`Percentual do saldo acima de 60 dias`) AS pct_saldo_acima_60_dias
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Fim de mês`
+GROUP BY ALL ORDER BY mes&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 1f15a69129ccb49c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_faixa&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 30 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH f AS (
+  SELECT `Mês de referência` AS mes,
+         lower(replace(substr(`Faixa de atraso`, 4), &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;)) || &amp;#x27; dias&amp;#x27; AS faixa_atraso,
+         MEASURE(`Saldo de fechamento`) AS saldo_em_aberto
+  FROM pos_venda.ontologia.mv_carteira_em_aberto
+  WHERE `Fim de mês`
+  GROUP BY ALL)
+SELECT * FROM f WHERE mes &amp;gt; (SELECT add_months(max(mes), -6) FROM f) ORDER BY mes, faixa_atraso&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: ca3188e8852b711d&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_recuperacao&lt;/b&gt; · pos_venda.ontologia.mv_recuperacao · 2026-12-15T21:00:00-03:00 · 24 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH r AS (
+  SELECT `Mês da baixa` AS mes, initcap(lower(replace(`Forma de pagamento`, &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;))) AS forma_pagamento,
+         MEASURE(`Valor recuperado`) AS valor_recuperado
+  FROM pos_venda.ontologia.mv_recuperacao
+  GROUP BY ALL)
+SELECT * FROM r
+WHERE mes &amp;lt; (SELECT max(mes) FROM r) AND mes &amp;gt;= (SELECT add_months(max(mes), -6) FROM r)
+ORDER BY mes, forma_pagamento&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 0f22027f6b1fa52c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_safra&lt;/b&gt; · pos_venda.ontologia.mv_safra_recuperacao · 2026-12-15T21:00:00-03:00 · 6 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Safra de entrada` AS safra, MEASURE(`Taxa de recuperação`) AS taxa_recuperacao
+FROM pos_venda.ontologia.mv_safra_recuperacao
+WHERE `Safra de entrada` IS NOT NULL
+GROUP BY ALL ORDER BY safra&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 033cd306de0ddcf0&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_produto&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 5 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Produto` AS produto,
+       MEASURE(`Saldo em aberto`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto`) AS pendencias_em_aberto,
+       MEASURE(`Ticket médio da pendência`) AS ticket_medio_pendencia
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Foto mais recente`
+GROUP BY ALL ORDER BY saldo_em_aberto DESC&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 61e1213e5fe9b2c1&lt;/div&gt;&lt;/details&gt;
+&lt;p class=&quot;mudo&quot;&gt;Gerado por paineis_html/painel_html.py. Os números vêm só do resultado das consultas acima; o texto da especificação não tem número (regra H07). Conferência: &lt;code&gt;python3 paineis_html/painel_html.py conferir &amp;lt;pasta&amp;gt;&lt;/code&gt;.&lt;/p&gt;&lt;/footer&gt;
+&lt;div class=&quot;dica&quot; role=&quot;tooltip&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;dados&quot;&gt;{&quot;datasets&quot;: {&quot;ds_evolucao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;pct_saldo_acima_60_dias&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;1f15a69129ccb49c&quot;, &quot;linhas&quot;: [[&quot;2026-01&quot;, 41304660.92, 18316, 0.3162], [&quot;2026-02&quot;, 42092272.19, 18498, 0.353], [&quot;2026-03&quot;, 43328090.79, 19112, 0.3194], [&quot;2026-04&quot;, 42153834.8, 18943, 0.2924], [&quot;2026-05&quot;, 42654504.55, 18529, 0.3176], [&quot;2026-06&quot;, 44081901.57, 18545, 0.3133], [&quot;2026-07&quot;, 46268282.76, 18612, 0.3381], [&quot;2026-08&quot;, 44898323.2, 18136, 0.3574], [&quot;2026-09&quot;, 44059006.49, 18556, 0.3051], [&quot;2026-10&quot;, 43058833.02, 19275, 0.3027], [&quot;2026-11&quot;, 41878061.58, 19306, 0.32], [&quot;2026-12&quot;, 41252700.37, 19048, 0.2914]]}, &quot;ds_faixa&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;faixa_atraso&quot;, &quot;saldo_em_aberto&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;ca3188e8852b711d&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;1 a 30 dias&quot;, 16922990.95], [&quot;2026-07&quot;, &quot;31 a 60 dias&quot;, 10047567.19], [&quot;2026-07&quot;, &quot;61 a 90 dias&quot;, 6469411.96], [&quot;2026-07&quot;, &quot;91 a 180 dias&quot;, 6681289.0], [&quot;2026-07&quot;, &quot;acima de 180 dias&quot;, 5755113.84], [&quot;2026-08&quot;, &quot;1 a 30 dias&quot;, 18677925.94], [&quot;2026-08&quot;, &quot;31 a 60 dias&quot;, 9189876.81], [&quot;2026-08&quot;, &quot;61 a 90 dias&quot;, 6095377.52], [&quot;2026-08&quot;, &quot;91 a 180 dias&quot;, 5998065.97], [&quot;2026-08&quot;, &quot;acima de 180 dias&quot;, 4911479.6], [&quot;2026-09&quot;, &quot;1 a 30 dias&quot;, 15949315.28], [&quot;2026-09&quot;, &quot;31 a 60 dias&quot;, 9674397.68], [&quot;2026-09&quot;, &quot;61 a 90 dias&quot;, 5919148.22], [&quot;2026-09&quot;, &quot;91 a 180 dias&quot;, 6779092.31], [&quot;2026-09&quot;, &quot;acima de 180 dias&quot;, 4793397.94], [&quot;2026-10&quot;, &quot;1 a 30 dias&quot;, 16073553.07], [&quot;2026-10&quot;, &quot;31 a 60 dias&quot;, 10168038.02], [&quot;2026-10&quot;, &quot;61 a 90 dias&quot;, 6399824.47], [&quot;2026-10&quot;, &quot;91 a 180 dias&quot;, 6145410.44], [&quot;2026-10&quot;, &quot;acima de 180 dias&quot;, 5185352.74], [&quot;2026-11&quot;, &quot;1 a 30 dias&quot;, 15207251.8], [&quot;2026-11&quot;, &quot;31 a 60 dias&quot;, 9103137.61], [&quot;2026-11&quot;, &quot;61 a 90 dias&quot;, 5696525.18], [&quot;2026-11&quot;, &quot;91 a 180 dias&quot;, 5637099.43], [&quot;2026-11&quot;, &quot;acima de 180 dias&quot;, 5144464.61], [&quot;2026-12&quot;, &quot;1 a 30 dias&quot;, 15537155.5], [&quot;2026-12&quot;, &quot;31 a 60 dias&quot;, 8241011.38], [&quot;2026-12&quot;, &quot;61 a 90 dias&quot;, 5933490.83], [&quot;2026-12&quot;, &quot;91 a 180 dias&quot;, 5531403.58], [&quot;2026-12&quot;, &quot;acima de 180 dias&quot;, 5122258.86]]}, &quot;ds_produto&quot;: {&quot;colunas&quot;: [&quot;produto&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;ticket_medio_pendencia&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;61e1213e5fe9b2c1&quot;, &quot;linhas&quot;: [[&quot;Vida Individual&quot;, 9241174.79, 4336, 2131.27], [&quot;Vida Prestamista&quot;, 5612096.61, 5201, 1079.04], [&quot;Vida em Grupo&quot;, 3150183.06, 5796, 543.51], [&quot;Acidentes Pessoais&quot;, 10889670.9, 2944, 3698.94], [&quot;Funeral&quot;, 12093617.23, 1711, 7068.16]]}, &quot;ds_recuperacao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;forma_pagamento&quot;, &quot;valor_recuperado&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;0f22027f6b1fa52c&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;boleto&quot;, 2481711.58], [&quot;2026-07&quot;, &quot;cartão de crédito&quot;, 1400065.56], [&quot;2026-07&quot;, &quot;débito em conta&quot;, 866391.86], [&quot;2026-07&quot;, &quot;PIX&quot;, 623602.91], [&quot;2026-08&quot;, &quot;boleto&quot;, 2609551.17], [&quot;2026-08&quot;, &quot;cartão de crédito&quot;, 1369558.83], [&quot;2026-08&quot;, &quot;débito em conta&quot;, 722569.16], [&quot;2026-08&quot;, &quot;PIX&quot;, 746598.57], [&quot;2026-09&quot;, &quot;boleto&quot;, 2295056.32], [&quot;2026-09&quot;, &quot;cartão de crédito&quot;, 1542064.35], [&quot;2026-09&quot;, &quot;débito em conta&quot;, 807614.62], [&quot;2026-09&quot;, &quot;PIX&quot;, 670354.08], [&quot;2026-10&quot;, &quot;boleto&quot;, 2514347.07], [&quot;2026-10&quot;, &quot;cartão de crédito&quot;, 1275495.49], [&quot;2026-10&quot;, &quot;débito em conta&quot;, 951210.24], [&quot;2026-10&quot;, &quot;PIX&quot;, 584926.88], [&quot;2026-11&quot;, &quot;boleto&quot;, 2440959.68], [&quot;2026-11&quot;, &quot;cartão de crédito&quot;, 1639010.83], [&quot;2026-11&quot;, &quot;débito em conta&quot;, 1002054.75], [&quot;2026-11&quot;, &quot;PIX&quot;, 506722.39], [&quot;2026-12&quot;, &quot;boleto&quot;, 1758988.54], [&quot;2026-12&quot;, &quot;cartão de crédito&quot;, 1676769.86], [&quot;2026-12&quot;, &quot;débito em conta&quot;, 1064928.61], [&quot;2026-12&quot;, &quot;PIX&quot;, 573023.88]]}, &quot;ds_safra&quot;: {&quot;colunas&quot;: [&quot;safra&quot;, &quot;taxa_recuperacao&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;033cd306de0ddcf0&quot;, &quot;linhas&quot;: [[&quot;2025-01&quot;, 0.5104], [&quot;2025-03&quot;, 0.4762], [&quot;2025-05&quot;, 0.5588], [&quot;2025-07&quot;, 0.695], [&quot;2025-09&quot;, 0.7364], [&quot;2025-11&quot;, 0.6812]]}}, &quot;ficticio&quot;: true, &quot;gerado_em&quot;: &quot;2026-12-15&quot;, &quot;origem&quot;: &quot;gerador fictício (painel_html.py exemplo)&quot;}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;spec&quot;&gt;{&quot;widgets&quot;: {&quot;w0_4&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulos&quot;: {&quot;saldo_em_aberto&quot;: &quot;Saldo em aberto&quot;}, &quot;tipo&quot;: &quot;linha&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}, &quot;w0_5&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;rotulos&quot;: {&quot;pct_saldo_acima_60_dias&quot;: &quot;Percentual do saldo&quot;}, &quot;tipo&quot;: &quot;linha&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;pct_saldo_acima_60_dias&quot;}, &quot;w1_0&quot;: {&quot;dataset&quot;: &quot;ds_faixa&quot;, &quot;empilhada&quot;: true, &quot;formato&quot;: &quot;moeda&quot;, &quot;serie&quot;: &quot;faixa_atraso&quot;, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}, &quot;w1_1&quot;: {&quot;categoria&quot;: &quot;safra&quot;, &quot;dataset&quot;: &quot;ds_safra&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;ordenar&quot;: &quot;nao&quot;, &quot;rotulo&quot;: &quot;Taxa de recuperação&quot;, &quot;tipo&quot;: &quot;barra_h&quot;, &quot;y&quot;: &quot;taxa_recuperacao&quot;}, &quot;w1_2&quot;: {&quot;dataset&quot;: &quot;ds_recuperacao&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;serie&quot;: &quot;forma_pagamento&quot;, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;valor_recuperado&quot;}, &quot;w2_0&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;produto&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;Produto&quot;}, {&quot;coluna&quot;: &quot;saldo_em_aberto&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;Saldo em aberto&quot;}, {&quot;coluna&quot;: &quot;pendencias_em_aberto&quot;, &quot;formato&quot;: &quot;quantidade&quot;, &quot;rotulo&quot;: &quot;Pendências&quot;}, {&quot;coluna&quot;: &quot;ticket_medio_pendencia&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;Ticket médio&quot;}], &quot;dataset&quot;: &quot;ds_produto&quot;, &quot;tipo&quot;: &quot;tabela&quot;}}}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;paleta&quot;&gt;{&quot;claro&quot;: [&quot;#2a78d6&quot;, &quot;#eb6834&quot;, &quot;#1baf7a&quot;, &quot;#eda100&quot;, &quot;#e87ba4&quot;, &quot;#008300&quot;, &quot;#6250d6&quot;, &quot;#e34948&quot;], &quot;escuro&quot;: [&quot;#3987e5&quot;, &quot;#d95926&quot;, &quot;#199e70&quot;, &quot;#c98500&quot;, &quot;#d55181&quot;, &quot;#0ca30c&quot;, &quot;#9085e9&quot;, &quot;#e66767&quot;]}&lt;/script&gt;
+&lt;script&gt;
+const D = JSON.parse(document.getElementById(&#x27;dados&#x27;).textContent);
+const S = JSON.parse(document.getElementById(&#x27;spec&#x27;).textContent);
+const P = JSON.parse(document.getElementById(&#x27;paleta&#x27;).textContent);
+const escuro = () =&gt; document.documentElement.dataset.tema === &#x27;escuro&#x27; ||
+  (!document.documentElement.dataset.tema &amp;&amp; matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).matches);
+const cores = () =&gt; escuro() ? P.escuro : P.claro;
+const NS = &#x27;http://www.w3.org/2000/svg&#x27;;
+const el = (t, a = {}, pai) =&gt; { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (pai) pai.appendChild(e); return e; };
+const MESES = [&#x27;jan&#x27;, &#x27;fev&#x27;, &#x27;mar&#x27;, &#x27;abr&#x27;, &#x27;mai&#x27;, &#x27;jun&#x27;, &#x27;jul&#x27;, &#x27;ago&#x27;, &#x27;set&#x27;, &#x27;out&#x27;, &#x27;nov&#x27;, &#x27;dez&#x27;];
+// data no primeiro dia do mês (ISO) vira mês/ano curto; o resto fica como veio
+function rot(x) { const m = /^(\d{4})-(\d{2})-01$/.exec(String(x)); return m ? MESES[+m[2] - 1] + &#x27;/&#x27; + m[1].slice(2) : x; }
+function br(x, c) { return x.toLocaleString(&#x27;pt-BR&#x27;, {minimumFractionDigits: c, maximumFractionDigits: c}); }
+function fmt(v, f) {
+  if (v === null || v === undefined || Number.isNaN(v)) return &#x27;—&#x27;;
+  if (f === &#x27;texto&#x27; || typeof v !== &#x27;number&#x27;) return String(rot(v));
+  if (f === &#x27;percentual&#x27;) return br(v * 100, 1) + &#x27;%&#x27;;
+  if (f === &#x27;moeda&#x27;) { const a = Math.abs(v);
+    if (a &gt;= 1e9) return &#x27;R$ &#x27; + br(v / 1e9, 2) + &#x27; bi&#x27;; if (a &gt;= 1e6) return &#x27;R$ &#x27; + br(v / 1e6, 2) + &#x27; mi&#x27;;
+    if (a &gt;= 1e3) return &#x27;R$ &#x27; + br(v / 1e3, 1) + &#x27; mil&#x27;; return &#x27;R$ &#x27; + br(v, 2); }
+  if (f === &#x27;quantidade&#x27;) return br(v, 0);
+  return Number.isInteger(v) ? br(v, 0) : br(v, 2);
+}
+function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
+// a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
+function series(w, ls) {
+  if (w.serie) { const nomes = unicos(ls, w.serie);
+    return nomes.map((n, i) =&gt; ({nome: String(n), cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x &amp;&amp; l[w.serie] === n); return l ? l[w.y] : null; }})); }
+  const ys = Array.isArray(w.y) ? w.y : [w.y];
+  return ys.map((c, i) =&gt; ({nome: (w.rotulos &amp;&amp; w.rotulos[c]) || c, cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x); return l ? l[c] : null; }}));
+}
+function escala(max, min = 0) {
+  const span = max - min || 1, passo0 = span / 4, mag = Math.pow(10, Math.floor(Math.log10(passo0)));
+  const passo = [1, 2, 2.5, 5, 10].map(m =&gt; m * mag).find(p =&gt; p &gt;= passo0);
+  const lo = Math.floor(min / passo) * passo, hi = Math.ceil(max / passo) * passo, ticks = [];
+  for (let t = lo; t &lt;= hi + passo / 2; t += passo) ticks.push(+t.toFixed(10));
+  return {lo, hi, ticks};
+}
+const dica = document.querySelector(&#x27;.dica&#x27;);
+function mostrarDica(ev, titulo, itens, f) {
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.style.display = &#x27;block&#x27;;
+  const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
+  dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
+}
+const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
+function legenda(alvo, ss) {
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+}
+function eixos(svg, W, H, m, esc, xs, f, xPos) {
+  const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
+  for (const t of esc.ticks) { const y = m.t + (H - m.t - m.b) * (1 - (t - esc.lo) / (esc.hi - esc.lo));
+    el(&#x27;line&#x27;, {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tinta, &#x27;stroke-opacity&#x27;: t === 0 ? .35 : .1, &#x27;stroke-width&#x27;: 1}, g);
+    const tx = el(&#x27;text&#x27;, {x: m.l - 8, y: y + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = fmt(t, f); }
+  const cada = Math.ceil(xs.length / Math.max(1, Math.floor((W - m.l - m.r) / 64)));
+  xs.forEach((x, i) =&gt; { if (i % cada) return; const tx = el(&#x27;text&#x27;, {x: xPos(i), y: H - m.b + 18, &#x27;text-anchor&#x27;: &#x27;middle&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = rot(x); });
+}
+function grafLinha(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), vals = ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null);
+  const esc = escala(Math.max(...vals), w.eixo_zero === false ? Math.min(...vals) : Math.min(0, ...vals)), svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;});
+  const X = i =&gt; m.l + (W - m.l - m.r) * (xs.length &lt; 2 ? .5 : i / (xs.length - 1));
+  const Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  for (const s of ss) { const c = cores()[s.cor % cores().length], pts = xs.map((x, i) =&gt; [X(i), s.val(x)]).filter(p =&gt; p[1] !== null);
+    el(&#x27;path&#x27;, {d: pts.map((p, i) =&gt; (i ? &#x27;L&#x27; : &#x27;M&#x27;) + p[0] + &#x27;,&#x27; + Y(p[1])).join(&#x27;&#x27;), fill: &#x27;none&#x27;, stroke: c, &#x27;stroke-width&#x27;: 2, &#x27;stroke-linejoin&#x27;: &#x27;round&#x27;}, svg);
+    const ult = pts[pts.length - 1]; if (ult) el(&#x27;circle&#x27;, {cx: ult[0], cy: Y(ult[1]), r: 4, fill: c, stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2}, svg); }
+  const cruz = el(&#x27;line&#x27;, {y1: m.t, y2: H - m.b, stroke: &#x27;currentColor&#x27;, &#x27;stroke-opacity&#x27;: 0, &#x27;stroke-width&#x27;: 1}, svg);
+  const pontos = ss.map(s =&gt; el(&#x27;circle&#x27;, {r: 4, fill: cores()[s.cor % cores().length], stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2, opacity: 0}, svg));
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / Math.max(1, xs.length - 1)))));
+    cruz.setAttribute(&#x27;x1&#x27;, X(i)); cruz.setAttribute(&#x27;x2&#x27;, X(i)); cruz.setAttribute(&#x27;stroke-opacity&#x27;, .35);
+    ss.forEach((s, k) =&gt; { const v = s.val(xs[i]); pontos[k].setAttribute(&#x27;opacity&#x27;, v === null ? 0 : 1); if (v !== null) { pontos[k].setAttribute(&#x27;cx&#x27;, X(i)); pontos[k].setAttribute(&#x27;cy&#x27;, Y(v)); } });
+    mostrarDica(ev, xs[i], ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})), w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, () =&gt; { esconderDica(); cruz.setAttribute(&#x27;stroke-opacity&#x27;, 0); pontos.forEach(p =&gt; p.setAttribute(&#x27;opacity&#x27;, 0)); });
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarra(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), emp = !!w.empilhada;
+  const tot = xs.map(x =&gt; ss.reduce((a, s) =&gt; a + (s.val(x) || 0), 0));
+  const esc = escala(emp ? Math.max(...tot) : Math.max(...ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null)));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), banda = (W - m.l - m.r) / xs.length;
+  const X = i =&gt; m.l + banda * (i + .5), Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  const larg = emp ? Math.min(48, banda * .6) : Math.min(ss.length * 24, banda * .8), sub = emp ? larg : larg / ss.length;
+  xs.forEach((x, i) =&gt; { let base = 0;
+    ss.forEach((s, k) =&gt; { const v = s.val(x); if (v === null) return; const c = cores()[s.cor % cores().length];
+      const x0 = emp ? X(i) - larg / 2 : X(i) - larg / 2 + k * sub, y1 = Y(base + v), y0 = Y(base), topo = !emp || k === ss.length - 1;
+      const h = Math.max(0, y0 - y1 - (emp &amp;&amp; k ? 2 : 0)), lw = Math.max(1, sub - (emp ? 0 : 2)), rr = topo ? Math.min(4, lw / 2, h) : 0;
+      el(&#x27;path&#x27;, {d: `M${x0},${y0 - (emp &amp;&amp; k ? 2 : 0)}V${y1 + rr}q0,-${rr} ${rr},-${rr}H${x0 + lw - rr}q${rr},0 ${rr},${rr}V${y0 - (emp &amp;&amp; k ? 2 : 0)}Z`, fill: c}, svg);
+      if (emp) base += v; }); });
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.floor((px - m.l) / banda)));
+    const itens = ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})); if (emp &amp;&amp; ss.length &gt; 1) itens.push({nome: &#x27;Total&#x27;, cor: -1, v: tot[i]});
+    mostrarDica(ev, xs[i], itens, w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, esconderDica);
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarraH(alvo, w, ls) {
+  const ord = [...ls].sort((a, b) =&gt; w.ordenar === &#x27;nao&#x27; ? 0 : b[w.y] - a[w.y]), lin = 30, W = alvo.clientWidth || 600;
+  // a margem segue o rótulo mais longo, até 45% da largura; o que passar disso é cortado com reticências (inteiro na dica)
+  const nomeDe = l =&gt; String(rot(l[w.categoria])), m = {t: 4, r: 90, b: 4, l: Math.min(W * .45, Math.max(150, 16 + 6.6 * Math.max(0, ...ord.map(l =&gt; nomeDe(l).length))))};
+  const cabe = Math.floor((m.l - 16) / 6.6), H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l =&gt; l[w.y]));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), c = cores()[0];
+  ord.forEach((l, i) =&gt; { const y = m.t + i * lin, larg = Math.max(2, (W - m.l - m.r) * l[w.y] / (max || 1));
+    const t = el(&#x27;text&#x27;, {x: m.l - 10, y: y + lin / 2 + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;}, svg); t.textContent = nomeDe(l).length &gt; cabe ? nomeDe(l).slice(0, cabe - 1) + &#x27;…&#x27; : nomeDe(l);
+    const b = el(&#x27;path&#x27;, {d: `M${m.l},${y + 6}H${m.l + larg - 4}q4,0 4,4V${y + lin - 10}q0,4 -4,4H${m.l}Z`, fill: c}, svg);
+    const v = el(&#x27;text&#x27;, {x: m.l + larg + 6, y: y + lin / 2 + 4, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;, &#x27;fill-opacity&#x27;: .75}, svg); v.textContent = fmt(l[w.y], w.formato);
+    const z = el(&#x27;rect&#x27;, {x: 0, y, width: W, height: lin, fill: &#x27;transparent&#x27;}, svg);
+    z.addEventListener(&#x27;mousemove&#x27;, ev =&gt; mostrarDica(ev, rot(l[w.categoria]), [{nome: w.rotulo || w.y, cor: 0, v: l[w.y]}], w.formato));
+    z.addEventListener(&#x27;mouseleave&#x27;, esconderDica); });
+  alvo.replaceChildren(svg); return [];
+}
+function tabela(w, ls, colsW) {
+  const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
+  const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+}
+function desenhar() {
+  document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
+    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
+    if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
+    if (leg) legenda(leg, ss);
+  });
+}
+document.querySelectorAll(&#x27;.alternar&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  const box = b.closest(&#x27;[data-widget]&#x27;); box.dataset.modo = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;grafico&#x27; : &#x27;tabela&#x27;;
+  b.textContent = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;ver gráfico&#x27; : &#x27;ver tabela&#x27;; desenhar(); }));
+document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-selected&#x27;, x === b));
+  document.querySelectorAll(&#x27;.pagina&#x27;).forEach(p =&gt; p.classList.toggle(&#x27;ativa&#x27;, p.id === &#x27;pagina-&#x27; + b.dataset.pagina)); desenhar(); }));
+document.querySelector(&#x27;nav .tema&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.documentElement.dataset.tema = escuro() ? &#x27;claro&#x27; : &#x27;escuro&#x27;; desenhar(); });
+matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).addEventListener(&#x27;change&#x27;, desenhar);
+let pendente; addEventListener(&#x27;resize&#x27;, () =&gt; { clearTimeout(pendente); pendente = setTimeout(desenhar, 120); });
+// link direto: #p1 abre a segunda aba, #escuro ou #claro escolhe o tema (pode juntar: #p1&amp;escuro)
+for (const t of decodeURIComponent(location.hash.slice(1)).split(&#x27;&amp;&#x27;).filter(Boolean)) {
+  if (t === &#x27;escuro&#x27; || t === &#x27;claro&#x27;) document.documentElement.dataset.tema = t;
+  const b = document.querySelector(`nav button[data-pagina=&quot;${t}&quot;]`); if (b) b.click();
+}
+desenhar();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+" loading="lazy" title="original"></iframe></div></article><article><header><h2>executivo</h2><p><b>Para:</b> diretoria, numa tela só</p><p>os indicadores, a tendência principal em destaque e no máximo dois gráficos de apoio</p><p><a href="executivo/painel.html" target="_blank">abrir</a> · escolher: <code>painel_html.py escolher &lt;pasta&gt; executivo</code></p></header><div class="moldura"><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;gerador&quot; content=&quot;paineis_html/painel_html.py&quot;&gt;&lt;meta name=&quot;hash-dados&quot; content=&quot;312dfff96ee335cb78c1820a2e7d32c10ba6ebd994b9bd527930b86c0e69167d&quot;&gt;
+&lt;title&gt;Carteira em aberto e recuperação&lt;/title&gt;&lt;style&gt;
+:root{--fundo:#F7F8FA;--cartao:#FFFFFF;--texto:#11171C;--selecao:#2272B4;color-scheme:light}
+:root[data-tema=escuro]{--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:14px/1.45 &quot;Inter&quot;,system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif}
+.mudo{color:color-mix(in srgb,var(--texto) 62%,transparent)}
+.linha-fina{border-color:color-mix(in srgb,var(--texto) 12%,transparent)}
+header{padding:28px 32px 8px;max-width:1400px;margin:0 auto}
+h1{font:600 26px/1.2 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 6px}
+.pedido{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;font-size:13px}
+.ficticio{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}
+nav{display:flex;gap:4px;padding:16px 32px 0;max-width:1400px;margin:0 auto;flex-wrap:wrap;align-items:center}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;padding:8px 12px;cursor:pointer;opacity:.7}
+nav button[aria-selected=true]{border-bottom-color:var(--selecao);opacity:1;font-weight:600}
+nav .tema{margin-left:auto;border:1px solid color-mix(in srgb,var(--texto) 20%,transparent);border-radius:8px;padding:6px 10px;opacity:1}
+main{max-width:1400px;margin:0 auto;padding:16px 32px 32px}
+.pagina{display:none;grid-template-columns:repeat(12,1fr);gap:16px}.pagina.ativa{display:grid}
+.w{background:var(--cartao);border-radius:12px;padding:16px 18px;min-width:0;position:relative}
+.w h2{font:600 14px/1.3 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 2px}
+.w .nota{font-size:12px;margin:0 0 8px}
+.kpi .valor{font:600 30px/1.1 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:12px}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.alternar{position:absolute;top:12px;right:14px;background:none;border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);color:inherit;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--texto) 10%,transparent)}
+th{font-weight:600}td.n,th.n{text-align:right}
+.tabela-scroll{max-height:340px;overflow:auto}
+.dica{position:fixed;pointer-events:none;background:var(--cartao);color:var(--texto);border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:none;z-index:9;min-width:140px}
+.dica b{display:block;margin-bottom:4px}.dica div{display:flex;gap:8px;justify-content:space-between}.dica i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;font-size:12px}
+footer details{background:var(--cartao);border-radius:10px;padding:10px 14px;margin-top:8px}
+footer pre{white-space:pre-wrap;font-size:11.5px;margin:6px 0 0}
+@media (max-width:900px){.w{grid-column:span 12!important}}
+@media print{nav .tema,.alternar{display:none}.pagina{display:grid!important;break-inside:avoid}}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;Carteira em aberto e recuperação&lt;span class=&quot;ficticio&quot;&gt;DADOS FICTÍCIOS&lt;/span&gt;&lt;/h1&gt;
+&lt;div class=&quot;mudo&quot;&gt;Visão mensal da carteira de parcelas pendentes, da faixa de atraso e do que foi recuperado, para a diretoria.&lt;/div&gt;
+&lt;div class=&quot;pedido&quot;&gt;&lt;span class=&quot;mudo&quot;&gt;Pedido:&lt;/span&gt; Quero ver como está a carteira em aberto, se o saldo está subindo, quanto já passou de 60 dias, a composição por faixa de atraso nos últimos 6 meses, a recuperação por forma de pagamento e por safra, e um quadro por produto.&lt;/div&gt;
+&lt;div class=&quot;mudo&quot; style=&quot;margin-top:8px;font-size:12px&quot;&gt;Dados de 2026-12-15 · gerador fictício (painel_html.py exemplo) · cores de docs/marca/marca.json (paleta do projeto, não é a marca da empresa)&lt;/div&gt;
+&lt;/header&gt;
+&lt;nav&gt;&lt;button data-pagina=&quot;p0&quot; aria-selected=&quot;true&quot;&gt;Resumo&lt;/button&gt;&lt;button class=&quot;tema&quot; type=&quot;button&quot;&gt;claro / escuro&lt;/button&gt;&lt;/nav&gt;
+&lt;main&gt;&lt;div class=&quot;pagina ativa&quot; id=&quot;pagina-p0&quot;&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Saldo no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_0&quot; data-valor=&quot;41252700.37&quot;&gt;R$ 41,25 mi&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-625361.2100000009&quot;&gt;▼ R$ 625,4 mil frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: saldo_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Pendências no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_1&quot; data-valor=&quot;19048&quot;&gt;19.048&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-258&quot;&gt;▼ 258 frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pendencias_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Percentual do saldo acima de 60 dias&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_2&quot; data-valor=&quot;0.2914&quot;&gt;29,1%&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-0.028600000000000014&quot;&gt;▼ 2,9 p.p. frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pct_saldo_acima_60_dias · não aditivo (razão)&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Valor recuperado nos seis meses fechados&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_3&quot; data-valor=&quot;32123577.23&quot;&gt;R$ 32,12 mi&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: valor_recuperado · aditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_4&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo em aberto no fechamento do mês&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Saldo é semiaditivo, então cada ponto é a foto do fim do mês, sem somar meses.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo em aberto no fechamento do mês&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 6&quot; data-widget=&quot;w0_5&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Parte do saldo acima do limite de atraso&lt;/h2&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Parte do saldo acima do limite de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 6&quot; data-widget=&quot;w0_6&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo por faixa de atraso&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Composição do saldo no fechamento de cada mês.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo por faixa de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;/main&gt;
+&lt;footer&gt;&lt;h2 style=&quot;font-size:13px&quot;&gt;De onde vem cada número&lt;/h2&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_evolucao&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 12 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Mês de referência` AS mes,
+       MEASURE(`Saldo de fechamento`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto no fechamento`) AS pendencias_em_aberto,
+       MEASURE(`Percentual do saldo acima de 60 dias`) AS pct_saldo_acima_60_dias
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Fim de mês`
+GROUP BY ALL ORDER BY mes&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 1f15a69129ccb49c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_faixa&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 30 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH f AS (
+  SELECT `Mês de referência` AS mes,
+         lower(replace(substr(`Faixa de atraso`, 4), &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;)) || &amp;#x27; dias&amp;#x27; AS faixa_atraso,
+         MEASURE(`Saldo de fechamento`) AS saldo_em_aberto
+  FROM pos_venda.ontologia.mv_carteira_em_aberto
+  WHERE `Fim de mês`
+  GROUP BY ALL)
+SELECT * FROM f WHERE mes &amp;gt; (SELECT add_months(max(mes), -6) FROM f) ORDER BY mes, faixa_atraso&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: ca3188e8852b711d&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_recuperacao&lt;/b&gt; · pos_venda.ontologia.mv_recuperacao · 2026-12-15T21:00:00-03:00 · 24 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH r AS (
+  SELECT `Mês da baixa` AS mes, initcap(lower(replace(`Forma de pagamento`, &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;))) AS forma_pagamento,
+         MEASURE(`Valor recuperado`) AS valor_recuperado
+  FROM pos_venda.ontologia.mv_recuperacao
+  GROUP BY ALL)
+SELECT * FROM r
+WHERE mes &amp;lt; (SELECT max(mes) FROM r) AND mes &amp;gt;= (SELECT add_months(max(mes), -6) FROM r)
+ORDER BY mes, forma_pagamento&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 0f22027f6b1fa52c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_safra&lt;/b&gt; · pos_venda.ontologia.mv_safra_recuperacao · 2026-12-15T21:00:00-03:00 · 6 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Safra de entrada` AS safra, MEASURE(`Taxa de recuperação`) AS taxa_recuperacao
+FROM pos_venda.ontologia.mv_safra_recuperacao
+WHERE `Safra de entrada` IS NOT NULL
+GROUP BY ALL ORDER BY safra&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 033cd306de0ddcf0&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_produto&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 5 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Produto` AS produto,
+       MEASURE(`Saldo em aberto`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto`) AS pendencias_em_aberto,
+       MEASURE(`Ticket médio da pendência`) AS ticket_medio_pendencia
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Foto mais recente`
+GROUP BY ALL ORDER BY saldo_em_aberto DESC&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 61e1213e5fe9b2c1&lt;/div&gt;&lt;/details&gt;
+&lt;p class=&quot;mudo&quot;&gt;Gerado por paineis_html/painel_html.py. Os números vêm só do resultado das consultas acima; o texto da especificação não tem número (regra H07). Conferência: &lt;code&gt;python3 paineis_html/painel_html.py conferir &amp;lt;pasta&amp;gt;&lt;/code&gt;.&lt;/p&gt;&lt;/footer&gt;
+&lt;div class=&quot;dica&quot; role=&quot;tooltip&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;dados&quot;&gt;{&quot;datasets&quot;: {&quot;ds_evolucao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;pct_saldo_acima_60_dias&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;1f15a69129ccb49c&quot;, &quot;linhas&quot;: [[&quot;2026-01&quot;, 41304660.92, 18316, 0.3162], [&quot;2026-02&quot;, 42092272.19, 18498, 0.353], [&quot;2026-03&quot;, 43328090.79, 19112, 0.3194], [&quot;2026-04&quot;, 42153834.8, 18943, 0.2924], [&quot;2026-05&quot;, 42654504.55, 18529, 0.3176], [&quot;2026-06&quot;, 44081901.57, 18545, 0.3133], [&quot;2026-07&quot;, 46268282.76, 18612, 0.3381], [&quot;2026-08&quot;, 44898323.2, 18136, 0.3574], [&quot;2026-09&quot;, 44059006.49, 18556, 0.3051], [&quot;2026-10&quot;, 43058833.02, 19275, 0.3027], [&quot;2026-11&quot;, 41878061.58, 19306, 0.32], [&quot;2026-12&quot;, 41252700.37, 19048, 0.2914]]}, &quot;ds_faixa&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;faixa_atraso&quot;, &quot;saldo_em_aberto&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;ca3188e8852b711d&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;1 a 30 dias&quot;, 16922990.95], [&quot;2026-07&quot;, &quot;31 a 60 dias&quot;, 10047567.19], [&quot;2026-07&quot;, &quot;61 a 90 dias&quot;, 6469411.96], [&quot;2026-07&quot;, &quot;91 a 180 dias&quot;, 6681289.0], [&quot;2026-07&quot;, &quot;acima de 180 dias&quot;, 5755113.84], [&quot;2026-08&quot;, &quot;1 a 30 dias&quot;, 18677925.94], [&quot;2026-08&quot;, &quot;31 a 60 dias&quot;, 9189876.81], [&quot;2026-08&quot;, &quot;61 a 90 dias&quot;, 6095377.52], [&quot;2026-08&quot;, &quot;91 a 180 dias&quot;, 5998065.97], [&quot;2026-08&quot;, &quot;acima de 180 dias&quot;, 4911479.6], [&quot;2026-09&quot;, &quot;1 a 30 dias&quot;, 15949315.28], [&quot;2026-09&quot;, &quot;31 a 60 dias&quot;, 9674397.68], [&quot;2026-09&quot;, &quot;61 a 90 dias&quot;, 5919148.22], [&quot;2026-09&quot;, &quot;91 a 180 dias&quot;, 6779092.31], [&quot;2026-09&quot;, &quot;acima de 180 dias&quot;, 4793397.94], [&quot;2026-10&quot;, &quot;1 a 30 dias&quot;, 16073553.07], [&quot;2026-10&quot;, &quot;31 a 60 dias&quot;, 10168038.02], [&quot;2026-10&quot;, &quot;61 a 90 dias&quot;, 6399824.47], [&quot;2026-10&quot;, &quot;91 a 180 dias&quot;, 6145410.44], [&quot;2026-10&quot;, &quot;acima de 180 dias&quot;, 5185352.74], [&quot;2026-11&quot;, &quot;1 a 30 dias&quot;, 15207251.8], [&quot;2026-11&quot;, &quot;31 a 60 dias&quot;, 9103137.61], [&quot;2026-11&quot;, &quot;61 a 90 dias&quot;, 5696525.18], [&quot;2026-11&quot;, &quot;91 a 180 dias&quot;, 5637099.43], [&quot;2026-11&quot;, &quot;acima de 180 dias&quot;, 5144464.61], [&quot;2026-12&quot;, &quot;1 a 30 dias&quot;, 15537155.5], [&quot;2026-12&quot;, &quot;31 a 60 dias&quot;, 8241011.38], [&quot;2026-12&quot;, &quot;61 a 90 dias&quot;, 5933490.83], [&quot;2026-12&quot;, &quot;91 a 180 dias&quot;, 5531403.58], [&quot;2026-12&quot;, &quot;acima de 180 dias&quot;, 5122258.86]]}, &quot;ds_produto&quot;: {&quot;colunas&quot;: [&quot;produto&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;ticket_medio_pendencia&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;61e1213e5fe9b2c1&quot;, &quot;linhas&quot;: [[&quot;Vida Individual&quot;, 9241174.79, 4336, 2131.27], [&quot;Vida Prestamista&quot;, 5612096.61, 5201, 1079.04], [&quot;Vida em Grupo&quot;, 3150183.06, 5796, 543.51], [&quot;Acidentes Pessoais&quot;, 10889670.9, 2944, 3698.94], [&quot;Funeral&quot;, 12093617.23, 1711, 7068.16]]}, &quot;ds_recuperacao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;forma_pagamento&quot;, &quot;valor_recuperado&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;0f22027f6b1fa52c&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;boleto&quot;, 2481711.58], [&quot;2026-07&quot;, &quot;cartão de crédito&quot;, 1400065.56], [&quot;2026-07&quot;, &quot;débito em conta&quot;, 866391.86], [&quot;2026-07&quot;, &quot;PIX&quot;, 623602.91], [&quot;2026-08&quot;, &quot;boleto&quot;, 2609551.17], [&quot;2026-08&quot;, &quot;cartão de crédito&quot;, 1369558.83], [&quot;2026-08&quot;, &quot;débito em conta&quot;, 722569.16], [&quot;2026-08&quot;, &quot;PIX&quot;, 746598.57], [&quot;2026-09&quot;, &quot;boleto&quot;, 2295056.32], [&quot;2026-09&quot;, &quot;cartão de crédito&quot;, 1542064.35], [&quot;2026-09&quot;, &quot;débito em conta&quot;, 807614.62], [&quot;2026-09&quot;, &quot;PIX&quot;, 670354.08], [&quot;2026-10&quot;, &quot;boleto&quot;, 2514347.07], [&quot;2026-10&quot;, &quot;cartão de crédito&quot;, 1275495.49], [&quot;2026-10&quot;, &quot;débito em conta&quot;, 951210.24], [&quot;2026-10&quot;, &quot;PIX&quot;, 584926.88], [&quot;2026-11&quot;, &quot;boleto&quot;, 2440959.68], [&quot;2026-11&quot;, &quot;cartão de crédito&quot;, 1639010.83], [&quot;2026-11&quot;, &quot;débito em conta&quot;, 1002054.75], [&quot;2026-11&quot;, &quot;PIX&quot;, 506722.39], [&quot;2026-12&quot;, &quot;boleto&quot;, 1758988.54], [&quot;2026-12&quot;, &quot;cartão de crédito&quot;, 1676769.86], [&quot;2026-12&quot;, &quot;débito em conta&quot;, 1064928.61], [&quot;2026-12&quot;, &quot;PIX&quot;, 573023.88]]}, &quot;ds_safra&quot;: {&quot;colunas&quot;: [&quot;safra&quot;, &quot;taxa_recuperacao&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;033cd306de0ddcf0&quot;, &quot;linhas&quot;: [[&quot;2025-01&quot;, 0.5104], [&quot;2025-03&quot;, 0.4762], [&quot;2025-05&quot;, 0.5588], [&quot;2025-07&quot;, 0.695], [&quot;2025-09&quot;, 0.7364], [&quot;2025-11&quot;, 0.6812]]}}, &quot;ficticio&quot;: true, &quot;gerado_em&quot;: &quot;2026-12-15&quot;, &quot;origem&quot;: &quot;gerador fictício (painel_html.py exemplo)&quot;}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;spec&quot;&gt;{&quot;widgets&quot;: {&quot;w0_4&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulos&quot;: {&quot;saldo_em_aberto&quot;: &quot;Saldo em aberto&quot;}, &quot;tipo&quot;: &quot;linha&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}, &quot;w0_5&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;rotulos&quot;: {&quot;pct_saldo_acima_60_dias&quot;: &quot;Percentual do saldo&quot;}, &quot;tipo&quot;: &quot;linha&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;pct_saldo_acima_60_dias&quot;}, &quot;w0_6&quot;: {&quot;dataset&quot;: &quot;ds_faixa&quot;, &quot;empilhada&quot;: true, &quot;formato&quot;: &quot;moeda&quot;, &quot;serie&quot;: &quot;faixa_atraso&quot;, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}}}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;paleta&quot;&gt;{&quot;claro&quot;: [&quot;#2a78d6&quot;, &quot;#eb6834&quot;, &quot;#1baf7a&quot;, &quot;#eda100&quot;, &quot;#e87ba4&quot;, &quot;#008300&quot;, &quot;#6250d6&quot;, &quot;#e34948&quot;], &quot;escuro&quot;: [&quot;#3987e5&quot;, &quot;#d95926&quot;, &quot;#199e70&quot;, &quot;#c98500&quot;, &quot;#d55181&quot;, &quot;#0ca30c&quot;, &quot;#9085e9&quot;, &quot;#e66767&quot;]}&lt;/script&gt;
+&lt;script&gt;
+const D = JSON.parse(document.getElementById(&#x27;dados&#x27;).textContent);
+const S = JSON.parse(document.getElementById(&#x27;spec&#x27;).textContent);
+const P = JSON.parse(document.getElementById(&#x27;paleta&#x27;).textContent);
+const escuro = () =&gt; document.documentElement.dataset.tema === &#x27;escuro&#x27; ||
+  (!document.documentElement.dataset.tema &amp;&amp; matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).matches);
+const cores = () =&gt; escuro() ? P.escuro : P.claro;
+const NS = &#x27;http://www.w3.org/2000/svg&#x27;;
+const el = (t, a = {}, pai) =&gt; { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (pai) pai.appendChild(e); return e; };
+const MESES = [&#x27;jan&#x27;, &#x27;fev&#x27;, &#x27;mar&#x27;, &#x27;abr&#x27;, &#x27;mai&#x27;, &#x27;jun&#x27;, &#x27;jul&#x27;, &#x27;ago&#x27;, &#x27;set&#x27;, &#x27;out&#x27;, &#x27;nov&#x27;, &#x27;dez&#x27;];
+// data no primeiro dia do mês (ISO) vira mês/ano curto; o resto fica como veio
+function rot(x) { const m = /^(\d{4})-(\d{2})-01$/.exec(String(x)); return m ? MESES[+m[2] - 1] + &#x27;/&#x27; + m[1].slice(2) : x; }
+function br(x, c) { return x.toLocaleString(&#x27;pt-BR&#x27;, {minimumFractionDigits: c, maximumFractionDigits: c}); }
+function fmt(v, f) {
+  if (v === null || v === undefined || Number.isNaN(v)) return &#x27;—&#x27;;
+  if (f === &#x27;texto&#x27; || typeof v !== &#x27;number&#x27;) return String(rot(v));
+  if (f === &#x27;percentual&#x27;) return br(v * 100, 1) + &#x27;%&#x27;;
+  if (f === &#x27;moeda&#x27;) { const a = Math.abs(v);
+    if (a &gt;= 1e9) return &#x27;R$ &#x27; + br(v / 1e9, 2) + &#x27; bi&#x27;; if (a &gt;= 1e6) return &#x27;R$ &#x27; + br(v / 1e6, 2) + &#x27; mi&#x27;;
+    if (a &gt;= 1e3) return &#x27;R$ &#x27; + br(v / 1e3, 1) + &#x27; mil&#x27;; return &#x27;R$ &#x27; + br(v, 2); }
+  if (f === &#x27;quantidade&#x27;) return br(v, 0);
+  return Number.isInteger(v) ? br(v, 0) : br(v, 2);
+}
+function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
+// a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
+function series(w, ls) {
+  if (w.serie) { const nomes = unicos(ls, w.serie);
+    return nomes.map((n, i) =&gt; ({nome: String(n), cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x &amp;&amp; l[w.serie] === n); return l ? l[w.y] : null; }})); }
+  const ys = Array.isArray(w.y) ? w.y : [w.y];
+  return ys.map((c, i) =&gt; ({nome: (w.rotulos &amp;&amp; w.rotulos[c]) || c, cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x); return l ? l[c] : null; }}));
+}
+function escala(max, min = 0) {
+  const span = max - min || 1, passo0 = span / 4, mag = Math.pow(10, Math.floor(Math.log10(passo0)));
+  const passo = [1, 2, 2.5, 5, 10].map(m =&gt; m * mag).find(p =&gt; p &gt;= passo0);
+  const lo = Math.floor(min / passo) * passo, hi = Math.ceil(max / passo) * passo, ticks = [];
+  for (let t = lo; t &lt;= hi + passo / 2; t += passo) ticks.push(+t.toFixed(10));
+  return {lo, hi, ticks};
+}
+const dica = document.querySelector(&#x27;.dica&#x27;);
+function mostrarDica(ev, titulo, itens, f) {
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.style.display = &#x27;block&#x27;;
+  const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
+  dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
+}
+const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
+function legenda(alvo, ss) {
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+}
+function eixos(svg, W, H, m, esc, xs, f, xPos) {
+  const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
+  for (const t of esc.ticks) { const y = m.t + (H - m.t - m.b) * (1 - (t - esc.lo) / (esc.hi - esc.lo));
+    el(&#x27;line&#x27;, {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tinta, &#x27;stroke-opacity&#x27;: t === 0 ? .35 : .1, &#x27;stroke-width&#x27;: 1}, g);
+    const tx = el(&#x27;text&#x27;, {x: m.l - 8, y: y + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = fmt(t, f); }
+  const cada = Math.ceil(xs.length / Math.max(1, Math.floor((W - m.l - m.r) / 64)));
+  xs.forEach((x, i) =&gt; { if (i % cada) return; const tx = el(&#x27;text&#x27;, {x: xPos(i), y: H - m.b + 18, &#x27;text-anchor&#x27;: &#x27;middle&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = rot(x); });
+}
+function grafLinha(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), vals = ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null);
+  const esc = escala(Math.max(...vals), w.eixo_zero === false ? Math.min(...vals) : Math.min(0, ...vals)), svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;});
+  const X = i =&gt; m.l + (W - m.l - m.r) * (xs.length &lt; 2 ? .5 : i / (xs.length - 1));
+  const Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  for (const s of ss) { const c = cores()[s.cor % cores().length], pts = xs.map((x, i) =&gt; [X(i), s.val(x)]).filter(p =&gt; p[1] !== null);
+    el(&#x27;path&#x27;, {d: pts.map((p, i) =&gt; (i ? &#x27;L&#x27; : &#x27;M&#x27;) + p[0] + &#x27;,&#x27; + Y(p[1])).join(&#x27;&#x27;), fill: &#x27;none&#x27;, stroke: c, &#x27;stroke-width&#x27;: 2, &#x27;stroke-linejoin&#x27;: &#x27;round&#x27;}, svg);
+    const ult = pts[pts.length - 1]; if (ult) el(&#x27;circle&#x27;, {cx: ult[0], cy: Y(ult[1]), r: 4, fill: c, stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2}, svg); }
+  const cruz = el(&#x27;line&#x27;, {y1: m.t, y2: H - m.b, stroke: &#x27;currentColor&#x27;, &#x27;stroke-opacity&#x27;: 0, &#x27;stroke-width&#x27;: 1}, svg);
+  const pontos = ss.map(s =&gt; el(&#x27;circle&#x27;, {r: 4, fill: cores()[s.cor % cores().length], stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2, opacity: 0}, svg));
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / Math.max(1, xs.length - 1)))));
+    cruz.setAttribute(&#x27;x1&#x27;, X(i)); cruz.setAttribute(&#x27;x2&#x27;, X(i)); cruz.setAttribute(&#x27;stroke-opacity&#x27;, .35);
+    ss.forEach((s, k) =&gt; { const v = s.val(xs[i]); pontos[k].setAttribute(&#x27;opacity&#x27;, v === null ? 0 : 1); if (v !== null) { pontos[k].setAttribute(&#x27;cx&#x27;, X(i)); pontos[k].setAttribute(&#x27;cy&#x27;, Y(v)); } });
+    mostrarDica(ev, xs[i], ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})), w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, () =&gt; { esconderDica(); cruz.setAttribute(&#x27;stroke-opacity&#x27;, 0); pontos.forEach(p =&gt; p.setAttribute(&#x27;opacity&#x27;, 0)); });
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarra(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), emp = !!w.empilhada;
+  const tot = xs.map(x =&gt; ss.reduce((a, s) =&gt; a + (s.val(x) || 0), 0));
+  const esc = escala(emp ? Math.max(...tot) : Math.max(...ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null)));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), banda = (W - m.l - m.r) / xs.length;
+  const X = i =&gt; m.l + banda * (i + .5), Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  const larg = emp ? Math.min(48, banda * .6) : Math.min(ss.length * 24, banda * .8), sub = emp ? larg : larg / ss.length;
+  xs.forEach((x, i) =&gt; { let base = 0;
+    ss.forEach((s, k) =&gt; { const v = s.val(x); if (v === null) return; const c = cores()[s.cor % cores().length];
+      const x0 = emp ? X(i) - larg / 2 : X(i) - larg / 2 + k * sub, y1 = Y(base + v), y0 = Y(base), topo = !emp || k === ss.length - 1;
+      const h = Math.max(0, y0 - y1 - (emp &amp;&amp; k ? 2 : 0)), lw = Math.max(1, sub - (emp ? 0 : 2)), rr = topo ? Math.min(4, lw / 2, h) : 0;
+      el(&#x27;path&#x27;, {d: `M${x0},${y0 - (emp &amp;&amp; k ? 2 : 0)}V${y1 + rr}q0,-${rr} ${rr},-${rr}H${x0 + lw - rr}q${rr},0 ${rr},${rr}V${y0 - (emp &amp;&amp; k ? 2 : 0)}Z`, fill: c}, svg);
+      if (emp) base += v; }); });
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.floor((px - m.l) / banda)));
+    const itens = ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})); if (emp &amp;&amp; ss.length &gt; 1) itens.push({nome: &#x27;Total&#x27;, cor: -1, v: tot[i]});
+    mostrarDica(ev, xs[i], itens, w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, esconderDica);
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarraH(alvo, w, ls) {
+  const ord = [...ls].sort((a, b) =&gt; w.ordenar === &#x27;nao&#x27; ? 0 : b[w.y] - a[w.y]), lin = 30, W = alvo.clientWidth || 600;
+  // a margem segue o rótulo mais longo, até 45% da largura; o que passar disso é cortado com reticências (inteiro na dica)
+  const nomeDe = l =&gt; String(rot(l[w.categoria])), m = {t: 4, r: 90, b: 4, l: Math.min(W * .45, Math.max(150, 16 + 6.6 * Math.max(0, ...ord.map(l =&gt; nomeDe(l).length))))};
+  const cabe = Math.floor((m.l - 16) / 6.6), H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l =&gt; l[w.y]));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), c = cores()[0];
+  ord.forEach((l, i) =&gt; { const y = m.t + i * lin, larg = Math.max(2, (W - m.l - m.r) * l[w.y] / (max || 1));
+    const t = el(&#x27;text&#x27;, {x: m.l - 10, y: y + lin / 2 + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;}, svg); t.textContent = nomeDe(l).length &gt; cabe ? nomeDe(l).slice(0, cabe - 1) + &#x27;…&#x27; : nomeDe(l);
+    const b = el(&#x27;path&#x27;, {d: `M${m.l},${y + 6}H${m.l + larg - 4}q4,0 4,4V${y + lin - 10}q0,4 -4,4H${m.l}Z`, fill: c}, svg);
+    const v = el(&#x27;text&#x27;, {x: m.l + larg + 6, y: y + lin / 2 + 4, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;, &#x27;fill-opacity&#x27;: .75}, svg); v.textContent = fmt(l[w.y], w.formato);
+    const z = el(&#x27;rect&#x27;, {x: 0, y, width: W, height: lin, fill: &#x27;transparent&#x27;}, svg);
+    z.addEventListener(&#x27;mousemove&#x27;, ev =&gt; mostrarDica(ev, rot(l[w.categoria]), [{nome: w.rotulo || w.y, cor: 0, v: l[w.y]}], w.formato));
+    z.addEventListener(&#x27;mouseleave&#x27;, esconderDica); });
+  alvo.replaceChildren(svg); return [];
+}
+function tabela(w, ls, colsW) {
+  const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
+  const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+}
+function desenhar() {
+  document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
+    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
+    if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
+    if (leg) legenda(leg, ss);
+  });
+}
+document.querySelectorAll(&#x27;.alternar&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  const box = b.closest(&#x27;[data-widget]&#x27;); box.dataset.modo = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;grafico&#x27; : &#x27;tabela&#x27;;
+  b.textContent = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;ver gráfico&#x27; : &#x27;ver tabela&#x27;; desenhar(); }));
+document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-selected&#x27;, x === b));
+  document.querySelectorAll(&#x27;.pagina&#x27;).forEach(p =&gt; p.classList.toggle(&#x27;ativa&#x27;, p.id === &#x27;pagina-&#x27; + b.dataset.pagina)); desenhar(); }));
+document.querySelector(&#x27;nav .tema&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.documentElement.dataset.tema = escuro() ? &#x27;claro&#x27; : &#x27;escuro&#x27;; desenhar(); });
+matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).addEventListener(&#x27;change&#x27;, desenhar);
+let pendente; addEventListener(&#x27;resize&#x27;, () =&gt; { clearTimeout(pendente); pendente = setTimeout(desenhar, 120); });
+// link direto: #p1 abre a segunda aba, #escuro ou #claro escolhe o tema (pode juntar: #p1&amp;escuro)
+for (const t of decodeURIComponent(location.hash.slice(1)).split(&#x27;&amp;&#x27;).filter(Boolean)) {
+  if (t === &#x27;escuro&#x27; || t === &#x27;claro&#x27;) document.documentElement.dataset.tema = t;
+  const b = document.querySelector(`nav button[data-pagina=&quot;${t}&quot;]`); if (b) b.click();
+}
+desenhar();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+" loading="lazy" title="executivo"></iframe></div></article><article><header><h2>graficos</h2><p><b>Para:</b> quem quer comparar formas de ver o mesmo número</p><p>as mesmas abas com outra forma em cada gráfico: linha vira coluna, composição vira tendência de cada parte</p><p><a href="graficos/painel.html" target="_blank">abrir</a> · escolher: <code>painel_html.py escolher &lt;pasta&gt; graficos</code></p></header><div class="moldura"><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;gerador&quot; content=&quot;paineis_html/painel_html.py&quot;&gt;&lt;meta name=&quot;hash-dados&quot; content=&quot;312dfff96ee335cb78c1820a2e7d32c10ba6ebd994b9bd527930b86c0e69167d&quot;&gt;
+&lt;title&gt;Carteira em aberto e recuperação&lt;/title&gt;&lt;style&gt;
+:root{--fundo:#F7F8FA;--cartao:#FFFFFF;--texto:#11171C;--selecao:#2272B4;color-scheme:light}
+:root[data-tema=escuro]{--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:14px/1.45 &quot;Inter&quot;,system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif}
+.mudo{color:color-mix(in srgb,var(--texto) 62%,transparent)}
+.linha-fina{border-color:color-mix(in srgb,var(--texto) 12%,transparent)}
+header{padding:28px 32px 8px;max-width:1400px;margin:0 auto}
+h1{font:600 26px/1.2 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 6px}
+.pedido{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;font-size:13px}
+.ficticio{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}
+nav{display:flex;gap:4px;padding:16px 32px 0;max-width:1400px;margin:0 auto;flex-wrap:wrap;align-items:center}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;padding:8px 12px;cursor:pointer;opacity:.7}
+nav button[aria-selected=true]{border-bottom-color:var(--selecao);opacity:1;font-weight:600}
+nav .tema{margin-left:auto;border:1px solid color-mix(in srgb,var(--texto) 20%,transparent);border-radius:8px;padding:6px 10px;opacity:1}
+main{max-width:1400px;margin:0 auto;padding:16px 32px 32px}
+.pagina{display:none;grid-template-columns:repeat(12,1fr);gap:16px}.pagina.ativa{display:grid}
+.w{background:var(--cartao);border-radius:12px;padding:16px 18px;min-width:0;position:relative}
+.w h2{font:600 14px/1.3 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 2px}
+.w .nota{font-size:12px;margin:0 0 8px}
+.kpi .valor{font:600 30px/1.1 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:12px}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.alternar{position:absolute;top:12px;right:14px;background:none;border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);color:inherit;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--texto) 10%,transparent)}
+th{font-weight:600}td.n,th.n{text-align:right}
+.tabela-scroll{max-height:340px;overflow:auto}
+.dica{position:fixed;pointer-events:none;background:var(--cartao);color:var(--texto);border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:none;z-index:9;min-width:140px}
+.dica b{display:block;margin-bottom:4px}.dica div{display:flex;gap:8px;justify-content:space-between}.dica i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;font-size:12px}
+footer details{background:var(--cartao);border-radius:10px;padding:10px 14px;margin-top:8px}
+footer pre{white-space:pre-wrap;font-size:11.5px;margin:6px 0 0}
+@media (max-width:900px){.w{grid-column:span 12!important}}
+@media print{nav .tema,.alternar{display:none}.pagina{display:grid!important;break-inside:avoid}}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;Carteira em aberto e recuperação&lt;span class=&quot;ficticio&quot;&gt;DADOS FICTÍCIOS&lt;/span&gt;&lt;/h1&gt;
+&lt;div class=&quot;mudo&quot;&gt;Visão mensal da carteira de parcelas pendentes, da faixa de atraso e do que foi recuperado, para a diretoria.&lt;/div&gt;
+&lt;div class=&quot;pedido&quot;&gt;&lt;span class=&quot;mudo&quot;&gt;Pedido:&lt;/span&gt; Quero ver como está a carteira em aberto, se o saldo está subindo, quanto já passou de 60 dias, a composição por faixa de atraso nos últimos 6 meses, a recuperação por forma de pagamento e por safra, e um quadro por produto.&lt;/div&gt;
+&lt;div class=&quot;mudo&quot; style=&quot;margin-top:8px;font-size:12px&quot;&gt;Dados de 2026-12-15 · gerador fictício (painel_html.py exemplo) · cores de docs/marca/marca.json (paleta do projeto, não é a marca da empresa)&lt;/div&gt;
+&lt;/header&gt;
+&lt;nav&gt;&lt;button data-pagina=&quot;p0&quot; aria-selected=&quot;true&quot;&gt;Visão geral&lt;/button&gt;&lt;button data-pagina=&quot;p1&quot; aria-selected=&quot;false&quot;&gt;Atraso e recuperação&lt;/button&gt;&lt;button data-pagina=&quot;p2&quot; aria-selected=&quot;false&quot;&gt;Por produto&lt;/button&gt;&lt;button class=&quot;tema&quot; type=&quot;button&quot;&gt;claro / escuro&lt;/button&gt;&lt;/nav&gt;
+&lt;main&gt;&lt;div class=&quot;pagina ativa&quot; id=&quot;pagina-p0&quot;&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Saldo no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_0&quot; data-valor=&quot;41252700.37&quot;&gt;R$ 41,25 mi&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-625361.2100000009&quot;&gt;▼ R$ 625,4 mil frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: saldo_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Pendências no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_1&quot; data-valor=&quot;19048&quot;&gt;19.048&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-258&quot;&gt;▼ 258 frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pendencias_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Percentual do saldo acima de 60 dias&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_2&quot; data-valor=&quot;0.2914&quot;&gt;29,1%&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-0.028600000000000014&quot;&gt;▼ 2,9 p.p. frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pct_saldo_acima_60_dias · não aditivo (razão)&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Valor recuperado nos seis meses fechados&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_3&quot; data-valor=&quot;32123577.23&quot;&gt;R$ 32,12 mi&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: valor_recuperado · aditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 8&quot; data-widget=&quot;w0_4&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo em aberto no fechamento do mês&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Saldo é semiaditivo, então cada ponto é a foto do fim do mês, sem somar meses.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo em aberto no fechamento do mês&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 4&quot; data-widget=&quot;w0_5&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Parte do saldo acima do limite de atraso&lt;/h2&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Parte do saldo acima do limite de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;div class=&quot;pagina&quot; id=&quot;pagina-p1&quot;&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 7&quot; data-widget=&quot;w1_0&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo por faixa de atraso&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Composição do saldo no fechamento de cada mês.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo por faixa de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 5&quot; data-widget=&quot;w1_1&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Taxa de recuperação por safra&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Safras recentes tiveram menos tempo para pagar; compare safras de mesma idade.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Taxa de recuperação por safra&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w1_2&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Valor recuperado por forma de pagamento&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Só meses fechados; o mês em curso fica de fora.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Valor recuperado por forma de pagamento&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;div class=&quot;pagina&quot; id=&quot;pagina-p2&quot;&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w2_0&quot;&gt;&lt;h2&gt;Carteira por produto&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Carteira por produto&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;/main&gt;
+&lt;footer&gt;&lt;h2 style=&quot;font-size:13px&quot;&gt;De onde vem cada número&lt;/h2&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_evolucao&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 12 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Mês de referência` AS mes,
+       MEASURE(`Saldo de fechamento`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto no fechamento`) AS pendencias_em_aberto,
+       MEASURE(`Percentual do saldo acima de 60 dias`) AS pct_saldo_acima_60_dias
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Fim de mês`
+GROUP BY ALL ORDER BY mes&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 1f15a69129ccb49c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_faixa&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 30 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH f AS (
+  SELECT `Mês de referência` AS mes,
+         lower(replace(substr(`Faixa de atraso`, 4), &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;)) || &amp;#x27; dias&amp;#x27; AS faixa_atraso,
+         MEASURE(`Saldo de fechamento`) AS saldo_em_aberto
+  FROM pos_venda.ontologia.mv_carteira_em_aberto
+  WHERE `Fim de mês`
+  GROUP BY ALL)
+SELECT * FROM f WHERE mes &amp;gt; (SELECT add_months(max(mes), -6) FROM f) ORDER BY mes, faixa_atraso&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: ca3188e8852b711d&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_recuperacao&lt;/b&gt; · pos_venda.ontologia.mv_recuperacao · 2026-12-15T21:00:00-03:00 · 24 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH r AS (
+  SELECT `Mês da baixa` AS mes, initcap(lower(replace(`Forma de pagamento`, &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;))) AS forma_pagamento,
+         MEASURE(`Valor recuperado`) AS valor_recuperado
+  FROM pos_venda.ontologia.mv_recuperacao
+  GROUP BY ALL)
+SELECT * FROM r
+WHERE mes &amp;lt; (SELECT max(mes) FROM r) AND mes &amp;gt;= (SELECT add_months(max(mes), -6) FROM r)
+ORDER BY mes, forma_pagamento&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 0f22027f6b1fa52c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_safra&lt;/b&gt; · pos_venda.ontologia.mv_safra_recuperacao · 2026-12-15T21:00:00-03:00 · 6 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Safra de entrada` AS safra, MEASURE(`Taxa de recuperação`) AS taxa_recuperacao
+FROM pos_venda.ontologia.mv_safra_recuperacao
+WHERE `Safra de entrada` IS NOT NULL
+GROUP BY ALL ORDER BY safra&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 033cd306de0ddcf0&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_produto&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 5 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Produto` AS produto,
+       MEASURE(`Saldo em aberto`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto`) AS pendencias_em_aberto,
+       MEASURE(`Ticket médio da pendência`) AS ticket_medio_pendencia
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Foto mais recente`
+GROUP BY ALL ORDER BY saldo_em_aberto DESC&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 61e1213e5fe9b2c1&lt;/div&gt;&lt;/details&gt;
+&lt;p class=&quot;mudo&quot;&gt;Gerado por paineis_html/painel_html.py. Os números vêm só do resultado das consultas acima; o texto da especificação não tem número (regra H07). Conferência: &lt;code&gt;python3 paineis_html/painel_html.py conferir &amp;lt;pasta&amp;gt;&lt;/code&gt;.&lt;/p&gt;&lt;/footer&gt;
+&lt;div class=&quot;dica&quot; role=&quot;tooltip&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;dados&quot;&gt;{&quot;datasets&quot;: {&quot;ds_evolucao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;pct_saldo_acima_60_dias&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;1f15a69129ccb49c&quot;, &quot;linhas&quot;: [[&quot;2026-01&quot;, 41304660.92, 18316, 0.3162], [&quot;2026-02&quot;, 42092272.19, 18498, 0.353], [&quot;2026-03&quot;, 43328090.79, 19112, 0.3194], [&quot;2026-04&quot;, 42153834.8, 18943, 0.2924], [&quot;2026-05&quot;, 42654504.55, 18529, 0.3176], [&quot;2026-06&quot;, 44081901.57, 18545, 0.3133], [&quot;2026-07&quot;, 46268282.76, 18612, 0.3381], [&quot;2026-08&quot;, 44898323.2, 18136, 0.3574], [&quot;2026-09&quot;, 44059006.49, 18556, 0.3051], [&quot;2026-10&quot;, 43058833.02, 19275, 0.3027], [&quot;2026-11&quot;, 41878061.58, 19306, 0.32], [&quot;2026-12&quot;, 41252700.37, 19048, 0.2914]]}, &quot;ds_faixa&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;faixa_atraso&quot;, &quot;saldo_em_aberto&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;ca3188e8852b711d&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;1 a 30 dias&quot;, 16922990.95], [&quot;2026-07&quot;, &quot;31 a 60 dias&quot;, 10047567.19], [&quot;2026-07&quot;, &quot;61 a 90 dias&quot;, 6469411.96], [&quot;2026-07&quot;, &quot;91 a 180 dias&quot;, 6681289.0], [&quot;2026-07&quot;, &quot;acima de 180 dias&quot;, 5755113.84], [&quot;2026-08&quot;, &quot;1 a 30 dias&quot;, 18677925.94], [&quot;2026-08&quot;, &quot;31 a 60 dias&quot;, 9189876.81], [&quot;2026-08&quot;, &quot;61 a 90 dias&quot;, 6095377.52], [&quot;2026-08&quot;, &quot;91 a 180 dias&quot;, 5998065.97], [&quot;2026-08&quot;, &quot;acima de 180 dias&quot;, 4911479.6], [&quot;2026-09&quot;, &quot;1 a 30 dias&quot;, 15949315.28], [&quot;2026-09&quot;, &quot;31 a 60 dias&quot;, 9674397.68], [&quot;2026-09&quot;, &quot;61 a 90 dias&quot;, 5919148.22], [&quot;2026-09&quot;, &quot;91 a 180 dias&quot;, 6779092.31], [&quot;2026-09&quot;, &quot;acima de 180 dias&quot;, 4793397.94], [&quot;2026-10&quot;, &quot;1 a 30 dias&quot;, 16073553.07], [&quot;2026-10&quot;, &quot;31 a 60 dias&quot;, 10168038.02], [&quot;2026-10&quot;, &quot;61 a 90 dias&quot;, 6399824.47], [&quot;2026-10&quot;, &quot;91 a 180 dias&quot;, 6145410.44], [&quot;2026-10&quot;, &quot;acima de 180 dias&quot;, 5185352.74], [&quot;2026-11&quot;, &quot;1 a 30 dias&quot;, 15207251.8], [&quot;2026-11&quot;, &quot;31 a 60 dias&quot;, 9103137.61], [&quot;2026-11&quot;, &quot;61 a 90 dias&quot;, 5696525.18], [&quot;2026-11&quot;, &quot;91 a 180 dias&quot;, 5637099.43], [&quot;2026-11&quot;, &quot;acima de 180 dias&quot;, 5144464.61], [&quot;2026-12&quot;, &quot;1 a 30 dias&quot;, 15537155.5], [&quot;2026-12&quot;, &quot;31 a 60 dias&quot;, 8241011.38], [&quot;2026-12&quot;, &quot;61 a 90 dias&quot;, 5933490.83], [&quot;2026-12&quot;, &quot;91 a 180 dias&quot;, 5531403.58], [&quot;2026-12&quot;, &quot;acima de 180 dias&quot;, 5122258.86]]}, &quot;ds_produto&quot;: {&quot;colunas&quot;: [&quot;produto&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;ticket_medio_pendencia&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;61e1213e5fe9b2c1&quot;, &quot;linhas&quot;: [[&quot;Vida Individual&quot;, 9241174.79, 4336, 2131.27], [&quot;Vida Prestamista&quot;, 5612096.61, 5201, 1079.04], [&quot;Vida em Grupo&quot;, 3150183.06, 5796, 543.51], [&quot;Acidentes Pessoais&quot;, 10889670.9, 2944, 3698.94], [&quot;Funeral&quot;, 12093617.23, 1711, 7068.16]]}, &quot;ds_recuperacao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;forma_pagamento&quot;, &quot;valor_recuperado&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;0f22027f6b1fa52c&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;boleto&quot;, 2481711.58], [&quot;2026-07&quot;, &quot;cartão de crédito&quot;, 1400065.56], [&quot;2026-07&quot;, &quot;débito em conta&quot;, 866391.86], [&quot;2026-07&quot;, &quot;PIX&quot;, 623602.91], [&quot;2026-08&quot;, &quot;boleto&quot;, 2609551.17], [&quot;2026-08&quot;, &quot;cartão de crédito&quot;, 1369558.83], [&quot;2026-08&quot;, &quot;débito em conta&quot;, 722569.16], [&quot;2026-08&quot;, &quot;PIX&quot;, 746598.57], [&quot;2026-09&quot;, &quot;boleto&quot;, 2295056.32], [&quot;2026-09&quot;, &quot;cartão de crédito&quot;, 1542064.35], [&quot;2026-09&quot;, &quot;débito em conta&quot;, 807614.62], [&quot;2026-09&quot;, &quot;PIX&quot;, 670354.08], [&quot;2026-10&quot;, &quot;boleto&quot;, 2514347.07], [&quot;2026-10&quot;, &quot;cartão de crédito&quot;, 1275495.49], [&quot;2026-10&quot;, &quot;débito em conta&quot;, 951210.24], [&quot;2026-10&quot;, &quot;PIX&quot;, 584926.88], [&quot;2026-11&quot;, &quot;boleto&quot;, 2440959.68], [&quot;2026-11&quot;, &quot;cartão de crédito&quot;, 1639010.83], [&quot;2026-11&quot;, &quot;débito em conta&quot;, 1002054.75], [&quot;2026-11&quot;, &quot;PIX&quot;, 506722.39], [&quot;2026-12&quot;, &quot;boleto&quot;, 1758988.54], [&quot;2026-12&quot;, &quot;cartão de crédito&quot;, 1676769.86], [&quot;2026-12&quot;, &quot;débito em conta&quot;, 1064928.61], [&quot;2026-12&quot;, &quot;PIX&quot;, 573023.88]]}, &quot;ds_safra&quot;: {&quot;colunas&quot;: [&quot;safra&quot;, &quot;taxa_recuperacao&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;033cd306de0ddcf0&quot;, &quot;linhas&quot;: [[&quot;2025-01&quot;, 0.5104], [&quot;2025-03&quot;, 0.4762], [&quot;2025-05&quot;, 0.5588], [&quot;2025-07&quot;, 0.695], [&quot;2025-09&quot;, 0.7364], [&quot;2025-11&quot;, 0.6812]]}}, &quot;ficticio&quot;: true, &quot;gerado_em&quot;: &quot;2026-12-15&quot;, &quot;origem&quot;: &quot;gerador fictício (painel_html.py exemplo)&quot;}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;spec&quot;&gt;{&quot;widgets&quot;: {&quot;w0_4&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulos&quot;: {&quot;saldo_em_aberto&quot;: &quot;Saldo em aberto&quot;}, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}, &quot;w0_5&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;rotulos&quot;: {&quot;pct_saldo_acima_60_dias&quot;: &quot;Percentual do saldo&quot;}, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;pct_saldo_acima_60_dias&quot;}, &quot;w1_0&quot;: {&quot;dataset&quot;: &quot;ds_faixa&quot;, &quot;empilhada&quot;: false, &quot;formato&quot;: &quot;moeda&quot;, &quot;serie&quot;: &quot;faixa_atraso&quot;, &quot;tipo&quot;: &quot;linha&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}, &quot;w1_1&quot;: {&quot;dataset&quot;: &quot;ds_safra&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;ordenar&quot;: &quot;nao&quot;, &quot;rotulos&quot;: {&quot;taxa_recuperacao&quot;: &quot;Taxa de recuperação&quot;}, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;safra&quot;, &quot;y&quot;: &quot;taxa_recuperacao&quot;}, &quot;w1_2&quot;: {&quot;dataset&quot;: &quot;ds_recuperacao&quot;, &quot;empilhada&quot;: true, &quot;formato&quot;: &quot;moeda&quot;, &quot;serie&quot;: &quot;forma_pagamento&quot;, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;valor_recuperado&quot;}, &quot;w2_0&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;produto&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;Produto&quot;}, {&quot;coluna&quot;: &quot;saldo_em_aberto&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;Saldo em aberto&quot;}, {&quot;coluna&quot;: &quot;pendencias_em_aberto&quot;, &quot;formato&quot;: &quot;quantidade&quot;, &quot;rotulo&quot;: &quot;Pendências&quot;}, {&quot;coluna&quot;: &quot;ticket_medio_pendencia&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;Ticket médio&quot;}], &quot;dataset&quot;: &quot;ds_produto&quot;, &quot;tipo&quot;: &quot;tabela&quot;}}}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;paleta&quot;&gt;{&quot;claro&quot;: [&quot;#2a78d6&quot;, &quot;#eb6834&quot;, &quot;#1baf7a&quot;, &quot;#eda100&quot;, &quot;#e87ba4&quot;, &quot;#008300&quot;, &quot;#6250d6&quot;, &quot;#e34948&quot;], &quot;escuro&quot;: [&quot;#3987e5&quot;, &quot;#d95926&quot;, &quot;#199e70&quot;, &quot;#c98500&quot;, &quot;#d55181&quot;, &quot;#0ca30c&quot;, &quot;#9085e9&quot;, &quot;#e66767&quot;]}&lt;/script&gt;
+&lt;script&gt;
+const D = JSON.parse(document.getElementById(&#x27;dados&#x27;).textContent);
+const S = JSON.parse(document.getElementById(&#x27;spec&#x27;).textContent);
+const P = JSON.parse(document.getElementById(&#x27;paleta&#x27;).textContent);
+const escuro = () =&gt; document.documentElement.dataset.tema === &#x27;escuro&#x27; ||
+  (!document.documentElement.dataset.tema &amp;&amp; matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).matches);
+const cores = () =&gt; escuro() ? P.escuro : P.claro;
+const NS = &#x27;http://www.w3.org/2000/svg&#x27;;
+const el = (t, a = {}, pai) =&gt; { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (pai) pai.appendChild(e); return e; };
+const MESES = [&#x27;jan&#x27;, &#x27;fev&#x27;, &#x27;mar&#x27;, &#x27;abr&#x27;, &#x27;mai&#x27;, &#x27;jun&#x27;, &#x27;jul&#x27;, &#x27;ago&#x27;, &#x27;set&#x27;, &#x27;out&#x27;, &#x27;nov&#x27;, &#x27;dez&#x27;];
+// data no primeiro dia do mês (ISO) vira mês/ano curto; o resto fica como veio
+function rot(x) { const m = /^(\d{4})-(\d{2})-01$/.exec(String(x)); return m ? MESES[+m[2] - 1] + &#x27;/&#x27; + m[1].slice(2) : x; }
+function br(x, c) { return x.toLocaleString(&#x27;pt-BR&#x27;, {minimumFractionDigits: c, maximumFractionDigits: c}); }
+function fmt(v, f) {
+  if (v === null || v === undefined || Number.isNaN(v)) return &#x27;—&#x27;;
+  if (f === &#x27;texto&#x27; || typeof v !== &#x27;number&#x27;) return String(rot(v));
+  if (f === &#x27;percentual&#x27;) return br(v * 100, 1) + &#x27;%&#x27;;
+  if (f === &#x27;moeda&#x27;) { const a = Math.abs(v);
+    if (a &gt;= 1e9) return &#x27;R$ &#x27; + br(v / 1e9, 2) + &#x27; bi&#x27;; if (a &gt;= 1e6) return &#x27;R$ &#x27; + br(v / 1e6, 2) + &#x27; mi&#x27;;
+    if (a &gt;= 1e3) return &#x27;R$ &#x27; + br(v / 1e3, 1) + &#x27; mil&#x27;; return &#x27;R$ &#x27; + br(v, 2); }
+  if (f === &#x27;quantidade&#x27;) return br(v, 0);
+  return Number.isInteger(v) ? br(v, 0) : br(v, 2);
+}
+function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
+// a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
+function series(w, ls) {
+  if (w.serie) { const nomes = unicos(ls, w.serie);
+    return nomes.map((n, i) =&gt; ({nome: String(n), cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x &amp;&amp; l[w.serie] === n); return l ? l[w.y] : null; }})); }
+  const ys = Array.isArray(w.y) ? w.y : [w.y];
+  return ys.map((c, i) =&gt; ({nome: (w.rotulos &amp;&amp; w.rotulos[c]) || c, cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x); return l ? l[c] : null; }}));
+}
+function escala(max, min = 0) {
+  const span = max - min || 1, passo0 = span / 4, mag = Math.pow(10, Math.floor(Math.log10(passo0)));
+  const passo = [1, 2, 2.5, 5, 10].map(m =&gt; m * mag).find(p =&gt; p &gt;= passo0);
+  const lo = Math.floor(min / passo) * passo, hi = Math.ceil(max / passo) * passo, ticks = [];
+  for (let t = lo; t &lt;= hi + passo / 2; t += passo) ticks.push(+t.toFixed(10));
+  return {lo, hi, ticks};
+}
+const dica = document.querySelector(&#x27;.dica&#x27;);
+function mostrarDica(ev, titulo, itens, f) {
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.style.display = &#x27;block&#x27;;
+  const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
+  dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
+}
+const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
+function legenda(alvo, ss) {
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+}
+function eixos(svg, W, H, m, esc, xs, f, xPos) {
+  const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
+  for (const t of esc.ticks) { const y = m.t + (H - m.t - m.b) * (1 - (t - esc.lo) / (esc.hi - esc.lo));
+    el(&#x27;line&#x27;, {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tinta, &#x27;stroke-opacity&#x27;: t === 0 ? .35 : .1, &#x27;stroke-width&#x27;: 1}, g);
+    const tx = el(&#x27;text&#x27;, {x: m.l - 8, y: y + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = fmt(t, f); }
+  const cada = Math.ceil(xs.length / Math.max(1, Math.floor((W - m.l - m.r) / 64)));
+  xs.forEach((x, i) =&gt; { if (i % cada) return; const tx = el(&#x27;text&#x27;, {x: xPos(i), y: H - m.b + 18, &#x27;text-anchor&#x27;: &#x27;middle&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = rot(x); });
+}
+function grafLinha(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), vals = ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null);
+  const esc = escala(Math.max(...vals), w.eixo_zero === false ? Math.min(...vals) : Math.min(0, ...vals)), svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;});
+  const X = i =&gt; m.l + (W - m.l - m.r) * (xs.length &lt; 2 ? .5 : i / (xs.length - 1));
+  const Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  for (const s of ss) { const c = cores()[s.cor % cores().length], pts = xs.map((x, i) =&gt; [X(i), s.val(x)]).filter(p =&gt; p[1] !== null);
+    el(&#x27;path&#x27;, {d: pts.map((p, i) =&gt; (i ? &#x27;L&#x27; : &#x27;M&#x27;) + p[0] + &#x27;,&#x27; + Y(p[1])).join(&#x27;&#x27;), fill: &#x27;none&#x27;, stroke: c, &#x27;stroke-width&#x27;: 2, &#x27;stroke-linejoin&#x27;: &#x27;round&#x27;}, svg);
+    const ult = pts[pts.length - 1]; if (ult) el(&#x27;circle&#x27;, {cx: ult[0], cy: Y(ult[1]), r: 4, fill: c, stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2}, svg); }
+  const cruz = el(&#x27;line&#x27;, {y1: m.t, y2: H - m.b, stroke: &#x27;currentColor&#x27;, &#x27;stroke-opacity&#x27;: 0, &#x27;stroke-width&#x27;: 1}, svg);
+  const pontos = ss.map(s =&gt; el(&#x27;circle&#x27;, {r: 4, fill: cores()[s.cor % cores().length], stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2, opacity: 0}, svg));
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / Math.max(1, xs.length - 1)))));
+    cruz.setAttribute(&#x27;x1&#x27;, X(i)); cruz.setAttribute(&#x27;x2&#x27;, X(i)); cruz.setAttribute(&#x27;stroke-opacity&#x27;, .35);
+    ss.forEach((s, k) =&gt; { const v = s.val(xs[i]); pontos[k].setAttribute(&#x27;opacity&#x27;, v === null ? 0 : 1); if (v !== null) { pontos[k].setAttribute(&#x27;cx&#x27;, X(i)); pontos[k].setAttribute(&#x27;cy&#x27;, Y(v)); } });
+    mostrarDica(ev, xs[i], ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})), w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, () =&gt; { esconderDica(); cruz.setAttribute(&#x27;stroke-opacity&#x27;, 0); pontos.forEach(p =&gt; p.setAttribute(&#x27;opacity&#x27;, 0)); });
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarra(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), emp = !!w.empilhada;
+  const tot = xs.map(x =&gt; ss.reduce((a, s) =&gt; a + (s.val(x) || 0), 0));
+  const esc = escala(emp ? Math.max(...tot) : Math.max(...ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null)));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), banda = (W - m.l - m.r) / xs.length;
+  const X = i =&gt; m.l + banda * (i + .5), Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  const larg = emp ? Math.min(48, banda * .6) : Math.min(ss.length * 24, banda * .8), sub = emp ? larg : larg / ss.length;
+  xs.forEach((x, i) =&gt; { let base = 0;
+    ss.forEach((s, k) =&gt; { const v = s.val(x); if (v === null) return; const c = cores()[s.cor % cores().length];
+      const x0 = emp ? X(i) - larg / 2 : X(i) - larg / 2 + k * sub, y1 = Y(base + v), y0 = Y(base), topo = !emp || k === ss.length - 1;
+      const h = Math.max(0, y0 - y1 - (emp &amp;&amp; k ? 2 : 0)), lw = Math.max(1, sub - (emp ? 0 : 2)), rr = topo ? Math.min(4, lw / 2, h) : 0;
+      el(&#x27;path&#x27;, {d: `M${x0},${y0 - (emp &amp;&amp; k ? 2 : 0)}V${y1 + rr}q0,-${rr} ${rr},-${rr}H${x0 + lw - rr}q${rr},0 ${rr},${rr}V${y0 - (emp &amp;&amp; k ? 2 : 0)}Z`, fill: c}, svg);
+      if (emp) base += v; }); });
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.floor((px - m.l) / banda)));
+    const itens = ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})); if (emp &amp;&amp; ss.length &gt; 1) itens.push({nome: &#x27;Total&#x27;, cor: -1, v: tot[i]});
+    mostrarDica(ev, xs[i], itens, w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, esconderDica);
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarraH(alvo, w, ls) {
+  const ord = [...ls].sort((a, b) =&gt; w.ordenar === &#x27;nao&#x27; ? 0 : b[w.y] - a[w.y]), lin = 30, W = alvo.clientWidth || 600;
+  // a margem segue o rótulo mais longo, até 45% da largura; o que passar disso é cortado com reticências (inteiro na dica)
+  const nomeDe = l =&gt; String(rot(l[w.categoria])), m = {t: 4, r: 90, b: 4, l: Math.min(W * .45, Math.max(150, 16 + 6.6 * Math.max(0, ...ord.map(l =&gt; nomeDe(l).length))))};
+  const cabe = Math.floor((m.l - 16) / 6.6), H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l =&gt; l[w.y]));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), c = cores()[0];
+  ord.forEach((l, i) =&gt; { const y = m.t + i * lin, larg = Math.max(2, (W - m.l - m.r) * l[w.y] / (max || 1));
+    const t = el(&#x27;text&#x27;, {x: m.l - 10, y: y + lin / 2 + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;}, svg); t.textContent = nomeDe(l).length &gt; cabe ? nomeDe(l).slice(0, cabe - 1) + &#x27;…&#x27; : nomeDe(l);
+    const b = el(&#x27;path&#x27;, {d: `M${m.l},${y + 6}H${m.l + larg - 4}q4,0 4,4V${y + lin - 10}q0,4 -4,4H${m.l}Z`, fill: c}, svg);
+    const v = el(&#x27;text&#x27;, {x: m.l + larg + 6, y: y + lin / 2 + 4, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;, &#x27;fill-opacity&#x27;: .75}, svg); v.textContent = fmt(l[w.y], w.formato);
+    const z = el(&#x27;rect&#x27;, {x: 0, y, width: W, height: lin, fill: &#x27;transparent&#x27;}, svg);
+    z.addEventListener(&#x27;mousemove&#x27;, ev =&gt; mostrarDica(ev, rot(l[w.categoria]), [{nome: w.rotulo || w.y, cor: 0, v: l[w.y]}], w.formato));
+    z.addEventListener(&#x27;mouseleave&#x27;, esconderDica); });
+  alvo.replaceChildren(svg); return [];
+}
+function tabela(w, ls, colsW) {
+  const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
+  const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+}
+function desenhar() {
+  document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
+    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
+    if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
+    if (leg) legenda(leg, ss);
+  });
+}
+document.querySelectorAll(&#x27;.alternar&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  const box = b.closest(&#x27;[data-widget]&#x27;); box.dataset.modo = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;grafico&#x27; : &#x27;tabela&#x27;;
+  b.textContent = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;ver gráfico&#x27; : &#x27;ver tabela&#x27;; desenhar(); }));
+document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-selected&#x27;, x === b));
+  document.querySelectorAll(&#x27;.pagina&#x27;).forEach(p =&gt; p.classList.toggle(&#x27;ativa&#x27;, p.id === &#x27;pagina-&#x27; + b.dataset.pagina)); desenhar(); }));
+document.querySelector(&#x27;nav .tema&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.documentElement.dataset.tema = escuro() ? &#x27;claro&#x27; : &#x27;escuro&#x27;; desenhar(); });
+matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).addEventListener(&#x27;change&#x27;, desenhar);
+let pendente; addEventListener(&#x27;resize&#x27;, () =&gt; { clearTimeout(pendente); pendente = setTimeout(desenhar, 120); });
+// link direto: #p1 abre a segunda aba, #escuro ou #claro escolhe o tema (pode juntar: #p1&amp;escuro)
+for (const t of decodeURIComponent(location.hash.slice(1)).split(&#x27;&amp;&#x27;).filter(Boolean)) {
+  if (t === &#x27;escuro&#x27; || t === &#x27;claro&#x27;) document.documentElement.dataset.tema = t;
+  const b = document.querySelector(`nav button[data-pagina=&quot;${t}&quot;]`); if (b) b.click();
+}
+desenhar();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+" loading="lazy" title="graficos"></iframe></div></article><article><header><h2>relatorio</h2><p><b>Para:</b> quem lê de cima a baixo, imprime ou manda em PDF</p><p>uma página só, sem abas, cada gráfico seguido da tabela com os números</p><p><a href="relatorio/painel.html" target="_blank">abrir</a> · escolher: <code>painel_html.py escolher &lt;pasta&gt; relatorio</code></p></header><div class="moldura"><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;gerador&quot; content=&quot;paineis_html/painel_html.py&quot;&gt;&lt;meta name=&quot;hash-dados&quot; content=&quot;312dfff96ee335cb78c1820a2e7d32c10ba6ebd994b9bd527930b86c0e69167d&quot;&gt;
+&lt;title&gt;Carteira em aberto e recuperação&lt;/title&gt;&lt;style&gt;
+:root{--fundo:#F7F8FA;--cartao:#FFFFFF;--texto:#11171C;--selecao:#2272B4;color-scheme:light}
+:root[data-tema=escuro]{--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fundo:#1F272D;--cartao:#11171C;--texto:#E8ECF0;--selecao:#8ACAFF;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:14px/1.45 &quot;Inter&quot;,system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif}
+.mudo{color:color-mix(in srgb,var(--texto) 62%,transparent)}
+.linha-fina{border-color:color-mix(in srgb,var(--texto) 12%,transparent)}
+header{padding:28px 32px 8px;max-width:1400px;margin:0 auto}
+h1{font:600 26px/1.2 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 6px}
+.pedido{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--selecao);background:var(--cartao);border-radius:0 8px 8px 0;font-size:13px}
+.ficticio{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}
+nav{display:flex;gap:4px;padding:16px 32px 0;max-width:1400px;margin:0 auto;flex-wrap:wrap;align-items:center}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;padding:8px 12px;cursor:pointer;opacity:.7}
+nav button[aria-selected=true]{border-bottom-color:var(--selecao);opacity:1;font-weight:600}
+nav .tema{margin-left:auto;border:1px solid color-mix(in srgb,var(--texto) 20%,transparent);border-radius:8px;padding:6px 10px;opacity:1}
+main{max-width:1400px;margin:0 auto;padding:16px 32px 32px}
+.pagina{display:none;grid-template-columns:repeat(12,1fr);gap:16px}.pagina.ativa{display:grid}
+.w{background:var(--cartao);border-radius:12px;padding:16px 18px;min-width:0;position:relative}
+.w h2{font:600 14px/1.3 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:0 0 2px}
+.w .nota{font-size:12px;margin:0 0 8px}
+.kpi .valor{font:600 30px/1.1 &quot;Space Grotesk&quot;,system-ui,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:12px}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.alternar{position:absolute;top:12px;right:14px;background:none;border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);color:inherit;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--texto) 10%,transparent)}
+th{font-weight:600}td.n,th.n{text-align:right}
+.tabela-scroll{max-height:340px;overflow:auto}
+.dica{position:fixed;pointer-events:none;background:var(--cartao);color:var(--texto);border:1px solid color-mix(in srgb,var(--texto) 18%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:none;z-index:9;min-width:140px}
+.dica b{display:block;margin-bottom:4px}.dica div{display:flex;gap:8px;justify-content:space-between}.dica i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;font-size:12px}
+footer details{background:var(--cartao);border-radius:10px;padding:10px 14px;margin-top:8px}
+footer pre{white-space:pre-wrap;font-size:11.5px;margin:6px 0 0}
+@media (max-width:900px){.w{grid-column:span 12!important}}
+@media print{nav .tema,.alternar{display:none}.pagina{display:grid!important;break-inside:avoid}}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;Carteira em aberto e recuperação&lt;span class=&quot;ficticio&quot;&gt;DADOS FICTÍCIOS&lt;/span&gt;&lt;/h1&gt;
+&lt;div class=&quot;mudo&quot;&gt;Visão mensal da carteira de parcelas pendentes, da faixa de atraso e do que foi recuperado, para a diretoria.&lt;/div&gt;
+&lt;div class=&quot;pedido&quot;&gt;&lt;span class=&quot;mudo&quot;&gt;Pedido:&lt;/span&gt; Quero ver como está a carteira em aberto, se o saldo está subindo, quanto já passou de 60 dias, a composição por faixa de atraso nos últimos 6 meses, a recuperação por forma de pagamento e por safra, e um quadro por produto.&lt;/div&gt;
+&lt;div class=&quot;mudo&quot; style=&quot;margin-top:8px;font-size:12px&quot;&gt;Dados de 2026-12-15 · gerador fictício (painel_html.py exemplo) · cores de docs/marca/marca.json (paleta do projeto, não é a marca da empresa)&lt;/div&gt;
+&lt;/header&gt;
+&lt;nav&gt;&lt;button data-pagina=&quot;p0&quot; aria-selected=&quot;true&quot;&gt;Relatório&lt;/button&gt;&lt;button class=&quot;tema&quot; type=&quot;button&quot;&gt;claro / escuro&lt;/button&gt;&lt;/nav&gt;
+&lt;main&gt;&lt;div class=&quot;pagina ativa&quot; id=&quot;pagina-p0&quot;&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Saldo no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_0&quot; data-valor=&quot;41252700.37&quot;&gt;R$ 41,25 mi&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-625361.2100000009&quot;&gt;▼ R$ 625,4 mil frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: saldo_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Pendências no último fechamento&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_1&quot; data-valor=&quot;19048&quot;&gt;19.048&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-258&quot;&gt;▼ 258 frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pendencias_em_aberto · semiaditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Percentual do saldo acima de 60 dias&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_2&quot; data-valor=&quot;0.2914&quot;&gt;29,1%&lt;/div&gt;&lt;div class=&quot;delta mudo&quot; data-delta=&quot;-0.028600000000000014&quot;&gt;▼ 2,9 p.p. frente ao mês anterior&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: pct_saldo_acima_60_dias · não aditivo (razão)&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w kpi&quot; style=&quot;grid-column:span 3&quot;&gt;&lt;h2&gt;Valor recuperado nos seis meses fechados&lt;/h2&gt;&lt;div class=&quot;valor&quot; data-kpi=&quot;w0_3&quot; data-valor=&quot;32123577.23&quot;&gt;R$ 32,12 mi&lt;/div&gt;&lt;div class=&quot;mudo&quot; style=&quot;font-size:11px;margin-top:6px&quot;&gt;ficha: valor_recuperado · aditivo&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_4&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo em aberto no fechamento do mês&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Saldo é semiaditivo, então cada ponto é a foto do fim do mês, sem somar meses.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo em aberto no fechamento do mês&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_5&quot;&gt;&lt;h2&gt;Dados de: Saldo em aberto no fechamento do mês&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Dados de: Saldo em aberto no fechamento do mês&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_6&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Parte do saldo acima do limite de atraso&lt;/h2&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Parte do saldo acima do limite de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_7&quot;&gt;&lt;h2&gt;Dados de: Parte do saldo acima do limite de atraso&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Dados de: Parte do saldo acima do limite de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_8&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Saldo por faixa de atraso&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Composição do saldo no fechamento de cada mês.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Saldo por faixa de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_9&quot;&gt;&lt;h2&gt;Dados de: Saldo por faixa de atraso&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Dados de: Saldo por faixa de atraso&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_10&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Taxa de recuperação por safra&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Safras recentes tiveram menos tempo para pagar; compare safras de mesma idade.&lt;/p&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Taxa de recuperação por safra&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_11&quot;&gt;&lt;h2&gt;Dados de: Taxa de recuperação por safra&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Dados de: Taxa de recuperação por safra&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_12&quot;&gt;&lt;button class=&quot;alternar&quot;&gt;ver tabela&lt;/button&gt;&lt;h2&gt;Valor recuperado por forma de pagamento&lt;/h2&gt;&lt;p class=&quot;nota mudo&quot;&gt;Só meses fechados; o mês em curso fica de fora.&lt;/p&gt;&lt;div class=&quot;legenda&quot;&gt;&lt;/div&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Valor recuperado por forma de pagamento&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_13&quot;&gt;&lt;h2&gt;Dados de: Valor recuperado por forma de pagamento&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Dados de: Valor recuperado por forma de pagamento&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;w&quot; style=&quot;grid-column:span 12&quot; data-widget=&quot;w0_14&quot;&gt;&lt;h2&gt;Carteira por produto&lt;/h2&gt;&lt;div class=&quot;grafico&quot; aria-label=&quot;Carteira por produto&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;&lt;/main&gt;
+&lt;footer&gt;&lt;h2 style=&quot;font-size:13px&quot;&gt;De onde vem cada número&lt;/h2&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_evolucao&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 12 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Mês de referência` AS mes,
+       MEASURE(`Saldo de fechamento`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto no fechamento`) AS pendencias_em_aberto,
+       MEASURE(`Percentual do saldo acima de 60 dias`) AS pct_saldo_acima_60_dias
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Fim de mês`
+GROUP BY ALL ORDER BY mes&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 1f15a69129ccb49c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_faixa&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 30 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH f AS (
+  SELECT `Mês de referência` AS mes,
+         lower(replace(substr(`Faixa de atraso`, 4), &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;)) || &amp;#x27; dias&amp;#x27; AS faixa_atraso,
+         MEASURE(`Saldo de fechamento`) AS saldo_em_aberto
+  FROM pos_venda.ontologia.mv_carteira_em_aberto
+  WHERE `Fim de mês`
+  GROUP BY ALL)
+SELECT * FROM f WHERE mes &amp;gt; (SELECT add_months(max(mes), -6) FROM f) ORDER BY mes, faixa_atraso&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: ca3188e8852b711d&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_recuperacao&lt;/b&gt; · pos_venda.ontologia.mv_recuperacao · 2026-12-15T21:00:00-03:00 · 24 linha(s)&lt;/summary&gt;&lt;pre&gt;WITH r AS (
+  SELECT `Mês da baixa` AS mes, initcap(lower(replace(`Forma de pagamento`, &amp;#x27;_&amp;#x27;, &amp;#x27; &amp;#x27;))) AS forma_pagamento,
+         MEASURE(`Valor recuperado`) AS valor_recuperado
+  FROM pos_venda.ontologia.mv_recuperacao
+  GROUP BY ALL)
+SELECT * FROM r
+WHERE mes &amp;lt; (SELECT max(mes) FROM r) AND mes &amp;gt;= (SELECT add_months(max(mes), -6) FROM r)
+ORDER BY mes, forma_pagamento&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 0f22027f6b1fa52c&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_safra&lt;/b&gt; · pos_venda.ontologia.mv_safra_recuperacao · 2026-12-15T21:00:00-03:00 · 6 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Safra de entrada` AS safra, MEASURE(`Taxa de recuperação`) AS taxa_recuperacao
+FROM pos_venda.ontologia.mv_safra_recuperacao
+WHERE `Safra de entrada` IS NOT NULL
+GROUP BY ALL ORDER BY safra&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 033cd306de0ddcf0&lt;/div&gt;&lt;/details&gt;&lt;details&gt;&lt;summary&gt;&lt;b&gt;ds_produto&lt;/b&gt; · pos_venda.ontologia.mv_carteira_em_aberto · 2026-12-15T21:00:00-03:00 · 5 linha(s)&lt;/summary&gt;&lt;pre&gt;SELECT `Produto` AS produto,
+       MEASURE(`Saldo em aberto`) AS saldo_em_aberto,
+       MEASURE(`Pendências em aberto`) AS pendencias_em_aberto,
+       MEASURE(`Ticket médio da pendência`) AS ticket_medio_pendencia
+FROM pos_venda.ontologia.mv_carteira_em_aberto
+WHERE `Foto mais recente`
+GROUP BY ALL ORDER BY saldo_em_aberto DESC&lt;/pre&gt;&lt;div class=&quot;mudo&quot;&gt;hash do resultado: 61e1213e5fe9b2c1&lt;/div&gt;&lt;/details&gt;
+&lt;p class=&quot;mudo&quot;&gt;Gerado por paineis_html/painel_html.py. Os números vêm só do resultado das consultas acima; o texto da especificação não tem número (regra H07). Conferência: &lt;code&gt;python3 paineis_html/painel_html.py conferir &amp;lt;pasta&amp;gt;&lt;/code&gt;.&lt;/p&gt;&lt;/footer&gt;
+&lt;div class=&quot;dica&quot; role=&quot;tooltip&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;dados&quot;&gt;{&quot;datasets&quot;: {&quot;ds_evolucao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;pct_saldo_acima_60_dias&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;1f15a69129ccb49c&quot;, &quot;linhas&quot;: [[&quot;2026-01&quot;, 41304660.92, 18316, 0.3162], [&quot;2026-02&quot;, 42092272.19, 18498, 0.353], [&quot;2026-03&quot;, 43328090.79, 19112, 0.3194], [&quot;2026-04&quot;, 42153834.8, 18943, 0.2924], [&quot;2026-05&quot;, 42654504.55, 18529, 0.3176], [&quot;2026-06&quot;, 44081901.57, 18545, 0.3133], [&quot;2026-07&quot;, 46268282.76, 18612, 0.3381], [&quot;2026-08&quot;, 44898323.2, 18136, 0.3574], [&quot;2026-09&quot;, 44059006.49, 18556, 0.3051], [&quot;2026-10&quot;, 43058833.02, 19275, 0.3027], [&quot;2026-11&quot;, 41878061.58, 19306, 0.32], [&quot;2026-12&quot;, 41252700.37, 19048, 0.2914]]}, &quot;ds_faixa&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;faixa_atraso&quot;, &quot;saldo_em_aberto&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;ca3188e8852b711d&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;1 a 30 dias&quot;, 16922990.95], [&quot;2026-07&quot;, &quot;31 a 60 dias&quot;, 10047567.19], [&quot;2026-07&quot;, &quot;61 a 90 dias&quot;, 6469411.96], [&quot;2026-07&quot;, &quot;91 a 180 dias&quot;, 6681289.0], [&quot;2026-07&quot;, &quot;acima de 180 dias&quot;, 5755113.84], [&quot;2026-08&quot;, &quot;1 a 30 dias&quot;, 18677925.94], [&quot;2026-08&quot;, &quot;31 a 60 dias&quot;, 9189876.81], [&quot;2026-08&quot;, &quot;61 a 90 dias&quot;, 6095377.52], [&quot;2026-08&quot;, &quot;91 a 180 dias&quot;, 5998065.97], [&quot;2026-08&quot;, &quot;acima de 180 dias&quot;, 4911479.6], [&quot;2026-09&quot;, &quot;1 a 30 dias&quot;, 15949315.28], [&quot;2026-09&quot;, &quot;31 a 60 dias&quot;, 9674397.68], [&quot;2026-09&quot;, &quot;61 a 90 dias&quot;, 5919148.22], [&quot;2026-09&quot;, &quot;91 a 180 dias&quot;, 6779092.31], [&quot;2026-09&quot;, &quot;acima de 180 dias&quot;, 4793397.94], [&quot;2026-10&quot;, &quot;1 a 30 dias&quot;, 16073553.07], [&quot;2026-10&quot;, &quot;31 a 60 dias&quot;, 10168038.02], [&quot;2026-10&quot;, &quot;61 a 90 dias&quot;, 6399824.47], [&quot;2026-10&quot;, &quot;91 a 180 dias&quot;, 6145410.44], [&quot;2026-10&quot;, &quot;acima de 180 dias&quot;, 5185352.74], [&quot;2026-11&quot;, &quot;1 a 30 dias&quot;, 15207251.8], [&quot;2026-11&quot;, &quot;31 a 60 dias&quot;, 9103137.61], [&quot;2026-11&quot;, &quot;61 a 90 dias&quot;, 5696525.18], [&quot;2026-11&quot;, &quot;91 a 180 dias&quot;, 5637099.43], [&quot;2026-11&quot;, &quot;acima de 180 dias&quot;, 5144464.61], [&quot;2026-12&quot;, &quot;1 a 30 dias&quot;, 15537155.5], [&quot;2026-12&quot;, &quot;31 a 60 dias&quot;, 8241011.38], [&quot;2026-12&quot;, &quot;61 a 90 dias&quot;, 5933490.83], [&quot;2026-12&quot;, &quot;91 a 180 dias&quot;, 5531403.58], [&quot;2026-12&quot;, &quot;acima de 180 dias&quot;, 5122258.86]]}, &quot;ds_produto&quot;: {&quot;colunas&quot;: [&quot;produto&quot;, &quot;saldo_em_aberto&quot;, &quot;pendencias_em_aberto&quot;, &quot;ticket_medio_pendencia&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;61e1213e5fe9b2c1&quot;, &quot;linhas&quot;: [[&quot;Vida Individual&quot;, 9241174.79, 4336, 2131.27], [&quot;Vida Prestamista&quot;, 5612096.61, 5201, 1079.04], [&quot;Vida em Grupo&quot;, 3150183.06, 5796, 543.51], [&quot;Acidentes Pessoais&quot;, 10889670.9, 2944, 3698.94], [&quot;Funeral&quot;, 12093617.23, 1711, 7068.16]]}, &quot;ds_recuperacao&quot;: {&quot;colunas&quot;: [&quot;mes&quot;, &quot;forma_pagamento&quot;, &quot;valor_recuperado&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;0f22027f6b1fa52c&quot;, &quot;linhas&quot;: [[&quot;2026-07&quot;, &quot;boleto&quot;, 2481711.58], [&quot;2026-07&quot;, &quot;cartão de crédito&quot;, 1400065.56], [&quot;2026-07&quot;, &quot;débito em conta&quot;, 866391.86], [&quot;2026-07&quot;, &quot;PIX&quot;, 623602.91], [&quot;2026-08&quot;, &quot;boleto&quot;, 2609551.17], [&quot;2026-08&quot;, &quot;cartão de crédito&quot;, 1369558.83], [&quot;2026-08&quot;, &quot;débito em conta&quot;, 722569.16], [&quot;2026-08&quot;, &quot;PIX&quot;, 746598.57], [&quot;2026-09&quot;, &quot;boleto&quot;, 2295056.32], [&quot;2026-09&quot;, &quot;cartão de crédito&quot;, 1542064.35], [&quot;2026-09&quot;, &quot;débito em conta&quot;, 807614.62], [&quot;2026-09&quot;, &quot;PIX&quot;, 670354.08], [&quot;2026-10&quot;, &quot;boleto&quot;, 2514347.07], [&quot;2026-10&quot;, &quot;cartão de crédito&quot;, 1275495.49], [&quot;2026-10&quot;, &quot;débito em conta&quot;, 951210.24], [&quot;2026-10&quot;, &quot;PIX&quot;, 584926.88], [&quot;2026-11&quot;, &quot;boleto&quot;, 2440959.68], [&quot;2026-11&quot;, &quot;cartão de crédito&quot;, 1639010.83], [&quot;2026-11&quot;, &quot;débito em conta&quot;, 1002054.75], [&quot;2026-11&quot;, &quot;PIX&quot;, 506722.39], [&quot;2026-12&quot;, &quot;boleto&quot;, 1758988.54], [&quot;2026-12&quot;, &quot;cartão de crédito&quot;, 1676769.86], [&quot;2026-12&quot;, &quot;débito em conta&quot;, 1064928.61], [&quot;2026-12&quot;, &quot;PIX&quot;, 573023.88]]}, &quot;ds_safra&quot;: {&quot;colunas&quot;: [&quot;safra&quot;, &quot;taxa_recuperacao&quot;], &quot;executado_em&quot;: &quot;2026-12-15T21:00:00-03:00&quot;, &quot;hash&quot;: &quot;033cd306de0ddcf0&quot;, &quot;linhas&quot;: [[&quot;2025-01&quot;, 0.5104], [&quot;2025-03&quot;, 0.4762], [&quot;2025-05&quot;, 0.5588], [&quot;2025-07&quot;, 0.695], [&quot;2025-09&quot;, 0.7364], [&quot;2025-11&quot;, 0.6812]]}}, &quot;ficticio&quot;: true, &quot;gerado_em&quot;: &quot;2026-12-15&quot;, &quot;origem&quot;: &quot;gerador fictício (painel_html.py exemplo)&quot;}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;spec&quot;&gt;{&quot;widgets&quot;: {&quot;w0_10&quot;: {&quot;categoria&quot;: &quot;safra&quot;, &quot;dataset&quot;: &quot;ds_safra&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;ordenar&quot;: &quot;nao&quot;, &quot;rotulo&quot;: &quot;Taxa de recuperação&quot;, &quot;tipo&quot;: &quot;barra_h&quot;, &quot;y&quot;: &quot;taxa_recuperacao&quot;}, &quot;w0_11&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;safra&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;safra&quot;}, {&quot;coluna&quot;: &quot;taxa_recuperacao&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;rotulo&quot;: &quot;Taxa de recuperação&quot;}], &quot;dataset&quot;: &quot;ds_safra&quot;, &quot;tipo&quot;: &quot;tabela&quot;}, &quot;w0_12&quot;: {&quot;dataset&quot;: &quot;ds_recuperacao&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;serie&quot;: &quot;forma_pagamento&quot;, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;valor_recuperado&quot;}, &quot;w0_13&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;mes&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;mes&quot;}, {&quot;coluna&quot;: &quot;forma_pagamento&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;forma pagamento&quot;}, {&quot;coluna&quot;: &quot;valor_recuperado&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;valor recuperado&quot;}], &quot;dataset&quot;: &quot;ds_recuperacao&quot;, &quot;tipo&quot;: &quot;tabela&quot;}, &quot;w0_14&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;produto&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;Produto&quot;}, {&quot;coluna&quot;: &quot;saldo_em_aberto&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;Saldo em aberto&quot;}, {&quot;coluna&quot;: &quot;pendencias_em_aberto&quot;, &quot;formato&quot;: &quot;quantidade&quot;, &quot;rotulo&quot;: &quot;Pendências&quot;}, {&quot;coluna&quot;: &quot;ticket_medio_pendencia&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;Ticket médio&quot;}], &quot;dataset&quot;: &quot;ds_produto&quot;, &quot;tipo&quot;: &quot;tabela&quot;}, &quot;w0_4&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulos&quot;: {&quot;saldo_em_aberto&quot;: &quot;Saldo em aberto&quot;}, &quot;tipo&quot;: &quot;linha&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}, &quot;w0_5&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;mes&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;mes&quot;}, {&quot;coluna&quot;: &quot;saldo_em_aberto&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;Saldo em aberto&quot;}], &quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;tipo&quot;: &quot;tabela&quot;}, &quot;w0_6&quot;: {&quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;rotulos&quot;: {&quot;pct_saldo_acima_60_dias&quot;: &quot;Percentual do saldo&quot;}, &quot;tipo&quot;: &quot;linha&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;pct_saldo_acima_60_dias&quot;}, &quot;w0_7&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;mes&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;mes&quot;}, {&quot;coluna&quot;: &quot;pct_saldo_acima_60_dias&quot;, &quot;formato&quot;: &quot;percentual&quot;, &quot;rotulo&quot;: &quot;Percentual do saldo&quot;}], &quot;dataset&quot;: &quot;ds_evolucao&quot;, &quot;tipo&quot;: &quot;tabela&quot;}, &quot;w0_8&quot;: {&quot;dataset&quot;: &quot;ds_faixa&quot;, &quot;empilhada&quot;: true, &quot;formato&quot;: &quot;moeda&quot;, &quot;serie&quot;: &quot;faixa_atraso&quot;, &quot;tipo&quot;: &quot;barra&quot;, &quot;x&quot;: &quot;mes&quot;, &quot;y&quot;: &quot;saldo_em_aberto&quot;}, &quot;w0_9&quot;: {&quot;colunas&quot;: [{&quot;coluna&quot;: &quot;mes&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;mes&quot;}, {&quot;coluna&quot;: &quot;faixa_atraso&quot;, &quot;formato&quot;: &quot;texto&quot;, &quot;rotulo&quot;: &quot;faixa atraso&quot;}, {&quot;coluna&quot;: &quot;saldo_em_aberto&quot;, &quot;formato&quot;: &quot;moeda&quot;, &quot;rotulo&quot;: &quot;saldo em aberto&quot;}], &quot;dataset&quot;: &quot;ds_faixa&quot;, &quot;tipo&quot;: &quot;tabela&quot;}}}&lt;/script&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;paleta&quot;&gt;{&quot;claro&quot;: [&quot;#2a78d6&quot;, &quot;#eb6834&quot;, &quot;#1baf7a&quot;, &quot;#eda100&quot;, &quot;#e87ba4&quot;, &quot;#008300&quot;, &quot;#6250d6&quot;, &quot;#e34948&quot;], &quot;escuro&quot;: [&quot;#3987e5&quot;, &quot;#d95926&quot;, &quot;#199e70&quot;, &quot;#c98500&quot;, &quot;#d55181&quot;, &quot;#0ca30c&quot;, &quot;#9085e9&quot;, &quot;#e66767&quot;]}&lt;/script&gt;
+&lt;script&gt;
+const D = JSON.parse(document.getElementById(&#x27;dados&#x27;).textContent);
+const S = JSON.parse(document.getElementById(&#x27;spec&#x27;).textContent);
+const P = JSON.parse(document.getElementById(&#x27;paleta&#x27;).textContent);
+const escuro = () =&gt; document.documentElement.dataset.tema === &#x27;escuro&#x27; ||
+  (!document.documentElement.dataset.tema &amp;&amp; matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).matches);
+const cores = () =&gt; escuro() ? P.escuro : P.claro;
+const NS = &#x27;http://www.w3.org/2000/svg&#x27;;
+const el = (t, a = {}, pai) =&gt; { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (pai) pai.appendChild(e); return e; };
+const MESES = [&#x27;jan&#x27;, &#x27;fev&#x27;, &#x27;mar&#x27;, &#x27;abr&#x27;, &#x27;mai&#x27;, &#x27;jun&#x27;, &#x27;jul&#x27;, &#x27;ago&#x27;, &#x27;set&#x27;, &#x27;out&#x27;, &#x27;nov&#x27;, &#x27;dez&#x27;];
+// data no primeiro dia do mês (ISO) vira mês/ano curto; o resto fica como veio
+function rot(x) { const m = /^(\d{4})-(\d{2})-01$/.exec(String(x)); return m ? MESES[+m[2] - 1] + &#x27;/&#x27; + m[1].slice(2) : x; }
+function br(x, c) { return x.toLocaleString(&#x27;pt-BR&#x27;, {minimumFractionDigits: c, maximumFractionDigits: c}); }
+function fmt(v, f) {
+  if (v === null || v === undefined || Number.isNaN(v)) return &#x27;—&#x27;;
+  if (f === &#x27;texto&#x27; || typeof v !== &#x27;number&#x27;) return String(rot(v));
+  if (f === &#x27;percentual&#x27;) return br(v * 100, 1) + &#x27;%&#x27;;
+  if (f === &#x27;moeda&#x27;) { const a = Math.abs(v);
+    if (a &gt;= 1e9) return &#x27;R$ &#x27; + br(v / 1e9, 2) + &#x27; bi&#x27;; if (a &gt;= 1e6) return &#x27;R$ &#x27; + br(v / 1e6, 2) + &#x27; mi&#x27;;
+    if (a &gt;= 1e3) return &#x27;R$ &#x27; + br(v / 1e3, 1) + &#x27; mil&#x27;; return &#x27;R$ &#x27; + br(v, 2); }
+  if (f === &#x27;quantidade&#x27;) return br(v, 0);
+  return Number.isInteger(v) ? br(v, 0) : br(v, 2);
+}
+function linhas(nome) { const d = D.datasets[nome]; return d.linhas.map(l =&gt; Object.fromEntries(d.colunas.map((c, i) =&gt; [c, l[i]]))); }
+function unicos(ls, c) { const v = []; for (const l of ls) if (!v.includes(l[c])) v.push(l[c]); return v; }
+// a cor segue a entidade: ordem de primeira aparição no dataset inteiro, nunca a posição num filtro ou ranking
+function series(w, ls) {
+  if (w.serie) { const nomes = unicos(ls, w.serie);
+    return nomes.map((n, i) =&gt; ({nome: String(n), cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x &amp;&amp; l[w.serie] === n); return l ? l[w.y] : null; }})); }
+  const ys = Array.isArray(w.y) ? w.y : [w.y];
+  return ys.map((c, i) =&gt; ({nome: (w.rotulos &amp;&amp; w.rotulos[c]) || c, cor: i, val: x =&gt; { const l = ls.find(l =&gt; l[w.x] === x); return l ? l[c] : null; }}));
+}
+function escala(max, min = 0) {
+  const span = max - min || 1, passo0 = span / 4, mag = Math.pow(10, Math.floor(Math.log10(passo0)));
+  const passo = [1, 2, 2.5, 5, 10].map(m =&gt; m * mag).find(p =&gt; p &gt;= passo0);
+  const lo = Math.floor(min / passo) * passo, hi = Math.ceil(max / passo) * passo, ticks = [];
+  for (let t = lo; t &lt;= hi + passo / 2; t += passo) ticks.push(+t.toFixed(10));
+  return {lo, hi, ticks};
+}
+const dica = document.querySelector(&#x27;.dica&#x27;);
+function mostrarDica(ev, titulo, itens, f) {
+  dica.innerHTML = &#x27;&lt;b&gt;&#x27; + rot(titulo) + &#x27;&lt;/b&gt;&#x27; + itens.map(s =&gt; &#x27;&lt;div&gt;&lt;span&gt;&lt;i style=&quot;background:&#x27; + (s.cor &lt; 0 ? &#x27;transparent&#x27; : cores()[s.cor % cores().length]) + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&lt;span&gt;&#x27; + fmt(s.v, f) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  dica.style.display = &#x27;block&#x27;;
+  const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8);
+  dica.style.left = x + &#x27;px&#x27;; dica.style.top = y + &#x27;px&#x27;;
+}
+const esconderDica = () =&gt; dica.style.display = &#x27;none&#x27;;
+function legenda(alvo, ss) {
+  alvo.innerHTML = ss.length &lt; 2 ? &#x27;&#x27; : ss.map(s =&gt; &#x27;&lt;span&gt;&lt;i style=&quot;background:&#x27; + cores()[s.cor % cores().length] + &#x27;&quot;&gt;&lt;/i&gt;&#x27; + s.nome + &#x27;&lt;/span&gt;&#x27;).join(&#x27;&#x27;);
+}
+function eixos(svg, W, H, m, esc, xs, f, xPos) {
+  const g = el(&#x27;g&#x27;, {}, svg), tinta = &#x27;currentColor&#x27;;
+  for (const t of esc.ticks) { const y = m.t + (H - m.t - m.b) * (1 - (t - esc.lo) / (esc.hi - esc.lo));
+    el(&#x27;line&#x27;, {x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tinta, &#x27;stroke-opacity&#x27;: t === 0 ? .35 : .1, &#x27;stroke-width&#x27;: 1}, g);
+    const tx = el(&#x27;text&#x27;, {x: m.l - 8, y: y + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = fmt(t, f); }
+  const cada = Math.ceil(xs.length / Math.max(1, Math.floor((W - m.l - m.r) / 64)));
+  xs.forEach((x, i) =&gt; { if (i % cada) return; const tx = el(&#x27;text&#x27;, {x: xPos(i), y: H - m.b + 18, &#x27;text-anchor&#x27;: &#x27;middle&#x27;, &#x27;font-size&#x27;: 11, fill: tinta, &#x27;fill-opacity&#x27;: .62}, g); tx.textContent = rot(x); });
+}
+function grafLinha(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), vals = ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null);
+  const esc = escala(Math.max(...vals), w.eixo_zero === false ? Math.min(...vals) : Math.min(0, ...vals)), svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;});
+  const X = i =&gt; m.l + (W - m.l - m.r) * (xs.length &lt; 2 ? .5 : i / (xs.length - 1));
+  const Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  for (const s of ss) { const c = cores()[s.cor % cores().length], pts = xs.map((x, i) =&gt; [X(i), s.val(x)]).filter(p =&gt; p[1] !== null);
+    el(&#x27;path&#x27;, {d: pts.map((p, i) =&gt; (i ? &#x27;L&#x27; : &#x27;M&#x27;) + p[0] + &#x27;,&#x27; + Y(p[1])).join(&#x27;&#x27;), fill: &#x27;none&#x27;, stroke: c, &#x27;stroke-width&#x27;: 2, &#x27;stroke-linejoin&#x27;: &#x27;round&#x27;}, svg);
+    const ult = pts[pts.length - 1]; if (ult) el(&#x27;circle&#x27;, {cx: ult[0], cy: Y(ult[1]), r: 4, fill: c, stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2}, svg); }
+  const cruz = el(&#x27;line&#x27;, {y1: m.t, y2: H - m.b, stroke: &#x27;currentColor&#x27;, &#x27;stroke-opacity&#x27;: 0, &#x27;stroke-width&#x27;: 1}, svg);
+  const pontos = ss.map(s =&gt; el(&#x27;circle&#x27;, {r: 4, fill: cores()[s.cor % cores().length], stroke: &#x27;var(--cartao)&#x27;, &#x27;stroke-width&#x27;: 2, opacity: 0}, svg));
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / Math.max(1, xs.length - 1)))));
+    cruz.setAttribute(&#x27;x1&#x27;, X(i)); cruz.setAttribute(&#x27;x2&#x27;, X(i)); cruz.setAttribute(&#x27;stroke-opacity&#x27;, .35);
+    ss.forEach((s, k) =&gt; { const v = s.val(xs[i]); pontos[k].setAttribute(&#x27;opacity&#x27;, v === null ? 0 : 1); if (v !== null) { pontos[k].setAttribute(&#x27;cx&#x27;, X(i)); pontos[k].setAttribute(&#x27;cy&#x27;, Y(v)); } });
+    mostrarDica(ev, xs[i], ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})), w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, () =&gt; { esconderDica(); cruz.setAttribute(&#x27;stroke-opacity&#x27;, 0); pontos.forEach(p =&gt; p.setAttribute(&#x27;opacity&#x27;, 0)); });
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarra(alvo, w, ls) {
+  const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
+  const xs = unicos(ls, w.x), ss = series(w, ls), emp = !!w.empilhada;
+  const tot = xs.map(x =&gt; ss.reduce((a, s) =&gt; a + (s.val(x) || 0), 0));
+  const esc = escala(emp ? Math.max(...tot) : Math.max(...ss.flatMap(s =&gt; xs.map(s.val)).filter(v =&gt; v !== null)));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), banda = (W - m.l - m.r) / xs.length;
+  const X = i =&gt; m.l + banda * (i + .5), Y = v =&gt; m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
+  eixos(svg, W, H, m, esc, xs, w.formato, X);
+  const larg = emp ? Math.min(48, banda * .6) : Math.min(ss.length * 24, banda * .8), sub = emp ? larg : larg / ss.length;
+  xs.forEach((x, i) =&gt; { let base = 0;
+    ss.forEach((s, k) =&gt; { const v = s.val(x); if (v === null) return; const c = cores()[s.cor % cores().length];
+      const x0 = emp ? X(i) - larg / 2 : X(i) - larg / 2 + k * sub, y1 = Y(base + v), y0 = Y(base), topo = !emp || k === ss.length - 1;
+      const h = Math.max(0, y0 - y1 - (emp &amp;&amp; k ? 2 : 0)), lw = Math.max(1, sub - (emp ? 0 : 2)), rr = topo ? Math.min(4, lw / 2, h) : 0;
+      el(&#x27;path&#x27;, {d: `M${x0},${y0 - (emp &amp;&amp; k ? 2 : 0)}V${y1 + rr}q0,-${rr} ${rr},-${rr}H${x0 + lw - rr}q${rr},0 ${rr},${rr}V${y0 - (emp &amp;&amp; k ? 2 : 0)}Z`, fill: c}, svg);
+      if (emp) base += v; }); });
+  const zona = el(&#x27;rect&#x27;, {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: &#x27;transparent&#x27;}, svg);
+  zona.addEventListener(&#x27;mousemove&#x27;, ev =&gt; { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.floor((px - m.l) / banda)));
+    const itens = ss.map(s =&gt; ({nome: s.nome, cor: s.cor, v: s.val(xs[i])})); if (emp &amp;&amp; ss.length &gt; 1) itens.push({nome: &#x27;Total&#x27;, cor: -1, v: tot[i]});
+    mostrarDica(ev, xs[i], itens, w.formato); });
+  zona.addEventListener(&#x27;mouseleave&#x27;, esconderDica);
+  alvo.replaceChildren(svg); return ss;
+}
+function grafBarraH(alvo, w, ls) {
+  const ord = [...ls].sort((a, b) =&gt; w.ordenar === &#x27;nao&#x27; ? 0 : b[w.y] - a[w.y]), lin = 30, W = alvo.clientWidth || 600;
+  // a margem segue o rótulo mais longo, até 45% da largura; o que passar disso é cortado com reticências (inteiro na dica)
+  const nomeDe = l =&gt; String(rot(l[w.categoria])), m = {t: 4, r: 90, b: 4, l: Math.min(W * .45, Math.max(150, 16 + 6.6 * Math.max(0, ...ord.map(l =&gt; nomeDe(l).length))))};
+  const cabe = Math.floor((m.l - 16) / 6.6), H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l =&gt; l[w.y]));
+  const svg = el(&#x27;svg&#x27;, {viewBox: `0 0 ${W} ${H}`, role: &#x27;img&#x27;}), c = cores()[0];
+  ord.forEach((l, i) =&gt; { const y = m.t + i * lin, larg = Math.max(2, (W - m.l - m.r) * l[w.y] / (max || 1));
+    const t = el(&#x27;text&#x27;, {x: m.l - 10, y: y + lin / 2 + 4, &#x27;text-anchor&#x27;: &#x27;end&#x27;, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;}, svg); t.textContent = nomeDe(l).length &gt; cabe ? nomeDe(l).slice(0, cabe - 1) + &#x27;…&#x27; : nomeDe(l);
+    const b = el(&#x27;path&#x27;, {d: `M${m.l},${y + 6}H${m.l + larg - 4}q4,0 4,4V${y + lin - 10}q0,4 -4,4H${m.l}Z`, fill: c}, svg);
+    const v = el(&#x27;text&#x27;, {x: m.l + larg + 6, y: y + lin / 2 + 4, &#x27;font-size&#x27;: 12, fill: &#x27;currentColor&#x27;, &#x27;fill-opacity&#x27;: .75}, svg); v.textContent = fmt(l[w.y], w.formato);
+    const z = el(&#x27;rect&#x27;, {x: 0, y, width: W, height: lin, fill: &#x27;transparent&#x27;}, svg);
+    z.addEventListener(&#x27;mousemove&#x27;, ev =&gt; mostrarDica(ev, rot(l[w.categoria]), [{nome: w.rotulo || w.y, cor: 0, v: l[w.y]}], w.formato));
+    z.addEventListener(&#x27;mouseleave&#x27;, esconderDica); });
+  alvo.replaceChildren(svg); return [];
+}
+function tabela(w, ls, colsW) {
+  const cols = (colsW || Object.keys(ls[0] || {}).map(c =&gt; ({coluna: c}))).map(c =&gt; typeof c === &#x27;string&#x27; ? {coluna: c} : c);
+  const num = c =&gt; ls.some(l =&gt; typeof l[c.coluna] === &#x27;number&#x27;);
+  return &#x27;&lt;div class=&quot;tabela-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;th class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${c.rotulo || c.coluna}&lt;/th&gt;`).join(&#x27;&#x27;) +
+    &#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27; + ls.map(l =&gt; &#x27;&lt;tr&gt;&#x27; + cols.map(c =&gt; `&lt;td class=&quot;${num(c) ? &#x27;n&#x27; : &#x27;&#x27;}&quot;&gt;${fmt(l[c.coluna], c.formato || (num(c) ? w.formato : &#x27;texto&#x27;))}&lt;/td&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;) + &#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+}
+function desenhar() {
+  document.querySelectorAll(&#x27;[data-widget]&#x27;).forEach(box =&gt; {
+    const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
+    if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
+    if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
+    if (leg) legenda(leg, ss);
+  });
+}
+document.querySelectorAll(&#x27;.alternar&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  const box = b.closest(&#x27;[data-widget]&#x27;); box.dataset.modo = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;grafico&#x27; : &#x27;tabela&#x27;;
+  b.textContent = box.dataset.modo === &#x27;tabela&#x27; ? &#x27;ver gráfico&#x27; : &#x27;ver tabela&#x27;; desenhar(); }));
+document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.querySelectorAll(&#x27;nav button[data-pagina]&#x27;).forEach(x =&gt; x.setAttribute(&#x27;aria-selected&#x27;, x === b));
+  document.querySelectorAll(&#x27;.pagina&#x27;).forEach(p =&gt; p.classList.toggle(&#x27;ativa&#x27;, p.id === &#x27;pagina-&#x27; + b.dataset.pagina)); desenhar(); }));
+document.querySelector(&#x27;nav .tema&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.documentElement.dataset.tema = escuro() ? &#x27;claro&#x27; : &#x27;escuro&#x27;; desenhar(); });
+matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).addEventListener(&#x27;change&#x27;, desenhar);
+let pendente; addEventListener(&#x27;resize&#x27;, () =&gt; { clearTimeout(pendente); pendente = setTimeout(desenhar, 120); });
+// link direto: #p1 abre a segunda aba, #escuro ou #claro escolhe o tema (pode juntar: #p1&amp;escuro)
+for (const t of decodeURIComponent(location.hash.slice(1)).split(&#x27;&amp;&#x27;).filter(Boolean)) {
+  if (t === &#x27;escuro&#x27; || t === &#x27;claro&#x27;) document.documentElement.dataset.tema = t;
+  const b = document.querySelector(`nav button[data-pagina=&quot;${t}&quot;]`); if (b) b.click();
+}
+desenhar();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+" loading="lazy" title="relatorio"></iframe></div></article>
+<article class="app"><h2>app React (AppKit)</h2><p><b>Para:</b> quem quer o painel vivo, com o acesso de cada pessoa</p>
+<p>Qualquer modelo acima vira um app do Databricks que consulta na hora, como a pessoa que abre (on-behalf-of-user):
+<code>painel_html.py appkit &lt;pasta&gt;</code>. Ocupa uma vaga de app no workspace: só com o sim do dono.</p></article>
+</main></body></html>

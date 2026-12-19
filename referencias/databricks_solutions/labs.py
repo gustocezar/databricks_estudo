@@ -50,6 +50,12 @@ LABS = [
            "governanca/contratos.py). " + NAO_INSTALAR,
          s="adiado", sn="Triagem de 02/12: aproveitada a ideia (contrato ODCS gerado por código e conferido na sonda); "
                         "instalar só se o contrato precisar de revisão por responsáveis num app."),
+    dict(n="automated-uc-metric-views", c="SEM", r="M", fe="C", cm="Semântica", pr="P19, P47",
+         fn="App com Lakebase; mesma ferramenta publicada na databricks-solutions. {}".format(NAO_INSTALAR),
+         f="Recomenda e cria metric views a partir das consultas que se repetem e custam no `system.query.history`: minera o formato das consultas, gera o YAML e o DDL, valida reescrevendo os exemplos com MEASURE() e acompanha a adoção todo dia.",
+         u="Um bundle com app (React, FastAPI e Lakebase), um job de descoberta e um job de adoção; o modelo de linguagem só escreve nomes e descrições.",
+         k="Descobrir que métricas o uso real pede, cobrir consultas repetidas com uma metric view governada, medir se cada view é lida ou regrediu.",
+         b="Mesma leitura do repositório de mesmo nome na databricks-solutions: aproveitar a ideia (consultas repetidas fora das metric views), sem instalar."),
     dict(n="ontobricks", c="SEM", r="M", fe="C", cm="Semântica", pr="P17, P25",
          fn="App com Lakebase e chamadas de LLM.",
          f="Fábrica de contexto: transforma tabelas do Unity Catalog numa camada de contexto certificada, com grafos de "

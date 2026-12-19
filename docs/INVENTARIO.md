@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 19/12/2026 03:38. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 19/12/2026 16:18. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -144,6 +144,8 @@
 | `regras` | `funcoes.py` | Regras de negócio do pós-venda como funções SQL do Unity Catalog (fonte única da regra). |
 | `regras` | `paridade.py` | Paridade: as funções de regra devolvem exatamente o que o pipeline já gravou? |
 | `regras` | `uc.py` | Cliente mínimo da Statement Execution API (SDK do Databricks), usado pelas funções, pelos cenários e pela paridade. |
+| `specs/.local/paineis/qualidade_dados/app/node_modules/flatted/python` | `flatted.py` |  |
+| `specs/.local/paineis/qualidade_dados` | `simular.py` | Serve o front React compilado e responde /api/analytics/query/<dataset> com o dados.json (sem warehouse). Só teste local. |
 | `specs/aplicar-base-bruta` | `base_ficticia.py` | Base bruta fictícia de carteira de crédito, para ensaiar o spec /aplicar-base-bruta numa base que não é o pos_venda. |
 | `specs/aplicar-base-bruta` | `base_ficticia_sinistros.py` | Segunda base bruta fictícia, de sinistros de seguro de vida, para provar a P50 (framework por módulos) numa base que |
 | `sustentacao` | `gerar_sustentacao.py` | Sustentação: tempo de execução dos jobs e pipelines diários do pos_venda, no schema pos_venda.sustentacao. |
@@ -160,6 +162,8 @@
 | `pos_venda_finops` | `finops/databricks.yml` |
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |
 | `pos_venda_paineis_financeiros` | `paineis_financeiros/databricks.yml` |
+| `painel-carteira` | `specs/.local/paineis/carteira_diretoria/app/databricks.yml` |
+| `painel-qualidade` | `specs/.local/paineis/qualidade_dados/app/databricks.yml` |
 | `pos_venda_sustentacao` | `sustentacao/databricks.yml` |
 | `pos_venda_tuning` | `tuning/databricks.yml` |
 
@@ -231,4 +235,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 16/12/2026 18:59: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 16/12/2026 15:51: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

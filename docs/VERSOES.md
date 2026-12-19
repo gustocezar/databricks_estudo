@@ -23,6 +23,47 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.12.0 · 19/12/2026 · modelos de painel para escolher, e o mapa dos repositórios
+
+Versão menor sobre a v1.11.0. Quem pede um painel ao agente recebe quatro modelos com os mesmos números e escolhe um, em HTML
+ou como app React. Os 195 repositórios pesquisados ganharam um documento que diz o que cada um faz, que problema resolve e o
+impacto aqui. A migração do Power BI lê `.pbix` de qualquer tamanho e aceita o link sem instalar o Azure CLI. **O app
+`painel-carteira` que está no ar ainda não tem o conserto do gráfico que mostrava zero em dia sem medição.**
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Quatro modelos por pedido | galeria com o original, o executivo, o de outros gráficos e o relatório, sem consulta nova | `painel_html.py variantes` e `escolher`, [README](../paineis_html/README.md) |
+| HTML ou React | quando usar cada um; o mesmo pedido sai nos dois | [README](../paineis_html/README.md), skill `/painel-html` |
+| Dia sem medição não é zero | o gráfico em React mostra a falta como falta, o nome certo da série e a barra empilhada (L159) | `paineis_html/appkit_modelo/` |
+| Gráficos mais legíveis | eixo próximo do teto quando pedido, e nome longo inteiro na barra deitada | `paineis_html/painel_html.py` |
+| Mapa dos repositórios | 152 da databricks-solutions e 43 da databrickslabs, por problema, com a recomendação | [REPOSITORIOS.md](../referencias/databricks_solutions/REPOSITORIOS.md) |
+| `.pbix` de qualquer tamanho | o limite de 2 GB saiu; modelo que não abre ainda entrega páginas e visuais | `powerbi_migracao/leitor.py` |
+| Link do Power BI sem o Azure CLI | login pela página da Microsoft, só com o Python | `powerbi_migracao/leitor.py` |
+| Checagem de links | ignora `specs/.local`, que fica fora do Git e parava o loop noturno | `docs/validar_docs.py`, `noturno/noturno.py` |
+
+### O que mudou no workspace
+
+Nada. Nenhum deploy, job, agenda ou consulta no warehouse.
+
+### Como foi conferida
+
+- Sem rede: `painel_html.py testar` 44 de 44, `estudio.py testar` 282 de 282, `migrar.py testar` 222 de 222,
+  `repositorios.py testar` 4 de 4 e `mutantes.py checar` 230 de 230.
+- Painel de qualidade em HTML e em React, no navegador, nas três abas, com o dado gravado em 15/12: os 4 KPIs iguais. No
+  React, as respostas foram simuladas nesta máquina; o projeto passa no `tsc` e no `vite build`.
+- Um `.pbix` fictício de 2,9 GB lido em 12 s.
+- Painéis AI/BI, pela API em 19/12: 9 painéis, 0 erros e 0 avisos.
+
+### Limitações conhecidas
+
+- O `painel-carteira` no ar pede novo deploy para receber o conserto da L159.
+- O painel de qualidade em React não foi implantado nem consultou o Databricks: as três vagas de app estão em uso.
+- O login da Microsoft não foi feito até o fim com uma conta de empresa, e nenhum `.pbix` nem link real foi comparado com o Power BI.
+- O loop noturno não trabalhou em 17/12 nem em 19/12, por causa de mudanças sem commit no clone do Mac.
+- Continuam as limitações da v1.11.0 que não aparecem acima.
+
 ## v1.11.0 · 18/12/2026 · migrar sem acesso à origem, e um estúdio que aguenta queda
 
 Versão menor sobre a v1.10.0. Com o arquivo do Power BI em mãos e sem acesso aos dados, já dá para escolher o que migrar, pedir

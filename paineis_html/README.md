@@ -17,10 +17,37 @@ fictício fica no repositório.
 | Checar a especificação (regras H01 a H12) | `painel_html.py checar` | — |
 | Rodar as consultas (só leitura, com o sim do dono) e guardar só agregados, com a hora e o hash | `painel_html.py consultar`; no exemplo, um gerador fictício | `dados.json` |
 | Desenhar o HTML | `painel_html.py desenhar` | `painel.html` |
+| Oferecer quatro modelos com os mesmos dados e adotar o escolhido | `painel_html.py variantes` e `escolher` | `variantes/index.html` |
 | Conferir que o HTML carrega o `dados.json` e que cada KPI é a conta refeita do dado | `painel_html.py conferir` | — |
 
 **O modelo nunca escreve um número no painel.** O texto livre da especificação não pode ter número (H07): todo número
 vem do `dados.json`, e a conferência prova isso.
+
+## Modelos para escolher
+
+`painel_html.py variantes <pasta>` desenha o mesmo pedido em quatro modelos e monta uma galeria para abrir no navegador.
+Muda só o arranjo e a forma dos gráficos: o SQL e o `dados.json` são os mesmos, sem consulta nova.
+
+| Modelo | Para quem | O que mostra |
+|---|---|---|
+| `original` | quem pediu | o painel como foi escrito, com abas |
+| `executivo` | diretoria | uma tela: indicadores, a tendência principal e até dois gráficos de apoio |
+| `graficos` | quem compara formas | as mesmas abas, com outra forma em cada gráfico |
+| `relatorio` | quem lê, imprime ou manda em PDF | uma página, cada gráfico seguido da tabela |
+
+`painel_html.py escolher <pasta> <modelo>` adota o escolhido. A galeria lembra também a opção do app React, com o comando
+`appkit`. O exemplo está em [exemplos/carteira/variantes/](exemplos/carteira/variantes/index.html). Para a pessoa montar o painel
+sozinha, o caminho é a tela do estúdio, mais abaixo: ela tem os próprios modelos e troca gráfico por gráfico.
+
+| | HTML | App React |
+|---|---|---|
+| Dado | gravado na hora da consulta | consultado quando a pessoa abre |
+| Acesso | quem tem o arquivo vê tudo | o Unity Catalog aplica a permissão de cada pessoa |
+| Onde roda | em qualquer navegador, sem servidor | Databricks App (no Free Edition, até três) |
+| Quando usar | mandar, imprimir, guardar como evidência | uso diário, público com acessos diferentes |
+
+Dois campos da especificação valem nos dois: `eixo_zero: false` aproxima o eixo de uma linha que fica perto do teto, e
+`ordenar: nao` mantém a ordem do SQL na barra deitada.
 
 ## O app React (AppKit, R1)
 
@@ -41,6 +68,10 @@ vem do `dados.json`, e a conferência prova isso.
 
 Conferido com o AppKit 0.84 em 15/12: a camada sobre o projeto do `apps init` passa no `tsc` (0 erros nos arquivos do
 painel) e no `vite build`. Em 16/12, o mesmo com o que o estúdio baixa, em 21 variações de layout, gráfico e marca.
+
+Em 19/12, o painel de qualidade saiu nos dois formatos, com os mesmos números. Lado a lado, o React mostrava como zero o dia sem
+medição: o AppKit 0.84 troca o valor ausente por zero, muda o nome das séries e não empilha a barra em pé. `formato.ts` passou a
+entregar as séries prontas (L159). **O `painel-carteira` implantado ainda é o de antes desse conserto.**
 
 Implantado em 15/12 como `painel-carteira` (R2, a última vaga de app), com o pedido real. Os 4 KPIs saem iguais aos do
 HTML. Em `system.query.history`, as consultas do painel rodam com o usuário da pessoa, e a mesma leitura feita pela
@@ -135,6 +166,10 @@ python3 paineis_html/painel_html.py exemplo
 
 ```bash
 python3 paineis_html/painel_html.py checar paineis_html/exemplos/carteira
+```
+
+```bash
+python3 paineis_html/painel_html.py variantes paineis_html/exemplos/carteira
 ```
 
 ```bash

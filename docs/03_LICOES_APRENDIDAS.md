@@ -905,3 +905,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   `valor_total_pendente` da fato diária inteira: R$ 4,6 bilhões em vez de R$ 34,8 milhões. O dia era um número
   (`data_referencia_sk`), e os testes simulados só tinham coluna do tipo data. → reconheça a fonte diária pela descrição e pela data de
   referência, aceite só essa data como "um dia" (vencimento não serve) e teste com a tabela real. (`paineis_html/estudio_fontes.py`)
+- **L159** Biblioteca de gráfico pode trocar dado ausente por zero. Em 19/12, o painel de qualidade em React mostrava nota 0% em dias
+  em que o DQX não rodou; no HTML, com o mesmo dado, a linha só acabava antes. O AppKit 0.84 preenche a falta com zero, e os KPIs
+  batiam, então a conferência não via. → entregue as séries prontas, com o ausente como `null`, compare o gráfico com outra
+  saída do mesmo dado e teste com uma série incompleta. (`paineis_html/appkit_modelo/formato.ts`)

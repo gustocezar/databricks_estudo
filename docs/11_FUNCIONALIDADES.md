@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **35 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 16 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 19/12/2026 03:38 (Brasília).
+**10 funcionalidades**, **35 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 16 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 19/12/2026 16:14 (Brasília).
 
 ## 1 · Mapa
 
@@ -31,7 +31,7 @@
 - **Demonstração sem cota:**
   - `python3 carga_diaria/conferir_dia.py testar`: ok (0.1 s)
   - `python3 carga_diaria/calendario.py testar`: ok (0.0 s)
-  - `python3 governanca/caso_integrado.py testar`: ok (0.0 s)
+  - `python3 governanca/caso_integrado.py testar`: ok (0.1 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 2. Qualidade de dados
@@ -42,8 +42,8 @@
 - **Onde ver:** [DQX Studio (trilha B)](../dqx_studio/README.md); [DQX como código (trilha A)](../dqx_codigo/README.md); [qualidade central](../governanca/qualidade_central.py).
 - **Blocos do 09:** Qualidade: barreira e DQX; Score de qualidade (P51); Qualidade central (N50 a N53); Completude por coluna crítica (07/12, N56); Custo da qualidade (07/12, lacunas 9 e 3); POC de profiling (07/12, T4A.1).
 - **Demonstração sem cota:**
-  - `python3 governanca/qualidade_central.py testar`: ok (0.0 s)
-  - `python3 dqx_studio/regras/anonimizar_amostras.py testar`: ok (0.0 s)
+  - `python3 governanca/qualidade_central.py testar`: ok (0.1 s)
+  - `python3 dqx_studio/regras/anonimizar_amostras.py testar`: ok (0.1 s)
 - **Lacunas:** 6 (na seção 3).
 
 ### 3. Regras de negócio e de qualidade com vigência
@@ -54,9 +54,9 @@
 - **Onde ver:** [regras de cálculo](../regras/README.md); [catálogo com vigência](../regras/catalogo/README.md); [questionário do negócio](../regras/questionario/QUESTIONARIO_NEGOCIO.md).
 - **Blocos do 09:** Regras de cálculo (BDD); Catálogo de regras com vigência.
 - **Demonstração sem cota:**
-  - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.1 s)
+  - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.2 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.5 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (1.0 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -67,9 +67,9 @@
 - **Onde ver:** [modelo de dados](../docs/modelo_dados/README.md); [contrato da gold](../contratos/README.md).
 - **Blocos do 09:** Modelo de dados e Wikis; Contrato de dados da gold.
 - **Demonstração sem cota:**
-  - `python3 governanca/contratos.py testar`: ok (0.3 s)
-  - `python3 governanca/contratos.py validar`: ok (0.4 s)
-  - `python3 contratos/dqx_contrato.py testar`: ok (0.3 s)
+  - `python3 governanca/contratos.py testar`: ok (0.5 s)
+  - `python3 governanca/contratos.py validar`: ok (0.7 s)
+  - `python3 contratos/dqx_contrato.py testar`: ok (0.7 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 5. Métricas e KPIs
@@ -80,23 +80,23 @@
 - **Onde ver:** [fichas dos KPIs](../governanca/kpis/FICHAS.md); [paridade](../governanca/kpis/PARIDADE.md).
 - **Blocos do 09:** Mesmo KPI, mesmo número (P52).
 - **Demonstração sem cota:**
-  - `python3 governanca/kpis.py testar`: ok (0.0 s)
+  - `python3 governanca/kpis.py testar`: ok (0.1 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 6. Ontologia, Genie, painéis e Power BI
 
-<a id="consumo"></a>Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com os números conferidos contra o dado.
+<a id="consumo"></a>Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os números conferidos contra o dado.
 
 - **Nível:** Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido (3 de 3 critérios; 5 de 5 critérios; 4 de 5 critérios).
 - **Onde ver:** [triagem da Genie](../governanca/genie/scanner/TRIAGEM.md); [painéis](../governanca/paineis/API.md); [Power BI](../paineis_financeiros/powerbi/README.md); [painel HTML](../paineis_html/README.md); [migrar um relatório do Power BI](../powerbi_migracao/README.md).
 - **Blocos do 09:** Ontologia, metric views e Genie; Painéis AI/BI; Power BI; Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2); Migrar um relatório do Power BI (17/12).
 - **Demonstração sem cota:**
-  - `python3 governanca/genie.py testar`: ok (0.0 s)
-  - `python3 governanca/acesso_genie.py testar`: ok (0.0 s)
+  - `python3 governanca/genie.py testar`: ok (0.1 s)
+  - `python3 governanca/acesso_genie.py testar`: ok (0.1 s)
   - `python3 governanca/paineis.py testar`: ok (0.1 s)
-  - `python3 governanca/paineis.py checar`: ok (0.3 s)
-  - `python3 paineis_html/painel_html.py testar`: ok (0.1 s)
-  - `python3 powerbi_migracao/migrar.py testar`: ok (3.2 s)
+  - `python3 governanca/paineis.py checar`: ok (2.1 s)
+  - `python3 paineis_html/painel_html.py testar`: ok (0.3 s)
+  - `python3 powerbi_migracao/migrar.py testar`: ok (5.8 s)
 - **Lacunas:** 6 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
@@ -123,7 +123,7 @@
 - **Demonstração sem cota:**
   - `python3 governanca/schema_drift.py testar`: ok (0.0 s)
   - `python3 tuning/tuning.py testar`: ok (0.1 s)
-  - `python3 governanca/sql_util.py testar`: ok (0.0 s)
+  - `python3 governanca/sql_util.py testar`: ok (0.1 s)
 - **Lacunas:** 4 (na seção 3).
 
 ### 9. Framework para outra base
@@ -135,11 +135,11 @@
 - **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Fábrica, o próximo passo de cada base (13/12, P54); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
 - **Demonstração sem cota:**
   - `python3 governanca/fabrica.py testar`: ok (0.1 s)
-  - `python3 governanca/modulos.py testar`: ok (0.1 s)
-  - `python3 governanca/modulos.py checar`: ok (0.0 s)
+  - `python3 governanca/modulos.py testar`: ok (0.2 s)
+  - `python3 governanca/modulos.py checar`: ok (0.1 s)
   - `python3 governanca/cenario.py testar`: ok (0.1 s)
   - `python3 governanca/linhagem_base.py testar`: ok (0.1 s)
-  - `python3 governanca/antes_depois.py testar`: ok (0.1 s)
+  - `python3 governanca/antes_depois.py testar`: ok (0.2 s)
   - `python3 governanca/descobrir_base.py testar`: ok (0.1 s)
 - **Lacunas:** 8 (na seção 3).
 
@@ -151,10 +151,10 @@
 - **Onde ver:** [loop noturno](../noturno/README.md); [CI](../.github/workflows/ci.yml).
 - **Blocos do 09:** Segurança do CI (18/12); Loop noturno; CI.
 - **Demonstração sem cota:**
-  - `python3 noturno/noturno.py testar`: ok (0.1 s)
-  - `python3 governanca/workflows.py testar`: ok (0.0 s)
-  - `python3 governanca/apelidos.py testar`: ok (0.0 s)
-  - `python3 governanca/deriva_deploy.py testar`: ok (0.3 s)
+  - `python3 noturno/noturno.py testar`: ok (0.2 s)
+  - `python3 governanca/workflows.py testar`: ok (0.1 s)
+  - `python3 governanca/apelidos.py testar`: ok (0.1 s)
+  - `python3 governanca/deriva_deploy.py testar`: ok (0.6 s)
 - **Lacunas:** 3 (na seção 3).
 
 ## 3 · Lacunas, por impacto
@@ -164,7 +164,7 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | # | Impacto | Funcionalidade | O que falta | Espera / evidência | Origem |
 |---|---|---|---|---|---|
 | 1 | barra o nível | Ontologia, Genie, painéis e Power BI | boas práticas da Genie prontas no scanner | scanner de boas práticas da Genie: 8/12 Not Ready; 8/12 Not Ready | maturidade · Genie e apps |
-| 2 | barra o nível | Catálogo, metadados e acesso | tags obrigatórias em todo job e pipeline | 11 de 19 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-13) | maturidade · Catálogo, metadados e acesso |
+| 2 | barra o nível | Catálogo, metadados e acesso | tags obrigatórias em todo job e pipeline | 11 de 19 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-18) | maturidade · Catálogo, metadados e acesso |
 | 3 | barra o nível | Catálogo, metadados e acesso | descrição na meta no workspace inteiro (DOC01) | DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08) | maturidade · Catálogo, metadados e acesso |
 | 4 | agente | Dados, medalhão e carga diária | o notebook 20 que grava a descrição da coluna nova, no workspace (espera o deploy da carga); a coerência das versões dentro da carga, que começa em 05/12 ; o estorno de mês fechado com dado real (a base não tem estorno que desfaça pagamento); o `_execucao_id` casado com `sustentacao.execucoes_tarefa`; a reabertura de um mês no workspace (cria versão permanente, espera motivo real do dono); as tarefas 36 e 37 pela agenda e o tempo delas no SLA | tempo | 09 · Dados, medalhão e carga diária |
 | 5 | agente | Qualidade de dados | a tarefa religando o Lakebase num job real (L130) | cota | 09 · Qualidade: barreira e DQX |
@@ -176,7 +176,7 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 11 | dono | Regras de negócio e de qualidade com vigência | os cenários no CI (C06); a multa v2 em linha apta com 0 dia de atraso (a barreira recusa o vencimento no próprio dia) | segredos; o gerador não produz o caso | 09 · Regras de cálculo (BDD) |
 | 12 | dono | Regras de negócio e de qualidade com vigência | a reabertura de uma pendência que já tinha sido paga (os estornos plantados caem em pendências nunca pagas) | agenda da trilha A; gerador; sim do dono | 09 · Catálogo de regras com vigência |
 | 13 | dono | Modelo de dados e contrato | as contagens da rodada agendada (checagens e reprovações em `dqx_contrato_diario`); as 52 regras `sql` e a de texto, que o DQX pula | dono | 09 · Contrato de dados da gold |
-| 14 | dono | Ontologia, Genie, painéis e Power BI | o painel por tabela com uma fonte de outra empresa ou do `hive_metastore`, e um CSV real de empresa; a barra de progresso e o cancelar durante uma pergunta real à Genie; o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir` | dono | 09 · Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2) |
+| 14 | dono | Ontologia, Genie, painéis e Power BI | o `painel-carteira` implantado de novo com o conserto da L159; o painel de qualidade em React consultando o Databricks; o painel por tabela com uma fonte de outra empresa ou do `hive_metastore`, e um CSV real de empresa; a barra de progresso e o cancelar durante uma pergunta real à Genie; o login real pelo botão, com uma pessoa na página do Databricks, e com uma segunda conta; o Teams (nada foi ligado), uma marca real, o painel dentro de uma aba do Teams, a recomendação num workspace com outro acesso, a camada React baixada do estúdio com dado real, o estúdio com a cota esgotada e com várias pessoas; a skill rodada no Copilot e no Codex; duas pessoas com acessos diferentes no app (o workspace tem uma só); o modo escuro do app; Safari, Firefox, celular e impressão; a paridade automática com `kpis.py` dentro da `conferir` | dono | 09 · Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2) |
 | 15 | dono | Ontologia, Genie, painéis e Power BI | o notebook do dbldatagen e o `dados.sql` rodados no Databricks; a conferência das fórmulas no Power BI Desktop com o dado fictício; a escolha e o dado fictício nas telas com um relatório real; um `.pbix` real pela biblioteca `pbixray`, também para os modos de armazenamento; os ajustes do guia num modelo real em DirectQuery; o link com um login real, agora pelo navegador; as consultas no warehouse e a conferência e a homologação contra o Power BI real; o `refazer` de ponta a ponta (relê, consulta e homologa) e a sonda das datas pelo warehouse; a leitura das descrições no Unity Catalog pela API; as telas com um link real; a ligação com o Unity Catalog num relatório de outra empresa, com SQL escrito no Power BI ou com permissão parcial; o lote com uma pasta real e um `.pbix` com dados pela `pbixray`; o tempo medido num warehouse e num Power BI reais, e a exportação real do Performance Analyzer; o app React compilado num projeto do AppKit; o painel AI/BI criado no workspace; a skill no Copilot e no Codex | dono | 09 · Migrar um relatório do Power BI (17/12) |
 | 16 | dono | Catálogo, metadados e acesso | as tags nos 8 fora do repositório; os 6 jobs da observabilidade sem política; o PLT01 e as tags no billing, que a sonda e o dia seguinte medem | dono | 09 · Tags obrigatórias (P44) |
 | 17 | dono | Operação: conformidade, custo e sustentação | um disparo real de cada alerta (pausados até o dono ligar); o forecast subestimou o backtest (US$ 162,66 × US$ 297,20); os limiares, a rever em 2 semanas (D2); a primeira execução pela agenda do job do rateio, em 19/12, às 07:00, já com as colunas novas | dono; tempo | 09 · Custo e uso (FinOps) |

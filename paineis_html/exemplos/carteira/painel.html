@@ -144,7 +144,7 @@ function eixos(svg, W, H, m, esc, xs, f, xPos) {
 function grafLinha(alvo, w, ls) {
   const W = alvo.clientWidth || 600, H = w.altura || 260, m = {t: 10, r: 14, b: 30, l: 64};
   const xs = unicos(ls, w.x), ss = series(w, ls), vals = ss.flatMap(s => xs.map(s.val)).filter(v => v !== null);
-  const esc = escala(Math.max(...vals), Math.min(0, ...vals)), svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  const esc = escala(Math.max(...vals), w.eixo_zero === false ? Math.min(...vals) : Math.min(0, ...vals)), svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
   const X = i => m.l + (W - m.l - m.r) * (xs.length < 2 ? .5 : i / (xs.length - 1));
   const Y = v => m.t + (H - m.t - m.b) * (1 - (v - esc.lo) / (esc.hi - esc.lo));
   eixos(svg, W, H, m, esc, xs, w.formato, X);
@@ -186,11 +186,13 @@ function grafBarra(alvo, w, ls) {
   alvo.replaceChildren(svg); return ss;
 }
 function grafBarraH(alvo, w, ls) {
-  const ord = [...ls].sort((a, b) => w.ordenar === 'nao' ? 0 : b[w.y] - a[w.y]), lin = 30, m = {t: 4, r: 90, b: 4, l: 150};
-  const W = alvo.clientWidth || 600, H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l => l[w.y]));
+  const ord = [...ls].sort((a, b) => w.ordenar === 'nao' ? 0 : b[w.y] - a[w.y]), lin = 30, W = alvo.clientWidth || 600;
+  // a margem segue o rótulo mais longo, até 45% da largura; o que passar disso é cortado com reticências (inteiro na dica)
+  const nomeDe = l => String(rot(l[w.categoria])), m = {t: 4, r: 90, b: 4, l: Math.min(W * .45, Math.max(150, 16 + 6.6 * Math.max(0, ...ord.map(l => nomeDe(l).length))))};
+  const cabe = Math.floor((m.l - 16) / 6.6), H = m.t + m.b + lin * ord.length, max = Math.max(...ord.map(l => l[w.y]));
   const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'}), c = cores()[0];
   ord.forEach((l, i) => { const y = m.t + i * lin, larg = Math.max(2, (W - m.l - m.r) * l[w.y] / (max || 1));
-    const t = el('text', {x: m.l - 10, y: y + lin / 2 + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, svg); t.textContent = rot(l[w.categoria]);
+    const t = el('text', {x: m.l - 10, y: y + lin / 2 + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor'}, svg); t.textContent = nomeDe(l).length > cabe ? nomeDe(l).slice(0, cabe - 1) + '…' : nomeDe(l);
     const b = el('path', {d: `M${m.l},${y + 6}H${m.l + larg - 4}q4,0 4,4V${y + lin - 10}q0,4 -4,4H${m.l}Z`, fill: c}, svg);
     const v = el('text', {x: m.l + larg + 6, y: y + lin / 2 + 4, 'font-size': 12, fill: 'currentColor', 'fill-opacity': .75}, svg); v.textContent = fmt(l[w.y], w.formato);
     const z = el('rect', {x: 0, y, width: W, height: lin, fill: 'transparent'}, svg);

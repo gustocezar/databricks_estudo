@@ -18,6 +18,22 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Versão v1.12.0 preparada: modelos de painel para escolher, e o mapa dos repositórios
+- **O que mudou:** a skill `/painel-html` mostra quatro modelos do mesmo pedido, sem consulta nova, e a pessoa escolhe; o README diz
+  quando usar HTML e quando usar React. `eixo_zero` e `ordenar` valem nos dois. O `REPOSITORIOS.md` reúne 195 repositórios por
+  problema, com o impacto de cada um. Maturidade em dia (3 apps, 23 conferências do FinOps).
+- **Também corrigido:** no React, dia sem medição aparecia como nota 0%, o nome da série saía trocado e a barra em pé não empilhava
+  (L159); no HTML, nome longo era cortado na barra deitada; a checagem de links reprovava por causa de `specs/.local`, fora do Git.
+- **Por quê:** pedido do dono em 15/12: documento dos repositórios, exemplos para escolher o modelo e um painel de qualidade em cada formato.
+- **Onde:** `paineis_html/`, `referencias/databricks_solutions/`, `.agents/skills/painel-html/`, `docs/validar_docs.py`, `noturno/noturno.py`,
+  `.github/workflows/ci.yml`.
+- **Conferência:** `painel_html.py testar` 44/44, com o `formato.ts` rodado no Node; `estudio.py testar` 282/282; `migrar.py testar` 222/222;
+  `mutantes.py checar` 230/230; `repositorios.py testar` 4/4; painel de qualidade em HTML e em React aberto no navegador nas 3 abas, com os
+  4 KPIs iguais; `tsc` e `vite build` sem erro. Sem warehouse e sem deploy.
+- **Não verificado:** o React de qualidade consultando o Databricks (as respostas foram simuladas com o dado gravado em 15/12); o
+  `painel-carteira` no ar, que ainda é o de antes do conserto; o React no escuro e no celular; a skill nova no Copilot e no Codex.
+- **Docs atualizadas:** AGENTS · README · VERSOES · framework (P27) · playbook (M8) · lições (L159) · 09 · Situação · funcionalidades · maturidade
+
 ### Link do Power BI sem instalar o Azure CLI
 - **O que mudou:** para ler um relatório pelo link, a página de login da Microsoft abre no navegador, só com o Python. O acesso fica na
   memória, vale para os dois serviços (Power BI e Fabric) e some ao fechar. Quem já tem o Azure CLI com login continua com ele, agora também

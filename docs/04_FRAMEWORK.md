@@ -599,7 +599,9 @@ Os outros documentos complementam este:
 ### P27 · Catálogo de aceleradores revisto a cada fase
 - **Origem:** organização [databricks-solutions](https://github.com/databricks-solutions); prática do projeto (L69).
 - **Como aplicamos:**
-  - Os 149 repositórios estão catalogados em `referencias/databricks_solutions/` (em dia em 10/12/2026).
+  - Os 152 repositórios estão catalogados em `referencias/databricks_solutions/` (em dia em 15/12/2026).
+  - Com os 43 ativos da databrickslabs, o [mapa por problema](../referencias/databricks_solutions/REPOSITORIOS.md) diz o que cada
+    um faz, que problema resolve e o impacto aqui; `repositorios.py testar` confere no CI.
   - Cada um tem a situação no projeto: aplicado, proposto ou adiado, com o motivo.
   - A revisão de 22/11 gerou 7 propostas, das quais 3 já foram aplicadas.
   - Desde 23/11, um guia escrito para LLM transforma o catálogo em opções ranqueadas (seção
@@ -632,7 +634,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 158 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 159 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
@@ -1647,10 +1649,10 @@ Os outros documentos complementam este:
 
 ## Opções databricks-solutions: qual acelerador usar a seguir
 
-Os 149 repositórios públicos da organização [databricks-solutions](https://github.com/databricks-solutions) estão
+Os 152 repositórios públicos da organização [databricks-solutions](https://github.com/databricks-solutions) estão
 num guia escrito para que uma LLM, ou uma pessoa, escolha a melhor opção para o projeto:
 [OPCOES_PARA_LLM.md](../referencias/databricks_solutions/OPCOES_PARA_LLM.md) e a versão estruturada
-[opcoes.json](../referencias/databricks_solutions/opcoes.json). Desde 10/12/2026 o guia lista também os 42
+[opcoes.json](../referencias/databricks_solutions/opcoes.json). Desde 10/12/2026 o guia lista também os 43
 repositórios ativos da [databrickslabs](https://github.com/databrickslabs) (`labs.py`), como `databrickslabs/<nome>`:
 as mesmas regras de escolha valem para as duas organizações, e de um projeto Labs, sem suporte formal, o projeto
 aproveita a ideia e só instala o que já é dependência (DQX e dbldatagen).

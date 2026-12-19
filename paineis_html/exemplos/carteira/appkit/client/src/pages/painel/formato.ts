@@ -78,3 +78,36 @@ export function colunas(ls: Linha[], x: string, ys: string[], rotulos: Record<st
   });
   return { dados, series: nomes };
 }
+
+/**
+ * As options do ECharts com as séries prontas. O AppKit 0.84 troca o valor ausente por zero (dia sem medição virava nota
+ * zero, L159), muda o nome da série ("código" vira "CóDigo") e só empilha barra deitada. Aqui o ausente é null, o nome
+ * é o do dado e o eixo começa em zero, salvo com eixo_zero: false na linha.
+ */
+export function opcoesVertical(dados: Linha[], x: string, series: string[], cores: string[],
+  o: { linha: boolean; empilhada?: boolean; eixo_zero?: boolean; formato?: string }) {
+  return {
+    xAxis: { type: 'category', data: dados.map((d) => String(d[x] ?? '')), axisLabel: { hideOverlap: true } },
+    yAxis: { type: 'value', scale: o.linha && o.eixo_zero === false, axisLabel: { formatter: (v: number) => fmt(v, o.formato) } },
+    series: series.map((s, i) => ({
+      name: s, type: o.linha ? 'line' : 'bar', data: dados.map((d) => num(d[s])), color: cores[i % cores.length],
+      ...(o.linha ? { connectNulls: true, showSymbol: dados.length < 2 } : {}),
+      ...(!o.linha && o.empilhada ? { stack: 'total' } : {}),
+      tooltip: { valueFormatter: (v: unknown) => fmt(v, o.formato) },
+    })),
+  };
+}
+
+/** Barra deitada: do maior para o menor, como no HTML (ordenar: nao mantém a ordem do SQL); o ECharts desenha de baixo para cima. */
+export function opcoesDeitada(ls: Linha[], categoria: string, y: string, rotulo: string, cor: string,
+  o: { ordenar?: string; formato?: string }) {
+  const ord = o.ordenar === 'nao' ? [...ls] : [...ls].sort((a, b) => (num(b[y]) ?? -Infinity) - (num(a[y]) ?? -Infinity));
+  ord.reverse();
+  return {
+    grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
+    xAxis: { type: 'value', axisLabel: { hideOverlap: true, formatter: (v: number) => fmt(v, o.formato) } },
+    yAxis: { type: 'category', data: ord.map((l) => rot(l[categoria])), axisLabel: { width: 260, overflow: 'truncate' } },
+    series: [{ name: rotulo, type: 'bar', data: ord.map((l) => num(l[y])), color: cor,
+      tooltip: { valueFormatter: (v: unknown) => fmt(v, o.formato) } }],
+  };
+}

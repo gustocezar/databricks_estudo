@@ -18,8 +18,9 @@ FORA = ("referencias", ".venv", "node_modules", ".git")
 
 
 def local(p):
-    # worktrees de outras sessões (.claude/worktrees/, fora do Git) não são documentação deste clone (N44)
-    return ".claude" in p.parts and "worktrees" in p.parts
+    # worktrees de outras sessões (.claude/worktrees/) e specs/.local/ ficam fora do Git: não são documentação deste
+    # clone (N44). Em 17 e 19/12, o LEIA de um app em specs/.local/ barrou o push do loop noturno.
+    return {".claude", "worktrees"} <= set(p.parts) or {"specs", ".local"} <= set(p.parts)
 DESDE_NAO_VERIFICADO = "2026-12-16"   # entradas do CHANGELOG a partir deste dia dizem o que não foi verificado
 # regras que o Copilot precisa ver sempre, nas instruções que ele carrega em toda conversa (o resto ele lê no AGENTS.md)
 REGRAS_COPILOT = ["AGENTS.md", "Não verificado", "noturno/brief.py validar", "docs/validar_docs.py",

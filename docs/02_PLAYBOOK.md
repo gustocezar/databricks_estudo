@@ -227,7 +227,9 @@ O que cada módulo já provou no pos_venda e o que ainda falta testar está no
   3. **Painel a partir de um pedido em texto livre**, quando a pessoa sabe o que quer ver e não há painel pronto:
      `paineis_html/estudio.py servir` abre a tela local, com dados fictícios ou com a Genie (só leitura, gasta cota). A
      pessoa escolhe o layout, troca os gráficos e vê como entregar pelo acesso que tem: HTML, app React, AI/BI. No agente
-     de código, a skill `/painel-html` faz o mesmo. O bot do Teams é opção e só rodou em simulação.
+     de código, a skill `/painel-html` faz o mesmo e mostra quatro modelos com os mesmos dados antes de entregar
+     (`painel_html.py variantes` e `escolher`). HTML para mandar e guardar; app React para consulta viva com o acesso de cada
+     pessoa. O bot do Teams é opção e só rodou em simulação.
   4. **Outra ferramenta de BI (ex.: Power BI)**, quando pedirem para avaliar: visões agregadas em `bi` **a partir das mesmas metric views** + projeto PBIP gerado por código (modelo TMDL, relatórios PBIR com as mesmas páginas), validado contra os esquemas oficiais e com paridade de números contra o painel.
   5. **Relatório do Power BI que já existe**, quando pedirem para trazê-lo ao Databricks: a skill `/migrar-powerbi` ou
      `powerbi_migracao/migrar.py tudo <link ou arquivo> --nome <apelido>` (vários relatórios numa pasta: `lote <pasta>`). Nesta ordem:

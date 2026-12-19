@@ -86,7 +86,8 @@ FUNCIONALIDADES = [
                  "Migrar um relatório do Power BI"],
          oque="Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, "
               "painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel "
-              "HTML autocontido gerado de um pedido em texto livre, com os números conferidos contra o dado.",
+              "HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os "
+              "números conferidos contra o dado.",
          onde=[("governanca/genie/scanner/TRIAGEM.md", "triagem da Genie"), ("governanca/paineis/API.md", "painéis"),
                ("paineis_financeiros/powerbi/README.md", "Power BI"), ("paineis_html/README.md", "painel HTML"),
                ("powerbi_migracao/README.md", "migrar um relatório do Power BI")],

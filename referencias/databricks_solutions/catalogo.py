@@ -1,5 +1,5 @@
-"""Catálogo dos repositórios públicos da org databricks-solutions, lido em 2026-11-20, revisto em 2026-11-22 e posto em
-dia em 2026-12-10 (149 repositórios).
+"""Catálogo dos repositórios públicos da org databricks-solutions, lido em 2026-11-20, revisto em 2026-11-22 posto em dia
+em 2026-12-10 e de novo em 2026-12-15 (152 repositórios).
 
 Cada entrada resume o README do repositório e avalia o benefício para o projeto pos_venda
 (pendências de pagamento de seguro de vida no Databricks Free Edition).
@@ -45,6 +45,12 @@ R = [
          u="Abrir a pasta do padrão, copiar o YAML e a consulta de exemplo, trocar tabelas e colunas pelas suas.",
          k="Comparação de períodos (MoM, YoY), acumulado no período (MTD, YTD), saldos semiaditivos (abertura e fechamento), ranking, segmentação estática e dinâmica, calendários, curva ABC, conversão de moeda.",
          b="Resolve com padrão oficial o saldo em aberto semiaditivo que hoje tratamos com três medidas (foto mais recente, fim de mês, média diária); acrescenta MoM/YoY e ranking de corretores e produtos nas metric views que a Genie e os painéis já usam."),
+    dict(n="automated-uc-metric-views", c="SEM", r="M", fe="C",
+         fn="App com Lakebase: no Free Edition as 3 vagas de app e o único projeto Lakebase já estão em uso (15/12).",
+         f="Recomenda e cria metric views a partir das consultas que se repetem e custam no `system.query.history`: minera o formato das consultas, gera o YAML e o DDL, valida reescrevendo os exemplos com MEASURE() e acompanha a adoção todo dia.",
+         u="Um bundle com app (React, FastAPI e Lakebase), um job de descoberta e um job de adoção; o modelo de linguagem só escreve nomes e descrições.",
+         k="Descobrir que métricas o uso real pede, cobrir consultas repetidas com uma metric view governada, medir se cada view é lida ou regrediu.",
+         b="A ideia confere a camada semântica com o uso: as metric views do pos_venda nasceram das perguntas do negócio (P19), e esta ferramenta mostraria que consultas frequentes ainda leem as tabelas da gold direto. Sem vaga de app, aproveitar a ideia: ler o `system.query.history` (a sustentação e o FinOps já leem) e listar as consultas repetidas fora das metric views."),
     dict(n="databricks-genie-workbench", c="SEM", r="A", fe="C",
          fn="É uma App com Lakebase e chamadas de LLM; confira o limite de apps e a cota diária.",
          f="App para criar, pontuar (IQ scan por regras) e otimizar Genie Agents com benchmarks (Genie Space Optimizer). Substitui o MaxGenie.",
@@ -397,6 +403,12 @@ R = [
          b="Não se aplica."),
 
     # ---------------- Agentes e IA generativa ----------------
+    dict(n="unstructured-cookbook", c="AGT", r="B", fe="C",
+         fn="Usa endpoints de modelo (Whisper, CLIP, CLAP) e busca vetorial; confira a cota e o que o Free Edition oferece.",
+         f="Receitas para transformar PDF, slides, áudio e vídeo de um volume do Unity Catalog em trechos prontos para busca (RAG, agentes), com AI Search, índice vetorial nas tabelas ou Lakebase Search.",
+         u="Um notebook por tipo de arquivo e por camada de busca, todos com o mesmo esquema de saída.",
+         k="Ler documentos e mídia, quebrar em trechos, indexar e buscar por similaridade ou por palavra.",
+         b="Nenhum hoje: não há documentos no projeto. Serve se comprovantes, boletos ou cartas de cobrança entrarem (como o advance-document-processing)."),
     dict(n="advance-document-processing", c="AGT", r="M", fe="C",
          fn="Usa ai_parse_document e AI Functions; confira disponibilidade e cota.",
          f="Pipelines de referência para documentos com ai_parse_document, ai_classify, ai_extract, LLMs de visão e Auto Loader, em notebooks e bundles.",
@@ -556,6 +568,12 @@ R = [
 
     # ---------------- Migração ----------------
     # Repositórios novos achados na revisão de 09/12/2026 e lidos (README) em 10/12 pelo loop noturno (N92)
+    dict(n="sync-glue-uc", c="MIG", r="N", fe="N",
+         fn="Pede AWS (Glue, Lambda, SQS, CloudTrail, Terraform) e um warehouse pro ou clássico.",
+         f="Sincroniza nos dois sentidos os metadados do AWS Glue Data Catalog e do Unity Catalog durante uma migração, sem mover o dado do S3.",
+         u="Terraform na conta AWS, bundle com os jobs serverless e a carga inicial; regras de nome num JSON.",
+         k="Migrar do Glue para o Unity Catalog aos poucos, com produtores e consumidores em ritmos diferentes.",
+         b="Nenhum: o pos_venda não tem Glue nem AWS próprios."),
     dict(n="azgov-migration", c="MIG", r="N", fe="N",
          fn="Só para workspaces do Azure Government; o Free Edition não tem esse ambiente.",
          f="Guia e exemplos para migrar workspaces do Azure Databricks do ambiente legado do Azure Government para o novo, direto para o Unity Catalog, com Terraform.",
@@ -950,7 +968,7 @@ def gerar():
     rot = {"A": "Alta", "M": "Média", "B": "Baixa", "N": "Nenhuma"}
     fe = {"S": "Sim", "C": "A confirmar", "N": "Não"}
     linhas = ["# Repositórios da databricks-solutions e o pos_venda", "",
-              f"{len(saida)} repositórios públicos lidos em 2026-11-20, revistos em 2026-11-22 e postos em dia em 2026-12-10. Relevância avaliada "
+              f"{len(saida)} repositórios públicos lidos em 2026-11-20, revistos em 2026-11-22 e postos em dia em 2026-12-15. Relevância avaliada "
               "para o pos_venda. O que aplicar e por quê: `REVISAO_2026-11-22.md`.", "",
               "## Situação no projeto", ""]
     for sit in ("aplicado", "proposto", "adiado"):

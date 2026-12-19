@@ -3,7 +3,7 @@ export type Widget = {
   tipo: string; titulo?: string; nota?: string; texto?: string; dataset?: string;
   coluna?: string; agregacao?: string; comparacao?: string; rotulo_comparacao?: string; formato?: string;
   x?: string; y?: string | string[]; serie?: string; categoria?: string; rotulo?: string;
-  rotulos?: Record<string, string>; empilhada?: boolean; altura?: number; largura: number; ficha?: string;
+  rotulos?: Record<string, string>; empilhada?: boolean; eixo_zero?: boolean; ordenar?: string; altura?: number; largura: number; ficha?: string;
   colunas?: { coluna: string; rotulo?: string; formato?: string }[];
 };
 
@@ -119,7 +119,8 @@ export const PAINEL: {
           "y": "taxa_recuperacao",
           "categoria": "safra",
           "rotulo": "Taxa de recuperação",
-          "largura": 5
+          "largura": 5,
+          "ordenar": "nao"
         },
         {
           "tipo": "barra",

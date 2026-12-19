@@ -1,10 +1,10 @@
 {
- "gerado_em": "2026-12-10",
- "fonte": "referencias/databricks_solutions/catalogo.py (149 repositórios públicos da organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026) e labs.py (42 repositórios ativos da databrickslabs, triados em 02/12 e 10/12/2026)",
+ "gerado_em": "2026-12-15",
+ "fonte": "referencias/databricks_solutions/catalogo.py (152 repositórios públicos da organização databricks-solutions, lidos em 20/11/2026, revistos em 22/11/2026 e postos em dia em 10/12/2026) e labs.py (43 repositórios ativos da databrickslabs, triados em 02/12 e 10/12/2026)",
  "contexto_do_projeto": {
   "dominio": "Pós-venda de seguro de vida: parcelas pendentes de pagamento (carteira em aberto, recuperação, safras)",
   "plataforma": "Databricks Free Edition: 1 SQL warehouse 2X-Small, cota diária de computação, só serverless",
-  "apps": "2 de 3 vagas em uso (dqx-studio e genie-ontology-readiness); resta 1",
+  "apps": "3 de 3 vagas em uso (dqx-studio, genie-ontology-readiness e painel-carteira, desde 15/12); nenhuma livre",
   "lakebase": "1 projeto, já em uso (dqx-studio-db); um app novo que precise de Postgres usa uma database nesse projeto",
   "modelos": "Sem modelos Claude no Model Serving; llama-4-maverick testado para saída estruturada (até 8.192 tokens)",
   "dados": "Sintéticos (dbldatagen); dado pessoal marcado por tag e sem máscara, por decisão (a validação usa os valores)",
@@ -19,7 +19,7 @@
   "Se uma opção `Já aplicado` cobre a necessidade, estenda-a antes de adotar outra (ela já está integrada e testada).",
   "Enquanto o projeto estiver no Free Edition, descarte `Não roda no Free Edition`; em `Com ressalvas`, leia a `nota_free_edition` e diga a ressalva.",
   "Prefira `Aplicar a seguir`, depois `Candidato`, em ordem de relevância (Alta antes de Média); o campo `prioridade` já ordena assim.",
-  "Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço. Entre as duas organizações, prefira a databricks-solutions; de um projeto da databrickslabs, aproveite a ideia sem instalar, salvo o que já é dependência (campo `organizacao`).",
+  "Desempate: sem app novo (as 3 vagas estão em uso), sem modelo Claude, sem projeto Lakebase novo, menor esforço. Entre as duas organizações, prefira a databricks-solutions; de um projeto da databrickslabs, aproveite a ideia sem instalar, salvo o que já é dependência (campo `organizacao`).",
   "`Adiado` só volta se o motivo do adiamento (campo `motivo_situacao`) deixou de valer.",
   "`Só se a necessidade mudar` e `Fora do escopo` não são recomendações para o pos_venda atual; cite-as só quando a necessidade nova bater com `escolha_quando`.",
   "Responda com: a opção escolhida, por quê (citando os campos), o que ela exige no Free Edition, a prática do framework que ela reforça e a alternativa descartada, com o motivo."
@@ -148,9 +148,51 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Candidato",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
    "prioridade": 5
+  },
+  {
+   "nome": "automated-uc-metric-views",
+   "organizacao": "databricks-solutions",
+   "url": "https://github.com/databricks-solutions/automated-uc-metric-views",
+   "categoria": "Genie e camada semântica",
+   "camada": "Semântica e Consumo",
+   "praticas": "P18, P19, P21",
+   "o_que_e": "Recomenda e cria metric views a partir das consultas que se repetem e custam no `system.query.history`: minera o formato das consultas, gera o YAML e o DDL, valida reescrevendo os exemplos com MEASURE() e acompanha a adoção todo dia.",
+   "como_usar": "Um bundle com app (React, FastAPI e Lakebase), um job de descoberta e um job de adoção; o modelo de linguagem só escreve nomes e descrições.",
+   "escolha_quando": "Descobrir que métricas o uso real pede, cobrir consultas repetidas com uma metric view governada, medir se cada view é lida ou regrediu.",
+   "como_ajuda_no_pos_venda": "A ideia confere a camada semântica com o uso: as metric views do pos_venda nasceram das perguntas do negócio (P19), e esta ferramenta mostraria que consultas frequentes ainda leem as tabelas da gold direto. Sem vaga de app, aproveitar a ideia: ler o `system.query.history` (a sustentação e o FinOps já leem) e listar as consultas repetidas fora das metric views.",
+   "relevancia": "Média",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "App com Lakebase: no Free Edition as 3 vagas de app e o único projeto Lakebase já estão em uso (15/12).",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Candidato",
+   "ultimo_commit": "2026-10-26",
+   "arquivado": false,
+   "prioridade": 6
+  },
+  {
+   "nome": "automated-uc-metric-views",
+   "organizacao": "databrickslabs",
+   "url": "https://github.com/databrickslabs/automated-uc-metric-views",
+   "categoria": "Genie e camada semântica",
+   "camada": "Semântica",
+   "praticas": "P19, P47",
+   "o_que_e": "Recomenda e cria metric views a partir das consultas que se repetem e custam no `system.query.history`: minera o formato das consultas, gera o YAML e o DDL, valida reescrevendo os exemplos com MEASURE() e acompanha a adoção todo dia.",
+   "como_usar": "Um bundle com app (React, FastAPI e Lakebase), um job de descoberta e um job de adoção; o modelo de linguagem só escreve nomes e descrições.",
+   "escolha_quando": "Descobrir que métricas o uso real pede, cobrir consultas repetidas com uma metric view governada, medir se cada view é lida ou regrediu.",
+   "como_ajuda_no_pos_venda": "Mesma leitura do repositório de mesmo nome na databricks-solutions: aproveitar a ideia (consultas repetidas fora das metric views), sem instalar.",
+   "relevancia": "Média",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "App com Lakebase; mesma ferramenta publicada na databricks-solutions. Projeto Labs, sem suporte formal nem SLA: aproveitar a ideia, não instalar.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Candidato",
+   "ultimo_commit": "2026-11-30",
+   "arquivado": false,
+   "prioridade": 7
   },
   {
    "nome": "caspers",
@@ -171,7 +213,7 @@
    "recomendacao": "Candidato",
    "ultimo_commit": "2026-09-29",
    "arquivado": false,
-   "prioridade": 6
+   "prioridade": 8
   },
   {
    "nome": "databricks-aibi-design-first-accelerator",
@@ -192,7 +234,7 @@
    "recomendacao": "Candidato",
    "ultimo_commit": "2026-10-08",
    "arquivado": false,
-   "prioridade": 7
+   "prioridade": 9
   },
   {
    "nome": "databricks-forge",
@@ -213,7 +255,7 @@
    "recomendacao": "Candidato",
    "ultimo_commit": "2026-11-02",
    "arquivado": false,
-   "prioridade": 8
+   "prioridade": 10
   },
   {
    "nome": "lakemeter-oss",
@@ -234,7 +276,7 @@
    "recomendacao": "Candidato",
    "ultimo_commit": "2026-09-30",
    "arquivado": false,
-   "prioridade": 9
+   "prioridade": 11
   },
   {
    "nome": "dbldatagen",
@@ -253,9 +295,9 @@
    "situacao": "aplicado",
    "motivo_situacao": "Fase 1 (P04): a carga diária e as bases fictícias dos pilotos.",
    "recomendacao": "Já aplicado",
-   "ultimo_commit": "2026-11-30",
+   "ultimo_commit": "2026-12-11",
    "arquivado": false,
-   "prioridade": 10
+   "prioridade": 12
   },
   {
    "nome": "dqx",
@@ -274,9 +316,9 @@
    "situacao": "aplicado",
    "motivo_situacao": "Fases 7 e 14: DQX Studio no pos_venda (P11) e dqx_codigo/ (P38); versão fixada e trocada só com o teste da trilha A e a paridade. Pendentes: N90 (checagens do contrato ODCS) e N91 (rule_fingerprint na vigência).",
    "recomendacao": "Já aplicado",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 11
+   "prioridade": 13
   },
   {
    "nome": "powerbi-analyzer",
@@ -297,7 +339,7 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-07-24",
    "arquivado": false,
-   "prioridade": 12
+   "prioridade": 14
   },
   {
    "nome": "uc-semantics-patterns",
@@ -318,7 +360,7 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-11-30",
    "arquivado": false,
-   "prioridade": 13
+   "prioridade": 15
   },
   {
    "nome": "genie-best-practices-agent",
@@ -339,7 +381,7 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-08-03",
    "arquivado": false,
-   "prioridade": 14
+   "prioridade": 16
   },
   {
    "nome": "genie-ontology-readiness",
@@ -358,9 +400,9 @@
    "situacao": "aplicado",
    "motivo_situacao": "Fase 18: app v1.5.0 (a versão mais recente em 22/11), nota 92,7, histórico no Lakebase. A v1.5.2 saiu em 03/12; o app implantado só muda com deploy (C17).",
    "recomendacao": "Já aplicado",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 15
+   "prioridade": 17
   },
   {
    "nome": "technical-services-solutions",
@@ -379,9 +421,9 @@
    "situacao": "aplicado",
    "motivo_situacao": "Proposta 2, aplicada em 22/11 (governanca/genie/scanner/): 8/12 nos dois espaços; teto de 10/12 sem o Workbench; itens 4, 7 e 8 ficam como ajuste proposto.",
    "recomendacao": "Já aplicado",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 16
+   "prioridade": 18
   },
   {
    "nome": "agentic-bdd-uc-functions",
@@ -402,7 +444,7 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-05-04",
    "arquivado": false,
-   "prioridade": 17
+   "prioridade": 19
   },
   {
    "nome": "power-bi-on-databricks-quickstarts",
@@ -423,7 +465,7 @@
    "recomendacao": "Já aplicado",
    "ultimo_commit": "2026-11-02",
    "arquivado": false,
-   "prioridade": 18
+   "prioridade": 20
   },
   {
    "nome": "databricks-dab-examples",
@@ -444,7 +486,7 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-11-09",
    "arquivado": false,
-   "prioridade": 19
+   "prioridade": 21
   },
   {
    "nome": "advance-document-processing",
@@ -463,9 +505,9 @@
    "situacao": "adiado",
    "motivo_situacao": "Fora do escopo atual (revisão de 22/11): não há documentos para ler. Retomar se comprovantes, boletos ou cartas de cobrança entrarem no projeto.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-14",
    "arquivado": false,
-   "prioridade": 20
+   "prioridade": 22
   },
   {
    "nome": "data-classification-review-app",
@@ -486,7 +528,7 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-10-07",
    "arquivado": false,
-   "prioridade": 21
+   "prioridade": 23
   },
   {
    "nome": "databricks-genie-workbench",
@@ -505,9 +547,9 @@
    "situacao": "adiado",
    "motivo_situacao": "O genie-agent-scanner aplica a mesma régua sem instalar; voltar se o scan pedir o Auto-Optimize. Versão mais recente: v0.2.2 (08/12).",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-12-08",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 22
+   "prioridade": 24
   },
   {
    "nome": "genierails",
@@ -526,9 +568,9 @@
    "situacao": "adiado",
    "motivo_situacao": "Decisão do usuário: não mascarar dado pessoal, usado na validação. Retomar se a Genie abrir a mais pessoas.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-11-17",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 23
+   "prioridade": 25
   },
   {
    "nome": "ingestion-workbench",
@@ -547,9 +589,9 @@
    "situacao": "adiado",
    "motivo_situacao": "Fora do escopo atual (revisão de 22/11): os dados são sintéticos e não há sistema de origem real. Retomar quando o banco de cobrança e apólices for ligado.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 24
+   "prioridade": 26
   },
   {
    "nome": "lakeflow_framework",
@@ -568,9 +610,9 @@
    "situacao": "adiado",
    "motivo_situacao": "Fora do escopo atual (revisão de 22/11): a carga diária já funciona, com paridade linha a linha. Retomar ao construir um segundo domínio com o mesmo padrão. Versão mais recente: v0.28.2 (02/12).",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 25
+   "prioridade": 27
   },
   {
    "nome": "mlops-quickstart",
@@ -591,7 +633,7 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 26
+   "prioridade": 28
   },
   {
    "nome": "ontobricks",
@@ -610,9 +652,9 @@
    "situacao": "adiado",
    "motivo_situacao": "Triagem de 02/12: app, Lakebase e LLM; a ontologia do projeto sai de governanca/ontologia.py.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-14",
    "arquivado": false,
-   "prioridade": 27
+   "prioridade": 29
   },
   {
    "nome": "ontos",
@@ -631,9 +673,9 @@
    "situacao": "adiado",
    "motivo_situacao": "Triagem de 02/12: aproveitada a ideia (contrato ODCS gerado por código e conferido na sonda); instalar só se o contrato precisar de revisão por responsáveis num app.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-16",
    "arquivado": false,
-   "prioridade": 28
+   "prioridade": 30
   },
   {
    "nome": "uc-declarative-abac",
@@ -654,7 +696,7 @@
    "recomendacao": "Adiado",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 29
+   "prioridade": 31
   },
   {
    "nome": "databricks-waf",
@@ -673,9 +715,9 @@
    "situacao": "adiado",
    "motivo_situacao": "App com Lakebase; serve para preparar a ida para produção.",
    "recomendacao": "Adiado",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-11",
    "arquivado": false,
-   "prioridade": 30
+   "prioridade": 32
   },
   {
    "nome": "databricks-api-explorer",
@@ -696,7 +738,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-08-03",
    "arquivado": false,
-   "prioridade": 31
+   "prioridade": 33
   },
   {
    "nome": "lsql",
@@ -717,7 +759,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 32
+   "prioridade": 34
   },
   {
    "nome": "pylint-plugin",
@@ -738,7 +780,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-03-27",
    "arquivado": false,
-   "prioridade": 33
+   "prioridade": 35
   },
   {
    "nome": "pytester",
@@ -759,7 +801,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 34
+   "prioridade": 36
   },
   {
    "nome": "vibe-coding-workshop-app",
@@ -778,9 +820,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 35
+   "prioridade": 37
   },
   {
    "nome": "waf-assessment-tool",
@@ -801,7 +843,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-12-12",
    "arquivado": false,
-   "prioridade": 36
+   "prioridade": 38
   },
   {
    "nome": "adtech-solutions",
@@ -822,7 +864,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-12",
    "arquivado": false,
-   "prioridade": 37
+   "prioridade": 39
   },
   {
    "nome": "agent-control-plane",
@@ -843,7 +885,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-09",
    "arquivado": false,
-   "prioridade": 38
+   "prioridade": 40
   },
   {
    "nome": "agent-monitoring-demo-app",
@@ -864,7 +906,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-07-02",
    "arquivado": false,
-   "prioridade": 39
+   "prioridade": 41
   },
   {
    "nome": "agentbricks-utilities",
@@ -885,7 +927,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-01-13",
    "arquivado": false,
-   "prioridade": 40
+   "prioridade": 42
   },
   {
    "nome": "agentic-customer-support",
@@ -906,7 +948,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-01-27",
    "arquivado": false,
-   "prioridade": 41
+   "prioridade": 43
   },
   {
    "nome": "agentic-starter-journey",
@@ -927,7 +969,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-09-19",
    "arquivado": false,
-   "prioridade": 42
+   "prioridade": 44
   },
   {
    "nome": "agentops-stacks",
@@ -946,9 +988,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-08",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 43
+   "prioridade": 45
   },
   {
    "nome": "agents-with-mcp-on-databricks-apps",
@@ -969,7 +1011,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-09",
    "arquivado": false,
-   "prioridade": 44
+   "prioridade": 46
   },
   {
    "nome": "ai-governance",
@@ -988,9 +1030,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 45
+   "prioridade": 47
   },
   {
    "nome": "aibi-dashboards-external-embedding",
@@ -1011,7 +1053,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-11",
    "arquivado": false,
-   "prioridade": 46
+   "prioridade": 48
   },
   {
    "nome": "aibi-genie-enablement-lab",
@@ -1032,7 +1074,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-09-01",
    "arquivado": false,
-   "prioridade": 47
+   "prioridade": 49
   },
   {
    "nome": "apx",
@@ -1053,7 +1095,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-04-07",
    "arquivado": false,
-   "prioridade": 48
+   "prioridade": 50
   },
   {
    "nome": "brickhouse-brands-demo",
@@ -1074,7 +1116,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-06-20",
    "arquivado": false,
-   "prioridade": 49
+   "prioridade": 51
   },
   {
    "nome": "chatx",
@@ -1095,7 +1137,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-09-20",
    "arquivado": false,
-   "prioridade": 50
+   "prioridade": 52
   },
   {
    "nome": "claude-databricks-app-template",
@@ -1116,7 +1158,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-08-27",
    "arquivado": false,
-   "prioridade": 51
+   "prioridade": 53
   },
   {
    "nome": "coding-agents-databricks-apps",
@@ -1137,7 +1179,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-01",
    "arquivado": false,
-   "prioridade": 52
+   "prioridade": 54
   },
   {
    "nome": "consort",
@@ -1156,9 +1198,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 53
+   "prioridade": 55
   },
   {
    "nome": "custom-mcp-databricks-app",
@@ -1179,7 +1221,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-10-10",
    "arquivado": false,
-   "prioridade": 54
+   "prioridade": 56
   },
   {
    "nome": "custom-mlflow-review-app",
@@ -1200,7 +1242,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-03",
    "arquivado": false,
-   "prioridade": 55
+   "prioridade": 57
   },
   {
    "nome": "cybersec-workspace-detection-app",
@@ -1219,9 +1261,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-04",
+   "ultimo_commit": "2026-12-14",
    "arquivado": false,
-   "prioridade": 56
+   "prioridade": 58
   },
   {
    "nome": "dais-2024-dw-workshop",
@@ -1242,7 +1284,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2024-06-12",
    "arquivado": false,
-   "prioridade": 57
+   "prioridade": 59
   },
   {
    "nome": "databricks-ab-testing",
@@ -1263,7 +1305,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-01",
    "arquivado": false,
-   "prioridade": 58
+   "prioridade": 60
   },
   {
    "nome": "databricks-agent-foundry",
@@ -1284,7 +1326,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-17",
    "arquivado": false,
-   "prioridade": 59
+   "prioridade": 61
   },
   {
    "nome": "databricks-apps-cookbook",
@@ -1305,7 +1347,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-21",
    "arquivado": false,
-   "prioridade": 60
+   "prioridade": 62
   },
   {
    "nome": "databricks-apps-examples",
@@ -1326,7 +1368,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-01-19",
    "arquivado": false,
-   "prioridade": 61
+   "prioridade": 63
   },
   {
    "nome": "databricks-blogposts",
@@ -1345,9 +1387,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-14",
    "arquivado": false,
-   "prioridade": 62
+   "prioridade": 64
   },
   {
    "nome": "databricks-bot-service",
@@ -1368,7 +1410,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-10",
    "arquivado": false,
-   "prioridade": 63
+   "prioridade": 65
   },
   {
    "nome": "databricks-genai-app-template",
@@ -1389,7 +1431,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-12-30",
    "arquivado": false,
-   "prioridade": 64
+   "prioridade": 66
   },
   {
    "nome": "databricks-migrator-with-llm",
@@ -1410,7 +1452,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-03",
    "arquivado": false,
-   "prioridade": 65
+   "prioridade": 67
   },
   {
    "nome": "databricks-replicator",
@@ -1431,7 +1473,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 66
+   "prioridade": 68
   },
   {
    "nome": "databricks-workshops",
@@ -1450,9 +1492,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-03",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 67
+   "prioridade": 69
   },
   {
    "nome": "databricks_demos_br",
@@ -1473,7 +1515,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-09-29",
    "arquivado": false,
-   "prioridade": 68
+   "prioridade": 70
   },
   {
    "nome": "dataframe-rules-engine",
@@ -1494,7 +1536,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2024-05-07",
    "arquivado": false,
-   "prioridade": 69
+   "prioridade": 71
   },
   {
    "nome": "dbx-unifiedchat",
@@ -1515,7 +1557,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-13",
    "arquivado": false,
-   "prioridade": 70
+   "prioridade": 72
   },
   {
    "nome": "devrel-examples",
@@ -1536,7 +1578,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-02",
    "arquivado": false,
-   "prioridade": 71
+   "prioridade": 73
   },
   {
    "nome": "discoverx",
@@ -1557,7 +1599,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-03-27",
    "arquivado": false,
-   "prioridade": 72
+   "prioridade": 74
   },
   {
    "nome": "genie-a2a-agent",
@@ -1578,7 +1620,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-03-18",
    "arquivado": false,
-   "prioridade": 73
+   "prioridade": 75
   },
   {
    "nome": "genie-api-cache-queue",
@@ -1599,7 +1641,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-05-13",
    "arquivado": false,
-   "prioridade": 74
+   "prioridade": 76
   },
   {
    "nome": "genie-code-skills-demo",
@@ -1620,7 +1662,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-09-15",
    "arquivado": false,
-   "prioridade": 75
+   "prioridade": 77
   },
   {
    "nome": "genie-visualization-interface",
@@ -1641,7 +1683,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-03-19",
    "arquivado": false,
-   "prioridade": 76
+   "prioridade": 78
   },
   {
    "nome": "hospital-control-tower-agentic-nba",
@@ -1662,7 +1704,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-23",
    "arquivado": false,
-   "prioridade": 77
+   "prioridade": 79
   },
   {
    "nome": "judge-builder",
@@ -1683,7 +1725,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-02-11",
    "arquivado": false,
-   "prioridade": 78
+   "prioridade": 80
   },
   {
    "nome": "kasal",
@@ -1702,9 +1744,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-07",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 79
+   "prioridade": 81
   },
   {
    "nome": "lakebase-cicd-blueprint",
@@ -1725,7 +1767,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-30",
    "arquivado": false,
-   "prioridade": 80
+   "prioridade": 82
   },
   {
    "nome": "lakebase-cookbook",
@@ -1746,7 +1788,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-11",
    "arquivado": false,
-   "prioridade": 81
+   "prioridade": 83
   },
   {
    "nome": "lakebase-fastapi-app",
@@ -1767,7 +1809,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-10",
    "arquivado": false,
-   "prioridade": 82
+   "prioridade": 84
   },
   {
    "nome": "lakebase-for-ai-developers",
@@ -1788,7 +1830,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-01",
    "arquivado": false,
-   "prioridade": 83
+   "prioridade": 85
   },
   {
    "nome": "lakebase-online-ml",
@@ -1809,7 +1851,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-05-19",
    "arquivado": false,
-   "prioridade": 84
+   "prioridade": 86
   },
   {
    "nome": "lakebase-poc-accelerator",
@@ -1830,7 +1872,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-27",
    "arquivado": false,
-   "prioridade": 85
+   "prioridade": 87
   },
   {
    "nome": "lakebase-solutions",
@@ -1851,7 +1893,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 86
+   "prioridade": 88
   },
   {
    "nome": "lakebase-workshop",
@@ -1872,7 +1914,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 87
+   "prioridade": 89
   },
   {
    "nome": "lakebridge",
@@ -1891,9 +1933,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-08",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 88
+   "prioridade": 90
   },
   {
    "nome": "lakebridge-workshop",
@@ -1914,7 +1956,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-10",
    "arquivado": false,
-   "prioridade": 89
+   "prioridade": 91
   },
   {
    "nome": "lakeflow-community-connectors",
@@ -1933,9 +1975,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-14",
    "arquivado": false,
-   "prioridade": 90
+   "prioridade": 92
   },
   {
    "nome": "livevalidator",
@@ -1956,7 +1998,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-08-26",
    "arquivado": false,
-   "prioridade": 91
+   "prioridade": 93
   },
   {
    "nome": "mcp",
@@ -1977,7 +2019,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-26",
    "arquivado": false,
-   "prioridade": 92
+   "prioridade": 94
   },
   {
    "nome": "mcp-workshop",
@@ -1998,7 +2040,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-12-09",
    "arquivado": false,
-   "prioridade": 93
+   "prioridade": 95
   },
   {
    "nome": "microbricks",
@@ -2019,7 +2061,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-29",
    "arquivado": false,
-   "prioridade": 94
+   "prioridade": 96
   },
   {
    "nome": "mlflow-demo",
@@ -2040,7 +2082,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-08-28",
    "arquivado": false,
-   "prioridade": 95
+   "prioridade": 97
   },
   {
    "nome": "model-landscape",
@@ -2059,9 +2101,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 96
+   "prioridade": 98
   },
   {
    "nome": "monitoring-declarative-pipeline-refresh-behavior",
@@ -2082,7 +2124,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-08-05",
    "arquivado": false,
-   "prioridade": 97
+   "prioridade": 99
   },
   {
    "nome": "powerbi-on-databricks-migration-accelerator",
@@ -2103,7 +2145,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-23",
    "arquivado": false,
-   "prioridade": 98
+   "prioridade": 100
   },
   {
    "nome": "prompt-playground",
@@ -2124,7 +2166,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-06-11",
    "arquivado": false,
-   "prioridade": 99
+   "prioridade": 101
   },
   {
    "nome": "salesforce-zerobus",
@@ -2145,7 +2187,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-07",
    "arquivado": false,
-   "prioridade": 100
+   "prioridade": 102
   },
   {
    "nome": "sdp-explorer",
@@ -2166,7 +2208,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-14",
    "arquivado": false,
-   "prioridade": 101
+   "prioridade": 103
   },
   {
    "nome": "sdp-rewind-replay",
@@ -2187,7 +2229,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-08-10",
    "arquivado": false,
-   "prioridade": 102
+   "prioridade": 104
   },
   {
    "nome": "solution-builder",
@@ -2208,7 +2250,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-16",
    "arquivado": false,
-   "prioridade": 103
+   "prioridade": 105
   },
   {
    "nome": "spark-jdbc-ingestor",
@@ -2229,7 +2271,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2025-11-30",
    "arquivado": false,
-   "prioridade": 104
+   "prioridade": 106
   },
   {
    "nome": "specialist-offerings",
@@ -2248,9 +2290,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-01",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 105
+   "prioridade": 107
   },
   {
    "nome": "starter-journey",
@@ -2271,7 +2313,28 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-11-26",
    "arquivado": false,
-   "prioridade": 106
+   "prioridade": 108
+  },
+  {
+   "nome": "unstructured-cookbook",
+   "organizacao": "databricks-solutions",
+   "url": "https://github.com/databricks-solutions/unstructured-cookbook",
+   "categoria": "Agentes e IA generativa",
+   "camada": "Consumo (agentes e IA generativa)",
+   "praticas": "—",
+   "o_que_e": "Receitas para transformar PDF, slides, áudio e vídeo de um volume do Unity Catalog em trechos prontos para busca (RAG, agentes), com AI Search, índice vetorial nas tabelas ou Lakebase Search.",
+   "como_usar": "Um notebook por tipo de arquivo e por camada de busca, todos com o mesmo esquema de saída.",
+   "escolha_quando": "Ler documentos e mídia, quebrar em trechos, indexar e buscar por similaridade ou por palavra.",
+   "como_ajuda_no_pos_venda": "Nenhum hoje: não há documentos no projeto. Serve se comprovantes, boletos ou cartas de cobrança entrarem (como o advance-document-processing).",
+   "relevancia": "Baixa",
+   "free_edition": "Com ressalvas",
+   "nota_free_edition": "Usa endpoints de modelo (Whisper, CLIP, CLAP) e busca vetorial; confira a cota e o que o Free Edition oferece.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Só se a necessidade mudar",
+   "ultimo_commit": "2026-12-16",
+   "arquivado": false,
+   "prioridade": 109
   },
   {
    "nome": "vibe-coding-workshop-template",
@@ -2292,7 +2355,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-12-04",
    "arquivado": false,
-   "prioridade": 107
+   "prioridade": 110
   },
   {
    "nome": "vibescaler",
@@ -2313,7 +2376,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-17",
    "arquivado": false,
-   "prioridade": 108
+   "prioridade": 111
   },
   {
    "nome": "vibescaler",
@@ -2334,7 +2397,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-07-21",
    "arquivado": false,
-   "prioridade": 109
+   "prioridade": 112
   },
   {
    "nome": "workspace-migration",
@@ -2355,7 +2418,7 @@
    "recomendacao": "Só se a necessidade mudar",
    "ultimo_commit": "2026-10-05",
    "arquivado": false,
-   "prioridade": 110
+   "prioridade": 113
   },
   {
    "nome": "zerobus-ingest-examples",
@@ -2374,9 +2437,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Só se a necessidade mudar",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 111
+   "prioridade": 114
   },
   {
    "nome": "blueprint",
@@ -2397,7 +2460,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 112
+   "prioridade": 115
   },
   {
    "nome": ".github",
@@ -2418,7 +2481,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-08-04",
    "arquivado": false,
-   "prioridade": 113
+   "prioridade": 116
   },
   {
    "nome": "alert-test-repo-02-pleasedelete",
@@ -2439,7 +2502,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-07-08",
    "arquivado": false,
-   "prioridade": 114
+   "prioridade": 117
   },
   {
    "nome": "alteryx-to-databricks-converter",
@@ -2460,7 +2523,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-16",
    "arquivado": false,
-   "prioridade": 115
+   "prioridade": 118
   },
   {
    "nome": "brickster",
@@ -2479,9 +2542,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 116
+   "prioridade": 119
   },
   {
    "nome": "cspray",
@@ -2502,7 +2565,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 117
+   "prioridade": 120
   },
   {
    "nome": "dais-2024-dab-mod-orch-template",
@@ -2523,7 +2586,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-06-06",
    "arquivado": false,
-   "prioridade": 118
+   "prioridade": 121
   },
   {
    "nome": "dais-2024-llm4good",
@@ -2544,7 +2607,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-06-13",
    "arquivado": false,
-   "prioridade": 119
+   "prioridade": 122
   },
   {
    "nome": "dais-2025-genai-hackathon",
@@ -2565,7 +2628,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-06-06",
    "arquivado": false,
-   "prioridade": 120
+   "prioridade": 123
   },
   {
    "nome": "data-intelligence-for-smarter-community",
@@ -2586,7 +2649,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 121
+   "prioridade": 124
   },
   {
    "nome": "databricks-dbt-training-labs",
@@ -2607,7 +2670,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-13",
    "arquivado": false,
-   "prioridade": 122
+   "prioridade": 125
   },
   {
    "nome": "databricks-japan-bootcamp",
@@ -2628,7 +2691,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-21",
    "arquivado": false,
-   "prioridade": 123
+   "prioridade": 126
   },
   {
    "nome": "databricks-quest",
@@ -2649,7 +2712,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-13",
    "arquivado": false,
-   "prioridade": 124
+   "prioridade": 127
   },
   {
    "nome": "databricks-sdk-r",
@@ -2670,7 +2733,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-04-08",
    "arquivado": false,
-   "prioridade": 125
+   "prioridade": 128
   },
   {
    "nome": "databricks-sync",
@@ -2691,7 +2754,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-01-21",
    "arquivado": false,
-   "prioridade": 126
+   "prioridade": 129
   },
   {
    "nome": "databricks-vision",
@@ -2712,7 +2775,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 127
+   "prioridade": 130
   },
   {
    "nome": "dbt-query-tags",
@@ -2733,7 +2796,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-06-26",
    "arquivado": false,
-   "prioridade": 128
+   "prioridade": 131
   },
   {
    "nome": "dbx",
@@ -2754,7 +2817,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-03-27",
    "arquivado": false,
-   "prioridade": 129
+   "prioridade": 132
   },
   {
    "nome": "delta-oms",
@@ -2775,7 +2838,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2023-11-27",
    "arquivado": false,
-   "prioridade": 130
+   "prioridade": 133
   },
   {
    "nome": "delta-sharing-java-connector",
@@ -2796,7 +2859,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-09-22",
    "arquivado": false,
-   "prioridade": 131
+   "prioridade": 134
   },
   {
    "nome": "doc-qa",
@@ -2817,7 +2880,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-02-23",
    "arquivado": false,
-   "prioridade": 132
+   "prioridade": 135
   },
   {
    "nome": "fastpgcache",
@@ -2838,7 +2901,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-10-28",
    "arquivado": false,
-   "prioridade": 133
+   "prioridade": 136
   },
   {
    "nome": "feature-factory",
@@ -2859,7 +2922,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2023-12-10",
    "arquivado": false,
-   "prioridade": 134
+   "prioridade": 137
   },
   {
    "nome": "firefly",
@@ -2880,7 +2943,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-07-29",
    "arquivado": false,
-   "prioridade": 135
+   "prioridade": 138
   },
   {
    "nome": "flowx",
@@ -2899,9 +2962,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-16",
    "arquivado": false,
-   "prioridade": 136
+   "prioridade": 139
   },
   {
    "nome": "genie-geo-chat",
@@ -2922,7 +2985,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-04-22",
    "arquivado": false,
-   "prioridade": 137
+   "prioridade": 140
   },
   {
    "nome": "geobrix",
@@ -2941,9 +3004,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-16",
    "arquivado": false,
-   "prioridade": 138
+   "prioridade": 141
   },
   {
    "nome": "geogenie-esri",
@@ -2964,7 +3027,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-09-04",
    "arquivado": false,
-   "prioridade": 139
+   "prioridade": 142
   },
   {
    "nome": "grafana-lakehouse-rt-quickstart",
@@ -2985,7 +3048,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 140
+   "prioridade": 143
   },
   {
    "nome": "impulse",
@@ -3004,9 +3067,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-12-10",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 141
+   "prioridade": 144
   },
   {
    "nome": "lakebase-express",
@@ -3027,7 +3090,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-05",
    "arquivado": false,
-   "prioridade": 142
+   "prioridade": 145
   },
   {
    "nome": "lakebase-scm-extension",
@@ -3048,7 +3111,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 143
+   "prioridade": 146
   },
   {
    "nome": "lakebase-scm-utils",
@@ -3069,7 +3132,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 144
+   "prioridade": 147
   },
   {
    "nome": "lakebridge-migration-self-service-demo",
@@ -3090,7 +3153,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-05-12",
    "arquivado": false,
-   "prioridade": 145
+   "prioridade": 148
   },
   {
    "nome": "lakeflow-deliveries",
@@ -3111,7 +3174,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-03-26",
    "arquivado": false,
-   "prioridade": 146
+   "prioridade": 149
   },
   {
    "nome": "lakets",
@@ -3130,9 +3193,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-12-07",
+   "ultimo_commit": "2026-12-14",
    "arquivado": false,
-   "prioridade": 147
+   "prioridade": 150
   },
   {
    "nome": "managed-table-migration-accelerator",
@@ -3151,9 +3214,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-12-08",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 148
+   "prioridade": 151
   },
   {
    "nome": "mason",
@@ -3172,9 +3235,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-09-23",
+   "ultimo_commit": "2026-12-13",
    "arquivado": false,
-   "prioridade": 149
+   "prioridade": 152
   },
   {
    "nome": "maxgenie",
@@ -3195,7 +3258,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-08-13",
    "arquivado": true,
-   "prioridade": 150
+   "prioridade": 153
   },
   {
    "nome": "meta-conversions-api-app",
@@ -3216,7 +3279,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-07-27",
    "arquivado": false,
-   "prioridade": 151
+   "prioridade": 154
   },
   {
    "nome": "migrate",
@@ -3237,7 +3300,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2023-11-27",
    "arquivado": false,
-   "prioridade": 152
+   "prioridade": 155
   },
   {
    "nome": "multimodal_blog",
@@ -3258,7 +3321,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-08-26",
    "arquivado": false,
-   "prioridade": 153
+   "prioridade": 156
   },
   {
    "nome": "otel-on-databricks",
@@ -3279,7 +3342,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-08-25",
    "arquivado": false,
-   "prioridade": 154
+   "prioridade": 157
   },
   {
    "nome": "partner-ai-dev-kit",
@@ -3300,7 +3363,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-04-29",
    "arquivado": false,
-   "prioridade": 155
+   "prioridade": 158
   },
   {
    "nome": "realtime-rag-agents-databricks-youcom",
@@ -3321,7 +3384,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-10-29",
    "arquivado": false,
-   "prioridade": 156
+   "prioridade": 159
   },
   {
    "nome": "sandbox",
@@ -3342,7 +3405,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-12-01",
    "arquivado": false,
-   "prioridade": 157
+   "prioridade": 160
   },
   {
    "nome": "splunk-integration",
@@ -3363,7 +3426,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-01-15",
    "arquivado": false,
-   "prioridade": 158
+   "prioridade": 161
   },
   {
    "nome": "streaming-binary-ingest-patterns",
@@ -3384,7 +3447,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-06-01",
    "arquivado": false,
-   "prioridade": 159
+   "prioridade": 162
   },
   {
    "nome": "streaming-real-time-mode-examples",
@@ -3405,7 +3468,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-11-19",
    "arquivado": false,
-   "prioridade": 160
+   "prioridade": 163
   },
   {
    "nome": "supply-chain-control-tower-bricks",
@@ -3426,7 +3489,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-03-11",
    "arquivado": false,
-   "prioridade": 161
+   "prioridade": 164
   },
   {
    "nome": "tempo",
@@ -3447,7 +3510,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-07-10",
    "arquivado": false,
-   "prioridade": 162
+   "prioridade": 165
   },
   {
    "nome": "tika-ocr",
@@ -3468,7 +3531,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2024-10-21",
    "arquivado": false,
-   "prioridade": 163
+   "prioridade": 166
   },
   {
    "nome": "ucx",
@@ -3487,9 +3550,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Fora do escopo",
-   "ultimo_commit": "2026-11-17",
+   "ultimo_commit": "2026-12-14",
    "arquivado": false,
-   "prioridade": 164
+   "prioridade": 167
   },
   {
    "nome": "youtube-video-intelligence",
@@ -3510,7 +3573,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-10-19",
    "arquivado": false,
-   "prioridade": 165
+   "prioridade": 168
   },
   {
    "nome": "zerobus-otel-collector-demo",
@@ -3531,7 +3594,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2026-11-18",
    "arquivado": false,
-   "prioridade": 166
+   "prioridade": 169
   },
   {
    "nome": "zerobus_station",
@@ -3552,7 +3615,7 @@
    "recomendacao": "Fora do escopo",
    "ultimo_commit": "2025-10-14",
    "arquivado": true,
-   "prioridade": 167
+   "prioridade": 170
   },
   {
    "nome": "databricks-exec-code-mcp",
@@ -3573,7 +3636,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-02-03",
    "arquivado": false,
-   "prioridade": 168
+   "prioridade": 171
   },
   {
    "nome": "platform-deployment-kit",
@@ -3594,7 +3657,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-03",
    "arquivado": false,
-   "prioridade": 169
+   "prioridade": 172
   },
   {
    "nome": "realtime-apps-feature-demo",
@@ -3615,7 +3678,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-01",
    "arquivado": false,
-   "prioridade": 170
+   "prioridade": 173
   },
   {
    "nome": "access-insights",
@@ -3636,7 +3699,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2025-12-03",
    "arquivado": false,
-   "prioridade": 171
+   "prioridade": 174
   },
   {
    "nome": "ai-platform-kit",
@@ -3655,9 +3718,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-12-09",
+   "ultimo_commit": "2026-12-10",
    "arquivado": false,
-   "prioridade": 172
+   "prioridade": 175
   },
   {
    "nome": "ai-runtime-cookbook",
@@ -3676,9 +3739,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-12-04",
+   "ultimo_commit": "2026-12-13",
    "arquivado": false,
-   "prioridade": 173
+   "prioridade": 176
   },
   {
    "nome": "ai-runtime-rft-cookbook",
@@ -3699,7 +3762,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 174
+   "prioridade": 177
   },
   {
    "nome": "aim-divergence-fix",
@@ -3720,7 +3783,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-09-09",
    "arquivado": false,
-   "prioridade": 175
+   "prioridade": 178
   },
   {
    "nome": "azgov-migration",
@@ -3739,9 +3802,9 @@
    "situacao": "não avaliado no projeto",
    "motivo_situacao": "",
    "recomendacao": "Não roda no Free Edition",
-   "ultimo_commit": "2026-12-04",
+   "ultimo_commit": "2026-12-15",
    "arquivado": false,
-   "prioridade": 176
+   "prioridade": 179
   },
   {
    "nome": "cloud-infra-costs",
@@ -3762,7 +3825,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-16",
    "arquivado": false,
-   "prioridade": 177
+   "prioridade": 180
   },
   {
    "nome": "dais-2024-faster-library-loads",
@@ -3783,7 +3846,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2025-08-13",
    "arquivado": false,
-   "prioridade": 178
+   "prioridade": 181
   },
   {
    "nome": "databricks-network-policy-helper",
@@ -3804,7 +3867,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-06",
    "arquivado": false,
-   "prioridade": 179
+   "prioridade": 182
   },
   {
    "nome": "dbx-proxy",
@@ -3825,7 +3888,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-12-08",
    "arquivado": false,
-   "prioridade": 180
+   "prioridade": 183
   },
   {
    "nome": "dolly",
@@ -3846,7 +3909,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2023-06-30",
    "arquivado": false,
-   "prioridade": 181
+   "prioridade": 184
   },
   {
    "nome": "firefly-mini-auth",
@@ -3867,7 +3930,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-10-25",
    "arquivado": false,
-   "prioridade": 182
+   "prioridade": 185
   },
   {
    "nome": "lakeflow-connect-terraform",
@@ -3888,7 +3951,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-05-31",
    "arquivado": false,
-   "prioridade": 183
+   "prioridade": 186
   },
   {
    "nome": "lakeflow-tapworks",
@@ -3909,7 +3972,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-10-16",
    "arquivado": false,
-   "prioridade": 184
+   "prioridade": 187
   },
   {
    "nome": "latency-benchmarks",
@@ -3930,7 +3993,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-03-13",
    "arquivado": false,
-   "prioridade": 185
+   "prioridade": 188
   },
   {
    "nome": "migrate-ip-acls",
@@ -3951,7 +4014,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-03",
    "arquivado": false,
-   "prioridade": 186
+   "prioridade": 189
   },
   {
    "nome": "multi-region-model-serving",
@@ -3972,7 +4035,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-09-09",
    "arquivado": false,
-   "prioridade": 187
+   "prioridade": 190
   },
   {
    "nome": "network-doctor",
@@ -3993,7 +4056,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-11-10",
    "arquivado": false,
-   "prioridade": 188
+   "prioridade": 191
   },
   {
    "nome": "network-intelligence-accelerator",
@@ -4014,7 +4077,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-08-05",
    "arquivado": false,
-   "prioridade": 189
+   "prioridade": 192
   },
   {
    "nome": "partner-connect-api",
@@ -4035,7 +4098,7 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-06-29",
    "arquivado": false,
-   "prioridade": 190
+   "prioridade": 193
   },
   {
    "nome": "proteinsearch",
@@ -4056,7 +4119,28 @@
    "recomendacao": "Não roda no Free Edition",
    "ultimo_commit": "2026-01-29",
    "arquivado": false,
-   "prioridade": 191
+   "prioridade": 194
+  },
+  {
+   "nome": "sync-glue-uc",
+   "organizacao": "databricks-solutions",
+   "url": "https://github.com/databricks-solutions/sync-glue-uc",
+   "categoria": "Migração",
+   "camada": "Dados (migração)",
+   "praticas": "—",
+   "o_que_e": "Sincroniza nos dois sentidos os metadados do AWS Glue Data Catalog e do Unity Catalog durante uma migração, sem mover o dado do S3.",
+   "como_usar": "Terraform na conta AWS, bundle com os jobs serverless e a carga inicial; regras de nome num JSON.",
+   "escolha_quando": "Migrar do Glue para o Unity Catalog aos poucos, com produtores e consumidores em ritmos diferentes.",
+   "como_ajuda_no_pos_venda": "Nenhum: o pos_venda não tem Glue nem AWS próprios.",
+   "relevancia": "Nenhuma",
+   "free_edition": "Não",
+   "nota_free_edition": "Pede AWS (Glue, Lambda, SQS, CloudTrail, Terraform) e um warehouse pro ou clássico.",
+   "situacao": "não avaliado no projeto",
+   "motivo_situacao": "",
+   "recomendacao": "Não roda no Free Edition",
+   "ultimo_commit": "2026-12-11",
+   "arquivado": false,
+   "prioridade": 195
   }
  ]
 }

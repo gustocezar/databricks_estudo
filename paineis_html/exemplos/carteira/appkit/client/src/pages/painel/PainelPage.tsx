@@ -12,7 +12,7 @@ import {
   Skeleton,
   useAnalyticsQuery,
 } from '@databricks/appkit-ui/react';
-import { colunas, fmt, fmtDelta, pivotar, rot, valorKpi, type Linha } from './formato';
+import { colunas, fmt, fmtDelta, opcoesDeitada, opcoesVertical, pivotar, rot, valorKpi, type Linha } from './formato';
 import { CORES, PAINEL, type Widget } from './spec';
 
 type Resultado = { linhas: Linha[]; carregando: boolean; erro: string | null };
@@ -87,30 +87,27 @@ function Grafico({ w }: { w: Widget }) {
   } else if (w.tipo === 'barra_h') {
     const dados = r.linhas.map((l) => ({ [w.categoria!]: rot(l[w.categoria!]), [w.rotulo ?? w.y as string]: Number(l[w.y as string]) }));
     corpo = <BarChart data={dados} xKey={w.categoria} yKey={w.rotulo ?? (w.y as string)} orientation="horizontal"
-      colors={CORES} valueFormatter={fmtValor} height={w.altura ?? 300} showLegend={false} ariaLabel={w.titulo} />;
+      colors={CORES} valueFormatter={fmtValor} height={w.altura ?? 300} showLegend={false} ariaLabel={w.titulo}
+      options={opcoesDeitada(r.linhas, w.categoria!, w.y as string, w.rotulo ?? (w.y as string), CORES[0], w)} />;
   } else {
     const ys = Array.isArray(w.y) ? w.y : [w.y as string];
     const { dados, series } = w.serie ? pivotar(r.linhas, w.x!, w.serie, ys[0]) : colunas(r.linhas, w.x!, ys, w.rotulos);
+    const linha = w.tipo === 'linha';
     const props = { data: dados, xKey: w.x, yKey: series, colors: CORES, valueFormatter: fmtValor,
-      height: w.altura ?? 300, showLegend: series.length > 1, ariaLabel: w.titulo };
+      height: w.altura ?? 300, showLegend: series.length > 1, ariaLabel: w.titulo,
+      options: opcoesVertical(dados, w.x!, series, CORES, { ...w, linha }) };
     // No AppKit 0.84, barra sem orientation com eixo de categoria vira horizontal (base.js): a vertical vai explícita.
-    // E a barra vertical só empilha área (options.js): a empilhada recebe as séries prontas, com as mesmas cores e formato.
-    const empilhada = w.tipo === 'barra' && w.empilhada
-      ? { series: series.map((s, i) => ({ name: s, type: 'bar', stack: 'total', data: dados.map((d) => d[s] ?? null),
-          color: CORES[i % CORES.length], tooltip: { valueFormatter: (v: unknown) => fmt(v, w.formato) } })) }
-      : undefined;
-    corpo = w.tipo === 'linha' ? <LineChart {...props} />
-      : <BarChart {...props} orientation="vertical" stacked={w.empilhada ?? false} options={empilhada} />;
+    corpo = linha ? <LineChart {...props} /> : <BarChart {...props} orientation="vertical" />;
   }
   return (
     <Card className="h-full min-w-0">
-      <CardHeader className="pb-2 flex-row items-start justify-between gap-2">
+      <CardHeader className="pb-2 flex flex-row items-start justify-between gap-2">
         <div>
           <CardTitle className="text-sm font-medium">{w.titulo}</CardTitle>
           {w.nota && <p className="text-xs text-muted-foreground mt-1">{w.nota}</p>}
         </div>
         {w.tipo !== 'tabela' && (
-          <button className="text-xs border rounded px-2 py-0.5" onClick={() => setModo(modo === 'tabela' ? 'grafico' : 'tabela')}>
+          <button className="text-xs border rounded px-2 py-0.5 shrink-0" onClick={() => setModo(modo === 'tabela' ? 'grafico' : 'tabela')}>
             {modo === 'tabela' ? 'ver gráfico' : 'ver tabela'}
           </button>
         )}

@@ -16,7 +16,7 @@ import json
 import pathlib
 
 AQUI = pathlib.Path(__file__).resolve().parent
-DATA = "2026-12-10"
+DATA = "2026-12-15"
 
 CATEGORIA = {
     "SEM": "Genie e camada semântica", "GOV": "Qualidade, governança e segurança", "ENG": "Pipelines e engenharia de dados",
@@ -68,7 +68,7 @@ ORDEM_REC = ["Aplicar a seguir", "Candidato", "Já aplicado", "Adiado", "Só se 
 CONTEXTO = {
     "dominio": "Pós-venda de seguro de vida: parcelas pendentes de pagamento (carteira em aberto, recuperação, safras)",
     "plataforma": "Databricks Free Edition: 1 SQL warehouse 2X-Small, cota diária de computação, só serverless",
-    "apps": "2 de 3 vagas em uso (dqx-studio e genie-ontology-readiness); resta 1",
+    "apps": "3 de 3 vagas em uso (dqx-studio, genie-ontology-readiness e painel-carteira, desde 15/12); nenhuma livre",
     "lakebase": "1 projeto, já em uso (dqx-studio-db); um app novo que precise de Postgres usa uma database nesse projeto",
     "modelos": "Sem modelos Claude no Model Serving; llama-4-maverick testado para saída estruturada (até 8.192 tokens)",
     "dados": "Sintéticos (dbldatagen); dado pessoal marcado por tag e sem máscara, por decisão (a validação usa os valores)",
@@ -87,7 +87,7 @@ REGRAS = [
     "`nota_free_edition` e diga a ressalva.",
     "Prefira `Aplicar a seguir`, depois `Candidato`, em ordem de relevância (Alta antes de Média); o campo `prioridade` "
     "já ordena assim.",
-    "Desempate: sem app novo (resta 1 vaga), sem modelo Claude, sem projeto Lakebase novo, menor esforço. Entre as duas "
+    "Desempate: sem app novo (as 3 vagas estão em uso), sem modelo Claude, sem projeto Lakebase novo, menor esforço. Entre as duas "
     "organizações, prefira a databricks-solutions; de um projeto da databrickslabs, aproveite a ideia sem instalar, "
     "salvo o que já é dependência (campo `organizacao`).",
     "`Adiado` só volta se o motivo do adiamento (campo `motivo_situacao`) deixou de valer.",
@@ -198,8 +198,8 @@ def gerar():
           "**Para uma LLM:** leia o contexto e as regras, depois use o ranking e os blocos. Pergunta de exemplo: "
           "*\"Quero medir quanto a Genie e os painéis são usados. Qual opção databricks-solutions usar no pos_venda?\"* "
           "A resposta esperada aplica as regras: a camada é Avaliação; `dbx-adoption-monitor` está em *Aplicar a seguir*, "
-          "cabe no Free Edition e não ocupa vaga de app; o `databricks-genie-workbench` fica de fora porque gastaria a "
-          "última vaga de app. Outra: *\"Que opção usar para contrato de dados?\"* A camada é Governança; o "
+          "cabe no Free Edition e não ocupa vaga de app; o `databricks-genie-workbench` fica de fora porque "
+          "pede uma vaga de app, e as 3 estão em uso. Outra: *\"Que opção usar para contrato de dados?\"* A camada é Governança; o "
           "`databrickslabs/dqx` (já aplicado) gera checagens a partir do contrato, e o `databrickslabs/ontos` (adiado) é "
           "o app de contratos ODCS, cuja ideia o projeto já aplica sem instalar.",
           "",

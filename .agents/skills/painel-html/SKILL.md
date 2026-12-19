@@ -42,6 +42,8 @@ Copie a estrutura de [paineis_html/exemplos/carteira/painel.yml](../../../painei
 - Rótulos legíveis no próprio SQL (por exemplo `initcap(lower(replace(col, '_', ' ')))`).
 - Gráfico: linha para tempo, barra para comparar, barra empilhada para composição, `barra_h` para ranking ou safra,
   tabela para detalhe. No máximo 8 séries por gráfico. Um eixo só.
+- Linha em que tudo fica perto do teto (nota de 98% a 100%): use `eixo_zero: false` e diga isso na `nota`. Barra sempre
+  começa em zero. `ordenar: nao` no `barra_h` mantém a ordem do SQL.
 
 ## 4. Checar a especificação (sem rede)
 
@@ -75,7 +77,31 @@ python3 paineis_html/painel_html.py checar specs/.local/paineis/<nome>
 python3 paineis_html/painel_html.py desenhar specs/.local/paineis/<nome>
 ```
 
-## 7. Conferir e entregar
+## 7. Oferecer modelos para a pessoa escolher
+
+Antes de entregar, mostre opções. Todas usam o mesmo `dados.json` e o mesmo SQL, então não gastam cota:
+
+```bash
+python3 paineis_html/painel_html.py variantes specs/.local/paineis/<nome>
+```
+
+Abra `variantes/index.html` e pergunte qual modelo a pessoa quer:
+
+| Modelo | Para quem |
+|---|---|
+| `original` | quem pediu: o painel como foi escrito, com abas |
+| `executivo` | a diretoria: uma tela, com os indicadores e a tendência principal |
+| `graficos` | quem quer comparar formas: os mesmos números em outros gráficos |
+| `relatorio` | quem lê de cima a baixo, imprime ou manda em PDF |
+| app React | quem precisa de consulta viva, com o acesso de cada pessoa (veja o passo 8) |
+
+```bash
+python3 paineis_html/painel_html.py escolher specs/.local/paineis/<nome> executivo
+```
+
+Quem prefere montar sozinho, sem agente, usa a tela do estúdio (`python3 paineis_html/estudio.py servir`).
+
+## 8. Conferir e entregar
 
 ```bash
 python3 paineis_html/painel_html.py conferir specs/.local/paineis/<nome>

@@ -29,7 +29,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | 2 | colunas principais descritas | sim | 2440 de 2440 colunas principais com descrição | `governanca/auditoria_metadados.json` |
 | 2 | Wikis publicadas | sim | 204 de 204 Wikis publicadas | `governanca/semantica_aplicada.json` |
 | 2 | permissões mínimas da Genie geradas | sim | grupo genie_pos_venda_leitores: 15 permissões mínimas, só as fontes dos espaços | `governanca/acesso_genie.json` |
-| 3 | tags obrigatórias em todo job e pipeline | não | 11 de 19 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-13) | `governanca/tags_inventario.json` |
+| 3 | tags obrigatórias em todo job e pipeline | não | 11 de 19 jobs e pipelines com as 4 tags obrigatórias (em 2026-12-18) | `governanca/tags_inventario.json` |
 | 3 | descrição na meta no workspace inteiro (DOC01) | não | DOC01 (tabela descrita) 81.3% no workspace inteiro, meta 100.0% (em 2026-12-08) | `conformidade/conferencia.json` |
 
 ## Modelo de dados e contratos
@@ -64,7 +64,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 |---|---|---|---|---|
 | 1 | metric views como fonte das métricas | sim | 4 metric views na ontologia | `governanca/ontologia.sql` |
 | 1 | fichas de KPI completas e com dono | sim | 9 fichas de KPI, 9 com definição, fórmula, aditividade, versão e consumidores; 9 com dono | `governanca/kpis/kpis.json` |
-| 2 | paridade do KPI entre os consumidores | sim | 38 de 38 pares KPI × consumidor iguais, 0 diferentes (em 07/12/2026) | `governanca/kpis/PARIDADE.md` |
+| 2 | paridade do KPI entre os consumidores | sim | 38 de 38 pares KPI × consumidor iguais, 0 diferentes (em 16/12/2026) | `governanca/kpis/PARIDADE.md` |
 | 2 | a pergunta da diretoria fecha (caso integrado) | sim | caso integrado: 12 de 12 conferências fecham | `governanca/caso_integrado/resposta.json` |
 | 3 | paridade conferida todo dia | sim | sonda diária das 06:45 com paridade dos KPIs | `conformidade/databricks.yml` |
 
@@ -84,7 +84,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
-| 1 | painéis gerados por código, com a marca | sim | 9 painéis gerados por código; cores de docs/marca/marca.json | `*.lvdash.json` |
+| 1 | painéis gerados por código, com a marca | sim | 10 painéis gerados por código; cores de docs/marca/marca.json | `*.lvdash.json` |
 | 1 | projeto Power BI gerado e auditado | sim | projeto Power BI gerado por código, com auditoria e paridade na ficha dos KPIs | `paineis_financeiros/powerbi/auditoria/README.md` |
 | 2 | estrutura e boas práticas (checar) | sim | checar: 5 painéis, 0 erros (em 2026-12-03) | `governanca/paineis/checar.json` |
 | 2 | publicação (api) | sim | api: 9 painéis, 0 erros (em 2026-12-14) | `governanca/paineis/api.json` |
@@ -97,9 +97,9 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
 | 1 | espaços Genie por público | sim | 3 espaços Genie por público (analista, diretor, descoberta) | `governanca/genie/espacos.json` |
-| 1 | apps no limite do Free Edition | sim | 2 apps no workspace (dqx-studio, genie-ontology-readiness), limite de 3 | `governanca/tags_inventario.json` |
+| 1 | apps no limite do Free Edition | sim | 3 apps no workspace (dqx-studio, genie-ontology-readiness, painel-carteira), limite de 3 | `governanca/tags_inventario.json` |
 | 2 | Genie com 90% de acerto ou mais | sim | avaliação da Genie: 29 de 30 perguntas certas contra o gabarito SQL (meta 90%) | `governanca/genie/avaliacao.json` |
-| 2 | apps com as tags obrigatórias | sim | 2 de 2 apps com as tags obrigatórias | `governanca/tags_inventario.json` |
+| 2 | apps com as tags obrigatórias | sim | 3 de 3 apps com as tags obrigatórias | `governanca/tags_inventario.json` |
 | 3 | boas práticas da Genie prontas no scanner | não | scanner de boas práticas da Genie: 8/12 Not Ready; 8/12 Not Ready | `governanca/genie/scanner/TRIAGEM.md` |
 
 ## Operação: conformidade, custo e sustentação
@@ -109,7 +109,7 @@ Níveis: **0 ausente**, **1 existe** (código e objetos), **2 medido** (conferê
 | Nível | Critério | Atende | Evidência | Fonte |
 |---|---|---|---|---|
 | 1 | conformidade conferida | sim | conformidade: 9 de 9 conferências ok (em 2026-12-08) | `conformidade/conferencia.json` |
-| 2 | custo (FOCUS) conferido | sim | FinOps: 20 de 20 conferências ok | `finops/conferencia.json` |
+| 2 | custo (FOCUS) conferido | sim | FinOps: 23 de 23 conferências ok | `finops/conferencia.json` |
 | 2 | sustentação conferida | sim | sustentação: 13 de 13 conferências ok (em 2026-12-14) | `sustentacao/conferencia.json` |
 | 3 | sonda em dia e toda regra com dado | sim | histórico da conformidade sem atraso (0 dias) e 0 regras sem dados; 389 pendências abertas | `conformidade/conferencia.json` |
 | 3 | SLA com alerta | sim | 1 job com SLA, alerta de sustentação disparado 17 vezes em 30 dias | `sustentacao/conferencia.json` |
