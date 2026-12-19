@@ -120,6 +120,8 @@ jobs:
           python bootstrap.py testar
           python governanca/portas.py testar
           python governanca/portas.py checar
+          python governanca/gerados.py testar
+          python governanca/gerados.py checar
           python paineis_html/painel_html.py testar
           python referencias/databricks_solutions/repositorios.py testar
           python paineis_html/estudio.py testar   # Genie, warehouse e API simulados; abre portas só na própria máquina

@@ -364,6 +364,15 @@ PORTOES = {
         ("cabecalho-quebrado", "    ruins += cabecalhos(raiz)\n", "", "a skill que o Copilot não carrega passa como igual (L161)"),
         ("cabecalho-incompleto", "        if not isinstance(d, dict) or", "        if False and", "skill sem descrição passa"),
         ("nome-ou-tamanho", '        elif d.get("name") != arq.parent.name or', "        elif False and", "skill com o nome de outra pasta passa"),
+        ("agents-sem-checagem", "    ruins += instrucoes(raiz)\n", "", "o AGENTS.md cresce até o agente não ler"),
+        ("agents-grande", "    if len(dado) > AGENTS_MAX:", "    if False:", "o AGENTS.md passa do tamanho"),
+        ("seguranca-no-fim", "onde > len(dado) // 2", "False", "a segurança vai para o fim, onde o corte pega"),
+    ]),
+    "gerados": ("governanca/gerados.py", [
+        ("padrao-morto", "if not any(casa(a, p) for a in arquivos)]", "if False]", "a lista aponta para arquivo que não existe mais"),
+        ("esquecido", "if not a.endswith(\".py\") and", "if False and", "arquivo gerado fora da lista passa"),
+        ("doc-velho", "    if doc != documento(lista):", "    if False:", "o GERADOS.md fica para trás"),
+        ("saida-zero", "        return 1 if e else 0\n", "        return 0\n", "o comando diz que o arquivo gerado se edita"),
     ]),
     "loop": ("noturno/noturno.py", [
         ("pasta-fora-do-loop", 'if (pathlib.Path(pasta) / "FORA_DO_LOOP.md").exists():', "if False:",

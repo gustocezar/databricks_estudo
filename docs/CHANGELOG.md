@@ -18,6 +18,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### `AGENTS.md` que os agentes conseguem ler, e a skill da base que começa pela fábrica (L162)
+- **O que mudou:** o `AGENTS.md` caiu de 42.863 para cerca de 14.500 bytes, com a segurança no começo. A tabela de perguntas foi para `docs/ONDE_ESTA.md`, e a
+  de arquivos gerados, para `governanca/gerados.yml`, que o `gerados.py` confere. A skill `/aplicar-base-bruta` roda a fábrica antes de perguntar.
+- **Por quê:** o Copilot recusava ler o arquivo, por ser grande, e errou a prova 3. É a fase 2 do harness, com a prova no VS Code para depois (D-104).
+- **Onde:** `AGENTS.md`, `docs/ONDE_ESTA.md`, `docs/GERADOS.md`, `governanca/gerados.yml`, `gerados.py`, `portas.py`, `mutantes.py`, a skill e as
+  cópias, `.github/copilot-instructions.md`, o CI e `specs/harness/`.
+- **Conferência:** as 50 linhas da tabela antiga estão na nova, com 4 que ela esquecia e a do próprio `GERADOS.md`; `gerados.py testar` 11/11; `portas.py testar` 22/22; 7 mutantes novos,
+  todos pegos. No Copilot CLI, a prova 3 passou 3 de 3, com 26 mil tokens em vez de 43,6 mil. A prova 1 falhou na primeira tentativa e passou 3 de 3
+  depois do conserto da skill.
+- **Não verificado:** o Copilot no VS Code e o Codex; um modelo Claude no Copilot; a prova 2, que passa com ressalva e rodou 1 vez; o SPEC, o guia 06 e o
+  `TAREFAS.md` do piloto continuam grandes demais para o Copilot ler inteiros, e ele os lê por busca.
+- **Docs atualizadas:** lições (L162) · framework (contagem) · 09 · Situação · roteiro da prova · spec do harness
+
 ### Power BI entregue em .zip e o `bootstrap.py`, que prepara a máquina
 - **O que mudou:** o lote, o `tudo` e o estúdio leem relatório do Power BI dentro de `.zip`, solto na pasta ou apontado direto, até um zip dentro de
   outro. O zip com senha, corrompido, que grava fora da pasta ou que não cabe no disco é recusado, com o motivo. O `bootstrap.py` mostra o que falta

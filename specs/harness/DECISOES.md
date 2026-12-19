@@ -5,6 +5,7 @@ Só o dono decide. Uma linha por decisão, com a data; o agente registra o que o
 | # | Pergunta | Decisão | Data |
 |---|---|---|---|
 | D-101 | G20 · O spec está aprovado? O loop noturno pode fazer as tarefas do agente? | aprovado; o loop noturno fica fora. Entraram, com o mesmo sim, a origem de cada fase e a fase 8 | 19/12/2026 |
+| D-104 | G21 · A prova no VS Code pode ficar para depois, sem travar a fase 2? | sim: ela vai para a etapa 4 do plano da versão madura, junto com o teste no trabalho. A D-102 continua aberta | 19/12/2026 |
 
 ## Esperando o dono
 

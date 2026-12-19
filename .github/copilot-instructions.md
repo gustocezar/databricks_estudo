@@ -12,9 +12,12 @@ antes de responder ou mudar código. Os pontos que mais importam:
   não edite a cópia); o prompt de `prompts/` só serve ao harness
   Local, que sai em fevereiro de 2027.
 - **Ao terminar qualquer mudança:** siga a skill `/fechar-entrega`
-  ([skills/fechar-entrega/SKILL.md](skills/fechar-entrega/SKILL.md)). Ela pede a entrada do CHANGELOG com o campo
-  **Não verificado** (obrigatório desde 16/12), o inventário, o `python3 docs/validar_docs.py` e, no fim da resposta,
-  o Outcome Brief, conferido por `python3 noturno/brief.py validar`. Cada prova diz se você a viu (`direct`) ou se só
+  ([skills/fechar-entrega/SKILL.md](skills/fechar-entrega/SKILL.md)). São três coisas diferentes:
+  - **registro:** entrada no CHANGELOG com o campo **Não verificado** (obrigatório desde 16/12), e o inventário;
+  - **conferir a documentação:** `python3 docs/validar_docs.py`, que precisa terminar em "documentação ok";
+  - **conferir só o bloco final da resposta** (o Outcome Brief): `python3 noturno/brief.py validar`.
+
+  Cada prova diz se você a viu (`direct`) ou se só
   outra fonte a relatou (`reported`).
 - **Migrar ou refazer um relatório do Power BI (link ou arquivo):** siga a skill `/migrar-powerbi`
   ([skills/migrar-powerbi/SKILL.md](skills/migrar-powerbi/SKILL.md)). O código lê, traduz e confere; o que ele não traduz
@@ -30,7 +33,7 @@ antes de responder ou mudar código. Os pontos que mais importam:
   Escolha pela etapa 0 do guia.
 - **Peça aprovação antes de** criar ou recriar objetos, rodar job, fazer deploy, ligar agenda, instalar app, commit ou
   push. Nunca escreva na base de origem.
-- **Não edite arquivos gerados**: mude o gerador (tabela "Fonte × gerado" do AGENTS.md).
+- **Não edite arquivos gerados**: mude o gerador. `python3 governanca/gerados.py de <arquivo>` diz de onde ele vem.
 - **Marca:** antes de criar ou mudar painel, relatório, apresentação ou logo, procure a marca em `docs/marca/` e siga-a; sem marca, diga isso (AGENTS.md).
 - **Cite a origem** de cada decisão: prática `P##` ([framework](../docs/04_FRAMEWORK.md)), módulo `M#`
   ([playbook](../docs/02_PLAYBOOK.md)) ou lição `L##` ([lições](../docs/03_LICOES_APRENDIDAS.md)). Não invente número,

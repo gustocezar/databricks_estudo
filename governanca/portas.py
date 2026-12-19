@@ -3,7 +3,8 @@
 
   python3 governanca/portas.py gerar    escreve as cópias do Copilot e do Claude Code a partir da fonte
   python3 governanca/portas.py checar   falha se alguma cópia difere da fonte, se há skill só numa cópia ou se o cabeçalho de
-                                        uma skill não abre como YAML (o Copilot deixa de carregar a skill, L161) (CI)
+                                        uma skill não abre como YAML (o Copilot deixa de carregar a skill, L161), ou se o
+                                        AGENTS.md está grande demais ou com a segurança no fim (CI)
   python3 governanca/portas.py testar   casos sem rede, numa pasta temporária (CI)
 
 A fonte é `.agents/skills/<nome>/`, a porta aberta de Agent Skills que o Codex lê. O Copilot lê `.github/skills/` e o
@@ -20,6 +21,8 @@ import tempfile
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 FONTE = ".agents/skills"
 COPIAS = {"copilot": ".github/skills", "claude": ".claude/skills"}
+AGENTS_MAX = 20_000          # bytes. O Codex corta em 32 KiB, e o Copilot recusou ler 42 KB ("too large", 19/12/2026); a folga é de propósito
+SEGURANCA = "## Segurança e limites"
 GERADO = "<!-- GERADO por governanca/portas.py a partir de {fonte}. Não edite: mude a fonte e rode `python3 governanca/portas.py gerar`. -->"
 
 
@@ -71,6 +74,21 @@ def cabecalhos(raiz=RAIZ):
     return ruins
 
 
+def instrucoes(raiz=RAIZ):
+    """O AGENTS.md que o agente não leria inteiro, ou que deixa a segurança para o fim, onde o corte pega."""
+    arq = raiz / "AGENTS.md"
+    dado = arq.read_bytes() if arq.exists() else b""
+    if not dado:
+        return ["falta o AGENTS.md"]
+    ruins = []
+    if len(dado) > AGENTS_MAX:
+        ruins.append(f"AGENTS.md com {len(dado)} bytes, acima de {AGENTS_MAX}: leve o detalhe para docs/ONDE_ESTA.md ou governanca/gerados.yml")
+    onde = dado.find(SEGURANCA.encode("utf-8"))
+    if onde < 0 or onde > len(dado) // 2:
+        ruins.append(f"AGENTS.md sem '{SEGURANCA}' na primeira metade")
+    return ruins
+
+
 def checar(raiz=RAIZ):
     """Lista de problemas (vazia = as três portas iguais)."""
     esp, atu = esperado(raiz), _atuais(raiz)
@@ -80,6 +98,7 @@ def checar(raiz=RAIZ):
     ruins += [f"{c} difere da fonte (rode portas.py gerar)" for c in esp if c in atu and atu[c].read_bytes() != esp[c]]
     ruins += [f"{c} não existe na fonte {FONTE}/" for c in atu if c not in esp]
     ruins += cabecalhos(raiz)
+    ruins += instrucoes(raiz)
     return ruins
 
 
@@ -104,6 +123,7 @@ def testar():
     casos = []
     with tempfile.TemporaryDirectory() as t:
         r = pathlib.Path(t)
+        (r / "AGENTS.md").write_text(f"# A\n\n{SEGURANCA}\n\n" + "x" * 200, encoding="utf-8")
         casos.append(("sem fonte, checar falha", checar(r) != []))
         s = r / FONTE / "minha-skill"
         s.mkdir(parents=True)
@@ -137,9 +157,21 @@ def testar():
         (s / "SKILL.md").write_text(bom)
         gerar(r)
         casos.append(("com o cabeçalho bom de volta, checar passa", checar(r) == []))
+        ag, curto = r / "AGENTS.md", (r / "AGENTS.md").read_text(encoding="utf-8")
+        for nome, texto, espera in (
+                ("AGENTS.md grande demais é pego", curto + "x" * AGENTS_MAX, "acima de"),
+                ("o tamanho conta em bytes, não em letras", curto + "ã" * (AGENTS_MAX // 2), "acima de"),
+                ("segurança no fim do AGENTS.md é pega", "# A\n" + "x" * 300 + f"\n{SEGURANCA}\n", "primeira metade"),
+                ("AGENTS.md sem a seção de segurança é pego", "# A\n" + "x" * 300, "primeira metade"),
+                ("AGENTS.md vazio é pego", "", "falta o AGENTS.md")):
+            ag.write_text(texto, encoding="utf-8")
+            casos.append((nome, any(espera in x for x in checar(r))))
+        ag.write_text(curto, encoding="utf-8")
         shutil.rmtree(s)
         gerar(r)
         casos.append(("skill removida da fonte some das cópias", not (r / ".claude/skills/minha-skill").exists()))
+    skill = (RAIZ / FONTE / "aplicar-base-bruta" / "SKILL.md").read_text(encoding="utf-8")
+    casos.append(("a skill da base manda rodar a fábrica antes do G0 (L162)", 0 < skill.find("fabrica.py status --pasta") < skill.find("comece pelo G0")))
     falhas = 0
     for nome, ok in casos:
         print(f"{'ok   ' if ok else 'FALHA'} {nome}")

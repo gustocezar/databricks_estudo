@@ -67,7 +67,7 @@ sem cota e sem modelo**.
 | Fase | No CI | Falha quando |
 |---|---|---|
 | 1 | nada | — |
-| 2 | `portas.py checar`, com a checagem de tamanho | o `AGENTS.md` passa de 32.768 bytes, ou a seção de segurança começa depois da metade |
+| 2 | `portas.py checar`, com a checagem de tamanho | o `AGENTS.md` passa de 20.000 bytes (o Codex corta em 32.768, e o Copilot recusou 42 mil), ou a seção de segurança começa depois da metade |
 | 3 | `guarda.py testar` e `checar`, mais os mutantes | uma ação proibida passa, uma permitida é barrada, ou a configuração aponta para um script que não existe |
 | 4 | `rastro.py testar`, com rastro fictício | o total não bate, ou texto de conversa ou nome de pessoa aparece na saída |
 | 5 | `fabrica.py testar`, mais os mutantes | uma tarefa sem prova sai como feita |

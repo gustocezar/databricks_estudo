@@ -920,3 +920,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   `argument-hint` da `/aplicar-base-bruta` tinha "(ex.: ...)" sem aspas. A checagem das portas dizia "iguais", porque só comparava as
   cópias; o Claude Code carregava a skill mesmo assim. → valor com dois-pontos vai entre aspas, e `copilot skill list` mostra o que não
   abriu. Cópia igual não prova que funciona. (`governanca/portas.py`)
+- **L162** Uma rodada só de um agente não prova que a instrução funciona. Na primeira, o Copilot rodou a fábrica e parou no ponto certo; na
+  segunda, com o mesmo pedido, tratou o piloto pronto como base nova e voltou ao G0. A skill punha o G0 no passo 2 e só no 3 dizia o que fazer se
+  a pasta já existe. → o que decide o caminho vem no primeiro passo, com o comando pronto, e a prova de um agente roda 3 vezes.
+  (`.agents/skills/aplicar-base-bruta/SKILL.md`)

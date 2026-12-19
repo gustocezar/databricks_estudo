@@ -17,17 +17,17 @@
   - Resultado: 19/12/2026: seção "Ligar o rastro" em `specs/aplicar-base-bruta/PROVA_COPILOT.md`; as 9 opções citadas conferidas na página do VS Code do dia; `validar_docs.py`: documentação ok.
 - [ ] **T1.2 · G21** Rodar as 3 provas no Copilot do VS Code, com o rastro ligado, e dizer o que a empresa permite.
   - Verificação: a tabela do roteiro preenchida, com versão e modelo; decisão D-102 registrada.
-  - Resultado:
+  - Resultado: de lado até o teste no trabalho (D-104). No Copilot CLI, as provas 1 e 3 passaram 3 de 3 em 19/12; falta o VS Code.
 
 ## Fase 2 · Instruções enxutas
 
-- [ ] **T2.1** Levar a lista "Fonte × gerado" para um arquivo que o código também lê.
+- [x] **T2.1** Levar a lista "Fonte × gerado" para um arquivo que o código também lê.
   - Verificação: todo arquivo gerado da tabela de hoje está na lista nova. Falha quando um some.
-  - Resultado:
-- [ ] **T2.2** Encurtar o `AGENTS.md`, com a segurança no começo, e checar o tamanho em `portas.py`.
+  - Resultado: 19/12/2026: `governanca/gerados.yml`, com 55 entradas: as 50 da tabela antiga, sem faltar nenhuma, 4 que ela esquecia e a do `GERADOS.md`. `gerados.py testar` 11/11, `checar` sem falha, 4 de 4 mutantes pegos.
+- [x] **T2.2** Encurtar o `AGENTS.md`, com a segurança no começo, e checar o tamanho em `portas.py`.
   - Verificação: `python3 governanca/portas.py checar` sem falha com menos de 32.768 bytes; os casos de tamanho e de ordem em
     `portas.py testar`; mutante pego por `python3 governanca/mutantes.py checar`.
-  - Resultado:
+  - Resultado: 19/12/2026: de 42.863 para cerca de 14.500 bytes, com a segurança na primeira seção. Limite de 20.000 bytes em `portas.py`; `testar` 22/22 e 6 de 6 mutantes pegos (3 saíram `VIVO` antes dos casos).
 - [ ] **T2.3 · G22** Commit e push da fase 2.
   - Verificação: o CI do commit verde.
   - Resultado:

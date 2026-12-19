@@ -1,0 +1,326 @@
+# Arquivos gerados e de onde vêm. Fonte única: docs/GERADOS.md sai daqui (governanca/gerados.py gerar), e as travas leem daqui.
+#   arquivos: o texto que a pessoa lê · gerador: onde editar · padroes: caminhos no Git (cada um precisa achar arquivo)
+#   opcionais: caminhos que só existem depois de alguém rodar o comando numa base · modelos: arquivos com a marca de gerado que se editam à mão
+modelos:
+- paineis_html/appkit_modelo/*
+- powerbi_migracao/react_modelo/*
+evidencias: 'Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são evidência: não edite, não apague.'
+gerados:
+- arquivos: '`carga_diaria/src/notebooks/*`, `carga_diaria/src/pipeline/transformations/*`, `carga_diaria/src/portao_regras/*`'
+  gerador: '`carga_diaria/gerar_carga.py` (o portão é cópia de `regras/`)'
+  padroes:
+  - carga_diaria/src/notebooks/*
+  - carga_diaria/src/pipeline/transformations/*
+  - carga_diaria/src/portao_regras/*
+- arquivos: '`medalhao/src/notebooks_sql/*`, `medalhao/src/ldp/transformations/*`, `medalhao/manifest.json`'
+  gerador: '`medalhao/gerar_sql.py`'
+  padroes:
+  - medalhao/src/notebooks_sql/*
+  - medalhao/src/ldp/transformations/*
+  - medalhao/manifest.json
+- arquivos: '`governanca/ontologia.sql`, `governanca/ontologia_sql.json`; com `--dominio piloto_credito`, `dominios/piloto_credito/src/ontologia/ontologia.sql` (com apelido) e, com `--conferir`, `specs/piloto_credito/CONFERENCIA_METRICAS.md`'
+  gerador: '`governanca/gerar_ontologia_sql.py` (conceitos em `governanca/ontologia.py`; os do piloto em `dominios/piloto_credito/ontologia_sql.py`)'
+  padroes:
+  - governanca/ontologia.sql
+  - governanca/ontologia_sql.json
+  - dominios/piloto_credito/src/ontologia/ontologia.sql
+  - specs/piloto_credito/CONFERENCIA_METRICAS.md
+- arquivos: '`governanca/genie/*.json` (espaços, validação, avaliação; `descoberta.json` é o espaço da descoberta, fora do grupo da C01, C29); com `--dominio piloto_credito`, `specs/piloto_credito/genie/*.json` (com apelidos; conteúdo em `dominios/piloto_credito/genie_conteudo.py`)'
+  gerador: '`governanca/genie.py`'
+  padroes:
+  - governanca/genie/*.json
+  - governanca/genie/descoberta.json
+  - specs/piloto_credito/genie/*.json
+- arquivos: '`paineis_financeiros/src/*.lvdash.json`'
+  gerador: '`paineis_financeiros/gerar_paineis.py`'
+  padroes:
+  - paineis_financeiros/src/*.lvdash.json
+- arquivos: '`dqx_studio/painel/src/pos_venda_qualidade.lvdash.json`'
+  gerador: '`dqx_studio/painel/gerar_painel.py`'
+  padroes:
+  - dqx_studio/painel/src/pos_venda_qualidade.lvdash.json
+- arquivos: '`paineis_financeiros/powerbi/projeto/**`, `VALORES_DE_REFERENCIA.md`'
+  gerador: '`paineis_financeiros/powerbi/gerar_powerbi.py`'
+  padroes:
+  - paineis_financeiros/powerbi/VALORES_DE_REFERENCIA.md
+  - paineis_financeiros/powerbi/projeto/**
+- arquivos: '`referencias/databricks_solutions/CATALOGO.md`, `catalogo.json`'
+  gerador: '`referencias/databricks_solutions/catalogo.py`'
+  padroes:
+  - referencias/databricks_solutions/CATALOGO.md
+  - referencias/databricks_solutions/catalogo.json
+- arquivos: '`referencias/databricks_solutions/catalogo_databricks_solutions.html`'
+  gerador: '`montar_pagina.py` (a partir de `pagina.template.html`)'
+  padroes:
+  - referencias/databricks_solutions/catalogo_databricks_solutions.html
+- arquivos: '`referencias/databricks_solutions/OPCOES_PARA_LLM.md`, `opcoes.json`'
+  gerador: '`gerar_opcoes.py` (dados em `catalogo.py` e `labs.py`)'
+  padroes:
+  - referencias/databricks_solutions/OPCOES_PARA_LLM.md
+  - referencias/databricks_solutions/opcoes.json
+- arquivos: '`referencias/databricks_solutions/REPOSITORIOS.md`'
+  gerador: '`repositorios.py` (problemas em `PROBLEMAS`; o resto vem de `opcoes.json`)'
+  padroes:
+  - referencias/databricks_solutions/REPOSITORIOS.md
+- arquivos: '`referencias/databricks_solutions/labs.json`'
+  gerador: '`labs.py` (repositórios ativos da databrickslabs; lista da org em `repos_labs.json`)'
+  padroes:
+  - referencias/databricks_solutions/labs.json
+- arquivos: '`docs/INVENTARIO.md`'
+  gerador: '`docs/gerar_inventario.py`'
+  padroes:
+  - docs/INVENTARIO.md
+- arquivos: '`dominios/piloto_credito/src/piloto_credito_qualidade.lvdash.json` e `resources/piloto_credito.painel.yml`'
+  gerador: '`dominios/piloto_credito/gerar_painel.py` (cores de `docs/marca/marca.json`)'
+  padroes:
+  - dominios/piloto_credito/src/piloto_credito_qualidade.lvdash.json
+  - dominios/piloto_credito/resources/piloto_credito.painel.yml
+- arquivos: '`dominios/piloto_credito/src/piloto_credito_credito.lvdash.json` e `resources/piloto_credito.painel_credito.yml` (painel de negócio do piloto, T6.3)'
+  gerador: '`dominios/piloto_credito/gerar_painel_credito.py` (widgets de `paineis_financeiros/gerar_paineis.py`, cores de `docs/marca/marca.json`, Genie de `specs/piloto_credito/genie/espacos.json`)'
+  padroes:
+  - dominios/piloto_credito/src/piloto_credito_credito.lvdash.json
+  - dominios/piloto_credito/resources/piloto_credito.painel_credito.yml
+- arquivos: '`dominios/piloto_credito/src/sql/*.sql`, `src/regras/catalogo_regras.sql` (catálogo de regras do piloto, T4.8, pelo `ddl()` de `regras/catalogo/gerar_catalogo.py`), `src/regras/triagem_inicial.sql` (T4.9), `src/rodar_sql.py`, `src/dqx/*` (checagens e notebook do DQX) e `resources/piloto_credito.job.yml` (medalhão do piloto C08, só apelidos) e `specs/piloto_credito/CONFERENCIA_E3.md`; com `qualidade`, `specs/piloto_credito/qualidade_conferencia.json` (prova de execução do E9)'
+  gerador: '`dominios/piloto_credito/gerar_medalhao.py` (`gerar`, `conferir` e `qualidade`; regras em `specs/piloto_credito/regras/*.yml`)'
+  padroes:
+  - dominios/piloto_credito/src/sql/*.sql
+  - dominios/piloto_credito/src/regras/catalogo_regras.sql
+  - dominios/piloto_credito/src/regras/triagem_inicial.sql
+  - dominios/piloto_credito/src/rodar_sql.py
+  - dominios/piloto_credito/src/dqx/*
+  - dominios/piloto_credito/resources/piloto_credito.job.yml
+  - specs/piloto_credito/CONFERENCIA_E3.md
+  - specs/piloto_credito/qualidade_conferencia.json
+- arquivos: '`governanca/paineis/*.md`, `*.json` (validação dos painéis: só nomes, códigos e contagens, sem usuário)'
+  gerador: '`governanca/paineis.py` (`checar`, `api`, `api --todos` e `conferir`, com `--gravar`; regras em `REGRAS`, versões dos widgets em `VERSOES`)'
+  padroes:
+  - governanca/paineis/*.json
+  - governanca/paineis/*.md
+- arquivos: '`governanca/tags_inventario.json` (o que falta de tag e de política em jobs, pipelines, apps e warehouse; sem usuário)'
+  gerador: '`governanca/tags_obrigatorias.py inventario` (lista e perfis em `governanca/tags_obrigatorias.yml`)'
+  padroes:
+  - governanca/tags_inventario.json
+- arquivos: '`tuning/pos_venda/*` e `specs/<apelido>/TUNING.md`, `inventario.json`, `uso.json`, `recomendacoes.json`, `COMPARACAO.md` (com apelidos); `specs/.local/tuning/<apelido>/` (nomes reais, fora do Git); `tuning/src/pos_venda_tuning.lvdash.json` e `tuning/resources/tuning.yml`'
+  gerador: '`tuning/tuning.py` (`inventario`, `uso`, `recomendar`, `comparar`, `painel`; regras em `recomendar`, padrões do texto em `LIMPEZA` e `CLAUSULAS`, limiares no topo)'
+  padroes:
+  - tuning/pos_venda/*
+  - tuning/pos_venda/inventario.json
+  - tuning/pos_venda/uso.json
+  - tuning/pos_venda/recomendacoes.json
+  - tuning/src/pos_venda_tuning.lvdash.json
+  - tuning/resources/tuning.yml
+  opcionais:
+  - specs/*/TUNING.md
+  - specs/*/uso.json
+  - specs/*/recomendacoes.json
+- arquivos: '`specs/<apelido>/DESCOBERTA.md`, `descoberta.json` (grão, chave e ótica financeira lidos dos dados, só agregados, com apelidos; com `--genie <espaco_id>`, a seção da Genie: só o agregado de referência com o selo [Genie conferida] e as descartadas como pergunta ao dono, N28)'
+  gerador: '`governanca/descobrir_base.py descobrir` (perguntas em `perguntas_genie`, conferência em `conferir_genie`)'
+  padroes:
+  - specs/*/DESCOBERTA.md
+  - specs/*/descoberta.json
+- arquivos: '`specs/<apelido>/ANALISE_ORIGENS.md`, `analise_origens.json` (layout físico das bases, com apelidos)'
+  gerador: '`governanca/analisar_origens.py analisar` (regras e limites no topo do script)'
+  padroes:
+  - specs/*/ANALISE_ORIGENS.md
+  - specs/*/analise_origens.json
+- arquivos: '`specs/<apelido>/LINHAGEM.md`, `linhagem.json`, `ASSESSMENT.md`, `assessment.json`, `COMPARACAO.md`, `comparacao.json` (o que já existe a partir da base, com apelidos) e o mapa local `specs/.local/ativos_<apelido>.yml`'
+  gerador: '`governanca/linhagem_base.py` (`verificar`, `avaliar`, `comparar`; checagens em `checagens()`, padrões de nome no topo)'
+  padroes:
+  - specs/*/LINHAGEM.md
+  - specs/*/linhagem.json
+  - specs/*/ASSESSMENT.md
+  - specs/*/assessment.json
+  - specs/*/COMPARACAO.md
+  - specs/*/comparacao.json
+  opcionais:
+  - specs/*/COMPARACAO.md
+  - specs/*/comparacao.json
+- arquivos: '`specs/<apelido>/ANTES_DEPOIS.md` e `antes_depois.json` (a base bruta como chegou × o que o framework entregou, com a fonte de cada número e apelidos)'
+  gerador: '`governanca/antes_depois.py gerar --dominio <nome>` (domínios em `DOMINIOS`, dimensões em `linhas()`)'
+  padroes:
+  - specs/*/ANTES_DEPOIS.md
+  - specs/*/antes_depois.json
+- arquivos: '`specs/<apelido>/MODULOS.md`, `modulos.json` (com `--so-nucleo`, `MODULOS_NUCLEO.md` e `modulos_nucleo.json`), `PLANO.md`, `plano.json` e, com `--gravar-tarefas`, o `TAREFAS.md` filtrado pelo plano'
+  gerador: '`governanca/modulos.py` (`avaliar` e `planejar`; módulos, dependências e alternativas em `specs/aplicar-base-bruta/modulos.yml`)'
+  padroes:
+  - specs/*/MODULOS.md
+  - specs/*/modulos.json
+  - specs/*/MODULOS_NUCLEO.md
+  - specs/*/modulos_nucleo.json
+  - specs/*/PLANO.md
+  - specs/*/plano.json
+  opcionais:
+  - specs/*/PLANO.md
+  - specs/*/plano.json
+- arquivos: '`dominios/piloto_sinistros/src/regras/*.sql`, `src/dqx/*` (checagens e notebook do DQX) e `resources/piloto_sinistros.job.yml` (piloto de sinistros: só regras e qualidade, P50); `specs/piloto_sinistros/qualidade_conferencia.json` com `conferir --gravar`'
+  gerador: '`dominios/piloto_sinistros/gerar_qualidade.py` (regras em `specs/piloto_sinistros/regras/*.yml`; a base em `specs/aplicar-base-bruta/base_ficticia_sinistros.py`)'
+  padroes:
+  - dominios/piloto_sinistros/src/regras/*.sql
+  - dominios/piloto_sinistros/src/dqx/*
+  - dominios/piloto_sinistros/resources/piloto_sinistros.job.yml
+  - specs/piloto_sinistros/qualidade_conferencia.json
+- arquivos: '`historicos/AAAA-MM-DD/*` (CSVs semanais dos históricos que o código não recria; são evidência)'
+  gerador: '`governanca/exportar_historicos.py exportar` (tabelas e colunas na lista `TABELAS`)'
+  padroes:
+  - historicos/2*/*
+  - historicos/README.md
+- arquivos: '`governanca/cenario/**` e `specs/<nome>/CENARIO.md`, `cenario.json`'
+  gerador: '`governanca/cenario.py detectar`, `provar` ou `reescrever` (blocos e caminhos em `BLOCOS`, capacidades em `CAPACIDADES`); `governanca/cenario/prova_n0/` por `governanca/cenario_prova.py rodar`'
+  padroes:
+  - governanca/cenario/**
+  - specs/*/CENARIO.md
+  - specs/*/cenario.json
+- arquivos: '`conformidade/conformidade_n0.sql`, `conformidade/recursos.json`'
+  gerador: '`conformidade/gerar_conformidade.py gerar --nivel N0` e `recursos --nivel N0` (P43)'
+  padroes:
+  - conformidade/conformidade_n0.sql
+  - conformidade/recursos.json
+- arquivos: '`sustentacao/sustentacao_n0.sql` e as tabelas `api_*` do schema N0'
+  gerador: '`sustentacao/gerar_sustentacao.py gerar --nivel N0` e `coletar_api --nivel N0` (P43)'
+  padroes:
+  - sustentacao/sustentacao_n0.sql
+- arquivos: '`docs/modelo_dados/*.md`, `governanca/modelo_dados.json`, `pos_venda.conformidade.chaves_declaradas`; com `--dominio piloto_credito`, `specs/piloto_credito/modelo_dados/*.md` e `modelo_dados.json` (com apelidos; conteúdo em `dominios/piloto_credito/modelo.py`)'
+  gerador: '`governanca/modelo_dados.py` (`gerar` e `aplicar`; chaves e relacionamentos lógicos em `CHAVES` e `RELACOES`; o resto vem do Unity Catalog). O teste diário das chaves grava `chaves_unicas` (job da sonda, tarefa `chaves`)'
+  padroes:
+  - docs/modelo_dados/*.md
+  - governanca/modelo_dados.json
+  - specs/piloto_credito/modelo_dados/*.md
+- arquivos: '`contratos/pos_venda_gold.odcs.yaml` (contrato de dados ODCS v3.1.0 da estrela da gold), `contratos/metadados_gold.json` e `conformidade/src/contrato_diario.py` (conferência diária na sonda)'
+  gerador: '`governanca/contratos.py` (`ler` lê o Unity Catalog; `gerar` monta a partir dos metadados, da ontologia (Wiki, Pages e entidades de `governanca/ontologia.py` e `gerar_ontologia_sql.py`), de `carga_diaria/coerencia_versoes.py`, do SLA da sustentação e da agenda da carga)'
+  padroes:
+  - contratos/pos_venda_gold.odcs.yaml
+  - contratos/metadados_gold.json
+  - conformidade/src/contrato_diario.py
+- arquivos: '`finops/finops.sql`, `finops/ativos.json`, `finops/conferencia.json` e as visões de `pos_venda.finops`'
+  gerador: '`finops/gerar_finops.py` (regras de atribuição na lista `REGRAS`; limiares da visão executiva, do forecast e da regressão no topo)'
+  padroes:
+  - finops/finops.sql
+  - finops/ativos.json
+  - finops/conferencia.json
+- arquivos: '`finops/src/pos_venda_finops.lvdash.json` e `finops/resources/finops.yml` (painel "pos_venda · FinOps" e os 2 alertas SQL, pausados)'
+  gerador: '`finops/gerar_painel.py` (datasets em `datasets()`, páginas em `paginas()`, alertas em `ALERTAS`; cores de `docs/marca/marca.json`)'
+  padroes:
+  - finops/src/pos_venda_finops.lvdash.json
+  - finops/resources/finops.yml
+- arquivos: '`conformidade/conformidade.sql`, `politicas_tags.json`, `alertas.json`, `conferencia.json` e os objetos de `pos_venda.conformidade`'
+  gerador: '`conformidade/gerar_conformidade.py` (regras em `REGRAS`, papel dos schemas em `CAMADAS`, avaliação em `ACOES`)'
+  padroes:
+  - conformidade/conformidade.sql
+  - conformidade/politicas_tags.json
+  - conformidade/alertas.json
+  - conformidade/conferencia.json
+- arquivos: '`governanca/schema_drift.sql` e os objetos `colunas_foto`, `v_schema_drift` e `v_schema_drift_resumo` de `pos_venda.conformidade` (mudanças de layout de um dia para o outro)'
+  gerador: '`governanca/schema_drift.py` (camadas de fora em `CAMADAS_DE_FORA`; a foto diária pela tarefa `drift` da sonda)'
+  padroes:
+  - governanca/schema_drift.sql
+- arquivos: '`contratos/dqx/checks_contrato.yml` e `geracao.json` (checagens do DQX geradas do contrato, proposta sem deploy); `contratos/dqx/COMPARACAO.md` e `comparacao.json` (contrato × DQX × catálogo de regras); `contratos/dqx/EXECUCAO.md` e `execucao.json` (execução avulsa no workspace, só contagens); `conformidade/src/dqx_contrato_checks.json` (pacote da tarefa `dqx_contrato` da sonda)'
+  gerador: '`contratos/dqx_contrato.py` (`gerar` com o DQX 0.17.2 num Python à parte; `comparar` e `testar` sem rede; `executar` no workspace; N90)'
+  padroes:
+  - contratos/dqx/checks_contrato.yml
+  - contratos/dqx/geracao.json
+  - contratos/dqx/COMPARACAO.md
+  - contratos/dqx/comparacao.json
+  - contratos/dqx/EXECUCAO.md
+  - contratos/dqx/execucao.json
+  - conformidade/src/dqx_contrato_checks.json
+- arquivos: '`governanca/caso_integrado/RESPOSTA.md` e `resposta.json` (a pergunta da diretoria respondida da gold, com as conferências e os achados; só chaves substitutas e contagens)'
+  gerador: '`governanca/caso_integrado.py conferir --gravar` (conferências em `conferencias()`, achados em `achados()`)'
+  padroes:
+  - governanca/caso_integrado/RESPOSTA.md
+  - governanca/caso_integrado/resposta.json
+- arquivos: '`sustentacao/sustentacao.sql`, `sustentacao/src/pos_venda_sustentacao.lvdash.json`, `sustentacao/resources/sustentacao.yml`, `sustentacao/conferencia.json` e as visões de `pos_venda.sustentacao`; com `--dominio piloto_credito`, `dominios/piloto_credito/src/sustentacao/*`, `resources/piloto_credito.sustentacao.yml` e `specs/piloto_credito/sustentacao_conferencia.json` (com apelidos; conteúdo em `dominios/piloto_credito/sustentacao.py`)'
+  gerador: '`sustentacao/gerar_sustentacao.py` (meta em `SLA`, matriz em `TAREFAS`, parâmetros no topo)'
+  padroes:
+  - sustentacao/sustentacao.sql
+  - sustentacao/src/pos_venda_sustentacao.lvdash.json
+  - sustentacao/resources/sustentacao.yml
+  - sustentacao/conferencia.json
+  - dominios/piloto_credito/src/sustentacao/*
+  - specs/piloto_credito/sustentacao_conferencia.json
+  - dominios/piloto_credito/resources/piloto_credito.sustentacao.yml
+- arquivos: '`governanca/kpis.sql`, `governanca/kpis/FICHAS.md`, `kpis.json` e `PARIDADE.md` e os objetos `kpi_*` de `pos_venda.ontologia`'
+  gerador: '`governanca/kpis.py` (`gerar`, `aplicar`, `conferir`; fichas e consultas em `kpis()`, tolerância em `TOLERANCIA`)'
+  padroes:
+  - governanca/kpis.sql
+  - governanca/kpis/FICHAS.md
+  - governanca/kpis/kpis.json
+  - governanca/kpis/PARIDADE.md
+- arquivos: '`docs/11_FUNCIONALIDADES.md`, `docs/funcionalidades/mapa.html`, `funcionalidades.json` e `demonstracao.json` (mapa das funcionalidades, cada uma a fundo e as lacunas por impacto; cores de `docs/marca/marca.json`)'
+  gerador: '`docs/funcionalidades.py` (`rodar` e `gerar`; conteúdo em `FUNCIONALIDADES`; lê o quadro de maturidade e a tabela por bloco do 09)'
+  padroes:
+  - docs/11_FUNCIONALIDADES.md
+  - docs/funcionalidades/mapa.html
+  - docs/funcionalidades/funcionalidades.json
+  - docs/funcionalidades/demonstracao.json
+- arquivos: '`governanca/maturidade/MATURIDADE.md` e `maturidade.json` (nível de cada pilar do módulo de governança e consumo, só com evidências gravadas)'
+  gerador: '`governanca/maturidade.py avaliar` (pilares e critérios em `PILARES`)'
+  padroes:
+  - governanca/maturidade/MATURIDADE.md
+  - governanca/maturidade/maturidade.json
+- arquivos: '`governanca/qualidade_central.sql` e as visões de `pos_venda.qualidade_central` (score e falhas de todos os domínios, com apelidos)'
+  gerador: '`governanca/qualidade_central.py` (domínios em `DOMINIOS`, custo em `CUSTO`, colunas críticas da `v_completude` em `COMPLETUDE`)'
+  padroes:
+  - governanca/qualidade_central.sql
+- arquivos: '`governanca/licoes/HISTORICO.md` (erros que voltaram, em duplo diamante)'
+  gerador: '`governanca/licoes.py gerar` (casos em `governanca/licoes/casos.yml`; o texto das lições, em `docs/03_LICOES_APRENDIDAS.md`)'
+  padroes:
+  - governanca/licoes/HISTORICO.md
+- arquivos: '`governanca/acesso_genie.json` (permissões mínimas do grupo da Genie, C01)'
+  gerador: '`governanca/acesso_genie.py gerar` (fontes lidas dos espaços gerados por `genie.py`)'
+  padroes:
+  - governanca/acesso_genie.json
+- arquivos: '`governanca/auditoria_metadados.json`, `governanca/semantica_aplicada.json`, `governanca/rely/*.json`; com `--dominio`, `specs/<domínio>/auditoria_metadados.json` e `semantica_aplicada.json` (com apelidos)'
+  gerador: '`auditar_metadados.py`, `aplicar_semantica.py`, `aplicar_rely.py` (domínios em `governanca/dominios.py`; o conteúdo semântico do piloto em `dominios/piloto_credito/semantica.py`)'
+  padroes:
+  - governanca/auditoria_metadados.json
+  - governanca/semantica_aplicada.json
+  - governanca/rely/*.json
+  - specs/*/auditoria_metadados.json
+  - specs/*/semantica_aplicada.json
+- arquivos: '`paineis_html/exemplos/*/dados.json`, `painel.html`, `variantes/**` e `appkit/**` (exemplo fictício); `specs/.local/paineis/<nome>/dados.json`, `painel.html`, `variantes/**` e `appkit/**` (dado real, fora do Git)'
+  gerador: '`paineis_html/painel_html.py` (`exemplo`, `consultar`, `desenhar`, `variantes` e `appkit`; modelos em `VARIANTES`; regras em `REGRAS`; o app React vem do modelo em `paineis_html/appkit_modelo/`; a especificação `painel.yml` é escrita pelo agente)'
+  padroes:
+  - paineis_html/exemplos/*/painel.html
+  - paineis_html/exemplos/*/variantes/**
+  - paineis_html/exemplos/*/appkit/**
+  - paineis_html/exemplos/*/dados.json
+- arquivos: '`powerbi_migracao/exemplo/**` (exemplo fictício); `specs/.local/powerbi/<apelido>/**` (relatório real, fora do Git; nele, só `escopo.yml`, `decisoes.yml`, com os `aceites` do dono, e a coluna `power_bi` do `CONFERENCIA.csv` são escritos à mão)'
+  gerador: '`powerbi_migracao/migrar.py` (`exemplo`, `tudo`, `consultar`, `conferir`, `homologar`, `refazer`, `lote`, `assessment`, `linhagem`, `observar`; ligação com o Unity Catalog em `catalogo_uc.py`; matriz e diagnóstico em `homologar.py`, big numbers e baseline em `assessment.py`, a pasta em `lote.py`; modelos de página em `MODELOS` de `escopo.py`, dado fictício em `ficticio.py`; tipos de visual em `TIPOS` de `desenho.py`, funções em `dax.py`, notas em `matriz()`)'
+  padroes:
+  - powerbi_migracao/exemplo/**
+- arquivos: '`.github/skills/**` e `.claude/skills/**` (cópias das skills para o Copilot e o Claude Code, com a marca GERADO)'
+  gerador: '`governanca/portas.py gerar` (fonte em `.agents/skills/`, a porta do Codex; `checar` no CI)'
+  padroes:
+  - .github/skills/**
+  - .claude/skills/**
+- arquivos: cores dos painéis AI/BI, do tema do Power BI (`pos_venda_tema.json`) e do `:root` das apresentações
+  gerador: '`docs/marca/marca.json` (lido por `docs/marca/marca.py`); nenhum gerador tem código de cor próprio'
+  padroes:
+  - paineis_financeiros/powerbi/projeto/**/pos_venda_tema*.json
+- arquivos: '`dqx_codigo/checks_pendencias.yml`, `dqx_codigo/ensaio/checks_ensaio_vigencia.yml`, `regras/catalogo/catalogo_regras.sql` e os objetos de `pos_venda.regras` (fora as funções de cálculo)'
+  gerador: '`regras/catalogo/gerar_catalogo.py` (regras em `regras/catalogo/catalogo_regras.yml`; ensaio em `regras/catalogo/ensaio/`)'
+  padroes:
+  - dqx_codigo/checks_pendencias.yml
+  - dqx_codigo/ensaio/checks_ensaio_vigencia.yml
+  - regras/catalogo/catalogo_regras.sql
+- arquivos: '`finops/resources/rateio.yml` e `finops/src/rateio_diario.sql` (job diário do rateio do SQL)'
+  gerador: '`finops/gerar_finops.py`'
+  padroes:
+  - finops/resources/rateio.yml
+  - finops/src/rateio_diario.sql
+- arquivos: '`governanca/analise_origens/*` (layout físico das tabelas do pos_venda)'
+  gerador: '`governanca/analisar_origens.py analisar`'
+  padroes:
+  - governanca/analise_origens/*
+- arquivos: '`governanca/deriva/*` (workspace × repositório, de cada arquivo implantado)'
+  gerador: '`governanca/deriva_deploy.py verificar --gravar`'
+  padroes:
+  - governanca/deriva/*
+- arquivos: '`noturno/BACKLOG.md`'
+  gerador: '`noturno/noturno.py backlog gerar` (itens em `noturno/itens.json`)'
+  padroes:
+  - noturno/BACKLOG.md
+- arquivos: '`docs/GERADOS.md`'
+  gerador: '`governanca/gerados.py gerar` (lista em `governanca/gerados.yml`)'
+  padroes:
+  - docs/GERADOS.md
