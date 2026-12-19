@@ -3,7 +3,7 @@
 o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visual e a matriz de prós e contras.
 
   tudo       <link|arquivo> --nome <apelido>   lê, traduz e gera tudo, sem rede no Databricks e sem gastar cota
-  lote       <pasta> --nome <lote>   lê uma pasta com vários relatórios: junta as versões do mesmo relatório (.pbix com ou
+  lote       <pasta|.zip> --nome <lote>   lê uma pasta (ou um .zip) com vários relatórios: junta as versões do mesmo relatório (.pbix com ou
                              sem dados, .pbit, .pbip ou a pasta do projeto), escolhe a melhor fonte e roda `tudo` em cada um
   assessment <apelido> [--nova-baseline]   big numbers do Power BI lido (tabelas, joins, regras, indicadores...) e se a
                              origem mudou desde a baseline, que nasce na primeira leitura

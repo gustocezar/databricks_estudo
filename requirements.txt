@@ -1,0 +1,4 @@
+# Bibliotecas dos scripts, nas versões do CI (bootstrap.py testar confere). Instale com `python3 bootstrap.py instalar`.
+pyyaml==6.0.5
+jsonschema==4.26.0
+duckdb==2.0.1

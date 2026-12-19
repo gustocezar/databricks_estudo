@@ -25,6 +25,7 @@ import ficticio as F  # noqa: E402
 import homologar as H  # noqa: E402
 import lote  # noqa: E402
 import migrar as M  # noqa: E402
+import pacote  # noqa: E402
 
 MAX_ARQUIVO = 300_000_000
 MAX_TEXTO = 20_000_000          # exportação do Analisador de desempenho
@@ -209,7 +210,7 @@ def _claro(oque):
         yield
     except (Recusado, conexao.Falha):      # queda, login e cota têm mensagem e botão próprios na tela
         raise
-    except (M.leitor.Erro, M.dax.NaoTraduz, SystemExit) as e:
+    except (M.leitor.Erro, M.dax.NaoTraduz, pacote.Recusado, SystemExit) as e:
         raise Recusado(str(e)[:400]) from None
     except Exception as e:                 # noqa: BLE001
         if type(e).__name__ == "CotaEsgotada":
@@ -220,7 +221,11 @@ def _claro(oque):
 def _varios(origem: str) -> bool:
     """A pasta tem mais de um arquivo de relatório? Um projeto .pbip sozinho é um relatório só."""
     p = pathlib.Path(origem).expanduser()
-    if origem.startswith(("http://", "https://")) or not p.is_dir():
+    if origem.startswith(("http://", "https://")):
+        return False
+    if p.is_file() and pacote.eh(p):
+        p = pacote.abrir(p)
+    if not p.is_dir():
         return False
     if pathlib.Path.home().is_relative_to(p.resolve()):
         raise Recusado("Essa pasta é grande demais. Aponte a pasta onde estão só os relatórios.")
@@ -239,7 +244,7 @@ def analisar(origem: str, nome: str) -> dict:
 def arquivo(fluxo, tamanho: int, ext: str, nome: str) -> dict:
     """O arquivo enviado pela tela: fica num temporário só enquanto é lido."""
     if ext not in (".pbix", ".pbit"):
-        raise Recusado("Envie um .pbix ou um .pbit. Para um projeto .pbip, escreva o caminho da pasta no campo de cima.")
+        raise Recusado("Envie um .pbix ou um .pbit. Para um .zip ou um projeto .pbip, escreva o caminho no campo de cima.")
     if not 0 < tamanho <= MAX_ARQUIVO:
         raise Recusado("O arquivo está vazio ou passa de 300 MB. Escreva o caminho dele no campo de cima, ou salve como .pbit, que é bem menor.")
     nome = _nome({"nome": nome})
@@ -460,6 +465,12 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     caso("power bi: a pasta com vários mostra cada relatório e o que ficou fora", [x["situacao"] for x in l["relatorios"]] == ["migrado"] * 2 and len(l["fora"]) == 2 and l["relatorios"][0]["porque"].startswith("uma versão só"))
     caso("power bi: cada relatório da pasta abre, e todos estão na lista", all(responder("/api/powerbi/abrir", {"nome": x["apelido"]}, lg)["apelido"] == x["apelido"] for x in l["relatorios"])
          and {x["apelido"] for x in l["relatorios"]} | {pasta.name} == {x["apelido"] for x in responder("/api/powerbi/lista", {}, lg)["relatorios"]})
+    with zipfile.ZipFile(ori / "entrega.zip", "w") as z:
+        z.writestr("Vendas.pbit", b)
+        z.writestr("Clientes.pbit", b)
+    caso("power bi: o caminho de um .zip com dois relatórios vira lote", len(analisar(str(ori / "entrega.zip"), "entrega")["lote"]["relatorios"]) == 2)
+    (ori / "quebrado.zip").write_bytes(b"nada")
+    caso("power bi: .zip que não abre diz o motivo na tela", "corrompido" in recusa(analisar, str(ori / "quebrado.zip"), "quebrado"))
 
 
 def casos_da_conexao(caso, pasta, login):

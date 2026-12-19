@@ -321,6 +321,19 @@ PORTOES = {
         ("lote-diferente-sai-zero", ' and not x["diferencas"] for x in linhas) else 1', " for x in linhas) else 1", "lote com versões diferentes sai com 0"),
         ("chave-literal", "        t = SUFIXOS.sub(\"\", s).strip(\" _.-\")", "        t = s", "'Vendas (1)' e 'Vendas' viram dois relatórios"),
     ]),
+    "bootstrap": ("bootstrap.py", [
+        ("instala-sem-sim", '        elif perguntar(f"Instalar', '        elif True or perguntar(f"Instalar', "instala ferramenta sem a pessoa aceitar"),
+        ("enter-vale-sim", 'in ("s", "sim")', 'in ("s", "sim", "")', "enter vira sim"),
+        ("falta-passa", "    if not ok:\n", "    if False:\n", "conferir segue com o obrigatório faltando"),
+        ("falha-sai-zero", "    return 1 if ruins else 0\n", "    return 0\n", "checagem que falha sai com 0"),
+        ("versao-errada", "if instaladas.get(n.lower()) != v]", "if n.lower() not in instaladas]", "biblioteca na versão errada conta como pronta"),
+    ]),
+    "pacote": ("powerbi_migracao/pacote.py", [
+        ("sai-da-pasta", 'if nome.startswith(("/", "\\\\")) or ".." in partes or any(":" in x for x in partes):', "if False:", "o .zip grava fora da pasta dele"),
+        ("atalho-entra", " and not stat.S_ISLNK(i.external_attr >> 16)", "", "o atalho do .zip entra como se fosse relatório"),
+        ("senha-calada", "if any(i.flag_bits & 0x1 for i in infos):", "if False:", "zip com senha aparece como corrompido, sem dizer o que fazer"),
+        ("disco-cheio", "if sum(i.file_size for i, _ in out) + FOLGA_DISCO > livre:", "if False:", "o .zip enche o disco"),
+    ]),
     "licoes": ("governanca/licoes.py", [
         ("trava-sumida", 'trava["trecho"] not in arq.read_text(encoding="utf-8")', "False", "a trava foi apagada, e o caso segue como resolvido"),
         ("trava-sem-arquivo", "    if not arq.is_file():\n        return [f", "    if not arq.is_file():\n        return [] and [f", "a trava aponta para arquivo que não existe"),

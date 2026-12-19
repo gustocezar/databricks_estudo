@@ -117,6 +117,7 @@ jobs:
           python governanca/acesso_genie.py testar
           python noturno/noturno.py testar
           python noturno/brief.py testar
+          python bootstrap.py testar
           python governanca/portas.py testar
           python governanca/portas.py checar
           python paineis_html/painel_html.py testar

@@ -174,6 +174,15 @@ que já está no Databricks.
      `CREATE SCHEMA` ao service principal do app.
 4. Em cada etapa, ele para no critério de saída e pede aprovação antes de criar objeto, rodar job ou fazer deploy.
 
+## Preparar a máquina
+
+```bash
+python3 bootstrap.py
+```
+
+Mostra o que falta e não muda nada. Com `instalar`, cria o `.venv` com as bibliotecas e pergunta antes de cada ferramenta; com `conferir`, diz se
+está tudo pronto. No Windows, use `py` no lugar de `python3`. Os logins são seus, e o comando de cada um aparece no fim.
+
 ## Por onde começar
 
 | Documento | Responde |

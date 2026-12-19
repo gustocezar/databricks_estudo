@@ -578,7 +578,7 @@ def _abrir_pbixray(origem) -> dict:
     try:
         from pbixray import PBIXRay
     except ImportError:
-        raise Erro("Para ler o modelo de um .pbix é preciso a biblioteca pbixray (MIT): rode o comando com `uv run --with pbixray --with pyyaml python …` "
+        raise Erro("Para ler o modelo de um .pbix é preciso a biblioteca pbixray (MIT): rode `python3 bootstrap.py instalar`, ou o comando com `uv run --with pbixray --with pyyaml python …` "
                    "ou salve o relatório como modelo (.pbit) no Power BI Desktop, que dispensa a biblioteca.")
     if isinstance(origem, bytes):
         with tempfile.NamedTemporaryFile(suffix=".pbix") as f:
@@ -960,20 +960,38 @@ def linhagem(modelo: dict) -> dict:
     return out
 
 
+def _do_zip(p: pathlib.Path) -> pathlib.Path:
+    """O único relatório de um .zip. Com mais de um, quem escolhe é o lote."""
+    import lote
+    import pacote
+    try:
+        achados, _ = lote.descobrir(pacote.abrir(p))
+    except pacote.Recusado as e:
+        raise Erro(f"{p.name}: {e}.") from None
+    rels = [a for a in achados if not a.get("so_modelo")]
+    if not rels:
+        raise Erro(f"{p.name} não tem relatório do Power BI (.pbix, .pbit ou .pbip).")
+    if len(rels) > 1:
+        raise Erro(f"{p.name} tem {len(rels)} arquivos de relatório. Use `migrar.py lote` com o mesmo .zip.")
+    return rels[0]["caminho"]
+
+
 def ler(origem: str, modelo: str | None = None, **k) -> dict:
-    """Entrada única: link, .pbix, .pbit, .pbip ou pasta."""
+    """Entrada única: link, .pbix, .pbit, .pbip, pasta ou .zip com um relatório."""
     if re.match(r"https?://", origem.strip(), re.I):
         inv = ler_link(origem, **k)
     else:
         p = pathlib.Path(os.path.expanduser(origem))
         if not p.exists():
             raise Erro(f"Não achei {p.name}. Confira o caminho.")
+        if p.is_file() and p.suffix.lower() == ".zip":
+            p = _do_zip(p)
         if p.is_file() and p.suffix.lower() in (".pbix", ".pbit"):
             inv = ler_zip(p, (lambda _: modelo_vazio()) if modelo else None)         # com --modelo, não abre à toa o de dentro
         elif p.is_dir() or p.suffix.lower() == ".pbip":
             inv = ler_pbip(p)
         else:
-            raise Erro("Aponte um .pbix, um .pbit, um .pbip, a pasta do projeto ou o link do relatório.")
+            raise Erro("Aponte um .pbix, um .pbit, um .pbip, a pasta do projeto, um .zip com eles ou o link do relatório.")
         inv.setdefault("nome", p.stem.replace(".Report", ""))
     if modelo:
         outro = ler(modelo)

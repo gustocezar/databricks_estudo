@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 19/12/2026 19:57. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 19/12/2026 20:14. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -26,6 +26,7 @@
 | `analise_independente/teste_reaplicacao` | `testar_observabilidade.py` | Exercita o SQL de reconciliação e paridade e os critérios de maturidade com evidência local. |
 | `analise_independente/teste_reaplicacao` | `testar_planos.py` | Testa a CLI do P50 em projetos temporários. Uso: python3 -B analise_independente/teste_reaplicacao/testar_planos.py |
 | `analise_independente/teste_reaplicacao` | `testar_qualidade.py` | Dois catálogos inéditos, com dados e gabaritos sintéticos. Rode com python3 e PyYAML. |
+| `.` | `bootstrap.py` | Prepara a máquina para usar este repositório: mostra o que falta, instala com o seu sim e confere no fim. |
 | `carga_diaria` | `calendario.py` | Calendário de feriados nacionais da dim_data (N103). |
 | `carga_diaria` | `ciclo.py` | Snapshot acumulado do ciclo da pendência (N102, Kimball accumulating snapshot). |
 | `carga_diaria` | `coerencia_versoes.py` | Coerência das versões (SCD2) gravadas na fato histórica (C19, L120; achado 1 da reavaliação de 02/12). |
@@ -134,6 +135,7 @@
 | `powerbi_migracao` | `leitor.py` | Lê um relatório do Power BI (.pbip em pasta, .pbix, .pbit ou link) e devolve um inventário único: modelo semântico, |
 | `powerbi_migracao` | `lote.py` | Uma pasta com vários relatórios do Power BI: acha os arquivos, junta as versões do mesmo relatório (o .pbix com dados, |
 | `powerbi_migracao` | `migrar.py` | Migra um relatório do Power BI que lê o Databricks: aponte o link ou o arquivo, e saem a linhagem, o modelo semântico, |
+| `powerbi_migracao` | `pacote.py` | Entrega zipada: abre o .zip com relatórios do Power BI numa pasta própria, fora do Git, para o lote e a leitura seguirem |
 | `powerbi_migracao` | `prova.py` | Prova da tradução sem Databricks: dados fictícios do modelo Power BI do projeto, o SQL traduzido rodando no DuckDB e as |
 | `powerbi_migracao` | `testes.py` | Testes sem rede: leitura de cada tipo de arquivo, o link simulado, a tradução contra contas à parte, as três saídas, |
 | `regras/catalogo` | `eval_vigencia.py` | Eval da vigência das regras (P41): cada linha é julgada pela versão da regra que vale na data do dado. |

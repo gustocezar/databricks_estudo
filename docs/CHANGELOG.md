@@ -18,6 +18,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Power BI entregue em .zip e o `bootstrap.py`, que prepara a máquina
+- **O que mudou:** o lote, o `tudo` e o estúdio leem relatório do Power BI dentro de `.zip`, solto na pasta ou apontado direto, até um zip dentro de
+  outro. O zip com senha, corrompido, que grava fora da pasta ou que não cabe no disco é recusado, com o motivo. O `bootstrap.py` mostra o que falta
+  na máquina, instala com o sim da pessoa e confere no fim. Login continua com a pessoa.
+- **Por quê:** pedidos do dono. Antes, uma pasta com `.zip` dava 0 relatórios, sem dizer por quê, e não havia um comando único para preparar a máquina.
+- **Onde:** `powerbi_migracao/pacote.py` (novo), `lote.py`, `leitor.py`, `paineis_html/estudio_powerbi.py`, `bootstrap.py` e `requirements.txt` (novos),
+  `governanca/mutantes.py` e o CI.
+- **Conferência:** o Power BI do projeto zipado e aberto dá o mesmo resultado (2 relatórios, 48 e 36 visuais, 0 pendentes); `migrar.py testar` 242/242,
+  `estudio.py testar` 284/284, `bootstrap.py testar` 21/21, 9 mutantes novos, todos pegos. Num clone limpo no Mac, `instalar --bibliotecas` e `conferir`
+  saíram com 0. A primeira tentativa falhou: o `actionlint-py` baixa um programa durante a instalação; só o CI o usa, e ele saiu da lista.
+- **Não verificado:** o `bootstrap.py` no Windows, no Linux e numa rede que bloqueia o PyPI; a instalação das ferramentas (aqui já estavam todas); um
+  `.zip` real do trabalho, com `.pbix` grande; `.7z` e `.rar`, que só são avisados.
+- **Docs atualizadas:** README · AGENTS · README, guia de teste e skill da migração · manual do estúdio · 09 · Situação
+
 ### A skill principal não carregava no Copilot (L161), e a primeira prova no Copilot CLI
 - **O que mudou:** o cabeçalho da `/aplicar-base-bruta` tinha dois-pontos sem aspas, e o Copilot a ignorava desde 15/12. Agora ela carrega, e o
   `portas.py checar` reprova cabeçalho que não abre. As 3 provas rodaram no Copilot CLI: 2 passaram com ressalva e 1 falhou.

@@ -1,6 +1,6 @@
 ---
 name: migrar-powerbi
-description: Lê um relatório do Power BI que usa dados do Databricks, a partir do link, do arquivo (.pbix, .pbit, .pbip) ou de uma pasta com vários relatórios e versões, faz o assessment com os big numbers e a baseline, levanta a linhagem e o modelo semântico, refaz o relatório em AI/BI, React (AppKit) e HTML, compara as opções numa matriz de prós e contras e homologa contra o original (valores, indicadores e descrições, numa matriz de validação, refazendo até bater), do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for migrar, refazer, analisar ou comparar um relatório do Power BI.
+description: Lê um relatório do Power BI que usa dados do Databricks, a partir do link, do arquivo (.pbix, .pbit, .pbip), de um .zip ou de uma pasta com vários relatórios e versões, faz o assessment com os big numbers e a baseline, levanta a linhagem e o modelo semântico, refaz o relatório em AI/BI, React (AppKit) e HTML, compara as opções numa matriz de prós e contras e homologa contra o original (valores, indicadores e descrições, numa matriz de validação, refazendo até bater), do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for migrar, refazer, analisar ou comparar um relatório do Power BI.
 argument-hint: o link do relatório ou o caminho do arquivo, e um apelido
 ---
 <!-- GERADO por governanca/portas.py a partir de .agents/skills/migrar-powerbi/SKILL.md. Não edite: mude a fonte e rode `python3 governanca/portas.py gerar`. -->
@@ -28,11 +28,11 @@ python3 powerbi_migracao/migrar.py tudo "<link ou arquivo>" --nome <apelido>
 - Link: a página de login da Microsoft abre no navegador, e **a pessoa** entra. Não precisa do Azure CLI; se ele já existe e tem login, é
   usado. Login bloqueado pela empresa: siga a tabela "Se a empresa bloqueia" do README do módulo. Não peça nem aceite token ou senha.
 - "não traz o modelo semântico": peça o arquivo do modelo (`--modelo`) ou o link.
-- **Uma pasta com vários relatórios** (às vezes o mesmo relatório em `.pbix` com dados, `.pbix` sem modelo, `.pbit` e
+- **Uma pasta com vários relatórios, ou um `.zip` com eles** (às vezes o mesmo relatório em `.pbix` com dados, `.pbix` sem modelo, `.pbit` e
   `.pbip`): use o lote, com um apelido genérico para o lote.
 
   ```bash
-  python3 powerbi_migracao/migrar.py lote "<pasta>" --nome <lote>
+  python3 powerbi_migracao/migrar.py lote "<pasta ou .zip>" --nome <lote>
   ```
 
   Leia o `LOTE.md`. Se ele diz que as versões de um relatório diferem, **PARE**: mostre ao dono o que difere e pergunte

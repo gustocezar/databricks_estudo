@@ -5,7 +5,8 @@ melhor fonte e roda a migração em cada um. Tudo fica no `LOTE.md` e na observa
 Ordem de preferência da fonte, quando as versões são iguais: .pbip ou pasta do projeto (texto completo, com descrições),
 .pbit (a estrutura, sem dados, sem biblioteca extra) e .pbix (precisa da pbixray para o modelo). O relatório sem modelo
 (ligado a um modelo publicado) pega o modelo de outra versão do mesmo grupo. Quando as versões diferem, nada se escolhe
-às cegas: o lote usa a versão mais recente e o LOTE.md diz o que difere, para o dono confirmar."""
+às cegas: o lote usa a versão mais recente e o LOTE.md diz o que difere, para o dono confirmar. Entrega em .zip, solta na
+pasta ou apontada direto, é aberta antes (`pacote.py`)."""
 from __future__ import annotations
 
 import json
@@ -16,10 +17,13 @@ import zipfile
 
 import desenho as Q
 import leitor
+import pacote
 
 FORMATOS = {".pbip": 0, "pasta": 0, ".pbit": 1, ".pbix": 2}
 FORA = {".pbids": "arquivo de conexão do Power BI: não tem relatório", ".rdl": "relatório paginado: a migração cobre o relatório interativo",
         ".pbiviz": "visual personalizado: não é relatório", ".pbir": "parte de um projeto: aponte a pasta do projeto"}
+FORA |= dict.fromkeys((".7z", ".rar"), "compactado que não abro: descompacte, ou mande em .zip")
+NIVEIS = 2          # zip dentro de zip: até aqui
 SUFIXOS = re.compile(r"[\s_.-]*(\(\d+\)|c[oó]pia|copy|final|v\d+|vers[aã]o\s*\d+|com\s*dados|sem\s*dados|modelo|template|\d{4}-\d{2}-\d{2}|\d{8})$", re.I)
 
 
@@ -34,7 +38,27 @@ def chave(nome: str) -> str:
         s = t
 
 
-def descobrir(pasta: pathlib.Path) -> tuple[list[dict], list[dict]]:
+def rotulo(a: dict, pasta: pathlib.Path) -> str:
+    """O caminho que a pessoa reconhece: o de dentro do zip leva o nome do zip na frente."""
+    return a.get("rotulo") or a["caminho"].relative_to(pasta).as_posix()
+
+
+def _no_zip(p: pathlib.Path, pasta: pathlib.Path, nivel: int) -> tuple[list[dict], list[dict]]:
+    nome = p.relative_to(pasta).as_posix()
+    if nivel >= NIVEIS:
+        return [], [{"arquivo": nome, "motivo": "zip dentro de zip demais: descompacte e aponte a pasta"}]
+    try:
+        aberta = pacote.abrir(p)
+    except (pacote.Recusado, OSError) as e:
+        return [], [{"arquivo": nome, "motivo": str(e) if isinstance(e, pacote.Recusado) else f"não consegui abrir ({type(e).__name__})"}]
+    achados, fora = descobrir(aberta, nivel + 1)
+    if not achados and not fora:
+        fora = [{"arquivo": "", "motivo": "o .zip não tem relatório do Power BI"}]
+    return ([{**a, "rotulo": f"{nome}/{rotulo(a, aberta)}"} for a in achados],
+            [{**f, "arquivo": f"{nome}/{f['arquivo']}".rstrip("/")} for f in fora])
+
+
+def descobrir(pasta: pathlib.Path, nivel: int = 0) -> tuple[list[dict], list[dict]]:
     """(arquivos de relatório, o que ficou de fora e por quê). Não entra em .Report/.SemanticModel de um .pbip achado."""
     achados, fora, dentro = [], [], set()
     for p in sorted(pasta.rglob("*.pbip")):
@@ -52,6 +76,10 @@ def descobrir(pasta: pathlib.Path) -> tuple[list[dict], list[dict]]:
             achados.append({"caminho": p, "formato": "pasta", "so_modelo": True})
         elif p.is_file() and p.suffix.lower() in (".pbix", ".pbit"):
             achados.append({"caminho": p, "formato": p.suffix.lower()})
+        elif p.is_file() and pacote.eh(p):
+            a, f = _no_zip(p, pasta, nivel)
+            achados += a
+            fora += f
         elif p.is_file() and p.suffix.lower() in FORA:
             fora.append({"arquivo": p.relative_to(pasta).as_posix(), "motivo": FORA[p.suffix.lower()]})
     return achados, fora
@@ -108,35 +136,40 @@ def processar(origem: str, nome: str, executar_tudo=None) -> tuple[list[dict], l
     """Lê a pasta inteira e grava o LOTE.md. Devolve (relatórios, arquivos achados, o que ficou fora, pasta de saída)."""
     import assessment as A
     import migrar as M
-    pasta = pathlib.Path(origem).expanduser()
+    entrada = pasta = pathlib.Path(origem).expanduser()
+    if pasta.is_file() and pacote.eh(pasta):
+        try:
+            pasta = pacote.abrir(pasta)
+        except pacote.Recusado as e:
+            raise SystemExit(f"{entrada.name}: {e}") from None
     if not pasta.is_dir():
-        raise SystemExit(f"{origem} não é uma pasta")
+        raise SystemExit(f"{origem} não é uma pasta nem um .zip")
     achados, fora = descobrir(pasta)
     grupos: dict[str, list[dict]] = {}
     for a in achados:
         grupos.setdefault(chave(a["caminho"].name.rsplit(".", 1)[0] if a["formato"] != "pasta" else a["caminho"].name), []).append(a)
     for k in [k for k, ms in grupos.items() if all(a.get("so_modelo") for a in ms)]:      # modelo de mais de um relatório, ou sem relatório na pasta
-        fora += [{"arquivo": a["caminho"].relative_to(pasta).as_posix(), "motivo": "modelo semântico sem relatório de mesmo nome: cada relatório lê o modelo que o projeto dele aponta"} for a in grupos.pop(k)]
+        fora += [{"arquivo": rotulo(a, pasta), "motivo": "modelo semântico sem relatório de mesmo nome: cada relatório lê o modelo que o projeto dele aponta"} for a in grupos.pop(k)]
     tudo = executar_tudo or M.tudo
     linhas, apelidos = [], []
     for k, membros in sorted(grupos.items()):
         versoes = [ler_versao(a) for a in membros]
         e = escolher(versoes)
         ap = Q.apelido(f"{nome}_{k}")
-        linha = {"relatorio": k, "apelido": ap, "versoes": [{"arquivo": v["caminho"].relative_to(pasta).as_posix(), "formato": v["formato"], "com_dados": v["com_dados"],
+        linha = {"relatorio": k, "apelido": ap, "versoes": [{"arquivo": rotulo(v, pasta), "formato": v["formato"], "com_dados": v["com_dados"],
                                                               "erro": v.get("erro"), "medidas": v.get("medidas"), "visuais": v.get("visuais")} for v in versoes],
                  "diferencas": e.get("diferencas", []), "porque": e.get("porque") or e["motivo"], "situacao": "não migrado"}
         if e["ok"]:
             try:
                 rel, mod = e["relatorio"], e["modelo"]
                 _, r = tudo(str(rel["caminho"]), ap, None if mod is rel else str(mod["caminho"]))
-                linha.update(situacao="migrado", fonte=rel["caminho"].relative_to(pasta).as_posix(), visuais=r["total"], pendentes=r["pendente"], recomendacao=r["recomendacao"])
+                linha.update(situacao="migrado", fonte=rotulo(rel, pasta), visuais=r["total"], pendentes=r["pendente"], recomendacao=r["recomendacao"])
                 apelidos.append(ap)
             except (leitor.Erro, SystemExit, ValueError, KeyError) as x:
                 linha.update(situacao="falhou", porque=str(x)[:300])
         linhas.append(linha)
     destino = M.SAIDA / Q.apelido(f"_lote_{nome}", 60)
-    M.grava(destino / "lote.json", json.dumps({"origem": pasta.name, "relatorios": linhas, "fora": fora}, ensure_ascii=False, indent=1) + "\n")
+    M.grava(destino / "lote.json", json.dumps({"origem": entrada.name, "relatorios": linhas, "fora": fora}, ensure_ascii=False, indent=1) + "\n")
     M.grava(destino / "LOTE.md", documento(nome, linhas, fora))
     A.observar(M.SAIDA, apelidos, destino) if apelidos else None
     return linhas, achados, fora, destino

@@ -135,6 +135,10 @@ recente, diz o que difere e sai com 1 para o dono confirmar. `.pbids` (conexão)
 fora, com o motivo. Saem o `LOTE.md` e a observabilidade do lote em `specs/.local/powerbi/lote_<lote>/`, e uma pasta
 por relatório, como no `tudo`.
 
+**Entrega em `.zip`:** deixe o arquivo na pasta, ou aponte o próprio `.zip` no lugar dela. Ele é aberto em `specs/.local/powerbi/_pacotes/`, fora do
+Git, e o `LOTE.md` mostra o nome do zip na fonte; apague essa pasta quando terminar. Um zip dentro de outro também é lido. Com senha, corrompido ou sem
+espaço no disco, ele fica de fora, com o motivo. `.7z` e `.rar` não são abertos.
+
 ## Quando a origem é o Databricks
 
 A leitura reconhece o conector do Databricks em cada tabela do modelo e diz quantas leem de lá. Com isso:
@@ -310,6 +314,7 @@ Nenhum desses projetos refaz um relatório inteiro a partir do link ou do `.pbix
 | `migrar.py` | os comandos, os documentos, a matriz e a conferência |
 | `homologar.py` | a matriz de validação, o diagnóstico e o parecer; `homologar.py testar` roda sem rede e sem DuckDB |
 | `assessment.py` | big numbers, baseline, diário e observabilidade; `assessment.py testar` também roda os testes do lote |
+| `pacote.py` | abre a entrega em `.zip` com segurança |
 | `lote.py` | a pasta com vários relatórios: descobre, agrupa as versões, escolhe a fonte e migra cada um |
 | `escopo.py` | a escolha do que migrar, os modelos de página, os indicadores e visuais novos |
 | `ficticio.py` | o motor de dados fictícios, a simulação de volume e o notebook do dbldatagen |

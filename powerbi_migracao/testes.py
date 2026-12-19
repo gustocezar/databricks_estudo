@@ -326,6 +326,8 @@ def testar(exigir_contas=False) -> int:
     ok("arquivo que não é .pbix explica o motivo", "confidencialidade" in erro(L.ler_zip, b"nada"))
     grandes(ok)
     logins(ok)
+    import pacote
+    pacote.testes(ok)
     ok("tema só aceita cor de verdade", L.tema({"x/RegisteredResources/t.json": json.dumps({"dataColors": ["red;}</style>", "#112233"], "background": "url(x)"})}) == {"cores": ["#112233"]})
 
     # link

@@ -57,7 +57,7 @@ Na tela inicial, clique em **Refazer um relatório do Power BI**:
 
 1. cole o link do relatório, escolha o arquivo (`.pbit` é o mais simples; `.pbix` pede a biblioteca `pbixray`; com mais de 300 MB, escreva o
    caminho dele em vez de enviar) ou escreva o
-   caminho de uma **pasta com vários relatórios**;
+   caminho de uma **pasta com vários relatórios** ou de um `.zip` com eles;
 2. dê um apelido e clique em **Analisar relatório**. Isso não usa o Databricks. Uma pasta abre uma lista: clique em **Abrir**
    no relatório que quer ver;
 3. siga a linha **Próximo passo**, no alto. Ela diz o que falta;

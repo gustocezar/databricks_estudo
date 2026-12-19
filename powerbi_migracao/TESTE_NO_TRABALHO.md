@@ -51,6 +51,8 @@ Ponha numa pasta os arquivos que tiver, mesmo que sejam o mesmo relatório em fo
 python3 powerbi_migracao/migrar.py lote <pasta> --nome lote_teste
 ```
 
+Recebeu em `.zip`? Não precisa abrir: deixe na pasta, ou aponte o próprio `.zip`.
+
 O `LOTE.md` mostra como os arquivos foram agrupados, a fonte escolhida e se as versões do mesmo relatório diferem.
 
 ## 2 · Link
