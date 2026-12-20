@@ -29,7 +29,8 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
   O dado fictício respeita as junções, os tipos trocados e os códigos que as fórmulas citam.
 - **Por quê:** os modelos de teste só tinham relação de um para muitos e carga simples. Num modelo com as outras formas, quase nenhum cartão ou gráfico era convertido.
 - **Onde:** `powerbi_migracao/dax.py`, `leitor.py`, `desenho.py`, `ficticio.py`, `prova.py`, `testes_relacoes.py` (novo), `testes.py` e `governanca/mutantes.py`.
-- **Conferência:** `migrar.py testar` 304/304, com 33 casos novos, todos fictícios: as contas são refeitas à parte, em Python, e comparadas com o SQL rodando no DuckDB; 16 mutantes novos, todos pegos.
+- **Conferência:** `migrar.py testar` 304/304, com 33 casos novos, todos fictícios: as contas são refeitas à parte, em Python, e comparadas com o SQL rodando no DuckDB; 16 mutantes novos, todos pegos. O primeiro envio (`6774c71`) reprovou
+  no CI: a etapa dos mutantes não tinha o DuckDB, e 10 saíram como vivos. Agora ela instala o DuckDB, e avalia também os 6 de `dados_ficticios`, que só davam aviso; numa máquina sem ele, os portões dizem "não avaliado".
 - **Não verificado:** o SQL novo no Databricks (só no DuckDB, para não gastar cota); os números contra um Power BI de verdade; como o Power BI trata chave vazia dos dois lados em muitos para muitos (aqui, não liga).
 - **Docs atualizadas:** lições (L165) · framework (contagem) · README do módulo · 09 · Situação
 

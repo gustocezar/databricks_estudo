@@ -511,7 +511,7 @@ PORTOES = {
 
 
 # portão cujos casos só rodam com uma biblioteca: sem ela, o mutante sairia VIVO sem ter sido avaliado
-PRECISA = {"dados_ficticios": "duckdb"}
+PRECISA = dict.fromkeys(("dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb")
 
 
 def copiar(destino):

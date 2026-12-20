@@ -89,6 +89,7 @@ jobs:
           python governanca/fabrica.py testar
           python governanca/licoes.py testar
           python governanca/licoes.py checar
+          pip install --quiet "duckdb==2.0.1"   # sem ele, os mutantes das contas do Power BI ficam sem avaliar
           python governanca/mutantes.py testar
           python governanca/mutantes.py checar
           python regras/catalogo/eval_vigencia.py testar
