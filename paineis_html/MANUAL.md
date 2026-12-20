@@ -130,6 +130,7 @@ poucos segundos e manda o Databricks parar a consulta. O que já estava na tela 
 | "O Databricks está demorando para responder" | o Databricks está lento ou ligando o warehouse | esperar ou cancelar |
 | "A conexão falhou. Tentando de novo" | queda curta | nada: o estúdio tenta mais três vezes |
 | "A conexão com o Databricks caiu" | a internet ou a VPN caiu | conferir a rede e clicar em **Tentar de novo** |
+| "Esperando o seu login na página da Microsoft", e nenhuma página abriu | o navegador não abriu sozinho | clicar em **Abrir o login da Microsoft**, na própria tela, ou em **Cancelar**; se a empresa bloqueia o login, use o `.pbit` |
 | "O seu login no Databricks venceu" | o acesso passou da validade | clicar em **Entrar no Databricks** |
 | "A cota diária do Databricks acabou" | a cota do dia acabou | tentar no dia seguinte |
 | "Sem contato com o estúdio" | o comando `estudio.py servir` parou | abrir de novo no mesmo endereço; a tela volta sozinha |

@@ -65,7 +65,7 @@ def classificar(msg: str) -> Falha | None:
 
 class Tarefa:
     def __init__(self):
-        self.feito, self.total, self.agora, self.aviso = 0, 0, "", ""
+        self.feito, self.total, self.agora, self.aviso, self.link = 0, 0, "", "", ""
         self.inicio, self.fim = time.monotonic(), threading.Event()
 
     def passo(self, feito: int, total: int, agora: str = ""):
@@ -80,7 +80,7 @@ class Tarefa:
         self.checar()
 
     def estado(self) -> dict:
-        return {"existe": True, "feito": self.feito, "total": self.total, "agora": self.agora, "aviso": self.aviso, "segundos": round(time.monotonic() - self.inicio)}
+        return {"existe": True, "feito": self.feito, "total": self.total, "agora": self.agora, "aviso": self.aviso, "link": self.link, "segundos": round(time.monotonic() - self.inicio)}
 
 
 _aqui = threading.local()

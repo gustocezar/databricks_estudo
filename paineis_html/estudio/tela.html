@@ -260,7 +260,9 @@ async function comAndamento(caixa, texto, mandar, {cancela = false, refazer = nu
       try { a = await (await fetch('/api/andamento', {method: 'POST', body: JSON.stringify({tarefa})})).json(); } catch { /* quem avisa é a própria ação */ }
       if (a.total) { p.max = a.total; p.value = a.feito; }
       conta.textContent = [a.agora || '', a.total ? `${Math.min(a.feito + 1, a.total)} de ${a.total}` : '', s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`].filter(Boolean).join(' · ');
-      aviso.textContent = a.aviso || (s > DEMORA ? 'Está demorando mais que o comum.' + (cancela ? ' Se o warehouse estava desligado, ele leva um tempo para ligar. Você pode esperar ou cancelar.' : ' Pode deixar a tela aberta.') : '');
+      if (a.link?.startsWith('https://login.microsoftonline.com/')) {
+        if (!aviso.querySelector('a')) aviso.replaceChildren('A página não abriu? ', no('a', {href: a.link, target: '_blank', rel: 'noopener', textContent: 'Abrir o login da Microsoft'}), '. Depois de entrar, volte para esta tela.');
+      } else aviso.textContent = a.aviso || (s > DEMORA ? 'Está demorando mais que o comum.' + (cancela ? ' Se o warehouse estava desligado, ele leva um tempo para ligar. Você pode esperar ou cancelar.' : ' Pode deixar a tela aberta.') : '');
     }
   })();
   try { return await mandar(tarefa); }
@@ -809,7 +811,7 @@ $('#form-pbi').onsubmit = async e => {
   const f = new FormData(e.target), arq = f.get('arquivo'), b = e.target.querySelector('button');
   if (ocupado) return;
   b.disabled = ocupado = true; $('#pbi-lote').hidden = true; $('#pbi-aviso').replaceChildren();
-  const ler = mandar => comAndamento($('#pbi-aviso'), 'Lendo o relatório', mandar, {refazer: () => e.target.requestSubmit()});
+  const ler = mandar => comAndamento($('#pbi-aviso'), 'Lendo o relatório', mandar, {cancela: !(arq && arq.size), refazer: () => e.target.requestSubmit()});
   try {
     let r;
     if (arq && arq.size) {

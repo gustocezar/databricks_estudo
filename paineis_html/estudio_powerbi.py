@@ -39,6 +39,17 @@ GUARDA = 1800                    # segundos que as consultas prontas de uma busc
 _guardadas: dict = {}            # {(relatório, conta): (quando, {sql: resultado})}, só na memória
 
 
+def _esperando_login(url):
+    """O navegador pode não abrir (empresa que bloqueia, sem navegador padrão): o endereço vai para a tela, e a espera se cancela."""
+    t = conexao.atual()
+    t.checar()
+    if url is not None:
+        t.link, t.agora = url, "Esperando o seu login na página da Microsoft" if url else ""
+
+
+M.leitor.esperando_login = _esperando_login
+
+
 class Recusado(ValueError):
     """Mensagem para a pessoa."""
 
@@ -414,6 +425,7 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     caso("power bi: ligar a origem e comparar exigem a conta", "entre" in recusa(pedir, "origem") and "entre" in recusa(pedir, "homologar"))
     lg.dentro = True
     casos_da_conexao(caso, pasta, lg)
+    caso_do_login(caso)
     casos_da_escolha(caso, pasta, pedir, recusa)
     antes = C.ligar_pasta, M.catalogo_cli
     visto = []
@@ -471,6 +483,31 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     caso("power bi: o caminho de um .zip com dois relatórios vira lote", len(analisar(str(ori / "entrega.zip"), "entrega")["lote"]["relatorios"]) == 2)
     (ori / "quebrado.zip").write_bytes(b"nada")
     caso("power bi: .zip que não abre diz o motivo na tela", "corrompido" in recusa(analisar, str(ori / "quebrado.zip"), "quebrado"))
+
+
+def caso_do_login(caso):
+    """O navegador não abre: a tela recebe o endereço, e cancelar solta o botão sem esperar os 3 minutos."""
+    import threading
+    from unittest.mock import patch
+    L, ts, r = M.leitor, conexao.Tarefas(), {}
+
+    def entrar():
+        with ts.abrir("login123"):
+            try:
+                L.token_navegador("https://a.test")
+            except Exception as e:        # noqa: BLE001
+                r["erro"] = type(e).__name__
+    with patch.object(L.webbrowser, "open", lambda u: False), patch.dict(L._sessao, clear=True), contextlib.redirect_stderr(io.StringIO()):
+        f = threading.Thread(target=entrar, daemon=True)
+        f.start()
+        fim = time.monotonic() + 5
+        while not ts.ver("login123").get("link") and time.monotonic() < fim:
+            time.sleep(0.02)
+        link = ts.ver("login123").get("link") or ""
+        ts.cancelar("login123")
+        f.join(5)
+    caso("power bi: se o navegador não abre, a tela recebe o endereço do login da Microsoft", link.startswith("https://login.microsoftonline.com/"))
+    caso("power bi: cancelar a espera do login solta a tela na hora", r.get("erro") == "Cancelada" and not f.is_alive())
 
 
 def casos_da_conexao(caso, pasta, login):

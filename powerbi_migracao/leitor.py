@@ -714,6 +714,7 @@ FABRIC, PBI = "https://api.fabric.microsoft.com", "https://api.powerbi.com"
 
 LOGIN = "https://login.microsoftonline.com"
 CLIENTE = "04b07795-8ddb-461a-bbee-02f9e1bf7b46"      # o aplicativo público do Azure CLI, o mesmo que o `az login` usa; PBI_CLIENT_ID troca pelo da empresa
+esperando_login = lambda url: None                    # noqa: E731 · o estúdio troca: mostra o endereço na tela e para se a pessoa cancelar
 ESPERA_LOGIN = 180                                    # segundos para a pessoa entrar na página da Microsoft
 SEM_LINK = ("Outra forma, sem login aqui: abra o relatório no Power BI, use Arquivo > Baixar este arquivo e aponte o .pbix; "
             "ou peça o .pbit a quem tem o Power BI Desktop.")
@@ -814,8 +815,10 @@ def _esperar_codigo(estado: str, abrir) -> tuple[str, str]:
         abrir(uri)
         fim = time.monotonic() + ESPERA_LOGIN
         while not volta and time.monotonic() < fim:
-            srv.timeout = max(0.1, min(5, fim - time.monotonic()))
+            esperando_login(None)
+            srv.timeout = max(0.1, min(1, fim - time.monotonic()))
             srv.handle_request()
+    esperando_login("")
     if "code" not in volta:
         raise Erro(_recusa(volta.get("error_description", "")) if volta else "O login na página da Microsoft não terminou a tempo. Tente de novo. " + SEM_LINK)
     return volta["code"], uri
@@ -823,6 +826,7 @@ def _esperar_codigo(estado: str, abrir) -> tuple[str, str]:
 
 def _navegar(url: str) -> None:
     print("Abri a página de login da Microsoft no seu navegador. Se ela não apareceu, copie este endereço:\n" + url, file=sys.stderr, flush=True)
+    esperando_login(url)
     try:
         webbrowser.open(url)
     except webbrowser.Error:

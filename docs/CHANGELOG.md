@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Login do Power BI: a tela não fica mais presa quando o navegador não abre
+- **O que mudou:** no estúdio, enquanto espera o login, a tela mostra o link **Abrir o login da Microsoft** e o botão **Cancelar**.
+- **Por quê:** o dono relatou, em uso, o botão desabilitado e nenhuma página de login. O botão esperava até 3 minutos, e o endereço só aparecia no terminal.
+- **Onde:** `powerbi_migracao/leitor.py`, `governanca/conexao.py`, `paineis_html/estudio_powerbi.py`, `paineis_html/estudio/tela.html` e `paineis_html/MANUAL.md`.
+- **Conferência:** `estudio.py testar` 286/286, com 2 casos novos: navegador que não abre e cancelamento; `migrar.py testar` 304/304;
+  na tela, com o navegador impedido de abrir, o link apareceu em 1 s, e o Cancelar soltou o botão.
+- **Não verificado:** por que o navegador não abriu na máquina do dono; o login com uma conta real.
+- **Docs atualizadas:** manual do estúdio
+
 ### Roteiro do teste no trabalho, e dois consertos que ele pediu (L166)
 - **O que mudou:**
   - **roteiro** de uma ida só, numa máquina com Windows: o que perguntar antes, a instalação, as provas e as travas do Copilot no VS Code, o Power BI com números de verdade,
@@ -71,7 +80,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Por quê:** etapa 3 do plano da versão madura. O lote só dizia "não migrado", e a pessoa não sabia o que pedir. Os campos da formatação sumiam da
   migração sem aviso.
 - **Onde:** `powerbi_migracao/pedido.py` (novo), `leitor.py`, `lote.py`, `migrar.py`, `testes.py`, `governanca/mutantes.py`, a skill `/migrar-powerbi` e as cópias.
-- **Conferência:** `migrar.py testar` 256/256 (14 casos novos, com relatórios fictícios), `estudio.py testar` 284/284 e 7 mutantes novos, todos pegos. Da conexão só
+- **Conferência:** `migrar.py testar` 256/256 (14 casos novos, com relatórios fictícios), `estudio.py testar` 286/286 e 7 mutantes novos, todos pegos. Da conexão só
   saem o modelo e o workspace: um caso confere que usuário e senha não vão para a lista.
 - **Não verificado:** um relatório migrado de ponta a ponta depois de o modelo chegar; a situação "falta o modelo" vista na tela do estúdio. Campo
   usado só em bookmark fica fora da lista, e o documento diz isso.
@@ -115,7 +124,7 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Onde:** `powerbi_migracao/pacote.py` (novo), `lote.py`, `leitor.py`, `paineis_html/estudio_powerbi.py`, `bootstrap.py` e `requirements.txt` (novos),
   `governanca/mutantes.py` e o CI.
 - **Conferência:** o Power BI do projeto zipado e aberto dá o mesmo resultado (2 relatórios, 48 e 36 visuais, 0 pendentes); `migrar.py testar` 242/242,
-  `estudio.py testar` 284/284, `bootstrap.py testar` 21/21, 9 mutantes novos, todos pegos. Num clone limpo no Mac, `instalar --bibliotecas` e `conferir`
+  `estudio.py testar` 286/286, `bootstrap.py testar` 21/21, 9 mutantes novos, todos pegos. Num clone limpo no Mac, `instalar --bibliotecas` e `conferir`
   saíram com 0. A primeira tentativa falhou: o `actionlint-py` baixa um programa durante a instalação; só o CI o usa, e ele saiu da lista.
   O primeiro envio reprovou no CI: a linha nova do 09 não estava no mapa de funcionalidades. Corrigido, e os 60 comandos do CI passaram na máquina antes do segundo.
 - **Não verificado:** o `bootstrap.py` no Windows, no Linux e numa rede que bloqueia o PyPI; a instalação das ferramentas (aqui já estavam todas); um
