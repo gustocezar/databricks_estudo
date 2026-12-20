@@ -238,7 +238,7 @@ const Motor = (() => {
         b.title = fmt(y, c.f) + (c.descricao ? ' · ' + c.descricao : '');
         if (vs.length > 1 || !v.titulo) el('div', { class: 'pm-sub' }, x, c.rotulo);
       }
-      for (const c of v.colunas.filter((q) => q.papel === 'meta')) el('p', { class: 'pm-sub' }, corpo, `${c.rotulo}: ${fmt(linhas[0][c.nome], c.f, true)}`);
+      for (const c of v.colunas.filter((q) => q.papel === 'meta' || q.papel === 'apoio')) el('p', { class: 'pm-sub' }, corpo, `${c.rotulo}: ${fmt(linhas[0][c.nome], c.f, true)}`);
       if (sub) el('p', { class: 'pm-sub' }, corpo, sub);
       return;
     }

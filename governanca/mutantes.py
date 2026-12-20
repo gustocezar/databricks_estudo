@@ -351,10 +351,29 @@ PORTOES = {
         ("um-por-relatorio", ' if c.get("modelo") else ("", "", i["nome"])', ' if False else ("", "", i["nome"])', "o mesmo modelo é pedido várias vezes"),
         ("modelo-errado-passa", "    if not ts:\n", "    if True:\n", "o modelo errado chega e ninguém avisa"),
     ]),
-    "apoio": ("powerbi_migracao/migrar.py", [
-        ("apoio-calado", 'if c["nome"] not in ja))', 'if False))', "o rótulo de apoio some da migração sem ninguém dizer"),
+    "pedido_no_migrar": ("powerbi_migracao/migrar.py", [
         ("pedido-velho-fica", '    (pasta / "O_QUE_PEDIR.md").unlink(missing_ok=True)\n', "", "o modelo já veio e a lista velha continua pedindo"),
     ], "powerbi_migracao/pedido.py"),
+    "apoio": ("powerbi_migracao/desenho.py", [
+        ("apoio-calado", "        if apoio:\n", "        if False:\n", "o cartão perde o rótulo de apoio e sai como igual"),
+        ("apoio-fora", '                medidas.append(dict(c, _p="apoio"))\n', "                pass\n", "o cartão sai com metade do que mostrava"),
+    ], "powerbi_migracao/visoes.py"),
+    "filtro_do_html": ("powerbi_migracao/dax.py", [
+        ("filtro-trocado", '"sql": f"s.{n}"} for i, (*_, n, _) in enumerate(feitos)]', '"sql": f"s.f{i}"} for i in range(len(feitos))]', "com filtro de data na página, a consulta do HTML falha"),
+    ], "powerbi_migracao/visoes.py"),
+    "visoes": ("powerbi_migracao/visoes.py", [
+        ("posicao-do-grupo", '            v["x"], v["y"] = v["x"] + g["x"], v["y"] + g["y"]\n', "            pass\n", "visual de grupo aparece fora do lugar"),
+        ("grupo-escondido-aparece", 'not any(gru.get(g, d["oculto"]) for g, d', 'not any(False for g, d', "o que abre escondido cobre o resto da página"),
+        ("visao-perdida", "    while falta and opcoes:", "    while False:", "o que só o botão mostra some da migração"),
+        ("alvo-ignorado", "if alvo is None or k in alvo}", "if True}", "a página criada mostra o que o bookmark não muda"),
+        ("pagina-para-cada-bookmark", "        if not mostra & falta:\n            break\n", "        if not mostra & falta and len(saida) > 2:\n            break\n", "cada bookmark vira página, mesmo sem nada novo"),
+        ("tapado-aparece", "return w > 0 and h > 0 and", "return False and", "dois visuais um por cima do outro"),
+        ("filtro-calado", '"visao_filtra"] = True', '"visao_filtra"] = False', "o bookmark filtrava o dado e ninguém avisa"),
+    ]),
+    "visoes_no_desenho": ("powerbi_migracao/desenho.py", [
+        ("repetido-conta-dobrado", '        if v.get("repetido"):', "        if False:", "a conta de visuais migrados infla"),
+        ("consulta-repetida", "            if igual:\n", "            if False:\n", "a mesma consulta gasta cota uma vez por página"),
+    ], "powerbi_migracao/visoes.py"),
     "guarda": ("governanca/guarda.py", [
         ("edita-gerado", "        g = gerador_de(a, lista, cwd)\n", "        g = None\n", "o agente edita arquivo gerado"),
         ("patch-escapa", "alvos += [a or b for a, b in NO_PATCH.findall(t)]", "alvos += []", "o apply_patch passa sem a guarda"),

@@ -136,31 +136,16 @@ def doc_modelo(inv, plano) -> str:
 ROTULO = {"kpi": "número", "linha": "linha", "area": "área", "barra": "colunas", "barra_h": "barras", "pizza": "pizza", "dispersao": "dispersão", "tabela": "tabela", "matriz": "matriz", "texto": "texto", "filtro": "filtro"}
 
 
-def com_apoio(inv) -> list[tuple]:
-    """Visuais que mostram, na formatação, um campo que não está entre os valores do próprio visual."""
-    out = []
-    for pg in inv["relatorio"]["paginas"]:
-        for v in pg["visuais"]:
-            ja = {c.get("nome") for cs in v["papeis"].values() for c in cs}
-            nomes = list(dict.fromkeys(c["nome"] for c in v.get("apoio", []) if c["nome"] not in ja))
-            if nomes:
-                out.append((pg["titulo"], v["titulo"] if isinstance(v["titulo"], str) and v["titulo"] else v["tipo"], nomes))
-    return out
-
-
-def doc_fidelidade(plano, notas, avisos, apoio=()) -> str:
+def doc_fidelidade(plano, notas, avisos) -> str:
     c = contagem(plano)
     o = [f"# Fidelidade · {plano['nome']}", "", f"De {c['total']} visuais com conteúdo: {c['igual']} iguais, {c['trocado']} com troca, {c['agente']} traduzidos pelo agente (a conferir) e {c['pendente']} pendentes."
          + (f" Novos, que não existem no Power BI: {c['novo']}." if c["novo"] else "") + (f" Fora por escolha em `escopo.yml`: {c['fora']}." if c["fora"] else ""), "",
-         "Vale para as três entregas: o destaque cruzado ao clicar num gráfico, os indicadores (bookmarks), o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. "
-         "Cores por regra dentro de tabela também não.", ""]
+         "Vale para as três entregas: o destaque cruzado ao clicar num gráfico, os botões de indicador (bookmarks), o detalhamento (drill) e as dicas personalizadas do Power BI não são migrados. "
+         "Cores por regra dentro de tabela também não. O que só aparecia por um bookmark está numa página própria, com o nome dele.", ""]
     if avisos:
         o += ["## Avisos da leitura", ""] + [f"- {a}" for a in avisos] + [""]
     o += ["## Visual por visual", "", "| Página | Visual | No Power BI | Aqui | Situação | Nota |", "|---|---|---|---|---|---|"]
     o += [f"| {limpa(f['pagina'])} | {limpa(f['visual'])} | {limpa(f['de'])} | {ROTULO.get(f['para'], f['para'])} | {f['estado']} | {limpa(f['nota']) or '—'} |" for f in plano["fidelidade"]]
-    if apoio:
-        o += ["", "## Valores de apoio que não são migrados", "", "Rótulos de referência, cores por regra e limites de eixo que usam um campo. O valor principal do visual vai; estes, não: confira se fazem falta.", ""]
-        o += [f"- {limpa(pg)}/{limpa(v)}: {', '.join(limpa(c) for c in cs)}" for pg, v, cs in apoio]
     o += ["", "## O que muda só no AI/BI", ""] + ([f"- {n}" for n in notas] or ["Nada além do que está na tabela."])
     return "\n".join(o) + "\n"
 
@@ -250,7 +235,7 @@ def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: d
     veredito, txt = matriz(inv, plano, notas)
     grava(pasta / "LINHAGEM.md", doc_linhagem(inv, plano))
     grava(pasta / "MODELO.md", doc_modelo(inv, plano))
-    grava(pasta / "FIDELIDADE.md", doc_fidelidade(plano, notas, inv["avisos"], com_apoio(inv)))
+    grava(pasta / "FIDELIDADE.md", doc_fidelidade(plano, notas, inv["avisos"]))
     grava(pasta / "PENDENCIAS.md", doc_pendencias(plano, inv))
     grava(pasta / "MATRIZ.md", txt)
     grava(pasta / "plano.json", json.dumps({**plano, "lugar": lugar, "veredito": veredito}, ensure_ascii=False, indent=1) + "\n")
@@ -366,7 +351,7 @@ def linhas_da_planilha(plano, dados) -> list[dict]:
         if not d or v["tipo"] not in ("kpi", "tabela") or not _todos(d):
             continue
         for c in v["colunas"]:
-            y = _todos(d)[0][d["colunas"].index(c["nome"])] if c["papel"] in ("valor", "meta") and c["nome"] in d["colunas"] else None
+            y = _todos(d)[0][d["colunas"].index(c["nome"])] if c["papel"] in ("valor", "meta", "apoio") and c["nome"] in d["colunas"] else None
             if isinstance(y, (int, float)):
                 out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"], "x": y, "dataset": n, "coluna": c["nome"], "chave": []})
                 cobertas.add(med(c))

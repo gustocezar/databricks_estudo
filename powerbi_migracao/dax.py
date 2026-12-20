@@ -957,7 +957,7 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
     if not medidas and len(por_tab) > 1:
         raise NaoTraduz("tabela só com colunas de tabelas diferentes, sem medida")
     med = [c for c in saida if c["papel"] == "medida"]
-    escolhidas = [{"nome": f"filtro_{i + 1}", "sql": f"s.f{i}"} for i in range(len(feitos))] if modo == "html" else []
+    escolhidas = [{"nome": f"filtro_{i + 1}", "sql": f"s.{n}"} for i, (*_, n, _) in enumerate(feitos)] if modo == "html" else []
     sel = ", ".join(f"{c['sql']} AS {c['nome']}" for c in escolhidas + saida)
     onde = " OR ".join(f"{c['sql']} IS NOT NULL" for c in med) if med and grupos else ""
     ords = [c["nome"] for c in escolhidas]

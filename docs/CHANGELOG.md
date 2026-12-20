@@ -18,6 +18,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Power BI com grupos e bookmarks: cada visual no lugar certo, e nada some calado (L164)
+- **O que mudou:** a posição do visual soma a dos grupos em que ele está. O que está num grupo escondido não aparece mais por cima do resto. O que só um
+  botão (bookmark) mostra ganha uma página própria, como "Vendas · Por produto", só quando traz algo novo, sem repetir consulta nem inflar a contagem. O visual
+  que perde cor por regra ou limite de eixo sai como "trocado", com o nome do que falta, e não mais como "igual". O rótulo de referência do cartão é migrado para
+  o HTML e o React; no AI/BI, uma nota diz que ele ficou de fora. No HTML, página com filtro de data antes dos outros não falha mais.
+- **Por quê:** os nossos casos de teste eram simples demais. A consulta do HTML apontava para o filtro errado quando havia um de data antes. Um relatório com grupos sairia desmontado, com a ferramenta dizendo que estava igual.
+- **Onde:** `powerbi_migracao/visoes.py` (novo), `leitor.py`, `desenho.py`, `dax.py`, `motor.js`, `assessment.py`, `pedido.py`, `migrar.py`, `testes.py` e `governanca/mutantes.py`.
+- **Conferência:** `migrar.py testar` 271/271, com 16 casos novos de grupos, bookmarks, cartões e filtros, todos fictícios; 11 mutantes novos, todos pegos. O
+  assessment e a baseline continuam contando só o que existe no Power BI.
+- **Não verificado:** as páginas criadas e o rótulo do cartão no AI/BI e no React (no HTML, vistos no navegador com dados inventados); grupos num relatório real do formato antigo. Filtro guardado em bookmark não é
+  aplicado: sai um aviso.
+- **Docs atualizadas:** lições (L164) · framework (contagem) · README do módulo · 09 · Situação
+
 ### Power BI sem o modelo: a ferramenta diz o que pedir, e o que a migração não leva
 - **O que mudou:** quando o relatório está ligado a um modelo publicado, o `lote` e o `tudo` gravam o `O_QUE_PEDIR.md`: o modelo e o workspace, as formas de
   pedir, os indicadores e as colunas usados, e o comando para quando ele chegar. Relatórios do mesmo modelo viram um pedido só. Se o modelo que chega

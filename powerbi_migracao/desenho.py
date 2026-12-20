@@ -137,6 +137,7 @@ class Plano:
     # --- páginas e visuais
 
     def _pagina(self, i, pg, do_rel):
+        self.visao = pg.get("visao")
         rc, ra, rr = self._filtros(do_rel, "do relatório")
         pc, pa, pr = self._filtros(pg["filtros"], "da página")
         ps, vis, kpis = [], [], []
@@ -168,7 +169,7 @@ class Plano:
             if para == "filtro":
                 continue
             if v["oculto"]:
-                self._anota(pg, v, "—", FORA, "está oculto no original")
+                self._anota(pg, v, "—", FORA, f"abre escondido e aparece por um botão (bookmark): está na página {v['mostrado_em']}" if v.get("mostrado_em") else "está oculto no original")
                 continue
             if v["tipo"] in ENFEITE:
                 self._anota(pg, v, "—", FORA, f"{ENFEITE[v['tipo']]}: enfeite ou navegação, sem dado")
@@ -249,6 +250,18 @@ class Plano:
             medidas.append(dict(sub, _p="sub", rotulo=None))
         elif sub:
             muda = "; ".join(filter(None, [muda, "o subtítulo calculado fica de fora"]))
+        ja = {c.get("nome") for cs in v["papeis"].values() for c in cs}
+        for c in v.get("rotulos", []) if base["tipo"] == "kpi" and not grupos and not d.get("sql") else []:
+            if c["t"] == "med" and c["nome"] not in ja:
+                try:                                                   # um rótulo que não traduz não derruba o cartão: fica de fora, e a nota diz
+                    X.traduzir_visual(self.m, grupos=[], medidas=[c], filtros=filtros, fontes=self.fontes)
+                except X.NaoTraduz:
+                    continue
+                medidas.append(dict(c, _p="apoio"))
+                ja.add(c["nome"])
+        apoio = list(dict.fromkeys(c["nome"] for c in v.get("apoio", []) if c["nome"] not in ja))
+        if apoio:
+            muda = "; ".join(filter(None, [muda, f"ficam de fora os valores de apoio (rótulo, cor por regra ou limite de eixo): {', '.join(apoio)}"]))
         ordem = v["ordem"]
         if not ordem and grupos and medidas and base["tipo"] in ("barra", "barra_h", "pizza"):
             ordem = [{"campo": medidas[0], "desc": True}]          # o padrão do Power BI: do maior para o menor
@@ -337,12 +350,17 @@ class Plano:
         return sorted({x for c in cs for x in (c["nome"], (self.m["tabelas"].get(c["tabela"], {}).get("colunas", {}).get(c["nome"]) or {}).get("fonte")) if x})
 
     def _dataset(self, i, base, r, sql_html, a=None) -> str:
+        novo = {"sql": r["sql"], "sql_html": sql_html or r["sql"], "filtros": r["filtros"], "periodos": r["periodos"], "colunas": [c["nome"] for c in r["colunas"]], "tabelas": r["tabelas"],
+                "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), "campos": self._campos(a) if a else [], "dax": self._dax(a) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
+        if self.visao:                                                       # a página criada por um bookmark repete visuais: a mesma pergunta roda uma vez só
+            igual = next((n for n, d in self.datasets.items() if d == novo), None)
+            if igual:
+                return igual
         n = b = f"p{i}_{apelido(base['titulo'] or base.get('tipo', 'x'), 36)}"
         k = 2
         while n in self.datasets:
             n, k = f"{b}_{k}", k + 1
-        self.datasets[n] = {"sql": r["sql"], "sql_html": sql_html or r["sql"], "filtros": r["filtros"], "periodos": r["periodos"], "colunas": [c["nome"] for c in r["colunas"]], "tabelas": r["tabelas"],
-                            "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), "campos": self._campos(a) if a else [], "dax": self._dax(a) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
+        self.datasets[n] = novo
         return n
 
     def _usa(self, campos, medida) -> bool:
@@ -352,6 +370,8 @@ class Plano:
         return any(tabela in (dependencias(self.m, c["nome"])["tabelas"] if c["t"] == "med" else [c.get("tabela")]) for c in campos)
 
     def _anota(self, pg, v, para, estado, nota=None, titulo=None):
+        if v.get("repetido"):                                                # já contou na página em que aparece primeiro
+            return
         novo = v.get("novo") or pg.get("novo")
         if novo and estado in (IGUAL, TROCADO, AGENTE):
             estado, nota = NOVO, "; ".join(filter(None, ["não existe no Power BI de origem", nota]))
@@ -653,10 +673,12 @@ def _widget(v, plano, notas, pg):
             enc["target"] = {"fieldName": mt[0]["nome"], "displayName": mt[0]["rotulo"], **({"format": f} if f else {})}
         usa = [c] + mt[:1]
         if len(de("valor")) > 1:
-            spec, usa = {"version": 2, "widgetType": "table", "encodings": {"columns": _cols_tab(cols)}}, cols
+            spec, usa = {"version": 2, "widgetType": "table", "encodings": {"columns": _cols_tab(de("valor", "meta"))}}, de("valor", "meta")
             notas.append(f"{onde}: cartão com vários valores vira tabela de uma linha")
         else:
             spec = {"version": 2, "widgetType": "counter", "encodings": enc}
+        if de("apoio"):
+            notas.append(f"{onde}: o rótulo de apoio do cartão ({', '.join(c['rotulo'] for c in de('apoio'))}) fica só no HTML e no React")
         if v.get("sub_coluna"):
             notas.append(f"{onde}: o subtítulo calculado não existe no contador do AI/BI; ele fica no HTML e no React")
     elif t == "matriz" and de("coluna"):

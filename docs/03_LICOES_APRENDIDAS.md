@@ -929,3 +929,8 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   prova, a guarda barrou um relatório que só citava `git commit`. → a negativa diz "não procure outro caminho", a lista cobre os desvios
   vistos, o texto que só cita um comando não conta como comando, e o isolamento de uma prova não pode depender de algo que o agente alcança.
   (`governanca/guarda.py`)
+- **L164** Migração que passa em todos os testes com relatório simples pode sair desmontada com um relatório de verdade. Em 19/12, vimos quatro falhas
+  de uma vez: no Power BI, a posição do visual é contada a partir do grupo, e o leitor a tratava como posição na página; o que estava em grupo escondido entrava como
+  visível; o que só um bookmark mostra sumia como "sem dado"; e o cartão que perdia o rótulo de apoio saía como "igual". → o caso fictício
+  precisa ter grupo dentro de grupo, grupo escondido, bookmark e formatação com campo; e "igual" só vale quando nada do visual ficou de fora.
+  (`powerbi_migracao/visoes.py`)

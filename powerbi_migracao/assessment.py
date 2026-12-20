@@ -55,14 +55,14 @@ def assinatura(inv: dict) -> dict:
                      "o": (t.get("origem") or {}).get("objeto")} for n, t in sorted(m["tabelas"].items())},
            "r": sorted(json.dumps({k: v for k, v in r.items() if k != "integridade"}, sort_keys=True) for r in m["relacoes"])      # fora: mudaria toda baseline já gravada
           , "p": sorted(json.dumps(p, sort_keys=True) for p in m.get("papeis") or [])}
-    rel = sorted((p["titulo"], sorted((v["tipo"], json.dumps(v.get("papeis"), sort_keys=True)) for v in p["visuais"])) for p in inv["relatorio"]["paginas"])
+    rel = sorted((p["titulo"], sorted((v["tipo"], json.dumps(v.get("papeis"), sort_keys=True)) for v in p["visuais"])) for p in inv["relatorio"]["paginas"] if not p.get("visao"))
     h = lambda x: hashlib.sha256(json.dumps(x, sort_keys=True, default=str).encode()).hexdigest()[:16]      # noqa: E731
     return {"modelo": h(mod), "relatorio": h(rel)}
 
 
 def avaliar(inv: dict, plano: dict | None = None) -> dict:
     """Os big numbers da origem e, com o plano, o que a migração cobre."""
-    m, rel = inv["modelo"], inv["relatorio"]
+    m, rel = inv["modelo"], {**inv["relatorio"], "paginas": [p for p in inv["relatorio"]["paginas"] if not p.get("visao")]}      # sem as páginas criadas por bookmark
     ts = m["tabelas"]
     medidas = {n: (t, x) for t, tb in ts.items() for n, x in tb["medidas"].items()}
     usadas = {c["nome"] for p in rel["paginas"] for v in p["visuais"] for cs in (v.get("papeis") or {}).values() for c in cs if c.get("t") == "med"}

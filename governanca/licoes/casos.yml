@@ -203,3 +203,4 @@ simples:
   L161: {parecidas: [], trava: {tipo: teste, arquivo: governanca/portas.py, trecho: "cabeçalho com dois-pontos soltos é pego (L161)"}}
   L162: {parecidas: [], trava: {tipo: teste, arquivo: governanca/portas.py, trecho: "a skill da base manda rodar a fábrica antes do G0 (L162)"}}
   L163: {parecidas: [], trava: {tipo: teste, arquivo: governanca/guarda.py, trecho: "git diff -- a | git apply --reverse"}}
+  L164: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/visoes.py, trecho: "grupos: a posição do visual soma a dos grupos em que ele está"}}

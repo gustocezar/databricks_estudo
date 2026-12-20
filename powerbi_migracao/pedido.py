@@ -47,6 +47,8 @@ def usados(inv: dict) -> dict:
     for pg in rel["paginas"]:
         soma(pg.get("filtros"), pg["titulo"], 0)
         for v in pg["visuais"]:
+            if v.get("repetido"):
+                continue
             soma(v, pg["titulo"], 1)
             out["nao_lidos"] += sum(c.get("t") == "?" for cs in v["papeis"].values() for c in cs)
     return out
@@ -111,6 +113,7 @@ def testes(ok) -> None:
     import pathlib
     import tempfile
 
+    import desenho as Q
     import leitor as L
     import lote
     import migrar as M
@@ -163,8 +166,6 @@ def testes(ok) -> None:
             (src / "Modelo.pbit").write_bytes(T.arquivo({"sections": []}, sem_v))
             with contextlib.redirect_stdout(io.StringIO()) as s:
                 M.main(["tudo", str(src / "Painel A.pbix"), "--nome", "um", "--modelo", str(src / "Modelo.pbit")])
-            fid = (M.SAIDA / "um" / "FIDELIDADE.md").read_text(encoding="utf-8")
-            ok("fidelidade: o valor de apoio que não é migrado é dito, e só ele", "Com apoio: Meta\n" in fid and fid.count("- Vendas/") == 1)
             ok("pedido: com o modelo, a lista velha some, e o que falta nele vira aviso", not (M.SAIDA / "um" / "O_QUE_PEDIR.md").exists() and "[V]" in s.getvalue() and "modelo certo" in s.getvalue())
         finally:
             M.SAIDA, M.RAIZ = salvo

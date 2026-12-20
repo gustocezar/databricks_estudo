@@ -135,6 +135,12 @@ recente, diz o que difere e sai com 1 para o dono confirmar. `.pbids` (conexão)
 fora, com o motivo. Saem o `LOTE.md` e a observabilidade do lote em `specs/.local/powerbi/lote_<lote>/`, e uma pasta
 por relatório, como no `tudo`.
 
+**Grupos e bookmarks:** a posição do visual soma a dos grupos em que ele está, e o que abre escondido não cobre o resto. O que só aparece quando a pessoa
+aperta um botão (bookmark) ganha uma página própria, como "Vendas · Por produto", e só as necessárias para nenhum visual com dado se perder. Não quer
+uma delas? Marque `nao` em `escopo.yml`. Filtro guardado no bookmark não é aplicado, e sai um aviso. O rótulo de referência do cartão
+vai para o HTML e o React, com o título dele; no AI/BI, fica de fora, com nota. Cor por regra e limite de eixo não são migrados: o visual sai como
+"trocado", com o nome do que falta.
+
 **Relatório sem o modelo:** quando nenhuma versão traz o modelo, o lote marca "falta o modelo" e grava o `O_QUE_PEDIR.md`: o nome do modelo e do
 workspace, os indicadores e as colunas que o relatório usa, e o comando para quando ele chegar. Relatórios do mesmo modelo viram um pedido só. O
 `tudo` faz o mesmo para um relatório. Quando o modelo chega sem algum campo que o relatório usa, sai um aviso: pode ser o modelo errado ou outra versão.
@@ -286,7 +292,7 @@ vira HOMOLOGADO COM RESSALVAS. As travas têm mutantes em `governanca/mutantes.p
 
 - **Não inventa.** Função que não conhece com certeza vira pendência, e não um número aproximado. `RANKX`,
   `USERELATIONSHIP`, transição de contexto em iteradores, filtro Top N e filtro nos dois sentidos caem aqui.
-- Não migra segurança por linha, indicadores (bookmarks), detalhamento, destaque cruzado, dicas personalizadas nem visuais
+- Não migra segurança por linha, os botões de indicador (bookmarks), detalhamento, destaque cruzado, dicas personalizadas nem visuais
   de fabricantes. A segurança por linha precisa ser recriada no Unity Catalog **antes** de abrir o relatório novo.
 - Não refaz passos complexos do Power Query nem traz para o Databricks o dado que vem de fora: ele aponta a tabela e o
   passo. Até lá, o `ficticio` mostra o relatório com dado inventado.

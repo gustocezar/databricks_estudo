@@ -35,6 +35,7 @@ import webbrowser
 import zipfile
 
 import pedido
+import visoes
 
 GRANDE = 300 * 1024 ** 2             # modelo de dados acima disso é aberto pelo disco, para não encher a memória
 FOLGA = 4                            # espaço livre pedido, em vezes o tamanho do modelo compactado
@@ -414,7 +415,22 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
             "z": pos.get("z", 0), "papeis": papeis or {}, "titulo": tit, "subtitulo": sub, "texto": _texto(objs), "ordem": ordem or [],
             "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs),
             "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None,
-            "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa)}
+            "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs)}
+
+
+def _rotulos(objs) -> list[dict]:
+    """Rótulos de referência do cartão novo: o campo, com o título que a pessoa escreveu. Valor ou detalhe desligado não entra."""
+    de = lambda o: (o.get("selector") or {}).get("id")                          # noqa: E731
+    def prop(grupo, p):
+        return {de(o): _valor_obj({"g": [o]}, "g", p) for o in objs.get(grupo, []) if p in (o.get("properties") or {})}
+    titulo, out = prop("referenceLabelTitle", "titleText"), []
+    for grupo, p, liga in (("referenceLabel", "value", "referenceLabelValue"), ("referenceLabelDetail", "detailValue", "referenceLabelDetail")):
+        mostra = prop(liga, "show")
+        for k, c in prop(grupo, p).items():
+            if isinstance(c, dict) and c.get("tabela") and mostra.get(k, mostra.get(None, True)) is not False and not any(c["nome"] == x["nome"] for x in out):
+                t = titulo.get(k)
+                out.append({**c, "rotulo": t.strip().rstrip(":").strip() or None if isinstance(t, str) else None})
+    return out
 
 
 def _apoio(x) -> list[dict]:
@@ -457,26 +473,29 @@ def ler_pbir(arq: dict[str, str]) -> dict:
     js = {k: json.loads(v) for k, v in arq.items() if k.endswith(".json")}
     rel = js.get("report.json", {})
     ordem = js.get("pages/pages.json", {}).get("pageOrder") or sorted({k.split("/")[1] for k in js if k.startswith("pages/") and k.count("/") > 1})
-    paginas = []
+    marcas, paginas = [js[k] for k in sorted(js) if k.startswith("bookmarks/") and k.endswith(".bookmark.json")], []
     for pid in ordem:
         p = js.get(f"pages/{pid}/page.json")
         if not p:
             continue
-        vs = []
+        vs, pais, grupos = [], {}, {}
         for k in sorted(js):
             if not (k.startswith(f"pages/{pid}/visuals/") and k.endswith("/visual.json")):
                 continue
             v = js[k]
-            if "visual" not in v:            # grupo de visuais: só um contorno
+            pais[v["name"]] = v.get("parentGroupName")
+            if "visual" not in v:            # grupo de visuais: só um contorno, que dá a posição e esconde o que tem dentro
+                o = v.get("position", {})
+                grupos[v["name"]] = {"x": o.get("x", 0), "y": o.get("y", 0), "pai": v.get("parentGroupName"), "oculto": bool(v.get("isHidden"))}
                 continue
             papeis = {r: [dict(c, rotulo=x.get("displayName") or x.get("nativeQueryRef")) if (c := campo(x["field"])) else {"t": "?", "ref": x.get("queryRef")}
                           for x in s.get("projections", [])] for r, s in ((v["visual"].get("query") or {}).get("queryState") or {}).items()}
             od = [{"campo": campo(s["field"]), "desc": s.get("direction") == "Descending"}
                   for s in (((v["visual"].get("query") or {}).get("sortDefinition") or {}).get("sort") or [])]
             vs.append(visual(v["name"], v.get("position", {}), v["visual"], (v.get("filterConfig") or {}).get("filters", []), None, papeis, od, bool(v.get("isHidden"))))
-        paginas.append({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
+        paginas += visoes.montar({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
                         "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "dica": p.get("type") == "Tooltip",
-                        "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]})
+                        "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in (rel.get("filterConfig") or {}).get("filters", [])) if x], "aplica_filtros": _aplica_filtros(rel)}
 
 
@@ -488,13 +507,21 @@ def _js(x, vazio):
     return x if x is not None else vazio
 
 
+def _marcas(lista) -> list[dict]:
+    """Os bookmarks do formato antigo, também os que estão em pastas."""
+    return [x for b in lista or [] for x in (_marcas(b["children"]) if b.get("children") else [b])]
+
+
 def ler_layout(doc: dict) -> dict:
-    paginas = []
+    marcas, paginas = _marcas(_js(doc.get("config"), {}).get("bookmarks")), []
     for s in sorted(doc.get("sections", []), key=lambda s: s.get("ordinal", 0)):
-        vs, cfgp = [], _js(s.get("config"), {})
+        vs, cfgp, pais, grupos = [], _js(s.get("config"), {}), {}, {}
         for i, vc in enumerate(s.get("visualContainers", [])):
             cfg = _js(vc.get("config"), {})
-            sv = cfg.get("singleVisual")
+            sv, g = cfg.get("singleVisual"), cfg.get("singleVisualGroup")
+            pais[cfg.get("name", f"v{i}")] = cfg.get("parentGroupName")
+            if g:
+                grupos[cfg.get("name")] = {"x": vc.get("x", 0), "y": vc.get("y", 0), "pai": cfg.get("parentGroupName"), "oculto": bool(g.get("isHidden"))}
             if not sv:
                 continue
             pq = sv.get("prototypeQuery") or {}
@@ -506,9 +533,9 @@ def ler_layout(doc: dict) -> dict:
             od = [{"campo": campo(o["Expression"], alias), "desc": o.get("Direction") == 2} for o in pq.get("OrderBy", [])]
             vs.append(visual(cfg.get("name", f"v{i}"), {"x": vc.get("x", 0), "y": vc.get("y", 0), "width": vc.get("width", 0), "height": vc.get("height", 0), "z": vc.get("z", 0)},
                              sv, _js(vc.get("filters"), []), alias, papeis, od, (sv.get("display") or {}).get("mode") == "hidden"))
-        paginas.append({"id": s.get("name"), "titulo": s.get("displayName"), "largura": s.get("width", 1280), "altura": s.get("height", 720),
+        paginas += visoes.montar({"id": s.get("name"), "titulo": s.get("displayName"), "largura": s.get("width", 1280), "altura": s.get("height", 720),
                         "oculta": cfgp.get("visibility") == 1, "dica": cfgp.get("type") == 1, "visuais": vs,
-                        "filtros": [x for x in (filtro(f) for f in _js(s.get("filters"), [])) if x]})
+                        "filtros": [x for x in (filtro(f) for f in _js(s.get("filters"), [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in _js(doc.get("filters"), [])) if x], "aplica_filtros": _aplica_filtros(_js(doc.get("config"), {}))}
 
 
@@ -1024,6 +1051,7 @@ def ler(origem: str, modelo: str | None = None, **k) -> dict:
         else:
             raise Erro("Aponte um .pbix, um .pbit, um .pbip, a pasta do projeto, um .zip com eles ou o link do relatório.")
         inv.setdefault("nome", p.stem.replace(".Report", ""))
+    inv["avisos"] += visoes.avisos(inv["relatorio"]["paginas"])
     if modelo:
         outro = ler(modelo)
         inv["modelo"] = outro["modelo"]
