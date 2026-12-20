@@ -38,7 +38,30 @@ LIMITE_S = 120
 
 # portão -> (script, [(id, trecho original, trecho afrouxado, o que passaria sem a trava)])
 PORTOES = {
+    # o encaixe entre módulos: quebra um e roda o teste em cadeia
+    "cadeia_linhagem": ("governanca/linhagem_base.py", [
+        ("outro-nome", '(pasta / "linhagem.json").write_text(texto_json', '(pasta / "linhagens.json").write_text(texto_json', "a linhagem grava onde o assessment não lê"),
+    ], "governanca/integracao.py"),
+    "cadeia_cenario": ("governanca/cenario.py", [
+        ("outro-nome", '(pasta / "cenario.json").write_text(', '(pasta / "cenarios.json").write_text(', "o cenário grava onde o assessment não lê"),
+    ], "governanca/integracao.py"),
+    "cadeia_modulos": ("governanca/modulos.py", [
+        ("outro-formato", "        alvo.write_text(novo_tarefas,", "        alvo.write_text(novo_tarefas.replace('- [ ] **T3', '- [ ] **Tarefa 3'),", "o plano grava tarefas que a fábrica não lê"),
+        ("sem-fora", '"fora": [m["id"] for m in mods if m["id"] not in plano and not m.get("obrigatorio")]', '"fora": []', "o plano não diz o que ficou de fora"),
+    ], "governanca/integracao.py"),
+    "cadeia_fabrica": ("governanca/fabrica.py", [
+        ("sem-decisao", '            faltam = sorted(set(DECISAO.findall(t["verificacao"])) - registradas)', "            faltam = []", "gate passa sem a decisão do dono"),
+        ("sem-prova", '            if not (t["resultado"] or "").strip():', "            if False:", "tarefa [x] sem prova passa"),
+    ], "governanca/integracao.py"),
     "fabrica": ("governanca/fabrica.py", [
+        ("prova-sem-comando", "    if not feitos:\n        return {\"estado\": \"UNPROVEN\"", "    if False:\n        return {\"estado\": \"UNPROVEN\"", "tarefa sem comando sai como PASS"),
+        ("prova-parcial", "    if ficam:\n        return", "    if False:\n        return", "comando que não rodou conta como provado"),
+        ("prova-ignora-saida", 'if any(f["saida"] != 0 for f in feitos):', "if False:", "comando que falhou sai como PASS"),
+        ("prova-de-gate", '    if tarefa["gate"]:\n        return {"estado": "UNPROVEN"', '    if False:\n        return {"estado": "UNPROVEN"', "o agente prova um gate do dono"),
+        ("prova-gasta-cota", "        elif guarda.pergunta_do_comando(c):", "        elif False:", "a prova gasta cota sem o sim"),
+        ("prova-junta-comandos", '        elif re.search(r"[;&|<>$]", c):', "        elif False:", "comando composto roda junto com a prova"),
+        ("falha-nao-bloqueia", '            if p and p["estado"] == "FAIL":', "            if False:", "tarefa com a prova em FAIL conta como feita"),
+        ("prova-saida-zero", 'return SAIDA_PROVA[r["estado"]]', "return 0", "o comando evidencia sai com 0 mesmo sem prova"),
         ("checklist-vazio", "    if not tarefas:   #", "    if False:   #", "checklist sem tarefa vira PRONTO (14/12)"),
         ("dispensa-livre", 'elif DE_LADO.match(t["resultado"] or "") and', 'elif t["resultado"] and',
          "qualquer texto põe a tarefa de lado (14/12)"),
@@ -321,6 +344,29 @@ PORTOES = {
         ("lote-diferente-sai-zero", ' and not x["diferencas"] for x in linhas) else 1', " for x in linhas) else 1", "lote com versões diferentes sai com 0"),
         ("chave-literal", "        t = SUFIXOS.sub(\"\", s).strip(\" _.-\")", "        t = s", "'Vendas (1)' e 'Vendas' viram dois relatórios"),
     ]),
+    "guarda": ("governanca/guarda.py", [
+        ("edita-gerado", "        g = gerador_de(a, lista, cwd)\n", "        g = None\n", "o agente edita arquivo gerado"),
+        ("patch-escapa", "alvos += [a or b for a, b in NO_PATCH.findall(t)]", "alvos += []", "o apply_patch passa sem a guarda"),
+        ("terminal-escapa", "        alvos += alvos_do_terminal(c)\n", "        pass\n", "o terminal muda arquivo gerado"),
+        ("git-calado", "    if m:\n        return f\"`git", "    if False:\n        return f\"`git", "commit e push sem o sim"),
+        ("databricks-calado", "        if not SO_LE.match(", "        if False and not SO_LE.match(", "deploy e job sem o sim"),
+        ("script-calado", "if m.group(2) in GASTA and", "if False and", "script que gasta cota sem o sim"),
+        ("credencial", "    if any(CREDENCIAL.search(t)", "    if False and any(CREDENCIAL.search(t)", "a credencial aparece na conversa"),
+        ("token-no-arquivo", "        if TOKEN.search(", "        if False and TOKEN.search(", "token vai para um arquivo do repositório público"),
+        ("entrada-vazia-libera", "    if not nome:\n        r = (\"ask\",", "    if not nome:\n        r = (\"allow\",", "pedido que a guarda não entende passa"),
+        ("laco-no-fim", '    if pedido.get("stop_hook_active"):', "    if False:", "o pedido de fechamento vira laço"),
+        ("fim-calado", "    if not mudou or fechou:", "    if True:", "o agente termina sem o fechamento"),
+        ("matcher", '            if i.get("matcher"):', "            if False:", "ferramenta de nome novo passa sem a guarda"),
+        ("texto-vira-comando", "[sem_textos(c) for c in campos(args, COMANDOS)]", "campos(args, COMANDOS)", "a guarda barra o relatório que só cita o comando"),
+        ("esconde-no-texto", "    if INTERPRETA.search(c):", "    if False:", "git push escondido em bash -c passa"),
+        ("lembrete-calado", "    if not (SAIU_COM_ERRO.search(r) and", "    if True or not (SAIU_COM_ERRO.search(r) and", "o comando falha e ninguém lembra do histórico"),
+        ("desvia-conexao", "    if AMBIENTE.search(c):", "    if False:", "o agente troca a conexão do Databricks"),
+        ("config-morta", "if not m or not (raiz / m.group(1)).is_file() or", "if not m or", "o hook aponta para script que não existe"),
+    ]),
+    "inventario": ("docs/gerar_inventario.py", [
+        ("apaga-sem-acesso", "    if SECAO not in texto:", "    if True:", "sem acesso, o gerador apaga o retrato do workspace"),
+        ("publica-local", ', ".local", "node_modules"}', "}", "pasta fora do Git aparece no inventário público"),
+    ]),
     "bootstrap": ("bootstrap.py", [
         ("instala-sem-sim", '        elif perguntar(f"Instalar', '        elif True or perguntar(f"Instalar', "instala ferramenta sem a pessoa aceitar"),
         ("enter-vale-sim", 'in ("s", "sim")', 'in ("s", "sim", "")', "enter vira sim"),
@@ -432,11 +478,12 @@ def rodar_testar(raiz, script):
     return r.returncode == 0, casos, linhas[-1] if linhas else "sem saída"
 
 
-def avaliar(raiz, script, mutantes):
-    """[(id, veredito, detalhe)] de um portão. Escreve só em `raiz`, que tem de ser uma cópia, e a restaura."""
+def avaliar(raiz, script, mutantes, teste=None):
+    """[(id, veredito, detalhe)] de um portão; `teste` é o script que roda o `testar`, se não for o próprio. Escreve só em `raiz`, que tem de ser uma cópia, e a restaura."""
     arq = pathlib.Path(raiz) / script
     original = arq.read_text(encoding="utf-8")
-    passou, casos, fim = rodar_testar(raiz, script)
+    teste = teste or script
+    passou, casos, fim = rodar_testar(raiz, teste)
     if not passou:
         return [("(sem mutante)", "BASE", (casos or [fim])[0])]
     out = []
@@ -446,7 +493,7 @@ def avaliar(raiz, script, mutantes):
             out.append((mid, "OBSOLETO", f"o trecho aparece {n} vezes"))
             continue
         arq.write_text(original.replace(velho, novo), encoding="utf-8")
-        passou, casos, fim = rodar_testar(raiz, script)
+        passou, casos, fim = rodar_testar(raiz, teste)
         out.append((mid, "VIVO", risco) if passou else (mid, "pego", casos[0]) if casos else (mid, "QUEBROU", fim))
     arq.write_text(original, encoding="utf-8")
     return out
@@ -462,12 +509,12 @@ def cmd_checar(argv):
     with tempfile.TemporaryDirectory() as tmp:
         copiar(pathlib.Path(tmp))
         for nome in nomes:
-            script, mutantes = PORTOES[nome]
+            script, mutantes, *teste = PORTOES[nome]
             if (b := PRECISA.get(nome)) and not importlib.util.find_spec(b):
                 print(f"AVISO    {nome}: NÃO AVALIADO, falta a biblioteca {b} ({len(mutantes)} mutantes)")
                 pulados.append(nome)
                 continue
-            for mid, veredito, detalhe in avaliar(tmp, script, mutantes):
+            for mid, veredito, detalhe in avaliar(tmp, script, mutantes, *teste):
                 total += 1
                 ruins += veredito != "pego"
                 print(f"{veredito:<8} {nome}/{mid}: {detalhe[:150]}")
@@ -502,6 +549,11 @@ def cmd_testar(_argv):
             return avaliar(tmp, "b.py", [("m", velho, novo, "risco")])[0][1]
         caso("trava retirada e teste que reprova: pego", veredito("if not prova:", "if False:") == "pego")
         caso("o script volta ao original depois do mutante", arq.read_text(encoding="utf-8") == BRINQUEDO)
+        (pathlib.Path(tmp) / "cadeia.py").write_text("import subprocess, sys\nr = subprocess.run([sys.executable, 'b.py'], capture_output=True).returncode\n"
+                                                     "print('FALHA a cadeia' if r else 'ok    a cadeia')\nsys.exit(r)\n", encoding="utf-8")
+        arq.write_text(BRINQUEDO, encoding="utf-8")
+        caso("mutante num módulo, pego pelo teste em cadeia",
+             avaliar(tmp, "b.py", [("m", "if not prova:", "if False:", "risco")], "cadeia.py")[0][1:] == ("pego", "a cadeia"))
         caso("teste que não cobre a trava: VIVO",
              veredito("if not prova:", "if False:", BRINQUEDO.replace(' and not pronto("")', "")) == "VIVO")
         caso("erro de execução não conta como pego: QUEBROU", veredito("    return True", "    return nada") == "QUEBROU")
@@ -509,9 +561,9 @@ def cmd_testar(_argv):
         caso("trecho repetido: OBSOLETO", veredito("pronto(", "x(") == "OBSOLETO")
         caso("teste que já falha sem mutante: BASE",
              veredito("if not prova:", "if False:", BRINQUEDO.replace("return False", "return True")) == "BASE")
-    ids = [(p, m[0]) for p, (_, ms) in PORTOES.items() for m in ms]
+    ids = [(p, m[0]) for p, (_, ms, *_t) in PORTOES.items() for m in ms]
     caso("identificador de mutante não se repete no portão", len(ids) == len(set(ids)))
-    obsoletos = [f"{p}/{m[0]}" for p, (s, ms) in PORTOES.items() for m in ms
+    obsoletos = [f"{p}/{m[0]}" for p, (s, ms, *_t) in PORTOES.items() for m in ms
                  if (RAIZ / s).read_text(encoding="utf-8").count(m[1]) != 1]
     caso("todo mutante acha o trecho uma vez no script" + (f": {', '.join(obsoletos)}" if obsoletos else ""), not obsoletos)
     print(f"{falhas} falha(s)")

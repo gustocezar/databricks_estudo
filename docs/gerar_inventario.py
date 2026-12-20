@@ -12,17 +12,22 @@ import ast
 import datetime as dt
 import json
 import pathlib
+import re
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent          # pasta pos_venda
 PERFIL, CATALOGO = "dbx-workshop", "pos_venda"
-IGNORAR = {"referencias", ".databricks", ".claude", "resultados", "__pycache__", "src", ".venv", "venv", "site-packages"}
+IGNORAR = {"referencias", ".databricks", ".claude", "resultados", "__pycache__", "src", ".venv", "venv", "site-packages", ".local", "node_modules"}          # .local: fora do Git, não vai para o inventário público
 
 
 def cli(*args):
-    r = subprocess.run(["databricks", *args, "--profile", PERFIL, "-o", "json"], capture_output=True, text=True)
+    try:
+        r = subprocess.run(["databricks", *args, "--profile", PERFIL, "-o", "json"], capture_output=True, text=True, encoding="utf-8")
+    except OSError as e:
+        raise RuntimeError(f"CLI do Databricks ausente ({type(e).__name__})") from e
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip()[:200])
     d = json.loads(r.stdout or "[]")
@@ -45,29 +50,40 @@ def resumo_script(p):
     return next((ln[len("# MAGIC # "):].strip() for ln in texto.splitlines() if ln.startswith("# MAGIC # ")), "")
 
 
-def local():
+def local(raiz=RAIZ):
     linhas = ["## Projeto local", "", "| Pasta | Script | Para quê |", "|---|---|---|"]
-    for p in sorted(RAIZ.rglob("*.py")):
-        rel = p.relative_to(RAIZ)
+    for p in sorted(raiz.rglob("*.py")):
+        rel = p.relative_to(raiz)
         if set(rel.parts) & IGNORAR or rel.parts[0] == "docs":
             continue
         linhas.append(f"| `{rel.parent}` | `{rel.name}` | {resumo_script(p).replace('|', '/')} |")
     linhas += ["", "| Bundle | Arquivo |", "|---|---|"]
-    for p in sorted(RAIZ.rglob("databricks.yml")):
-        rel = p.relative_to(RAIZ)
-        if not set(rel.parts) & {".databricks", ".claude"}:
+    for p in sorted(raiz.rglob("databricks.yml")):
+        rel = p.relative_to(raiz)
+        if not set(rel.parts) & IGNORAR - {"src"}:
             nome = next((ln.split(":", 1)[1].strip() for ln in p.read_text(encoding="utf-8").splitlines()
                          if ln.strip().startswith("name:")), "?")
             linhas.append(f"| `{nome}` | `{rel}` |")
     return linhas
 
 
+SECAO, AVISO = "## Workspace (Unity Catalog e recursos)", "> Esta parte é da última leitura que deu certo"
+
+
+def secao_anterior(texto, motivo):
+    """Sem acesso ao workspace, fica o que já se sabia, com o aviso: o gerador não apaga o que não conseguiu ler."""
+    if SECAO not in texto:
+        return [SECAO, "", f"Não foi possível ler o workspace ({motivo})."]
+    corpo = texto.split(SECAO, 1)[1].split("\n## ", 1)[0].strip().splitlines()
+    if corpo and corpo[0].startswith(AVISO):
+        return [SECAO, "", *corpo]
+    m = re.search(r"Gerado por .*? em (\d\d/\d\d/\d{4} \d\d:\d\d)", texto)
+    return [SECAO, "", f"{AVISO}, em {m.group(1) if m else 'data desconhecida'}: {motivo}.", "", *corpo]
+
+
 def workspace():
-    linhas = ["## Workspace (Unity Catalog e recursos)", ""]
-    try:
-        schemas = [s["name"] for s in lista(cli("schemas", "list", CATALOGO), "schemas")]
-    except RuntimeError as e:
-        return linhas + [f"Não foi possível ler o workspace: {e}"]
+    linhas = [SECAO, ""]
+    schemas = [s["name"] for s in lista(cli("schemas", "list", CATALOGO), "schemas")]
     linhas += ["| Schema | Tabelas | Views | Metric views | Outros |", "|---|---|---|---|---|"]
     for s in sorted(schemas):
         if s == "information_schema":
@@ -119,15 +135,45 @@ def auditoria():
             f"{desc} de {cols} colunas descritas ({pct}). Detalhe em `governanca/auditar_metadados.py`."]
 
 
+def testar():
+    casos = []
+    ok = lambda n, c: casos.append(bool(c)) or print(("ok    " if c else "FALHA ") + n)          # noqa: E731
+    velho = f"> Gerado por `x` em 01/02/2026 10:00.\n\n## Projeto local\n\n{SECAO}\n\n| `gold` | 3 |\n\n## Metadados\n\nfim\n"
+    r = "\n".join(secao_anterior(velho, "sem acesso"))
+    ok("sem acesso, o que já se sabia fica, com a data", "| `gold` | 3 |" in r and "01/02/2026 10:00" in r and "fim" not in r)
+    r2 = "\n".join(secao_anterior(f"> Gerado por `x` em 05/05/2026 10:00.\n\n{r}\n\n## Metadados\n", "sem acesso"))
+    ok("na segunda vez sem acesso, vale a data da leitura boa", r2 == r)
+    ok("primeira vez sem acesso diz que não leu", "Não foi possível" in "\n".join(secao_anterior("", "sem acesso")))
+    with tempfile.TemporaryDirectory() as t:
+        for pasta in ("specs/.local/relatorio", "app/node_modules/x", "governanca"):
+            (pathlib.Path(t) / pasta).mkdir(parents=True)
+            (pathlib.Path(t) / pasta / "a.py").write_text('"""x"""', encoding="utf-8")
+            (pathlib.Path(t) / pasta / "databricks.yml").write_text("bundle:\n  name: x\n", encoding="utf-8")
+        s = "\n".join(local(pathlib.Path(t)))
+    ok("pasta fora do Git não entra no inventário público; a do projeto entra", ".local" not in s and "node_modules" not in s and s.count("governanca") == 2)
+    print(f"{sum(casos)}/{len(casos)}")
+    return 0 if all(casos) else 1
+
+
 def main():
+    if sys.argv[1:] == ["testar"]:
+        sys.exit(testar())
     agora = dt.datetime.now().strftime("%d/%m/%Y %H:%M")
     out = ["# Inventário · pos_venda", "",
            f"> Gerado por `docs/gerar_inventario.py` em {agora}. Não edite à mão: rode o script de novo.", ""]
+    arq = RAIZ / "docs" / "INVENTARIO.md"
+    antes = arq.read_text(encoding="utf-8") if arq.exists() else ""
     out += local() + [""]
-    if "--sem-workspace" not in sys.argv:
-        out += workspace() + [""]
+    if "--sem-workspace" in sys.argv:
+        out += secao_anterior(antes, "rodado com --sem-workspace") + [""]
+    else:
+        try:
+            out += workspace() + [""]
+        except RuntimeError:          # o texto do erro não vai para o arquivo público
+            print("aviso: sem acesso ao workspace; a parte do workspace ficou como estava")
+            out += secao_anterior(antes, "sem acesso ao workspace nesta máquina") + [""]
     out += auditoria() + [""]
-    (RAIZ / "docs" / "INVENTARIO.md").write_text("\n".join(out), encoding="utf-8")
+    arq.write_text("\n".join(out), encoding="utf-8")
     print(f"docs/INVENTARIO.md atualizado ({len(out)} linhas)")
 
 

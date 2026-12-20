@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 19/12/2026 20:45. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 19/12/2026 21:09. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -91,6 +91,8 @@
 | `governanca` | `genie.py` | Espaços Genie do domínio Pós-venda: analista financeiro, diretor financeiro e, fora do grupo da C01, a descoberta. |
 | `governanca` | `gerados.py` | Arquivos gerados: de qual gerador vem cada um. A fonte é `governanca/gerados.yml`, que pessoas, agentes e travas leem. |
 | `governanca` | `gerar_ontologia_sql.py` | Gera ontologia.sql: a camada de ontologia (pos_venda.ontologia) e as metric views financeiras. |
+| `governanca` | `guarda.py` | Guarda do harness: o que o Copilot pode fazer sem perguntar neste repositório. O modelo propõe, este código decide, e a pessoa |
+| `governanca` | `integracao.py` | Teste em cadeia do harness: uma base fictícia atravessa os módulos de verdade, e a saída de um é a entrada do outro. |
 | `governanca` | `kpis.py` | Observabilidade semântica (lacuna 5 da diretoria de dados): o mesmo KPI dá o mesmo número em todo consumidor. |
 | `governanca` | `licoes.py` | Histórico de erros: acha o que já deu errado, o que já foi tentado e o que impede de acontecer de novo (P55). |
 | `governanca` | `linhagem_base.py` | Linhagem da base escolhida e o que já existe a partir dela, antes de construir (G0, SPEC § 14, P45). |
@@ -148,9 +150,6 @@
 | `regras` | `funcoes.py` | Regras de negócio do pós-venda como funções SQL do Unity Catalog (fonte única da regra). |
 | `regras` | `paridade.py` | Paridade: as funções de regra devolvem exatamente o que o pipeline já gravou? |
 | `regras` | `uc.py` | Cliente mínimo da Statement Execution API (SDK do Databricks), usado pelas funções, pelos cenários e pela paridade. |
-| `specs/.local/paineis/carteira_diretoria/app/node_modules/flatted/python` | `flatted.py` |  |
-| `specs/.local/paineis/qualidade_dados/app/node_modules/flatted/python` | `flatted.py` |  |
-| `specs/.local/paineis/qualidade_dados` | `simular.py` | Serve o front React compilado e responde /api/analytics/query/<dataset> com o dados.json (sem warehouse). Só teste local. |
 | `specs/aplicar-base-bruta` | `base_ficticia.py` | Base bruta fictícia de carteira de crédito, para ensaiar o spec /aplicar-base-bruta numa base que não é o pos_venda. |
 | `specs/aplicar-base-bruta` | `base_ficticia_sinistros.py` | Segunda base bruta fictícia, de sinistros de seguro de vida, para provar a P50 (framework por módulos) numa base que |
 | `sustentacao` | `gerar_sustentacao.py` | Sustentação: tempo de execução dos jobs e pipelines diários do pos_venda, no schema pos_venda.sustentacao. |
@@ -167,8 +166,6 @@
 | `pos_venda_finops` | `finops/databricks.yml` |
 | `pos_venda_medalhao` | `medalhao/databricks.yml` |
 | `pos_venda_paineis_financeiros` | `paineis_financeiros/databricks.yml` |
-| `painel-carteira` | `specs/.local/paineis/carteira_diretoria/app/databricks.yml` |
-| `painel-qualidade` | `specs/.local/paineis/qualidade_dados/app/databricks.yml` |
 | `pos_venda_sustentacao` | `sustentacao/databricks.yml` |
 | `pos_venda_tuning` | `tuning/databricks.yml` |
 

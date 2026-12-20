@@ -10,6 +10,7 @@ python3 governanca/gerados.py de <arquivo>
 
 | Arquivo gerado | Gerado por (edite aqui) |
 |---|---|
+| `specs/<apelido>/evidencias.json` (a prova de cada tarefa: comando, código de saída, data e commit) | `governanca/fabrica.py evidencia` |
 | `carga_diaria/src/notebooks/*`, `carga_diaria/src/pipeline/transformations/*`, `carga_diaria/src/portao_regras/*` | `carga_diaria/gerar_carga.py` (o portão é cópia de `regras/`) |
 | `medalhao/src/notebooks_sql/*`, `medalhao/src/ldp/transformations/*`, `medalhao/manifest.json` | `medalhao/gerar_sql.py` |
 | `governanca/ontologia.sql`, `governanca/ontologia_sql.json`; com `--dominio piloto_credito`, `dominios/piloto_credito/src/ontologia/ontologia.sql` (com apelido) e, com `--conferir`, `specs/piloto_credito/CONFERENCIA_METRICAS.md` | `governanca/gerar_ontologia_sql.py` (conceitos em `governanca/ontologia.py`; os do piloto em `dominios/piloto_credito/ontologia_sql.py`) |

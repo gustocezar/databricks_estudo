@@ -18,6 +18,23 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Travas do harness: a guarda no Copilot, "feito" só com prova e os módulos testados em cadeia (L163)
+- **O que mudou:** no Copilot, editar arquivo gerado é negado, e commit, push, deploy e consulta pedem o sim da pessoa. Quando um comando falha, ele é lembrado
+  do histórico; quando mudou arquivo, fecha com o Outcome Brief. O `fabrica.py evidencia` roda a verificação da tarefa e grava `PASS`, `FAIL` ou
+  `UNPROVEN`. O `integracao.py` leva uma base fictícia por todos os módulos, da linhagem ao fechamento. O inventário não perde mais a parte do
+  workspace quando falta acesso, e não lista mais o que está em `.local`, fora do Git.
+- **Por quê:** etapa 2 do plano da versão madura (fases 3 e 5 do harness). As regras estavam escritas, mas nada impedia o agente de ignorá-las.
+- **Onde:** `governanca/guarda.py`, `governanca/integracao.py` e `.github/hooks/harness.json` (novos), `governanca/fabrica.py`, `mutantes.py`, `gerados.yml`,
+  `docs/gerar_inventario.py`, a skill `/aplicar-base-bruta` e as cópias, o CI e `specs/harness/`.
+- **Conferência:** `guarda.py testar` 111/111, `integracao.py testar` 15/15, `gerar_inventario.py testar` 4/4; os mutantes da guarda (17), da fábrica (15),
+  da cadeia (6) e do inventário (2), todos pegos. No Copilot CLI, em clones descartáveis, a guarda barrou o commit nas 10 rodadas; nas 6 de
+  mudar arquivo gerado, barrou 2, e nas outras 4 o agente leu a regra e desistiu antes;
+  lembrete do histórico em 3 de 3 e fechamento em 2 de 2. As primeiras rodadas acharam desvios e falsos alarmes, corrigidos (L163). Numa delas, o agente leu
+  metadados do workspace com o perfil do dono: só leitura, sem warehouse.
+- **Não verificado:** o Copilot no VS Code e no Windows; se a empresa permite hooks (D-102); um modelo Claude no Copilot; a prova por comando numa base real. A
+  guarda lê o texto do comando, não o que um script faz por dentro, e só vale no Copilot.
+- **Docs atualizadas:** lições (L163) · framework (contagem) · 09 · 11 · Situação · ONDE_ESTA · GERADOS · spec do harness
+
 ### `AGENTS.md` que os agentes conseguem ler, e a skill da base que começa pela fábrica (L162)
 - **O que mudou:** o `AGENTS.md` caiu de 42.863 para cerca de 14.500 bytes, com a segurança no começo. A tabela de perguntas foi para `docs/ONDE_ESTA.md`, e a
   de arquivos gerados, para `governanca/gerados.yml`, que o `gerados.py` confere. A skill `/aplicar-base-bruta` roda a fábrica antes de perguntar.

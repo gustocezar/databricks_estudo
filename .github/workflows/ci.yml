@@ -120,6 +120,10 @@ jobs:
           python bootstrap.py testar
           python governanca/portas.py testar
           python governanca/portas.py checar
+          python docs/gerar_inventario.py testar
+          python governanca/integracao.py testar
+          python governanca/guarda.py testar
+          python governanca/guarda.py checar
           python governanca/gerados.py testar
           python governanca/gerados.py checar
           python paineis_html/painel_html.py testar

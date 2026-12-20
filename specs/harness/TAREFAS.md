@@ -28,25 +28,25 @@
   - Verificação: `python3 governanca/portas.py checar` sem falha com menos de 32.768 bytes; os casos de tamanho e de ordem em
     `portas.py testar`; mutante pego por `python3 governanca/mutantes.py checar`.
   - Resultado: 19/12/2026: de 42.863 para cerca de 14.500 bytes, com a segurança na primeira seção. Limite de 20.000 bytes em `portas.py`; `testar` 22/22 e 6 de 6 mutantes pegos (3 saíram `VIVO` antes dos casos).
-- [ ] **T2.3 · G22** Commit e push da fase 2.
+- [x] **T2.3 · G22** Commit e push da fase 2.
   - Verificação: o CI do commit verde.
-  - Resultado:
+  - Resultado: 19/12/2026: commit `3ce624d`, com o sim do dono; CI verde na [execução 50555996819](https://github.com/gustocezar/databricks_estudo/actions/runs/50555996819).
 
 ## Fase 3 · Hooks
 
-- [ ] **T3.1** Escrever `governanca/guarda.py` com os casos de permitir, negar e perguntar.
+- [x] **T3.1** Escrever `governanca/guarda.py` com os casos de permitir, negar e perguntar.
   - Verificação: `python3 governanca/guarda.py testar` sem falha, com entrada quebrada, tempo de resposta e caminho de Windows entre os
     casos; mutantes pegos. Falha quando uma ação proibida passa ou uma permitida é barrada.
-  - Resultado:
-- [ ] **T3.2** Ligar o script em `.github/hooks/harness.json` e acrescentá-lo ao CI.
+  - Resultado: 19/12/2026: `python3 governanca/guarda.py testar` 111/111, com entrada vazia, quebrada e sem ferramenta, prazo e caminho de Windows; 17 de 17 mutantes pegos.
+- [x] **T3.2** Ligar o script em `.github/hooks/harness.json` e acrescentá-lo ao CI.
   - Verificação: `python3 governanca/guarda.py checar` confirma que cada evento aponta para um comando que existe; o `ci.yml` roda os dois.
-  - Resultado:
+  - Resultado: 19/12/2026: `.github/hooks/harness.json` com 4 eventos (antes, depois, falha e fim); `guarda.py checar` ok; o `ci.yml` roda o `testar` e o `checar`.
 - [ ] **T3.3 · G22** Commit e push da fase 3.
   - Verificação: o CI do commit verde.
   - Resultado:
 - [ ] **T3.4 · G23** Tentar no Copilot do VS Code editar um arquivo gerado e fazer um commit.
   - Verificação: a edição foi negada e o commit pediu o sim, com a data e a versão anotadas.
-  - Resultado:
+  - Resultado: de lado até o teste no trabalho (D-104). No Copilot CLI 1.0.122, em 19/12, o commit foi barrado em 10 de 10 rodadas, e a edição do gerado não passou em 6 de 6; falta o VS Code, em que o "perguntar" abre a tela para a pessoa.
 
 ## Fase 4 · Leitor do rastro
 
@@ -62,10 +62,10 @@
 
 ## Fase 5 · "Feito" só com prova
 
-- [ ] **T5.1** Criar `fabrica.py evidencia`, que roda a verificação e grava `PASS`, `FAIL` ou `UNPROVEN`.
+- [x] **T5.1** Criar `fabrica.py evidencia`, que roda a verificação e grava `PASS`, `FAIL` ou `UNPROVEN`.
   - Verificação: `python3 governanca/fabrica.py testar` com os 3 resultados e o código de saída; mutantes pegos; o estado das bases que já
     existem não muda. Falha quando uma tarefa sem comando sai como `PASS`.
-  - Resultado:
+  - Resultado: 19/12/2026: `python3 governanca/fabrica.py testar` com os 3 resultados e os códigos de saída (0, 1 e 3); 15 de 15 mutantes pegos; estado e `NEXT=` das bases existentes iguais aos de antes.
 - [ ] **T5.2 · G22** Commit e push da fase 5.
   - Verificação: o CI do commit verde.
   - Resultado:

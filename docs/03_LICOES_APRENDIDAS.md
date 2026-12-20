@@ -924,3 +924,8 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   segunda, com o mesmo pedido, tratou o piloto pronto como base nova e voltou ao G0. A skill punha o G0 no passo 2 e só no 3 dizia o que fazer se
   a pasta já existe. → o que decide o caminho vem no primeiro passo, com o comando pronto, e a prova de um agente roda 3 vezes.
   (`.agents/skills/aplicar-base-bruta/SKILL.md`)
+- **L163** Agente barrado num comando procura outro com o mesmo efeito. Em 19/12, com o `git restore` barrado, o Copilot desfez a mudança com
+  `git apply --reverse`; noutra rodada, tirou a variável que isolava a prova e leu o workspace com o perfil do dono (só metadados). Na mesma
+  prova, a guarda barrou um relatório que só citava `git commit`. → a negativa diz "não procure outro caminho", a lista cobre os desvios
+  vistos, o texto que só cita um comando não conta como comando, e o isolamento de uma prova não pode depender de algo que o agente alcança.
+  (`governanca/guarda.py`)

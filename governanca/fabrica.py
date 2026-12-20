@@ -6,6 +6,7 @@ nada.
 
     python3 governanca/fabrica.py status --pasta specs/<apelido> [--json]
     python3 governanca/fabrica.py status --todas [--json]       # toda pasta de specs/ com TAREFAS.md
+    python3 governanca/fabrica.py evidencia --pasta specs/<apelido> --tarefa T#.#   # roda a verificação da tarefa e grava
     python3 governanca/fabrica.py testar                          # sem rede, no CI
 
 A saída tem sempre exatamente um próximo passo (`NEXT=`) e um destes estados:
@@ -31,6 +32,12 @@ Regras de leitura:
   outro arquivo, citado no "Resultado");
 - arquivo citado entre crases no "Resultado" e que não existe no repositório vira aviso: a prova aponta para o vazio.
 
+Prova (`evidencia`): o agente não declara que passou. O comando roda os `python3 <script do repositório>` que a linha
+"Verificação" cita entre crases, e o código de saída decide: `PASS` (sai 0), `FAIL` (sai 1) ou `UNPROVEN` (sai 3: nada a rodar
+aqui, gate do dono, comando com lacuna a preencher, ou que a guarda do harness só deixa rodar com o sim da pessoa). Grava em
+`evidencias.json`, na pasta da base. Tarefa [x] cuja última prova é `FAIL` bloqueia; [x] sem prova gravada continua valendo e aparece
+como prova antiga. O `PASS` vale para o comando que rodou, não para o resto do texto da verificação.
+
 Quem decide o quê (autoridade, SPEC § 7): o gate é do dono; a tarefa sem gate é do agente; a prova é a verificação
 anotada no "Resultado", nunca o relato do agente.
 """
@@ -40,9 +47,11 @@ import io
 import json
 import pathlib
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
+import time
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SPECS = RAIZ / "specs"
@@ -115,6 +124,92 @@ def arquivos_citados(saida):
     return nomes
 
 
+PROVAS = "evidencias.json"
+LIMITE_PROVA_S = 1200
+SAIDA_PROVA = {"PASS": 0, "FAIL": 1, "UNPROVEN": 3}          # o 2 fica para o erro de uso
+COMANDO = re.compile(r"^(python3?|py|databricks|git|gh|grep|sh|bash|npm|npx)\s+\S")
+
+
+def provas_gravadas(pasta):
+    """{tarefa: última prova}; arquivo quebrado é erro, não "sem prova"."""
+    arq = pathlib.Path(pasta) / PROVAS
+    return {p["tarefa"]: p for p in json.loads(arq.read_text(encoding="utf-8"))["provas"]} if arq.exists() else {}
+
+
+def comandos_da_verificacao(texto):
+    """(os que podem rodar aqui, [(comando, motivo de não rodar)])."""
+    sys.path.insert(0, str(RAIZ / "governanca"))
+    import guarda
+    rodam, ficam = [], []
+    for c in re.findall(r"`([^`]+)`", texto):
+        c = " ".join(c.split())
+        if not COMANDO.match(c):
+            continue
+        partes = c.split()
+        if re.search(r"<[^>]+>|…|\.\.\.", c):
+            ficam.append((c, "tem lacuna a preencher"))
+        elif re.search(r"[;&|<>$]", c):
+            ficam.append((c, "junta comandos"))
+        elif partes[0] not in ("python3", "python", "py") or not partes[1].endswith(".py") or not (RAIZ / partes[1]).is_file() \
+                or RAIZ not in (RAIZ / partes[1]).resolve().parents:
+            ficam.append((c, "não é um script Python deste repositório"))
+        elif guarda.pergunta_do_comando(c):
+            ficam.append((c, "pede o sim da pessoa"))
+        else:
+            rodam.append(c)
+    return rodam, ficam
+
+
+def provar(tarefa, executar=None):
+    """{estado, motivo, comandos}. Quem decide é o código de saída; sem comando que rode, nunca é PASS."""
+    def real(c):
+        try:
+            return subprocess.run([sys.executable, *shlex.split(c)[1:]], cwd=RAIZ, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL, timeout=LIMITE_PROVA_S).returncode
+        except subprocess.TimeoutExpired:
+            return f"passou de {LIMITE_PROVA_S} s"
+    if tarefa["gate"]:
+        return {"estado": "UNPROVEN", "motivo": f"{tarefa['gate']} é decisão do dono", "comandos": []}
+    rodam, ficam = comandos_da_verificacao(tarefa["verificacao"])
+    feitos = []
+    for c in rodam:
+        t = time.monotonic()
+        feitos.append({"comando": c, "saida": (executar or real)(c), "segundos": round(time.monotonic() - t, 1)})
+    if any(f["saida"] != 0 for f in feitos):
+        return {"estado": "FAIL", "motivo": "saiu diferente de 0: " + "; ".join(f["comando"] for f in feitos if f["saida"] != 0), "comandos": feitos}
+    if ficam:
+        return {"estado": "UNPROVEN", "motivo": "; ".join(f"`{c}` não rodou: {m}" for c, m in ficam), "comandos": feitos}
+    if not feitos:
+        return {"estado": "UNPROVEN", "motivo": "a verificação não tem comando que rode", "comandos": []}
+    return {"estado": "PASS", "motivo": "", "comandos": feitos}
+
+
+def cmd_evidencia(argv, executar=None):
+    if "--pasta" not in argv[:-1] or "--tarefa" not in argv[:-1]:
+        print("uso: fabrica.py evidencia --pasta specs/<apelido> --tarefa T#.#")
+        return 2
+    pasta, tid = RAIZ / argv[argv.index("--pasta") + 1], argv[argv.index("--tarefa") + 1]
+    arq = pasta / "TAREFAS.md"
+    tarefa = next((t for t in ler_tarefas(arq.read_text(encoding="utf-8")) if t["id"] == tid), None) if arq.exists() else None
+    if tarefa is None:
+        print(f"{tid} não está em {arq.name} desta pasta")
+        return 2
+    r = provar(tarefa, executar)
+
+    def git(*a):
+        s = subprocess.run(["git", *a], cwd=RAIZ, capture_output=True, text=True)
+        return s.stdout.strip() if s.returncode == 0 else ""
+    prova = {"tarefa": tid, **r, "quando": time.strftime("%Y-%m-%d %H:%M"), "commit": git("rev-parse", "--short", "HEAD"),
+             "com_mudanca_sem_commit": bool(git("status", "--porcelain", "-uno"))}
+    todas = {**provas_gravadas(pasta), tid: prova}
+    (pasta / PROVAS).write_text(json.dumps({"gerado_por": "governanca/fabrica.py evidencia", "provas": [todas[k] for k in sorted(todas)]},
+                                           ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{r['estado']} {tid}" + (f": {r['motivo']}" if r["motivo"] else ""))
+    for c in r["comandos"]:
+        print(f"  saiu {c['saida']} em {c['segundos']} s: {c['comando']}")
+    return SAIDA_PROVA[r["estado"]]
+
+
 @functools.lru_cache(maxsize=1)
 def nomes_no_repositorio():
     """Nomes de arquivo versionados (git ls-files); sem git, os nomes da árvore."""
@@ -176,6 +271,7 @@ def status(pasta, gates=None):
     registradas = set(re.findall(r"\|\s*(D-\d{3})\s*\|", decisoes))
     trilha = trilha_escolhida(decisoes)
     avisos, bloqueio, proxima, de_lado, vista_aberta = [], None, None, [], None
+    provas, contagem = provas_gravadas(pasta), {"PASS": 0, "FAIL": 0, "UNPROVEN": 0, "antiga": 0}
 
     for t in tarefas:
         if t["trilha"] and trilha and t["trilha"] != trilha:
@@ -185,6 +281,11 @@ def status(pasta, gates=None):
                 avisos.append(f"{t['id']} está [x] depois de {vista_aberta}, ainda aberta (a ordem do SPEC foi pulada)")
             if not (t["resultado"] or "").strip():
                 bloqueio = bloqueio or (t, "está [x] sem o Resultado anotado: sem prova, não conta como feita")
+            p = provas.get(t["id"])
+            if p and p["estado"] == "FAIL":
+                bloqueio = bloqueio or (t, f"está [x], mas a última prova falhou ({p['motivo']})")
+            elif not t["gate"]:
+                contagem[p["estado"] if p else "antiga"] += 1
             faltam = sorted(set(DECISAO.findall(t["verificacao"])) - registradas)
             if faltam:
                 bloqueio = bloqueio or (t, f"a verificação pede {', '.join(faltam)}, que não está em DECISOES.md")
@@ -202,7 +303,7 @@ def status(pasta, gates=None):
 
     feitas = sum(t["feita"] for t in tarefas)
     comum = {**base, "feitas": feitas, "abertas": sum(1 for t in tarefas if not t["feita"]), "trilha_dqx": trilha,
-             "de_lado": de_lado, "avisos": avisos}
+             "de_lado": de_lado, "avisos": avisos, "provas": contagem}
     if bloqueio:
         t, motivo = bloqueio
         return {**comum, "estado": "BLOQUEADO", "tarefa": t["id"], "gate": t["gate"], "quem": "agente",
@@ -229,6 +330,10 @@ def texto(r):
     if "feitas" in r:
         linhas.append(f"  {r['feitas']} feitas, {r['abertas']} abertas"
                       + (f", trilha do DQX {r['trilha_dqx']}" if r.get("trilha_dqx") else ""))
+    if any(r.get("provas", {}).values()):
+        linhas.append("  provas das feitas: {PASS} rodadas aqui, {UNPROVEN} sem comando que rode, {antiga} antigas".format(**r["provas"]))
+    if r["estado"] == "SEGUIR":
+        linhas.append(f"  ao terminar: python3 governanca/fabrica.py evidencia --pasta {r['pasta']} --tarefa {r['tarefa']}")
     for d in r.get("de_lado", []):
         linhas.append(f"  de lado: {d['tarefa']} ({d['motivo']})")
     for a in r.get("avisos", []):
@@ -368,6 +473,44 @@ def cmd_testar(_argv):
     caso("URL e caminho do workspace no Resultado não viram aviso", not any("Resultado cita" in a for a in r2["avisos"]))
     caso("prova citada que não existe vira aviso; a que existe não", any("nao_existe/prova.json" in a for a in r["avisos"])
          and not any("gerar_catalogo.py" in a for a in r["avisos"]))
+    # evidência: quem decide é o código de saída do comando, não o agente
+    T = lambda v, gate=None: {"id": "T1.1", "gate": gate, "verificacao": v}  # noqa: E731
+    cmd = "`python3 governanca/portas.py checar`"
+    caso("o comando da verificação sai com 0: PASS", provar(T(cmd), lambda c: 0)["estado"] == "PASS")
+    caso("sai com outro código, ou estoura o prazo: FAIL", provar(T(cmd), lambda c: 1)["estado"] == provar(T(cmd), lambda c: "passou")["estado"] == "FAIL")
+    caso("um de dois comandos falha: FAIL", provar(T(cmd + " e `python3 governanca/licoes.py checar`"), lambda c: int("licoes" in c))["estado"] == "FAIL")
+    for nome, v in (("sem comando", "a decisão está anotada"), ("só com nome de arquivo entre crases", "o `ci.yml` roda os dois"),
+                    ("comando com lacuna", "`python3 governanca/modulos.py avaliar --pasta specs/<apelido>`"), ("comando do Databricks", "`databricks jobs list`"),
+                    ("script que não existe", "`python3 governanca/nao_existe.py testar`"), ("script de fora do repositório", "`python3 ../fora.py testar`"),
+                    ("comandos juntos", "`python3 governanca/portas.py checar; rm x`"), ("comando que gasta cota", "`python3 governanca/kpis.py conferir`"),
+                    ("um comando roda e o outro não pode", cmd + " e `databricks jobs list`")):
+        rodou = []
+        r = provar(T(v), lambda c: rodou.append(c) or 0)
+        caso(f"{nome}: UNPROVEN, nunca PASS", r["estado"] == "UNPROVEN" and r["motivo"] and all("portas.py checar" in c and ";" not in c for c in rodou))
+    caso("gate é do dono: UNPROVEN mesmo com comando", provar(T(cmd, "G5"), lambda c: 0)["estado"] == "UNPROVEN")
+    with tempfile.TemporaryDirectory() as d:
+        pd = pathlib.Path(d)
+        base = "- [{x}] **T1.1** Fazer.\n  - Verificação: {v}\n  - Resultado: ok\n"
+
+        def ev(v, saida, x="x"):
+            (pd / "TAREFAS.md").write_text(base.format(x=x, v=v), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                return cmd_evidencia(["--pasta", d, "--tarefa", "T1.1"], lambda c: saida)
+        (pd / "TAREFAS.md").write_text(base.format(x="x", v=cmd), encoding="utf-8")
+        r = status(pd, gates)
+        caso("[x] de antes da prova continua valendo, e aparece como antiga", r["estado"] == "PRONTO" and r["provas"]["antiga"] == 1 and "1 antigas" in texto(r))
+        caso("códigos de saída do comando: 0, 3 e 1", [ev(cmd, 0), ev("olhar a tela", 0), ev(cmd, 1)] == [0, 3, 1])
+        r = status(pd, gates)
+        caso("[x] com a última prova em FAIL bloqueia", r["estado"] == "BLOQUEADO" and "prova falhou" in r["next"])
+        ev(cmd, 0)
+        r = status(pd, gates)
+        g = provas_gravadas(pd)["T1.1"]
+        caso("a prova nova substitui a antiga e diz o comando, a data e o commit", r["provas"]["PASS"] == 1 and r["estado"] == "PRONTO"
+             and g["comandos"][0]["comando"] == cmd.strip("`") and g["quando"] and "commit" in g)
+        with contextlib.redirect_stdout(io.StringIO()):
+            caso("tarefa que não existe, ou uso errado, sai com 2", cmd_evidencia(["--pasta", d, "--tarefa", "T9.9"]) == cmd_evidencia(["--pasta"]) == 2)
+        caso("o comando roda de verdade, com o código de saída dele",
+             [provar(T(v))["estado"] for v in ("`python3 governanca/gerados.py de README.md`", "`python3 governanca/gerados.py de docs/INVENTARIO.md`")] == ["PASS", "FAIL"])
     caso("exatamente um NEXT por pasta", all(isinstance(status(p, gates)["next"], str) for p in pastas_com_tarefas()))
 
     # A skill que conduz a base pela fábrica tem uma fonte só (.agents/skills, a porta do Codex) e cópias geradas
@@ -397,4 +540,4 @@ def cmd_testar(_argv):
 if __name__ == "__main__":
     args = sys.argv[1:]
     cmd = args[0] if args else "status"
-    sys.exit({"status": cmd_status, "testar": cmd_testar}.get(cmd, lambda _a: sys.exit(__doc__))(args[1:]))
+    sys.exit({"status": cmd_status, "evidencia": cmd_evidencia, "testar": cmd_testar}.get(cmd, lambda _a: sys.exit(__doc__))(args[1:]))

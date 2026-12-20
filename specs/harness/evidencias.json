@@ -1,0 +1,79 @@
+{
+ "gerado_por": "governanca/fabrica.py evidencia",
+ "provas": [
+  {
+   "tarefa": "T2.1",
+   "estado": "UNPROVEN",
+   "motivo": "a verificação não tem comando que rode",
+   "comandos": [],
+   "quando": "2026-12-19 21:10",
+   "commit": "3ce624d",
+   "com_mudanca_sem_commit": true
+  },
+  {
+   "tarefa": "T2.2",
+   "estado": "PASS",
+   "motivo": "",
+   "comandos": [
+    {
+     "comando": "python3 governanca/portas.py checar",
+     "saida": 0,
+     "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/mutantes.py checar",
+     "saida": 0,
+     "segundos": 144.6
+    }
+   ],
+   "quando": "2026-12-19 21:12",
+   "commit": "3ce624d",
+   "com_mudanca_sem_commit": true
+  },
+  {
+   "tarefa": "T3.1",
+   "estado": "PASS",
+   "motivo": "",
+   "comandos": [
+    {
+     "comando": "python3 governanca/guarda.py testar",
+     "saida": 0,
+     "segundos": 0.6
+    }
+   ],
+   "quando": "2026-12-19 21:12",
+   "commit": "3ce624d",
+   "com_mudanca_sem_commit": true
+  },
+  {
+   "tarefa": "T3.2",
+   "estado": "PASS",
+   "motivo": "",
+   "comandos": [
+    {
+     "comando": "python3 governanca/guarda.py checar",
+     "saida": 0,
+     "segundos": 0.1
+    }
+   ],
+   "quando": "2026-12-19 21:12",
+   "commit": "3ce624d",
+   "com_mudanca_sem_commit": true
+  },
+  {
+   "tarefa": "T5.1",
+   "estado": "PASS",
+   "motivo": "",
+   "comandos": [
+    {
+     "comando": "python3 governanca/fabrica.py testar",
+     "saida": 0,
+     "segundos": 0.5
+    }
+   ],
+   "quando": "2026-12-19 21:12",
+   "commit": "3ce624d",
+   "com_mudanca_sem_commit": true
+  }
+ ]
+}

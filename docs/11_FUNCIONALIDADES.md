@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **37 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 18 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 19/12/2026 17:59 (Brasília).
+**10 funcionalidades**, **38 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 19 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 19/12/2026 17:59 (Brasília).
 
 ## 1 · Mapa
 
@@ -16,7 +16,7 @@
 | 6 | [Ontologia, Genie, painéis e Power BI](#consumo) | Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido | 6 de 6 ok | 6 |
 | 7 | [Catálogo, metadados e acesso](#catalogo) | Catálogo, metadados e acesso: 2 · medido | 4 de 4 ok | 3 |
 | 8 | [Operação: conformidade, custo e sustentação](#operacao) | Operação: conformidade, custo e sustentação: 3 · gerido | 3 de 3 ok | 4 |
-| 9 | [Framework para outra base](#framework) | fora do quadro | 8 de 8 ok | 10 |
+| 9 | [Framework para outra base](#framework) | fora do quadro | 8 de 10 ok | 11 |
 | 10 | [Automação: loop noturno e CI](#automacao) | fora do quadro | 4 de 4 ok | 3 |
 
 ## 2 · Cada funcionalidade, a fundo
@@ -132,9 +132,11 @@
 
 - **Nível:** fora do quadro.
 - **Onde ver:** [spec](../specs/aplicar-base-bruta/SPEC.md); [antes × depois](../specs/piloto_credito/ANTES_DEPOIS.md); [skill](../.agents/skills/aplicar-base-bruta/SKILL.md).
-- **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Histórico de erros (19/12, P55); Fábrica, o próximo passo de cada base (13/12, P54); Preparar a máquina, `bootstrap.py` (19/12); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
+- **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Histórico de erros (19/12, P55); Fábrica, o próximo passo de cada base (13/12, P54); Preparar a máquina, `bootstrap.py` (19/12); Travas do harness (19/12); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
 - **Demonstração sem cota:**
   - `python3 governanca/fabrica.py testar`: ok (0.1 s)
+  - `python3 governanca/guarda.py testar`: não rodada
+  - `python3 governanca/integracao.py testar`: não rodada
   - `python3 governanca/licoes.py testar`: ok (0.2 s)
   - `python3 governanca/modulos.py testar`: ok (0.2 s)
   - `python3 governanca/modulos.py checar`: ok (0.1 s)
@@ -142,7 +144,7 @@
   - `python3 governanca/linhagem_base.py testar`: ok (0.1 s)
   - `python3 governanca/antes_depois.py testar`: ok (0.2 s)
   - `python3 governanca/descobrir_base.py testar`: ok (0.1 s)
-- **Lacunas:** 10 (na seção 3).
+- **Lacunas:** 11 (na seção 3).
 
 ### 10. Automação: loop noturno e CI
 
@@ -187,17 +189,18 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 21 | dono | Framework para outra base | se evita erro de verdade; mensagens fora do ajuste; Copilot e Codex | dono | 09 · Histórico de erros (19/12, P55) |
 | 22 | dono | Framework para outra base | um agente conduzindo uma base nova só pelo `NEXT=` (C08); a skill no Copilot do VS Code; as 3 provas do [roteiro das duas portas](../specs/aplicar-base-bruta/PROVA_COPILOT.md) no Copilot (modelo Claude e outro), no Codex e no Claude Code | base real, dono | 09 · Fábrica, o próximo passo de cada base (13/12, P54) |
 | 23 | dono | Framework para outra base | Windows, Linux e rede que bloqueia o PyPI; a instalação das ferramentas pelo Homebrew e pelo winget | dono | 09 · Preparar a máquina, `bootstrap.py` (19/12) |
-| 24 | dono | Automação: loop noturno e CI | a validação dos bundles, os cenários BDD e o deploy pelo GitHub, que pedem os segredos (C06) | dono | 09 · Segurança do CI (18/12) |
-| 25 | dono | Automação: loop noturno e CI | a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0; a primeira noite real com o bloco (16/12) | dono | 09 · Loop noturno |
-| 26 | dono | Automação: loop noturno e CI | a validação dos bundles e os cenários BDD (C06) | segredos | 09 · CI |
-| 27 | pessoas | Ontologia, Genie, painéis e Power BI | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas | 09 · Ontologia, metric views e Genie |
-| 28 | pessoas | Ontologia, Genie, painéis e Power BI | abrir no Power BI Desktop (C07); o `powerbi-analyzer` depois da primeira atualização (D02) | Windows | 09 · Power BI |
-| 29 | pessoas | Framework para outra base | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas | 09 · Entrega por público (P48) |
-| 30 | pessoas | Framework para outra base | a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna (N60 e N61, triados em 07/12) | pessoas e dono | 09 · Antes × depois (P49) |
-| 31 | pessoas | Framework para outra base | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) da segunda base (o slide da T9.2 entrou em 13/12, numa apresentação privada; falta a leitura do dono); a leitura do `MODULOS.md` pelo dono | cota, pessoas | 09 · Módulos (P50) |
-| 32 | pessoas | Framework para outra base | o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11) | time de dados | 09 · Módulo de governança e consumo (07/12, P53) |
-| 33 | pessoas | Framework para outra base | a barreira da N78 numa aplicação real da semântica, a cobertura do N79 quando o commit coincide e a execução independente dos cenários históricos do N80. O passo novo já rodou no CI em 08/12 e três ensaios seguem obsoletos. | time de dados | 09 · Resiliência do framework (08/12, N77 a N84) |
-| 34 | não anotado | Qualidade de dados | o `job_run_id` nas fontes da `v_falhas` (o DQX Studio já grava); o custo da qualidade sozinha no medalhão do C08 (job com carga) | o 09 não diz o que espera | 09 · Custo da qualidade (07/12, lacunas 9 e 3) |
-| 35 | não anotado | Qualidade de dados | a frequência e o custo diário do monitor, o primeiro alerta depois do treino; a revisão das candidatas pelo negócio | o 09 não diz o que espera | 09 · POC de profiling (07/12, T4A.1) |
-| 36 | não anotado | Métricas e KPIs | o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos | o 09 não diz o que espera | 09 · Mesmo KPI, mesmo número (P52) |
-| 37 | não anotado | Operação: conformidade, custo e sustentação | um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou | o 09 não diz o que espera | 09 · Schema drift (07/12) |
+| 24 | dono | Framework para outra base | o Copilot no VS Code, onde "perguntar" abre a tela (T3.4); o Windows; hooks na conta da empresa (D-102); Codex e Claude Code não usam a guarda; comando que esconde o efeito dentro de um script | dono | 09 · Travas do harness (19/12) |
+| 25 | dono | Automação: loop noturno e CI | a validação dos bundles, os cenários BDD e o deploy pelo GitHub, que pedem os segredos (C06) | dono | 09 · Segurança do CI (18/12) |
+| 26 | dono | Automação: loop noturno e CI | a tarefa na nuvem: o teste e a troca das tarefas (C23); uma noite real com itens `FAB-`; o preparo da nuvem com a v1.31.0; a primeira noite real com o bloco (16/12) | dono | 09 · Loop noturno |
+| 27 | dono | Automação: loop noturno e CI | a validação dos bundles e os cenários BDD (C06) | segredos | 09 · CI |
+| 28 | pessoas | Ontologia, Genie, painéis e Power BI | perguntas de pessoas reais: as 249 de novembro vieram da API (P33) | pessoas | 09 · Ontologia, metric views e Genie |
+| 29 | pessoas | Ontologia, Genie, painéis e Power BI | abrir no Power BI Desktop (C07); o `powerbi-analyzer` depois da primeira atualização (D02) | Windows | 09 · Power BI |
+| 30 | pessoas | Framework para outra base | a leitura pelo cliente e pelas diretorias; a revisão das apresentações na tela | pessoas | 09 · Entrega por público (P48) |
+| 31 | pessoas | Framework para outra base | a leitura do slide pela diretoria e pelo cliente e a contagem corrigida de registros distintos e tags de coluna (N60 e N61, triados em 07/12) | pessoas e dono | 09 · Antes × depois (P49) |
+| 32 | pessoas | Framework para outra base | replanejamento completo e consistente, confirmação da carga usada por sustentação e plano parcial com medalhão; painel de qualidade (T4A.4) da segunda base (o slide da T9.2 entrou em 13/12, numa apresentação privada; falta a leitura do dono); a leitura do `MODULOS.md` pelo dono | cota, pessoas | 09 · Módulos (P50) |
+| 33 | pessoas | Framework para outra base | o medidor numa segunda base; a leitura do quadro pela diretoria; as fontes envelhecem com as conferências (a prontidão da ontologia é de 26/11) | time de dados | 09 · Módulo de governança e consumo (07/12, P53) |
+| 34 | pessoas | Framework para outra base | a barreira da N78 numa aplicação real da semântica, a cobertura do N79 quando o commit coincide e a execução independente dos cenários históricos do N80. O passo novo já rodou no CI em 08/12 e três ensaios seguem obsoletos. | time de dados | 09 · Resiliência do framework (08/12, N77 a N84) |
+| 35 | não anotado | Qualidade de dados | o `job_run_id` nas fontes da `v_falhas` (o DQX Studio já grava); o custo da qualidade sozinha no medalhão do C08 (job com carga) | o 09 não diz o que espera | 09 · Custo da qualidade (07/12, lacunas 9 e 3) |
+| 36 | não anotado | Qualidade de dados | a frequência e o custo diário do monitor, o primeiro alerta depois do treino; a revisão das candidatas pelo negócio | o 09 não diz o que espera | 09 · POC de profiling (07/12, T4A.1) |
+| 37 | não anotado | Métricas e KPIs | o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos | o 09 não diz o que espera | 09 · Mesmo KPI, mesmo número (P52) |
+| 38 | não anotado | Operação: conformidade, custo e sustentação | um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou | o 09 não diz o que espera | 09 · Schema drift (07/12) |

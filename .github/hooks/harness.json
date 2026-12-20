@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 governanca/guarda.py antes",
+        "powershell": "py governanca/guarda.py antes",
+        "timeoutSec": 15
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 governanca/guarda.py depois",
+        "powershell": "py governanca/guarda.py depois",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "python3 governanca/guarda.py falhou",
+        "powershell": "py governanca/guarda.py falhou",
+        "timeoutSec": 10
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "python3 governanca/guarda.py fim",
+        "powershell": "py governanca/guarda.py fim",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

@@ -6,6 +6,10 @@ modelos:
 - powerbi_migracao/react_modelo/*
 evidencias: 'Logs (`*.log`) e resultados de execução (`dqx_studio/regras/resultados/`) são evidência: não edite, não apague.'
 gerados:
+- arquivos: '`specs/<apelido>/evidencias.json` (a prova de cada tarefa: comando, código de saída, data e commit)'
+  gerador: '`governanca/fabrica.py evidencia`'
+  padroes:
+  - specs/*/evidencias.json
 - arquivos: '`carga_diaria/src/notebooks/*`, `carga_diaria/src/pipeline/transformations/*`, `carga_diaria/src/portao_regras/*`'
   gerador: '`carga_diaria/gerar_carga.py` (o portão é cópia de `regras/`)'
   padroes:

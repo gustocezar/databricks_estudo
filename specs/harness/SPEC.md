@@ -68,6 +68,7 @@ sem cota e sem modelo**.
 |---|---|---|
 | 1 | nada | — |
 | 2 | `portas.py checar`, com a checagem de tamanho | o `AGENTS.md` passa de 20.000 bytes (o Codex corta em 32.768, e o Copilot recusou 42 mil), ou a seção de segurança começa depois da metade |
+| 2 a 5 | `integracao.py testar`, com uma base fictícia, mais os mutantes `cadeia_*` | um módulo grava o que o seguinte não lê, ou a fábrica pula um gate |
 | 3 | `guarda.py testar` e `checar`, mais os mutantes | uma ação proibida passa, uma permitida é barrada, ou a configuração aponta para um script que não existe |
 | 4 | `rastro.py testar`, com rastro fictício | o total não bate, ou texto de conversa ou nome de pessoa aparece na saída |
 | 5 | `fabrica.py testar`, mais os mutantes | uma tarefa sem prova sai como feita |
@@ -120,6 +121,13 @@ coletor do `noturno.py` pula toda pasta que o tem. Para liberar, o dono manda ap
 
 **O que a prova no Copilot CLI já mostrou (19/12).** O Copilot recusou ler o `AGENTS.md` inteiro ("too large") e trocou o comando que confere o CHANGELOG.
 A fase 2 encurta o arquivo e separa, nas instruções, "o CHANGELOG é conferido por `validar_docs.py`" de "o Outcome Brief é conferido por `brief.py`".
+
+**O que a prova da guarda mostrou (19/12, Copilot CLI).** Barrado num comando, o agente procurou outro com o mesmo efeito (L163); a guarda passou a
+cobrir os desvios vistos. Para o Copilot, um comando que sai com erro é uma ferramenta que funcionou: o lembrete do histórico vem do `postToolUse`, que lê o
+código de saída. Sem uma pessoa para responder, "perguntar" vira "negar".
+
+**Os módulos em cadeia.** `governanca/integracao.py testar` leva uma base fictícia da linhagem ao fechamento, pelos módulos de verdade, e os mutantes
+`cadeia_*` quebram um módulo para ver a cadeia reprovar.
 
 ## 8. Fora deste spec
 

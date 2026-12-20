@@ -461,6 +461,7 @@
     "Histórico de erros (19/12, P55)",
     "Fábrica, o próximo passo de cada base (13/12, P54)",
     "Preparar a máquina, `bootstrap.py` (19/12)",
+    "Travas do harness (19/12)",
     "Entrega por público (P48)",
     "Antes × depois (P49)",
     "Módulos (P50)",
@@ -474,6 +475,16 @@
      "comando": "python3 governanca/fabrica.py testar",
      "ok": true,
      "segundos": 0.1
+    },
+    {
+     "comando": "python3 governanca/guarda.py testar",
+     "ok": null,
+     "segundos": null
+    },
+    {
+     "comando": "python3 governanca/integracao.py testar",
+     "ok": null,
+     "segundos": null
     },
     {
      "comando": "python3 governanca/licoes.py testar",
@@ -511,7 +522,7 @@
      "segundos": 0.1
     }
    ],
-   "lacunas": 10
+   "lacunas": 11
   },
   {
    "id": "automacao",
@@ -785,6 +796,16 @@
    "nome": "Framework para outra base",
    "origem": "09 · Preparar a máquina, `bootstrap.py` (19/12)",
    "falta": "Windows, Linux e rede que bloqueia o PyPI; a instalação das ferramentas pelo Homebrew e pelo winget",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "framework",
+   "nome": "Framework para outra base",
+   "origem": "09 · Travas do harness (19/12)",
+   "falta": "o Copilot no VS Code, onde \"perguntar\" abre a tela (T3.4); o Windows; hooks na conta da empresa (D-102); Codex e Claude Code não usam a guarda; comando que esconde o efeito dentro de um script",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
