@@ -179,6 +179,7 @@ def ler_tmdl(arquivos: dict[str, str]) -> dict:
                                           "muitos_para_muitos": _prop(no, "toCardinality") == "many",
                                           "integridade": _prop(no, "relyOnReferentialIntegrity") in (True, "true")})
             elif tipo == "model":
+                m["cultura"] = _prop(no, "culture")
                 m["ajustes"].update({v: _prop(no, k) for k, v in AJUSTES.items() if _prop(no, k) is not None})
             elif tipo == "expression":
                 n, r = _nome(resto)
@@ -200,6 +201,7 @@ def _junta(e):
 def ler_tmsl(doc: dict) -> dict:
     m, d = modelo_vazio(), doc.get("model", doc)
     m["ajustes"] = {"lidos": True, **{v: str(d[k]) for k, v in AJUSTES.items() if d.get(k) is not None}}
+    m["cultura"] = d.get("culture")
     for t in d.get("tables", []):
         x = tabela_vazia()
         x.update(descricao=_junta(t.get("description", "")) or "", data=t.get("dataCategory") == "Time", oculta=bool(t.get("isHidden")),
@@ -493,6 +495,8 @@ def ler_pbir(arq: dict[str, str]) -> dict:
             od = [{"campo": campo(s["field"]), "desc": s.get("direction") == "Descending"}
                   for s in (((v["visual"].get("query") or {}).get("sortDefinition") or {}).get("sort") or [])]
             vs.append(visual(v["name"], v.get("position", {}), v["visual"], (v.get("filterConfig") or {}).get("filters", []), None, papeis, od, bool(v.get("isHidden"))))
+            vs[-1]["seletor"] = list(dict.fromkeys((campo(x.get("parameterExpr") or {}) or {}).get("nome") or "parâmetro de campo"
+                                                   for q in ((v["visual"].get("query") or {}).get("queryState") or {}).values() for x in q.get("fieldParameters") or []))
         paginas += visoes.montar({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
                         "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "dica": p.get("type") == "Tooltip",
                         "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]}, pais, grupos, marcas)
@@ -952,6 +956,34 @@ def _param(expr: str, expressoes: dict) -> str | None:
 PASSOS_OK = {"Table.TransformColumnTypes", "Table.RenameColumns", "Table.SelectColumns", "Table.RemoveColumns", "Table.ReorderColumns", "Table.SelectRows", "Table.Distinct", "Table.Buffer"}
 
 
+def _junta_so_para_filtrar(e: str, r: dict) -> set[str]:
+    """Table.NestedJoin interno cuja coluna nova é removida logo depois: só deixa passar a linha que tem par na outra consulta.
+    Vai para r["juncoes"]. Devolve {"Table.NestedJoin"} só quando todas as junções da consulta são assim."""
+    lista, nome = r'(\{[^}]*\}|"(?:[^"]|"")*")', r'(#"[^"]+"|[\w.]+)'
+    achadas = re.findall(rf'Table\.NestedJoin\s*\(\s*{nome}\s*,\s*{lista}\s*,\s*{nome}\s*,\s*{lista}\s*,\s*"([^"]+)"\s*,\s*JoinKind\.(Inner|LeftSemi)\s*\)', e)
+    out = []
+    for _, minhas, outra, dela, nova, _ in achadas:
+        a, b = re.findall(r'"((?:[^"]|"")*)"', minhas), re.findall(r'"((?:[^"]|"")*)"', dela)
+        sai = any(f'"{nova}"' in x for x in re.findall(r"Table\.RemoveColumns\s*\(([^)]*)\)", e))
+        if a and len(a) == len(b) and sai and e.count(f'"{nova}"') == 2:
+            out.append({"minhas": a, "outra": re.sub(r'^#?"|"$', "", outra), "dela": b})
+    if not out or len(out) != len(re.findall(r"\bTable\.NestedJoin\b", e)):
+        return set()
+    r["juncoes"] = out
+    return {"Table.NestedJoin"}
+
+
+def _liga_juncoes(out: dict, expressoes: dict) -> None:
+    """De onde lê a outra consulta da junção: uma tabela do modelo ou uma consulta que não foi carregada."""
+    for n, o in out.items():
+        for j in o.get("juncoes", []):
+            x = out.get(j["outra"]) or (origem_m(expressoes[j["outra"]], expressoes) if j["outra"] in expressoes else None)
+            if x and x["conector"] == "Databricks" and (x["objeto"] or x["sql"]) and not x["pendencias"] and not x.get("juncoes"):
+                j["origem"] = {k: x[k] for k in ("objeto", "sql", "renomes", "filtros")}
+            else:
+                o["pendencias"].append(f"passo do Power Query a reproduzir: Table.NestedJoin com {j['outra']}")
+
+
 def origem_m(expr: str, expressoes: dict, fundo: int = 0) -> dict:
     """{conector, objeto | sql, renomes, filtros, pendencias} lido da consulta M, sem executar."""
     r = {"conector": None, "objeto": None, "sql": None, "renomes": {}, "filtros": [], "pendencias": []}
@@ -997,7 +1029,8 @@ def origem_m(expr: str, expressoes: dict, fundo: int = 0) -> dict:
             r["filtros"].append([c.group(1).strip('#"'), c.group(2), c.group(3)])
         else:
             r["pendencias"].append(f"filtro do Power Query a reproduzir: {cond.strip()[:120]}")
-    for passo in sorted(set(re.findall(r"\bTable\.\w+", e)) - PASSOS_OK):
+    feitas = _junta_so_para_filtrar(e, r)
+    for passo in sorted(set(re.findall(r"\bTable\.\w+", e)) - PASSOS_OK - feitas):
         r["pendencias"].append(f"passo do Power Query a reproduzir: {passo}")
     return r
 
@@ -1015,6 +1048,7 @@ def linhagem(modelo: dict) -> dict:
             out[n] = origem_m(p["expr"], modelo["expressoes"])
             if t["particoes"] > 1:
                 out[n]["pendencias"].append(f"{t['particoes']} partições; li a origem da primeira, confirme que as outras leem a mesma tabela")
+    _liga_juncoes(out, modelo["expressoes"])
     return out
 
 

@@ -99,6 +99,11 @@ class Plano:
 
     # --- filtros
 
+    def _troca_campo(self, c) -> list[str]:
+        """Parâmetro de campo do Power BI: as opções que ele oferece. Vazio se a tabela é outra coisa."""
+        e = (self.m["tabelas"].get(c.get("tabela"), {}).get("particao") or {}).get("expr") or ""
+        return [x.replace('""', '"') for x in re.findall(r'\(\s*"((?:[^"]|"")*)"\s*,\s*NAMEOF\s*\(', e)]
+
     def _param(self, campo: dict, rotulo=None, padrao=None) -> str:
         k = _chave(campo)
         for p, e in self.escolhas.items():
@@ -149,6 +154,10 @@ class Plano:
         for v in pg["visuais"]:
             if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and not v["oculto"]:
                 for c in [c for cs in v["papeis"].values() for c in cs if c["t"] in ("col", "nivel")][:1]:
+                    trocas = self._troca_campo(c)
+                    if trocas:
+                        self._anota(pg, v, "—", TROCADO, f"o seletor trocava o campo dos visuais e não vai: cada visual fica com o campo que estava escolhido. Opções do original: {', '.join(trocas)}")
+                        continue
                     sel, nota = v.get("selecao"), None
                     pad = str(sel[0][2][0]) if sel and len(sel) == 1 and sel[0][0] == "in" and len(sel[0][2]) == 1 else None
                     if sel and not pad:
@@ -262,6 +271,8 @@ class Plano:
         apoio = list(dict.fromkeys(c["nome"] for c in v.get("apoio", []) if c["nome"] not in ja))
         if apoio:
             muda = "; ".join(filter(None, [muda, f"ficam de fora os valores de apoio (rótulo, cor por regra ou limite de eixo): {', '.join(apoio)}"]))
+        if v.get("seletor"):
+            muda = "; ".join(filter(None, [muda, f"no original, um seletor ({', '.join(v['seletor'])}) troca o campo; aqui ele é fixo"]))
         ordem = v["ordem"]
         if not ordem and grupos and medidas and base["tipo"] in ("barra", "barra_h", "pizza"):
             ordem = [{"campo": medidas[0], "desc": True}]          # o padrão do Power BI: do maior para o menor

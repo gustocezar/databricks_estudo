@@ -1,0 +1,197 @@
+"""Testes do que um modelo real trouxe: relação muitos para muitos, mês por extenso no FORMAT e seletor que troca o campo.
+As contas são refeitas aqui em Python, linha a linha, com dado inventado: se o SQL soma um fato duas vezes, a conta não bate."""
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import itertools
+import json
+
+import dax as X
+import desenho as Q
+import leitor as L
+import prova as P
+
+D = dt.date
+# produto 1 está duas vezes no cadastro, com nomes e linhas diferentes; o 2, duas vezes com o mesmo nome; o 9 vende e não tem cadastro
+PRODUTOS = [(1, "Azul", "X"), (1, "Anil", "X"), (2, "Bege", "Y"), (2, "Bege", "X"), (3, "Cinza", "Y")]
+LOJAS = [(10, "Sul"), (10, "Norte"), (20, "Norte")]
+ITENS = [(1, 10, D(2025, 12, 3), 5, "a"), (1, 20, D(2025, 12, 9), 7, "b"), (2, 10, D(2026, 1, 4), 11, "c"), (2, 20, D(2026, 1, 8), 13, "a"), (3, 20, D(2026, 2, 1), 17, "d"), (9, 10, D(2026, 2, 2), 19, "e")]
+DIAS = [D(2025, 12, 1) + dt.timedelta(i) for i in range(90)]
+MEDIDAS = {"Qtd": "SUM(Itens[qtd])", "Linhas": "COUNTROWS(Itens)", "Pedidos": "DISTINCTCOUNT(Itens[pedido])", "Media": "AVERAGE(Itens[qtd])", "SoX": 'CALCULATE([Qtd], Produtos[linha] = "X")',
+           "Tudo": "CALCULATE([Qtd], ALL(Itens))", "SemProduto": "CALCULATE([Qtd], ALL(Produtos))", "Parte": "DIVIDE([Qtd], [SemProduto])"}
+MES = "jan fev mar abr mai jun jul ago set out nov dez".split()
+
+
+def modelo(cultura="pt-BR", mascara="MMM/yy"):
+    def tab(n, cols, extra=(), **k):
+        return {"name": n, "columns": [{"name": c, "dataType": t, "sourceColumn": c} for c, t in cols] + list(extra), "partitions": [{"name": "p", "source": {"type": "m", "expression": "x"}}], **k}
+    campos = '{ ("Produto", NAMEOF(\'Produtos\'[nome]), 0), ("Loja ""A""", NAMEOF(\'Lojas\'[regiao]), 1) }'
+    doc = {"model": {"culture": cultura, "tables": [
+        tab("Itens", [("prod", "int64"), ("loja", "int64"), ("data", "dateTime"), ("qtd", "int64"), ("pedido", "string")], measures=[{"name": n, "expression": e} for n, e in MEDIDAS.items()]),
+        tab("Produtos", [("cod", "int64"), ("nome", "string"), ("linha", "string")]), tab("Lojas", [("cod", "int64"), ("regiao", "string")]),
+        tab("Cal", [("data", "dateTime")], [{"type": "calculated", "name": "mes", "dataType": "string", "expression": f'FORMAT([data], "{mascara}")'}]),
+        {"name": "Troca", "columns": [{"name": "campo", "dataType": "string", "sourceColumn": "[Value1]"}], "partitions": [{"name": "p", "source": {"type": "calculated", "expression": campos}}]}],
+        "relationships": [{"name": "a", "fromTable": "Itens", "fromColumn": "prod", "toTable": "Produtos", "toColumn": "cod", "toCardinality": "many"},
+                          {"name": "b", "fromTable": "Itens", "fromColumn": "loja", "toTable": "Lojas", "toColumn": "cod", "toCardinality": "many"},
+                          {"name": "c", "fromTable": "Itens", "fromColumn": "data", "toTable": "Cal", "toColumn": "data"}]}}
+    m = L.ler_tmsl(doc)
+    for t in ("Itens", "Produtos", "Lojas", "Cal"):
+        m["tabelas"][t]["origem"] = {"conector": "Databricks", "objeto": f"c.s.{t.lower()}", "sql": None, "renomes": {}, "filtros": [], "pendencias": []}
+    return m
+
+
+def banco():
+    return P.conexao({"c.s.itens": ([("prod", "INT"), ("loja", "INT"), ("data", "DATE"), ("qtd", "INT"), ("pedido", "VARCHAR")], ITENS), "c.s.produtos": ([("cod", "INT"), ("nome", "VARCHAR"), ("linha", "VARCHAR")], PRODUTOS),
+                      "c.s.lojas": ([("cod", "INT"), ("regiao", "VARCHAR")], LOJAS), "c.s.cal": ([("data", "DATE")], [(d,) for d in DIAS])})
+
+
+def fatos(prod=None, loja=None, mes=None):
+    """As linhas do fato que sobram: o filtro do cadastro vira um conjunto de códigos. Sem filtro, entra até quem não tem cadastro."""
+    cp, cl = None if prod is None else {p[0] for p in PRODUTOS if prod(p)}, None if loja is None else {x[0] for x in LOJAS if loja(x)}
+    return [i for i in ITENS if (cp is None or i[0] in cp) and (cl is None or i[1] in cl) and (mes is None or f"{MES[i[2].month - 1]}/{i[2].year % 100}" == mes)]
+
+
+def tenta(con, sql):
+    """As linhas, ou o texto do erro: assim a consulta que para também reprova o caso, em vez de derrubar os testes."""
+    try:
+        return P.rodar(con, sql)[1]
+    except Exception as e:                       # noqa: BLE001
+        return [(type(e).__name__, str(e)[:80])]
+
+
+def soma(ls):
+    return sum(i[3] for i in ls) if ls else None
+
+
+def testes(ok) -> None:
+    import importlib.util
+    col = lambda t, n: {"t": "col", "tabela": t, "nome": n}                  # noqa: E731
+    med = lambda n: {"t": "med", "tabela": "Itens", "nome": n}               # noqa: E731
+    em = lambda t, n, *vs: {"campo": col(t, n), "cond": [["in", col(t, n), list(vs)]]}      # noqa: E731
+    m = modelo()
+    if importlib.util.find_spec("duckdb"):
+        con = banco()
+
+        def roda(grupos, medidas, filtros=(), **k):
+            r = X.traduzir_visual(m, grupos, [med(x) for x in medidas], filtros, **k)
+            return P.rodar(con, r["sql"])[1]
+        certo = {n: (soma(f), len(f), len({i[4] for i in f}), sum(i[3] for i in f) / len(f)) for n in {p[1] for p in PRODUTOS} if (f := fatos(lambda p, n=n: p[1] == n))}
+        veio = {ln[0]: tuple(ln[1:]) for ln in roda([col("Produtos", "nome")], ["Qtd", "Linhas", "Pedidos", "Media"])}
+        ok("muitos para muitos: soma, contagem, distintos e média por categoria, com código repetido no cadastro", veio == certo)
+        ok("muitos para muitos: o total conta cada fato uma vez, e inclui quem não tem cadastro", roda([], ["Qtd", "Linhas"]) == [(72, 6)])
+        ok("muitos para muitos: um filtro que pega duas linhas do mesmo código não dobra o valor", roda([], ["Qtd"], [em("Produtos", "nome", "Azul", "Anil")]) == [(soma(fatos(lambda p: p[1] in ("Azul", "Anil"))),)] == [(12,)])
+        ok("muitos para muitos: dois filtros do cadastro valem na mesma linha dele", roda([], ["Qtd"], [em("Produtos", "nome", "Cinza", "Bege"), em("Produtos", "linha", "X")]) == [(soma(fatos(lambda p: p[1] in ("Cinza", "Bege") and p[2] == "X")),)]
+           and roda([], ["Qtd"], [em("Produtos", "nome", "Anil"), em("Produtos", "linha", "Y")]) == [(None,)])
+        par = {(a, b): soma(f) for a, b in itertools.product({p[1] for p in PRODUTOS}, {x[1] for x in LOJAS}) if (f := fatos(lambda p, a=a: p[1] == a, lambda x, b=b: x[1] == b))}
+        ok("muitos para muitos: duas relações no mesmo visual", {(a, b): v for a, b, v in roda([col("Produtos", "nome"), col("Lojas", "regiao")], ["Qtd"])} == par)
+        mes = {k: soma(fatos(lambda p: p[2] == "X", None, k)) for k in ("dez/25", "jan/26", "fev/26") if fatos(lambda p: p[2] == "X", None, k)}
+        ok("muitos para muitos com calendário: o mês sai como no Power BI (dez/25), com o filtro do cadastro", {a: v for a, v in roda([col("Cal", "mes")], ["Qtd"], [em("Produtos", "linha", "X")])} == mes)
+        x = {ln[0]: ln[1:] for ln in roda([col("Produtos", "nome")], ["SoX", "Tudo", "SemProduto"])}
+        ok("muitos para muitos: CALCULATE com filtro do cadastro e ALL do cadastro", x["Bege"][0] == soma(fatos(lambda p: p[1] == "Bege" and p[2] == "X")) and x["Azul"][2] == 72)
+        ok("muitos para muitos: ALL(fato) não limpa o filtro do cadastro, como no Power BI", x["Azul"][1] == 12 and x["Cinza"][1] == 17)
+        esc = [{"campo": col("Produtos", "linha"), "parametro": "linha"}, {"campo": col("Lojas", "regiao"), "parametro": "regiao"}]
+        h = {(a, b): v for a, b, v in roda([], ["Qtd"], escolhas=esc, modo="html")}
+        ok("muitos para muitos: os filtros da tela no HTML, com Todos e com cada valor", h == {(X.TODOS, X.TODOS): 72, **{(v, X.TODOS): soma(fatos(lambda p, v=v: p[2] == v)) for v in "XY"}, **{(X.TODOS, v): soma(fatos(None, lambda z, v=v: z[1] == v)) for v in ("Sul", "Norte")}})
+        sql = X.traduzir_visual(m, [col("Produtos", "nome")], [med("Qtd")], escolhas=esc)["sql"]
+        ok("muitos para muitos: os filtros da tela no painel e no React", dict(P.rodar(con, sql.replace(":linha", "'Y'").replace(":regiao", "'Norte'"))[1]) == {n: s for n in ("Bege", "Cinza") if (s := soma(fatos(lambda p, n=n: p[1] == n and p[2] == "Y", lambda z: z[1] == "Norte")))})
+        ok("muitos para muitos: com tudo em Todos, o painel dá o mesmo total de sem filtro", P.rodar(con, X.traduzir_visual(m, [], [med("Qtd")], escolhas=esc)["sql"].replace(":linha", f"'{X.TODOS}'").replace(":regiao", f"'{X.TODOS}'"))[1] == [(72,)])
+        ok("muitos para muitos: um filtro em Todos não desliga o outro filtro do mesmo cadastro", {v for a, b, v in roda([], ["Qtd"], [em("Produtos", "nome", "Cinza")], escolhas=esc, modo="html") if a == b == X.TODOS} == {17})
+        datas = [(D(2026, 5, 9),), (None,)]
+        for masc, cult, sai in (("MMM/yy", "pt-BR", "mai/26"), ("dd MMMM yyyy", "pt-BR", "09 maio 2026"), ("MMM-yyyy", "en-US", "May-2026"), ("MM/yy", None, "05/26")):
+            tr = X.Tradutor(modelo(cult))
+            v = tr._formato(X.V("CAST(d AS DATE)", "data"), ("txt", masc))
+            ok(f"FORMAT de data {masc} em {cult}", [ln[0] for ln in P.rodar(con, f"SELECT {v.sql} FROM (VALUES {', '.join('(NULL)' if a is None else f'(' + chr(39) + str(a) + chr(39) + ')' for a, in datas)}) t(d)")[1]] == [sai, None])
+        ok("datediff em minúsculas, como o gerador de dados fictícios escreve, também roda na prova", tenta(con, "SELECT datediff(DATE'2026-01-09', DATE'2026-01-01')") == [(8,)])
+        con.close()
+
+    def carga(passos, fim, filtro=""):
+        nav = 'Fonte = Databricks.Catalogs("h", "/w", null), a = Fonte{{[Name="c",Kind="Database"]}}[Data], b = a{{[Name="s",Kind="Schema"]}}[Data], t = b{{[Name="{}",Kind="Table"]}}[Data]'
+        doc = {"model": {"tables": [{"name": "Viol", "columns": [{"name": "Rodada", "dataType": "string", "sourceColumn": "Rodada"}, {"name": "Loja", "dataType": "string", "sourceColumn": "loja"}, {"name": "v", "dataType": "int64", "sourceColumn": "v"}],
+                                     "measures": [{"name": "S", "expression": "SUM(Viol[v])"}], "partitions": [{"name": "p", "source": {"type": "m", "expression": f"let {nav.format('viol')}, {passos} in {fim}"}}]},
+                                    {"name": "Rodadas do dia", "columns": [{"name": "rodada", "dataType": "string", "sourceColumn": "rodada"}, {"name": "ultima", "dataType": "int64", "sourceColumn": "ultima"}],
+                                     "partitions": [{"name": "p", "source": {"type": "m", "expression": f"let {nav.format('rodadas')}{filtro} in {'f' if filtro else 't'}"}}]},
+                                    {"name": "Lojas", "columns": [{"name": "cod", "dataType": "int64", "sourceColumn": "cod"}, {"name": "nome", "dataType": "string", "sourceColumn": "nome"}], "partitions": [{"name": "p", "source": {"type": "m", "expression": f"let {nav.format('loj')} in t"}}]}],
+                         "relationships": [{"name": "a", "fromTable": "Viol", "fromColumn": "Loja", "toTable": "Lojas", "toColumn": "cod"}]}}
+        x = L.ler_tmsl(doc)
+        for n, o in L.linhagem(x).items():
+            x["tabelas"][n]["origem"] = o
+        return x
+    junta = 'r = Table.RenameColumns(t, {{"rodada", "Rodada"}}), n = Table.NestedJoin(r, {"Rodada"}, #"Rodadas do dia", {"rodada"}, "par", JoinKind.Inner)'
+    ultima = carga(junta + ', x = Table.RemoveColumns(n, {"par"})', "x", ", f = Table.SelectRows(t, each [ultima] = 1)")
+    ok("junção do Power Query que só filtra: é reconhecida, com a origem da outra consulta", ultima["tabelas"]["Viol"]["origem"]["pendencias"] == [] and ultima["tabelas"]["Viol"]["origem"]["juncoes"][0]["origem"]["objeto"] == "c.s.rodadas")
+    pend = lambda x: " ".join(x["tabelas"]["Viol"]["origem"]["pendencias"])          # noqa: E731
+    ok("junção do Power Query que traz coluna, ou de outro tipo, continua pendente", "NestedJoin" in pend(carga(junta + ', x = Table.ExpandTableColumn(n, "par", {"ultima"})', "x")) and "NestedJoin" in pend(carga(junta, "n"))
+       and "NestedJoin" in pend(carga(junta.replace("Inner", "LeftAnti") + ', x = Table.RemoveColumns(n, {"par"})', "x")))
+    ok("junção do Power Query com consulta que não se sabe ler continua pendente", "com Sumida" in pend(carga(junta.replace('#"Rodadas do dia"', "Sumida") + ', x = Table.RemoveColumns(n, {"par"})', "x")))
+    if importlib.util.find_spec("duckdb"):
+        con = P.conexao({"c.s.viol": ([("rodada", "VARCHAR"), ("loja", "VARCHAR"), ("v", "INT")], [("r1", "1", 5), ("r2", "1", 7), ("r2", "N/A", 9), ("r2", "2", 11), ("r3", "2", 13)]),
+                         "c.s.rodadas": ([("rodada", "VARCHAR"), ("ultima", "INT")], [("r1", 0), ("r2", 1), ("r2", 1), ("r4", 1)]), "c.s.loj": ([("cod", "INT"), ("nome", "VARCHAR")], [(1, "A"), (2, "B")])})
+        s = {"t": "med", "tabela": "Viol", "nome": "S"}
+        ok("junção do Power Query: só a última rodada entra, uma vez cada linha", P.rodar(con, X.traduzir_visual(ultima, [], [s])["sql"])[1] == [(27,)])
+        ok("chave de texto ligada a chave de número: compara como texto, e o código que não é número não para a consulta", dict(tenta(con, X.traduzir_visual(ultima, [col("Lojas", "nome")], [s])["sql"])) == {"A": 7, "B": 11, None: 9})
+        larga = copy.deepcopy(ultima)
+        larga["relacoes"][0]["muitos_para_muitos"] = True
+        ok("chave de texto ligada a chave de número, também em muitos para muitos", dict(tenta(con, X.traduzir_visual(larga, [col("Lojas", "nome")], [s])["sql"])) == {"A": 7, "B": 11})
+        con.close()
+        import ficticio as F
+        ok("dado fictício: tabela só de categorias não é dada como vazia", not F.sem_valor([["a", "b"]], 2) and F.sem_valor([], 2) and F.sem_valor([["a", None]], 1) and not F.sem_valor([["a", 1]], 1))
+        poucos = [P.rodar(c, "SELECT COUNT(*) FROM c.s.rodadas WHERE ultima = 1")[1][0][0] for k in range(4) for x, o, _ in [F.apontar({"nome": "r", "modelo": json.loads(json.dumps(ultima).replace("rodadas", f"rodadas{k}").replace("Rodadas do dia", f"Rodadas {k}")), "relatorio": {"paginas": [], "filtros": []}, "avisos": []})]
+                  for m2 in [F.Motor(x, D(2026, 3, 1), 500)] for m2.n[f"Rodadas {k}"] in [3] for c in [F.banco({n.replace(f"rodadas{k}", "rodadas"): q.replace(f"rodadas{k}", "rodadas") for n, q in F.ctas(m2, o).items()})]]
+        ok("dado fictício: num cadastro de 3 linhas, o código que a carga filtra sempre aparece", poucos == [1] * 4)
+        citado = copy.deepcopy(ultima)
+        citado["tabelas"]["Lojas"]["colunas"]["cod"]["tipo"] = "string"
+        falso, onde, _ = F.apontar({"nome": "r", "modelo": citado, "relatorio": {"paginas": [], "filtros": [em("Viol", "Loja", "Z9")]}, "avisos": []})
+        con = F.banco(F.ctas(F.Motor(falso, D(2026, 3, 1), 500), onde))
+        ok("dado fictício: o código que o relatório filtra no fato existe no cadastro e no fato", all(con.execute(f"SELECT COUNT(*) FROM c.s.{t} WHERE {c} = 'Z9'").fetchone()[0] for t, c in (("viol", "loja"), ("loj", "cod"))))
+        con.close()
+        inverso = copy.deepcopy(ultima)
+        inverso["tabelas"]["Viol"]["colunas"]["Loja"]["tipo"], inverso["tabelas"]["Lojas"]["colunas"]["cod"]["tipo"] = "int64", "string"
+        falso, onde, _ = F.apontar({"nome": "r", "modelo": inverso, "relatorio": {"paginas": [], "filtros": []}, "avisos": []})
+        con = F.banco(F.ctas(F.Motor(falso, D(2026, 3, 1), 500), onde))
+        ls = P.rodar(con, X.traduzir_visual(falso["modelo"], [col("Lojas", "nome")], [{"t": "agg", "tabela": "Viol", "nome": "v", "func": "COUNT"}])["sql"])[1]
+        ok("dado fictício: número no fato e texto no cadastro acham par", len([1 for n, v in ls if n and v]) >= 2)
+        con.close()
+        falso, onde, _ = F.apontar({"nome": "r", "modelo": ultima, "relatorio": {"paginas": [], "filtros": []}, "avisos": []})
+        con = F.banco(F.ctas(F.Motor(falso, D(2026, 3, 1), 500), onde))
+        total = con.execute("SELECT COUNT(*) FROM c.s.viol").fetchone()[0]
+        n = P.rodar(con, X.traduzir_visual(falso["modelo"], [], [{"t": "agg", "tabela": "Viol", "nome": "v", "func": "COUNT"}])["sql"])[1][0][0]
+        ok("dado fictício: a junção do Power Query acha par para uma parte das linhas, e a chave de tipo diferente funciona", total == 500 and 0 < (n or 0) < 500)
+        con.close()
+
+    def recusa(f):
+        try:
+            f()
+        except X.NaoTraduz as e:
+            return str(e)
+        return ""
+    ok("FORMAT com o nome do mês sem saber o idioma do modelo fica pendente", "idioma" in recusa(lambda: X.traduzir_visual(modelo(None), [col("Cal", "mes")], [med("Qtd")])))
+    seguida = modelo()
+    seguida["relacoes"].append({**seguida["relacoes"][0], "de": ["Produtos", "linha"], "para": ["Troca", "campo"]})
+    ok("duas relações muitos para muitos em sequência ficam pendentes", "em sequência" in recusa(lambda: X.traduzir_visual(seguida, [], [med("Qtd")], [em("Troca", "campo", "x")])))
+    ok("a cultura do modelo também sai do projeto .pbip", L.ler_tmdl({"model.tmdl": "model Model\n\tculture: pt-BR\n"}).get("cultura") == "pt-BR")
+
+    def pag(tipo, papeis, nome, campos=None):
+        ref = lambda c: {("Measure" if c["t"] == "med" else "Column"): {"Expression": {"SourceRef": {"Entity": c["tabela"]}}, "Property": c["nome"]}}      # noqa: E731
+        q = {k: {"projections": [{"field": ref(c), "queryRef": c["nome"]} for c in cs]} for k, cs in papeis.items()}
+        if campos:
+            next(iter(q.values()))["fieldParameters"] = [{"parameterExpr": ref(campos), "index": 0, "length": 1}]
+        return {"name": nome, "position": {"x": 0, "y": 0, "width": 9, "height": 9}, "visual": {"visualType": tipo, "query": {"queryState": q}}}
+    vs = [pag("slicer", {"Values": [col("Troca", "campo")]}, "s"), pag("barChart", {"Category": [col("Produtos", "nome")], "Y": [med("Qtd")]}, "b", col("Troca", "campo")), pag("barChart", {"Category": [col("Lojas", "regiao")], "Y": [med("Qtd")]}, "c")]
+    rel = L.ler_pbir({"pages/p/page.json": json.dumps({"displayName": "P"}), **{f"pages/p/visuals/{v['name']}/visual.json": json.dumps(v) for v in vs}})
+    pl = Q.Plano({"nome": "r", "modelo": m, "relatorio": rel, "avisos": []}).dic()
+    f = pl["fidelidade"]
+    ok("seletor que troca o campo: sai como troca, com as opções pelo nome, e não vira filtro", f[0]["estado"] == Q.TROCADO and f[0]["nota"].endswith('Produto, Loja "A"') and not pl["escolhas"])
+    ok("seletor que troca o campo: o visual que dependia dele avisa, e o outro não", [(x["estado"], "seletor (campo)" in x["nota"]) for x in f[1:]] == [(Q.TROCADO, True), (Q.IGUAL, False)])
+
+
+def testar() -> int:
+    cs = []
+    testes(lambda n, c: cs.append(bool(c)) or print(f"{'ok   ' if c else 'FALHA'} {n}"))
+    print(f"{sum(cs)} de {len(cs)} testes das relações passaram")
+    return 0 if cs and all(cs) else 1
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(testar() if sys.argv[1:] == ["testar"] else (print("uso: testes_relacoes.py testar") or 2))

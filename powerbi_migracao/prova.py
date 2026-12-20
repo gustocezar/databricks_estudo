@@ -19,8 +19,8 @@ D = dt.date
 def para_duckdb(sql: str) -> str:
     """Databricks SQL → DuckDB, só para a prova."""
     sql = re.sub(r"`([^`]*)`", r'"\1"', sql)
-    sql = re.sub(r"\bDATEDIFF\(", "dias_entre(", sql)
-    sql = re.sub(r"\bdate_format\((.*?), '([dMy/. -]+)'\)", lambda m: f"strftime({m[1]}, '" + m[2].replace("dd", "%d").replace("MM", "%m").replace("yyyy", "%Y") + "')", sql)
+    sql = re.sub(r"(?i)\bdatediff\(", "dias_entre(", sql)
+    sql = re.sub(r"\bdate_format\((.*?), '([dMy/. -]+)'\)", lambda m: f"strftime({m[1]}, '" + m[2].replace("dd", "%d").replace("MM", "%m").replace("yyyy", "%Y").replace("yy", "%y") + "')", sql)
     return re.sub(r"\b(dayofweek|weekday|format_number)\(", r"spark_\1(", sql)
 
 

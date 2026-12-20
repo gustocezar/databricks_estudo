@@ -361,6 +361,36 @@ PORTOES = {
     "filtro_do_html": ("powerbi_migracao/dax.py", [
         ("filtro-trocado", '"sql": f"s.{n}"} for i, (*_, n, _) in enumerate(feitos)]', '"sql": f"s.f{i}"} for i in range(len(feitos))]', "com filtro de data na página, a consulta do HTML falha"),
     ], "powerbi_migracao/visoes.py"),
+    "muitos_para_muitos": ("powerbi_migracao/dax.py", [
+        ("chave-repetida-soma-dobrado", 'sql = f"SELECT DISTINCT {sai}{chave}', 'sql = f"SELECT {sai}{chave}', "o código repetido no cadastro dobra o valor"),
+        ("sem-cadastro-some", "        if all(sqls.values()):", "        if False:", "com o filtro em Todos, quem não tem cadastro some do total"),
+        ("todos-ignora-filtro", "        if all(sqls.values()):", "        if any(sqls.values()):", "com um filtro em Todos, o outro filtro do cadastro para de valer"),
+        ("all-do-fato-limpa-demais", 'and not any(r["muitos_para_muitos"] for r in c)}', "}", "ALL(fato) apaga o filtro do cadastro, e o total diverge do Power BI"),
+        ("duas-pontes", '                        if x["muitos_para_muitos"]:\n                            raise', '                        if False:\n                            raise', "duas relações seguidas saem com número em vez de pendência"),
+        ("mes-sem-idioma", "            if not meses or", '            meses = meses or MESES["en"]\n            if', "o mês sai no idioma errado sem aviso"),
+    ], "powerbi_migracao/testes_relacoes.py"),
+    "chave_de_tipo_diferente": ("powerbi_migracao/dax.py", [
+        ("compara-como-numero", 'if {a, b} == {"txt", "num"} else sql', "if False else sql", "um código 'N/A' para a consulta inteira"),
+    ], "powerbi_migracao/testes_relacoes.py"),
+    "juncao_do_power_query": ("powerbi_migracao/leitor.py", [
+        ("coluna-trazida-some", """ and sai and e.count(f'"{nova}"') == 2:""", ":", "a junção que traz coluna vira só um filtro, e a coluna some"),
+        ("outra-consulta-calada", '                o["pendencias"].append(f"passo do Power Query a reproduzir: Table.NestedJoin com', '                str(f"passo do Power Query a reproduzir: Table.NestedJoin com', "a linha sem par entra na conta sem aviso"),
+    ], "powerbi_migracao/testes_relacoes.py"),
+    "juncao_no_sql": ("powerbi_migracao/dax.py", [
+        ("filtro-da-outra-some", "pares + self._filtros_da_carga(par, 'x_.')", "pares", "a rodada antiga volta a somar"),
+    ], "powerbi_migracao/testes_relacoes.py"),
+    "ficticio_com_chaves": ("powerbi_migracao/ficticio.py", [
+        ("juncao-sem-par", "        self.mae.update(pares)\n", "", "a junção do Power Query tira todas as linhas, e o painel de teste sai vazio"),
+        ("codigo-citado-some", "            if self.n[t] <= 60:", "            if False:", "o filtro da carga não acha nenhuma linha, e o painel de teste sai vazio"),
+        ("categoria-dada-como-vazia", "len(linhas[0]) > chaves and all(", "all(", "a tabela só de categorias sai no aviso de vazias"),
+    ], "powerbi_migracao/testes_relacoes.py"),
+    "troca_de_campo": ("powerbi_migracao/desenho.py", [
+        ("opcoes-caladas", "                    if trocas:\n", "                    if False:\n", "o seletor vira pendência de origem, sem dizer o que ele fazia"),
+        ("campo-fixo-calado", '        if v.get("seletor"):', "        if False:", "o visual que trocava de campo sai como igual"),
+    ], "powerbi_migracao/testes_relacoes.py"),
+    "datediff_na_prova": ("powerbi_migracao/prova.py", [
+        ("so-maiusculas", '(?i)\\bdatediff', '\\bDATEDIFF', "o gerador de dados fictícios para no meio"),
+    ], "powerbi_migracao/testes_relacoes.py"),
     "visoes": ("powerbi_migracao/visoes.py", [
         ("posicao-do-grupo", '            v["x"], v["y"] = v["x"] + g["x"], v["y"] + g["y"]\n', "            pass\n", "visual de grupo aparece fora do lugar"),
         ("grupo-escondido-aparece", 'not any(gru.get(g, d["oculto"]) for g, d', 'not any(False for g, d', "o que abre escondido cobre o resto da página"),

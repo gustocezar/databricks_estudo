@@ -18,6 +18,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Power BI com modelo de verdade: muitos para muitos, junção do Power Query e mês por extenso (L165)
+- **O que mudou:** a tradução passou a fazer o que antes virava pendência:
+  - **relação muitos para muitos:** o filtro do cadastro vira uma lista de códigos, cada um uma vez, e o fato não soma dobrado. Com o filtro em "Todos", quem não tem
+    cadastro continua no total. `ALL(fato)` não limpa mais o filtro desse cadastro, como no Power BI;
+  - **junção do Power Query que só filtra** (`Table.NestedJoin` interno com a coluna removida depois): vira um `EXISTS`, com os filtros da outra consulta. As outras junções continuam pendentes;
+  - **mês por extenso no `FORMAT`** (`MMM`, `MMMM`): sai no idioma do modelo, "dez/25". Sem idioma lido, fica pendente;
+  - **chave de texto ligada a chave de número:** compara como texto, e um código "N/A" não para a consulta;
+  - **seletor que troca o campo do gráfico** (parâmetro de campo): não é migrado. Sai como "trocado", com as opções do original, e o visual que dependia dele avisa que o campo ficou fixo.
+  O dado fictício respeita as junções, os tipos trocados e os códigos que as fórmulas citam.
+- **Por quê:** os modelos de teste só tinham relação de um para muitos e carga simples. Num modelo com as outras formas, quase nenhum cartão ou gráfico era convertido.
+- **Onde:** `powerbi_migracao/dax.py`, `leitor.py`, `desenho.py`, `ficticio.py`, `prova.py`, `testes_relacoes.py` (novo), `testes.py` e `governanca/mutantes.py`.
+- **Conferência:** `migrar.py testar` 304/304, com 33 casos novos, todos fictícios: as contas são refeitas à parte, em Python, e comparadas com o SQL rodando no DuckDB; 16 mutantes novos, todos pegos.
+- **Não verificado:** o SQL novo no Databricks (só no DuckDB, para não gastar cota); os números contra um Power BI de verdade; como o Power BI trata chave vazia dos dois lados em muitos para muitos (aqui, não liga).
+- **Docs atualizadas:** lições (L165) · framework (contagem) · README do módulo · 09 · Situação
+
 ### Power BI com grupos e bookmarks: cada visual no lugar certo, e nada some calado (L164)
 - **O que mudou:** a posição do visual soma a dos grupos em que ele está. O que está num grupo escondido não aparece mais por cima do resto. O que só um
   botão (bookmark) mostra ganha uma página própria, como "Vendas · Por produto", só quando traz algo novo, sem repetir consulta nem inflar a contagem. O visual

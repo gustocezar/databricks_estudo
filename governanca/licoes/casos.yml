@@ -204,3 +204,4 @@ simples:
   L162: {parecidas: [], trava: {tipo: teste, arquivo: governanca/portas.py, trecho: "a skill da base manda rodar a fábrica antes do G0 (L162)"}}
   L163: {parecidas: [], trava: {tipo: teste, arquivo: governanca/guarda.py, trecho: "git diff -- a | git apply --reverse"}}
   L164: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/visoes.py, trecho: "grupos: a posição do visual soma a dos grupos em que ele está"}}
+  L165: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_relacoes.py, trecho: "muitos para muitos: com tudo em Todos, o painel dá o mesmo total de sem filtro"}}

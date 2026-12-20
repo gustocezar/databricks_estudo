@@ -177,10 +177,13 @@ class F(NamedTuple):
     colunas: frozenset
     sql: str
     de: str = "filtro"       # grupo (categoria do visual) ou filtro (página, visual, segmentação)
+    livre: str | None = None  # na escolha da tela: a condição de estar em "Todos", que é o mesmo que não ter filtro
 
 
 TIPO = {"string": "txt", "int64": "num", "double": "num", "decimal": "num", "dateTime": "data", "boolean": "bool"}
 NIVEIS = {"year": "ano", "ano": "ano", "quarter": "tri", "trimestre": "tri", "month": "mes", "mês": "mes", "mes": "mes", "day": "dia", "dia": "dia"}
+MESES = {"pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(),
+         "en": "January February March April May June July August September October November December".split()}
 AGREGA = {"SUM": "SUM", "MIN": "MIN", "MAX": "MAX", "AVERAGE": "AVG", "COUNT": "COUNT", "COUNTA": "COUNT", "DISTINCTCOUNT": "DISTINCT", "DISTINCTCOUNTNOBLANK": "DISTINCTNB"}
 ITERA = {"SUMX": "SUM", "AVERAGEX": "AVG", "MINX": "MIN", "MAXX": "MAX", "COUNTX": "COUNT"}
 DATAS = {"DATEADD", "DATESYTD", "DATESMTD", "DATESQTD", "SAMEPERIODLASTYEAR", "PREVIOUSMONTH", "PREVIOUSYEAR", "PREVIOUSDAY", "PARALLELPERIOD", "DATESBETWEEN", "DATESINPERIOD"}
@@ -244,7 +247,49 @@ class Tradutor:
         return None
 
     def expandida(self, t):
-        return {x for x in self.m["tabelas"] if self.caminho(t, x) is not None}
+        """A tabela e as que ela alcança sem passar por muitos para muitos: no Power BI, ALL(fato) não limpa o filtro de quem está depois dessa relação."""
+        return {x for x in self.m["tabelas"] if (c := self.caminho(t, x)) is not None and not any(r["muitos_para_muitos"] for r in c)}
+
+    def ponte(self, r, sqls) -> tuple[str, list[str]]:
+        """Relação muitos para muitos: as chaves do cadastro que passam em todos os filtros dele, cada uma uma vez só, para o
+        cadastro com chave repetida não somar o fato de novo. `sqls`: {filtro: condição de ele estar em Todos, ou None}. Com tudo em
+        Todos, valem todas as chaves do fato, até a que não tem cadastro. → (SQL com a coluna chave_, colunas de s que os filtros citam)"""
+        d = r["para"][0]
+        tabs, juncoes = {d: "d0"}, []
+
+        def resolve(sql):
+            def troca(m):
+                t, c = m.groups()
+                for x in self.caminho(d, t) or []:
+                    p = x["para"][0]
+                    if p not in tabs:
+                        if x["muitos_para_muitos"]:
+                            raise NaoTraduz(f"duas relações muitos para muitos em sequência, até {p}")
+                        tabs[p] = f"d{len(tabs)}"
+                        juncoes.append(f"LEFT JOIN {self.cte(p)} {tabs[p]} ON {self._texto(x, self.fisica(x['de'][0], x['de'][1], tabs, resolve))} = {self._texto(x, self.fisica(p, x['para'][1], tabs, resolve))}")
+                if t not in tabs:
+                    raise NaoTraduz(f"{t}[{c}] não é alcançada a partir de {d}")
+                return self.fisica(t, c, tabs, resolve)
+            return FICHA.sub(troca, sql)
+        chave, conds = self._texto(r, resolve(ficha(*r["para"]))), [resolve(x) for x in sqls]
+        citadas = set(re.findall(r"\bs\.(\w+)", re.sub(r"'(?:[^'\\]|\\.|'')*'", "''", " ".join(conds))))
+        cols = [c for c in self.cols if c in citadas]
+        de = f"(SELECT DISTINCT {', '.join(f's.{c}' for c in cols)} FROM c{len(self.etapas)} s) s CROSS JOIN " if cols else ""
+        sai = "".join(f"s.{c} AS {c}, " for c in cols)
+        sql = f"SELECT DISTINCT {sai}{chave} AS chave_ FROM {de}{self.cte(d)} d0{''.join(' ' + j for j in juncoes)} WHERE {chave} IS NOT NULL AND {' AND '.join(conds)}"
+        if all(sqls.values()):
+            t, c = r["de"]
+
+            def na_tabela(x):
+                def troca(m):
+                    if m.group(1) != t:
+                        raise NaoTraduz(f"relação muitos para muitos por uma coluna calculada de {t} que lê outra tabela")
+                    return self.fisica(*m.groups(), {t: "d0"}, na_tabela)
+                return FICHA.sub(troca, x)
+            livre = " AND ".join(filter(None, sqls.values()))
+            sql += (f" UNION SELECT {sai}{self._texto(r, na_tabela(ficha(t, c)))} FROM {de}{self.cte(t)} d0 WHERE {livre}"
+                    f" UNION SELECT {sai}NULL FROM {de or '(SELECT 1 AS um) u'}{'(SELECT 1 AS um) u' if de else ''} WHERE {livre}")
+        return sql, cols
 
     # --- agregação: uma etapa
 
@@ -268,7 +313,7 @@ class Tradutor:
                     if r["muitos_para_muitos"]:
                         raise NaoTraduz(f"relação muitos para muitos entre {r['de'][0]} e {p}")
                     tabs[p] = f"t{len(tabs)}"
-                    juncoes.append(f"LEFT JOIN {self.cte(p)} {tabs[p]} ON {self.fisica(r['de'][0], r['de'][1], tabs)} = {self.fisica(p, r['para'][1], tabs)}")
+                    juncoes.append(f"LEFT JOIN {self.cte(p)} {tabs[p]} ON {self._texto(r, self.fisica(r['de'][0], r['de'][1], tabs))} = {self._texto(r, self.fisica(p, r['para'][1], tabs))}")
             return tabs[t]
 
         def resolve(sql):
@@ -280,12 +325,24 @@ class Tradutor:
                 return self.fisica(t, c, tabs, resolve)
             return FICHA.sub(troca, sql)
 
-        conds = []
-        for sql in dict.fromkeys(f.sql for f in vale):
+        conds, diretas, pontes = [], {}, {}
+        for f in vale:                                  # o filtro que passa por muitos para muitos vira uma lista de chaves do cadastro
+            r = next((r for r in self.caminho(tabela, f.tabela) if r["muitos_para_muitos"]), None)
+            if r:
+                pontes.setdefault((*r["de"], *r["para"]), (r, {}))[1][f.sql] = f.livre
+            else:
+                diretas[f.sql] = None
+        for sql in diretas:
             def fora(m):
                 return "j." + nomes.setdefault(m.groups(), f"k{len(nomes)}")
             conds.append(FICHA.sub(fora, sql))
         dentro = [f"{resolve(ficha(*k))} AS {n}" for k, n in nomes.items()]
+        listas = []
+        for i, (r, sqls) in enumerate(pontes.values()):
+            sql, cols = self.ponte(r, sqls)
+            listas.append(f"JOIN ({sql}) b{i} ON b{i}.chave_ IS NOT DISTINCT FROM {self._texto(r, resolve(ficha(*r['de'])))}")
+            dentro += [f"b{i}.{c} AS b{i}_{c}" for c in cols]
+            conds += [f"(j.b{i}_{c} IS NOT DISTINCT FROM s.{c})" for c in cols]
         v = resolve(valor)
         parc = {"SUM": f"SUM({v}) AS v", "MIN": f"MIN({v}) AS v", "MAX": f"MAX({v}) AS v", "COUNT": f"COUNT({v}) AS v",
                 "AVG": f"SUM({v}) AS v, COUNT({v}) AS n", "DISTINCT": f"{v} AS v, 1 AS u", "DISTINCTNB": f"{v} AS v"}[func]
@@ -293,7 +350,7 @@ class Tradutor:
                "AVG": "CAST(SUM(j.v) AS DOUBLE) / NULLIF(SUM(j.n), 0)", "DISTINCTNB": "NULLIF(COUNT(DISTINCT j.v), 0)",
                "DISTINCT": "NULLIF(COUNT(DISTINCT j.v) + COALESCE(MAX(CASE WHEN j.u = 1 AND j.v IS NULL THEN 1 END), 0), 0)"}[func]
         n = f"x{len(self.etapas) + 1}"
-        base = f"{self.cte(tabela)} t0" + "".join(f"\n      {j}" for j in juncoes)
+        base = f"{self.cte(tabela)} t0" + "".join(f"\n      {j}" for j in juncoes + listas)
         s = ", ".join(f"s.{c}" for c in self.cols)
         self.etapas.append(f"SELECT {s}, {fim} AS {n}\n  FROM c{len(self.etapas)} s LEFT JOIN (\n      SELECT {', '.join(dentro + [parc])}\n      FROM {base}\n      "
                            f"GROUP BY ALL) j\n    ON {' AND '.join(conds) or 'TRUE'}\n  GROUP BY ALL")
@@ -336,6 +393,20 @@ class Tradutor:
         self.usadas[t].add(c)
         return f"{tabs[t]}.{q(c)}"
 
+    @staticmethod
+    def _lido_de(o) -> str:
+        return f"({o['sql'].strip().rstrip(';')})" if o.get("sql") else ".".join(q(p) if not re.fullmatch(r"[A-Za-z_]\w*", p) else p for p in o["objeto"].split("."))
+
+    @staticmethod
+    def _filtros_da_carga(o, de="") -> list[str]:
+        col = lambda c: de + q(o.get("renomes", {}).get(c, c))      # noqa: E731
+        return [f"{col(c)} {op} {v if not v.startswith(chr(34)) else lit(v[1:-1])}" if v != "null" else f"{col(c)} IS {'NOT ' if op == '<>' else ''}NULL" for c, op, v in o.get("filtros", [])]
+
+    def _texto(self, r, sql) -> str:
+        """Chaves de tipos diferentes (texto de um lado, número do outro) se comparam como texto: converter para número para a consulta no primeiro 'N/A'."""
+        a, b = self._tipo(*r["de"]), self._tipo(*r["para"])
+        return f"CAST({sql} AS STRING)" if {a, b} == {"txt", "num"} else sql
+
     def sql_fontes(self) -> list[str]:
         out = []
         for t, cols in self.usadas.items():
@@ -345,18 +416,20 @@ class Tradutor:
                 base, ren = f"({self.fontes[t].strip().rstrip(';')})", {}
             elif o.get("pendencias"):
                 raise NaoTraduz(f"origem da tabela {t}: " + "; ".join(o["pendencias"]))
-            elif o.get("sql"):
-                base = f"({o['sql'].strip().rstrip(';')})"
-            elif o.get("objeto"):
-                base = ".".join(q(p) if not re.fullmatch(r"[A-Za-z_]\w*", p) else p for p in o["objeto"].split("."))
+            elif o.get("sql") or o.get("objeto"):
+                base = self._lido_de(o)
             else:
                 raise NaoTraduz(f"a tabela {t} não tem origem no Databricks ({o.get('conector', 'sem origem')})")
 
             def de(c):
                 f = x["colunas"].get(c, {}).get("fonte") or c
                 return ren.get(f, f)
-            onde = [f"{q(ren.get(c, c))} {op} {v if not v.startswith(chr(34)) else lit(v[1:-1])}" if v != "null" else f"{q(ren.get(c, c))} IS {'NOT ' if op == '<>' else ''}NULL"
-                    for c, op, v in o.get("filtros", [])] if t not in self.fontes else []
+            onde = self._filtros_da_carga(o) if t not in self.fontes else []
+            for j in o.get("juncoes", []) if t not in self.fontes else []:       # junção do Power Query que só filtra: fica a linha que tem par
+                par, rx = j["origem"], j["origem"].get("renomes", {})
+                pares = [f"x_.{q(rx.get(b, b))} IS NOT DISTINCT FROM o_.{q(ren.get(a, a))}" for a, b in zip(j["minhas"], j["dela"])]
+                onde.append(f"EXISTS (SELECT 1 FROM {self._lido_de(par)} x_ WHERE {' AND '.join(pares + self._filtros_da_carga(par, 'x_.'))})")
+                base = base if base.endswith(" o_") else base + " o_"
             corpo = ", ".join(q(c) if de(c) == c else f"{q(de(c))} AS {q(c)}" for c in sorted(cols)) or "1 AS um"
             out.append(f"{self.nome_cte(t)} AS (SELECT {corpo} FROM {base}{' WHERE ' + ' AND '.join(onde) if onde else ''})")
         return out
@@ -615,16 +688,22 @@ class Tradutor:
             return self._formato(arg(0), a[1])
         raise NaoTraduz(f"a função {n}" + (" (calcula linha a linha sobre medidas)" if n in ("RANKX", "TOPN", "CONCATENATEX") else ""))
 
-    @staticmethod
-    def _formato(v: V, f) -> V:
+    def _formato(self, v: V, f) -> V:
         if f[0] != "txt":
             raise NaoTraduz("FORMAT com máscara calculada")
         m = f[1]
         if v.tipo == "data":
             p = re.sub(r"m", "M", m.lower()) if re.fullmatch(r"[dmy/\-. ]+", m.lower()) else None
-            if not p or re.search(r"MMM|ddd", p):
+            if not p or "ddd" in p:
                 raise NaoTraduz(f"FORMAT de data com a máscara {m}")
-            return V(f"date_format({v.sql}, '{p}')", "txt")
+            if "MMM" not in p:
+                return V(f"date_format({v.sql}, '{p}')", "txt")
+            meses = MESES.get(str(self.m.get("cultura") or "")[:2].lower())      # o date_format do Databricks escreve o mês em inglês
+            if not meses or re.search(r"M{5}", p):
+                raise NaoTraduz(f"FORMAT de data com a máscara {m}" + ("" if meses else " num modelo sem idioma conhecido"))
+            nome = lambda curto: f"split_part('{'|'.join(x[:3] if curto else x for x in meses)}', '|', MONTH({v.sql}))"      # noqa: E731
+            ps = [nome(len(x) == 3) if x.startswith("MMM") else f"date_format({v.sql}, '{x}')" for x in re.split(r"(M{3,4})", p) if x]
+            return V(f"({' || '.join(ps)})", "txt")
 
         def parte(mask, x):
             g = re.fullmatch(r"([^0#,.%]*)([0#,.]+)(%?)(.*)", mask)
@@ -899,7 +978,7 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
             continue
         ref = f":{e['parametro']}" if modo == "param" else f"s.f{i}"
         sql = f"({ref} = '{TODOS}' OR CAST({ficha(t, c)} AS STRING) = {ref})"
-        ctx.append(F(t, frozenset({c}), sql, "escolha"))
+        ctx.append(F(t, frozenset({c}), sql, "escolha", f"{ref} = '{TODOS}'"))
         feitos.append((t, c, f"f{i}", e["parametro"]))
         if modo == "param":
             onde_tab.setdefault(t, []).append(sql)
@@ -922,7 +1001,7 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
                 ordem_extra[n] = f"o{n}"
         onde = " AND ".join(res(x) for x in onde_tab.get(t, []))
         corpo = f"SELECT DISTINCT {', '.join(sel)} FROM {tr.cte(t)} t0" + (f" WHERE {onde}" if onde else "")
-        alvo = any(r["para"][0] == t for r in modelo["relacoes"])
+        alvo = any(r["para"][0] == t and not r["muitos_para_muitos"] for r in modelo["relacoes"])
         if alvo and not onde:                                 # linha em branco do Power BI: fato sem par na dimensão
             corpo += " UNION SELECT " + ", ".join(["NULL"] * len(sel))
         partes.append(f"({corpo}) p{len(partes)}")

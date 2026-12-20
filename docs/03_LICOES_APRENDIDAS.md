@@ -934,3 +934,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   visível; o que só um bookmark mostra sumia como "sem dado"; e o cartão que perdia o rótulo de apoio saía como "igual". → o caso fictício
   precisa ter grupo dentro de grupo, grupo escondido, bookmark e formatação com campo; e "igual" só vale quando nada do visual ficou de fora.
   (`powerbi_migracao/visoes.py`)
+- **L165** Uma pendência na frente esconde as de trás. Em 19/12, a lista dizia que o problema era a relação muitos para muitos; resolvida, apareceu a junção do
+  Power Query nos mesmos visuais e, depois, chave de texto ligada a chave de número. E o conserto do muitos para muitos ainda tirava do total quem não tem cadastro quando o
+  filtro estava em "Todos": só a conta refeita à parte pegou. → depois de cada conserto, rode a migração inteira de novo antes de dizer quanto falta, e teste muitos para
+  muitos com código repetido, código sem cadastro e filtro em "Todos". (`powerbi_migracao/testes_relacoes.py`)

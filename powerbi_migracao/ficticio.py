@@ -118,7 +118,14 @@ class Motor:
         self.mae = {}                                       # (tabela, coluna) → (tabela, coluna) do cadastro
         for r in sorted(rs, key=lambda r: not r["ativa"]):
             self.mae.setdefault(tuple(r["de"]), tuple(r["para"]))
-        self.chaves = {t: list(dict.fromkeys(r["para"][1] for r in rs if r["para"][0] == t)) for t in self.ts}
+        pares = [(de, para) for de, para in self.juncoes() if de not in self.mae]          # a junção do Power Query também liga: sem isso, ela tiraria todas as linhas
+        self.mae.update(pares)
+        for de, para in self.mae.items():                   # a fórmula cita o valor na coluna do fato, mas quem dá os valores é o cadastro
+            if self._tipo(*de) == self._tipo(*para) == "string":
+                vs = self.lits.setdefault(para, [])
+                vs += [v for v in self.lits.get(de, []) if v not in vs]
+        self.numericas = {m for (t, c), m in self.mae.items() if self._tipo(*m) == "string" and self._tipo(t, c) in ("int64", "double", "decimal")}
+        self.chaves = {t: list(dict.fromkeys([r["para"][1] for r in rs if r["para"][0] == t] + [c for _, (x, c) in pares if x == t])) for t in self.ts}
         self.datas = {t for t in self.ts if self.m["tabelas"][t].get("data") or any(self._tipo(t, c) == "dateTime" for c in self.chaves[t])
                       or (self.chaves[t] and re.search(r"\b(calendario|calendar|datas?|dates?|tempo)\b", nome_simples(t)) and not any(de[0] == t for de in self.mae))}
         anos = [a for vs in self.lits.values() for v in vs for a in [self._ano(v)] if a]
@@ -127,6 +134,13 @@ class Motor:
         self.dias, self.dias_fato = (self.fim - self.ini).days + 1, max((hoje - self.ini).days + 1, 1)
         self.n = {t: self.linhas(t) for t in self.ts}
         self.parte = self.partes()
+
+    def juncoes(self) -> list:
+        """[((tabela, coluna), (outra, coluna))] das junções do Power Query, com os nomes do modelo."""
+        def nome(t, c):
+            return next((k for k, x in self.ts.get(t, {"colunas": {}})["colunas"].items() if c in (x.get("fonte") or k, k) and not x["dax"]), None)
+        return [((t, nome(t, a)), (j["outra"], nome(j["outra"], b))) for t, x in self.ts.items() for j in (x.get("origem") or {}).get("juncoes", [])
+                for a, b in zip(j["minhas"], j["dela"]) if nome(t, a) and nome(j["outra"], b)]
 
     def _tipo(self, t, c):
         return self.m["tabelas"][t]["colunas"][c].get("tipo") or "string"
@@ -235,6 +249,8 @@ class Motor:
             return f"{i} + 1"
         if tipo == "dateTime":
             return f"(DATE'{self.ini}' + CAST({i} AS INT))"
+        if (t, c) in self.numericas:
+            return f"CAST({i} + 1 AS STRING)"
         vs = self.valores(t, c)
         base = f"concat({X.lit(self.rotulo(t, c) + ' ')}, lpad(CAST({i} + 1 AS STRING), 4, '0'))"
         return f"CASE WHEN {i} < {len(vs)} THEN {escolhe(vs, f'least({i}, {len(vs) - 1})')} ELSE {base} END" if vs else base
@@ -265,6 +281,10 @@ class Motor:
             i = f"CAST(FLOOR({self.n[mt]} * POWER({fracao(k)}, 1.6)) AS BIGINT)"        # poucos cadastros concentram a maior parte, como na vida real
             orfa = {"string": "'SEM CADASTRO'"}.get(tipo, str(self.n[mt] + 999)) if tipo != "dateTime" else None
             v = self.chave_de(mt, mc, i)
+            if tipo == "string" != self._tipo(mt, mc):                       # o fato guarda como texto a chave que é número no cadastro
+                v = f"CAST({v} AS STRING)"
+            elif (mt, mc) in self.numericas and tipo != "string":            # e o contrário: número no fato, texto no cadastro
+                v = f"{i} + 1"
             return f"CASE WHEN {sorte(k + '#orfa')} % {ORFAS} = 0 THEN {orfa} ELSE {v} END" if orfa and self.n[t] >= ORFAS else v
         if tipo == "dateTime":
             return self.no_grao(x, self.um_dia(k))
@@ -302,6 +322,9 @@ class Motor:
             return f"{self.posicao(t, c, len(self.valores(t, de)))} + 1"
         if vs and tipo == "int64" and len(vs) <= 12 and max(vs) < 100:                       # código citado (status = 3)
             a, b = int(min([0, *vs])), int(max(vs)) + 2
+            if self.n[t] <= 60:                                  # cadastro pequeno: o sorteio podia não dar o código citado, e o filtro deixava tudo vazio
+                todos = list(dict.fromkeys([int(v) for v in vs] + list(range(a, b + 1))))
+                return f"CAST({escolhe(todos, f'_linha % {len(todos)}')} AS BIGINT)"
             return f"{a} + {sorte(k)} % {b - a + 1}"
         if re.search(r"^(id|sk|cod|codigo|nr|numero)\b|\b(id|sk|codigo)$", n):
             return "_linha + 1"
@@ -363,6 +386,10 @@ def apontar(inv: dict, destino: str | None = None) -> tuple[dict, dict, list[str
         for c in cols:
             x["colunas"][c]["fonte"] = c
         onde[t] = (obj, {c: c for c in cols})
+    for x in inv["modelo"]["tabelas"].values():                  # a junção do Power Query lê a tabela inventada, se a outra consulta está no modelo
+        o = x.get("origem") or {}
+        if o.get("juncoes"):
+            o["juncoes"] = [{**j, "origem": inv["modelo"]["tabelas"][j["outra"]]["origem"]} for j in o["juncoes"] if j["outra"] in onde]
     return inv, onde, trocadas
 
 
@@ -592,6 +619,11 @@ for nome, t in TABELAS.items():
 """
 
 
+def sem_valor(linhas, chaves: int) -> bool:
+    """Consulta sem nada para mostrar. Uma tabela só de categorias não tem coluna de valor, e nem por isso está vazia."""
+    return not linhas or len(linhas[0]) > chaves and all(x is None for ln in linhas for x in ln[chaves:])
+
+
 def rodar(pasta: pathlib.Path, inv: dict, decisoes=None, hoje=None, linhas=LINHAS, volumes=(), destino=None) -> dict:
     """Gera tudo em <pasta>/ficticio/, separado da entrega de verdade."""
     import migrar as M
@@ -637,7 +669,7 @@ def rodar(pasta: pathlib.Path, inv: dict, decisoes=None, hoje=None, linhas=LINHA
         bons = {**plano, "datasets": {k: v for k, v in plano["datasets"].items() if k in dados["datasets"]}}
         sim = simular(motor, onde, bons, sorted(set(volumes)))
         M.grava(alvo / "SIMULACAO.md", doc_simulacao(inv.get("nome") or "Relatório", sim))
-    vazias = [n for n, d in dados["datasets"].items() if not d["linhas"] or all(x is None for ln in d["linhas"] for x in ln[len(d["filtros"]) + plano["datasets"][n]["chaves"]:])]
+    vazias = [n for n, d in dados["datasets"].items() if sem_valor(d["linhas"], len(d["filtros"]) + plano["datasets"][n]["chaves"])]
     M.grava(alvo / "resumo.json", json.dumps({"quando": dados["gerado_em"], "consultas": len(dados["datasets"]), "fora": [f"{k}: {v}" for k, v in dados["bloqueados"].items()], "periodo": [f"{motor.ini:%d/%m/%Y}", f"{motor.hoje:%d/%m/%Y}"],
                                               "tabelas": [[t, x["linhas"]] for t, x in motor.tabelas().items()], "so_aqui": so_aqui, "pedir": pedir(falso, motor),
                                               "simulacao": sim and {"volumes": sim["volumes"], "consultas": sorted(([c["visual"], [c["ms"][v] for v in sim["volumes"]], "; ".join(c["sinais"])] for c in sim["consultas"]), key=lambda c: -c[1][-1]),

@@ -636,7 +636,7 @@ Os outros documentos complementam este:
 - **Por quê:** quem chega depois entende o porquê de cada escolha. Uma mudança só está pronta quando a conferência está
   registrada.
 - **Reaplique quando:** sempre.
-- **Prova:** 31 fases (0 a 30), 164 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
+- **Prova:** 31 fases (0 a 30), 165 lições e o inventário regenerado a cada mudança; `docs/validar_docs.py` confere essas contagens, as referências e os links em todo push.
   **Não verificado:** nada em aberto no backlog nem na Situação (03/12/2026).
 
 ---
@@ -1659,7 +1659,7 @@ Os outros documentos complementam este:
   - o ciclo completo só vale para erro que voltou ou custou caro; os outros seguem com a lição curta;
   - erro que voltou não fecha só com a regra escrita: precisa de teste ou portão, ou do que falta e de quem decide;
   - lição nova, depois da L160, diz o que a busca achou de parecido e o que impede de novo.
-- **Por quê:** com 164 lições, ler todas antes de cada conserto não acontece. O que segura é a busca na hora do erro e a trava no
+- **Por quê:** com 165 lições, ler todas antes de cada conserto não acontece. O que segura é a busca na hora do erro e a trava no
   código, não a memória.
 - **Reaplique quando:** o projeto passar de algumas dezenas de lições, ou um erro aparecer pela segunda vez.
 - **Prova (19/12/2026):** `licoes.py testar`, sem rede, no CI, com 15 sintomas achando o caso certo em primeiro lugar; `mutantes.py checar --portao licoes` com 11 de 11 pegos; a primeira busca mostrou que a L153 repetia a L27, o que

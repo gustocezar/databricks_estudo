@@ -135,6 +135,10 @@ recente, diz o que difere e sai com 1 para o dono confirmar. `.pbids` (conexão)
 fora, com o motivo. Saem o `LOTE.md` e a observabilidade do lote em `specs/.local/powerbi/lote_<lote>/`, e uma pasta
 por relatório, como no `tudo`.
 
+**Relações e carga:** a relação muitos para muitos é traduzida sem somar o fato duas vezes. A junção do Power Query que só filtra (`Table.NestedJoin`
+interno, com a coluna removida depois) vira um `EXISTS`; a que traz coluna fica pendente. O seletor que troca o campo do gráfico (parâmetro de campo) não é migrado:
+o visual fica com o campo que estava escolhido, e o `FIDELIDADE.md` lista as opções. Quer ver outra opção? Peça um visual novo em `escopo.yml`.
+
 **Grupos e bookmarks:** a posição do visual soma a dos grupos em que ele está, e o que abre escondido não cobre o resto. O que só aparece quando a pessoa
 aperta um botão (bookmark) ganha uma página própria, como "Vendas · Por produto", e só as necessárias para nenhum visual com dado se perder. Não quer
 uma delas? Marque `nao` em `escopo.yml`. Filtro guardado no bookmark não é aplicado, e sai um aviso. O rótulo de referência do cartão
