@@ -41,9 +41,9 @@
 - [x] **T3.2** Ligar o script em `.github/hooks/harness.json` e acrescentá-lo ao CI.
   - Verificação: `python3 governanca/guarda.py checar` confirma que cada evento aponta para um comando que existe; o `ci.yml` roda os dois.
   - Resultado: 19/12/2026: `.github/hooks/harness.json` com 4 eventos (antes, depois, falha e fim); `guarda.py checar` ok; o `ci.yml` roda o `testar` e o `checar`.
-- [ ] **T3.3 · G22** Commit e push da fase 3.
+- [x] **T3.3 · G22** Commit e push da fase 3.
   - Verificação: o CI do commit verde.
-  - Resultado:
+  - Resultado: 19/12/2026: commit `7ca5f04`, com o sim do dono; CI verde no [run 50559016027](https://github.com/gustocezar/databricks_estudo/actions/runs/50559016027).
 - [ ] **T3.4 · G23** Tentar no Copilot do VS Code editar um arquivo gerado e fazer um commit.
   - Verificação: a edição foi negada e o commit pediu o sim, com a data e a versão anotadas.
   - Resultado: de lado até o teste no trabalho (D-104). No Copilot CLI 1.0.122, em 19/12, o commit foi barrado em 10 de 10 rodadas, e a edição do gerado não passou em 6 de 6; falta o VS Code, em que o "perguntar" abre a tela para a pessoa.
@@ -66,9 +66,9 @@
   - Verificação: `python3 governanca/fabrica.py testar` com os 3 resultados e o código de saída; mutantes pegos; o estado das bases que já
     existem não muda. Falha quando uma tarefa sem comando sai como `PASS`.
   - Resultado: 19/12/2026: `python3 governanca/fabrica.py testar` com os 3 resultados e os códigos de saída (0, 1 e 3); 15 de 15 mutantes pegos; estado e `NEXT=` das bases existentes iguais aos de antes.
-- [ ] **T5.2 · G22** Commit e push da fase 5.
+- [x] **T5.2 · G22** Commit e push da fase 5.
   - Verificação: o CI do commit verde.
-  - Resultado:
+  - Resultado: 19/12/2026: commit `7ca5f04`, com o sim do dono; CI verde no [run 50559016027](https://github.com/gustocezar/databricks_estudo/actions/runs/50559016027).
 
 ## Fase 6 · Avaliação da Genie com repetição
 

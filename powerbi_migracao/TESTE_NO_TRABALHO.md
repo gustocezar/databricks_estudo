@@ -144,7 +144,8 @@ python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arqu
 
 | Mensagem | O que fazer |
 |---|---|
-| "relatório ligado a um modelo publicado" | o `.pbix` está ligado a um modelo publicado: use o link, ou `--modelo` |
+| "relatório ligado a um modelo publicado", "falta o modelo" | abra o `O_QUE_PEDIR.md` da pasta de saída, peça o modelo e rode de novo com `--modelo`; ou use o link |
+| "O modelo não tem … campo(s) que o relatório usa" | confira se é o modelo certo e a versão certa |
 | "não o modelo deste .pbix" | as páginas já foram lidas; o aviso diz o que faltou. Rode de novo com o `.pbit`, ou libere espaço |
 | "acima do limite de 2 GB" | é um limite antigo da ferramenta, retirado em 18/12: atualize o repositório com `git pull` |
 | pbixray | salve como `.pbit`, ou use o comando com `uv run` |

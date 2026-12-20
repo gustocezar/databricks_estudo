@@ -18,6 +18,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Power BI sem o modelo: a ferramenta diz o que pedir, e o que a migração não leva
+- **O que mudou:** quando o relatório está ligado a um modelo publicado, o `lote` e o `tudo` gravam o `O_QUE_PEDIR.md`: o modelo e o workspace, as formas de
+  pedir, os indicadores e as colunas usados, e o comando para quando ele chegar. Relatórios do mesmo modelo viram um pedido só. Se o modelo que chega
+  não tem um campo que o relatório usa, sai um aviso. A leitura passou a ver os campos da formatação (rótulo de referência do cartão, cor por
+  regra, limite de eixo), e o `FIDELIDADE.md` diz quais não são migrados.
+- **Por quê:** etapa 3 do plano da versão madura. O lote só dizia "não migrado", e a pessoa não sabia o que pedir. Os campos da formatação sumiam da
+  migração sem aviso.
+- **Onde:** `powerbi_migracao/pedido.py` (novo), `leitor.py`, `lote.py`, `migrar.py`, `testes.py`, `governanca/mutantes.py`, a skill `/migrar-powerbi` e as cópias.
+- **Conferência:** `migrar.py testar` 256/256 (14 casos novos, com relatórios fictícios), `estudio.py testar` 284/284 e 7 mutantes novos, todos pegos. Da conexão só
+  saem o modelo e o workspace: um caso confere que usuário e senha não vão para a lista.
+- **Não verificado:** um relatório migrado de ponta a ponta depois de o modelo chegar; a situação "falta o modelo" vista na tela do estúdio. Campo
+  usado só em bookmark fica fora da lista, e o documento diz isso.
+- **Docs atualizadas:** README e guia de teste do módulo · 09 · Situação · ONDE_ESTA · tarefas do harness (T3.3 e T5.2 fechadas)
+
 ### Travas do harness: a guarda no Copilot, "feito" só com prova e os módulos testados em cadeia (L163)
 - **O que mudou:** no Copilot, editar arquivo gerado é negado, e commit, push, deploy e consulta pedem o sim da pessoa. Quando um comando falha, ele é lembrado
   do histórico; quando mudou arquivo, fecha com o Outcome Brief. O `fabrica.py evidencia` roda a verificação da tarefa e grava `PASS`, `FAIL` ou

@@ -344,6 +344,17 @@ PORTOES = {
         ("lote-diferente-sai-zero", ' and not x["diferencas"] for x in linhas) else 1', " for x in linhas) else 1", "lote com versões diferentes sai com 0"),
         ("chave-literal", "        t = SUFIXOS.sub(\"\", s).strip(\" _.-\")", "        t = s", "'Vendas (1)' e 'Vendas' viram dois relatórios"),
     ]),
+    "pedido": ("powerbi_migracao/pedido.py", [
+        ("conexao-inteira", 'for k, v in (("modelo",', 'for k, v in (*p.items(), ("modelo",', "usuário e senha da conexão saem no pedido"),
+        ("id-como-nome", '"" if GUID.match(nome) else nome', "nome", "o pedido cita um identificador que ninguém reconhece"),
+        ("filtro-esquecido", '    soma(rel.get("filtros"), None, 0)\n', "", "coluna usada só no filtro não é pedida"),
+        ("um-por-relatorio", ' if c.get("modelo") else ("", "", i["nome"])', ' if False else ("", "", i["nome"])', "o mesmo modelo é pedido várias vezes"),
+        ("modelo-errado-passa", "    if not ts:\n", "    if True:\n", "o modelo errado chega e ninguém avisa"),
+    ]),
+    "apoio": ("powerbi_migracao/migrar.py", [
+        ("apoio-calado", 'if c["nome"] not in ja))', 'if False))', "o rótulo de apoio some da migração sem ninguém dizer"),
+        ("pedido-velho-fica", '    (pasta / "O_QUE_PEDIR.md").unlink(missing_ok=True)\n', "", "o modelo já veio e a lista velha continua pedindo"),
+    ], "powerbi_migracao/pedido.py"),
     "guarda": ("governanca/guarda.py", [
         ("edita-gerado", "        g = gerador_de(a, lista, cwd)\n", "        g = None\n", "o agente edita arquivo gerado"),
         ("patch-escapa", "alvos += [a or b for a, b in NO_PATCH.findall(t)]", "alvos += []", "o apply_patch passa sem a guarda"),

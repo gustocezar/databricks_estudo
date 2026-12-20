@@ -18,6 +18,7 @@ import zipfile
 import desenho as Q
 import leitor
 import pacote
+import pedido
 
 FORMATOS = {".pbip": 0, "pasta": 0, ".pbit": 1, ".pbix": 2}
 FORA = {".pbids": "arquivo de conexão do Power BI: não tem relatório", ".rdl": "relatório paginado: a migração cobre o relatório interativo",
@@ -129,7 +130,7 @@ def escolher(versoes: list[dict]) -> dict:
     porque = ("as versões diferem: usei a mais recente; confirme com o dono" if difs else
               f"uma versão só, em {rel['formato']}" if len(lidas) == 1 and len(versoes) == 1 else f"versões iguais: {rel['formato']} é a fonte mais completa do grupo") + ("" if mod is rel else f"; o modelo vem de {mod['caminho'].name}" if mod else "; nenhuma versão tem o modelo")
     return {"ok": mod is not None, "relatorio": rel, "modelo": mod, "diferencas": difs, "porque": porque,
-            "motivo": None if mod else "o relatório está ligado a um modelo publicado e nenhuma versão da pasta traz o modelo: use o link"}
+            "motivo": None if mod else "o relatório está ligado a um modelo publicado e nenhuma versão da pasta traz o modelo: veja O_QUE_PEDIR.md"}
 
 
 def processar(origem: str, nome: str, executar_tudo=None) -> tuple[list[dict], list[dict], list[dict], pathlib.Path]:
@@ -151,7 +152,7 @@ def processar(origem: str, nome: str, executar_tudo=None) -> tuple[list[dict], l
     for k in [k for k, ms in grupos.items() if all(a.get("so_modelo") for a in ms)]:      # modelo de mais de um relatório, ou sem relatório na pasta
         fora += [{"arquivo": rotulo(a, pasta), "motivo": "modelo semântico sem relatório de mesmo nome: cada relatório lê o modelo que o projeto dele aponta"} for a in grupos.pop(k)]
     tudo = executar_tudo or M.tudo
-    linhas, apelidos = [], []
+    linhas, apelidos, pedir = [], [], []
     for k, membros in sorted(grupos.items()):
         versoes = [ler_versao(a) for a in membros]
         e = escolher(versoes)
@@ -167,10 +168,17 @@ def processar(origem: str, nome: str, executar_tudo=None) -> tuple[list[dict], l
                 apelidos.append(ap)
             except (leitor.Erro, SystemExit, ValueError, KeyError) as x:
                 linha.update(situacao="falhou", porque=str(x)[:300])
+        elif e.get("relatorio"):
+            linha.update(situacao="falta o modelo")
+            rel = e["relatorio"]
+            pedir.append({"nome": rotulo(rel, pasta), "inv": rel["inv"], "comando": M.pedido_comando(rel["caminho"], ap)})
         linhas.append(linha)
     destino = M.SAIDA / Q.apelido(f"_lote_{nome}", 60)
     M.grava(destino / "lote.json", json.dumps({"origem": entrada.name, "relatorios": linhas, "fora": fora}, ensure_ascii=False, indent=1) + "\n")
     M.grava(destino / "LOTE.md", documento(nome, linhas, fora))
+    (destino / "O_QUE_PEDIR.md").unlink(missing_ok=True)
+    if pedir:
+        M.grava(destino / "O_QUE_PEDIR.md", pedido.documento(nome, pedir))
     A.observar(M.SAIDA, apelidos, destino) if apelidos else None
     return linhas, achados, fora, destino
 
@@ -183,7 +191,11 @@ def rodar(origem: str, nome: str, executar_tudo=None) -> int:
     for x in linhas:
         print(f"- {x['apelido']}: {x['situacao']} · {len(x['versoes'])} versão(ões) · {x['porque']}")
     print(f"LOTE.md e observabilidade em {destino.relative_to(M.RAIZ)}")
+    sem = sum(x["situacao"] == "falta o modelo" for x in linhas)
+    if sem:
+        print(f"{sem} relatório(s) sem o modelo: o que pedir está em O_QUE_PEDIR.md")
     print("NEXT=" + ("confirme com o dono a versão dos relatórios com versões diferentes" if any(x["diferencas"] for x in linhas) else
+                     "peça o modelo semântico dos relatórios de O_QUE_PEDIR.md" if sem else
                      "consultar e homologar cada relatório (usa o warehouse: peça o sim do dono)" if mig else "nenhum relatório migrado: veja LOTE.md"))
     return 0 if mig and all(x["situacao"] == "migrado" and not x["diferencas"] for x in linhas) else 1
 
@@ -195,6 +207,8 @@ def documento(nome, linhas, fora) -> str:
     for x in linhas:
         vs = "<br>".join(f"{M.limpa(v['arquivo'])} ({v['formato']}{', com dados' if v['com_dados'] else ''}{', não abriu' if v['erro'] else ''})" for v in x["versoes"])
         o.append(f"| {x['apelido']} | {vs} | {M.limpa(x.get('fonte', ''))} | {M.limpa(x['porque'])} | {x['situacao']} | {x.get('visuais', '')} | {x.get('pendentes', '')} |")
+    if any(x["situacao"] == "falta o modelo" for x in linhas):
+        o += ["", "Os relatórios com \"falta o modelo\" já têm as páginas e os visuais lidos. O que pedir, e a quem, está em [O_QUE_PEDIR.md](O_QUE_PEDIR.md)."]
     dif = [x for x in linhas if x["diferencas"]]
     if dif:
         o += ["", "## Versões diferentes do mesmo relatório", ""] + [f"- **{x['apelido']}**: {M.limpa(d)}" for x in dif for d in x["diferencas"]]

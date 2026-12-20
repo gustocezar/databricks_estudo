@@ -40,6 +40,7 @@ import pathlib
 import re
 import shutil
 import sys
+import tempfile
 
 import yaml
 
@@ -135,7 +136,19 @@ def doc_modelo(inv, plano) -> str:
 ROTULO = {"kpi": "número", "linha": "linha", "area": "área", "barra": "colunas", "barra_h": "barras", "pizza": "pizza", "dispersao": "dispersão", "tabela": "tabela", "matriz": "matriz", "texto": "texto", "filtro": "filtro"}
 
 
-def doc_fidelidade(plano, notas, avisos) -> str:
+def com_apoio(inv) -> list[tuple]:
+    """Visuais que mostram, na formatação, um campo que não está entre os valores do próprio visual."""
+    out = []
+    for pg in inv["relatorio"]["paginas"]:
+        for v in pg["visuais"]:
+            ja = {c.get("nome") for cs in v["papeis"].values() for c in cs}
+            nomes = list(dict.fromkeys(c["nome"] for c in v.get("apoio", []) if c["nome"] not in ja))
+            if nomes:
+                out.append((pg["titulo"], v["titulo"] if isinstance(v["titulo"], str) and v["titulo"] else v["tipo"], nomes))
+    return out
+
+
+def doc_fidelidade(plano, notas, avisos, apoio=()) -> str:
     c = contagem(plano)
     o = [f"# Fidelidade · {plano['nome']}", "", f"De {c['total']} visuais com conteúdo: {c['igual']} iguais, {c['trocado']} com troca, {c['agente']} traduzidos pelo agente (a conferir) e {c['pendente']} pendentes."
          + (f" Novos, que não existem no Power BI: {c['novo']}." if c["novo"] else "") + (f" Fora por escolha em `escopo.yml`: {c['fora']}." if c["fora"] else ""), "",
@@ -145,6 +158,9 @@ def doc_fidelidade(plano, notas, avisos) -> str:
         o += ["## Avisos da leitura", ""] + [f"- {a}" for a in avisos] + [""]
     o += ["## Visual por visual", "", "| Página | Visual | No Power BI | Aqui | Situação | Nota |", "|---|---|---|---|---|---|"]
     o += [f"| {limpa(f['pagina'])} | {limpa(f['visual'])} | {limpa(f['de'])} | {ROTULO.get(f['para'], f['para'])} | {f['estado']} | {limpa(f['nota']) or '—'} |" for f in plano["fidelidade"]]
+    if apoio:
+        o += ["", "## Valores de apoio que não são migrados", "", "Rótulos de referência, cores por regra e limites de eixo que usam um campo. O valor principal do visual vai; estes, não: confira se fazem falta.", ""]
+        o += [f"- {limpa(pg)}/{limpa(v)}: {', '.join(limpa(c) for c in cs)}" for pg, v, cs in apoio]
     o += ["", "## O que muda só no AI/BI", ""] + ([f"- {n}" for n in notas] or ["Nada além do que está na tabela."])
     return "\n".join(o) + "\n"
 
@@ -234,7 +250,7 @@ def gerar(inv: dict, pasta: pathlib.Path, decisoes: dict | None = None, dados: d
     veredito, txt = matriz(inv, plano, notas)
     grava(pasta / "LINHAGEM.md", doc_linhagem(inv, plano))
     grava(pasta / "MODELO.md", doc_modelo(inv, plano))
-    grava(pasta / "FIDELIDADE.md", doc_fidelidade(plano, notas, inv["avisos"]))
+    grava(pasta / "FIDELIDADE.md", doc_fidelidade(plano, notas, inv["avisos"], com_apoio(inv)))
     grava(pasta / "PENDENCIAS.md", doc_pendencias(plano, inv))
     grava(pasta / "MATRIZ.md", txt)
     grava(pasta / "plano.json", json.dumps({**plano, "lugar": lugar, "veredito": veredito}, ensure_ascii=False, indent=1) + "\n")
@@ -598,6 +614,13 @@ def ler_decisoes(pasta: pathlib.Path) -> dict:
     return dec
 
 
+def pedido_comando(origem, nome) -> str:
+    p = pathlib.Path(str(origem))
+    if p.is_absolute() and p.parent.resolve() == pathlib.Path(tempfile.gettempdir()).resolve():
+        origem = "<arquivo do relatório>"          # enviado pela tela: a cópia temporária já não existe
+    return f'python3 powerbi_migracao/migrar.py tudo "{origem}" --nome {Q.apelido(nome)} --modelo "<arquivo do modelo>"'
+
+
 def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     pasta = SAIDA / Q.apelido(nome)
     dec = ler_decisoes(pasta)
@@ -608,6 +631,13 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
     grava(pasta / "inventario.json", json.dumps(inv, ensure_ascii=False, indent=1, default=str) + "\n")
     r = gerar(inv, pasta, dec)
     import assessment as A
+    import pedido
+    (pasta / "O_QUE_PEDIR.md").unlink(missing_ok=True)
+    if r["sem_modelo"]:
+        grava(pasta / "O_QUE_PEDIR.md", pedido.documento(inv["nome"], [{"nome": inv["nome"], "inv": inv, "comando": pedido_comando(origem, nome)}]))
+    elif (f := pedido.faltam(inv)):
+        r["avisos"].append(f"O modelo não tem {len(f)} campo(s) que o relatório usa: {', '.join(f[:8])}{' e outros' if len(f) > 8 else ''}. Confira se é o modelo certo e a versão certa; "
+                           "medida criada dentro do próprio relatório também aparece aqui.")
     A.evento(pasta, "leitura", "origem mudou desde a baseline" if r["deriva"] else "ok", visuais=r["total"], pendentes=r["pendente"], consultas=r["datasets"])
     return pasta, r
 
@@ -659,7 +689,7 @@ def main(args=None) -> int:
             print(f"recomendação: {r['recomendacao']} ({r['porque']})\nsaída: {rel}")
             con = json.loads((pasta / "assessment.json").read_text(encoding="utf-8"))["fontes no Databricks"]["conectores"]
             print(f"origem: {con.get('Databricks', 0)} de {sum(con.values())} tabelas leem o Databricks" + (f"; ligue ao Unity Catalog com `migrar.py linhagem {pasta.name}` (só API)" if con.get("Databricks") else ""))
-            print("NEXT=" + ("traga o modelo (.pbit, ou --modelo) e rode tudo de novo" if r["sem_modelo"] else "PENDENCIAS.md: responda em decisoes.yml e rode tudo de novo" if r["pendente"] else f"consultar {pasta.name} (usa o warehouse: peça o sim do dono)"))
+            print("NEXT=" + (f"peça o modelo: a lista está em {rel}/O_QUE_PEDIR.md; depois rode tudo de novo com --modelo" if r["sem_modelo"] else "PENDENCIAS.md: responda em decisoes.yml e rode tudo de novo" if r["pendente"] else f"consultar {pasta.name} (usa o warehouse: peça o sim do dono)"))
             return 0
         if cmd == "lote" and alvo:
             import lote

@@ -328,6 +328,8 @@ def testar(exigir_contas=False) -> int:
     logins(ok)
     import pacote
     pacote.testes(ok)
+    import pedido
+    pedido.testes(ok)
     ok("tema só aceita cor de verdade", L.tema({"x/RegisteredResources/t.json": json.dumps({"dataColors": ["red;}</style>", "#112233"], "background": "url(x)"})}) == {"cores": ["#112233"]})
 
     # link

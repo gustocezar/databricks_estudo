@@ -47,7 +47,7 @@ Para ver o resultado sem Power BI nem Databricks, abra o [exemplo](exemplo/html/
 | `.pbit` | sim | sim | nada; é o mais simples e não leva dado |
 | `.pbip` (pasta) | sim | sim | nada |
 | `.pbix`, de qualquer tamanho | sim | sim | biblioteca `pbixray` (MIT), que lê o modelo compactado |
-| `.pbix` ligado a um modelo publicado | sim | não | `--modelo` com o arquivo do modelo, ou o link |
+| `.pbix` ou `.pbip` ligado a um modelo publicado | sim | não | `--modelo` com o arquivo do modelo, ou o link; o `O_QUE_PEDIR.md` diz qual modelo e o que ele precisa ter |
 | link `app.powerbi.com/groups/…/reports/…` | sim | sim | o seu login na página da Microsoft (nada a instalar) e permissão de Colaborador no workspace do Power BI |
 
 **Login do link, sem instalar nada.** A página da Microsoft abre no navegador, você entra, e a ferramenta segue. O acesso fica só na
@@ -134,6 +134,10 @@ O `.pbix` só do relatório, sem modelo, pega o modelo de outra versão do grupo
 recente, diz o que difere e sai com 1 para o dono confirmar. `.pbids` (conexão), `.rdl` (paginado) e `.pbiviz` ficam
 fora, com o motivo. Saem o `LOTE.md` e a observabilidade do lote em `specs/.local/powerbi/lote_<lote>/`, e uma pasta
 por relatório, como no `tudo`.
+
+**Relatório sem o modelo:** quando nenhuma versão traz o modelo, o lote marca "falta o modelo" e grava o `O_QUE_PEDIR.md`: o nome do modelo e do
+workspace, os indicadores e as colunas que o relatório usa, e o comando para quando ele chegar. Relatórios do mesmo modelo viram um pedido só. O
+`tudo` faz o mesmo para um relatório. Quando o modelo chega sem algum campo que o relatório usa, sai um aviso: pode ser o modelo errado ou outra versão.
 
 **Entrega em `.zip`:** deixe o arquivo na pasta, ou aponte o próprio `.zip` no lugar dela. Ele é aberto em `specs/.local/powerbi/_pacotes/`, fora do
 Git, e o `LOTE.md` mostra o nome do zip na fonte; apague essa pasta quando terminar. Um zip dentro de outro também é lido. Com senha, corrompido ou sem

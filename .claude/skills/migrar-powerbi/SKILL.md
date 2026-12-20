@@ -27,7 +27,8 @@ python3 powerbi_migracao/migrar.py tudo "<link ou arquivo>" --nome <apelido>
   visuais, mas não o modelo`, peça o `.pbit` à pessoa e rode de novo. Não trate o relatório como lido por inteiro.
 - Link: a página de login da Microsoft abre no navegador, e **a pessoa** entra. Não precisa do Azure CLI; se ele já existe e tem login, é
   usado. Login bloqueado pela empresa: siga a tabela "Se a empresa bloqueia" do README do módulo. Não peça nem aceite token ou senha.
-- "não traz o modelo semântico": peça o arquivo do modelo (`--modelo`) ou o link.
+- "falta o modelo" ou "traz os visuais, mas não o modelo": mostre à pessoa o `O_QUE_PEDIR.md` (qual modelo, de que workspace, com quais indicadores) e
+  espere o arquivo (`--modelo`) ou o link. Não invente fórmula. Se o modelo entregue não tem um campo que o relatório usa, diga qual antes de seguir.
 - **Uma pasta com vários relatórios, ou um `.zip` com eles** (às vezes o mesmo relatório em `.pbix` com dados, `.pbix` sem modelo, `.pbit` e
   `.pbip`): use o lote, com um apelido genérico para o lote.
 

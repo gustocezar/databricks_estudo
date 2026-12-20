@@ -34,6 +34,8 @@ import urllib.request
 import webbrowser
 import zipfile
 
+import pedido
+
 GRANDE = 300 * 1024 ** 2             # modelo de dados acima disso é aberto pelo disco, para não encher a memória
 FOLGA = 4                            # espaço livre pedido, em vezes o tamanho do modelo compactado
 MAX_ENTRADA = 300 * 1024 ** 2        # um arquivo de texto do zip descompactado (proteção contra zip malicioso)
@@ -411,7 +413,27 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
     return {"id": id_, "tipo": cfg.get("visualType", "?"), "x": pos.get("x", 0), "y": pos.get("y", 0), "w": pos.get("width", 0), "h": pos.get("height", 0),
             "z": pos.get("z", 0), "papeis": papeis or {}, "titulo": tit, "subtitulo": sub, "texto": _texto(objs), "ordem": ordem or [],
             "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs),
-            "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None}
+            "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None,
+            "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa)}
+
+
+def _apoio(x) -> list[dict]:
+    """Campos citados na formatação: rótulo de referência do cartão, cor por regra, limite de eixo, título por fórmula. Não são os eixos do visual."""
+    out = []
+    if isinstance(x, dict):
+        if any(k in x for k in ("Column", "Measure", "Aggregation", "HierarchyLevel")):
+            try:
+                c = campo(x)
+            except (KeyError, TypeError, AttributeError):
+                c = None
+            if c and c.get("tabela"):
+                return [c]
+        for v in x.values():
+            out += _apoio(v)
+    elif isinstance(x, list):
+        for v in x:
+            out += _apoio(v)
+    return [c for i, c in enumerate(out) if c not in out[:i]]
 
 
 def _selecao(objs):
@@ -534,7 +556,13 @@ def ler_zip(origem, abrir_modelo=None) -> dict:
         else:
             avisos.append("Este arquivo é um relatório ligado a um modelo publicado: traz os visuais, mas não o modelo semântico. "
                           "Passe também o modelo (--modelo, com o .pbix, o .pbit ou a pasta do modelo) ou use o link.")
-    return {"modelo": modelo or modelo_vazio(), "relatorio": rel, "avisos": avisos}
+        liga = {}
+        if modelo is None and "Connections" in nomes:
+            try:
+                liga = pedido.conexao(json.loads(ler("Connections"))["Connections"][0]["ConnectionString"])
+            except (ValueError, KeyError, IndexError, TypeError):
+                pass                         # sem o nome do modelo, o pedido sai assim mesmo
+    return {"modelo": modelo or modelo_vazio(), "relatorio": rel, "avisos": avisos, **({"conexao": liga} if liga else {})}
 
 
 PEDE_PBIT = ("No Power BI Desktop, use Arquivo > Exportar > Modelo do Power BI (.pbit), que leva medidas, relações e origem sem os dados, "
@@ -633,12 +661,15 @@ def ler_pbip(caminho: pathlib.Path) -> dict:
         if len(rels) > 1:
             raise Erro("A pasta tem mais de um relatório; aponte um: " + ", ".join(r.name for r in rels))
         rel = rels[0] if rels else caminho
-    partes = _partes_pasta(rel)
+    partes, liga = _partes_pasta(rel), {}
     if rel.name.endswith(".Report"):
         ref = json.loads((rel / "definition.pbir").read_text(encoding="utf-8-sig")).get("datasetReference", {}) if (rel / "definition.pbir").exists() else {}
         if "byPath" in ref:
             partes.update({"modelo/" + k: v for k, v in _partes_pasta((rel / ref["byPath"]["path"]).resolve()).items()})
+        liga = pedido.conexao((ref.get("byConnection") or {}).get("connectionString") or "")
     inv = ler_partes(partes)
+    if liga:
+        inv["conexao"] = liga
     if not inv["modelo"]["tabelas"]:
         inv["avisos"].append("O relatório aponta para um modelo publicado, que não está na pasta: passe o modelo com --modelo ou use o link.")
     return inv
