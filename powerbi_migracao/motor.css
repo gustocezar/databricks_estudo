@@ -10,6 +10,7 @@
 .pm-legenda i,.pm-dica i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}.pm-legenda i{margin:0}
 .pm svg{display:block}.pm-eixo{font-size:11px;fill:var(--pm-mudo)}.pm-valor{font-size:11px;fill:var(--pm-texto)}.pm-fat{font-size:12px;fill:#fff;font-weight:600}
 .pm-grade{stroke:var(--pm-linha)}.pm-zero{stroke:color-mix(in srgb,var(--pm-texto) 35%,transparent)}.pm-mira{stroke:color-mix(in srgb,var(--pm-texto) 40%,transparent);stroke-dasharray:3 3}
+.pm-liga{stroke:var(--pm-mudo);stroke-dasharray:2 2}.pm-meta{fill:var(--pm-texto)}.pm-trilho{fill:var(--pm-linha)}.pm-nome{font-weight:600}.pm-dentro{pointer-events:none}.pm-tend{margin-bottom:2px}
 .pm-fatia,.pm-ponto{stroke:var(--pm-cartao);stroke-width:1.5}
 .pm-rolagem{height:100%;overflow:auto}.pm table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
 .pm th,.pm td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--pm-linha);white-space:nowrap}.pm .n{text-align:right}

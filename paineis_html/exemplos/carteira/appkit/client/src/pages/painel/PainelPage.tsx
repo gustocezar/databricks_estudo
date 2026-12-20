@@ -12,6 +12,7 @@ import {
   Skeleton,
   useAnalyticsQuery,
 } from '@databricks/appkit-ui/react';
+import { Forma } from './Forma';
 import { colunas, fmt, fmtDelta, opcoesDeitada, opcoesVertical, pivotar, rot, valorKpi, type Linha } from './formato';
 import { CORES, PAINEL, type Widget } from './spec';
 
@@ -84,6 +85,8 @@ function Grafico({ w }: { w: Widget }) {
   } else if (w.tipo === 'tabela' || modo === 'tabela') {
     const cols = w.colunas ?? Object.keys(r.linhas[0]).map((coluna) => ({ coluna }));
     corpo = <TabelaDados linhas={r.linhas} cols={cols} formato={w.formato} />;
+  } else if (w.motor) {
+    corpo = <Forma w={w} linhas={r.linhas} />;
   } else if (w.tipo === 'barra_h') {
     const dados = r.linhas.map((l) => ({ [w.categoria!]: rot(l[w.categoria!]), [w.rotulo ?? w.y as string]: Number(l[w.y as string]) }));
     corpo = <BarChart data={dados} xKey={w.categoria} yKey={w.rotulo ?? (w.y as string)} orientation="horizontal"

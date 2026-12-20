@@ -213,7 +213,7 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
 <script>
 let ORIGEM = 'MODO_ORIGEM', GENIE = ORIGEM !== 'ficticio';        // GENIE: os números vêm de consultas já feitas, e não do exemplo
 const $ = s => document.querySelector(s);
-const FORMAS = {linha: 'Linha', barra: 'Colunas', empilhada: 'Empilhadas', barra_h: 'Barras deitadas', tabela: 'Tabela'};
+const FORMAS = {linha: 'Linha', barra: 'Colunas', empilhada: 'Empilhadas', barra_h: 'Barras deitadas', tabela: 'Tabela', tendencia: 'Cartão com tendência', calor: 'Mapa de calor', multiplos: 'Lado a lado'};
 const LARGURAS = [[4, 'Pequeno'], [6, 'Médio'], [8, 'Grande'], [12, 'Inteiro']];
 const novo = () => ({ordem: [], formas: {}, larguras: {}, fora: []});
 let prontas = [], pedido = '', layout = '', ajustes = novo(), visoes = [], vez = 0;
@@ -686,7 +686,9 @@ function pintar(r) {
 }
 // o que migrar: a escolha fica só na tela até a pessoa aplicar; outra ação não apaga o que ela já marcou
 let escPbi = null;
-const TIPOS_PBI = {cartao: 'Cartão (um número)', linha: 'Linha', area: 'Área', barra: 'Colunas', barra_h: 'Barras deitadas', pizza: 'Pizza', tabela: 'Tabela'};
+const TIPOS_PBI = {cartao: 'Cartão (um número)', linha: 'Linha', area: 'Área', barra: 'Colunas', barra_h: 'Barras deitadas', pizza: 'Pizza', tabela: 'Tabela',
+  tendencia: 'Cartão com tendência', cascata: 'Cascata (o que aumentou e o que reduziu)', calor: 'Mapa de calor', meta: 'Barra com meta', multiplos: 'Gráficos pequenos lado a lado'};
+const PEDE_SERIE = ['calor', 'multiplos'], UM_VALOR = ['cascata', 'calor', 'multiplos'];
 const FORMATOS = [['#,0', 'Número inteiro'], ['#,0.00', 'Número com centavos'], ['R$ #,0.00', 'Reais'], ['0.0%', 'Percentual']];
 function pintarEscopo(foco) {
   const e = escPbi, parcial = e.modo === 'parcial', q = e.rascunho;
@@ -713,9 +715,11 @@ function pintarEscopo(foco) {
     const t = (q.titulo || '').trim(); if (!t) return null;
     if (!q.valor) return aviso('Escolha o indicador que o gráfico novo mostra.');
     if (!['cartao', 'tabela'].includes(q.tipo) && !q.eixo) return aviso('Escolha o campo do eixo do gráfico novo.');
-    const v = {pagina: (q.pagina || '').trim() || 'Análises novas', titulo: t, tipo: q.tipo, valores: [q.valor, ...(q.valor2 && q.valor2 !== q.valor && q.tipo !== 'cartao' ? [q.valor2] : [])]};
+    if (q.tipo === 'meta' && (!q.valor2 || q.valor2 === q.valor)) return aviso('Escolha a meta: um indicador diferente do primeiro.');
+    if (PEDE_SERIE.includes(q.tipo) && !q.serie) return aviso('Escolha o segundo campo do gráfico novo.');
+    const v = {pagina: (q.pagina || '').trim() || 'Análises novas', titulo: t, tipo: q.tipo, valores: [q.valor, ...(q.valor2 && q.valor2 !== q.valor && !['cartao', ...UM_VALOR].includes(q.tipo) ? [q.valor2] : [])]};
     if (q.tipo !== 'cartao' && q.eixo) v.eixo = q.eixo;
-    if (q.serie && !v.valores[1] && ['linha', 'area', 'barra', 'barra_h'].includes(q.tipo)) v.serie = q.serie;
+    if (q.serie && !v.valores[1] && ['linha', 'area', 'barra', 'barra_h', ...PEDE_SERIE].includes(q.tipo)) v.serie = q.serie;
     e.novos.visuais.push(v); q.titulo = ''; e.mudou = true; return true;
   };
   const por = (f, foco) => { if (f()) { $('#pbi-estado').textContent = 'Acrescentado à escolha. Falta aplicar.'; pintarEscopo(foco); } };
@@ -746,8 +750,9 @@ function pintarEscopo(foco) {
       no('div', {className: 'todo'}, botao('Acrescentar indicador', () => por(porIndicador, 'esc-ind'))))),
     abre('esc-novo-graf', 'Novo gráfico', no('div', {className: 'campos'}, campo('Título', 'titulo', {ex: 'Ex.: Saldo médio por produto'}), (() => { const l = campo('Página (existente ou nova)', 'pagina', {ex: 'Análises novas'}), d = no('datalist', {id: 'esc-paginas'}, ...e.paginas.map(p => no('option', {value: p[0]}))); l.querySelector('input').setAttribute('list', 'esc-paginas'); l.append(d); return l; })(),
       sel('Forma', 'tipo', e.tipos.map(t => [t, TIPOS_PBI[t] || t])), sel('Indicador', 'valor', medidas, 'Escolha'),
-      ...(q.tipo === 'cartao' ? [] : [sel(q.tipo === 'tabela' ? 'Uma linha para cada' : 'Eixo', 'eixo', colunas, 'Escolha'), sel('Segundo indicador (opcional)', 'valor2', medidas, 'Nenhum')]),
+      ...(q.tipo === 'cartao' ? [] : [sel(q.tipo === 'tabela' ? 'Uma linha para cada' : 'Eixo', 'eixo', colunas, 'Escolha'), ...(UM_VALOR.includes(q.tipo) ? [] : [sel(q.tipo === 'meta' ? 'Meta' : q.tipo === 'tendencia' ? 'Meta (opcional)' : 'Segundo indicador (opcional)', 'valor2', medidas, q.tipo === 'meta' ? 'Escolha' : 'Nenhum')])]),
       ...(['linha', 'area', 'barra', 'barra_h'].includes(q.tipo) ? [sel('Separar por cor (opcional, com um indicador só)', 'serie', colunas, 'Não separar')] : []),
+      ...(PEDE_SERIE.includes(q.tipo) ? [sel(q.tipo === 'calor' ? 'Uma coluna para cada' : 'Um gráfico para cada', 'serie', colunas, 'Escolha')] : []),
       no('div', {className: 'todo'}, botao('Acrescentar gráfico', () => por(porGrafico, 'esc-titulo'))))),
     no('div', {className: 'barra'}, botao('Aplicar a escolha', aplicar, 'principal'), ...(e.mudou ? [botao('Desfazer o que não apliquei', () => { escPbi = {...structuredClone(pbi.escopo), rascunho: {}, mudou: false}; pintarEscopo('pbi-escopo'); })] : []),
       no('span', {className: 'mudo pequeno', textContent: 'Refaz o relatório sem gastar cota. Os números já buscados, a conferência e os dados fictícios saem, porque valiam para a escolha anterior.'})));

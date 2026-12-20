@@ -81,7 +81,7 @@ Na tela, é a aba **O que migrar** do estúdio, que grava o mesmo arquivo.
 | `modo` | `as-is` traz tudo; `parcial` deixa de fora o que estiver com `nao` |
 | `modelo` | o modelo de página pronto: `original`, `organizado`, `executivo` (um resumo na frente) ou `detalhado`. Para trocar só isto: `migrar.py escopo <apelido> --pagina executivo` |
 | `novos` → `indicadores` | um indicador que o Power BI não tem, em DAX, com formato e descrição |
-| `novos` → `visuais` | um cartão, linha, área, barra, pizza ou tabela novo, numa página que existe ou numa nova |
+| `novos` → `visuais` | um gráfico novo, numa página que existe ou numa nova: `cartao`, `linha`, `area`, `barra`, `barra_h`, `pizza`, `tabela` ou uma das formas abaixo |
 
 ```yaml
 modo: parcial
@@ -94,6 +94,19 @@ novos:
   visuais:
     - {pagina: "Análises novas", titulo: "Saldo médio por produto", tipo: barra_h, eixo: "Produto[Produto]", valores: ["Saldo médio"]}
 ```
+
+Cinco formas mostram mais do que linha e barra:
+
+| `tipo` | O que mostra | O que pede |
+|---|---|---|
+| `tendencia` | o último valor, a diferença para o ponto anterior, a meta e um minigráfico | 1 valor; o segundo, opcional, é a meta |
+| `cascata` | o que aumentou, o que reduziu e o total | 1 valor. Use só com indicador que se soma: saldo não serve |
+| `calor` | onde está concentrado, no cruzamento de dois campos | 1 valor e `serie` |
+| `meta` | a barra do valor e o traço da meta, na mesma escala | 2 valores: o segundo é a meta |
+| `multiplos` | um gráfico pequeno para cada item, todos na mesma escala | 1 valor e `serie` (mostra até 12 e avisa se houver mais) |
+
+As cinco saem iguais no HTML e no React. No AI/BI, a cascata e o mapa de calor têm gráfico próprio; as outras três viram
+linha ou colunas, e a saída avisa. Do Power BI, a cascata passa a sair como cascata, e o KPI com tendência, como cartão.
 
 O que sai aparece na `FIDELIDADE.md` como **fora por escolha**, e o que entra, como **novo**. A homologação compara só a
 parte migrada: o indicador novo não tem par no Power BI, e quem confere o número dele é você. Nome errado para com erro.

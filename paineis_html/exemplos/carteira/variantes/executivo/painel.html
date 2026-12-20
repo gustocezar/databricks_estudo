@@ -211,6 +211,12 @@ function desenhar() {
     const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector('.grafico'), leg = box.querySelector('.legenda');
     if (w.tipo === 'tabela') { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === 'tabela') { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = ''; return; }
+    if (w.motor) {
+      const eixos = w.motor.colunas.filter(c => c.f.t === 'texto').map(c => c.nome);
+      const ls2 = ls.map(l => ({...l, ...Object.fromEntries(eixos.map(c => [c, rot(l[c])]))}));
+      alvo.innerHTML = ''; const m = document.createElement('div'); m.className = 'pm'; alvo.appendChild(m);
+      Motor.visual(m, {...w.motor, w: (alvo.clientWidth || 560) + 28, h: (w.altura || (w.tipo === 'tendencia' ? 120 : 300)) + 24}, ls2, null, P[escuro() ? 'escuro' : 'claro']); return;
+    }
     const ss = (w.tipo === 'linha' ? grafLinha : w.tipo === 'barra' ? grafBarra : grafBarraH)(alvo, w, ls);
     if (leg) legenda(leg, ss);
   });

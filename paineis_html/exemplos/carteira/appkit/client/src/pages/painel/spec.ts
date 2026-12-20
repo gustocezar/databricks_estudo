@@ -5,6 +5,8 @@ export type Widget = {
   x?: string; y?: string | string[]; serie?: string; categoria?: string; rotulo?: string;
   rotulos?: Record<string, string>; empilhada?: boolean; eixo_zero?: boolean; ordenar?: string; altura?: number; largura: number; ficha?: string;
   colunas?: { coluna: string; rotulo?: string; formato?: string }[];
+  meta?: string;
+  motor?: { tipo: string; colunas: { nome: string; rotulo: string; papel: string; f: { t: string; casas?: number; pre?: string } }[] };
 };
 
 // Cores de docs/marca/marca.json (paleta do projeto), na ordem fixa: a cor segue a entidade.

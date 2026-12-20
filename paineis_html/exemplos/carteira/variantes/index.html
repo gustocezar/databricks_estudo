@@ -228,6 +228,12 @@ function desenhar() {
     const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    if (w.motor) {
+      const eixos = w.motor.colunas.filter(c =&gt; c.f.t === &#x27;texto&#x27;).map(c =&gt; c.nome);
+      const ls2 = ls.map(l =&gt; ({...l, ...Object.fromEntries(eixos.map(c =&gt; [c, rot(l[c])]))}));
+      alvo.innerHTML = &#x27;&#x27;; const m = document.createElement(&#x27;div&#x27;); m.className = &#x27;pm&#x27;; alvo.appendChild(m);
+      Motor.visual(m, {...w.motor, w: (alvo.clientWidth || 560) + 28, h: (w.altura || (w.tipo === &#x27;tendencia&#x27; ? 120 : 300)) + 24}, ls2, null, P[escuro() ? &#x27;escuro&#x27; : &#x27;claro&#x27;]); return;
+    }
     const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
     if (leg) legenda(leg, ss);
   });
@@ -463,6 +469,12 @@ function desenhar() {
     const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    if (w.motor) {
+      const eixos = w.motor.colunas.filter(c =&gt; c.f.t === &#x27;texto&#x27;).map(c =&gt; c.nome);
+      const ls2 = ls.map(l =&gt; ({...l, ...Object.fromEntries(eixos.map(c =&gt; [c, rot(l[c])]))}));
+      alvo.innerHTML = &#x27;&#x27;; const m = document.createElement(&#x27;div&#x27;); m.className = &#x27;pm&#x27;; alvo.appendChild(m);
+      Motor.visual(m, {...w.motor, w: (alvo.clientWidth || 560) + 28, h: (w.altura || (w.tipo === &#x27;tendencia&#x27; ? 120 : 300)) + 24}, ls2, null, P[escuro() ? &#x27;escuro&#x27; : &#x27;claro&#x27;]); return;
+    }
     const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
     if (leg) legenda(leg, ss);
   });
@@ -698,6 +710,12 @@ function desenhar() {
     const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    if (w.motor) {
+      const eixos = w.motor.colunas.filter(c =&gt; c.f.t === &#x27;texto&#x27;).map(c =&gt; c.nome);
+      const ls2 = ls.map(l =&gt; ({...l, ...Object.fromEntries(eixos.map(c =&gt; [c, rot(l[c])]))}));
+      alvo.innerHTML = &#x27;&#x27;; const m = document.createElement(&#x27;div&#x27;); m.className = &#x27;pm&#x27;; alvo.appendChild(m);
+      Motor.visual(m, {...w.motor, w: (alvo.clientWidth || 560) + 28, h: (w.altura || (w.tipo === &#x27;tendencia&#x27; ? 120 : 300)) + 24}, ls2, null, P[escuro() ? &#x27;escuro&#x27; : &#x27;claro&#x27;]); return;
+    }
     const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
     if (leg) legenda(leg, ss);
   });
@@ -933,6 +951,12 @@ function desenhar() {
     const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector(&#x27;.grafico&#x27;), leg = box.querySelector(&#x27;.legenda&#x27;);
     if (w.tipo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === &#x27;tabela&#x27;) { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = &#x27;&#x27;; return; }
+    if (w.motor) {
+      const eixos = w.motor.colunas.filter(c =&gt; c.f.t === &#x27;texto&#x27;).map(c =&gt; c.nome);
+      const ls2 = ls.map(l =&gt; ({...l, ...Object.fromEntries(eixos.map(c =&gt; [c, rot(l[c])]))}));
+      alvo.innerHTML = &#x27;&#x27;; const m = document.createElement(&#x27;div&#x27;); m.className = &#x27;pm&#x27;; alvo.appendChild(m);
+      Motor.visual(m, {...w.motor, w: (alvo.clientWidth || 560) + 28, h: (w.altura || (w.tipo === &#x27;tendencia&#x27; ? 120 : 300)) + 24}, ls2, null, P[escuro() ? &#x27;escuro&#x27; : &#x27;claro&#x27;]); return;
+    }
     const ss = (w.tipo === &#x27;linha&#x27; ? grafLinha : w.tipo === &#x27;barra&#x27; ? grafBarra : grafBarraH)(alvo, w, ls);
     if (leg) legenda(leg, ss);
   });

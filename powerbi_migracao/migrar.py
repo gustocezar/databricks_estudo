@@ -133,7 +133,8 @@ def doc_modelo(inv, plano) -> str:
     return "\n".join(o) + "\n"
 
 
-ROTULO = {"kpi": "número", "linha": "linha", "area": "área", "barra": "colunas", "barra_h": "barras", "pizza": "pizza", "dispersao": "dispersão", "tabela": "tabela", "matriz": "matriz", "texto": "texto", "filtro": "filtro"}
+ROTULO = {"kpi": "número", "linha": "linha", "area": "área", "barra": "colunas", "barra_h": "barras", "pizza": "pizza", "dispersao": "dispersão", "tabela": "tabela", "matriz": "matriz", "texto": "texto", "filtro": "filtro",
+          "tendencia": "número com tendência", "cascata": "cascata", "calor": "mapa de calor", "meta": "barra com meta", "multiplos": "gráficos lado a lado"}
 
 
 def doc_fidelidade(plano, notas, avisos) -> str:

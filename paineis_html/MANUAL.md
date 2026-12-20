@@ -115,7 +115,7 @@ configuração dele, só neste computador, para você não entrar toda vez. Num 
    de escrever, você escolhe o que medir e como separar, e adiciona até quatro gráficos.
 2. **Escolha um modelo:** Executivo (diretoria, uma tela), Por assunto (uma aba para cada), Mosaico (tudo junto) ou
    Relatório (cada gráfico com a tabela, para ler ou imprimir).
-3. **Ajuste.** Em cada gráfico, troque a forma (linha, colunas, empilhadas, barras deitadas, tabela), o tamanho e a
+3. **Ajuste.** Em cada gráfico, troque a forma (linha, colunas, empilhadas, barras deitadas, cartão com tendência, mapa de calor, gráficos lado a lado, tabela; aparecem só as que cabem no dado), o tamanho e a
    ordem, ou tire o gráfico. Nada disso consulta o Databricks de novo.
 4. **Entregue.** "Como entregar" recomenda o caminho. "Baixar HTML", "Baixar app React" e "Baixar especificação" levam
    o resultado.

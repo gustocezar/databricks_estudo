@@ -53,7 +53,10 @@ LOCAIS = RAIZ / "specs" / ".local" / "paineis"     # painéis com dado real: for
 MAX_LINHAS = 2000                                   # agregado de painel; mais que isso é dado linha a linha
 SO_LEITURA = re.compile(r"^\s*(--[^\n]*\n\s*)*(SELECT|WITH)\b", re.I)
 ESCRITA = re.compile(r"\b(INSERT|UPDATE|DELETE|MERGE|CREATE|DROP|ALTER|TRUNCATE|GRANT|REVOKE|COPY|OPTIMIZE|VACUUM|CALL)\b", re.I)
-TIPOS = {"kpi", "linha", "barra", "barra_h", "tabela", "texto"}
+# formas desenhadas pelo motor.js da migração do Power BI: um desenho só para os dois geradores. Valor: os campos que cada uma pede
+FORMAS_MOTOR = {"cascata": ("x", "y"), "calor": ("x", "y", "serie"), "meta": ("x", "y", "meta"), "multiplos": ("x", "y", "serie"), "tendencia": ("x", "y")}
+TIPOS = {"kpi", "linha", "barra", "barra_h", "tabela", "texto", *FORMAS_MOTOR}
+MOTOR = RAIZ / "powerbi_migracao"
 FORMATOS = {"moeda", "quantidade", "percentual", "numero", "texto"}
 AGREGACOES = {"ultimo", "soma", "unico"}
 MAX_CATEGORIAS = 8
@@ -77,6 +80,7 @@ REGRAS = {
     "H12": ("erro", "dados.json diferente do que o painel.html carrega (hash)"),
     "H13": ("erro", "SQL que não é só leitura (só SELECT ou WITH, um comando, sem escrita)"),
     "H14": ("erro", "dataset com mais linhas que o limite de agregado (MAX_LINHAS)"),
+    "H15": ("erro", "forma sem um campo que ela pede (calor e multiplos: serie; meta: meta), ou com mais de um valor"),
 }
 
 
@@ -108,7 +112,7 @@ def widgets(spec):
 
 
 def colunas_do_widget(w: dict) -> list[str]:
-    cols = [w.get(k) for k in ("x", "serie", "categoria", "coluna")]
+    cols = [w.get(k) for k in ("x", "serie", "categoria", "coluna", "meta")]
     y = w.get("y")
     cols += y if isinstance(y, list) else [y]
     cols += [c["coluna"] if isinstance(c, dict) else c for c in w.get("colunas", [])]
@@ -153,6 +157,17 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
         if nome not in ds_spec:
             r.append(achado("H01", onde, str(nome)))
             continue
+        if w["tipo"] in FORMAS_MOTOR:
+            falta = [c for c in FORMAS_MOTOR[w["tipo"]] if not w.get(c)] + (["um y só"] if isinstance(w.get("y"), list) else [])
+            if falta:
+                r.append(achado("H15", onde, ", ".join(falta)))
+                continue
+        if w["tipo"] == "cascata" and w.get("formato") != "percentual":       # a cascata mostra o total: só serve para o que se soma
+            k = fic.get(w.get("kpi"))
+            if not k and not w.get("fora_das_fichas"):
+                r.append(achado("H04", onde, f"a cascata soma os itens: diga o kpi ({w.get('kpi')})"))
+            if k and k["aditividade"] != "aditivo":
+                r.append(achado("H05", onde, f"a cascata soma os itens, e {k['id']} é {k['aditividade']}"))
         if w["tipo"] == "kpi":
             if w.get("agregacao", "ultimo") not in AGREGACOES:
                 r.append(achado("H10", onde, f"agregação {w.get('agregacao')}"))
@@ -173,7 +188,7 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
         if faltam:
             r.append(achado("H03", onde, ", ".join(faltam)))
             continue
-        if w.get("serie"):
+        if w.get("serie") and w["tipo"] not in ("calor", "multiplos"):      # nestas duas, a série não vira cor
             n = len({l[w["serie"]] for l in linhas_dict(ds)})
             if n > MAX_CATEGORIAS:
                 r.append(achado("H08", onde, f"{n} categorias em {w['serie']}"))
@@ -189,6 +204,16 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
             if pessoais:
                 r.append(achado("H06", f"dataset {nome}", ", ".join(pessoais)))
     return r
+
+
+FORMATO_MOTOR = {"moeda": {"t": "numero", "casas": 2, "pre": "R$ "}, "quantidade": {"t": "numero", "casas": 0}, "percentual": {"t": "percentual", "casas": 1}}
+
+
+def do_motor(w: dict) -> dict:
+    """O widget no formato que o motor.js lê: cada coluna com o papel dela."""
+    f, rotulos = FORMATO_MOTOR.get(w.get("formato"), {"t": "numero"}), w.get("rotulos", {})
+    col = lambda papel, fm: [{"nome": w[papel], "rotulo": rotulos.get(w[papel], w[papel]), "f": fm}] if w.get(papel) else []      # noqa: E731
+    return {"tipo": w["tipo"], "colunas": [{**c, "papel": p} for campo, p, fm in (("x", "eixo", {"t": "texto"}), ("serie", "serie", {"t": "texto"}), ("y", "valor", f), ("meta", "meta", f)) for c in col(campo, fm)]}
 
 
 # ---------- formato e KPI (a mesma conta roda aqui e no navegador) ----------
@@ -408,6 +433,12 @@ function desenhar() {
     const w = S.widgets[box.dataset.widget], ls = linhas(w.dataset), alvo = box.querySelector('.grafico'), leg = box.querySelector('.legenda');
     if (w.tipo === 'tabela') { alvo.innerHTML = tabela(w, ls, w.colunas); return; }
     if (box.dataset.modo === 'tabela') { alvo.innerHTML = tabela(w, ls); if (leg) leg.innerHTML = ''; return; }
+    if (w.motor) {
+      const eixos = w.motor.colunas.filter(c => c.f.t === 'texto').map(c => c.nome);
+      const ls2 = ls.map(l => ({...l, ...Object.fromEntries(eixos.map(c => [c, rot(l[c])]))}));
+      alvo.innerHTML = ''; const m = document.createElement('div'); m.className = 'pm'; alvo.appendChild(m);
+      Motor.visual(m, {...w.motor, w: (alvo.clientWidth || 560) + 28, h: (w.altura || (w.tipo === 'tendencia' ? 120 : 300)) + 24}, ls2, null, P[escuro() ? 'escuro' : 'claro']); return;
+    }
     const ss = (w.tipo === 'linha' ? grafLinha : w.tipo === 'barra' ? grafBarra : grafBarraH)(alvo, w, ls);
     if (leg) legenda(leg, ss);
   });
@@ -478,12 +509,16 @@ def desenhar(spec: dict, dados: dict) -> str:
                               f'<div class="valor" data-kpi="{wid}" data-valor="{v!r}">{_esc(fmt(v, w.get("formato", "numero")))}</div>'
                               f'{delta}{rodape}</section>')
                 continue
-            todos[wid] = {c: w[c] for c in w if c not in ("titulo", "nota", "largura")}
+            todos[wid] = {c: w[c] for c in w if c not in ("titulo", "nota", "largura")} | ({"motor": do_motor(w)} if w["tipo"] in FORMAS_MOTOR else {})
             alt = '' if w["tipo"] == "tabela" else '<button class="alternar">ver tabela</button>'
-            leg = '' if w["tipo"] in ("tabela", "barra_h") else '<div class="legenda"></div>'
+            leg = '' if w["tipo"] in ("tabela", "barra_h", *FORMAS_MOTOR) else '<div class="legenda"></div>'
             blocos.append(f'<section class="w" style="grid-column:span {larg}" data-widget="{wid}">{alt}{tit}{nota}{leg}'
                           f'<div class="grafico" aria-label="{_esc(w.get("titulo", ""))}"></div></section>')
         paginas.append(f'<div class="pagina{" ativa" if i == 0 else ""}" id="pagina-{pid}">{"".join(blocos)}</div>')
+    motor = ""
+    if any("motor" in w for w in todos.values()):                # só o painel que usa uma destas formas leva o motor
+        css += (MOTOR / "motor.css").read_text(encoding="utf-8") + ".w .pm{--pm-texto:var(--texto);--pm-cartao:var(--cartao)}"
+        motor = f"<script>{(MOTOR / 'motor.js').read_text(encoding='utf-8')}</script>\n"
     fontes = "".join(
         f'<details><summary><b>{_esc(n)}</b> · {_esc(d["fonte"])} · {_esc(dados["datasets"][n].get("executado_em", "—"))} · '
         f'{len(dados["datasets"][n]["linhas"])} linha(s)</summary><pre>{_esc(d["sql"].strip())}</pre>'
@@ -509,7 +544,7 @@ def desenhar(spec: dict, dados: dict) -> str:
 {_json_script("dados", dados)}
 {_json_script("spec", {"widgets": todos})}
 {_json_script("paleta", {"claro": marca.SERIES, "escuro": marca.SERIES_ESCURO})}
-<script>{JS}</script>
+{motor}<script>{JS}</script>
 </body></html>
 """
 
@@ -597,7 +632,7 @@ def consultar(pasta: pathlib.Path, executar=None, agora=None) -> dict:
 # Então todas usam o mesmo dados.json, passam no mesmo checador e na mesma conferência.
 
 def _graficos(spec):
-    return [w for _, w in widgets(spec) if w["tipo"] in ("linha", "barra", "barra_h", "tabela")]
+    return [w for _, w in widgets(spec) if w["tipo"] in ("linha", "barra", "barra_h", "tabela", *FORMAS_MOTOR)]
 
 
 def _kpis(spec):
@@ -746,7 +781,7 @@ def cmd_escolher(pasta: pathlib.Path, nome: str):
 
 MODELO_APPKIT = RAIZ / "paineis_html" / "appkit_modelo"
 CAMPOS_WIDGET = ("tipo", "titulo", "nota", "texto", "dataset", "coluna", "agregacao", "comparacao", "rotulo_comparacao",
-                 "formato", "x", "y", "serie", "categoria", "rotulo", "rotulos", "empilhada", "colunas", "altura", "largura", "eixo_zero", "ordenar")
+                 "formato", "x", "y", "serie", "categoria", "rotulo", "rotulos", "empilhada", "colunas", "altura", "largura", "eixo_zero", "ordenar", "meta")
 CABECALHO_TS = "// Gerado por paineis_html/painel_html.py appkit a partir do painel.yml: não edite, gere de novo.\n"
 
 LEIA_APPKIT = """# {titulo} · app React com AppKit
@@ -805,6 +840,8 @@ def spec_ts(spec: dict, fic: dict) -> str:
                 k = fic.get(w.get("kpi"))
                 x.setdefault("titulo", k["nome"] if k else w["coluna"])
                 x["ficha"] = f"ficha: {k['id']} · {k['aditividade']}" if k else f"fora das fichas: {w.get('fora_das_fichas')}"
+            if w["tipo"] in FORMAS_MOTOR:
+                x["motor"] = do_motor(w)
             ws.append(x)
         paginas.append({"nome": pag["nome"], "widgets": ws})
     painel = {"titulo": spec["titulo"], "descricao": spec.get("descricao", ""), "pedido": spec.get("pedido", ""),
@@ -814,7 +851,8 @@ def spec_ts(spec: dict, fic: dict) -> str:
             "  coluna?: string; agregacao?: string; comparacao?: string; rotulo_comparacao?: string; formato?: string;\n"
             "  x?: string; y?: string | string[]; serie?: string; categoria?: string; rotulo?: string;\n"
             "  rotulos?: Record<string, string>; empilhada?: boolean; eixo_zero?: boolean; ordenar?: string; altura?: number; largura: number; ficha?: string;\n"
-            "  colunas?: {{ coluna: string; rotulo?: string; formato?: string }}[];\n}};\n").replace("{{", "{").replace("}}", "}")
+            "  colunas?: {{ coluna: string; rotulo?: string; formato?: string }}[];\n  meta?: string;\n"
+            "  motor?: {{ tipo: string; colunas: {{ nome: string; rotulo: string; papel: string; f: {{ t: string; casas?: number; pre?: string }} }}[] }};\n}};\n").replace("{{", "{").replace("}}", "}")
     return (CABECALHO_TS + tipo
             + "\n// Cores de docs/marca/marca.json (paleta do projeto), na ordem fixa: a cor segue a entidade.\n"
             + f"export const CORES: string[] = {json.dumps(marca.SERIES)};\n\n"
@@ -837,11 +875,15 @@ def gerar_appkit(spec: dict, fic: dict | None = None) -> dict[str, str]:
                                                f"-- Fonte: {d['fonte']}. Roda como a pessoa que abriu o app (.obo.sql).\n"
                                                + d["sql"].strip().rstrip(";") + "\n")
     arqs["client/src/pages/painel/spec.ts"] = spec_ts(spec, fic)
-    for nome in ("formato.ts", "PainelPage.tsx"):
+    for nome in ("formato.ts", "PainelPage.tsx", "Forma.tsx"):
         arqs[f"client/src/pages/painel/{nome}"] = (MODELO_APPKIT / nome).read_text(encoding="utf-8")
+    for nome, pre, fim in (("motor.js", "/* eslint-disable */\n" + CABECALHO_TS, "export default Motor;\n"), ("motor.css", "", ""), ("react_modelo/motor.d.ts", "", "")):
+        arqs[f"client/src/pages/painel/{pathlib.Path(nome).name}"] = pre + (MOTOR / nome).read_text(encoding="utf-8") + fim
     descr = {"config/queries": "a consulta do dataset, igual ao `painel.yml`; roda como a pessoa",
              "spec.ts": "páginas, widgets, cores e o SQL para o rodapé (sem número de dado)",
              "formato.ts": "formato pt-BR, valor do KPI e pivô das séries (mesmas regras do HTML)",
+             "Forma.tsx": "cascata, mapa de calor, barra com meta, gráficos lado a lado e cartão com tendência",
+             "motor.": "o desenho dessas formas, o mesmo do HTML",
              "PainelPage.tsx": "a página: abas, KPIs, gráficos do AppKit, \"ver tabela\" e de onde vem cada número"}
     linhas = [f"| `{c}` | {next(v for k, v in descr.items() if k in c)} |" for c in sorted(arqs)]
     nome_app = re.sub(r"[^a-z0-9-]+", "-", spec["titulo"].lower().encode("ascii", "ignore").decode()).strip("-")[:30] or "painel"
@@ -967,6 +1009,19 @@ def testar() -> bool:
     casos.append(("H07 número escrito no título", "H07" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(titulo="Saldo de R$ 42 mi")))))
     casos.append(("H07 aceita ano e nome de coluna", "H07" not in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(titulo="Saldo em 2026 (faixa_60)")))))
     casos.append(("H10 tipo desconhecido (pizza)", "H10" in cods(muda(lambda s: s["paginas"][0]["widgets"][0].update(tipo="pizza")))))
+    def com(**w):
+        base = {"titulo": "t", "dataset": "ds_recuperacao", "x": "mes", "y": "valor_recuperado", "formato": "moeda", "largura": 6}
+        return muda(lambda s: s["paginas"][0]["widgets"].append({**base, **w}))
+    aditivo = next(k for k, v in fichas().items() if v["aditividade"] == "aditivo")
+    saldo = next(k for k, v in fichas().items() if v["aditividade"] == "semiaditivo")
+    boas = {"cascata": {"kpi": aditivo}, "calor": {"serie": "forma_pagamento"}, "meta": {"meta": "valor_recuperado"}, "multiplos": {"serie": "forma_pagamento"}, "tendencia": {}}
+    casos.append(("formas novas passam no checador, com os campos que pedem", all(cods(com(tipo=t, **c)) == set() for t, c in boas.items())))
+    casos.append(("H15 forma sem o campo que ela pede, ou com dois valores", all("H15" in cods(com(tipo=t)) for t in ("calor", "meta", "multiplos"))
+                  and "H15" in cods(com(tipo="tendencia", y=["valor_recuperado", "mes"]))))
+    casos.append(("H05 cascata de saldo, que não se soma", "H05" in cods(com(tipo="cascata", kpi=saldo)) and "H04" in cods(com(tipo="cascata"))))
+    casos.append(("H03 meta que o dataset não devolve", "H03" in cods(com(tipo="meta", meta="nao_tem"))))
+    nova = desenhar(com(tipo="meta", meta="valor_recuperado", rotulos={"valor_recuperado": "Recuperado"}), dados)
+    casos.append(("só o painel com forma nova leva o motor", "const Motor" in nova and '"papel": "meta"' in nova and "const Motor" not in desenhar(spec, dados)))
     casos.append(("H11 dataset sem fonte", "H11" in cods(muda(lambda s: s["datasets"]["ds_evolucao"].pop("fonte")))))
     d2 = json.loads(json.dumps(dados))
     d2["datasets"]["ds_evolucao"]["linhas"] = []

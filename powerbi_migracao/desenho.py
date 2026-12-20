@@ -23,7 +23,7 @@ NOVO, ESCOLHA = "novo", "fora por escolha"          # de escopo.yml: nenhum dos 
 # tipo do Power BI → (tipo aqui, opções, o que muda)
 TIPOS = {
     "card": ("kpi", {}, None), "cardVisual": ("kpi", {}, None), "multiRowCard": ("kpi", {}, None),
-    "gauge": ("kpi", {}, "o medidor vira um número com a meta embaixo"), "kpi": ("kpi", {}, None),
+    "gauge": ("kpi", {}, "o medidor vira um número com uma barra e o traço da meta"), "kpi": ("kpi", {}, None),
     "lineChart": ("linha", {}, None), "areaChart": ("area", {}, None), "stackedAreaChart": ("area", {"empilhada": True}, None),
     "columnChart": ("barra", {"empilhada": True}, None), "clusteredColumnChart": ("barra", {}, None), "hundredPercentStackedColumnChart": ("barra", {"empilhada": True, "pct100": True}, None),
     "barChart": ("barra_h", {"empilhada": True}, None), "clusteredBarChart": ("barra_h", {}, None), "hundredPercentStackedBarChart": ("barra_h", {"empilhada": True, "pct100": True}, None),
@@ -32,7 +32,8 @@ TIPOS = {
     "tableEx": ("tabela", {}, None), "table": ("tabela", {}, None), "pivotTable": ("matriz", {}, "sem subtotais por nível e sem expandir ou recolher; a linha de total geral fica"), "matrix": ("matriz", {}, None),
     "treemap": ("barra_h", {}, "o mapa de árvore vira barras, com os mesmos valores"), "funnel": ("barra_h", {}, "o funil vira barras, com os mesmos valores"),
     "map": ("barra_h", {}, "o mapa vira barras por local"), "filledMap": ("barra_h", {}, "o mapa vira barras por local"), "azureMap": ("barra_h", {}, "o mapa vira barras por local"), "shapeMap": ("barra_h", {}, "o mapa vira barras por local"),
-    "ribbonChart": ("barra", {"empilhada": True}, "o gráfico de faixas vira colunas empilhadas"), "waterfallChart": ("barra", {}, "a cascata vira colunas com a variação de cada item, sem o encadeamento"),
+    "ribbonChart": ("barra", {"empilhada": True}, "o gráfico de faixas vira colunas empilhadas"), "waterfallChart": ("cascata", {}, None),
+    "calor": ("calor", {}, None), "barraMeta": ("meta", {}, None), "multiplos": ("multiplos", {}, None),      # só de escopo.yml: o Power BI não tem esses tipos
     "textbox": ("texto", {}, None), "slicer": ("filtro", {}, None), "advancedSlicerVisual": ("filtro", {}, None), "listSlicer": ("filtro", {}, None),
 }
 ENFEITE = {"image": "imagem", "shape": "forma", "basicShape": "forma", "actionButton": "botão", "pageNavigator": "navegador de páginas", "bookmarkNavigator": "navegador de indicadores"}
@@ -244,8 +245,13 @@ class Plano:
                     p = "eixo"
                 campos.append((p, c))
         if base["tipo"] == "kpi" and any(p == "eixo" for p, _ in campos):
-            base["tipo"], muda = "linha", "o KPI com tendência vira um gráfico de linha"
-            campos = [("valor" if p == "meta" else p, c) for p, c in campos]
+            if sum(p == "valor" for p, _ in campos) == 1 and sum(p == "eixo" for p, _ in campos) == 1:
+                base["tipo"], muda = "tendencia", None if v.get("novo") else "o KPI mostra o último valor, a meta e a tendência, sem a cor de bom ou ruim"
+            else:
+                base["tipo"], muda = "linha", "o KPI com tendência vira um gráfico de linha"
+                campos = [("valor" if p == "meta" else p, c) for p, c in campos]
+        if base["tipo"] == "cascata" and (any(p == "serie" for p, _ in campos) or sum(p == "valor" for p, _ in campos) != 1 or not any(p == "eixo" for p, _ in campos)):
+            base["tipo"], muda = "barra", "a cascata com detalhamento vira colunas com a variação de cada item, sem o encadeamento"
         vistos = {}
         for p, c in campos:
             k = (_chave(c), c["t"], c.get("func"))
@@ -276,6 +282,8 @@ class Plano:
         ordem = v["ordem"]
         if not ordem and grupos and medidas and base["tipo"] in ("barra", "barra_h", "pizza"):
             ordem = [{"campo": medidas[0], "desc": True}]          # o padrão do Power BI: do maior para o menor
+        if base["tipo"] == "tendencia":
+            ordem = [{"campo": grupos[0], "desc": False}]           # o número grande é o do último ponto: a ordem é a do tempo
         feito = [n for n in self.trocas if self._usa(medidas, n)] + [t for t in self.fontes if self._le(medidas + grupos, t)] + (["SQL do visual"] if d.get("sql") else []) + (["limite"] if d.get("limite") else [])
         estado = AGENTE if feito or any(c[0] == "dax" for f in filtros for c in f["cond"]) else TROCADO if muda else IGUAL
         nota = "; ".join(filter(None, [muda, f"traduzido pelo agente, confira: {', '.join(feito)}" if feito else None]))
@@ -656,6 +664,10 @@ def _filtro_aibi(pid, p, plano, datasets):
     return {"name": f"{pid}_filtro_{p}", "queries": qs, "spec": spec}
 
 
+EM_OUTRA_FORMA = {"tendencia": "o cartão com tendência vira linha no AI/BI", "multiplos": "os gráficos lado a lado viram um gráfico só, com uma linha por item, no AI/BI",
+                  "meta": "a meta vira uma segunda coluna no AI/BI, e não um traço"}
+
+
 def _widget(v, plano, notas, pg):
     if v["tipo"] == "texto":
         ls = [f"## {v['texto'][0]}\n"] + ["\n" + t + "\n" for t in v["texto"][1:]] if len(v["texto"]) > 1 or v["h"] <= 60 else [v["texto"][0]]
@@ -714,12 +726,22 @@ def _widget(v, plano, notas, pg):
     elif not de("eixo") or not de("valor"):
         spec = {"version": 2, "widgetType": "table", "encodings": {"columns": _cols_tab(cols)}}
         notas.append(f"{onde}: gráfico sem categoria ou sem valor vira tabela")
+    elif t == "cascata":
+        c, (y,) = de("eixo")[0], de("valor")
+        spec, usa = {"version": 1, "widgetType": "waterfall", "encodings": {"x": eixo(c), "y": medidas([y])}}, [c, y]
+    elif t == "calor":
+        ramo = {"mode": "custom-sequential", "start": marca.SEQ_INICIO, "end": marca.SEQ_FIM}
+        usa = [de("serie")[0], de("eixo")[0], de("valor")[0]]
+        spec = {"version": 3, "widgetType": "heatmap", "encodings": {"x": eixo(usa[0], "categorical"), "y": eixo(usa[1], "categorical"), "color": {"fieldName": usa[2]["nome"], "displayName": usa[2]["rotulo"], "scale": {"type": "quantitative", "colorRamp": ramo}}}}
     elif de("linha2"):
         spec = {"version": 1, "widgetType": "combo", "encodings": {"x": eixo(de("eixo")[0]), "y": {"scale": {"type": "quantitative"}, "primary": {"fields": [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in de("valor")]},
                 "secondary": {"fields": [{"fieldName": c["nome"], "displayName": c["rotulo"]} for c in de("linha2")]}}, "label": {"show": False}}}
         usa = de("eixo")[:1] + de("valor", "linha2")
     else:
-        x, y, tipo = eixo(de("eixo")[0]), medidas(de("valor")), {"linha": "line", "area": "area"}.get(t, "bar")
+        if t in EM_OUTRA_FORMA:
+            notas.append(f"{onde}: {EM_OUTRA_FORMA[t]}")
+            de = lambda *p: [c for c in cols if c["papel"] in p or c["papel"] == "meta" and "valor" in p]           # noqa: E731
+        x, y, tipo = eixo(de("eixo")[0]), medidas(de("valor")), {"linha": "line", "area": "area", "tendencia": "line", "multiplos": "line"}.get(t, "bar")
         if t in ("barra", "barra_h") and x["scale"]["type"] == "categorical":
             x["scale"]["sort"] = {"by": "natural-order"}
         enc = {"x": y, "y": x} if t == "barra_h" else {"x": x, "y": y}

@@ -204,6 +204,7 @@ python3 paineis_html/painel_html.py consultar specs/.local/paineis/<nome>
 | H12 | erro | dado embutido no HTML diferente do `dados.json` |
 | H13 | erro | SQL que não é só leitura (só `SELECT` ou `WITH`, um comando) |
 | H14 | erro | dataset com mais de 2000 linhas (não é agregado de painel) |
+| H15 | erro | forma sem um campo que ela pede (`calor` e `multiplos`: `serie`; `meta`: `meta`), ou com mais de um valor |
 
 ## Exemplo
 

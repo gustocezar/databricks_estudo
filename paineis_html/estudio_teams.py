@@ -116,7 +116,7 @@ def _grafico(w: dict, ds: dict) -> list[dict]:
         for l in ls:
             if l[y] is not None:
                 series.setdefault(limpo(l[w["serie"]]) if w.get("serie") else limpo(w["rotulos"][y]), []).append(l)
-        g = {"type": "Chart.Line" if w["tipo"] == "linha" else "Chart.VerticalBar.Grouped",
+        g = {"type": "Chart.Line" if w["tipo"] in ("linha", "tendencia", "multiplos") else "Chart.VerticalBar.Grouped",
              "data": [{"legend": n, "values": [{"x": _mes(l[eixo]), "y": num(l[y])} for l in v[-MAX_PONTOS:]]} for n, v in series.items()]}
         if w.get("empilhada"):
             g["stacked"] = True
@@ -143,7 +143,7 @@ def cartao(spec: dict, dados: dict, link: str, avisos: list[str] = ()) -> dict:
             linhas.append({"type": "TextBlock", "text": ("+" if d > 0 else "") + P.fmt_delta(d, w["formato"]) + " " + limpo(w.get("rotulo_comparacao", "frente ao anterior")),
                            "wrap": True, "spacing": "None"})
         corpo.append({"type": "Container", "items": linhas})
-    g = next((w for w in ws if w["tipo"] in ("linha", "barra", "barra_h")), None)
+    g = next((w for w in ws if w["tipo"] in ("linha", "barra", "barra_h", "tendencia", "multiplos", "calor")), None)
     if g:
         corpo += _grafico(g, dados["datasets"][g["dataset"]])
     n = len([w for w in ws if w["tipo"] != "kpi"])

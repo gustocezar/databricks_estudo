@@ -30,7 +30,7 @@ Painel com dado real fica em `specs/.local/paineis/<nome>/` (o `.gitignore` cobr
 
 Copie a estrutura de [paineis_html/exemplos/carteira/painel.yml](../../../paineis_html/exemplos/carteira/painel.yml):
 `titulo`, `descricao`, `pedido` (as palavras do usuário), `datasets` (cada um com `fonte` e `sql`) e `paginas` com os
-`widgets` (`kpi`, `linha`, `barra`, `barra_h`, `tabela`, `texto`).
+`widgets` (`kpi`, `linha`, `barra`, `barra_h`, `tabela`, `texto`, e `tendencia`, `cascata`, `calor`, `meta`, `multiplos`).
 
 - **SQL só de leitura** sobre `pos_venda.ontologia.mv_*` com `MEASURE()`, um comando por dataset, sempre agregado (no
   máximo 2000 linhas) e sem coluna de identificador pessoal.
@@ -44,6 +44,9 @@ Copie a estrutura de [paineis_html/exemplos/carteira/painel.yml](../../../painei
   tabela para detalhe. No máximo 8 séries por gráfico. Um eixo só.
 - Linha em que tudo fica perto do teto (nota de 98% a 100%): use `eixo_zero: false` e diga isso na `nota`. Barra sempre
   começa em zero. `ordenar: nao` no `barra_h` mantém a ordem do SQL.
+- Outras formas, todas com `x` e um `y`: `tendencia` (último valor com minigráfico; `meta` opcional), `cascata` (o que
+  aumentou e reduziu até o total; diga o `kpi`, que precisa ser aditivo), `calor` (cruzamento, com `serie`), `meta`
+  (barra e traço, com a coluna em `meta`) e `multiplos` (um gráfico pequeno por item de `serie`).
 
 ## 4. Checar a especificação (sem rede)
 

@@ -22,7 +22,8 @@ MODELOS = {
     "detalhado": "um gráfico por linha, na largura toda, com as tabelas logo depois",
 }
 TIPOS = {"cartao": "card", "linha": "lineChart", "area": "areaChart", "barra": "clusteredColumnChart", "barra_h": "clusteredBarChart",
-         "pizza": "donutChart", "tabela": "tableEx"}
+         "pizza": "donutChart", "tabela": "tableEx", "tendencia": "kpi", "cascata": "waterfallChart", "calor": "calor", "meta": "barraMeta", "multiplos": "multiplos"}
+PEDE = {"tendencia": (1, 2, False), "cascata": (1, 1, False), "calor": (1, 1, True), "meta": (2, 2, False), "multiplos": (1, 1, True)}      # valores (de, até) e se precisa de serie
 GRUPOS = ("paginas", "visuais", "indicadores")
 CARTOES, TABELAS = ("card", "cardVisual", "multiRowCard", "gauge", "kpi"), ("tableEx", "table", "pivotTable", "matrix")
 FILTROS = ("slicer", "advancedSlicerVisual", "listSlicer")
@@ -66,7 +67,7 @@ def modelo_yml(inv, e=None) -> str:
     for g, itens in menu(inv).items():
         o += [f"{g}:"] + [f"  {q(i)}: {'sim' if _sim((e.get(g) or {}).get(i, 'sim'), i) else 'nao'}" for i in itens] + ([] if itens else ["  {}"]) + [""]
     o += ["# O que acrescentar. Vale nos dois modos. Exemplo:", "# novos:", "#   indicadores:", '#     "Ticket médio novo": {dax: "DIVIDE([Valor], [Quantidade])", formato: "R$ #,0.00", descricao: "Valor por unidade"}',
-          "#   visuais:", f'#     - {{pagina: "...", titulo: "Ticket por mês", tipo: linha, eixo: "Calendário[Mês]", valores: ["Ticket médio novo"]}}', f"#   tipos: {', '.join(TIPOS)}; serie: \"Tabela[Coluna]\" é opcional",
+          "#   visuais:", f'#     - {{pagina: "...", titulo: "Ticket por mês", tipo: linha, eixo: "Calendário[Mês]", valores: ["Ticket médio novo"]}}', f"#   tipos: {', '.join(TIPOS)}; serie: \"Tabela[Coluna]\" é opcional, e obrigatória em calor e multiplos; em meta e tendencia, o segundo valor é a meta",
           "novos: {indicadores: {}, visuais: []}" if not nv["indicadores"] and not nv["visuais"] else "novos: " + json.dumps(nv, ensure_ascii=False, indent=2).replace("\n", "\n  "), ""]
     return "\n".join(o)
 
@@ -146,10 +147,14 @@ def novo_visual(m, d, k) -> dict:
     if tipo not in ("cartao", "tabela") and not d.get("eixo"):
         raise Invalido(f"escopo.yml: o visual novo '{d['titulo']}' precisa de eixo")
     eixo, serie = ([_campo(m, d[x])] if d.get(x) else [] for x in ("eixo", "serie"))
-    papeis = {"Values": eixo + vs} if tipo in ("cartao", "tabela") else {"Category": eixo, "Series": serie, "Y": vs}
+    if tipo in PEDE:
+        a, b, cor = PEDE[tipo]
+        if not a <= len(vs) <= b or bool(serie) != cor:
+            raise Invalido(f"escopo.yml: o visual novo '{d['titulo']}' ({tipo}) pede {a if a == b else f'{a} ou {b}'} em valores" + (" e uma serie" if cor else ", sem serie") + ("; o segundo é a meta" if b == 2 else ""))
+    papeis = {"Indicator": vs[:1], "Goal": vs[1:], "TrendLine": eixo} if tipo == "tendencia" else {"Category": eixo, "Y": vs[:1], "TargetValue": vs[1:]} if tipo == "meta" else {"Values": eixo + vs} if tipo in ("cartao", "tabela") else {"Category": eixo, "Series": serie, "Y": vs}
     return {"id": f"novo{k}", "tipo": TIPOS[tipo], "x": 0, "y": 0, "w": 400, "h": 130 if tipo == "cartao" else 300, "z": 0, "papeis": {a: b for a, b in papeis.items() if b},
             "titulo": str(d["titulo"]), "subtitulo": None, "texto": [], "filtros": [], "oculto": False, "selecao": None, "acao": None, "novo": True,
-            "ordem": [{"campo": eixo[0], "desc": False}] if eixo and tipo in ("linha", "area") else []}
+            "ordem": [{"campo": eixo[0], "desc": False}] if eixo and tipo in ("linha", "area", "tendencia", "cascata", "calor", "multiplos") else []}
 
 
 def _grade(vs, largura, colunas) -> float:

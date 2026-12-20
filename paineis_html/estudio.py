@@ -53,7 +53,8 @@ TELA = AQUI / "estudio" / "tela.html"
 BIBLIOTECA = yaml.safe_load((AQUI / "estudio" / "biblioteca.yml").read_text(encoding="utf-8"))
 MAX_TEXTO = 1000
 LARGURAS = (4, 6, 8, 12)
-FORMAS = {"linha": "Linha", "barra": "Colunas", "empilhada": "Colunas empilhadas", "barra_h": "Barras deitadas", "tabela": "Tabela"}
+FORMAS = {"linha": "Linha", "barra": "Colunas", "empilhada": "Colunas empilhadas", "barra_h": "Barras deitadas", "tabela": "Tabela",
+          "tendencia": "Cartão com tendência", "calor": "Mapa de calor", "multiplos": "Gráficos lado a lado"}
 
 
 class Pedido(ValueError):
@@ -90,8 +91,8 @@ def formas(v: dict) -> list[str]:
     if v.get("categoria"):
         return ["barra_h", "barra", "tabela"]
     if v.get("serie"):
-        return ["empilhada", "barra", "linha", "tabela"] if empilha else ["linha", "barra", "tabela"]
-    return ["linha", "barra", "tabela"]
+        return ["empilhada", "barra", "linha", "multiplos", "calor", "tabela"] if empilha else ["linha", "barra", "multiplos", "calor", "tabela"]
+    return ["linha", "barra", "tendencia", "tabela"]
 
 
 def montar(v: dict, forma: str) -> dict:
@@ -109,7 +110,7 @@ def montar(v: dict, forma: str) -> dict:
     if forma == "barra_h":
         return {"tipo": "barra_h", **w, "categoria": v["eixo"], "y": v["medida"], "rotulo": v["rotulo"],
                 **({"ordenar": "nao"} if v["eixo"] == "safra" else {})}
-    w.update(tipo="linha" if forma == "linha" else "barra", x=v["eixo"], y=v["medida"], rotulos={v["medida"]: v["rotulo"]})
+    w.update(tipo=forma if forma in ("linha", *P.FORMAS_MOTOR) else "barra", x=v["eixo"], y=v["medida"], rotulos={v["medida"]: v["rotulo"]})
     if v.get("serie"):
         w["serie"] = v["serie"]
     if forma == "empilhada":

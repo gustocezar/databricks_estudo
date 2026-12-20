@@ -16,6 +16,20 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 20/12/2026
+
+### Cinco formas novas de gráfico, nos dois geradores de painel
+- **O que mudou:**
+  - **formas:** cartão com tendência e meta, cascata, mapa de calor, barra com meta e gráficos pequenos lado a lado, no HTML e no React, com um desenho só (`motor.js`);
+  - **Power BI:** a cascata sai como cascata, e não mais como colunas; o KPI com tendência vira cartão com minigráfico; o medidor ganha a barra com o traço da meta;
+  - **AI/BI:** a cascata e o mapa de calor usam o gráfico próprio; as outras três viram linha ou colunas, com aviso;
+  - **travas:** a cascata recusa indicador que não se soma (H05), e a forma sem o campo que pede é recusada (H15).
+- **Por quê:** o dono pediu mais opções de representar a informação. Nenhuma biblioteca nova foi instalada.
+- **Onde:** `powerbi_migracao/` (`motor.js`, `motor.css`, `desenho.py`, `escopo.py`, `testes_formas.py`), `paineis_html/` (`painel_html.py`, `estudio.py`, `estudio_teams.py`, `estudio/tela.html`, `appkit_modelo/Forma.tsx`) e `governanca/mutantes.py`.
+- **Conferência:** `migrar.py testar` 320/320; `painel_html.py testar` 50/50; `estudio.py testar` 286/286; 12 mutantes novos, todos pegos; o app React passou na conferência de tipos; as cinco formas abertas no navegador com dado fictício, no claro e no escuro.
+- **Não verificado:** as formas no AI/BI publicado no Databricks; o app React rodando; a escolha das formas clicada na tela do estúdio.
+- **Docs atualizadas:** README da migração e do painel · manual do estúdio · skill `painel-html` · 09 · Situação
+
 ## 19/12/2026
 
 ### Login do Power BI: a tela não fica mais presa quando o navegador não abre

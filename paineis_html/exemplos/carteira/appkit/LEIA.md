@@ -8,8 +8,12 @@ as permissões dela, e a auditoria registra quem consultou. Nenhum número está
 
 | Arquivo | O que é |
 |---|---|
+| `client/src/pages/painel/Forma.tsx` | cascata, mapa de calor, barra com meta, gráficos lado a lado e cartão com tendência |
 | `client/src/pages/painel/PainelPage.tsx` | a página: abas, KPIs, gráficos do AppKit, "ver tabela" e de onde vem cada número |
 | `client/src/pages/painel/formato.ts` | formato pt-BR, valor do KPI e pivô das séries (mesmas regras do HTML) |
+| `client/src/pages/painel/motor.css` | o desenho dessas formas, o mesmo do HTML |
+| `client/src/pages/painel/motor.d.ts` | o desenho dessas formas, o mesmo do HTML |
+| `client/src/pages/painel/motor.js` | o desenho dessas formas, o mesmo do HTML |
 | `client/src/pages/painel/spec.ts` | páginas, widgets, cores e o SQL para o rodapé (sem número de dado) |
 | `config/queries/ds_evolucao.obo.sql` | a consulta do dataset, igual ao `painel.yml`; roda como a pessoa |
 | `config/queries/ds_faixa.obo.sql` | a consulta do dataset, igual ao `painel.yml`; roda como a pessoa |

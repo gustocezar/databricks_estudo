@@ -233,6 +233,24 @@ PORTOES = {
         ("novo-na-homologacao", "    if not any(v.get(\"novo\") for p in plano[\"paginas\"]", "    if True or not any(v.get(\"novo\") for p in plano[\"paginas\"]", "o que é novo entra na comparação com o Power BI"),
         ("sem-registro", "        tira = lambda p, v, porque: fora.append(", "        tira = lambda p, v, porque: [].append(", "o que ficou de fora some sem aviso"),
     ]),
+    "formas": ("powerbi_migracao/motor.js", [
+        ("cascata-sem-encadear", "itens.push({ nome: c.nome, de: ac, ate: ac + y,", "itens.push({ nome: c.nome, de: 0, ate: y,", "a cascata desenha cada item do zero e o total não fecha"),
+        ("percentual-somado", "if (f.t !== 'percentual') itens.push(", "if (true) itens.push(", "a cascata soma percentual e mostra um total que não existe"),
+        ("vazio-vira-zero", "const y = s.ys[i]; if (y === null) return;", "const y = s.ys[i] ?? 0;", "a combinação sem dado aparece como zero no mapa de calor"),
+        ("corte-calado", "if (ss.length > MAX) {", "if (false) {", "o painel esconde gráficos e não diz"),
+        ("meta-de-outro-ponto", "linhas.find((q) => rot(q[ex.nome], ex.f) === cats[u].nome)", "linhas[0]", "o cartão mostra a meta de outro período"),
+    ], "powerbi_migracao/testes_formas.py"),
+    "formas_painel": ("paineis_html/painel_html.py", [
+        ("saldo-na-cascata", """            if k and k["aditividade"] != "aditivo":""", "            if False:", "a cascata soma saldos de dias diferentes"),
+        ("cascata-sem-kpi", '            if not k and not w.get("fora_das_fichas"):\n                r.append(achado("H04", onde, f"a cascata', '            if False:\n                r.append(achado("H04", onde, f"a cascata', "a cascata soma um indicador que ninguém disse qual é"),
+        ("forma-incompleta", "            if falta:\n", "            if False:\n", "o gráfico sai em branco por falta de um campo"),
+        ("meta-fora-do-dado", '"categoria", "coluna", "meta")]', '"categoria", "coluna")]', "a meta aponta para coluna que não existe e o traço some"),
+    ]),
+    "formas_plano": ("powerbi_migracao/desenho.py", [
+        ("troca-sem-aviso", "        if t in EM_OUTRA_FORMA:\n            notas.append(", "        if t in EM_OUTRA_FORMA:\n            (lambda x: x)(", "a forma muda no AI/BI e ninguém avisa"),
+        ("tendencia-sem-ordem", 'if base["tipo"] == "tendencia":\n            ordem', 'if False:\n            ordem', "o número grande deixa de ser o do último período"),
+        ("detalhe-some", 'if base["tipo"] == "cascata" and (any(p == "serie"', 'if base["tipo"] == "cascata" and (any(p == "nada"', "a cascata com detalhamento sai como igual e mistura os itens"),
+    ], "powerbi_migracao/testes_formas.py"),
     "assessment": ("powerbi_migracao/assessment.py", [
         ("baseline-reescrita", "    if nova_baseline or vazia or not fb.exists():", "    if True:", "cada leitura vira a baseline e a deriva some"),
         ("baseline-sem-modelo", "if nova_baseline or vazia or", "if nova_baseline or", "a leitura sem modelo vira baseline, e o modelo que chega depois parece mudança"),
@@ -510,8 +528,8 @@ PORTOES = {
 }
 
 
-# portão cujos casos só rodam com uma biblioteca: sem ela, o mutante sairia VIVO sem ter sido avaliado
-PRECISA = dict.fromkeys(("dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb")
+# portão cujos casos só rodam com uma biblioteca ou com o Node: sem ela, o mutante sairia VIVO sem ter sido avaliado
+PRECISA = dict.fromkeys(("dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb") | {"formas": "node"}
 
 
 def copiar(destino):
@@ -570,8 +588,8 @@ def cmd_checar(argv):
         copiar(pathlib.Path(tmp))
         for nome in nomes:
             script, mutantes, *teste = PORTOES[nome]
-            if (b := PRECISA.get(nome)) and not importlib.util.find_spec(b):
-                print(f"AVISO    {nome}: NÃO AVALIADO, falta a biblioteca {b} ({len(mutantes)} mutantes)")
+            if (b := PRECISA.get(nome)) and not (shutil.which(b) if b == "node" else importlib.util.find_spec(b)):
+                print(f"AVISO    {nome}: NÃO AVALIADO, falta {b} ({len(mutantes)} mutantes)")
                 pulados.append(nome)
                 continue
             for mid, veredito, detalhe in avaliar(tmp, script, mutantes, *teste):
