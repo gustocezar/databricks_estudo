@@ -1,5 +1,7 @@
 # Guia de teste no trabalho
 
+Vai testar também o Copilot e uma base real na mesma ida? Comece pelo [roteiro do teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que aponta para cá.
+
 Para testar com um relatório real. A análise não usa o Databricks; só o passo 4 gasta warehouse.
 
 ## Antes
@@ -7,7 +9,7 @@ Para testar com um relatório real. A análise não usa o Databricks; só o pass
 1. **Escolha um relatório simples**, com até 5 páginas, que leia o Databricks, e que você possa usar em teste.
 2. **Confirme que pode** copiar a definição dele para a sua máquina. Ela tem nomes de tabelas, regras e textos. O agente de
    código também lê esses documentos: use um que a empresa autorize.
-3. Tenha Python 3.10 ou mais novo com `pyyaml`, e o Databricks CLI com um perfil que leia as tabelas do relatório.
+3. Prepare a máquina com `python3 bootstrap.py instalar` (Python 3.11 ou mais novo; no Windows, `py`) e tenha o Databricks CLI com um perfil que leia as tabelas do relatório.
 4. Na primeira vez, dê um **apelido** ao relatório, e nunca o nome real. Tudo fica em `specs/.local/`, fora do Git.
 
 Teste da instalação:

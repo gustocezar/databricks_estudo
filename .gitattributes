@@ -1,0 +1,2 @@
+# Fim de linha igual em todas as máquinas: o Git do Windows troca LF por CRLF no clone, e as cópias das skills deixam de bater com a fonte.
+* text=auto eol=lf

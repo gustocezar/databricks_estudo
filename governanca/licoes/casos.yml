@@ -205,3 +205,4 @@ simples:
   L163: {parecidas: [], trava: {tipo: teste, arquivo: governanca/guarda.py, trecho: "git diff -- a | git apply --reverse"}}
   L164: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/visoes.py, trecho: "grupos: a posição do visual soma a dos grupos em que ele está"}}
   L165: {parecidas: [], trava: {tipo: teste, arquivo: powerbi_migracao/testes_relacoes.py, trecho: "muitos para muitos: com tudo em Todos, o painel dá o mesmo total de sem filtro"}}
+  L166: {parecidas: [], trava: {tipo: teste, arquivo: bootstrap.py, trecho: "o clone no Windows mantém o fim de linha, e as cópias das skills batem"}}

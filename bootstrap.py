@@ -254,6 +254,8 @@ def testar() -> int:
     ok("conferir não passa com o obrigatório faltando, nem roda as checagens", r_falta == 1 and sem_rodar == [])
     ok("conferir sai com 1 quando uma checagem falha, e com 0 quando todas passam", r_ruim == 1 and r_bom == 0)
     ok("nenhum login é feito pelo script", "Logins, que só você faz" in saida.getvalue() and not any("login" in " ".join(map(str, c)) for c in nao + com_sim + so_bib))
+    atributos = RAIZ / ".gitattributes"
+    ok("o clone no Windows mantém o fim de linha, e as cópias das skills batem", atributos.exists() and "* text=auto eol=lf" in atributos.read_text(encoding="utf-8").splitlines())
     ok("as checagens apontam para scripts que existem", all((RAIZ / a[0]).exists() for _, a in CONFERENCIAS))
     print(f"{sum(casos)}/{len(casos)}")
     return 0 if all(casos) else 1

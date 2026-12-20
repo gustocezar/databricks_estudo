@@ -47,8 +47,8 @@ AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 sys.path.insert(0, str(AQUI))
 import apelidos  # noqa: E402
+from sql_util import PERFIL  # noqa: E402
 
-PERFIL = "dbx-workshop"
 PROFUNDIDADE = 6
 FATO = re.compile(r"^(fact|fato|fct|ft|f)_", re.I)
 DIM = re.compile(r"^(dim|dimensao|dm|d)_", re.I)

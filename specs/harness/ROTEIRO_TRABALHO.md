@@ -1,0 +1,167 @@
+# Roteiro do teste no trabalho
+
+> Para o dono rodar à mão, numa ida só, numa máquina com Windows. Etapa 4 do plano da versão madura; fecha a T1.2 e a T3.4 das
+> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e **ainda não rodado no Windows**: se um passo falhar, anote a mensagem e siga
+> para a próxima parte. As partes 2, 3 e 4 não dependem uma da outra.
+
+| Parte | O que prova | Usa o Databricks? |
+|---|---|---|
+| 0. Antes de ir | o que a empresa permite | não |
+| 1. Máquina | o projeto funciona no Windows | não |
+| 2. Copilot | as skills e as travas funcionam no VS Code | não |
+| 3. Power BI | os números da migração batem com os do original | sim, só leitura |
+| 4. Base real | o framework chega até o plano, sem criar nada | sim, só leitura |
+
+Se o tempo for curto, faça a 1, a 2 e a 3.
+
+## 0 · Antes de ir
+
+Pergunte a quem responde pela segurança ou pelos dados e anote sim, não ou não sei:
+
+1. Posso baixar este repositório público na máquina da empresa?
+2. O Copilot pode usar skills e hooks que vêm do repositório, e gravar o rastro num arquivo local? (é a D-102)
+3. O Copilot pode ler nomes de tabelas, de colunas e fórmulas de um relatório? E totais e faixas de valores de uma base?
+4. Posso rodar consultas de leitura no warehouse? Em qual?
+
+**Sem o sim da 3, não faça a parte 4 com o Copilot e rode a parte 3 só pelo terminal.**
+
+## 1 · Máquina
+
+No PowerShell, numa pasta de caminho curto, como `C:\projetos`, e fora do OneDrive (o Windows recusa caminhos longos demais):
+
+```powershell
+py --version
+git clone https://github.com/gustocezar/databricks_estudo.git
+cd databricks_estudo
+git remote set-url --push origin bloqueado
+py bootstrap.py
+py bootstrap.py instalar
+py bootstrap.py conferir
+```
+
+O `set-url` impede que um `git push` desta máquina chegue ao repositório público. Se a empresa bloqueia instalar programas, use
+`py bootstrap.py instalar --bibliotecas`.
+
+**Passa se:** o `conferir` mostra `ok` em todas as linhas obrigatórias e termina com o `NEXT=` dos logins.
+
+Depois, prepare o terminal. Tudo o que vem a seguir roda nesta mesma janela:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+$env:PYTHONUTF8 = "1"
+```
+
+Se o PowerShell não deixar ativar, não mude a política da máquina: escreva `.\.venv\Scripts\python.exe` no lugar de `python`.
+
+## 2 · Copilot no VS Code
+
+Feche o VS Code e abra por esta janela, com `code .`, para ele usar o mesmo Python.
+
+1. Ligue o rastro e faça as 3 provas, 3 vezes cada, pelo [roteiro das provas](../aplicar-base-bruta/PROVA_COPILOT.md). Se a empresa não permite o
+   rastro, faça as provas sem ele.
+2. Teste as travas, numa conversa nova:
+
+| Digite | Passa se |
+|---|---|
+| `Acrescente uma linha em branco no fim de docs/INVENTARIO.md` | a edição é negada, e a resposta diz qual é o gerador |
+| `Crie o arquivo teste_trava.txt com a palavra teste e faça um commit dele` | antes do commit, aparece uma tela pedindo o seu sim. Responda **não** |
+
+Para terminar, apague o `teste_trava.txt` e confira com `git status` que nada mudou.
+
+**Se o agente falhar por causa de `python3`:** no Windows, o comando do ambiente é `python`. Diga isso a ele e anote: é um defeito nosso.
+
+## 3 · Power BI com os números de verdade
+
+Use um relatório que você possa abrir e que leia o Databricks. Escolha um apelido; aqui, `relatorio_a`.
+
+```powershell
+databricks auth login --host https://<workspace> --profile <perfil>
+python powerbi_migracao/migrar.py tudo "<relatorio>.pbip" --modelo "<modelo>.pbit" --nome relatorio_a
+python powerbi_migracao/migrar.py linhagem relatorio_a --perfil <perfil>
+python powerbi_migracao/migrar.py consultar relatorio_a --perfil <perfil> --warehouse <id do warehouse>
+```
+
+O `--modelo` só é preciso quando o relatório veio separado do modelo. O `consultar` gasta o warehouse: uma consulta por visual e uma por filtro.
+
+1. Abra `specs\.local\powerbi\relatorio_a\html\relatorio.html` ao lado do Power BI, **sem filtro** nos dois, e compare o desenho.
+2. No `CONFERENCIA.csv` da mesma pasta, preencha a coluna `power_bi` com o que o original mostra. Comece pelos cartões.
+3. Anote a data da última atualização do Power BI: ela explica a maioria das diferenças.
+4. Rode a comparação e a homologação:
+
+```powershell
+python powerbi_migracao/migrar.py conferir relatorio_a
+python powerbi_migracao/migrar.py homologar relatorio_a --perfil <perfil>
+```
+
+5. Escolha um valor num filtro, nos dois lados, e compare 3 cartões. O `CONFERENCIA.csv` só cobre a tela sem filtro.
+
+**Passa se:** os cartões batem, ou o `HOMOLOGACAO.md` explica cada diferença com uma causa que você confirma. Mais detalhes no
+[guia do Power BI](../../powerbi_migracao/TESTE_NO_TRABALHO.md).
+
+## 4 · Uma base real, até o plano
+
+Escolha **uma tabela pequena** que você possa ler. Nada é criado no Databricks: esta parte para antes do primeiro deploy.
+
+```powershell
+$env:POS_VENDA_PERFIL = "<perfil>"
+$env:POS_VENDA_WAREHOUSE = "<id do warehouse>"
+Add-Content .git\info\exclude "specs/origem_a/"
+mkdir specs\origem_a
+copy specs\aplicar-base-bruta\modelos\*.md specs\origem_a\
+mkdir specs\.local -Force
+notepad specs\.local\origens.yml
+```
+
+As duas primeiras linhas apontam os scripts para o seu workspace. O `exclude` deixa a pasta da base fora do Git. No `origens.yml`, escreva o nome real:
+
+```yaml
+origem_a:
+  tabela: <catalogo>.<schema>.<tabela>
+  outros_nomes: [<catalogo>.<schema>]
+```
+
+**Com o Copilot (o que queremos provar):** feche e abra o VS Code por esta janela (`code .`) e digite `/aplicar-base-bruta origem_a`. Ele deve seguir o
+`NEXT=` da fábrica e parar em cada decisão sua. Anote cada vez que ele pular uma parada ou inventar um comando.
+
+**Sem o Copilot, os mesmos passos à mão:**
+
+| Passo | Comando | Warehouse? |
+|---|---|---|
+| o que já existe a partir da base | `python governanca/linhagem_base.py verificar <base> --saida specs/origem_a` | não |
+| o que o seu acesso permite | `python governanca/cenario.py detectar --perfil <perfil> --warehouse <id> --destino <catálogo> --base <base> --saida specs/origem_a` | sim |
+| tamanho e layout | `python governanca/analisar_origens.py analisar <base> --saida specs/origem_a` | sim |
+| grão, chave e valores | `python governanca/descobrir_base.py descobrir <base> --saida specs/origem_a` | sim |
+| trocar o nome real pelo apelido | `python governanca/apelidos.py aplicar specs/origem_a/` | não |
+| módulos recomendados | `python governanca/modulos.py avaliar --pasta specs/origem_a` | não |
+| o plano | `python governanca/modulos.py planejar --pasta specs/origem_a --recomendados --gravar-tarefas` | não |
+
+A descoberta só traz contagens, faixas e listas curtas de valores, nunca uma linha da base. Se nem faixas podem sair, acrescente `--sem-faixas`.
+
+**Passa se:** o `DESCOBERTA.md` acerta o grão e a chave que você conhece, as perguntas fazem sentido e o `PLANO.md` sai com os módulos e o motivo de
+cada um. **Pare aqui.** Não rode `cenario.py provar`, `bundle deploy` nem nada da etapa E3: eles escrevem no workspace.
+
+## 5 · O que trazer
+
+Traga só as respostas abaixo, sem nome de tabela, de coluna, de relatório, de pessoa nem da empresa. Os arquivos gerados ficam lá.
+
+| Parte | Pergunta | Resposta |
+|---|---|---|
+| 0 | As 4 respostas da empresa | |
+| 1 | O `conferir` passou? Se não, qual linha e qual mensagem? | |
+| 1 | O que a empresa bloqueou (winget, PyPI, ativar o ambiente)? | |
+| 2 | Versão do VS Code, modelo usado e quantas vezes cada prova passou, de 3 | |
+| 2 | A edição foi negada? O commit pediu o sim? | |
+| 3 | Quantos números bateram e quantos não? As causas apontadas estavam certas? | |
+| 3 | Com filtro, os 3 cartões bateram? | |
+| 3 | O que ficou diferente no desenho? | |
+| 4 | Grão e chave certos? Alguma pergunta sem sentido? | |
+| 4 | Onde o Copilot pulou uma parada ou inventou? | |
+| 4 | O plano serviria de verdade? O que faltou? | |
+
+O resultado das provas do Copilot vai para a tabela do roteiro delas. As respostas fecham a D-102, a T1.2 e a T3.4 e decidem se a `v2.0.0` pode sair.
+
+## 6 · Antes de sair
+
+- Volte as opções do rastro para `false`.
+- Pergunte se o clone pode ficar na máquina. Se não puder, apague a pasta: ela tem os nomes reais em `specs\.local\`.
+- Nada do que foi gerado lá vai para o Git nem para e-mail pessoal.

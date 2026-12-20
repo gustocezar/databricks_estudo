@@ -1,10 +1,22 @@
-"""Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition."""
+"""Execução de SQL no warehouse do projeto pelo CLI (perfil dbx-workshop), com detecção da cota diária do Free Edition.
+
+Em outro workspace, aponte o seu antes de rodar: POS_VENDA_PERFIL (perfil do CLI) e POS_VENDA_WAREHOUSE (id do SQL warehouse).
+Com outro perfil e sem o warehouse, nada roda: o id do projeto não existe lá."""
 import json
+import os
 import subprocess
 import sys
 import time
 
-PERFIL, WAREHOUSE = "dbx-workshop", "5f010b8396e591fb"
+
+
+def ambiente(env=os.environ):
+    """(perfil, warehouse): os do projeto, ou os que a pessoa apontou. Warehouse vazio = falta dizer qual."""
+    perfil = env.get("POS_VENDA_PERFIL") or "dbx-workshop"
+    return perfil, env.get("POS_VENDA_WAREHOUSE") or ("5f010b8396e591fb" if perfil == "dbx-workshop" else "")
+
+
+PERFIL, WAREHOUSE = ambiente()
 
 
 class CotaEsgotada(Exception):
@@ -13,6 +25,8 @@ class CotaEsgotada(Exception):
 
 def executar(sql, catalogo=None, schema=None, espera=600):
     """Retorna (estado, mensagem_de_erro, linhas: list[dict])."""
+    if not WAREHOUSE:
+        return "FAILED", f"falta o warehouse do perfil {PERFIL}: defina POS_VENDA_WAREHOUSE com o id dele", []
     corpo = {"warehouse_id": WAREHOUSE, "statement": sql, "wait_timeout": "50s", "on_wait_timeout": "CONTINUE"}
     if catalogo:
         corpo.update({"catalog": catalogo, "schema": schema})
@@ -98,6 +112,11 @@ def testar():
         casos.append(("resultado cortado pelo limite reprova", executar("x")[0] == "FAILED"))
     with patch.object(subprocess, "run", side_effect=resp(primeira([["A"], ["B"]], 2))) as m:
         casos.append(("1 página: uma chamada só", executar("x")[2] == [{"v": "A"}, {"v": "B"}] and m.call_count == 1))
+    casos.append(("sem variável, vale o workspace do projeto", ambiente({}) == ("dbx-workshop", "5f010b8396e591fb")))
+    casos.append(("com variável, vale o da pessoa", ambiente({"POS_VENDA_PERFIL": "p", "POS_VENDA_WAREHOUSE": "w"}) == ("p", "w")))
+    with patch.dict(globals(), dict(zip(("PERFIL", "WAREHOUSE"), ambiente({"POS_VENDA_PERFIL": "p"})))), patch.object(subprocess, "run") as m:
+        e, erro, _ = executar("x")
+        casos.append(("outro perfil sem warehouse: recusa sem chamar nada", e == "FAILED" and "POS_VENDA_WAREHOUSE" in erro and m.call_count == 0))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)

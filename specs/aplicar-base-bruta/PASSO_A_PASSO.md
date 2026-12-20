@@ -38,6 +38,10 @@ Esperado: perfil válido; `.venv` com `databricks-sdk` e `behave`. O perfil tamb
 quando ele vem do perfil. Os scripts que importam o SDK (por exemplo,
 `gerar_powerbi.py visoes`) rodam com `<pasta>/regras/.venv/bin/python`.
 
+Os scripts de análise (`linhagem_base.py`, `analisar_origens.py`, `descobrir_base.py` e `tuning.py`) usam o perfil e o warehouse do pos_venda. Em outro
+workspace, aponte os seus antes de rodar: `POS_VENDA_PERFIL=<perfil>` e `POS_VENDA_WAREHOUSE=<id>`, como variáveis de ambiente. Com outro perfil e sem o
+warehouse, as consultas são recusadas. O `genie.py` e os scripts que publicam ainda têm o perfil fixo no código.
+
 ## E0 · Acesso e permissões
 
 | Passo | Comando | Esperado |

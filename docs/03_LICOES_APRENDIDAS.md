@@ -938,3 +938,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Power Query nos mesmos visuais e, depois, chave de texto ligada a chave de número. E o conserto do muitos para muitos ainda tirava do total quem não tem cadastro quando o
   filtro estava em "Todos": só a conta refeita à parte pegou. → depois de cada conserto, rode a migração inteira de novo antes de dizer quanto falta, e teste muitos para
   muitos com código repetido, código sem cadastro e filtro em "Todos". (`powerbi_migracao/testes_relacoes.py`)
+- **L166** Roteiro para outra máquina se ensaia numa cópia que imita a outra máquina. Em 19/12, ao escrever o roteiro do teste no trabalho, um clone com o fim de linha do
+  Windows reprovou a conferência das skills (as cópias não batiam com a fonte), e os scripts que analisam uma base real só conheciam o perfil e o warehouse do projeto. Na
+  máquina do autor, os dois passavam. → `.gitattributes` com `eol=lf`; perfil e warehouse por variável, e recusa quando falta o warehouse. Antes de entregar um roteiro,
+  clone com `git clone -c core.autocrlf=true` e rode as conferências lá. (`bootstrap.py testar`)

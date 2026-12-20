@@ -18,6 +18,22 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 19/12/2026
 
+### Roteiro do teste no trabalho, e dois consertos que ele pediu (L166)
+- **O que mudou:**
+  - **roteiro** de uma ida só, numa máquina com Windows: o que perguntar antes, a instalação, as provas e as travas do Copilot no VS Code, o Power BI com números de verdade,
+    uma base real até o plano e o que trazer de volta. Nada é criado no Databricks;
+  - **fim de linha:** `.gitattributes` mantém o mesmo em toda máquina. Sem ele, o clone do Windows reprovava a conferência das skills;
+  - **perfil e warehouse:** `POS_VENDA_PERFIL` e `POS_VENDA_WAREHOUSE` apontam os scripts de análise para outro workspace. Sem elas, nada muda. Com outro perfil e sem o
+    warehouse, a consulta é recusada.
+- **Por quê:** é a etapa 4 da versão madura. Ao conferir cada comando do roteiro, dois não funcionariam fora da máquina do autor.
+- **Onde:** `specs/harness/ROTEIRO_TRABALHO.md` (novo), `.gitattributes` (novo), `governanca/sql_util.py`, `governanca/linhagem_base.py`, `bootstrap.py`,
+  `powerbi_migracao/TESTE_NO_TRABALHO.md` e `specs/aplicar-base-bruta/PASSO_A_PASSO.md`.
+- **Conferência:** num clone com o fim de linha do Windows, as 6 conferências do `bootstrap.py` reprovavam em 2 e passam nas 6 com o conserto; `sql_util.py testar`, com 3 casos novos;
+  `linhagem_base.py testar` sem falha.
+- **Não verificado:** o roteiro num Windows de verdade (a simulação foi no macOS, só do fim de linha); as variáveis num outro workspace; o `genie.py` e os scripts que publicam, que
+  continuam com o perfil fixo.
+- **Docs atualizadas:** lições (L166) · framework (contagem) · passo a passo · guia do Power BI · 09 · Situação · ONDE_ESTA · tarefas do harness
+
 ### Power BI com modelo de verdade: muitos para muitos, junção do Power Query e mês por extenso (L165)
 - **O que mudou:** a tradução passou a fazer o que antes virava pendência:
   - **relação muitos para muitos:** o filtro do cadastro vira uma lista de códigos, cada um uma vez, e o fato não soma dobrado. Com o filtro em "Todos", quem não tem

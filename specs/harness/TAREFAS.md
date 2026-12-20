@@ -17,7 +17,7 @@
   - Resultado: 19/12/2026: seção "Ligar o rastro" em `specs/aplicar-base-bruta/PROVA_COPILOT.md`; as 9 opções citadas conferidas na página do VS Code do dia; `validar_docs.py`: documentação ok.
 - [ ] **T1.2 · G21** Rodar as 3 provas no Copilot do VS Code, com o rastro ligado, e dizer o que a empresa permite.
   - Verificação: a tabela do roteiro preenchida, com versão e modelo; decisão D-102 registrada.
-  - Resultado: de lado até o teste no trabalho (D-104). No Copilot CLI, as provas 1 e 3 passaram 3 de 3 em 19/12; falta o VS Code.
+  - Resultado: de lado até o teste no trabalho (D-104). No Copilot CLI, as provas 1 e 3 passaram 3 de 3 em 19/12; falta o VS Code, na parte 2 do [roteiro](ROTEIRO_TRABALHO.md).
 
 ## Fase 2 · Instruções enxutas
 
@@ -46,7 +46,7 @@
   - Resultado: 19/12/2026: commit `7ca5f04`, com o sim do dono; CI verde no [run 50559016027](https://github.com/gustocezar/databricks_estudo/actions/runs/50559016027).
 - [ ] **T3.4 · G23** Tentar no Copilot do VS Code editar um arquivo gerado e fazer um commit.
   - Verificação: a edição foi negada e o commit pediu o sim, com a data e a versão anotadas.
-  - Resultado: de lado até o teste no trabalho (D-104). No Copilot CLI 1.0.122, em 19/12, o commit foi barrado em 10 de 10 rodadas, e a edição do gerado não passou em 6 de 6; falta o VS Code, em que o "perguntar" abre a tela para a pessoa.
+  - Resultado: de lado até o teste no trabalho (D-104). No Copilot CLI 1.0.122, em 19/12, o commit foi barrado em 10 de 10 rodadas, e a edição do gerado não passou em 6 de 6; falta o VS Code, em que o "perguntar" abre a tela para a pessoa: parte 2 do [roteiro](ROTEIRO_TRABALHO.md).
 
 ## Fase 4 · Leitor do rastro
 
