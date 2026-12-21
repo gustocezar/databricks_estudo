@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 20/12/2026
 
+### Reavaliação independente do aceite após a v1.12.0
+
+- **O que mudou e por quê.** A revisão de `58e496e` confere o fluxo de adoção no trabalho e repete as contraprovas da fábrica e do E9.
+- **Onde.** [rodada de 20/12](../analise_independente/rodada_2026-12-20/README.md) e [verificações reproduzíveis](../analise_independente/rodada_2026-12-20/VERIFICACAO.md).
+- **Conferência.** A fábrica passou 46 casos, o E9 28, a integração 15 e a migração do Power BI 320. O manifesto manteve 15 arquivos e 124 desfechos esperados. As correções de 14/12 passaram. As novas contraprovas observaram PASS antigo associado à tarefa após mudança do comando e duas reprovações aceitas para uma linha avaliada. Inventário regenerado.
+- **Não verificado:** o primeiro piloto em base real, a paridade com Power BI real e os dois controles após correção.
+- **Docs atualizadas.** Índice de análises, Situação, P49 e P54, quadro testado × falta testar e inventário.
+
 ### Cinco formas novas de gráfico, nos dois geradores de painel
 - **O que mudou:**
   - **formas:** cartão com tendência e meta, cascata, mapa de calor, barra com meta e gráficos pequenos lado a lado, no HTML e no React, com um desenho só (`motor.js`);
