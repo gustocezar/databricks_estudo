@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 22/12/2026
 
+### Revisão independente das apresentações HTML na v1.14.1
+
+- **O que mudou.** A análise independente registrou dois achados reproduzíveis: soma parcial exibida como total do mês e aprovação de índice quebrado ou ausente.
+- **Por quê.** Dar ao responsável casos com controle, resultado observado e critério para decidir sobre uma correção.
+- **Onde.** [Rodada de 22/12](../analise_independente/rodada_2026-12-22/README.md) e [contraprovas](../analise_independente/rodada_2026-12-22/VERIFICACAO.md).
+- **Conferência.** No exemplo fictício, a ausência do valor de boleto mudou a queda anunciada de 9,2% para 40,7%, com conferência aprovada. A conferência também aceitou o índice com link quebrado e depois ausente. A suíte de apresentações passou 28/28 e a documentação foi validada.
+- **Não verificado:** apresentações com dado real e PDF impresso, fora do ensaio local.
+- **Docs atualizadas.** Índice da análise independente, Situação, quadro testado × falta testar e inventário.
+
 ### Dois defeitos do aceite corrigidos: prova de outro comando e contagem impossível
 - **O que mudou:**
   - **fábrica:** a prova guarda os comandos que a verificação pedia. Se eles mudam, a tarefa [x] bloqueia até rodar a prova nova; mudar só o texto não derruba;

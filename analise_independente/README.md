@@ -1,5 +1,7 @@
 # Análise independente do projeto de pós-venda
 
+**Rodada de 22/12/2026.** A revisão da v1.14.1 confirma as duas correções de aceite e reproduz dois problemas nas apresentações HTML: um total parcial tratado como completo e a aprovação de um índice quebrado ou ausente. [Ler a rodada](rodada_2026-12-22/README.md)
+
 **Rodada de 20/12/2026.** A revisão confirma as correções anteriores e verifica a adoção após a v1.12.0, incluindo o roteiro no trabalho, o harness e dois limites de aceite reproduzíveis. [Ler a rodada](rodada_2026-12-20/README.md)
 
 **Rodada de 14/12/2026.** A revisão da v1.7.0 e da fábrica P54 confirma as correções anteriores, reavalia o fluxo do primeiro piloto real e reproduz dois limites de aceite. [Ler a rodada](rodada_2026-12-14/README.md) · [Triagem do projeto](rodada_2026-12-14/TRIAGEM.md): os dois limites corrigidos em `3366bfb`, e o relatório externo (Kimi) conferido
