@@ -23,6 +23,35 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.14.1 · 22/12/2026 · dois defeitos do aceite corrigidos
+
+Versão de correção sobre a v1.14.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). A
+[revisão de 20/12](../analise_independente/rodada_2026-12-20/README.md) achou dois defeitos de prioridade alta no aceite. Eles existiam na
+v1.13.0 e na v1.14.0, e as notas dessas versões não os citaram.
+
+### O que muda
+
+| Defeito | Correção | Onde |
+|---|---|---|
+| A fábrica mantinha o `PASS` depois que o comando da verificação mudava | a tarefa bloqueia até rodar a prova nova | `governanca/fabrica.py` |
+| O fechamento (E9) aceitava contagem impossível, como 2 reprovações em 1 linha avaliada | a contagem não mede qualidade e reprova o `checar` | `governanca/antes_depois.py` |
+
+### O que mudou no workspace
+
+Nada foi implantado.
+
+### Como foi conferida
+
+- Sem rede, em 22/12: `fabrica.py testar` 54 de 54, `antes_depois.py testar` 37 de 37, `integracao.py testar` 15 de 15, 7 mutantes novos, todos
+  pegos, e a verificação do loop (`noturno.py checar`) sem falha. As contraprovas da revisão deixaram de passar.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- A correção não rodou em base real.
+- A prova da fábrica não percebe quando muda só o código do script que o comando chama; o commit gravado nela permite conferir.
+- Continuam valendo as limitações da v1.14.0 e da v1.13.0.
+
 ## v1.14.0 · 22/12/2026 · apresentações com os números do painel
 
 Versão menor sobre a v1.13.0, com uma novidade só: gerar a apresentação a partir de um painel já pronto. O

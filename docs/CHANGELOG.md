@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 22/12/2026
 
+### Dois defeitos do aceite corrigidos: prova de outro comando e contagem impossível
+- **O que mudou:**
+  - **fábrica:** a prova guarda os comandos que a verificação pedia. Se eles mudam, a tarefa [x] bloqueia até rodar a prova nova; mudar só o texto não derruba;
+  - **E9:** contagem fora de `0 ≤ reprovadas ≤ avaliadas`, ou que não é número inteiro, não mede qualidade e reprova o `checar`, mesmo com exceção do dono.
+- **Por quê:** a revisão de 20/12 marcou os dois como prioridade alta. As notas da v1.13.0 e da v1.14.0 não os citaram, e o conserto veio depois delas.
+- **Onde:** `governanca/fabrica.py`, `governanca/antes_depois.py` e `governanca/mutantes.py`.
+- **Conferência:** antes do conserto, 6 casos novos falhavam na fábrica e 8 no E9; depois, `fabrica.py testar` 54/54, `antes_depois.py testar` 37/37, `integracao.py testar` 15/15, `regressao_ensaios.py rodar` 15/15 e 7 mutantes novos, todos pegos. As contraprovas da revisão pararam de passar. As quatro pastas de `fabrica.py status --todas` seguem com o mesmo estado.
+- **Não verificado:** em base real. A prova não percebe quando muda só o código do script chamado pelo comando; o commit gravado nela permite conferir.
+- **Docs atualizadas:** framework (P49, P54) · 09 · Situação · versões (v1.14.1)
+
 ### v1.14.0: as apresentações
 - **O que mudou:** as notas da v1.14.0, com os seis modelos de apresentação e as limitações.
 - **Por quê:** o dono autorizou o envio e a versão, para as apresentações chegarem ao trabalho.

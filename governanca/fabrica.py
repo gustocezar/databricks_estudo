@@ -36,7 +36,8 @@ Prova (`evidencia`): o agente não declara que passou. O comando roda os `python
 "Verificação" cita entre crases, e o código de saída decide: `PASS` (sai 0), `FAIL` (sai 1) ou `UNPROVEN` (sai 3: nada a rodar
 aqui, gate do dono, comando com lacuna a preencher, ou que a guarda do harness só deixa rodar com o sim da pessoa). Grava em
 `evidencias.json`, na pasta da base. Tarefa [x] cuja última prova é `FAIL` bloqueia; [x] sem prova gravada continua valendo e aparece
-como prova antiga. O `PASS` vale para o comando que rodou, não para o resto do texto da verificação.
+como prova antiga. O `PASS` vale para o comando que rodou, não para o resto do texto da verificação. Se os comandos que a verificação
+pede mudarem depois da prova, a tarefa [x] bloqueia até rodar a prova nova (reavaliação de 20/12); mudar só o texto não derruba a prova.
 
 Quem decide o quê (autoridade, SPEC § 7): o gate é do dono; a tarefa sem gate é do agente; a prova é a verificação
 anotada no "Resultado", nunca o relato do agente.
@@ -160,6 +161,25 @@ def comandos_da_verificacao(texto):
     return rodam, ficam
 
 
+def comandos_pedidos(tarefa):
+    """Todos os comandos que a verificação pede hoje, os que rodam aqui e os que não; no gate, nenhum (quem prova é o dono)."""
+    if tarefa["gate"]:
+        return []
+    rodam, ficam = comandos_da_verificacao(tarefa["verificacao"])
+    return sorted(rodam + [c for c, _ in ficam])
+
+
+def prova_de_outra_verificacao(tarefa, prova):
+    """A prova foi gravada para comandos diferentes dos que a tarefa pede hoje (reavaliação de 20/12)?
+
+    Prova de antes de 22/12 não tem a lista "pedidos": vale pelos comandos que rodaram.
+    """
+    if "pedidos" in prova:
+        return prova["pedidos"] != comandos_pedidos(tarefa)
+    hoje = [] if tarefa["gate"] else comandos_da_verificacao(tarefa["verificacao"])[0]
+    return sorted(c["comando"] for c in prova["comandos"]) != sorted(hoje)
+
+
 def provar(tarefa, executar=None):
     """{estado, motivo, comandos}. Quem decide é o código de saída; sem comando que rode, nunca é PASS."""
     def real(c):
@@ -199,7 +219,7 @@ def cmd_evidencia(argv, executar=None):
     def git(*a):
         s = subprocess.run(["git", *a], cwd=RAIZ, capture_output=True, text=True)
         return s.stdout.strip() if s.returncode == 0 else ""
-    prova = {"tarefa": tid, **r, "quando": time.strftime("%Y-%m-%d %H:%M"), "commit": git("rev-parse", "--short", "HEAD"),
+    prova = {"tarefa": tid, **r, "pedidos": comandos_pedidos(tarefa), "quando": time.strftime("%Y-%m-%d %H:%M"), "commit": git("rev-parse", "--short", "HEAD"),
              "com_mudanca_sem_commit": bool(git("status", "--porcelain", "-uno"))}
     todas = {**provas_gravadas(pasta), tid: prova}
     (pasta / PROVAS).write_text(json.dumps({"gerado_por": "governanca/fabrica.py evidencia", "provas": [todas[k] for k in sorted(todas)]},
@@ -284,6 +304,9 @@ def status(pasta, gates=None):
             p = provas.get(t["id"])
             if p and p["estado"] == "FAIL":
                 bloqueio = bloqueio or (t, f"está [x], mas a última prova falhou ({p['motivo']})")
+            elif p and prova_de_outra_verificacao(t, p):
+                bloqueio = bloqueio or (t, "está [x], mas a verificação mudou depois da última prova, que é de outro comando. Rode "
+                                           f"`python3 governanca/fabrica.py evidencia --pasta {base['pasta']} --tarefa {t['id']}`")
             elif not t["gate"]:
                 contagem[p["estado"] if p else "antiga"] += 1
             faltam = sorted(set(DECISAO.findall(t["verificacao"])) - registradas)
@@ -507,6 +530,29 @@ def cmd_testar(_argv):
         g = provas_gravadas(pd)["T1.1"]
         caso("a prova nova substitui a antiga e diz o comando, a data e o commit", r["provas"]["PASS"] == 1 and r["estado"] == "PRONTO"
              and g["comandos"][0]["comando"] == cmd.strip("`") and g["quando"] and "commit" in g)
+        # reavaliação de 20/12: a prova só vale para a verificação que a tarefa pede hoje
+        def mudar(v, titulo="Fazer."):
+            (pd / "TAREFAS.md").write_text(base.format(x="x", v=v).replace("Fazer.", titulo), encoding="utf-8")
+            return status(pd, gates)
+        outro = "`python3 governanca/licoes.py checar`"
+        r = mudar(outro)
+        caso("o comando da verificação mudou depois do PASS: bloqueia e pede prova nova", r["estado"] == "BLOQUEADO"
+             and r["provas"]["PASS"] == 0 and "mudou depois da última prova" in r["next"] and "fabrica.py evidencia" in r["next"])
+        caso("comando a mais na verificação também pede prova nova", mudar(f"{cmd} e {outro}")["estado"] == "BLOQUEADO")
+        caso("comando tirado da verificação também pede prova nova", mudar("olhar a tela")["estado"] == "BLOQUEADO")
+        caso("mudar só o texto em volta do comando não derruba a prova", mudar(f"rodar {cmd} e ler a saída")["estado"] == "PRONTO")
+        ev(outro, 0)
+        caso("com a prova nova, a tarefa volta a valer", status(pd, gates)["estado"] == "PRONTO")
+        ev("olhar a tela", 0)
+        caso("tarefa sem comando que ganha um comando pede prova", mudar(cmd)["estado"] == "BLOQUEADO")
+        ev("`databricks jobs list`", 0)
+        caso("comando que não rodou aqui e mudou também pede prova nova", mudar("`databricks jobs get 1`")["estado"] == "BLOQUEADO")
+        ev(cmd, 0)
+        arq_p = pd / PROVAS
+        velha = json.loads(arq_p.read_text(encoding="utf-8"))
+        velha["provas"][0].pop("pedidos", None)          # gravada antes de 22/12, sem a lista do que a tarefa pedia
+        arq_p.write_text(json.dumps(velha), encoding="utf-8")
+        caso("prova gravada sem a lista de pedidos vale pelo comando que rodou", [mudar(cmd)["estado"], mudar(outro)["estado"]] == ["PRONTO", "BLOQUEADO"])
         with contextlib.redirect_stdout(io.StringIO()):
             caso("tarefa que não existe, ou uso errado, sai com 2", cmd_evidencia(["--pasta", d, "--tarefa", "T9.9"]) == cmd_evidencia(["--pasta"]) == 2)
         caso("o comando roda de verdade, com o código de saída dele",

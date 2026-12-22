@@ -190,7 +190,8 @@ def linhas(specs, codigo):
     # Reavaliação de 10/12 (v1.6.1): regra configurada não é qualidade medida. O depois só conta com a prova de execução
     # (qualidade_conferencia.json) e com toda regra do YAML nessa execução; sem isso, "não medido".
     # Reavaliação de 14/12: a execução tem de ser da mesma regra, não só do mesmo identificador (regras_sem_medida).
-    if regras and rs and not regras_sem_medida(ymls, rs):
+    # Reavaliação de 20/12: uma contagem impossível derruba a execução inteira, porque o resultado não é confiável.
+    if regras and rs and not contagens_impossiveis(rs) and not regras_sem_medida(ymls, rs):
         erro = sum(1 for r in regras if r.get("tipo") == "erro")
         aviso = sum(1 for r in regras if r.get("tipo") == "aviso")
         depois = (f"{len(regras)} regras versionadas, com vigência e dono ({erro} de erro, que mandam a linha para a "
@@ -318,6 +319,15 @@ def excecoes_e9(pasta):
     return yaml.safe_load(arq.read_text(encoding="utf-8")) or []
 
 
+def contagens_impossiveis(rs):
+    """Resultados que não respeitam 0 ≤ reprovadas ≤ avaliadas, com números inteiros (reavaliação de 20/12)."""
+    def possivel(r):
+        a, b = r.get("avaliadas"), r.get("reprovadas")
+        return type(a) is int and type(b) is int and 0 <= b <= a
+    return [f"{r.get('base')}.{r.get('regra')} v{r.get('versao')}: {r.get('reprovadas')} reprovadas em {r.get('avaliadas')} avaliadas"
+            for r in rs if not possivel(r)]
+
+
 def regras_sem_medida(ymls, rs):
     """Regras do catálogo sem medição correspondente na execução (reavaliação de 14/12).
 
@@ -369,6 +379,8 @@ def cmd_checar(argv):
                 falhas.append(f"fonte citada não existe: {f}")
     nao, fora = sem_medida(atual)
     falhas += sem_cobertura(nao, excecoes_e9(d["specs"]))
+    falhas += [f"contagem impossível em qualidade_conferencia.json: {c}"
+               for c in contagens_impossiveis((_ler(d["specs"], "qualidade_conferencia.json") or {}).get("regras") or [])]
     print(f"{len(atual) - len(nao) - len(fora)} de {len(atual)} dimensões medidas" + (f"; sem medida: {', '.join(nao)}" if nao else "")
           + (f"; fora do plano (P50): {', '.join(fora)}" if fora else ""))
     for f in falhas:
@@ -376,7 +388,7 @@ def cmd_checar(argv):
     sys.exit(1 if falhas else 0)
 
 
-def _saida_do_checar(rows, gravadas=None):
+def _saida_do_checar(rows, gravadas=None, medicao=None):
     """Código de saída do `checar` com estas linhas como as evidências de hoje (só no testar)."""
     import contextlib
     import io
@@ -386,6 +398,8 @@ def _saida_do_checar(rows, gravadas=None):
     with tempfile.TemporaryDirectory() as tmp:
         pasta = pathlib.Path(tmp)
         (pasta / "antes_depois.json").write_text(json.dumps({"linhas": rows if gravadas is None else gravadas}), encoding="utf-8")
+        if medicao:
+            (pasta / "qualidade_conferencia.json").write_text(json.dumps(medicao), encoding="utf-8")
         DOMINIOS["_teste"] = {"specs": pasta, "codigo": pasta, "titulo": "teste"}
         linhas = lambda *_: rows  # noqa: E731
         try:
@@ -481,6 +495,20 @@ def cmd_testar(_argv):
         (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
         casos.append(("execução com todas as regras do YAML: medido, com a data da execução",
                       "2 regras versionadas" in q() and "1 de 3 checagens reprovaram" in q() and "2026-12-11" in q()))
+        # reavaliação de 20/12: contagem impossível não é medição, em nenhuma linha do resultado
+        def com(**troca):
+            certo = {"base": "origem_x", "regra": "valor_negativo", "versao": "1", "avaliadas": 10, "reprovadas": 0}
+            exe["regras"][1:] = [certo, {**certo, "versao": "2", **troca}]
+            (vazio / "qualidade_conferencia.json").write_text(json.dumps(exe), encoding="utf-8")
+            return q()
+        for troca, nome in (({"avaliadas": 1, "reprovadas": 2}, "2 reprovações em 1 avaliada"), ({"reprovadas": -1}, "reprovadas negativas"),
+                            ({"avaliadas": -1, "reprovadas": -1}, "avaliadas negativas"), ({"avaliadas": 0, "reprovadas": 1}, "reprovação sem linha avaliada"),
+                            ({"reprovadas": None}, "reprovadas em branco"), ({"reprovadas": "1"}, "contagem em texto"), ({"reprovadas": True}, "verdadeiro no lugar do número")):
+            casos.append((f"reavaliação de 20/12: {nome} não mede", com(**troca) == NAO_MEDIDO))
+        casos.append(("todas as linhas reprovadas (1 em 1) é contagem possível", com(avaliadas=1, reprovadas=1) != NAO_MEDIDO))
+        casos.append(("checar: contagem impossível sai com 1, mesmo com a dimensão aceita sem medição", _saida_do_checar(
+            [{"dimensao": "Consumo", "antes": "a", "depois": "b", "fonte_antes": None, "fonte_depois": None}],
+            medicao={"regras": [{"base": "origem_x", "regra": "r", "versao": "1", "avaliadas": 1, "reprovadas": 2}]}) == 1))
     nome, d = "piloto_credito", DOMINIOS["piloto_credito"]
     if (d["specs"] / "descoberta.json").exists():
         rows = linhas(d["specs"], d["codigo"])

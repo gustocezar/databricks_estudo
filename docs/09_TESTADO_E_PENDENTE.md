@@ -122,7 +122,7 @@ A [reavaliação de 10/12](../analise_independente/rodada_2026-12-10/README.md) 
 
 Em 14/12, a [rodada de 14/12](../analise_independente/rodada_2026-12-14/README.md) confirmou as correções de 10/12 e reproduziu dois limites: a fábrica pode declarar `PRONTO` sem checklist válido ou com G0 aguardando decisão e o E9 valida a cobertura por identificador sem conferir base, versão ou linhas avaliadas. Os dois foram corrigidos no mesmo dia, e a contraprova da rodada passou a dar `BLOQUEADO`, `ESPERA_DONO` e saída 1 no E9 (`fabrica.py testar` 26/26, `antes_depois.py testar` 23/23). Falta a reaplicação com uma base real e medição de valor pelo dono.
 
-A [rodada de 20/12](../analise_independente/rodada_2026-12-20/README.md) confirmou as correções de 14/12. Seguem pendentes validar a prova com o comando e contexto atuais na fábrica e validar os limites das contagens do E9. A primeira execução completa com base real e a homologação com um relatório real do Power BI continuam sem evidência versionada.
+A [rodada de 20/12](../analise_independente/rodada_2026-12-20/README.md) confirmou as correções de 14/12. Os dois defeitos que ela achou foram corrigidos em 22/12: a prova da fábrica só vale para os comandos que a tarefa pede hoje (`fabrica.py testar` 54/54), e o E9 recusa contagem impossível (`antes_depois.py testar` 37/37), com 7 mutantes novos, todos pegos. A prova ainda não percebe quando muda só o código do script que o comando chama. A primeira execução completa com base real e a homologação com um relatório real do Power BI continuam sem evidência versionada.
 
 ## 2 · Passo a passo do spec (outra base)
 
