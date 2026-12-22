@@ -23,6 +23,36 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.14.0 · 22/12/2026 · apresentações com os números do painel
+
+Versão menor sobre a v1.13.0, com uma novidade só: gerar a apresentação a partir de um painel já pronto. O
+[roteiro do teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md) não mudou, e o resultado dele continua decidindo a `v2.0.0`.
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Seis modelos de apresentação | executiva, mista, técnica, conquista, alerta e acompanhamento, sem nova consulta ao Databricks | `paineis_html/apresentacao.py`, [README dos painéis](../paineis_html/README.md) |
+| Sugestão de indicador | marca os fora do padrão, indica um para defender e um para alertar, e pergunta qual a pessoa quer | `apresentacao.py sugerir` |
+| Travas da mensagem | recusa exaltar o que piorou, meta não batida ou sem fonte, e número escrito na fala | regras A01 a A06 |
+
+### O que mudou no workspace
+
+Nada foi implantado.
+
+### Como foi conferida
+
+- Sem rede, em 22/12: `apresentacao.py testar` 28 de 28, 9 mutantes novos, todos pegos, e a verificação do loop (`noturno.py checar`) sem falha.
+- Slides de quatro dos seis modelos vistos no navegador, com dados fictícios.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- As apresentações não rodaram com dado real, e o PDF impresso não foi visto.
+- Não há botão no estúdio nem saída em PowerPoint: o arquivo é HTML.
+- A apresentação mostra que o número mudou, não a causa. A causa entra como fala de quem apresenta, marcada assim no slide.
+- Continuam valendo as limitações da v1.13.0.
+
 ## v1.13.0 · 22/12/2026 · pronta para o teste no trabalho
 
 Versão menor sobre a v1.12.0. É a versão para rodar no trabalho: a máquina se prepara com um comando, o teste tem um roteiro com

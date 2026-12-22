@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 22/12/2026 09:19. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 22/12/2026 11:11. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -118,6 +118,7 @@
 | `paineis_financeiros` | `gerar_paineis.py` | Gera os painéis AI/BI de KPIs financeiros do Pós-venda a partir das metric views (pos_venda.ontologia.mv_*). |
 | `paineis_financeiros/powerbi/auditoria` | `pba_oauth.py` | Roda o powerbi-analyzer (pba) com um perfil OAuth do Databricks CLI. |
 | `paineis_financeiros/powerbi` | `gerar_powerbi.py` | Opção Power BI dos painéis financeiros do Pós-venda (para comparar com os painéis AI/BI do Databricks). |
+| `paineis_html` | `apresentacao.py` | Apresentações com os números de um painel: o mesmo dado contado para públicos e objetivos diferentes. |
 | `paineis_html` | `estudio.py` | Estúdio de painéis: a tela em que a pessoa escreve o que quer ver e escolhe o painel (protótipo local). |
 | `paineis_html` | `estudio_entrega.py` | Como entregar o painel: lê o que o acesso permite (só leitura, pela API) e recomenda o caminho, com o motivo. |
 | `paineis_html` | `estudio_fontes.py` | Origens do estúdio que não passam pela Genie: tabela, visão ou metric view do Databricks, e arquivo CSV. |

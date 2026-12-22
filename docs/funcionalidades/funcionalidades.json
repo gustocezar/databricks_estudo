@@ -28,7 +28,7 @@
     {
      "comando": "python3 carga_diaria/conferir_dia.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 carga_diaria/calendario.py testar",
@@ -38,7 +38,7 @@
     {
      "comando": "python3 governanca/caso_integrado.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 1
@@ -84,7 +84,7 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
@@ -131,7 +131,7 @@
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py validar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 1.1
+     "segundos": 0.5
     }
    ],
    "lacunas": 2
@@ -179,17 +179,17 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/contratos.py validar",
      "ok": true,
-     "segundos": 0.8
+     "segundos": 0.4
     },
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.7
+     "segundos": 0.4
     }
    ],
    "lacunas": 1
@@ -226,7 +226,7 @@
     {
      "comando": "python3 governanca/kpis.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 1
@@ -234,7 +234,7 @@
   {
    "id": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
-   "oque": "Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os números conferidos contra o dado.",
+   "oque": "Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os números conferidos contra o dado. Do mesmo painel saem seis modelos de apresentação, por público.",
    "onde": [
     [
      "governanca/genie/scanner/TRIAGEM.md",
@@ -261,6 +261,7 @@
     "Ontologia, metric views e Genie",
     "Painéis AI/BI",
     "Power BI",
+    "Apresentações com os números do painel (22/12)",
     "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
     "Migrar um relatório do Power BI (17/12)"
    ],
@@ -295,12 +296,12 @@
     {
      "comando": "python3 governanca/genie.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/acesso_genie.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/paineis.py testar",
@@ -310,20 +311,25 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 3.9
+     "segundos": 1.6
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.2
+    },
+    {
+     "comando": "python3 paineis_html/apresentacao.py testar",
+     "ok": true,
+     "segundos": 0.1
     },
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 6.0
+     "segundos": 3.7
     }
    ],
-   "lacunas": 6
+   "lacunas": 7
   },
   {
    "id": "catalogo",
@@ -427,12 +433,12 @@
     {
      "comando": "python3 tuning/tuning.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/sql_util.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 4
@@ -474,32 +480,32 @@
     {
      "comando": "python3 governanca/fabrica.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/guarda.py testar",
-     "ok": null,
-     "segundos": null
+     "ok": true,
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/integracao.py testar",
-     "ok": null,
-     "segundos": null
+     "ok": true,
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/licoes.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/modulos.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/modulos.py checar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/cenario.py testar",
@@ -514,7 +520,7 @@
     {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
@@ -549,12 +555,12 @@
     {
      "comando": "python3 noturno/noturno.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/workflows.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/apelidos.py testar",
@@ -564,7 +570,7 @@
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.3
     }
    ],
    "lacunas": 3
@@ -696,6 +702,16 @@
    "nome": "Modelo de dados e contrato",
    "origem": "09 · Contrato de dados da gold",
    "falta": "as contagens da rodada agendada (checagens e reprovações em `dqx_contrato_diario`); as 52 regras `sql` e a de texto, que o DQX pula",
+   "evidencia": "dono",
+   "quem": "dono",
+   "impacto": "dono",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Apresentações com os números do painel (22/12)",
+   "falta": "dado real; o PDF impresso; a escolha pela tela do estúdio, que ainda não tem as apresentações",
    "evidencia": "dono",
    "quem": "dono",
    "impacto": "dono",
@@ -953,5 +969,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "19/12/2026 17:59 (Brasília)"
+ "demonstracao": "22/12/2026 09:29 (Brasília)"
 }

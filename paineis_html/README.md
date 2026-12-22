@@ -49,6 +49,36 @@ sozinha, o caminho é a tela do estúdio, mais abaixo: ela tem os próprios mode
 Dois campos da especificação valem nos dois: `eixo_zero: false` aproxima o eixo de uma linha que fica perto do teto, e
 `ordenar: nao` mantém a ordem do SQL na barra deitada.
 
+## Apresentações: os mesmos números por público
+
+`apresentacao.py` usa a mesma pasta do painel (`painel.yml` e `dados.json`), então não consulta nada e não gasta cota:
+
+```bash
+python3 paineis_html/apresentacao.py sugerir paineis_html/exemplos/carteira
+```
+
+```bash
+python3 paineis_html/apresentacao.py gerar paineis_html/exemplos/carteira
+```
+
+| Modelo | Para quê |
+|---|---|
+| `executiva` | diretoria: o que mudou, o destaque, o risco e o que decidir |
+| `mista` | negócio e técnica juntos: resultado, gráficos e como cada número é calculado |
+| `tecnica` | time de dados: definição, método, fonte, consulta e limites |
+| `conquista` | defender um indicador que melhorou ou bateu a meta |
+| `alerta` | mostrar um indicador que piorou, e aonde o ritmo leva |
+| `acompanhamento` | reunião periódica: o que mudou em cada indicador |
+
+- **Qual indicador:** o `sugerir` lista todos, marca os fora do padrão e indica um para defender e um para alertar. Para escolher
+  outro: `gerar <pasta> alerta --indicador <id>`.
+- **Fora do padrão:** a última variação a 3 ou mais desvios robustos da mediana das anteriores. Com menos de 5 variações
+  anteriores, sai "pouco histórico", e não "normal".
+- **Meta:** `--meta <valor> --fonte-meta "<de onde veio>"`. Sem a fonte, ela é recusada.
+- **O dado manda:** a conquista de um indicador que piorou é recusada, e o alerta de um que melhorou também. As duas têm o slide "O outro
+  lado". O dado mostra a mudança, não a causa: o argumento da pessoa entra com `--mensagem` e sai marcado como fala dela.
+- **Formato:** HTML autocontido. As setas passam os slides, e imprimir gera o PDF. Não gera `.pptx`.
+
 ## O app React (AppKit, R1)
 
 `painel_html.py appkit <pasta>` gera `<pasta>/appkit/`, o mesmo painel como app React do

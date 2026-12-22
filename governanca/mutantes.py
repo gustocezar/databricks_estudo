@@ -246,6 +246,17 @@ PORTOES = {
         ("forma-incompleta", "            if falta:\n", "            if False:\n", "o gráfico sai em branco por falta de um campo"),
         ("meta-fora-do-dado", '"categoria", "coluna", "meta")]', '"categoria", "coluna")]', "a meta aponta para coluna que não existe e o traço some"),
     ]),
+    "apresentacao": ("paineis_html/apresentacao.py", [
+        ("conquista-falsa", '        if i["favor"] is not quer_bom:', "        if False:", "a apresentação exalta um indicador que piorou"),
+        ("meta-falsa", "        if bateu(i, meta) is not quer_bom:", "        if False:", "diz que bateu a meta sem ter batido"),
+        ("meta-sem-fonte", 'if meta is not None and not (fonte_meta or "").strip():', "if False:", "meta inventada entra no slide"),
+        ("numero-na-fala", "if mensagem and P.NUMERO_SOLTO.search(mensagem):", "if False:", "número escrito à mão aparece como se fosse do dado"),
+        ("direcao-adivinhada", '    if not i["sentido"]:', "    if False:", "chama de bom ou ruim sem saber"),
+        ("pouco-historico-normal", "    if len(base) < MIN_BASE:", "    if len(base) < 1:", "três pontos bastam para declarar fora do padrão"),
+        ("saldo-somado", 'if cortes and k.get("aditividade") == "aditivo":', "if cortes:", "soma itens de um indicador que não se soma"),
+        ("eixo-calado", "if ys and min(ys) >= max(ys) * 0.6 > 0", "if False", "o eixo cortado exagera a mudança sem aviso"),
+        ("conferir-cego", "        sys.exit(1 if ruins else 0)", "        sys.exit(0)", "o comando aprova apresentação adulterada"),
+    ]),
     "formas_plano": ("powerbi_migracao/desenho.py", [
         ("troca-sem-aviso", "        if t in EM_OUTRA_FORMA:\n            notas.append(", "        if t in EM_OUTRA_FORMA:\n            (lambda x: x)(", "a forma muda no AI/BI e ninguém avisa"),
         ("tendencia-sem-ordem", 'if base["tipo"] == "tendencia":\n            ordem', 'if False:\n            ordem', "o número grande deixa de ser o do último período"),

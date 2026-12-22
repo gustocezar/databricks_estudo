@@ -83,17 +83,18 @@ FUNCIONALIDADES = [
          demo=[("governanca/kpis.py", "testar")]),
     dict(id="consumo", nome="Ontologia, Genie, painéis e Power BI", pilares=["ontologia", "paineis", "genie_apps"],
          blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI", "Painel HTML a partir de um pedido",
-                 "Migrar um relatório do Power BI"],
+                 "Apresentações com os números do painel", "Migrar um relatório do Power BI"],
          oque="Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, "
               "painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel "
               "HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os "
-              "números conferidos contra o dado.",
+              "números conferidos contra o dado. Do mesmo painel saem seis modelos de apresentação, por público.",
          onde=[("governanca/genie/scanner/TRIAGEM.md", "triagem da Genie"), ("governanca/paineis/API.md", "painéis"),
                ("paineis_financeiros/powerbi/README.md", "Power BI"), ("paineis_html/README.md", "painel HTML"),
                ("powerbi_migracao/README.md", "migrar um relatório do Power BI")],
          demo=[("governanca/genie.py", "testar"), ("governanca/acesso_genie.py", "testar"),
                ("governanca/paineis.py", "testar"), ("governanca/paineis.py", "checar"),
-               ("paineis_html/painel_html.py", "testar"), ("powerbi_migracao/migrar.py", "testar")]),
+               ("paineis_html/painel_html.py", "testar"), ("paineis_html/apresentacao.py", "testar"),
+               ("powerbi_migracao/migrar.py", "testar")]),
     dict(id="catalogo", nome="Catálogo, metadados e acesso", pilares=["catalogo"],
          blocos=["Governança e metadados", "Tags obrigatórias"],
          oque="Descrição em todas as tabelas e colunas principais, dado pessoal marcado por tag (sem máscara, por "

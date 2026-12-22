@@ -18,6 +18,25 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 22/12/2026
 
+### v1.14.0: as apresentações
+- **O que mudou:** as notas da v1.14.0, com os seis modelos de apresentação e as limitações.
+- **Por quê:** o dono autorizou o envio e a versão, para as apresentações chegarem ao trabalho.
+- **Onde:** `docs/VERSOES.md` e a Situação.
+- **Conferência:** `noturno.py checar`, `validar_docs.py`, `apelidos.py verificar` e `apresentacao.py testar` sem falha.
+- **Não verificado:** as apresentações com dado real e o PDF impresso.
+- **Docs atualizadas:** versões · Situação
+
+### Apresentações com os números do painel, em seis modelos
+- **O que mudou:**
+  - **modelos:** `apresentacao.py` gera as versões executiva, mista, técnica, conquista, alerta e acompanhamento, do mesmo `dados.json` do painel;
+  - **indicador:** o `sugerir` marca os fora do padrão, indica um para defender e um para alertar, e pergunta qual a pessoa quer;
+  - **travas:** recusa exaltar o que piorou, meta não batida ou sem fonte e número na fala; o eixo que não começa em zero é avisado no slide.
+- **Por quê:** o dono pediu apresentações por público e uma para defender ou alertar sobre um indicador. O motor de gráficos do projeto bastou; nenhuma biblioteca nova.
+- **Onde:** `paineis_html/apresentacao.py`, o exemplo em `paineis_html/exemplos/carteira/apresentacoes/`, `governanca/mutantes.py`, o CI e a skill `painel-html`.
+- **Conferência:** `apresentacao.py testar` 28/28; 9 mutantes novos, todos pegos; os slides de quatro modelos vistos no navegador.
+- **Não verificado:** com dado real; o PDF impresso; não há botão no estúdio nem saída em `.pptx`.
+- **Docs atualizadas:** README dos painéis · skill `painel-html` · onde está · gerados · 09 · Situação
+
 ### v1.13.0: a versão para o teste no trabalho
 - **O que mudou:** as notas da v1.13.0, com o que entrou desde 19/12 e as limitações.
 - **Por quê:** o dono pediu uma versão fechada para o teste final no trabalho.

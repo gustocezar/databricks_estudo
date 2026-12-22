@@ -288,6 +288,10 @@ gerados:
   - paineis_html/exemplos/*/variantes/**
   - paineis_html/exemplos/*/appkit/**
   - paineis_html/exemplos/*/dados.json
+- arquivos: '`paineis_html/exemplos/*/apresentacoes/**` (exemplo fictício); `specs/.local/paineis/<nome>/apresentacoes/**` (dado real, fora do Git)'
+  gerador: '`paineis_html/apresentacao.py` (`gerar` e `exemplo`; modelos em `MODELOS`; regras em `REGRAS`; lê o `painel.yml` e o `dados.json` da pasta)'
+  padroes:
+  - paineis_html/exemplos/*/apresentacoes/**
 - arquivos: '`powerbi_migracao/exemplo/**` (exemplo fictício); `specs/.local/powerbi/<apelido>/**` (relatório real, fora do Git; nele, só `escopo.yml`, `decisoes.yml`, com os `aceites` do dono, e a coluna `power_bi` do `CONFERENCIA.csv` são escritos à mão)'
   gerador: '`powerbi_migracao/migrar.py` (`exemplo`, `tudo`, `consultar`, `conferir`, `homologar`, `refazer`, `lote`, `assessment`, `linhagem`, `observar`; ligação com o Unity Catalog em `catalogo_uc.py`; matriz e diagnóstico em `homologar.py`, big numbers e baseline em `assessment.py`, a pasta em `lote.py`; modelos de página em `MODELOS` de `escopo.py`, dado fictício em `ficticio.py`; tipos de visual em `TIPOS` de `desenho.py`, funções em `dax.py`, notas em `matriz()`)'
   padroes:

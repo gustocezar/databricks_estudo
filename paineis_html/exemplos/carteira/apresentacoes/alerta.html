@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="gerador" content="paineis_html/apresentacao.py"><meta name="hash-dados" content="312dfff96ee335cb78c1820a2e7d32c10ba6ebd994b9bd527930b86c0e69167d"><title>Carteira em aberto e recuperação · Alerta</title><style>.pm{--pm-linha:color-mix(in srgb,var(--pm-texto) 12%,transparent);--pm-mudo:color-mix(in srgb,var(--pm-texto) 66%,transparent);color:var(--pm-texto);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.pm-tela{position:relative;transform-origin:0 0}
+.pm-v{position:absolute;background:var(--pm-cartao);border-radius:8px;padding:10px 14px;overflow:hidden;box-sizing:border-box}
+.pm-v.pm-t{background:none;padding:4px 2px}
+.pm-v h3{font-size:13px;font-weight:600;line-height:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-v h2{font-size:20px;font-weight:600;margin:0 0 4px;line-height:1.2}
+.pm-texto{margin:0 0 4px}.pm-sub{margin:0;font-size:11.5px;line-height:17px;color:var(--pm-mudo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-kpis{display:flex;gap:20px;flex-wrap:wrap}.pm-kpi{font-size:28px;font-weight:600;line-height:38px;white-space:nowrap}
+.pm-legenda{display:flex;gap:2px 14px;font-size:11.5px;height:20px;overflow:hidden;flex-wrap:wrap}.pm-legenda span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pm-legenda i,.pm-dica i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}.pm-legenda i{margin:0}
+.pm svg{display:block}.pm-eixo{font-size:11px;fill:var(--pm-mudo)}.pm-valor{font-size:11px;fill:var(--pm-texto)}.pm-fat{font-size:12px;fill:#fff;font-weight:600}
+.pm-grade{stroke:var(--pm-linha)}.pm-zero{stroke:color-mix(in srgb,var(--pm-texto) 35%,transparent)}.pm-mira{stroke:color-mix(in srgb,var(--pm-texto) 40%,transparent);stroke-dasharray:3 3}
+.pm-liga{stroke:var(--pm-mudo);stroke-dasharray:2 2}.pm-meta{fill:var(--pm-texto)}.pm-trilho{fill:var(--pm-linha)}.pm-nome{font-weight:600}.pm-dentro{pointer-events:none}.pm-tend{margin-bottom:2px}
+.pm-fatia,.pm-ponto{stroke:var(--pm-cartao);stroke-width:1.5}
+.pm-rolagem{height:100%;overflow:auto}.pm table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.pm th,.pm td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--pm-linha);white-space:nowrap}.pm .n{text-align:right}
+.pm thead th{position:sticky;top:0;background:var(--pm-cartao);cursor:pointer;font-weight:600}.pm tfoot td{position:sticky;bottom:0;background:var(--pm-cartao);font-weight:600;border-top:1px solid var(--pm-mudo)}
+.pm-pendente{font-size:12px;border-left:3px solid var(--pm-mudo);padding-left:8px;white-space:normal}
+.pm-filtros{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:end;margin:0 0 12px}.pm-filtros label{display:grid;gap:3px;font-size:11.5px;color:var(--pm-mudo)}
+.pm-filtros select,.pm-filtros input,.pm-filtros button{font:inherit;font-size:13px;color:var(--pm-texto);background:var(--pm-cartao);border:1px solid color-mix(in srgb,var(--pm-texto) 25%,transparent);border-radius:6px;padding:6px 8px;min-width:130px}
+.pm-dica{position:fixed;pointer-events:none;background:#1b2129;color:#fff;border-radius:8px;padding:8px 10px;font:12px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;z-index:99;max-width:340px}
+.pm-dica b{display:block;margin-bottom:2px}.pm-dica div{display:flex;gap:14px;justify-content:space-between}
+@media (max-width:800px){.pm-tela{zoom:1!important;width:auto!important;height:auto!important;display:grid;gap:10px}.pm-v{position:static;width:auto!important;height:auto!important}.pm-sub,.pm-v h3{white-space:normal}}
+
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0f13;overflow:hidden;font:20px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.s{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;padding:52px 60px 60px;background:#FFFFFF;color:#11171C;display:none;flex-direction:column;transform:scale(var(--z,1))}
+.s.on{display:flex}h1{font:700 52px/1.12 "Space Grotesk",system-ui,sans-serif;margin:0;max-width:1080px}h2{font:700 32px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 8px}
+.capa{justify-content:center;border-left:16px solid #d03b3b}.m{color:color-mix(in srgb,#11171C 66%,transparent)}.p{font-size:16px}p{margin:8px 0}
+.corpo{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px}.g{zoom:1.4}.ks{display:flex;gap:20px}.k{flex:1;padding:22px 24px;border-radius:12px;background:#F7F8FA}
+.k b{display:block;font-size:38px;line-height:1.25;white-space:nowrap}.k div{font-size:19px}.num{font:700 120px/1.05 "Space Grotesk",system-ui,sans-serif}
+table{border-collapse:collapse;width:100%;font-size:19px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,#11171C 14%,transparent)}.n{text-align:right;white-space:nowrap}
+.g table{font-size:inherit}li{margin:18px 0}.corpo li,.corpo>p{font-size:26px}.corpo>p.p{font-size:16px}pre{font-size:13px;line-height:1.4;white-space:pre-wrap;background:#F7F8FA;padding:14px;border-radius:8px;margin:0;overflow:hidden}
+.pe{position:absolute;left:60px;right:60px;bottom:20px;display:flex;justify-content:space-between;font-size:13px}.fic{background:#11171C;color:#FFFFFF;border-radius:4px;padding:1px 7px;font-weight:600}
+blockquote{margin:0;padding-left:20px;border-left:5px solid #d03b3b;font-size:26px}.pm{--pm-texto:#11171C;--pm-cartao:#FFFFFF}
+@page{size:1280px 720px;margin:0}@media print{html,body{overflow:visible;height:auto;background:none}.s{display:flex;position:relative;left:0;top:0;margin:0;transform:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body><section class="s capa"><p class="m">Carteira em aberto e recuperação</p><h1>Valor recuperado: piora, com queda de 9,2% (R$ 515,0 mil)</h1><p class="m">dez/2026, frente a nov/2026</p><p class="m p">Dados de 2026-12-15</p><div class="pe m"><span><span class="fic">DADOS FICTÍCIOS</span> gerador fictício (painel_html.py exemplo)</span><span>1 de 7</span></div></section><section class="s "><h2>Valor recuperado</h2><p class="m">Em dez/2026</p><div class="corpo"><div class="num">R$ 5,07 mi</div><p>Queda de 9,2% (R$ 515,0 mil) frente a nov/2026.</p><p>Desde jul/2026, queda de 5,5% (R$ 298,1 mil).</p><p>O histórico é curto demais para dizer se a mudança é fora do padrão.</p></div><div class="pe m"><span><span class="fic">DADOS FICTÍCIOS</span> gerador fictício (painel_html.py exemplo)</span><span>2 de 7</span></div></section><section class="s "><h2>A evolução</h2><p class="m">Valor recuperado, de jul/2026 a dez/2026. O eixo não começa em zero: a mudança parece maior do que é.</p><div class="corpo"><div class="g pm" data-g="0"></div></div><div class="pe m"><span><span class="fic">DADOS FICTÍCIOS</span> gerador fictício (painel_html.py exemplo)</span><span>3 de 7</span></div></section><section class="s "><h2>Onde a mudança aconteceu</h2><p class="m">Os itens que mais puxaram no mesmo sentido vêm primeiro.</p><div class="corpo"><table><tr><th>Indicador</th><th class="n">Último</th><th>Mudança frente ao período anterior</th><th>Leitura</th><th>Histórico</th></tr><tr><td>Valor recuperado · boleto</td><td class="n">R$ 1,76 mi</td><td>queda de 27,9% (R$ 682,0 mil)</td><td>▼ piorou</td><td>pouco histórico</td></tr><tr><td>Valor recuperado · cartão de crédito</td><td class="n">R$ 1,68 mi</td><td>alta de 2,3% (R$ 37,8 mil)</td><td>▲ melhorou</td><td>pouco histórico</td></tr><tr><td>Valor recuperado · débito em conta</td><td class="n">R$ 1,06 mi</td><td>alta de 6,3% (R$ 62,9 mil)</td><td>▲ melhorou</td><td>pouco histórico</td></tr><tr><td>Valor recuperado · PIX</td><td class="n">R$ 573,0 mil</td><td>alta de 13,1% (R$ 66,3 mil)</td><td>▲ melhorou</td><td>pouco histórico</td></tr></table></div><div class="pe m"><span><span class="fic">DADOS FICTÍCIOS</span> gerador fictício (painel_html.py exemplo)</span><span>4 de 7</span></div></section><section class="s "><h2>O outro lado</h2><p class="m">O que melhorou no mesmo período.</p><div class="corpo"><table><tr><th>Indicador</th><th class="n">Último</th><th>Mudança frente ao período anterior</th><th>Leitura</th><th>Histórico</th></tr><tr><td>Percentual do saldo acima de 60 dias</td><td class="n">29,1%</td><td>queda de 2,9 p.p.</td><td>▲ melhorou</td><td>no padrão</td></tr><tr><td>Saldo em aberto</td><td class="n">R$ 41,25 mi</td><td>queda de 1,5% (R$ 625,4 mil)</td><td>▲ melhorou</td><td>no padrão</td></tr><tr><td>Pendências em aberto</td><td class="n">19.048</td><td>queda de 1,3% (258)</td><td>▲ melhorou</td><td>no padrão</td></tr><tr><td>Valor recuperado · PIX</td><td class="n">R$ 573,0 mil</td><td>alta de 13,1% (R$ 66,3 mil)</td><td>▲ melhorou</td><td>pouco histórico</td></tr><tr><td>Saldo em aberto · 31 a 60 dias</td><td class="n">R$ 8,24 mi</td><td>queda de 9,5% (R$ 862,1 mil)</td><td>▲ melhorou</td><td>pouco histórico</td></tr><tr><td>Valor recuperado · débito em conta</td><td class="n">R$ 1,06 mi</td><td>alta de 6,3% (R$ 62,9 mil)</td><td>▲ melhorou</td><td>pouco histórico</td></tr></table></div><div class="pe m"><span><span class="fic">DADOS FICTÍCIOS</span> gerador fictício (painel_html.py exemplo)</span><span>5 de 7</span></div></section><section class="s "><h2>O que pedimos</h2><div class="corpo"><ul><li>Confirmar com a área a causa da piora.</li><li>Definir a ação, quem responde e o prazo.</li><li>Combinar o valor que aciona a próxima medida.</li></ul></div><div class="pe m"><span><span class="fic">DADOS FICTÍCIOS</span> gerador fictício (painel_html.py exemplo)</span><span>6 de 7</span></div></section><section class="s "><h2>De onde vem cada número</h2><div class="corpo"><table><tr><th>Consulta</th><th>Fonte</th><th>Executada em</th><th class="n">Linhas</th><th>Hash</th></tr><tr><td>ds_evolucao</td><td>pos_venda.ontologia.mv_carteira_em_aberto</td><td>2026-12-15 21:00</td><td class="n">12</td><td>1f15a69129ccb49c</td></tr><tr><td>ds_faixa</td><td>pos_venda.ontologia.mv_carteira_em_aberto</td><td>2026-12-15 21:00</td><td class="n">30</td><td>ca3188e8852b711d</td></tr><tr><td>ds_recuperacao</td><td>pos_venda.ontologia.mv_recuperacao</td><td>2026-12-15 21:00</td><td class="n">24</td><td>0f22027f6b1fa52c</td></tr><tr><td>ds_safra</td><td>pos_venda.ontologia.mv_safra_recuperacao</td><td>2026-12-15 21:00</td><td class="n">6</td><td>033cd306de0ddcf0</td></tr><tr><td>ds_produto</td><td>pos_venda.ontologia.mv_carteira_em_aberto</td><td>2026-12-15 21:00</td><td class="n">5</td><td>61e1213e5fe9b2c1</td></tr></table></div><div class="pe m"><span><span class="fic">DADOS FICTÍCIOS</span> gerador fictício (painel_html.py exemplo)</span><span>7 de 7</span></div></section><script type="application/json" id="graficos">[{"cores": ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"], "linhas": [{"x": "jul/2026", "y": 5371771.91}, {"x": "ago/2026", "y": 5448277.73}, {"x": "set/2026", "y": 5315089.37}, {"x": "out/2026", "y": 5325979.68}, {"x": "nov/2026", "y": 5588747.65}, {"x": "dez/2026", "y": 5073710.890000001}], "v": {"colunas": [{"f": {"t": "texto"}, "nome": "x", "papel": "eixo", "rotulo": "Período"}, {"f": {"casas": 2, "pre": "R$ ", "t": "numero"}, "nome": "y", "papel": "valor", "rotulo": "Valor recuperado"}], "h": 316, "tipo": "linha", "w": 856}}]</script><script>// Desenha os visuais migrados do Power BI. O mesmo arquivo serve ao HTML e ao app React: o que muda é só de onde vêm as linhas.
+// Motor.visual(el, v, linhas, total, cores): v é o visual do plano; linhas, uma lista de objetos {coluna: valor}.
+const Motor = (() => {
+  const NS = 'http://www.w3.org/2000/svg', MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const VAZIO = '(Em branco)';
+  const num = (v) => (v === null || v === undefined || v === '' || typeof v === 'boolean' || isNaN(Number(v)) ? null : Number(v));
+  const br = (x, c) => x.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+  const el = (tag, attrs = {}, pai = null, txt = null) => {
+    const e = document.createElement(tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt !== null) e.textContent = txt;
+    if (pai) pai.appendChild(e);
+    return e;
+  };
+  const svg = (tag, attrs, pai, txt = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (txt !== null) e.textContent = txt;
+    if (pai) pai.appendChild(e);
+    return e;
+  };
+
+  function data(v, f) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));
+    if (!m) return String(v);
+    if (f && f.mes) return `${MESES[m[2] - 1]}/${m[1].slice(2)}`;
+    return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+  function fmt(v, f = {}, curto = false) {
+    if (v === null || v === undefined) return '';
+    if (f.t === 'data') return data(v, f);
+    if (typeof v === 'boolean') return v ? 'Sim' : 'Não';
+    const n = num(v);
+    if (n === null || f.t === 'texto') return String(v);
+    const pre = f.pre || '', suf = f.suf || '';
+    if (f.t === 'percentual') return pre + br(n * 100, f.casas ?? 1) + '%';
+    if (f.t === 'ano') return String(n);
+    const a = Math.abs(n);
+    if (curto && a >= 1000) {
+      const [d, r] = a >= 1e9 ? [1e9, ' bi'] : a >= 1e6 ? [1e6, ' mi'] : [1e3, ' mil'];
+      return pre + br(n / d, a / d >= 100 ? 0 : a / d >= 10 ? 1 : 2) + r + suf;
+    }
+    return pre + br(n, f.casas ?? (Number.isInteger(n) ? 0 : 2)) + suf;
+  }
+  const rot = (v, f) => (v === null || v === undefined || v === '' ? VAZIO : fmt(v, f));
+
+  let caixa;
+  function dica(ev, titulo, itens) {
+    if (!caixa) caixa = el('div', { class: 'pm-dica', role: 'status' }, document.body);
+    if (!ev) { caixa.style.display = 'none'; return; }
+    caixa.textContent = '';
+    el('b', {}, caixa, titulo);
+    for (const [cor, n, v] of itens) {
+      const d = el('div', {}, caixa), s = el('span', {}, d);
+      if (cor) el('i', { style: `background:${cor}` }, s);
+      s.appendChild(document.createTextNode(n));
+      el('span', {}, d, v);
+    }
+    caixa.style.display = 'block';
+    const r = caixa.getBoundingClientRect();
+    caixa.style.left = Math.max(4, Math.min(ev.clientX + 14, innerWidth - r.width - 8)) + 'px';
+    caixa.style.top = Math.max(4, Math.min(ev.clientY + 14, innerHeight - r.height - 8)) + 'px';
+  }
+
+  function escala(min, max, n = 4) {
+    if (min === max) { max = max === 0 ? 1 : Math.max(max, 0); min = Math.min(min, 0); if (min === max) max = min + 1; }
+    const bruto = (max - min) / n, p = 10 ** Math.floor(Math.log10(bruto)), passo = [1, 2, 2.5, 5, 10].find((k) => k * p >= bruto) * p;
+    const a = Math.floor(min / passo + 1e-9) * passo, b = Math.ceil(max / passo - 1e-9) * passo, marcas = [];
+    for (let x = a; x <= b + passo / 2; x += passo) marcas.push(Math.abs(x) < passo / 1e6 ? 0 : x);
+    return { a, b, marcas };
+  }
+  const corta = (s, n) => (s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s);
+
+  /** Linhas → categorias no eixo e uma série por medida, ou por valor da coluna de legenda. */
+  function series(v, linhas, cores) {
+    const eixos = v.colunas.filter((c) => c.papel === 'eixo'), leg = v.colunas.find((c) => c.papel === 'serie');
+    const vals = v.colunas.filter((c) => c.papel === 'valor' || c.papel === 'linha2');
+    const nomeCat = (l) => eixos.map((c) => rot(l[c.nome], c.f)).join(' · ') || '';
+    const cats = [], iCat = new Map();
+    for (const l of linhas) { const k = eixos.map((c) => l[c.nome]).join('¦'); if (!iCat.has(k)) { iCat.set(k, cats.length); cats.push({ nome: nomeCat(l), v: eixos.length ? l[eixos[0].nome] : null }); } }
+    const ss = [], iS = new Map();
+    for (const l of linhas) {
+      const k = iCat.get(eixos.map((c) => l[c.nome]).join('¦'));
+      for (const c of vals) {
+        const id = leg && c.papel === 'valor' ? c.nome + '¦' + l[leg.nome] : c.nome;
+        if (!iS.has(id)) {
+          iS.set(id, ss.length);
+          ss.push({ nome: leg && c.papel === 'valor' ? rot(l[leg.nome], leg.f) + (vals.filter((x) => x.papel === 'valor').length > 1 ? ' · ' + c.rotulo : '') : c.rotulo, f: c.f, linha: c.papel === 'linha2', ys: [] });
+        }
+        ss[iS.get(id)].ys[k] = num(l[c.nome]);
+      }
+    }
+    ss.forEach((s, i) => { s.cor = cores[i % cores.length]; for (let k = 0; k < cats.length; k++) s.ys[k] ??= null; });
+    return { cats, ss, eixo: eixos[0] };
+  }
+
+  function legenda(pai, itens) {
+    const d = el('div', { class: 'pm-legenda' }, pai);
+    for (const s of itens) { const x = el('span', {}, d); el('i', { style: `background:${s.cor}` }, x); x.appendChild(document.createTextNode(s.nome)); }
+  }
+
+  function cartesiano(corpo, v, linhas, cores, W, H) {
+    const { cats, ss, eixo } = series(v, linhas, cores), hor = v.tipo === 'barra_h', empilha = v.empilhada, pct = v.pct100;
+    if (ss.length > 1) { legenda(corpo, ss); H -= 22; }
+    const linhaPura = v.tipo === 'linha' || v.tipo === 'area', barras = ss.filter((s) => !linhaPura && !s.linha), tracos = ss.filter((s) => linhaPura || s.linha);
+    const pilha = (grupo) => cats.map((_, k) => { let p = 0, n = 0; const t = grupo.reduce((a, s) => a + Math.abs(s.ys[k] ?? 0), 0) || 1; return grupo.map((s) => { if (s.ys[k] === null) return null; const y = pct ? s.ys[k] / t : s.ys[k]; if (y >= 0) { p += y; return [p - y, p]; } n += y; return [n - y, n]; }); });
+    const grupoPilha = linhaPura ? (v.tipo === 'area' && empilha ? tracos : null) : empilha ? barras : null, pz = grupoPilha && pilha(grupoPilha);
+    const faixaDe = (grupo, p) => { const ys = p ? p.flat().filter(Boolean).flat() : grupo.flatMap((s) => s.ys).filter((y) => y !== null); return ys.length ? [Math.min(...ys), Math.max(...ys)] : [0, 1]; };
+    const sec = tracos.length && barras.length ? tracos : null;       // combo: linha no eixo da direita
+    let [mi, ma] = faixaDe(sec ? barras : ss, pz);
+    if (!linhaPura || v.tipo === 'area' || mi >= 0 && mi < ma * 0.6) mi = Math.min(0, mi);
+    if (!linhaPura) ma = Math.max(0, ma);
+    const e1 = escala(mi, ma), e2 = sec && escala(...faixaDe(sec)), f1 = pct ? { t: 'percentual', casas: 0 } : (barras[0] || ss[0]).f;
+    const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
+    const casasEixo = (f, e) => (f.t === 'percentual' ? { ...f, casas: Math.abs((e.marcas[1] - e.marcas[0]) * 100 % 1) > 1e-6 ? 1 : 0 } : f);
+    const tx = (x, f, e) => fmt(x, casasEixo(f, e), true);
+    const larg = (xs) => Math.max(...xs.map((s) => s.length)) * 6.6 + 12;
+    const maxCat = hor ? Math.min(W * 0.35, larg(cats.map((c) => c.nome))) : 0;
+    const L = hor ? maxCat : larg(e1.marcas.map((m) => tx(m, f1, e1))), R = e2 ? larg(e2.marcas.map((m) => tx(m, sec[0].f, e2))) : 18, T = barras.length === 1 && !empilha && !sec && !hor ? 18 : 8, B = 22;
+    const pw = W - L - R, ph = H - T - B, Y = (y, e = e1) => T + ph - ((y - e.a) / (e.b - e.a)) * ph, Xv = (x) => L + ((x - e1.a) / (e1.b - e1.a)) * pw;
+    for (const m of e1.marcas) {
+      if (hor) { svg('line', { x1: Xv(m), x2: Xv(m), y1: T, y2: T + ph, class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: Xv(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, tx(m, f1, e1)); }
+      else { svg('line', { x1: L, x2: W - R, y1: Y(m), y2: Y(m), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, tx(m, f1, e1)); }
+    }
+    if (e2) for (const m of e2.marcas) svg('text', { x: W - R + 6, y: Y(m, e2) + 4, class: 'pm-eixo' }, g, tx(m, sec[0].f, e2));
+    const tempo = linhaPura && !sec && eixo && eixo.f.t === 'data' && cats.every((c) => c.v), t0 = tempo && Date.parse(cats[0].v), t1 = tempo && Date.parse(cats[cats.length - 1].v);
+    const n = cats.length, passo = (hor ? ph : pw) / n;
+    const C = (k) => (tempo && t1 > t0 ? L + 6 + ((Date.parse(cats[k].v) - t0) / (t1 - t0)) * (pw - 12) : (hor ? T : L) + passo * (k + 0.5));
+    const cada = hor ? Math.ceil(13 / passo) : Math.max(1, Math.ceil((Math.max(...cats.map((c) => Math.min(c.nome.length, 22))) * 6 + 10) / passo));
+    cats.forEach((c, k) => {
+      if (k % cada) return;
+      if (hor) svg('text', { x: L - 6, y: C(k) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, corta(c.nome, Math.floor(maxCat / 6.2)));
+      else svg('text', { x: Math.min(Math.max(C(k), Math.min(c.nome.length, 22) * 3.1), W - R), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, corta(c.nome, 22));
+    });
+    const nb = empilha ? 1 : barras.length, gr = Math.min(passo * 0.72, 64 * nb), bw = Math.max(1, gr / nb);
+    barras.forEach((s, i) => s.ys.forEach((y, k) => {
+      if (y === null) return;
+      const [a, b] = empilha ? pz[k][i] : [0, y], ini = C(k) - gr / 2 + (empilha ? 0 : i * bw), esp = Math.max(1, bw - (nb > 1 ? 1 : 0));
+      const r = hor ? { x: Math.min(Xv(a), Xv(b)), width: Math.max(0.5, Math.abs(Xv(b) - Xv(a))), y: ini, height: esp } : { x: ini, width: esp, y: Math.min(Y(a), Y(b)), height: Math.max(0.5, Math.abs(Y(b) - Y(a))) };
+      svg('rect', { ...r, fill: s.cor, rx: empilha ? 0 : Math.min(2, esp / 3) }, g);
+      if (!empilha && barras.length === 1 && !sec) {
+        const t = fmt(y, s.f, true);
+        if (hor) { if (Xv(b) + t.length * 6.2 + 6 < W) svg('text', { x: Xv(Math.max(0, b)) + 4, y: C(k) + 4, class: 'pm-valor' }, g, t); }
+        else if (passo > t.length * 6.4 && Y(Math.max(b, 0)) - 4 > 8) svg('text', { x: C(k), y: Y(Math.max(b, 0)) - 4, 'text-anchor': 'middle', class: 'pm-valor' }, g, t);
+      }
+    }));
+    tracos.forEach((s, i) => {
+      const e = sec ? e2 : e1, topo = (k) => (pz && linhaPura ? pz[k][i] && pz[k][i][1] : s.ys[k]);
+      const trechos = []; let at = null;
+      cats.forEach((_, k) => { if (topo(k) === null || topo(k) === undefined) { at = null; return; } if (!at) trechos.push((at = [])); at.push(k); });
+      for (const t of trechos) {
+        const d = t.map((k, j) => `${j ? 'L' : 'M'}${C(k).toFixed(1)},${Y(topo(k), e).toFixed(1)}`).join('');
+        if (v.tipo === 'area') svg('path', { d: d + [...t].reverse().map((k) => `L${C(k).toFixed(1)},${Y(pz ? pz[k][i][0] : Math.max(0, e.a), e).toFixed(1)}`).join('') + 'Z', fill: s.cor, 'fill-opacity': pz ? 0.75 : 0.18 }, g);
+        svg('path', { d, fill: 'none', stroke: s.cor, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
+        if (t.length === 1 || cats.length <= 14) for (const k of t) svg('circle', { cx: C(k), cy: Y(topo(k), e), r: 3, fill: s.cor }, g);
+      }
+    });
+    const mira = svg('line', { class: 'pm-mira', y1: T, y2: T + ph, x1: -9, x2: -9 }, g), alvo = svg('rect', { x: hor ? 0 : L, y: T, width: hor ? W : pw, height: ph, fill: 'transparent' }, g);
+    alvo.addEventListener('pointermove', (ev) => {
+      const r = g.getBoundingClientRect(), p = hor ? ((ev.clientY - r.top) / r.height) * H : ((ev.clientX - r.left) / r.width) * W;
+      let k = 0; for (let j = 1; j < n; j++) if (Math.abs(C(j) - p) < Math.abs(C(k) - p)) k = j;
+      if (!hor) { mira.setAttribute('x1', C(k)); mira.setAttribute('x2', C(k)); }
+      dica(ev, cats[k].nome, ss.filter((s) => s.ys[k] !== null).map((s) => [s.cor, s.nome, fmt(s.ys[k], s.f)]));
+    });
+    alvo.addEventListener('pointerleave', () => { dica(null); mira.setAttribute('x1', -9); mira.setAttribute('x2', -9); });
+  }
+
+  function pizza(corpo, v, linhas, cores, W, H) {
+    const { cats, ss } = series(v, linhas, cores), um = ss.length === 1;
+    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k] })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0] }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: cores[i % cores.length] }));
+    legenda(corpo, fat); H -= 24;
+    const t = fat.reduce((a, x) => a + x.y, 0), g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
+    const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 8, ri = v.rosca ? r * 0.6 : 0; let a = -Math.PI / 2;
+    for (const x of fat) {
+      const b = a + (x.y / t) * Math.PI * 2 * 0.99999, P = (q, w) => `${cx + q * Math.cos(w)},${cy + q * Math.sin(w)}`, g1 = b - a > Math.PI ? 1 : 0;
+      const p = svg('path', { d: `M${P(r, a)}A${r},${r} 0 ${g1} 1 ${P(r, b)}L${P(ri, b)}${ri ? `A${ri},${ri} 0 ${g1} 0 ${P(ri, a)}` : ''}Z`, fill: x.cor, class: 'pm-fatia' }, g), m = (a + b) / 2, part = x.y / t;
+      p.addEventListener('pointermove', (ev) => dica(ev, x.nome, [[x.cor, fmt(x.y, ss[0].f), br(part * 100, 1) + '%']]));
+      p.addEventListener('pointerleave', () => dica(null));
+      if (part > 0.06) svg('text', { x: cx + (r + ri) / 2 * Math.cos(m) * (ri ? 1 : 1.2), y: cy + (r + ri) / 2 * Math.sin(m) * (ri ? 1 : 1.2) + 4, 'text-anchor': 'middle', class: 'pm-fat' }, g, br(part * 100, 0) + '%');
+      a = b;
+    }
+  }
+
+  function dispersao(corpo, v, linhas, cores, W, H) {
+    const de = (p) => v.colunas.find((c) => c.papel === p), cx = de('x'), cy = de('valor'), ct = de('tamanho'), cs = de('serie'), ce = v.colunas.filter((c) => c.papel === 'eixo');
+    const ps = linhas.map((l) => ({ l, x: num(l[cx.nome]), y: num(l[cy.nome]), t: ct ? num(l[ct.nome]) : null })).filter((p) => p.x !== null && p.y !== null);
+    const nomes = cs ? [...new Set(ps.map((p) => rot(p.l[cs.nome], cs.f)))] : [], cor = (p) => cores[cs ? nomes.indexOf(rot(p.l[cs.nome], cs.f)) % cores.length : 0];
+    if (nomes.length) { legenda(corpo, nomes.map((n, i) => ({ nome: n, cor: cores[i % cores.length] }))); H -= 22; }
+    if (!ps.length) return;
+    const lim = (k) => [Math.min(...ps.map((p) => p[k])), Math.max(...ps.map((p) => p[k]))], ex = escala(...lim('x')), ey = escala(...lim('y')), L = 60, B = 36, T = 8, R = 12, mt = Math.max(...ps.map((p) => p.t || 0)) || 1;
+    const X = (x) => L + ((x - ex.a) / (ex.b - ex.a)) * (W - L - R), Y = (y) => H - B - ((y - ey.a) / (ey.b - ey.a)) * (H - B - T);
+    const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
+    for (const m of ey.marcas) { svg('line', { x1: L, x2: W - R, y1: Y(m), y2: Y(m), class: 'pm-grade' }, g); svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, fmt(m, cy.f, true)); }
+    for (const m of ex.marcas) svg('text', { x: X(m), y: H - B + 16, 'text-anchor': 'middle', class: 'pm-eixo' }, g, fmt(m, cx.f, true));
+    svg('text', { x: (L + W) / 2, y: H - 4, 'text-anchor': 'middle', class: 'pm-eixo' }, g, cx.rotulo);
+    for (const p of ps) {
+      const c = svg('circle', { cx: X(p.x), cy: Y(p.y), r: ct ? 4 + 16 * Math.sqrt(Math.max(0, p.t) / mt) : 5, fill: cor(p), 'fill-opacity': 0.7, class: 'pm-ponto' }, g);
+      c.addEventListener('pointermove', (ev) => dica(ev, ce.map((q) => rot(p.l[q.nome], q.f)).join(' · ') || v.titulo, [cx, cy, ct].filter(Boolean).map((q) => [null, q.rotulo, fmt(p.l[q.nome], q.f)])));
+      c.addEventListener('pointerleave', () => dica(null));
+    }
+  }
+
+  const quadro = (corpo, v, W, H) => svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
+  const aoPassar = (e, titulo, itens) => { e.addEventListener('pointermove', (ev) => dica(ev, titulo, itens)); e.addEventListener('pointerleave', () => dica(null)); };
+  const larguraTexto = (xs) => Math.max(0, ...xs.map((s) => s.length)) * 6.6 + 12;
+
+  /** Cascata: cada item começa onde o anterior parou; no fim, o total. Percentual não se soma: sai sem o total. */
+  const TOTAL = 'color-mix(in srgb,var(--pm-texto) 60%,var(--pm-cartao))';      // cor cheia: a grade não aparece por baixo
+  function cascata(corpo, v, linhas, cores, W, H) {
+    const { cats, ss } = series(v, linhas, cores), f = ss[0].f, itens = []; let ac = 0;
+    cats.forEach((c, k) => { const y = ss[0].ys[k]; if (y === null) return; itens.push({ nome: c.nome, de: ac, ate: ac + y, y, cor: cores[y < 0 ? 1 : 0] }); ac += y; });
+    if (!itens.length) return;
+    if (f.t !== 'percentual') itens.push({ nome: 'Total', de: 0, ate: ac, y: ac, cor: TOTAL });
+    legenda(corpo, [{ nome: 'Aumenta', cor: cores[0] }, { nome: 'Reduz', cor: cores[1] }, ...(f.t === 'percentual' ? [] : [{ nome: 'Total', cor: TOTAL }])]); H -= 22;
+    const xs = itens.flatMap((i) => [i.de, i.ate]), e = escala(Math.min(0, ...xs), Math.max(0, ...xs)), tx = e.marcas.map((m) => fmt(m, f, true));
+    const L = larguraTexto(tx), T = 16, B = 22, pw = W - L - 12, ph = H - T - B, Y = (y) => T + ph - ((y - e.a) / (e.b - e.a)) * ph, g = quadro(corpo, v, W, H), passo = pw / itens.length, bw = Math.min(passo * 0.72, 64);
+    e.marcas.forEach((m, i) => { svg('line', { x1: L, x2: W - 12, y1: Y(m), y2: Y(m), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, tx[i]); });
+    const cada = Math.max(1, Math.ceil((Math.max(...itens.map((i) => Math.min(i.nome.length, 22))) * 6 + 10) / passo));
+    itens.forEach((i, k) => {
+      const c = L + passo * (k + 0.5), t = fmt(i.y, f, true), topo = Y(Math.max(i.de, i.ate));
+      const r = svg('rect', { x: c - bw / 2, width: bw, y: topo, height: Math.max(1, Math.abs(Y(i.de) - Y(i.ate))), style: `fill:${i.cor}`, rx: 2, class: 'pm-cascata', 'data-de': i.de, 'data-ate': i.ate }, g);
+      aoPassar(r, i.nome, [[i.cor, v.colunas.find((q) => q.papel === 'valor').rotulo, fmt(i.y, f)], [null, 'Acumulado', fmt(i.ate, f)]]);
+      if (k < itens.length - 1) svg('line', { x1: c + bw / 2, x2: c + passo - bw / 2, y1: Y(i.ate), y2: Y(i.ate), class: 'pm-liga' }, g);
+      if (passo > t.length * 6.4) svg('text', { x: c, y: topo - 4, 'text-anchor': 'middle', class: 'pm-valor' }, g, t);
+      if (!(k % cada) && (k === itens.length - 1 || itens.length - 1 - k >= cada || i.nome !== 'Total')) svg('text', { x: c, y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, corta(i.nome, 22));
+    });
+  }
+
+  /** Mapa de calor: uma cor só, do claro ao escuro; célula sem dado fica vazia, e não zero. */
+  function calor(corpo, v, linhas, cores, W, H) {
+    const { cats, ss } = series(v, linhas, cores), f = ss[0].f, ys = ss.flatMap((s) => s.ys).filter((y) => y !== null), mi = Math.min(...ys), ma = Math.max(...ys);
+    if (!ys.length) return;
+    const L = Math.min(W * 0.35, larguraTexto(cats.map((c) => c.nome))), T = 20, B = 22, cw = (W - L) / ss.length, ch = (H - T - B) / cats.length, g = quadro(corpo, v, W, H);
+    const forca = (y) => (ma === mi ? 60 : 8 + ((y - mi) / (ma - mi)) * 92), tom = (p) => `fill:color-mix(in srgb,${cores[0]} ${p.toFixed(1)}%,var(--pm-cartao))`;
+    const pulaX = Math.max(1, Math.ceil((Math.max(...ss.map((s) => Math.min(s.nome.length, 14))) * 6 + 8) / cw)), pulaY = Math.max(1, Math.ceil(13 / ch));
+    ss.forEach((s, j) => { if (!(j % pulaX)) svg('text', { x: L + cw * (j + 0.5), y: 13, 'text-anchor': 'middle', class: 'pm-eixo' }, g, corta(s.nome, 14)); });
+    cats.forEach((c, i) => {
+      if (!(i % pulaY)) svg('text', { x: L - 6, y: T + ch * (i + 0.5) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, corta(c.nome, Math.floor(L / 6.2)));
+      ss.forEach((s, j) => {
+        const y = s.ys[i]; if (y === null) return;
+        const p = forca(y), t = fmt(y, f, true), r = svg('rect', { x: L + cw * j + 1, y: T + ch * i + 1, width: Math.max(1, cw - 2), height: Math.max(1, ch - 2), rx: 2, style: tom(p), class: 'pm-celula', 'data-v': y }, g);
+        aoPassar(r, `${c.nome} · ${s.nome}`, [[null, v.colunas.find((q) => q.papel === 'valor').rotulo, fmt(y, f)]]);
+        if (ch >= 15 && cw > t.length * 6.4 + 4) svg('text', { x: L + cw * (j + 0.5), y: T + ch * (i + 0.5) + 4, 'text-anchor': 'middle', class: 'pm-valor pm-dentro', ...(p > 92 ? { style: 'fill:#fff' } : {}) }, g, t);
+      });
+    });
+    [0, 1, 2, 3, 4].forEach((k) => svg('rect', { x: L + k * 18, y: H - 14, width: 18, height: 8, style: tom(8 + k * 23) }, g));
+    svg('text', { x: L + 96, y: H - 6, class: 'pm-eixo' }, g, `${fmt(mi, f, true)} a ${fmt(ma, f, true)}`);
+  }
+
+  /** Barra com meta: a barra é o valor, o traço é a meta, os dois na mesma escala. */
+  function barraMeta(corpo, v, linhas, cores, W, H) {
+    const de = (p) => v.colunas.find((c) => c.papel === p), cv = de('valor'), cm = de('meta'), eixos = v.colunas.filter((c) => c.papel === 'eixo');
+    const ps = linhas.map((l) => ({ nome: eixos.map((c) => rot(l[c.nome], c.f)).join(' · '), y: num(l[cv.nome]), m: num(l[cm.nome]) })), xs = ps.flatMap((p) => [p.y, p.m]).filter((x) => x !== null);
+    if (!xs.length) return;
+    legenda(corpo, [{ nome: cv.rotulo, cor: cores[0] }, { nome: cm.rotulo + ' (traço)', cor: 'var(--pm-texto)' }]); H -= 22;
+    const e = escala(Math.min(0, ...xs), Math.max(0, ...xs)), L = Math.min(W * 0.35, larguraTexto(ps.map((p) => p.nome))), R = 64, B = 22, ph = H - B - 4, passo = ph / ps.length, h = Math.min(passo * 0.6, 26), X = (x) => L + ((x - e.a) / (e.b - e.a)) * (W - L - R), g = quadro(corpo, v, W, H);
+    for (const m of e.marcas) { svg('line', { x1: X(m), x2: X(m), y1: 4, y2: 4 + ph, class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: X(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, fmt(m, cv.f, true)); }
+    const cada = Math.ceil(13 / passo);
+    ps.forEach((p, k) => {
+      const c = 4 + passo * (k + 0.5);
+      if (!(k % cada)) svg('text', { x: L - 6, y: c + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, corta(p.nome, Math.floor(L / 6.2)));
+      if (p.y !== null) svg('rect', { x: Math.min(X(0), X(p.y)), width: Math.max(0.5, Math.abs(X(p.y) - X(0))), y: c - h / 2, height: h, fill: cores[0], rx: 2, class: 'pm-barra' }, g);
+      if (p.m !== null) svg('rect', { x: X(p.m) - 1.5, width: 3, y: c - h / 2 - 3, height: h + 6, class: 'pm-meta' }, g);
+      if (p.y !== null && !(k % cada)) {      // o número fica colado na barra; só passa do traço quando não cabe antes dele
+        const t = fmt(p.y, cv.f, true), fim = X(Math.max(0, p.y)), aperta = p.m !== null && X(p.m) > fim - 4 && X(p.m) < fim + t.length * 6.4 + 10;
+        svg('text', { x: (aperta ? X(p.m) : fim) + 7, y: c + 4, class: 'pm-valor' }, g, t);
+      }
+      aoPassar(svg('rect', { x: 0, width: W, y: c - passo / 2, height: passo, fill: 'transparent' }, g), p.nome, [[cores[0], cv.rotulo, fmt(p.y, cv.f)], [null, cm.rotulo, fmt(p.m, cm.f)], ...(p.y !== null && p.m ? [[null, 'Parte da meta', br((p.y / p.m) * 100, 1) + '%']] : [])]);
+    });
+  }
+
+  const traco = (g, pts, cor) => {
+    let d = '', solto = true;
+    for (const p of pts) { if (!p) { solto = true; continue; } d += `${solto ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`; solto = false; }
+    svg('path', { d, fill: 'none', stroke: cor, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+  };
+
+  /** Gráficos pequenos lado a lado, todos na mesma escala: a altura se compara de um para o outro. */
+  function multiplos(corpo, v, linhas, cores, W, H) {
+    const { cats, ss } = series(v, linhas, cores), MAX = 12, mostra = ss.slice(0, MAX), ys = mostra.flatMap((s) => s.ys).filter((y) => y !== null), f = ss[0].f;
+    if (!ys.length) return;
+    if (ss.length > MAX) { el('p', { class: 'pm-sub' }, corpo, `Mostra ${MAX} de ${ss.length}. Filtre para ver os outros.`); H -= 18; }
+    const nc = Math.min(mostra.length, Math.max(1, Math.round(Math.sqrt((mostra.length * W) / (H * 1.8))))), nl = Math.ceil(mostra.length / nc), w = W / nc, h = H / nl, e = escala(Math.min(0, ...ys), Math.max(0, ...ys)), g = quadro(corpo, v, W, H);
+    mostra.forEach((s, i) => {
+      const x0 = (i % nc) * w + 4, y0 = Math.floor(i / nc) * h, pw = w - 16, T = 20, ph = Math.max(8, h - T - 18), X = (k) => x0 + (cats.length > 1 ? (k / (cats.length - 1)) * pw : pw / 2), Y = (y) => y0 + T + ph - ((y - e.a) / (e.b - e.a)) * ph;
+      const ult = s.ys.reduce((a, y, k) => (y === null ? a : k), -1), val = ult < 0 ? '' : fmt(s.ys[ult], f, true);
+      svg('text', { x: x0, y: y0 + 13, class: 'pm-valor pm-nome' }, g, corta(s.nome, Math.max(4, Math.floor((pw - val.length * 6.4 - 8) / 6.4))));
+      svg('text', { x: x0 + pw, y: y0 + 13, 'text-anchor': 'end', class: 'pm-valor' }, g, val);
+      svg('line', { x1: x0, x2: x0 + pw, y1: Y(0), y2: Y(0), class: 'pm-zero' }, g);
+      traco(g, s.ys.map((y, k) => (y === null ? null : [X(k), Y(y)])), cores[0]);
+      if (ult >= 0) svg('circle', { cx: X(ult), cy: Y(s.ys[ult]), r: 3, fill: cores[0] }, g);
+      if (nl === 1 || i >= mostra.length - nc) { svg('text', { x: x0, y: y0 + h - 4, class: 'pm-eixo' }, g, corta(cats[0].nome, 10)); if (cats.length > 1 && pw > 130) svg('text', { x: x0 + pw, y: y0 + h - 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, corta(cats[cats.length - 1].nome, 10)); }
+      const a = svg('rect', { x: x0, y: y0, width: pw, height: h, fill: 'transparent' }, g);
+      a.addEventListener('pointermove', (ev) => { const r = a.getBoundingClientRect(), k = Math.max(0, Math.min(cats.length - 1, Math.round(((ev.clientX - r.left) / r.width) * (cats.length - 1)))); dica(ev, `${s.nome} · ${cats[k].nome}`, [[cores[0], v.colunas.find((q) => q.papel === 'valor').rotulo, s.ys[k] === null ? VAZIO : fmt(s.ys[k], f)]]); });
+      a.addEventListener('pointerleave', () => dica(null));
+    });
+  }
+
+  /** Cartão com tendência: o último valor, a diferença para o ponto anterior, a meta e o minigráfico. */
+  function tendencia(corpo, v, linhas, cores, W, H) {
+    const { cats, ss } = series(v, linhas, cores), s = ss[0], cm = v.colunas.find((c) => c.papel === 'meta'), ks = cats.map((_, k) => k).filter((k) => s.ys[k] !== null);
+    if (!ks.length) { el('div', { class: 'pm-kpi' }, corpo, VAZIO); return; }
+    const u = ks[ks.length - 1], y = s.ys[u], ant = u > 0 ? s.ys[u - 1] : null, topo = el('div', { class: 'pm-tend' }, corpo), b = el('div', { class: 'pm-kpi' }, topo, fmt(y, s.f, true)), txt = [cats[u].nome];
+    b.title = fmt(y, s.f);
+    if (ant !== null) { const d = y - ant, sinal = d > 0 ? '▲ +' : d < 0 ? '▼ −' : '= '; txt.push(s.f.t === 'percentual' ? `${sinal}${br(Math.abs(d) * 100, 1)} p.p.` : ant !== 0 ? `${sinal}${br(Math.abs(d / ant) * 100, 1)}%` : `${sinal}${fmt(Math.abs(d), s.f, true)}`); }
+    if (cm) { const ex = v.colunas.find((c) => c.papel === 'eixo'), l = linhas.find((q) => rot(q[ex.nome], ex.f) === cats[u].nome), m = l ? num(l[cm.nome]) : null; if (m !== null) txt.push(`${cm.rotulo}: ${fmt(m, cm.f, true)}`); }
+    el('p', { class: 'pm-sub' }, topo, txt.join(' · '));
+    const h = H - 58; if (h < 16 || ks.length < 2) return;
+    const ys = ks.map((k) => s.ys[k]), mi = Math.min(...ys), ma = Math.max(...ys), g = quadro(corpo, v, W, h), X = (k) => 4 + (k / (cats.length - 1)) * (W - 8), Y = (q) => (ma === mi ? h / 2 : h - 4 - ((q - mi) / (ma - mi)) * (h - 8));
+    traco(g, s.ys.map((q, k) => (q === null ? null : [X(k), Y(q)])), cores[0]);
+    svg('circle', { cx: X(u), cy: Y(y), r: 3, fill: cores[0] }, g);
+    const a = svg('rect', { x: 0, y: 0, width: W, height: h, fill: 'transparent' }, g);
+    a.addEventListener('pointermove', (ev) => { const r = a.getBoundingClientRect(), k = Math.max(0, Math.min(cats.length - 1, Math.round(((ev.clientX - r.left) / r.width) * (cats.length - 1)))); dica(ev, cats[k].nome, [[cores[0], s.nome, s.ys[k] === null ? VAZIO : fmt(s.ys[k], s.f)]]); });
+    a.addEventListener('pointerleave', () => dica(null));
+  }
+
+  function tabela(corpo, v, linhas, total) {
+    const cols = v.colunas.filter((c) => c.papel !== 'coluna'), cc = v.colunas.filter((c) => c.papel === 'coluna'), wrap = el('div', { class: 'pm-rolagem', tabindex: '0' }, corpo), t = el('table', {}, wrap);
+    const cab = el('thead', {}, t), cor = el('tbody', {}, t), n = (c) => (c.papel === 'valor' ? 'n' : '');
+    const cel = (l, c) => (c.papel === 'valor' ? fmt(l[c.nome], c.f) : rot(l[c.nome], c.f));
+    if (!cc.length) {
+      const h = el('tr', {}, cab); cols.forEach((c) => el('th', { class: n(c), scope: 'col', ...(c.descricao ? { title: c.descricao } : {}) }, h, c.rotulo));
+      let ordem = null;
+      const pinta = (ls) => { cor.textContent = ''; for (const l of ls) { const r = el('tr', {}, cor); cols.forEach((c) => el('td', { class: n(c) }, r, cel(l, c))); } };
+      [...h.children].forEach((th, i) => { th.tabIndex = 0; const ir = () => { const c = cols[i].nome; ordem = ordem && ordem[0] === c ? [c, -ordem[1]] : [c, cols[i].papel === 'valor' ? -1 : 1]; pinta([...linhas].sort((a, b) => { const x = a[c], y = b[c]; if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; const p = num(x), q = num(y); return (p !== null && q !== null ? p - q : String(x).localeCompare(String(y), 'pt-BR')) * ordem[1]; })); }; th.onclick = ir; th.onkeydown = (e) => { if (e.key === 'Enter') ir(); }; });
+      pinta(linhas);
+      if (total && total.length) { const r = el('tr', {}, el('tfoot', {}, t)); cols.forEach((c, i) => el('td', { class: n(c) }, r, c.papel === 'valor' ? fmt(total[0][c.nome], c.f) : i === 0 ? 'Total' : '')); }
+      return;
+    }
+    const lin = cols.filter((c) => c.papel === 'linha'), val = cols.filter((c) => c.papel === 'valor'), ch = (l, q) => q.map((c) => rot(l[c.nome], c.f)).join(' · ');
+    const ks = [...new Map([...linhas].sort((a, b) => { for (const c of cc) { const x = a[c.nome], y = b[c.nome]; if (x !== y) return num(x) !== null && num(y) !== null ? num(x) - num(y) : String(x).localeCompare(String(y), 'pt-BR'); } return 0; }).map((l) => [ch(l, cc), 1])).keys()];
+    const m = new Map(); for (const l of linhas) { const k = ch(l, lin); if (!m.has(k)) m.set(k, { l, c: {} }); m.get(k).c[ch(l, cc)] = l; }
+    const h = el('tr', {}, cab); lin.forEach((c) => el('th', { scope: 'col' }, h, c.rotulo)); ks.forEach((k) => val.forEach((c) => el('th', { class: 'n', scope: 'col' }, h, val.length > 1 ? `${k} · ${c.rotulo}` : k)));
+    for (const { l, c } of m.values()) { const r = el('tr', {}, cor); lin.forEach((q) => el('td', {}, r, rot(l[q.nome], q.f))); ks.forEach((k) => val.forEach((q) => el('td', { class: 'n' }, r, c[k] ? fmt(c[k][q.nome], q.f) : ''))); }
+    if (total && total.length) { const tt = {}; total.forEach((l) => { tt[ch(l, cc)] = l; }); const r = el('tr', {}, el('tfoot', {}, t)); lin.forEach((_, i) => el('td', {}, r, i ? '' : 'Total')); ks.forEach((k) => val.forEach((q) => el('td', { class: 'n' }, r, tt[k] ? fmt(tt[k][q.nome], q.f) : ''))); }
+  }
+
+  const FORMAS = { cascata, calor, meta: barraMeta, multiplos, tendencia };
+
+  function visual(alvo, v, linhas, total, cores) {
+    alvo.textContent = '';
+    if (v.tipo === 'texto') { v.texto.forEach((t, i) => el(i === 0 && v.texto.length > 1 ? 'h2' : 'p', { class: 'pm-texto' }, alvo, t)); return; }
+    const sub = v.sub_coluna && linhas && linhas[0] ? linhas[0][v.sub_coluna] : v.subtitulo;
+    const topo = el('div', { class: 'pm-topo' }, alvo);
+    if (v.titulo) el('h3', {}, topo, v.titulo);
+    if (sub && v.tipo !== 'kpi') el('p', { class: 'pm-sub' }, topo, sub);
+    if (v.pendente) { el('p', { class: 'pm-pendente' }, alvo, 'Não convertido: ' + v.pendente); return; }
+    const corpo = el('div', { class: 'pm-corpo' }, alvo);
+    if (!linhas || !linhas.length) { el('p', { class: 'pm-sub' }, corpo, linhas ? 'Sem dado para este filtro.' : 'Ainda sem números: falta consultar o Databricks.'); return; }
+    if (v.tipo === 'kpi') {
+      const vs = v.colunas.filter((c) => c.papel === 'valor'), d = el('div', { class: 'pm-kpis' }, corpo);
+      for (const c of vs) {
+        const x = el('div', {}, d), y = linhas[0][c.nome], b = el('div', { class: 'pm-kpi' }, x, y === null || y === undefined ? VAZIO : fmt(y, c.f, true));
+        b.title = fmt(y, c.f) + (c.descricao ? ' · ' + c.descricao : '');
+        if (vs.length > 1 || !v.titulo) el('div', { class: 'pm-sub' }, x, c.rotulo);
+      }
+      const ms = v.colunas.filter((q) => q.papel === 'meta'), y = num(linhas[0][vs[0].nome]), m = ms.length === 1 && vs.length === 1 ? num(linhas[0][ms[0].nome]) : null;
+      if (y !== null && m > 0 && y >= 0) {
+        const t = Math.max(y, m) * 1.1, g = svg('svg', { viewBox: '0 0 100 12', width: '100%', height: 12, preserveAspectRatio: 'none', role: 'img', 'aria-label': `${br((y / m) * 100, 1)}% da meta` }, corpo);
+        svg('rect', { x: 0, y: 3, width: 100, height: 6, class: 'pm-trilho' }, g); svg('rect', { x: 0, y: 3, width: (y / t) * 100, height: 6, fill: cores[0], class: 'pm-barra' }, g); svg('rect', { x: (m / t) * 100 - 0.4, y: 0, width: 0.8, height: 12, class: 'pm-meta' }, g);
+      }
+      for (const c of v.colunas.filter((q) => q.papel === 'meta' || q.papel === 'apoio')) el('p', { class: 'pm-sub' }, corpo, `${c.rotulo}: ${fmt(linhas[0][c.nome], c.f, true)}`);
+      if (sub) el('p', { class: 'pm-sub' }, corpo, sub);
+      return;
+    }
+    // no celular a página vira uma coluna: o gráfico usa a largura que tem, e não a do original encolhida
+    const largo = typeof innerWidth === 'number' && innerWidth <= 800 && alvo.clientWidth ? alvo.clientWidth : v.w;
+    const W = Math.max(160, largo - 28), H = Math.max(90, (largo === v.w ? v.h : Math.max(220, Math.min(v.h, 320))) - 24 - (v.titulo ? 20 : 0) - (sub ? 18 : 0));
+    if (v.tipo === 'tabela' || v.tipo === 'matriz') { corpo.style.height = H + 'px'; tabela(corpo, v, linhas, total); }
+    else if (v.tipo === 'pizza') pizza(corpo, v, linhas, cores, W, H);
+    else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
+    else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H);
+  }
+  return { visual, fmt, num, rot, escala };
+})();
+</script><script>
+const V=JSON.parse(document.getElementById('graficos').textContent),S=[...document.querySelectorAll('.s')];let n=0;
+for(const e of document.querySelectorAll('.g')){const g=V[e.dataset.g];Motor.visual(e,g.v,g.linhas,null,g.cores)}
+const ir=(k)=>{n=Math.max(0,Math.min(S.length-1,k));S.forEach((s,i)=>s.classList.toggle('on',i===n));history.replaceState(null,'','#'+(n+1))};
+const z=()=>document.documentElement.style.setProperty('--z',Math.min(innerWidth/1280,innerHeight/720));
+addEventListener('resize',z);z();ir((parseInt(location.hash.slice(1))||1)-1);
+addEventListener('keydown',(e)=>{if(['ArrowRight','PageDown',' '].includes(e.key))ir(n+1);if(['ArrowLeft','PageUp'].includes(e.key))ir(n-1);if(e.key==='Home')ir(0);if(e.key==='End')ir(S.length-1)});
+addEventListener('click',(e)=>{if(!e.target.closest('.g,a,table'))ir(n+(e.clientX<innerWidth/3?-1:1))});
+</script></body></html>
