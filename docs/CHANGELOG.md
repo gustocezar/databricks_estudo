@@ -16,6 +16,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 22/12/2026
+
+### v1.13.0: a versão para o teste no trabalho
+- **O que mudou:** as notas da v1.13.0, com o que entrou desde 19/12 e as limitações.
+- **Por quê:** o dono pediu uma versão fechada para o teste final no trabalho.
+- **Onde:** `docs/VERSOES.md` e a Situação.
+- **Conferência:** `noturno.py checar`, `validar_docs.py` e `apelidos.py verificar` sem falha; `paineis.py api` com 0 erros e 0 avisos.
+- **Não verificado:** o commit do último deploy de cada bundle; o teste no trabalho, que ainda vai acontecer.
+- **Docs atualizadas:** versões · Situação
+
 ## 20/12/2026
 
 ### Loop noturno de 20/12: rotinas de domingo e o `checar` sem painel local

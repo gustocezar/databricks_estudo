@@ -23,6 +23,44 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.13.0 · 22/12/2026 · pronta para o teste no trabalho
+
+Versão menor sobre a v1.12.0. É a versão para rodar no trabalho: a máquina se prepara com um comando, o teste tem um roteiro com
+critério de aprovação em cada parte, e a migração do Power BI entende relatórios maiores. Os painéis ganharam cinco formas novas
+de gráfico. **O resultado do teste no trabalho decide se a `v2.0.0` pode sair.**
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Roteiro do teste no trabalho | passo a passo, do que perguntar à empresa até a tabela de resultado | [ROTEIRO_TRABALHO.md](../specs/harness/ROTEIRO_TRABALHO.md) |
+| Preparo da máquina | um comando instala e confere o que falta | `bootstrap.py` |
+| Fábrica guiada | o próximo passo e de quem é a vez; "feito" só com prova | `governanca/fabrica.py`, [spec do harness](../specs/harness/) |
+| Histórico de erros | procurar o erro antes de consertar (P55) | `governanca/licoes.py` |
+| Power BI maior | arquivo `.zip`, grupos, bookmarks, muitos para muitos e junção do Power Query (L164, L165) | `powerbi_migracao/` |
+| Login do Power BI | link e Cancelar na tela quando o navegador não abre | `paineis_html/estudio_powerbi.py` |
+| Cinco formas de gráfico | tendência, cascata, mapa de calor, meta e pequenos múltiplos | [README dos painéis](../paineis_html/README.md) |
+
+### O que mudou no workspace
+
+O app `painel-carteira` recebeu o conserto do dia sem medição (L159, L160) em 19/12. Nada mais foi implantado.
+
+### Como foi conferida
+
+- Sem rede: a verificação do loop (`noturno.py checar`), a documentação e a busca por nomes reais de base, sem falha em 22/12. Em 20/12,
+  `migrar.py testar` 320 de 320, `painel_html.py testar` 50 de 50, `estudio.py testar` 286 de 286 e `mutantes.py checar` 340 de 340.
+- Pela API, em 22/12: 9 painéis AI/BI, 0 erros e 0 avisos; 11 de 19 jobs e pipelines com as 4 tags.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- O framework ainda não rodou numa base real nem numa máquina de empresa.
+- O login do Power BI não foi feito até o fim com uma conta de empresa, e os números de um relatório real não foram comparados com o original.
+- As formas novas não foram vistas num painel AI/BI publicado nem no app React rodando.
+- A Genie acertou 29 de 30 perguntas em 20/12: numa lista de pendências pagas, faltou o número da apólice.
+- O commit do último deploy de cada bundle não foi conferido nesta versão.
+- O CI não valida os bundles nem roda os cenários BDD, porque os segredos ficaram fora, por decisão do dono.
+
 ## v1.12.0 · 19/12/2026 · modelos de painel para escolher, e o mapa dos repositórios
 
 Versão menor sobre a v1.11.0. Quem pede um painel ao agente recebe quatro modelos com os mesmos números e escolhe um, em HTML
