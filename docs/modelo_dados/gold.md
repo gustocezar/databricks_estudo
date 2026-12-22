@@ -465,7 +465,7 @@ erDiagram
 | `gold.dim_cliente_versao` | `silver.pendencia_evento` | `gold.fact_baixa`, `gold.fact_movimento_financeiro`, `gold.fact_pagamento_pendente_snapshot` |
 | `gold.dim_cobertura` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.apolice_cobertura` |
 | `gold.dim_corretor` | `silver.pendencia_atual` | `ontologia.corretor` |
-| `gold.dim_data` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.posicao_carteira` |
+| `gold.dim_data` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `gold.fact_fechamento_mensal`, `ontologia.posicao_carteira` |
 | `gold.dim_faixa_atraso` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.pagamento`, `ontologia.posicao_carteira` |
 | `gold.dim_forma_pagamento` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `bi.forma_pagamento`, `gold.dq_fato_orfas_diarias`, `ontologia.pagamento`, `ontologia.posicao_carteira` |
 | `gold.dim_motivo_pendencia` | gerada no código: carga_diaria/gerar_carga.py (dim com catálogo fixo) | `ontologia.pagamento`, `ontologia.posicao_carteira` |
@@ -476,10 +476,10 @@ erDiagram
 | `gold.dq_barrados_por_motivo_dia` | `silver.pendencia_evento_quarentena` | `dq.v_painel_barrados` |
 | `gold.dq_fato_orfas_diarias` | `gold.dim_forma_pagamento`, `gold.fact_pagamento_pendente_snapshot` | `dq.v_painel_diario` |
 | `gold.dq_qualidade_diaria` | `bronze.pagamentos_pendentes_eventos`, `silver.pendencia_evento`, `silver.pendencia_evento_quarentena` | `bi.calendario`, `dq.v_painel_diario`, `ontologia.mv_qualidade_dados` |
-| `gold.fact_baixa` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `gold.fact_movimento_financeiro`, `silver.pendencia_evento` | `ontologia.pagamento`, `qualidade_central.v_completude` |
-| `gold.fact_ciclo_pendencia` | — | — |
-| `gold.fact_fechamento_mensal` | — | — |
-| `gold.fact_movimento_financeiro` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `silver.pendencia_evento` | `gold.fact_baixa` |
-| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `silver.pendencia_hist` | `dq.v_fato_snapshot_7d`, `dq.v_fato_snapshot_janela`, `gold.dq_fato_orfas_diarias`, `ontologia.posicao_carteira`, `qualidade_central.v_completude`, `sustentacao.volume_diario`, `sustentacao.volume_execucao` |
-| `gold.v_fechamento_diferencas` | — | — |
-| `gold.v_fechamento_mensal` | — | — |
+| `gold.fact_baixa` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `gold.fact_movimento_financeiro`, `silver.pendencia_evento` | `gold.fact_ciclo_pendencia`, `ontologia.pagamento`, `qualidade_central.v_completude` |
+| `gold.fact_ciclo_pendencia` | `gold.fact_baixa`, `silver.pendencia_atual`, `silver.pendencia_evento` | — |
+| `gold.fact_fechamento_mensal` | `gold.dim_data`, `gold.fact_movimento_financeiro`, `gold.fact_pagamento_pendente_snapshot` | `gold.v_fechamento_diferencas`, `gold.v_fechamento_mensal` |
+| `gold.fact_movimento_financeiro` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `silver.pendencia_evento` | `gold.fact_baixa`, `gold.fact_fechamento_mensal`, `gold.v_fechamento_diferencas` |
+| `gold.fact_pagamento_pendente_snapshot` | `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `silver.pendencia_hist` | `dq.v_fato_snapshot_7d`, `dq.v_fato_snapshot_janela`, `gold.dq_fato_orfas_diarias`, `gold.fact_fechamento_mensal`, `gold.v_fechamento_diferencas`, `ontologia.posicao_carteira`, `qualidade_central.v_completude`, `sustentacao.volume_diario` … |
+| `gold.v_fechamento_diferencas` | `gold.fact_fechamento_mensal`, `gold.fact_movimento_financeiro`, `gold.fact_pagamento_pendente_snapshot` | — |
+| `gold.v_fechamento_mensal` | `gold.fact_fechamento_mensal` | — |

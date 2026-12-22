@@ -1014,6 +1014,19 @@
   "tipo": "MANAGED",
   "vem_de": []
  },
+ "conformidade.dqx_contrato_diario": {
+  "alimenta": [],
+  "base": "conformidade",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 14,
+  "comentario": "Checagens do contrato da gold pelo DQX, uma linha por execução e checagem (N90). Só contagens.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "MANAGED",
+  "vem_de": []
+ },
  "conformidade.escopo_dominios": {
   "alimenta": [
    "conformidade.achados",
@@ -1411,6 +1424,21 @@
   "tipo": "VIEW",
   "vem_de": [
    "gold.dq_barrados_por_motivo_dia"
+  ]
+ },
+ "dq.v_painel_completude": {
+  "alimenta": [],
+  "base": "dq",
+  "chave": [],
+  "chave_nota": null,
+  "chave_origem": null,
+  "colunas": 7,
+  "comentario": "Painel de qualidade: nota de preenchimento por produto de dados e dia (N56), a média simples das taxas de preenchimento das colunas críticas, lida de pos_venda.qualidade_central.v_nota_preenchimento (só o domínio pos_venda). Nota de 0 a 1, que não substitui a nota das regras de completude.",
+  "gerada_por": null,
+  "relacoes": [],
+  "tipo": "VIEW",
+  "vem_de": [
+   "qualidade_central.v_nota_preenchimento"
   ]
  },
  "dq.v_painel_diario": {
@@ -2081,7 +2109,7 @@
   ],
   "chave_nota": null,
   "chave_origem": "lógica",
-  "colunas": 16,
+  "colunas": 18,
   "comentario": "Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption-monitor). Horas sem consulta ficam como 'Warehouse ocioso'. Lê a tabela rateio_sql_consulta, atualizada todo dia (N106).",
   "gerada_por": null,
   "relacoes": [],
@@ -2099,7 +2127,7 @@
   "chave": [],
   "chave_nota": null,
   "chave_origem": null,
-  "colunas": 16,
+  "colunas": 18,
   "comentario": "Rateio do SQL warehouse por consulta calculado na hora, sobre o system.query.history inteiro (leitura de minutos, L148). Usado para gravar e conferir a tabela rateio_sql_consulta; as outras visões leem a tabela, pela custo_sql_por_consulta.",
   "gerada_por": null,
   "relacoes": [],
@@ -2319,7 +2347,7 @@
   "chave": [],
   "chave_nota": null,
   "chave_origem": null,
-  "colunas": 17,
+  "colunas": 19,
   "comentario": "Custo do SQL warehouse rateado por consulta, gravado (N106, L148): o mesmo cálculo da visão custo_sql_por_consulta_calc, refeito nos últimos dias por gerar_finops.py materializar e pelo job pos_venda_finops_rateio_sql. As visões do FinOps leem esta tabela pela custo_sql_por_consulta.",
   "gerada_por": null,
   "relacoes": [],
@@ -2442,7 +2470,7 @@
   "chave": [],
   "chave_nota": null,
   "chave_origem": null,
-  "colunas": 13,
+  "colunas": 15,
   "comentario": "Consultas SQL por dia, origem e projeto: execuções, falhas, duração, fila e custo rateado (a partir de custo_sql_por_consulta).",
   "gerada_por": null,
   "relacoes": [],
@@ -3033,6 +3061,7 @@
  },
  "gold.dim_data": {
   "alimenta": [
+   "gold.fact_fechamento_mensal",
    "ontologia.posicao_carteira"
   ],
   "base": "gold",
@@ -3935,6 +3964,7 @@
  },
  "gold.fact_baixa": {
   "alimenta": [
+   "gold.fact_ciclo_pendencia",
    "ontologia.pagamento",
    "qualidade_central.v_completude"
   ],
@@ -4400,10 +4430,17 @@
    }
   ],
   "tipo": "MANAGED",
-  "vem_de": []
+  "vem_de": [
+   "gold.fact_baixa",
+   "silver.pendencia_atual",
+   "silver.pendencia_evento"
+  ]
  },
  "gold.fact_fechamento_mensal": {
-  "alimenta": [],
+  "alimenta": [
+   "gold.v_fechamento_diferencas",
+   "gold.v_fechamento_mensal"
+  ],
   "base": "gold",
   "chave": [
    "fechamento_sk"
@@ -4468,11 +4505,17 @@
    }
   ],
   "tipo": "MANAGED",
-  "vem_de": []
+  "vem_de": [
+   "gold.dim_data",
+   "gold.fact_movimento_financeiro",
+   "gold.fact_pagamento_pendente_snapshot"
+  ]
  },
  "gold.fact_movimento_financeiro": {
   "alimenta": [
-   "gold.fact_baixa"
+   "gold.fact_baixa",
+   "gold.fact_fechamento_mensal",
+   "gold.v_fechamento_diferencas"
   ],
   "base": "gold",
   "chave": [
@@ -4692,6 +4735,8 @@
    "dq.v_fato_snapshot_7d",
    "dq.v_fato_snapshot_janela",
    "gold.dq_fato_orfas_diarias",
+   "gold.fact_fechamento_mensal",
+   "gold.v_fechamento_diferencas",
    "ontologia.posicao_carteira",
    "qualidade_central.v_completude",
    "sustentacao.volume_diario",
@@ -5007,7 +5052,11 @@
    }
   ],
   "tipo": "VIEW",
-  "vem_de": []
+  "vem_de": [
+   "gold.fact_fechamento_mensal",
+   "gold.fact_movimento_financeiro",
+   "gold.fact_pagamento_pendente_snapshot"
+  ]
  },
  "gold.v_fechamento_mensal": {
   "alimenta": [],
@@ -5064,7 +5113,9 @@
    }
   ],
   "tipo": "VIEW",
-  "vem_de": []
+  "vem_de": [
+   "gold.fact_fechamento_mensal"
+  ]
  },
  "gold_ldp.bridge_apolice_cobertura": {
   "alimenta": [],
@@ -6519,7 +6570,7 @@
   "chave": [],
   "chave_nota": null,
   "chave_origem": null,
-  "colunas": 39,
+  "colunas": 44,
   "comentario": "Carteira de pendências em aberto por dia (foto diária). O saldo é SEMIADITIVO: filtre UMA data de referência (ou a foto mais recente / fim de mês) ou agrupe por data; nunca some saldos de dias diferentes.",
   "gerada_por": null,
   "relacoes": [],
@@ -6553,7 +6604,7 @@
   "chave": [],
   "chave_nota": null,
   "chave_origem": null,
-  "colunas": 24,
+  "colunas": 33,
   "comentario": "Pagamentos (baixas) das pendências: valor recuperado por data da baixa. Aditivo no tempo.",
   "gerada_por": null,
   "relacoes": [],
@@ -6946,7 +6997,9 @@
   ]
  },
  "qualidade_central.v_nota_preenchimento": {
-  "alimenta": [],
+  "alimenta": [
+   "dq.v_painel_completude"
+  ],
   "base": "qualidade_central",
   "chave": [],
   "chave_nota": null,
@@ -7443,6 +7496,7 @@
    "gold.dim_corretor",
    "gold.dim_ponto_venda",
    "gold.dim_produto",
+   "gold.fact_ciclo_pendencia",
    "ontologia.pendencia"
   ],
   "base": "silver",
@@ -7572,6 +7626,7 @@
    "gold.dim_cliente_versao",
    "gold.dq_qualidade_diaria",
    "gold.fact_baixa",
+   "gold.fact_ciclo_pendencia",
    "gold.fact_movimento_financeiro",
    "ontologia.evento_cobranca",
    "ontologia.pagamento",

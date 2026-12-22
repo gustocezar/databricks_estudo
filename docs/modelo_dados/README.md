@@ -13,10 +13,10 @@
 | [gold](gold.md) | gold | principal | 25 | 25 | 77 |
 | [ontologia](ontologia.md) | ontologia | principal | 22 | 13 | 8 |
 | [regras](regras.md) | regras | principal | 8 | 8 | 6 |
-| [dq](dq.md) | dq | principal | 17 | 13 | 7 |
+| [dq](dq.md) | dq | principal | 18 | 13 | 7 |
 | [bi](bi.md) | bi | principal | 8 | 5 | 12 |
 | [dqx_codigo](dqx_codigo.md) | dqx_codigo | apoio | 4 | 3 | 1 |
-| [conformidade](conformidade.md) | conformidade | apoio | 22 | 15 | 10 |
+| [conformidade](conformidade.md) | conformidade | apoio | 23 | 15 | 10 |
 | [finops](finops.md) | finops | apoio | 32 | 11 | 6 |
 | [sustentacao](sustentacao.md) | sustentacao | apoio | 14 | 13 | 9 |
 | [qualidade_central](qualidade_central.md) | qualidade_central | apoio | 9 | 0 | 0 |
@@ -48,10 +48,11 @@ flowchart LR
   ontologia -->|4| bi
   origem -->|1| bronze
   origem -->|2| legado
+  qualidade_central -->|1| dq
   regras -->|1| dq
   regras -->|4| qualidade_central
   silver -->|6| dq
-  silver -->|14| gold
+  silver -->|16| gold
   silver -->|3| ontologia
   silver -->|3| qualidade_central
   silver -->|1| regras

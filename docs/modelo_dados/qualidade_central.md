@@ -121,7 +121,7 @@ Sem relacionamento entre entidades: cada objeto é uma visão independente sobre
 | `qualidade_central.v_custo` | `finops.uso_jobs_diario`, `qualidade_central.v_falhas` | — |
 | `qualidade_central.v_falhas` | `regras.catalogo_regras`, `regras.v_falhas_regras` | `qualidade_central.v_custo`, `qualidade_central.v_incidentes` |
 | `qualidade_central.v_incidentes` | `qualidade_central.v_falhas`, `regras.triagem_regras` | — |
-| `qualidade_central.v_nota_preenchimento` | `qualidade_central.v_completude` | — |
+| `qualidade_central.v_nota_preenchimento` | `qualidade_central.v_completude` | `dq.v_painel_completude` |
 | `qualidade_central.v_qualidade_negocio` | `bronze.pagamentos_pendentes_eventos`, `silver.pendencia_evento_quarentena` | — |
 | `qualidade_central.v_reconciliacao` | `bronze.pagamentos_pendentes_eventos`, `silver.pendencia_evento`, `silver.pendencia_evento_quarentena` | — |
 | `qualidade_central.v_resumo` | `qualidade_central.v_score` | — |

@@ -9,10 +9,32 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (22)
+## Em aberto (44)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| FT-26f06ec5 | A | 2 | aberto | Fonte mudou: repo:technical-services-solutions (2026-12-10T17:32:22Z → 2026-12-19T16:50:02Z) | noturno/fontes/mudancas.json |
+| FT-347c98f3 | A | 2 | aberto | Fonte mudou: repo:automated-uc-metric-views (None → fonte nova na lista) | noturno/fontes/mudancas.json |
+| FT-39a0c0ca | A | 2 | aberto | Fonte mudou: labs:ontos (v1.1.0.1 → v1.1.1) | noturno/fontes/mudancas.json |
+| FT-4f932979 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/billing (200:dc2a053c340b8b49 → 200:88105f117d990768) | noturno/fontes/mudancas.json |
+| FT-5531c68c | A | 2 | aberto | Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 1f9e5ae4624be47ec621521f9f041cb810df8371) | noturno/fontes/mudancas.json |
+| FT-61c90b8e | A | 2 | aberto | Fonte mudou: labs:ontobricks (v0.9.4 → v0.9.5) | noturno/fontes/mudancas.json |
+| FT-699c1e84 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/jobs (200:4ec042160e40a956 → 200:5681c9a185c48a38) | noturno/fontes/mudancas.json |
+| FT-6be26ac8 | A | 2 | aberto | Fonte mudou: cli:databricks (v1.31.0 → v1.32.0) | noturno/fontes/mudancas.json |
+| FT-6cf0d6c4 | A | 2 | aberto | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → ec81f3dae00237c2) | noturno/fontes/mudancas.json |
+| FT-8b568b71 | A | 2 | aberto | Fonte mudou: repo:genie-ontology-readiness (2026-12-11T15:57:08Z → 2026-12-17T16:29:04Z) | noturno/fontes/mudancas.json |
+| FT-bcecac43 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/genie/ (200:f82ee5b86b463875 → 200:eb84fbe7490fb617) | noturno/fontes/mudancas.json |
+| FT-c07abed6 | A | 2 | aberto | Fonte mudou: org:databrickslabs (41dbf581f1d3f80f → 0693a1517c75f7b3) | noturno/fontes/mudancas.json |
+| FT-c6185d70 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/ (200:74ac5a7613fdfbb3 → 200:bf1afcb5c028e566) | noturno/fontes/mudancas.json |
+| FT-d1466285 | A | 2 | aberto | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.178.0) | noturno/fontes/mudancas.json |
+| FT-e43ffd06 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/optimizations/predictive-optimization (200:cf360a47952d6eb1 → 200:636e74b4f537def9) | noturno/fontes/mudancas.json |
+| FT-ede05f35 | A | 2 | aberto | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a8e6a6cc7d3b7ec4 → 200:014309206a890a6f) | noturno/fontes/mudancas.json |
+| CLI-v1.32.0 | A | 3 | aberto | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.32.0 | noturno/fontes/mudancas.json |
+| CF-TAG01 | B | 1 | aberto | Conformidade TAG01 (alta): 1 pendência(s): Ativo da camada principal com domain, data_owner, subject_area | pos_venda.conformidade.pendencias |
+| CF-EST02 | B | 2 | aberto | Conformidade EST02 (média): 2 pendência(s): Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
+| CF-TAG02 | B | 2 | aberto | Conformidade TAG02 (média): 1 pendência(s): Ativo da camada principal com a tag atualizacao | pos_venda.conformidade.pendencias |
+| HIST-2026-51 | B | 3 | aberto | Exportar os históricos da semana | historicos/ |
+| CF-OTM01 | B | 4 | aberto | Conformidade OTM01 (baixa): 11 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
@@ -28,7 +50,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-DOC04-fora | C | 5 | aberto | Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
-| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 187 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
+| CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 206 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | CF-EST04-fora | C | 5 | aberto | Conformidade EST04 (baixa): 53 pendência(s) fora do pos_venda: Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
 | C35 | D | 2 | aberto | Atualizar o DQX Studio de 0.1.2 para 0.1.3 (checagem com filtro pontuada só nas linhas do filtro) | revisão da databrickslabs pedida pelo dono em 09/12/2026 (commits e releases desde 02/12) |
 | D05 | D | 2 | aberto | C01: pôr uma pessoa no grupo genie_pos_venda_leitores, rodar acesso_genie.py aplicar e conferir que ela usa a Genie sem ler a gold | achado durante a noite |

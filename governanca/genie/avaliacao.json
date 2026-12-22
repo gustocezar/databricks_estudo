@@ -11,13 +11,13 @@
   "linhas_obtidas": 1,
   "esperado": [
    {
-    "saldo": "33213719.68"
+    "saldo": "34926461.24"
    }
   ],
   "obtido": [
    {
-    "Data de referência": "2027-01-09",
-    "saldo_em_aberto": "33213719.68"
+    "Data de referência": "2027-01-20",
+    "saldo_em_aberto": "34926461.24"
    }
   ]
  },
@@ -28,7 +28,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 2,
-  "sql_genie": "SELECT mv_carteira_em_aberto.`Data de referência`, mv_carteira_em_aberto.`Faixa de atraso`, MEASURE(mv_carteira_em_aberto.`Saldo em aberto`) AS saldo FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY saldo DESC",
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Data de referência`, mv_carteira_em_aberto.`Faixa de atraso`, MEASURE(mv_carteira_em_aberto.`Saldo em aberto`) AS saldo_em_aberto FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY saldo_em_aberto DESC",
   "linhas_esperadas": 7,
   "linhas_obtidas": 7,
   "esperado": [
@@ -38,64 +38,64 @@
    },
    {
     "Faixa de atraso": "01_1_A_15",
-    "saldo": "3555983.05"
+    "saldo": "4370828.72"
    },
    {
     "Faixa de atraso": "02_16_A_30",
-    "saldo": "3331324.45"
+    "saldo": "2643158.11"
    },
    {
     "Faixa de atraso": "03_31_A_60",
-    "saldo": "4685702.87"
+    "saldo": "4648321.57"
    },
    {
     "Faixa de atraso": "04_61_A_90",
-    "saldo": "3850832.69"
+    "saldo": "3830976.46"
    },
    {
     "Faixa de atraso": "05_91_A_120",
-    "saldo": "3955929.34"
+    "saldo": "4020936.97"
    },
    {
     "Faixa de atraso": "06_ACIMA_120",
-    "saldo": "13833947.28"
+    "saldo": "15412239.41"
    }
   ],
   "obtido": [
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Faixa de atraso": "06_ACIMA_120",
-    "saldo": "13833947.28"
+    "saldo_em_aberto": "15412239.41"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Faixa de atraso": "03_31_A_60",
-    "saldo": "4685702.87"
+    "saldo_em_aberto": "4648321.57"
    },
    {
-    "Data de referência": "2027-01-09",
-    "Faixa de atraso": "05_91_A_120",
-    "saldo": "3955929.34"
-   },
-   {
-    "Data de referência": "2027-01-09",
-    "Faixa de atraso": "04_61_A_90",
-    "saldo": "3850832.69"
-   },
-   {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Faixa de atraso": "01_1_A_15",
-    "saldo": "3555983.05"
+    "saldo_em_aberto": "4370828.72"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
+    "Faixa de atraso": "05_91_A_120",
+    "saldo_em_aberto": "4020936.97"
+   },
+   {
+    "Data de referência": "2027-01-20",
+    "Faixa de atraso": "04_61_A_90",
+    "saldo_em_aberto": "3830976.46"
+   },
+   {
+    "Data de referência": "2027-01-20",
     "Faixa de atraso": "02_16_A_30",
-    "saldo": "3331324.45"
+    "saldo_em_aberto": "2643158.11"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Faixa de atraso": null,
-    "saldo": null
+    "saldo_em_aberto": null
    }
   ]
  },
@@ -106,35 +106,38 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "WITH ranked AS (\n  SELECT \n    mv_carteira_em_aberto.`Produto`, \n    MEASURE(mv_carteira_em_aberto.`Saldo acima de 60 dias`) AS saldo_acima_60,\n    RANK() OVER (ORDER BY MEASURE(mv_carteira_em_aberto.`Saldo acima de 60 dias`) DESC) AS rk\n  FROM pos_venda.ontologia.mv_carteira_em_aberto\n  WHERE mv_carteira_em_aberto.`Foto mais recente` = true\n  GROUP BY ALL\n)\nSELECT `Produto`, saldo_acima_60\nFROM ranked\nWHERE rk <= 3\nORDER BY saldo_acima_60 DESC",
+  "sql_genie": "WITH ranked AS (\n  SELECT \n    mv_carteira_em_aberto.`Data de referência`,\n    mv_carteira_em_aberto.`Produto`,\n    MEASURE(mv_carteira_em_aberto.`Saldo acima de 60 dias`) AS saldo_acima_60,\n    RANK() OVER (ORDER BY MEASURE(mv_carteira_em_aberto.`Saldo acima de 60 dias`) DESC) AS rnk\n  FROM pos_venda.ontologia.mv_carteira_em_aberto\n  WHERE mv_carteira_em_aberto.`Foto mais recente` = true\n  GROUP BY ALL\n)\nSELECT `Data de referência`, `Produto`, saldo_acima_60\nFROM ranked\nWHERE rnk <= 3\nORDER BY saldo_acima_60 DESC",
   "linhas_esperadas": 3,
   "linhas_obtidas": 3,
   "esperado": [
    {
     "Produto": "Vida Completo",
-    "saldo": "4140976.92"
+    "saldo": "4442886.46"
    },
    {
     "Produto": "Vida Essencial",
-    "saldo": "4059194.28"
+    "saldo": "4367655.79"
    },
    {
     "Produto": "Vida Inteira",
-    "saldo": "3590185.94"
+    "saldo": "3869117.73"
    }
   ],
   "obtido": [
    {
+    "Data de referência": "2027-01-20",
     "Produto": "Vida Completo",
-    "saldo_acima_60": "4140976.92"
+    "saldo_acima_60": "4442886.46"
    },
    {
+    "Data de referência": "2027-01-20",
     "Produto": "Vida Essencial",
-    "saldo_acima_60": "4059194.28"
+    "saldo_acima_60": "4367655.79"
    },
    {
+    "Data de referência": "2027-01-20",
     "Produto": "Vida Inteira",
-    "saldo_acima_60": "3590185.94"
+    "saldo_acima_60": "3869117.73"
    }
   ]
  },
@@ -196,7 +199,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT mv_recuperacao.`Mês da baixa`, mv_recuperacao.`Forma de pagamento`, MEASURE(mv_recuperacao.`Valor recuperado`) AS recuperado, MEASURE(mv_recuperacao.`Pendências pagas`) AS pagas FROM pos_venda.ontologia.mv_recuperacao WHERE mv_recuperacao.`Mês da baixa` = DATE'2026-12-01' GROUP BY ALL ORDER BY recuperado DESC",
+  "sql_genie": "SELECT mv_recuperacao.`Mês da baixa`, mv_recuperacao.`Forma de pagamento`, MEASURE(mv_recuperacao.`Valor recuperado`) AS recuperado\nFROM pos_venda.ontologia.mv_recuperacao\nWHERE mv_recuperacao.`Mês da baixa` = DATE'2026-12-01'\nGROUP BY ALL\nORDER BY recuperado DESC",
   "linhas_esperadas": 5,
   "linhas_obtidas": 5,
   "esperado": [
@@ -225,32 +228,27 @@
    {
     "Mês da baixa": "2026-12-01",
     "Forma de pagamento": "DEBITO_CONTA",
-    "recuperado": "2696037.79",
-    "pagas": "22600"
+    "recuperado": "2696037.79"
    },
    {
     "Mês da baixa": "2026-12-01",
     "Forma de pagamento": "CARTAO_CREDITO",
-    "recuperado": "1819372.80",
-    "pagas": "15384"
+    "recuperado": "1819372.80"
    },
    {
     "Mês da baixa": "2026-12-01",
     "Forma de pagamento": "BOLETO",
-    "recuperado": "1733604.97",
-    "pagas": "14338"
+    "recuperado": "1733604.97"
    },
    {
     "Mês da baixa": "2026-12-01",
     "Forma de pagamento": "PIX_AUTOMATICO",
-    "recuperado": "556051.82",
-    "pagas": "4579"
+    "recuperado": "556051.82"
    },
    {
     "Mês da baixa": "2026-12-01",
     "Forma de pagamento": "NAO_CADASTRADA",
-    "recuperado": "21854.76",
-    "pagas": "202"
+    "recuperado": "21854.76"
    }
   ]
  },
@@ -297,7 +295,7 @@
    },
    {
     "Safra de entrada": "2026-11-01",
-    "taxa": "0.609551352020435"
+    "taxa": "0.6377958072175273"
    }
   ],
   "obtido": [
@@ -311,7 +309,7 @@
    },
    {
     "Safra de entrada": "2026-11-01",
-    "taxa": "0.609551352020435"
+    "taxa": "0.6377958072175273"
    }
   ]
  },
@@ -322,7 +320,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT MEASURE(`Pendências que entraram`) AS pendencias_entradas FROM pos_venda.ontologia.mv_safra_recuperacao WHERE `Data de entrada` BETWEEN DATE'2026-10-01' AND DATE'2026-10-31' GROUP BY ALL",
+  "sql_genie": "SELECT MEASURE(`Pendências que entraram`) AS pendencias_entradas, MIN(`Data de entrada`) AS data_inicio, MAX(`Data de entrada`) AS data_fim\nFROM pos_venda.ontologia.mv_safra_recuperacao\nWHERE `Data de entrada` BETWEEN DATE'2026-10-01' AND DATE'2026-10-31'\nGROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
@@ -332,7 +330,9 @@
   ],
   "obtido": [
    {
-    "pendencias_entradas": "88081"
+    "pendencias_entradas": "88081",
+    "data_inicio": "2026-10-02",
+    "data_fim": "2026-10-29"
    }
   ]
  },
@@ -343,20 +343,20 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "WITH ranked AS (\n  SELECT \n    mv_carteira_em_aberto.`Data de referência`,\n    mv_carteira_em_aberto.`Grupo do motivo`,\n    MEASURE(mv_carteira_em_aberto.`Saldo em aberto`) AS saldo_em_aberto,\n    RANK() OVER (ORDER BY MEASURE(mv_carteira_em_aberto.`Saldo em aberto`) DESC) AS rank\n  FROM pos_venda.ontologia.mv_carteira_em_aberto\n  WHERE mv_carteira_em_aberto.`Foto mais recente` = true\n  GROUP BY ALL\n)\nSELECT `Data de referência`, `Grupo do motivo`, saldo_em_aberto\nFROM ranked\nWHERE rank = 1\nORDER BY `Data de referência` ASC",
+  "sql_genie": "WITH ranked AS (\n  SELECT \n    mv_carteira_em_aberto.`Data de referência`,\n    mv_carteira_em_aberto.`Grupo do motivo`,\n    MEASURE(mv_carteira_em_aberto.`Saldo em aberto`) AS saldo_em_aberto,\n    RANK() OVER (ORDER BY MEASURE(mv_carteira_em_aberto.`Saldo em aberto`) DESC) AS rank\n  FROM pos_venda.ontologia.mv_carteira_em_aberto\n  WHERE mv_carteira_em_aberto.`Foto mais recente` = true\n  GROUP BY ALL\n)\nSELECT `Data de referência`, `Grupo do motivo`, saldo_em_aberto\nFROM ranked\nWHERE rank = 1\nORDER BY saldo_em_aberto DESC\n",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
    {
     "Grupo do motivo": "FINANCEIRO",
-    "saldo": "23119738.53"
+    "saldo": "24305305.59"
    }
   ],
   "obtido": [
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Grupo do motivo": "FINANCEIRO",
-    "saldo_em_aberto": "23119738.53"
+    "saldo_em_aberto": "24305305.59"
    }
   ]
  },
@@ -367,56 +367,65 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT mv_carteira_em_aberto.`Data de referência`, mv_carteira_em_aberto.`Status de cobrança`, MEASURE(mv_carteira_em_aberto.`Atraso médio em dias`) AS atraso_medio_dias\nFROM pos_venda.ontologia.mv_carteira_em_aberto\nWHERE mv_carteira_em_aberto.`Foto mais recente` = true\nGROUP BY ALL\nORDER BY atraso_medio_dias DESC",
-  "linhas_esperadas": 5,
-  "linhas_obtidas": 5,
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Data de referência`, mv_carteira_em_aberto.`Status de cobrança`, MEASURE(mv_carteira_em_aberto.`Atraso médio em dias`) AS atraso_medio_dias FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL ORDER BY atraso_medio_dias DESC",
+  "linhas_esperadas": 6,
+  "linhas_obtidas": 6,
   "esperado": [
    {
     "Status de cobrança": "COBRANCA_EXTERNA",
-    "atraso": "153.75549432526407"
+    "atraso": "159.01867473561953"
    },
    {
     "Status de cobrança": "NEGOCIADO",
-    "atraso": "114.62688366485835"
+    "atraso": "121.2177940483124"
    },
    {
     "Status de cobrança": "PROMESSA_PAGAMENTO",
-    "atraso": "114.26974311555466"
+    "atraso": "120.34595945570675"
    },
    {
     "Status de cobrança": "EM_COBRANCA",
-    "atraso": "94.92001066702224"
+    "atraso": "97.76436033384277"
+   },
+   {
+    "Status de cobrança": "CANCELADO",
+    "atraso": "31.0"
    },
    {
     "Status de cobrança": "PENDENTE",
-    "atraso": "5.484905906952431"
+    "atraso": "6.308435909003029"
    }
   ],
   "obtido": [
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Status de cobrança": "COBRANCA_EXTERNA",
-    "atraso_medio_dias": "153.75549432526407"
+    "atraso_medio_dias": "159.01867473561953"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Status de cobrança": "NEGOCIADO",
-    "atraso_medio_dias": "114.62688366485835"
+    "atraso_medio_dias": "121.2177940483124"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Status de cobrança": "PROMESSA_PAGAMENTO",
-    "atraso_medio_dias": "114.26974311555466"
+    "atraso_medio_dias": "120.34595945570675"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
     "Status de cobrança": "EM_COBRANCA",
-    "atraso_medio_dias": "94.92001066702224"
+    "atraso_medio_dias": "97.76436033384277"
    },
    {
-    "Data de referência": "2027-01-09",
+    "Data de referência": "2027-01-20",
+    "Status de cobrança": "CANCELADO",
+    "atraso_medio_dias": "31.0"
+   },
+   {
+    "Data de referência": "2027-01-20",
     "Status de cobrança": "PENDENTE",
-    "atraso_medio_dias": "5.484905906952431"
+    "atraso_medio_dias": "6.308435909003029"
    }
   ]
  },
@@ -427,7 +436,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT `motivo_rejeicao`, SUM(`eventos`) AS eventos_barrados FROM `pos_venda`.`gold`.`dq_barrados_por_motivo_dia` WHERE `dia` BETWEEN DATE'2026-12-01' AND DATE'2026-12-31' AND `motivo_rejeicao` IS NOT NULL GROUP BY `motivo_rejeicao` ORDER BY eventos_barrados DESC",
+  "sql_genie": "SELECT `motivo_rejeicao`, SUM(`eventos`) AS `eventos_barrados` FROM `pos_venda`.`gold`.`dq_barrados_por_motivo_dia` WHERE `dia` BETWEEN DATE'2026-12-01' AND DATE'2026-12-31' AND `motivo_rejeicao` IS NOT NULL GROUP BY `motivo_rejeicao` ORDER BY `motivo_rejeicao`",
   "linhas_esperadas": 11,
   "linhas_obtidas": 11,
   "esperado": [
@@ -478,48 +487,48 @@
   ],
   "obtido": [
    {
-    "motivo_rejeicao": "valor_parcela_nao_positivo",
-    "eventos_barrados": "880"
-   },
-   {
-    "motivo_rejeicao": "uf_invalida",
-    "eventos_barrados": "840"
-   },
-   {
-    "motivo_rejeicao": "valor_total_inconsistente",
-    "eventos_barrados": "831"
-   },
-   {
     "motivo_rejeicao": "atraso_nao_confere_com_as_datas",
     "eventos_barrados": "660"
-   },
-   {
-    "motivo_rejeicao": "vencimento_nao_anterior_ao_evento",
-    "eventos_barrados": "621"
-   },
-   {
-    "motivo_rejeicao": "cliente_menor_de_idade",
-    "eventos_barrados": "547"
-   },
-   {
-    "motivo_rejeicao": "status_cobranca_invalido",
-    "eventos_barrados": "539"
    },
    {
     "motivo_rejeicao": "baixa_sem_data_ou_valor_pago",
     "eventos_barrados": "407"
    },
    {
-    "motivo_rejeicao": "valores_fora_da_regra",
-    "eventos_barrados": "316"
+    "motivo_rejeicao": "cliente_menor_de_idade",
+    "eventos_barrados": "547"
    },
    {
     "motivo_rejeicao": "pendencia_id_nulo",
     "eventos_barrados": "284"
    },
    {
+    "motivo_rejeicao": "status_cobranca_invalido",
+    "eventos_barrados": "539"
+   },
+   {
     "motivo_rejeicao": "tipo_evento_invalido",
     "eventos_barrados": "225"
+   },
+   {
+    "motivo_rejeicao": "uf_invalida",
+    "eventos_barrados": "840"
+   },
+   {
+    "motivo_rejeicao": "valor_parcela_nao_positivo",
+    "eventos_barrados": "880"
+   },
+   {
+    "motivo_rejeicao": "valor_total_inconsistente",
+    "eventos_barrados": "831"
+   },
+   {
+    "motivo_rejeicao": "valores_fora_da_regra",
+    "eventos_barrados": "316"
+   },
+   {
+    "motivo_rejeicao": "vencimento_nao_anterior_ao_evento",
+    "eventos_barrados": "621"
    }
   ]
  },
@@ -527,10 +536,10 @@
   "espaco": "analista",
   "pergunta": "Quais as 10 pendências pagas em dezembro de 2026 com maior valor pago?",
   "status": "COMPLETED",
-  "acertou": true,
-  "motivo": "",
+  "acertou": false,
+  "motivo": "nenhuma coluna obtida tem os valores de ['numero_apolice']",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT pendencia.`pendencia_id`, pendencia.`numero_apolice`, pendencia.`numero_parcela`, pendencia.`data_baixa`, pendencia.`valor_pago` FROM pos_venda.ontologia.pendencia WHERE pendencia.`data_baixa` >= DATE'2026-12-01' AND pendencia.`data_baixa` <= DATE'2026-12-31' AND pendencia.`valor_pago` IS NOT NULL ORDER BY pendencia.`valor_pago` DESC LIMIT 10",
+  "sql_genie": "SELECT pendencia.pendencia_id, pendencia.numero_parcela, pendencia.data_baixa, pendencia.valor_pago \nFROM pos_venda.ontologia.pendencia \nWHERE pendencia.paga = true \n  AND pendencia.data_baixa BETWEEN DATE'2026-12-01' AND DATE'2026-12-31'\n  AND pendencia.valor_pago IS NOT NULL\nORDER BY pendencia.valor_pago DESC\nLIMIT 10",
   "linhas_esperadas": 10,
   "linhas_obtidas": 10,
   "esperado": [
@@ -598,70 +607,60 @@
   "obtido": [
    {
     "pendencia_id": "PD000133123001",
-    "numero_apolice": "VID000133123",
     "numero_parcela": "1",
     "data_baixa": "2026-12-17",
     "valor_pago": "10339.97"
    },
    {
     "pendencia_id": "PD000081643003",
-    "numero_apolice": "VID000081643",
     "numero_parcela": "3",
     "data_baixa": "2026-12-22",
     "valor_pago": "8004.39"
    },
    {
     "pendencia_id": "PD000115306009",
-    "numero_apolice": "VID000115306",
     "numero_parcela": "9",
     "data_baixa": "2026-12-24",
     "valor_pago": "7680.38"
    },
    {
     "pendencia_id": "PD000012559005",
-    "numero_apolice": "VID000012559",
     "numero_parcela": "5",
     "data_baixa": "2026-12-20",
     "valor_pago": "7466.99"
    },
    {
     "pendencia_id": "PD000124408002",
-    "numero_apolice": "VID000124408",
     "numero_parcela": "2",
     "data_baixa": "2026-12-31",
     "valor_pago": "7350.65"
    },
    {
     "pendencia_id": "PD000148601004",
-    "numero_apolice": "VID000148601",
     "numero_parcela": "4",
     "data_baixa": "2026-12-14",
     "valor_pago": "6491.96"
    },
    {
     "pendencia_id": "PD000175561007",
-    "numero_apolice": "VID000175561",
     "numero_parcela": "7",
     "data_baixa": "2026-12-04",
     "valor_pago": "6247.98"
    },
    {
     "pendencia_id": "PD000216174006",
-    "numero_apolice": "VID000216174",
     "numero_parcela": "6",
     "data_baixa": "2026-12-11",
     "valor_pago": "5693.07"
    },
    {
     "pendencia_id": "PD000042401002",
-    "numero_apolice": "VID000042401",
     "numero_parcela": "2",
     "data_baixa": "2026-12-10",
     "valor_pago": "5344.62"
    },
    {
     "pendencia_id": "PD000124085002",
-    "numero_apolice": "VID000124085",
     "numero_parcela": "2",
     "data_baixa": "2026-12-11",
     "valor_pago": "5077.12"
@@ -749,7 +748,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT mv_carteira_em_aberto.`Mês de referência`, MEASURE(mv_carteira_em_aberto.`Saldo de fechamento`) AS saldo_fechamento\nFROM pos_venda.ontologia.mv_carteira_em_aberto\nGROUP BY ALL\nORDER BY mv_carteira_em_aberto.`Mês de referência` ASC",
+  "sql_genie": "SELECT `Mês de referência`, MEASURE(`Saldo de fechamento`) AS saldo_fechamento\nFROM pos_venda.ontologia.mv_carteira_em_aberto\nWHERE `Mês de referência` IS NOT NULL\nGROUP BY ALL\nHAVING saldo_fechamento IS NOT NULL\nORDER BY `Mês de referência` ASC",
   "linhas_esperadas": 9,
   "linhas_obtidas": 9,
   "esperado": [
@@ -787,7 +786,7 @@
    },
    {
     "Mês de referência": "2027-01-01",
-    "saldo_fechamento": "33213719.68"
+    "saldo_fechamento": "34926461.24"
    }
   ],
   "obtido": [
@@ -825,7 +824,7 @@
    },
    {
     "Mês de referência": "2027-01-01",
-    "saldo_fechamento": "33213719.68"
+    "saldo_fechamento": "34926461.24"
    }
   ]
  },
@@ -836,18 +835,18 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT mv_carteira_em_aberto.`Data de referência`, MEASURE(mv_carteira_em_aberto.`Percentual do saldo acima de 60 dias`) AS percentual_acima_60 FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true GROUP BY ALL",
+  "sql_genie": "SELECT MEASURE(`Percentual do saldo acima de 60 dias`) AS percentual_acima_60, `Data de referência` FROM `pos_venda`.`ontologia`.`mv_carteira_em_aberto` WHERE `Foto mais recente` = true GROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
    {
-    "pct": "0.65155934109455"
+    "pct": "0.66608960696414"
    }
   ],
   "obtido": [
    {
-    "Data de referência": "2027-01-09",
-    "percentual_acima_60": "0.65155934109455"
+    "percentual_acima_60": "0.66608960696414",
+    "Data de referência": "2027-01-20"
    }
   ]
  },
@@ -858,7 +857,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT mv_carteira_em_aberto.`Data de referência`, MEASURE(mv_carteira_em_aberto.`Percentual do saldo acima de 60 dias`) AS pct_acima_60 FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Data de referência` = DATE'2026-11-24' GROUP BY ALL",
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Data de referência`, MEASURE(mv_carteira_em_aberto.`Percentual do saldo acima de 60 dias`) AS pct_acima_60\nFROM pos_venda.ontologia.mv_carteira_em_aberto\nWHERE mv_carteira_em_aberto.`Data de referência` = DATE'2026-11-24'\nGROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
@@ -880,7 +879,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT `Mês da baixa`, MEASURE(`Valor recuperado`) AS recuperado, MEASURE(`Valor recuperado acumulado no ano`) AS acumulado_ano FROM `pos_venda`.`ontologia`.`mv_recuperacao` WHERE YEAR(`Mês da baixa`) = 2026 AND `Mês da baixa` IS NOT NULL GROUP BY ALL ORDER BY `Mês da baixa` ASC",
+  "sql_genie": "SELECT `Mês da baixa`, MEASURE(`Valor recuperado`) AS recuperado FROM pos_venda.ontologia.mv_recuperacao WHERE YEAR(`Mês da baixa`) = 2026 GROUP BY ALL ORDER BY `Mês da baixa` ASC",
   "linhas_esperadas": 8,
   "linhas_obtidas": 8,
   "esperado": [
@@ -920,43 +919,35 @@
   "obtido": [
    {
     "Mês da baixa": "2026-05-01",
-    "recuperado": "792586.79",
-    "acumulado_ano": "792586.79"
+    "recuperado": "792586.79"
    },
    {
     "Mês da baixa": "2026-06-01",
-    "recuperado": "4090029.36",
-    "acumulado_ano": "4882616.15"
+    "recuperado": "4090029.36"
    },
    {
     "Mês da baixa": "2026-07-01",
-    "recuperado": "6275491.17",
-    "acumulado_ano": "11158107.32"
+    "recuperado": "6275491.17"
    },
    {
     "Mês da baixa": "2026-08-01",
-    "recuperado": "6711688.06",
-    "acumulado_ano": "17869795.38"
+    "recuperado": "6711688.06"
    },
    {
     "Mês da baixa": "2026-09-01",
-    "recuperado": "6640897.45",
-    "acumulado_ano": "24510692.83"
+    "recuperado": "6640897.45"
    },
    {
     "Mês da baixa": "2026-10-01",
-    "recuperado": "7306636.88",
-    "acumulado_ano": "31817329.71"
+    "recuperado": "7306636.88"
    },
    {
     "Mês da baixa": "2026-11-01",
-    "recuperado": "6865401.48",
-    "acumulado_ano": "38682731.19"
+    "recuperado": "6865401.48"
    },
    {
     "Mês da baixa": "2026-12-01",
-    "recuperado": "6826922.14",
-    "acumulado_ano": "45509653.33"
+    "recuperado": "6826922.14"
    }
   ]
  },
@@ -1001,15 +992,15 @@
    },
    {
     "Safra de entrada": "2026-11-01",
-    "taxa": "0.609551352020435"
+    "taxa": "0.6377958072175273"
    },
    {
     "Safra de entrada": "2026-12-01",
-    "taxa": "0.4046966643266378"
+    "taxa": "0.49311098280293"
    },
    {
     "Safra de entrada": "2027-01-01",
-    "taxa": "0.14505878614553544"
+    "taxa": "0.23484709607532706"
    }
   ],
   "obtido": [
@@ -1043,15 +1034,15 @@
    },
    {
     "Safra de entrada": "2026-11-01",
-    "taxa": "0.609551352020435"
+    "taxa": "0.6377958072175273"
    },
    {
     "Safra de entrada": "2026-12-01",
-    "taxa": "0.4046966643266378"
+    "taxa": "0.49311098280293"
    },
    {
     "Safra de entrada": "2027-01-01",
-    "taxa": "0.14505878614553544"
+    "taxa": "0.23484709607532706"
    }
   ]
  },
@@ -1059,48 +1050,48 @@
   "espaco": "diretor",
   "pergunta": "Qual o saldo em cobrança externa por produto hoje?",
   "status": "COMPLETED",
-  "acertou": false,
-  "motivo": "9 linha(s) obtida(s), 10 esperada(s)",
+  "acertou": true,
+  "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT mv_carteira_em_aberto.`Produto`, MEASURE(mv_carteira_em_aberto.`Saldo em cobrança externa`) AS saldo_cobranca_externa FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true AND mv_carteira_em_aberto.`Produto` IS NOT NULL GROUP BY ALL HAVING MEASURE(mv_carteira_em_aberto.`Saldo em cobrança externa`) IS NOT NULL ORDER BY ALL",
+  "sql_genie": "SELECT mv_carteira_em_aberto.`Produto`, MEASURE(mv_carteira_em_aberto.`Saldo em cobrança externa`) AS saldo_cobranca_externa FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE mv_carteira_em_aberto.`Foto mais recente` = true AND mv_carteira_em_aberto.`Produto` IS NOT NULL GROUP BY ALL ORDER BY ALL",
   "linhas_esperadas": 10,
-  "linhas_obtidas": 9,
+  "linhas_obtidas": 10,
   "esperado": [
    {
     "Produto": "Vida Completo",
-    "saldo": "765400.58"
+    "saldo": "829938.75"
    },
    {
     "Produto": "Vida Essencial",
-    "saldo": "746021.42"
+    "saldo": "802390.94"
    },
    {
     "Produto": "Vida Inteira",
-    "saldo": "642242.70"
+    "saldo": "681458.60"
    },
    {
     "Produto": "Vida Familia",
-    "saldo": "603602.50"
+    "saldo": "644370.96"
    },
    {
     "Produto": "Vida Doencas Graves",
-    "saldo": "393595.03"
+    "saldo": "428056.60"
    },
    {
     "Produto": "Vida Premium",
-    "saldo": "305086.76"
+    "saldo": "326749.27"
    },
    {
     "Produto": "Vida Resgatavel",
-    "saldo": "304091.56"
+    "saldo": "325296.56"
    },
    {
     "Produto": "Vida Renda Protegida",
-    "saldo": "211846.39"
+    "saldo": "223537.93"
    },
    {
     "Produto": "Produto não identificado",
-    "saldo": "779.34"
+    "saldo": "782.08"
    },
    {
     "Produto": "PRODUTO SEM CODIGO",
@@ -1109,40 +1100,44 @@
   ],
   "obtido": [
    {
+    "Produto": "PRODUTO SEM CODIGO",
+    "saldo_cobranca_externa": null
+   },
+   {
     "Produto": "Produto não identificado",
-    "saldo_cobranca_externa": "779.34"
+    "saldo_cobranca_externa": "782.08"
    },
    {
     "Produto": "Vida Completo",
-    "saldo_cobranca_externa": "765400.58"
+    "saldo_cobranca_externa": "829938.75"
    },
    {
     "Produto": "Vida Doencas Graves",
-    "saldo_cobranca_externa": "393595.03"
+    "saldo_cobranca_externa": "428056.60"
    },
    {
     "Produto": "Vida Essencial",
-    "saldo_cobranca_externa": "746021.42"
+    "saldo_cobranca_externa": "802390.94"
    },
    {
     "Produto": "Vida Familia",
-    "saldo_cobranca_externa": "603602.50"
+    "saldo_cobranca_externa": "644370.96"
    },
    {
     "Produto": "Vida Inteira",
-    "saldo_cobranca_externa": "642242.70"
+    "saldo_cobranca_externa": "681458.60"
    },
    {
     "Produto": "Vida Premium",
-    "saldo_cobranca_externa": "305086.76"
+    "saldo_cobranca_externa": "326749.27"
    },
    {
     "Produto": "Vida Renda Protegida",
-    "saldo_cobranca_externa": "211846.39"
+    "saldo_cobranca_externa": "223537.93"
    },
    {
     "Produto": "Vida Resgatavel",
-    "saldo_cobranca_externa": "304091.56"
+    "saldo_cobranca_externa": "325296.56"
    }
   ]
  },
@@ -1229,19 +1224,19 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT MEASURE(`Pendências em aberto`) AS pendencias_em_aberto, MEASURE(`Clientes com pendência`) AS clientes_com_pendencia FROM `pos_venda`.`ontologia`.`mv_carteira_em_aberto` WHERE `Foto mais recente` = true GROUP BY ALL",
+  "sql_genie": "SELECT MEASURE(`Pendências em aberto`) AS pendencias_em_aberto, MEASURE(`Clientes com pendência`) AS clientes_com_pendencia FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE `Foto mais recente` = true GROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
    {
-    "pendencias": "265252",
-    "clientes": "91805"
+    "pendencias": "279321",
+    "clientes": "92988"
    }
   ],
   "obtido": [
    {
-    "pendencias_em_aberto": "265252",
-    "clientes_com_pendencia": "91805"
+    "pendencias_em_aberto": "279321",
+    "clientes_com_pendencia": "92988"
    }
   ]
  },
@@ -1279,7 +1274,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT MEASURE(`Forma de pagamento não cadastrada`) AS total_nao_cadastrada\nFROM pos_venda.ontologia.mv_qualidade_dados\nWHERE `Dia` BETWEEN DATE'2026-12-01' AND DATE'2026-12-31'",
+  "sql_genie": "SELECT MEASURE(`Forma de pagamento não cadastrada`) AS total_nao_cadastrada\nFROM pos_venda.ontologia.mv_qualidade_dados\nWHERE `Dia` BETWEEN DATE'2026-12-01' AND DATE'2026-12-31'\nGROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
@@ -1300,18 +1295,18 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT MEASURE(`Saldo em aberto`) AS saldo_em_aberto, `Data de referência` AS data_referencia\nFROM pos_venda.ontologia.mv_carteira_em_aberto\nWHERE `Foto mais recente` = true\nGROUP BY ALL",
+  "sql_genie": "SELECT MEASURE(`Saldo em aberto`) AS saldo_em_aberto, `Data de referência` FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE `Foto mais recente` = true GROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
    {
-    "saldo": "33213719.68"
+    "saldo": "34926461.24"
    }
   ],
   "obtido": [
    {
-    "saldo_em_aberto": "33213719.68",
-    "data_referencia": "2027-01-09"
+    "saldo_em_aberto": "34926461.24",
+    "Data de referência": "2027-01-20"
    }
   ]
  },
@@ -1322,7 +1317,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT `Mês de referência`, MEASURE(`Saldo de fechamento`) AS saldo_fechamento, MEASURE(`Saldo de fechamento do mês anterior`) AS saldo_fechamento_outubro, MEASURE(`Variação mensal do saldo`) AS variacao_percentual FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE `Mês de referência` = DATE'2026-11-01' GROUP BY ALL",
+  "sql_genie": "SELECT `Mês de referência`, MEASURE(`Saldo de fechamento do mês anterior`) AS fechamento_outubro, MEASURE(`Saldo de fechamento`) AS fechamento_novembro, MEASURE(`Variação mensal do saldo`) AS variacao_percentual FROM pos_venda.ontologia.mv_carteira_em_aberto WHERE `Mês de referência` = DATE'2026-11-01' GROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
@@ -1333,8 +1328,8 @@
   "obtido": [
    {
     "Mês de referência": "2026-11-01",
-    "saldo_fechamento": "28435794.06",
-    "saldo_fechamento_outubro": "24320361.97",
+    "fechamento_outubro": "24320361.97",
+    "fechamento_novembro": "28435794.06",
     "variacao_percentual": "0.1692175509179"
    }
   ]
@@ -1346,7 +1341,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT `Mês da baixa`, MEASURE(`Valor recuperado acumulado no ano`) AS acumulado_ano\nFROM pos_venda.ontologia.mv_recuperacao\nWHERE `Mês da baixa` = DATE'2026-11-01'\nGROUP BY ALL\nORDER BY ALL",
+  "sql_genie": "SELECT mv_recuperacao.`Mês da baixa`, MEASURE(mv_recuperacao.`Valor recuperado acumulado no ano`) AS acumulado_ano FROM pos_venda.ontologia.mv_recuperacao WHERE mv_recuperacao.`Mês da baixa` = DATE'2026-11-01' GROUP BY ALL ORDER BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
@@ -1368,7 +1363,7 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT pos_venda.regras.valor_juros(CAST(500.00 AS DECIMAL(14,2)), 90) AS juros_acumulados",
+  "sql_genie": "SELECT pos_venda.regras.valor_juros(CAST(500.00 AS DECIMAL(14,2)), 90) AS juros_acumulado",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
@@ -1378,7 +1373,7 @@
   ],
   "obtido": [
    {
-    "juros_acumulados": "15.00"
+    "juros_acumulado": "15.00"
    }
   ]
  },
@@ -1389,18 +1384,18 @@
   "acertou": true,
   "motivo": "",
   "linhas_nulas_ignoradas": 0,
-  "sql_genie": "SELECT `Data da baixa`, MEASURE(`Média diária dos 7 dias anteriores`) AS media_7_dias\nFROM pos_venda.ontologia.mv_recuperacao\nWHERE `Data da baixa` = DATE'2027-01-09'\nGROUP BY ALL",
+  "sql_genie": "SELECT mv_recuperacao.`Data da baixa`, MEASURE(mv_recuperacao.`Média diária dos 7 dias anteriores`) AS media_7_dias FROM pos_venda.ontologia.mv_recuperacao WHERE mv_recuperacao.`Data da baixa` = DATE'2027-01-09' GROUP BY ALL",
   "linhas_esperadas": 1,
   "linhas_obtidas": 1,
   "esperado": [
    {
-    "media": "202212.904286"
+    "media": "202798.015714"
    }
   ],
   "obtido": [
    {
     "Data da baixa": "2027-01-09",
-    "media_7_dias": "202212.904286"
+    "media_7_dias": "202798.015714"
    }
   ]
  }

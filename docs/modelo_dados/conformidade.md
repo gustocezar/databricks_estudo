@@ -111,6 +111,15 @@ erDiagram
     string prometido
     string mais_2_colunas "veja a Wiki"
   }
+  conformidade__dqx_contrato_diario {
+    string execucao_id
+    timestamp executado_em
+    date data_execucao
+    string versao_contrato
+    string origem
+    string tabela
+    string mais_8_colunas "veja a Wiki"
+  }
   conformidade__escopo_dominios {
     string catalogo PK
     string esquema PK
@@ -223,6 +232,7 @@ erDiagram
 | `conformidade.config_regras` | view | `regra_id` (lógica) | 10 | Catálogo de regras de conformidade: dimensão, meta, severidade, origem, link da fonte e como corrigir. Editado em conformidade/gerar_conformidade.py. |
 | `conformidade.config_tags_governadas` | view | `tag` (lógica) | 3 | Tags governadas com valores permitidos (tag policies do workspace), lidas pela API em conformidade/politicas_tags.json. |
 | `conformidade.contrato_conferencia` | managed | sem chave declarada | 8 | Conferência diária do contrato ODCS da gold contra o Unity Catalog. Gravada pela tarefa contrato do job pos_venda_conformidade_sonda. |
+| `conformidade.dqx_contrato_diario` | managed | sem chave declarada | 14 | Checagens do contrato da gold pelo DQX, uma linha por execução e checagem (N90). Só contagens. |
 | `conformidade.escopo_dominios` | view | `catalogo`, `esquema` (lógica) | 3 | Schemas que recebem as regras de domínio (tags, LGPD, estrutura, uso): todo o catálogo pos_venda e, nos outros catálogos, os schemas com a tag domain de um domí |
 | `conformidade.historico` | managed | `registrado_em`, `regra_id` (lógica) | 10 | Histórico diário de boas_praticas_dados (uma linha por regra e dia). Gravado por gerar_conformidade.py registrar. |
 | `conformidade.mv_conformidade` | metric view | sem chave declarada | 12 | Conformidade dos dados e do workspace: uma verificação por objeto e regra. Use Conformidade (%) por dimensão, schema ou regra; Pendências conta o que falta corr |
@@ -265,6 +275,7 @@ erDiagram
 | `conformidade.config_regras` | — | `conformidade.achados`, `conformidade.boas_praticas_dados` |
 | `conformidade.config_tags_governadas` | — | `conformidade.achados` |
 | `conformidade.contrato_conferencia` | — | — |
+| `conformidade.dqx_contrato_diario` | — | — |
 | `conformidade.escopo_dominios` | — | `conformidade.achados`, `conformidade.ativos`, `conformidade.colunas` |
 | `conformidade.historico` | `conformidade.boas_praticas_dados` | — |
 | `conformidade.mv_conformidade` | `conformidade.achados` | — |

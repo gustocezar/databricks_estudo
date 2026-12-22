@@ -90,7 +90,7 @@ erDiagram
 
 | Entidade | Vem de | Alimenta |
 |---|---|---|
-| `silver.pendencia_atual` | `silver.pendencia_evento` | `dq.v_silver_pendencia_atual_7d`, `gold.bridge_apolice_cobertura`, `gold.dim_apolice`, `gold.dim_cliente`, `gold.dim_corretor`, `gold.dim_ponto_venda`, `gold.dim_produto`, `ontologia.pendencia` |
-| `silver.pendencia_evento` | `bronze.pagamentos_pendentes_eventos` | `dq.v_silver_eventos_aptos_janela`, `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `gold.dq_qualidade_diaria`, `gold.fact_baixa`, `gold.fact_movimento_financeiro`, `ontologia.evento_cobranca`, `ontologia.pagamento` … |
+| `silver.pendencia_atual` | `silver.pendencia_evento` | `dq.v_silver_pendencia_atual_7d`, `gold.bridge_apolice_cobertura`, `gold.dim_apolice`, `gold.dim_cliente`, `gold.dim_corretor`, `gold.dim_ponto_venda`, `gold.dim_produto`, `gold.fact_ciclo_pendencia` … |
+| `silver.pendencia_evento` | `bronze.pagamentos_pendentes_eventos` | `dq.v_silver_eventos_aptos_janela`, `gold.dim_apolice_versao`, `gold.dim_cliente_versao`, `gold.dq_qualidade_diaria`, `gold.fact_baixa`, `gold.fact_ciclo_pendencia`, `gold.fact_movimento_financeiro`, `ontologia.evento_cobranca` … |
 | `silver.pendencia_evento_quarentena` | `bronze.pagamentos_pendentes_eventos` | `dq.v_painel_quarentena`, `dq.v_quarentena_janela`, `gold.dq_barrados_por_motivo_dia`, `gold.dq_qualidade_diaria`, `qualidade_central.v_qualidade_negocio`, `qualidade_central.v_reconciliacao`, `regras.v_falhas_regras` |
 | `silver.pendencia_hist` | `silver.pendencia_evento` | `dq.v_silver_hist_janela`, `dq.v_silver_pendencia_hist_7d`, `gold.fact_pagamento_pendente_snapshot` |

@@ -63,6 +63,15 @@ erDiagram
     long eventos
     string mais_2_colunas "veja a Wiki"
   }
+  dq__v_painel_completude {
+    date dia
+    string produto_dados
+    string camada
+    long colunas_medidas
+    double nota
+    double menor_taxa
+    string mais_1_colunas "veja a Wiki"
+  }
   dq__v_painel_diario {
     date dia PK
     int semana_n
@@ -181,6 +190,7 @@ erDiagram
 | `dq.v_fato_snapshot_7d` | view | `pendencia_id`, `data_referencia_sk` (lógica) | 28 | Gold (fato historica): fotos diarias dos ultimos 7 dias. |
 | `dq.v_fato_snapshot_janela` | view | `pendencia_id`, `data_referencia_sk` (lógica) | 28 | Gold (fato historica): fotos diarias da janela de avaliacao. |
 | `dq.v_painel_barrados` | view | `dia`, `motivo_rejeicao`, `tipo_evento` (lógica) | 8 | Painel de qualidade: eventos barrados na silver por dia, motivo da rejeição e tipo de evento, com a semana da simulação. |
+| `dq.v_painel_completude` | view | sem chave declarada | 7 | Painel de qualidade: nota de preenchimento por produto de dados e dia (N56), a média simples das taxas de preenchimento das colunas críticas, lida de pos_venda. |
 | `dq.v_painel_diario` | view | `dia` (lógica) | 19 | Painel de qualidade: métricas diárias (recebidos, barrados, avisos) e linhas órfãs da fato, com a semana da simulação. |
 | `dq.v_painel_dimensao` | view | `dia`, `fonte`, `dimensao` (lógica) | 8 | Painel de qualidade: nota por dimensão de qualidade (completude, validade, consistencia...) por dia e fonte, a partir das falhas por regra do catálogo (pos_vend |
 | `dq.v_painel_quarentena` | view | sem chave declarada | 26 | Painel de qualidade: eventos barrados antes da silver (quarentena), com o motivo e os dados do cliente. |
@@ -215,6 +225,7 @@ erDiagram
 | `dq.v_fato_snapshot_7d` | `gold.fact_pagamento_pendente_snapshot` | — |
 | `dq.v_fato_snapshot_janela` | `dq.janela_avaliacao`, `gold.fact_pagamento_pendente_snapshot` | — |
 | `dq.v_painel_barrados` | `gold.dq_barrados_por_motivo_dia` | — |
+| `dq.v_painel_completude` | `qualidade_central.v_nota_preenchimento` | — |
 | `dq.v_painel_diario` | `gold.dq_fato_orfas_diarias`, `gold.dq_qualidade_diaria` | — |
 | `dq.v_painel_dimensao` | `regras.v_falhas_regras` | — |
 | `dq.v_painel_quarentena` | `silver.pendencia_evento_quarentena` | — |

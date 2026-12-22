@@ -46,7 +46,8 @@ from sql_util import PERFIL, CotaEsgotada, executar  # noqa: E402
 
 SAIDA = RAIZ / "governanca" / "paineis"
 # .claude: as worktrees de outras sessões (.claude/worktrees/, fora do Git) são cópias antigas, não painéis deste clone (N44)
-IGNORAR = {".git", ".databricks", ".claude", ".venv", "node_modules", "referencias", "__pycache__"}
+# .local: specs/.local/ guarda as provas locais da migração do Power BI, fora do Git (em 20/12 barraram o push do loop)
+IGNORAR = {".git", ".databricks", ".claude", ".local", ".venv", "node_modules", "referencias", "__pycache__"}
 
 # versão de cada tipo de widget (skill databricks-aibi-dashboards 0.2.28, índice de widgets): versão errada quebra o widget
 VERSOES = {"counter": 2, "table": 2, "bar": 3, "line": 3, "pie": 3, "area": 3, "scatter": 3, "heatmap": 3, "histogram": 3,
@@ -989,6 +990,13 @@ def testar():
         for rel in ("databricks.yml", "resources/p.yml"):
             (copia / rel).write_text((t / "b" / rel).read_text(encoding="utf-8"), encoding="utf-8")
         casos.append(("registro ignora a cópia do bundle numa worktree em .claude/worktrees/ (N44)", len(registro(t)) == 1))
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t)
+        for rel in ("exemplo/painel.lvdash.json", "specs/.local/powerbi/r1/aibi/painel.lvdash.json"):
+            (t / rel).parent.mkdir(parents=True)
+            (t / rel).write_text("{}", encoding="utf-8")
+        casos.append(("checar ignora o painel de specs/.local/, fora do Git, e mantém o do projeto",
+                      [p.relative_to(t).as_posix() for p in paineis_soltos(t)] == ["exemplo/painel.lvdash.json"]))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)
@@ -997,6 +1005,11 @@ def testar():
 
 
 # ------------------------------------------------------------------------------------------------ linha de comando
+def paineis_soltos(raiz):
+    """Os .lvdash.json do clone, fora das pastas que não são do projeto."""
+    return sorted(p for p in raiz.rglob("*.lvdash.json") if not IGNORAR & set(p.relative_to(raiz).parts))
+
+
 def _opcao(nome, padrao=None):
     return sys.argv[sys.argv.index(nome) + 1] if nome in sys.argv and sys.argv.index(nome) + 1 < len(sys.argv) else padrao
 
@@ -1012,8 +1025,7 @@ def main():
         else:
             reg = _filtrar(registro(), filtro)
             vistos = {pathlib.Path(i["arquivo"]).resolve() for i in reg}
-            soltos = [p for p in RAIZ.rglob("*.lvdash.json") if not IGNORAR & set(p.relative_to(RAIZ).parts)
-                      and p.resolve() not in vistos and not filtro]
+            soltos = [p for p in paineis_soltos(RAIZ) if p.resolve() not in vistos and not filtro]
             arqs = [(i["nome"], pathlib.Path(i["arquivo"])) for i in reg] + [(p.stem, p) for p in soltos]
         itens = [{"painel": n, "origem": _rel(a), "achados": checar(json.loads(a.read_text(encoding="utf-8")))} for n, a in arqs]
         imprimir(itens, "estrutura e boas práticas (sem rede)")

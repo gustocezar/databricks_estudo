@@ -18,6 +18,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 20/12/2026
 
+### Loop noturno de 20/12: rotinas de domingo e o `checar` sem painel local
+- **O que mudou:**
+  - **conserto:** `paineis.py checar` ignora `specs/.local/`, que fica fora do Git;
+  - **medições:** modelo de dados (206 entidades), sustentação e avaliação da Genie refeitos;
+  - **backlog:** 22 lacunas novas, a maioria de fontes que mudaram.
+- **Por quê:** é a rotina de domingo. Os painéis locais da migração do Power BI reprovavam o `checar` e barravam o push do loop.
+- **Onde:** `governanca/paineis.py`, `governanca/modelo_dados.json`, `docs/modelo_dados/`, `governanca/genie/avaliacao.json`, `sustentacao/conferencia.json` e `noturno/`.
+- **Conferência:** `paineis.py testar` 59/59, com 1 caso novo; `noturno.py checar` sem falha; sustentação 13 de 13; Genie 29/30; `modelo_dados.py conferir` só com as 2 falhas já conhecidas.
+- **Não verificado:** as 16 fontes que mudaram não foram lidas, porque a rodada parou por limite de uso; a resposta da Genie que errou não foi repetida.
+- **Docs atualizadas:** relatório da noite ([2026-12-20](../noturno/noites/2026-12-20.md)) · modelo de dados · backlog
+
 ### Reavaliação independente do aceite após a v1.12.0
 
 - **O que mudou e por quê.** A revisão de `58e496e` confere o fluxo de adoção no trabalho e repete as contraprovas da fábrica e do E9.

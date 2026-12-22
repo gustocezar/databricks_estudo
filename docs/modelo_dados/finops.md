@@ -113,7 +113,7 @@ erDiagram
     string origem
     string projeto
     string time
-    string mais_10_colunas "veja a Wiki"
+    string mais_12_colunas "veja a Wiki"
   }
   finops__custo_sql_por_consulta_calc {
     timestamp hora
@@ -122,7 +122,7 @@ erDiagram
     string origem
     string projeto
     string time
-    string mais_10_colunas "veja a Wiki"
+    string mais_12_colunas "veja a Wiki"
   }
   finops__erros_tendencia {
     date semana
@@ -229,7 +229,7 @@ erDiagram
     string origem
     string projeto
     string time
-    string mais_11_colunas "veja a Wiki"
+    string mais_13_colunas "veja a Wiki"
   }
   finops__squad_custo_mensal {
     string projeto FK
@@ -263,7 +263,7 @@ erDiagram
     string time
     string tipo_time
     long execucoes
-    string mais_7_colunas "veja a Wiki"
+    string mais_9_colunas "veja a Wiki"
   }
   finops__uso_genie_diario {
     date dia
@@ -315,8 +315,8 @@ erDiagram
 | `finops.consumo_por_pessoa` | view | sem chave declarada | 16 | Cientistas, analistas e plataforma: consumo por dia e consumidor (consultas no warehouse, falhas, duração, custo SQL rateado, Genie pela UI e pela API, abertura |
 | `finops.custo_por_funcionalidade` | view | sem chave declarada | 14 | Custo por funcionalidade do Databricks por mês, com a categoria FOCUS, serverless e a participação no mês. |
 | `finops.custo_por_projeto_diario` | view | sem chave declarada | 9 | Custo por dia, projeto, time e funcionalidade. O SQL warehouse entra rateado por consulta; o resto vem direto da base FOCUS. A soma bate com focus_custo_uso. |
-| `finops.custo_sql_por_consulta` | view | `statement_id`, `hora` (lógica) | 16 | Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption- |
-| `finops.custo_sql_por_consulta_calc` | view | sem chave declarada | 16 | Rateio do SQL warehouse por consulta calculado na hora, sobre o system.query.history inteiro (leitura de minutos, L148). Usado para gravar e conferir a tabela r |
+| `finops.custo_sql_por_consulta` | view | `statement_id`, `hora` (lógica) | 18 | Custo do SQL warehouse rateado por consulta: o custo de cada hora é dividido pelas consultas da hora, na proporção do tempo de trabalho (padrão do dbx-adoption- |
+| `finops.custo_sql_por_consulta_calc` | view | sem chave declarada | 18 | Rateio do SQL warehouse por consulta calculado na hora, sobre o system.query.history inteiro (leitura de minutos, L148). Usado para gravar e conferir a tabela r |
 | `finops.erros_tendencia` | view | sem chave declarada | 10 | Plataforma e squads: falhas de consulta por semana, origem e tipo de erro nas últimas 12 semanas, em qualquer computação (warehouse e serverless), comparadas co |
 | `finops.exec_area_usuaria` | view | sem chave declarada | 24 | Diretor da área usuária: custo e uso de cada projeto por mês (custo por funcionalidade, Genie de pessoas e de automação, painel publicado e rascunho, consultas, |
 | `finops.exec_custo_mensal` | view | sem chave declarada | 14 | Diretor de dados: custo mensal por projeto e time, mais a linha Total, com a variação sobre o mês anterior e, no mês corrente, a previsão de fim de mês (realiza |
@@ -328,11 +328,11 @@ erDiagram
 | `finops.plataforma_custo_diario` | view | `dia`, `funcionalidade` (lógica) | 7 | Time de plataforma: custo diário por funcionalidade, com a média dos 7 dias anteriores e a marcação de anomalia. |
 | `finops.plataforma_top_recursos` | view | `posicao` (lógica) | 11 | Time de plataforma: recursos que mais custaram nos últimos 30 dias, com projeto e time. O SQL warehouse aparece como compartilhado; o rateio dele por consulta e |
 | `finops.plataforma_warehouses` | view | `warehouse_id` (lógica) | 12 | Time de plataforma: configuração atual de cada SQL warehouse com custo, consultas, fila e ociosidade dos últimos 30 dias (práticas WAF CO-02-02 e powerbi-analyz |
-| `finops.rateio_sql_consulta` | managed | sem chave declarada | 17 | Custo do SQL warehouse rateado por consulta, gravado (N106, L148): o mesmo cálculo da visão custo_sql_por_consulta_calc, refeito nos últimos dias por gerar_fino |
+| `finops.rateio_sql_consulta` | managed | sem chave declarada | 19 | Custo do SQL warehouse rateado por consulta, gravado (N106, L148): o mesmo cálculo da visão custo_sql_por_consulta_calc, refeito nos últimos dias por gerar_fino |
 | `finops.squad_custo_mensal` | view | sem chave declarada | 9 | Time de squad: custo mensal de cada projeto por funcionalidade, participação no projeto e variação sobre o mês anterior. |
 | `finops.squad_custo_unitario` | view | `mes`, `projeto`, `indicador` (lógica) | 7 | Time de squad: custo unitário por mês e projeto (por execução de job, consulta SQL, visualização de painel, pergunta à Genie e dia de app). |
 | `finops.squad_uso_diario` | view | `dia`, `projeto`, `indicador` (lógica) | 5 | Time de squad: uso diário dos ativos de cada projeto em formato longo (painéis, Genie por canal, consultas, execuções de job). |
-| `finops.uso_consultas_diario` | view | sem chave declarada | 13 | Consultas SQL por dia, origem e projeto: execuções, falhas, duração, fila e custo rateado (a partir de custo_sql_por_consulta). |
+| `finops.uso_consultas_diario` | view | sem chave declarada | 15 | Consultas SQL por dia, origem e projeto: execuções, falhas, duração, fila e custo rateado (a partir de custo_sql_por_consulta). |
 | `finops.uso_genie_diario` | view | sem chave declarada | 13 | Uso da Genie por dia, espaço e canal: perguntas, leituras, aberturas e usuários (audit) com os DBUs e o custo (base FOCUS). Separa pessoas (UI) de automação e a |
 | `finops.uso_jobs_diario` | view | `dia`, `job` (lógica) | 13 | Execuções de job por dia: sucessos, falhas, duração e custo (system.lakeflow.job_run_timeline × base FOCUS), com o custo das execuções com falha. |
 | `finops.uso_paineis_diario` | view | `dia`, `painel_id` (lógica) | 10 | Uso dos painéis AI/BI por dia (system.access.audit): aberturas da versão publicada e do rascunho, consultas e usuários distintos. Padrão do dbx-adoption-monitor |
