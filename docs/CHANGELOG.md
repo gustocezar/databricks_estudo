@@ -18,6 +18,19 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 22/12/2026
 
+### Modelo de esteira para o Azure DevOps, até a produção
+- **O que mudou:**
+  - **esteira:** conferência, dev, homologação e produção; produção só com tag `v*` saída do `main` e aprovação no portal;
+  - **login:** uma conexão de serviço por ambiente, sem token nem senha. O login direto do pipeline foi descartado no Azure, porque a identidade dele não distingue ramo nem ambiente;
+  - **bundle modelo:** três ambientes, sem endereço fixo, rodando como service principal, com um job de conferência depois do deploy;
+  - **travas:** `conferir.py`, com as regras D01 a D11, roda no primeiro estágio;
+  - **roteiro do trabalho:** uma pergunta a mais, sobre ambientes e quem aprova.
+- **Por quê:** o dono pediu a esteira no Azure DevOps, e o projeto só tinha CI no GitHub e o ambiente `dev`.
+- **Onde:** `devops/azure_devops/`, o CI e `specs/harness/ROTEIRO_TRABALHO.md`.
+- **Conferência:** `conferir.py testar` 27/27, com 21 travas tiradas uma a uma; `databricks bundle validate --strict` do modelo ok em dev, hml e prd, sem deploy (em hml e prd, com o executor trocado pelo usuário que validou, como na esteira, onde os dois são a mesma identidade).
+- **Não verificado:** nada rodou num Azure DevOps: conexão, aprovação, controle de ramo com tag, deploy, job e volta à versão anterior.
+- **Docs atualizadas:** README · Situação · onde está · 09 · 11 · roteiro do trabalho · versões (v1.15.0)
+
 ### Revisão independente das apresentações HTML na v1.14.1
 
 - **O que mudou.** A análise independente registrou dois achados reproduzíveis: soma parcial exibida como total do mês e aprovação de índice quebrado ou ausente.

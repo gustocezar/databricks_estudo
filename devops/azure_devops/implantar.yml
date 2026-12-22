@@ -1,0 +1,53 @@
+# Passos de um deploy, iguais nos três ambientes. O login é o da conexão de serviço (sem token e sem senha guardada).
+parameters:
+  - name: alvo
+    type: string
+    values: [dev, hml, prd]
+  - name: conexao              # conexão de serviço Azure Resource Manager, uma por ambiente
+    type: string
+  - name: conferir_depois      # roda o job `conferencia` do bundle depois do deploy
+    type: boolean
+
+jobs:
+  - deployment: implantar_${{ parameters.alvo }}
+    environment: databricks-${{ parameters.alvo }}     # a aprovação fica no ambiente, no portal
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: self
+              fetchDepth: 0
+              persistCredentials: false
+            - ${{ if eq(parameters.alvo, 'prd') }}:
+                - script: git merge-base --is-ancestor HEAD origin/main
+                  displayName: A versão saiu do main?
+            - script: |
+                set -euo pipefail
+                arq="databricks_cli_${CLI_VERSAO}_linux_amd64.tar.gz"
+                curl -fsSL -o "$AGENT_TEMPDIRECTORY/$arq" "https://github.com/databricks/cli/releases/download/v${CLI_VERSAO}/$arq"
+                echo "${CLI_SHA256}  $AGENT_TEMPDIRECTORY/$arq" | sha256sum --check
+                mkdir -p "$AGENT_TEMPDIRECTORY/cli"
+                tar -xzf "$AGENT_TEMPDIRECTORY/$arq" -C "$AGENT_TEMPDIRECTORY/cli" databricks
+                echo "##vso[task.prependpath]$AGENT_TEMPDIRECTORY/cli"
+              displayName: Databricks CLI com a soma conferida
+            - task: AzureCLI@2
+              displayName: Validar, mostrar o plano e implantar
+              inputs:
+                azureSubscription: ${{ parameters.conexao }}
+                useGlobalConfig: true
+                scriptType: bash
+                scriptLocation: inlineScript
+                inlineScript: |
+                  set -euo pipefail
+                  databricks bundle validate --strict -t "$ALVO"
+                  databricks bundle plan -t "$ALVO"
+                  databricks bundle deploy -t "$ALVO"
+                  if [ "$CONFERIR" = "True" ]; then databricks bundle run -t "$ALVO" conferencia; fi
+                  databricks bundle summary -t "$ALVO"
+              env:
+                ALVO: ${{ parameters.alvo }}
+                CONFERIR: ${{ parameters.conferir_depois }}
+                DATABRICKS_AUTH_TYPE: azure-cli
+                DATABRICKS_HOST: $(DATABRICKS_HOST)
+                BUNDLE_VAR_catalogo: $(CATALOGO)
+                BUNDLE_VAR_executor: $(EXECUTOR)

@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 22/12/2026 15:01. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 22/12/2026 22:39. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -44,6 +44,7 @@
 | `carga_diaria` | `views_preservadas.py` | Cria ou atualiza views do Unity Catalog sem perder a governança. |
 | `conformidade` | `gerar_conformidade.py` | Monitoramento de conformidade dos dados e do workspace no schema pos_venda.conformidade. |
 | `contratos` | `dqx_contrato.py` | Checagens do DQX geradas do contrato ODCS da gold, comparadas com o catálogo de regras (N90). |
+| `devops/azure_devops` | `conferir.py` | Confere a esteira do Azure DevOps e o bundle, sem rede. Roda na máquina e no primeiro estágio do pipeline. |
 | `dominios/piloto_credito` | `genie_conteudo.py` | Espaços Genie do piloto C08 (T6.1, D-012): negócio (carteira, atraso e recebimentos) e qualidade (regras e donos). |
 | `dominios/piloto_credito` | `gerar_medalhao.py` | Medalhão do piloto C08 (carteira de crédito fictícia), etapa E3 do spec /aplicar-base-bruta. |
 | `dominios/piloto_credito` | `gerar_painel.py` | Painel AI/BI "Piloto C08 · Qualidade por regra" (T4A.4, D-008), sobre dq.dq_metricas_regras e dq.quarentena. |
@@ -176,8 +177,6 @@
 
 ## Workspace (Unity Catalog e recursos)
 
-> Esta parte é da última leitura que deu certo, em 22/12/2026 14:26: rodado com --sem-workspace.
-
 | Schema | Tabelas | Views | Metric views | Outros |
 |---|---|---|---|---|
 | `bi` | 0 | 8 | 0 | — |
@@ -244,4 +243,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 22/12/2026 14:24: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 16/12/2026 15:51: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

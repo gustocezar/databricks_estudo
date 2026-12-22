@@ -22,6 +22,8 @@ Pergunte a quem responde pela segurança ou pelos dados e anote sim, não ou nã
 2. O Copilot pode usar skills e hooks que vêm do repositório, e gravar o rastro num arquivo local? (é a D-102)
 3. O Copilot pode ler nomes de tabelas, de colunas e fórmulas de um relatório? E totais e faixas de valores de uma base?
 4. Posso rodar consultas de leitura no warehouse? Em qual?
+5. Há workspaces separados de desenvolvimento, homologação e produção? Eles estão no Azure? Quem cria a conexão de serviço no Azure DevOps e quem aprova a
+   ida à produção? (é para a [esteira](../../devops/azure_devops/README.md); não trava o teste)
 
 **Sem o sim da 3, não faça a parte 4 com o Copilot e rode a parte 3 só pelo terminal.**
 
@@ -146,7 +148,7 @@ Traga só as respostas abaixo, sem nome de tabela, de coluna, de relatório, de 
 
 | Parte | Pergunta | Resposta |
 |---|---|---|
-| 0 | As 4 respostas da empresa | |
+| 0 | As 5 respostas da empresa | |
 | 1 | O `conferir` passou? Se não, qual linha e qual mensagem? | |
 | 1 | O que a empresa bloqueou (winget, PyPI, ativar o ambiente)? | |
 | 2 | Versão do VS Code, modelo usado e quantas vezes cada prova passou, de 3 | |

@@ -23,6 +23,40 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.15.0 · 22/12/2026 · modelo de esteira para o Azure DevOps
+
+Versão menor sobre a v1.14.1, com uma novidade: um modelo para levar um projeto do Databricks de dev à produção pelo Azure DevOps. É a versão para o
+[teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md), que ganhou uma pergunta sobre ambientes e aprovação.
+
+### O que entra
+
+| Mudança | Resultado | Onde |
+|---|---|---|
+| Esteira com quatro estágios | conferência, dev, homologação e produção; produção só com tag `v*` saída do `main` e aprovação no portal | [guia](../devops/azure_devops/README.md) |
+| Login sem senha guardada | uma conexão de serviço por ambiente | `devops/azure_devops/implantar.yml` |
+| Bundle modelo | três ambientes, sem endereço fixo, com um job de conferência depois do deploy | `devops/azure_devops/modelo/` |
+| Travas conferidas | regras D01 a D11, no primeiro estágio da esteira e no CI | `devops/azure_devops/conferir.py` |
+
+### O que mudou no workspace
+
+Nada foi implantado.
+
+### Como foi conferida
+
+- Sem rede, em 22/12: `conferir.py testar` 27 de 27, com 21 travas tiradas uma a uma, e a verificação do loop (`noturno.py checar`) sem falha.
+- O bundle modelo passou no `databricks bundle validate --strict` em dev, hml e prd, sem deploy.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- A esteira ainda não rodou num Azure DevOps: conexão, aprovação, controle de ramo com tag, deploy e volta à versão anterior.
+- O modelo supõe o Azure Databricks; em outra nuvem, o login muda, como diz o guia.
+- Voltar à versão anterior não volta dado.
+- As apresentações têm dois defeitos abertos, achados na [revisão de 22/12](../analise_independente/rodada_2026-12-22/README.md): se falta o valor de uma
+  categoria, a soma parcial sai como total do mês e pode anunciar uma queda que não houve (prioridade alta); e o `conferir` aprova índice quebrado ou ausente.
+  Até o conserto, confira se nenhum valor do mês está vazio antes de apresentar.
+- Continuam valendo as limitações da v1.14.1, da v1.14.0 e da v1.13.0.
+
 ## v1.14.1 · 22/12/2026 · dois defeitos do aceite corrigidos
 
 Versão de correção sobre a v1.14.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). A

@@ -1,0 +1,65 @@
+# Modelo de esteira do Azure DevOps para um bundle do Databricks: conferência → dev → homologação → produção.
+# Copie esta pasta para a raiz do repositório da empresa e siga o README. Troque só o que está entre <>.
+# Os YAML são conferidos por `python conferir.py checar`, que roda no primeiro estágio.
+trigger:
+  branches:
+    include: [main]
+  tags:
+    include: ["v*"]          # produção só anda com uma versão (tag v*)
+# No Azure Repos, o pull request não é ligado aqui: use a política do ramo main (Build validation).
+
+pool:
+  vmImage: ubuntu-24.04      # agente próprio da empresa: troque por `name: <pool>`
+
+variables:
+  - name: CLI_VERSAO
+    value: 1.31.0
+  - name: CLI_SHA256         # databricks_cli_1.31.0_SHA256SUMS, linux_amd64.tar.gz
+    value: 995659818ef0d55b6f7727927237b7ae0eed403e1fb93e723697e28118dbc18b
+
+stages:
+  - stage: conferencia
+    displayName: Conferência
+    jobs:
+      - job: conferir
+        steps:
+          - checkout: self
+            persistCredentials: false
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: "3.12" }
+          - script: |
+              set -euo pipefail
+              python -m pip install --quiet "PyYAML==6.0.3" "pytest==8.4.2"
+              python conferir.py checar --pronto
+              if [ -d testes ]; then python -m pytest -q testes; else echo "sem pasta testes/"; fi
+            displayName: Travas da esteira e testes sem rede
+
+  - stage: dev
+    displayName: Desenvolvimento
+    dependsOn: conferencia
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/tags/v')))
+    variables:
+      - group: databricks-dev
+    jobs:
+      - template: implantar.yml
+        parameters: { alvo: dev, conexao: databricks-dev, conferir_depois: true }
+
+  - stage: hml
+    displayName: Homologação
+    dependsOn: dev
+    condition: succeeded()
+    variables:
+      - group: databricks-hml
+    jobs:
+      - template: implantar.yml
+        parameters: { alvo: hml, conexao: databricks-hml, conferir_depois: true }
+
+  - stage: prd
+    displayName: Produção
+    dependsOn: hml
+    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
+    variables:
+      - group: databricks-prd
+    jobs:
+      - template: implantar.yml
+        parameters: { alvo: prd, conexao: databricks-prd, conferir_depois: false }

@@ -1,0 +1,25 @@
+# Job que a esteira roda depois do deploy em dev e em homologação. Se ele falha, a versão não chega à produção.
+resources:
+  jobs:
+    conferencia:
+      name: <nome_do_projeto>_conferencia
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      tags:
+        project: <projeto>
+        team: <equipe>
+        environment: ${bundle.target}
+        cost_center: <centro_de_custo>
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+      tasks:
+        - task_key: conferir
+          environment_key: padrao
+          spark_python_task:
+            python_file: ../src/conferencia.py
+            parameters: ["{{job.parameters.catalogo}}"]
+      environments:
+        - environment_key: padrao
+          spec:
+            environment_version: "4"

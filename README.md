@@ -216,6 +216,7 @@ está tudo pronto. No Windows, use `py` no lugar de `python3`. Os logins são se
 | `dominios/` | os pilotos: crédito (do medalhão aos painéis) e sinistros (só regras e qualidade) |
 | [`contratos/`](contratos/README.md) | o contrato de dados da gold (ODCS) e a conferência diária |
 | `.agents/skills/` | as skills, fonte única para o Codex; `.github/skills/` e `.claude/skills/` são cópias geradas para o Copilot e o Claude Code |
+| [`devops/azure_devops/`](devops/azure_devops/README.md) | modelo de esteira para o Azure DevOps da empresa: dev, homologação e produção com aprovação |
 | [`governanca/`](governanca/README.md) | descrições, tags, ontologia, metric views e espaços Genie |
 | [`regras/`](regras/README.md) | regras de negócio como funções do Unity Catalog testadas por cenários (BDD) |
 | [`paineis_financeiros/`](paineis_financeiros/README.md) | painéis AI/BI e projeto Power BI (PBIP) |

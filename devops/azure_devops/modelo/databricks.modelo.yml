@@ -1,0 +1,34 @@
+# Bundle modelo com três ambientes. Copie para databricks.yml, na raiz do repositório da empresa.
+# O endereço do workspace não entra aqui: vem do DATABRICKS_HOST do grupo de variáveis de cada ambiente.
+bundle:
+  name: <nome_do_projeto>
+
+variables:
+  catalogo:
+    description: "Catálogo do Unity Catalog, um por ambiente (BUNDLE_VAR_catalogo)."
+  executor:
+    description: "Application ID do service principal que roda os jobs (BUNDLE_VAR_executor)."
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true
+    mode: development          # prefixa os nomes e pausa as agendas
+
+  hml:
+    mode: production
+    workspace: &pasta
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    run_as: &executor
+      service_principal_name: ${var.executor}
+    permissions: &permissoes   # some aqui o grupo da equipe com CAN_VIEW, se ele precisa ver os jobs
+      - level: CAN_MANAGE
+        service_principal_name: ${var.executor}
+
+  prd:
+    mode: production
+    workspace: *pasta
+    run_as: *executor
+    permissions: *permissoes
