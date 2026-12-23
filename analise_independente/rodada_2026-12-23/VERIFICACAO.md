@@ -12,6 +12,17 @@ Executadas em `7c89315ac892d112a25d3eb386a21e721b03e75f`, com Python 3.14.7. O b
 
 Passaram as suítes locais de apresentações (46/46), painel HTML (68/68), edição de Power BI (108/108) e validação da documentação. As apresentações com base real e o PDF impresso continuam sem verificação nesta rodada. [CI da versão avaliada na main](https://github.com/gustocezar/databricks_estudo/actions/runs/51243601795)
 
+## Reexecução em 23/12
+
+Às 07:28 de Brasília, a release mais recente era a v1.16.0 e a ponta da `main` era `fce2f2c`. Executei o mesmo bloco abaixo separadamente nas duas referências, com o exemplo fictício de cada uma.
+
+| Referência | Controle com os dados completos | Linha de boleto repetida em dezembro |
+|---|---|---|
+| v1.16.0 (`50022e3`) | Queda de 9,2%. Conquista recusada com A01. | Alta de 22,3%. Conquista gerada e `conferir` com saída 0. |
+| `main` (`fce2f2c`) | Queda de 9,2%. Conquista recusada com A01. | Alta de 22,3%. Conquista gerada e `conferir` com saída 0. |
+
+Em ambas, A07 recusou os controles com o valor de boleto nulo e com a linha ausente. O índice quebrado e o índice ausente continuaram reprovados com saída 1. O achado da duplicidade segue aberto nas duas referências avaliadas. [Release](https://github.com/gustocezar/databricks_estudo/releases/tag/v1.16.0) · [Ponta da main usada na reexecução](https://github.com/gustocezar/databricks_estudo/commit/fce2f2c194aacbf794598d7272a70686d1e8c0dc)
+
 ## Como repetir
 
 Execute a partir da raiz do clone. As asserções documentam o comportamento observado. Após uma correção da duplicidade, a verificação desse caso deverá mudar.

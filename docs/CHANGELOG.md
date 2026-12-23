@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Reexecução da contraprova de linha duplicada nas apresentações
+
+- **O que mudou.** A análise independente registrou a reexecução do caso na v1.16.0 e na `main` em `fce2f2c`.
+- **Por quê.** Verificar se a última versão publicada corrige o achado.
+- **Onde.** [Registro da reexecução](../analise_independente/rodada_2026-12-23/VERIFICACAO.md#reexecução-em-2312).
+- **Conferência.** Em ambas as referências, o controle manteve a queda de 9,2%. Uma linha duplicada gerou uma conquista de 22,3%, aprovada pelo `conferir`. Os controles para dados ausentes e índice inválido seguiram rejeitados.
+- **Não verificado:** apresentações com dado real e PDF impresso, fora da contraprova.
+- **Docs atualizadas.** Rodada de 23/12, Situação, quadro testado × falta testar e inventário.
+
 ### Revisão independente confirma correções e reproduz total inflado por duplicidade
 
 - **O que mudou.** A análise independente registra a reavaliação das apresentações na v1.16.0 e o efeito de uma linha duplicada.
