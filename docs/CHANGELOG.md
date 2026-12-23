@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### v1.17.0 preparada: a versão que vai para o teste no trabalho
+- **O que mudou:** as notas da v1.17.0 estão escritas, com a regressão do Power BI, a regra da linha repetida e a classe das diferenças. Ela toma o lugar da v1.16.0 no teste no trabalho.
+- **Por quê:** a v1.16.0 ainda tem o defeito da linha repetida e não tem a regressão. O teste precisa de uma versão fixa.
+- **Onde:** `docs/VERSOES.md`, `docs/README.md`, `README.md`.
+- **Conferência:** `paineis.py api` com 9 painéis, 0 erros e 0 avisos; documentação, gerados, apelidos e loop conferidos sem rede.
+- **Não verificado:** as tags de 3 recursos novos de um bundle de fora deste projeto, que o inventário encontrou sem as tags obrigatórias e que não foi gravado aqui; o commit do último deploy de cada bundle, porque nenhum bundle mudou; e tudo o que o teste no trabalho prova.
+- **Docs atualizadas:** versões · Situação · README · inventário
+
 ### Regressão do Power BI: o que mais mudou quando um indicador muda
 - **O que mudou:** `mudar.py regressao <nome>` refaz, com o mesmo dado fictício, os números de todos os relatórios da pasta antes e depois da proposta, e separa o que foi pedido, o que é consequência e o que mudou sem explicação, que reprova. Com duas pastas, compara uma mudança feita no Power BI Desktop. Visual que não deu para calcular aparece no parecer, e nenhum número comparado nunca vira aprovação.
 - **Por quê:** o dono quer alterar indicadores pelos arquivos e saber se algo mais mudou. No ensaio, uma medida alterada por um relatório só aparecia no outro relatório da pasta.

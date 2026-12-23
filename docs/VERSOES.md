@@ -23,9 +23,46 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.17.0 · 23/12/2026 · saber o que mais mudou no Power BI
+
+Versão menor sobre a v1.16.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md) no lugar dela. Mudar um indicador por código
+agora mostra o que mais mudou, e linha repetida não vira mais total errado. **O resultado do teste decide se a `v2.0.0` pode sair.**
+
+### O que entra
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Regressão do Power BI | `mudar.py regressao` compara, com o mesmo dado fictício, os números de todos os relatórios da pasta antes e depois, e reprova o que mudou sem ninguém pedir; também compara duas pastas, para mudança feita no Power BI Desktop | [MUDAR](../powerbi_migracao/MUDAR.md) |
+| Classe de cada diferença | a homologação e a comparação com o que já existe dizem de quem é a diferença; a sem explicação bloqueia, e só o dono classifica um defeito na origem ou no antigo | `governanca/classes_diferenca.py` |
+| Históricos em partes | `exportar_historicos.py exportar` aceita uma data e divide o lote acima de 1 MB | [históricos](../historicos/README.md) |
+
+### O que foi corrigido
+
+- Uma linha repetida no dado inflava o total no painel HTML e nas apresentações, a ponto de uma queda virar conquista. A regra H16 recusa o dado e diz qual linha
+  se repete. **O defeito existe até a v1.16.0:** quem gera painel ou apresentação deve atualizar.
+
+### O que mudou no workspace
+
+- As visões `v_fechamento_mensal` e `v_fechamento_diferencas` receberam o selo de certificadas, no loop noturno de 23/12. Nenhum bundle foi implantado.
+
+### Como foi conferida
+
+- Sem rede, em 23/12: `mudar.py testar` 108 de 108 e, na regressão, 27 de 27; `painel_html.py testar` 79 de 79; `apresentacao.py testar` 48 de 48.
+- Mutantes pegos: 18 de 18 na regressão, 36 de 36 na mudança do Power BI, 9 de 9 na linha repetida e 21 de 21 nas apresentações.
+- Só pela API: os 9 painéis publicados, sem erro nem aviso.
+- A tag só é criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- A regressão usa dado fictício: mostra o que a mudança alcança, não se o valor está certo. Não rodou num projeto real.
+- O app React consulta na hora e não passa pela H16.
+- A classe da diferença não foi vista num relatório de verdade.
+- Criar página nova no Power BI por código não existe.
+- Continuam valendo as limitações da v1.16.0: nada foi provado no Power BI Desktop, no Windows, no Copilot nem no Codex.
+
 ## v1.16.0 · 23/12/2026 · mudar o Power BI por código
 
-Versão menor sobre a v1.15.1, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). Quem continua no Power BI agora muda os
+Versão menor sobre a v1.15.1, preparada para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md); a v1.17.0 tomou o lugar dela. Quem continua no Power BI agora muda os
 indicadores por código, com regras, aprovação e volta atrás. **O resultado do teste decide se a `v2.0.0` pode sair.**
 
 ### O que entra
