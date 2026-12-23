@@ -292,8 +292,8 @@ gerados:
   gerador: '`paineis_html/apresentacao.py` (`gerar` e `exemplo`; modelos em `MODELOS`; regras em `REGRAS`; lê o `painel.yml` e o `dados.json` da pasta)'
   padroes:
   - paineis_html/exemplos/*/apresentacoes/**
-- arquivos: '`powerbi_migracao/exemplo/**` (exemplo fictício); `specs/.local/powerbi/<apelido>/**` (relatório real, fora do Git; nele, só `escopo.yml`, `decisoes.yml`, com os `aceites` do dono, e a coluna `power_bi` do `CONFERENCIA.csv` são escritos à mão)'
-  gerador: '`powerbi_migracao/migrar.py` (`exemplo`, `tudo`, `consultar`, `conferir`, `homologar`, `refazer`, `lote`, `assessment`, `linhagem`, `observar`; ligação com o Unity Catalog em `catalogo_uc.py`; matriz e diagnóstico em `homologar.py`, big numbers e baseline em `assessment.py`, a pasta em `lote.py`; modelos de página em `MODELOS` de `escopo.py`, dado fictício em `ficticio.py`; tipos de visual em `TIPOS` de `desenho.py`, funções em `dax.py`, notas em `matriz()`)'
+- arquivos: '`powerbi_migracao/exemplo/**` (exemplo fictício); `specs/.local/powerbi/<apelido>/**` (relatório real, fora do Git; nele, só `escopo.yml`, `decisoes.yml`, com os `aceites` do dono, o `pedido_melhorias.yml` depois de gerado e a coluna `power_bi` do `CONFERENCIA.csv` são escritos à mão)'
+  gerador: '`powerbi_migracao/migrar.py` (`exemplo`, `tudo`, `consultar`, `conferir`, `homologar`, `refazer`, `lote`, `assessment`, `melhorias`, que é o único que escreve o `melhorias.yml`, `linhagem`, `observar`; ligação com o Unity Catalog em `catalogo_uc.py`; matriz e diagnóstico em `homologar.py`, big numbers e baseline em `assessment.py`, a pasta em `lote.py`; modelos de página em `MODELOS` de `escopo.py`, dado fictício em `ficticio.py`; tipos de visual em `TIPOS` de `desenho.py`, funções em `dax.py`, notas em `matriz()`)'
   padroes:
   - powerbi_migracao/exemplo/**
 - arquivos: '`powerbi_migracao/exemplo_mudanca/MUDANCA.md` e `mudanca.diff` (exemplo fictício; o `pedido.yml` é escrito à mão)'

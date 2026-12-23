@@ -7,6 +7,8 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
                              sem dados, .pbit, .pbip ou a pasta do projeto), escolhe a melhor fonte e roda `tudo` em cada um
   assessment <apelido> [--nova-baseline]   big numbers do Power BI lido (tabelas, joins, regras, indicadores...) e se a
                              origem mudou desde a baseline, que nasce na primeira leitura
+  melhorias  <apelido> [aprovar|recusar|feita <id>... --por <nome> | pedido]   o que o assessment aponta, quem decidiu e o que a
+                             releitura confirma; `pedido` prepara para o mudar.py o que foi aprovado e se faz por código
   linhagem   <apelido>       liga as tabelas do Power BI que leem o Databricks ao Unity Catalog: existem, têm as colunas,
                              de onde vêm até a base bruta, metric view e contrato no caminho; só API, sem warehouse
   desempenho <apelido> [--analisador <arquivo.json>]   tempo de cada indicador e de abertura de cada página: Power BI
@@ -625,6 +627,8 @@ def tudo(origem, nome, modelo=None, titulo=None) -> tuple[pathlib.Path, dict]:
         r["avisos"].append(f"O modelo não tem {len(f)} campo(s) que o relatório usa: {', '.join(f[:8])}{' e outros' if len(f) > 8 else ''}. Confira se é o modelo certo e a versão certa; "
                            "medida criada dentro do próprio relatório também aparece aqui.")
     A.evento(pasta, "leitura", "origem mudou desde a baseline" if r["deriva"] else "ok", visuais=r["total"], pendentes=r["pendente"], consultas=r["datasets"])
+    import melhorias
+    melhorias.atualizar(pasta)
     return pasta, r
 
 
@@ -652,7 +656,7 @@ def exemplo():
 def main(args=None) -> int:
     args = list(sys.argv[1:] if args is None else args)
     op = {}
-    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador", "--pagina", "--linhas", "--volumes", "--destino"):
+    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador", "--pagina", "--linhas", "--volumes", "--destino", "--por", "--itens", "--motivo", "--evidencia"):
         if k in args:
             i = args.index(k)
             op[k[2:]] = args[i + 1] if i + 1 < len(args) else sys.exit(f"falta o valor de {k}")
@@ -697,12 +701,18 @@ def main(args=None) -> int:
                 print(f"{k:<12} {v:>6}  {d}")
             print("\n".join(f"origem mudou: {x}" for x in deriva) or "origem igual à baseline")
             return 0
+        if cmd == "melhorias" and alvo:
+            import melhorias
+            no_novo = "--no-novo" in args
+            return melhorias.comando(SAIDA / Q.apelido(alvo), [a for a in args[2:] if a != "--no-novo"], {**op, "no_novo": no_novo})
         if cmd == "linhagem" and alvo:
             import catalogo_uc as C
             pasta = SAIDA / Q.apelido(alvo)
             if not (pasta / "inventario.json").exists():
                 sys.exit(f"não achei {alvo}: rode `tudo` antes")
             r = C.ligar_pasta(pasta, op.get("perfil"))
+            import melhorias
+            melhorias.atualizar(pasta)
             print("\n".join(C.resumo(r)) + "\nLINHAGEM.md e ASSESSMENT.md")
             for x, u in r["objetos"].items():
                 if not u["achado"] or u["linhagem_erro"]:
@@ -751,7 +761,8 @@ def main(args=None) -> int:
             return 0
         if cmd == "testar":
             import testes
-            return testes.testar("--exigir-contas" in args or os.environ.get("GITHUB_ACTIONS") == "true")
+            import testes_melhorias
+            return testes.testar("--exigir-contas" in args or os.environ.get("GITHUB_ACTIONS") == "true") or (0 if testes_melhorias.testar() else 1)
         if cmd in ("homologar", "refazer") and alvo:
             import homologar as H
             pasta = SAIDA / Q.apelido(alvo)

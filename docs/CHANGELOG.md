@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Melhorias do Power BI com aprovação, situação e prova
+- **O que mudou:** cada achado do assessment tem id e a lista de itens. `migrar.py melhorias` registra quem aprovou, recusou ou fez cada um, e a releitura da origem diz se o item sumiu. `pedido` transforma em rascunho para o `mudar.py` o que se faz por código: fórmula repetida, formato e descrição de medida. Medida que só lê de outra deixou de contar como fórmula repetida.
+- **Por quê:** o assessment já listava as melhorias, mas não havia onde aprovar nem como saber se foram aplicadas.
+- **Onde:** `powerbi_migracao/melhorias.py` e `testes_melhorias.py` (novos), `assessment.py`, `catalogo_uc.py`, `migrar.py`, `governanca/mutantes.py`, skill `/migrar-powerbi`.
+- **Conferência:** `testes_melhorias.py testar` 37/37; mutantes `melhorias_powerbi` 17 de 17; no projeto fictício, uma fórmula repetida foi aprovada, corrigida pelo `mudar.py` com 0 números mudados na regressão, e fechou sozinha na releitura.
+- **Não verificado:** um relatório real; o catálogo de verdade, porque os casos usam um simulado; a skill no Copilot e no Codex. A tela do estúdio ainda não mostra a lista. O nome de quem aprova é um registro, não uma assinatura.
+- **Docs atualizadas:** README do powerbi_migracao · skill · ONDE_ESTA · Situação · 09 · gerados · inventário
+
 ### v1.17.0 preparada: a versão que vai para o teste no trabalho
 - **O que mudou:** as notas da v1.17.0 estão escritas, com a regressão do Power BI, a regra da linha repetida e a classe das diferenças. Ela toma o lugar da v1.16.0 no teste no trabalho.
 - **Por quê:** a v1.16.0 ainda tem o defeito da linha repetida e não tem a regressão. O teste precisa de uma versão fixa.

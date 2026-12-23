@@ -155,7 +155,8 @@ def gravar(pasta: pathlib.Path, inv: dict, plano: dict | None, nova_baseline=Fal
     uc = C.ler(pasta)
     ms = melhorias(inv, b, uc)
     sf = se_ficar(inv)
-    M.grava(pasta / "assessment.json", json.dumps({**b, "deriva": deriva, "riscos": riscos(b), "melhorias": ms, "se_ficar": sf}, ensure_ascii=False, indent=1) + "\n")
+    lido = {"modelo": bool(inv["modelo"]["tabelas"]), "ajustes": sf is not None, "catalogo": bool(uc), "catalogo_completo": bool(uc) and C.completo(uc)}      # o que não foi lido não some da lista (L41)
+    M.grava(pasta / "assessment.json", json.dumps({**b, "deriva": deriva, "riscos": riscos(b), "melhorias": ms, "se_ficar": sf, "lido": lido}, ensure_ascii=False, indent=1) + "\n")
     M.grava(pasta / "ASSESSMENT.md", documento(inv.get("nome") or "Relatório", b, base, deriva, ms, C.resumo(uc) if uc else None, sf))
     return b, deriva
 
@@ -193,9 +194,9 @@ def documento(nome, b, base, deriva, ms=(), uc=None, sf=None) -> str:
     o += ["", "## Mudou desde a baseline?", ""] + ([f"- {x}" for x in deriva] or ["Não: a origem é a mesma da baseline."])
     o += ["", "## Riscos", ""] + ([f"- {M.limpa(x)}" for x in riscos(b)] or ["Nenhum dos riscos conhecidos."])
     if ms:
-        o += ["", "## Melhorias propostas", "", "Boas práticas do framework (docs/04_FRAMEWORK.md) para aplicar na migração. Nada aqui muda o workspace: cada uma pede o sim do dono.", "",
-              "| Área | Prioridade | O que a leitura mostra | Recomendação | Prática |", "|---|---|---|---|---|"]
-        o += [f"| {x['area']} | {x['prioridade']} | {M.limpa(x['achado'])} | {M.limpa(x['recomendacao'])} | {x['pratica']} |" for x in ms]
+        o += ["", "## Melhorias propostas", "", "Boas práticas do framework (docs/04_FRAMEWORK.md) para aplicar na migração. Nada aqui muda o workspace: cada uma pede o sim do dono, que se registra com `migrar.py melhorias <apelido>`.", "",
+              "| Id | Área | Prioridade | O que a leitura mostra | Recomendação | Prática |", "|---|---|---|---|---|---|"]
+        o += [f"| `{x['id']}` | {x['area']} | {x['prioridade']} | {M.limpa(x['achado'])} | {M.limpa(x['recomendacao'])} | {x['pratica']} |" for x in ms]
     o += ["", "## Se ficar no Power BI", "", f"Ajustes do [guia da Microsoft para Power BI no Databricks]({GUIA}), com o que muda na migração.", ""]
     if sf is None:
         o += ["**Não avaliado:** este arquivo não deixou ler os modos de armazenamento. Exporte o `.pbit` ou salve como `.pbip` e leia de novo."]
@@ -232,68 +233,71 @@ def melhorias(inv: dict, b: dict, uc: dict | None = None) -> list[dict]:
     usadas = {c["nome"] for p in inv["relatorio"]["paginas"] for v in p["visuais"] for cs in (v.get("papeis") or {}).values() for c in cs if c.get("t") == "med"}
     o = []
 
-    def mel(area, prio, achado, rec, pratica):
-        o.append({"area": area, "prioridade": prio, "achado": achado, "recomendacao": rec, "pratica": pratica})
+    def mel(i, itens, area, prio, achado, rec, pratica):      # i e itens: por onde a decisão do dono acha o achado (melhorias.py)
+        o.append({"id": i, "itens": sorted(set(itens)), "area": area, "prioridade": prio, "achado": achado, "recomendacao": rec, "pratica": pratica})
     j = b["joins"]
+    joins = [f"{r['de'][0]}[{r['de'][1]}] → {r['para'][0]}[{r['para'][1]}]" for r in m["relacoes"] if r["dois_lados"] or r["muitos_para_muitos"]]
     if j["dois sentidos"] or j["muitos para muitos"]:
-        mel("desempenho", "alta", f"{j['dois sentidos']} join(s) nos dois sentidos e {j['muitos para muitos']} muitos-para-muitos",
+        mel("join-dois-sentidos", joins, "desempenho", "alta", f"{j['dois sentidos']} join(s) nos dois sentidos e {j['muitos para muitos']} muitos-para-muitos",
             "modele em estrela com chaves substitutas e filtro num sentido só; o muitos-para-muitos vira tabela-ponte na gold", "P05, P08")
     comp = [n for n, (_, x) in med.items() if complexidade(m, n, x["dax"]) == "complexa" and n in usadas]
     if comp:
-        mel("desempenho", "alta", f"{len(comp)} indicador(es) complexo(s) nos visuais: {_ex(comp)}",
+        mel("indicador-complexo", comp, "desempenho", "alta", f"{len(comp)} indicador(es) complexo(s) nos visuais: {_ex(comp)}",
             "leve o cálculo para a gold ou para uma metric view, em vez de repetir o iterador a cada consulta", "P18, P19")
     calc = [f"{t}[{c}]" for t, tb in ts.items() for c, x in tb["colunas"].items() if x.get("dax")]
     if calc:
-        mel("desempenho", "média", f"{len(calc)} coluna(s) calculada(s) em DAX: {_ex(calc)}", "calcule na view ou na tabela da gold: uma vez na carga, não a cada abertura", "P05")
+        mel("coluna-calculada", calc, "desempenho", "média", f"{len(calc)} coluna(s) calculada(s) em DAX: {_ex(calc)}", "calcule na view ou na tabela da gold: uma vez na carga, não a cada abertura", "P05")
     virt = [n for n, t in ts.items() if (t.get("particao") or {}).get("tipo") == "calculated"]
     if virt:
-        mel("desempenho", "média", f"{len(virt)} tabela(s) calculada(s) em DAX: {_ex(virt)}", "crie a tabela na gold: a do Power BI fica em memória e só o relatório a enxerga", "P05")
+        mel("tabela-calculada", virt, "desempenho", "média", f"{len(virt)} tabela(s) calculada(s) em DAX: {_ex(virt)}", "crie a tabela na gold: a do Power BI fica em memória e só o relatório a enxerga", "P05")
     largas = [n for n, t in ts.items() if len(t["colunas"]) > 32]
     if largas:
-        mel("desempenho", "média", f"{len(largas)} tabela(s) com mais de 32 colunas: {_ex(largas)}",
+        mel("tabela-larga", largas, "desempenho", "média", f"{len(largas)} tabela(s) com mais de 32 colunas: {_ex(largas)}",
             "filtro em coluna depois da 32ª fica sem estatística: meça o uso com `tuning/tuning.py uso` antes de reordenar", "P47")
     chamadas = set()
     for n in usadas:
         chamadas |= set(Q.dependencias(m, n)["medidas"])
     sem_uso = sorted(set(med) - chamadas)
     if sem_uso:
-        mel("desempenho", "baixa", f"{len(sem_uso)} indicador(es) sem uso: {_ex(sem_uso)}", "não migre; se outro relatório usa o modelo, confirme antes de apagar", "P29")
+        mel("indicador-sem-uso", sem_uso, "desempenho", "baixa", f"{len(sem_uso)} indicador(es) sem uso: {_ex(sem_uso)}", "não migre; se outro relatório usa o modelo, confirme antes de apagar", "P29")
     pags = [p["titulo"] for p in inv["relatorio"]["paginas"] if len(p["visuais"]) > 15]
     if pags:
-        mel("desempenho", "média", f"{len(pags)} página(s) com mais de 15 visuais: {_ex(pags)}", "cada visual é uma consulta: junte cartões numa consulta só (o plano já faz) e divida a página", "P22")
+        mel("pagina-cheia", pags, "desempenho", "média", f"{len(pags)} página(s) com mais de 15 visuais: {_ex(pags)}", "cada visual é uma consulta: junte cartões numa consulta só (o plano já faz) e divida a página", "P22")
     fora_uc = [n for n, t in ts.items() if (t.get("origem") or {}).get("conector") not in (None, "Databricks", "calculada em DAX", "só medidas")]
     if fora_uc:
-        mel("governança", "alta", f"{len(fora_uc)} tabela(s) fora do Databricks: {_ex(fora_uc)}", "traga a fonte para o Unity Catalog antes da migração; sem isso o relatório novo não tem de onde ler", "P02, P42")
+        mel("fora-do-databricks", fora_uc, "governança", "alta", f"{len(fora_uc)} tabela(s) fora do Databricks: {_ex(fora_uc)}", "traga a fonte para o Unity Catalog antes da migração; sem isso o relatório novo não tem de onde ler", "P02, P42")
     sql = [n for n, t in ts.items() if (t.get("origem") or {}).get("sql")]
     if sql:
-        mel("governança", "média", f"{len(sql)} tabela(s) com SQL escrito no Power BI: {_ex(sql)}", "transforme a consulta numa view da gold, com descrição e dono: a regra sai do relatório e vale para todos", "P05, P16")
+        mel("sql-no-relatorio", sql, "governança", "média", f"{len(sql)} tabela(s) com SQL escrito no Power BI: {_ex(sql)}", "transforme a consulta numa view da gold, com descrição e dono: a regra sai do relatório e vale para todos", "P05, P16")
     sd_t, sd_c, sd_m = b["tabelas"]["total"] - b["tabelas"]["com descrição"], b["colunas"]["total"] - b["colunas"]["com descrição"], b["indicadores"]["total"] - b["indicadores"]["com descrição"]
+    nus = [f"tabela {n}" for n, t in ts.items() if not t.get("descricao")] + [f"{n}[{c}]" for n, t in ts.items() for c, x in t["colunas"].items() if not x.get("descricao")] + [f"[{n}]" for n, (_, x) in med.items() if not x.get("descricao")]
     if sd_c or sd_m or sd_t:
-        mel("governança", "média", f"sem descrição: {sd_t} tabela(s), {sd_c} coluna(s) e {sd_m} indicador(es)",
+        mel("sem-descricao", nus, "governança", "média", f"sem descrição: {sd_t} tabela(s), {sd_c} coluna(s) e {sd_m} indicador(es)",
             "descreva no Unity Catalog (comentário e Wiki) e use a mesma descrição no relatório novo; a homologação confere as duas", "P13, P14")
     if not b["indicadores"]["com formato"] and b["indicadores"]["total"]:
-        mel("governança", "baixa", "nenhum indicador com formato", "declare o formato na ficha do KPI (moeda, percentual, casas)", "P52")
+        mel("sem-formato", med, "governança", "baixa", "nenhum indicador com formato", "declare o formato na ficha do KPI (moeda, percentual, casas)", "P52")
     usados = [n for n in sorted(usadas) if n in med]
     if usados:
-        mel("ontologia", "alta", f"{len(usados)} indicador(es) usados no relatório", "registre cada um numa ficha de KPI (definição, dono, versão) e numa metric view com sinônimos, para a Genie, o painel e o Power BI darem o mesmo número",
+        mel("ficha-de-kpi", usados, "ontologia", "alta", f"{len(usados)} indicador(es) usados no relatório", "registre cada um numa ficha de KPI (definição, dono, versão) e numa metric view com sinônimos, para a Genie, o painel e o Power BI darem o mesmo número",
             "P18, P52")
     semi = [n for n, (_, x) in med.items() if set(_funcoes(x["dax"])) & SEMIADITIVAS]
     if semi:
-        mel("ontologia", "alta", f"{len(semi)} indicador(es) de saldo (semiaditivos): {_ex(semi)}", "declare o fechamento semiaditivo na metric view: nunca some dias diferentes; vale o último dia do contexto", "P07, P19")
-    rep = [x for x, n in Counter(" ".join((v["dax"] or "").split()).upper() for _, v in med.values()).items() if n > 1 and x]
+        mel("saldo-semiaditivo", semi, "ontologia", "alta", f"{len(semi)} indicador(es) de saldo (semiaditivos): {_ex(semi)}", "declare o fechamento semiaditivo na metric view: nunca some dias diferentes; vale o último dia do contexto", "P07, P19")
+    conta = lambda v: " ".join((v["dax"] or "").split()).upper()      # noqa: E731
+    rep = [x for x, n in Counter(conta(v) for _, v in med.values()).items() if n > 1 and x and not re.fullmatch(r"\[[^\]]+\]", x)]      # só repassar outra medida é o conserto, não a repetição
     if rep:
-        mel("ontologia", "média", f"{len(rep)} fórmula(s) repetida(s) com nomes diferentes", "uma fórmula, um KPI: unifique o nome e deixe os outros como sinônimos", "P52")
+        mel("formula-repetida", [n for n, (_, v) in med.items() if conta(v) in rep], "ontologia", "média", f"{len(rep)} fórmula(s) repetida(s) com nomes diferentes", "uma fórmula, um KPI: unifique o nome e deixe os outros como sinônimos", "P52")
     sem_data = not any(t.get("data") for t in ts.values())
     if sem_data and any(set(_funcoes(x["dax"])) & FUNCOES["tempo"] for _, x in med.values()):
-        mel("ontologia", "média", "inteligência de tempo sem tabela de datas marcada", "use a dimensão de calendário da gold, marcada como data, nos acumulados e no mês anterior", "P19")
+        mel("sem-calendario", ["modelo"], "ontologia", "média", "inteligência de tempo sem tabela de datas marcada", "use a dimensão de calendário da gold, marcada como data, nos acumulados e no mês anterior", "P19")
     if m.get("papeis"):
-        mel("segurança", "alta", f"segurança por linha em {len({p['papel'] for p in m['papeis']})} papel(éis)", "recrie como filtro de linha no Unity Catalog (ou como permissão por grupo) antes de abrir o relatório novo; ela não migra sozinha", "P15")
+        mel("seguranca-por-linha", [p["papel"] for p in m["papeis"]], "segurança", "alta", f"segurança por linha em {len({p['papel'] for p in m['papeis']})} papel(éis)", "recrie como filtro de linha no Unity Catalog (ou como permissão por grupo) antes de abrir o relatório novo; ela não migra sozinha", "P15")
     pess = sorted({f"{t}[{c}]" for t, tb in ts.items() for c, x in tb["colunas"].items() if C.pessoal(x.get("fonte") or c) or C.pessoal(c)})
     if pess:
-        mel("segurança", "alta", f"{len(pess)} coluna(s) com cara de dado pessoal: {_ex(pess)}",
+        mel("dado-pessoal", pess, "segurança", "alta", f"{len(pess)} coluna(s) com cara de dado pessoal: {_ex(pess)}",
             "marque com a tag `dado_pessoal` no Unity Catalog e não leve ao HTML (a migração já bloqueia); a ontologia liga entidades por chave substituta, nunca pelo identificador", "P15, P17")
     if (j["dois sentidos"] or j["muitos para muitos"]) and m.get("papeis"):
-        mel("segurança", "alta", "segurança por linha com join nos dois sentidos", "o filtro em dois sentidos pode abrir linhas que o papel deveria esconder: revise antes de recriar a regra", "P15")
+        mel("seguranca-dois-sentidos", joins, "segurança", "alta", "segurança por linha com join nos dois sentidos", "o filtro em dois sentidos pode abrir linhas que o papel deveria esconder: revise antes de recriar a regra", "P15")
     if uc:
         for x in C.melhorias(uc):
             mel(*x)
@@ -333,41 +337,41 @@ def se_ficar(inv: dict) -> list[dict] | None:
         return None
     ts, o = m["tabelas"], []
 
-    def mel(prio, achado, rec, migracao):
-        o.append({"prioridade": prio, "achado": achado, "recomendacao": rec, "na_migracao": migracao})
+    def mel(i, itens, prio, achado, rec, migracao):
+        o.append({"id": i, "itens": sorted(set(itens)), "prioridade": prio, "achado": achado, "recomendacao": rec, "na_migracao": migracao})
     dbx = [t for t in ts if _le_databricks(m, t)]
     diretas = [t for t in dbx if _modo(m, t) == "directquery"]
     um, muitos = {r["para"][0] for r in m["relacoes"] if r["ativa"]}, {r["de"][0] for r in m["relacoes"] if r["ativa"]}
     dims = sorted({r["para"][0] for r in _joins_diretos(m) if _modo(m, r["para"][0]) == "directquery" and _modo(m, r["de"][0]) == "directquery"} - muitos)
     if dims:
-        mel("alta", f"{len(dims)} dimensão(ões) em DirectQuery: {_ex(dims)}", "ponha a dimensão no modo Dual e deixe o fato em DirectQuery: os filtros saem da memória e o join continua no Databricks",
+        mel("pbi-dimensao-dual", dims, "alta", f"{len(dims)} dimensão(ões) em DirectQuery: {_ex(dims)}", "ponha a dimensão no modo Dual e deixe o fato em DirectQuery: os filtros saem da memória e o join continua no Databricks",
             "não se aplica: o painel novo consulta tudo no Databricks")
     imp = sorted(t for t in dbx if t in muitos - um and _modo(m, t) == "import" and not ts[t].get("incremental") and ts[t]["particoes"] <= 1)
     if imp:
-        mel("média", f"{len(imp)} fato(s) em Import, com carga completa a cada atualização: {_ex(imp)}", "avalie o DirectQuery no fato; se ficar em Import, ligue a atualização incremental",
+        mel("pbi-carga-completa", imp, "média", f"{len(imp)} fato(s) em Import, com carga completa a cada atualização: {_ex(imp)}", "avalie o DirectQuery no fato; se ficar em Import, ligue a atualização incremental",
             "não há cópia para atualizar: o painel lê a gold")
     sem = [r for r in _joins_diretos(m) if r.get("integridade") is False and not r["muitos_para_muitos"]]
     if sem:
-        mel("média", f"{len(sem)} join(s) em DirectQuery sem integridade referencial: {_ex('.'.join(r['de']) for r in sem)}",
+        mel("pbi-integridade", [f"{r['de'][0]}[{r['de'][1]}] → {r['para'][0]}[{r['para'][1]}]" for r in sem], "média", f"{len(sem)} join(s) em DirectQuery sem integridade referencial: {_ex('.'.join(r['de']) for r in sem)}",
             "teste se há órfãs e chave vazia; só com zero marque \"Assumir integridade referencial\": o join passa de externo a interno e fica mais rápido. Com órfãs, marcar esconde linhas",
             "o mesmo teste decide se o join novo pode ser interno")
     if diretas and not any(t.get("agregacao") for t in ts.values()):
-        mel("baixa", f"{len(diretas)} tabela(s) em DirectQuery e nenhuma tabela de agregação", "se os cartões e totais forem lentos, crie uma agregação na gold ou ligue as agregações automáticas",
+        mel("pbi-agregacao", ["modelo"], "baixa", f"{len(diretas)} tabela(s) em DirectQuery e nenhuma tabela de agregação", "se os cartões e totais forem lentos, crie uma agregação na gold ou ligue as agregações automáticas",
             "a metric view materializada faz esse papel")
     aj = m["ajustes"]
     if diretas and not (aj.get("conexoes") and aj.get("paralelismo")):
         falta = [n for k, n in (("conexoes", "máximo de conexões por fonte"), ("paralelismo", "paralelismo por consulta")) if not aj.get(k)]
-        mel("baixa", f"paralelismo no padrão do Power BI ({' e '.join(falta)})", "ajuste junto com o tamanho do warehouse e meça: mais consultas ao mesmo tempo só ajudam se ele der conta",
+        mel("pbi-paralelismo", falta, "baixa", f"paralelismo no padrão do Power BI ({' e '.join(falta)})", "ajuste junto com o tamanho do warehouse e meça: mais consultas ao mesmo tempo só ajudam se ele der conta",
             "não se aplica: o warehouse decide")
     if diretas and not rel.get("aplica_filtros"):
         pg = [p["titulo"] for p in rel["paginas"] if sum((Q.TIPOS.get(v["tipo"]) or ("",))[0] == "filtro" for v in p["visuais"]) >= 2
               and not any(str(v.get("acao") or "").lower() == "applyallslicers" for v in p["visuais"])]
         if pg:
-            mel("média", f"{len(pg)} página(s) com 2 ou mais filtros e sem o botão de aplicar: {_ex(pg)}", "inclua os botões \"Aplicar todas as segmentações\" e \"Limpar todas as segmentações\": sem eles, cada clique dispara todas as consultas da página",
+            mel("pbi-botao-aplicar", pg, "média", f"{len(pg)} página(s) com 2 ou mais filtros e sem o botão de aplicar: {_ex(pg)}", "inclua os botões \"Aplicar todas as segmentações\" e \"Limpar todas as segmentações\": sem eles, cada clique dispara todas as consultas da página",
                 "o HTML filtra sem nova consulta; no AI/BI, o filtro pode consultar de novo")
     fixo = sorted(t for t in dbx if re.search(r'\bDatabricks(?:MultiCloud)?\.(?:Catalogs|Query)\s*\(\s*"', (ts[t].get("particao") or {}).get("expr") or ""))
     if fixo:
-        mel("média", f"{len(fixo)} tabela(s) com o endereço do workspace fixo na consulta: {_ex(fixo)}", "use parâmetros para servidor, caminho e catálogo, um valor por ambiente",
+        mel("pbi-endereco-fixo", fixo, "média", f"{len(fixo)} tabela(s) com o endereço do workspace fixo na consulta: {_ex(fixo)}", "use parâmetros para servidor, caminho e catálogo, um valor por ambiente",
             "no bundle, o ambiente é o target")
     o.sort(key=lambda x: PRIORIDADE[x["prioridade"]])
     return o

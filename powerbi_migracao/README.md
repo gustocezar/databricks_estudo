@@ -235,7 +235,29 @@ O assessment também propõe **melhorias** para aplicar na migração, cada uma 
 | ontologia | ficha de KPI e metric view com sinônimos para cada indicador usado (P18, P52), saldo semiaditivo (P07, P19), a mesma fórmula com nomes diferentes, inteligência de tempo sem calendário |
 | segurança | segurança por linha a recriar no Unity Catalog, coluna com cara de dado pessoal a marcar com tag (P15, P17), RLS com join nos dois sentidos |
 
-Nada disso muda o workspace: cada melhoria pede o sim do dono.
+Nada disso muda o workspace: cada melhoria pede o sim do dono, e o sim fica registrado.
+
+### Melhorias aprovadas: da proposta à prova
+
+Cada leitura grava o `MELHORIAS.md`, com a situação de cada item, os ajustes de quem fica no Power BI e quem faz cada um. As decisões entram pelo comando:
+
+```bash
+python3 powerbi_migracao/migrar.py melhorias <apelido>
+python3 powerbi_migracao/migrar.py melhorias <apelido> aprovar <id> --por "<nome>"
+python3 powerbi_migracao/migrar.py melhorias <apelido> recusar <id> --por "<nome>" --motivo "<por quê>"
+python3 powerbi_migracao/migrar.py melhorias <apelido> pedido
+python3 powerbi_migracao/migrar.py melhorias <apelido> feita <id> --por "<nome>" --evidencia "<commit, view ou tela>"
+```
+
+`--itens "a;b"` decide só alguns. O que foi resolvido apenas no relatório novo leva `--no-novo` na `feita`.
+
+- **Aprova uma pessoa, e só o que ela viu.** Item que aparece depois volta a pedir decisão. O histórico fica em `melhorias.yml`, sem apagar linha antiga.
+- **"Feita" é o que alguém disse; "resolvida" é o que a releitura mostra.** Rode `tudo` de novo (ou `linhagem`, para o que vem do catálogo): se o item não aparece mais,
+  fecha sozinho. Se ainda aparece, o comando avisa e sai com código 1.
+- **O que não foi lido não fecha nada:** relatório sem modelo ou catálogo sem permissão deixam o item em "não lida desta vez".
+- **O que a origem não prova** (ficha de KPI, segurança por linha, dado pessoal apontado só pelo modelo) fica como "dita feita, sem prova automática".
+- **`pedido` prepara o que se faz por código:** fórmula repetida, formato e descrição de medida viram um rascunho para o [`mudar.py`](MUDAR.md), que propõe, compara os números
+  com a `regressao` e aplica num projeto `.pbip`. Descrição e formato saem vazios, porque são de quem conhece o indicador, e o `mudar.py` recusa vazio.
 
 A seção **Se ficar no Power BI** traz os ajustes do
 [guia da Microsoft](https://learn.microsoft.com/pt-br/azure/databricks/cheat-sheet/power-bi), cada um com o que muda na migração:
@@ -348,6 +370,7 @@ Nenhum desses projetos refaz um relatório inteiro a partir do link ou do `.pbix
 | `migrar.py` | os comandos, os documentos, a matriz e a conferência |
 | `homologar.py` | a matriz de validação, o diagnóstico e o parecer; `homologar.py testar` roda sem rede e sem DuckDB |
 | `assessment.py` | big numbers, baseline, diário e observabilidade; `assessment.py testar` também roda os testes do lote |
+| `melhorias.py` | quem aprovou cada melhoria, em que pé está e o que a releitura confirma; os casos ficam em `testes_melhorias.py` |
 | `pacote.py` | abre a entrega em `.zip` com segurança |
 | `lote.py` | a pasta com vários relatórios: descobre, agrupa as versões, escolhe a fonte e migra cada um |
 | `escopo.py` | a escolha do que migrar, os modelos de página, os indicadores e visuais novos |

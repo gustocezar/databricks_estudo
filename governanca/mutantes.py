@@ -343,6 +343,25 @@ PORTOES = {
         ("sem-aviso-de-ausente", "for m in sorted(alvo - vistas)]", "for m in []]", "a pessoa acha que a medida foi comparada"),
         ("saida-zero", "    return 1 if r[\"parecer\"] in (REPROVADA, SEM_PROVA) else 0", "    return 0", "o CI passa com regressão"),
     ], "powerbi_migracao/testes_regressao.py"),
+    "melhorias_powerbi": ("powerbi_migracao/melhorias.py", [
+        ("agente-aprova", "if not por or por.lower() in NAO_ASSINA:", "if not por:", "o agente aprova a própria proposta"),
+        ("recusa-sem-motivo", 'if d["decisao"] == "recusada" and not', "if False and not", "ninguém sabe por que foi recusada"),
+        ("feita-sem-evidencia", 'if d["decisao"] == "feita" and not', "if False and not", "vira afirmação sem prova"),
+        ("nao-lido-vira-resolvido", "return NAO_LIDA if not foi_lido else", "return", "a leitura que falhou fecha as melhorias"),
+        ("catalogo-pela-metade", 'else x["catalogo_completo"]', 'else x["catalogo"]', "perder a permissão conta como resolver"),
+        ("sumico-calado", 'RESOLVIDA if decisao == "aprovada" else SUMIU', "RESOLVIDA", "mudança que ninguém decidiu passa por melhoria feita"),
+        ("feita-basta", "return VOLTOU if quando > feita", "return RELER if quando > feita", "dizer que fez basta, mesmo com o item na leitura"),
+        ("releitura-antiga", "if quando > feita", "if quando", "a leitura de antes acusa o que acabou de ser feito"),
+        ("sem-prova-vira-acusacao", "or not TIPOS[i][1]:", "or False:", "acusa o que a origem nunca mostraria"),
+        ("so-no-novo", 'if feita.get("no_novo") or', "if", "acusa a origem pelo que foi resolvido no relatório novo"),
+        ("feita-sem-aprovar", 'if dec.get(k) != "aprovada":', "if False:", "o que ninguém aprovou consta como feito"),
+        ("aprova-o-recusado", 'if verbo == "feita" else (DECIDIR,)) for it', 'if verbo == "feita" else (DECIDIR, RECUSADA)) for it', "aprovar o resto derruba a recusa"),
+        ("item-fora-da-leitura", "for it in alvo if it not in podem]", "for it in alvo if False]", "aprova item que não existe"),
+        ("apaga-historico", '{"decisoes": antes + novas}', '{"decisoes": novas}', "a decisão anterior some"),
+        ("troca-a-oficial", "(n in minhas, n not in usadas, n.casefold())", "(n in minhas, n in usadas, n.casefold())", "a conta sai da medida que o relatório usa"),
+        ("apaga-rascunho", "    if f.exists():\n        _erro(f\"{PEDIDO}", "    if False:\n        _erro(f\"{PEDIDO}", "o texto que a pessoa preencheu se perde"),
+        ("saida-zero", "return 1 if n[VOLTOU] else 0", "return 0", "o comando passa com melhoria dita feita que não foi"),
+    ], "powerbi_migracao/testes_melhorias.py"),
     "linha_repetida": ("paineis_html/painel_html.py", [
         ("repetida-aceita", "            if rep:\n                r.append(achado(\"H16\"", "            if False:\n                r.append(achado(\"H16\"", "a linha repetida soma duas vezes e a queda vira alta (23/12)"),
         ("so-a-identica", "tuple(l[i] for i in pos) for l in", "tuple(l) for l in", "a mesma parte com dois valores diferentes passa"),
@@ -402,7 +421,7 @@ PORTOES = {
          "ganho = lambda p, d: round(100 * ((p or 0) - (d or 0)) / (p or 1))", "ganho sem o tempo do Power BI"),
         ("ganho-de-pagina-sem-par", "for p in (dois or pags) if p[k] is not None", "for p in pags if p[k] is not None", "o ganho soma páginas que só um dos lados mediu"),
         ("ganho-de-visual-sem-par", "pares = [p for p in pares if None not in p] or pares ", "pares = pares ", "a página compara visuais diferentes dos dois lados"),
-        ("rls-sem-melhoria", '    if m.get("papeis"):\n        mel("segurança"', '    if False:\n        mel("segurança"', "RLS sem a recomendação de recriar no Unity Catalog"),
+        ("rls-sem-melhoria", '    if m.get("papeis"):\n        mel("seguranca-por-linha"', '    if False:\n        mel("seguranca-por-linha"', "RLS sem a recomendação de recriar no Unity Catalog"),
         ("pessoal-sem-melhoria", "    if pess:\n        mel(", "    if False:\n        mel(", "coluna de dado pessoal sem a recomendação da tag"),
         ("melhoria-fora-de-ordem", "    o.sort(key=lambda x: (PRIORIDADE[x[\"prioridade\"]], x[\"area\"]))", "", "melhoria de prioridade baixa antes da alta"),
         ("guia-nao-lido-aprova", '    if not (m.get("ajustes") or {}).get("lidos"):\n        return None', '    if not (m.get("ajustes") or {}).get("lidos"):\n        return []',
@@ -666,7 +685,7 @@ PORTOES = {
 
 
 # portão cujos casos só rodam com uma biblioteca ou com o Node: sem ela, o mutante sairia VIVO sem ter sido avaliado
-PRECISA = dict.fromkeys(("regressao_powerbi", "dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb") | {"formas": "node"}
+PRECISA = dict.fromkeys(("regressao_powerbi", "melhorias_powerbi", "dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb") | {"formas": "node"}
 
 
 def copiar(destino):

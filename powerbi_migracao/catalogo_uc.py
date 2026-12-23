@@ -284,30 +284,30 @@ def resumo(r: dict) -> list[str]:
 
 
 def melhorias(r: dict) -> list[tuple]:
-    """(área, prioridade, achado, recomendação, prática) que só o catálogo mostra."""
+    """(id, itens, área, prioridade, achado, recomendação, prática) que só o catálogo mostra."""
     from assessment import _ex
     o, ac = [], {x: u for x, u in r["objetos"].items() if u["achado"]}
     nao = [x for x, u in r["objetos"].items() if not u["achado"]]
     if nao:
-        o.append(("governança", "alta", f"{len(nao)} objeto(s) não achado(s) no Unity Catalog: {_ex(nao)}", "confirme o nome e peça USE CATALOG, USE SCHEMA e SELECT (ou BROWSE) antes de migrar", "P42"))
+        o.append(("uc-objeto-nao-achado", nao, "governança", "alta", f"{len(nao)} objeto(s) não achado(s) no Unity Catalog: {_ex(nao)}", "confirme o nome e peça USE CATALOG, USE SCHEMA e SELECT (ou BROWSE) antes de migrar", "P42"))
     falta = [f"{n}[{c}]" for n, t in r["tabelas"].items() if not t["ausencia_duvidosa"] for c in t["ausentes"] or []]
     if falta:
-        o.append(("governança", "alta", f"{len(falta)} coluna(s) que o Power BI lê não existem no objeto: {_ex(falta)}", "o layout mudou: acerte a origem antes de migrar, e acompanhe com a conferência de layout", "P42"))
+        o.append(("uc-coluna-ausente", falta, "governança", "alta", f"{len(falta)} coluna(s) que o Power BI lê não existem no objeto: {_ex(falta)}", "o layout mudou: acerte a origem antes de migrar, e acompanhe com a conferência de layout", "P42"))
     bruta = [x for x in ac if BRUTA.search(x.split(".")[1]) and ac[x]["tipo"] != "METRIC_VIEW"]
     if bruta:
-        o.append(("governança", "alta", f"{len(bruta)} tabela(s) lida(s) direto da camada bruta: {_ex(bruta)}", "leia da gold ou de uma metric view: a bruta não passou pela barreira de qualidade", "P05"))
+        o.append(("uc-camada-bruta", bruta, "governança", "alta", f"{len(bruta)} tabela(s) lida(s) direto da camada bruta: {_ex(bruta)}", "leia da gold ou de uma metric view: a bruta não passou pela barreira de qualidade", "P05"))
     soltos = [x for x, u in ac.items() if not u["contrato"]]
     if soltos:
-        o.append(("governança", "baixa", f"{len(soltos)} objeto(s) sem contrato de dados no caminho: {_ex(soltos)}", "registre no contrato o que o relatório usa: colunas, chave, dono e prazo", "P42"))
+        o.append(("uc-sem-contrato", soltos, "governança", "baixa", f"{len(soltos)} objeto(s) sem contrato de dados no caminho: {_ex(soltos)}", "registre no contrato o que o relatório usa: colunas, chave, dono e prazo", "P42"))
     semd = [x for x, u in ac.items() if not u["descrito"] or u["sem_descricao"]]
     if semd:
-        o.append(("governança", "média", f"{len(semd)} objeto(s) com descrição faltando no Unity Catalog: {_ex(semd)}", "descreva a tabela e cada coluna no catálogo; é de lá que a Genie e o relatório novo leem", "P13, P14"))
+        o.append(("uc-sem-descricao", semd, "governança", "média", f"{len(semd)} objeto(s) com descrição faltando no Unity Catalog: {_ex(semd)}", "descreva a tabela e cada coluna no catálogo; é de lá que a Genie e o relatório novo leem", "P13, P14"))
     us = sorted({i["indicador"] for i in r["indicadores"] if i["usado"]})
     if us:
-        o.append(("ontologia", "alta", f"{len(us)} indicador(es) do relatório já têm medida de mesmo nome em metric view: {_ex(us)}", "compare as definições e, se forem a mesma conta, leia da metric view em vez de refazer o DAX", "P18, P52"))
+        o.append(("uc-medida-pronta", us, "ontologia", "alta", f"{len(us)} indicador(es) do relatório já têm medida de mesmo nome em metric view: {_ex(us)}", "compare as definições e, se forem a mesma conta, leia da metric view em vez de refazer o DAX", "P18, P52"))
     ps = [f"{x}.{c}" for x, u in ac.items() for c in u["pessoal_sem_tag"]]
     if ps:
-        o.append(("segurança", "alta", f"{len(ps)} coluna(s) com cara de dado pessoal sem a tag no catálogo: {_ex(ps)}", "marque com a tag `dado_pessoal`", "P15"))
+        o.append(("uc-pessoal-sem-tag", ps, "segurança", "alta", f"{len(ps)} coluna(s) com cara de dado pessoal sem a tag no catálogo: {_ex(ps)}", "marque com a tag `dado_pessoal`", "P15"))
     return o
 
 
@@ -413,7 +413,7 @@ def casos() -> list[tuple[str, bool]]:
     com = ligar(inv, lambda n: c5.get(n, {}), lambda n: {}, lambda t, n: {"dado_pessoal": "cpf"})
     nl = ligar(inv, lambda n: c5.get(n, {}), lambda n: {}, nega)
     ok("catálogo: dado pessoal sem a tag vira melhoria; contagem, com a tag, ou sem ler as tags, não",
-       sem["objetos"][alvo]["pessoal_sem_tag"] == ["cpf_cliente"] and any(x[0] == "segurança" for x in melhorias(sem)) and not com["objetos"][alvo]["pessoal_sem_tag"] and not nl["objetos"][alvo]["pessoal_sem_tag"])
+       sem["objetos"][alvo]["pessoal_sem_tag"] == ["cpf_cliente"] and any(x[2] == "segurança" for x in melhorias(sem)) and not com["objetos"][alvo]["pessoal_sem_tag"] and not nl["objetos"][alvo]["pessoal_sem_tag"])
     ok("catálogo: outro workspace é avisado", "outro workspace" in "\n".join(secao({**r, "mesmo_workspace": False})) and "outro workspace" not in "\n".join(secao(r)))
     nos, _, cortou = subir(["a.b.n0"], lambda n: {"upstreams": [info(f"a.b.n{int(n[5:]) + 1}")]}, profundidade=3)
     ok("catálogo: linhagem funda para no limite e avisa", cortou and len(nos) == 4)
