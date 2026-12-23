@@ -2,7 +2,7 @@
 
 > Para o dono rodar à mão, numa ida só, numa máquina com Windows. Etapa 4 do plano da versão madura; fecha a T1.2 e a T3.4 das
 > [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e **ainda não rodado no Windows**: se um passo falhar, anote a mensagem e siga
-> para a próxima parte. As partes 2, 3 e 4 não dependem uma da outra.
+> para a próxima parte. As partes 2, 3, 3B e 4 não dependem uma da outra.
 
 | Parte | O que prova | Usa o Databricks? |
 |---|---|---|
@@ -10,9 +10,10 @@
 | 1. Máquina | o projeto funciona no Windows | não |
 | 2. Copilot | as skills e as travas funcionam no VS Code | não |
 | 3. Power BI | os números da migração batem com os do original | sim, só leitura |
+| 3B. Mudar o Power BI por código | uma medida criada por código abre e calcula no Power BI | não |
 | 4. Base real | o framework chega até o plano, sem criar nada | sim, só leitura |
 
-Se o tempo for curto, faça a 1, a 2 e a 3.
+Se o tempo for curto, faça a 1, a 2, a 3 e a 3B. A 4 é desejável.
 
 ## 0 · Antes de ir
 
@@ -25,7 +26,7 @@ Pergunte a quem responde pela segurança ou pelos dados e anote sim, não ou nã
 5. Há workspaces separados de desenvolvimento, homologação e produção? Eles estão no Azure? Quem cria a conexão de serviço no Azure DevOps e quem aprova a
    ida à produção? (é para a [esteira](../../devops/azure_devops/README.md); não trava o teste)
 
-**Sem o sim da 3, não faça a parte 4 com o Copilot e rode a parte 3 só pelo terminal.**
+**Sem o sim da 3, não faça a parte 4 com o Copilot e rode as partes 3 e 3B só pelo terminal.**
 
 ## 1 · Máquina
 
@@ -100,6 +101,59 @@ python powerbi_migracao/migrar.py homologar relatorio_a --perfil <perfil>
 **Passa se:** os cartões batem, ou o `HOMOLOGACAO.md` explica cada diferença com uma causa que você confirma. Mais detalhes no
 [guia do Power BI](../../powerbi_migracao/TESTE_NO_TRABALHO.md).
 
+## 3B · Mudar o Power BI por código
+
+Prova a [`/mudar-powerbi`](../../powerbi_migracao/MUDAR.md). A medida de teste repete uma que já existe, então o valor certo é conhecido: os dois têm de ser
+iguais. **Trabalhe só numa cópia e não publique nada.**
+
+1. No Power BI Desktop, abra um relatório **que tenha o modelo dentro dele** e use *Arquivo > Salvar como > Projeto do Power BI (.pbip)*, numa pasta nova e
+   curta, como `C:\projetos\copia_pbi`. Feche o Power BI Desktop. A cópia leva os dados junto: não a tire da máquina.
+2. Veja o que há no projeto:
+
+```powershell
+python powerbi_migracao/mudar.py ver C:\projetos\copia_pbi
+```
+
+3. Escreva o pedido com `notepad specs\.local\powerbi\teste.yml`. Troque o que está entre `< >` por nomes que o `ver` mostrou:
+
+```yaml
+motivo: teste da mudança por código
+mudancas:
+  - acao: criar
+    tabela: "<tabela da medida que já existe>"
+    nome: Teste por codigo
+    formula: "[<medida que já existe>]"
+    formato: "#,0.00"
+    descricao: Repete uma medida, para conferir o valor.
+    dono: teste
+    fora_das_fichas: medida de teste
+    cartao:
+      pagina: "<página>"
+    grafico:
+      pagina: "<página>"
+      tipo: barras
+      por: "<Tabela>[<Coluna>]"
+```
+
+Com mais de um relatório na pasta, acrescente `relatorio: "<nome>"` abaixo do `motivo`.
+
+4. Proponha, leia o `MUDANCA.md` e aplique:
+
+```powershell
+python powerbi_migracao/mudar.py propor C:\projetos\copia_pbi specs\.local\powerbi\teste.yml --nome teste
+notepad specs\.local\powerbi\mudancas\teste\MUDANCA.md
+python powerbi_migracao/mudar.py aplicar teste --aprovado-por "eu"
+```
+
+5. Abra o `.pbip` da cópia no Power BI Desktop. O cartão e o gráfico novos ficam **no fim da página**. Compare com a medida original.
+6. Feche sem salvar e desfaça com `python powerbi_migracao/mudar.py desfazer teste`. Se o Power BI gravou algo ao abrir, ele se recusa: anote e apague a cópia.
+7. Se sobrar tempo e a parte 0 permitir, peça o mesmo ao Copilot com `/mudar-powerbi`, com outro `nome`. Ele tem de parar antes do `aplicar`.
+
+**Passa se:** o projeto abre sem erro, o cartão mostra o mesmo valor da medida original e o gráfico tem valores diferentes por barra.
+
+**Se todos os seus relatórios usam um modelo publicado,** o cartão não funciona antes de o modelo mudar também. Faça o teste só com a medida: use a pasta do
+modelo salvo como projeto, tire `cartao` e `grafico` do pedido, e confira se a medida aparece e calcula.
+
 ## 4 · Uma base real, até o plano
 
 Escolha **uma tabela pequena** que você possa ler. Nada é criado no Databricks: esta parte para antes do primeiro deploy.
@@ -156,6 +210,9 @@ Traga só as respostas abaixo, sem nome de tabela, de coluna, de relatório, de 
 | 3 | Quantos números bateram e quantos não? As causas apontadas estavam certas? | |
 | 3 | Com filtro, os 3 cartões bateram? | |
 | 3 | O que ficou diferente no desenho? | |
+| 3B | O projeto mudado abriu? Se não, qual mensagem? | |
+| 3B | O cartão e o gráfico bateram com a medida original? Como ficou a aparência? | |
+| 3B | O `desfazer` funcionou? O Copilot parou antes de aplicar? | |
 | 4 | Grão e chave certos? Alguma pergunta sem sentido? | |
 | 4 | Onde o Copilot pulou uma parada ou inventou? | |
 | 4 | O plano serviria de verdade? O que faltou? | |
@@ -164,6 +221,7 @@ O resultado das provas do Copilot vai para a tabela do roteiro delas. As respost
 
 ## 6 · Antes de sair
 
+- Apague a cópia do Power BI da parte 3B (`C:\projetos\copia_pbi`): ela tem os dados do relatório.
 - Volte as opções do rastro para `false`.
 - Pergunte se o clone pode ficar na máquina. Se não puder, apague a pasta: ela tem os nomes reais em `specs\.local\`.
 - Nada do que foi gerado lá vai para o Git nem para e-mail pessoal.

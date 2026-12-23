@@ -23,6 +23,42 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.16.0 · 23/12/2026 · mudar o Power BI por código
+
+Versão menor sobre a v1.15.1, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). Quem continua no Power BI agora muda os
+indicadores por código, com regras, aprovação e volta atrás. **O resultado do teste decide se a `v2.0.0` pode sair.**
+
+### O que entra
+
+| Novidade | O que faz | Onde |
+|---|---|---|
+| Skill `/mudar-powerbi` | cria, altera ou renomeia uma medida num projeto `.pbip` e a põe em cartão, gráfico ou tabela; mostra a diferença, só aplica com o nome de quem aprovou, e desfaz | [MUDAR](../powerbi_migracao/MUDAR.md) |
+| Regras M01 a M23 | barram fórmula com erro, nome repetido, divisão sem proteção, indicador sem dono e qualquer mudança além do pedido | `powerbi_migracao/mudar.py` |
+| Parte 3B do roteiro | uma medida criada por código, aberta no Power BI Desktop, com o valor certo já conhecido | [roteiro](../specs/harness/ROTEIRO_TRABALHO.md) |
+
+### O que foi corrigido
+
+- No painel HTML e no app React, o cartão que soma avisa quando falta uma linha. Era uma limitação conhecida da v1.15.1.
+
+### O que mudou no workspace
+
+Nada foi implantado.
+
+### Como foi conferida
+
+- Sem rede, em 23/12: `mudar.py testar` 108 de 108, 36 de 36 mutantes pegos e a verificação do loop (`noturno.py checar`) sem falha.
+- O projeto fictício, com gráficos, tabela e medida renomeada, passou nos esquemas oficiais da Microsoft (109 arquivos).
+- Os comandos da parte 3B rodaram numa cópia do projeto fictício, fora do Windows.
+- A tag só é criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- Nenhum projeto mudado por código foi aberto no Power BI Desktop: é o que a parte 3B prova.
+- A skill não rodou no Copilot nem no Codex. O roteiro não rodou no Windows.
+- Não publica no Power BI, não cria coluna nem relação, não renomeia coluna e não faz pizza, mapa nem gráfico combinado.
+- Relatório ou Excel ligado ao modelo, mas fora da pasta, não é corrigido ao renomear; o código só avisa.
+- Continuam valendo as outras limitações da v1.15.1, menos a do cartão que soma.
+
 ## v1.15.1 · 22/12/2026 · as apresentações não tratam total parcial como total
 
 Versão de correção sobre a v1.15.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). Corrige os dois defeitos que a

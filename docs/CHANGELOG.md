@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### v1.16.0 preparada, com a mudança do Power BI no roteiro do teste
+- **O que mudou:** o roteiro do teste no trabalho ganhou a parte 3B, que cria por código uma medida igual a outra que já existe e compara as duas no Power BI Desktop. As notas da v1.16.0 estão escritas.
+- **Por quê:** a `/mudar-powerbi` nunca foi vista no Power BI Desktop, e o roteiro não a testava. É a última prova que só dá para fazer no trabalho.
+- **Onde:** `specs/harness/ROTEIRO_TRABALHO.md`, `docs/VERSOES.md`.
+- **Conferência:** os comandos da parte 3B rodaram numa cópia do projeto fictício: propor, conferir, aplicar e desfazer, com o projeto igual no fim.
+- **Não verificado:** a parte 3B não rodou no Windows, no Power BI Desktop nem no Copilot; a tag e a release dependem do sim do dono.
+- **Docs atualizadas:** ROTEIRO_TRABALHO · VERSOES · Situação
+
 ### `/mudar-powerbi`: gráficos, tabelas, renomear e mudanças pendentes
 - **O que mudou:** a medida agora entra também em gráfico de colunas, barras ou linha, em tabela, ou num visual que já existe. `renomear` troca o nome na medida, nas fórmulas que a usam e em todos os relatórios da pasta, e se recusa quando o nome está onde o código não mexe. Projeto com mudança pendente no Power BI é barrado (M18). As regras vão até M23.
 - **Por quê:** pedido do dono: mexer no Power BI só por código. A Microsoft avisa que o Power BI descarta a fórmula editada por fora quando aplica mudanças pendentes, e a primeira versão não via isso.
