@@ -101,6 +101,9 @@ python powerbi_migracao/migrar.py homologar relatorio_a --perfil <perfil>
 **Passa se:** os cartões batem, ou o `HOMOLOGACAO.md` explica cada diferença com uma causa que você confirma. Mais detalhes no
 [guia do Power BI](../../powerbi_migracao/TESTE_NO_TRABALHO.md).
 
+**Se puder, com um colega que não é técnico:** abra `python paineis_html/estudio.py servir` e peça só isto: "treine mudar um indicador com o exemplo" e
+"monte uma apresentação". Não ajude. Anote onde a pessoa parou e o que perguntou. **Passa se** ela terminar os dois sozinha.
+
 ## 3B · Mudar o Power BI por código
 
 Prova a [`/mudar-powerbi`](../../powerbi_migracao/MUDAR.md). A medida de teste repete uma que já existe, então o valor certo é conhecido: os dois têm de ser

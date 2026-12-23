@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 23/12/2026 11:25. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 23/12/2026 11:49. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -125,6 +125,7 @@
 | `paineis_html` | `estudio_entrega.py` | Como entregar o painel: lê o que o acesso permite (só leitura, pela API) e recomenda o caminho, com o motivo. |
 | `paineis_html` | `estudio_fontes.py` | Origens do estúdio que não passam pela Genie: tabela, visão ou metric view do Databricks, e arquivo CSV. |
 | `paineis_html` | `estudio_genie.py` | A parte do estúdio que fala com o Databricks: pergunta em texto -> Genie -> SQL -> checagem -> warehouse -> visões. |
+| `paineis_html` | `estudio_guia.py` | Estúdio: mudar um indicador do Power BI e montar a apresentação, pela tela. Quem faz é powerbi_migracao/mudar.py e |
 | `paineis_html` | `estudio_login.py` | Entrar no Databricks pelo navegador, a partir do estúdio: cada pessoa lê com o próprio acesso. |
 | `paineis_html` | `estudio_marca.py` | Marca da empresa no estúdio: logo, cores, fontes e regras que a pessoa envia para a sessão. |
 | `paineis_html` | `estudio_powerbi.py` | Estúdio: trazer um relatório do Power BI (link, arquivo ou pasta com vários). Quem lê, traduz e gera é powerbi_migracao/migrar.py; aqui |
@@ -244,7 +245,7 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
+| dqx-studio | STOPPED |
 | genie-ontology-readiness | STOPPED |
 | painel-carteira | STOPPED |
 

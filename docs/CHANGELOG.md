@@ -18,12 +18,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Tela guiada: qualquer pessoa segue o caminho, com uma explicação em cada decisão
+- **O que mudou:** o estúdio começa com seis caminhos em palavras simples. O relatório do Power BI trocou as sete abas por seis passos (entender, decidir, construir, conferir, aprovar e usar), e cada um diz o que é, o que muda, se gasta cota e como voltar. Entraram na tela: aprovar ou recusar melhoria, com uma frase simples para cada tipo; aprovar o relatório; mudar um indicador, com a comparação antes e o desfazer depois; e montar a apresentação. A base nova continua com o agente, e a tela explica como começar.
+- **Por quê:** uma pessoa que não é técnica fazia um painel, mas não tinha por onde aprovar melhorias, mudar um indicador ou montar os slides sem usar comandos.
+- **Travas:** relatório com número errado não se aprova, e a aprovação deixa de valer se o relatório ou a comparação mudar; indicador só entra no projeto com nome de pessoa e com a comparação refeita na hora; o que não foi comparado nunca aparece como certo.
+- **Onde:** `paineis_html/estudio_guia.py` (novo), `estudio_powerbi.py`, `estudio.py`, `estudio/tela.html`; portão `tela_guiada` (novo) e `tela_powerbi` em `governanca/mutantes.py`.
+- **Conferência:** `estudio.py testar` sem falhas; mutantes 9 de 9 (`tela_guiada`) e 20 de 20 (`tela_powerbi`); no navegador, com dados fictícios, os seis caminhos, um indicador proposto, aplicado e desfeito, uma melhoria aprovada, os slides montados, e o início no escuro em largura de celular. O percurso achou a lista de indicadores mostrando só a primeira letra de cada nome, já corrigida.
+- **Não verificado:** uma pessoa leiga usando a tela; projeto real do Power BI; Windows; o relatório aprovado depois de uma comparação com o Databricks (a tela da aprovação foi vista com um resultado simulado).
+- **Docs atualizadas:** manual do estúdio · README · paineis_html · 09 · docs/README · ONDE_ESTA · roteiro do trabalho · inventário
+
 ### README novo, com um fluxograma do pedido à entrega
 - **O que mudou:** o README passou de 237 para cerca de 160 linhas e começa pelo que a pessoa quer fazer, com a skill e o comando de cada caso. O fluxograma novo mostra os 7 passos e onde quem decide é a pessoa. Os dois desenhos antigos, o caminho do dado e os 7 passos para uma base nova, foram para `docs/12_FLUXOS.md`, sem mudança.
 - **Por quê:** o README não citava a mudança do Power BI por código, a regressão, as melhorias aprovadas nem as apresentações.
 - **Onde:** `README.md`, `docs/12_FLUXOS.md` (novo).
 - **Conferência:** os 3 desenhos vistos no navegador com o Mermaid 11, o novo em fundo claro e escuro; cores de `docs/marca/marca.json`, que ainda não são de uma marca; links conferidos por `validar_docs.py`.
-- **Não verificado:** a página no próprio GitHub, que só aparece depois do envio.
+- **Não verificado:** nada. A página foi vista no GitHub depois do envio, com o fluxograma certo.
 - **Docs atualizadas:** README · 12 · docs/README · ONDE_ESTA · inventário
 
 ### Melhorias do Power BI com aprovação, situação e prova

@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import contextlib
 import csv
+import datetime as dt
+import hashlib
 import io
 import json
 import pathlib
@@ -24,6 +26,7 @@ import escopo as S  # noqa: E402
 import ficticio as F  # noqa: E402
 import homologar as H  # noqa: E402
 import lote  # noqa: E402
+import melhorias as MM  # noqa: E402
 import migrar as M  # noqa: E402
 import pacote  # noqa: E402
 
@@ -59,6 +62,76 @@ def _nome(corpo) -> str:
     if not isinstance(n, str) or not re.search(r"[A-Za-zÀ-ÿ]", n) or len(n) > 60:
         raise Recusado("Dê um apelido curto ao relatório, com letras. Não use o nome real da base.")
     return n.strip()
+
+
+def quem(corpo) -> str:
+    """O nome da pessoa que decide. O agente propõe, não assina."""
+    p = corpo.get("por")
+    if not isinstance(p, str) or not re.fullmatch(r"[^\W\d_][^\r\n]{1,59}", p.strip()) or p.strip().lower() in MM.NAO_ASSINA:
+        raise Recusado("Escreva o seu nome: a decisão fica registrada com quem aprovou.")
+    return p.strip()
+
+
+# cada melhoria do assessment, dita para quem não é técnico; a recomendação técnica vai logo abaixo, na tela
+SIMPLES = {
+    "join-dois-sentidos": "Duas tabelas se filtram nos dois sentidos, e isso pode dar número errado ou deixar lento.", "indicador-complexo": "Há contas pesadas, refeitas a cada clique. Prontas antes, o relatório abre mais rápido.",
+    "coluna-calculada": "Há colunas calculadas dentro do relatório. Feitas na origem, servem para todos.", "tabela-calculada": "Há tabelas montadas dentro do relatório. Feitas na origem, servem para todos.",
+    "tabela-larga": "Há tabelas com colunas demais, que pesam no relatório.", "indicador-sem-uso": "Há indicadores que nenhum gráfico usa. Dá para deixar de fora.", "pagina-cheia": "Há páginas com gráficos demais, difíceis de ler e lentas para abrir.",
+    "fora-do-databricks": "Parte dos dados não vem do Databricks. Sem trazê-los, o relatório novo fica incompleto.", "sql-no-relatorio": "Há consultas escondidas dentro do relatório, que só quem o abre enxerga.",
+    "sem-descricao": "Há campos ou indicadores sem explicação do que são.", "sem-formato": "Há indicadores sem formato, como reais ou percentual.", "ficha-de-kpi": "Os indicadores não têm uma definição oficial, com dono. Outro relatório pode mostrar um número diferente.",
+    "saldo-semiaditivo": "Há saldos que não podem ser somados de um dia para o outro. Confira se a conta respeita isso.", "formula-repetida": "A mesma conta está escrita em mais de um indicador. Se uma mudar, a outra fica para trás.",
+    "sem-calendario": "Falta uma tabela de datas, que faz comparar meses e anos do jeito certo.", "seguranca-por-linha": "O relatório mostra dados diferentes para cada pessoa. A regra precisa valer também no novo.", "dado-pessoal": "Há dado pessoal no relatório. Confira quem pode ver.",
+    "seguranca-dois-sentidos": "A regra de quem vê o quê depende de uma ligação que pode deixar passar dados.", "uc-objeto-nao-achado": "Há tabelas que não foram achadas no Databricks. Pode ser nome errado ou falta de permissão.", "uc-coluna-ausente": "Há colunas do relatório que não existem mais no Databricks.",
+    "uc-camada-bruta": "O relatório lê dados ainda não tratados.", "uc-sem-contrato": "Há tabelas sem um combinado escrito sobre o que elas entregam.", "uc-sem-descricao": "Há tabelas ou colunas sem explicação no catálogo.", "uc-medida-pronta": "Já existe um indicador oficial com o mesmo nome. Compare antes de criar outro.",
+    "uc-pessoal-sem-tag": "Há dado pessoal que não está marcado como pessoal.", "pbi-dimensao-dual": "Um ajuste no Power BI deixa os filtros mais rápidos.", "pbi-carga-completa": "O Power BI copia tudo a cada atualização. Dá para trazer só o que é novo.",
+    "pbi-integridade": "Um ajuste nas ligações deixa as consultas mais rápidas, se os dados estiverem completos.", "pbi-agregacao": "Uma tabela já somada deixaria as páginas de resumo mais rápidas.", "pbi-paralelismo": "Um ajuste deixa o Power BI fazer mais consultas ao mesmo tempo.",
+    "pbi-botao-aplicar": "Com um botão Aplicar nos filtros, o relatório não recalcula a cada clique.", "pbi-endereco-fixo": "O endereço dos dados está escrito fixo no relatório, e trocar de ambiente dá trabalho."}
+FAZ = {MM.CODIGO: "dá para fazer pela tela, em Mudar um indicador, ou com o agente"}
+
+
+def _melhorias(pasta) -> dict:
+    """O que o assessment apontou, em que pé está e quem decidiu."""
+    try:
+        rs = MM.situacao(pasta)
+    except SystemExit:
+        return {"erro": "As melhorias não puderam ser lidas. Analise o relatório de novo, com o mesmo apelido.", "itens": []}
+    return {"erro": "", "itens": [{**{k: r[k] for k in ("id", "estado", "itens", "area", "prioridade", "recomendacao", "quem_faz", "itens_novos")}, "simples": SIMPLES[r["id"]], "quem_faz": FAZ.get(r["quem_faz"], r["quem_faz"]), "decidir": r["estado"] == MM.DECIDIR,
+                                   "fazer": r["estado"] in (MM.FAZER, MM.VOLTOU), "decisao": r["decisao"] and {k: r["decisao"].get(k) for k in ("por", "em", "motivo", "evidencia")}} for r in rs]}
+
+
+def decidir_melhoria(pasta, corpo) -> None:
+    """Vale só para os itens que a pessoa tinha na tela: o que apareceu depois volta a pedir decisão."""
+    por, itens = quem(corpo), corpo.get("itens")
+    if corpo.get("verbo") not in MM.VERBOS or not isinstance(corpo.get("id"), str) or not isinstance(itens, list) or not itens or not all(isinstance(i, str) for i in itens):
+        raise Recusado("Não entendi a decisão. Abra o relatório de novo.")
+    texto = {k: corpo[k].strip()[:300] for k in ("motivo", "evidencia") if isinstance(corpo.get(k), str) and corpo[k].strip()}
+    if corpo["verbo"] == "recusar" and "motivo" not in texto:
+        raise Recusado("Diga por que não vale a pena. Assim ninguém propõe de novo sem saber.")
+    if corpo["verbo"] == "feita" and "evidencia" not in texto:
+        raise Recusado("Diga onde se vê que foi feito, por exemplo a página ou a tabela.")
+    with _claro("Não consegui gravar a decisão"):
+        MM.decidir(pasta, corpo["verbo"], [corpo["id"]], por, itens, **texto)
+        MM.atualizar(pasta)
+
+
+def _selo(pasta) -> str:
+    return hashlib.sha256((pasta / "html" / "relatorio.html").read_bytes()).hexdigest()
+
+
+def _aceite(pasta) -> dict | None:
+    """O aceite vale para o relatório e a comparação que a pessoa viu: mudou um dos dois, precisa aprovar de novo."""
+    a, h = _json(pasta, "aceite.json"), _json(pasta, "homologacao.json")
+    return a and {**{k: a[k] for k in ("por", "em", "parecer", "rodada")}, "vale": bool(h) and a["quando"] == h["resumo"]["quando"] and a["rodada"] == h["resumo"]["rodada"] and a["selo"] == _selo(pasta)}
+
+
+def aceitar(pasta, corpo) -> None:
+    por, h = quem(corpo), (_json(pasta, "homologacao.json") or {}).get("resumo")
+    if not h or h["parecer"] not in (H.HOMOLOGADO, H.RESSALVAS):
+        raise Recusado("Ainda não dá para aprovar: os números precisam bater com os do Power BI. Veja o passo Conferir.")
+    if h["parecer"] == H.RESSALVAS and corpo.get("ciente") is not True:
+        raise Recusado("Há ressalvas. Leia o que ficou diferente e marque que está ciente.")
+    M.grava(pasta / "aceite.json", json.dumps({"por": por, "em": dt.datetime.now().isoformat(timespec="seconds"), "parecer": h["parecer"], "rodada": h["rodada"], "quando": h["quando"], "selo": _selo(pasta)}, ensure_ascii=False, indent=1) + "\n")
+    A.evento(pasta, "aceite", h["parecer"], por=por, rodada=h["rodada"])
 
 
 def _pasta(nome) -> pathlib.Path:
@@ -174,24 +247,35 @@ def _ficticio(pasta) -> dict | None:
     return r and {**r, "html": (pasta / "ficticio" / "html" / "relatorio.html").read_text(encoding="utf-8")}
 
 
-def _proximo(pend, dados, databricks, origem, hom, em_branco=True, inv=None) -> str:
-    """Uma frase: o que a pessoa faz agora."""
+PASSOS = ("entender", "decidir", "construir", "conferir", "aprovar", "usar")
+
+
+def _rumo(pend, dados, databricks, origem, hom, em_branco=True, inv=None, a_decidir=0, aceito=False) -> tuple[str, str]:
+    """(passo, uma frase): o que a pessoa faz agora, e em que passo da tela."""
     if inv and not inv["modelo"]["tabelas"]:
-        return " ".join(inv["avisos"]) or "o relatório veio sem o modelo de dados. Envie o .pbit."
+        return "entender", " ".join(inv["avisos"]) or "o relatório veio sem o modelo de dados. Envie o .pbit."
     if pend and not databricks:
-        return "as tabelas deste relatório não estão no Databricks. Peça a origem a quem tem o dado. Enquanto isso, se quiser, veja o relatório com dados fictícios, na aba de mesmo nome."
+        return "construir", "as tabelas deste relatório não estão no Databricks. Peça a origem a quem tem o dado. Enquanto isso, se quiser, veja o relatório com dados fictícios, no passo Construir."
     if pend:
-        return "peça ao agente para resolver as pendências, com a skill /migrar-powerbi."
+        return "construir", "peça ao agente para resolver as pendências, com a skill /migrar-powerbi."
     if databricks and not origem:
-        return "na aba Origem, ligue as tabelas ao Unity Catalog. Não gasta cota."
+        return "entender", "no passo Entender, em De onde vêm as tabelas, ligue o relatório ao Databricks. Não gasta cota."
+    if not dados and a_decidir:
+        return "decidir", "escolha o que vai para o relatório novo e responda às melhorias. Se já está bom, siga para o passo Construir."
     if not dados:
-        return "busque os números no Databricks. Usa a cota do dia."
+        return "construir", "busque os números no Databricks. Usa a cota do dia."
     if not hom:
-        return "na aba Conferência, compare os números com o Power BI."
-    return {H.HOMOLOGADO: "leve a conferência a quem responde pelo relatório, para o aceite final.", H.RESSALVAS: "leve as ressalvas da aba Conferência a quem responde pelo relatório.",
-            H.NAO_CONCLUSIVO: "complete os valores do Power BI na aba Conferência e compare de novo." if em_branco else
-                              "na aba Conferência, abra a lista do que foi conferido: o que está como não conferido só se compara pelo link do Power BI.",
-            H.REPROVADO_P: "veja na aba Conferência por que não bate. O que for da tradução, peça ao agente: /migrar-powerbi."}[hom["parecer"]]
+        return "conferir", "no passo Conferir, compare os números com o Power BI."
+    if hom["parecer"] in (H.HOMOLOGADO, H.RESSALVAS):
+        return ("usar", "o relatório está aprovado. Baixe e entregue.") if aceito else (
+            "aprovar", "os números batem. Quem responde pelo relatório aprova, com o nome." if hom["parecer"] == H.HOMOLOGADO else "há ressalvas. Quem responde pelo relatório lê cada uma e decide se aprova.")
+    return "conferir", {H.NAO_CONCLUSIVO: "complete os valores do Power BI no passo Conferir e compare de novo." if em_branco else
+                        "no passo Conferir, abra a lista do que foi conferido: o que está como não conferido só se compara pelo link do Power BI.",
+                        H.REPROVADO_P: "veja no passo Conferir por que não bate. O que for da tradução, peça ao agente: /migrar-powerbi."}[hom["parecer"]]
+
+
+def _proximo(*a, **k) -> str:
+    return _rumo(*a, **k)[1]
 
 
 def _tudo(pasta, nome=None) -> dict:
@@ -202,6 +286,11 @@ def _tudo(pasta, nome=None) -> dict:
     tempos = _json(pasta, "desempenho.json") if (pasta / "tempos.json").exists() or (pasta / "analisador.json").exists() else None
     origem, hom, pl = _origem(pasta), _homologacao(pasta), _planilha(pasta)
     databricks = a["fontes no Databricks"]["conectores"].get("Databricks", 0)
+    mel, ac = _melhorias(pasta), _aceite(pasta)
+    aceito = bool(ac and ac["vale"])
+    passo, frase = _rumo(s["pendente"], dados, databricks, origem, hom, any(not r["power_bi"] for r in pl), _json(pasta, "inventario.json"), sum(m["decidir"] for m in mel["itens"]), aceito)
+    feitos = [p for p, ok in (("entender", bool(origem) or not databricks), ("decidir", not mel["erro"] and not any(m["decidir"] for m in mel["itens"])), ("construir", bool(dados) and not s["pendente"]),
+                              ("conferir", bool(hom) and hom["parecer"] in (H.HOMOLOGADO, H.RESSALVAS)), ("aprovar", aceito)) if ok]
     return {"nome": nome or pasta.name, "apelido": pasta.name, "resumo": {k: s[k] for k in ("total", "igual", "trocado", "agente", "pendente", "novo", "fora")},
             "recomendacao": plano["veredito"]["recomendacao"], "porque": plano["veredito"]["porque"],
             "matriz": _tabela((pasta / "MATRIZ.md").read_text(encoding="utf-8")), "pendencias": pend[:30], "html": (pasta / "html" / "relatorio.html").read_text(encoding="utf-8"),
@@ -211,7 +300,7 @@ def _tudo(pasta, nome=None) -> dict:
                            "baseline": _json(pasta, "baseline.json", {}).get("criada_em"), "databricks": databricks, "tabelas": a["tabelas"]["total"]},
             "escopo": _escopo(pasta), "ficticio": _ficticio(pasta), "origem": origem, "homologacao": hom, "tempo": tempos and tempos[-1],
             "pelo_link": bool((_json(pasta, "inventario.json", {}).get("api") or {}).get("modelo")), "planilha": [[r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"]] for r in pl],
-            "proximo": _proximo(s["pendente"], dados, databricks, origem, hom, any(not r["power_bi"] for r in pl), _json(pasta, "inventario.json"))}
+            "melhorias": mel, "aceite": ac, "passo": passo, "feitos": feitos, "proximo": frase}
 
 
 @contextlib.contextmanager
@@ -321,6 +410,12 @@ def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
     if caminho == "/api/powerbi/escopo":
         escolher(pasta, corpo)
         return _tudo(pasta, nome)
+    if caminho == "/api/powerbi/melhorias":
+        decidir_melhoria(pasta, corpo)
+        return _tudo(pasta, nome)
+    if caminho == "/api/powerbi/aceitar":
+        aceitar(pasta, corpo)
+        return _tudo(pasta, nome)
     if caminho == "/api/powerbi/ficticio":          # roda nesta máquina: não pede conta nem gasta cota
         ficticio(pasta, corpo)
         return _tudo(pasta, nome)
@@ -418,8 +513,8 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
     pedir = lambda c, ex=None, **k: responder("/api/powerbi/" + c, {**n, **k}, lg, ex)      # noqa: E731
     caso("power bi: a tela recebe os big numbers, os riscos e as melhorias do assessment", len(r["assessment"]["numeros"]) == 6 and r["assessment"]["melhorias"] and r["assessment"]["databricks"] > 0)
     caso("power bi: a tela recebe os ajustes para ficar no Power BI", isinstance(r["assessment"]["se_ficar"], list) and r["assessment"]["se_ficar"] and "na_migracao" in r["assessment"]["se_ficar"][0])
-    caso("power bi: com pendência, o próximo passo é resolver; sem ligar a origem, é ligar", "pendências" in r["proximo"] and "Origem" in _proximo(0, None, 2, None, None)
-         and "cota" in _proximo(0, None, 0, None, None) and "Conferência" in _proximo(0, {1: 1}, 2, {1: 1}, None))
+    caso("power bi: com pendência, o próximo passo é resolver; sem ligar a origem, é ligar", "pendências" in r["proximo"] and r["passo"] == "construir" and "ligue" in _proximo(0, None, 2, None, None)
+         and "cota" in _proximo(0, None, 0, None, None) and _rumo(0, {1: 1}, 2, {1: 1}, None)[0] == "conferir")
     caso("power bi: o arquivo enviado não deixa o caminho do temporário gravado", _json(pasta, "origem.json")["origem"] is None)
     lg.dentro = False
     caso("power bi: ligar a origem e comparar exigem a conta", "entre" in recusa(pedir, "origem") and "entre" in recusa(pedir, "homologar"))
@@ -455,7 +550,9 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
              and "mudaram" in recusa(pedir, "homologar", valores=certo + ["1"]))
         h = pedir("homologar", valores=certo)
         caso("power bi: o valor digitado igual é aprovado, e fica gravado na planilha", h["homologacao"]["aprovados"] >= len(certo) and not any(i[0] == "valores" and i[4] == H.REPROVADO for i in h["homologacao"]["itens"]) and h["planilha"][0][4] == "1.234,50")
+        casos_do_aceite(caso, pasta, pedir, recusa, h)
         h = pedir("homologar", valores=["999"] + certo[1:])["homologacao"]
+        caso("power bi: número que não bate não pode ser aprovado", "Ainda não dá" in recusa(pedir, "aceitar", por="Maria", ciente=True))
         caso("power bi: o valor diferente reprova e vem com a causa e o que fazer", h["parecer"] == H.REPROVADO_P and h["impedem"] >= 1 and h["porque"] and h["porque"][0]["causa"] and h["porque"][0]["acao"])
         h = pedir("homologar", valores=[""] * len(certo))
         caso("power bi: valor em branco sai como não conferido, e não homologa", h["homologacao"]["nao_conferidos"] >= 1 and not h["homologacao"]["parecer"].startswith("HOMOLOGADO"))
@@ -563,6 +660,46 @@ def casos_da_conexao(caso, pasta, login):
     except conexao.Falha as e:
         r = e.tipo
     caso("power bi: queda na leitura do catálogo não vira tabela que falta", r == "conexao" and C.ler(pasta) == antes)
+
+
+def casos_do_aceite(caso, pasta, pedir, recusa, r):
+    """O passo Aprovar, com o parecer que a conferência deu e com os outros simulados no arquivo."""
+    f = pasta / "homologacao.json"
+    real = f.read_text(encoding="utf-8")
+
+    def parecer(p):
+        d = json.loads(real)
+        d["resumo"]["parecer"] = p
+        M.grava(f, json.dumps(d, ensure_ascii=False))
+    try:
+        parecer(H.NAO_CONCLUSIVO)
+        caso("power bi: comparação sem conclusão não pode ser aprovada", "Ainda não dá" in recusa(pedir, "aceitar", por="Maria", ciente=True))
+        parecer(H.RESSALVAS)
+        caso("power bi: ressalva pede a ciência de quem aprova, e o agente não assina", "ressalvas" in recusa(pedir, "aceitar", por="Maria", ciente="sim") and all("nome" in recusa(pedir, "aceitar", por=p, ciente=True) for p in ("", None, "agente", "Claude", "=1")) and not (pasta / "aceite.json").exists())
+        a = pedir("aceitar", por="Maria", ciente=True)
+        caso("power bi: aprovado, fica o nome, a data e o que valia, e a tela segue para usar", a["aceite"]["vale"] and a["aceite"]["por"] == "Maria" and (a["passo"] == "usar" or a["resumo"]["pendente"]) and "aprovar" in a["feitos"] and A.eventos(pasta)[-1]["etapa"] == "aceite")
+        h = pasta / "html" / "relatorio.html"
+        txt = h.read_text(encoding="utf-8")
+        M.grava(h, txt + " ")
+        mudou = pedir("abrir")
+        M.grava(h, txt)
+        d = json.loads(f.read_text(encoding="utf-8"))
+        d["resumo"]["rodada"] += 1
+        M.grava(f, json.dumps(d, ensure_ascii=False))
+        outra = pedir("abrir")
+        caso("power bi: mudou o relatório ou a comparação, a aprovação anterior deixa de valer", not mudou["aceite"]["vale"] and not outra["aceite"]["vale"] and "aprovar" not in mudou["feitos"] + outra["feitos"])
+    finally:
+        M.grava(f, real)
+        (pasta / "aceite.json").unlink(missing_ok=True)
+    caso("power bi: toda melhoria tem uma frase simples, sem palavra técnica", set(SIMPLES) == set(MM.TIPOS) and not any(w in f for f in SIMPLES.values() for w in ("metric view", "gold", "DAX", "Import", "DirectQuery", "iterador", "Unity")) and all(m["simples"] for m in r["melhorias"]["itens"]))
+    m = next(m for m in r["melhorias"]["itens"] if m["decidir"])
+    k = {"id": m["id"], "itens": m["itens"], "por": "Maria"}
+    caso("power bi: recusar sem motivo, dizer feita sem prova e decidir sem nome são recusados", "por que" in recusa(pedir, "melhorias", **k, verbo="recusar") and "onde se vê" in recusa(pedir, "melhorias", **k, verbo="feita") and "nome" in recusa(pedir, "melhorias", **{**k, "por": "agente"}, verbo="aprovar")
+         and "Não entendi" in recusa(pedir, "melhorias", **{**k, "itens": []}, verbo="aprovar") and pedir("abrir")["melhorias"] == r["melhorias"])
+    n = pedir("melhorias", **k, verbo="aprovar")["melhorias"]["itens"]
+    caso("power bi: a melhoria aprovada fica com o nome e passa para a fazer", any(x["id"] == m["id"] and x["fazer"] and x["decisao"]["por"] == "Maria" for x in n))
+    caso("power bi: os passos que faltam vêm na ordem", [_rumo(*x)[0] for x in ((0, None, 2, None, None), (0, None, 2, {1: 1}, None, True, None, 3), (0, None, 2, {1: 1}, None), (0, {1: 1}, 2, {1: 1}, None), (0, {1: 1}, 2, {1: 1}, {"parecer": H.HOMOLOGADO}),
+         (0, {1: 1}, 2, {1: 1}, {"parecer": H.HOMOLOGADO}, True, None, 0, True))] == list(PASSOS))
 
 
 def casos_da_escolha(caso, pasta, pedir, recusa):

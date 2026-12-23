@@ -48,8 +48,9 @@ O comando mostra o endereço, normalmente `http://127.0.0.1:8787`. Se ele já es
 próximo livre e mostra o novo endereço. Se você escolher a porta (`servir 8800`) e ela estiver ocupada, ele para e
 sugere uma livre. Para fechar, use Ctrl+C.
 
-A tela começa com uma pergunta, **O que você quer fazer?**, e dois botões: **Criar um painel** ou **Refazer um relatório do
-Power BI**. "Voltar ao início", no alto, traz você de volta a ela. O selo no canto diz se os dados são fictícios, do Databricks ou do arquivo.
+A tela começa com uma pergunta, **O que você quer fazer?**, e seis caminhos: **Criar um painel**, **Montar uma
+apresentação**, **Refazer um relatório do Power BI**, **Melhorar um relatório**, **Mudar um indicador do Power BI** e **Trazer uma base
+nova**. O último é feito com um agente: a tela explica os passos e dá a frase para começar. "Voltar ao início", no alto, traz você de volta. O selo no canto diz se os dados são fictícios, do Databricks ou do arquivo.
 
 ## Trazer um relatório do Power BI
 
@@ -60,20 +61,20 @@ Na tela inicial, clique em **Refazer um relatório do Power BI**:
    caminho de uma **pasta com vários relatórios** ou de um `.zip` com eles;
 2. dê um apelido e clique em **Analisar relatório**. Isso não usa o Databricks. Uma pasta abre uma lista: clique em **Abrir**
    no relatório que quer ver;
-3. siga a linha **Próximo passo**, no alto. Ela diz o que falta;
-4. clique em **Buscar os números no Databricks** quando quiser ver os valores. Usa a sua conta e a cota do dia.
+3. siga a linha **O que fazer agora**, no alto. Ela diz o que falta e leva ao passo certo.
 
-O relatório abre com sete abas:
+O relatório abre em seis passos. Cada um começa dizendo o que é, o que muda, se gasta cota e como voltar atrás.
 
-| Aba | O que mostra | O que você faz |
-|---|---|---|
-| Relatório refeito | a recomendação, as pendências, os prós e contras e o relatório novo | olha todas as páginas |
-| O que migrar | as páginas, os visuais e os indicadores do relatório, e quatro modelos de página | escolhe tudo ou só uma parte, acrescenta indicador ou gráfico novo e clica em **Aplicar a escolha** |
-| O que existe hoje | quantas tabelas, colunas, joins, indicadores, regras e páginas, os riscos e as melhorias propostas | lê antes de decidir |
-| Origem | de qual tabela do Databricks cada dado vem, até a base bruta, e as colunas que faltam | clica em **Ligar ao Unity Catalog**. Não gasta cota |
-| Conferência | se os números batem com o Power BI e, quando não batem, a causa provável e de quem é a vez | pelo arquivo, digita os números que vê no Power BI; pelo link, é automático |
-| Tempo | quanto leva cada página e cada visual no Power BI e no Databricks | envia a exportação do Analisador de desempenho |
-| Dados fictícios (opcional) | o relatório com números inventados, o que pedir a quem tem o dado e a simulação de volume | usa só se não tiver acesso à origem. Pede a biblioteca `duckdb` |
+| Passo | O que você faz |
+|---|---|
+| 1 · Entender | lê o que o relatório tem, os riscos e de onde vêm as tabelas, e liga o relatório ao Databricks. Não gasta cota |
+| 2 · Decidir | escolhe as páginas e os indicadores que continuam, acrescenta os novos, e aprova ou recusa cada melhoria, com o seu nome |
+| 3 · Construir | busca os números no Databricks e vê o relatório refeito. **Usa a sua conta e a cota do dia** |
+| 4 · Conferir | compara com o Power BI: pelo arquivo, digita os números; pelo link, é automático. Também mede o tempo |
+| 5 · Aprovar | quem responde pelo relatório confirma, com o nome, que ele pode ser usado. Número errado não se aprova, e ressalva pede um "li e aceito". Se o relatório ou a comparação mudar, a aprovação deixa de valer |
+| 6 · Usar | baixa o HTML ou tudo. Sem a aprovação, sai como rascunho |
+
+Aprovar uma melhoria só registra a decisão: quem faz aparece em cada uma. Quando ela estiver feita, a releitura do relatório confirma.
 
 **Dado real ou fictício?** Com acesso à origem no Databricks, use **Buscar os números no Databricks**: são os dados reais.
 O fictício é opcional, para ver o relatório enquanto a origem não chega. Os dois nunca se misturam: o número inventado não vai
@@ -82,7 +83,7 @@ para a conferência, nem para **Baixar HTML** e **Baixar tudo**.
 Aplicar outra escolha apaga os números já buscados, a conferência e os dados fictícios, porque valiam para a escolha anterior.
 
 O que ficar em branco na conferência sai como **não conferido**, nunca como certo. O que for erro de tradução, peça ao
-agente para corrigir, com a skill `/migrar-powerbi`. Só o dono do relatório aceita uma diferença, e isso continua sendo
+agente para corrigir, com a skill `/migrar-powerbi`. Só o dono do relatório aceita uma diferença item por item, e isso continua sendo
 feito no arquivo `decisoes.yml`, não na tela.
 
 Para voltar a um relatório outro dia, abra a mesma caixa: **Relatórios já lidos nesta máquina** traz todos, com o parecer.
@@ -137,6 +138,24 @@ poucos segundos e manda o Databricks parar a consulta. O que já estava na tela 
 
 Ao buscar os números de um relatório do Power BI, as consultas que já terminaram ficam guardadas por meia hora. A próxima
 tentativa faz só as que faltaram. Os números anteriores só são trocados quando a busca termina inteira.
+
+## Mudar um indicador do Power BI
+
+Clique em **Mudar um indicador do Power BI**. Para treinar sem risco, use **Treinar com o projeto de exemplo**: é uma cópia de um projeto fictício.
+Para um relatório seu, escreva o caminho do projeto `.pbip` (no Power BI Desktop, *Salvar como > Projeto do Power BI*).
+
+1. **Pedir.** Mude, crie ou troque o nome de um indicador e diga o motivo. Nada muda no projeto ainda.
+2. **Ler e aprovar.** A tela mostra o que muda e se algum outro número mudou junto, com dados inventados. Se algo mudou sem explicação, não dá para
+   aplicar. Se uma parte não pôde ser comparada, ela pede que você confirme que leu.
+3. **Pronto.** O projeto foi alterado nesta máquina, com o nome de quem aprovou. **Desfazer** devolve ao que era. Publicar no Power BI
+   continua com você.
+
+A comparação pede a biblioteca `duckdb`. Sem ela, a tela diz que nada foi comparado.
+
+## Montar uma apresentação
+
+Com um painel aberto, clique em **Montar apresentação** e escolha para quem é. Os números são os que já estão na tela, sem gastar cota. Meta só
+entra com a fonte dela, e o seu argumento é escrito sem números. A marca enviada ainda não entra nos slides.
 
 ## Marca da empresa (opcional)
 

@@ -14,6 +14,7 @@ perguntas, a Genie escreve o SQL, e as checagens e o warehouse dão os números 
 entrou pelo botão "Entrar no Databricks" (estudio_login.py) ou já tinha o perfil do projeto na máquina. O botão
 "Verificar o meu acesso" lê a API do Databricks nas duas. O servidor só atende esta máquina.
 Um relatório do Power BI entra por link ou arquivo (estudio_powerbi.py, sobre powerbi_migracao/).
+Mudar um indicador do Power BI e montar a apresentação ficam em estudio_guia.py.
 O desenho, o checador (H01 a H16) e a camada React são os do painel_html.py: aqui não há outro gerador de HTML.
 
 O navegador nunca manda SQL nem número: manda o texto, o nome do layout, os ajustes e, se quiser, a marca da empresa
@@ -43,6 +44,7 @@ sys.path.insert(0, str(AQUI.parent / "governanca"))
 import conexao  # noqa: E402
 import estudio_entrega as E  # noqa: E402
 import estudio_fontes as F  # noqa: E402
+import estudio_guia as EG  # noqa: E402
 import estudio_genie as G  # noqa: E402
 import estudio_login as L  # noqa: E402
 import estudio_marca as M  # noqa: E402
@@ -362,6 +364,8 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
     if caminho.startswith("/api/powerbi"):
         r = B.responder(caminho, corpo, ses.login)
         return ("application/zip", r) if isinstance(r, bytes) else js(r)
+    if caminho.startswith("/api/mudar/"):
+        return js(EG.responder(caminho, corpo))
     marca = ses.marca
     texto, aj, cont = corpo.get("texto", ""), corpo.get("ajustes") or {}, None
     if dbx:
@@ -393,6 +397,8 @@ def responder(caminho: str, corpo: dict, dbx: Databricks | None = None, ses: Ses
             saida["layouts"].append({"id": i, "nome": nome, "para": para, "oque": oque, "html": M.desenhar(r["spec"], r["dados"], marca)})
         return "application/json", json.dumps(saida, ensure_ascii=False).encode()
     r = painel(texto, corpo.get("layout", ""), aj, cont)
+    if caminho in ("/api/apresentacao/opcoes", "/api/apresentacao/montar"):
+        return js(EG.apresentar(caminho, corpo, r["spec"], r["dados"]))
     if caminho == "/api/painel":
         return "application/json", json.dumps({"html": M.desenhar(r["spec"], r["dados"], marca), "visoes": r["visoes"]}, ensure_ascii=False).encode()
     if caminho == "/api/html":
@@ -799,6 +805,7 @@ def testar() -> int:
     testar_quedas(caso)
     testar_login(caso)
     B.testar(caso)
+    EG.testar(caso)
     F.testar(caso, sys.modules[__name__])
     testar_porta(caso)
     testar_teams(caso, falsa, rodar)

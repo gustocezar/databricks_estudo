@@ -24,8 +24,8 @@ input[type=file]::file-selector-button{font:inherit;font-size:13px;color:inherit
 .selo{border:1px solid currentColor;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;margin-left:auto}
 #sem-contato{position:sticky;top:0;z-index:5;background:var(--texto);color:var(--fundo);padding:10px 28px;text-align:center;font-weight:600}
 .topo{max-width:1040px;margin:0 auto;padding:36px 28px 24px;display:grid;gap:18px}.topo.larga{max-width:1500px;padding-top:20px;padding-bottom:0}
-.modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.modos button{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;text-align:left;padding:16px 18px;border-radius:14px;box-shadow:var(--sombra)}
+.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.modos button{display:grid;align-content:start;grid-template-columns:auto 1fr;gap:2px 14px;text-align:left;padding:16px 18px;border-radius:14px;box-shadow:var(--sombra)}
 .modos svg{grid-row:1/3;color:var(--selecao);align-self:center}.modos b{font-size:16px}
 button[aria-pressed=true]{border-color:var(--selecao);box-shadow:inset 0 0 0 1px var(--selecao);font-weight:600}.modos button[aria-pressed=true]{background:var(--tom);font-weight:400}
 .folha{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:20px 22px;display:grid;gap:16px;box-shadow:var(--sombra)}
@@ -68,7 +68,12 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
 .topo,.area,.entrega,.folha{grid-template-columns:minmax(0,1fr)}
 .abas{display:flex;gap:4px;border-bottom:1px solid var(--linha);overflow-x:auto;scrollbar-width:none}.abas button{border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:none;padding:10px 14px;white-space:nowrap}.abas button:focus-visible{outline-offset:-3px}
 .abas button[aria-selected=true]{border-bottom-color:var(--selecao);color:var(--selecao);font-weight:600}
-.passo{background:var(--tom);border-radius:12px;padding:12px 16px}
+.passo{background:var(--tom);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.abas .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;border:1px solid currentColor;font-size:12.5px;margin-right:7px}.abas .estado{display:block;font-size:12px;font-weight:400;color:var(--mudo);text-align:left;padding-left:29px;min-height:18px}
+.parada{border-left:3px solid var(--selecao);background:var(--tom);border-radius:0 10px 10px 0;padding:12px 16px;display:grid;gap:6px}.parada dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;font-size:13.5px}.parada dt{font-weight:600}.parada dd{margin:0}
+.melhoria{border:1px solid var(--linha);border-radius:12px;padding:14px 16px;display:grid;gap:8px}.assinar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.assinar label:not(.marcar){display:grid;gap:4px;font-size:13px}
+.trilha{margin:0;padding-left:22px;display:grid;gap:12px}pre.dif{margin:0;max-height:360px;overflow:auto;font-size:12px;background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:12px}
+#vista-apresentacao{width:100%;height:min(640px,calc(100vh - 120px));border:1px solid var(--linha);border-radius:14px}.convite{border-radius:10px;background:var(--tom);padding:12px 14px}
 .numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.numeros div{border:1px solid var(--linha);border-radius:12px;padding:10px 14px;font-size:13px}.numeros b{display:block;font-size:24px;line-height:1.25}
 .rolar .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rolar input:not([type=checkbox]){width:140px;border-radius:8px;padding:5px 8px;text-align:right}.rolar td button{padding:4px 12px;font-size:13px}
 .marcas{display:grid;gap:6px;padding:8px 0 4px 26px}.marcas label,.pagina-pbi>label{font-size:14px}.pagina-pbi{border-top:1px solid var(--linha);padding:8px 0}
@@ -78,7 +83,7 @@ fieldset:disabled{opacity:.45}a{color:var(--selecao)}
 progress{appearance:none;width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;background:var(--linha)}progress::-webkit-progress-bar{background:var(--linha)}progress::-webkit-progress-value{background:var(--selecao);transition:width .3s}progress::-moz-progress-bar{background:var(--selecao)}
 progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--selecao) 50%,var(--linha) 65%) 0 0/250% 100%;animation:corre 1.4s linear infinite}progress:indeterminate::-webkit-progress-bar{background:transparent}progress:indeterminate::-moz-progress-bar{background:transparent}@keyframes corre{from{background-position:125% 0}to{background-position:-25% 0}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:6s!important;transition:none!important}.osso{animation:none}}
-@media (max-width:900px){.campos,.modos,.origem,.galeria,.editor{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}.topo{padding-top:24px}.faixa>div{padding:10px 16px}h1{font-size:23px}.folha,.entrega{padding:16px}.barra .fim{display:none}}
+@media (max-width:900px){.parada dl{grid-template-columns:minmax(0,1fr)}.campos,.modos,.origem,.galeria,.editor{grid-template-columns:minmax(0,1fr)}.lateral{position:static;max-height:none;order:2}.topo,.area{padding-left:16px;padding-right:16px}.topo{padding-top:24px}.faixa>div{padding:10px 16px}h1{font-size:23px}.folha,.entrega{padding:16px}.barra .fim{display:none}}
 </style></head>
 <body>
 <div class="faixa"><div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg><b>Estúdio de painéis</b><span class="selo" id="selo"></span></div></div>
@@ -88,8 +93,14 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
   <h1>O que você quer fazer?</h1>
   <div class="modos" role="group" aria-label="O que fazer">
     <button type="button" id="modo-criar" aria-pressed="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 16v-3M12 16V8M16 16v-5"/></svg><b>Criar um painel</b><span class="mudo pequeno">Escreva o que quer ver e escolha um modelo</span></button>
-    <button type="button" id="modo-pbi" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11A8 8 0 0 0 6 6.3L4 8M4 4v4h4M4 13a8 8 0 0 0 14 4.7l2-1.7M20 20v-4h-4"/></svg><b>Refazer um relatório do Power BI</b><span class="mudo pequeno">A partir do link, do arquivo ou de uma pasta</span></button></div>
+    <button type="button" id="modo-apresentar" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3"/></svg><b>Montar uma apresentação</b><span class="mudo pequeno">Slides com os números de um painel</span></button>
+    <button type="button" id="modo-pbi" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11A8 8 0 0 0 6 6.3L4 8M4 4v4h4M4 13a8 8 0 0 0 14 4.7l2-1.7M20 20v-4h-4"/></svg><b>Refazer um relatório do Power BI</b><span class="mudo pequeno">Vira página na web ou painel do Databricks</span></button>
+    <button type="button" id="modo-melhorar" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h7M15 16l2.5 2.5L22 13"/></svg><b>Melhorar um relatório</b><span class="mudo pequeno">Veja o que está ruim e decida o que arrumar</span></button>
+    <button type="button" id="modo-mudar" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg><b>Mudar um indicador do Power BI</b><span class="mudo pequeno">Sem abrir o Power BI, e com volta atrás</span></button>
+    <button type="button" id="modo-base" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><b>Trazer uma base nova</b><span class="mudo pequeno">Do dado bruto ao painel, com um agente</span></button>
+  </div>
   <section class="folha" id="criar" aria-label="Criar um painel">
+  <p id="convite-apresentar" class="convite" hidden><b>Primeiro o painel, depois os slides.</b> A apresentação usa os números de um painel. Monte um aqui embaixo, escolha um modelo e clique em "Montar apresentação".</p>
   <fieldset class="origem"><legend>De onde vêm os dados?</legend>
     <label class="marcar"><input type="radio" name="origem" value="ficticio"><span>Dados fictícios<br><span class="mudo pequeno">Para conhecer, sem login</span></span></label>
     <label class="marcar"><input type="radio" name="origem" value="genie"><span>Databricks, pela Genie<br><span class="mudo pequeno">Você pergunta em texto; usa a cota do dia</span></span></label>
@@ -141,7 +152,8 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
         <span class="mudo pequeno">Fica só nesta máquina, enquanto o estúdio estiver aberto.</span></div>
       <div class="todo pequeno" id="marca-avisos" role="status"></div>
     </form></details></section>
-  <section class="folha" id="pbi" aria-label="Refazer um relatório do Power BI" hidden>
+  <section class="folha" id="pbi" aria-label="Relatório do Power BI" hidden>
+    <p id="convite-melhorar" class="convite" hidden><b>As melhorias saem da análise do relatório.</b> Analise um relatório novo ou abra um da lista. No passo 2, você aprova ou recusa cada melhoria.</p>
     <form id="form-pbi" class="campos">
       <label class="todo">Link do relatório, ou caminho nesta máquina (arquivo, projeto ou pasta com vários relatórios)<input name="fonte" autocomplete="off" spellcheck="false" placeholder="https://app.powerbi.com/groups/…/reports/…"></label>
       <label>Ou escolha o arquivo (.pbix ou .pbit)<input name="arquivo" type="file" accept=".pbix,.pbit"></label>
@@ -152,6 +164,25 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
     <div id="pbi-aviso" role="status"></div>
     <div id="pbi-lote" aria-live="polite" hidden></div>
     <div id="pbi-lista" hidden></div></section>
+  <section class="folha" id="mudar" aria-label="Mudar um indicador do Power BI" hidden>
+    <div><h2>Qual relatório você quer mudar?</h2><p class="mudo pequeno">Nada muda agora: primeiro você vê a proposta e o efeito nos números, depois decide.</p></div>
+    <div class="barra"><button type="button" class="principal" id="mudar-ensaio">Treinar com o projeto de exemplo</button><span class="mudo pequeno">Dados fictícios. Pode errar à vontade.</span></div>
+    <form id="form-projeto" class="campos"><label class="todo">Ou a pasta do seu projeto do Power BI (.pbip)<input name="projeto" autocomplete="off" spellcheck="false" placeholder="Pasta onde está o arquivo .pbip"></label>
+      <div class="todo barra"><button type="submit">Abrir projeto</button><span class="mudo pequeno">No Power BI Desktop: Arquivo, Salvar como, Projeto do Power BI (.pbip). Feche o arquivo antes de mudar.</span></div></form>
+    <div id="mudar-aviso" role="status"></div>
+    <div id="mudar-lista" hidden></div></section>
+  <section class="folha" id="base" aria-label="Trazer uma base nova" hidden>
+    <div><h2>Do dado bruto ao painel</h2><p class="mudo pequeno">Este caminho é feito com um agente (Copilot, Codex ou Claude Code), que para e pergunta em cada decisão. Esta tela mostra o que esperar.</p></div>
+    <div id="base-parada"></div>
+    <ol class="trilha">
+      <li><b>Escolher a base.</b> Você diz qual tabela usar e dá um apelido a ela. O agente nunca escolhe sozinho.</li>
+      <li><b>Entender o dado.</b> O agente só lê e resume: colunas, tipos, datas e falhas. Você confere o resumo e completa o que faltar.</li>
+      <li><b>Escolher as partes.</b> Carga, qualidade, painel, perguntas em texto: você decide o que entra.</li>
+      <li><b>Construir, uma tarefa por vez.</b> Cada tarefa tem um teste. O que cria coisas no Databricks espera o seu sim.</li>
+      <li><b>Conferir e ligar.</b> Com tudo conferido, você decide se a carga passa a rodar sozinha todo dia.</li></ol>
+    <div><h3>Para começar</h3><p class="pequeno">Abra a pasta deste projeto no VS Code, no Codex ou no Claude Code e envie esta frase ao agente:</p></div>
+    <div class="barra"><code id="base-frase">/aplicar-base-bruta</code><button type="button" id="base-copiar">Copiar</button><span id="base-copiado" class="mudo pequeno" role="status"></span></div>
+    <p class="mudo pequeno">O guia completo está em docs/06_GUIA_BASE_BRUTA.md.</p></section>
   </div>
   <p id="aviso" role="status" hidden></p>
   <div id="criar-andamento"></div>
@@ -161,32 +192,47 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
   <h2 tabindex="-1">Escolha um modelo</h2><p class="mudo">Todos mostram os mesmos números. Depois você troca os gráficos.</p><div class="galeria" id="galeria"></div>
 </section>
 <section class="area" id="passo-pbi" hidden>
-  <div class="barra"><button type="button" id="pbi-voltar">Voltar ao início</button><h2 tabindex="-1" id="pbi-nome"></h2><span class="fim"></span>
-    <button type="button" id="pbi-numeros">Buscar os números no Databricks</button><button type="button" id="pbi-zip">Baixar tudo</button><button type="button" class="principal" id="pbi-html">Baixar HTML</button></div>
-  <p id="pbi-proximo" class="passo"></p>
+  <div class="barra"><button type="button" id="pbi-voltar">Voltar ao início</button><h2 tabindex="-1" id="pbi-nome"></h2></div>
+  <div class="passo"><p id="pbi-proximo"></p><button type="button" id="pbi-ir"></button></div>
   <div id="lugar-pbi"></div>
   <div id="pbi-estado" role="status"></div>
-  <div class="abas" role="tablist" aria-label="O que ver deste relatório" id="pbi-abas">
-    <button type="button" role="tab" id="aba-relatorio" aria-controls="pbi-relatorio">Relatório refeito</button>
-    <button type="button" role="tab" id="aba-escopo" aria-controls="pbi-escopo">O que migrar</button>
-    <button type="button" role="tab" id="aba-existe" aria-controls="pbi-existe">O que existe hoje</button>
-    <button type="button" role="tab" id="aba-origem" aria-controls="pbi-origem">Origem</button>
-    <button type="button" role="tab" id="aba-conferencia" aria-controls="pbi-conferencia">Conferência</button>
-    <button type="button" role="tab" id="aba-tempo" aria-controls="pbi-tempo">Tempo</button>
-    <button type="button" role="tab" id="aba-ficticio" aria-controls="pbi-ficticio">Dados fictícios</button></div>
-  <div role="tabpanel" id="pbi-relatorio" aria-labelledby="aba-relatorio" class="paineis-pbi" style="display:grid;gap:14px">
-    <div class="entrega" id="pbi-resumo"></div>
-    <iframe id="pbi-vista" title="Relatório refeito" sandbox="allow-scripts"></iframe></div>
-  <div role="tabpanel" id="pbi-escopo" aria-labelledby="aba-escopo" class="entrega paineis-pbi" tabindex="0" hidden></div>
-  <div role="tabpanel" id="pbi-existe" aria-labelledby="aba-existe" class="entrega paineis-pbi" tabindex="0" hidden></div>
-  <div role="tabpanel" id="pbi-origem" aria-labelledby="aba-origem" class="entrega paineis-pbi" tabindex="0" hidden></div>
-  <div role="tabpanel" id="pbi-conferencia" aria-labelledby="aba-conferencia" class="entrega paineis-pbi" tabindex="0" hidden></div>
-  <div role="tabpanel" id="pbi-tempo" aria-labelledby="aba-tempo" class="entrega paineis-pbi" tabindex="0" hidden></div>
-  <div role="tabpanel" id="pbi-ficticio" aria-labelledby="aba-ficticio" class="paineis-pbi" style="display:grid;gap:14px" hidden><div class="entrega" id="pbi-ficticio-texto"></div></div>
+  <div class="abas" role="tablist" aria-label="Passos deste relatório" id="pbi-abas">
+    <button type="button" role="tab" id="aba-entender" aria-controls="pbi-p-entender"><span class="n">1</span>Entender<span class="estado"></span></button>
+    <button type="button" role="tab" id="aba-decidir" aria-controls="pbi-p-decidir"><span class="n">2</span>Decidir<span class="estado"></span></button>
+    <button type="button" role="tab" id="aba-construir" aria-controls="pbi-p-construir"><span class="n">3</span>Construir<span class="estado"></span></button>
+    <button type="button" role="tab" id="aba-conferir" aria-controls="pbi-p-conferir"><span class="n">4</span>Conferir<span class="estado"></span></button>
+    <button type="button" role="tab" id="aba-aprovar" aria-controls="pbi-p-aprovar"><span class="n">5</span>Aprovar<span class="estado"></span></button>
+    <button type="button" role="tab" id="aba-usar" aria-controls="pbi-p-usar"><span class="n">6</span>Usar<span class="estado"></span></button>
+  </div>
+  <div role="tabpanel" id="pbi-p-entender" aria-labelledby="aba-entender" class="paineis-pbi" style="display:grid;gap:14px" tabindex="0" hidden><div class="explica" data-passo="entender"></div>
+    <div id="pbi-existe" class="entrega"></div><div id="pbi-origem" class="entrega"></div>
+    <div class="barra seguir" data-passo="entender"></div></div>
+  <div role="tabpanel" id="pbi-p-decidir" aria-labelledby="aba-decidir" class="paineis-pbi" style="display:grid;gap:14px" tabindex="0" hidden><div class="explica" data-passo="decidir"></div>
+    <div id="pbi-escopo" class="entrega" tabindex="-1"></div><div id="pbi-melhorias" class="entrega" tabindex="-1"></div>
+    <div class="barra seguir" data-passo="decidir"></div></div>
+  <div role="tabpanel" id="pbi-p-construir" aria-labelledby="aba-construir" class="paineis-pbi" style="display:grid;gap:14px" tabindex="0" hidden><div class="explica" data-passo="construir"></div>
+    <div class="barra"><button type="button" class="principal" id="pbi-numeros">Buscar os números no Databricks</button><span class="mudo pequeno">Usa a sua conta e a cota do dia.</span></div><div class="entrega" id="pbi-resumo"></div><iframe id="pbi-vista" title="Relatório refeito" sandbox="allow-scripts"></iframe>
+    <details class="caixa" id="pbi-ficticio"><summary>Não tem acesso aos dados? Veja com dados fictícios</summary><div class="entrega" id="pbi-ficticio-texto"></div></details>
+    <div class="barra seguir" data-passo="construir"></div></div>
+  <div role="tabpanel" id="pbi-p-conferir" aria-labelledby="aba-conferir" class="paineis-pbi" style="display:grid;gap:14px" tabindex="0" hidden><div class="explica" data-passo="conferir"></div>
+    <div id="pbi-conferencia" class="entrega"></div><div id="pbi-tempo" class="entrega"></div>
+    <div class="barra seguir" data-passo="conferir"></div></div>
+  <div role="tabpanel" id="pbi-p-aprovar" aria-labelledby="aba-aprovar" class="paineis-pbi" style="display:grid;gap:14px" tabindex="0" hidden><div class="explica" data-passo="aprovar"></div>
+    <div id="pbi-aprovar" class="entrega"></div>
+    <div class="barra seguir" data-passo="aprovar"></div></div>
+  <div role="tabpanel" id="pbi-p-usar" aria-labelledby="aba-usar" class="paineis-pbi" style="display:grid;gap:14px" tabindex="0" hidden><div class="explica" data-passo="usar"></div>
+    <div class="entrega"><h3>Levar o relatório</h3><p id="pbi-usar-estado"></p><div class="barra"><button type="button" class="principal" id="pbi-html">Baixar HTML</button><button type="button" id="pbi-zip">Baixar tudo</button></div><p class="mudo pequeno">O HTML abre em qualquer navegador e leva os números que mostra: envie só a quem pode ver esses dados. "Baixar tudo" traz também o painel do Databricks, o app React e os documentos.</p></div>
+    <div class="barra seguir" data-passo="usar"></div></div>
+  <details class="caixa"><summary>Palavras desta tela</summary><dl class="pequeno" id="palavras"></dl></details>
+</section>
+<section class="area" id="passo-mudar" hidden>
+  <div class="barra"><button type="button" id="mudar-voltar">Voltar ao início</button><h2 tabindex="-1" id="mudar-nome"></h2></div>
+  <div id="mudar-estado" role="status"></div>
+  <div id="mudar-corpo" style="display:grid;gap:14px"></div>
 </section>
 <section class="area" id="passo-editor" hidden>
   <div class="barra"><button id="inicio">Voltar ao início</button><button id="voltar">Ver os outros modelos</button><h2 id="nome" tabindex="-1"></h2>
-    <span class="fim"></span><button id="entregar" aria-expanded="false" aria-controls="entrega">Como entregar</button><button data-baixar="yml">Baixar especificação</button><button data-baixar="react">Baixar app React</button><button class="principal" data-baixar="html">Baixar HTML</button></div>
+    <span class="fim"></span><button id="apresentar" aria-expanded="false" aria-controls="apresentacao">Montar apresentação</button><button id="entregar" aria-expanded="false" aria-controls="entrega">Como entregar</button><button data-baixar="yml">Baixar especificação</button><button data-baixar="react">Baixar app React</button><button class="principal" data-baixar="html">Baixar HTML</button></div>
   <div class="entrega" id="entrega" hidden>
     <h3>Como entregar este painel</h3>
     <form id="form-entrega" class="campos">
@@ -208,6 +254,11 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
     </form>
     <div id="caminhos" aria-live="polite"></div>
   </div>
+  <div class="entrega" id="apresentacao" hidden><h3>Montar uma apresentação com estes números</h3>
+    <div id="apresentacao-parada"></div>
+    <form id="form-apresentacao" class="campos"></form>
+    <div id="apresentacao-estado" role="status"></div>
+    <div id="apresentacao-pronta" style="display:grid;gap:10px" hidden></div></div>
   <div class="editor"><div class="lateral" id="itens" aria-label="Gráficos do painel"></div><iframe id="vista" title="Painel montado" sandbox="allow-scripts"></iframe></div>
 </section>
 <script>
@@ -277,17 +328,23 @@ function falhou(caixa, x, refazer) {
 function abrirConta() { $('#conta').hidden = false; conta().then(() => { $('#conta').scrollIntoView({block: 'center'}); if (!$('#conta-form').hidden) $('#conta-form button').focus(); }); }
 // uma etapa por vez na tela: a entrada some quando há um painel ou um relatório aberto
 function ir(onde) {
-  for (const p of ['galeria', 'editor', 'pbi']) $('#passo-' + p).hidden = p !== onde;
-  $('#entrada').hidden = onde === 'editor' || onde === 'pbi'; $('.topo').classList.toggle('larga', $('#entrada').hidden);
+  for (const p of ['galeria', 'editor', 'pbi', 'mudar']) $('#passo-' + p).hidden = p !== onde;
+  $('#entrada').hidden = ['editor', 'pbi', 'mudar'].includes(onde); $('.topo').classList.toggle('larga', $('#entrada').hidden);
   if ($('#entrada').hidden) $('#perguntas').hidden = true;
   $(onde === 'pbi' || (onde !== 'editor' && !$('#pbi').hidden) ? '#lugar-pbi' : '#lugar-criar').append($('#conta'));
   if (onde === 'pbi') $('#conta').hidden = true;
 }
+// cada cartão do início abre uma folha; dois deles só mudam o convite da folha
+const MODOS = {criar: 'criar', apresentar: 'criar', pbi: 'pbi', melhorar: 'pbi', mudar: 'mudar', base: 'base'};
+let modoAtual = 'criar';
 function modo(m, focar) {
-  for (const [k, id] of [['criar', 'criar'], ['pbi', 'pbi']]) { $('#' + id).hidden = k !== m; $('#modo-' + k).setAttribute('aria-pressed', k === m); }
+  modoAtual = m; const folha = MODOS[m];
+  for (const f of new Set(Object.values(MODOS))) $('#' + f).hidden = f !== folha;
+  for (const k in MODOS) $('#modo-' + k).setAttribute('aria-pressed', k === m);
+  $('#convite-apresentar').hidden = m !== 'apresentar'; $('#convite-melhorar').hidden = m !== 'melhorar';
   avisar(''); ir('entrada'); $('#perguntas').hidden = true; $('#criar-andamento').replaceChildren();
-  $('#selo').hidden = m === 'pbi';
-  if (m === 'pbi') listarPbi(); else $('#conta').hidden = !usaConta();
+  $('#selo').hidden = folha !== 'criar'; $('#conta').hidden = folha !== 'criar' || !usaConta();
+  if (folha === 'pbi') listarPbi(); if (folha === 'mudar') listarMudancas();
   if (focar) $('#modo-' + m).focus();
 }
 function avisar(t) { $('#aviso').textContent = t || ''; $('#aviso').hidden = !t; }
@@ -501,7 +558,7 @@ async function atualizar(tentativa = ajustes, mexido = '') {
   try {
     const r = await (await chamar('/api/painel', {texto: pedido, perguntas: prontas, layout, ajustes: tentativa})).json();
     if (minha !== vez) return false;                 // chegou depois de um clique mais novo
-    ajustes = tentativa; visoes = r.visoes; quadro('#vista', r.html + irPara(visoes.find(v => v.id === mexido))); itens(); return true;
+    ajustes = tentativa; visoes = r.visoes; $('#apresentacao').hidden = true; $('#apresentar').setAttribute('aria-expanded', false); quadro('#vista', r.html + irPara(visoes.find(v => v.id === mexido))); itens(); return true;
   } catch (e) { avisar(e.message); return false; }
   finally { if (minha === vez) $('#vista').setAttribute('aria-busy', 'false'); }
 }
@@ -591,6 +648,16 @@ $('#form-entrega').onsubmit = async e => {
 // Power BI: a análise é feita no servidor local; a tela só mostra o que está gravado na pasta do relatório
 let pbi = null, ocupado = false, rascunho = {};          // rascunho: o que a pessoa digitou na conferência e ainda não comparou
 const P = (textContent, className = '') => no('p', {textContent, className});
+// a parada: antes de cada decisão, o que acontece, o que muda, quanto custa e como voltar
+const parada = (titulo, linhas) => no('div', {className: 'parada'}, no('b', {textContent: titulo}), no('dl', {}, ...Object.entries(linhas).flatMap(([k, v]) => [no('dt', {textContent: k}), no('dd', {textContent: v})])));
+const LINHAS = ['O que é', 'O que muda', 'Gasta cota?', 'Para voltar'];
+const explica = (titulo, ...v) => parada(titulo, Object.fromEntries(LINHAS.map((k, i) => [k, v[i]])));
+let assina = '';          // o nome de quem decide, digitado uma vez e só nesta tela
+function assinatura(rotulo, texto, feito, {ciente = '', campo = '', principal = true} = {}) {
+  const n = no('input', {value: assina, maxLength: 60, autocomplete: 'name', required: true, oninput: e => { assina = e.target.value; }}), c = no('input', {type: 'checkbox', required: true}), x = no('input', {maxLength: 300, required: true});
+  return no('form', {className: 'assinar', onsubmit: e => { e.preventDefault(); feito({por: n.value, ciente: !!ciente && c.checked, texto: x.value}); }}, ...(ciente ? [no('label', {className: 'marcar', style: 'width:100%'}, c, ciente)] : []),
+    ...(campo ? [no('label', {}, campo, x)] : []), no('label', {}, rotulo, n), no('button', {type: 'submit', textContent: texto, className: principal ? 'principal' : ''}));
+}
 const lista = xs => no('ul', {className: 'pequeno'}, ...xs.map(t => no('li', {textContent: t})));
 const dobra = (titulo, aberto, ...f) => no('details', {open: aberto}, no('summary', {textContent: titulo}), ...f);
 const botao = (textContent, onclick, className = '') => no('button', {type: 'button', textContent, onclick, className});
@@ -601,10 +668,26 @@ function tabela(cab, linhas, {num = [], alta = false, rotulo = ''} = {}) {
   return t;
 }
 const ms = x => x == null ? 'não medido' : Math.round(x).toLocaleString('pt-BR') + ' ms';
+const PASSOS = {entender: 'Entender', decidir: 'Decidir', construir: 'Construir', conferir: 'Conferir', aprovar: 'Aprovar', usar: 'Usar'};
+const EXPLICA = {
+  entender: ['Veja o que o relatório tem e de onde vêm os dados.', 'Nada. É só leitura.', 'Não.', 'Não precisa: nada foi mudado.'],
+  decidir: ['Você escolhe o que vai para o relatório novo e responde às melhorias.', 'Só o relatório novo. O Power BI original fica como está.', 'Não.', 'Mude a escolha e aplique de novo, quando quiser.'],
+  construir: ['O relatório novo é montado e recebe os números.', 'Só arquivos desta máquina. Os dados do Databricks são lidos, nunca alterados.', 'Buscar os números gasta. O resto, não.', 'Volte ao passo 2 e mude a escolha.'],
+  conferir: ['Cada número do relatório novo é comparado com o do Power BI.', 'Nada nos dois relatórios. Fica gravado o resultado da comparação.', 'Não.', 'Compare de novo, quantas vezes quiser.'],
+  aprovar: ['Quem responde pelo relatório confirma que ele pode ser usado.', 'Fica registrado quem aprovou, quando e com qual resultado. Nada é publicado.', 'Não.', 'Se o relatório ou os números mudarem, a aprovação deixa de valer.'],
+  usar: ['Você leva o relatório pronto.', 'Nada é publicado: o arquivo é baixado, e quem envia é você.', 'Não.', 'Apague o arquivo baixado.']};
+const PALAVRAS = [['Databricks', 'onde os dados da empresa ficam guardados e são calculados.'], ['Cota', 'quanto o Databricks deixa consultar por dia. A tela avisa antes de gastar.'], ['Unity Catalog', 'o catálogo do Databricks: diz que tabelas existem e de onde cada uma vem.'],
+  ['Visual', 'cada gráfico, cartão ou tabela de um relatório.'], ['Join', 'a ligação entre duas tabelas, por exemplo venda e produto.'], ['RLS', 'regra que faz cada pessoa ver só as linhas dela.'], ['Metric view', 'indicador definido uma vez no Databricks, para todos usarem a mesma conta.'],
+  ['DAX', 'a linguagem das fórmulas do Power BI.'], ['Homologado', 'os números foram comparados com o original e batem.'], ['Agente', 'o Copilot, o Codex ou o Claude Code, que faz o que a tela não resolve sozinha.']];
+$('#palavras').replaceChildren(...PALAVRAS.flatMap(([k, v]) => [no('dt', {}, no('b', {textContent: k})), no('dd', {textContent: v})]));
+document.querySelectorAll('.explica').forEach(d => d.replaceChildren(explica('Passo ' + (Object.keys(PASSOS).indexOf(d.dataset.passo) + 1) + ' · ' + PASSOS[d.dataset.passo], ...EXPLICA[d.dataset.passo])));
+document.querySelectorAll('.seguir').forEach(d => { const ks = Object.keys(PASSOS), k = ks[ks.indexOf(d.dataset.passo) + 1]; if (k) d.append(botao(`Seguir para o passo ${ks.indexOf(k) + 1}: ${PASSOS[k]}`, () => irPasso(k))); });
 function aba(nome, focar) {
   document.querySelectorAll('#pbi-abas button').forEach(b => { const sim = b.id === 'aba-' + nome; b.setAttribute('aria-selected', sim); b.tabIndex = sim ? 0 : -1; if (sim && focar) b.focus(); });
-  document.querySelectorAll('.paineis-pbi').forEach(d => { d.hidden = d.id !== 'pbi-' + nome; });
+  document.querySelectorAll('.paineis-pbi').forEach(d => { d.hidden = d.id !== 'pbi-p-' + nome; });
+  $('#pbi-ir').hidden = pbi?.passo === nome;          // já está no passo certo
 }
+function irPasso(k) { aba(k, true); $('#passo-pbi').scrollIntoView(); }
 document.querySelectorAll('#pbi-abas button').forEach(b => b.onclick = () => aba(b.id.slice(4)));
 $('#pbi-abas').onkeydown = e => {
   const bs = [...document.querySelectorAll('#pbi-abas button')], i = bs.indexOf(document.activeElement), k = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bs.length - 1}[e.key];
@@ -626,7 +709,12 @@ function pintar(r) {
   pbi = r;
   const s = r.resumo, [cab, ...ls] = r.matriz, a = r.assessment, o = r.origem, h = r.homologacao, t = r.tempo;
   $('#pbi-nome').textContent = r.nome;
-  $('#pbi-proximo').replaceChildren(no('b', {textContent: 'Próximo passo: '}), r.proximo);
+  $('#pbi-proximo').replaceChildren(no('b', {textContent: 'O que fazer agora: '}), r.proximo);
+  $('#pbi-ir').textContent = `Ir para o passo ${Object.keys(PASSOS).indexOf(r.passo) + 1}: ${PASSOS[r.passo]}`; $('#pbi-ir').onclick = () => irPasso(r.passo);
+  for (const k in PASSOS) document.querySelector(`#aba-${k} .estado`).textContent = r.passo === k ? 'agora' : r.feitos.includes(k) ? 'feito' : '';
+  $('#pbi-ir').hidden = !!document.querySelector(`#aba-${r.passo}[aria-selected=true]`); pintarMelhorias(r.melhorias); pintarAprovar(r);
+  $('#pbi-html').textContent = r.aceite?.vale ? 'Baixar HTML' : 'Baixar rascunho em HTML';
+  $('#pbi-usar-estado').textContent = r.aceite?.vale ? `Aprovado por ${r.aceite.por}, em ${dia(r.aceite.em)}.` : 'Este relatório ainda não foi aprovado. O que você baixar agora é um rascunho: ' + (r.numeros ? 'os números não foram aprovados.' : 'ele ainda está sem números.');
   // 1. relatório refeito
   $('#pbi-resumo').replaceChildren(
     no('h3', {textContent: 'Recomendação: ' + r.recomendacao}), P('Porque ' + r.porque + '.', 'pequeno'),
@@ -644,13 +732,12 @@ function pintar(r) {
     no('div', {className: 'numeros'}, ...a.numeros.map(([k, v, d]) => no('div', {}, no('b', {textContent: v}), k, no('span', {className: 'mudo pequeno', textContent: ' · ' + d})))),
     ...(a.mudou.length ? [no('h3', {textContent: 'A origem mudou desde a primeira leitura'}), lista(a.mudou)] : [P(`A origem é a mesma da primeira leitura, de ${a.baseline}.`, 'mudo pequeno')]),
     no('h3', {textContent: 'Riscos'}), a.riscos.length ? lista(a.riscos) : P('Nenhum dos riscos conhecidos.'),
-    no('h3', {textContent: 'Melhorias propostas'}), P('Nada disto muda o workspace: cada uma pede o sim de quem responde pelos dados.', 'mudo pequeno'),
-    a.melhorias.length ? tabela(['Área', 'Prioridade', 'O que a leitura mostra', 'Recomendação'], a.melhorias.map(m => [m.area, m.prioridade, m.achado, m.recomendacao])) : P('Nenhuma.'),
+    P('As melhorias propostas estão no passo 2, para você decidir.', 'mudo pequeno'),
     no('h3', {textContent: 'Se ficar no Power BI'}), P('Ajustes do guia da Microsoft para o Power BI sobre o Databricks.', 'mudo pequeno'),
     !a.se_ficar ? P('Não avaliado: este arquivo não deixou ler os modos de armazenamento. Exporte o .pbit e analise de novo.') :
       a.se_ficar.length ? tabela(['Prioridade', 'O que a leitura mostra', 'No Power BI', 'Na migração'], a.se_ficar.map(m => [m.prioridade, m.achado, m.recomendacao, m.na_migracao])) : P('Nenhum ajuste do guia a apontar.'));
   // 3. origem, até a base bruta
-  const ligar = botao(o ? 'Ler de novo' : 'Ligar ao Unity Catalog', () => agir('/api/powerbi/origem', {}, 'Lendo o Unity Catalog com a sua conta', x => x.origem.completo ? 'Todas as tabelas foram achadas, com as colunas e a linhagem.' : 'Ficou coisa por achar. Veja na aba Origem.'), o ? '' : 'principal');
+  const ligar = botao(o ? 'Ler de novo' : 'Ligar ao Unity Catalog', () => agir('/api/powerbi/origem', {}, 'Lendo o Unity Catalog com a sua conta', x => x.origem.completo ? 'Todas as tabelas foram achadas, com as colunas e a linhagem.' : 'Ficou coisa por achar. Veja em De onde vêm as tabelas.'), o ? '' : 'principal');
   $('#pbi-origem').replaceChildren(no('h3', {textContent: 'De onde vêm as tabelas'}),
     ...(!a.databricks ? [P('Nenhuma tabela deste relatório lê o Databricks.')] : [
       P(`${a.databricks} de ${a.tabelas} tabelas do modelo leem o Databricks.` + (o ? '' : ' Ligue ao Unity Catalog para ver de onde cada uma vem, até a base bruta.')),
@@ -783,8 +870,33 @@ function pintarFicticio(r, novoHtml) {
   else if (!velho) { const v = no('iframe', {id: 'pbi-vista-ficticia', title: 'Relatório com dados fictícios', srcdoc: f.html}); v.setAttribute('sandbox', 'allow-scripts'); cx.append(v); }
   else if (velho.srcdoc !== f.html) velho.srcdoc = f.html;
 }
+const dia = t => new Date(t).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'});
+// passo 2: cada melhoria com a decisão de uma pessoa. A decisão vale só para os itens que estavam na tela
+function pintarMelhorias(m) {
+  const decidir = (x, verbo, k, extra) => agir('/api/powerbi/melhorias', {id: x.id, itens: x.itens, verbo, por: k.por, ...extra}, 'Gravando a decisão', r => 'Decisão gravada. ' + (r.melhorias.itens.some(i => i.decidir) ? 'Ainda há melhorias a decidir.' : 'Não há mais melhorias a decidir.'));
+  const cartao = x => no('div', {className: 'melhoria'}, no('div', {}, no('b', {textContent: x.simples}), P(`Prioridade ${x.prioridade} · quem faz: ${x.quem_faz}`, 'mudo pequeno')),
+    ...(x.itens_novos ? [P('Apareceram itens novos desde a última decisão.', 'pequeno')] : []),
+    dobra(`Onde: ${x.itens.length} ${x.itens.length === 1 ? 'item' : 'itens'}, e o que fazer`, false, P('Para a equipe técnica: ' + x.recomendacao + '.', 'pequeno'), lista(x.itens)),
+    ...(x.decidir ? [assinatura('Seu nome', 'Aprovar', k => decidir(x, 'aprovar', k)), dobra('Não vale a pena', false, assinatura('Seu nome', 'Recusar', k => decidir(x, 'recusar', k, {motivo: k.texto}), {campo: 'Por quê?', principal: false}))] :
+      [P(`Situação: ${x.estado}` + (x.decisao ? ` · ${x.decisao.por}, ${dia(x.decisao.em)}` : '') + (x.decisao?.motivo || x.decisao?.evidencia ? ` · ${x.decisao.evidencia || x.decisao.motivo}` : ''), 'pequeno'),
+        ...(x.fazer ? [dobra('Já foi feita', false, assinatura('Seu nome', 'Registrar', k => decidir(x, 'feita', k, {evidencia: k.texto}), {campo: 'Onde se vê?', principal: false}))] : [])]));
+  const falta = m.itens.filter(x => x.decidir), resto = m.itens.filter(x => !x.decidir);
+  $('#pbi-melhorias').replaceChildren(no('h3', {textContent: 'O que melhorar no relatório'}), ...(m.erro ? [P(m.erro)] : [
+    P(falta.length ? `${falta.length} para decidir. Aprovar só registra a sua decisão: quem faz aparece em cada uma, e nada muda sozinho.` : m.itens.length ? 'Tudo decidido.' : 'A análise não achou nada a melhorar.', 'mudo pequeno'),
+    ...falta.map(cartao), ...(resto.length ? [dobra(`Já decididas ou resolvidas: ${resto.length}`, !falta.length, ...resto.map(cartao))] : [])]));
+}
+// passo 5: só libera com os números conferidos
+function pintarAprovar(r) {
+  const h = r.homologacao, a = r.aceite, bom = h && ['HOMOLOGADO', 'HOMOLOGADO COM RESSALVAS'].includes(h.parecer);
+  $('#pbi-aprovar').replaceChildren(no('h3', {textContent: 'Este relatório pode ser usado?'}),
+    ...(a ? [P(`${a.vale ? 'Aprovado' : 'A aprovação anterior não vale mais, porque o relatório ou a comparação mudou. Tinha sido dada'} por ${a.por}, em ${dia(a.em)}.`)] : []),
+    ...(a?.vale ? [] : !bom ? [P(h ? 'Ainda não: a comparação com o Power BI não fechou. Volte ao passo 4.' : 'Ainda não: compare os números com o Power BI no passo 4. Sem comparar, ninguém consegue aprovar.')] : [
+      P(`Resultado da comparação: ${h.parecer.toLowerCase()}. ${h.aprovados} itens iguais, ${h.reprovados} diferentes, ${h.nao_conferidos} não conferidos, ${h.aceitos} diferenças aceitas.`),
+      assinatura('Nome de quem aprova', 'Aprovar o relatório', k => agir('/api/powerbi/aceitar', {por: k.por, ciente: k.ciente}, 'Registrando a aprovação', () => 'Aprovação registrada. O relatório já pode ser levado no passo 6.'),
+        {ciente: h.parecer === 'HOMOLOGADO' ? '' : 'Li as ressalvas no passo Conferir e aceito usar o relatório assim.'})]));
+}
 function mostrarPbi(r) {
-  pbi = null; rascunho = {}; escPbi = null; pintar(r); aba('relatorio'); $('#pbi-estado').textContent = '';
+  pbi = null; rascunho = {}; escPbi = null; pintar(r); aba(r.passo); $('#pbi-estado').textContent = '';
   avisar(''); ir('pbi'); scrollTo(0, 0); $('#pbi-nome').focus({preventScroll: true});
 }
 async function abrirPbi(nome) {
@@ -792,9 +904,9 @@ async function abrirPbi(nome) {
   try { mostrarPbi(await (await comAndamento($('#pbi-aviso'), 'Abrindo o relatório', tarefa => chamar('/api/powerbi/abrir', {nome, tarefa}), {refazer: () => abrirPbi(nome)})).json()); } catch { /* já está na tela */ }
   ocupado = false;
 }
-$('#pbi-voltar').onclick = () => { if (ocupado) return; modo('pbi', true); };
-$('#modo-criar').onclick = () => modo('criar'); $('#modo-pbi').onclick = () => modo('pbi');
-$('#inicio').onclick = () => modo('criar', true);
+$('#pbi-voltar').onclick = () => { if (ocupado) return; modo(modoAtual === 'melhorar' ? 'melhorar' : 'pbi', true); };
+for (const k in MODOS) $('#modo-' + k).onclick = () => modo(k);
+$('#inicio').onclick = () => modo(MODOS[modoAtual] === 'criar' ? modoAtual : 'criar', true);
 function mostrarLote(l) {
   const ok = l.relatorios.filter(x => x.situacao === 'migrado').length;
   $('#pbi-lote').replaceChildren(no('h3', {textContent: `Pasta ${l.nome}: ${ok} de ${l.relatorios.length} relatórios lidos`}),
@@ -832,6 +944,111 @@ $('#pbi-numeros').onclick = () => agir('/api/powerbi/numeros', {}, 'Buscando os 
 function salvar(blob, nome) { const a = no('a', {href: URL.createObjectURL(blob), download: nome}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 $('#pbi-html').onclick = () => salvar(new Blob([pbi.html], {type: 'text/html'}), 'relatorio.html');
 $('#pbi-zip').onclick = async () => { try { salvar(await (await chamar('/api/powerbi/zip', {nome: pbi.nome})).blob(), 'migracao_powerbi.zip'); } catch (x) { $('#pbi-estado').textContent = x.message; } };
+// ---- mudar um indicador do Power BI: pedir, ler o efeito, aprovar, e voltar atrás se precisar ----
+$('#base-parada').replaceChildren(explica('Antes de começar', 'Um agente constrói as tabelas, a qualidade e o painel a partir da sua base.', 'Cria tabelas novas. A sua base bruta nunca é alterada.', 'Sim. O agente avisa e espera o seu sim antes de gastar.', 'Enquanto a carga não é ligada, nada roda sozinho.'));
+$('#base-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#base-frase').textContent); $('#base-copiado').textContent = 'Copiado.'; } catch { $('#base-copiado').textContent = 'Não consegui copiar. Selecione o texto e copie.'; } };
+let projetoAberto = null;
+async function pedirMudar(caminho, corpo, espera, caixa) {
+  if (ocupado) return null;
+  ocupado = true; const bs = [...document.querySelectorAll('#mudar button, #passo-mudar button')].filter(b => !b.disabled); bs.forEach(b => b.disabled = true);
+  try { return await (await comAndamento($(caixa), espera, tarefa => chamar('/api/mudar/' + caminho, {...corpo, tarefa}))).json(); }
+  catch { return null; }              // o motivo já está na tela
+  finally { bs.forEach(b => b.disabled = false); ocupado = false; }
+}
+const PARECER = {ok: 'Nada mudou fora do pedido', parcial: 'Nem tudo pôde ser comparado', reprovada: 'Mudou algo que ninguém pediu', 'não avaliada': 'Os números não foram comparados'};
+async function listarMudancas() {
+  try {
+    const {mudancas: ms_} = await (await chamar('/api/mudar/lista', {})).json();
+    $('#mudar-lista').hidden = !ms_.length;
+    $('#mudar-lista').replaceChildren(no('h3', {textContent: 'Mudanças já pedidas nesta máquina', style: 'padding-bottom:8px'}), tabela(['Por quê', 'Efeito nos números', 'Situação', ''], ms_.map(m => [m.motivo, PARECER[m.parecer] || m.parecer, m.aplicada ? `no projeto, por ${m.aplicada.por}` : 'proposta', botao('Abrir', () => abrirMudanca(m.nome))])));
+  } catch (x) { $('#mudar-aviso').textContent = x.message; }
+}
+async function abrirMudanca(nome) { const r = await pedirMudar('abrir', {nome}, 'Abrindo a mudança', '#mudar-aviso'); if (r) mostrarMudanca(r); }
+async function abrirProjeto(corpo) { const r = await pedirMudar('ver', corpo, 'Lendo o projeto', '#mudar-aviso'); if (r) { projetoAberto = {...r, corpo}; pedirIndicador(); } }
+$('#mudar-ensaio').onclick = () => abrirProjeto({ensaio: true});
+$('#form-projeto').onsubmit = e => { e.preventDefault(); abrirProjeto({projeto: e.target.elements.projeto.value}); };
+$('#mudar-voltar').onclick = () => { if (!ocupado) modo('mudar', true); };
+function telaMudar(titulo, ...filhos) { $('#mudar-nome').textContent = titulo; $('#mudar-estado').replaceChildren(); $('#mudar-corpo').replaceChildren(...filhos); avisar(''); ir('mudar'); scrollTo(0, 0); $('#mudar-nome').focus({preventScroll: true}); }
+const ACOES = [['alterar', 'Mudar um que já existe', 'a fórmula, o formato ou a descrição'], ['criar', 'Criar um novo', 'e mostrar numa página'], ['renomear', 'Trocar o nome', 'em todos os lugares em que ele aparece']];
+function pedirIndicador(acao = 'alterar') {
+  const v = projetoAberto, ops = (xs, vazio) => [...(vazio ? [no('option', {value: '', textContent: vazio})] : []), ...xs.map(x => Array.isArray(x) ? x : [x, x]).map(([value, textContent]) => no('option', {value, textContent}))];
+  const campo = (rotulo, name, {area = false, todo = false, ex = '', falta = true, ajuda = ''} = {}) => no('label', {className: todo ? 'todo' : ''}, rotulo, no(area ? 'textarea' : 'input', {name, required: falta, placeholder: ex, maxLength: area ? 4000 : 300, autocomplete: 'off', spellcheck: !area}), ...(ajuda ? [no('span', {className: 'mudo', textContent: ajuda})] : []));
+  const sel = (rotulo, name, opcoes, onchange) => no('label', {}, rotulo, no('select', {name, required: true, onchange}, ...opcoes));
+  const medida = sel('Qual indicador?', 'nome', ops(v.medidas.map(m => m.nome), 'Escolha'), e => encherMedida(e.target.value));
+  const FORMA = [['', 'Manter como está'], ...FORMATOS];
+  const onde = no('div', {className: 'campos todo', style: 'padding:0'});
+  const pintarOnde = () => {
+    const paginas = v.relatorios.flatMap(r => r.paginas.map(p => [r.nome + '\n' + p, v.relatorios.length > 1 ? `${p} (${r.nome})` : p]));
+    const forma = sel('Em que forma?', 'tipo', ops([['cartao', 'Cartão (um número)'], ['colunas', 'Colunas'], ['barras', 'Barras deitadas'], ['linha', 'Linha'], ['tabela', 'Tabela']]), () => { por.hidden = forma.lastChild.value === 'cartao'; por.lastChild.required = !por.hidden; });
+    const por = sel('Uma barra, ponto ou linha para cada', 'por', ops(v.colunas, 'Escolha')); por.hidden = true; por.lastChild.required = false;
+    const pg = sel('Em que página mostrar?', 'pagina', ops(paginas, 'Não mostrar ainda'), () => { forma.hidden = !pg.lastChild.value; por.hidden = forma.hidden || forma.lastChild.value === 'cartao'; por.lastChild.required = !por.hidden; }); pg.lastChild.required = false; forma.hidden = true;
+    onde.replaceChildren(pg, forma, por);
+  };
+  const partes = {
+    alterar: () => [medida, no('label', {}, 'Formato', no('select', {name: 'formato'}, ...ops(FORMA))), campo('Fórmula nova, em DAX', 'formula', {area: true, todo: true, falta: false, ajuda: 'Deixe como está para não mudar a conta.'}), campo('Descrição', 'descricao', {todo: true, falta: false})],
+    criar: () => { pintarOnde(); return [campo('Nome do indicador', 'nome', {ex: 'Ex.: Saldo médio'}), sel('Em que tabela ele fica?', 'tabela', ops(v.tabelas, 'Escolha')), campo('Fórmula, em DAX', 'formula', {area: true, todo: true, ex: 'DIVIDE([Saldo em aberto], [Pendências em aberto])', ajuda: 'Não sabe escrever? Peça ao agente, com a skill /mudar-powerbi, dizendo o que quer calcular.'}),
+      campo('O que ele mostra', 'descricao', {todo: true}), sel('Formato', 'formato', ops(FORMATOS)), campo('Quem responde por ele', 'dono', {ex: 'Ex.: time de cobrança'}), campo('Já existe um indicador oficial parecido? Por que criar outro?', 'fora_das_fichas', {todo: true, ajuda: 'Evita dois números diferentes para a mesma coisa.'}), onde]; },
+    renomear: () => [medida, campo('Nome novo', 'novo_nome')]};
+  const f = no('form', {className: 'campos'}, ...partes[acao](), campo('Por que mudar?', 'motivo', {todo: true, ajuda: 'Quem aprovar vai ler isto.'}), no('div', {className: 'todo barra'}, no('button', {type: 'submit', className: 'principal', textContent: 'Ver a proposta e o efeito'}), no('span', {className: 'mudo pequeno', textContent: 'Ainda não muda o projeto.'})));
+  const encherMedida = n => { const m = v.medidas.find(x => x.nome === n); if (acao !== 'alterar') return; f.elements.formula.value = m?.formula || ''; f.elements.descricao.value = m?.descricao || ''; };
+  f.onsubmit = async e => {
+    e.preventDefault(); const d = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, x.trim()])), corpo = {...v.corpo, acao, ...d};
+    if (acao === 'alterar') { const m = v.medidas.find(x => x.nome === d.nome); for (const k of ['formula', 'descricao']) if (d[k] === (m[k] || '').trim()) delete corpo[k];
+      if (!corpo.formula && !corpo.descricao && !corpo.formato) return $('#mudar-estado').textContent = 'Você ainda não mudou nada neste indicador.'; }
+    if (acao === 'criar' && d.pagina) { const [relatorio, pagina] = d.pagina.split('\n'); corpo.onde = {relatorio, pagina, tipo: d.tipo, por: d.por || '', titulo: d.nome}; }
+    const r = await pedirMudar('propor', corpo, 'Montando a proposta e comparando os números', '#mudar-estado'); if (r) mostrarMudanca(r);
+  };
+  telaMudar(v.ensaio ? 'Treino com o projeto de exemplo' : 'Mudar um indicador',
+    explica('Passo 1 de 3 · Pedir', 'Você diz o que quer mudar, e a tela escreve uma proposta à parte.', 'Nada no projeto do Power BI ainda.', 'Não. Tudo roda nesta máquina.', 'Não precisa: a proposta é só um rascunho.'),
+    no('div', {className: 'entrega'}, no('fieldset', {}, no('legend', {textContent: 'O que você quer fazer?'}), ...ACOES.map(([k, t, d]) => no('label', {className: 'marcar'}, no('input', {type: 'radio', name: 'acao-mudar', value: k, checked: k === acao, onchange: () => pedirIndicador(k)}), no('span', {}, no('b', {textContent: t}), ': ' + d)))), f));
+}
+const NOMES_CAMPO = {nome: 'Indicador', novo_nome: 'Nome novo', formula: 'Fórmula', formato: 'Formato', descricao: 'Descrição', tabela: 'Tabela', dono: 'Quem responde', fora_das_fichas: 'Por que criar outro'};
+function mostrarMudanca(m) {
+  const g = m.regressao || {parecer: 'não avaliada', difs: [], porque: [], avisos: [], visuais: 0, iguais: 0}, x = m.mudancas[0], a = m.aprovacao, lugar = x.cartao || x.grafico;
+  const quadroDe = (t, ds) => ds.length ? [no('h3', {textContent: t}), tabela(['Onde', 'Indicador', 'Antes', 'Depois'], ds.map(d => [d.visual, d.medida, d.antes, d.depois]), {num: [2, 3], alta: true})] : [];
+  const por = k => g.difs.filter(d => d.grupo === k);
+  telaMudar(a ? 'Mudança no projeto' : 'Proposta de mudança',
+    a ? explica('Passo 3 de 3 · Pronto', 'A mudança já está nos arquivos do projeto.', 'Abra o projeto no Power BI Desktop, atualize e confira os números reais antes de publicar.', 'Não.', 'Use "Desfazer". Só funciona se ninguém mexeu no projeto depois.') :
+      explica('Passo 2 de 3 · Ler e aprovar', 'Veja o que muda e se algo mais mudou junto.', 'Ao aprovar, os arquivos do projeto do Power BI são alterados. Nada é publicado.', 'Não.', 'Depois de aplicar, o botão "Desfazer" devolve o projeto ao que era.'),
+    no('div', {className: 'entrega'}, no('h3', {textContent: 'O que foi pedido'}), P('Por quê: ' + m.motivo),
+      tabela(['Campo', 'Valor'], [['Ação', {criar: 'criar', alterar: 'mudar', renomear: 'trocar o nome'}[x.acao] || x.acao], ...Object.entries(NOMES_CAMPO).filter(([k]) => x[k]).map(([k, t]) => [t, x[k]]), ...(lugar ? [['Aparece em', `${lugar.pagina}${lugar.por ? ', por ' + lugar.por : ''}`]] : [])]),
+      ...(m.avisos.length ? [no('h3', {textContent: 'Preste atenção'}), lista(m.avisos)] : []), dobra('Ver o código que muda', false, no('pre', {className: 'dif', textContent: m.diferenca}))),
+    no('div', {className: 'entrega'}, no('h3', {textContent: 'Efeito nos números: ' + (PARECER[g.parecer] || g.parecer)}),
+      P(`${g.visuais} gráficos e cartões comparados, antes e depois. ${por('pedida').length} números mudaram porque você pediu e ${por('consequência').length} por consequência.`),
+      P('A comparação usa dados inventados: mostra até onde a mudança chega, não se o valor está certo.', 'mudo pequeno'),
+      ...quadroDe('Mudou sem ninguém pedir', por('sem explicação')), ...quadroDe('Mudou porque você pediu', por('pedida')), ...quadroDe('Mudou por consequência', por('consequência')),
+      ...(g.porque.length ? [dobra(`O que não foi comparado: ${g.porque.length}`, true, lista(g.porque))] : []), ...(g.avisos.length ? [lista(g.avisos)] : [])),
+    no('div', {className: 'entrega'}, ...(a ? [P(`Aprovado por ${a.por}, em ${dia(a.em)}.`), no('div', {className: 'barra'}, botao('Desfazer', async () => { const r = await pedirMudar('desfazer', {nome: m.nome}, 'Devolvendo o projeto ao que era', '#mudar-estado'); if (r) { mostrarMudanca(r); $('#mudar-estado').textContent = 'Desfeito. O projeto voltou ao que era antes desta mudança.'; } }))] :
+      g.parecer === 'reprovada' ? [no('h3', {textContent: 'Não dá para aplicar'}), P('Um número mudou sem ter relação com o pedido. Refaça o pedido ou chame quem cuida do modelo.')] :
+      [no('h3', {textContent: 'Aplicar no projeto?'}), P('Projeto: ' + m.projeto, 'mudo pequeno'), assinatura('Nome de quem aprova', 'Aprovar e aplicar', async k => { const r = await pedirMudar('aplicar', {nome: m.nome, por: k.por, ciente: k.ciente}, 'Conferindo de novo e aplicando', '#mudar-estado'); if (r) mostrarMudanca(r); },
+        {ciente: g.parecer === 'ok' ? '' : 'Li o que não foi comparado e aceito aplicar assim.'})])));
+}
+// ---- apresentação com os números do painel aberto ----
+const doPainel = () => ({texto: pedido, layout, ajustes, perguntas: prontas});
+let apresentacaoVez = 0;
+$('#apresentar').onclick = async () => {
+  const abrir = $('#apresentacao').hidden; $('#apresentacao').hidden = !abrir; $('#apresentar').setAttribute('aria-expanded', abrir);
+  if (!abrir) return;
+  $('#apresentacao-parada').replaceChildren(explica('Antes de montar', 'Os números deste painel viram slides, no tom do público que você escolher.', 'Nada no painel. A apresentação é um arquivo à parte.', 'Não. Usa os números que já estão na tela.', 'Feche ou monte outra.'));
+  $('#apresentacao-pronta').hidden = true; $('#form-apresentacao').replaceChildren();
+  let o; try { o = await (await comAndamento($('#apresentacao-estado'), 'Lendo os indicadores', tarefa => chamar('/api/apresentacao/opcoes', {...doPainel(), tarefa}))).json(); } catch { return; }
+  const extra = no('div', {className: 'campos todo', style: 'padding:0'}), modelo = no('select', {name: 'modelo'}, ...o.modelos.map(([k, n, d]) => no('option', {value: k, textContent: `${n}: ${d}`})));
+  const mostrar = () => { const m = modelo.value, pede = ['conquista', 'alerta'].includes(m);
+    extra.replaceChildren(...(!pede ? [] : [no('label', {className: 'todo'}, 'Qual indicador?', no('select', {name: 'indicador'}, ...o.indicadores.map(i => no('option', {value: i.id, textContent: `${i.nome}: ${i.situacao}`, selected: i.id === o.sugestao[m]})))),
+      no('label', {}, 'Meta (opcional)', no('input', {name: 'meta', maxLength: 30, placeholder: 'Ex.: 30%'})), no('label', {}, 'De onde veio a meta', no('input', {name: 'fonte_meta', maxLength: 300, placeholder: 'Ex.: plano do ano'})),
+      no('label', {className: 'todo'}, 'O seu argumento (opcional, sem números)', no('input', {name: 'mensagem', maxLength: 300}))])); };
+  modelo.onchange = mostrar;
+  $('#form-apresentacao').replaceChildren(no('label', {className: 'todo'}, 'Para quem é?', modelo), extra, no('div', {className: 'todo barra'}, no('button', {type: 'submit', className: 'principal', textContent: 'Montar'}), no('span', {className: 'mudo pequeno', textContent: 'Usa as cores do projeto. A marca enviada ainda não entra nos slides.'}))); mostrar();
+};
+$('#form-apresentacao').onsubmit = async e => {
+  e.preventDefault(); const v_ = ++apresentacaoVez, b = e.target.querySelector('button'); b.disabled = true; $('#apresentacao-pronta').hidden = true;
+  try {
+    const r = await (await comAndamento($('#apresentacao-estado'), 'Montando os slides', tarefa => chamar('/api/apresentacao/montar', {...doPainel(), ...Object.fromEntries(new FormData(e.target)), tarefa}))).json();
+    if (v_ === apresentacaoVez) { const q = no('iframe', {id: 'vista-apresentacao', title: 'Apresentação montada', srcdoc: r.html}); q.setAttribute('sandbox', 'allow-scripts');
+      $('#apresentacao-pronta').replaceChildren(no('div', {className: 'barra'}, no('b', {textContent: 'Pronta: ' + r.nome}), no('span', {className: 'mudo pequeno', textContent: 'Clique no slide e use as setas do teclado.'}), no('span', {className: 'fim'}), botao('Baixar apresentação', () => salvar(new Blob([r.html], {type: 'text/html'}), 'apresentacao.html'), 'principal')), q); $('#apresentacao-pronta').hidden = false; $('#apresentacao-pronta').scrollIntoView({block: 'start'}); }
+  } catch { /* já está na tela */ }
+  b.disabled = false;
+};
 document.querySelectorAll('[name=origem]').forEach(r => r.onchange = () => origem(r.value));
 origem(ORIGEM);
 $('#form').onsubmit = e => { e.preventDefault(); montar(); };

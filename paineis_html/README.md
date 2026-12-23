@@ -163,6 +163,8 @@ a ordem das faixas são feitos no estúdio. O HTML e o `dados.json` baixados tê
 | `estudio.py` | o servidor local, o entendimento do texto (`interpretar`), as formas que cabem em cada dado (`formas`) e os layouts (`LAYOUTS`) |
 | `estudio_genie.py` | o modo Genie: separar as perguntas, checar o SQL (`checar_sql`), buscar e escolher os gráficos (`visoes`) |
 | `estudio_fontes.py` | tabela, visão, metric view e CSV: listar e abrir (`listar`, `descrever`, `Arquivo`) e montar o SQL da escolha (`montar`) |
+| `estudio_powerbi.py` | os 6 passos de um relatório do Power BI: ler, decidir as melhorias, buscar, conferir, aprovar (`aceitar`) e baixar |
+| `estudio_guia.py` | mudar um indicador do Power BI (pedir, comparar, aprovar, desfazer) e montar a apresentação do painel aberto |
 | `estudio_login.py` | entrar e sair pelo navegador, escolher o warehouse e dizer com que conta a pessoa está (`Login`) |
 | `estudio_marca.py` | a marca da empresa na sessão: confere logo, cores e fontes (`ler`) e aplica só durante o desenho (`vestir`) |
 | `estudio_teams.py` | o bot do Teams que devolve o cartão e o link do painel (`simular`, `bot`, `pacote`, `testar_sdk`); passo a passo em [teams/README.md](teams/README.md) |

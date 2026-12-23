@@ -58,6 +58,7 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 
 | Quero… | Skill | Comando ou guia |
 |---|---|---|
+| começar por uma tela que explica cada passo | — | `python3 paineis_html/estudio.py servir` · [manual](paineis_html/MANUAL.md) |
 | levar o framework a uma base minha | `/aplicar-base-bruta` | [guia](docs/06_GUIA_BASE_BRUTA.md) |
 | refazer um relatório do Power BI em HTML, React ou AI/BI | `/migrar-powerbi` | `migrar.py tudo <link ou arquivo> --nome <apelido>` · [guia](powerbi_migracao/README.md) |
 | escolher as melhorias do relatório e acompanhar cada uma | `/migrar-powerbi` | `migrar.py melhorias <apelido>` · [guia](powerbi_migracao/README.md#melhorias-aprovadas-da-proposta-à-prova) |
