@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Loop noturno de 23/12: fontes triadas, históricos em dia e fechamento certificado
+- **O que mudou:** as 17 fontes que mudaram têm veredito e foram aceitas. O `exportar_historicos.py exportar` aceita uma data, que divide em dois um lote acima de 1 MB; os históricos de 08/12 a 22/12 entraram em duas pastas. `v_fechamento_mensal` e `v_fechamento_diferencas` ganharam o selo de certificadas.
+- **Por quê:** a rodada de 20/12 parou antes da triagem e as de 21 e 22/12 não rodaram; com 15 dias acumulados, o lote deu 1,2 MB e a trava o reprovou. As duas visões do fechamento eram as 2 pendências da regra EST02 no pos_venda.
+- **Onde:** `governanca/exportar_historicos.py`, `historicos/`, `governanca/ontologia.py`, `noturno/`; no workspace, a tag `system.certification_status` das duas visões, por `aplicar_semantica.py --so-tags`.
+- **Conferência:** `exportar_historicos.py testar` com 2 casos novos; `conferir` com 658,5 kB, ok; a visão vigente tem as 296 linhas da versão maior da fato, sem chave repetida; saldo e recuperado refeitos da snapshot e dos movimentos dão diferença 0 nos 8 meses; EST02 sem pendência no pos_venda.
+- **Não verificado:** a CLI v1.33.0 não foi instalada nem testada (C43); as visões `*_by_principal` das tabelas de sistema não foram consultadas; a OTM01 continua em atenção até a decisão do dono (C44).
+- **Docs atualizadas:** README dos históricos · backlog · relatório da noite
+
 ### v1.16.0 preparada, com a mudança do Power BI no roteiro do teste
 - **O que mudou:** o roteiro do teste no trabalho ganhou a parte 3B, que cria por código uma medida igual a outra que já existe e compara as duas no Power BI Desktop. As notas da v1.16.0 estão escritas.
 - **Por quê:** a `/mudar-powerbi` nunca foi vista no Power BI Desktop, e o roteiro não a testava. É a última prova que só dá para fazer no trabalho.

@@ -9,32 +9,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (44)
+## Em aberto (28)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| FT-26f06ec5 | A | 2 | aberto | Fonte mudou: repo:technical-services-solutions (2026-12-10T17:32:22Z → 2026-12-19T16:50:02Z) | noturno/fontes/mudancas.json |
-| FT-347c98f3 | A | 2 | aberto | Fonte mudou: repo:automated-uc-metric-views (None → fonte nova na lista) | noturno/fontes/mudancas.json |
-| FT-39a0c0ca | A | 2 | aberto | Fonte mudou: labs:ontos (v1.1.0.1 → v1.1.1) | noturno/fontes/mudancas.json |
-| FT-4f932979 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/billing (200:dc2a053c340b8b49 → 200:88105f117d990768) | noturno/fontes/mudancas.json |
-| FT-5531c68c | A | 2 | aberto | Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 1f9e5ae4624be47ec621521f9f041cb810df8371) | noturno/fontes/mudancas.json |
-| FT-61c90b8e | A | 2 | aberto | Fonte mudou: labs:ontobricks (v0.9.4 → v0.9.5) | noturno/fontes/mudancas.json |
-| FT-699c1e84 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/jobs (200:4ec042160e40a956 → 200:5681c9a185c48a38) | noturno/fontes/mudancas.json |
-| FT-6be26ac8 | A | 2 | aberto | Fonte mudou: cli:databricks (v1.31.0 → v1.32.0) | noturno/fontes/mudancas.json |
-| FT-6cf0d6c4 | A | 2 | aberto | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → ec81f3dae00237c2) | noturno/fontes/mudancas.json |
-| FT-8b568b71 | A | 2 | aberto | Fonte mudou: repo:genie-ontology-readiness (2026-12-11T15:57:08Z → 2026-12-17T16:29:04Z) | noturno/fontes/mudancas.json |
-| FT-bcecac43 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/genie/ (200:f82ee5b86b463875 → 200:eb84fbe7490fb617) | noturno/fontes/mudancas.json |
-| FT-c07abed6 | A | 2 | aberto | Fonte mudou: org:databrickslabs (41dbf581f1d3f80f → 0693a1517c75f7b3) | noturno/fontes/mudancas.json |
-| FT-c6185d70 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/ (200:74ac5a7613fdfbb3 → 200:bf1afcb5c028e566) | noturno/fontes/mudancas.json |
-| FT-d1466285 | A | 2 | aberto | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.178.0) | noturno/fontes/mudancas.json |
-| FT-e43ffd06 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/optimizations/predictive-optimization (200:cf360a47952d6eb1 → 200:636e74b4f537def9) | noturno/fontes/mudancas.json |
-| FT-ede05f35 | A | 2 | aberto | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a8e6a6cc7d3b7ec4 → 200:014309206a890a6f) | noturno/fontes/mudancas.json |
-| CLI-v1.32.0 | A | 3 | aberto | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.32.0 | noturno/fontes/mudancas.json |
-| CF-TAG01 | B | 1 | aberto | Conformidade TAG01 (alta): 1 pendência(s): Ativo da camada principal com domain, data_owner, subject_area | pos_venda.conformidade.pendencias |
-| CF-EST02 | B | 2 | aberto | Conformidade EST02 (média): 2 pendência(s): Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
-| CF-TAG02 | B | 2 | aberto | Conformidade TAG02 (média): 1 pendência(s): Ativo da camada principal com a tag atualizacao | pos_venda.conformidade.pendencias |
+| CF-EST02 | B | 2 | em_andamento | Conformidade EST02 (média): 2 pendência(s): Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
 | HIST-2026-51 | B | 3 | aberto | Exportar os históricos da semana | historicos/ |
-| CF-OTM01 | B | 4 | aberto | Conformidade OTM01 (baixa): 11 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias | pos_venda.conformidade.pendencias |
+| HIST-2026-52 | B | 3 | em_andamento | Exportar os históricos da semana | historicos/ |
+| CF-OTM01 | B | 4 | aguardando_dono | Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
 | C23 | C | 2 | em_andamento | Loop noturno: decidir como ele roda (tomada e tampa aberta, outra janela ou nuvem) | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
@@ -43,11 +25,13 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CF-USO03-fora | C | 2 | aberto | Conformidade USO03 (alta): 22 pendência(s) fora do pos_venda: View responde (sonda diária com DESCRIBE QUERY) | pos_venda.conformidade.pendencias |
 | C08 | C | 3 | aguardando_dono | Executar o spec /aplicar-base-bruta numa base real | pendências do framework |
 | C36 | C | 3 | aberto | Ligar o sinal de UC Pages (ASSESS_UC_PAGES) no genie-ontology-readiness | revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org) |
+| C43 | C | 3 | aberto | Atualizar a Databricks CLI da v1.31.0 para a v1.33.0 (Mac, nuvem e CI) | achado durante a noite |
 | CF-EST02-fora | C | 3 | aberto | Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
 | CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |
+| C44 | C | 4 | aberto | Decidir se a OTM01 deixa de contar o legado parado e as dimensões pequenas | achado durante a noite |
 | C15 | C | 5 | aguardando_dono | Decidir sobre a telemetria da Databricks CLI | achado durante a noite |
 | CF-DOC04-fora | C | 5 | aberto | Conformidade DOC04 (baixa): 30 pendência(s) fora do pos_venda: Descrição da coluna com ao menos 15 caracteres | pos_venda.conformidade.pendencias |
 | CF-EST04-dono | C | 5 | aberto | Conformidade EST04 (baixa): 206 pendência(s) (decisão do dono: dono do ativo é pessoa por desenho do Free Edition; trocar dono é permissão): Dono do ativo é grupo ou service principal | pos_venda.conformidade.pendencias |
@@ -58,7 +42,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (174)
+## Fechados (200)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -81,13 +65,35 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N82 | feito | Deriva do deploy confia no commit | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
 | N84 | feito | Deriva não vê arquivo fora de src | 2026-12-08: corrigido em 08/12 (CHANGELOG: triagem da rodada fluxo e valor) |
 | FT-1e0d9fb6 | descartado | Fonte mudou: repo:uc-semantics-patterns (2026-11-06T09:12:55Z → 2026-11-30T10:35:36Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-26f06ec5 | descartado | Fonte mudou: repo:technical-services-solutions (2026-12-10T17:32:22Z → 2026-12-19T16:50:02Z) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-8def17e0 |
+| FT-30c4e433 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification (200:3435bbb435033780 → 200:ce426c1378276c27) | 2026-12-23: veredito registrar: tag (beta) que pula tabela na varredura da Data Classification; não reabre a marcação própria do dado pessoal |
+| FT-347c98f3 | feito | Fonte mudou: repo:automated-uc-metric-views (None → fonte nova na lista) | 2026-12-23: veredito registrar: o projeto passou a viver na databrickslabs; os dois já estão no catálogo como candidatos |
+| FT-39a0c0ca | feito | Fonte mudou: labs:ontos (v1.1.0.1 → v1.1.1) | 2026-12-23: veredito registrar: ontos v1.1.1 só corrige erros; o papel segue sendo ideia, sem instalar |
+| FT-4f932979 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/billing (200:dc2a053c340b8b49 → 200:88105f117d990768) | 2026-12-23: veredito registrar: seção de acesso com a visão billing_by_principal (só para admin do workspace) |
+| FT-5531c68c | descartado | Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 1f9e5ae4624be47ec621521f9f041cb810df8371) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-eb6eaf29 |
+| FT-61c90b8e | feito | Fonte mudou: labs:ontobricks (v0.9.4 → v0.9.5) | 2026-12-23: veredito registrar: ontobricks v0.9.5 corrige app e Lakebase; sem instalar |
+| FT-699c1e84 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/jobs (200:4ec042160e40a956 → 200:5681c9a185c48a38) | 2026-12-23: veredito registrar: seção de acesso com as visões lakeflow_by_principal |
+| FT-6be26ac8 | descartado | Fonte mudou: cli:databricks (v1.31.0 → v1.32.0) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-a2f4dad1 |
+| FT-6cf0d6c4 | feito | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → ec81f3dae00237c2) | 2026-12-23: veredito descartar: unity-gateway-budgets governa gasto de modelos no Unity Gateway, que o projeto não usa |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
+| FT-8b568b71 | descartado | Fonte mudou: repo:genie-ontology-readiness (2026-12-11T15:57:08Z → 2026-12-17T16:29:04Z) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-9ab40678 |
+| FT-8def17e0 | feito | Fonte mudou: repo:technical-services-solutions (2026-12-10T17:32:22Z → 2026-12-21T14:46:21Z) | 2026-12-23: veredito registrar: migração (BigQuery, Tableau, Genie Migrate) e gateway; o scanner da Genie que usamos (P26) não mudou |
+| FT-9ab40678 | feito | Fonte mudou: repo:genie-ontology-readiness (2026-12-11T15:57:08Z → 2026-12-21T09:53:15Z) | 2026-12-23: veredito registrar: painel Admin muda as opções de avaliação sem novo deploy, inclusive o ASSESS_UC_PAGES do C36; anotado no C36 |
 | FT-9db02e93 | feito | Fonte mudou: plugin:databricks (6aff81d0d365f186d91582327fd4f91d3d8ce021 → 817dda892c9370475b30545375668fff3be1cf4a) | 2026-12-07: veredito registrar: só tira da skill databricks-pipelines uma regra de terminologia (dry run); não muda comando nem prática do projeto |
+| FT-a2f4dad1 | feito | Fonte mudou: cli:databricks (v1.31.0 → v1.33.0) | 2026-12-23: veredito dono: CLI v1.33.0, item C43 |
+| FT-bcecac43 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/genie/ (200:f82ee5b86b463875 → 200:eb84fbe7490fb617) | 2026-12-23: veredito registrar: Genie Ontology passou a se chamar Unity Ontology na página |
+| FT-c07abed6 | feito | Fonte mudou: org:databrickslabs (41dbf581f1d3f80f → 0693a1517c75f7b3) | 2026-12-23: veredito registrar: o único repositório novo é o automated-uc-metric-views, já catalogado |
 | FT-c31d0651 | descartado | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a193cc1a15078596 → 200:aaa358e419c2a247) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-c6185d70 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/ (200:74ac5a7613fdfbb3 → 200:bf1afcb5c028e566) | 2026-12-23: veredito registrar: visões *_by_principal mostram a cada pessoa só as linhas que ela pode ver; úteis no N0/N1 sem GRANT nas tabelas de sistema, mas  |
 | FT-cda5ac65 | descartado | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → 421d2599644c33d4) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-d1466285 | descartado | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.178.0) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-f61fb53d |
 | FT-e43a904d | descartado | Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-e43ffd06 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/optimizations/predictive-optimization (200:cf360a47952d6eb1 → 200:636e74b4f537def9) | 2026-12-23: veredito registrar: explica o conflito de transação do Predictive Optimization, que é refeito sozinho |
+| FT-eb6eaf29 | feito | Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 86117a0860b33187de82c7d7029bc525499ada88) | 2026-12-23: veredito registrar: 0.2.75; reorganiza a skill de jobs, acrescenta o Database plugin de apps e testes de pipeline (beta); nada pede mudança no códig |
+| FT-ede05f35 | feito | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a8e6a6cc7d3b7ec4 → 200:014309206a890a6f) | 2026-12-23: veredito registrar: é o README do mesmo painel Admin |
 | FT-f164a067 | descartado | Fonte mudou: repo:genie-ontology-readiness (2026-11-28T18:34:38Z → 2026-12-01T07:57:42Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-f61fb53d | feito | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.180.0) | 2026-12-23: veredito registrar: databricks-sdk 0.180.0; as remoções são em serviços que o projeto não usa (ai functions em lote); usamos >=0.30.0 |
 | N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
 | N29 | feito | Avaliador da Genie compara linhas inteiras, não números soltos (reavaliação de 02/12, achado 3) | 2026-12-02: Aplicado com o sim do dono: comparar_linhas (linhas inteiras, colunas a mais permitidas, repetição conta, linha toda nula ignorada e contada); avali |
 | N30 | feito | sql_util.executar lê todas as páginas do resultado (reavaliação de 02/12, achado 4) | 2026-12-02: Aplicado com o sim do dono: sql_util segue next_chunk_internal_link, confere total_row_count e recusa truncated; o exportador grava em pasta temporá |
@@ -127,6 +133,8 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | CLI-v1.28.0 | feito | Databricks CLI local (Databricks CLI v1.13.0) atrás da v1.28.0 | 2026-11-29: dono: recomendo atualizar de v1.13.0 para v1.28.0 (correções de bundle e aitools; v1.27 marca as skills com --skills-invoked); os bundles usam sched |
 | CLI-v1.30.0 | feito | Databricks CLI local (Databricks CLI v1.28.0) atrás da v1.30.0 | 2026-12-05: notas da v1.29 e v1.30 lidas; recomendação de atualizar no item C27 (o loop não instala) |
 | CLI-v1.31.0 | feito | Databricks CLI local (Databricks CLI v1.30.0) atrás da v1.31.0 | 2026-12-11: notas da v1.31.0 lidas; nada quebra no projeto; recomendação de atualizar no item C38 (o loop não instala) |
+| CLI-v1.32.0 | descartado | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.32.0 | 2026-12-23: a fonte andou de novo antes da triagem; vale o CLI-v1.33.0 |
+| CLI-v1.33.0 | feito | Databricks CLI local (Databricks CLI v1.31.0) atrás da v1.33.0 | 2026-12-23: recomendação no item C43 |
 | N05 | feito | Sustentação: ler desvios e SLA da última semana e registrar o que mudou na linha de base | 2026-11-30: linha de base de 30/11 registrada no 07 com a de 24/11; SLA no prazo 25-29/11; conferir ok |
 | N06 | feito | Pauta da triagem semanal: proposta de classificação das falhas pendentes para o dono aprovar | 2026-11-30: aprovado pelo dono em 30/11 sem ajuste e gravado: 47 registros dado_ruim em triagem_regras; v_triagem_pendente de 69 para 0 |
 | N10 | feito | Propor a dimensão de qualidade de cada regra do catálogo (proposta 4 da revisão de 22/11) | 2026-11-29: proposta no relatório de 29/11: completude 4, validade 6, consistência 4; unicidade e tempestividade sem regra no catálogo |
@@ -150,10 +158,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N55 | feito | Custo da qualidade e proposta de validação incremental (lacuna 9 da diretoria de dados) | 2026-12-07: proposta escrita; Studio 31,47 US$/30d vs carga 3,22 |
 | CF-DOC03 | feito | Conformidade DOC03 (alta): 36 pendência(s): Coluna com descrição | 2026-12-05: commit 0a4d97c, CI success: tuning.py descrever gravou as 36 descrições; information_schema do schema tuning com 0 colunas sem descrição; o conferir |
 | CF-LGPD01 | feito | Conformidade LGPD01 (alta): 3 pendência(s): Coluna com nome de dado pessoal tem a tag dado_pessoal | 2026-12-08: regra NAO_PII da conformidade alinhada à auditoria (^nome$); pendencias sem LGPD, 551 colunas com nome de dado pessoal e 0 sem tag; conferir ok; CI  |
+| CF-TAG01 | feito | Conformidade TAG01 (alta): 1 pendência(s): Ativo da camada principal com domain, data_owner, subject_area | 2026-12-23: sumiu de conformidade.pendencias |
 | N35 | feito | C19: medir e ensaiar a coerência das versões; deploy da carga só se couber em 5 min | 2026-12-04: 04/12: medir (34.026.469 linhas, 0 incoerentes, 15,9 s) e rodar (schema temporário: MERGE corrigiu 2 linhas em 8,8 s, portão reprovou o caso quebrad |
 | N49 | feito | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | 2026-12-07: chaves únicas (conferir); 137 + 22 publicadas |
 | N93 | feito | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | 2026-12-10: 2026-12-10: com o dono; dia 2027-01-11 carregado (run 877955421426099) e conferido, ver CHANGELOG |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
+| CF-TAG02 | feito | Conformidade TAG02 (média): 1 pendência(s): Ativo da camada principal com a tag atualizacao | 2026-12-23: sumiu de conformidade.pendencias |
 | DOM-2026-12-06 | feito | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | 2026-12-06: modelo_dados gerar e conferir sem falha (N46, N47), sustentação conferir ok, genie avaliar 28/30 → 29/30 (N48); CI success (b5dd892, fee7232) |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |
 | N03 | feito | Paridade do Power BI depois da mudança da entidade Pagamento | 2026-11-30: paridade 21/21 (100%) na foto de 09/01/2027; VALORES_DE_REFERENCIA.md idêntico |
