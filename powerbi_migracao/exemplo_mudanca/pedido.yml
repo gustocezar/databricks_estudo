@@ -1,0 +1,23 @@
+# Pedido fictício, sobre o projeto de dados sintéticos em paineis_financeiros/powerbi/projeto.
+motivo: A diretoria quer ver quanto das parcelas que entraram ainda falta receber.
+relatorio: pos_venda_negocio
+mudancas:
+  - acao: criar
+    tabela: Safras
+    nome: Valor ainda a receber da safra
+    formula: |
+      VAR Entrou = [Valor das parcelas que entraram]
+      VAR Pago = [Valor recuperado da safra]
+      RETURN
+          Entrou - Pago
+    formato: "R$ #,0.00"
+    descricao: Valor das parcelas que entraram menos o que já foi pago.
+    pasta: Safras
+    dono: time de negócio
+    fora_das_fichas: medida de apoio, ainda sem ficha
+    cartao:
+      pagina: Safras
+      titulo: Ainda a receber
+  - acao: alterar
+    nome: Taxa de recuperação
+    descricao: Pendências pagas divididas pelas pendências que entraram na safra.

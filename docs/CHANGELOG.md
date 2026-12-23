@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 22/12/2026
 
+### Mudar o Power BI por código: skill `/mudar-powerbi`
+- **O que mudou:** a partir de um pedido em YAML, `mudar.py` cria ou altera uma medida e põe o cartão na página de um projeto `.pbip`. Ele escreve uma proposta à parte, com a diferença e o impacto; só leva ao projeto com o nome de quem aprovou, e desfaz. São 17 regras (M01 a M17), entre elas uma que relê o projeto e recusa qualquer mudança além do pedido.
+- **Por quê:** pedido do dono: acrescentar indicadores ao Power BI por código, com a mudança governada. O projeto só migrava relatórios ou gerava um do zero.
+- **Onde:** `powerbi_migracao/mudar.py`, `testes_mudar.py`, `MUDAR.md`, `exemplo_mudanca/`, a skill `mudar-powerbi`, o CI e `governanca/mutantes.py`.
+- **Conferência:** `mudar.py testar` 80/80; 21 de 21 mutantes pegos; as medidas do projeto Power BI de dados sintéticos passam sem erro falso; o projeto mudado passou nos esquemas oficiais da Microsoft (105 arquivos).
+- **Não verificado:** o projeto mudado não foi aberto no Power BI Desktop, então nem o valor da medida nem a aparência do cartão foram vistos; a skill não rodou no Copilot nem no Codex; a publicação não existe.
+- **Docs atualizadas:** MUDAR · README da migração · AGENTS · instruções do Copilot · onde está · 09 · 11 · Situação · gerados · ANALISE_2
+
 ### Cartões do painel dizem quando falta dado
 - **O que mudou:** com valor nulo, o cartão mostra "Incompleto" e o motivo; na soma por período e categoria, a linha que não veio vira aviso; a comparação que some é explicada. A mesma conta vale no HTML, no app React e no cartão do Teams, e o `conferir` reprova o HTML sem o aviso.
 - **Por quê:** o cartão que soma ficava menor sem avisar quando faltava uma linha, o HTML parava com erro no valor nulo, e o app React somava o nulo como zero.

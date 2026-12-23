@@ -296,6 +296,11 @@ gerados:
   gerador: '`powerbi_migracao/migrar.py` (`exemplo`, `tudo`, `consultar`, `conferir`, `homologar`, `refazer`, `lote`, `assessment`, `linhagem`, `observar`; ligação com o Unity Catalog em `catalogo_uc.py`; matriz e diagnóstico em `homologar.py`, big numbers e baseline em `assessment.py`, a pasta em `lote.py`; modelos de página em `MODELOS` de `escopo.py`, dado fictício em `ficticio.py`; tipos de visual em `TIPOS` de `desenho.py`, funções em `dax.py`, notas em `matriz()`)'
   padroes:
   - powerbi_migracao/exemplo/**
+- arquivos: '`powerbi_migracao/exemplo_mudanca/MUDANCA.md` e `mudanca.diff` (exemplo fictício; o `pedido.yml` é escrito à mão)'
+  gerador: '`powerbi_migracao/mudar.py` (`exemplo`; regras em `REGRAS`)'
+  padroes:
+  - powerbi_migracao/exemplo_mudanca/MUDANCA.md
+  - powerbi_migracao/exemplo_mudanca/mudanca.diff
 - arquivos: '`.github/skills/**` e `.claude/skills/**` (cópias das skills para o Copilot e o Claude Code, com a marca GERADO)'
   gerador: '`governanca/portas.py gerar` (fonte em `.agents/skills/`, a porta do Codex; `checar` no CI)'
   padroes:

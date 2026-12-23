@@ -201,6 +201,9 @@ copiado sem conferência.
 
 ### Mudar o Power BI por código, sem abrir o Power BI
 
+**Situação em 22/12:** as etapas 2 e 3 estão prontas em [mudar.py](../../powerbi_migracao/MUDAR.md), com a aprovação registrada e a volta atrás em
+arquivos. Da etapa 1, só o projeto `.pbip`; o link, a esteira e a publicação faltam.
+
 O objetivo do dono tem duas saídas com a mesma leitura: migrar para HTML ou React, que já existe, e **mudar o próprio Power BI por código**, que
 falta. Hoje o projeto lê a definição pela API do Fabric e escreve um projeto do zero (`gerar_powerbi.py`), mas não altera um
 relatório existente nem publica.

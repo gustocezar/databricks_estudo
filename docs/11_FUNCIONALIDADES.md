@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **40 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 22/12/2026 23:20 (Brasília).
+**10 funcionalidades**, **41 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 5 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 22/12/2026 23:43 (Brasília).
 
 ## 1 · Mapa
 
@@ -13,7 +13,7 @@
 | 3 | [Regras de negócio e de qualidade com vigência](#regras) | Qualidade e completude: 3 · gerido | 3 de 3 ok | 2 |
 | 4 | [Modelo de dados e contrato](#modelo) | Modelo de dados e contratos: 3 · gerido | 3 de 3 ok | 1 |
 | 5 | [Métricas e KPIs](#metricas) | Métricas e KPIs: 3 · gerido | 1 de 1 ok | 1 |
-| 6 | [Ontologia, Genie, painéis e Power BI](#consumo) | Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido | 7 de 7 ok | 7 |
+| 6 | [Ontologia, Genie, painéis e Power BI](#consumo) | Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido | 8 de 8 ok | 8 |
 | 7 | [Catálogo, metadados e acesso](#catalogo) | Catálogo, metadados e acesso: 2 · medido | 4 de 4 ok | 3 |
 | 8 | [Operação: conformidade, custo e sustentação](#operacao) | Operação: conformidade, custo e sustentação: 3 · gerido | 3 de 3 ok | 4 |
 | 9 | [Framework para outra base](#framework) | fora do quadro | 10 de 10 ok | 11 |
@@ -56,7 +56,7 @@
 - **Demonstração sem cota:**
   - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.1 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.5 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.6 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -88,17 +88,18 @@
 <a id="consumo"></a>Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os números conferidos contra o dado. Do mesmo painel saem seis modelos de apresentação, por público.
 
 - **Nível:** Ontologia e semântica: 3 · gerido; Painéis e BI: 3 · gerido; Genie e apps: 2 · medido (3 de 3 critérios; 5 de 5 critérios; 4 de 5 critérios).
-- **Onde ver:** [triagem da Genie](../governanca/genie/scanner/TRIAGEM.md); [painéis](../governanca/paineis/API.md); [Power BI](../paineis_financeiros/powerbi/README.md); [painel HTML](../paineis_html/README.md); [migrar um relatório do Power BI](../powerbi_migracao/README.md).
-- **Blocos do 09:** Ontologia, metric views e Genie; Painéis AI/BI; Power BI; Apresentações com os números do painel (22/12); Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2); Migrar um relatório do Power BI (17/12).
+- **Onde ver:** [triagem da Genie](../governanca/genie/scanner/TRIAGEM.md); [painéis](../governanca/paineis/API.md); [Power BI](../paineis_financeiros/powerbi/README.md); [painel HTML](../paineis_html/README.md); [migrar um relatório do Power BI](../powerbi_migracao/README.md); [mudar o Power BI por código](../powerbi_migracao/MUDAR.md).
+- **Blocos do 09:** Ontologia, metric views e Genie; Painéis AI/BI; Power BI; Apresentações com os números do painel (22/12); Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2); Migrar um relatório do Power BI (17/12); Mudar o Power BI por código (22/12).
 - **Demonstração sem cota:**
   - `python3 governanca/genie.py testar`: ok (0.0 s)
   - `python3 governanca/acesso_genie.py testar`: ok (0.0 s)
   - `python3 governanca/paineis.py testar`: ok (0.1 s)
-  - `python3 governanca/paineis.py checar`: ok (2.5 s)
+  - `python3 governanca/paineis.py checar`: ok (2.4 s)
   - `python3 paineis_html/painel_html.py testar`: ok (0.3 s)
   - `python3 paineis_html/apresentacao.py testar`: ok (0.1 s)
-  - `python3 powerbi_migracao/migrar.py testar`: ok (3.9 s)
-- **Lacunas:** 7 (na seção 3).
+  - `python3 powerbi_migracao/migrar.py testar`: ok (3.8 s)
+  - `python3 powerbi_migracao/mudar.py testar`: ok (0.8 s)
+- **Lacunas:** 8 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
 
@@ -207,4 +208,5 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 37 | não anotado | Qualidade de dados | o `job_run_id` nas fontes da `v_falhas` (o DQX Studio já grava); o custo da qualidade sozinha no medalhão do C08 (job com carga) | o 09 não diz o que espera | 09 · Custo da qualidade (07/12, lacunas 9 e 3) |
 | 38 | não anotado | Qualidade de dados | a frequência e o custo diário do monitor, o primeiro alerta depois do treino; a revisão das candidatas pelo negócio | o 09 não diz o que espera | 09 · POC de profiling (07/12, T4A.1) |
 | 39 | não anotado | Métricas e KPIs | o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos | o 09 não diz o que espera | 09 · Mesmo KPI, mesmo número (P52) |
-| 40 | não anotado | Operação: conformidade, custo e sustentação | um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou | o 09 não diz o que espera | 09 · Schema drift (07/12) |
+| 40 | não anotado | Ontologia, Genie, painéis e Power BI | abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência do cartão; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe | o 09 não diz o que espera | 09 · Mudar o Power BI por código (22/12) |
+| 41 | não anotado | Operação: conformidade, custo e sustentação | um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou | o 09 não diz o que espera | 09 · Schema drift (07/12) |

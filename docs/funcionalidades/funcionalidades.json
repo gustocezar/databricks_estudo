@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.6
     }
    ],
    "lacunas": 2
@@ -255,6 +255,10 @@
     [
      "powerbi_migracao/README.md",
      "migrar um relatório do Power BI"
+    ],
+    [
+     "powerbi_migracao/MUDAR.md",
+     "mudar o Power BI por código"
     ]
    ],
    "blocos": [
@@ -263,7 +267,8 @@
     "Power BI",
     "Apresentações com os números do painel (22/12)",
     "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
-    "Migrar um relatório do Power BI (17/12)"
+    "Migrar um relatório do Power BI (17/12)",
+    "Mudar o Power BI por código (22/12)"
    ],
    "pilares": [
     {
@@ -311,7 +316,7 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 2.5
+     "segundos": 2.4
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
@@ -326,10 +331,15 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 3.9
+     "segundos": 3.8
+    },
+    {
+     "comando": "python3 powerbi_migracao/mudar.py testar",
+     "ok": true,
+     "segundos": 0.8
     }
    ],
-   "lacunas": 7
+   "lacunas": 8
   },
   {
    "id": "catalogo",
@@ -978,6 +988,16 @@
    "fonte": "docs/09_TESTADO_E_PENDENTE.md"
   },
   {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Mudar o Power BI por código (22/12)",
+   "falta": "abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência do cartão; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
    "funcionalidade": "operacao",
    "nome": "Operação: conformidade, custo e sustentação",
    "origem": "09 · Schema drift (07/12)",
@@ -989,5 +1009,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "22/12/2026 23:20 (Brasília)"
+ "demonstracao": "22/12/2026 23:43 (Brasília)"
 }

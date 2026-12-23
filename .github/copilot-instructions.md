@@ -22,6 +22,9 @@ antes de responder ou mudar código. Os pontos que mais importam:
 - **Migrar ou refazer um relatório do Power BI (link ou arquivo):** siga a skill `/migrar-powerbi`
   ([skills/migrar-powerbi/SKILL.md](skills/migrar-powerbi/SKILL.md)). O código lê, traduz e confere; o que ele não traduz
   fica pendente, e consultar ou publicar pede o sim do dono.
+- **Criar ou mudar um indicador num relatório que continua no Power BI:** siga a skill `/mudar-powerbi`
+  ([skills/mudar-powerbi/SKILL.md](skills/mudar-powerbi/SKILL.md)). Você escreve o pedido; `powerbi_migracao/mudar.py` escreve no projeto,
+  barra o que tem problema e só aplica com a aprovação de uma pessoa.
 - **Painel HTML a partir de um pedido em texto livre:** siga a skill `/painel-html`
   ([skills/painel-html/SKILL.md](skills/painel-html/SKILL.md)). Você escreve a especificação e o SQL; o número vem do
   warehouse e a `conferir` de `paineis_html/painel_html.py` prova isso. Painel com dado real fica fora do Git.

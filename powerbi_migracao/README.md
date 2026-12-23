@@ -3,6 +3,8 @@
 Aponte o link ou o arquivo de um relatório do Power BI que lê o Databricks. Saem a linhagem, o modelo semântico, o
 relatório refeito em três formas, a situação de cada visual e uma matriz de prós e contras com recomendação.
 
+**O relatório vai continuar no Power BI?** Para criar ou mudar um indicador por código, veja [MUDAR.md](MUDAR.md).
+
 **Vai testar no trabalho?** Siga o [guia de teste](TESTE_NO_TRABALHO.md).
 
 ```mermaid

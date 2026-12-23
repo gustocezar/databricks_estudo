@@ -1,0 +1,62 @@
+# Mudar o Power BI por código
+
+Para o relatório que **continua** no Power BI: cria ou altera um indicador e põe o cartão na página, sem abrir o Power BI. Cada mudança é uma proposta
+que uma pessoa lê antes de entrar. Para levar o relatório a HTML, React ou AI/BI, veja o [README](README.md).
+
+```mermaid
+flowchart LR
+    P["pedido.yml<br/>o que e por quê"] --> R{"Regras<br/>M01 a M17"}
+    R -- "barrou" --> P
+    R -- "passou" --> D["Proposta<br/>MUDANCA.md e a diferença"]
+    D --> A["Uma pessoa aprova"]
+    A --> X["O projeto muda"]
+    X -- "desfazer" --> D
+```
+
+## Como usar
+
+No agente, `/mudar-powerbi`. Pelo comando:
+
+```bash
+python3 powerbi_migracao/mudar.py ver paineis_financeiros/powerbi/projeto
+```
+
+```bash
+python3 powerbi_migracao/mudar.py propor paineis_financeiros/powerbi/projeto powerbi_migracao/exemplo_mudanca/pedido.yml --nome exemplo
+```
+
+```bash
+python3 powerbi_migracao/mudar.py conferir exemplo
+```
+
+Depois da aprovação, `mudar.py aplicar <nome> --aprovado-por <quem>`; para voltar, `mudar.py desfazer <nome>`. A proposta fica em
+`specs/.local/powerbi/mudancas/<nome>/`, fora do Git. O exemplo, com dados sintéticos: [pedido](exemplo_mudanca/pedido.yml),
+[documento](exemplo_mudanca/MUDANCA.md) e [diferença](exemplo_mudanca/mudanca.diff).
+
+## O que precisa
+
+Um projeto do Power BI (`.pbip`), com o modelo em TMDL e o relatório em PBIR. O `.pbix` vira projeto no Power BI Desktop, em *Salvar como*, uma vez só.
+Relatório ligado a um modelo publicado precisa da pasta do modelo ao lado, e o modelo tem de ser publicado antes do relatório.
+
+## Regras
+
+| Código | Nível | O que confere |
+|---|---|---|
+| M01, M02 | erro | nome repetido; tabela, medida, página ou relatório que não existe |
+| M03, M04 | erro | fórmula que não se lê; tabela, coluna ou medida que não existe |
+| M05 | erro | divisão com `/`, sem `DIVIDE` (dividir por número fixo pode) |
+| M06, M07 | aviso | `FORMAT`, que devolve texto; data fixa na fórmula |
+| M08 | erro | medida que depende dela mesma |
+| M09, M10 | erro | falta descrição, formato, dono ou motivo; indicador sem ficha e sem justificativa |
+| M11 | erro | inteligência de tempo sem tabela de datas marcada |
+| M12 | erro | cartão em cima de outro visual ou fora da página |
+| M13 | erro | qualquer mudança além do pedido, lida de novo no projeto |
+| M14, M16, M17 | aviso | saldo sem o último dia; fórmula que o leitor não entendeu inteira; modelo publicado |
+| M15 | erro | campo desconhecido, faltando ou com quebra de linha no pedido |
+
+## O que ele não faz
+
+- **Não calcula o valor.** A conferência do número é no Power BI, contra a fonte.
+- **Não publica.** Isso depende de permissão da empresa; o plano está na [análise](../referencias/fabrica_agentica/ANALISE_2.md), seção 9.
+- Não cria tabela, coluna, relação nem gráfico, e não apaga medida.
+- A aprovação é um nome registrado, não uma assinatura. Onde isso importa, use o pull request.

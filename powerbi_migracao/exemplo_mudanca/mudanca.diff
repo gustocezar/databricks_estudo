@@ -1,0 +1,118 @@
+--- antes/pos_venda.SemanticModel/definition/tables/Safras.tmdl
++++ depois/pos_venda.SemanticModel/definition/tables/Safras.tmdl
+@@ -12,7 +12,7 @@
+ 		displayFolder: Safras
+ 		lineageTag: 68ca2f48-aac5-5b5f-a247-adc532be7baa
+ 
+-	/// Pendências pagas / pendências que entraram.
++	/// Pendências pagas divididas pelas pendências que entraram na safra.
+ 	measure 'Taxa de recuperação' = DIVIDE ( [Pendências pagas da safra], [Pendências que entraram] )
+ 		formatString: 0.0%
+ 		displayFolder: Safras
+@@ -27,6 +27,18 @@
+ 		formatString: R$ #,0.00
+ 		displayFolder: Safras
+ 		lineageTag: 3127ca92-affd-568d-8ad8-ba0bb4dccb89
++
++	/// Valor das parcelas que entraram menos o que já foi pago.
++	measure 'Valor ainda a receber da safra' =
++			VAR Entrou = [Valor das parcelas que entraram]
++			VAR Pago = [Valor recuperado da safra]
++			RETURN
++			    Entrou - Pago
++		formatString: R$ #,0.00
++		displayFolder: Safras
++		lineageTag: 0182e2cc-a329-5ed2-8779-f716e28ed376
++
++		annotation Dono = time de negócio
+ 
+ 	column 'Safra de entrada'
+ 		dataType: dateTime
+--- antes/pos_venda_negocio.Report/definition/pages/p03_safras/page.json
++++ depois/pos_venda_negocio.Report/definition/pages/p03_safras/page.json
+@@ -3,6 +3,6 @@
+   "name": "p03_safras",
+   "displayName": "Safras",
+   "displayOption": "FitToWidth",
+-  "height": 744,
++  "height": 860,
+   "width": 1280
+ }
+--- /dev/null
++++ depois/pos_venda_negocio.Report/definition/pages/p03_safras/visuals/mbdf7efda30e65a55910/visual.json
+@@ -0,0 +1,75 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
++  "name": "mbdf7efda30e65a55910",
++  "position": {
++    "x": 12.0,
++    "y": 732,
++    "width": 306.0,
++    "height": 112,
++    "z": 8000,
++    "tabOrder": 8000
++  },
++  "visual": {
++    "visualType": "card",
++    "query": {
++      "queryState": {
++        "Values": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Safras"
++                    }
++                  },
++                  "Property": "Valor ainda a receber da safra"
++                }
++              },
++              "queryRef": "Safras.Valor ainda a receber da safra",
++              "nativeQueryRef": "Valor ainda a receber da safra"
++            }
++          ]
++        }
++      }
++    },
++    "objects": {
++      "categoryLabels": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "false"
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Ainda a receber'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  }
++}
