@@ -1,48 +1,6 @@
 {
  "itens": [
   {
-   "id": "CF-EST02",
-   "titulo": "Conformidade EST02 (média): 2 pendência(s): Ativo da gold e da ontologia certificado",
-   "origem": "pos_venda.conformidade.pendencias",
-   "classe": "B",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "Como corrigir (da regra): Depois da conferência: SET TAGS (system.certification_status = certified).. Exemplo: v_fechamento_diferencas. Corrija pelo gerador do projeto, nunca à mão no workspace.",
-   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
-   "tentativas": 1,
-   "criado": "2026-12-20",
-   "atualizado": "2026-12-23",
-   "notas": []
-  },
-  {
-   "id": "HIST-2026-51",
-   "titulo": "Exportar os históricos da semana",
-   "origem": "historicos/",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "aberto",
-   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
-   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
-   "tentativas": 0,
-   "criado": "2026-12-20",
-   "atualizado": "2026-12-20",
-   "notas": []
-  },
-  {
-   "id": "HIST-2026-52",
-   "titulo": "Exportar os históricos da semana",
-   "origem": "historicos/",
-   "classe": "B",
-   "prioridade": 3,
-   "estado": "em_andamento",
-   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
-   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
-   "tentativas": 1,
-   "criado": "2026-12-23",
-   "atualizado": "2026-12-23",
-   "notas": []
-  },
-  {
    "id": "CF-OTM01",
    "titulo": "Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias",
    "origem": "pos_venda.conformidade.pendencias",
@@ -2351,6 +2309,22 @@
    ]
   },
   {
+   "id": "CF-EST02",
+   "titulo": "Conformidade EST02 (média): 2 pendência(s): Ativo da gold e da ontologia certificado",
+   "origem": "pos_venda.conformidade.pendencias",
+   "classe": "B",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Como corrigir (da regra): Depois da conferência: SET TAGS (system.certification_status = certified).. Exemplo: v_fechamento_diferencas. Corrija pelo gerador do projeto, nunca à mão no workspace.",
+   "conferir": "python3 conformidade/gerar_conformidade.py conferir, e a regra com menos pendências",
+   "tentativas": 1,
+   "criado": "2026-12-20",
+   "atualizado": "2026-12-23",
+   "notas": [
+    "2026-12-23: as 2 visões do fechamento certificadas depois da conferência; 0 pendência no pos_venda"
+   ]
+  },
+  {
    "id": "CF-TAG02",
    "titulo": "Conformidade TAG02 (média): 1 pendência(s): Ativo da camada principal com a tag atualizacao",
    "origem": "pos_venda.conformidade.pendencias",
@@ -2525,6 +2499,38 @@
    "atualizado": "2026-12-08",
    "notas": [
     "2026-12-08: historicos/2026-12-08 com 6 CSVs (3.040 linhas), 471 kB, conferir ok; CI success (631618e)"
+   ]
+  },
+  {
+   "id": "HIST-2026-51",
+   "titulo": "Exportar os históricos da semana",
+   "origem": "historicos/",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "descartado",
+   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
+   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
+   "tentativas": 0,
+   "criado": "2026-12-20",
+   "atualizado": "2026-12-23",
+   "notas": [
+    "2026-12-23: coberto pelos lotes do HIST-2026-52"
+   ]
+  },
+  {
+   "id": "HIST-2026-52",
+   "titulo": "Exportar os históricos da semana",
+   "origem": "historicos/",
+   "classe": "B",
+   "prioridade": 3,
+   "estado": "feito",
+   "como": "python3 governanca/exportar_historicos.py exportar (incremental desde a última pasta); confira o tamanho e o teste de e-mail e CPF, rode a varredura L70 e faça o commit da pasta nova.",
+   "conferir": "pasta historicos/<data>/ com o manifesto, menos de 1 MB, e o conferir sem problema",
+   "tentativas": 1,
+   "criado": "2026-12-23",
+   "atualizado": "2026-12-23",
+   "notas": [
+    "2026-12-23: dois lotes, 08 a 14/12 (566 kB) e 15 a 22/12 (658,5 kB); conferir ok"
    ]
   },
   {

@@ -9,13 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (28)
+## Em aberto (25)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| CF-EST02 | B | 2 | em_andamento | Conformidade EST02 (média): 2 pendência(s): Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
-| HIST-2026-51 | B | 3 | aberto | Exportar os históricos da semana | historicos/ |
-| HIST-2026-52 | B | 3 | em_andamento | Exportar os históricos da semana | historicos/ |
 | CF-OTM01 | B | 4 | aguardando_dono | Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -42,7 +39,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (200)
+## Fechados (203)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -93,7 +90,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | FT-eb6eaf29 | feito | Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 86117a0860b33187de82c7d7029bc525499ada88) | 2026-12-23: veredito registrar: 0.2.75; reorganiza a skill de jobs, acrescenta o Database plugin de apps e testes de pipeline (beta); nada pede mudança no códig |
 | FT-ede05f35 | feito | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a8e6a6cc7d3b7ec4 → 200:014309206a890a6f) | 2026-12-23: veredito registrar: é o README do mesmo painel Admin |
 | FT-f164a067 | descartado | Fonte mudou: repo:genie-ontology-readiness (2026-11-28T18:34:38Z → 2026-12-01T07:57:42Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
-| FT-f61fb53d | feito | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.180.0) | 2026-12-23: veredito registrar: databricks-sdk 0.180.0; as remoções são em serviços que o projeto não usa (ai functions em lote); usamos >=0.30.0 |
+| FT-f61fb53d | feito | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.180.0) | 2026-12-23: veredito registrar: databricks-sdk 0.180.0; as quebras são em serviços que o projeto não usa (sharing, lakewatch, sandbox, zeroops, ai functions em  |
 | N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
 | N29 | feito | Avaliador da Genie compara linhas inteiras, não números soltos (reavaliação de 02/12, achado 3) | 2026-12-02: Aplicado com o sim do dono: comparar_linhas (linhas inteiras, colunas a mais permitidas, repetição conta, linha toda nula ignorada e contada); avali |
 | N30 | feito | sql_util.executar lê todas as páginas do resultado (reavaliação de 02/12, achado 4) | 2026-12-02: Aplicado com o sim do dono: sql_util segue next_chunk_internal_link, confere total_row_count e recusa truncated; o exportador grava em pasta temporá |
@@ -163,6 +160,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N49 | feito | Chaves e relações das visões do score (v_score_dimensao, v_score_qualidade) no modelo de dados (P42) | 2026-12-07: chaves únicas (conferir); 137 + 22 publicadas |
 | N93 | feito | Multa v2 no SQL pela data do dado: gerador, barreira (valores_fora_da_regra v2 no catálogo) e gold, com deploy | 2026-12-10: 2026-12-10: com o dono; dia 2027-01-11 carregado (run 877955421426099) e conferido, ver CHANGELOG |
 | CF-DOC02 | feito | Conformidade DOC02 (média): 2 pendência(s): Descrição do ativo com ao menos 30 caracteres | 2026-11-30: DOC02 de 2 para 0 pendências; gerar_sql.py descricoes gravou 2 e é idempotente; CI verde |
+| CF-EST02 | feito | Conformidade EST02 (média): 2 pendência(s): Ativo da gold e da ontologia certificado | 2026-12-23: as 2 visões do fechamento certificadas depois da conferência; 0 pendência no pos_venda |
 | CF-TAG02 | feito | Conformidade TAG02 (média): 1 pendência(s): Ativo da camada principal com a tag atualizacao | 2026-12-23: sumiu de conformidade.pendencias |
 | DOM-2026-12-06 | feito | Rotina de domingo: modelo de dados, sustentação e avaliação da Genie | 2026-12-06: modelo_dados gerar e conferir sem falha (N46, N47), sustentação conferir ok, genie avaliar 28/30 → 29/30 (N48); CI success (b5dd892, fee7232) |
 | N02 | feito | Reavaliar a Genie depois da entidade Pagamento ler a gold.fact_baixa | 2026-11-30: genie.py avaliar: 29/29, sem ajuste de gabarito; CI verde |
@@ -174,6 +172,8 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | N36 | feito | Tuning (P47): medir o uso das colunas fora da janela nas 3 origens e recomendar | 2026-12-04: 04/12, com o sim do dono: uso --ensaio --executar em 9 s (30 dias, 3 tabelas com consulta); recomendar: 3 recomendações (alta 2, média 1), todas T2  |
 | N50 | feito | Visão central de observabilidade da qualidade: score e falhas dos 3 domínios com campos padrão (diretoria de dados, lacuna 3) | 2026-12-07: central = soma das fontes nos 3 domínios; v_resumo 12 linhas |
 | HIST-2026-50 | feito | Exportar os históricos da semana | 2026-12-08: historicos/2026-12-08 com 6 CSVs (3.040 linhas), 471 kB, conferir ok; CI success (631618e) |
+| HIST-2026-51 | descartado | Exportar os históricos da semana | 2026-12-23: coberto pelos lotes do HIST-2026-52 |
+| HIST-2026-52 | feito | Exportar os históricos da semana | 2026-12-23: dois lotes, 08 a 14/12 (566 kB) e 15 a 22/12 (658,5 kB); conferir ok |
 | N04 | feito | Conferir a FinOps, que não roda o conferir desde 23/11 | 2026-11-30: conferir da FinOps ok em 30/11: 19 visões respondem, base FOCUS = billing (31.481 linhas), custo US$ 1.406,92 igual em funcionalidade, projeto e rat |
 | N09 | feito | Modelo de dados: gerar e conferir (linhagem das tabelas novas) | 2026-11-30: modelo_dados gerar, aplicar e conferir em 30/11: 161 entidades, 126 relacionamentos, 131 chaves (121 testadas por dia); conferir 19 ok, 0 falha |
 | N102 | feito | Snapshot acumulado do ciclo da pendência (Kimball accumulating snapshot) | 2026-12-13: 13/12: feito com o dono (CHANGELOG de 13/12) |

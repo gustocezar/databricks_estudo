@@ -1,56 +1,56 @@
 {
- "conferido_em": "2026-12-08",
+ "conferido_em": "2026-12-23",
  "contagens": {
-  "tabelas_uc": "353",
-  "colunas_uc": "5345",
-  "ativos": "353",
+  "tabelas_uc": "374",
+  "colunas_uc": "5701",
+  "ativos": "374",
   "ativos_internos": "22",
-  "colunas": "5345",
+  "colunas": "5701",
   "colunas_internas": "792",
-  "doc01": "331",
-  "doc03": "4553",
-  "soma_aplicavel": "12985",
-  "achados": "12985",
-  "pendencias": "389",
-  "nao_conformes": "389",
+  "doc01": "352",
+  "doc03": "4909",
+  "soma_aplicavel": "13864",
+  "achados": "13864",
+  "pendencias": "450",
+  "nao_conformes": "450",
   "regras": "27",
   "regras_sem_dados": "0",
-  "historico_dia": "2026-12-08",
+  "historico_dia": "2026-12-22",
   "historico_ultimo": "27",
-  "historico_atraso": "0",
-  "ultima_sonda": "2026-12-08T09:47:51.000Z",
-  "pendencias_mv": "389"
+  "historico_atraso": "1",
+  "ultima_sonda": "2026-12-22T09:47:13.000Z",
+  "pendencias_mv": "450"
  },
  "checks": [
   {
    "check": "inventário tem todo ativo do workspace",
    "ok": true,
-   "detalhe": "353 = 353"
+   "detalhe": "374 = 374"
   },
   {
    "check": "DOC01 verifica todo ativo não interno",
    "ok": true,
-   "detalhe": "331 = 353 - 22 internos"
+   "detalhe": "352 = 374 - 22 internos"
   },
   {
    "check": "colunas tem toda coluna do escopo_dominios",
    "ok": true,
-   "detalhe": "5345 = 5345"
+   "detalhe": "5701 = 5701"
   },
   {
    "check": "DOC03 verifica toda coluna não interna",
    "ok": true,
-   "detalhe": "4553 = 5345 - 792 internas"
+   "detalhe": "4909 = 5701 - 792 internas"
   },
   {
    "check": "soma por regra = linhas de achados",
    "ok": true,
-   "detalhe": "12985 = 12985"
+   "detalhe": "13864 = 13864"
   },
   {
    "check": "pendências = achados não conformes",
    "ok": true,
-   "detalhe": "389 = 389 = 389 (metric view)"
+   "detalhe": "450 = 450 = 450 (metric view)"
   },
   {
    "check": "toda regra verificou algum objeto",
@@ -60,44 +60,44 @@
   {
    "check": "último histórico com uma linha por regra, de hoje ou de ontem",
    "ok": true,
-   "detalhe": "27 = 27 em 2026-12-08 (0 dia(s) antes de hoje)"
+   "detalhe": "27 = 27 em 2026-12-22 (1 dia(s) antes de hoje)"
   },
   {
    "check": "sonda das views gravada",
    "ok": true,
-   "detalhe": "2026-12-08T09:47:51.000Z"
+   "detalhe": "2026-12-22T09:47:13.000Z"
   }
  ],
  "regras": [
   {
    "regra_id": "DOC01",
-   "aplicavel": "331",
-   "conformes": "269",
-   "pct_conforme": "81.3",
+   "aplicavel": "352",
+   "conformes": "290",
+   "pct_conforme": "82.4",
    "meta_pct": "100.0",
    "situacao": "crítico"
   },
   {
    "regra_id": "DOC02",
-   "aplicavel": "238",
-   "conformes": "238",
+   "aplicavel": "259",
+   "conformes": "259",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
   },
   {
    "regra_id": "DOC03",
-   "aplicavel": "4553",
-   "conformes": "4553",
-   "pct_conforme": "100.0",
+   "aplicavel": "4909",
+   "conformes": "4896",
+   "pct_conforme": "99.7",
    "meta_pct": "100.0",
-   "situacao": "atende"
+   "situacao": "crítico"
   },
   {
    "regra_id": "DOC04",
-   "aplicavel": "4553",
-   "conformes": "4513",
-   "pct_conforme": "99.1",
+   "aplicavel": "4896",
+   "conformes": "4856",
+   "pct_conforme": "99.2",
    "meta_pct": "100.0",
    "situacao": "atenção"
   },
@@ -111,17 +111,17 @@
   },
   {
    "regra_id": "EST01",
-   "aplicavel": "19",
-   "conformes": "19",
+   "aplicavel": "21",
+   "conformes": "21",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
   },
   {
    "regra_id": "EST02",
-   "aplicavel": "61",
-   "conformes": "47",
-   "pct_conforme": "77.0",
+   "aplicavel": "66",
+   "conformes": "52",
+   "pct_conforme": "78.8",
    "meta_pct": "100.0",
    "situacao": "atenção"
   },
@@ -135,7 +135,7 @@
   },
   {
    "regra_id": "EST04",
-   "aplicavel": "238",
+   "aplicavel": "259",
    "conformes": "0",
    "pct_conforme": "0.0",
    "meta_pct": "100.0",
@@ -167,8 +167,8 @@
   },
   {
    "regra_id": "LGPD04",
-   "aplicavel": "33",
-   "conformes": "33",
+   "aplicavel": "38",
+   "conformes": "38",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
@@ -183,33 +183,33 @@
   },
   {
    "regra_id": "OTM01",
-   "aplicavel": "53",
-   "conformes": "53",
-   "pct_conforme": "100.0",
+   "aplicavel": "59",
+   "conformes": "34",
+   "pct_conforme": "57.6",
    "meta_pct": "90.0",
-   "situacao": "atende"
+   "situacao": "atenção"
   },
   {
    "regra_id": "PLT01",
-   "aplicavel": "15",
-   "conformes": "8",
-   "pct_conforme": "53.3",
+   "aplicavel": "16",
+   "conformes": "9",
+   "pct_conforme": "56.3",
    "meta_pct": "100.0",
    "situacao": "atenção"
   },
   {
    "regra_id": "PLT02",
-   "aplicavel": "15",
-   "conformes": "15",
+   "aplicavel": "16",
+   "conformes": "16",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
   },
   {
    "regra_id": "PLT03",
-   "aplicavel": "15",
-   "conformes": "9",
-   "pct_conforme": "60.0",
+   "aplicavel": "16",
+   "conformes": "10",
+   "pct_conforme": "62.5",
    "meta_pct": "100.0",
    "situacao": "atenção"
   },
@@ -231,24 +231,24 @@
   },
   {
    "regra_id": "TAG01",
-   "aplicavel": "120",
-   "conformes": "120",
+   "aplicavel": "126",
+   "conformes": "126",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
   },
   {
    "regra_id": "TAG02",
-   "aplicavel": "120",
-   "conformes": "120",
+   "aplicavel": "126",
+   "conformes": "126",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
   },
   {
    "regra_id": "TAG03",
-   "aplicavel": "1156",
-   "conformes": "1156",
+   "aplicavel": "1197",
+   "conformes": "1197",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
@@ -263,25 +263,25 @@
   },
   {
    "regra_id": "USO01",
-   "aplicavel": "27",
-   "conformes": "27",
+   "aplicavel": "29",
+   "conformes": "29",
    "pct_conforme": "100.0",
    "meta_pct": "100.0",
    "situacao": "atende"
   },
   {
    "regra_id": "USO02",
-   "aplicavel": "120",
-   "conformes": "120",
-   "pct_conforme": "100.0",
+   "aplicavel": "126",
+   "conformes": "124",
+   "pct_conforme": "98.4",
    "meta_pct": "90.0",
    "situacao": "atende"
   },
   {
    "regra_id": "USO03",
-   "aplicavel": "247",
-   "conformes": "225",
-   "pct_conforme": "91.1",
+   "aplicavel": "282",
+   "conformes": "260",
+   "pct_conforme": "92.2",
    "meta_pct": "100.0",
    "situacao": "crítico"
   }
