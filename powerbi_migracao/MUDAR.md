@@ -30,6 +30,10 @@ python3 powerbi_migracao/mudar.py propor paineis_financeiros/powerbi/projeto pow
 python3 powerbi_migracao/mudar.py conferir exemplo
 ```
 
+```bash
+python3 powerbi_migracao/mudar.py regressao exemplo
+```
+
 Depois da aprovação, `mudar.py aplicar <nome> --aprovado-por <quem>`; para voltar, `mudar.py desfazer <nome>`. A proposta fica em
 `specs/.local/powerbi/mudancas/<nome>/`, fora do Git. O exemplo, com dados sintéticos: [pedido](exemplo_mudanca/pedido.yml),
 [documento](exemplo_mudanca/MUDANCA.md) e [diferença](exemplo_mudanca/mudanca.diff).
@@ -69,9 +73,27 @@ Relatório ligado a um modelo publicado precisa da pasta do modelo ao lado, e o 
 | M21 | erro | renomear um nome usado onde o código não mexe: coluna calculada, perspectiva, papel, tradução, medida escrita no relatório |
 | M22 | aviso | nome antigo em título, texto ou relatório fora da pasta |
 
+## Regressão: o que mais mudou
+
+`mudar.py regressao <nome>` refaz, nesta máquina, os números de **todos os relatórios da pasta**, antes e depois da proposta, com o mesmo dado fictício, e grava o
+`REGRESSAO.md` na proposta. Usa o DuckDB (`bootstrap.py instalar`), sem Databricks nem Power BI. Cada número que muda cai num grupo:
+
+| Grupo | O que é | Reprova? |
+|---|---|---|
+| pedida | a medida que o pedido altera | não |
+| consequência | medida que depende dela | não, mas leia: é o efeito que costuma surpreender |
+| sem explicação | número, linha, visual ou relatório que mudou sem ninguém pedir | **sim** |
+
+O parecer é `ok`, `parcial` (algum visual não deu para calcular, e a lista diz qual), `reprovada` ou `não avaliada`. As duas últimas saem com código 1.
+
+Para mudança feita no Power BI Desktop, guarde uma cópia da pasta antes e compare as duas: `mudar.py regressao <pasta antes> <pasta depois>`. Sem pedido, ele lista as
+fórmulas diferentes, e a pessoa diz se cada uma foi de propósito. Se as tabelas ou as colunas mudaram, ele não compara, porque o dado não seria o mesmo.
+
+**O que isso prova:** o alcance da mudança. Não prova o valor certo nem a aparência, que se conferem no Power BI, contra a fonte.
+
 ## O que ele não faz
 
-- **Não calcula o valor.** A conferência do número é no Power BI, contra a fonte.
+- **Não calcula o valor de verdade.** A regressão usa dado fictício; a conferência do número é no Power BI, contra a fonte.
 - **Não publica.** Isso depende de permissão da empresa; o plano está na [análise](../referencias/fabrica_agentica/ANALISE_2.md), seção 9.
 - Não cria tabela, coluna nem relação, não renomeia coluna, e não apaga medida nem visual.
 - Não faz gráfico combinado, pizza nem mapa, e não põe medida em gráfico com legenda.

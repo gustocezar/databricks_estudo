@@ -5,13 +5,16 @@ em cartão, gráfico ou tabela.
   python3 powerbi_migracao/mudar.py ver      <projeto>                              tabelas, medidas e páginas do projeto
   python3 powerbi_migracao/mudar.py propor   <projeto> <pedido.yml> --nome <nome>   confere e escreve a proposta, sem tocar no projeto
   python3 powerbi_migracao/mudar.py conferir <nome ou pasta>                        a proposta é só o que o pedido manda?
+  python3 powerbi_migracao/mudar.py regressao <nome ou pasta>                       o que muda nos números de todos os relatórios, com dado
+                                                                                    fictício; com duas pastas de projeto, compara uma com a outra
   python3 powerbi_migracao/mudar.py aplicar  <nome ou pasta> --aprovado-por <quem>  leva a proposta aprovada ao projeto
   python3 powerbi_migracao/mudar.py desfazer <nome ou pasta>                        devolve o projeto ao que era
   python3 powerbi_migracao/mudar.py exemplo                                         (re)gera powerbi_migracao/exemplo_mudanca/
   python3 powerbi_migracao/mudar.py testar                                          casos sem rede (CI)
 
 A proposta fica em specs/.local/powerbi/mudancas/<nome>/, fora do Git, com antes/, depois/, MUDANCA.md, mudanca.diff e o
-pedido. Tudo roda em arquivos: não há login, consulta nem publicação. O valor da medida não é calculado aqui.
+pedido. Tudo roda em arquivos: não há login, consulta nem publicação. O valor da medida não é calculado aqui: a
+`regressao` usa dado fictício e mostra só o que a mudança alcança.
 """
 from __future__ import annotations
 
@@ -1075,6 +1078,17 @@ def conferir(saida: pathlib.Path) -> list[str]:
     return ruins
 
 
+def regressao(saida) -> dict:
+    """Os números de antes/ e depois/ da proposta, com o mesmo dado fictício. Grava REGRESSAO.md na proposta."""
+    import regressao as R
+    ruins = conferir(saida)
+    if ruins:
+        raise Erro("a proposta não confere:\n" + "\n".join(ruins))
+    r = R.comparar_pastas(carregar(saida / "antes"), carregar(saida / "depois"), yaml.safe_load((saida / "pedido.yml").read_text(encoding="utf-8")))
+    (saida / "REGRESSAO.md").write_text(R.documento(r), encoding="utf-8")
+    return r
+
+
 def _projeto(saida):
     return pathlib.Path(json.loads((saida / "projeto.json").read_text(encoding="utf-8"))["projeto"])
 
@@ -1145,7 +1159,8 @@ def main(a) -> int:
     try:
         if a[:1] == ["testar"]:
             import testes_mudar
-            return 0 if testes_mudar.testar() else 1
+            import testes_regressao
+            return 0 if testes_mudar.testar() & testes_regressao.testar() else 1
         if a[:1] == ["exemplo"]:
             exemplo()
             print(f"exemplo gerado em {EXEMPLO.relative_to(RAIZ)}")
@@ -1160,6 +1175,15 @@ def main(a) -> int:
             ruins = conferir(pasta_da(a[1]))
             print("\n".join(ruins) or "conferência ok: a proposta é só o que o pedido manda")
             return 1 if ruins else 0
+        elif a[:1] == ["regressao"] and len(a) in (2, 3):
+            import regressao as R
+            if len(a) == 3:
+                r = R.comparar_pastas(carregar(a[1]), carregar(a[2]))
+                print(R.documento(r))
+            else:
+                r = regressao(pasta_da(a[1]))
+                print(R.resumo(r) + f"\nleia {pasta_da(a[1]) / 'REGRESSAO.md'}")
+            return R.codigo(r)
         elif a[:1] == ["aplicar"] and len(a) >= 2:
             print("aplicado:\n" + "\n".join("  " + x for x in aplicar(pasta_da(a[1]), op("--aprovado-por"))))
         elif a[:1] == ["desfazer"] and len(a) == 2:

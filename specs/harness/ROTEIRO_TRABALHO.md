@@ -142,9 +142,11 @@ Com mais de um relatório na pasta, acrescente `relatorio: "<nome>"` abaixo do `
 ```powershell
 python powerbi_migracao/mudar.py propor C:\projetos\copia_pbi specs\.local\powerbi\teste.yml --nome teste
 notepad specs\.local\powerbi\mudancas\teste\MUDANCA.md
+python powerbi_migracao/mudar.py regressao teste
 python powerbi_migracao/mudar.py aplicar teste --aprovado-por "eu"
 ```
 
+   A `regressao` tem de dizer `0 sem explicação`: a medida de teste é nova e não pode mudar nenhum outro número. Ela usa dado fictício.
 5. Abra o `.pbip` da cópia no Power BI Desktop. O cartão e o gráfico novos ficam **no fim da página**. Compare com a medida original.
 6. Feche sem salvar e desfaça com `python powerbi_migracao/mudar.py desfazer teste`. Se o Power BI gravou algo ao abrir, ele se recusa: anote e apague a cópia.
 7. Se sobrar tempo e a parte 0 permitir, peça o mesmo ao Copilot com `/mudar-powerbi`, com outro `nome`. Ele tem de parar antes do `aplicar`.
@@ -210,6 +212,7 @@ Traga só as respostas abaixo, sem nome de tabela, de coluna, de relatório, de 
 | 3 | Quantos números bateram e quantos não? As causas apontadas estavam certas? | |
 | 3 | Com filtro, os 3 cartões bateram? | |
 | 3 | O que ficou diferente no desenho? | |
+| 3B | O que a `regressao` respondeu (ok, parcial, reprovada)? Quantos visuais ficaram sem comparar? | |
 | 3B | O projeto mudado abriu? Se não, qual mensagem? | |
 | 3B | O cartão e o gráfico bateram com a medida original? Como ficou a aparência? | |
 | 3B | O `desfazer` funcionou? O Copilot parou antes de aplicar? | |

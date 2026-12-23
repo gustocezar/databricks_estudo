@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Regressão do Power BI: o que mais mudou quando um indicador muda
+- **O que mudou:** `mudar.py regressao <nome>` refaz, com o mesmo dado fictício, os números de todos os relatórios da pasta antes e depois da proposta, e separa o que foi pedido, o que é consequência e o que mudou sem explicação, que reprova. Com duas pastas, compara uma mudança feita no Power BI Desktop. Visual que não deu para calcular aparece no parecer, e nenhum número comparado nunca vira aprovação.
+- **Por quê:** o dono quer alterar indicadores pelos arquivos e saber se algo mais mudou. No ensaio, uma medida alterada por um relatório só aparecia no outro relatório da pasta.
+- **Onde:** `powerbi_migracao/regressao.py` e `testes_regressao.py` (novos), `mudar.py`, `governanca/mutantes.py`, skill `/mudar-powerbi`, roteiro do trabalho (parte 3B).
+- **Conferência:** `mudar.py testar` 108/108 e 27/27; mutantes `regressao_powerbi` 18 de 18; no projeto fictício, sem mudança, 80 visuais iguais; com o ticket médio alterado, só ele e o rótulo dele mudam; com uma medida trocada fora do pedido, reprova.
+- **Não verificado:** um projeto real; se os números batem com os que o Power BI calcula; o Windows; a skill com o passo novo no Copilot e no Codex. Página nova por código continua sem existir.
+- **Docs atualizadas:** MUDAR · skill · roteiro do trabalho · ONDE_ESTA · Situação · 09 · inventário
+
 ### Linha repetida no dado deixa de virar total errado no painel e na apresentação
 - **O que mudou:** a regra H16 barra o dataset em que a mesma combinação (mês e forma de pagamento, por exemplo) aparece duas vezes, e diz qual. A chave são as colunas de texto, os eixos e o que a tabela mostra como texto; um dado mais detalhado de propósito declara `chave` no `painel.yml`, sem aceitar o valor medido nela. O painel e os seis modelos de apresentação param antes de desenhar. O `conferir` do painel reprova o HTML já desenhado com repetição, e o da apresentação passou a acusar dado mudado depois da consulta.
 - **Por quê:** a revisão independente mostrou uma queda de 9,2% virar conquista de 22,3% com uma linha repetida. O painel tinha o mesmo defeito, com `checar` e `conferir` aprovando.

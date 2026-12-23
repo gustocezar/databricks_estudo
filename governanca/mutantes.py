@@ -323,6 +323,26 @@ PORTOES = {
         ("aviso-apagado-passa", '            if avisos.get(wid, "") != ', '            if False and avisos.get(wid, "") != ', "alguém apaga o aviso do HTML e o conferir aprova"),
         ("travessao-no-lugar", '{"Incompleto" if v is None else ', '{"" if v is None else ', "o cartão sai sem dizer que está incompleto"),
     ]),
+    "regressao_powerbi": ("powerbi_migracao/regressao.py", [
+        ("um-relatorio-so", "for x in rb if x in ra]\n    vazio", "for x in rb[:1] if x in ra]\n    vazio", "a mudança que só aparece no outro relatório da pasta não é vista"),
+        ("sem-explicacao-calada", "grupo.get(m[0], SOLTA)", "grupo.get(m[0], LIGADA)", "o que ninguém pediu sai como consequência"),
+        ("tudo-e-pedido", "mexidas = set(pedidas) if pedidas is not None else", "mexidas = set(pedidas) if False else", "fórmula mudada por engano vira mudança pedida"),
+        ("sem-dependentes", "r = {n: LIGADA for n in d if chaves & M.depende(depois, n)}", "r = {}", "quem depende da medida reprova sem motivo"),
+        ("visual-sumiu", '            dif(a[k]["titulo"], "o visual", SOLTA', '            (lambda *x: x)(a[k]["titulo"], "o visual", SOLTA', "visual apagado passa"),
+        ("relatorio-sumiu", 'any(r["modelo"] for r in rs)', "False", "relatório ou medida que some passa"),
+        ("aprova-sem-numero", '    if not any(r["visuais"] for r in rs):', "    if False:", "nada foi comparado e o parecer aprova"),
+        ("parcial-vira-ok", "    return PARCIAL if any(", "    return OK if any(", "visual que não deu para calcular some do parecer"),
+        ("vazio-e-comparado", '        if y["medidas"] and not algum:', "        if False:", "visual sem valor conta como conferido"),
+        ("linha-que-some", "        if so:\n", "        if False:\n", "linha que some do visual não é vista"),
+        ("total-de-fora", 'for parte in ("dataset", "total"):', 'for parte in ("dataset",):', "o total da tabela muda e ninguém vê"),
+        ("rotulo-de-fora", '            if v.get("sub_coluna"):', "            if False:", "o texto do cartão muda e ninguém vê"),
+        ("renome-como-sumico", "if nomes.get(n, n) not in mb]", "if n not in mb]", "renomear reprova sem motivo"),
+        ("outro-tipo", '    if estrutura(ia["modelo"]) != estrutura(ib["modelo"]):', "    if False:", "compara números de dados diferentes"),
+        ("eixo-trocado", '        if (x["filtros"], x["chaves"]) != (y["filtros"], y["chaves"]):', "        if False:", "visual com outro eixo é comparado como se fosse o mesmo"),
+        ("tolerancia-larga", "<= 1e-9 * max", "<= 1e-3 * max", "diferença pequena passa como igual"),
+        ("sem-aviso-de-ausente", "for m in sorted(alvo - vistas)]", "for m in []]", "a pessoa acha que a medida foi comparada"),
+        ("saida-zero", "    return 1 if r[\"parecer\"] in (REPROVADA, SEM_PROVA) else 0", "    return 0", "o CI passa com regressão"),
+    ], "powerbi_migracao/testes_regressao.py"),
     "linha_repetida": ("paineis_html/painel_html.py", [
         ("repetida-aceita", "            if rep:\n                r.append(achado(\"H16\"", "            if False:\n                r.append(achado(\"H16\"", "a linha repetida soma duas vezes e a queda vira alta (23/12)"),
         ("so-a-identica", "tuple(l[i] for i in pos) for l in", "tuple(l) for l in", "a mesma parte com dois valores diferentes passa"),
@@ -646,7 +666,7 @@ PORTOES = {
 
 
 # portão cujos casos só rodam com uma biblioteca ou com o Node: sem ela, o mutante sairia VIVO sem ter sido avaliado
-PRECISA = dict.fromkeys(("dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb") | {"formas": "node"}
+PRECISA = dict.fromkeys(("regressao_powerbi", "dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb") | {"formas": "node"}
 
 
 def copiar(destino):

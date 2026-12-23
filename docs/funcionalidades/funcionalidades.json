@@ -1007,7 +1007,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Mudar o Power BI por código (22/12)",
-   "falta": "abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência dos visuais; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe",
+   "falta": "a regressão num projeto real, e se os números dela batem com os do Power BI; abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência dos visuais; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe",
    "evidencia": "o 09 não diz o que espera",
    "quem": "não anotado",
    "impacto": "não anotado",
