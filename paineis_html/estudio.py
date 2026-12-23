@@ -14,7 +14,7 @@ perguntas, a Genie escreve o SQL, e as checagens e o warehouse dão os números 
 entrou pelo botão "Entrar no Databricks" (estudio_login.py) ou já tinha o perfil do projeto na máquina. O botão
 "Verificar o meu acesso" lê a API do Databricks nas duas. O servidor só atende esta máquina.
 Um relatório do Power BI entra por link ou arquivo (estudio_powerbi.py, sobre powerbi_migracao/).
-O desenho, o checador (H01 a H14) e a camada React são os do painel_html.py: aqui não há outro gerador de HTML.
+O desenho, o checador (H01 a H16) e a camada React são os do painel_html.py: aqui não há outro gerador de HTML.
 
 O navegador nunca manda SQL nem número: manda o texto, o nome do layout, os ajustes e, se quiser, a marca da empresa
 (estudio_marca.py), e a especificação é remontada aqui. Como entregar o painel é a recomendação do estudio_entrega.py.

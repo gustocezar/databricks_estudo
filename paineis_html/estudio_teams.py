@@ -7,7 +7,7 @@
                                                                     paineis_html/teams/requirements.txt
   python3 paineis_html/estudio_teams.py testar_sdk                  o bot pelo SDK, com o Teams simulado (sem rede)
 
-O texto passa pelo mesmo caminho do estúdio: assuntos, consultas checadas, layout e checador H01 a H14. O cartão leva só o
+O texto passa pelo mesmo caminho do estúdio: assuntos, consultas checadas, layout e checador H01 a H16. O cartão leva só o
 resumo, porque o Teams não mostra HTML dentro da mensagem. O painel fica guardado neste servidor, só na memória, por um dia,
 e o link só abre para quem fez o pedido.
 

@@ -6,7 +6,7 @@ argument-hint: o pedido em texto livre e um nome curto para a pasta
 
 <!-- Fonte única desta skill, na porta aberta que o Codex lê. O Copilot (.github/skills/) e o Claude Code
      (.claude/skills/) recebem cópias geradas por governanca/portas.py. O contrato é o paineis_html/painel_html.py:
-     as regras H01 a H14 e a conferência rodam igual em qualquer agente, e o testar roda no CI. -->
+     as regras H01 a H16 e a conferência rodam igual em qualquer agente, e o testar roda no CI. -->
 
 Você recebeu um pedido de painel em texto livre. Siga os passos nesta ordem. **Você nunca escreve um número no painel:
 todo número vem do warehouse, e a conferência prova isso.** Desenho e motivos em
@@ -39,6 +39,8 @@ Copie a estrutura de [paineis_html/exemplos/carteira/painel.yml](../../../painei
 - **Texto sem número:** título, descrição, nota e texto não levam dígito (escreva "seis meses", não o algarismo). O
   número vem do dado.
 - Mês em curso incompleto: deixe-o de fora (`mes < max(mes)`) e diga isso numa `nota`.
+- **Uma linha por combinação:** a mesma combinação duas vezes dobra o total e é barrada (H16). Corrija o SQL (agrupe, ou conserte o
+  join). Só declare `chave: [<colunas>]` no dataset quando o grão for mais fino de propósito, nunca para calar o erro.
 - Rótulos legíveis no próprio SQL (por exemplo `initcap(lower(replace(col, '_', ' ')))`).
 - Gráfico: linha para tempo, barra para comparar, barra empilhada para composição, `barra_h` para ranking ou safra,
   tabela para detalhe. No máximo 8 séries por gráfico. Um eixo só.

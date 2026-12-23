@@ -25,11 +25,12 @@ A pasta de um painel tem:
 Painéis com dado real ficam fora do Git, em specs/.local/paineis/<nome>/ (decisão do dono em 15/12); só o exemplo
 fictício vai para o repositório. A skill /painel-html (.agents/skills/painel-html) leva o pedido até aqui.
 
-Desenho e motivos: referencias/fabrica_agentica/PAINEL_HTML.md. Regras H01 a H12 em REGRAS (as de painel AI/BI de
+Desenho e motivos: referencias/fabrica_agentica/PAINEL_HTML.md. Regras H01 a H16 em REGRAS (as de painel AI/BI de
 governanca/paineis.py, adaptadas, mais as de KPI semiaditivo, dado pessoal e número escrito pelo modelo).
 """
 from __future__ import annotations
 
+import collections
 import hashlib
 import html
 import json
@@ -81,6 +82,7 @@ REGRAS = {
     "H13": ("erro", "SQL que não é só leitura (só SELECT ou WITH, um comando, sem escrita)"),
     "H14": ("erro", "dataset com mais linhas que o limite de agregado (MAX_LINHAS)"),
     "H15": ("erro", "forma sem um campo que ela pede (calor e multiplos: serie; meta: meta), ou com mais de um valor"),
+    "H16": ("erro", "linha repetida no dataset: o total somaria a mesma parte duas vezes (corrija o SQL, ou declare a chave)"),
 }
 
 
@@ -117,6 +119,43 @@ def colunas_do_widget(w: dict) -> list[str]:
     cols += y if isinstance(y, list) else [y]
     cols += [c["coluna"] if isinstance(c, dict) else c for c in w.get("colunas", [])]
     return [c for c in cols if c]
+
+
+def hash_linhas(linhas: list) -> str:
+    return hashlib.sha256(json.dumps(linhas, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def dado_mexido(dados: dict) -> list[str]:
+    """Dataset cujas linhas não são mais as que a consulta gravou."""
+    return [f"dataset {n}: hash das linhas não confere com o registrado na consulta"
+            for n, ds in dados["datasets"].items() if ds.get("hash") and ds["hash"] != hash_linhas(ds["linhas"])]
+
+
+def repetidas(spec: dict, nome: str, ds: dict) -> str:
+    """O grão de um dataset: a `chave` declarada no painel.yml ou, sem ela, as colunas de texto e as que os widgets usam como eixo
+    ou mostram como texto (a versão de uma regra, por exemplo). Devolve o que está errado nele, ou ''."""
+    usos = [w for _, w in widgets(spec) if w.get("dataset") == nome]
+    if not usos:      # ninguém mostra: o modelo executivo deixa a tabela de fora e guarda o dataset
+        return ""
+    chave = ((spec.get("datasets") or {}).get(nome) or {}).get("chave")
+    if chave:
+        chave = [chave] if isinstance(chave, str) else list(chave)
+        valores = {c for w in usos for c in [w.get("coluna"), w.get("meta"), *(w["y"] if isinstance(w.get("y"), list) else [w.get("y")])] if c}
+        ruins = [str(c) for c in chave if c not in ds["colunas"] or c in valores]
+        if ruins:
+            return f"chave com coluna que não existe ou que é o valor medido: {', '.join(ruins)}"
+    else:
+        eixos = {w.get(k) for w in usos for k in ("x", "serie", "categoria")}
+        eixos |= {c["coluna"] for w in usos for c in w.get("colunas", []) if isinstance(c, dict) and c.get("formato") == "texto"}
+        chave = [c for i, c in enumerate(ds["colunas"]) if c in eixos or any(isinstance(l[i], str) for l in ds["linhas"])]
+    pos = [ds["colunas"].index(c) for c in chave]
+    vezes = collections.Counter(tuple(l[i] for i in pos) for l in ds["linhas"])
+    dup = [k for k, n in vezes.items() if n > 1]
+    if not dup:
+        return ""
+    if not chave:
+        return "mais de uma linha, e nenhuma coluna diz o que cada uma é"
+    return "; ".join(" · ".join(str(v) for v in k) for k in dup[:3]) + (f" e mais {len(dup) - 3}" if len(dup) > 3 else "") + f" (chave: {', '.join(chave)})"
 
 
 # ---------- regras ----------
@@ -203,6 +242,9 @@ def checar(spec: dict, dados: dict | None = None, fic: dict | None = None) -> li
             pessoais = [c for c in ds.get("colunas", []) if PESSOAL.search(c)]
             if pessoais:
                 r.append(achado("H06", f"dataset {nome}", ", ".join(pessoais)))
+            rep = repetidas(spec, nome, ds)
+            if rep:
+                r.append(achado("H16", f"dataset {nome}", rep))
     return r
 
 
@@ -610,10 +652,8 @@ def conferir(pasta: pathlib.Path) -> list[str]:
                 ruins.append(f"KPI {w.get('titulo', wid)}: HTML {escritos.get(wid)} ≠ dado {v!r}")
             if avisos.get(wid, "") != _esc(aviso_kpi(w, dados["datasets"][w["dataset"]])):
                 ruins.append(f"KPI {w.get('titulo', wid)}: o aviso de dado faltando no HTML não é o do dado")
-    for n, ds in dados["datasets"].items():
-        if ds.get("hash") and ds["hash"] != hashlib.sha256(json.dumps(ds["linhas"], ensure_ascii=False).encode()).hexdigest()[:16]:
-            ruins.append(f"dataset {n}: hash das linhas não confere com o registrado na consulta")
-    return ruins
+    ruins += [f"H16: dataset {n}: linha repetida: {rep}" for n, ds in dados["datasets"].items() if (rep := repetidas(spec, n, ds))]
+    return ruins + dado_mexido(dados)
 
 
 # ---------- consulta no warehouse (H2) ----------
@@ -661,7 +701,7 @@ def consultar(pasta: pathlib.Path, executar=None, agora=None) -> dict:
             raise SystemExit(f"dataset {nome}: {len(linhas)} linhas, acima de {MAX_LINHAS}; agregue (H14)")
         vals = tipar(linhas, colunas)
         ds[nome] = {"colunas": colunas, "linhas": vals, "executado_em": agora,
-                    "hash": hashlib.sha256(json.dumps(vals, ensure_ascii=False).encode()).hexdigest()[:16]}
+                    "hash": hash_linhas(vals)}
     return {"gerado_em": agora[:10], "origem": "warehouse do projeto (consulta só leitura)", "ficticio": False, "datasets": ds}
 
 
@@ -1128,9 +1168,47 @@ def testar() -> bool:
     casos.append(("H14 dataset grande demais", "H14" in cods(spec, d6)))
     casos.append(("tipar converte número e mantém texto",
                   tipar([{"m": "2026-01-01", "v": "10", "p": "0.25"}], ["m", "v", "p"]) == [["2026-01-01", 10, 0.25]]))
+    # contraprova de 23/12: a linha repetida virava queda em alta
+    def repete(valor=None, hash_novo=True):
+        d = json.loads(json.dumps(dados))
+        ds = d["datasets"]["ds_recuperacao"]
+        nova_linha = list(next(l for l in ds["linhas"] if l[:2] == ["2026-12", "boleto"]))
+        nova_linha[2] = nova_linha[2] if valor is None else valor
+        ds["linhas"].append(nova_linha)
+        if hash_novo:
+            ds["hash"] = hash_linhas(ds["linhas"])
+        return d
+    chave = lambda *c: muda(lambda s: s["datasets"]["ds_recuperacao"].update(chave=list(c)))
+    det = [a["detalhe"] for a in checar(spec, repete()) if a["codigo"] == "H16"]
+    casos.append(("H16 linha repetida, dizendo qual", det == ["2026-12 · boleto (chave: mes, forma_pagamento)"]))
+    casos.append(("H16 mesma parte com dois valores também é repetida", "H16" in cods(spec, repete(1.0))))
+    fino = repete(1.0)
+    ds_f = fino["datasets"]["ds_recuperacao"]
+    ds_f["colunas"] = ds_f["colunas"] + ["loja"]
+    ds_f["linhas"] = [l + [k] for k, l in enumerate(ds_f["linhas"])]
+    casos.append(("H16 grão mais fino passa quando a chave é declarada, e só então",
+                  "H16" in cods(spec, fino) and cods(chave("mes", "forma_pagamento", "loja"), fino) == set()))
+    casos.append(("H16 chave declarada também pega a repetição", "H16" in cods(chave("mes", "forma_pagamento"), repete())))
+    casos.append(("H16 chave não aceita o valor medido nem coluna que não existe",
+                  "H16" in cods(chave("mes", "forma_pagamento", "valor_recuperado"), repete(1.0)) and "H16" in cods(chave("mes", "xx"))))
+    sem_uso = muda(lambda s: [p.update(widgets=[w for w in p["widgets"] if w.get("dataset") != "ds_recuperacao"]) for p in s["paginas"]])
+    casos.append(("H16 não olha dataset que nenhum widget mostra", "H16" not in cods(sem_uso, repete())))
+    ano = json.loads(json.dumps(dados))
+    ano["datasets"]["ds_evolucao"]["linhas"] = [[2020 + k, *l[1:]] for k, l in enumerate(ano["datasets"]["ds_evolucao"]["linhas"])]
+    casos.append(("H16 eixo em número, como o ano, identifica a linha", "H16" not in cods(spec, ano)))
+    como_texto = muda(lambda s: s["paginas"][0]["widgets"].append(
+        {"tipo": "tabela", "titulo": "Lojas", "dataset": "ds_recuperacao", "colunas": ["mes", {"coluna": "loja", "formato": "texto"}]}))
+    casos.append(("H16 número que a tabela mostra como texto identifica a linha", "H16" not in cods(como_texto, fino)))
+    ano["datasets"]["ds_evolucao"]["linhas"][1][0] = 2020
+    casos.append(("H16 eixo em número repetido é pego", "H16" in cods(spec, ano)))
     with tempfile.TemporaryDirectory() as t:
         p = pathlib.Path(t)
         (p / "painel.yml").write_text((EXEMPLO / "painel.yml").read_text(encoding="utf-8"), encoding="utf-8")
+        for d8, cod, nome in ((repete(), "H16", "conferir reprova painel já desenhado com linha repetida"),
+                              (repete(hash_novo=False), "hash das linhas", "conferir pega dado mudado depois da consulta")):
+            (p / "dados.json").write_text(json.dumps(d8, ensure_ascii=False), encoding="utf-8")
+            (p / "painel.html").write_text(desenhar(spec, d8), encoding="utf-8")
+            casos.append((nome, any(cod in x for x in conferir(p))))
         falso = lambda sql: ("SUCCEEDED", "", [{"mes": "2026-01-01", "saldo_em_aberto": "1.5"}])
         d7 = consultar(p, executar=falso, agora="2026-12-15T22:00:00-03:00")
         casos.append(("consultar grava só o agregado, tipado e com hash",

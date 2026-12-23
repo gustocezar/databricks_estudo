@@ -323,6 +323,17 @@ PORTOES = {
         ("aviso-apagado-passa", '            if avisos.get(wid, "") != ', '            if False and avisos.get(wid, "") != ', "alguém apaga o aviso do HTML e o conferir aprova"),
         ("travessao-no-lugar", '{"Incompleto" if v is None else ', '{"" if v is None else ', "o cartão sai sem dizer que está incompleto"),
     ]),
+    "linha_repetida": ("paineis_html/painel_html.py", [
+        ("repetida-aceita", "            if rep:\n                r.append(achado(\"H16\"", "            if False:\n                r.append(achado(\"H16\"", "a linha repetida soma duas vezes e a queda vira alta (23/12)"),
+        ("so-a-identica", "tuple(l[i] for i in pos) for l in", "tuple(l) for l in", "a mesma parte com dois valores diferentes passa"),
+        ("chave-ignorada", "    if chave:\n        chave = [chave]", "    if False:\n        chave = [chave]", "o painel de grão mais fino, declarado, é barrado"),
+        ("chave-com-valor", "if c not in ds[\"colunas\"] or c in valores]", "if c not in ds[\"colunas\"]]", "pôr o valor na chave esconde a repetição"),
+        ("ano-numerico", "if c in eixos or any(", "if any(", "eixo com ano em número é barrado sem motivo"),
+        ("numero-como-texto", "        eixos |= {c[\"coluna\"] for", "        eixos |= set() and {c[\"coluna\"] for", "tabela com a versão da regra é barrada sem motivo"),
+        ("dataset-sem-uso", "    if not usos:", "    if False:", "o modelo executivo é barrado por uma tabela que não mostra"),
+        ("conferir-aprova", "    ruins += [f\"H16: dataset", "    ruins += [] and [f\"H16: dataset", "o painel antigo, já desenhado com repetição, é aprovado"),
+        ("dado-mexido-passa", "ds[\"hash\"] != hash_linhas(ds[\"linhas\"])]", "False]", "o dado muda depois da consulta e ninguém vê"),
+    ]),
     "cartao_react": ("paineis_html/appkit_modelo/formato.ts", [
         ("nulo-vira-zero", "    if (nulos) return", "    if (false) return", "o app React soma o vazio como zero"),
         ("linha-ausente-calada", "  if (!faltam.length) return '';", "  if (true) return '';", "o app React não avisa a linha que não veio"),
@@ -350,6 +361,7 @@ PORTOES = {
         ("indice-ausente", "    if not idx.exists():\n        ruins.append", "    if not idx.exists():\n        (lambda x: x)", "o conferir aprova a pasta sem índice (22/12)"),
         ("indice-quebrado", '    elif idx.read_text(encoding="utf-8") != indice(spec, esc):', "    elif False:", "o conferir aprova índice com link quebrado (22/12)"),
         ("conferir-cego", "        sys.exit(1 if ruins else 0)", "        sys.exit(0)", "o comando aprova apresentação adulterada"),
+        ("dado-mexido", "    ruins += P.dado_mexido(dados)", "    ruins += []", "o dado muda depois da consulta e o conferir aprova (23/12)"),
     ]),
     "formas_plano": ("powerbi_migracao/desenho.py", [
         ("troca-sem-aviso", "        if t in EM_OUTRA_FORMA:\n            notas.append(", "        if t in EM_OUTRA_FORMA:\n            (lambda x: x)(", "a forma muda no AI/BI e ninguém avisa"),

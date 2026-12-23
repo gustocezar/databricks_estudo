@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Linha repetida no dado deixa de virar total errado no painel e na apresentação
+- **O que mudou:** a regra H16 barra o dataset em que a mesma combinação (mês e forma de pagamento, por exemplo) aparece duas vezes, e diz qual. A chave são as colunas de texto, os eixos e o que a tabela mostra como texto; um dado mais detalhado de propósito declara `chave` no `painel.yml`, sem aceitar o valor medido nela. O painel e os seis modelos de apresentação param antes de desenhar. O `conferir` do painel reprova o HTML já desenhado com repetição, e o da apresentação passou a acusar dado mudado depois da consulta.
+- **Por quê:** a revisão independente mostrou uma queda de 9,2% virar conquista de 22,3% com uma linha repetida. O painel tinha o mesmo defeito, com `checar` e `conferir` aprovando.
+- **Onde:** `paineis_html/painel_html.py`, `paineis_html/apresentacao.py`, `governanca/mutantes.py`, skill `/painel-html`.
+- **Conferência:** `painel_html.py testar` 79/79; `apresentacao.py testar` 48/48; `estudio.py testar` 287/287; mutantes `linha_repetida` 9 de 9 e `apresentacao` 21 de 21; a contraprova da revisão agora termina em recusa, com a queda de 9,2% mantida no controle. Os painéis reais já gravados passam no `checar`: um deles mostrou dois alarmes falsos da primeira versão da regra (a versão da regra de qualidade é número; e o modelo executivo guarda um dataset que não mostra), corrigidos com teste.
+- **Não verificado:** o app React, que consulta na hora e não passa pela H16; uma repetição real vinda do warehouse, porque nenhuma consulta foi feita.
+- **Docs atualizadas:** README do painel HTML · skill · Situação · 09 · tarefas do harness (T8.3 fechada) · inventário
+
 ### Reexecução da contraprova de linha duplicada nas apresentações
 
 - **O que mudou.** A análise independente registrou a reexecução do caso na v1.16.0 e na `main` em `fce2f2c`.

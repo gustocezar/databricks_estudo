@@ -48,7 +48,7 @@ REGRAS = {
     "A03": "número escrito na mensagem (número só vem do dado)",
     "A04": "indicador que não existe neste painel",
     "A05": "não sei se é bom este indicador subir ou descer (diga com --direcao)",
-    "A06": "o painel tem erro na especificação; corrija antes",
+    "A06": "o painel tem erro na especificação ou no dado; corrija antes",
     "A07": "falta dado num dos dois períodos da comparação",
 }
 # o que é bom para cada indicador das fichas: 1 subir, -1 descer. O ticket médio fica de fora: subir não é bom nem ruim por si
@@ -473,7 +473,7 @@ MONTAR = {"executiva": executiva, "mista": mista, "tecnica": tecnica, "acompanha
 def montar(spec, dados, modelo, op=None) -> str:
     erros = [a for a in P.checar(spec, dados) if a["nivel"] == "erro"]
     if erros:
-        raise Recusa("A06", "; ".join(f"{a['codigo']} {a['onde']}" for a in erros[:3]))
+        raise Recusa("A06", "; ".join(f"{a['codigo']} {a['onde']}: {a['texto']}{' · ' + a['detalhe'] if a['detalhe'] else ''}" for a in erros[:3]))
     op = dict(op or {})
     d = op.pop("direcao", None)
     inds = indicadores(spec, dados, {op["indicador"]: d} if d and op.get("indicador") else None)
@@ -538,6 +538,7 @@ def conferir(pasta: pathlib.Path) -> list[str]:
         ruins.append("index.html: não existe")
     elif idx.read_text(encoding="utf-8") != indice(spec, esc):
         ruins.append("index.html: diferente do que o escolha.json gera")
+    ruins += P.dado_mexido(dados)
     return ruins + [f"{a.name}: fora do escolha.json" for a in dest.glob("*.html") if a.stem not in esc and a.stem != "index"]
 
 
@@ -630,6 +631,10 @@ def testar() -> bool:
                 l[2] = valor
         return d
     rec = {"indicador": "valor_recuperado"}
+    dup = json.loads(json.dumps(dados))
+    ls = dup["datasets"]["ds_recuperacao"]["linhas"]
+    ls.append(list(next(l for l in ls if l[:2] == ["2026-12", "boleto"])))
+    casos.append(("linha repetida não vira apresentação, em nenhum modelo (23/12)", all(recusa("A06", m, rec if m in ("conquista", "alerta") else None, d=dup) for m in MODELOS)))
     sai = lambda m, d, op=None: montar(spec, d, m, op)      # noqa: E731
 
     def firme(f):
@@ -671,6 +676,13 @@ def testar() -> bool:
         casos.append(("autocontido, e fictício marcado em todo slide", all(not re.search(r'(src|href)="https?:|@import|<link ', h) for h in hs.values())
                       and all(h.count('class="fic"') == h.count('<section') for m, h in hs.items() if m != "index")))
         casos.append(("conferir passa no que acabou de sair", conferir(p) == []))
+        d = json.loads(json.dumps(dados))
+        d["datasets"]["ds_recuperacao"]["hash"] = "0" * 16
+        (p / "dados.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        gerar(p)
+        casos.append(("conferir pega dado mudado depois da consulta", any("hash das linhas" in x for x in conferir(p))))
+        (p / "dados.json").write_text((P.EXEMPLO / "dados.json").read_text(encoding="utf-8"), encoding="utf-8")
+        gerar(p)
         idx = p / "apresentacoes" / "index.html"
         certo = idx.read_text(encoding="utf-8")
         idx.write_text(certo.replace("alerta.html", "inexistente.html"), encoding="utf-8")

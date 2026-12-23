@@ -107,6 +107,6 @@
 - [x] **T8.2** Usar as mesmas classes em `linhagem_base.py comparar`.
   - Verificação: `python3 governanca/linhagem_base.py testar` com um caso de cada classe e mutantes pegos.
   - Resultado: 23/12/2026: `linhagem_base.py testar` sem falha, com um caso de cada classe; mutantes de `comparacao` e `classes_diferenca` todos pegos.
-- [ ] **T8.3 · G22** Commit e push da fase 8.
+- [x] **T8.3 · G22** Commit e push da fase 8.
   - Verificação: o CI do commit verde.
-  - Resultado:
+  - Resultado: 23/12, commit `7c89315`, com o CI verde (execução 51243601795).

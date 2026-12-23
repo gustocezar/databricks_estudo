@@ -14,7 +14,7 @@ fictício fica no repositório.
 | Passo | Quem faz | Arquivo |
 |---|---|---|
 | Entender o pedido, escolher os KPIs das [fichas](../governanca/kpis/FICHAS.md), escrever o SQL sobre as metric views | o agente, pela skill `/painel-html` | `painel.yml` |
-| Checar a especificação (regras H01 a H12) | `painel_html.py checar` | — |
+| Checar a especificação (regras H01 a H16) | `painel_html.py checar` | — |
 | Rodar as consultas (só leitura, com o sim do dono) e guardar só agregados, com a hora e o hash | `painel_html.py consultar`; no exemplo, um gerador fictício | `dados.json` |
 | Desenhar o HTML | `painel_html.py desenhar` | `painel.html` |
 | Oferecer quatro modelos com os mesmos dados e adotar o escolhido | `painel_html.py variantes` e `escolher` | `variantes/index.html` |
@@ -22,6 +22,11 @@ fictício fica no repositório.
 
 **O modelo nunca escreve um número no painel.** O texto livre da especificação não pode ter número (H07): todo número
 vem do `dados.json`, e a conferência prova isso.
+
+**Linha repetida é barrada (H16).** Se a mesma combinação, como mês e forma de pagamento, vem duas vezes, o total soma a parte em
+dobro e pode trocar queda por alta. A chave são as colunas de texto, os eixos e o que a tabela mostra como texto. Quando o dado é mais
+detalhado de propósito, declare a chave no dataset, por exemplo `chave: [mes, forma_pagamento, loja]`. O valor medido não entra na
+chave. Painel e apresentação param antes de desenhar, e os dois `conferir` também acusam dado mudado depois da consulta.
 
 ## Modelos para escolher
 
