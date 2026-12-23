@@ -106,7 +106,7 @@ A lista completa, com cerca de 60 perguntas, está em [docs/ONDE_ESTA.md](docs/O
 | Próximo passo de uma base, e de quem é a vez | `python3 governanca/fabrica.py status --pasta specs/<apelido>` e siga o `NEXT=` (P54) |
 | Que caminho cabe no meu acesso ao Databricks | `python3 governanca/cenario.py detectar` (P43) |
 | Migrar um relatório do Power BI | skill `/migrar-powerbi` |
-| Criar ou mudar um indicador num relatório que continua no Power BI | skill `/mudar-powerbi` |
+| Criar, mudar ou renomear um indicador num relatório que continua no Power BI | skill `/mudar-powerbi` |
 | Painel HTML ou React a partir de um pedido | skill `/painel-html` |
 | Fechar uma mudança | skill `/fechar-entrega`; a documentação se confere com `python3 docs/validar_docs.py` |
 | Deu erro | `python3 governanca/licoes.py buscar "<mensagem>"` (P55) |

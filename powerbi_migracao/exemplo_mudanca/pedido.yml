@@ -18,6 +18,14 @@ mudancas:
     cartao:
       pagina: Safras
       titulo: Ainda a receber
+    grafico:
+      pagina: Safras
+      tipo: barras            # colunas, barras, linha ou tabela
+      por: Produto[Produto]
+    incluir:
+      pagina: Safras
+      visual: Safras por produto   # o título ou o id do visual; `mudar.py ver` lista
+      rotulo: Ainda a receber
   - acao: alterar
     nome: Taxa de recuperação
     descricao: Pendências pagas divididas pelas pendências que entraram na safra.

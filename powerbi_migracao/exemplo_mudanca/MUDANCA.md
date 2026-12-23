@@ -19,6 +19,9 @@ VAR Pago = [Valor recuperado da safra]
 RETURN
     Entrou - Pago
 ```
+- **Visual novo:** cartão, na página Safras
+- **Visual novo:** barras, na página Safras, por Produto
+- **Entra no visual:** Safras por produto, na página Safras
 
 ## Taxa de recuperação
 
@@ -37,9 +40,11 @@ RETURN
 - alterado: `pos_venda.SemanticModel/definition/tables/Safras.tmdl`
 - alterado: `pos_venda_negocio.Report/definition/pages/p03_safras/page.json`
 - novo: `pos_venda_negocio.Report/definition/pages/p03_safras/visuals/mbdf7efda30e65a55910/visual.json`
+- novo: `pos_venda_negocio.Report/definition/pages/p03_safras/visuals/mc3a1c968c2d35ccaa14/visual.json`
+- alterado: `pos_venda_negocio.Report/definition/pages/p03_safras/visuals/v08_tableex/visual.json`
 
 ## O que falta conferir
 
 - O valor: ele não é calculado aqui. Abra o projeto no Power BI, atualize e compare com a fonte.
-- A aparência do cartão, pelo mesmo caminho.
+- A aparência dos visuais, pelo mesmo caminho.
 - A linha a linha está em `mudanca.diff`.

@@ -1,6 +1,6 @@
 ---
 name: mudar-powerbi
-description: Cria ou altera um indicador (medida DAX) num projeto do Power BI (.pbip) por código, sem abrir o Power BI, e põe o cartão na página, com regras que barram fórmula com problema, a diferença para uma pessoa aprovar e a volta atrás, do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for criar, mudar ou revisar medida, indicador ou cartão de um relatório que continua no Power BI. Para levar o relatório a outra ferramenta, use migrar-powerbi.
+description: Cria, altera ou renomeia um indicador (medida DAX) num projeto do Power BI (.pbip) por código, sem abrir o Power BI, e o põe na página em cartão, gráfico ou tabela, com regras que barram fórmula com problema, a diferença para uma pessoa aprovar e a volta atrás, do mesmo jeito no Copilot, no Codex e no Claude Code. Use quando o pedido for criar, mudar, renomear ou revisar medida, indicador, cartão, gráfico ou tabela de um relatório que continua no Power BI. Para levar o relatório a outra ferramenta, use migrar-powerbi.
 argument-hint: a pasta do projeto (.pbip) e o indicador que você quer
 ---
 <!-- GERADO por governanca/portas.py a partir de .agents/skills/mudar-powerbi/SKILL.md. Não edite: mude a fonte e rode `python3 governanca/portas.py gerar`. -->
@@ -19,6 +19,7 @@ python3 powerbi_migracao/mudar.py ver "<pasta do projeto>"
 ```
 
 - **`.pbix` ou `.pbit`:** não dá para mudar por código. Peça à pessoa: Power BI Desktop, *Arquivo > Salvar como > Projeto do Power BI*.
+- **M18, mudanças pendentes:** a pessoa abre no Power BI Desktop, aplica ou descarta, e salva. Não apague o arquivo por ela.
 - **Só a pasta `.Report`:** o relatório usa um modelo publicado. Peça o modelo, também como projeto, ao dono dele, e ponha as duas pastas juntas.
 
 ## 2. Entender o indicador
@@ -34,9 +35,15 @@ Fora do Git se o projeto é real, em `specs/.local/powerbi/`. O modelo comentado
 
 | `acao` | O que faz | Campos |
 |---|---|---|
-| `criar` | medida nova | `tabela`, `nome`, `formula`, `formato`, `descricao`, `dono`, e `kpi` (id da ficha) ou `fora_das_fichas` (motivo); `pasta` e `cartao` são opcionais |
-| `alterar` | troca só o que vier | `nome` e um ou mais de `formula`, `formato`, `descricao`, `dono`; `cartao` é opcional |
-| `cartao` | cartão de medida que já existe | `nome` e `cartao` |
+| `criar` | medida nova | `tabela`, `nome`, `formula`, `formato`, `descricao`, `dono`, e `kpi` (id da ficha) ou `fora_das_fichas` (motivo); `pasta`, `cartao`, `grafico` e `incluir` são opcionais |
+| `alterar` | troca só o que vier | `nome` e um ou mais de `formula`, `formato`, `descricao`, `dono`; `cartao`, `grafico` e `incluir` são opcionais |
+| `cartao` | cartão de medida que já existe | `nome` e `cartao` (`pagina`, `titulo`, `posicao`) |
+| `grafico` | gráfico ou tabela novos | `nome` e `grafico` (`pagina`, `tipo`: colunas, barras, linha ou tabela, `por`: `Tabela[Coluna]`, `titulo`, `posicao`) |
+| `incluir` | medida num visual que já existe | `nome` e `incluir` (`pagina`, `visual`: título ou id, `rotulo`); o `ver` lista os que aceitam |
+| `renomear` | troca o nome na medida, em quem a usa e nos relatórios da pasta | `nome` e `novo_nome`, sozinho no pedido |
+
+Prefira `incluir` a criar um visual parecido com um que a página já tem. Antes de `renomear`, pergunte se há relatório ou Excel fora da pasta ligado ao modelo:
+o código não os vê, e eles quebram.
 
 ## 4. Propor
 
@@ -67,5 +74,5 @@ Se a pessoa mudar de ideia, `mudar.py desfazer <nome>`. Os dois se recusam quand
 ## 7. O que dizer no fim
 
 - O que mudou e quem aprovou.
-- **O que falta:** abrir o projeto no Power BI, atualizar, comparar o valor com a fonte e olhar o cartão. Até lá, o indicador não está conferido.
+- **O que falta:** abrir o projeto no Power BI, atualizar, comparar o valor com a fonte e olhar os visuais. Até lá, o indicador não está conferido.
 - Publicar no Power BI não faz parte desta skill. Commit e envio ao Git pedem o sim da pessoa.

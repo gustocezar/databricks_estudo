@@ -16,6 +16,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 23/12/2026
+
+### `/mudar-powerbi`: gráficos, tabelas, renomear e mudanças pendentes
+- **O que mudou:** a medida agora entra também em gráfico de colunas, barras ou linha, em tabela, ou num visual que já existe. `renomear` troca o nome na medida, nas fórmulas que a usam e em todos os relatórios da pasta, e se recusa quando o nome está onde o código não mexe. Projeto com mudança pendente no Power BI é barrado (M18). As regras vão até M23.
+- **Por quê:** pedido do dono: mexer no Power BI só por código. A Microsoft avisa que o Power BI descarta a fórmula editada por fora quando aplica mudanças pendentes, e a primeira versão não via isso.
+- **Onde:** `powerbi_migracao/mudar.py`, `testes_mudar.py`, `MUDAR.md`, `exemplo_mudanca/`, a skill `mudar-powerbi` e `governanca/mutantes.py`.
+- **Conferência:** `mudar.py testar` 108/108; 36 de 36 mutantes pegos; o projeto fictício com gráficos, tabela, medida incluída e medida renomeada passou nos esquemas oficiais da Microsoft (109 arquivos); renomear e voltar devolve o projeto igual, byte a byte.
+- **Não verificado:** nada foi aberto no Power BI Desktop, então nem o valor nem a aparência dos visuais foram vistos; a skill não rodou no Copilot nem no Codex; publicar não existe.
+- **Docs atualizadas:** MUDAR · skill · AGENTS · onde está · 09 · 11 · Situação
+
 ## 22/12/2026
 
 ### Mudar o Power BI por código: skill `/mudar-powerbi`

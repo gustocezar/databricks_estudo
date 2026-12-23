@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 0.6
+     "segundos": 0.5
     }
    ],
    "lacunas": 2
@@ -316,27 +316,27 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 2.4
+     "segundos": 2.5
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.2
     },
     {
      "comando": "python3 paineis_html/apresentacao.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.3
     },
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 3.8
+     "segundos": 3.9
     },
     {
      "comando": "python3 powerbi_migracao/mudar.py testar",
      "ok": true,
-     "segundos": 0.8
+     "segundos": 1.3
     }
    ],
    "lacunas": 8
@@ -530,7 +530,7 @@
     {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
@@ -991,7 +991,7 @@
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Mudar o Power BI por código (22/12)",
-   "falta": "abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência do cartão; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe",
+   "falta": "abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência dos visuais; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe",
    "evidencia": "o 09 não diz o que espera",
    "quem": "não anotado",
    "impacto": "não anotado",
@@ -1009,5 +1009,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "22/12/2026 23:43 (Brasília)"
+ "demonstracao": "23/12/2026 00:13 (Brasília)"
 }

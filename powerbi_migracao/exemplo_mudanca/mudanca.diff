@@ -35,7 +35,7 @@
    "displayName": "Safras",
    "displayOption": "FitToWidth",
 -  "height": 744,
-+  "height": 860,
++  "height": 1100,
    "width": 1280
  }
 --- /dev/null
@@ -116,3 +116,109 @@
 +    "drillFilterOtherVisuals": true
 +  }
 +}
+--- /dev/null
++++ depois/pos_venda_negocio.Report/definition/pages/p03_safras/visuals/mc3a1c968c2d35ccaa14/visual.json
+@@ -0,0 +1,79 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
++  "name": "mc3a1c968c2d35ccaa14",
++  "position": {
++    "x": 12.0,
++    "y": 852,
++    "width": 620,
++    "height": 232,
++    "z": 9000,
++    "tabOrder": 9000
++  },
++  "visual": {
++    "visualType": "clusteredBarChart",
++    "query": {
++      "queryState": {
++        "Category": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Produto"
++                    }
++                  },
++                  "Property": "Produto"
++                }
++              },
++              "queryRef": "Produto.Produto",
++              "nativeQueryRef": "Produto"
++            }
++          ]
++        },
++        "Y": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Safras"
++                    }
++                  },
++                  "Property": "Valor ainda a receber da safra"
++                }
++              },
++              "queryRef": "Safras.Valor ainda a receber da safra",
++              "nativeQueryRef": "Valor ainda a receber da safra"
++            }
++          ]
++        }
++      }
++    },
++    "objects": {},
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Valor ainda a receber da safra por Produto'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  }
++}
+--- antes/pos_venda_negocio.Report/definition/pages/p03_safras/visuals/v08_tableex/visual.json
++++ depois/pos_venda_negocio.Report/definition/pages/p03_safras/visuals/v08_tableex/visual.json
+@@ -104,6 +104,21 @@
+               "queryRef": "Safras.Valor recuperado da safra",
+               "nativeQueryRef": "Valor recuperado da safra",
+               "displayName": "Valor recuperado"
++            },
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Safras"
++                    }
++                  },
++                  "Property": "Valor ainda a receber da safra"
++                }
++              },
++              "queryRef": "Safras.Valor ainda a receber da safra",
++              "nativeQueryRef": "Valor ainda a receber da safra",
++              "displayName": "Ainda a receber"
+             }
+           ]
+         }

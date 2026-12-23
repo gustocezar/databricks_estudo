@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **41 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 5 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 22/12/2026 23:43 (Brasília).
+**10 funcionalidades**, **41 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 5 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 23/12/2026 00:13 (Brasília).
 
 ## 1 · Mapa
 
@@ -56,7 +56,7 @@
 - **Demonstração sem cota:**
   - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.1 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.6 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.5 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -94,11 +94,11 @@
   - `python3 governanca/genie.py testar`: ok (0.0 s)
   - `python3 governanca/acesso_genie.py testar`: ok (0.0 s)
   - `python3 governanca/paineis.py testar`: ok (0.1 s)
-  - `python3 governanca/paineis.py checar`: ok (2.4 s)
-  - `python3 paineis_html/painel_html.py testar`: ok (0.3 s)
-  - `python3 paineis_html/apresentacao.py testar`: ok (0.1 s)
-  - `python3 powerbi_migracao/migrar.py testar`: ok (3.8 s)
-  - `python3 powerbi_migracao/mudar.py testar`: ok (0.8 s)
+  - `python3 governanca/paineis.py checar`: ok (2.5 s)
+  - `python3 paineis_html/painel_html.py testar`: ok (0.2 s)
+  - `python3 paineis_html/apresentacao.py testar`: ok (0.3 s)
+  - `python3 powerbi_migracao/migrar.py testar`: ok (3.9 s)
+  - `python3 powerbi_migracao/mudar.py testar`: ok (1.3 s)
 - **Lacunas:** 8 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
@@ -144,7 +144,7 @@
   - `python3 governanca/modulos.py checar`: ok (0.0 s)
   - `python3 governanca/cenario.py testar`: ok (0.1 s)
   - `python3 governanca/linhagem_base.py testar`: ok (0.1 s)
-  - `python3 governanca/antes_depois.py testar`: ok (0.1 s)
+  - `python3 governanca/antes_depois.py testar`: ok (0.2 s)
   - `python3 governanca/descobrir_base.py testar`: ok (0.1 s)
 - **Lacunas:** 11 (na seção 3).
 
@@ -208,5 +208,5 @@ Ordem: primeiro o que **barra o nível** de um pilar no quadro de maturidade (fe
 | 37 | não anotado | Qualidade de dados | o `job_run_id` nas fontes da `v_falhas` (o DQX Studio já grava); o custo da qualidade sozinha no medalhão do C08 (job com carga) | o 09 não diz o que espera | 09 · Custo da qualidade (07/12, lacunas 9 e 3) |
 | 38 | não anotado | Qualidade de dados | a frequência e o custo diário do monitor, o primeiro alerta depois do treino; a revisão das candidatas pelo negócio | o 09 não diz o que espera | 09 · POC de profiling (07/12, T4A.1) |
 | 39 | não anotado | Métricas e KPIs | o Power BI Desktop (C07); a resposta da Genie na rotina diária; os KPIs dos pilotos | o 09 não diz o que espera | 09 · Mesmo KPI, mesmo número (P52) |
-| 40 | não anotado | Ontologia, Genie, painéis e Power BI | abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência do cartão; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe | o 09 não diz o que espera | 09 · Mudar o Power BI por código (22/12) |
+| 40 | não anotado | Ontologia, Genie, painéis e Power BI | abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência dos visuais; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe | o 09 não diz o que espera | 09 · Mudar o Power BI por código (22/12) |
 | 41 | não anotado | Operação: conformidade, custo e sustentação | um drift fora do domínio (`de_fora`) e o alerta de uma mudança que ninguém anunciou | o 09 não diz o que espera | 09 · Schema drift (07/12) |

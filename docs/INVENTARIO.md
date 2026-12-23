@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 22/12/2026 23:43. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 23/12/2026 00:13. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -140,7 +140,7 @@
 | `powerbi_migracao` | `leitor.py` | Lê um relatório do Power BI (.pbip em pasta, .pbix, .pbit ou link) e devolve um inventário único: modelo semântico, |
 | `powerbi_migracao` | `lote.py` | Uma pasta com vários relatórios do Power BI: acha os arquivos, junta as versões do mesmo relatório (o .pbix com dados, |
 | `powerbi_migracao` | `migrar.py` | Migra um relatório do Power BI que lê o Databricks: aponte o link ou o arquivo, e saem a linhagem, o modelo semântico, |
-| `powerbi_migracao` | `mudar.py` | Muda um projeto do Power BI (.pbip) por código, sem abrir o Power BI: cria ou altera medida e põe o cartão na página. |
+| `powerbi_migracao` | `mudar.py` | Muda um projeto do Power BI (.pbip) por código, sem abrir o Power BI: cria, altera ou renomeia medida e a põe na página, |
 | `powerbi_migracao` | `pacote.py` | Entrega zipada: abre o .zip com relatórios do Power BI numa pasta própria, fora do Git, para o lote e a leitura seguirem |
 | `powerbi_migracao` | `pedido.py` | Relatório que chega sem o modelo semântico: em vez de só dizer "não migrado", diz o que pedir, a quem e por quê. |
 | `powerbi_migracao` | `prova.py` | Prova da tradução sem Databricks: dados fictícios do modelo Power BI do projeto, o SQL traduzido rodando no DuckDB e as |
