@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Revisão independente confirma correções e reproduz total inflado por duplicidade
+
+- **O que mudou.** A análise independente registra a reavaliação das apresentações na v1.16.0 e o efeito de uma linha duplicada.
+- **Por quê.** Verificar os dois achados da rodada anterior e dar ao responsável uma contraprova da inversão do resultado.
+- **Onde.** [Rodada de 23/12](../analise_independente/rodada_2026-12-23/README.md) e [contraprovas](../analise_independente/rodada_2026-12-23/VERIFICACAO.md).
+- **Conferência.** A07 recusa dado ausente, e a conferência reprova o índice quebrado ou ausente. Uma linha de boleto duplicada transforma queda de 9,2% em alta de 22,3% aceita como conquista. Passaram 46 testes de apresentações, 68 de painel HTML, 108 de edição de Power BI e a validação da documentação.
+- **Não verificado:** apresentações com dado real e PDF impresso, fora dos ensaios locais.
+- **Docs atualizadas.** Índice da análise independente, Situação, quadro testado × falta testar e inventário.
+
 ### Loop noturno de 23/12: fontes triadas, históricos em dia e fechamento certificado
 - **O que mudou:** as 17 fontes que mudaram têm veredito e foram aceitas. O `exportar_historicos.py exportar` aceita uma data, que divide em dois um lote acima de 1 MB; os históricos de 08/12 a 22/12 entraram em duas pastas. `v_fechamento_mensal` e `v_fechamento_diferencas` ganharam o selo de certificadas.
 - **Por quê:** a rodada de 20/12 parou antes da triagem e as de 21 e 22/12 não rodaram; com 15 dias acumulados, o lote deu 1,2 MB e a trava o reprovou. As duas visões do fechamento eram as 2 pendências da regra EST02 no pos_venda.

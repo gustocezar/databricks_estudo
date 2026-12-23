@@ -1,5 +1,7 @@
 # Análise independente do projeto de pós-venda
 
+**Rodada de 23/12/2026.** A revisão da v1.16.0 confirma as duas correções das apresentações HTML e reproduz um novo problema: a duplicação de uma linha transforma a queda em uma conquista aprovada. [Ler a rodada](rodada_2026-12-23/README.md)
+
 **Rodada de 22/12/2026.** A revisão da v1.14.1 confirma as duas correções de aceite e reproduz dois problemas nas apresentações HTML: um total parcial tratado como completo e a aprovação de um índice quebrado ou ausente. [Ler a rodada](rodada_2026-12-22/README.md)
 
 **Rodada de 20/12/2026.** A revisão confirma as correções anteriores e verifica a adoção após a v1.12.0, incluindo o roteiro no trabalho, o harness e dois limites de aceite reproduzíveis. [Ler a rodada](rodada_2026-12-20/README.md)
