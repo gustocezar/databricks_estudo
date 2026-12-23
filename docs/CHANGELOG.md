@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### README novo, com um fluxograma do pedido à entrega
+- **O que mudou:** o README passou de 237 para cerca de 160 linhas e começa pelo que a pessoa quer fazer, com a skill e o comando de cada caso. O fluxograma novo mostra os 7 passos e onde quem decide é a pessoa. Os dois desenhos antigos, o caminho do dado e os 7 passos para uma base nova, foram para `docs/12_FLUXOS.md`, sem mudança.
+- **Por quê:** o README não citava a mudança do Power BI por código, a regressão, as melhorias aprovadas nem as apresentações.
+- **Onde:** `README.md`, `docs/12_FLUXOS.md` (novo).
+- **Conferência:** os 3 desenhos vistos no navegador com o Mermaid 11, o novo em fundo claro e escuro; cores de `docs/marca/marca.json`, que ainda não são de uma marca; links conferidos por `validar_docs.py`.
+- **Não verificado:** a página no próprio GitHub, que só aparece depois do envio.
+- **Docs atualizadas:** README · 12 · docs/README · ONDE_ESTA · inventário
+
 ### Melhorias do Power BI com aprovação, situação e prova
 - **O que mudou:** cada achado do assessment tem id e a lista de itens. `migrar.py melhorias` registra quem aprovou, recusou ou fez cada um, e a releitura da origem diz se o item sumiu. `pedido` transforma em rascunho para o `mudar.py` o que se faz por código: fórmula repetida, formato e descrição de medida. Medida que só lê de outra deixou de contar como fórmula repetida.
 - **Por quê:** o assessment já listava as melhorias, mas não havia onde aprovar nem como saber se foram aplicadas.

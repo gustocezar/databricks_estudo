@@ -1,193 +1,106 @@
-# pos_venda · estudo de Databricks
+# pos_venda · do dado bruto ao painel conferido, com governança por código
 
-Domínio **pós-venda de seguro de vida** (parcelas pendentes de pagamento) construído de ponta a ponta no **Databricks
-Free Edition**: dados sintéticos, medalhão, carga diária com histórico, qualidade (pipeline + DQX Studio), governança no
-Unity Catalog, ontologia com metric views, Genie para o financeiro, painéis AI/BI, painéis a partir de um pedido em texto
-livre, uma opção Power BI para comparação e a migração de um relatório do Power BI para AI/BI, React ou HTML.
+Um framework para Databricks e Power BI: lê uma base ou um relatório, mostra o que melhorar, constrói o que você aprovar e prova que os números batem.
+O caso de referência é o **pós-venda de seguro de vida** (parcelas pendentes de pagamento), feito de ponta a ponta no **Databricks Free Edition** com dados
+**sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen).
 
-Os dados de clientes são **sintéticos**, gerados com o [dbldatagen](https://github.com/databrickslabs/dbldatagen)
-(semente fixa em `01_gerar_one_table.py`).
+**Situação em 23/12/2026:** pronto para o teste numa empresa, na [v1.17.0](docs/VERSOES.md). A v2.0.0 sai depois desse teste. A lista
+de melhorias entrou depois da v1.17.0 e, por enquanto, só está no `main`. O que está provado e o que falta está no
+[quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md).
 
-## Fluxograma do projeto
+## Como funciona
 
-O caminho do dado, da origem até quem usa, e o que confere cada trecho. As caixas laranja barram ou avisam; as azuis são
-o que as pessoas abrem.
-
-```mermaid
-flowchart TD
-    O["Dados sintéticos<br/>one-table, 500 mil linhas"]
-
-    subgraph carga ["Carga diária · 05:00"]
-        direction TB
-        PR{{"Portão: 36 cenários<br/>de regra de negócio<br/>se um falha, nada roda"}}
-        B["Bronze<br/>eventos como chegaram"]
-        BA{{"Barreira de qualidade"}}
-        QT["Quarentena<br/>a linha com erro e o motivo"]
-        SI["Silver<br/>histórico e estado atual"]
-        GO["Gold · modelo estrela<br/>saldo do dia, baixas, movimentos<br/>e mês fechado"]
-        PR -- "passou" --> B --> BA
-        BA -- "erro" --> QT
-        BA -- "certo ou com aviso" --> SI --> GO
-    end
-
-    O --> PR
-
-    subgraph significado ["Significado único"]
-        CT["Contrato da gold<br/>colunas, chaves, dono e prazo"]
-        MV["Ontologia e metric views<br/>cada métrica definida uma vez"]
-        CT ~~~ MV
-    end
-
-    GO --> MV
-    CT -. "diz o que a gold promete" .-> GO
-
-    subgraph uso ["Quem usa"]
-        GE["Genie<br/>pergunta em português"]
-        AB["Painéis AI/BI"]
-        PB["Power BI<br/>em avaliação"]
-        MI["Migração do Power BI<br/>link, arquivo ou pasta, em teste"]
-        HO{{"Assessment e homologação<br/>baseline, valores, tempo"}}
-        ES["Estúdio de painéis<br/>pedido em texto, tabela ou CSV"]
-        TE["Bot do Teams<br/>em simulação"]
-        EN["HTML ou app React"]
-    end
-
-    MV --> GE
-    MV --> AB
-    MV --> PB
-    PB --> MI
-    MI -- "refaz" --> EN
-    MI -- "refaz" --> AB
-    MI --> HO
-    HO -. "não bate: causa e refazer" .-> MI
-    FI["Dados fictícios<br/>quando falta a origem"] -. "só para ver, nunca homologa" .-> MI
-    GE -- "escreve a consulta" --> ES
-    ES --> EN
-    ES --> TE
-
-    subgraph vigia ["Conferência de todo dia"]
-        direction LR
-        V1{{"06:20 · alerta<br/>atraso e falha"}}
-        V2{{"06:30 · DQX Studio<br/>regras de qualidade"}}
-        V3{{"06:45 · sonda<br/>contrato, chaves e KPIs"}}
-        V1 ~~~ V2 ~~~ V3
-    end
-
-    GO -.-> vigia
-
-    classDef trava fill:#FBE6DA,stroke:#A94A14,color:#14213D
-    classDef pessoa fill:#DCE8F1,stroke:#2F6690,color:#14213D
-    class PR,BA,V1,V2,V3 trava
-    class GE,AB,PB,MI,ES,TE,EN pessoa
-```
-
-| Trecho | Onde está no repositório |
-|---|---|
-| Origem e carga | `01_gerar_one_table.py`, [`carga_diaria/`](carga_diaria/README.md), [`regras/`](regras/README.md) |
-| Significado único | [`contratos/`](contratos/README.md), [`governanca/`](governanca/README.md) |
-| Quem usa | `governanca/genie.py`, [`paineis_financeiros/`](paineis_financeiros/README.md), [`paineis_html/`](paineis_html/README.md), [`powerbi_migracao/`](powerbi_migracao/README.md) |
-| Conferência de todo dia | [`sustentacao/`](sustentacao/README.md), [`dqx_studio/`](dqx_studio/README.md), [`conformidade/`](conformidade/README.md) |
-
-Tudo isso é código: um script gera cada peça, o dono aprova o deploy e o CI testa em todo push. O custo de cada parte está
-em [`finops/`](finops/README.md).
-
-## Fluxo do framework
-
-Os 7 passos para levar o framework a uma base nova, com o ciclo que vale em toda mudança. O detalhe de cada passo
-está em [Como usar num case parecido](docs/04_FRAMEWORK.md#como-usar-num-case-parecido). Os passos com **G#** param e
-pedem o sim do dono antes de seguir.
+Tudo segue o mesmo caminho. **Nas caixas laranja, quem decide é você;** nas azuis, o código trabalha.
 
 ```mermaid
 flowchart TD
-    P1["1 · Perfil da base<br/>Passo 0 do playbook: como chega, o que muda,<br/>medidas, dado pessoal, quem consome"]
-    P2["2 · Acesso e o que já existe<br/>cenário só código, plataforma ou apps (P43)<br/>linhagem da base (P45)"]
-    Q{"Já existe modelo<br/>a partir da base?"}
-    P3["3 · Módulos e práticas<br/>assessment e plano por módulos (P50)<br/>mapa de gatilhos · G11"]
-    P4["4 · Construir por camadas<br/>módulos M1 a M13 do playbook<br/>critério de saída em cada um"]
-    P5["5 · Réguas de fora<br/>avaliação independente (P24 a P26)<br/>triagem achado por achado"]
-    P6["6 · Fechar com números gravados<br/>antes × depois (P49) · maturidade (P53)<br/>versão com critérios de aceite"]
-    P7["7 · Registrar<br/>CHANGELOG · trilha · lições · situação"]
+    E1(["Base no Databricks"]) --> A
+    E2(["Relatório do Power BI"]) --> A
+    E3(["Pedido em texto"]) --> A
 
-    P1 --> P2 --> Q
-    Q -- "sim: avaliar ou comparar (G0)" --> P3
-    Q -- "não: recomeçar" --> P3
-    P3 --> P4 --> P5 --> P6 --> P7
-    P5 -- "achado procede" --> P4
-    P7 -. "próxima base ou próxima versão" .-> P1
+    A["<b>1 · Entender</b><br/>assessment, linhagem<br/>e o que já existe"]
+    A --> D1{{"<b>2 · Você decide</b><br/>o que continua, o que sai<br/>e o que melhora"}}
 
-    subgraph ciclo ["Em toda mudança (passo 4)"]
-        direction LR
-        C1["mudar a fonte<br/>(o gerador)"] --> C2["gerar"] --> C3["aplicar<br/>(com o sim do dono)"] --> C4["conferir"] --> C5["testar sem rede<br/>(CI em todo push)"]
-    end
-    P4 -.- ciclo
+    D1 --> C1["<b>3 · Modelo de dados</b><br/>carga, qualidade, gold"]
+    D1 --> C2["<b>3 · Migrar</b><br/>HTML, React, AI/BI"]
+    D1 --> C3["<b>3 · Mudar o Power BI</b><br/>por código"]
+    D1 --> C4["<b>3 · Criar painel</b><br/>e apresentação"]
+    O[("<b>Ontologia</b><br/>indicador oficial,<br/>dono e versão")]
+
+    C1 --> F
+    C2 --> F
+    C3 --> F
+    C4 --> F
+    O -.-> C4
+    O -.-> F
+
+    F["<b>4 · Conferir</b><br/>números, regras<br/>e o que mais mudou;<br/>não bateu, refaz"]
+    F --> D2{{"<b>5 · Você aprova</b><br/>com nome, data<br/>e volta atrás"}}
+    D2 --> P(["<b>6 · Usar</b><br/>painéis, Power BI,<br/>Genie e apps"])
+    P --> V["<b>7 · Vigiar todo dia</b><br/>atraso, qualidade<br/>e indicadores"]
+
+    classDef voce fill:#A94A14,stroke:#A94A14,color:#FBFAF7
+    classDef codigo fill:#2F6690,stroke:#2F6690,color:#FBFAF7
+    classDef ponta fill:#ECE7DD,stroke:#9AA3AE,color:#14213D
+    classDef base fill:#14213D,stroke:#F2A477,color:#FBFAF7
+    class D1,D2 voce
+    class A,C1,C2,C3,C4,F,V codigo
+    class E1,E2,E3,P ponta
+    class O base
 ```
 
-**Pedir um painel em texto livre:** o [manual do estúdio](paineis_html/MANUAL.md) tem o desenho do fluxo, do pedido à
-entrega (HTML, Databricks App, AI/BI ou React).
+A ontologia já serve os painéis, a Genie e a conferência diária. Ao mudar o Power BI, indicador novo sem ficha pede justificativa. Na migração, por enquanto, ela só avisa
+quando já existe um indicador de mesmo nome. O caminho do dado e os 7 passos para uma base nova têm desenho próprio em [Fluxos](docs/12_FLUXOS.md).
 
-**Refazer um relatório do Power BI:** aponte o link, o arquivo ou uma pasta com vários relatórios e versões. A leitura
-faz um assessment com os big numbers (tabelas, joins, regras, indicadores) e melhorias propostas, e grava a baseline. A
-homologação compara valores, indicadores e descrições com o Power BI numa matriz de validação, diz por que cada
-diferença aparece e refaz até bater. O tempo de cada indicador e de cada página é comparado entre as duas versões, e a
-observabilidade mostra a etapa e o parecer de cada relatório. Dá para migrar só uma parte e acrescentar indicadores; sem
-acesso à origem, o relatório abre com dados fictícios que seguem o modelo. O [README da migração](powerbi_migracao/README.md) tem o
-desenho do fluxo, e o [guia de teste](powerbi_migracao/TESTE_NO_TRABALHO.md) leva a outra empresa.
+## O que você quer fazer?
 
-## Para LLMs e agentes
+As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo, sem agente.
 
-Se você é uma LLM ou um agente lendo este repositório, siga o **[AGENTS.md](AGENTS.md)**. Ele traz:
-- a ordem de leitura;
-- onde está cada resposta;
-- as decisões já tomadas;
-- o que é gerado e não se edita à mão;
-- o que registrar a cada mudança.
+| Quero… | Skill | Comando ou guia |
+|---|---|---|
+| levar o framework a uma base minha | `/aplicar-base-bruta` | [guia](docs/06_GUIA_BASE_BRUTA.md) |
+| refazer um relatório do Power BI em HTML, React ou AI/BI | `/migrar-powerbi` | `migrar.py tudo <link ou arquivo> --nome <apelido>` · [guia](powerbi_migracao/README.md) |
+| escolher as melhorias do relatório e acompanhar cada uma | `/migrar-powerbi` | `migrar.py melhorias <apelido>` · [guia](powerbi_migracao/README.md#melhorias-aprovadas-da-proposta-à-prova) |
+| criar, mudar ou renomear um indicador e continuar no Power BI | `/mudar-powerbi` | `mudar.py propor <projeto .pbip> <pedido.yml> --nome <nome>` · [guia](powerbi_migracao/MUDAR.md) |
+| saber o que mais mudou nos números | `/mudar-powerbi` | `mudar.py regressao <nome>` · [guia](powerbi_migracao/MUDAR.md#regressão-o-que-mais-mudou) |
+| criar um painel dizendo o que quero ver | `/painel-html` | `python3 paineis_html/estudio.py servir` · [manual](paineis_html/MANUAL.md) |
+| montar uma apresentação com os números do painel | `/painel-html` | `apresentacao.py sugerir <pasta>` · [guia](paineis_html/README.md) |
+| levar à esteira do Azure DevOps | — | [modelo](devops/azure_devops/README.md) |
+| resolver uma falha ou lentidão | — | [manual de sustentação](docs/07_SUSTENTACAO.md) |
 
-Atalhos:
+`migrar.py` e `mudar.py` ficam em `powerbi_migracao/`; `apresentacao.py`, em `paineis_html/`.
 
-| Pergunta | Responda a partir de |
-|---|---|
-| Qual acelerador databricks-solutions ou projeto databrickslabs usar? | [OPCOES_PARA_LLM.md](referencias/databricks_solutions/OPCOES_PARA_LLM.md), aplicando as 9 regras de escolha |
-| O que faz cada repositório mapeado, que problema resolve e qual o impacto? | [REPOSITORIOS.md](referencias/databricks_solutions/REPOSITORIOS.md) |
-| Como reaplicar em outro case? | Passo 0 do [playbook](docs/02_PLAYBOOK.md) e o mapa de gatilhos do [framework](docs/04_FRAMEWORK.md) |
-| Por que foi feito assim? | [Framework](docs/04_FRAMEWORK.md) (`P##`) e [lições](docs/03_LICOES_APRENDIDAS.md) (`L##`) |
-| Qual é o estado atual? | Tabela "Situação" de [docs/README.md](docs/README.md) e o [CHANGELOG](docs/CHANGELOG.md) |
-| Como aplicar numa base bruta de pendências no Databricks? | [Guia 06](docs/06_GUIA_BASE_BRUTA.md), etapas 0 a 8; no Copilot ou no Claude Code, a skill `/aplicar-base-bruta` |
-| Algo falhou ou está lento? O que fazer no dia a dia? | [Manual de sustentação](docs/07_SUSTENTACAO.md): runbooks, rotina, SLAs e reprocessamento |
-| Tenho um relatório do Power BI e quero refazê-lo em outra ferramenta | [powerbi_migracao](powerbi_migracao/README.md); num agente de código, a skill `/migrar-powerbi` |
-| Quero um painel e só sei dizer o que quero ver | [Manual do estúdio](paineis_html/MANUAL.md); num agente de código, a skill `/painel-html` |
-| O que já foi testado e o que falta testar? | [Quadro testado × falta testar](docs/09_TESTADO_E_PENDENTE.md): por bloco, por etapa do spec e por prática, com o motivo de cada pendência (cota, sim do dono, negócio, segredos do CI, Windows, base real) |
+## Comece em 3 passos
 
-## Aplicar numa base sua (com o Copilot)
+1. **Prepare a máquina.** O comando mostra o que falta e não muda nada. Com `instalar`, cria o `.venv` e pergunta antes de cada ferramenta. No Windows, use `py` no lugar de `python3`.
 
-O [guia 06](docs/06_GUIA_BASE_BRUTA.md) leva tudo o que foi feito aqui para uma base bruta de pendências de pagamento
-que já está no Databricks.
+   ```bash
+   python3 bootstrap.py
+   ```
 
-1. Abra o repositório no VS Code com o GitHub Copilot Chat em modo agente. Ele lê sozinho as
-   [instruções](.github/copilot-instructions.md).
-2. No chat, rode `/aplicar-base-bruta` e informe a tabela, o perfil do CLI e o nome da base. O agente segue o
-   [spec](specs/aplicar-base-bruta/SPEC.md) e registra a ficha, o mapeamento, as decisões e o progresso em
-   `specs/<nome-da-base>/`.
-3. O agente começa pelas permissões e escolhe a trilha da qualidade:
-   - **A · DQX como código** ([`dqx_codigo/`](dqx_codigo/README.md)): biblioteca num job, sem app e sem conceder
-     privilégio no catálogo;
-   - **B · DQX Studio como app** ([`dqx_studio/`](dqx_studio/README.md)): precisa conceder `USE CATALOG` e
-     `CREATE SCHEMA` ao service principal do app.
-4. Em cada etapa, ele para no critério de saída e pede aprovação antes de criar objeto, rodar job ou fazer deploy.
+2. **Veja um exemplo pronto, sem Databricks:** o [relatório do Power BI refeito em HTML](powerbi_migracao/exemplo/html/relatorio.html), com dados fictícios. Baixe e abra no navegador.
+3. **Use o seu.** Abra a pasta no VS Code, no Codex ou no Claude Code e chame a skill da tabela acima. O teste numa empresa tem [roteiro próprio](specs/harness/ROTEIRO_TRABALHO.md).
 
-## Preparar a máquina
+## O que protege você
 
-```bash
-python3 bootstrap.py
-```
+- **Nada muda sem o seu sim:** deploy, job, publicação e alteração de relatório param e perguntam.
+- **O que não foi conferido nunca aparece como aprovado.** Visual que não deu para calcular é listado, com o motivo.
+- **Toda mudança deixa rastro:** quem aprovou, o que mudou, a conferência e como desfazer.
+- **Dado pessoal e nome real de base não vão para o Git.** O CI barra. A autenticação é a do Databricks CLI: nenhum token ou senha fica aqui.
+- **O CI testa em todo push,** e retira cada trava de propósito para provar que um teste percebe.
 
-Mostra o que falta e não muda nada. Com `instalar`, cria o `.venv` com as bibliotecas e pergunta antes de cada ferramenta; com `conferir`, diz se
-está tudo pronto. No Windows, use `py` no lugar de `python3`. Os logins são seus, e o comando de cada um aparece no fim.
+## Limites conhecidos
 
-## Por onde começar
+- O Power BI Desktop, o Windows e um relatório real, com a homologação completa, ainda não foram provados.
+- Mudar o Power BI por código não cria página, tabela, coluna nem relação, e não publica.
+- A regressão usa dado fictício: mostra até onde a mudança chega, não se o valor está certo.
+
+## Documentação
 
 | Documento | Responde |
 |---|---|
 | [docs/README.md](docs/README.md) | mapa da documentação e situação de cada bloco |
+| [Fluxos](docs/12_FLUXOS.md) | os desenhos: o caminho do dado, da origem a quem usa, e os 7 passos para uma base nova |
 | [Trilha de aprendizagem](docs/01_TRILHA_DE_APRENDIZAGEM.md) | o que foi feito, em que ordem e por quê (fases 0 a 37) |
 | [Playbook](docs/02_PLAYBOOK.md) | como recriar a estrutura ou aplicá-la a outra base |
 | [Lições aprendidas](docs/03_LICOES_APRENDIDAS.md) | armadilhas reais e a regra que ficou (`L##`) |
@@ -203,7 +116,8 @@ está tudo pronto. No Windows, use `py` no lugar de `python3`. Os logins são se
 | [Versões](docs/VERSOES.md) | o que cada versão promete, o que estava implantado e o que ficou sem verificar (da v1.0.0, de 04/12, à v1.17.0, de 23/12) |
 | [Inventário](docs/INVENTARIO.md) | retrato atual de scripts, bundles, objetos, painéis e jobs (gerado) |
 
-## Pastas
+<details>
+<summary><b>O que há em cada pasta</b></summary>
 
 | Pasta | Conteúdo |
 |---|---|
@@ -230,8 +144,14 @@ está tudo pronto. No Windows, use `py` no lugar de `python3`. Os logins são se
 | [`docs/`](docs/README.md) | a documentação, as versões, a marca e o inventário |
 | [`referencias/`](referencias/databricks_solutions/OPCOES_PARA_LLM.md) | catálogo dos 152 repositórios databricks-solutions e dos 43 ativos da databrickslabs, o [mapa do que cada um resolve](referencias/databricks_solutions/REPOSITORIOS.md) e o guia de opções para LLM (qual usar a seguir) |
 
-## Para rodar no seu workspace
+</details>
 
-O workspace vem do perfil do Databricks CLI. O warehouse e os parâmetros `Host` e `HttpPath` do Power BI apontam para os do
-autor. Troque pelos seus e siga o [roteiro de reconstrução](docs/02_PLAYBOOK.md#roteiro-de-reconstrução-do-pos_venda).
-Nenhum token ou senha fica no repositório: a autenticação é a do Databricks CLI (`~/.databrickscfg`).
+## Rodar no seu workspace
+
+O workspace vem do perfil do Databricks CLI. O warehouse e os parâmetros `Host` e `HttpPath` do Power BI apontam para os do autor: troque pelos seus e siga o
+[roteiro de reconstrução](docs/02_PLAYBOOK.md#roteiro-de-reconstrução-do-pos_venda).
+
+## Para LLMs e agentes
+
+Siga o **[AGENTS.md](AGENTS.md)**: ordem de leitura, decisões já tomadas, o que é gerado e o que registrar a cada mudança. A resposta de cada pergunta está em
+[ONDE_ESTA.md](docs/ONDE_ESTA.md), e a escolha entre os aceleradores da Databricks, em [OPCOES_PARA_LLM.md](referencias/databricks_solutions/OPCOES_PARA_LLM.md).
