@@ -137,11 +137,14 @@ def cartao(spec: dict, dados: dict, link: str, avisos: list[str] = ()) -> dict:
     for w in [w for w in ws if w["tipo"] == "kpi"][:4]:
         v, antes = P.valor_kpi(w, dados["datasets"][w["dataset"]])
         linhas = [{"type": "TextBlock", "text": limpo(w["titulo"]), "isSubtle": True, "wrap": True},
-                  {"type": "TextBlock", "text": P.fmt(v, w["formato"]), "size": "ExtraLarge", "weight": "Bolder", "spacing": "None"}]
+                  {"type": "TextBlock", "text": "Incompleto" if v is None else P.fmt(v, w["formato"]), "size": "ExtraLarge", "weight": "Bolder", "spacing": "None"}]
         if antes is not None and v is not None:
             d = v - antes
             linhas.append({"type": "TextBlock", "text": ("+" if d > 0 else "") + P.fmt_delta(d, w["formato"]) + " " + limpo(w.get("rotulo_comparacao", "frente ao anterior")),
                            "wrap": True, "spacing": "None"})
+        falta = P.aviso_kpi(w, dados["datasets"][w["dataset"]])
+        if falta:
+            linhas.append({"type": "TextBlock", "text": limpo(falta), "wrap": True, "color": "Warning", "spacing": "None"})
         corpo.append({"type": "Container", "items": linhas})
     g = next((w for w in ws if w["tipo"] in ("linha", "barra", "barra_h", "tendencia", "multiplos", "calor")), None)
     if g:

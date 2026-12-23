@@ -1,5 +1,5 @@
 {
- "_quando": "22/12/2026 22:52 (Brasília)",
+ "_quando": "22/12/2026 23:20 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -54,7 +54,7 @@
  },
  "governanca/acesso_genie.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/paineis.py testar": {
   "ok": true,
@@ -62,11 +62,11 @@
  },
  "governanca/paineis.py checar": {
   "ok": true,
-  "segundos": 2.4
+  "segundos": 2.5
  },
  "paineis_html/painel_html.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.3
  },
  "paineis_html/apresentacao.py testar": {
   "ok": true,
@@ -74,7 +74,7 @@
  },
  "powerbi_migracao/migrar.py testar": {
   "ok": true,
-  "segundos": 3.7
+  "segundos": 3.9
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,
@@ -106,7 +106,7 @@
  },
  "governanca/fabrica.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.4
  },
  "governanca/guarda.py testar": {
   "ok": true,
@@ -138,7 +138,7 @@
  },
  "governanca/antes_depois.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/descobrir_base.py testar": {
   "ok": true,

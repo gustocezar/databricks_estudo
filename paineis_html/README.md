@@ -238,6 +238,10 @@ python3 paineis_html/painel_html.py consultar specs/.local/paineis/<nome>
 | H14 | erro | dataset com mais de 2000 linhas (não é agregado de painel) |
 | H15 | erro | forma sem um campo que ela pede (`calor` e `multiplos`: `serie`; `meta`: `meta`), ou com mais de um valor |
 
+**Cartão com dado faltando:** com valor nulo, o cartão mostra "Incompleto" e diz o que falta; numa soma por período e categoria, a linha que
+não veio aparece no aviso, e o número fica, porque pode ser zero de verdade. Se for, a consulta precisa trazer 0. Vale também no
+app React e no cartão do Teams, e o `conferir` reprova o HTML sem o aviso.
+
 ## Exemplo
 
 [exemplos/carteira/](exemplos/carteira/) tem um pedido de carteira em aberto e recuperação. **Os números são

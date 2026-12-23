@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **40 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 22/12/2026 22:52 (Brasília).
+**10 funcionalidades**, **40 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 22/12/2026 23:20 (Brasília).
 
 ## 1 · Mapa
 
@@ -92,12 +92,12 @@
 - **Blocos do 09:** Ontologia, metric views e Genie; Painéis AI/BI; Power BI; Apresentações com os números do painel (22/12); Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2); Migrar um relatório do Power BI (17/12).
 - **Demonstração sem cota:**
   - `python3 governanca/genie.py testar`: ok (0.0 s)
-  - `python3 governanca/acesso_genie.py testar`: ok (0.1 s)
+  - `python3 governanca/acesso_genie.py testar`: ok (0.0 s)
   - `python3 governanca/paineis.py testar`: ok (0.1 s)
-  - `python3 governanca/paineis.py checar`: ok (2.4 s)
-  - `python3 paineis_html/painel_html.py testar`: ok (0.2 s)
+  - `python3 governanca/paineis.py checar`: ok (2.5 s)
+  - `python3 paineis_html/painel_html.py testar`: ok (0.3 s)
   - `python3 paineis_html/apresentacao.py testar`: ok (0.1 s)
-  - `python3 powerbi_migracao/migrar.py testar`: ok (3.7 s)
+  - `python3 powerbi_migracao/migrar.py testar`: ok (3.9 s)
 - **Lacunas:** 7 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
@@ -135,7 +135,7 @@
 - **Onde ver:** [spec](../specs/aplicar-base-bruta/SPEC.md); [antes × depois](../specs/piloto_credito/ANTES_DEPOIS.md); [skill](../.agents/skills/aplicar-base-bruta/SKILL.md).
 - **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Histórico de erros (19/12, P55); Fábrica, o próximo passo de cada base (13/12, P54); Preparar a máquina, `bootstrap.py` (19/12); Travas do harness (19/12); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
 - **Demonstração sem cota:**
-  - `python3 governanca/fabrica.py testar`: ok (0.3 s)
+  - `python3 governanca/fabrica.py testar`: ok (0.4 s)
   - `python3 governanca/guarda.py testar`: ok (0.3 s)
   - `python3 governanca/integracao.py testar`: ok (0.1 s)
   - `python3 governanca/licoes.py testar`: ok (0.1 s)
@@ -143,7 +143,7 @@
   - `python3 governanca/modulos.py checar`: ok (0.0 s)
   - `python3 governanca/cenario.py testar`: ok (0.1 s)
   - `python3 governanca/linhagem_base.py testar`: ok (0.1 s)
-  - `python3 governanca/antes_depois.py testar`: ok (0.2 s)
+  - `python3 governanca/antes_depois.py testar`: ok (0.1 s)
   - `python3 governanca/descobrir_base.py testar`: ok (0.1 s)
 - **Lacunas:** 11 (na seção 3).
 

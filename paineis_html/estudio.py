@@ -1005,6 +1005,11 @@ def testar_teams(caso, falsa, rodar):
     caso("teams: o pedido vira cartão, com os números, um gráfico e o link", link.startswith("https://bot.exemplo.test/painel/") and "Chart.Line" in txt and "R$ 41,25 mi" in txt)
     caso("teams: o cartão diz que os dados são fictícios e quem abre o link", "Dados fictícios" in txt and "só abre para você" in txt)
     caso("teams: todo gráfico tem texto para quem não o mostra, e o cartão cabe no limite", all("fallback" in x for x in c["body"] if x["type"].startswith("Chart.")) and len(txt.encode()) < 28_000)
+    falta = {"paginas": [{"nome": "P", "widgets": [{"tipo": "kpi", "titulo": "Recuperado", "dataset": "d", "coluna": "v", "agregacao": "soma", "formato": "moeda"}]}], "titulo": "T"}
+    corpo = lambda ls: json.dumps(T.cartao(falta, {"datasets": {"d": {"colunas": ["mes", "forma", "v"], "linhas": ls}}}, "https://b.exemplo.test"), ensure_ascii=False)      # noqa: E731
+    base = [["2026-11", "boleto", 1], ["2026-11", "PIX", 2], ["2026-12", "PIX", 3]]
+    caso("teams: cartão com dado faltando diz o que falta, e valor nulo não vira número", "Falta a linha de boleto em 2026-12" in corpo(base) and "Incompleto" not in corpo(base)
+         and "Incompleto" in corpo(base + [["2026-12", "boleto", None]]) and "Falta o valor em 1 de 4 linhas" in corpo(base + [["2026-12", "boleto", None]]))
     caso("teams: o link traz o painel completo para quem pediu", bot.guarda.abrir(i, "ana")[0] == 200 and "data-widget" in bot.guarda.abrir(i, "ana")[1])
     caso("teams: outra pessoa e link inexistente recebem a mesma resposta", bot.guarda.abrir(i, "bia") == bot.guarda.abrir("nada", "ana") == bot.guarda.abrir(i, None)
          and bot.guarda.abrir(i, "bia")[0] == 404)

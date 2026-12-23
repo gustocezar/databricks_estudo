@@ -252,15 +252,47 @@ def fmt_delta(d, formato):
 
 
 def valor_kpi(w: dict, ds: dict):
-    """(valor, anterior) do KPI. ultimo: a última linha pela ordem do dataset; soma: todas; unico: a única linha."""
+    """(valor, anterior) do KPI. ultimo: a última linha pela ordem do dataset; soma: todas; unico: a única linha.
+
+    Valor nulo não vira zero nem some da soma: o KPI sai None (Incompleto na tela), e aviso_kpi diz o motivo.
+    """
     ls = linhas_dict(ds)
     c = w["coluna"]
     ag = w.get("agregacao", "ultimo")
     if ag == "soma":
-        return sum(l[c] for l in ls), None
+        return (None if any(l[c] is None for l in ls) else sum(l[c] for l in ls)), None
     if ag == "unico":
         return ls[0][c], None
-    return ls[-1][c], (ls[-2][c] if w.get("comparacao") == "anterior" and len(ls) > 1 else None)
+    return ls[-1][c], (ls[-2][c] if ls[-1][c] is not None and w.get("comparacao") == "anterior" and len(ls) > 1 else None)
+
+
+def aviso_kpi(w: dict, ds: dict) -> str:
+    """O que falta no dado do cartão, ou "". O formato.ts do app React faz a mesma conta (casos_cartao compara os dois).
+
+    Na soma, a linha esperada é a de cada item do corte em cada período do dataset. Linha que não veio pode ser zero de verdade:
+    o número fica, com o aviso. Valor nulo é desconhecido: o número não sai.
+    """
+    ls, c, ag = linhas_dict(ds), w["coluna"], w.get("agregacao", "ultimo")
+    if ag == "unico":
+        return "A consulta veio sem valor." if ls[0][c] is None else ""
+    if ag != "soma":
+        if ls[-1][c] is None:
+            return "A última linha veio sem valor."
+        return "Sem comparação: a linha anterior veio sem valor." if w.get("comparacao") == "anterior" and len(ls) > 1 and ls[-2][c] is None else ""
+    n = sum(l[c] is None for l in ls)
+    if n:
+        return f"Falta o valor em {n} de {len(ls)} linhas."
+    txt = [q for q in ds["colunas"] if q != c and any(isinstance(l[q], str) for l in ls)]
+    tempo = next((q for q in txt if all(re.match(r"\d{4}-\d{2}", str(l[q])) for l in ls)), None)
+    cortes = [q for q in txt if q != tempo]
+    if not tempo or not cortes:
+        return ""
+    item = lambda l: " · ".join(str(l[q]) for q in cortes)      # noqa: E731
+    vieram = {(str(l[tempo]), item(l)) for l in ls}
+    faltam = [f"{i} em {t[:10]}" for t in sorted({str(l[tempo]) for l in ls}) for i in dict.fromkeys(map(item, ls)) if (t, i) not in vieram]
+    if not faltam:
+        return ""
+    return f"Falta a linha de {'; '.join(faltam[:3])}{f' e mais {len(faltam) - 3}' if len(faltam) > 3 else ''}. Se é zero, a consulta precisa trazer 0."
 
 
 # ---------- desenho ----------
@@ -287,7 +319,7 @@ main{max-width:1400px;margin:0 auto;padding:16px 32px 32px}
 .w h2{font:600 14px/1.3 %(titulo)s,system-ui,sans-serif;margin:0 0 2px}
 .w .nota{font-size:12px;margin:0 0 8px}
 .kpi .valor{font:600 30px/1.1 %(titulo)s,system-ui,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
-.kpi .delta{font-size:12px}
+.kpi .delta,.kpi .aviso{font-size:12px}.kpi .aviso{margin-top:4px;font-weight:600}
 .grafico svg{display:block;width:100%%;height:auto;overflow:visible}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}
 .legenda span{display:inline-flex;align-items:center;gap:6px}.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -502,11 +534,14 @@ def desenhar(spec: dict, dados: dict) -> str:
                     quanto = fmt_delta(abs(d), w.get("formato", "numero"))
                     delta = (f'<div class="delta mudo" data-delta="{d!r}">{seta} {_esc(quanto)} '
                              f'{_esc(w.get("rotulo_comparacao", "frente ao período anterior"))}</div>')
+                aviso = aviso_kpi(w, dados["datasets"][w["dataset"]])
+                if aviso:
+                    delta += f'<div class="aviso" data-aviso="{wid}">⚠ {_esc(aviso)}</div>'
                 titulo = w.get("titulo") or k.get("nome", w["coluna"])
                 rodape = f'<div class="mudo" style="font-size:11px;margin-top:6px">ficha: {_esc(k["id"])} · {_esc(k["aditividade"])}</div>' if k else \
                     f'<div class="mudo" style="font-size:11px;margin-top:6px">fora das fichas: {_esc(w.get("fora_das_fichas"))}</div>'
                 blocos.append(f'<section class="w kpi" style="grid-column:span {larg}"><h2>{_esc(titulo)}</h2>'
-                              f'<div class="valor" data-kpi="{wid}" data-valor="{v!r}">{_esc(fmt(v, w.get("formato", "numero")))}</div>'
+                              f'<div class="valor" data-kpi="{wid}" data-valor="{v!r}">{"Incompleto" if v is None else _esc(fmt(v, w.get("formato", "numero")))}</div>'
                               f'{delta}{rodape}</section>')
                 continue
             todos[wid] = {c: w[c] for c in w if c not in ("titulo", "nota", "largura")} | ({"motor": do_motor(w)} if w["tipo"] in FORMAS_MOTOR else {})
@@ -564,6 +599,7 @@ def conferir(pasta: pathlib.Path) -> list[str]:
     if not meta or meta.group(1) != hash_dados(dados):
         ruins.append("H12: o hash declarado no HTML difere do dados.json")
     escritos = dict(re.findall(r'data-kpi="(w\d+_\d+)" data-valor="([^"]+)"', texto))
+    avisos = dict(re.findall(r'<div class="aviso" data-aviso="(w\d+_\d+)">⚠ (.*?)</div>', texto))
     for i, pag in enumerate(spec["paginas"]):
         for j, w in enumerate(pag["widgets"]):
             if w.get("tipo") != "kpi":
@@ -572,6 +608,8 @@ def conferir(pasta: pathlib.Path) -> list[str]:
             v, _ = valor_kpi(w, dados["datasets"][w["dataset"]])
             if escritos.get(wid) != repr(v):
                 ruins.append(f"KPI {w.get('titulo', wid)}: HTML {escritos.get(wid)} ≠ dado {v!r}")
+            if avisos.get(wid, "") != _esc(aviso_kpi(w, dados["datasets"][w["dataset"]])):
+                ruins.append(f"KPI {w.get('titulo', wid)}: o aviso de dado faltando no HTML não é o do dado")
     for n, ds in dados["datasets"].items():
         if ds.get("hash") and ds["hash"] != hashlib.sha256(json.dumps(ds["linhas"], ensure_ascii=False).encode()).hexdigest()[:16]:
             ruins.append(f"dataset {n}: hash das linhas não confere com o registrado na consulta")
@@ -969,6 +1007,56 @@ console.log(JSON.stringify([l.series[0].data, l.series[0].name, l.yAxis.scale, b
 """
 
 
+def casos_cartao(formato: str) -> list[tuple[str, bool]]:
+    """Cartão com dado faltando (22/12): a conta e o aviso, iguais no Python e no formato.ts."""
+    cols, soma = ["mes", "forma", "v"], {"coluna": "v", "agregacao": "soma"}
+    cheio = [["2026-11", "boleto", 10], ["2026-11", "PIX", 5], ["2026-12", "boleto", 8], ["2026-12", "PIX", 4]]
+    serie, comp = [["2026-10", 7], ["2026-11", 9], ["2026-12", 6]], {"coluna": "v", "comparacao": "anterior"}
+    SE_ZERO = " Se é zero, a consulta precisa trazer 0."
+    itens = [
+        ("completo soma sem aviso", soma, cols, cheio, [27, None, ""]),
+        ("valor nulo na soma não vira total", soma, cols, cheio[:3] + [["2026-12", "PIX", None]], [None, None, "Falta o valor em 1 de 4 linhas."]),
+        ("linha que não veio é avisada", soma, cols, cheio[:3], [23, None, "Falta a linha de PIX em 2026-12." + SE_ZERO]),
+        ("zero de verdade não é falta", soma, cols, cheio[:3] + [["2026-12", "PIX", 0]], [23, None, ""]),
+        ("sem coluna de período, não há linha esperada", soma, ["forma", "v"], [["boleto", 10], ["PIX", 5]], [15, None, ""]),
+        ("sem corte, não há linha esperada", soma, ["mes", "v"], serie, [22, None, ""]),
+        ("mais de 3 faltas são resumidas", soma, cols, cheio[:1] + [[f"2026-0{k}", "PIX", 1] for k in range(1, 6)],
+         [15, None, "Falta a linha de boleto em 2026-01; boleto em 2026-02; boleto em 2026-03 e mais 3." + SE_ZERO]),
+        ("último valor nulo fica incompleto", comp, ["mes", "v"], serie[:2] + [["2026-12", None]], [None, None, "A última linha veio sem valor."]),
+        ("anterior nulo tira a comparação, e diz", comp, ["mes", "v"], [serie[0], ["2026-11", None], serie[2]], [6, None, "Sem comparação: a linha anterior veio sem valor."]),
+        ("último com anterior compara sem aviso", comp, ["mes", "v"], serie, [6, 9, ""]),
+        ("consulta de linha única sem valor", {"coluna": "v", "agregacao": "unico"}, ["v"], [[None]], [None, None, "A consulta veio sem valor."]),
+    ]
+    casos, pares = [], []
+    for nome, w, cs, ls, espera in itens:
+        ds = {"colunas": cs, "linhas": ls}
+        try:
+            r = [*valor_kpi(w, ds), aviso_kpi(w, ds)]
+        except (TypeError, NameError):
+            r = None
+        casos.append((f"cartão: {nome}", r == espera))
+        pares.append([linhas_dict(ds), w["coluna"], w.get("agregacao", "ultimo"), w.get("comparacao")])
+    js = "console.log(JSON.stringify(" + json.dumps(pares, ensure_ascii=False) + ".map(([l, c, a, p]) => { const r = F.valorKpi(l, c, a, p ?? undefined); return [r.valor, r.anterior, r.aviso]; })));"
+    r = rodar_formato_ts(formato, js)
+    if r is not None:
+        casos.append(("cartão: o app React dá os mesmos valores e avisos (Node)", r == [e for *_, e in itens]))
+    return casos
+
+
+def rodar_formato_ts(formato: str, js: str):
+    """O que o script imprime, rodando o formato.ts no Node; None quando a máquina não tem Node que leia TypeScript."""
+    with tempfile.TemporaryDirectory() as t:
+        f = pathlib.Path(t) / "formato.ts"
+        f.write_text(formato, encoding="utf-8")
+        try:
+            r = subprocess.run(["node", "--input-type=module", "-e", f"import * as F from {json.dumps(f.as_uri())};\n{js}"], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+    if "ERR_UNKNOWN_FILE_EXTENSION" in r.stderr:
+        return None
+    return json.loads(r.stdout) if r.returncode == 0 else r.stderr[-300:]
+
+
 def casos_formato_ts(formato: str, pagina: str) -> list[tuple[str, bool]]:
     """Dado ausente é ausente (L159). Roda o formato.ts de verdade quando o Node da máquina lê TypeScript (22.18 ou mais)."""
     casos = [("appkit: todo gráfico usa as séries prontas, sem o zero que o AppKit põe no dado ausente",
@@ -1096,6 +1184,8 @@ def testar() -> bool:
     casos.append(("appkit: o LEIA.md manda excluir node_modules do envio (L160)",
                   "`node_modules/**` em `sync.exclude`" in app["LEIA.md"]))
     casos += casos_formato_ts(app["client/src/pages/painel/formato.ts"], pag)
+    casos += casos_cartao(app["client/src/pages/painel/formato.ts"])
+    casos.append(("appkit: o cartão mostra o aviso e troca o número por Incompleto", "{aviso && (" in pag and "valor === null ? 'Incompleto'" in pag))
     try:
         gerar_appkit(muda(lambda s: s["datasets"]["ds_evolucao"].update(sql="DELETE FROM x")))
         barrou = False
@@ -1115,6 +1205,27 @@ def testar() -> bool:
                       not re.search(r'(src|href)="https?:|@import|<link ', h)))
         casos.append(("conferir passa no HTML recém-gerado", conferir(p) == []))
         (p / "painel.html").write_text(h.replace('data-valor="', 'data-valor="9', 1), encoding="utf-8")
+        for nome, f, tem, nao in (("valor nulo", lambda ls, l: l.__setitem__(2, None), ">Incompleto</div>", None),
+                                  ("linha ausente", lambda ls, l: ls.remove(l), "Falta a linha de boleto em 2026-12.", ">Incompleto</div>")):
+            d2 = json.loads(json.dumps(dados))
+            ls = d2["datasets"]["ds_recuperacao"]["linhas"]
+            f(ls, next(l for l in ls if l[:2] == ["2026-12", "boleto"]))
+            d2["datasets"]["ds_recuperacao"].pop("hash", None)
+            q = pathlib.Path(t) / nome.replace(" ", "_")
+            q.mkdir()
+            (q / "painel.yml").write_text((EXEMPLO / "painel.yml").read_text(encoding="utf-8"), encoding="utf-8")
+            (q / "dados.json").write_text(json.dumps(d2, ensure_ascii=False), encoding="utf-8")
+            try:
+                hf = desenhar(spec, d2)
+                (q / "painel.html").write_text(hf, encoding="utf-8")
+                ok = tem in hf and not (nao and nao in hf) and conferir(q) == []
+                (q / "painel.html").write_text(re.sub(r'<div class="aviso".*?</div>', "", hf), encoding="utf-8")
+                sem = any("aviso" in x for x in conferir(q))
+            except TypeError:
+                ok = sem = False
+            casos.append((f"painel com {nome} sai com o aviso no cartão", ok))
+            casos.append((f"conferir pega o aviso de {nome} apagado do HTML", sem))
+        casos.append(("painel completo não tem aviso", 'class="aviso"' not in desenhar(spec, dados)))
         casos.append(("conferir pega KPI adulterado no HTML", any("KPI" in x for x in conferir(p))))
         d5 = json.loads(json.dumps(dados))
         d5["datasets"]["ds_safra"]["linhas"][0][1] = 0.5

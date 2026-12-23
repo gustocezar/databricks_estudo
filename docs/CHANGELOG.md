@@ -18,6 +18,21 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 22/12/2026
 
+### Cartões do painel dizem quando falta dado
+- **O que mudou:** com valor nulo, o cartão mostra "Incompleto" e o motivo; na soma por período e categoria, a linha que não veio vira aviso; a comparação que some é explicada. A mesma conta vale no HTML, no app React e no cartão do Teams, e o `conferir` reprova o HTML sem o aviso.
+- **Por quê:** o cartão que soma ficava menor sem avisar quando faltava uma linha, o HTML parava com erro no valor nulo, e o app React somava o nulo como zero.
+- **Onde:** `paineis_html/painel_html.py`, `estudio_teams.py`, `estudio.py`, `appkit_modelo/` e `governanca/mutantes.py`; o exemplo foi gerado de novo.
+- **Conferência:** 17 casos novos falhavam antes e passam depois: `painel_html.py testar` 68/68 e `estudio.py testar` 287/287, com um caso novo do Teams. Os 10 mutantes novos foram pegos. O React foi comparado com o Python no Node, caso a caso. O aviso foi visto no navegador.
+- **Não verificado:** com dado real; o app React compilado e o implantado, que continua na versão anterior. Categoria ou mês que falta por inteiro não é percebido, porque nada no dado diz que deveria existir.
+- **Docs atualizadas:** README dos painéis · 09 · 11
+
+### Análise: o que o copilot-collection acrescenta ao Power BI
+- **O que mudou:** a [segunda análise](../referencias/fabrica_agentica/ANALISE_2.md) ganhou a seção 9, com a parte de Power BI desse repositório e um plano em cinco etapas para mudar o Power BI por código, com controle. Nada foi instalado, executado nem copiado, e nenhuma recomendação foi implementada.
+- **Por quê:** pedido do dono.
+- **Conferência:** lidos a skill de engenharia reversa, as referências, partes de três scripts e as instruções de DAX e TMDL no commit `87a023e`; duas afirmações foram conferidas na documentação da Microsoft e não procedem.
+- **Não verificado:** os scripts dele não foram executados; se a publicação pela API do Fabric pede capacidade no workspace.
+- **Docs atualizadas:** ANALISE_2
+
 ### Apresentações: total parcial não vira total, e o índice entra na conferência
 - **O que mudou:**
   - **total:** se falta o valor de um item, nulo ou linha que não veio, o total do período não é calculado; os slides, os cartões e os gráficos dizem o que falta;

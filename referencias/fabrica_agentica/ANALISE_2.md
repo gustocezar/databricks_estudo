@@ -179,3 +179,50 @@ Se a apresentação já tiver data, o item 7 passa para logo depois do item 1.
 [fabrica.py](../../governanca/fabrica.py), [portas.py](../../governanca/portas.py), [mutantes.py](../../governanca/mutantes.py),
 [licoes.py](../../governanca/licoes.py), [genie.py](../../governanca/genie.py), [homologar.py](../../powerbi_migracao/homologar.py)
 e o [manual do cliente](../../docs/08_MANUAL_DO_CLIENTE.md), seção 13.
+
+## 9. Power BI no copilot-collection (22/12/2026)
+
+Pedido do dono: o que o [copilot-collection](https://github.com/rafaelolsr/copilot-collection) (commit `87a023e`, MIT) acrescenta ao Power BI. Ele tem
+um agente de DAX e TMDL, instruções de escrita e a skill `powerbi-reverse-engineer`, que lê modelos e projeta uma tabela única no Fabric.
+
+| O que ele traz | Temos? | Decisão |
+|---|---|---|
+| Ler TMDL: tabelas, medidas, relações, papéis | sim, e também `.pbix`, `.pbit`, link e visuais (`powerbi_migracao/leitor.py`) | não adotar |
+| Juntar vários modelos numa base comum | em parte: o `lote.py` lê vários, mas não compara um relatório com o outro | **adotar a ideia, 1º**: tabelas em comum e a mesma medida com fórmulas diferentes, com destino na gold e nas metric views |
+| Revisão de DAX por regras | em parte: faltam `FORMAT()` em medida, data fixa na fórmula e divisão com `/` | **adotar, 2º**: como achados do assessment |
+| Horário de atualização, histórico, fontes e gateway pela API do Power BI | não | **adotar, 3º**: define a frequência da carga; pede login e permissão |
+| Servidor MCP de modelagem da Microsoft | não | opcional: só com `--readonly` e com a aprovação da empresa |
+| Tabela única no Fabric | não se aplica | descartar: aqui o destino é a gold em estrela, no Databricks |
+
+**Dois pontos dele que não procedem:** a skill diz que o servidor da Microsoft não tem `--readonly`, e o
+[README oficial](https://github.com/microsoft/powerbi-modeling-mcp) traz essa opção; as instruções proíbem tabulação no TMDL, e a
+[documentação](https://learn.microsoft.com/en-us/analysis-services/tmdl/tmdl-overview) diz que o padrão é uma tabulação. Por isso o conteúdo não deve ser
+copiado sem conferência.
+
+### Mudar o Power BI por código, sem abrir o Power BI
+
+O objetivo do dono tem duas saídas com a mesma leitura: migrar para HTML ou React, que já existe, e **mudar o próprio Power BI por código**, que
+falta. Hoje o projeto lê a definição pela API do Fabric e escreve um projeto do zero (`gerar_powerbi.py`), mas não altera um
+relatório existente nem publica.
+
+| Etapa | O que faz | Precisa de |
+|---|---|---|
+| 1. Trazer | guarda o modelo (TMDL) e o relatório (PBIR) em texto, como ponto de partida no Git da empresa | o `.pbip`, ou o link com permissão de escrita no item |
+| 2. Mudar | a partir de um pedido em YAML (nome, fórmula, formato, descrição, dono, página), cria a medida e o cartão, sem tocar no resto | nada: roda em arquivos |
+| 3. Barrar | confere nome repetido, coluna que não existe, regras de DAX, ficha do KPI, e se só mudou o que foi pedido | nada |
+| 4. Aprovar | a diferença em texto vai a um pull request, com a esteira de [devops/azure_devops](../../devops/azure_devops/README.md) como base | Azure DevOps ou GitHub |
+| 5. Publicar | cópia de segurança, workspace de teste, valores conferidos, aprovação, produção e volta atrás | permissão de escrita no workspace e aprovação da empresa |
+
+**Aproveitado do copilot-collection:** cópia antes de publicar, teste antes de produção, nada em produção sem um "confirmado" e a revisão de DAX.
+**Diferente dele:** ele publica com o Tabular Editor pelo XMLA, que cobre só o modelo e pede Premium ou PPU. A API
+`updateDefinition` do Fabric cobre o [modelo](https://learn.microsoft.com/en-us/rest/api/fabric/semanticmodel/items/update-semantic-model-definition) e o
+[relatório](https://learn.microsoft.com/en-us/rest/api/fabric/report/items/update-report-definition), e a Microsoft apoia a biblioteca
+[fabric-cicd](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-deploy-fabric-cicd) para isso.
+
+**Cuidados:** o `updateDefinition` troca a definição inteira, então o envio precisa levar todas as partes, e o leitor atual guarda só as de texto
+que ele usa. A Microsoft avisa que escrever pelo XMLA num modelo feito no Desktop
+[impede baixá-lo de novo em `.pbix`](https://learn.microsoft.com/en-us/power-bi/enterprise/service-premium-connect-tools): guarde o original.
+**Não verificado:** se o `updateDefinition` pede capacidade no workspace da empresa, e se a mesma restrição do `.pbix` vale para ele.
+
+**Ordem revista:** primeiro as etapas 1 a 3, com um projeto fictício e sem login, já com as regras de DAX; depois a comparação entre
+relatórios; por último a publicação, num workspace de teste.

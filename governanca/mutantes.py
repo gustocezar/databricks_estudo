@@ -257,6 +257,20 @@ PORTOES = {
         ("forma-incompleta", "            if falta:\n", "            if False:\n", "o gráfico sai em branco por falta de um campo"),
         ("meta-fora-do-dado", '"categoria", "coluna", "meta")]', '"categoria", "coluna")]', "a meta aponta para coluna que não existe e o traço some"),
     ]),
+    "cartao_painel": ("paineis_html/painel_html.py", [
+        ("nulo-vira-parcial", "return (None if any(l[c] is None for l in ls) else sum(l[c] for l in ls)), None", "return sum(l[c] or 0 for l in ls), None", "a soma do que veio sai como total"),
+        ("linha-ausente-calada", "    if not faltam:\n", "    if True:\n", "o cartão soma sem a linha que não veio e não avisa"),
+        ("nulo-calado", "    if n:\n        return f\"Falta o valor", "    if False:\n        return f\"Falta o valor", "o cartão sai Incompleto sem dizer por quê"),
+        ("ultimo-nulo-calado", "        if ls[-1][c] is None:\n", "        if False:\n", "o último valor vazio não é avisado"),
+        ("comparacao-some", 'return "Sem comparação: a linha anterior veio sem valor." if', 'return "" if', "a comparação some sem explicação"),
+        ("aviso-fora-da-tela", "                if aviso:\n", "                if False:\n", "o aviso é calculado e não chega ao painel"),
+        ("aviso-apagado-passa", '            if avisos.get(wid, "") != ', '            if False and avisos.get(wid, "") != ', "alguém apaga o aviso do HTML e o conferir aprova"),
+        ("travessao-no-lugar", '{"Incompleto" if v is None else ', '{"" if v is None else ', "o cartão sai sem dizer que está incompleto"),
+    ]),
+    "cartao_react": ("paineis_html/appkit_modelo/formato.ts", [
+        ("nulo-vira-zero", "    if (nulos) return", "    if (false) return", "o app React soma o vazio como zero"),
+        ("linha-ausente-calada", "  if (!faltam.length) return '';", "  if (true) return '';", "o app React não avisa a linha que não veio"),
+    ], "paineis_html/painel_html.py"),
     "apresentacao": ("paineis_html/apresentacao.py", [
         ("conquista-falsa", '        if i["favor"] is not quer_bom:', "        if False:", "a apresentação exalta um indicador que piorou"),
         ("meta-falsa", "        if bateu(i, meta) is not quer_bom:", "        if False:", "diz que bateu a meta sem ter batido"),

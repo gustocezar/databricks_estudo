@@ -301,7 +301,7 @@
     {
      "comando": "python3 governanca/acesso_genie.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/paineis.py testar",
@@ -311,12 +311,12 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 2.4
+     "segundos": 2.5
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.3
     },
     {
      "comando": "python3 paineis_html/apresentacao.py testar",
@@ -326,7 +326,7 @@
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 3.7
+     "segundos": 3.9
     }
    ],
    "lacunas": 7
@@ -480,7 +480,7 @@
     {
      "comando": "python3 governanca/fabrica.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.4
     },
     {
      "comando": "python3 governanca/guarda.py testar",
@@ -520,7 +520,7 @@
     {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
@@ -989,5 +989,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "22/12/2026 22:52 (Brasília)"
+ "demonstracao": "22/12/2026 23:20 (Brasília)"
 }

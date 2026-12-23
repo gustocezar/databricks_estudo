@@ -33,7 +33,7 @@ function Estado({ r }: { r: Resultado }) {
 
 function Kpi({ w }: { w: Widget }) {
   const r = useConsulta(w.dataset!);
-  const { valor, anterior } = valorKpi(r.linhas, w.coluna!, w.agregacao, w.comparacao);
+  const { valor, anterior, aviso } = valorKpi(r.linhas, w.coluna!, w.agregacao, w.comparacao);
   const estado = <Estado r={r} />;
   const d = valor !== null && anterior !== null ? valor - anterior : null;
   return (
@@ -44,12 +44,13 @@ function Kpi({ w }: { w: Widget }) {
       <CardContent>
         {r.carregando || r.erro || !r.linhas.length ? estado : (
           <>
-            <div className="text-3xl font-semibold tabular-nums">{fmt(valor, w.formato)}</div>
+            <div className="text-3xl font-semibold tabular-nums">{valor === null ? 'Incompleto' : fmt(valor, w.formato)}</div>
             {d !== null && (
               <div className="text-xs text-muted-foreground mt-1">
                 {d > 0 ? '▲' : d < 0 ? '▼' : '■'} {fmtDelta(Math.abs(d), w.formato ?? 'numero')} {w.rotulo_comparacao ?? 'frente ao período anterior'}
               </div>
             )}
+            {aviso && (<div className="text-xs font-semibold mt-1">⚠ {aviso}</div>)}
             <div className="text-[11px] text-muted-foreground mt-2">{w.ficha}</div>
           </>
         )}

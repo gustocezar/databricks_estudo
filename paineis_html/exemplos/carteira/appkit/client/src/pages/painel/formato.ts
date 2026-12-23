@@ -40,14 +40,44 @@ export function fmtDelta(d: number, formato: string): string {
   return formato === 'percentual' ? br(d * 100, 1) + ' p.p.' : fmt(d, formato);
 }
 
-/** Valor do KPI: ultimo (a última linha, na ordem do SQL), soma (todas) ou unico (a única linha). */
+/**
+ * Valor do KPI: ultimo (a última linha, na ordem do SQL), soma (todas) ou unico (a única linha).
+ * Valor nulo não vira zero nem some da soma: o valor sai null, e o aviso diz o que falta. Mesma conta do painel_html.py (aviso_kpi).
+ */
 export function valorKpi(ls: Linha[], coluna: string, agregacao = 'ultimo', comparacao?: string) {
-  if (!ls.length) return { valor: null as number | null, anterior: null as number | null };
-  if (agregacao === 'soma') return { valor: ls.reduce((a, l) => a + (num(l[coluna]) ?? 0), 0), anterior: null };
-  if (agregacao === 'unico') return { valor: num(ls[0][coluna]), anterior: null };
+  const nada = null as number | null;
+  if (!ls.length) return { valor: nada, anterior: nada, aviso: '' };
+  if (agregacao === 'soma') {
+    const vs = ls.map((l) => num(l[coluna]));
+    const nulos = vs.filter((v) => v === null).length;
+    if (nulos) return { valor: nada, anterior: nada, aviso: `Falta o valor em ${nulos} de ${ls.length} linhas.` };
+    return { valor: vs.reduce<number>((a, v) => a + (v ?? 0), 0) as number | null, anterior: nada, aviso: linhasAusentes(ls, coluna) };
+  }
+  if (agregacao === 'unico') {
+    const v = num(ls[0][coluna]);
+    return { valor: v, anterior: nada, aviso: v === null ? 'A consulta veio sem valor.' : '' };
+  }
   const valor = num(ls[ls.length - 1][coluna]);
-  const anterior = comparacao === 'anterior' && ls.length > 1 ? num(ls[ls.length - 2][coluna]) : null;
-  return { valor, anterior };
+  if (valor === null) return { valor, anterior: nada, aviso: 'A última linha veio sem valor.' };
+  const compara = comparacao === 'anterior' && ls.length > 1;
+  const anterior = compara ? num(ls[ls.length - 2][coluna]) : null;
+  return { valor, anterior, aviso: compara && anterior === null ? 'Sem comparação: a linha anterior veio sem valor.' : '' };
+}
+
+/** Na soma, cada item do corte precisa de uma linha em cada período; a que não veio é avisada, porque pode ser zero ou falta. */
+function linhasAusentes(ls: Linha[], coluna: string): string {
+  const txt = Object.keys(ls[0]).filter((q) => q !== coluna && ls.some((l) => typeof l[q] === 'string' && num(l[q]) === null));
+  const tempo = txt.find((q) => ls.every((l) => /^\d{4}-\d{2}/.test(String(l[q]))));
+  const cortes = txt.filter((q) => q !== tempo);
+  if (!tempo || !cortes.length) return '';
+  const item = (l: Linha) => cortes.map((q) => String(l[q])).join(' · ');
+  const vieram = new Set(ls.map((l) => JSON.stringify([String(l[tempo]), item(l)])));
+  const itens = [...new Set(ls.map(item))];
+  const faltam = [...new Set(ls.map((l) => String(l[tempo])))].sort()
+    .flatMap((t) => itens.filter((i) => !vieram.has(JSON.stringify([t, i]))).map((i) => `${i} em ${t.slice(0, 10)}`));
+  if (!faltam.length) return '';
+  const mais = faltam.length > 3 ? ` e mais ${faltam.length - 3}` : '';
+  return `Falta a linha de ${faltam.slice(0, 3).join('; ')}${mais}. Se é zero, a consulta precisa trazer 0.`;
 }
 
 /**
