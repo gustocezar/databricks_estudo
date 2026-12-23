@@ -305,7 +305,12 @@ membro em branco, linhas a mais ou a menos, total que não é a soma ou traduç�
 Com a causa, o agente corrige `decisoes.yml` e roda `migrar.py refazer <apelido>`: relê a origem, aplica as correções,
 consulta (warehouse) e homologa de novo, até 3 rodadas; depois, só com o sim do dono (`--mais`). Divergência que fica é
 aceita só pelo dono, em `decisoes.yml` → `aceites`, com `motivo` e `aprovado_por`; o agente não aceita, e o parecer
-vira HOMOLOGADO COM RESSALVAS. As travas têm mutantes em `governanca/mutantes.py` (portão `homologacao`).
+vira HOMOLOGADO COM RESSALVAS.
+
+Toda diferença leva uma classe, na coluna `classe` da matriz e na seção "De quem é cada diferença". O código só sugere as que
+bloqueiam: **defeito nosso**, **contrato ambíguo** (os dois lados leem dias diferentes, ou têm descrições diferentes) e **sem explicação**. As que
+explicam são do dono, em `classe` no aceite: **defeito na origem**, **defeito no antigo** ou **mudança aprovada** (a que vale quando
+ele não escreve nenhuma). As mesmas classes valem no `linhagem_base.py comparar` (`governanca/classes_diferenca.py`). As travas têm mutantes em `governanca/mutantes.py` (portão `homologacao`).
 
 ## O que ele não faz
 

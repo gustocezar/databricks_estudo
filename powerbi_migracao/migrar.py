@@ -66,7 +66,7 @@ DECISOES = """# Respostas às pendências (PENDENCIAS.md). Só entra o que você
 # fontes:    {"Tabela do modelo": {sql: "SELECT ... com as colunas com o nome do modelo", motivo: "..."}}
 # filtros:   {"Tabela[Coluna]": {dax: "'Tabela'[Coluna] >= TODAY() - 30", motivo: "..."}}   ou {ignorar: true, motivo: "..."}
 # visuais:   {"Página/Título": {limite: 10, motivo: "Top 10 pela medida"}}   ou {sql: "SELECT ...", motivo: "..."}   ou {ignorar: true, motivo: "..."}
-# aceites:   {"<id da HOMOLOGACAO.csv>": {motivo: "...", aprovado_por: "nome do dono"}}   só o dono escreve; o agente propõe e não aceita
+# aceites:   {"<id da HOMOLOGACAO.csv>": {motivo: "...", aprovado_por: "nome do dono", classe: "defeito no antigo"}}   só o dono escreve; o agente propõe e não aceita
 """
 
 

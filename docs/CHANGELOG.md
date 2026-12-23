@@ -26,6 +26,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 - **Não verificado:** a CLI v1.33.0 não foi instalada nem testada (C43); as visões `*_by_principal` das tabelas de sistema não foram consultadas; a OTM01 continua em atenção até a decisão do dono (C44).
 - **Docs atualizadas:** README dos históricos · backlog · relatório da noite
 
+### Cada diferença entre o número novo e o antigo ganha uma classe
+- **O que mudou:** a homologação do Power BI e o `linhagem_base.py comparar` dizem de quem é cada diferença: defeito nosso, contrato ambíguo ou sem explicação (bloqueiam); defeito na origem, defeito no antigo ou mudança aprovada (só o dono escreve, com motivo e nome). O dono também decidiu (D-105) deixar o leitor do rastro, a avaliação repetida da Genie e a apresentação final para depois da `v2.0.0`; por isso, ligar o rastro no roteiro do teste virou opcional.
+- **Por quê:** saber que dois números diferem não diz qual está certo. Sem a classe, uma diferença que ninguém entendeu fica igual a uma já explicada. É a fase 8 do harness.
+- **Onde:** `governanca/classes_diferenca.py` (novo), `powerbi_migracao/homologar.py`, `governanca/linhagem_base.py`, `governanca/mutantes.py`, `ci.yml`, `specs/harness/`, a skill `migrar-powerbi`.
+- **Conferência:** `classes_diferenca.py testar` 8/8; `migrar.py testar` 325/325; `linhagem_base.py testar` sem falha, com um caso de cada classe; mutantes dos portões `homologacao`, `classes_diferenca` e `comparacao` todos pegos.
+- **Não verificado:** a classe não foi vista num relatório de verdade nem numa comparação com dados do warehouse; a sugestão do código é uma hipótese, e quem decide é o dono.
+- **Docs atualizadas:** README do powerbi_migracao · TESTE_NO_TRABALHO · skill · onde está · 09 · harness (SPEC, TAREFAS, DECISOES, ROTEIRO)
+
 ### v1.16.0 preparada, com a mudança do Power BI no roteiro do teste
 - **O que mudou:** o roteiro do teste no trabalho ganhou a parte 3B, que cria por código uma medida igual a outra que já existe e compara as duas no Power BI Desktop. As notas da v1.16.0 estão escritas.
 - **Por quê:** a `/mudar-powerbi` nunca foi vista no Power BI Desktop, e o roteiro não a testava. É a última prova que só dá para fazer no trabalho.

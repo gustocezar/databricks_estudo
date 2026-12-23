@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 23/12/2026 00:22. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 23/12/2026 01:01. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -79,6 +79,7 @@
 | `governanca` | `caso_integrado.py` | Caso integrado: a pergunta da diretoria respondida da gold, com a conta que fecha entre as partes. |
 | `governanca` | `cenario.py` | Detector de cenário: o que o seu acesso permite em cada bloco do framework, testado só com leitura (P43). |
 | `governanca` | `cenario_prova.py` | Prova do N0 (P43): roda o detector de cenário com a identidade de um service principal de teste, sem admin. |
+| `governanca` | `classes_diferenca.py` | Classe de cada diferença entre o número novo e o antigo (fase 8 do specs/harness; usado pela homologação do Power BI e |
 | `governanca` | `conexao.py` | A conexão do estúdio com o Databricks: o que fazer quando ela cai, demora ou a pessoa cancela. |
 | `governanca` | `contratos.py` | Contrato de dados ODCS v3.1.0 da gold do pos_venda (estrela: fatos, dimensões e ponte). |
 | `governanca` | `deriva_deploy.py` | Deriva do deploy (N79): o que está no workspace é o que está no Git? |

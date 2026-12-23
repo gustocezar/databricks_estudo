@@ -52,13 +52,13 @@
 
 - [ ] **T4.1** Escrever `governanca/rastro.py`: tempo, tokens, ferramenta que falhou, repetição e skill usada.
   - Verificação: `python3 governanca/rastro.py testar` com rastro fictício; totais iguais ao esperado e nenhum texto ou nome na saída.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 - [ ] **T4.2 · G21** Gravar outro rastro no VS Code, depois da fase 2; o agente lê os dois e compara.
   - Verificação: os tokens e as ferramentas do resumo batem com a tela do Copilot; a comparação está anotada.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 - [ ] **T4.3 · G22** Commit e push da fase 4.
   - Verificação: o CI do commit verde, sem o arquivo de rastro no Git.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 
 ## Fase 5 · "Feito" só com prova
 
@@ -74,39 +74,39 @@
 
 - [ ] **T6.1** Acrescentar repetição, variação, tempo e tipo de falha ao `genie.py avaliar`.
   - Verificação: `python3 governanca/genie.py testar` com respostas fictícias. Falha quando uma pergunta que acerta 2 de 3 conta como certa.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 - [ ] **T6.2 · G24** Rodar a avaliação real, com 3 repetições.
   - Verificação: o relatório traz o acerto, a variação e a cota gasta.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 - [ ] **T6.3 · G22** Commit e push da fase 6.
   - Verificação: o CI do commit verde.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 
 ## Fase 7 · Apresentação final
 
 - [ ] **T7.1 · G25** Definir público, data, formato e marca.
   - Verificação: decisão D-103 registrada.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 - [ ] **T7.2** Montar o material e o roteiro da demonstração, com a fonte de cada número.
   - Verificação: a checagem das fontes passa no CI; o arquivo abre sem internet e sem o Claude.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 - [ ] **T7.3 · G25** Ensaiar com tempo marcado e aprovar.
   - Verificação: o tempo do ensaio e os ajustes anotados.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 - [ ] **T7.4 · G22** Commit e push da fase 7.
   - Verificação: o CI do commit verde.
-  - Resultado:
+  - Resultado: de lado até depois da `v2.0.0` (D-105).
 
 ## Fase 8 · Diferença explicada
 
-- [ ] **T8.1** Dar a cada diferença da homologação do Power BI uma classe: defeito na origem, no antigo, mudança aprovada, defeito nosso,
+- [x] **T8.1** Dar a cada diferença da homologação do Power BI uma classe: defeito na origem, no antigo, mudança aprovada, defeito nosso,
   contrato ambíguo ou sem explicação.
   - Verificação: `python3 powerbi_migracao/migrar.py testar` sem falha e mutantes pegos. Falha quando uma diferença sem explicação deixa o
     parecer sair `HOMOLOGADO`.
-  - Resultado:
-- [ ] **T8.2** Usar as mesmas classes em `linhagem_base.py comparar`.
+  - Resultado: 23/12/2026: `migrar.py testar` 325/325 e mutantes do portão `homologacao` todos pegos; diferença sem explicação dá `REPROVADO`.
+- [x] **T8.2** Usar as mesmas classes em `linhagem_base.py comparar`.
   - Verificação: `python3 governanca/linhagem_base.py testar` com um caso de cada classe e mutantes pegos.
-  - Resultado:
+  - Resultado: 23/12/2026: `linhagem_base.py testar` sem falha, com um caso de cada classe; mutantes de `comparacao` e `classes_diferenca` todos pegos.
 - [ ] **T8.3 · G22** Commit e push da fase 8.
   - Verificação: o CI do commit verde.
   - Resultado:

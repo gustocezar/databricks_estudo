@@ -268,6 +268,7 @@
     "Apresentações com os números do painel (22/12)",
     "Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2)",
     "Migrar um relatório do Power BI (17/12)",
+    "Classe de cada diferença (23/12)",
     "Mudar o Power BI por código (22/12)"
    ],
    "pilares": [
@@ -321,25 +322,25 @@
     {
      "comando": "python3 paineis_html/painel_html.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.3
     },
     {
      "comando": "python3 paineis_html/apresentacao.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.1
     },
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 3.9
+     "segundos": 3.7
     },
     {
      "comando": "python3 powerbi_migracao/mudar.py testar",
      "ok": true,
-     "segundos": 1.3
+     "segundos": 1.2
     }
    ],
-   "lacunas": 8
+   "lacunas": 9
   },
   {
    "id": "catalogo",
@@ -528,9 +529,14 @@
      "segundos": 0.1
     },
     {
+     "comando": "python3 governanca/classes_diferenca.py testar",
+     "ok": true,
+     "segundos": 0.0
+    },
+    {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
@@ -575,7 +581,7 @@
     {
      "comando": "python3 governanca/workflows.py testar",
      "ok": true,
-     "segundos": 0.0
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/apelidos.py testar",
@@ -990,6 +996,16 @@
   {
    "funcionalidade": "consumo",
    "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Classe de cada diferença (23/12)",
+   "falta": "ver a classe num relatório de verdade e numa comparação com dados do warehouse",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Mudar o Power BI por código (22/12)",
    "falta": "abrir o projeto mudado no Power BI Desktop, com o valor da medida e a aparência dos visuais; a skill no Copilot e no Codex; publicar no Power BI, que ainda não existe",
    "evidencia": "o 09 não diz o que espera",
@@ -1009,5 +1025,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "23/12/2026 00:13 (Brasília)"
+ "demonstracao": "23/12/2026 00:38 (Brasília)"
 }

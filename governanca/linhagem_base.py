@@ -25,6 +25,8 @@ Comandos:
       Fato com data no grão (snapshot) compara por dia: saldo é semiaditivo e não se soma entre datas (P07, N41).
       Quando o dia da foto não tem o mesmo nome nos dois lados, o par fica pendente até o dono dizer as colunas com
       --dia (não se adivinha pela primeira coluna de data).
+      Cada número diferente recebe uma classe (classes_diferenca.py). O código só sugere as que bloqueiam; o dono explica
+      em <saida>/diferencas.yml: {"<tabela nova>:<campo>": {classe, motivo, aprovado_por}}.
   testar
       sem rede: linhagem em níveis com ciclo, papéis, Genie, apelidos, opções, assessment e pares.
 
@@ -47,6 +49,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 sys.path.insert(0, str(AQUI))
 import apelidos  # noqa: E402
+import classes_diferenca as K  # noqa: E402
 from sql_util import PERFIL  # noqa: E402
 
 PROFUNDIDADE = 6
@@ -620,6 +623,9 @@ def cmd_comparar(saida, novo, existente=None, executar=False, ler_tab=None, list
                                                              p["papel"], dia_par)
         if executar and not pendencia:
             p["resultado"] = rodar_paridade(p["sql_existente"], p["sql_novo"])
+    explicadas = ler_diferencas(pasta)
+    for p in pares:
+        classificar_par(p, explicadas)
     cmp = {"gerado_em": agora or datetime.date.today().isoformat(), "novo": novo, "existente": existente, "pares": pares,
            "existentes_sem_par": sem_par, "novos_sem_par": so_novo, "fora_da_linhagem": sorted(fora),
            "genie": dados["genie"]}
@@ -627,6 +633,34 @@ def cmd_comparar(saida, novo, existente=None, executar=False, ler_tab=None, list
     print(f"{len(pares)} pares; {len(sem_par)} existente(s) sem par; {len(so_novo)} novo(s) sem par"
           + ("" if executar else "; SQL de paridade gravado, sem rodar (use --executar com cota)") + f"; escrito em {pasta}")
     return cmp
+
+
+def ler_diferencas(pasta):
+    """O que o dono já explicou, em diferencas.yml. Classe que bloqueia, falta de motivo ou agente assinando param aqui."""
+    arq = pathlib.Path(pasta) / "diferencas.yml"
+    if not arq.exists():
+        return {}
+    import yaml
+    d = yaml.safe_load(arq.read_text(encoding="utf-8")) or {}
+    if not isinstance(d, dict):
+        raise SystemExit("diferencas.yml: use {<tabela nova>:<campo>: {classe, motivo, aprovado_por}}")
+    return {str(k).lower(): K.validar(f"diferencas.yml: {k}", a) for k, a in d.items()}
+
+
+def classificar_par(p, explicadas):
+    """Uma classe para cada número que difere, para os dias de um lado só e para a paridade que não saiu."""
+    r, curto = p.get("resultado") or {}, p["novo"].split(".")[-1].lower()
+    dif = {c: K.da_paridade(r, c) for c in r.get("diferentes") or []}
+    if r.get("so_existente") or r.get("so_novo"):
+        dif["dias"] = K.SEM
+    if p.get("pendencia_paridade"):
+        dif["paridade"] = K.AMBIGUO
+    elif r.get("erro"):
+        dif["paridade"] = K.SEM
+    for c in dif:
+        if c != "paridade" and f"{curto}:{c}" in explicadas:      # número que não foi comparado não se explica
+            dif[c] = explicadas[f"{curto}:{c}"]["classe"]
+    p["classes"] = dif
 
 
 def rodar_paridade(sql_e, sql_n):
@@ -677,6 +711,15 @@ def relatorio_comparacao(c):
         else:
             l += [f"- `{p['existente']}` x `{p['novo']}` (rodar com `--executar`):", f"  - `{p['sql_existente']}`",
                   f"  - `{p['sql_novo']}`"]
+    l += ["", "## De quem é cada diferença\n"]
+    linhas = [(p, k, v) for p in c["pares"] for k, v in (p.get("classes") or {}).items()]
+    if linhas:
+        l += ["| Tabela nova | Campo | Classe | Bloqueia |", "|---|---|---|---|"]
+        l += [f"| `{p['novo']}` | {k} | {v} | {'sim' if K.bloqueia(v) else 'não: explicada pelo dono'} |" for p, k, v in linhas]
+        l.append(f"\n{sum(K.bloqueia(v) for _, _, v in linhas)} bloqueiam. A classe é sugestão do código; o dono explica em `diferencas.yml`, com "
+                 f"`classe` ({', '.join(K.EXPLICADAS)}), `motivo` e `aprovado_por`.")
+    else:
+        l.append("Nenhum número diferente." if all(p.get("resultado") for p in c["pares"]) and c["pares"] else "Os números ainda não foram comparados.")
     l += ["", "## Sem par\n", f"- existentes: {', '.join(f'`{x}`' for x in c['existentes_sem_par']) or 'nenhum'}",
           f"- novos: {', '.join(f'`{x}`' for x in c['novos_sem_par']) or 'nenhum'}", "",
           *([f"Fora da linhagem desta base, mas no schema existente (vêm de outra fonte): "
@@ -943,6 +986,35 @@ def cmd_testar():
              not f.get("pendencia_paridade") and "GROUP BY data_referencia_sk" in f["sql_existente"]
              and "GROUP BY data_extracao_sk" in f["sql_novo"]
              and "GROUP BY" not in com_dia["c.v2.dim_data"]["sql_existente"])
+    par = lambda r, **k: {"existente": "c.v1.f", "novo": "c.v2.Fact_x", "papel": "fato", "sobreposicao": 1, "diferencas": diferencas({}, {}, {"pk": [], "fks": []}, {"pk": [], "fks": []}), "resultado": r, **k}      # noqa: E731
+
+    def classes(p, exp=None):
+        classificar_par(p, exp or {})
+        return p["classes"]
+    um = {"existente": {"linhas": 5, "chaves": 5, "soma_v": 9}, "novo": {"linhas": 5, "chaves": 5, "soma_v": 8}, "iguais": ["linhas", "chaves"], "diferentes": ["soma_v"]}
+    dobro = {**um, "novo": {"linhas": 10, "chaves": 5, "soma_v": 18}, "diferentes": ["linhas", "soma_v"]}
+    caso("comparar: diferença sem padrão é sem explicação; linha repetida é defeito nosso; dia pendente é contrato ambíguo",
+         classes(par(um)) == {"soma_v": K.SEM} and set(classes(par(dobro)).values()) == {K.NOSSO}
+         and classes(par(None, pendencia_paridade="x")) == {"paridade": K.AMBIGUO})
+    caso("comparar: consulta que falhou e dia de um lado só também têm classe; número igual não",
+         classes(par({"erro": {"novo": "x"}, "iguais": [], "diferentes": []})) == {"paridade": K.SEM}
+         and classes(par({**um, "diferentes": [], "so_novo": 2})) == {"dias": K.SEM} and classes(par({**um, "diferentes": []})) == {})
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = pathlib.Path(tmp) / "diferencas.yml"
+
+        def lido(classe, quem="Ana"):
+            arq.write_text(json.dumps({"fact_x:soma_v": {"classe": classe, "motivo": "m", "aprovado_por": quem}, "fact_x:paridade": {"classe": K.ORIGEM, "motivo": "m", "aprovado_por": "Ana"}}), encoding="utf-8")
+            try:
+                return ler_diferencas(tmp)
+            except SystemExit:
+                return None
+        caso("comparar: o dono explica com cada uma das 3 classes, e as que bloqueiam são recusadas",
+             all(classes(par(um), lido(c)) == {"soma_v": c} for c in K.EXPLICADAS) and not any(lido(c) for c in K.BLOQUEIAM) and lido(K.ANTIGO, "agente") is None)
+        caso("comparar: número que não foi comparado não se explica", classes(par({"erro": {"novo": "x"}}), lido(K.ORIGEM)) == {"paridade": K.SEM})
+        p1, p2 = par(um), par(dobro)
+        classes(p1, lido(K.ANTIGO)), classes(p2)
+        md = relatorio_comparacao({"gerado_em": "x", "novo": "c.v2", "existente": None, "pares": [p1, p2], "existentes_sem_par": [], "novos_sem_par": [], "genie": []})
+        caso("comparar: o relatório diz a classe e quantas bloqueiam", "| soma_v | defeito no antigo | não: explicada pelo dono |" in md and "2 bloqueiam" in md)
     print(f"\n{'reprovado' if falhas else 'aprovado'}: {len(falhas)} falha(s)")
     return 1 if falhas else 0
 

@@ -124,7 +124,8 @@ python3 powerbi_migracao/migrar.py homologar relatorio_teste --perfil <perfil>
 
 Abra `HOMOLOGACAO.md`: o parecer no topo, a seção "Por que não bate" e a matriz. Se a causa é do agente, ele corrige
 `decisoes.yml` e roda `refazer` (usa o warehouse, até 3 rodadas). Se é sua (dado de outro dia, uma divergência que você
-aceita), escreva em `decisoes.yml` → `aceites` o id da linha, o `motivo` e o seu nome em `aprovado_por`.
+aceita), escreva em `decisoes.yml` → `aceites` o id da linha, o `motivo`, o seu nome em `aprovado_por` e a
+`classe`: `defeito na origem`, `defeito no antigo` ou `mudança aprovada`.
 
 ## 5c · Tempo: Power BI × Databricks
 

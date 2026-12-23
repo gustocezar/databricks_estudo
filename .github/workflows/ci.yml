@@ -103,7 +103,9 @@ jobs:
           python devops/azure_devops/conferir.py testar
           python devops/azure_devops/conferir.py checar
       - name: Linhagem da base e o que já existe (P45, sem rede)
-        run: python governanca/linhagem_base.py testar
+        run: |
+          python governanca/classes_diferenca.py testar
+          python governanca/linhagem_base.py testar
       - name: Painéis AI/BI, estrutura e boas práticas (P46, sem rede)
         run: |
           python governanca/paineis.py testar

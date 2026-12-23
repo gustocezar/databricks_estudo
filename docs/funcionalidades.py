@@ -83,7 +83,7 @@ FUNCIONALIDADES = [
          demo=[("governanca/kpis.py", "testar")]),
     dict(id="consumo", nome="Ontologia, Genie, painéis e Power BI", pilares=["ontologia", "paineis", "genie_apps"],
          blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI", "Painel HTML a partir de um pedido",
-                 "Apresentações com os números do painel", "Migrar um relatório do Power BI", "Mudar o Power BI por código"],
+                 "Apresentações com os números do painel", "Migrar um relatório do Power BI", "Classe de cada diferença", "Mudar o Power BI por código"],
          oque="Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, "
               "painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel "
               "HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os "
@@ -120,7 +120,7 @@ FUNCIONALIDADES = [
          onde=[("specs/aplicar-base-bruta/SPEC.md", "spec"), ("specs/piloto_credito/ANTES_DEPOIS.md", "antes × depois"),
                (".agents/skills/aplicar-base-bruta/SKILL.md", "skill")],
          demo=[("governanca/fabrica.py", "testar"), ("governanca/guarda.py", "testar"), ("governanca/integracao.py", "testar"), ("governanca/licoes.py", "testar"), ("governanca/modulos.py", "testar"), ("governanca/modulos.py", "checar"),
-               ("governanca/cenario.py", "testar"), ("governanca/linhagem_base.py", "testar"),
+               ("governanca/cenario.py", "testar"), ("governanca/linhagem_base.py", "testar"), ("governanca/classes_diferenca.py", "testar"),
                ("governanca/antes_depois.py", "testar"), ("governanca/descobrir_base.py", "testar")]),
     dict(id="automacao", nome="Automação: loop noturno e CI", pilares=[], blocos=["Loop noturno", "CI", "Segurança do CI", "Esteira no Azure DevOps"],
          oque="Agente agendado das 00:30 às 04:15 que trabalha o backlog, vigia as fontes e segue a fábrica; CI em "

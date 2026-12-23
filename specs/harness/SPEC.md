@@ -138,6 +138,8 @@ código de saída. Sem uma pessoa para responder, "perguntar" vira "negar".
 
 ## 9. Pronto quando
 
+Para a `v2.0.0`, as fases 4, 6 e 7 e o item 4 abaixo não contam: o dono os deixou para depois (D-105).
+
 1. `fabrica.py status --pasta specs/harness` dá `PRONTO`, sem tarefa aberta.
 2. O CI está verde com as checagens das fases 2 a 8.
 3. A mesma ação proibida foi tentada no Copilot do VS Code e foi barrada, com a data anotada.

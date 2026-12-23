@@ -144,8 +144,9 @@ mostre o `OBSERVABILIDADE.md`: a etapa, o parecer e os big numbers de cada relat
 arquivo, peça à pessoa a exportação do Performance Analyzer e rode `migrar.py desempenho <apelido> --analisador <arquivo>`.
 Não diga que ficou mais rápido com uma medida só. Pare e leve ao dono quando: a causa é dele; a mesma causa volta duas vezes;
 ou as 3 rodadas acabaram (`refazer --mais` só com o sim dele). **Você nunca aceita uma divergência**: proponha o texto e
-o dono escreve em `decisoes.yml`, em `aceites`, com `motivo` e `aprovado_por` (o nome dele). Divergência aceita dá
-HOMOLOGADO COM RESSALVAS, nunca HOMOLOGADO.
+o dono escreve em `decisoes.yml`, em `aceites`, com `motivo`, `aprovado_por` (o nome dele) e
+`classe`: `defeito na origem`, `defeito no antigo` ou `mudança aprovada`. Diferença "sem explicação" se investiga antes de
+propor o aceite. Divergência aceita dá HOMOLOGADO COM RESSALVAS, nunca HOMOLOGADO.
 
 ## 7. Entregar — **PARE: cada publicação pede um sim próprio, e só depois de homologar**
 

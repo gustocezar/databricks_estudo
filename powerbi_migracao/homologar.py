@@ -8,7 +8,11 @@ Regras do parecer (nunca se aprova o que não foi conferido, L41):
 - HOMOLOGADO COM RESSALVAS: só reprovou o que não bloqueia, ou há aceite do dono;
 - HOMOLOGADO: tudo o que bloqueia foi conferido e aprovado, e não há ressalva.
 
-O aceite é do dono: `aceites` em decisoes.yml, com `motivo` e `aprovado_por`. O agente propõe; não aceita."""
+O aceite é do dono: `aceites` em decisoes.yml, com `motivo` e `aprovado_por`. O agente propõe; não aceita.
+
+Toda diferença recebe uma classe (governanca/classes_diferenca.py). O código só sugere as que bloqueiam (defeito nosso,
+contrato ambíguo, sem explicação); as que explicam (defeito na origem, defeito no antigo, mudança aprovada) são do dono,
+em `classe` no aceite. Aceite sem `classe` é mudança aprovada."""
 from __future__ import annotations
 
 import csv
@@ -16,13 +20,21 @@ import datetime as dt
 import json
 import pathlib
 import re
+import sys
 from collections import defaultdict
 
 import desenho as Q
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "governanca"))
+import classes_diferenca as K  # noqa: E402
+
 APROVADO, REPROVADO, NAO_CONFERIDO, ACEITO, INFO = "aprovado", "reprovado", "não conferido", "aceito pelo dono", "informativo"
 HOMOLOGADO, RESSALVAS, NAO_CONCLUSIVO, REPROVADO_P = "HOMOLOGADO", "HOMOLOGADO COM RESSALVAS", "NÃO CONCLUSIVO", "REPROVADO"
 MAX_RODADAS = 3
+# o que a causa já permite dizer; as outras causas são hipótese e ficam sem explicação
+CLASSE_DA_CAUSA = {**dict.fromkeys(("sinal invertido", "escala de percentual", "linhas duplicadas na junção", "membro em branco", "total que não é a soma"), K.NOSSO),
+                   "dados de dias diferentes": K.AMBIGUO}
+CLASSE_DA_CATEGORIA = {"estrutura": K.NOSSO, "descrição": K.NOSSO, "descrição no catálogo": K.AMBIGUO}
 VAZIO = (None, "", "(Blank)", "(Em branco)", "(blank)")
 
 
@@ -169,6 +181,7 @@ def indicadores(inv, plano, mapa, itens_valor) -> list[dict]:
             rs = {v["resultado"] for v in vs}
             res = next((r for r in (REPROVADO, NAO_CONFERIDO, ACEITO) if r in rs), APROVADO)
             out.append(_item(f"I:{n}:valor", "indicador", n, "", "", res, True, f"{sum(v['resultado'] == APROVADO for v in vs)} de {len(vs)} visuais com os valores iguais"))
+            out[-1]["vem_de"] = next((v["id"] for v in vs if v["resultado"] == res), None)
     return out
 
 
@@ -276,6 +289,19 @@ def estrutura(inv, plano) -> list[dict]:
     return out
 
 
+def classificar(itens, aceites=None):
+    """Classe de cada diferença: a do dono no que ele aceitou, a sugerida pela causa no resto. Sem causa conhecida, é sem explicação."""
+    por_id = {i["id"]: i for i in itens}
+    for i in itens:
+        fonte = por_id.get(i.get("vem_de")) or i
+        a = (aceites or {}).get(i["id"]) or (aceites or {}).get(fonte["id"])
+        if i["resultado"] == ACEITO:
+            i["classe"] = (a or {}).get("classe") or K.MUDANCA
+        elif i["resultado"] == REPROVADO:
+            i["classe"] = CLASSE_DA_CAUSA.get((fonte.get("diagnostico") or {}).get("causa")) or CLASSE_DA_CATEGORIA.get(i["categoria"]) \
+                or (K.NOSSO if i["id"].endswith((":migrada", ":formato")) else K.SEM)
+
+
 def aplicar_aceites(itens, aceites):
     for i in itens:
         a = (aceites or {}).get(i["id"])
@@ -310,6 +336,8 @@ def validar_aceites(aceites) -> dict:
     for k, a in (aceites or {}).items():
         if not isinstance(a, dict) or not a.get("motivo") or not a.get("aprovado_por") or str(a["aprovado_por"]).strip().lower() in ("agente", "claude", "copilot", "codex", "ia"):
             raise SystemExit(f"decisoes.yml: aceites/{k} precisa de motivo e de aprovado_por (uma pessoa; o agente não aceita)")
+        if a.get("classe"):
+            K.validar(f"decisoes.yml: aceites/{k}", a)
         out[k] = a
     return out
 
@@ -343,21 +371,23 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
     itens = baseline(pasta) + ligacao(pasta, inv) + estrutura(inv, plano) + iv + indicadores(inv, plano, mapa, iv) + descricoes(inv, plano, mapa, html, painel, catalogo)
     itens += list(extras)
     p = parecer(itens, aceites)
+    classificar(itens, aceites)
     rodadas = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
     cont = lambda r: sum(i["resultado"] == r for i in itens)      # noqa: E731
     resumo = {"quando": dt.datetime.now().strftime("%d/%m/%Y %H:%M"), "rodada": rodada or (len(rodadas) or 1), "parecer": p,
               "aprovados": cont(APROVADO), "reprovados": cont(REPROVADO), "nao_conferidos": cont(NAO_CONFERIDO), "aceitos": cont(ACEITO),
-              "causas": sorted({i["diagnostico"]["causa"] for i in itens if i.get("diagnostico") and i["resultado"] == REPROVADO})}
+              "causas": sorted({i["diagnostico"]["causa"] for i in itens if i.get("diagnostico") and i["resultado"] == REPROVADO}),
+              "classes": {c: n for c in (*K.BLOQUEIAM, *K.EXPLICADAS) if (n := sum(i.get("classe") == c for i in itens))}}
     if rodada:
         rodadas = [r for r in rodadas if r["rodada"] != rodada] + [resumo]
         M.grava(pasta / "rodadas.json", json.dumps(rodadas, ensure_ascii=False, indent=1) + "\n")
     M.grava(pasta / "homologacao.json", json.dumps({"resumo": resumo, "itens": itens}, ensure_ascii=False, indent=1) + "\n")
     with (pasta / "HOMOLOGACAO.csv").open("w", encoding="utf-8-sig", newline="") as a:
         w = csv.writer(a, delimiter=";")
-        w.writerow(["id", "categoria", "item", "power_bi", "databricks", "resultado", "bloqueia", "evidencia", "causa", "acao"])
+        w.writerow(["id", "categoria", "item", "power_bi", "databricks", "resultado", "bloqueia", "evidencia", "causa", "acao", "classe"])
         for i in itens:
             d = i.get("diagnostico") or {}
-            w.writerow([i["id"], i["categoria"], i["item"], i["power_bi"], i["databricks"], i["resultado"], "sim" if i["bloqueia"] else "não", i["evidencia"], d.get("causa", ""), d.get("acao", "")])
+            w.writerow([i["id"], i["categoria"], i["item"], i["power_bi"], i["databricks"], i["resultado"], "sim" if i["bloqueia"] else "não", i["evidencia"], d.get("causa", ""), d.get("acao", ""), i.get("classe", "")])
     M.grava(pasta / "HOMOLOGACAO.md", documento(plano["nome"], p, itens, resumo, rodadas))
     return p, itens
 
@@ -367,10 +397,15 @@ def documento(nome, p, itens, resumo, rodadas) -> str:
     o = [f"# Homologação · {nome}", "", f"**Parecer: {p}** · rodada {resumo['rodada']} · {resumo['quando']}", "",
          f"{resumo['aprovados']} aprovados, {resumo['reprovados']} reprovados, {resumo['nao_conferidos']} não conferidos e {resumo['aceitos']} aceitos pelo dono.", "",
          "Item que **bloqueia** precisa estar aprovado para homologar; não conferido nunca conta como aprovado. A matriz inteira está em `HOMOLOGACAO.csv`.", ""]
+    if resumo.get("classes"):
+        o += ["## De quem é cada diferença", "", "| Classe | Itens | O que fazer |", "|---|---|---|"]
+        faz = {K.NOSSO: "corrigir em `decisoes.yml` e rodar `refazer`", K.AMBIGUO: "o dono diz qual regra ou qual dia vale", K.SEM: "investigar antes de aceitar: ninguém sabe ainda qual lado está certo"}
+        o += [f"| {c} | {n} | {faz.get(c, 'nada: o dono já explicou, no aceite')} |" for c, n in resumo["classes"].items()]
+        o += ["", "A classe é sugestão do código. Para explicar uma diferença, o dono põe `classe` no aceite: " + ", ".join(K.EXPLICADAS) + ".", ""]
     diag = [i for i in itens if i.get("diagnostico") and i["resultado"] == REPROVADO]
     if diag:
-        o += ["## Por que não bate", "", "| Item | Causa | Confiança | Evidência | Quem | O que fazer |", "|---|---|---|---|---|---|"]
-        o += [f"| {M.limpa(i['item'])} | {i['diagnostico']['causa']} | {i['diagnostico']['confianca']} | {M.limpa(i['diagnostico']['evidencia'])} | {i['diagnostico']['quem']} | {M.limpa(i['diagnostico']['acao'])} |" for i in diag]
+        o += ["## Por que não bate", "", "| Item | Causa | Classe | Confiança | Evidência | Quem | O que fazer |", "|---|---|---|---|---|---|---|"]
+        o += [f"| {M.limpa(i['item'])} | {i['diagnostico']['causa']} | {i.get('classe', '')} | {i['diagnostico']['confianca']} | {M.limpa(i['diagnostico']['evidencia'])} | {i['diagnostico']['quem']} | {M.limpa(i['diagnostico']['acao'])} |" for i in diag]
         o += ["", "Corrija em `decisoes.yml` (com `motivo`) e rode `migrar.py refazer <apelido>`: ele relê a origem, aplica as correções, consulta e homologa de novo.", ""]
     o += ["## Matriz de validação", "", "| Categoria | Item | Power BI | Databricks | Resultado | Bloqueia | Evidência |", "|---|---|---|---|---|---|---|"]
     ordem = {REPROVADO: 0, NAO_CONFERIDO: 1, ACEITO: 2, APROVADO: 3, INFO: 4}
@@ -430,6 +465,17 @@ def casos() -> list[tuple[str, bool]]:
         ok("homologação: aceite sem motivo é recusado", "motivo" in str(_erro(rodar, comps(), ac={"x": {"aprovado_por": "Ana"}})))
         p, it = rodar(comps(lambda x, k: x + 7, alvo), ac={f"V:{alvo[0]}:{alvo[1]}": {"motivo": "carga de ontem", "aprovado_por": "Ana"}})
         ok("homologação: com o aceite do dono, homologa com ressalvas, não limpo", p == RESSALVAS)
+        vid = f"V:{alvo[0]}:{alvo[1]}"
+        classe = lambda its: {i["id"]: i.get("classe") for i in its}      # noqa: E731
+        ac = lambda **k: {vid: {"motivo": "m", "aprovado_por": "Ana", **k}}      # noqa: E731
+        ok("classe: a do dono fica no valor e no indicador; sem ela, é mudança aprovada", classe(rodar(comps(lambda x, k: x + 7, alvo), ac=ac(classe=K.ANTIGO))[1])[vid] == K.ANTIGO
+           and classe(rodar(comps(lambda x, k: x + 7, alvo), ac=ac(classe=K.ANTIGO))[1])[f"I:{mapa[alvo]['origem']['nome']}:valor"] == K.ANTIGO and classe(it)[vid] == K.MUDANCA)
+        ok("classe: o que bloqueia não se aceita, nem pelo dono", all("não se aceitam" in str(_erro(rodar, comps(lambda x, k: x + 7, alvo), ac=ac(classe=c))) for c in K.BLOQUEIAM))
+        p, it = rodar(comps(lambda x, k: x + 7, alvo))
+        ok("classe: diferença sem padrão fica sem explicação, em destaque, e nunca homologa", p == REPROVADO_P and classe(it)[vid] == K.SEM and "| sem explicação |" in (pasta / "HOMOLOGACAO.md").read_text(encoding="utf-8"))
+        ok("classe: o dobro é defeito nosso, e dia diferente é contrato ambíguo", classe(rodar(comps(lambda x, k: x / 2, alvo))[1])[vid] == K.NOSSO
+           and classe(rodar(comps(lambda x, k: x + 7, alvo), so={"pbi_ultima_data": "2026-12-16", "db_ultima_data": "2026-12-17"})[1])[vid] == K.AMBIGUO)
+        ok("classe: toda diferença tem uma, e o que é igual não tem", all(bool(i.get("classe")) == (i["resultado"] in (REPROVADO, ACEITO)) for i in it))
         diag = lambda f, so=alvo, s=None: {i["diagnostico"]["causa"] for i in rodar(comps(f, so), so=s)[1] if i.get("diagnostico")}       # noqa: E731
         ok("diagnóstico: o dobro em todas as linhas é junção que duplica", diag(lambda x, k: x / 2) == {"linhas duplicadas na junção"})
         ok("diagnóstico: sinal trocado", diag(lambda x, k: -x) == {"sinal invertido"})
@@ -516,5 +562,4 @@ def testar() -> int:
 
 
 if __name__ == "__main__":
-    import sys
     sys.exit(testar() if sys.argv[1:] == ["testar"] else (print("uso: homologar.py testar (o comando de uso é `migrar.py homologar <apelido>`)") or 2))

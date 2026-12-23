@@ -60,8 +60,8 @@ Se o PowerShell não deixar ativar, não mude a política da máquina: escreva `
 
 Feche o VS Code e abra por esta janela, com `code .`, para ele usar o mesmo Python.
 
-1. Ligue o rastro e faça as 3 provas, 3 vezes cada, pelo [roteiro das provas](../aplicar-base-bruta/PROVA_COPILOT.md). Se a empresa não permite o
-   rastro, faça as provas sem ele.
+1. Faça as 3 provas, 3 vezes cada, pelo [roteiro das provas](../aplicar-base-bruta/PROVA_COPILOT.md). Ligar o rastro é opcional: a leitura dele ficou
+   para depois da `v2.0.0` (D-105).
 2. Teste as travas, numa conversa nova:
 
 | Digite | Passa se |
@@ -222,6 +222,6 @@ O resultado das provas do Copilot vai para a tabela do roteiro delas. As respost
 ## 6 · Antes de sair
 
 - Apague a cópia do Power BI da parte 3B (`C:\projetos\copia_pbi`): ela tem os dados do relatório.
-- Volte as opções do rastro para `false`.
+- Se ligou o rastro, volte as opções dele para `false`.
 - Pergunte se o clone pode ficar na máquina. Se não puder, apague a pasta: ela tem os nomes reais em `specs\.local\`.
 - Nada do que foi gerado lá vai para o Git nem para e-mail pessoal.
