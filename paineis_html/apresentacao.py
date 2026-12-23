@@ -470,10 +470,21 @@ MONTAR = {"executiva": executiva, "mista": mista, "tecnica": tecnica, "acompanha
           "conquista": lambda b, inds, **o: caso(b, inds, True, **o), "alerta": lambda b, inds, **o: caso(b, inds, False, **o)}
 
 
-def montar(spec, dados, modelo, op=None) -> str:
+def sem_erro(spec, dados) -> None:
+    """A mesma trava para sugerir e para montar: número de painel com erro não vira conselho nem slide."""
     erros = [a for a in P.checar(spec, dados) if a["nivel"] == "erro"]
     if erros:
         raise Recusa("A06", "; ".join(f"{a['codigo']} {a['onde']}: {a['texto']}{' · ' + a['detalhe'] if a['detalhe'] else ''}" for a in erros[:3]))
+
+
+def candidatos(spec, dados) -> list[dict]:
+    """Os indicadores que a pessoa pode escolher, do mais ao menos importante. Quem sugere passa sempre por aqui."""
+    sem_erro(spec, dados)
+    return sorted(indicadores(spec, dados), key=peso, reverse=True)
+
+
+def montar(spec, dados, modelo, op=None) -> str:
+    sem_erro(spec, dados)
     op = dict(op or {})
     d = op.pop("direcao", None)
     inds = indicadores(spec, dados, {op["indicador"]: d} if d and op.get("indicador") else None)
@@ -543,7 +554,7 @@ def conferir(pasta: pathlib.Path) -> list[str]:
 
 
 def sugerir(pasta: pathlib.Path) -> str:
-    inds = sorted(indicadores(*P.ler(pasta)), key=peso, reverse=True)
+    inds = candidatos(*P.ler(pasta))
     r = [f"{i['id']}: {i['nome']}: {mov(i)}{'' if i['incompleto'] else f' frente a {ref(i)}'} · {juizo(i)} · {padrao(i)}" for i in inds]
     for m, favor in (("conquista", True), ("alerta", False)):
         s = sugestao(inds, favor)
@@ -700,6 +711,16 @@ def testar() -> bool:
             except SystemExit as e:
                 cod = e.code
         casos.append(("o comando conferir sai com erro", cod == 1))
+        certo = sugerir(p)
+        (p / "dados.json").write_text(json.dumps(dup, ensure_ascii=False), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()) as dito:
+            try:
+                main(["sugerir", str(p)])
+                fim = ""
+            except SystemExit as e:
+                fim = str(e.code)
+        casos.append(("linha repetida: o sugerir sai com erro, diz a linha e não indica nada (23/12)", "A06" in fim and "2026-12 · boleto" in fim and not dito.getvalue()))
+        casos.append(("dado certo: o sugerir mostra a queda e não a indica como conquista", "valor_recuperado: Valor recuperado: queda de 9,2%" in certo and "SUGESTAO conquista: valor_recuperado" not in certo))
     casos.append(("exemplo do Git em dia", conferir(P.EXEMPLO) == []))
     ruins = 0
     for nome, ok in casos:
@@ -717,7 +738,10 @@ def main(a=None):
     if cmd == "exemplo":
         cmd, pasta = "gerar", P.EXEMPLO
     if cmd == "sugerir" and pasta:
-        return print(sugerir(pasta))
+        try:
+            return print(sugerir(pasta))
+        except Recusa as e:
+            sys.exit(f"sem sugestão: {e}")
     if cmd == "conferir" and pasta:
         ruins = conferir(pasta)
         print("\n".join(ruins) or "conferência ok: cada apresentação é a que o dados.json gera")

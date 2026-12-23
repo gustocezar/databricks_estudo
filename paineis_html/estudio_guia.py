@@ -222,7 +222,10 @@ def apresentar(caminho: str, corpo: dict, spec: dict, dados: dict) -> dict:
     """opcoes: modelos, indicadores e a sugestão. montar: o HTML do modelo, com os mesmos números do painel."""
     with EM.vestir(None):                       # as cores são as do projeto; a marca enviada ainda não entra na apresentação
         if caminho == "/api/apresentacao/opcoes":
-            inds = sorted(A.indicadores(spec, dados), key=A.peso, reverse=True)
+            try:
+                inds = A.candidatos(spec, dados)
+            except A.Recusa as e:
+                raise Recusado(f"Não dá para sugerir uma apresentação com estes números: {e}") from None
             s = {m: A.sugestao(inds, f) for m, f in (("conquista", True), ("alerta", False))}
             return {"modelos": [[k, n, para] for k, (n, para) in A.MODELOS.items()], "indicadores": [{"id": i["id"], "nome": i["nome"], "situacao": f"{A.mov(i)} · {A.juizo(i)}"} for i in inds],
                     "sugestao": {m: x and x["id"] for m, x in s.items()}}
@@ -301,6 +304,10 @@ def testar(caso):
     spec, dados = A.P.ler(A.P.EXEMPLO)
     o = apresentar("/api/apresentacao/opcoes", {}, spec, dados)
     caso("apresentação: a tela recebe os modelos, os indicadores e a sugestão", len(o["modelos"]) == len(A.MODELOS) and o["indicadores"] and all(s in [i["id"] for i in o["indicadores"]] for s in o["sugestao"].values() if s))
+    dup = json.loads(json.dumps(dados))
+    ls = dup["datasets"]["ds_recuperacao"]["linhas"]
+    ls.append(list(next(x for x in ls if x[:2] == ["2026-12", "boleto"])))
+    caso("apresentação: com linha repetida, a tela não sugere e diz a linha", "2026-12 · boleto" in recusa(lambda: apresentar("/api/apresentacao/opcoes", {}, spec, dup)))
     m = lambda **k: apresentar("/api/apresentacao/montar", k, spec, dados)      # noqa: E731
     caso("apresentação: o HTML é o mesmo do comando", m(modelo="executiva")["html"] == A.montar(spec, dados, "executiva", {}))
     caso("apresentação: meta sem fonte, meta ilegível e modelo desconhecido são recusados", "de onde veio" in recusa(lambda: m(modelo="conquista", meta="30%")) and "como aparece" in recusa(lambda: m(modelo="conquista", meta="trinta")) and "Escolha" in recusa(lambda: m(modelo="x")))

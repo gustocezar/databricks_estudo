@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Sugestão de apresentação passa pela mesma checagem dos slides
+- **O que mudou:** com linha repetida no dado, o `sugerir` e as opções da tela guiada não indicam mais nenhum indicador. Param com erro (A06/H16) e dizem qual é a linha. Sugerir e montar usam agora a mesma trava, `sem_erro`.
+- **Por quê:** a reavaliação da v1.17.0 mostrou o `sugerir` recomendando como conquista uma alta de 22,3% que era queda de 9,2%. Na tela em uso, o painel já era barrado antes; a função que ela chama, não.
+- **Onde:** `paineis_html/apresentacao.py`, `paineis_html/estudio_guia.py`; 3 mutantes novos em `governanca/mutantes.py`.
+- **Conferência:** `apresentacao.py testar` 50/50; `estudio_guia.py testar` 19/19; mutantes 23 de 23 (`apresentacao`) e 10 de 10 (`tela_guiada`). As duas contraprovas da reavaliação, sem mudança, agora param na recusa da sugestão; com o dado íntegro, a queda de 9,2% continua aparecendo.
+- **Não verificado:** a linha repetida percorrida no navegador e uma base real.
+- **Docs atualizadas:** paineis_html · 09 · docs/README · inventário
+
 ### Reavaliação independente confirma H16 na geração e acha sugestão indevida na prévia
 
 - **O que mudou.** A análise independente registrou o comportamento da linha duplicada na v1.17.0 e na `main` em `d180ca1`.

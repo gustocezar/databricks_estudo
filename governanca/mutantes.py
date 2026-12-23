@@ -378,6 +378,8 @@ PORTOES = {
         ("linha-ausente-calada", "  if (!faltam.length) return '';", "  if (true) return '';", "o app React não avisa a linha que não veio"),
     ], "paineis_html/painel_html.py"),
     "apresentacao": ("paineis_html/apresentacao.py", [
+        ("sugere-com-erro", "    sem_erro(spec, dados)\n    return sorted(", "    return sorted(", "a linha repetida vira conselho de conquista"),
+        ("sugerir-sai-ok", 'sys.exit(f"sem sugestão: {e}")', 'return print(f"sem sugestão: {e}")', "quem chama acha que a sugestão deu certo"),
         ("conquista-falsa", '        if i["favor"] is not quer_bom:', "        if False:", "a apresentação exalta um indicador que piorou"),
         ("meta-falsa", "        if bateu(i, meta) is not quer_bom:", "        if False:", "diz que bateu a meta sem ter batido"),
         ("meta-sem-fonte", 'if meta is not None and not (fonte_meta or "").strip():', "if False:", "meta inventada entra no slide"),
@@ -467,6 +469,7 @@ PORTOES = {
         ("nome-vira-caminho", 're.fullmatch(r"[a-z0-9][a-z0-9_-]*", n)', "n", "o navegador abre pasta fora das propostas"),
         ("sem-motivo", 'if not ped["motivo"]:', "if False:", "a tela não diz o que falta"),
         ("codigo-na-tela", """{a['onde']}: {M.REGRAS[a['codigo']][1]}{' (' + a['detalhe'] + ')' if a['detalhe'] else ''}."\n""", """{M.linha(a)}."\n""", "a pessoa lê código de regra"),
+        ("sugestao-sem-checar", "inds = A.candidatos(spec, dados)", "inds = sorted(A.indicadores(spec, dados), key=A.peso, reverse=True)", "a tela sugere com linha repetida"),
         ("meta-sem-fonte", 'if not op.get("fonte_meta"):', "if False:", "a meta entra sem dizer de onde veio"),
         ("aplica-duas-vezes", 'if B._json(saida, "aprovacao.json"):\n        raise Recusado("Esta mudança já', 'if False:\n        raise Recusado("Esta mudança já', "a tela tenta de novo e confunde"),
     ]),
