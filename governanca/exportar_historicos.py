@@ -24,6 +24,8 @@ Regras (do item N21 e do inventário de 30/11 em noturno/noites/2026-11-30.md):
 
 Uso:
   python3 governanca/exportar_historicos.py exportar      # grava historicos/<hoje>/ e o manifesto
+  python3 governanca/exportar_historicos.py exportar AAAA-MM-DD   # só os dias antes dessa data, em historicos/<data>/:
+                                                          # divide em dois um lote que passou de 1 MB (semana pulada)
   python3 governanca/exportar_historicos.py conferir      # confere a última pasta (tamanho, padrões, manifesto)
 """
 import contextlib
@@ -190,6 +192,21 @@ def assinatura(arquivo):
     return hashlib.sha256(arquivo.read_bytes()).hexdigest()
 
 
+def ler_data(texto, hoje=None):
+    """A data do lote pedida na linha de comando: depois da última pasta e nunca no futuro (dia incompleto)."""
+    hoje = hoje or datetime.date.today()
+    try:
+        dia = datetime.date.fromisoformat(texto)
+    except ValueError:
+        sys.exit(f"data inválida: {texto} (use AAAA-MM-DD)")
+    if dia > hoje:
+        sys.exit(f"{dia} está no futuro: o lote só leva dias completos, até {hoje}")
+    ultima = pastas()[-1].name if pastas() else ""
+    if dia.isoformat() < ultima:
+        sys.exit(f"{dia} é antes do último lote ({ultima}): regravar um lote antigo misturaria os períodos")
+    return dia
+
+
 def cmd_exportar(hoje=None):
     validar_lista()
     checar_tags()
@@ -219,6 +236,8 @@ def _exportar(hoje):
             print("ERRO ", e)
         print(f"lote de {hoje.isoformat()} reprovado ({tamanho / 1000:.1f} kB): nada publicado; a próxima exportação "
               f"continua de {de or 'o início'}")
+        if tamanho >= LIMITE_BYTES:
+            print("lote grande demais: divida o período com exportar AAAA-MM-DD (uma data no meio) e depois exportar")
         return 1
     publicar(parcial, destino)
     print(f"{PASTA.name}/{destino.name}: {total / 1000:.1f} kB")
@@ -512,6 +531,27 @@ def cmd_testar():
         (final / "sobra.csv").write_text("a\n1\n", encoding="utf-8")
         _, erros = g["conferir_pasta"](final)
         casos.append(("N67: CSV fora do manifesto: o conferir reprova", any("fora do manifesto" in e for e in erros)))
+    # lote dividido por data (semana pulada passou de 1 MB em 23/12)
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = pathlib.Path(tmp)
+        with mock.patch.dict(g, {"PASTA": pasta}):
+            hoje = datetime.date(2026, 12, 23)
+            exportar(datetime.date(2026, 12, 8), "1")
+            exportar(ler_data("2026-12-15", hoje), "1")
+            exportar(hoje, "1")
+            periodos = [(m["de"], m["ate_exclusivo"]) for m in
+                        (json.loads((p / "manifesto.json").read_text()) for p in pastas())]
+            casos.append(("lote dividido: os períodos se encostam, sem dia repetido nem faltando", periodos == [
+                (None, "2026-12-08"), ("2026-12-08", "2026-12-15"), ("2026-12-15", "2026-12-23")]))
+
+            def recusa(texto):
+                try:
+                    ler_data(texto, hoje)
+                    return False
+                except SystemExit:
+                    return True
+            casos.append(("data no futuro, antes do último lote ou inválida: recusada",
+                          all(map(recusa, ("2026-12-24", "2026-12-14", "15/12/2026"))) and not recusa("2026-12-23")))
     for n, ok in casos:
         print(f"{'ok  ' if ok else 'ERRO'}  {n}")
     falhas = sum(not ok for _, ok in casos)
@@ -525,7 +565,7 @@ if __name__ == "__main__":
         if acao == "testar":
             sys.exit(cmd_testar())
         if acao == "exportar":
-            sys.exit(cmd_exportar())
+            sys.exit(cmd_exportar(ler_data(sys.argv[2]) if len(sys.argv) > 2 else None))
         if acao == "conferir":
             sys.exit(cmd_conferir())
         sys.exit(__doc__)

@@ -55,6 +55,9 @@ o histórico se perde junto. Uma vez por semana, o script grava aqui um CSV de c
 - **Limite:** menos de 1 MB por pasta. A primeira, com todo o histórico, tem 808 kB. Lote acima do limite é reprovado
   e não vira pasta datada: a próxima exportação continua do mesmo ponto. Se uma semana passar de 1 MB, o dono decide
   entre tirar colunas e exportar mais vezes.
+- **Semana pulada:** duas semanas juntas passam do limite (1,2 MB em 23/12). Divida o período: `exportar AAAA-MM-DD`
+  leva só os dias antes da data, em `historicos/<data>/`, e o `exportar` seguinte leva o resto. A data não pode estar no
+  futuro nem ser anterior ao último lote.
 - **Toda semana:** o `backlog coletar` do loop cria o item `HIST-<ano>-<semana>` quando a última pasta tem 7 dias ou
   mais.
 
