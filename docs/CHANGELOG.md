@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 23/12/2026
 
+### Reavaliação independente confirma H16 na geração e acha sugestão indevida na prévia
+
+- **O que mudou.** A análise independente registrou o comportamento da linha duplicada na v1.17.0 e na `main` em `d180ca1`.
+- **Por quê.** Confirmar a correção no caso original e verificar os caminhos de escolha do indicador.
+- **Onde.** [Reavaliação da v1.17.0](../analise_independente/rodada_2026-12-23/REAVALIACAO_V1.17.0.md).
+- **Conferência.** A duplicata aciona H16 e bloqueia geração e conferência nas duas referências. O controle mantém queda de 9,2%. O CLI e o tratador de opções da tela guiada na `main` ainda sugerem alta de 22,3%. As duas contraprovas e a validação da documentação passaram.
+- **Não verificado:** percurso da duplicata no navegador, apresentação com base real, PDF impresso e Power BI Desktop.
+- **Docs atualizadas.** Análise independente, Situação, quadro testado × falta testar e inventário.
+
 ### Tela guiada: qualquer pessoa segue o caminho, com uma explicação em cada decisão
 - **O que mudou:** o estúdio começa com seis caminhos em palavras simples. O relatório do Power BI trocou as sete abas por seis passos (entender, decidir, construir, conferir, aprovar e usar), e cada um diz o que é, o que muda, se gasta cota e como voltar. Entraram na tela: aprovar ou recusar melhoria, com uma frase simples para cada tipo; aprovar o relatório; mudar um indicador, com a comparação antes e o desfazer depois; e montar a apresentação. A base nova continua com o agente, e a tela explica como começar.
 - **Por quê:** uma pessoa que não é técnica fazia um painel, mas não tinha por onde aprovar melhorias, mudar um indicador ou montar os slides sem usar comandos.

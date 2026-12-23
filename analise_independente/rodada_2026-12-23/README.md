@@ -2,6 +2,8 @@
 
 **Base da revisão.** Release v1.16.0 (`50022e3`) e `main` em `7c89315`. O gerador, a validação do painel e o exemplo de carteira são iguais nas duas referências. As contraprovas foram executadas a partir da `main`, com cópias temporárias do exemplo fictício. [Release avaliada](https://github.com/gustocezar/databricks_estudo/releases/tag/v1.16.0) · [Contraprovas](VERIFICACAO.md)
 
+**Atualização da tarde de 23/12.** A v1.17.0 e a `main` em `d180ca1` reprovam a duplicata na geração e na conferência. A prévia ainda sugere a alta de 22,3%, inclusive nas opções da tela guiada na `main` avaliada. Os resultados originais abaixo se referem à v1.16.0. [Reavaliação e contraprovas](REAVALIACAO_V1.17.0.md)
+
 ## Correções confirmadas
 
 - **Total incompleto.** Substituir o valor de boleto de dezembro por um nulo ou remover a linha faz o alerta recusar a comparação com A07. A apresentação executiva avisa que falta boleto em dezembro. Com todos os dados, o alerta mantém a queda de **9,2%**.

@@ -1,6 +1,6 @@
 # Análise independente do projeto de pós-venda
 
-**Rodada de 23/12/2026.** A revisão da v1.16.0 confirma as duas correções das apresentações HTML e reproduz um novo problema: a duplicação de uma linha transforma a queda em uma conquista aprovada. [Ler a rodada](rodada_2026-12-23/README.md)
+**Rodada de 23/12/2026.** A revisão da v1.16.0 reproduziu a conquista indevida com uma linha duplicada. A v1.17.0 bloqueia a geração e a conferência, e a prévia ainda sugere a conquista incorreta. [Ler a rodada](rodada_2026-12-23/README.md) · [Reavaliação da v1.17.0](rodada_2026-12-23/REAVALIACAO_V1.17.0.md)
 
 **Rodada de 22/12/2026.** A revisão da v1.14.1 confirma as duas correções de aceite e reproduz dois problemas nas apresentações HTML: um total parcial tratado como completo e a aprovação de um índice quebrado ou ausente. [Ler a rodada](rodada_2026-12-22/README.md)
 
