@@ -859,6 +859,9 @@ CERTIFICADAS = [f"{CAT}.gold.{t}" for t in [
     # ciclo da pendência (N102) e fechamento mensal (N104), certificados em 13/12 depois da conferência: ciclo = silver
     # (665.319 pendências, mesma média até a baixa) e fechamento igual depois de regravar a foto de 31/12
     "fact_ciclo_pendencia", "fact_fechamento_mensal",
+    # visões do fechamento (N104), certificadas em 23/12 depois da conferência: a vigente = a versão maior da fato (296 linhas,
+    # chave única) e saldo e recuperado refeitos da snapshot e dos movimentos dão diferença 0 nos 8 meses
+    "v_fechamento_mensal", "v_fechamento_diferencas",
     # métricas de qualidade, certificadas em 26/11 depois da conferência: recebidos = bronze, aptos = silver,
     # barrados = quarentena (6.712) e órfãs = fato na mesma janela (8.479) (EST02)
     "dq_qualidade_diaria", "dq_barrados_por_motivo_dia", "dq_fato_orfas_diarias"]] + [f"{CAT}.silver.pendencia_atual", f"{CAT}.silver.pendencia_hist", f"{CAT}.silver.pendencia_evento"] + \
