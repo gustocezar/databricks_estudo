@@ -72,6 +72,8 @@ python3 paineis_html/apresentacao.py gerar paineis_html/exemplos/carteira
 
 - **Qual indicador:** o `sugerir` lista todos, marca os fora do padrão e indica um para defender e um para alertar. Para escolher
   outro: `gerar <pasta> alerta --indicador <id>`.
+- **Dado incompleto:** se falta o valor de um item (nulo ou linha que não veio), o total daquele período não é calculado, e os slides dizem o que
+  falta. Se a falta está no último período ou no anterior, `conquista` e `alerta` são recusados (A07). Se é zero de verdade, a consulta precisa trazer 0.
 - **Fora do padrão:** a última variação a 3 ou mais desvios robustos da mediana das anteriores. Com menos de 5 variações
   anteriores, sai "pouco histórico", e não "normal".
 - **Meta:** `--meta <valor> --fonte-meta "<de onde veio>"`. Sem a fonte, ela é recusada.

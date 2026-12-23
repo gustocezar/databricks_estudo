@@ -14,7 +14,10 @@ Opções do gerar:
   --mensagem "texto"    o argumento de quem apresenta, sem número; sai marcado como fala da pessoa
 
 A pasta é a mesma do painel (painel.yml e dados.json, veja painel_html.py). Nada é consultado: não gasta cota. Cada arquivo é
-autocontido; as setas do teclado passam os slides, e imprimir gera o PDF. As regras A01 a A06 estão em REGRAS.
+autocontido; as setas do teclado passam os slides, e imprimir gera o PDF. As regras A01 a A07 estão em REGRAS.
+
+Período incompleto: se falta o valor de um item (nulo ou linha que não veio), o total daquele período não é calculado. Os itens esperados são
+todos os que aparecem no dataset. Se o que falta é zero de verdade, a consulta precisa trazer 0.
 """
 from __future__ import annotations
 
@@ -46,6 +49,7 @@ REGRAS = {
     "A04": "indicador que não existe neste painel",
     "A05": "não sei se é bom este indicador subir ou descer (diga com --direcao)",
     "A06": "o painel tem erro na especificação; corrija antes",
+    "A07": "falta dado num dos dois períodos da comparação",
 }
 # o que é bom para cada indicador das fichas: 1 subir, -1 descer. O ticket médio fica de fora: subir não é bom nem ruim por si
 DIRECAO = {"saldo_em_aberto": -1, "pendencias_em_aberto": -1, "pct_saldo_acima_60_dias": -1, "multa_juros_em_aberto": -1,
@@ -71,7 +75,7 @@ def periodo(x, coluna="mes") -> str:
 
 def fora_do_padrao(ys: list[float]):
     """(z, fora) da última variação contra as anteriores. Sem histórico que baste, (None, False): falta de dado não é normalidade."""
-    ds = [b - a for a, b in zip(ys, ys[1:])]
+    ds = [b - a for a, b in zip(ys, ys[1:]) if a is not None and b is not None]      # buraco não vira variação de dois períodos
     base = ds[:-1]
     if len(base) < MIN_BASE:
         return None, False
@@ -110,44 +114,52 @@ def indicadores(spec: dict, dados: dict, direcao: dict | None = None) -> list[di
             u = usos[n, c]
             k = fic.get(u.get("kpi") or c, {})
             nome = k.get("nome") or u.get("nome") or c.replace("_", " ").capitalize()
-            grupos = {}
+            grupos, tempos = {}, sorted({l[tempo] for l in ls})
             for l in ls:
-                if l[c] is not None:
-                    grupos.setdefault(" · ".join(str(l[q]) for q in cortes), {}).setdefault(l[tempo], []).append(l[c])
+                grupos.setdefault(" · ".join(str(l[q]) for q in cortes), {}).setdefault(l[tempo], []).append(l[c])
+            ausente = {t: [g for g, s in grupos.items() if None in s.get(t, [None])] for t in tempos}      # nulo ou linha que não veio
             series = [(g, s) for g, s in grupos.items() if all(len(v) == 1 for v in s.values())]
             if cortes and k.get("aditividade") == "aditivo":          # só o aditivo se soma entre os itens
-                tot = {}
-                for s in grupos.values():
-                    for t, v in s.items():
-                        tot.setdefault(t, []).extend(v)
-                series.insert(0, ("", {t: [sum(v)] for t, v in tot.items()}))
+                series.insert(0, ("", {t: [None if ausente[t] else sum(v for s in grupos.values() for v in s[t])] for t in tempos}))
             for g, s in series:
-                xs = sorted(s)
-                ys = [s[x][0] for x in xs]
-                if len(ys) < 2:
+                total = bool(cortes) and not g
+                xs, ys = tempos, [s.get(x, [None])[0] for x in tempos]
+                if len(xs) < 2 or not total and sum(y is not None for y in ys) < 2:
                     continue
+                falta = {x: ausente[x] if total else ["o valor"] for x, y in zip(xs, ys) if y is None}
+                incompleto = None in ys[-2:]
                 ident = c + (f"@{g}" if g else "")
                 if any(i["id"] == ident for i in r):
                     ident = f"{n}.{ident}"
                 z, fora = fora_do_padrao(ys)
-                d = ys[-1] - ys[-2]
+                if incompleto:
+                    z, fora = None, False
+                d = None if incompleto else ys[-1] - ys[-2]
                 sent = direcao.get(ident) or direcao.get(c) or DIRECAO.get(k.get("id") or c)
                 r.append({"id": ident, "nome": nome + (f" · {g}" if g else ""), "total": not g, "coluna": c, "dataset": n, "tempo": tempo,
-                          "kpi": k.get("id"), "formato": u.get("formato") or "numero", "xs": xs, "ys": ys, "d": d, "z": z, "fora": fora,
+                          "kpi": k.get("id"), "formato": u.get("formato") or "numero", "xs": xs, "ys": ys, "d": d, "z": z, "fora": fora, "falta": falta, "incompleto": incompleto,
                           "sentido": sent, "favor": None if not sent or not d else (d > 0) == (sent > 0)})
     return r
 
 
 def peso(i: dict) -> tuple:
-    return i["fora"], i["total"], abs(i["d"] / i["ys"][-2]) if i["ys"][-2] else 0
+    return i["fora"], i["total"], abs(i["d"] / i["ys"][-2]) if i["d"] is not None and i["ys"][-2] else 0
 
 
 def sugestao(inds: list[dict], favor: bool):
     return max((i for i in inds if i["favor"] is favor), key=peso, default=None)
 
 
+def buracos(i: dict, so_comparacao=False) -> str:
+    """'boleto em dez/2026': o que falta, e em que período."""
+    xs = i["xs"][-2:] if so_comparacao else i["xs"]
+    return "; ".join(f"{', '.join(i['falta'][x])} em {periodo(x, i['tempo'])}" for x in xs if x in i["falta"])
+
+
 def mov(i: dict, a: float | None = None) -> str:
     """'alta de 3,1% (R$ 1,20 mi)': concorda com qualquer nome. Percentual varia em pontos percentuais."""
+    if i["incompleto"]:
+        return f"sem comparação: falta {buracos(i, True)}"
     a = i["ys"][-2] if a is None else a
     d = i["ys"][-1] - a
     if not d:
@@ -192,7 +204,7 @@ e_ = P._esc
 
 class Baralho:
     def __init__(self, spec, dados):
-        self.spec, self.dados, self.slides, self.graf = spec, dados, [], []
+        self.spec, self.dados, self.slides, self.graf, self.inds = spec, dados, [], [], []
 
     def capa(self, titulo, sub):
         s = self.spec
@@ -258,16 +270,18 @@ def tab(cab, linhas, num=()):
 
 
 def juizo(i):
+    if i["incompleto"]:
+        return "incompleto"
     return {True: "▲ melhorou", False: "▼ piorou", None: "sem juízo" if i["d"] else "igual"}[i["favor"]]
 
 
 def padrao(i):
-    return "fora do padrão" if i["fora"] else "pouco histórico" if i["z"] is None else "no padrão"
+    return "não avaliado" if i["incompleto"] else "fora do padrão" if i["fora"] else "pouco histórico" if i["z"] is None else "no padrão"
 
 
 def tabela_ind(inds):
     return tab(["Indicador", "Último", "Mudança frente ao período anterior", "Leitura", "Histórico"],
-               [[i["nome"], P.fmt(i["ys"][-1], i["formato"]), mov(i), juizo(i), padrao(i)] for i in inds], (1,))
+               [[i["nome"], "incompleto" if i["ys"][-1] is None else P.fmt(i["ys"][-1], i["formato"]), mov(i), juizo(i), padrao(i)] for i in inds], (1,))
 
 
 def paginado(b, titulo, itens, desenho, sub="", por=9):
@@ -281,14 +295,42 @@ def eixo(ys) -> str:
     return " O eixo não começa em zero: a mudança parece maior do que é." if ys and min(ys) >= max(ys) * 0.6 > 0 else ""
 
 
+def cartao_incompleto(b, w) -> str:
+    """O que falta para o número do cartão valer: na soma, qualquer valor; no último, ele e o anterior com que se compara."""
+    ls, c = P.linhas_dict(b.dados["datasets"][w["dataset"]]), w["coluna"]
+    ag = w.get("agregacao", "ultimo")
+    if ag == "soma":
+        tot = next((i for i in b.inds if i["dataset"] == w["dataset"] and i["coluna"] == c and i["total"] and i["falta"]), None)
+        if tot:
+            return f"falta {buracos(tot)}"
+        usados = ls
+    else:
+        usados = ls[:1] if ag == "unico" else ls[-2:] if w.get("comparacao") == "anterior" else ls[-1:]
+    n = sum(l[c] is None for l in usados)
+    return f"falta o valor em {n} de {len(usados)} linha(s)" if n else ""
+
+
+def nota_de_falta(b, w) -> str:
+    """No gráfico, o pedaço ausente some sem avisar, e a barra empilhada parece uma queda."""
+    ys = w.get("y") if isinstance(w.get("y"), list) else [w.get("y")]
+    do = [i for i in b.inds if i["dataset"] == w["dataset"] and i["coluna"] in ys and i["falta"]]
+    itens = [i for i in do if not i["total"]] or do
+    partes = [f"{i['id'].split('@', 1)[1] if '@' in i['id'] else i['nome']} em {', '.join(periodo(x, i['tempo']) for x in i['falta'])}" for i in itens]
+    return f" Sem valor: {'; '.join(partes[:4])}{f' e mais {len(partes) - 4}' if len(partes) > 4 else ''}." if partes else ""
+
+
 def kpis(b, titulo):
     cs = []
     for _, w in P.widgets(b.spec):
         if w["tipo"] == "kpi":
-            v, ant = P.valor_kpi(w, b.dados["datasets"][w["dataset"]])
             f = w.get("formato", "numero")
-            d = "" if ant is None else f'{"▲" if v > ant else "▼" if v < ant else "■"} {P.fmt_delta(abs(v - ant), f)} {w.get("rotulo_comparacao", "frente ao período anterior")}'
             nome = w.get("titulo") or P.fichas().get(w.get("kpi"), {}).get("nome", w["coluna"])
+            falta = cartao_incompleto(b, w)
+            if falta:
+                cs.append(f'<div class="k"><div>{e_(nome)}</div><b>Incompleto</b><div class="m">{e_(falta)}</div></div>')
+                continue
+            v, ant = P.valor_kpi(w, b.dados["datasets"][w["dataset"]])
+            d = "" if ant is None else f'{"▲" if v > ant else "▼" if v < ant else "■"} {P.fmt_delta(abs(v - ant), f)} {w.get("rotulo_comparacao", "frente ao período anterior")}'
             cs.append(f'<div class="k"><div>{e_(nome)}</div><b>{e_(P.fmt(v, f))}</b><div class="m">{e_(d)}</div></div>')
     for k in range(0, len(cs), 4):
         b.slide(titulo, f'<div class="ks">{"".join(cs[k:k + 4])}</div>')
@@ -299,7 +341,7 @@ def graficos(b, so_um=False):
     if so_um:
         ws = [w for w in ws if w["tipo"] in ("linha", "tendencia")][:1] or ws[:1]
     for w in ws:
-        b.slide(w.get("titulo", "Detalhe"), b.widget(w), w.get("nota", "") + (eixo([l[w["y"]] for l in P.linhas_dict(b.dados["datasets"][w["dataset"]])]) if w["tipo"] == "linha" and isinstance(w["y"], str) else ""))
+        b.slide(w.get("titulo", "Detalhe"), b.widget(w), w.get("nota", "") + (eixo([l[w["y"]] for l in P.linhas_dict(b.dados["datasets"][w["dataset"]])]) if w["tipo"] == "linha" and isinstance(w["y"], str) else "") + nota_de_falta(b, w))
 
 
 def calculo(b):
@@ -320,7 +362,9 @@ def destaque_risco(b, inds):
     bom, ruim = sugestao(inds, True), sugestao(inds, False)
     t = lambda i, r: f'<div class="k"><div>{r}</div><b>{e_(P.fmt(i["ys"][-1], i["formato"]))}</b><div>{e_(i["nome"])}: {e_(mov(i))} frente a {ref(i)}</div><div class="m">{padrao(i)}</div></div>' if i else \
         f'<div class="k"><div>{r}</div><div class="m">Nenhum indicador nesta situação no último período.</div></div>'      # noqa: E731
-    b.slide("O destaque e o ponto de atenção", f'<div class="ks">{t(bom, "Melhorou")}{t(ruim, "Piorou")}</div>', "Escolhidos pelo tamanho da mudança e por estarem ou não fora do padrão do histórico.")
+    fora = [f"{i['nome']} (falta {buracos(i, True)})" for i in sorted(inds, key=peso, reverse=True) if i["incompleto"]]
+    av = f'<p class="p">Fora desta escolha, por dado incompleto: {e_("; ".join(fora[:4]))}{f" e mais {len(fora) - 4}" if len(fora) > 4 else ""}.</p>' if fora else ""
+    b.slide("O destaque e o ponto de atenção", f'<div class="ks">{t(bom, "Melhorou")}{t(ruim, "Piorou")}</div>{av}', "Escolhidos pelo tamanho da mudança e por estarem ou não fora do padrão do histórico.")
 
 
 def executiva(b, inds, **_):
@@ -346,7 +390,7 @@ def tecnica(b, inds, **_):
     calculo(b)
     graficos(b)
     paginado(b, "O que está fora do padrão", inds, lambda xs: tab(["Indicador", "Pontos", "Última variação", "Desvios da mediana", "Leitura"], [
-        [i["nome"], len(i["ys"]), P.fmt_delta(i["d"], i["formato"]), "—" if i["z"] is None else P.fmt(i["z"], "numero_1"), padrao(i)] for i in xs], (1, 2, 3)),
+        [i["nome"], sum(y is not None for y in i["ys"]), "—" if i["incompleto"] else P.fmt_delta(i["d"], i["formato"]), "—" if i["z"] is None else P.fmt(i["z"], "numero_1"), padrao(i)] for i in xs], (1, 2, 3)),
         f"A última variação contra a mediana das anteriores, em desvios robustos (MAD × 1,4826). Limite: {LIMITE_Z}. Mínimo: {MIN_BASE} variações.")
     fontes(b)
     for n, d in b.spec["datasets"].items():
@@ -358,9 +402,13 @@ def acompanhamento(b, inds, **_):
     b.capa("O que mudou desde o período anterior", b.spec["titulo"])
     ord_ = sorted(inds, key=peso, reverse=True)
     paginado(b, "Mudança em cada indicador", ord_, tabela_ind)
-    for i in [i for i in ord_ if i["fora"]][:3] or ord_[:1]:
-        b.slide(f'{i["nome"]}: {mov(i)}', b.serie(i), f"Frente a {ref(i)} · {padrao(i)}." + eixo(i["ys"]))
+    for i in [i for i in ord_ if i["fora"]][:3] or [i for i in ord_ if not i["incompleto"]][:1]:
+        b.slide(f'{i["nome"]}: {mov(i)}', b.serie(i), f"Frente a {ref(i)} · {padrao(i)}." + eixo(i["ys"]) + vazio(i))
     b.slide("Para a próxima reunião", "<ul><li>O que ficou combinado para cada indicador que piorou?</li><li>Que indicador falta neste acompanhamento?</li></ul>")
+
+
+def vazio(i) -> str:
+    return f" Período sem ponto, por dado incompleto: {buracos(i)}." if i["falta"] else ""
 
 
 def bateu(i, meta):
@@ -370,7 +418,9 @@ def bateu(i, meta):
 def caso(b, inds, quer_bom, indicador=None, meta=None, fonte_meta=None, mensagem=None):
     i = next((x for x in inds if x["id"] == indicador), None) if indicador else sugestao(inds, quer_bom)
     if not i:
-        raise Recusa("A04", f"{indicador}; use: {', '.join(x['id'] for x in inds)}") if indicador else Recusa("A01", "nenhum indicador " + ("melhorou" if quer_bom else "piorou") + " no último período")
+        raise Recusa("A04", f"{indicador}; use: {', '.join(x['id'] for x in inds)}") if indicador else Recusa("A01", "nenhum indicador " + ("melhorou" if quer_bom else "piorou") + " no último período" + (f"; sem comparação por dado incompleto: {', '.join(fora)}" if (fora := [x['id'] for x in inds if x['incompleto']]) else ""))
+    if i["incompleto"]:
+        raise Recusa("A07", f"{i['nome']}: {buracos(i, True)}. Se o valor é zero, a consulta precisa trazer 0")
     if not i["sentido"]:
         raise Recusa("A05", i["id"])
     if meta is not None and not (fonte_meta or "").strip():
@@ -387,20 +437,21 @@ def caso(b, inds, quer_bom, indicador=None, meta=None, fonte_meta=None, mensagem
             raise Recusa("A01", f"{i['nome']}: {mov(i)} frente a {ref(i)}")
         tit = f'{i["nome"]}: {"melhora" if quer_bom else "piora"}, com {mov(i)}'
     b.capa(tit, f"{ref(i, -1)}, frente a {ref(i)}")
-    ls = [f"{mov(i)[0].upper()}{mov(i)[1:]} frente a {ref(i)}.", f"Desde {ref(i, 0)}, {mov(i, i['ys'][0])}."]
+    ini = next(k for k, y in enumerate(i["ys"]) if y is not None)
+    ls = [f"{mov(i)[0].upper()}{mov(i)[1:]} frente a {ref(i)}.", f"Desde {ref(i, ini)}, {mov(i, i['ys'][ini])}."]
     if meta is not None:
         ls.insert(0, f"Meta: {P.fmt(meta, i['formato'])}. Fonte da meta: {fonte_meta}.")
     ls.append({"fora do padrão": "A última mudança está fora do padrão do histórico.", "no padrão": "A última mudança está dentro do padrão do histórico."}.get(padrao(i), "O histórico é curto demais para dizer se a mudança é fora do padrão."))
     b.slide(i["nome"], f'<div class="num">{e_(v)}</div>' + "".join(f"<p>{e_(x)}</p>" for x in ls), f"Em {ref(i, -1)}")
-    b.slide("A evolução", b.serie(i, meta), f'{i["nome"]}, de {ref(i, 0)} a {ref(i, -1)}.' + eixo(i["ys"]))
+    b.slide("A evolução", b.serie(i, meta), f'{i["nome"]}, de {ref(i, ini)} a {ref(i, -1)}.' + eixo(i["ys"]) + vazio(i))
     if mensagem:
         b.slide("O argumento", f'<blockquote>{e_(mensagem)}</blockquote><p class="m">Fala de quem apresenta. O dado mostra a mudança, não a causa.</p>')
-    partes = [x for x in inds if x["coluna"] == i["coluna"] and not x["total"] and x is not i and x["xs"][-1] == i["xs"][-1]] if i["total"] else []
+    partes = [x for x in inds if x["coluna"] == i["coluna"] and not x["total"] and x is not i and not x["incompleto"]] if i["total"] else []
     if len(partes) > 1:
         partes.sort(key=lambda x: x["d"] * (1 if i["d"] > 0 else -1), reverse=True)
         b.slide("Onde a mudança aconteceu", tabela_ind(partes[:8]), "Os itens que mais puxaram no mesmo sentido vêm primeiro.")
     if not quer_bom:
-        ds = [y - x for x, y in zip(i["ys"], i["ys"][1:])][-6:]
+        ds = [y - x for x, y in zip(i["ys"], i["ys"][1:]) if x is not None and y is not None][-6:]
         med = statistics.median(ds)
         if med and (med > 0) != (i["sentido"] > 0):
             f = i["ys"][-1] + 3 * med
@@ -427,6 +478,7 @@ def montar(spec, dados, modelo, op=None) -> str:
     d = op.pop("direcao", None)
     inds = indicadores(spec, dados, {op["indicador"]: d} if d and op.get("indicador") else None)
     b = Baralho(spec, dados)
+    b.inds = inds
     MONTAR[modelo](b, inds, **op)
     return b.html(modelo, f"{spec['titulo']} · {MODELOS[modelo][0]}")
 
@@ -481,12 +533,17 @@ def conferir(pasta: pathlib.Path) -> list[str]:
                 ruins.append(f"{m}: diferente do que o dados.json gera")
         except (Recusa, OSError) as e:
             ruins.append(f"{m}: {e}")
+    idx = dest / "index.html"
+    if not idx.exists():
+        ruins.append("index.html: não existe")
+    elif idx.read_text(encoding="utf-8") != indice(spec, esc):
+        ruins.append("index.html: diferente do que o escolha.json gera")
     return ruins + [f"{a.name}: fora do escolha.json" for a in dest.glob("*.html") if a.stem not in esc and a.stem != "index"]
 
 
 def sugerir(pasta: pathlib.Path) -> str:
     inds = sorted(indicadores(*P.ler(pasta)), key=peso, reverse=True)
-    r = [f"{i['id']}: {i['nome']}: {mov(i)} frente a {ref(i)} · {juizo(i)} · {padrao(i)}" for i in inds]
+    r = [f"{i['id']}: {i['nome']}: {mov(i)}{'' if i['incompleto'] else f' frente a {ref(i)}'} · {juizo(i)} · {padrao(i)}" for i in inds]
     for m, favor in (("conquista", True), ("alerta", False)):
         s = sugestao(inds, favor)
         r.append(f"SUGESTAO {m}: {s['id'] if s else 'nenhum indicador nesta situação'}")
@@ -542,7 +599,7 @@ def testar() -> bool:
     casos += [
         ("salto da série é fora do padrão", ind(salto)["fora"]),
         ("variação de sempre não é fora do padrão", not ind(com([100, 101, 103, 104, 106, 107, 109, 110, 112, 113, 115, 116]))["fora"]),
-        ("pouco histórico não é avaliado, nem dito normal", fora_do_padrao([1, 2, 3, 50]) == (None, False) and padrao({"fora": False, "z": None}) == "pouco histórico"),
+        ("pouco histórico não é avaliado, nem dito normal", fora_do_padrao([1, 2, 3, 50]) == (None, False) and padrao({"incompleto": False, "fora": False, "z": None}) == "pouco histórico"),
         ("saldo que cai melhora; saldo que sobe piora", (ind(cai)["favor"], ind(sobe)["favor"]) == (True, False)),
         ("saldo não se soma entre faixas; valor recuperado, sim", not any(i["total"] and i["dataset"] == "ds_faixa" for i in indicadores(spec, dados))
          and abs(ind(dados, "valor_recuperado")["ys"][-1] - sum(l[2] for l in dados["datasets"]["ds_recuperacao"]["linhas"][-4:])) < 0.01),
@@ -562,6 +619,44 @@ def testar() -> bool:
         ("a frase mantém o R$", "(R$ " in montar(spec, cai, "conquista", alvo) and "(r$" not in montar(spec, cai, "conquista", alvo)),
         ("percentual varia em p.p.", "p.p." in mov(ind(dados, "pct_saldo_acima_60_dias"))),
     ]
+    # revisão de 22/12: total com parte ausente não é o total
+    def sem(meses, valor=None, linha=False, forma="boleto"):
+        d = json.loads(json.dumps(dados))
+        ds = d["datasets"]["ds_recuperacao"]
+        for l in [l for l in ds["linhas"] if l[0] in meses and l[1] == forma]:
+            if linha:
+                ds["linhas"].remove(l)
+            else:
+                l[2] = valor
+        return d
+    rec = {"indicador": "valor_recuperado"}
+    sai = lambda m, d, op=None: montar(spec, d, m, op)      # noqa: E731
+
+    def firme(f):
+        try:
+            return bool(f())
+        except (TypeError, IndexError, StopIteration, KeyError):
+            return False
+    ult, pen, ini = sem(["2026-12"]), sem(["2026-11"]), sem(["2026-07"])
+    casos += [
+        ("com tudo presente, a queda segue em 9,2%", "com queda de 9,2%" in sai("alerta", dados, rec)),
+        ("A07: parte sem valor no último período recusa alerta e conquista do total", firme(lambda: recusa("A07", "alerta", rec, d=ult) and recusa("A07", "conquista", rec, d=ult))),
+        ("A07: linha que não veio vale como parte ausente", firme(lambda: recusa("A07", "alerta", rec, d=sem(["2026-12"], linha=True)))),
+        ("A07: período anterior incompleto também não compara", firme(lambda: recusa("A07", "conquista", rec, d=pen))),
+        ("A07: o próprio item sem valor não usa o mês anterior como último", firme(lambda: recusa("A07", "alerta", {"indicador": "valor_recuperado@boleto"}, d=ult))),
+        ("A07: vale também com meta", firme(lambda: recusa("A07", "alerta", {**rec, "meta": 9e6, "fonte_meta": "plano"}, d=ult))),
+        ("zero de verdade é valor, e entra na soma", firme(lambda: not ind(sem(["2026-12"], 0), "valor_recuperado")["incompleto"])),
+        ("buraco antigo não impede a comparação, e o slide avisa", firme(lambda: "com queda de 9,2%" in (h := sai("alerta", ini, rec)) and "boleto em jul/2026" in h and "Desde ago/2026" in h)),
+        ("buraco no meio não vira variação de dois meses no fora do padrão", firme(lambda: fora_do_padrao([100, 101, 103, 106, None, 160, 162, 166]) == (None, False))),
+        ("total incompleto não é sugerido, e o sugerir diz o que falta", firme(lambda: all((sugestao(indicadores(spec, ult), f) or {}).get("id") != "valor_recuperado" for f in (True, False))
+         and ind(ult, "valor_recuperado")["incompleto"] and "falta boleto em dez/2026" in mov(ind(ult, "valor_recuperado")))),
+        ("executiva e mista avisam o que ficou incompleto", firme(lambda: all("Fora desta escolha, por dado incompleto: Valor recuperado (falta boleto em dez/2026)" in sai(m, ult) for m in ("executiva", "mista")))),
+        ("cartão que soma com valor ausente não mostra o total", firme(lambda: "R$ 29" not in (h := sai("executiva", ult)) and "Incompleto" in h)),
+        ("cartão que soma com linha ausente também não", firme(lambda: "Incompleto" in sai("executiva", sem(["2026-12"], linha=True)))),
+        ("o gráfico por item avisa o pedaço que falta", firme(lambda: "Sem valor: boleto em dez/2026" in sai("tecnica", ult))),
+        ("acompanhamento mostra o total como incompleto", firme(lambda: "incompleto" in sai("acompanhamento", ult) and "falta boleto em dez/2026" in sai("acompanhamento", ult))),
+        ("sem nada faltando, nenhum aviso aparece", all("falta boleto" not in sai(m, dados) and "Sem valor:" not in sai(m, dados) for m in ("executiva", "mista", "tecnica", "acompanhamento"))),
+    ]
     dire, DIRECAO_ = DIRECAO.pop("saldo_em_aberto"), DIRECAO
     casos.append(("A05: sem saber o que é bom, recusa em vez de adivinhar", recusa("A05", "conquista", alvo, d=cai)))
     casos.append(("--direcao resolve o que o projeto não sabe", "melhora, com queda" in montar(spec, cai, "conquista", {**alvo, "direcao": -1})))
@@ -576,6 +671,13 @@ def testar() -> bool:
         casos.append(("autocontido, e fictício marcado em todo slide", all(not re.search(r'(src|href)="https?:|@import|<link ', h) for h in hs.values())
                       and all(h.count('class="fic"') == h.count('<section') for m, h in hs.items() if m != "index")))
         casos.append(("conferir passa no que acabou de sair", conferir(p) == []))
+        idx = p / "apresentacoes" / "index.html"
+        certo = idx.read_text(encoding="utf-8")
+        idx.write_text(certo.replace("alerta.html", "inexistente.html"), encoding="utf-8")
+        casos.append(("conferir pega índice com link quebrado", any("index" in x for x in conferir(p))))
+        idx.unlink()
+        casos.append(("conferir pega índice ausente", any("index" in x for x in conferir(p))))
+        idx.write_text(certo, encoding="utf-8")
         a = p / "apresentacoes" / "executiva.html"
         a.write_text(hs["executiva"].replace("R$ ", "R$ 9", 1), encoding="utf-8")
         casos.append(("conferir pega número adulterado", any("executiva" in x for x in conferir(p))))

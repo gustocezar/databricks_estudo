@@ -23,6 +23,35 @@ O loop noturno continua fazendo commit direto no `main`. A tag marca um commit e
 4. Escrever a seção da versão aqui e a entrada no CHANGELOG. Depois, commit e push, e esperar o CI verde.
 5. Criar a tag anotada e a release, com o texto da seção da versão. Commit, push, tag e release pedem o sim do dono.
 
+## v1.15.1 · 22/12/2026 · as apresentações não tratam total parcial como total
+
+Versão de correção sobre a v1.15.0, e a que deve ir para o [teste no trabalho](../specs/harness/ROTEIRO_TRABALHO.md). Corrige os dois defeitos que a
+[revisão de 22/12](../analise_independente/rodada_2026-12-22/README.md) achou nas apresentações, presentes desde a v1.14.0.
+
+### O que muda
+
+| Defeito | Correção | Onde |
+|---|---|---|
+| Sem o valor de uma categoria no mês, a soma parcial saía como total e podia anunciar uma queda que não houve | o total não é calculado, os slides dizem o que falta, e conquista e alerta são recusados (A07) se a falta está no último período ou no anterior | `paineis_html/apresentacao.py` |
+| O `conferir` aprovava a pasta com o índice quebrado ou ausente | reprova nos dois casos | `paineis_html/apresentacao.py` |
+
+### O que mudou no workspace
+
+Nada foi implantado.
+
+### Como foi conferida
+
+- Sem rede, em 22/12: `apresentacao.py testar` 46 de 46, 20 de 20 mutantes pegos (11 novos) e a verificação do loop (`noturno.py checar`) sem falha.
+- A contraprova da revisão, que anunciava uma queda de 40,7%, agora é recusada; com os dados completos, a queda segue em 9,2%.
+- A tag só foi criada depois do CI verde no commit dela.
+
+### Limitações conhecidas
+
+- As apresentações não rodaram com dado real, e o PDF impresso não foi visto.
+- No painel HTML, de onde saem as apresentações, o cartão que soma ainda não avisa quando falta uma linha; com valor nulo, o painel para com erro.
+- Categoria que deixou de existir conta como ausente até a consulta trazer 0.
+- Continuam valendo as outras limitações da v1.15.0, como a esteira que ainda não rodou num Azure DevOps.
+
 ## v1.15.0 · 22/12/2026 · modelo de esteira para o Azure DevOps
 
 Versão menor sobre a v1.14.1, com uma novidade: um modelo para levar um projeto do Databricks de dev à produção pelo Azure DevOps. É a versão para o

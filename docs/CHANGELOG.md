@@ -18,6 +18,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 22/12/2026
 
+### Apresentações: total parcial não vira total, e o índice entra na conferência
+- **O que mudou:**
+  - **total:** se falta o valor de um item, nulo ou linha que não veio, o total do período não é calculado; os slides, os cartões e os gráficos dizem o que falta;
+  - **A07:** conquista e alerta são recusados quando a falta está no último período ou no anterior; um buraco mais antigo aparece vazio no gráfico, com aviso;
+  - **índice:** o `conferir` reprova o `index.html` ausente ou diferente do que o gerador faz.
+- **Por quê:** a revisão da v1.14.1 mostrou uma queda de 9,2% virar 40,7% só porque faltava o boleto do mês. O conserto cobre também o que ela não testou: linha ausente, período anterior incompleto, cartão e gráfico.
+- **Onde:** `paineis_html/apresentacao.py`, `governanca/mutantes.py` e a skill `painel-html`.
+- **Conferência:** antes do conserto, 16 casos novos falhavam; depois, `apresentacao.py testar` 46/46 e 20 de 20 mutantes, 11 deles novos. A contraprova da revisão agora para na recusa A07. O exemplo do Git não mudou, e segue em 9,2%. Slides com dado faltando vistos no navegador.
+- **Não verificado:** com dado real; o PDF impresso. Item que deixou de existir conta como ausente até a consulta trazer 0. O painel HTML de origem não foi mudado: com valor nulo num cartão que soma, ele para com erro; com a linha ausente, o cartão soma o que veio, sem aviso.
+- **Docs atualizadas:** README dos painéis · skill `painel-html` · 09 · 11 · Situação · versões (v1.15.1)
+
 ### Modelo de esteira para o Azure DevOps, até a produção
 - **O que mudou:**
   - **esteira:** conferência, dev, homologação e produção; produção só com tag `v*` saída do `main` e aprovação no portal;

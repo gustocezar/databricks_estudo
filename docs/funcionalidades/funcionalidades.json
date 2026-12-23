@@ -38,7 +38,7 @@
     {
      "comando": "python3 governanca/caso_integrado.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 1
@@ -84,12 +84,12 @@
     {
      "comando": "python3 governanca/qualidade_central.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 dqx_studio/regras/anonimizar_amostras.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 6
@@ -131,7 +131,7 @@
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 regras/catalogo/gerar_catalogo.py validar",
@@ -141,7 +141,7 @@
     {
      "comando": "python3 regras/catalogo/eval_vigencia.py testar",
      "ok": true,
-     "segundos": 1.1
+     "segundos": 0.5
     }
    ],
    "lacunas": 2
@@ -179,17 +179,17 @@
     {
      "comando": "python3 governanca/contratos.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/contratos.py validar",
      "ok": true,
-     "segundos": 0.8
+     "segundos": 0.4
     },
     {
      "comando": "python3 contratos/dqx_contrato.py testar",
      "ok": true,
-     "segundos": 0.7
+     "segundos": 0.4
     }
    ],
    "lacunas": 1
@@ -226,7 +226,7 @@
     {
      "comando": "python3 governanca/kpis.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     }
    ],
    "lacunas": 1
@@ -296,7 +296,7 @@
     {
      "comando": "python3 governanca/genie.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/acesso_genie.py testar",
@@ -311,22 +311,22 @@
     {
      "comando": "python3 governanca/paineis.py checar",
      "ok": true,
-     "segundos": 3.3
+     "segundos": 2.4
     },
     {
      "comando": "python3 paineis_html/painel_html.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.2
     },
     {
      "comando": "python3 paineis_html/apresentacao.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 powerbi_migracao/migrar.py testar",
      "ok": true,
-     "segundos": 6.7
+     "segundos": 3.7
     }
    ],
    "lacunas": 7
@@ -480,32 +480,32 @@
     {
      "comando": "python3 governanca/fabrica.py testar",
      "ok": true,
-     "segundos": 0.7
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/guarda.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.3
     },
     {
      "comando": "python3 governanca/integracao.py testar",
      "ok": true,
-     "segundos": 0.4
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/licoes.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/modulos.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/modulos.py checar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/cenario.py testar",
@@ -515,12 +515,12 @@
     {
      "comando": "python3 governanca/linhagem_base.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/antes_depois.py testar",
      "ok": true,
-     "segundos": 0.3
+     "segundos": 0.2
     },
     {
      "comando": "python3 governanca/descobrir_base.py testar",
@@ -560,27 +560,27 @@
     {
      "comando": "python3 noturno/noturno.py testar",
      "ok": true,
-     "segundos": 0.2
+     "segundos": 0.1
     },
     {
      "comando": "python3 governanca/workflows.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/apelidos.py testar",
      "ok": true,
-     "segundos": 0.1
+     "segundos": 0.0
     },
     {
      "comando": "python3 governanca/deriva_deploy.py testar",
      "ok": true,
-     "segundos": 0.8
+     "segundos": 0.3
     },
     {
      "comando": "python3 devops/azure_devops/conferir.py testar",
      "ok": true,
-     "segundos": 0.5
+     "segundos": 0.2
     }
    ],
    "lacunas": 4
@@ -989,5 +989,5 @@
   }
  ],
  "blocos_sem_funcionalidade": [],
- "demonstracao": "22/12/2026 15:18 (Brasília)"
+ "demonstracao": "22/12/2026 22:52 (Brasília)"
 }

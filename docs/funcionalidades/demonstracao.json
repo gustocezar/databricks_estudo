@@ -1,5 +1,5 @@
 {
- "_quando": "22/12/2026 15:18 (Brasília)",
+ "_quando": "22/12/2026 22:52 (Brasília)",
  "carga_diaria/conferir_dia.py testar": {
   "ok": true,
   "segundos": 0.1
@@ -10,19 +10,19 @@
  },
  "governanca/caso_integrado.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/qualidade_central.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "dqx_studio/regras/anonimizar_amostras.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "regras/catalogo/gerar_catalogo.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "regras/catalogo/gerar_catalogo.py validar": {
   "ok": true,
@@ -30,27 +30,27 @@
  },
  "regras/catalogo/eval_vigencia.py testar": {
   "ok": true,
-  "segundos": 1.1
+  "segundos": 0.5
  },
  "governanca/contratos.py testar": {
   "ok": true,
-  "segundos": 0.5
+  "segundos": 0.3
  },
  "governanca/contratos.py validar": {
   "ok": true,
-  "segundos": 0.8
+  "segundos": 0.4
  },
  "contratos/dqx_contrato.py testar": {
   "ok": true,
-  "segundos": 0.7
+  "segundos": 0.4
  },
  "governanca/kpis.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/genie.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/acesso_genie.py testar": {
   "ok": true,
@@ -62,19 +62,19 @@
  },
  "governanca/paineis.py checar": {
   "ok": true,
-  "segundos": 3.3
+  "segundos": 2.4
  },
  "paineis_html/painel_html.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.2
  },
  "paineis_html/apresentacao.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "powerbi_migracao/migrar.py testar": {
   "ok": true,
-  "segundos": 6.7
+  "segundos": 3.7
  },
  "governanca/tags_obrigatorias.py testar": {
   "ok": true,
@@ -106,27 +106,27 @@
  },
  "governanca/fabrica.py testar": {
   "ok": true,
-  "segundos": 0.7
+  "segundos": 0.3
  },
  "governanca/guarda.py testar": {
   "ok": true,
-  "segundos": 0.5
+  "segundos": 0.3
  },
  "governanca/integracao.py testar": {
   "ok": true,
-  "segundos": 0.4
+  "segundos": 0.1
  },
  "governanca/licoes.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/modulos.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/modulos.py checar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/cenario.py testar": {
   "ok": true,
@@ -134,11 +134,11 @@
  },
  "governanca/linhagem_base.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/antes_depois.py testar": {
   "ok": true,
-  "segundos": 0.3
+  "segundos": 0.2
  },
  "governanca/descobrir_base.py testar": {
   "ok": true,
@@ -146,22 +146,22 @@
  },
  "noturno/noturno.py testar": {
   "ok": true,
-  "segundos": 0.2
+  "segundos": 0.1
  },
  "governanca/workflows.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/apelidos.py testar": {
   "ok": true,
-  "segundos": 0.1
+  "segundos": 0.0
  },
  "governanca/deriva_deploy.py testar": {
   "ok": true,
-  "segundos": 0.8
+  "segundos": 0.3
  },
  "devops/azure_devops/conferir.py testar": {
   "ok": true,
-  "segundos": 0.5
+  "segundos": 0.2
  }
 }

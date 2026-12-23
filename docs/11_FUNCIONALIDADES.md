@@ -2,7 +2,7 @@
 
 > Gerado por `python3 docs/funcionalidades.py gerar` (sem rede), a partir do [quadro de maturidade](../governanca/maturidade/MATURIDADE.md), da tabela por bloco do [09](09_TESTADO_E_PENDENTE.md) e da lista `FUNCIONALIDADES` do script. Não edite: mude as fontes e gere de novo. Mapa visual: [funcionalidades/mapa.html](funcionalidades/mapa.html).
 
-**10 funcionalidades**, **40 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 22/12/2026 15:18 (Brasília).
+**10 funcionalidades**, **40 lacunas**: 3 barram um nível de maturidade, 5 o agente pode fechar, 21 esperam o dono, 7 esperam pessoas (negócio, time de dados, Windows) e 4 estão sem o que esperam anotado no 09. Demonstração (os testes sem rede do CI de cada funcionalidade): 22/12/2026 22:52 (Brasília).
 
 ## 1 · Mapa
 
@@ -31,7 +31,7 @@
 - **Demonstração sem cota:**
   - `python3 carga_diaria/conferir_dia.py testar`: ok (0.1 s)
   - `python3 carga_diaria/calendario.py testar`: ok (0.0 s)
-  - `python3 governanca/caso_integrado.py testar`: ok (0.1 s)
+  - `python3 governanca/caso_integrado.py testar`: ok (0.0 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 2. Qualidade de dados
@@ -42,8 +42,8 @@
 - **Onde ver:** [DQX Studio (trilha B)](../dqx_studio/README.md); [DQX como código (trilha A)](../dqx_codigo/README.md); [qualidade central](../governanca/qualidade_central.py).
 - **Blocos do 09:** Qualidade: barreira e DQX; Score de qualidade (P51); Qualidade central (N50 a N53); Completude por coluna crítica (07/12, N56); Custo da qualidade (07/12, lacunas 9 e 3); POC de profiling (07/12, T4A.1).
 - **Demonstração sem cota:**
-  - `python3 governanca/qualidade_central.py testar`: ok (0.1 s)
-  - `python3 dqx_studio/regras/anonimizar_amostras.py testar`: ok (0.1 s)
+  - `python3 governanca/qualidade_central.py testar`: ok (0.0 s)
+  - `python3 dqx_studio/regras/anonimizar_amostras.py testar`: ok (0.0 s)
 - **Lacunas:** 6 (na seção 3).
 
 ### 3. Regras de negócio e de qualidade com vigência
@@ -54,9 +54,9 @@
 - **Onde ver:** [regras de cálculo](../regras/README.md); [catálogo com vigência](../regras/catalogo/README.md); [questionário do negócio](../regras/questionario/QUESTIONARIO_NEGOCIO.md).
 - **Blocos do 09:** Regras de cálculo (BDD); Catálogo de regras com vigência.
 - **Demonstração sem cota:**
-  - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.2 s)
+  - `python3 regras/catalogo/gerar_catalogo.py testar`: ok (0.1 s)
   - `python3 regras/catalogo/gerar_catalogo.py validar`: ok (0.1 s)
-  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (1.1 s)
+  - `python3 regras/catalogo/eval_vigencia.py testar`: ok (0.5 s)
 - **Lacunas:** 2 (na seção 3).
 
 ### 4. Modelo de dados e contrato
@@ -67,9 +67,9 @@
 - **Onde ver:** [modelo de dados](../docs/modelo_dados/README.md); [contrato da gold](../contratos/README.md).
 - **Blocos do 09:** Modelo de dados e Wikis; Contrato de dados da gold.
 - **Demonstração sem cota:**
-  - `python3 governanca/contratos.py testar`: ok (0.5 s)
-  - `python3 governanca/contratos.py validar`: ok (0.8 s)
-  - `python3 contratos/dqx_contrato.py testar`: ok (0.7 s)
+  - `python3 governanca/contratos.py testar`: ok (0.3 s)
+  - `python3 governanca/contratos.py validar`: ok (0.4 s)
+  - `python3 contratos/dqx_contrato.py testar`: ok (0.4 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 5. Métricas e KPIs
@@ -80,7 +80,7 @@
 - **Onde ver:** [fichas dos KPIs](../governanca/kpis/FICHAS.md); [paridade](../governanca/kpis/PARIDADE.md).
 - **Blocos do 09:** Mesmo KPI, mesmo número (P52).
 - **Demonstração sem cota:**
-  - `python3 governanca/kpis.py testar`: ok (0.1 s)
+  - `python3 governanca/kpis.py testar`: ok (0.0 s)
 - **Lacunas:** 1 (na seção 3).
 
 ### 6. Ontologia, Genie, painéis e Power BI
@@ -91,13 +91,13 @@
 - **Onde ver:** [triagem da Genie](../governanca/genie/scanner/TRIAGEM.md); [painéis](../governanca/paineis/API.md); [Power BI](../paineis_financeiros/powerbi/README.md); [painel HTML](../paineis_html/README.md); [migrar um relatório do Power BI](../powerbi_migracao/README.md).
 - **Blocos do 09:** Ontologia, metric views e Genie; Painéis AI/BI; Power BI; Apresentações com os números do painel (22/12); Painel HTML a partir de um pedido (15/12, H1, H2, R1 e R2); Migrar um relatório do Power BI (17/12).
 - **Demonstração sem cota:**
-  - `python3 governanca/genie.py testar`: ok (0.1 s)
+  - `python3 governanca/genie.py testar`: ok (0.0 s)
   - `python3 governanca/acesso_genie.py testar`: ok (0.1 s)
   - `python3 governanca/paineis.py testar`: ok (0.1 s)
-  - `python3 governanca/paineis.py checar`: ok (3.3 s)
-  - `python3 paineis_html/painel_html.py testar`: ok (0.3 s)
-  - `python3 paineis_html/apresentacao.py testar`: ok (0.2 s)
-  - `python3 powerbi_migracao/migrar.py testar`: ok (6.7 s)
+  - `python3 governanca/paineis.py checar`: ok (2.4 s)
+  - `python3 paineis_html/painel_html.py testar`: ok (0.2 s)
+  - `python3 paineis_html/apresentacao.py testar`: ok (0.1 s)
+  - `python3 powerbi_migracao/migrar.py testar`: ok (3.7 s)
 - **Lacunas:** 7 (na seção 3).
 
 ### 7. Catálogo, metadados e acesso
@@ -135,15 +135,15 @@
 - **Onde ver:** [spec](../specs/aplicar-base-bruta/SPEC.md); [antes × depois](../specs/piloto_credito/ANTES_DEPOIS.md); [skill](../.agents/skills/aplicar-base-bruta/SKILL.md).
 - **Blocos do 09:** Linhagem da base (P45); Cenário por nível de acesso (P43); Histórico de erros (19/12, P55); Fábrica, o próximo passo de cada base (13/12, P54); Preparar a máquina, `bootstrap.py` (19/12); Travas do harness (19/12); Entrega por público (P48); Antes × depois (P49); Módulos (P50); Módulo de governança e consumo (07/12, P53); Resiliência do framework (08/12, N77 a N84).
 - **Demonstração sem cota:**
-  - `python3 governanca/fabrica.py testar`: ok (0.7 s)
-  - `python3 governanca/guarda.py testar`: ok (0.5 s)
-  - `python3 governanca/integracao.py testar`: ok (0.4 s)
-  - `python3 governanca/licoes.py testar`: ok (0.2 s)
-  - `python3 governanca/modulos.py testar`: ok (0.2 s)
-  - `python3 governanca/modulos.py checar`: ok (0.1 s)
+  - `python3 governanca/fabrica.py testar`: ok (0.3 s)
+  - `python3 governanca/guarda.py testar`: ok (0.3 s)
+  - `python3 governanca/integracao.py testar`: ok (0.1 s)
+  - `python3 governanca/licoes.py testar`: ok (0.1 s)
+  - `python3 governanca/modulos.py testar`: ok (0.1 s)
+  - `python3 governanca/modulos.py checar`: ok (0.0 s)
   - `python3 governanca/cenario.py testar`: ok (0.1 s)
-  - `python3 governanca/linhagem_base.py testar`: ok (0.2 s)
-  - `python3 governanca/antes_depois.py testar`: ok (0.3 s)
+  - `python3 governanca/linhagem_base.py testar`: ok (0.1 s)
+  - `python3 governanca/antes_depois.py testar`: ok (0.2 s)
   - `python3 governanca/descobrir_base.py testar`: ok (0.1 s)
 - **Lacunas:** 11 (na seção 3).
 
@@ -155,11 +155,11 @@
 - **Onde ver:** [loop noturno](../noturno/README.md); [CI](../.github/workflows/ci.yml); [esteira no Azure DevOps](../devops/azure_devops/README.md).
 - **Blocos do 09:** Segurança do CI (18/12); Loop noturno; Esteira no Azure DevOps (22/12); CI.
 - **Demonstração sem cota:**
-  - `python3 noturno/noturno.py testar`: ok (0.2 s)
-  - `python3 governanca/workflows.py testar`: ok (0.1 s)
-  - `python3 governanca/apelidos.py testar`: ok (0.1 s)
-  - `python3 governanca/deriva_deploy.py testar`: ok (0.8 s)
-  - `python3 devops/azure_devops/conferir.py testar`: ok (0.5 s)
+  - `python3 noturno/noturno.py testar`: ok (0.1 s)
+  - `python3 governanca/workflows.py testar`: ok (0.0 s)
+  - `python3 governanca/apelidos.py testar`: ok (0.0 s)
+  - `python3 governanca/deriva_deploy.py testar`: ok (0.3 s)
+  - `python3 devops/azure_devops/conferir.py testar`: ok (0.2 s)
 - **Lacunas:** 4 (na seção 3).
 
 ## 3 · Lacunas, por impacto

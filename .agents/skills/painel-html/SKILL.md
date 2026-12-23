@@ -107,7 +107,7 @@ Quem prefere montar sozinho, sem agente, usa a tela do estúdio (`python3 painei
 **Apresentação com os números do painel:** rode `python3 paineis_html/apresentacao.py sugerir specs/.local/paineis/<nome>`, mostre à
 pessoa os indicadores fora do padrão e as sugestões, e pergunte qual ela quer defender ou alertar e se há meta com fonte. Depois,
 `gerar` (seis modelos: `executiva`, `mista`, `tecnica`, `conquista`, `alerta`, `acompanhamento`) e `conferir`, na mesma pasta. Se o
-comando recusar (A01 a A06), explique o motivo; não mude o dado nem a direção para passar. Opções em
+comando recusar (A01 a A07), explique o motivo; não mude o dado nem a direção para passar. Dado incompleto (A07) não se completa à mão. Opções em
 [paineis_html/README.md](../../../paineis_html/README.md).
 
 ## 8. Conferir e entregar
