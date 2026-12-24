@@ -1,7 +1,7 @@
 # Roteiro do teste no trabalho
 
 > Para o dono rodar à mão, numa ida só, numa máquina com Windows. Etapa 4 do plano da versão madura; fecha a T1.2 e a T3.4 das
-> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e **ainda não rodado no Windows**: se um passo falhar, anote a mensagem e siga
+> [tarefas](TAREFAS.md) e a decisão D-102. Escrito em 19/12/2026 e atualizado em 24/12/2026 (período, recortes e layout) e **ainda não rodado no Windows**: se um passo falhar, anote a mensagem e siga
 > para a próxima parte. As partes 2, 3, 3B e 4 não dependem uma da outra.
 
 | Parte | O que prova | Usa o Databricks? |
@@ -9,7 +9,7 @@
 | 0. Antes de ir | o que a empresa permite | não |
 | 1. Máquina | o projeto funciona no Windows | não |
 | 2. Copilot | as skills e as travas funcionam no VS Code | não |
-| 3. Power BI | os números da migração batem com os do original | sim, só leitura |
+| 3. Power BI | os números da migração batem com os do original, e o desenho também | sim, só leitura |
 | 3B. Mudar o Power BI por código | uma medida criada por código abre e calcula no Power BI | não |
 | 4. Base real | o framework chega até o plano, sem criar nada | sim, só leitura |
 
@@ -82,11 +82,19 @@ databricks auth login --host https://<workspace> --profile <perfil>
 python powerbi_migracao/migrar.py tudo "<relatorio>.pbip" --modelo "<modelo>.pbit" --nome relatorio_a
 python powerbi_migracao/migrar.py linhagem relatorio_a --perfil <perfil>
 python powerbi_migracao/migrar.py consultar relatorio_a --perfil <perfil> --warehouse <id do warehouse>
+python powerbi_migracao/migrar.py recortes relatorio_a --perfil <perfil> --warehouse <id do warehouse>
 ```
 
-O `--modelo` só é preciso quando o relatório veio separado do modelo. O `consultar` gasta o warehouse: uma consulta por visual e uma por filtro.
+**Já migrou este relatório nesta máquina antes de 24/12?** Depois do login, rode só o comando abaixo: ele relê o arquivo, consulta, faz os recortes e homologa.
 
-1. Abra `specs\.local\powerbi\relatorio_a\html\relatorio.html` ao lado do Power BI, **sem filtro** nos dois, e compare o desenho.
+```powershell
+python powerbi_migracao/migrar.py refazer relatorio_a --perfil <perfil> --warehouse <id do warehouse>
+```
+
+O `--modelo` só é preciso quando o relatório veio separado do modelo. O `consultar` gasta o warehouse: uma consulta por visual e uma por filtro. O `recortes` gasta até 40 consultas, mais uma por filtro de datas.
+
+1. Abra `specs\.local\powerbi\relatorio_a\html\relatorio.html` ao lado do Power BI, com **os mesmos filtros e o mesmo período** nos dois. O painel abre no período salvo
+   no original e escreve esse período na tela: confira se é o que o Power BI mostra.
 2. No `CONFERENCIA.csv` da mesma pasta, preencha a coluna `power_bi` com o que o original mostra, deixando os filtros dele como na coluna `filtros`. Comece pelos cartões.
 3. Anote a data da última atualização do Power BI: ela explica a maioria das diferenças.
 4. Rode a comparação e a homologação:
@@ -96,7 +104,15 @@ python powerbi_migracao/migrar.py conferir relatorio_a
 python powerbi_migracao/migrar.py homologar relatorio_a --perfil <perfil>
 ```
 
-5. Escolha um valor num filtro, nos dois lados, e compare 3 cartões. O `CONFERENCIA.csv` só cobre a tela como ela abre.
+5. No `RECORTES.csv`, anote o que o Power BI mostra em 2 ou 3 linhas, com o filtro que cada linha pede. Rode o `homologar` de novo e leia a seção "Recortes" do
+   `HOMOLOGACAO.md`.
+6. No Power BI, use Exportar > PowerPoint, como imagem, com os mesmos filtros. Depois rode o comando abaixo, que não usa o warehouse, e abra o `LAYOUT.html`:
+
+```powershell
+python powerbi_migracao/migrar.py layout relatorio_a --original "<exportação>.pptx"
+```
+
+   Sem a exportação, salve um `.png` por página numa pasta, com o nome da página e sem os menus, e passe a pasta.
 
 **Passa se:** os cartões batem, ou o `HOMOLOGACAO.md` explica cada diferença com uma causa que você confirma. Mais detalhes no
 [guia do Power BI](../../powerbi_migracao/TESTE_NO_TRABALHO.md).
@@ -216,8 +232,9 @@ Traga só as respostas abaixo, sem nome de tabela, de coluna, de relatório, de 
 | 2 | Versão do VS Code, modelo usado e quantas vezes cada prova passou, de 3 | |
 | 2 | A edição foi negada? O commit pediu o sim? | |
 | 3 | Quantos números bateram e quantos não? As causas apontadas estavam certas? | |
-| 3 | Com filtro, os 3 cartões bateram? | |
-| 3 | O que ficou diferente no desenho? | |
+| 3 | O painel abriu no mesmo período do Power BI? | |
+| 3 | Os recortes anotados bateram? | |
+| 3 | O `layout` rodou? O que ficou diferente (cor, letra, posição, forma), só o tipo? | |
 | 3B | O que a `regressao` respondeu (ok, parcial, reprovada)? Quantos visuais ficaram sem comparar? | |
 | 3B | O projeto mudado abriu? Se não, qual mensagem? | |
 | 3B | O cartão e o gráfico bateram com a medida original? Como ficou a aparência? | |

@@ -127,14 +127,6 @@ Abra `HOMOLOGACAO.md`: o parecer no topo, a seção "Por que não bate" e a matr
 aceita), escreva em `decisoes.yml` → `aceites` o id da linha, o `motivo`, o seu nome em `aprovado_por` e a
 `classe`: `defeito na origem`, `defeito no antigo` ou `mudança aprovada`.
 
-## 5d · Layout (sem warehouse)
-
-1. No Power BI, use Exportar > PowerPoint, como imagem, com os mesmos filtros do painel.
-2. Rode `python3 powerbi_migracao/migrar.py layout <apelido> --original <arquivo.pptx>`.
-3. Abra o `LAYOUT.html` e anote só o tipo do que ficou diferente (cor, letra, posição), sem nome nem número do relatório.
-
-Sem PowerPoint, salve um `.png` por página numa pasta, com o nome da página e sem os menus.
-
 ## 5c · Tempo: Power BI × Databricks
 
 Pelo link, a homologação já mede. Pelo arquivo: no Power BI Desktop, abra Exibir > Analisador de desempenho, clique
@@ -143,6 +135,14 @@ em Iniciar gravação e em Atualizar visuais em cada página, depois em Exportar
 ```bash
 python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arquivo exportado>.json
 ```
+
+## 5d · Layout (sem warehouse)
+
+1. No Power BI, use Exportar > PowerPoint, como imagem, com os mesmos filtros do painel.
+2. Rode `python3 powerbi_migracao/migrar.py layout <apelido> --original <arquivo.pptx>`.
+3. Abra o `LAYOUT.html` e anote só o tipo do que ficou diferente (cor, letra, posição), sem nome nem número do relatório.
+
+Sem PowerPoint, salve um `.png` por página numa pasta, com o nome da página e sem os menus.
 
 ## 6 · Publicar, se valer a pena
 

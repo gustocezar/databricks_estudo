@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 24/12/2026
 
+### O roteiro do teste no trabalho cobre período, recortes e layout
+- **O que mudou:** a parte 3 manda comparar com os mesmos filtros e o mesmo período (dizia "sem filtro"), inclui os comandos `recortes`, `refazer` e `layout`, e a tabela da parte 5 pergunta por eles.
+- **Por quê:** seguido como estava, o teste daria diferença falsa em relatório que abre com período, e deixaria de fora o que falta provar para a `v2.0.0`.
+- **Onde:** `specs/harness/ROTEIRO_TRABALHO.md`; em `powerbi_migracao/TESTE_NO_TRABALHO.md`, a ordem das partes 5c e 5d.
+- **Conferência:** opções dos comandos conferidas no `migrar.py`; `docs/validar_docs.py` ok.
+- **Não verificado:** o roteiro rodado no Windows.
+- **Docs atualizadas:** roteiro do trabalho · teste no trabalho da migração · inventário
+
 ### O relatório migrado sai com a aparência do original, e o layout passa a ser conferido
 - **O que mudou:** o HTML e o React usam fonte, cores, bordas, sombra, fundo, rótulos, legenda e unidade do número que estão no arquivo e no tema do Power BI. O filtro fica no lugar do original, e as imagens e as formas simples aparecem. O comando novo `migrar.py layout <apelido>` confere pelo arquivo (posição, tamanho e o que ficou de fora) e, com `--original`, pela imagem: a foto do Power BI contra a do painel, visual por visual.
 - **Por quê:** o dono pediu o layout mais idêntico, com verificação em mais de um jeito.
