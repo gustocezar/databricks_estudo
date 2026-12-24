@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 24/12/2026
 
+### Correção: as apresentações de exemplo acompanham o motor de desenho novo
+- **O que mudou:** as seis apresentações do exemplo fictício foram geradas de novo. No gráfico de barras deitadas com uma série só, o número volta a aparecer mesmo com a barra fina.
+- **Por quê:** o CI do commit `367ddf8` reprovou com "exemplo do Git em dia". A mudança do layout mexeu em `powerbi_migracao/motor.js`, que as apresentações também usam, e na hora não rodei o teste delas.
+- **Onde:** `paineis_html/exemplos/carteira/apresentacoes/`, `powerbi_migracao/motor.js` e `exemplo/`.
+- **Conferência:** `apresentacao.py testar` 50/50; os outros testes sem rede que o CI roda, todos com saída 0 nesta máquina; mutantes dos portões `apresentacao`, `aparencia`, `layout` e `formas` pegos.
+- **Não verificado:** nada além do que já estava em aberto na entrada do layout.
+- **Docs atualizadas:** inventário
+
 ### O roteiro do teste no trabalho cobre período, recortes e layout
 - **O que mudou:** a parte 3 manda comparar com os mesmos filtros e o mesmo período (dizia "sem filtro"), inclui os comandos `recortes`, `refazer` e `layout`, e a tabela da parte 5 pergunta por eles.
 - **Por quê:** seguido como estava, o teste daria diferença falsa em relatório que abre com período, e deixaria de fora o que falta provar para a `v2.0.0`.

@@ -198,7 +198,7 @@ const Motor = (() => {
         if (hor ? r.width > lt + 4 && r.height > 11 * kr : r.height > 14 * kr && r.width > lt) svg('text', { x: r.x + r.width / 2, y: r.y + r.height / 2 + 4 * kr, 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, t);
       } else if (er.mostra !== false && (barras.length === 1 && !sec || er.mostra)) {
         const t = numero(y, s.f), meio = ini + esp / 2;
-        if (hor) { if (esp > 10 * kr && Xv(b) + t.length * 6.2 * kr + 6 < W) svg('text', { x: Xv(Math.max(0, b)) + 4, y: meio + 4 * kr, class: 'pm-valor pm-er' }, g, t); }
+        if (hor) { if ((nb === 1 || esp > 10 * kr) && Xv(b) + t.length * 6.2 * kr + 6 < W) svg('text', { x: Xv(Math.max(0, b)) + 4, y: meio + 4 * kr, class: 'pm-valor pm-er' }, g, t); }
         else if (gr / nb * (nb > 1 ? 1 : passo / gr) > t.length * 6.4 * kr && Y(Math.max(b, 0)) - 4 > 8) svg('text', { x: meio, y: Y(Math.max(b, 0)) - 4, 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, t);
       }
     }));
