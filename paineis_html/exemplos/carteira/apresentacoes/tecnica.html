@@ -21,6 +21,14 @@
 .pm-filtros select,.pm-filtros input,.pm-filtros button{font:inherit;font-size:13px;color:var(--pm-texto);background:var(--pm-cartao);border:1px solid color-mix(in srgb,var(--pm-texto) 25%,transparent);border-radius:6px;padding:6px 8px;min-width:130px}
 .pm-dica{position:fixed;pointer-events:none;background:#1b2129;color:#fff;border-radius:8px;padding:8px 10px;font:12px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;z-index:99;max-width:340px}
 .pm-dica b{display:block;margin-bottom:2px}.pm-dica div{display:flex;gap:14px;justify-content:space-between}
+.pm-comleg{display:flex;gap:2px;height:100%}.pm-area{flex:1 1 auto;min-width:0}.pm-legenda.pm-lado{height:auto;flex:0 0 auto;flex-direction:column;flex-wrap:nowrap}
+.pm-v.pm-e{background:none;padding:0;border-radius:0}.pm-e svg{position:absolute;inset:0}.pm-rotulo{position:absolute;inset:0;display:flex;align-items:center;padding:0 6px;white-space:nowrap}
+.pm-kpis.pm-fiel{justify-content:space-around;align-content:center;align-items:center;gap:0;text-align:center}.pm-kpis.pm-fiel .pm-kpi{font-weight:400}
+.pm table.pm-fiel th,.pm table.pm-fiel td{padding:3px 5px}
+.pm-fcab{font-size:16px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm-fsel{width:100%;font:inherit;color:var(--pm-texto);background:transparent;border:1px solid color-mix(in srgb,var(--pm-texto) 30%,transparent);padding:4px 6px;box-sizing:border-box}
+.pm-flista{display:flex;flex-direction:column;overflow:auto;max-height:calc(100% - 26px)}.pm-flista.pm-deitado{flex-direction:row;gap:4px;flex-wrap:wrap}
+.pm-flista button{font:inherit;color:inherit;background:none;border:0;text-align:left;padding:3px 6px 3px 24px;position:relative;cursor:pointer}.pm-flista button::before{content:"";position:absolute;left:5px;top:50%;width:11px;height:11px;margin-top:-6px;border:1px solid currentColor;border-radius:2px;opacity:.6}
+.pm-flista button[aria-checked=true]::before{background:currentColor;opacity:1}.pm-flista.pm-deitado button{border:1px solid color-mix(in srgb,var(--pm-texto) 30%,transparent);padding:5px 12px}.pm-flista.pm-deitado button::before{display:none}.pm-flista.pm-deitado button[aria-checked=true]{background:var(--pm-texto);color:var(--pm-cartao)!important}
 @media (max-width:800px){.pm-tela{zoom:1!important;width:auto!important;height:auto!important;display:grid;gap:10px}.pm-v{position:static;width:auto!important;height:auto!important}.pm-sub,.pm-v h3{white-space:normal}}
 
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0f13;overflow:hidden;font:20px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -107,6 +115,28 @@ const Motor = (() => {
     }
     return pre + br(n, f.casas ?? (Number.isInteger(n) ? 0 : 2)) + suf;
   }
+  const UNI = { 1: '', 1e3: ' mil', 1e6: ' mi', 1e9: ' bi', 1e12: ' tri' };
+  /** Rótulo com a unidade e as casas que o original escolheu; sem escolha, a abreviação automática. */
+  function fmtRot(v, f, d) {
+    const n = num(v), casas = d && Number.isFinite(d.casas) && d.casas >= 0 && d.casas <= 10 ? d.casas : null;
+    if (n === null || !d || (!d.unidade && casas === null) || f.t === 'texto' || f.t === 'data' || f.t === 'ano') return fmt(v, f, true);
+    if (f.t === 'percentual') return fmt(v, { ...f, casas: casas ?? f.casas });
+    const a = Math.abs(n), u = d.unidade || (a >= 1e9 ? 1e9 : a >= 1e6 ? 1e6 : a >= 1e3 ? 1e3 : 1);
+    return (f.pre || '') + br(n / u, casas ?? (u === 1 ? f.casas ?? 0 : 2)) + UNI[u] + (f.suf || '');
+  }
+  const pinta = (e, d) => {      // letra do original; setProperty recusa sozinho o que não é CSS válido
+    if (!e || !d) return e;
+    const s = e.style, svgE = e.namespaceURI === NS;
+    if (d.cor) s.setProperty(svgE ? 'fill' : 'color', d.cor);
+    if (d.tam) { s.setProperty('font-size', d.tam + 'px'); if (!svgE) s.setProperty('line-height', Math.round(d.tam * 1.35) + 'px'); }
+    if (d.fonte) s.setProperty('font-family', d.fonte + ',"Segoe UI",system-ui,sans-serif');
+    if (d.negrito !== undefined) s.setProperty('font-weight', d.negrito ? 700 : 400);
+    if (d.italico) s.setProperty('font-style', 'italic');
+    if (d.alinha && !svgE) s.setProperty('text-align', d.alinha);
+    if (d.fundo && !svgE) s.setProperty('background-color', d.fundo);
+    if (d.quebra && !svgE) s.setProperty('white-space', 'normal');
+    return e;
+  };
   const rot = (v, f) => (v === null || v === undefined || v === '' ? VAZIO : fmt(v, f));
 
   let caixa;
@@ -155,18 +185,35 @@ const Motor = (() => {
         ss[iS.get(id)].ys[k] = num(l[c.nome]);
       }
     }
-    ss.forEach((s, i) => { s.cor = cores[i % cores.length]; for (let k = 0; k < cats.length; k++) s.ys[k] ??= null; });
+    const cm = (v.estilo && v.estilo.cores) || {}, med = Object.entries(cm.medida || {}), soUma = ss.length === 1;
+    ss.forEach((s, i) => {      // cor escolhida à mão no original: por valor da legenda, por medida ou a padrão do visual
+      const m = med.find(([k]) => k.endsWith('.' + s.nome) || k.endsWith('.' + s.nome + ')'));
+      s.cor = (cm.dado || {})[s.nome] || (m && m[1]) || (soUma && cm.padrao) || cores[i % cores.length];
+    });
+    cats.forEach((c) => { c.cor = (soUma && (cm.dado || {})[c.nome]) || null; });
+    ss.forEach((s) => { for (let k = 0; k < cats.length; k++) s.ys[k] ??= null; });
     return { cats, ss, eixo: eixos[0] };
   }
 
-  function legenda(pai, itens) {
-    const d = el('div', { class: 'pm-legenda' }, pai);
+  /** Põe a legenda onde o original põe e devolve o que sobra para o gráfico: {corpo, W, H}. */
+  function legenda(pai, itens, v, W, H) {
+    const g = (v.estilo && v.estilo.legenda) || {}, pos = g.pos || 'Top', lado = /^(Left|Right)/.test(pos), alt = Math.max(20, Math.round((g.tam || 11.5) * 1.6));
+    if (g.mostra === false) return { corpo: pai, W, H };
+    const caixa = el('div', { class: 'pm-comleg', style: `flex-direction:${lado ? (pos.startsWith('Left') ? 'row' : 'row-reverse') : pos.startsWith('Bottom') ? 'column-reverse' : 'column'}` }, pai);
+    const d = pinta(el('div', { class: 'pm-legenda' + (lado ? ' pm-lado' : ''), 'data-pos': pos }, caixa), g), corpo = el('div', { class: 'pm-area' }, caixa);
+    if (!lado) d.style.height = alt + 'px';
+    if (/Center$/.test(pos)) d.style[lado ? 'alignContent' : 'justifyContent'] = 'center';
+    if (/(Top|Bottom)Right$/.test(pos)) d.style.justifyContent = 'flex-end';
     for (const s of itens) { const x = el('span', {}, d); el('i', { style: `background:${s.cor}` }, x); x.appendChild(document.createTextNode(s.nome)); }
+    if (!lado) return { corpo, W, H: H - alt - 2 };
+    const larg = Math.min(W * 0.35, Math.max(...itens.map((s) => s.nome.length)) * (g.tam || 11.5) * 0.58 + 26); d.style.width = larg + 'px';
+    return { corpo, W: W - larg - 8, H };
   }
 
   function cartesiano(corpo, v, linhas, cores, W, H) {
     const { cats, ss, eixo } = series(v, linhas, cores), hor = v.tipo === 'barra_h', empilha = v.empilhada, pct = v.pct100;
-    if (ss.length > 1) { legenda(corpo, ss); H -= 22; }
+    const est = v.estilo || {}, fiel = !!v.estilo, ex = est.eixo || {}, em = est.medida || {}, dd = est.dados || {}, tr = est.linha || {}, cabeCat = ex.mostra !== false, cabeVal = em.mostra !== false;
+    if (ss.length > 1) ({ corpo, W, H } = legenda(corpo, ss, v, W, H));
     const linhaPura = v.tipo === 'linha' || v.tipo === 'area', barras = ss.filter((s) => !linhaPura && !s.linha), tracos = ss.filter((s) => linhaPura || s.linha);
     const pilha = (grupo) => cats.map((_, k) => { let p = 0, n = 0; const t = grupo.reduce((a, s) => a + Math.abs(s.ys[k] ?? 0), 0) || 1; return grupo.map((s) => { if (s.ys[k] === null) return null; const y = pct ? s.ys[k] / t : s.ys[k]; if (y >= 0) { p += y; return [p - y, p]; } n += y; return [n - y, n]; }); });
     const grupoPilha = linhaPura ? (v.tipo === 'area' && empilha ? tracos : null) : empilha ? barras : null, pz = grupoPilha && pilha(grupoPilha);
@@ -175,38 +222,43 @@ const Motor = (() => {
     let [mi, ma] = faixaDe(sec ? barras : ss, pz);
     if (!linhaPura || v.tipo === 'area' || mi >= 0 && mi < ma * 0.6) mi = Math.min(0, mi);
     if (!linhaPura) ma = Math.max(0, ma);
+    if (!hor && em.titulo) pinta(el('p', { class: 'pm-sub' }, corpo, em.titulo), { cor: em.cor }), H -= 17;
+    if (Number.isFinite(em.min)) mi = em.min;
+    if (Number.isFinite(em.max) && em.max > mi) ma = em.max;
     const e1 = escala(mi, ma), e2 = sec && escala(...faixaDe(sec)), f1 = pct ? { t: 'percentual', casas: 0 } : (barras[0] || ss[0]).f;
     const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
     const casasEixo = (f, e) => (f.t === 'percentual' ? { ...f, casas: Math.abs((e.marcas[1] - e.marcas[0]) * 100 % 1) > 1e-6 ? 1 : 0 } : f);
-    const tx = (x, f, e) => fmt(x, casasEixo(f, e), true);
-    const larg = (xs) => Math.max(...xs.map((s) => s.length)) * 6.6 + 12;
-    const maxCat = hor ? Math.min(W * 0.35, larg(cats.map((c) => c.nome))) : 0;
-    const L = hor ? maxCat : larg(e1.marcas.map((m) => tx(m, f1, e1))), R = e2 ? larg(e2.marcas.map((m) => tx(m, sec[0].f, e2))) : 18, T = barras.length === 1 && !empilha && !sec && !hor ? 18 : 8, B = 22;
+    const tx = (x, f, e) => (em.unidade && f.t === 'numero' ? fmtRot(x, f, { unidade: em.unidade }) : fmt(x, casasEixo(f, e), true));
+    const letraC = (ex.tam || 11) / 11, letraV = (em.tam || 11) / 11;
+    const larg = (xs, z = 1) => Math.max(...xs.map((s) => s.length)) * 6.6 * z + 12;
+    const maxCat = hor && cabeCat ? Math.min(W * 0.35, larg(cats.map((c) => c.nome), letraC)) : 0;
+    const L = hor ? maxCat || 4 : cabeVal ? larg(e1.marcas.map((m) => tx(m, f1, e1)), letraV) : 6, R = e2 ? larg(e2.marcas.map((m) => tx(m, sec[0].f, e2))) : hor && cabeVal ? Math.max(18, larg([tx(e1.marcas[e1.marcas.length - 1], f1, e1)], letraV) / 2) : 18, T = barras.length === 1 && !empilha && !sec && !hor && (!fiel || dd.mostra) ? 18 : 8, B = (hor ? cabeVal : cabeCat) ? Math.round(22 * (hor ? letraV : letraC)) : 6;
     const pw = W - L - R, ph = H - T - B, Y = (y, e = e1) => T + ph - ((y - e.a) / (e.b - e.a)) * ph, Xv = (x) => L + ((x - e1.a) / (e1.b - e1.a)) * pw;
     for (const m of e1.marcas) {
-      if (hor) { svg('line', { x1: Xv(m), x2: Xv(m), y1: T, y2: T + ph, class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: Xv(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, tx(m, f1, e1)); }
-      else { svg('line', { x1: L, x2: W - R, y1: Y(m), y2: Y(m), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, tx(m, f1, e1)); }
+      const l = em.grade === false && m !== 0 ? null : svg('line', { ...(hor ? { x1: Xv(m), x2: Xv(m), y1: T, y2: T + ph } : { x1: L, x2: W - R, y1: Y(m), y2: Y(m) }), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g);
+      if (l && em.corgrade) l.style.setProperty('stroke', em.corgrade);
+      if (cabeVal) pinta(svg('text', hor ? { x: Xv(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' } : { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, tx(m, f1, e1)), em);
     }
     if (e2) for (const m of e2.marcas) svg('text', { x: W - R + 6, y: Y(m, e2) + 4, class: 'pm-eixo' }, g, tx(m, sec[0].f, e2));
     const tempo = linhaPura && !sec && eixo && eixo.f.t === 'data' && cats.every((c) => c.v), t0 = tempo && Date.parse(cats[0].v), t1 = tempo && Date.parse(cats[cats.length - 1].v);
     const n = cats.length, passo = (hor ? ph : pw) / n;
     const C = (k) => (tempo && t1 > t0 ? L + 6 + ((Date.parse(cats[k].v) - t0) / (t1 - t0)) * (pw - 12) : (hor ? T : L) + passo * (k + 0.5));
-    const cada = hor ? Math.ceil(13 / passo) : Math.max(1, Math.ceil((Math.max(...cats.map((c) => Math.min(c.nome.length, 22))) * 6 + 10) / passo));
+    const cada = hor ? Math.ceil(13 / passo) : Math.max(1, Math.ceil((Math.max(...cats.map((c) => Math.min(c.nome.length, 22))) * 6 * letraC + 10) / passo));
     cats.forEach((c, k) => {
-      if (k % cada) return;
-      if (hor) svg('text', { x: L - 6, y: C(k) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, corta(c.nome, Math.floor(maxCat / 6.2)));
-      else svg('text', { x: Math.min(Math.max(C(k), Math.min(c.nome.length, 22) * 3.1), W - R), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, corta(c.nome, 22));
+      if (k % cada || !cabeCat) return;
+      if (hor) pinta(svg('text', { x: L - 6, y: C(k) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, corta(c.nome, Math.floor(maxCat / 6.2 / letraC))), ex);
+      else pinta(svg('text', { x: Math.min(Math.max(C(k), Math.min(c.nome.length, 22) * 3.1), W - R), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, corta(c.nome, 22)), ex);
     });
     const nb = empilha ? 1 : barras.length, gr = Math.min(passo * 0.72, 64 * nb), bw = Math.max(1, gr / nb);
     barras.forEach((s, i) => s.ys.forEach((y, k) => {
       if (y === null) return;
       const [a, b] = empilha ? pz[k][i] : [0, y], ini = C(k) - gr / 2 + (empilha ? 0 : i * bw), esp = Math.max(1, bw - (nb > 1 ? 1 : 0));
       const r = hor ? { x: Math.min(Xv(a), Xv(b)), width: Math.max(0.5, Math.abs(Xv(b) - Xv(a))), y: ini, height: esp } : { x: ini, width: esp, y: Math.min(Y(a), Y(b)), height: Math.max(0.5, Math.abs(Y(b) - Y(a))) };
-      svg('rect', { ...r, fill: s.cor, rx: empilha ? 0 : Math.min(2, esp / 3) }, g);
-      if (!empilha && barras.length === 1 && !sec) {
-        const t = fmt(y, s.f, true);
-        if (hor) { if (Xv(b) + t.length * 6.2 + 6 < W) svg('text', { x: Xv(Math.max(0, b)) + 4, y: C(k) + 4, class: 'pm-valor' }, g, t); }
-        else if (passo > t.length * 6.4 && Y(Math.max(b, 0)) - 4 > 8) svg('text', { x: C(k), y: Y(Math.max(b, 0)) - 4, 'text-anchor': 'middle', class: 'pm-valor' }, g, t);
+      svg('rect', { ...r, fill: cats[k].cor || s.cor, rx: empilha || fiel ? 0 : Math.min(2, esp / 3), class: 'pm-barra' }, g);
+      if (fiel ? dd.mostra && !empilha : !empilha && barras.length === 1 && !sec) {
+        const t = fmtRot(y, s.f, dd), meio = ini + esp / 2, texto = (a) => pinta(svg('text', { ...a, class: 'pm-valor' }, g, t), dd);
+        if (hor) { if (Xv(b) + t.length * 6.2 + 6 < W) texto({ x: Xv(Math.max(0, b)) + 4, y: meio + 4 }); }
+        else if (passo / nb > t.length * 6.4 && Y(Math.max(b, 0)) - 4 > 8) texto({ x: meio, y: Y(Math.max(b, 0)) - 4, 'text-anchor': 'middle' });
       }
     }));
     tracos.forEach((s, i) => {
@@ -216,8 +268,9 @@ const Motor = (() => {
       for (const t of trechos) {
         const d = t.map((k, j) => `${j ? 'L' : 'M'}${C(k).toFixed(1)},${Y(topo(k), e).toFixed(1)}`).join('');
         if (v.tipo === 'area') svg('path', { d: d + [...t].reverse().map((k) => `L${C(k).toFixed(1)},${Y(pz ? pz[k][i][0] : Math.max(0, e.a), e).toFixed(1)}`).join('') + 'Z', fill: s.cor, 'fill-opacity': pz ? 0.75 : 0.18 }, g);
-        svg('path', { d, fill: 'none', stroke: s.cor, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
-        if (t.length === 1 || cats.length <= 14) for (const k of t) svg('circle', { cx: C(k), cy: Y(topo(k), e), r: 3, fill: s.cor }, g);
+        svg('path', { d, fill: 'none', stroke: s.cor, 'stroke-width': tr.larg > 0 && tr.larg < 20 ? tr.larg : 2, 'stroke-linejoin': 'round' }, g);
+        if (fiel && dd.mostra) for (const k of t) if (!(k % cada)) pinta(svg('text', { x: C(k), y: Y(topo(k), e) - 7, 'text-anchor': 'middle', class: 'pm-valor' }, g, fmtRot(s.ys[k], s.f, dd)), dd);
+        if (t.length === 1 || (fiel ? tr.marca : cats.length <= 14)) for (const k of t) svg('circle', { cx: C(k), cy: Y(topo(k), e), r: 3, fill: s.cor }, g);
       }
     });
     const mira = svg('line', { class: 'pm-mira', y1: T, y2: T + ph, x1: -9, x2: -9 }, g), alvo = svg('rect', { x: hor ? 0 : L, y: T, width: hor ? W : pw, height: ph, fill: 'transparent' }, g);
@@ -232,8 +285,8 @@ const Motor = (() => {
 
   function pizza(corpo, v, linhas, cores, W, H) {
     const { cats, ss } = series(v, linhas, cores), um = ss.length === 1;
-    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k] })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0] }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: cores[i % cores.length] }));
-    legenda(corpo, fat); H -= 24;
+    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k] })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0] }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: (((v.estilo || {}).cores || {}).dado || {})[x.nome] || cores[i % cores.length] })), dd = (v.estilo || {}).dados || {};
+    ({ corpo, W, H } = legenda(corpo, fat, v, W, H));
     const t = fat.reduce((a, x) => a + x.y, 0), g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
     const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 8, ri = v.rosca ? r * 0.6 : 0; let a = -Math.PI / 2;
     for (const x of fat) {
@@ -241,7 +294,7 @@ const Motor = (() => {
       const p = svg('path', { d: `M${P(r, a)}A${r},${r} 0 ${g1} 1 ${P(r, b)}L${P(ri, b)}${ri ? `A${ri},${ri} 0 ${g1} 0 ${P(ri, a)}` : ''}Z`, fill: x.cor, class: 'pm-fatia' }, g), m = (a + b) / 2, part = x.y / t;
       p.addEventListener('pointermove', (ev) => dica(ev, x.nome, [[x.cor, fmt(x.y, ss[0].f), br(part * 100, 1) + '%']]));
       p.addEventListener('pointerleave', () => dica(null));
-      if (part > 0.06) svg('text', { x: cx + (r + ri) / 2 * Math.cos(m) * (ri ? 1 : 1.2), y: cy + (r + ri) / 2 * Math.sin(m) * (ri ? 1 : 1.2) + 4, 'text-anchor': 'middle', class: 'pm-fat' }, g, br(part * 100, 0) + '%');
+      if (part > 0.06 && dd.mostra !== false) svg('text', { x: cx + (r + ri) / 2 * Math.cos(m) * (ri ? 1 : 1.2), y: cy + (r + ri) / 2 * Math.sin(m) * (ri ? 1 : 1.2) + 4, 'text-anchor': 'middle', class: 'pm-fat' }, g, br(part * 100, 0) + '%');
       a = b;
     }
   }
@@ -250,7 +303,7 @@ const Motor = (() => {
     const de = (p) => v.colunas.find((c) => c.papel === p), cx = de('x'), cy = de('valor'), ct = de('tamanho'), cs = de('serie'), ce = v.colunas.filter((c) => c.papel === 'eixo');
     const ps = linhas.map((l) => ({ l, x: num(l[cx.nome]), y: num(l[cy.nome]), t: ct ? num(l[ct.nome]) : null })).filter((p) => p.x !== null && p.y !== null);
     const nomes = cs ? [...new Set(ps.map((p) => rot(p.l[cs.nome], cs.f)))] : [], cor = (p) => cores[cs ? nomes.indexOf(rot(p.l[cs.nome], cs.f)) % cores.length : 0];
-    if (nomes.length) { legenda(corpo, nomes.map((n, i) => ({ nome: n, cor: cores[i % cores.length] }))); H -= 22; }
+    if (nomes.length) ({ corpo, W, H } = legenda(corpo, nomes.map((n, i) => ({ nome: n, cor: cores[i % cores.length] })), v, W, H));
     if (!ps.length) return;
     const lim = (k) => [Math.min(...ps.map((p) => p[k])), Math.max(...ps.map((p) => p[k]))], ex = escala(...lim('x')), ey = escala(...lim('y')), L = 60, B = 36, T = 8, R = 12, mt = Math.max(...ps.map((p) => p.t || 0)) || 1;
     const X = (x) => L + ((x - ex.a) / (ex.b - ex.a)) * (W - L - R), Y = (y) => H - B - ((y - ey.a) / (ey.b - ey.a)) * (H - B - T);
@@ -276,7 +329,7 @@ const Motor = (() => {
     cats.forEach((c, k) => { const y = ss[0].ys[k]; if (y === null) return; itens.push({ nome: c.nome, de: ac, ate: ac + y, y, cor: cores[y < 0 ? 1 : 0] }); ac += y; });
     if (!itens.length) return;
     if (f.t !== 'percentual') itens.push({ nome: 'Total', de: 0, ate: ac, y: ac, cor: TOTAL });
-    legenda(corpo, [{ nome: 'Aumenta', cor: cores[0] }, { nome: 'Reduz', cor: cores[1] }, ...(f.t === 'percentual' ? [] : [{ nome: 'Total', cor: TOTAL }])]); H -= 22;
+    ({ corpo, W, H } = legenda(corpo, [{ nome: 'Aumenta', cor: cores[0] }, { nome: 'Reduz', cor: cores[1] }, ...(f.t === 'percentual' ? [] : [{ nome: 'Total', cor: TOTAL }])], v, W, H));
     const xs = itens.flatMap((i) => [i.de, i.ate]), e = escala(Math.min(0, ...xs), Math.max(0, ...xs)), tx = e.marcas.map((m) => fmt(m, f, true));
     const L = larguraTexto(tx), T = 16, B = 22, pw = W - L - 12, ph = H - T - B, Y = (y) => T + ph - ((y - e.a) / (e.b - e.a)) * ph, g = quadro(corpo, v, W, H), passo = pw / itens.length, bw = Math.min(passo * 0.72, 64);
     e.marcas.forEach((m, i) => { svg('line', { x1: L, x2: W - 12, y1: Y(m), y2: Y(m), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, tx[i]); });
@@ -317,7 +370,7 @@ const Motor = (() => {
     const de = (p) => v.colunas.find((c) => c.papel === p), cv = de('valor'), cm = de('meta'), eixos = v.colunas.filter((c) => c.papel === 'eixo');
     const ps = linhas.map((l) => ({ nome: eixos.map((c) => rot(l[c.nome], c.f)).join(' · '), y: num(l[cv.nome]), m: num(l[cm.nome]) })), xs = ps.flatMap((p) => [p.y, p.m]).filter((x) => x !== null);
     if (!xs.length) return;
-    legenda(corpo, [{ nome: cv.rotulo, cor: cores[0] }, { nome: cm.rotulo + ' (traço)', cor: 'var(--pm-texto)' }]); H -= 22;
+    ({ corpo, W, H } = legenda(corpo, [{ nome: cv.rotulo, cor: cores[0] }, { nome: cm.rotulo + ' (traço)', cor: 'var(--pm-texto)' }], v, W, H));
     const e = escala(Math.min(0, ...xs), Math.max(0, ...xs)), L = Math.min(W * 0.35, larguraTexto(ps.map((p) => p.nome))), R = 64, B = 22, ph = H - B - 4, passo = ph / ps.length, h = Math.min(passo * 0.6, 26), X = (x) => L + ((x - e.a) / (e.b - e.a)) * (W - L - R), g = quadro(corpo, v, W, H);
     for (const m of e.marcas) { svg('line', { x1: X(m), x2: X(m), y1: 4, y2: 4 + ph, class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: X(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, fmt(m, cv.f, true)); }
     const cada = Math.ceil(13 / passo);
@@ -380,15 +433,32 @@ const Motor = (() => {
   }
 
   function tabela(corpo, v, linhas, total) {
+    const est = v.estilo || {};
+    if ((est.total || {}).mostra === false) total = null;
+    tabelaCrua(corpo, v, linhas, total);
+    if (!v.estilo) return;
+    const t = corpo.querySelector('table'), ln = est.linhas || {}, z = est.celula || {};
+    t.classList.add('pm-fiel');
+    t.querySelectorAll('thead th').forEach((e) => pinta(e, { negrito: false, ...est.cab }));
+    t.querySelectorAll('tbody tr').forEach((r, i) => [...r.children].forEach((e) => pinta(e, { ...z, fundo: i % 2 && z.fundo2 ? z.fundo2 : z.fundo })));
+    t.querySelectorAll('tfoot td').forEach((e) => pinta(e, { ...z, ...est.total }));
+    t.querySelectorAll('th,td').forEach((e) => {
+      if (ln.h === false) e.style.borderBottom = 'none'; else if (ln.cor) e.style.borderBottomColor = ln.cor;
+      if (ln.v === true) e.style.borderRight = `1px solid ${ln.cor || 'var(--pm-linha)'}`;
+      if (Number.isFinite(ln.pad)) { e.style.paddingTop = ln.pad + 'px'; e.style.paddingBottom = ln.pad + 'px'; }
+    });
+  }
+
+  function tabelaCrua(corpo, v, linhas, total) {
     const cols = v.colunas.filter((c) => c.papel !== 'coluna'), cc = v.colunas.filter((c) => c.papel === 'coluna'), wrap = el('div', { class: 'pm-rolagem', tabindex: '0' }, corpo), t = el('table', {}, wrap);
     const cab = el('thead', {}, t), cor = el('tbody', {}, t), n = (c) => (c.papel === 'valor' ? 'n' : '');
     const cel = (l, c) => (c.papel === 'valor' ? fmt(l[c.nome], c.f) : rot(l[c.nome], c.f));
     if (!cc.length) {
       const h = el('tr', {}, cab); cols.forEach((c) => el('th', { class: n(c), scope: 'col', ...(c.descricao ? { title: c.descricao } : {}) }, h, c.rotulo));
       let ordem = null;
-      const pinta = (ls) => { cor.textContent = ''; for (const l of ls) { const r = el('tr', {}, cor); cols.forEach((c) => el('td', { class: n(c) }, r, cel(l, c))); } };
-      [...h.children].forEach((th, i) => { th.tabIndex = 0; const ir = () => { const c = cols[i].nome; ordem = ordem && ordem[0] === c ? [c, -ordem[1]] : [c, cols[i].papel === 'valor' ? -1 : 1]; pinta([...linhas].sort((a, b) => { const x = a[c], y = b[c]; if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; const p = num(x), q = num(y); return (p !== null && q !== null ? p - q : String(x).localeCompare(String(y), 'pt-BR')) * ordem[1]; })); }; th.onclick = ir; th.onkeydown = (e) => { if (e.key === 'Enter') ir(); }; });
-      pinta(linhas);
+      const encher = (ls) => { cor.textContent = ''; for (const l of ls) { const r = el('tr', {}, cor); cols.forEach((c) => el('td', { class: n(c) }, r, cel(l, c))); } };
+      [...h.children].forEach((th, i) => { th.tabIndex = 0; const ir = () => { const c = cols[i].nome; ordem = ordem && ordem[0] === c ? [c, -ordem[1]] : [c, cols[i].papel === 'valor' ? -1 : 1]; encher([...linhas].sort((a, b) => { const x = a[c], y = b[c]; if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; const p = num(x), q = num(y); return (p !== null && q !== null ? p - q : String(x).localeCompare(String(y), 'pt-BR')) * ordem[1]; })); }; th.onclick = ir; th.onkeydown = (e) => { if (e.key === 'Enter') ir(); }; });
+      encher(linhas);
       if (total && total.length) { const r = el('tr', {}, el('tfoot', {}, t)); cols.forEach((c, i) => el('td', { class: n(c) }, r, c.papel === 'valor' ? fmt(total[0][c.nome], c.f) : i === 0 ? 'Total' : '')); }
       return;
     }
@@ -402,22 +472,100 @@ const Motor = (() => {
 
   const FORMAS = { cascata, calor, meta: barraMeta, multiplos, tendencia };
 
+  /** Fundo, borda, cantos e margem do quadro, como no original. Devolve a margem usada. */
+  function quadroDe(alvo, v) {
+    const c = v.estilo && v.estilo.caixa; if (!v.estilo) return null;
+    const q = alvo.classList.contains('pm-v') ? alvo : alvo.closest('.pm-v') || alvo, s = q.style, pad = [5, 5, 5, 5].map((x, i) => (c && c.pad && Number.isFinite(c.pad[i]) ? c.pad[i] : x));
+    s.setProperty('background-color', (c && c.fundo) || 'transparent'); s.setProperty('border-radius', ((c && c.raio) || 0) + 'px'); s.setProperty('padding', pad.map((x) => x + 'px').join(' '));
+    s.setProperty('border', c && c.borda ? `${c.largura || 1}px solid ${c.borda}` : 'none');
+    if (c && c.sombra) s.setProperty('box-shadow', '0 2px 8px rgba(0,0,0,.22)');
+    return pad;
+  }
+
+  /** Imagem, forma ou botão: o que o original tem na página e não mostra dado. */
+  function enfeite(alvo, v, recursos, ir) {
+    alvo.textContent = ''; const e = v.estilo || {};
+    quadroDe(alvo, v); alvo.style.setProperty('padding', '0');
+    if (v.tipo === 'imagem') { const i = el('img', { src: recursos[e.imagem.recurso], alt: v.titulo || '' }, alvo); i.style.cssText = `width:100%;height:100%;display:block;object-fit:${e.imagem.ajuste}`; return; }
+    const f = e.forma, b = f.borda ? f.largura || 1 : 0, w = v.w, h = v.h, g = svg('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'aria-hidden': 'true' }, alvo);
+    const at = { fill: f.fundo || 'none', stroke: b ? f.borda : 'none', 'stroke-width': b, ...(f.giro ? { transform: `rotate(${f.giro} ${w / 2} ${h / 2})` } : {}) };
+    if (f.tipo === 'linha') { const l = f.largura || 1, dt = h > w; svg('line', { ...(dt ? { x1: w / 2, x2: w / 2, y1: 0, y2: h } : { x1: 0, x2: w, y1: h / 2, y2: h / 2 }), stroke: f.borda || f.fundo || '#000', 'stroke-width': l, class: 'pm-forma', ...(f.giro ? { transform: at.transform } : {}) }, g); }
+    else if (f.tipo === 'oval') svg('ellipse', { cx: w / 2, cy: h / 2, rx: (w - b) / 2, ry: (h - b) / 2, ...at, class: 'pm-forma' }, g);
+    else svg('rect', { x: b / 2, y: b / 2, width: Math.max(0, w - b), height: Math.max(0, h - b), rx: (Math.min(w, h) * Math.min(100, f.raio || 0)) / 200, ...at, class: 'pm-forma' }, g);
+    if (f.texto) { const t = pinta(el('div', { class: 'pm-rotulo' }, alvo, f.texto), { tam: 13, ...f.letra, alinha: undefined }); t.style.justifyContent = { left: 'flex-start', right: 'flex-end' }[(f.letra || {}).alinha] || 'center'; }
+    if (f.vai && ir) { alvo.setAttribute('role', 'button'); alvo.tabIndex = 0; alvo.style.cursor = 'pointer'; alvo.onclick = () => ir(f.vai); alvo.onkeydown = (x) => { if (x.key === 'Enter') ir(f.vai); }; }
+  }
+
+  /** O período de um filtro de datas, como se lê. */
+  function periodo(e) {
+    const br = (d) => d.split('-').reverse().join('/');
+    return e.de && e.ate ? `${br(e.de)} a ${br(e.ate)}` : e.de ? `a partir de ${br(e.de)}` : e.ate ? `até ${br(e.ate)}` : 'período inteiro';
+  }
+
+  /** O filtro no lugar em que o original o põe: lista suspensa, lista ou botões lado a lado. opcoes null = período. */
+  function filtro(alvo, v, escolha, opcoes, atual, mudar) {
+    alvo.textContent = ''; quadroDe(alvo, v);
+    const f = (v.estilo && v.estilo.filtro) || {}, cab = f.cab || {}, it = f.item || {};
+    if (cab.mostra !== false) pinta(el('div', { class: 'pm-fcab' }, alvo, cab.texto || v.titulo || escolha.rotulo), cab);
+    if (!opcoes) { pinta(el('div', { class: 'pm-sub pm-periodo' }, alvo, periodo(escolha)), it); return; }
+    if (f.modo === 'Dropdown' || (!f.deitado && v.h < 90) || opcoes.length > 200) {
+      const s = pinta(el('select', { 'data-k': v.parametro, 'aria-label': escolha.rotulo, class: 'pm-fsel' }, alvo), it);
+      for (const o of opcoes) el('option', { value: o }, s, o);
+      s.value = atual; s.onchange = () => mudar(s.value); return;
+    }
+    const d = el('div', { class: 'pm-flista' + (f.deitado ? ' pm-deitado' : ''), role: 'radiogroup', 'aria-label': escolha.rotulo }, alvo);
+    for (const o of opcoes) { const b = pinta(el('button', { type: 'button', role: 'radio', 'aria-checked': o === atual }, d, o), it); b.onclick = () => mudar(o); }
+  }
+
+  /** Fundo e imagem da página. */
+  function pagina(tela, p, recursos) {
+    const e = p.estilo || {};
+    if (e.fundo) tela.style.setProperty('background-color', e.fundo);
+    if (e.imagem && recursos[e.imagem]) { const i = el('img', { src: recursos[e.imagem], alt: '' }, tela); i.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover'; }
+  }
+
+  /** O que a tela mostra de verdade, medido no navegador: é a segunda prova do layout, e não lê o plano. */
+  function medir(tela) {
+    const T = tela.getBoundingClientRect(), cs = (e) => getComputedStyle(e), caixa = (e) => { const r = e.getBoundingClientRect(); return [r.left - T.left, r.top - T.top, r.width, r.height].map((x) => Math.round(x * 10) / 10); };
+    const corta = (e) => cs(e).overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1;
+    return { largura: Math.round(T.width), altura: Math.round(T.height), fundo: cs(tela).backgroundColor, visuais: [...tela.querySelectorAll(':scope > section')].map((s) => {
+      const h = s.querySelector('h3'), k = [...s.querySelectorAll('.pm-kpi')], c = cs(s), img = s.querySelector('img');
+      const dentro = k.map((e) => { const r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect(), b = s.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1; });
+      return { id: s.dataset.id, caixa: caixa(s), z: c.zIndex === 'auto' ? 0 : Number(c.zIndex), fundo: c.backgroundColor, raio: c.borderTopLeftRadius, borda: c.borderTopStyle === 'none' ? null : c.borderTopColor,
+        titulo: h ? { texto: h.textContent, cor: cs(h).color, tam: parseFloat(cs(h).fontSize), alinha: cs(h).textAlign, cortado: corta(h) } : null, kpis: k.map((e) => e.textContent), cortado: dentro.some((x) => !x),
+        texto: [...s.querySelectorAll('.pm-texto')].map((e) => e.textContent), linhas: [...s.querySelectorAll('tbody tr')].slice(0, 200).map((r) => [...r.children].map((q) => q.textContent)), total: [...s.querySelectorAll('tfoot td')].map((q) => q.textContent),
+        marcas: s.querySelectorAll('.pm-corpo rect,.pm-corpo path,.pm-corpo circle').length, legenda: s.querySelector('.pm-legenda') ? s.querySelector('.pm-legenda').dataset.pos : null, imagem: img ? img.naturalWidth > 0 : null, forma: !!s.querySelector('.pm-forma'), filtro: !!s.querySelector('.pm-fsel,.pm-flista,.pm-fcab'), periodo: (s.querySelector('.pm-periodo') || {}).textContent || null };
+    }) };
+  }
+
   function visual(alvo, v, linhas, total, cores) {
     alvo.textContent = '';
+    const est = v.estilo || {}, pad = quadroDe(alvo, v);
+    if (v.tipo === 'texto' && est.paragrafos) {
+      for (const p of est.paragrafos) { const e = el('p', { class: 'pm-texto' }, alvo); if (p.alinha) e.style.textAlign = p.alinha; e.style.whiteSpace = 'pre-wrap'; for (const t of p.trechos || []) pinta(el('span', {}, e, t.t || ''), { ...t, tam: t.tam || 14 }); }
+      return;
+    }
     if (v.tipo === 'texto') { v.texto.forEach((t, i) => el(i === 0 && v.texto.length > 1 ? 'h2' : 'p', { class: 'pm-texto' }, alvo, t)); return; }
     const sub = v.sub_coluna && linhas && linhas[0] ? linhas[0][v.sub_coluna] : v.subtitulo;
     const topo = el('div', { class: 'pm-topo' }, alvo);
-    if (v.titulo) el('h3', {}, topo, v.titulo);
-    if (sub && v.tipo !== 'kpi') el('p', { class: 'pm-sub' }, topo, sub);
+    const et = est.titulo || {}, comTitulo = v.titulo && et.mostra !== false;
+    if (comTitulo) pinta(el('h3', {}, topo, v.titulo), v.estilo ? { tam: 16, negrito: false, ...et } : et);
+    if (sub && (v.tipo !== 'kpi' || v.estilo)) pinta(el('p', { class: 'pm-sub' }, topo, sub), est.subtitulo);
     if (v.pendente) { el('p', { class: 'pm-pendente' }, alvo, 'Não convertido: ' + v.pendente); return; }
     const corpo = el('div', { class: 'pm-corpo' }, alvo);
     if (!linhas || !linhas.length) { el('p', { class: 'pm-sub' }, corpo, linhas ? 'Sem dado para este filtro.' : 'Ainda sem números: falta consultar o Databricks.'); return; }
     if (v.tipo === 'kpi') {
-      const vs = v.colunas.filter((c) => c.papel === 'valor'), d = el('div', { class: 'pm-kpis' }, corpo);
+      const vs = v.colunas.filter((c) => c.papel === 'valor'), d = el('div', { class: 'pm-kpis' + (v.estilo ? ' pm-fiel' : '') }, corpo), er = est.rotulo || {};
+      const altoTopo = v.estilo ? (comTitulo ? Math.round((et.tam || 16) * 1.35) : 0) + (sub ? Math.round(((est.subtitulo || {}).tam || 12) * 1.35) : 0) : 0, livre = v.estilo ? Math.max(24, v.h - pad[0] - pad[2] - altoTopo) : 0;
+      if (v.estilo) d.style.minHeight = (v.colunas.some((q) => q.papel === 'meta' || q.papel === 'apoio') ? 0 : livre) + 'px';
       for (const c of vs) {
-        const x = el('div', {}, d), y = linhas[0][c.nome], b = el('div', { class: 'pm-kpi' }, x, y === null || y === undefined ? VAZIO : fmt(y, c.f, true));
+        const x = el('div', {}, d), y = linhas[0][c.nome], b = el('div', { class: 'pm-kpi' }, x, y === null || y === undefined ? VAZIO : fmtRot(y, c.f, est.valor));
         b.title = fmt(y, c.f) + (c.descricao ? ' · ' + c.descricao : '');
-        if (vs.length > 1 || !v.titulo) el('div', { class: 'pm-sub' }, x, c.rotulo);
+        if (v.estilo) {      // letra do cartão original, encolhida só se o número não couber no quadro
+          const comRot = er.mostra !== false, rt = er.tam || 16, teto = Math.max(12, livre - (comRot ? rt * 1.35 : 0)) / 1.35, cabe = (v.w / vs.length - pad[1] - pad[3]) / Math.max(1, b.textContent.length * 0.56);
+          pinta(b, { ...est.valor, tam: Math.floor(Math.min((est.valor || {}).tam || 60, teto, cabe)) });
+          if (comRot) pinta(el('div', { class: 'pm-sub' }, x, c.rotulo), { ...er, tam: rt });
+        } else if (vs.length > 1 || !v.titulo) el('div', { class: 'pm-sub' }, x, c.rotulo);
       }
       const ms = v.colunas.filter((q) => q.papel === 'meta'), y = num(linhas[0][vs[0].nome]), m = ms.length === 1 && vs.length === 1 ? num(linhas[0][ms[0].nome]) : null;
       if (y !== null && m > 0 && y >= 0) {
@@ -425,18 +573,19 @@ const Motor = (() => {
         svg('rect', { x: 0, y: 3, width: 100, height: 6, class: 'pm-trilho' }, g); svg('rect', { x: 0, y: 3, width: (y / t) * 100, height: 6, fill: cores[0], class: 'pm-barra' }, g); svg('rect', { x: (m / t) * 100 - 0.4, y: 0, width: 0.8, height: 12, class: 'pm-meta' }, g);
       }
       for (const c of v.colunas.filter((q) => q.papel === 'meta' || q.papel === 'apoio')) el('p', { class: 'pm-sub' }, corpo, `${c.rotulo}: ${fmt(linhas[0][c.nome], c.f, true)}`);
-      if (sub) el('p', { class: 'pm-sub' }, corpo, sub);
+      if (sub && !v.estilo) el('p', { class: 'pm-sub' }, corpo, sub);
       return;
     }
     // no celular a página vira uma coluna: o gráfico usa a largura que tem, e não a do original encolhida
     const largo = typeof innerWidth === 'number' && innerWidth <= 800 && alvo.clientWidth ? alvo.clientWidth : v.w;
-    const W = Math.max(160, largo - 28), H = Math.max(90, (largo === v.w ? v.h : Math.max(220, Math.min(v.h, 320))) - 24 - (v.titulo ? 20 : 0) - (sub ? 18 : 0));
+    const mx = pad ? pad[1] + pad[3] : 28, my = pad ? pad[0] + pad[2] : 24, ht = !comTitulo ? 0 : pad ? Math.round((et.tam || 16) * 1.35) : 20;
+    const W = Math.max(pad ? 60 : 160, largo - mx), H = Math.max(pad ? 40 : 90, (largo === v.w ? v.h : Math.max(220, Math.min(v.h, 320))) - my - ht - (sub ? 18 : 0));
     if (v.tipo === 'tabela' || v.tipo === 'matriz') { corpo.style.height = H + 'px'; tabela(corpo, v, linhas, total); }
     else if (v.tipo === 'pizza') pizza(corpo, v, linhas, cores, W, H);
     else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
     else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H);
   }
-  return { visual, fmt, num, rot, escala };
+  return { visual, enfeite, filtro, periodo, pagina, medir, fmt, num, rot, escala };
 })();
 </script><script>
 const V=JSON.parse(document.getElementById('graficos').textContent),S=[...document.querySelectorAll('.s')];let n=0;

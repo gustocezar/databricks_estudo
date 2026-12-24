@@ -20,4 +20,12 @@
 .pm-filtros select,.pm-filtros input,.pm-filtros button{font:inherit;font-size:13px;color:var(--pm-texto);background:var(--pm-cartao);border:1px solid color-mix(in srgb,var(--pm-texto) 25%,transparent);border-radius:6px;padding:6px 8px;min-width:130px}
 .pm-dica{position:fixed;pointer-events:none;background:#1b2129;color:#fff;border-radius:8px;padding:8px 10px;font:12px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;z-index:99;max-width:340px}
 .pm-dica b{display:block;margin-bottom:2px}.pm-dica div{display:flex;gap:14px;justify-content:space-between}
+.pm-comleg{display:flex;gap:2px;height:100%}.pm-area{flex:1 1 auto;min-width:0}.pm-legenda.pm-lado{height:auto;flex:0 0 auto;flex-direction:column;flex-wrap:nowrap}
+.pm-v.pm-e{background:none;padding:0;border-radius:0}.pm-e svg{position:absolute;inset:0}.pm-rotulo{position:absolute;inset:0;display:flex;align-items:center;padding:0 6px;white-space:nowrap}
+.pm-kpis.pm-fiel{justify-content:space-around;align-content:center;align-items:center;gap:0;text-align:center}.pm-kpis.pm-fiel .pm-kpi{font-weight:400}
+.pm table.pm-fiel th,.pm table.pm-fiel td{padding:3px 5px}
+.pm-fcab{font-size:16px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm-fsel{width:100%;font:inherit;color:var(--pm-texto);background:transparent;border:1px solid color-mix(in srgb,var(--pm-texto) 30%,transparent);padding:4px 6px;box-sizing:border-box}
+.pm-flista{display:flex;flex-direction:column;overflow:auto;max-height:calc(100% - 26px)}.pm-flista.pm-deitado{flex-direction:row;gap:4px;flex-wrap:wrap}
+.pm-flista button{font:inherit;color:inherit;background:none;border:0;text-align:left;padding:3px 6px 3px 24px;position:relative;cursor:pointer}.pm-flista button::before{content:"";position:absolute;left:5px;top:50%;width:11px;height:11px;margin-top:-6px;border:1px solid currentColor;border-radius:2px;opacity:.6}
+.pm-flista button[aria-checked=true]::before{background:currentColor;opacity:1}.pm-flista.pm-deitado button{border:1px solid color-mix(in srgb,var(--pm-texto) 30%,transparent);padding:5px 12px}.pm-flista.pm-deitado button::before{display:none}.pm-flista.pm-deitado button[aria-checked=true]{background:var(--pm-texto);color:var(--pm-cartao)!important}
 @media (max-width:800px){.pm-tela{zoom:1!important;width:auto!important;height:auto!important;display:grid;gap:10px}.pm-v{position:static;width:auto!important;height:auto!important}.pm-sub,.pm-v h3{white-space:normal}}

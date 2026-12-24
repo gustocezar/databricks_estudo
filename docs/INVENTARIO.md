@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 24/12/2026 08:53. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 24/12/2026 12:26. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -138,8 +138,10 @@
 | `powerbi_migracao` | `dax.py` | Traduz DAX para SQL do Databricks respeitando o contexto de filtro de cada visual. Sem modelo de linguagem: o que o |
 | `powerbi_migracao` | `desenho.py` | Do inventário do Power BI ao plano de migração, e do plano às três entregas: HTML, app React (AppKit) e painel AI/BI. |
 | `powerbi_migracao` | `escopo.py` | O que migrar e como: o relatório inteiro (as-is) ou só o que a pessoa marcar, num modelo pronto de página, com |
+| `powerbi_migracao` | `estilo.py` | A formatação de cada visual do Power BI (fundo, borda, título, letras, cores, legenda, eixos, rótulos, imagem e forma), |
 | `powerbi_migracao` | `ficticio.py` | Dados fictícios a partir do modelo do Power BI, para quem tem o arquivo do relatório e não tem acesso à origem. |
 | `powerbi_migracao` | `homologar.py` | Homologação do relatório migrado contra o Power BI de origem: valores, indicadores, descrições e estrutura, numa |
+| `powerbi_migracao` | `layout.py` | O layout do relatório novo é o do Power BI? Três provas que não dependem uma da outra, por visual: |
 | `powerbi_migracao` | `leitor.py` | Lê um relatório do Power BI (.pbip em pasta, .pbix, .pbit ou link) e devolve um inventário único: modelo semântico, |
 | `powerbi_migracao` | `lote.py` | Uma pasta com vários relatórios do Power BI: acha os arquivos, junta as versões do mesmo relatório (o .pbix com dados, |
 | `powerbi_migracao` | `melhorias.py` | Melhorias do assessment do Power BI: quem aprovou cada uma, em que pé está e se a releitura da origem confirma. |
@@ -148,11 +150,13 @@
 | `powerbi_migracao` | `pacote.py` | Entrega zipada: abre o .zip com relatórios do Power BI numa pasta própria, fora do Git, para o lote e a leitura seguirem |
 | `powerbi_migracao` | `pedido.py` | Relatório que chega sem o modelo semântico: em vez de só dizer "não migrado", diz o que pedir, a quem e por quê. |
 | `powerbi_migracao` | `prova.py` | Prova da tradução sem Databricks: dados fictícios do modelo Power BI do projeto, o SQL traduzido rodando no DuckDB e as |
+| `powerbi_migracao` | `provas.py` | Mais caminhos para o mesmo número, para um erro não passar por ter uma prova só. |
 | `powerbi_migracao` | `recortes.py` | Confere o relatório migrado contra o Power BI em vários recortes, e não só na tela como ela abre. |
 | `powerbi_migracao` | `regressao.py` | Regressão de um projeto do Power BI (.pbip): os números de antes e de depois de uma mudança, com o mesmo dado fictício. |
 | `powerbi_migracao` | `testes.py` | Testes sem rede: leitura de cada tipo de arquivo, o link simulado, a tradução contra contas à parte, as três saídas, |
 | `powerbi_migracao` | `testes_converter.py` | Casos sem rede do converter.py, com um relatório fictício: python3 powerbi_migracao/testes_converter.py testar |
 | `powerbi_migracao` | `testes_formas.py` | As formas novas (cascata, mapa de calor, barra com meta, gráficos lado a lado, cartão com tendência), da escolha ao desenho. |
+| `powerbi_migracao` | `testes_layout.py` | Testes das provas da homologação: a formatação lida do arquivo (estilo.py), as três provas do layout (layout.py) e os números |
 | `powerbi_migracao` | `testes_melhorias.py` | Casos sem rede das melhorias do assessment: python3 powerbi_migracao/testes_melhorias.py testar |
 | `powerbi_migracao` | `testes_mudar.py` | Casos sem rede do mudar.py: python3 powerbi_migracao/testes_mudar.py testar |
 | `powerbi_migracao` | `testes_periodo.py` | Período salvo no filtro de datas do original: a réplica abre nele e a homologação compara nele. Tudo fictício, sem rede. |
@@ -189,6 +193,8 @@
 | `pos_venda_tuning` | `tuning/databricks.yml` |
 
 ## Workspace (Unity Catalog e recursos)
+
+> Esta parte é da última leitura que deu certo, em 23/12/2026 14:51: sem acesso ao workspace nesta máquina.
 
 | Schema | Tabelas | Views | Metric views | Outros |
 |---|---|---|---|---|
@@ -256,4 +262,4 @@
 
 ## Metadados (última auditoria)
 
-Auditoria de 16/12/2026 15:51: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.
+Auditoria de 24/12/2026 11:21: 97 tabelas e views nas camadas principais, 2440 de 2440 colunas descritas (100%). Detalhe em `governanca/auditar_metadados.py`.

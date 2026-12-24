@@ -942,3 +942,7 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Windows reprovou a conferência das skills (as cópias não batiam com a fonte), e os scripts que analisam uma base real só conheciam o perfil e o warehouse do projeto. Na
   máquina do autor, os dois passavam. → `.gitattributes` com `eol=lf`; perfil e warehouse por variável, e recusa quando falta o warehouse. Antes de entregar um roteiro,
   clone com `git clone -c core.autocrlf=true` e rode as conferências lá. (`bootstrap.py testar`)
+- **L167** Prova de imagem que usa a própria foto como original passa mesmo com a foto errada. Em 24/12, a foto de toda página do relatório migrado saía com a primeira
+  página, porque o navegador mudava de tamanho e o HTML se redesenhava; os testes comparavam a foto com ela mesma e davam 100%. Só apareceu ao abrir o `LAYOUT.html` e olhar.
+  → confira antes que a foto é da página certa, por uma cor que só ela tem, e abra a saída visual com os próprios olhos antes de confiar no número.
+  (`powerbi_migracao/testes_layout.py`)

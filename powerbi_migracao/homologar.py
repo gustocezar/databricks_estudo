@@ -5,7 +5,7 @@ o `refazer` relê a origem com as correções e homologa de novo, até um limite
 Regras do parecer (nunca se aprova o que não foi conferido, L41):
 - REPROVADO: algum item que bloqueia reprovou e não tem aceite do dono;
 - NÃO CONCLUSIVO: nada reprovou, mas algum item que bloqueia não foi conferido (por exemplo, sem acesso ao Power BI);
-- HOMOLOGADO COM RESSALVAS: só reprovou o que não bloqueia, ou há aceite do dono;
+- HOMOLOGADO COM RESSALVAS: só reprovou o que não bloqueia, há aceite do dono, ou falta uma prova do layout (layout.py);
 - HOMOLOGADO: tudo o que bloqueia foi conferido e aprovado, e não há ressalva.
 
 O aceite é do dono: `aceites` em decisoes.yml, com `motivo` e `aprovado_por`. O agente propõe; não aceita.
@@ -33,8 +33,8 @@ HOMOLOGADO, RESSALVAS, NAO_CONCLUSIVO, REPROVADO_P = "HOMOLOGADO", "HOMOLOGADO C
 MAX_RODADAS = 3
 # o que a causa já permite dizer; as outras causas são hipótese e ficam sem explicação
 CLASSE_DA_CAUSA = {**dict.fromkeys(("sinal invertido", "escala de percentual", "linhas duplicadas na junção", "membro em branco", "total que não é a soma", "filtro aplicado diferente"), K.NOSSO),
-                   "dados de dias diferentes": K.AMBIGUO}
-CLASSE_DA_CATEGORIA = {"estrutura": K.NOSSO, "descrição": K.NOSSO, "descrição no catálogo": K.AMBIGUO}
+                   "fórmula traduzida": K.NOSSO, "dados de dias diferentes": K.AMBIGUO, "dado diferente na origem": K.AMBIGUO}
+CLASSE_DA_CATEGORIA = {"estrutura": K.NOSSO, "layout": K.NOSSO, "descrição": K.NOSSO, "descrição no catálogo": K.AMBIGUO}
 VAZIO = (None, "", "(Blank)", "(Em branco)", "(blank)")
 
 
@@ -118,6 +118,21 @@ def diagnosticar(dif: list[dict], f: dict, extra: dict | None = None) -> dict:
                  "reescreva a medida em decisoes.yml/medidas, com o DAX e o SQL ao lado, e rode `refazer`; a resposta entra marcada para conferir")
 
 
+def triangulo(dif: list[dict], d: dict) -> dict:
+    """Terceiro lado: a mesma consulta sobre os dados de dentro do .pbix. Diz se o erro é do dado ou da fórmula."""
+    import migrar as M
+    if d["causa"] == "arredondamento" or not dif or not all("arquivo" in c for c in dif):
+        return d
+    if all(M._bate(c["arquivo"], c["power_bi"]) for c in dif):
+        return {"causa": "dado diferente na origem", "evidencia": f"com os dados de dentro do .pbix, a mesma consulta dá o número do Power BI nos {len(dif)} valor(es)", "confianca": "alta", "quem": "dono",
+                "acao": "a fórmula está certa; o Databricks tem outro dado: compare a carga e a data da última atualização do modelo"}
+    if all(M._bate(c["arquivo"], c["databricks"]) for c in dif):
+        ev = "com os dados de dentro do .pbix, a consulta repete o número do Databricks: o dado é igual, e a diferença é da fórmula"
+        return {**d, "confianca": "alta", "quem": "agente", "evidencia": f"{d['evidencia']}; {ev}", **({"causa": "fórmula traduzida"} if d["causa"] in ("tradução da medida", "fator constante") else {}),
+                **({"acao": "reescreva a medida em decisoes.yml/medidas e rode `refazer`"} if d["quem"] != "agente" else {})}
+    return d
+
+
 # ---------- a matriz ----------
 
 def _item(id_, cat, alvo, pbi, db, res, bloqueia, ev="", diag=None):
@@ -139,7 +154,7 @@ def valores(plano, comps, fora, mapa) -> list[dict]:
             out.append(_item(f"V:{ds}:{col}", "valor", alvo, f"{len(cs)} valores", f"{len(cs)} valores", APROVADO, True, f"{len(cs)} de {len(cs)} iguais"))
             continue
         cortes = [c for c in cs if c["chave"]]
-        d = diagnosticar(dif, info.get("f") or {}, {**(plano.get("_sondas") or {}), "cortes_iguais": cortes and all(c["igual"] for c in cortes)})
+        d = triangulo(dif, diagnosticar(dif, info.get("f") or {}, {**(plano.get("_sondas") or {}), "cortes_iguais": cortes and all(c["igual"] for c in cortes)}))
         res, bloq = (APROVADO, True) if d["causa"] == "arredondamento" else (REPROVADO, True)
         ex = dif[0]
         out.append(_item(f"V:{ds}:{col}", "valor", alvo, ex["power_bi"], ex["databricks"], res, bloq,
@@ -317,6 +332,8 @@ def parecer(itens: list[dict], aceites: dict | None = None) -> str:
         return NAO_CONCLUSIVO
     if any(i["resultado"] in (REPROVADO, ACEITO) for i in itens):
         return RESSALVAS
+    if any(i["categoria"] == "layout" and i["resultado"] == NAO_CONFERIDO for i in itens):
+        return RESSALVAS                       # os números batem, mas ninguém provou que a página é igual
     return HOMOLOGADO
 
 
@@ -369,7 +386,7 @@ def itens_recortes(feitos: list[dict], fora: list[str], itens_valor: list[dict])
     return out + [_item(f"R:fora:{k + 1}", "recorte", x, None, None, NAO_CONFERIDO, False, x) for k, x in enumerate(fora)]
 
 
-def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, sondas=None, rodada=None, extras=(), recortes=((), ())) -> tuple[str, list[dict]]:
+def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, sondas=None, rodada=None, extras=(), fonte="", recortes=((), ())) -> tuple[str, list[dict]]:
     import migrar as M
     inv, plano = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json"))
     import escopo as S
@@ -391,7 +408,7 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
     classificar(itens, aceites)
     rodadas = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
     cont = lambda r: sum(i["resultado"] == r for i in itens)      # noqa: E731
-    resumo = {"quando": dt.datetime.now().strftime("%d/%m/%Y %H:%M"), "rodada": rodada or (len(rodadas) or 1), "parecer": p,
+    resumo = {"quando": dt.datetime.now().strftime("%d/%m/%Y %H:%M"), "rodada": rodada or (len(rodadas) or 1), "parecer": p, "fonte": fonte,
               "aprovados": cont(APROVADO), "reprovados": cont(REPROVADO), "nao_conferidos": cont(NAO_CONFERIDO), "aceitos": cont(ACEITO),
               "causas": sorted({i["diagnostico"]["causa"] for i in itens if i.get("diagnostico") and i["resultado"] == REPROVADO}),
               "classes": {c: n for c in (*K.BLOQUEIAM, *K.EXPLICADAS) if (n := sum(i.get("classe") == c for i in itens))}}
@@ -411,11 +428,26 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
     return p, itens
 
 
+PROVAS = (("números: Power BI", lambda i: i["categoria"] == "valor"), ("números: dados do .pbix", lambda i: i["categoria"] == "dados do .pbix"),
+          *((f"layout: {n}", lambda i, n=n: i["id"].startswith(f"Y:{n}")) for n in ("arquivo", "tela", "imagem")))
+
+
+def tabela_provas(itens, fonte="") -> list[str]:
+    """Que provas rodaram, e o que falta para as outras: uma prova só não basta para dizer que está igual."""
+    o = ["## Provas independentes", "", "| Prova | Conferidos | Iguais | Diferentes | O que falta |", "|---|---|---|---|---|"]
+    for n, e in PROVAS:
+        xs = [i for i in itens if e(i) and i["resultado"] != INFO]
+        fez, nao = [i for i in xs if i["resultado"] != NAO_CONFERIDO], [i for i in xs if i["resultado"] == NAO_CONFERIDO]
+        falta = str(nao[0]["evidencia"]).replace("|", "/")[:220] + (f" (e mais {len(nao) - 1})" if len(nao) > 1 else "") if nao else "" if xs else "não rodou"
+        o.append(f"| {n}{f' ({fonte})' if fonte and n.endswith('Power BI') else ''} | {len(fez)} | {sum(i['resultado'] == APROVADO for i in fez)} | {sum(i['resultado'] != APROVADO for i in fez)} | {falta} |")
+    return o + [""]
+
+
 def documento(nome, p, itens, resumo, rodadas) -> str:
     import migrar as M
     o = [f"# Homologação · {nome}", "", f"**Parecer: {p}** · rodada {resumo['rodada']} · {resumo['quando']}", "",
          f"{resumo['aprovados']} aprovados, {resumo['reprovados']} reprovados, {resumo['nao_conferidos']} não conferidos e {resumo['aceitos']} aceitos pelo dono.", "",
-         "Item que **bloqueia** precisa estar aprovado para homologar; não conferido nunca conta como aprovado. A matriz inteira está em `HOMOLOGACAO.csv`.", ""]
+         "Item que **bloqueia** precisa estar aprovado para homologar; não conferido nunca conta como aprovado. A matriz inteira está em `HOMOLOGACAO.csv`.", "", *tabela_provas(itens, resumo.get("fonte", ""))]
     if resumo.get("contexto"):
         o += ["Filtros da comparação, iguais dos dois lados:", "", *(f"- {M.limpa(c)}" for c in resumo["contexto"]), ""]
     if (rc := resumo.get("recortes")) and (rc["conferidos"] or rc["fora"]):
@@ -477,6 +509,9 @@ def casos() -> list[tuple[str, bool]]:
         rodar = lambda cs, fora=(), cat=uc, ac=None, so=None: homologar(pasta, cs, list(fora), cat, ac, so)      # noqa: E731
         p, it = rodar(comps())
         ok("homologação: tudo igual e conferido dá HOMOLOGADO, com código 0", p == HOMOLOGADO and codigo(p) == 0 and all((pasta / f).exists() for f in ("HOMOLOGACAO.md", "HOMOLOGACAO.csv", "homologacao.json")))
+        lay = lambda res, bl=True: homologar(pasta, comps(), [], uc, extras=[_item("Y:tela:P/V", "layout", "P / V", "", "", res, bl)])[0]      # noqa: E731
+        ok("layout: igual homologa, diferente na tela reprova, diferente só na foto dá ressalva", [lay(APROVADO), lay(REPROVADO), lay(REPROVADO, False)] == [HOMOLOGADO, REPROVADO_P, RESSALVAS])
+        ok("layout: prova que não rodou nunca sai como homologado limpo", lay(NAO_CONFERIDO, False) == RESSALVAS)
         ok("homologação: ressalva, dúvida e reprovação saem com código 1", {codigo(x) for x in (RESSALVAS, NAO_CONCLUSIVO, REPROVADO_P)} == {1})
         ok("homologação: valor que não foi conferido nunca homologa", rodar(comps(), ["p1_x: sem acesso"])[0] == NAO_CONCLUSIVO)
         ok("homologação: sem nenhum valor comparado, não conclui", rodar([])[0] == NAO_CONCLUSIVO

@@ -120,7 +120,9 @@ def testar() -> list[str]:
         todas = {**rot, **{d["dax"]: M._todos(dd["datasets"][n]) for n, d in so["datasets"].items()}}
         uc = lambda o: {"comentario": "", "colunas": {}}       # noqa: E731
         pbi = lambda q, m=0: [{f"c{i}": x + m if isinstance(x, float) and '"RJ"' in q else x for i, x in enumerate(ln)} for ln in todas[q]]       # noqa: E731
-        ok("homologação: tela inicial e recortes iguais dão HOMOLOGADO", M.homologar_pasta(pasta, pbi, uc)[0] == H.HOMOLOGADO and "## Recortes" in (pasta / "HOMOLOGACAO.md").read_text())
+        par, its = M.homologar_pasta(pasta, pbi, uc)          # sem a foto do original, o melhor parecer é o com ressalvas
+        so_layout = all(i["resultado"] != H.REPROVADO for i in its) and any(i["categoria"] == "recorte" and i["resultado"] == H.APROVADO for i in its)
+        ok("homologação: tela inicial e recortes iguais passam, e a única ressalva é a foto que falta", par == H.RESSALVAS and so_layout and "## Recortes" in (pasta / "HOMOLOGACAO.md").read_text())
         ok("homologação: um filtro errado reprova", M.homologar_pasta(pasta, lambda q: pbi(q, 1), uc)[0] == H.REPROVADO_P)
         x = json.loads((pasta / "dados.json").read_text())
         (pasta / "dados.json").write_text(json.dumps({**x, "gerado_em": "01/01/2020 00:00"}))

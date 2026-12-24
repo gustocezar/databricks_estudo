@@ -9,6 +9,7 @@ import copy
 import datetime as dt
 import io
 import json
+import os
 import pathlib
 import re
 import tempfile
@@ -471,13 +472,18 @@ def testar(exigir_contas=False) -> int:
             import homologar as H
             (pasta / "inventario.json").write_text(json.dumps(inv, default=str))
             uc = lambda o: {"comentario": "", "colunas": {}}          # noqa: E731
-            ok("homologação pelo link: tudo igual dá HOMOLOGADO", M.homologar_pasta(pasta, origem, uc)[0] == H.HOMOLOGADO)
+            antes = os.environ.get("PBI_NAVEGADOR")
+            os.environ["PBI_NAVEGADOR"] = ""              # a tela e a foto têm testes próprios, em testes_layout.py
+            (pasta / "decisoes.yml").write_text(json.dumps({**dec, "aceites": {"Y:arquivo:Vendas/image": {"motivo": "logo de endereço da internet", "aprovado_por": "Ana"}}}), encoding="utf-8")
+            p, it = M.homologar_pasta(pasta, origem, uc)
+            ok("homologação pelo link: números iguais, sem a foto do original, dá ressalva e diz o que falta", p == H.RESSALVAS and all(i["resultado"] == H.APROVADO for i in it if i["categoria"] == "valor") and any(i["id"] == "Y:imagem" and i["resultado"] == H.NAO_CONFERIDO for i in it))
             p, it = M.homologar_pasta(pasta, lambda q: [{k: x / 2 if isinstance(x, float) else x for k, x in ln.items()} for ln in origem(q)], uc)
             ok("homologação pelo link: o dobro reprova e diz que a junção duplica linhas", p == H.REPROVADO_P and {i["diagnostico"]["causa"] for i in it if i.get("diagnostico") and i["categoria"] == "valor"} == {"linhas duplicadas na junção"})
 
             def recusa(_):
                 raise L.Erro("recusado")
             ok("homologação com o Power BI que recusa a pergunta não homologa", M.homologar_pasta(pasta, recusa, uc)[0] == H.NAO_CONCLUSIVO)
+            os.environ.pop("PBI_NAVEGADOR") if antes is None else os.environ.update(PBI_NAVEGADOR=antes)
             ok("Power BI que recusa a pergunta não conta como igual", M.conferir(pasta, recusa)[0] == 0)
             f = pasta / "CONFERENCIA.csv"
             t = f.read_text(encoding="utf-8-sig")

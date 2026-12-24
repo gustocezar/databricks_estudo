@@ -122,6 +122,28 @@ Diferença quase sempre é data: um modelo importado mostra o dado da última at
 python3 powerbi_migracao/migrar.py homologar relatorio_teste --perfil <perfil>
 ```
 
+**Para ter todas as provas, prepare uma vez, antes de rodar:**
+
+1. **A foto de cada página.** No Power BI, sem mexer nos filtros, exporte o relatório para PowerPoint (`.pptx`, como imagem) ou PDF, com todas as páginas
+   visíveis. Exportação bloqueada? Salve um `.png` de cada página, só a página, com o nome dela. Depois:
+
+   ```bash
+   python3 powerbi_migracao/migrar.py original relatorio_teste "caminho/do/relatorio.pptx"
+   ```
+
+   Pelo link, com capacidade Fabric, Premium ou Embedded, este passo pode sair sozinho.
+2. **O relatório aberto no Power BI Desktop**, um só. A ferramenta acha e pergunta cada número a ele: ninguém preenche planilha. Pelo link, não precisa.
+3. **O `.pbix` com dados.** Se você leu o relatório pelo `.pbit` ou pelo link, aponte o `.pbix` com `--dados`.
+
+Com os três, este é o comando completo:
+
+```bash
+uv run --no-project --with pbixray --with duckdb --with pyyaml --with pypdfium2 --with pillow python powerbi_migracao/migrar.py homologar relatorio_teste --perfil <perfil> --dados "caminho/do/relatorio.pbix"
+```
+
+A tabela **Provas independentes**, no topo do `HOMOLOGACAO.md`, diz quais das cinco rodaram e o que falta. O `LAYOUT.html` mostra as duas
+fotos lado a lado, com as diferenças em vermelho. Peça ao agente: `/migrar-powerbi homologue relatorio_teste até fechar`.
+
 Abra `HOMOLOGACAO.md`: o parecer no topo, a seção "Por que não bate" e a matriz. Se a causa é do agente, ele corrige
 `decisoes.yml` e roda `refazer` (usa o warehouse, até 3 rodadas). Se é sua (dado de outro dia, uma divergência que você
 aceita), escreva em `decisoes.yml` → `aceites` o id da linha, o `motivo`, o seu nome em `aprovado_por` e a
@@ -157,6 +179,10 @@ python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arqu
 | certificado não reconhecido | peça o `.pem` à TI e aponte `SSL_CERT_FILE` para ele |
 | 401 ou 403 no link | falta a permissão de Colaborador, ou o administrador bloqueou a API |
 | a consulta falhou | o seu perfil não lê a tabela, ou a coluna mudou: veja em `LINHAGEM.md` |
+| "nenhum relatório aberto no Power BI Desktop" | abra o `.pbix` no Desktop e rode de novo; se ele está aberto e a mensagem continua, use a planilha e anote a versão do Desktop |
+| "não achei a biblioteca de consulta" | aponte em `PBI_ADOMD` o arquivo `Microsoft.PowerBI.AdomdClient.dll`, da pasta `bin` do Power BI Desktop |
+| "não achei Chrome, Edge nem Chromium" ou "política da empresa" | aponte outro navegador em `PBI_NAVEGADOR`; sem ele, a tela e a foto ficam como não conferidas |
+| "recorte só a página" | a foto levou o menu ou o painel de filtros junto |
 | muitos visuais pendentes | o relatório usa recursos que o tradutor não cobre: a matriz já recomenda manter o Power BI |
 
 ## O que anotar
@@ -167,6 +193,8 @@ python3 powerbi_migracao/migrar.py desempenho relatorio_teste --analisador <arqu
 | Que funções DAX ficaram pendentes? | |
 | Quantos números bateram e quantos não? | |
 | Parecer da homologação e quantas rodadas até ele? As causas apontadas estavam certas? | |
+| Das cinco provas independentes, quais rodaram? O que faltou para as outras? | |
+| A página nova é igual à do Power BI? O que a foto apontou e não era diferença? O que ela deixou passar? | |
 | Os big numbers do assessment batem com o que você sabe do relatório? | |
 | A origem de cada tabela, até a base bruta, está certa? Faltou alguma? | |
 | As melhorias propostas fazem sentido? Qual você aplicaria primeiro? | |

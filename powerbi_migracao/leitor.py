@@ -34,6 +34,7 @@ import urllib.request
 import webbrowser
 import zipfile
 
+import estilo
 import pedido
 import visoes
 
@@ -422,7 +423,7 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
             "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs),
             "selecao_nao_lida": _tem_selecao(objs) and not _selecao(objs),
             "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None,
-            "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs)}
+            "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs), "_fmt": (objs, caixa)}
 
 
 def _rotulos(objs) -> list[dict]:
@@ -507,7 +508,7 @@ def ler_pbir(arq: dict[str, str]) -> dict:
             vs[-1]["seletor"] = list(dict.fromkeys((campo(x.get("parameterExpr") or {}) or {}).get("nome") or "parâmetro de campo"
                                                    for q in ((v["visual"].get("query") or {}).get("queryState") or {}).values() for x in q.get("fieldParameters") or []))
         paginas += visoes.montar({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
-                        "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "dica": p.get("type") == "Tooltip",
+                        "oculta": p.get("visibility") == "HiddenInViewMode", "_fmt": p.get("objects"), "visuais": vs, "dica": p.get("type") == "Tooltip",
                         "sem_filtro": [[x.get("source"), x.get("target")] for x in p.get("visualInteractions") or [] if x.get("type") == "NoFilter"],
                         "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in (rel.get("filterConfig") or {}).get("filters", [])) if x], "aplica_filtros": _aplica_filtros(rel)}
@@ -548,10 +549,28 @@ def ler_layout(doc: dict) -> dict:
             vs.append(visual(cfg.get("name", f"v{i}"), {"x": vc.get("x", 0), "y": vc.get("y", 0), "width": vc.get("width", 0), "height": vc.get("height", 0), "z": vc.get("z", 0)},
                              sv, _js(vc.get("filters"), []), alias, papeis, od, (sv.get("display") or {}).get("mode") == "hidden"))
         paginas += visoes.montar({"id": s.get("name"), "titulo": s.get("displayName"), "largura": s.get("width", 1280), "altura": s.get("height", 720),
-                        "oculta": cfgp.get("visibility") == 1, "dica": cfgp.get("type") == 1, "visuais": vs,
+                        "oculta": cfgp.get("visibility") == 1, "_fmt": cfgp.get("objects"), "dica": cfgp.get("type") == 1, "visuais": vs,
                         "sem_filtro": [[x.get("source"), x.get("target")] for x in cfgp.get("relationships") or [] if x.get("type") == 3],
                         "filtros": [x for x in (filtro(f) for f in _js(s.get("filters"), [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in _js(doc.get("filters"), [])) if x], "aplica_filtros": _aplica_filtros(_js(doc.get("config"), {}))}
+
+
+def estilizar(rel: dict, partes: dict[str, str]) -> dict:
+    """Troca a formatação crua pelo estilo que o motor desenha, já com o tema, e junta as imagens que o relatório usa."""
+    t, usadas = rel.get("tema"), set()
+    for pg in rel["paginas"]:
+        pg["estilo"] = estilo.pagina(pg.pop("_fmt", None) or {}, t)
+        usadas.add(pg["estilo"].get("imagem"))
+        for v in pg["visuais"]:
+            v["estilo"] = estilo.ler(v["tipo"], *v.pop("_fmt", ({}, {})), t)
+            usadas.add((v["estilo"].get("imagem") or {}).get("recurso"))
+    rel["recursos"] = {n: x for k, x in sorted(partes.items()) if (n := k.replace("\\", "/").split("/")[-1]) in usadas and x.startswith("data:image/")}
+    return rel
+
+
+def _imagem(nome: str, b: bytes) -> str | None:
+    mime = estilo.IMAGENS.get(pathlib.PurePosixPath(nome).suffix.lower())
+    return f"data:{mime};base64,{base64.b64encode(b).decode()}" if mime and len(b) <= estilo.MAX_IMAGEM else None
 
 
 # ---------- entradas ----------
@@ -583,7 +602,9 @@ def ler_zip(origem, abrir_modelo=None) -> dict:
             rel = ler_layout(json.loads(ler("Report/Layout")))
         else:
             rel = {"paginas": [], "filtros": []}
-        rel["tema"] = tema({n: ler(n) for n in nomes if n.startswith("Report/StaticResources/RegisteredResources/") and n.endswith(".json")})
+        rec = {n: ler(n) for n in nomes if n.startswith("Report/StaticResources/") and n.endswith(".json")}
+        rel["tema"] = tema(rec)
+        estilizar(rel, {n: x for n, i in nomes.items() if n.startswith("Report/StaticResources/") and i.file_size <= estilo.MAX_IMAGEM and (x := _imagem(n, z.read(n) if pathlib.PurePosixPath(n).suffix.lower() in estilo.IMAGENS else b""))})
         avisos, modelo = [], None
         if "DataModelSchema" in nomes:
             modelo = ler_tmsl(json.loads(ler("DataModelSchema")))
@@ -664,18 +685,35 @@ def _abrir_pbixray(origem, ler=None) -> dict:
 COR = re.compile(r"#[0-9a-fA-F]{6}")
 
 
+def _por_cima(base, meu):
+    """O tema próprio por cima do de fábrica, propriedade por propriedade: o que ele não escreve continua valendo."""
+    if isinstance(base, dict) and isinstance(meu, dict):
+        return {k: _por_cima(base.get(k), meu.get(k)) for k in {**base, **meu}}
+    if isinstance(base, list) and isinstance(meu, list):
+        return meu + base                      # quem lê fica com o primeiro que achar
+    return base if meu is None else meu
+
+
 def tema(partes: dict[str, str]) -> dict | None:
-    """Cores do tema próprio do relatório (StaticResources/RegisteredResources/*.json). Só entra o que for mesmo uma cor."""
-    for k, v in sorted(partes.items()):
-        if "RegisteredResources" in k and k.endswith(".json"):
-            try:
-                t = json.loads(v)
-            except ValueError:
-                continue
-            cores = [c for c in t.get("dataColors", []) if isinstance(c, str) and COR.fullmatch(c)] if isinstance(t, dict) else []
-            if cores:
-                return {"cores": cores, **{n: t[c] for n, c in (("cartao", "background"), ("texto", "foreground"), ("selecao", "tableAccent")) if isinstance(t.get(c), str) and COR.fullmatch(t[c])}}
-    return None
+    """O tema do relatório: o próprio (RegisteredResources) por cima do que veio com o Power BI (SharedResources/BaseThemes). Só entra o que for mesmo uma cor."""
+    def abre(onde):
+        for k, v in sorted(partes.items()):
+            if onde in k and k.endswith(".json"):
+                try:
+                    t = json.loads(v)
+                except ValueError:
+                    continue
+                if isinstance(t, dict) and any(isinstance(c, str) and COR.fullmatch(c) for c in t.get("dataColors") or []):
+                    return t
+        return {}
+    base, meu = abre("BaseThemes"), abre("RegisteredResources")
+    if not base and not meu:
+        return None
+    t = {**base, **meu}
+    est, cls = (_por_cima(base.get(k), meu.get(k)) if isinstance(t.get(k), dict) else {} for k in ("visualStyles", "textClasses"))
+    return {"cores": [c for c in t["dataColors"] if isinstance(c, str) and COR.fullmatch(c)],
+            **{n: t[c] for n, c in (("cartao", "background"), ("texto", "foreground"), ("selecao", "tableAccent")) if isinstance(t.get(c), str) and COR.fullmatch(t[c])},
+            **({"estilos": est} if est else {}), **({"classes": cls} if cls else {})}
 
 
 def ler_partes(partes: dict[str, str]) -> dict:
@@ -684,13 +722,14 @@ def ler_partes(partes: dict[str, str]) -> dict:
     bim = next((v for k, v in partes.items() if k.endswith("model.bim")), None)
     pbir = {k.split("definition/", 1)[1]: v for k, v in partes.items() if "definition/" in k and k.endswith(".json")}
     antigo = next((v for k, v in partes.items() if k.split("/")[-1] == "report.json" and "definition/" not in k), None)
-    return {"modelo": ler_tmdl(tmdl) if tmdl else ler_tmsl(json.loads(bim)) if bim else modelo_vazio(),
-            "relatorio": {**(ler_pbir(pbir) if pbir else ler_layout(json.loads(antigo)) if antigo else {"paginas": [], "filtros": []}), "tema": tema(partes)}, "avisos": []}
+    rel = {**(ler_pbir(pbir) if pbir else ler_layout(json.loads(antigo)) if antigo else {"paginas": [], "filtros": []}), "tema": tema(partes)}
+    return {"modelo": ler_tmdl(tmdl) if tmdl else ler_tmsl(json.loads(bim)) if bim else modelo_vazio(), "relatorio": estilizar(rel, partes), "avisos": []}
 
 
 def _partes_pasta(p: pathlib.Path) -> dict[str, str]:
-    return {f.relative_to(p).as_posix(): f.read_text(encoding="utf-8-sig") for f in sorted(p.rglob("*"))
-            if f.is_file() and f.suffix in (".tmdl", ".json", ".bim", ".pbir") and ".pbi" not in f.parts}
+    fs = [f for f in sorted(p.rglob("*")) if f.is_file() and ".pbi" not in f.parts]
+    return {**{f.relative_to(p).as_posix(): f.read_text(encoding="utf-8-sig") for f in fs if f.suffix in (".tmdl", ".json", ".bim", ".pbir")},
+            **{f.relative_to(p).as_posix(): x for f in fs if f.suffix.lower() in estilo.IMAGENS and f.stat().st_size <= estilo.MAX_IMAGEM and (x := _imagem(f.name, f.read_bytes()))}}
 
 
 def ler_pbip(caminho: pathlib.Path) -> dict:
@@ -916,8 +955,9 @@ def _definicao(tipo, ws, item, token, http, esperar, formato="") -> dict[str, st
     if st != 200:
         raise Erro(f"A API do Fabric respondeu {st} ao pedir {tipo}. Baixe o .pbix no Power BI e aponte o arquivo.")
     doc = json.loads(corpo).get("definition") or {}
-    return {p["path"]: base64.b64decode(p["payload"]).decode("utf-8-sig", "replace") for p in doc.get("parts", [])
-            if p["path"].endswith((".tmdl", ".json", ".bim", ".pbir"))}
+    ps = doc.get("parts", [])
+    return {**{p["path"]: base64.b64decode(p["payload"]).decode("utf-8-sig", "replace") for p in ps if p["path"].endswith((".tmdl", ".json", ".bim", ".pbir"))},
+            **{p["path"]: x for p in ps if (x := _imagem(p["path"], base64.b64decode(p["payload"]) if p["path"].lower().endswith(tuple(estilo.IMAGENS)) else b""))}}
 
 
 def ler_link(url: str, token=entrar, http=pedir_http, esperar=time.sleep, abrir_modelo=None) -> dict:
@@ -957,7 +997,7 @@ def ler_link(url: str, token=entrar, http=pedir_http, esperar=time.sleep, abrir_
                        "Peça o arquivo .pbix ao dono do relatório e aponte o arquivo.")
         inv = ler_zip(corpo, abrir_modelo)
     inv["nome"] = meta.get("name")
-    inv["api"] = {"grupo": "" if ws.lower() == "me" else f"/groups/{meta.get('datasetWorkspaceId') or ws}", "modelo": meta.get("datasetId")}
+    inv["api"] = {"relatorio": {"grupo": grupo, "id": rep}, "grupo": "" if ws.lower() == "me" else f"/groups/{meta.get('datasetWorkspaceId') or ws}", "modelo": meta.get("datasetId")}
     return inv
 
 

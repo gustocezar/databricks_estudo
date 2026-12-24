@@ -177,6 +177,7 @@ def _grade(vs, largura, colunas) -> float:
 def arrumar(rel, modelo) -> None:
     if modelo == "original":
         return
+    rel["arrumado"] = modelo                 # a página muda por escolha: a formatação e a posição do original deixam de valer
     pags = [p for p in rel["paginas"] if not p.get("dica")]
     if modelo == "executivo" and len(pags) > 1:
         vs, ja = [], set()

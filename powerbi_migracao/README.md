@@ -304,6 +304,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `eventos.jsonl` | o diário: cada leitura, consulta e homologação |
 | `DESEMPENHO.md`, `desempenho.json` e `tempos.json` | tempo de cada indicador e de abertura de cada página, Power BI × Databricks, por rodada |
 | `HOMOLOGACAO.md`, `.csv` e `.json` | a matriz de validação (valores, indicadores, descrições e estrutura), o diagnóstico do que não bate e o parecer |
+| `LAYOUT.md`, `LAYOUT.html`, `original/` e `captura/` | as três provas do layout, as duas fotos lado a lado e as fotos de cada lado. Têm os dados do relatório: não envie a quem não pode vê-los |
 | `rodadas.json` | cada rodada do `refazer`: parecer, reprovados e causas |
 
 ## Homologação: o agente confere, explica e refaz
@@ -318,6 +319,38 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | descrições | a descrição de cada medida e coluna do Power BI chegou ao HTML (ao passar o mouse) e ao AI/BI (descrição do visual); e bate com o comentário do Unity Catalog, lido só pela API | não |
 | linhagem | cada objeto do Databricks existe no Unity Catalog, com as colunas que o Power BI lê | não |
 | estrutura | páginas e visuais pendentes; trocas de desenho ficam como informação | sim |
+| dados do .pbix | a mesma consulta, rodada sobre os dados que o arquivo guarda, dá o mesmo número do Databricks | não |
+| layout | cada visual está no lugar, com a formatação do original, na tela e na foto | arquivo e tela, sim; foto, não |
+
+### Provas que não dependem uma da outra
+
+Uma prova só pode errar junto com o que ela confere. Por isso o `homologar` roda sozinho todas as que a máquina permite, e a
+tabela "Provas independentes", no topo do `HOMOLOGACAO.md`, diz quais rodaram e o que falta para as outras.
+
+| Prova | Compara | Precisa de |
+|---|---|---|
+| números, pelo Power BI | cada valor com a resposta do próprio Power BI em DAX | o link; ou o relatório **aberto no Power BI Desktop** (Windows), que a ferramenta acha sozinha; sem os dois, o `CONFERENCIA.csv` |
+| números, pelo arquivo | a consulta traduzida com os dados de dentro do `.pbix`, no DuckDB, sem Databricks | o `.pbix` em modo Import (`--dados <arquivo.pbix>`, se ele não foi a origem) |
+| layout, pelo arquivo | posição, tamanho, camada e formatação de cada visual com o plano | nada |
+| layout, na tela | o que o navegador mostrou: posição, cores, título, os números escritos, texto cortado | Chrome, Edge ou Chromium já instalado |
+| layout, pela foto | a foto de cada página do Power BI com a foto da mesma página aqui | a exportação do Power BI, em `.pptx`, `.pdf` ou um `.png` por página |
+
+As duas contas dos números fecham um triângulo. Se os dados do arquivo dão o número do Power BI, a fórmula está certa e o Databricks
+tem **outro dado**: a vez é do dono. Se dão o número do Databricks, o dado é igual e a **fórmula traduzida** está errada: a vez é do agente.
+
+A foto do original entra uma vez, com `migrar.py original <apelido> <arquivos>`. Pelo link, a ferramenta tenta pedir sozinha, pela
+[API de exportação](https://learn.microsoft.com/power-bi/developer/embedded/export-to), que precisa de capacidade Fabric, Premium ou Embedded. Só o
+layout, sem os números: `migrar.py layout <apelido>`. Sem a foto, o melhor parecer é HOMOLOGADO COM RESSALVAS.
+
+O `LAYOUT.md` lista o que está diferente, e o `LAYOUT.html` mostra as duas fotos e o mapa das diferenças. Cor, letra, borda, legenda e
+eixo se ajustam em `decisoes.yml` → `estilos`. Posição e tamanho não: valem os do arquivo. A formatação que o arquivo tem e o
+desenho não usa também aparece no `LAYOUT.md`.
+
+**Até onde vai o "idêntico".** O HTML e o React saem com a página do original: mesma posição, cores, letras, fundo, imagens, formas, botões
+e filtros. O AI/BI posiciona numa grade de colunas própria, então fica parecido, e não igual. A letra depende das fontes da máquina
+(por isso cartão, texto e filtro não reprovam na foto só pelo traço), e o
+desenho interno de cada gráfico é do motor, não do Power BI. Por isso a foto aponta e não bloqueia. Os limites dela foram
+calibrados com defeitos plantados, e não com relatórios reais.
 
 O parecer é HOMOLOGADO, HOMOLOGADO COM RESSALVAS, NÃO CONCLUSIVO ou REPROVADO. Não conferido nunca conta como aprovado
 (L41), e o comando só sai com 0 quando homologa. Cada valor que não bate recebe uma causa provável, com a evidência, de
@@ -372,6 +405,9 @@ Nenhum desses projetos refaz um relatório inteiro a partir do link ou do `.pbix
 | `desenho.py`, `motor.js`, `motor.css`, `react_modelo/` | o plano de cada página e as três saídas; HTML e React usam o mesmo motor |
 | `migrar.py` | os comandos, os documentos, a matriz e a conferência |
 | `homologar.py` | a matriz de validação, o diagnóstico e o parecer; `homologar.py testar` roda sem rede e sem DuckDB |
+| `estilo.py` | a formatação de cada visual, na ordem do Power BI: visual, tema, padrão |
+| `layout.py` | as três provas do layout e a foto do original |
+| `provas.py` | os números pelo Power BI Desktop aberto e pelos dados do `.pbix`; os testes dos três ficam em `testes_layout.py` |
 | `assessment.py` | big numbers, baseline, diário e observabilidade; `assessment.py testar` também roda os testes do lote |
 | `melhorias.py` | quem aprovou cada melhoria, em que pé está e o que a releitura confirma; os casos ficam em `testes_melhorias.py` |
 | `pacote.py` | abre a entrega em `.zip` com segurança |

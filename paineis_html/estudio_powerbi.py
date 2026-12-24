@@ -465,7 +465,7 @@ def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
         b = io.BytesIO()
         with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(pasta.rglob("*")):
-                if f.is_file() and "ficticio" not in f.relative_to(pasta).parts and f.name not in ("dados.json", "inventario.json", "plano.json", "origem.json", "eventos.jsonl"):
+                if f.is_file() and not {"ficticio", "original", "captura"} & set(f.relative_to(pasta).parts) and f.name not in ("LAYOUT.html", "dados.json", "inventario.json", "plano.json", "origem.json", "eventos.jsonl"):
                     z.write(f, f.relative_to(pasta).as_posix())
         return b.getvalue()
     raise KeyError(caminho)
@@ -505,8 +505,11 @@ def testar(caso):
             n = responder("/api/powerbi/numeros", {"nome": "Vendas teste"}, lg, lambda s: ("FAILED", "sem tabela", []))
             caso("power bi: consulta que falha aparece na tela, e não some", n["numeros"]["consultas"] == 0 and n["numeros"]["fora"] and "a consulta falhou" in n["html"])
             M.grava(_pasta("Vendas teste") / "ficticio" / "html" / "relatorio.html", "inventado")
+            for f in ("original/p1.png", "captura/p1.png", "LAYOUT.html"):
+                M.grava(_pasta("Vendas teste") / f, "foto")
             z = zipfile.ZipFile(io.BytesIO(responder("/api/powerbi/zip", {"nome": "Vendas teste"}, lg))).namelist()
             caso("power bi: o pacote não leva os dados fictícios", not [x for x in z if x.startswith("ficticio")])
+            caso("power bi: o pacote não leva as fotos do relatório", not [x for x in z if x.startswith(("original", "captura", "LAYOUT.html"))])
             caso("power bi: o pacote traz as três entregas e os documentos, sem os dados soltos", {"html/relatorio.html", "aibi/painel.lvdash.json", "react/LEIA.md", "MATRIZ.md", "LINHAGEM.md"} <= set(z) and not {"dados.json", "inventario.json", "origem.json"} & set(z))
             casos_da_migracao(caso, T, b, r, lg, recusa, pathlib.Path(tmp))
             caso("power bi: apelido que não foi analisado é recusado", "antes" in recusa(responder, "/api/powerbi/zip", {"nome": "outro"}, lg))
