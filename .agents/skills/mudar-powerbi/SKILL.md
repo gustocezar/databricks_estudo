@@ -18,7 +18,9 @@ medida vai mostrar: ele não é calculado aqui. Os nomes, as fórmulas e as desc
 python3 powerbi_migracao/mudar.py ver "<pasta do projeto>"
 ```
 
-- **`.pbix` ou `.pbit`:** não dá para mudar por código. Peça à pessoa: Power BI Desktop, *Arquivo > Salvar como > Projeto do Power BI*.
+- **`.pbix` ou `.pbit`:** converta antes, com `python3 powerbi_migracao/converter.py "<arquivo>"`, e siga com a pasta que ele mostrar. Diga à pessoa o que
+  ficou de fora (está no `CONVERSAO.md`) e que o arquivo dela não mudou. Se ele parar, a mensagem diz o que pedir; não escreva o projeto à mão.
+- **Relatório sem modelo dentro:** peça ao dono do modelo o arquivo dele e use `converter.py "<relatório>" --modelo "<modelo>"`.
 - **M18, mudanças pendentes:** a pessoa abre no Power BI Desktop, aplica ou descarta, e salva. Não apague o arquivo por ela.
 - **Só a pasta `.Report`:** o relatório usa um modelo publicado. Peça o modelo, também como projeto, ao dono dele, e ponha as duas pastas juntas.
 

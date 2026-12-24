@@ -292,6 +292,9 @@ def na_tela(plano: dict, medida: dict, dados: dict) -> list[dict]:
                 m.append("a imagem não carregou")
             if v["tipo"] == "forma" and not s["forma"] or v["tipo"] == "filtro" and not s["filtro"]:
                 m.append("ficou vazio")
+            e = (plano.get("escolhas") or {}).get(v.get("parametro")) or {}
+            if v["tipo"] == "filtro" and e.get("periodo") and s["periodo"] != Q.periodo_texto(e):
+                m.append(f"o período mostra '{s['periodo'] or ''}', e deveria ser '{Q.periodo_texto(e)}'")
             if s["cortado"]:
                 m.append("o número do cartão não cabe no quadro")
             if v.get("dataset"):
@@ -512,7 +515,8 @@ function semelhanca(a, b) {
   return vs.length ? vs.reduce((s, k) => s + k, 0) / vs.length : 1;
 }
 const hex = (c) => '#' + c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
-function comparar(a, b, pagina) {
+/** letra: visual só de texto, em que a largura do desenho muda com a fonte da máquina. */
+function comparar(a, b, pagina, letra) {
   const m = []; if (!a || !b) return { m, s: null };
   const s = semelhanca(a, b);
   if (dist(a.fundo, b.fundo) > L.fundo) m.push(`fundo ${hex(b.fundo)}, e no original ${hex(a.fundo)}`);
@@ -523,7 +527,7 @@ function comparar(a, b, pagina) {
   const f1 = falta(a, b), f2 = falta(b, a);
   if (f1.length) m.push(`cor do original que não aparece no novo: ${f1.join(', ')}`);
   if (f2.length) m.push(`cor do novo que não existe no original: ${f2.join(', ')}`);
-  if (a.area && b.area && !m.length) { const n = ['esquerda', 'topo', 'direita', 'base'], d = a.area.map((x, i) => b.area[i] - x), lim = [a.nx, a.ny, a.nx, a.ny].map((k) => Math.max(L.desloca, k * C * 0.08)); d.forEach((x, i) => { if (Math.abs(x) > lim[i]) m.push(`o desenho começa ou termina ${Math.abs(Math.round(x))} px fora do lugar (${n[i]})`); }); }
+  if (a.area && b.area && !m.length) { const n = ['esquerda', 'topo', 'direita', 'base'], d = a.area.map((x, i) => b.area[i] - x), lim = [a.nx, a.ny, a.nx, a.ny].map((k, i) => Math.max(L.desloca, k * C * (letra && i % 2 === 0 ? 0.25 : 0.08))); d.forEach((x, i) => { if (Math.abs(x) > lim[i]) m.push(`o desenho começa ou termina ${Math.abs(Math.round(x))} px fora do lugar (${n[i]})`); }); }
   if (s < L.semelhanca) m.push(`o desenho se parece ${Math.round(s * 100)}% com o original (limite ${Math.round(L.semelhanca * 100)}%)`);
   return { m, s };
 }
@@ -534,7 +538,7 @@ function comparar(a, b, pagina) {
     try {
       const [o, n] = await Promise.all([foto(p.original), foto(p.novo)]), A = pontos(o, p.w, p.h, false), B = pontos(n, p.w, p.h, true), tudo = { x: 0, y: 0, w: p.w, h: p.h };
       const T = comparar(regiao(A, p.w, p.h, tudo), regiao(B, p.w, p.h, tudo), true); r.motivos = T.m; r.s = T.s;
-      for (const v of p.regioes) { const c = comparar(regiao(A, p.w, p.h, v), regiao(B, p.w, p.h, v)); r.regioes.push({ id: v.id, motivos: c.m, s: c.s }); }
+      for (const v of p.regioes) { const c = comparar(regiao(A, p.w, p.h, v), regiao(B, p.w, p.h, v), false, v.letra); r.regioes.push({ id: v.id, motivos: c.m, s: c.s }); }
       const mapa = document.createElement('canvas'); mapa.width = p.w; mapa.height = p.h; const x = mapa.getContext('2d'), im = x.createImageData(p.w, p.h);
       for (let k = 0; k < A.length; k += 4) { const d = dist([A[k], A[k + 1], A[k + 2]], [B[k], B[k + 1], B[k + 2]]), l = 235 + luz([B[k], B[k + 1], B[k + 2]]) * 0.08; im.data[k] = d > 40 ? 214 : l; im.data[k + 1] = d > 40 ? 60 : l; im.data[k + 2] = d > 40 ? 40 : l; im.data[k + 3] = 255; }
       x.putImageData(im, 0, 0); r.regioes.forEach((q, i) => { const v = p.regioes[i]; x.lineWidth = 2; x.strokeStyle = q.motivos.length ? '#b3261e' : '#2e7d32'; x.strokeRect(v.x + 1, v.y + 1, v.w - 2, v.h - 2); });
@@ -567,7 +571,7 @@ def na_imagem(pasta, plano) -> tuple[list[dict], list[str]]:
     for p in com:
         vs = [v for v in p["visuais"] + p.get("enfeites", []) if not v.get("novo")]
         pares.append({"id": p["id"], "titulo": p["titulo"], "w": int(p["largura"]), "h": int(p["altura"]), "original": _uri(pasta / "original" / idx[p["id"]]["arquivo"]), "novo": _uri(caps[p["id"]]),
-                      "regioes": [{"id": v["id"], "nome": _nome(v), "x": int(v["x"]) + BEIRA, "y": int(v["y"]) + BEIRA, "w": int(v["w"]) - 2 * BEIRA, "h": int(v["h"]) - 2 * BEIRA} for v in vs]})
+                      "regioes": [{"id": v["id"], "nome": _nome(v), "x": int(v["x"]) + BEIRA, "y": int(v["y"]) + BEIRA, "w": int(v["w"]) - 2 * BEIRA, "h": int(v["h"]) - 2 * BEIRA, "letra": v["tipo"] in ("kpi", "texto", "filtro")} for v in vs]})
     css = "body{font:14px/1.5 system-ui,sans-serif;margin:24px;color:#1b2129;background:#f6f7f9}h1{font-size:22px}h2{font-size:17px;margin:28px 0 8px}.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}figure{margin:0}figcaption{font-weight:600;margin-bottom:4px}figure>img,canvas{width:100%;display:block;border:1px solid #d5d9df}.corte{overflow:hidden;border:1px solid #d5d9df}.corte img{display:block}"
     (pasta / "LAYOUT.html").write_text(f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Layout · {Q._esc(plano['nome'])}</title><style>{css}</style></head>

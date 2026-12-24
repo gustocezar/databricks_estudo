@@ -153,7 +153,7 @@ def lit(v) -> str:
     if isinstance(v, bool):
         return "TRUE" if v else "FALSE"
     if isinstance(v, dict):
-        return f"DATE'{v['data']}'"
+        return f"TIMESTAMP'{v['data']} {v['hora']}'" if v.get("hora") else f"DATE'{v['data']}'"
     if isinstance(v, (int, float)):
         return repr(v)
     return "'" + str(v).replace("\\", "\\\\").replace("'", "\\'" if "\\" in str(v) else "''") + "'"

@@ -94,7 +94,7 @@ function Enfeite({ v, ir }: { v: Visual; ir: (pagina: string) => void }) {
 
 export function PainelMigrado() {
   const [aba, setAba] = useState(0);
-  const [estado, setEstado] = useState<Estado>(() => Object.fromEntries(Object.entries(PLANO.escolhas).flatMap(([k, e]) => (e.periodo ? [[`${k}_de`, '1900-01-01'], [`${k}_ate`, '2999-12-31']] : [[k, e.padrao]]))));
+  const [estado, setEstado] = useState<Estado>(() => Object.fromEntries(Object.entries(PLANO.escolhas).flatMap(([k, e]) => (e.periodo ? [[`${k}_de`, e.de ?? '1900-01-01'], [`${k}_ate`, e.ate ?? '2999-12-31']] : [[k, e.padrao]]))));
   const area = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const pg = PLANO.paginas[aba], t = PLANO.tema;

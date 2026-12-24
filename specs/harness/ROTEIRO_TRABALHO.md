@@ -89,7 +89,7 @@ O `--modelo` só é preciso quando o relatório veio separado do modelo. O `cons
 1. Abra `specs\.local\powerbi\relatorio_a\html\relatorio.html` ao lado do Power BI, **sem filtro** nos dois, e compare o desenho.
 2. Exporte o relatório do Power BI para `.pptx` ou `.pdf` e guarde a foto das páginas: `python powerbi_migracao/migrar.py original relatorio_a "<exportado>.pptx"`.
    Deixe o relatório **aberto no Power BI Desktop**: a homologação pergunta os números a ele. Só se ela disser que não conseguiu, preencha a coluna
-   `power_bi` do `CONFERENCIA.csv`, da mesma pasta, começando pelos cartões.
+   `power_bi` do `CONFERENCIA.csv`, da mesma pasta, com os filtros dele como na coluna `filtros`, começando pelos cartões.
 3. Anote a data da última atualização do Power BI: ela explica a maioria das diferenças.
 4. Rode a comparação e a homologação:
 
@@ -98,7 +98,7 @@ python powerbi_migracao/migrar.py conferir relatorio_a
 python powerbi_migracao/migrar.py homologar relatorio_a --perfil <perfil>
 ```
 
-5. Escolha um valor num filtro, nos dois lados, e compare 3 cartões. O `CONFERENCIA.csv` só cobre a tela sem filtro.
+5. Escolha um valor num filtro, nos dois lados, e compare 3 cartões. O `CONFERENCIA.csv` só cobre a tela como ela abre.
 
 6. No `HOMOLOGACAO.md`, anote quais das cinco **provas independentes** rodaram. Abra o `LAYOUT.html` e anote onde ele errou, para mais e para menos.
 
@@ -115,6 +115,9 @@ iguais. **Trabalhe só numa cópia e não publique nada.**
 
 1. No Power BI Desktop, abra um relatório **que tenha o modelo dentro dele** e use *Arquivo > Salvar como > Projeto do Power BI (.pbip)*, numa pasta nova e
    curta, como `C:\projetos\copia_pbi`. Feche o Power BI Desktop. A cópia leva os dados junto: não a tire da máquina.
+   Depois, prove o caminho de quem não sabe salvar como projeto: `python powerbi_migracao/converter.py "C:\projetos\relatorio.pbix"`, com o arquivo original. Abra no
+   Power BI Desktop o `.pbip` da pasta que ele mostrar e clique em Atualizar. **Passa se** abre sem erro e os números são os do original. Se ele parar, anote a
+   mensagem, sem nomes, e repita com o `.pbit` (*Arquivo > Exportar > Modelo do Power BI*).
 2. Veja o que há no projeto:
 
 ```powershell

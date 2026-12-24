@@ -5,6 +5,7 @@ fidelidade; o que não dá para converter com certeza fica como pendência à vi
 from __future__ import annotations
 
 import copy
+import datetime as dt
 import json
 import pathlib
 import re
@@ -68,6 +69,47 @@ def formato(fs: str | None, tipo: str) -> dict:
 
 def _chave(c: dict) -> str:
     return f"{c.get('tabela')}[{c.get('nome')}]" + (f".{c['nivel']}" if c.get("nivel") else "")
+
+
+def periodo_de(sel) -> tuple | None:
+    """(de, até) do que está escolhido num filtro de datas; ponta aberta é None. Devolve None quando não é um intervalo só."""
+    folhas, de, ate = [], None, None
+
+    def anda(c):
+        if c[0] == "and":
+            anda(c[1])
+            anda(c[2])
+        else:
+            folhas.append(c)
+    for c in sel or []:
+        anda(c)
+    for c in folhas:
+        op, v = ("=", c[2][0]) if c[0] == "in" and len(c[2]) == 1 else (c[1], c[3]) if c[0] == "cmp" else (None, None)
+        if op is None or not isinstance(v, dict):
+            return None
+        dia, um = dt.date.fromisoformat(v["data"]), dt.timedelta(1)
+        if op in ("=", ">=") and v.get("hora"):                # começa no meio do dia: o filtro por dia não representa
+            return None
+        a = dia if op in ("=", ">=") else dia + um if op == ">" else None
+        b = dia if op in ("=", "<=") or op == "<" and v.get("hora") else dia - um if op == "<" else None
+        de, ate = max(filter(None, (de, a)), default=None), min(filter(None, (ate, b)), default=None)
+    return (de and de.isoformat(), ate and ate.isoformat()) if folhas else None
+
+
+def periodo_texto(e: dict) -> str:
+    br = lambda d: "/".join(reversed(d.split("-")))      # noqa: E731
+    de, ate = e.get("de"), e.get("ate")
+    return f"{br(de)} a {br(ate)}" if de and ate else f"a partir de {br(de)}" if de else f"até {br(ate)}" if ate else "período inteiro"
+
+
+def contexto(plano: dict, dataset: str) -> str:
+    """Com que filtros o número de uma consulta foi calculado: é assim que se lê o Power BI para comparar."""
+    d = plano["datasets"].get(dataset) or {}
+    return "; ".join(f"{e['rotulo']}: {periodo_texto(e) if e['periodo'] else X.TODOS}" for p in [*d.get("periodos", []), *d.get("filtros", [])] if (e := plano["escolhas"].get(p)))
+
+
+def _escolha_magra(e: dict) -> dict:
+    return {x: e[x] for x in ("rotulo", "periodo", "padrao", "de", "ate") if e.get(x) is not None}
 
 
 def _agg(c: dict) -> dict:
@@ -139,8 +181,8 @@ class Plano:
         e = (self.m["tabelas"].get(c.get("tabela"), {}).get("particao") or {}).get("expr") or ""
         return [x.replace('""', '"') for x in re.findall(r'\(\s*"((?:[^"]|"")*)"\s*,\s*NAMEOF\s*\(', e)]
 
-    def _param(self, campo: dict, rotulo=None, padrao=None) -> str:
-        k = _chave(campo)
+    def _param(self, campo: dict, rotulo=None, padrao=None, periodo=None) -> str:
+        k = _chave(campo) + (f"|{periodo['de']}|{periodo['ate']}" if periodo else "")      # outro período, outro filtro: cada página abre no seu
         for p, e in self.escolhas.items():
             if e["chave"] == k:
                 return p
@@ -149,7 +191,7 @@ class Plano:
             p += "_2"
         col = X.Tradutor(self.m, self.fontes)
         t, c, tipo = X._coluna_de(col, campo)
-        e = {"chave": k, "rotulo": rotulo or campo.get("rotulo") or campo.get("nivel") or campo["nome"], "campo": campo, "periodo": tipo == "data", "padrao": padrao or X.TODOS}
+        e = {"chave": k, "rotulo": rotulo or campo.get("rotulo") or campo.get("nivel") or campo["nome"], "campo": campo, "periodo": tipo == "data", "padrao": padrao or X.TODOS, **(periodo or {})}
         if tipo != "data":
             r = X.traduzir_visual(self.m, [campo], [], fontes=self.fontes)
             v = r["colunas"][0]["nome"]
@@ -176,18 +218,51 @@ class Plano:
 
     # --- páginas e visuais
 
+    def _periodo(self, c, v) -> tuple[dict | None, str | None]:
+        """(período em que o original abre, problema). Uma resposta em decisoes.yml vale mais que o arquivo."""
+        d = (self.dec.get("filtros") or {}).get(_chave(c)) or {}
+        if d.get("de") or d.get("ate"):
+            p = {x: str(d[x]) if d.get(x) else None for x in ("de", "ate")}
+            for x in filter(None, p.values()):
+                try:
+                    certa = dt.date.fromisoformat(x).isoformat() == x
+                except ValueError:
+                    certa = False
+                if not certa:
+                    raise X.NaoTraduz(f"decisoes.yml: a data {x} do filtro {_chave(c)} precisa estar como aaaa-mm-dd")
+            return {**p, "conds": [["cmp", op, c, {"data": p[x]}] for x, op in (("de", ">="), ("ate", "<=")) if p[x]], "dito": True}, None
+        if d.get("ignorar"):
+            return None, None
+        p = periodo_de(v.get("selecao"))
+        if p:
+            return {"de": p[0], "ate": p[1], "conds": v["selecao"]}, None
+        if v.get("selecao") or v.get("selecao_nao_lida"):
+            return None, f"o original abre com um período que não deu para ler (relativo a hoje ou datas soltas). Escreva as datas em decisoes.yml: filtros: {{\"{_chave(c)}\": {{de: aaaa-mm-dd, ate: aaaa-mm-dd, motivo: ...}}}}"
+        return None, None
+
+    def _traduz(self, a: dict, ps: list[str]) -> tuple[dict, str, dict]:
+        """(consulta com parâmetros, SQL do HTML, pergunta do HTML). O HTML não consulta na hora: o período do original entra fixo."""
+        h = {**a, "filtros": a["filtros"] + [{"campo": self.escolhas[p]["campo"], "cond": self.escolhas[p]["conds"]} for p in ps if self.escolhas[p].get("conds")]}
+        return X.traduzir_visual(self.m, **a), X.traduzir_visual(self.m, **h, modo="html")["sql"], h
+
     def _pagina(self, i, pg, do_rel):
         self.visao = pg.get("visao")
         rc, ra, rr = self._filtros(do_rel, "do relatório")
         pc, pa, pr = self._filtros(pg["filtros"], "da página")
         ps, vis, kpis, enf = [], [], [], []
+        donos, sem = {}, {tuple(x) for x in pg.get("sem_filtro") or []}
+        com_data = {_chave(c) for v in pg["visuais"] if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and v.get("selecao") for cs in v["papeis"].values() for c in cs
+                    if c["t"] == "col" and periodo_de(v["selecao"])}
         for c in ra + pa:
+            if _chave(c) in com_data:                      # o filtro da tela já traz este campo, com as datas
+                continue
             try:
                 ps.append(self._param(c))
+                donos[ps[-1]] = None
             except X.NaoTraduz as e:
                 self._anota(pg, {"titulo": c["nome"], "tipo": "filtro"}, "filtro", PENDENTE, str(e))
         for v in pg["visuais"]:
-            if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and not v["oculto"]:
+            if TIPOS.get(v["tipo"], ("",))[0] == "filtro" and (not v["oculto"] or periodo_de(v.get("selecao"))):
                 for c in [c for cs in v["papeis"].values() for c in cs if c["t"] in ("col", "nivel")][:1]:
                     trocas = self._troca_campo(c)
                     if trocas:
@@ -198,14 +273,23 @@ class Plano:
                     if sel and not pad:
                         nota = "o original abre com mais de um valor escolhido; aqui abre em Todos"
                     try:
-                        p = self._param(c, v["titulo"] or None, pad)
+                        data = X._coluna_de(X.Tradutor(self.m, self.fontes), c)[2] == "data"
+                        per, ruim = self._periodo(c, v) if data else (None, None)
+                        p = self._param(c, v["titulo"] or None, None if data else pad, per)
                         if p not in ps:
                             ps.append(p)
-                        if self.escolhas[p]["periodo"]:
+                        if donos.get(p, []) is not None:
+                            donos.setdefault(p, []).append(v["id"])
+                        if ruim:
+                            self._anota(pg, v, "filtro", PENDENTE, ruim)
+                            continue
+                        if per:
+                            nota = f"abre em {periodo_texto(per)}, como o original; no React e no AI/BI dá para mudar, no HTML é fixo" + ("; no original este filtro fica escondido" if v["oculto"] else "")
+                        elif data:
                             nota = "filtro de período (de/até): no React e no AI/BI; o HTML mostra o período inteiro"
-                        if est := self._estilo(pg, v, v["titulo"] or c["nome"]):
+                        if not v["oculto"] and (est := self._estilo(pg, v, v["titulo"] or c["nome"])):
                             enf.append({"id": f"p{i}_f{len(enf) + 1}", "origem": v["id"], "tipo": "filtro", "parametro": p, **{k: round(v[k]) for k in "xywh"}, "titulo": v["titulo"] if isinstance(v["titulo"], str) else None, **est})
-                        self._anota(pg, v, "filtro", TROCADO if nota else IGUAL, nota or "um valor por vez")
+                        self._anota(pg, v, "filtro", AGENTE if per and per.get("dito") else TROCADO if nota else IGUAL, nota or "um valor por vez")
                     except X.NaoTraduz as e:
                         self._anota(pg, v, "filtro", PENDENTE, str(e))
         ps = list(dict.fromkeys(ps))
@@ -243,7 +327,8 @@ class Plano:
                 probs = [x for x in ruins + vr if not (d.get("sql") or d.get("limite") and "TopN" in x)]
                 if probs:
                     raise X.NaoTraduz("; ".join(probs))
-                self._visual(i, pg, v, base, comuns + vc, ps, d, muda, kpis if not vc and not v.get("novo") else None)
+                meus = [p for p in ps if not donos.get(p) or not all((s, v["id"]) in sem for s in donos[p])]      # o original deixa um visual ignorar um filtro
+                self._visual(i, pg, v, base, comuns + vc, meus, d, muda, kpis if not vc and not v.get("novo") and meus == ps else None)
                 vis.append(base)
             except X.NaoTraduz as e:
                 base["pendente"] = str(e)
@@ -331,18 +416,20 @@ class Plano:
             X.traduzir_visual(self.m, **a)                         # falha aqui, sozinho, antes de entrar na consulta conjunta
             kpis.append((base, medidas))
         elif d.get("sql"):
+            if any(self.escolhas[p].get("conds") for p in ps):
+                nota = "; ".join(filter(None, [nota, "o SQL próprio não recebe o período da tela: confira se as datas estão nele"]))
             cols = self._cols_sql(grupos, medidas)
             base["dataset"] = self._dataset(i, base, {"sql": d["sql"].strip().rstrip(";"), "colunas": cols, "filtros": [], "periodos": [], "tabelas": []}, None)
             self._papeis(base, cols, grupos + medidas)
         else:
-            r = X.traduzir_visual(self.m, **a)
-            base["dataset"] = self._dataset(i, base, r, X.traduzir_visual(self.m, **a, modo="html")["sql"], a)
+            r, sql, h = self._traduz(a, ps)
+            base["dataset"] = self._dataset(i, base, r, sql, h)
             self._papeis(base, r["colunas"], grupos + medidas)
             if base["tipo"] in ("tabela", "matriz") and medidas and grupos:
                 a.update(grupos=[g for g in grupos if g["_p"] == "coluna"], ordem=[], limite=None)
                 if not d.get("limite"):
-                    r = X.traduzir_visual(self.m, **a)
-                    base["total"] = self._dataset(i, {**base, "titulo": (base["titulo"] or "tabela") + " total"}, r, X.traduzir_visual(self.m, **a, modo="html")["sql"], a)
+                    r, sql, h = self._traduz(a, ps)
+                    base["total"] = self._dataset(i, {**base, "titulo": (base["titulo"] or "tabela") + " total"}, r, sql, h)
         self._anota(pg, v, base["tipo"], estado, nota, base["titulo"])
 
     def _cols_sql(self, grupos, medidas):
@@ -379,8 +466,8 @@ class Plano:
         todas = [m for _, ms in kpis for m in ms]
         esc = [{"campo": self.escolhas[p]["campo"], "parametro": p, "periodo": self.escolhas[p]["periodo"]} for p in ps]
         a = {"grupos": [], "medidas": todas, "filtros": filtros, "escolhas": esc, "fontes": self.fontes}
-        r = X.traduzir_visual(self.m, **a)
-        ds, k = self._dataset(i, {"titulo": "indicadores"}, r, X.traduzir_visual(self.m, **a, modo="html")["sql"], a), 0
+        r, sql, h = self._traduz(a, ps)
+        ds, k = self._dataset(i, {"titulo": "indicadores"}, r, sql, h), 0
         for base, ms in kpis:
             base["dataset"] = ds
             self._papeis(base, r["colunas"][k:k + len(ms)], ms)
@@ -392,8 +479,21 @@ class Plano:
         if (a.get("limite") and not a["medidas"]) or any(g["t"] != "col" for g in a["grupos"]) or any(m.get("func") == "DISTINCT" for m in a["medidas"]):
             return None
         fs = []
+        dia = lambda v: f"DATE({', '.join(str(int(x)) for x in v['data'].split('-'))})" + (f" + TIME({', '.join(str(int(x)) for x in v['hora'].split(':'))})" if v.get("hora") else "")     # noqa: E731
+
+        def datas(c):                                      # (coluna, expressão) de um filtro de datas; None se for outra coisa
+            if c[0] == "and":
+                x, y = datas(c[1]), datas(c[2])
+                return (x[0], f"{x[1]} && {y[1]}") if x and y and x[0] == y[0] else None
+            if c[0] == "in" and c[1]["t"] == "col" and c[2] and all(isinstance(v, dict) for v in c[2]):
+                return ref(c[1]), f"{ref(c[1])} IN {{{', '.join(map(dia, c[2]))}}}"
+            return (ref(c[2]), f"{ref(c[2])} {c[1]} {dia(c[3])}") if c[0] == "cmp" and c[2]["t"] == "col" and isinstance(c[3], dict) else None
         for f in a["filtros"]:
             for c in f["cond"]:
+                x = datas(c)
+                if x:
+                    fs.append(f"FILTER(ALL({x[0]}), {x[1]})")
+                    continue
                 if c[0] != "in" or c[1]["t"] != "col" or not all(isinstance(v, (str, int)) and not isinstance(v, bool) for v in c[2]):
                     return None
                 fs.append("TREATAS({" + ", ".join('"' + v.replace('"', '""') + '"' if isinstance(v, str) else str(v) for v in c[2]) + "}, " + ref(c[1]) + ")")
@@ -525,7 +625,11 @@ function desenhar() {
   tela.style.cssText = `width:${p.largura}px;height:${p.altura}px;zoom:${Math.max(0.6, Math.min(1.4, $('area').clientWidth / p.largura))}`;
   const barra = $('filtros'), na = new Set((p.enfeites || []).filter((e) => e.tipo === 'filtro').map((e) => e.parametro)); barra.textContent = '';
   for (const k of p.filtros) {
-    const e = P.escolhas[k]; if (e.periodo || na.has(k)) continue;
+    const e = P.escolhas[k]; if (na.has(k)) continue;
+    if (e.periodo) {
+      const n = document.createElement('span'); n.className = 'pm-sub'; n.textContent = `${e.rotulo}: ${Motor.periodo(e)}${e.de || e.ate ? ' (fixo neste arquivo)' : ''}`;
+      barra.appendChild(n); continue;
+    }
     const l = document.createElement('label'); l.textContent = e.rotulo; l.appendChild(lista(p, k)); barra.appendChild(l);
   }
   if (p.filtros.filter((k) => !P.escolhas[k].periodo).length > 1) { const n = document.createElement('span'); n.className = 'pm-sub'; n.textContent = 'Um filtro por vez: escolher outro limpa o anterior.'; barra.appendChild(n); }
@@ -554,7 +658,7 @@ def html(plano: dict, dados: dict) -> str:
     t, ficticio = plano["tema"], dados.get("ficticio")
     fontes = "".join(f"<details><summary><b>{_esc(n)}</b></summary><pre>{_esc(d['sql_html'])}</pre></details>" for n, d in plano["datasets"].items())
     fid = "".join(f"<tr><td>{_esc(f['pagina'])}</td><td>{_esc(f['visual'])}</td><td>{_esc(f['estado'])}</td><td>{_esc(f['nota'])}</td></tr>" for f in plano["fidelidade"] if f["estado"] != IGUAL)
-    magro = {**{k: plano[k] for k in ("nome", "cores", "paginas")}, "recursos": plano.get("recursos") or {}, "escolhas": {k: {x: e[x] for x in ("rotulo", "periodo", "padrao")} for k, e in plano["escolhas"].items()}}
+    magro = {**{k: plano[k] for k in ("nome", "cores", "paginas")}, "recursos": plano.get("recursos") or {}, "escolhas": {k: _escolha_magra(e) for k, e in plano["escolhas"].items()}}
     css = (AQUI / "motor.css").read_text(encoding="utf-8")
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -591,7 +695,7 @@ def react(plano: dict) -> dict[str, str]:
         if not e["periodo"]:
             arqs[f"config/queries/opcoes_{p}.obo.sql"] = f"-- {GERADO}\n{e['sql']}\n"
     magro = {"nome": plano["nome"], "cores": plano["cores"], "tema": plano["tema"], "recursos": plano.get("recursos") or {}, "paginas": [p for p in plano["paginas"] if not p["oculta"]],
-             "escolhas": {k: {x: e[x] for x in ("rotulo", "periodo", "padrao")} for k, e in plano["escolhas"].items()},
+             "escolhas": {k: _escolha_magra(e) for k, e in plano["escolhas"].items()},
              "datasets": {n: {"filtros": d["filtros"], "periodos": d["periodos"]} for n, d in plano["datasets"].items()}}
     base = "client/src/pages/migrado/"
     arqs[base + "plano.ts"] = cab + "import type { Plano } from './motor';\n\nexport const PLANO: Plano = " + json.dumps(magro, ensure_ascii=False, indent=1) + ";\n"
@@ -678,8 +782,9 @@ def aibi(plano: dict) -> tuple[dict, dict, list[str]]:
             ps.append({"displayName": plano["escolhas"][p]["rotulo"], "keyword": p, "dataType": "STRING", "defaultSelection": {"values": {"dataType": "STRING", "values": [{"value": plano["escolhas"][p]["padrao"]}]}}})
         for p in d["periodos"]:
             sql = sql.replace(f"CAST(:{p}_de AS DATE)", f":{p}.min").replace(f"CAST(:{p}_ate AS DATE)", f":{p}.max")
-            ps.append({"displayName": plano["escolhas"][p]["rotulo"], "keyword": p, "dataType": "DATE", "complexType": "RANGE",
-                       "defaultSelection": {"range": {"dataType": "DATE", "min": {"value": "1900-01-01T00:00:00.000"}, "max": {"value": "2999-12-31T00:00:00.000"}}}})
+            e = plano["escolhas"][p]
+            ps.append({"displayName": e["rotulo"], "keyword": p, "dataType": "DATE", "complexType": "RANGE",
+                       "defaultSelection": {"range": {"dataType": "DATE", "min": {"value": f"{e.get('de') or '1900-01-01'}T00:00:00.000"}, "max": {"value": f"{e.get('ate') or '2999-12-31'}T00:00:00.000"}}}})
         ds.append({"name": n, "displayName": n, "queryLines": linhas(sql), **({"parameters": ps} if ps else {})})
     usadas = {p for pg in plano["paginas"] if not pg["oculta"] for p in pg["filtros"]}
     ds += [{"name": f"opcoes_{p}", "displayName": f"Opções de {e['rotulo']}", "queryLines": linhas(curto(e["sql"]))} for p, e in plano["escolhas"].items() if not e["periodo"] and p in usadas]

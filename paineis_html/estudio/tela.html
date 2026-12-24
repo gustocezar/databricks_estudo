@@ -167,8 +167,9 @@ progress:indeterminate{background:linear-gradient(90deg,var(--linha) 35%,var(--s
   <section class="folha" id="mudar" aria-label="Mudar um indicador do Power BI" hidden>
     <div><h2>Qual relatório você quer mudar?</h2><p class="mudo pequeno">Nada muda agora: primeiro você vê a proposta e o efeito nos números, depois decide.</p></div>
     <div class="barra"><button type="button" class="principal" id="mudar-ensaio">Treinar com o projeto de exemplo</button><span class="mudo pequeno">Dados fictícios. Pode errar à vontade.</span></div>
-    <form id="form-projeto" class="campos"><label class="todo">Ou a pasta do seu projeto do Power BI (.pbip)<input name="projeto" autocomplete="off" spellcheck="false" placeholder="Pasta onde está o arquivo .pbip"></label>
-      <div class="todo barra"><button type="submit">Abrir projeto</button><span class="mudo pequeno">No Power BI Desktop: Arquivo, Salvar como, Projeto do Power BI (.pbip). Feche o arquivo antes de mudar.</span></div></form>
+    <form id="form-projeto" class="campos"><label class="todo">Ou envie o seu arquivo do Power BI (.pbix ou .pbit)<input name="arquivo" type="file" accept=".pbix,.pbit"><span class="mudo">A tela tira do arquivo as páginas, as tabelas e as fórmulas e monta um projeto à parte. O seu arquivo não muda.</span></label>
+      <label class="todo">Ou escreva a pasta de um projeto que já existe (.pbip)<input name="projeto" autocomplete="off" spellcheck="false" placeholder="Pasta onde está o arquivo .pbip"></label>
+      <div class="todo barra"><button type="submit">Abrir</button><span class="mudo pequeno">Se o projeto estiver aberto no Power BI Desktop, feche antes de mudar.</span></div></form>
     <div id="mudar-aviso" role="status"></div>
     <div id="mudar-lista" hidden></div></section>
   <section class="folha" id="base" aria-label="Trazer uma base nova" hidden>
@@ -755,8 +756,8 @@ function pintar(r) {
     ...(h ? [no('p', {}, no('b', {textContent: h.parecer}), ` · ${h.aprovados} aprovados, ${h.reprovados} reprovados (${h.impedem} impedem a aprovação), ${h.nao_conferidos} não conferidos, ${h.aceitos} aceitos · rodada ${h.rodada}, ${h.quando}`)] : []),
     ...(h?.porque.length ? [no('h3', {textContent: 'Por que não bate'}), tabela(['Item', 'Causa provável', 'Evidência', 'De quem é a vez', 'O que fazer'], h.porque.map(d => [d.item, d.causa, d.evidencia, d.quem, d.acao]))] : []),
     ...(!r.numeros ? [P('Primeiro, busque os números no Databricks. Depois, compare aqui.')] : [
-      P(r.pelo_link ? 'O estúdio pergunta cada número ao próprio Power BI, com o seu login da Microsoft.' : r.planilha.length ? 'Abra o relatório no Power BI, sem filtros, e escreva o número que aparece em cada visual. Percentual leva o sinal, como 52,5%. O que ficar em branco sai como não conferido.' : 'Este relatório não tem cartões nem totais para digitar. Pelo link do Power BI, a comparação é automática.'),
-      ...(r.pelo_link || !r.planilha.length ? [] : [tabela(['Página', 'Visual', 'Valor', 'Databricks', 'Power BI'], r.planilha.map((l, i) => [l[0], l[1], l[2], l[3], campos[i]]), {num: [3, 4], alta: true, rotulo: 'Valores para conferir'})]),
+      P(r.pelo_link ? 'O estúdio pergunta cada número ao próprio Power BI, com o seu login da Microsoft.' : r.planilha.length ? 'Abra o relatório no Power BI, deixe os filtros como na coluna Filtros e escreva o número que aparece em cada visual. Percentual leva o sinal, como 52,5%. O que ficar em branco sai como não conferido.' : 'Este relatório não tem cartões nem totais para digitar. Pelo link do Power BI, a comparação é automática.'),
+      ...(r.pelo_link || !r.planilha.length ? [] : [tabela(['Página', 'Visual', 'Valor', 'Filtros', 'Databricks', 'Power BI'], r.planilha.map((l, i) => [l[0], l[1], l[2], l[5] || 'nenhum', l[3], campos[i]]), {num: [4, 5], alta: true, rotulo: 'Valores para conferir'})]),
       no('div', {className: 'barra'}, comparar, no('span', {className: 'mudo pequeno', textContent: 'Confere também as tabelas no Unity Catalog. Não gasta cota.'}))]),
     ...(h ? [dobra(`Tudo o que foi conferido (${h.total})`, !h.porque.length && h.parecer !== 'HOMOLOGADO', ...(h.total > h.itens.length ? [P(`Aqui estão os ${h.itens.length} primeiros. A lista inteira está no HOMOLOGACAO.csv, em "Baixar tudo".`, 'mudo pequeno')] : []),
       tabela(['Grupo', 'Item', 'Power BI', 'Databricks', 'Resultado', 'Bloqueia', 'Evidência'], h.itens, {alta: true}))] : []));
@@ -948,10 +949,10 @@ $('#pbi-zip').onclick = async () => { try { salvar(await (await chamar('/api/pow
 $('#base-parada').replaceChildren(explica('Antes de começar', 'Um agente constrói as tabelas, a qualidade e o painel a partir da sua base.', 'Cria tabelas novas. A sua base bruta nunca é alterada.', 'Sim. O agente avisa e espera o seu sim antes de gastar.', 'Enquanto a carga não é ligada, nada roda sozinho.'));
 $('#base-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#base-frase').textContent); $('#base-copiado').textContent = 'Copiado.'; } catch { $('#base-copiado').textContent = 'Não consegui copiar. Selecione o texto e copie.'; } };
 let projetoAberto = null;
-async function pedirMudar(caminho, corpo, espera, caixa) {
+async function pedirMudar(caminho, corpo, espera, caixa, arq) {
   if (ocupado) return null;
   ocupado = true; const bs = [...document.querySelectorAll('#mudar button, #passo-mudar button')].filter(b => !b.disabled); bs.forEach(b => b.disabled = true);
-  try { return await (await comAndamento($(caixa), espera, tarefa => chamar('/api/mudar/' + caminho, {...corpo, tarefa}))).json(); }
+  try { return await (await comAndamento($(caixa), espera, tarefa => arq ? receber(() => fetch('/api/mudar/arquivo?' + new URLSearchParams({nome: arq.name, ext: arq.name.slice(arq.name.lastIndexOf('.')).toLowerCase()}), {method: 'POST', body: arq})) : chamar('/api/mudar/' + caminho, {...corpo, tarefa}))).json(); }
   catch { return null; }              // o motivo já está na tela
   finally { bs.forEach(b => b.disabled = false); ocupado = false; }
 }
@@ -964,9 +965,25 @@ async function listarMudancas() {
   } catch (x) { $('#mudar-aviso').textContent = x.message; }
 }
 async function abrirMudanca(nome) { const r = await pedirMudar('abrir', {nome}, 'Abrindo a mudança', '#mudar-aviso'); if (r) mostrarMudanca(r); }
-async function abrirProjeto(corpo) { const r = await pedirMudar('ver', corpo, 'Lendo o projeto', '#mudar-aviso'); if (r) { projetoAberto = {...r, corpo}; pedirIndicador(); } }
+async function abrirProjeto(corpo, arq) {
+  const r = await pedirMudar('ver', corpo, arq ? 'Montando o projeto a partir do arquivo' : 'Lendo o projeto', '#mudar-aviso', arq); if (!r) return;
+  projetoAberto = {...r, corpo: corpo.ensaio ? corpo : {projeto: r.projeto}}; r.conversao ? mostrarConversao() : pedirIndicador();
+}
+function mostrarConversao() {
+  const v = projetoAberto, c = v.conversao;
+  telaMudar('O seu arquivo virou um projeto',
+    explica('Antes de pedir · Conferir o que veio', 'O arquivo foi aberto e montado como projeto, o formato que aceita mudança por código.', 'Foi criada uma pasta nova. O seu arquivo original continua igual.', 'Não. Tudo roda nesta máquina.', 'Não precisa: é só não usar a pasta nova.'),
+    no('div', {className: 'entrega'}, no('h3', {textContent: 'O que veio'}), tabela(['O quê', 'Quantos'], [['Páginas', c.paginas], ['Tabelas', c.tabelas], ['Indicadores', c.medidas], ['Relações entre tabelas', c.relacoes]], {num: [1]}),
+      no('h3', {textContent: 'O que ficou de fora'}), lista(['Os dados: o projeto abre vazio no Power BI, e o botão Atualizar busca tudo de novo.', 'O desenho do diagrama de relações.', ...c.fora]),
+      ...(c.antigo ? [no('h3', {textContent: 'Preste atenção'}), P('As páginas estão num formato antigo. Dá para criar e mudar indicador, mas não para pôr na página nem trocar o nome. Para liberar tudo, abra o projeto no Power BI Desktop, salve uma vez e volte aqui com a pasta.')] : []),
+      P('Pasta do projeto: ' + v.projeto, 'mudo pequeno'), no('div', {className: 'barra'}, botao('Continuar e pedir a mudança', () => pedirIndicador()))));
+}
 $('#mudar-ensaio').onclick = () => abrirProjeto({ensaio: true});
-$('#form-projeto').onsubmit = e => { e.preventDefault(); abrirProjeto({projeto: e.target.elements.projeto.value}); };
+$('#form-projeto').onsubmit = e => {
+  e.preventDefault(); const arq = e.target.elements.arquivo.files[0];
+  if (arq && (!/\.pbi[xt]$/i.test(arq.name) || arq.size > 3e8)) return $('#mudar-aviso').textContent = 'Envie um .pbix ou .pbit de até 300 MB. Se for maior, escreva o caminho dele no campo de baixo.';
+  abrirProjeto({projeto: e.target.elements.projeto.value}, arq);
+};
 $('#mudar-voltar').onclick = () => { if (!ocupado) modo('mudar', true); };
 function telaMudar(titulo, ...filhos) { $('#mudar-nome').textContent = titulo; $('#mudar-estado').replaceChildren(); $('#mudar-corpo').replaceChildren(...filhos); avisar(''); ir('mudar'); scrollTo(0, 0); $('#mudar-nome').focus({preventScroll: true}); }
 const ACOES = [['alterar', 'Mudar um que já existe', 'a fórmula, o formato ou a descrição'], ['criar', 'Criar um novo', 'e mostrar numa página'], ['renomear', 'Trocar o nome', 'em todos os lugares em que ele aparece']];
@@ -1018,7 +1035,7 @@ function mostrarMudanca(m) {
       P('A comparação usa dados inventados: mostra até onde a mudança chega, não se o valor está certo.', 'mudo pequeno'),
       ...quadroDe('Mudou sem ninguém pedir', por('sem explicação')), ...quadroDe('Mudou porque você pediu', por('pedida')), ...quadroDe('Mudou por consequência', por('consequência')),
       ...(g.porque.length ? [dobra(`O que não foi comparado: ${g.porque.length}`, true, lista(g.porque))] : []), ...(g.avisos.length ? [lista(g.avisos)] : [])),
-    no('div', {className: 'entrega'}, ...(a ? [P(`Aprovado por ${a.por}, em ${dia(a.em)}.`), no('div', {className: 'barra'}, botao('Desfazer', async () => { const r = await pedirMudar('desfazer', {nome: m.nome}, 'Devolvendo o projeto ao que era', '#mudar-estado'); if (r) { mostrarMudanca(r); $('#mudar-estado').textContent = 'Desfeito. O projeto voltou ao que era antes desta mudança.'; } }))] :
+    no('div', {className: 'entrega'}, ...(a ? [P(`Aprovado por ${a.por}, em ${dia(a.em)}.`), P('Pasta do projeto: ' + m.projeto + '. Abra nela o arquivo .pbip.', 'mudo pequeno'), no('div', {className: 'barra'}, botao('Desfazer', async () => { const r = await pedirMudar('desfazer', {nome: m.nome}, 'Devolvendo o projeto ao que era', '#mudar-estado'); if (r) { mostrarMudanca(r); $('#mudar-estado').textContent = 'Desfeito. O projeto voltou ao que era antes desta mudança.'; } }))] :
       g.parecer === 'reprovada' ? [no('h3', {textContent: 'Não dá para aplicar'}), P('Um número mudou sem ter relação com o pedido. Refaça o pedido ou chame quem cuida do modelo.')] :
       [no('h3', {textContent: 'Aplicar no projeto?'}), P('Projeto: ' + m.projeto, 'mudo pequeno'), assinatura('Nome de quem aprova', 'Aprovar e aplicar', async k => { const r = await pedirMudar('aplicar', {nome: m.nome, por: k.por, ciente: k.ciente}, 'Conferindo de novo e aplicando', '#mudar-estado'); if (r) mostrarMudanca(r); },
         {ciente: g.parecer === 'ok' ? '' : 'Li o que não foi comparado e aceito aplicar assim.'})])));

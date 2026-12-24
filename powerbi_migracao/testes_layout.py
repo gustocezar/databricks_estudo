@@ -27,6 +27,7 @@ import layout as Y
 import migrar as M
 import provas as N
 import testes as T
+import testes_periodo as TP
 
 lit = lambda x: {"expr": {"Literal": {"Value": x}}}          # noqa: E731
 da_cor = lambda x: {"solid": {"color": lit(f"'{x}'")}}       # noqa: E731
@@ -65,7 +66,8 @@ def relatorio() -> bytes:
           vis("tableEx", {"Values": [T.UF, T.V]}, 660, 260, 600, 420, "tab", "Tabela", {"columnHeaders": props(backColor=da_cor("#0B6E4F"), fontColor=da_cor("#FFFFFF"))})]
     p2 = [vis("actionButton", {}, 20, 20, 160, 44, "voltar", objs={"text": props(text=lit("'Voltar'"), show=lit("true")), "fill": props(fillColor=da_cor("#E07A1F"))},
               caixa={"visualLink": props(show=lit("true"), type=lit("'PageNavigation'"), navigationSection=lit("'s1'"))}),
-          vis("columnChart", {"Category": [T.UF], "Y": [T.V]}, 20, 90, 800, 420, "col", "Colunas")]
+          vis("columnChart", {"Category": [T.UF], "Y": [T.V]}, 20, 90, 800, 420, "col", "Colunas"),
+          vis("slicer", {"Values": [("Cal", "data", False)]}, 640, 14, 200, 66, "per", "Período", objs=TP.JAN_FEV)]
     lay = {"sections": [{"name": "s1", "displayName": "Resumo", "width": 1280, "height": 720, "filters": "[]", "visualContainers": p1,
                          "config": json.dumps({"objects": {"background": props(color=da_cor("#E8EEF4"), transparency=lit("0D"))}})},
                         {"name": "s2", "displayName": "Detalhe", "width": 960, "height": 540, "filters": "[]", "config": "{}", "visualContainers": p2}], "filters": "[]"}
@@ -218,6 +220,8 @@ def casos_layout(ok):
         ok(f"tela: página certa passa {r or ''}", not r)
         r = tela("</style>", '[data-id="p1_7"]{margin-left:30px}[data-id="p1_6"]{background:#fff!important}[data-id="p1_4"]{display:none!important}</style>')
         ok(f"tela: visual deslocado, com outro fundo ou que não abriu {r}", "apareceu em" in r.get("Tabela", "") and "fundo" in r.get("Por estado", "") and "Receita" in r)
+        r = tela("e.de && e.ate ?", "false ?")
+        ok(f"tela: o filtro de datas mostra o período do original {r}", "período" in r.get("Período", "") and len(r) == 1)
         d2 = json.loads(json.dumps(dados))
         for ln in d2["datasets"]["p1_tabela"]["linhas"]:
             ln[-1] = 999.0

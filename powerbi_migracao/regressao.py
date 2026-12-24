@@ -225,7 +225,7 @@ def comparar_pastas(antes, depois, pedido=None, hoje=None, linhas=LINHAS) -> dic
         modelo = {n.casefold(): n for mod in M.modelos(antes) for n in _medidas(M.ler_modelo(antes, mod))}
         nomes = {modelo.get(k.casefold(), k): v for k, v in nomes.items()}
         pedidas = {modelo.get(k.casefold(), k) for k in pedidas}
-    ra, rb = M.relatorios(antes), M.relatorios(depois)
+    ra, rb = M.relatorios(antes) + M.antigos(antes), M.relatorios(depois) + M.antigos(depois)
     if not rb and not ra:
         raise M.Erro("a pasta não tem relatório (.Report): sem visual, não há número para comparar")
     with tempfile.TemporaryDirectory() as t:

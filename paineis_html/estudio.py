@@ -445,6 +445,10 @@ class Tela(http.server.BaseHTTPRequestHandler):
                 q = {k: v[0] for k, v in urllib.parse.parse_qs(q).items()}
                 self.close_connection = True
                 return self._enviar(200, "application/json", json.dumps(B.arquivo(self.rfile, n, q.get("ext", "").lower(), q.get("nome", "")), ensure_ascii=False).encode())
+            if caminho == "/api/mudar/arquivo":
+                q = {k: v[0] for k, v in urllib.parse.parse_qs(q).items()}
+                self.close_connection = True
+                return self._enviar(200, "application/json", json.dumps(EG.enviar(self.rfile, n, q.get("ext", "").lower(), q.get("nome", "")), ensure_ascii=False).encode())
             if caminho == "/api/fontes/arquivo":
                 if n > F.MAX_ARQUIVO:
                     self.close_connection = True

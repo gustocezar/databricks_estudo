@@ -1478,12 +1478,18 @@ const Motor = (() => {
     if (f.vai && ir) { alvo.setAttribute('role', 'button'); alvo.tabIndex = 0; alvo.style.cursor = 'pointer'; alvo.onclick = () => ir(f.vai); alvo.onkeydown = (x) => { if (x.key === 'Enter') ir(f.vai); }; }
   }
 
+  /** O período de um filtro de datas, como se lê. */
+  function periodo(e) {
+    const br = (d) => d.split('-').reverse().join('/');
+    return e.de && e.ate ? `${br(e.de)} a ${br(e.ate)}` : e.de ? `a partir de ${br(e.de)}` : e.ate ? `até ${br(e.ate)}` : 'período inteiro';
+  }
+
   /** O filtro no lugar em que o original o põe: lista suspensa, lista ou botões lado a lado. opcoes null = período. */
   function filtro(alvo, v, escolha, opcoes, atual, mudar) {
     alvo.textContent = ''; quadroDe(alvo, v);
     const f = (v.estilo && v.estilo.filtro) || {}, cab = f.cab || {}, it = f.item || {};
     if (cab.mostra !== false) pinta(el('div', { class: 'pm-fcab' }, alvo, cab.texto || v.titulo || escolha.rotulo), cab);
-    if (!opcoes) { pinta(el('div', { class: 'pm-sub' }, alvo, 'Período inteiro'), it); return; }
+    if (!opcoes) { pinta(el('div', { class: 'pm-sub pm-periodo' }, alvo, periodo(escolha)), it); return; }
     if (f.modo === 'Dropdown' || (!f.deitado && v.h < 90) || opcoes.length > 200) {
       const s = pinta(el('select', { 'data-k': v.parametro, 'aria-label': escolha.rotulo, class: 'pm-fsel' }, alvo), it);
       for (const o of opcoes) el('option', { value: o }, s, o);
@@ -1510,7 +1516,7 @@ const Motor = (() => {
       return { id: s.dataset.id, caixa: caixa(s), z: c.zIndex === 'auto' ? 0 : Number(c.zIndex), fundo: c.backgroundColor, raio: c.borderTopLeftRadius, borda: c.borderTopStyle === 'none' ? null : c.borderTopColor,
         titulo: h ? { texto: h.textContent, cor: cs(h).color, tam: parseFloat(cs(h).fontSize), alinha: cs(h).textAlign, cortado: corta(h) } : null, kpis: k.map((e) => e.textContent), cortado: dentro.some((x) => !x),
         texto: [...s.querySelectorAll('.pm-texto')].map((e) => e.textContent), linhas: [...s.querySelectorAll('tbody tr')].slice(0, 200).map((r) => [...r.children].map((q) => q.textContent)), total: [...s.querySelectorAll('tfoot td')].map((q) => q.textContent),
-        marcas: s.querySelectorAll('.pm-corpo rect,.pm-corpo path,.pm-corpo circle').length, legenda: s.querySelector('.pm-legenda') ? s.querySelector('.pm-legenda').dataset.pos : null, imagem: img ? img.naturalWidth > 0 : null, forma: !!s.querySelector('.pm-forma'), filtro: !!s.querySelector('.pm-fsel,.pm-flista,.pm-fcab') };
+        marcas: s.querySelectorAll('.pm-corpo rect,.pm-corpo path,.pm-corpo circle').length, legenda: s.querySelector('.pm-legenda') ? s.querySelector('.pm-legenda').dataset.pos : null, imagem: img ? img.naturalWidth > 0 : null, forma: !!s.querySelector('.pm-forma'), filtro: !!s.querySelector('.pm-fsel,.pm-flista,.pm-fcab'), periodo: (s.querySelector('.pm-periodo') || {}).textContent || null };
     }) };
   }
 
@@ -1561,7 +1567,7 @@ const Motor = (() => {
     else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
     else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H);
   }
-  return { visual, enfeite, filtro, pagina, medir, fmt, num, rot, escala };
+  return { visual, enfeite, filtro, periodo, pagina, medir, fmt, num, rot, escala };
 })();
 </script><script>
 const P = JSON.parse(document.getElementById('plano').textContent), D = JSON.parse(document.getElementById('dados').textContent);
@@ -1597,7 +1603,11 @@ function desenhar() {
   tela.style.cssText = `width:${p.largura}px;height:${p.altura}px;zoom:${Math.max(0.6, Math.min(1.4, $('area').clientWidth / p.largura))}`;
   const barra = $('filtros'), na = new Set((p.enfeites || []).filter((e) => e.tipo === 'filtro').map((e) => e.parametro)); barra.textContent = '';
   for (const k of p.filtros) {
-    const e = P.escolhas[k]; if (e.periodo || na.has(k)) continue;
+    const e = P.escolhas[k]; if (na.has(k)) continue;
+    if (e.periodo) {
+      const n = document.createElement('span'); n.className = 'pm-sub'; n.textContent = `${e.rotulo}: ${Motor.periodo(e)}${e.de || e.ate ? ' (fixo neste arquivo)' : ''}`;
+      barra.appendChild(n); continue;
+    }
     const l = document.createElement('label'); l.textContent = e.rotulo; l.appendChild(lista(p, k)); barra.appendChild(l);
   }
   if (p.filtros.filter((k) => !P.escolhas[k].periodo).length > 1) { const n = document.createElement('span'); n.className = 'pm-sub'; n.textContent = 'Um filtro por vez: escolher outro limpa o anterior.'; barra.appendChild(n); }

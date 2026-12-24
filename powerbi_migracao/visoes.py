@@ -79,6 +79,7 @@ def montar(pagina: dict, pais: dict, grupos: dict, bookmarks: list[dict]) -> lis
         novos = [v for v in vs if v["id"] in mostra - ja]
         mostra = {v["id"] for v in vs if v["id"] in mostra and (v["id"] not in ja or v["tipo"] in FILTROS or not any(_cobre(n, v) for n in novos))}
         nova = {**pagina, "id": f"{pagina['id']}~{len(saida)}", "titulo": f"{pagina['titulo']} · {nome}", "visao": nome, "visuais": [{**v, "oculto": False, "repetido": v["id"] in ja} for v in vs if v["id"] in mostra]}
+        nova["visuais"] += [{**v, "oculto": True, "repetido": True} for v in vs if v["id"] not in mostra and v["tipo"] in FILTROS and v.get("selecao")]      # escondido, mas filtra
         if not (b.get("options") or {}).get("suppressData"):
             nova["visao_filtra"] = True
         for v in vs:

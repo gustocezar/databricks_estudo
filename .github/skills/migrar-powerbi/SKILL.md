@@ -99,6 +99,7 @@ de novo. Repita até acabar ou até três voltas.
   não houver outro jeito.
 - Filtro Top N: `limite`, com o número e a medida que estão no original. Se a leitura não mostra o número, pergunte.
 - Toda resposta leva o `motivo`. Ela sai marcada como "traduzido pelo agente", e a marca não pode ser tirada.
+- Período pendente (relativo a hoje ou datas soltas): pergunte à pessoa as datas e escreva `filtros` com `de` e `ate`.
 - Não sabe a regra? Deixe pendente e diga. Pendência é resposta honesta; número aproximado não é.
 
 ## 4. Mostrar o que saiu
@@ -136,6 +137,15 @@ dados (`--dados <arquivo.pbix>`). O que ela não tiver fica como não conferido:
 (`"Página/Título": {titulo: {cor: "#1A2B3C"}, motivo: "..."}`); depois, `refazer`. Posição e tamanho vêm do arquivo e não se
 ajustam: se estão errados, diga que é defeito da ferramenta. Se você consegue ver imagens, abra as fotos de `original/` e de `captura/` lado a lado:
 a prova da foto aponta onde olhar, e não conclui sozinha. Nunca use uma foto do relatório novo como original, nem mude os limites para passar.
+
+**Mesmo período dos dois lados.** O painel abre no período salvo no filtro de datas do original, e a comparação usa esse
+período. Pelo arquivo, a coluna `filtros` do `CONFERENCIA.csv` diz como deixar o Power BI antes de ler cada número.
+Se a pessoa usa outro período, escreva-o em `decisoes.yml` (`filtros`, com `de` e `ate`) e refaça. Nunca compare um total
+com período com um total sem filtro.
+
+**Não opere o Power BI pela tela.** Não abra o editor de DAX nem clique ou digite no Power BI para buscar número. Pelo link,
+o comando pergunta sozinho; pelo arquivo, ele também pergunta sozinho ao relatório que a pessoa deixou aberto no Power BI Desktop, e só
+se isso falhar peça a ela que leia e anote. Se nenhum dos dois der, pare em NÃO CONCLUSIVO.
 
 Quando um valor não bate, a seção "Por que não bate" diz a causa provável, a evidência, de quem é a vez e o que fazer:
 

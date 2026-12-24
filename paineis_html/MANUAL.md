@@ -142,6 +142,7 @@ tentativa faz só as que faltaram. Os números anteriores só são trocados quan
 ## Mudar um indicador do Power BI
 
 Clique em **Mudar um indicador do Power BI**. Para treinar sem risco, use **Treinar com o projeto de exemplo**: é uma cópia de um projeto fictício.
+Para o seu relatório, envie o `.pbix` ou o `.pbit`: a tela monta um projeto à parte, mostra o que veio e o que ficou de fora, e o seu arquivo não muda.
 Para um relatório seu, escreva o caminho do projeto `.pbip` (no Power BI Desktop, *Salvar como > Projeto do Power BI*).
 
 1. **Pedir.** Mude, crie ou troque o nome de um indicador e diga o motivo. Nada muda no projeto ainda.

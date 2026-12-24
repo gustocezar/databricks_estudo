@@ -63,13 +63,14 @@ As skills rodam no Copilot, no Codex e no Claude Code. Os comandos fazem o mesmo
 | refazer um relatório do Power BI em HTML, React ou AI/BI | `/migrar-powerbi` | `migrar.py tudo <link ou arquivo> --nome <apelido>` · [guia](powerbi_migracao/README.md) |
 | escolher as melhorias do relatório e acompanhar cada uma | `/migrar-powerbi` | `migrar.py melhorias <apelido>` · [guia](powerbi_migracao/README.md#melhorias-aprovadas-da-proposta-à-prova) |
 | criar, mudar ou renomear um indicador e continuar no Power BI | `/mudar-powerbi` | `mudar.py propor <projeto .pbip> <pedido.yml> --nome <nome>` · [guia](powerbi_migracao/MUDAR.md) |
+| transformar um `.pbix` ou `.pbit` em projeto que se muda por código | `/mudar-powerbi` | `converter.py <arquivo>` · [guia](powerbi_migracao/MUDAR.md#do-pbix-ou-pbit-ao-projeto) |
 | saber o que mais mudou nos números | `/mudar-powerbi` | `mudar.py regressao <nome>` · [guia](powerbi_migracao/MUDAR.md#regressão-o-que-mais-mudou) |
 | criar um painel dizendo o que quero ver | `/painel-html` | `python3 paineis_html/estudio.py servir` · [manual](paineis_html/MANUAL.md) |
 | montar uma apresentação com os números do painel | `/painel-html` | `apresentacao.py sugerir <pasta>` · [guia](paineis_html/README.md) |
 | levar à esteira do Azure DevOps | — | [modelo](devops/azure_devops/README.md) |
 | resolver uma falha ou lentidão | — | [manual de sustentação](docs/07_SUSTENTACAO.md) |
 
-`migrar.py` e `mudar.py` ficam em `powerbi_migracao/`; `apresentacao.py`, em `paineis_html/`.
+`migrar.py`, `mudar.py` e `converter.py` ficam em `powerbi_migracao/`; `apresentacao.py`, em `paineis_html/`.
 
 ## Comece em 3 passos
 
