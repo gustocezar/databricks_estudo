@@ -104,8 +104,8 @@ python powerbi_migracao/migrar.py conferir relatorio_a
 python powerbi_migracao/migrar.py homologar relatorio_a --perfil <perfil>
 ```
 
-5. No `RECORTES.csv`, anote o que o Power BI mostra em 2 ou 3 linhas, com o filtro que cada linha pede. Rode o `homologar` de novo e leia a seção "Recortes" do
-   `HOMOLOGACAO.md`.
+5. Confira 2 ou 3 linhas com outro filtro. Abra `python paineis_html/estudio.py servir`, escolha o relatório e, no passo Conferir, preencha "Com outros filtros" e
+   clique em Comparar. Se preferir a planilha, anote no `RECORTES.csv` e rode o `homologar` de novo; o resultado sai na seção "Recortes" do `HOMOLOGACAO.md`.
 6. No Power BI, use Exportar > PowerPoint, como imagem, com os mesmos filtros. Depois rode o comando abaixo, que não usa o warehouse, e abra o `LAYOUT.html`:
 
 ```powershell

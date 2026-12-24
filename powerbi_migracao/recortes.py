@@ -243,7 +243,11 @@ def planilha(pasta):
     import migrar as M
     so, dados, rs, _ = todos(pasta)
     antes, ps = _anotado(pasta), _pontos(so, dados, rs)
-    if not ps:
+    if not ps:                             # sem recorte nesta leitura, o que ficou no arquivo é de outra
+        if antes:
+            (pasta / "RECORTES.csv").replace(pasta / "RECORTES.anterior.csv")
+        else:
+            (pasta / "RECORTES.csv").unlink(missing_ok=True)
         return
     with (pasta / "RECORTES.csv").open("w", encoding="utf-8-sig", newline="") as a:
         w = csv.writer(a, delimiter=";")

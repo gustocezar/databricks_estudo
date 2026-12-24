@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 24/12/2026
 
+### Os recortes se conferem na tela do estúdio
+- **O que mudou:** no passo Conferir, abaixo dos números da tela inicial, a tela mostra "Com outros filtros": cada recorte, o valor do Databricks e o campo para o do Power BI. O botão Comparar grava e compara as duas partes. Um valor recusado diz qual linha é, e nenhuma das duas planilhas é gravada. Leitura nova sem nenhum recorte guarda o que já foi digitado em `RECORTES.anterior.csv`.
+- **Por quê:** quem confere pelo arquivo precisava abrir o `RECORTES.csv` numa planilha e voltar à linha de comando.
+- **Onde:** `paineis_html/estudio_powerbi.py`, `paineis_html/estudio/tela.html`, `powerbi_migracao/recortes.py` e `governanca/mutantes.py`.
+- **Conferência:** `estudio.py testar` 325/325 (6 casos novos); mutantes `tela_powerbi` 22/22 (2 novos) e `recortes` 8/8. No navegador, com relatório fictício: valor inválido recusado sem perder o digitado, recorte errado reprovado com a causa, e a página sem estourar a largura de celular.
+- **Não verificado:** um relatório de verdade na tela, e o Windows. Meses e combinações continuam vindo só do comando `migrar.py recortes`; a tela avisa.
+- **Docs atualizadas:** quadro 09 · onde está · README da migração · roteiro do trabalho · funcionalidades · inventário
+
 ### Correção: as apresentações de exemplo acompanham o motor de desenho novo
 - **O que mudou:** as seis apresentações do exemplo fictício foram geradas de novo. No gráfico de barras deitadas com uma série só, o número volta a aparecer mesmo com a barra fina.
 - **Por quê:** o CI do commit `367ddf8` reprovou com "exemplo do Git em dia". A mudança do layout mexeu em `powerbi_migracao/motor.js`, que as apresentações também usam, e na hora não rodei o teste delas.

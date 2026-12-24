@@ -151,8 +151,8 @@ def _json(pasta, f, senao=None):
     return json.loads((pasta / f).read_text(encoding="utf-8")) if (pasta / f).exists() else senao
 
 
-def _planilha(pasta) -> list[dict]:
-    f = pasta / "CONFERENCIA.csv"
+def _planilha(pasta, arquivo="CONFERENCIA.csv") -> list[dict]:
+    f = pasta / arquivo
     if not f.exists() or not (pasta / "dados.json").exists():      # sem consulta, os números da planilha são de outra leitura
         return []
     with f.open(encoding="utf-8-sig", newline="") as a:
@@ -300,6 +300,7 @@ def _tudo(pasta, nome=None) -> dict:
                            "baseline": _json(pasta, "baseline.json", {}).get("criada_em"), "databricks": databricks, "tabelas": a["tabelas"]["total"]},
             "escopo": _escopo(pasta), "ficticio": _ficticio(pasta), "origem": origem, "homologacao": hom, "tempo": tempos and tempos[-1],
             "pelo_link": bool((_json(pasta, "inventario.json", {}).get("api") or {}).get("modelo")), "planilha": [[r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"], r.get("filtros") or ""] for r in pl],
+            "recortes": [[r["recorte"], r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"]] for r in _planilha(pasta, "RECORTES.csv")], "recortes_meses": (pasta / "recortes.json").exists(),
             "melhorias": mel, "aceite": ac, "passo": passo, "feitos": feitos, "proximo": frase}
 
 
@@ -368,22 +369,28 @@ def arquivo(fluxo, tamanho: int, ext: str, nome: str) -> dict:
     return r
 
 
-def anotar(pasta, valores):
-    """Grava na planilha o que a pessoa leu no Power BI. Só a coluna power_bi muda, e só aceita número."""
-    ls = _planilha(pasta)
+def anotar(pasta, valores, recortes=None):
+    """Grava nas planilhas o que a pessoa leu no Power BI. Confere as duas antes de gravar: erro numa não deixa a outra pela metade."""
+    prontas = [(f, _lidos(_planilha(pasta, f), v)) for f, v in (("CONFERENCIA.csv", valores), ("RECORTES.csv", recortes)) if v is not None]
+    for f, ls in prontas:
+        if ls:
+            with (pasta / f).open("w", encoding="utf-8-sig", newline="") as a:
+                w = csv.DictWriter(a, list(ls[0]), delimiter=";")
+                w.writeheader()
+                w.writerows(ls)
+
+
+def _lidos(ls, valores) -> list[dict]:
+    """As linhas com o que a pessoa digitou. Só a coluna power_bi muda, e só aceita número."""
     if not isinstance(valores, list) or len(valores) != len(ls) or not all(isinstance(v, str) for v in valores):
         raise Recusado("Os números mudaram desde que a tela abriu. Abra o relatório de novo.")
     for r, v in zip(ls, valores):
         v = v.strip()
         texto = not NUMERO.fullmatch(r["databricks"])           # medida que mostra palavra, como "Sim"
         if v and ((texto and not re.fullmatch(r"[^=+\-@;\s][^;\r\n]{0,59}", v)) or (not texto and (not NUMERO.fullmatch(v) or M.numero(v)[0] is None))):
-            raise Recusado(f"Não entendi o valor de {r['visual'] or r['pagina']} · {r['valor']}. Escreva como aparece no Power BI, por exemplo 1.234,56 ou 12,3%.")
+            raise Recusado(f"Não entendi o valor de {r['visual'] or r['pagina']} · {r['valor']}{' (' + r['recorte'] + ')' if r.get('recorte') else ''}. Escreva como aparece no Power BI, por exemplo 1.234,56 ou 12,3%.")
         r["power_bi"] = v
-    if ls:
-        with (pasta / "CONFERENCIA.csv").open("w", encoding="utf-8-sig", newline="") as a:
-            w = csv.DictWriter(a, list(ls[0]), delimiter=";")
-            w.writeheader()
-            w.writerows(ls)
+    return ls
 
 
 def buscar_numeros(pasta, login, executar):
@@ -440,8 +447,8 @@ def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
     if caminho == "/api/powerbi/homologar":
         if not (pasta / "dados.json").exists():
             raise Recusado("Busque os números no Databricks antes de comparar.")
-        if corpo.get("valores") is not None:
-            anotar(pasta, corpo["valores"])        # antes do login: o que a pessoa digitou não se perde
+        if corpo.get("valores") is not None or corpo.get("recortes") is not None:
+            anotar(pasta, corpo.get("valores"), corpo.get("recortes"))        # antes do login: o que a pessoa digitou não se perde
         login.exigir()
         with _claro("A comparação falhou"):
             M.validar(pasta, login.perfil)
@@ -563,6 +570,7 @@ def casos_da_migracao(caso, T, b, r, lg, recusa, tmp):
         caso("power bi: o valor diferente reprova e vem com a causa e o que fazer", h["parecer"] == H.REPROVADO_P and h["impedem"] >= 1 and h["porque"] and h["porque"][0]["causa"] and h["porque"][0]["acao"])
         h = pedir("homologar", valores=[""] * len(certo))
         caso("power bi: valor em branco sai como não conferido, e não homologa", h["homologacao"]["nao_conferidos"] >= 1 and not h["homologacao"]["parecer"].startswith("HOMOLOGADO"))
+        casos_dos_recortes(caso, pasta, pedir, recusa, banco)
         caso("power bi: buscar os números de novo tira o parecer anterior", pedir("numeros", banco)["homologacao"] is None)
         v = next(v for pg in _json(pasta, "plano.json")["paginas"] for v in pg["visuais"] if v.get("dataset") and v.get("titulo"))
         an = json.dumps({"events": [{"name": "Visual Container Lifecycle", "start": "2026-12-17T10:00:00Z", "end": "2026-12-17T10:00:02Z", "metrics": {"visualTitle": v["titulo"]}}]})
@@ -667,6 +675,26 @@ def casos_da_conexao(caso, pasta, login):
     except conexao.Falha as e:
         r = e.tipo
     caso("power bi: queda na leitura do catálogo não vira tabela que falta", r == "conexao" and C.ler(pasta) == antes)
+
+
+def casos_dos_recortes(caso, pasta, pedir, recusa, banco):
+    """O mesmo relatório com um filtro aplicado: a tela mostra, grava e compara."""
+    def com_filtro(sql):
+        ok, erro, ls = banco(sql)
+        return ok, erro, ls + [{k: "SP" if v == M.dax.TODOS else "77" if v == "1234.5" else v for k, v in ln.items()} for ln in ls if M.dax.TODOS in ln.values()]
+    e = pedir("numeros", com_filtro)
+    rs, tela, plan = e["recortes"], ["1.234,50"] * len(e["planilha"]), pasta / "CONFERENCIA.csv"
+    caso("power bi: a tela recebe o que conferir com outro filtro, e avisa que faltam os meses", rs and all(": SP" in x[0] and x[4] == "77" and x[5] == "" for x in rs) and e["recortes_meses"] is False)
+    h = pedir("homologar", valores=tela, recortes=["77"] * len(rs))
+    caso("power bi: o recorte digitado igual é aprovado e fica gravado", [x[5] for x in h["recortes"]] == ["77"] * len(rs) and any(": SP" in i[1] and i[4] == H.APROVADO for i in h["homologacao"]["itens"]))
+    h = pedir("homologar", valores=tela, recortes=["78"] + ["77"] * (len(rs) - 1))
+    caso("power bi: recorte diferente reprova, mesmo com a tela inicial igual", h["homologacao"]["parecer"] == H.REPROVADO_P and h["homologacao"]["impedem"] >= 1)
+    antes = plan.read_bytes()
+    dito = recusa(pedir, "homologar", valores=["5"] * len(tela), recortes=["abc"] + [""] * (len(rs) - 1))
+    caso("power bi: recorte fora do formato é recusado, diz qual, e nada é gravado", "Não entendi" in dito and ": SP" in dito and plan.read_bytes() == antes)
+    caso("power bi: lista de recortes de outro tamanho é recusada", "mudaram" in recusa(pedir, "homologar", valores=tela, recortes=["77"] * (len(rs) + 1)))
+    e = pedir("numeros", banco)
+    caso("power bi: leitura sem recorte não mostra os de antes, e guarda o que foi digitado", all(x[4] != "77" for x in e["recortes"]) and (e["recortes"] or (pasta / "RECORTES.anterior.csv").exists()))
 
 
 def casos_do_aceite(caso, pasta, pedir, recusa, r):
