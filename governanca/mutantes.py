@@ -492,6 +492,27 @@ PORTOES = {
         ("recorte-diferente-passa", "REPROVADO if ex else APROVADO, True,", "INFO if ex else APROVADO, True,", "erro que só aparece com filtro homologa"),
         ("fora-vira-aprovado", "NAO_CONFERIDO, False, x) for k, x", "APROVADO, False, x) for k, x", "recorte não conferido aparece como aprovado"),
     ], "powerbi_migracao/recortes.py"),
+    "aparencia": ("powerbi_migracao/aparencia.py", [
+        ("fora-calado", "                    elif not desligado and v is not False:", "                    elif False:", "o que o painel não desenha some da conferência"),
+        ("regra-calada", '                        fora.append("cor por regra")', "                        pass", "cor por regra some sem aviso"),
+        ("tema-trocado", "series[i - 2] if i - 2 < len(series)", "series[i - 1] if i - 1 < len(series)", "a série sai com a cor da vizinha"),
+        ("base-manda", 'key=lambda x: "RegisteredResources" in x[0]', 'key=lambda x: "BaseThemes" in x[0]', "o tema-base passa por cima do tema do relatório"),
+        ("fonte-livre", """re.sub(r"[^\\w ,'\\-]", "", str(f or ""))""", 'str(f or "")', "a fonte do arquivo entra no estilo sem limpar"),
+        ("rotulo-ligado", 'out["rotulos"].setdefault("mostra", False)', 'out["rotulos"].setdefault("mostra", True)', "mostra número que o original não mostra"),
+    ], "powerbi_migracao/conferir_layout.py"),
+    "layout": ("powerbi_migracao/conferir_layout.py", [
+        ("fora-do-lugar", "abs(b[c] - v[c]) <= FOLGA", "abs(b[c] - v[c]) <= 900", "visual fora do lugar passa por igual"),
+        ("fundo-passa", "if _longe(fa, fb) > COR_LIMITE else []", "if False else []", "fundo de outra cor passa"),
+        ("tinta-passa", "if soma / pesa > TINTA_LIMITE:", "if False:", "desenho em outro lugar passa"),
+        ("cor-passa", "if ca and cb and _longe(ca, cb) > COR_LIMITE * 2:", "if False:", "série de outra cor passa"),
+        ("proporcao-livre", "/ (lado[0] / lado[1]) - 1) > 0.03:", "/ (lado[0] / lado[1]) - 1) > 9:", "compara foto com menus e margens"),
+        ("pagina-trocada", "    if len(fotos) != len(titulos):", "    if False:", "compara a foto de uma página com outra"),
+        ("pendente-parecido", 'if v.get("pendente") else comparar_area', "if False else comparar_area", "visual não convertido passa por parecido"),
+        ("sem-foto-ok", '        o += [f"**Não conferida**', '        o += [f"**Conferida**', "sem foto, diz que conferiu"),
+    ], "powerbi_migracao/conferir_layout.py"),
+    "layout_pagina": ("powerbi_migracao/escopo.py", [
+        ("grade-com-formas", 'p["arrumada"] = True', 'p["arrumada"] = False', "página reorganizada sai com as formas do original por cima"),
+    ], "powerbi_migracao/conferir_layout.py"),
     "converter": ("powerbi_migracao/converter.py", [
         ("sem-conferir", "    if ruins:\n", "    if False:\n", "grava um projeto com fórmula diferente da original"),
         ("confere-nada", "return diferencas(a, b)", "return []", "a conferência aprova qualquer modelo"),

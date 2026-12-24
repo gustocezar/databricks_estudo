@@ -2,9 +2,12 @@ export type Coluna = { nome: string; rotulo: string; papel: string; f: { t: stri
 export type Visual = {
   id: string; tipo: string; x: number; y: number; w: number; h: number; titulo?: string | null; subtitulo?: string | null;
   texto?: string[]; dataset?: string; total?: string; sub_coluna?: string; colunas?: Coluna[]; pendente?: string;
-  empilhada?: boolean; pct100?: boolean; rosca?: boolean;
+  empilhada?: boolean; pct100?: boolean; rosca?: boolean; z?: number; estilo?: Record<string, unknown>;
 };
-export type Pagina = { id: string; titulo: string; largura: number; altura: number; oculta: boolean; filtros: string[]; visuais: Visual[] };
+export type LugarDoFiltro = { x: number; y: number; w: number; h: number; z?: number; estilo?: Record<string, unknown> };
+export type Enfeite = LugarDoFiltro & { id: string; imagem?: string; texto?: string };
+export type Pagina = { id: string; titulo: string; largura: number; altura: number; oculta: boolean; filtros: string[]; visuais: Visual[];
+  lugares?: Record<string, LugarDoFiltro>; enfeites?: Enfeite[]; fundo?: string; imagem?: string };
 export type Plano = {
   nome: string; cores: string[]; tema: { origem: string; fundo: string; cartao: string; texto: string; selecao: string };
   paginas: Pagina[]; escolhas: Record<string, { rotulo: string; periodo: boolean; padrao: string; de?: string; ate?: string }>;
@@ -13,5 +16,7 @@ export type Plano = {
 export type Linha = Record<string, unknown>;
 declare const Motor: {
   visual(alvo: HTMLElement, v: Visual, linhas: Linha[] | null, total: Linha[] | null, cores: string[]): void;
+  pagina(alvo: HTMLElement, p: Pagina): void;
+  lugar(alvo: HTMLElement, g: LugarDoFiltro): void;
 };
 export default Motor;

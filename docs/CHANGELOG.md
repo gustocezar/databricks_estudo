@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 24/12/2026
 
+### O relatório migrado sai com a aparência do original, e o layout passa a ser conferido
+- **O que mudou:** o HTML e o React usam fonte, cores, bordas, sombra, fundo, rótulos, legenda e unidade do número que estão no arquivo e no tema do Power BI. O filtro fica no lugar do original, e as imagens e as formas simples aparecem. O comando novo `migrar.py layout <apelido>` confere pelo arquivo (posição, tamanho e o que ficou de fora) e, com `--original`, pela imagem: a foto do Power BI contra a do painel, visual por visual.
+- **Por quê:** o dono pediu o layout mais idêntico, com verificação em mais de um jeito.
+- **Travas:** o que o arquivo pede e o painel não desenha sai escrito; sem a foto do original, a imagem fica "não conferida"; foto com menus, ou com número de páginas diferente, é recusada; cor por regra não vira cor fixa; fonte e cor do arquivo são limpas antes de entrar na página. O layout não muda o parecer dos números. Página reorganizada por `escopo.yml` não leva as formas do original.
+- **Junto:** o eixo de percentual com passo pequeno deixou de repetir o mesmo rótulo.
+- **Onde:** `powerbi_migracao/aparencia.py`, `conferir_layout.py` e `testes_layout.py` (novos), `leitor.py`, `desenho.py`, `escopo.py`, `migrar.py`, `motor.js`, `motor.css`, `react_modelo/`, `exemplo/`; skill `migrar-powerbi`; portões `aparencia`, `layout` e `layout_pagina`.
+- **Conferência:** `conferir_layout.py` 39/39, com o painel fictício fotografado no Chrome e as cores lidas da foto; `migrar.py testar` 325/325 e melhorias 37/37; `homologar.py testar` 35/35; `mudar.py testar` ok; `estudio.py testar` 319/319; mutantes 6 de 6, 8 de 8 e 1 de 1.
+- **Não verificado:** a foto exportada de um Power BI de verdade contra a nossa; o app React compilado e aberto com o layout novo; o Edge e o Windows; relatório lido pelo link, que vem sem as imagens. Os limites da comparação de imagem foram escolhidos com casos fictícios.
+- **Docs atualizadas:** README e teste no trabalho da migração · skill migrar-powerbi · ONDE_ESTA · 09 · funcionalidades · inventário
+
 ### A homologação do Power BI compara vários recortes, e não só a tela inicial
 - **O que mudou:** pelo link, o `homologar` compara também cada opção de cada filtro (até 12 por filtro, as que mais pesam e a menor). O comando novo `migrar.py recortes` consulta o primeiro, o do meio e o último mês com dado e uma combinação de filtros, e o `homologar` compara esses também. O `refazer` já faz tudo. Pelo arquivo, `RECORTES.csv` traz alguns recortes para anotar.
 - **Por quê:** o dono pediu mais verificação. Uma medida pode bater no total e errar quando a pessoa escolhe um filtro.

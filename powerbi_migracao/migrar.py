@@ -19,6 +19,8 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
                              com --ficticio, compara os dois relatórios lendo o mesmo dado fictício: prova só as fórmulas
   recortes   <apelido>       consulta (warehouse) um mês por vez e uma combinação de filtros, para o `homologar` comparar também
                              nesses recortes; cada opção de filtro já entra sozinha, sem consulta nova
+  layout     <apelido> [--original <.pptx|.png|pasta>] [--ficticio]   confere a aparência: pelo arquivo, sempre; pela imagem, com a
+                             foto do original (Exportar > PowerPoint) contra a do nosso painel, visual por visual; sem warehouse
   homologar  <apelido>       matriz de validação contra o Power BI (valores, indicadores, descrições e estrutura), o
                              diagnóstico de cada valor que não bate e o parecer; o catálogo é lido só pela API
   refazer    <apelido>       relê a origem com as correções de decisoes.yml, consulta (warehouse) e homologa de novo;
@@ -36,6 +38,7 @@ A saída fica em specs/.local/powerbi/<apelido>/, fora do Git. O que o tradutor 
 resposta, para decisoes.yml: rode `tudo` de novo e ela entra, marcada como "traduzido pelo agente"."""
 from __future__ import annotations
 
+import collections
 import csv
 import datetime as dt
 import json
@@ -45,6 +48,7 @@ import re
 import shutil
 import sys
 import tempfile
+import zipfile
 
 import yaml
 
@@ -811,6 +815,21 @@ def main(args=None) -> int:
                              H.NAO_CONCLUSIVO: "faltam valores do Power BI: dê acesso ao modelo (link) ou preencha a coluna power_bi do CONFERENCIA.csv",
                              H.REPROVADO_P: "corrija em decisoes.yml o que o diagnóstico aponta ao agente e rode `refazer`; o que aponta ao dono vai para ele"}[p])
             return H.codigo(p)
+        if cmd == "layout" and alvo:
+            import conferir_layout as CL
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "plano.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            inv, plano = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json"))
+            try:
+                r = CL.conferir(pasta, inv, plano, pathlib.Path(op["original"]).expanduser() if op.get("original") else None, "--ficticio" in args)
+            except (CL.Erro, OSError, zipfile.BadZipFile) as e:
+                sys.exit(f"layout: {e}")
+            for n, k in (("pelo arquivo", "arquivo"), ("pela imagem", "imagem")):
+                conta = collections.Counter(i["situacao"] for i in r[k] or [])
+                print(f"{n}: " + (", ".join(f"{q} {s}" for s, q in conta.most_common()) if r[k] is not None else "não conferido, falta --original com a foto do Power BI"))
+            print("LAYOUT.md" + (" e LAYOUT.html" if r["imagem"] is not None else ""))
+            return 1 if any(i["situacao"] in (CL.OLHAR, CL.SEM) for k in ("arquivo", "imagem") for i in r[k] or []) else 0
         if cmd in ("consultar", "conferir", "publicar", "recortes") and alvo:
             pasta = SAIDA / Q.apelido(alvo)
             if not (pasta / "plano.json").exists():

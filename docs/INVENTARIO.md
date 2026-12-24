@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 24/12/2026 08:53. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 24/12/2026 13:03. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -132,8 +132,10 @@
 | `paineis_html` | `estudio_teams.py` | Bot do Teams: a pessoa escreve o pedido e recebe um cartão com os números, um gráfico e o link do painel (opção T2). |
 | `paineis_html` | `painel_html.py` | Painel HTML a partir de um pedido em texto livre: o agente especifica, o warehouse dá os números, o código desenha. |
 | `paineis_html/teams` | `testes_sdk.py` | O bot pelo SDK da Microsoft, com o serviço do Teams trocado por um servidor desta máquina. Sem rede e sem registro. |
+| `powerbi_migracao` | `aparencia.py` | A aparência do relatório original: fonte, cor, rótulo, fundo, borda, eixo, legenda, forma e imagem de cada visual. |
 | `powerbi_migracao` | `assessment.py` | Assessment do Power BI na leitura: os big numbers do que existe (tabelas, colunas, joins, regras, indicadores, páginas e |
 | `powerbi_migracao` | `catalogo_uc.py` | Liga a origem do Power BI ao Unity Catalog: cada tabela do modelo que lê o Databricks é procurada no catálogo, e a |
+| `powerbi_migracao` | `conferir_layout.py` | Confere o layout de dois jeitos independentes, para um pegar o que o outro deixa passar: |
 | `powerbi_migracao` | `converter.py` | Converte um .pbix ou .pbit em projeto do Power BI (.pbip), com o modelo em TMDL, para poder mudar por código. |
 | `powerbi_migracao` | `dax.py` | Traduz DAX para SQL do Databricks respeitando o contexto de filtro de cada visual. Sem modelo de linguagem: o que o |
 | `powerbi_migracao` | `desenho.py` | Do inventário do Power BI ao plano de migração, e do plano às três entregas: HTML, app React (AppKit) e painel AI/BI. |
@@ -153,6 +155,7 @@
 | `powerbi_migracao` | `testes.py` | Testes sem rede: leitura de cada tipo de arquivo, o link simulado, a tradução contra contas à parte, as três saídas, |
 | `powerbi_migracao` | `testes_converter.py` | Casos sem rede do converter.py, com um relatório fictício: python3 powerbi_migracao/testes_converter.py testar |
 | `powerbi_migracao` | `testes_formas.py` | As formas novas (cascata, mapa de calor, barra com meta, gráficos lado a lado, cartão com tendência), da escolha ao desenho. |
+| `powerbi_migracao` | `testes_layout.py` | Casos fictícios da aparência e da conferência de layout, sem rede: python3 powerbi_migracao/conferir_layout.py |
 | `powerbi_migracao` | `testes_melhorias.py` | Casos sem rede das melhorias do assessment: python3 powerbi_migracao/testes_melhorias.py testar |
 | `powerbi_migracao` | `testes_mudar.py` | Casos sem rede do mudar.py: python3 powerbi_migracao/testes_mudar.py testar |
 | `powerbi_migracao` | `testes_periodo.py` | Período salvo no filtro de datas do original: a réplica abre nele e a homologação compara nele. Tudo fictício, sem rede. |
@@ -250,8 +253,8 @@
 
 | App | Estado |
 |---|---|
-| dqx-studio | ACTIVE |
-| genie-ontology-readiness | STOPPED |
+| dqx-studio | STOPPED |
+| fabrica-dge-portal-dev | ACTIVE |
 | painel-carteira | STOPPED |
 
 ## Metadados (última auditoria)

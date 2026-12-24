@@ -193,6 +193,7 @@ def arrumar(rel, modelo) -> None:
         if p.get("dica"):
             continue
         mostra = [v for v in p["visuais"] if not v["oculto"] and v["tipo"] not in FILTROS and (any(v["papeis"].values()) or v["tipo"] == "textbox" and v["texto"])]
+        p["arrumada"] = True                              # a grade é nossa: as formas, o lugar dos filtros e as letras do original não valem mais
         p["largura"] = LARGURA
         p["altura"] = max(200, _grade(mostra, LARGURA, 1 if modelo == "detalhado" else 2))
 

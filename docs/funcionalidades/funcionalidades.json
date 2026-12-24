@@ -270,6 +270,7 @@
     "Migrar um relatório do Power BI (17/12)",
     "Classe de cada diferença (23/12)",
     "Período do original na migração (24/12)",
+    "Layout do original na migração (24/12)",
     "Recortes na homologação (24/12)",
     "Converter `.pbix` e `.pbit` em projeto (23/12)",
     "Mudar o Power BI por código (22/12)"
@@ -343,7 +344,7 @@
      "segundos": 1.2
     }
    ],
-   "lacunas": 12
+   "lacunas": 13
   },
   {
    "id": "catalogo",
@@ -1011,6 +1012,16 @@
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Período do original na migração (24/12)",
    "falta": "um relatório real com período salvo; a pergunta em DAX com datas feita ao Power BI de verdade; o app React e o painel AI/BI abertos no período",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Layout do original na migração (24/12)",
+   "falta": "a foto exportada de um Power BI de verdade contra a nossa; o app React aberto com o layout novo; Edge e Windows",
    "evidencia": "o 09 não diz o que espera",
    "quem": "não anotado",
    "impacto": "não anotado",

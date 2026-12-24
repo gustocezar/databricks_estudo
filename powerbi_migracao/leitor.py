@@ -34,6 +34,7 @@ import urllib.request
 import webbrowser
 import zipfile
 
+import aparencia
 import pedido
 import visoes
 
@@ -422,7 +423,9 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
             "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs),
             "selecao_nao_lida": _tem_selecao(objs) and not _selecao(objs),
             "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None,
-            "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs)}
+            "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs),
+            "estilo": aparencia.ler(cfg.get("visualType", "?"), objs, caixa, sum(len(x) for x in (papeis or {}).values())),
+            **({"recurso": aparencia.recurso(objs)} if cfg.get("visualType") == "image" else {})}
 
 
 def _rotulos(objs) -> list[dict]:
@@ -457,6 +460,10 @@ def _apoio(x) -> list[dict]:
         for v in x:
             out += _apoio(v)
     return [c for i, c in enumerate(out) if c not in out[:i]]
+
+
+def _da_pagina(objs) -> dict:
+    return {g: objs[g] for g in ("background", "outspace") if g in (objs or {})}
 
 
 def _tem_selecao(objs) -> bool:
@@ -507,7 +514,7 @@ def ler_pbir(arq: dict[str, str]) -> dict:
             vs[-1]["seletor"] = list(dict.fromkeys((campo(x.get("parameterExpr") or {}) or {}).get("nome") or "parâmetro de campo"
                                                    for q in ((v["visual"].get("query") or {}).get("queryState") or {}).values() for x in q.get("fieldParameters") or []))
         paginas += visoes.montar({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
-                        "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "dica": p.get("type") == "Tooltip",
+                        "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "objetos": _da_pagina(p.get("objects")), "dica": p.get("type") == "Tooltip",
                         "sem_filtro": [[x.get("source"), x.get("target")] for x in p.get("visualInteractions") or [] if x.get("type") == "NoFilter"],
                         "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in (rel.get("filterConfig") or {}).get("filters", [])) if x], "aplica_filtros": _aplica_filtros(rel)}
@@ -548,7 +555,7 @@ def ler_layout(doc: dict) -> dict:
             vs.append(visual(cfg.get("name", f"v{i}"), {"x": vc.get("x", 0), "y": vc.get("y", 0), "width": vc.get("width", 0), "height": vc.get("height", 0), "z": vc.get("z", 0)},
                              sv, _js(vc.get("filters"), []), alias, papeis, od, (sv.get("display") or {}).get("mode") == "hidden"))
         paginas += visoes.montar({"id": s.get("name"), "titulo": s.get("displayName"), "largura": s.get("width", 1280), "altura": s.get("height", 720),
-                        "oculta": cfgp.get("visibility") == 1, "dica": cfgp.get("type") == 1, "visuais": vs,
+                        "oculta": cfgp.get("visibility") == 1, "objetos": _da_pagina(cfgp.get("objects")), "dica": cfgp.get("type") == 1, "visuais": vs,
                         "sem_filtro": [[x.get("source"), x.get("target")] for x in cfgp.get("relationships") or [] if x.get("type") == 3],
                         "filtros": [x for x in (filtro(f) for f in _js(s.get("filters"), [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in _js(doc.get("filters"), [])) if x], "aplica_filtros": _aplica_filtros(_js(doc.get("config"), {}))}
@@ -584,6 +591,8 @@ def ler_zip(origem, abrir_modelo=None) -> dict:
         else:
             rel = {"paginas": [], "filtros": []}
         rel["tema"] = tema({n: ler(n) for n in nomes if n.startswith("Report/StaticResources/RegisteredResources/") and n.endswith(".json")})
+        rel["aparencia"] = aparencia.temas({n: ler(n) for n in nomes if n.startswith("Report/StaticResources/") and n.endswith(".json")})
+        rel["imagens"] = aparencia.imagens({n: z.read(n) for n, i in nomes.items() if n.startswith("Report/StaticResources/RegisteredResources/") and i.file_size <= aparencia.MAX_IMAGEM})
         avisos, modelo = [], None
         if "DataModelSchema" in nomes:
             modelo = ler_tmsl(json.loads(ler("DataModelSchema")))
@@ -685,7 +694,7 @@ def ler_partes(partes: dict[str, str]) -> dict:
     pbir = {k.split("definition/", 1)[1]: v for k, v in partes.items() if "definition/" in k and k.endswith(".json")}
     antigo = next((v for k, v in partes.items() if k.split("/")[-1] == "report.json" and "definition/" not in k), None)
     return {"modelo": ler_tmdl(tmdl) if tmdl else ler_tmsl(json.loads(bim)) if bim else modelo_vazio(),
-            "relatorio": {**(ler_pbir(pbir) if pbir else ler_layout(json.loads(antigo)) if antigo else {"paginas": [], "filtros": []}), "tema": tema(partes)}, "avisos": []}
+            "relatorio": {**(ler_pbir(pbir) if pbir else ler_layout(json.loads(antigo)) if antigo else {"paginas": [], "filtros": []}), "tema": tema(partes), "aparencia": aparencia.temas(partes)}, "avisos": []}
 
 
 def _partes_pasta(p: pathlib.Path) -> dict[str, str]:
@@ -711,6 +720,8 @@ def ler_pbip(caminho: pathlib.Path) -> dict:
             partes.update({"modelo/" + k: v for k, v in _partes_pasta((rel / ref["byPath"]["path"]).resolve()).items()})
         liga = pedido.conexao((ref.get("byConnection") or {}).get("connectionString") or "")
     inv = ler_partes(partes)
+    inv["relatorio"]["imagens"] = aparencia.imagens({f.relative_to(rel).as_posix(): f.read_bytes() for f in sorted(rel.glob("StaticResources/RegisteredResources/*"))
+                                                     if f.is_file() and f.stat().st_size <= aparencia.MAX_IMAGEM})
     if liga:
         inv["conexao"] = liga
     if not inv["modelo"]["tabelas"]:

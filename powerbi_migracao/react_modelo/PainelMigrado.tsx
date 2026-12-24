@@ -1,9 +1,9 @@
 // O relatório do Power BI como página do AppKit. Cada consulta é um arquivo config/queries/<nome>.obo.sql e roda como a
 // pessoa que abriu o app: o Unity Catalog aplica as permissões dela. Nenhum número está escrito neste código.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sql } from '@databricks/appkit-ui/js';
 import { useAnalyticsQuery } from '@databricks/appkit-ui/react';
-import Motor, { type Linha, type Visual } from './motor';
+import Motor, { type Linha, type LugarDoFiltro, type Pagina, type Visual } from './motor';
 import { PLANO } from './plano';
 import './motor.css';
 
@@ -29,7 +29,7 @@ function Desenho({ v, linhas, total }: { v: Visual; linhas: Linha[] | null; tota
   useEffect(() => {
     if (alvo.current) Motor.visual(alvo.current, v, linhas, total, PLANO.cores);
   }, [v, linhas, total]);
-  return <div ref={alvo} />;
+  return <div ref={alvo} style={{ height: '100%' }} />;
 }
 
 function Aviso({ v, texto }: { v: Visual; texto: string }) {
@@ -69,6 +69,20 @@ function Lista({ p, estado, mudar }: { p: string; estado: Estado; mudar: (k: str
   );
 }
 
+/** Fundo, formas e imagens do original. */
+function Fundo({ pg }: { pg: Pagina }) {
+  const alvo = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (alvo.current) { alvo.current.textContent = ''; Motor.pagina(alvo.current, pg); } }, [pg]);
+  return <div ref={alvo} style={{ position: 'absolute', inset: 0 }} />;
+}
+
+/** O filtro fica onde estava no original. */
+function Lugar({ g, children }: { g: LugarDoFiltro; children: ReactNode }) {
+  const alvo = useRef<HTMLElement>(null);
+  useEffect(() => { if (alvo.current) Motor.lugar(alvo.current, g); }, [g]);
+  return <section ref={alvo} className="pm-v pm-lugar pm-filtros">{children}</section>;
+}
+
 export function PainelMigrado() {
   const [aba, setAba] = useState(0);
   const [estado, setEstado] = useState<Estado>(() => Object.fromEntries(Object.entries(PLANO.escolhas).flatMap(([k, e]) => (e.periodo ? [[`${k}_de`, e.de ?? '1900-01-01'], [`${k}_ate`, e.ate ?? '2999-12-31']] : [[k, e.padrao]]))));
@@ -91,11 +105,15 @@ export function PainelMigrado() {
             style={{ padding: '8px 12px', borderBottom: `2px solid ${i === aba ? t.selecao : 'transparent'}`, fontWeight: i === aba ? 600 : 400 }}>{p.titulo}</button>
         ))}
       </nav>
-      <div className="pm-filtros">{pg.filtros.map((p) => <Filtro key={p} p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} />)}</div>
+      <div className="pm-filtros">{pg.filtros.filter((p) => !pg.lugares?.[p]).map((p) => <Filtro key={p} p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} />)}</div>
       <div ref={area} style={{ overflowX: 'auto' }}>
         <div className="pm-tela" style={{ width: pg.largura, height: pg.altura, zoom } as CSSProperties}>
+          <Fundo pg={pg} />
+          {pg.filtros.filter((p) => pg.lugares?.[p]).map((p) => (
+            <Lugar key={p} g={pg.lugares![p]}><Filtro p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} /></Lugar>
+          ))}
           {pg.visuais.map((v) => (
-            <section key={v.id} className={`pm-v${v.tipo === 'texto' ? ' pm-t' : ''}`} style={{ left: v.x, top: v.y, width: v.w, height: v.h }}>
+            <section key={v.id} className={`pm-v${v.tipo === 'texto' ? ' pm-t' : ''}`} style={{ left: v.x, top: v.y, width: v.w, height: v.h, zIndex: v.z }}>
               {v.dataset ? <ComDados v={v} estado={estado} /> : <Desenho v={v} linhas={null} total={null} />}
             </section>
           ))}

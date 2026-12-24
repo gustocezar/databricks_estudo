@@ -33,14 +33,16 @@ const Motor = (() => {
     const n = num(v);
     if (n === null || f.t === 'texto') return String(v);
     const pre = f.pre || '', suf = f.suf || '';
-    if (f.t === 'percentual') return pre + br(n * 100, f.casas ?? 1) + '%';
+    if (f.t === 'percentual') return pre + br(n * 100, f.dec ?? f.casas ?? 1) + '%';
     if (f.t === 'ano') return String(n);
-    const a = Math.abs(n);
+    const a = Math.abs(n), u = f.unidade;
+    if (u >= 1000) return pre + br(n / u, f.dec ?? 2) + ({ 1000: ' mil', 1000000: ' mi', 1000000000: ' bi', 1000000000000: ' tri' }[u] || '') + suf;
+    if (u === 1) curto = false;
     if (curto && a >= 1000) {
       const [d, r] = a >= 1e9 ? [1e9, ' bi'] : a >= 1e6 ? [1e6, ' mi'] : [1e3, ' mil'];
-      return pre + br(n / d, a / d >= 100 ? 0 : a / d >= 10 ? 1 : 2) + r + suf;
+      return pre + br(n / d, f.dec ?? (a / d >= 100 ? 0 : a / d >= 10 ? 1 : 2)) + r + suf;
     }
-    return pre + br(n, f.casas ?? (Number.isInteger(n) ? 0 : 2)) + suf;
+    return pre + br(n, f.dec ?? f.casas ?? (Number.isInteger(n) ? 0 : 2)) + suf;
   }
   const rot = (v, f) => (v === null || v === undefined || v === '' ? VAZIO : fmt(v, f));
 
@@ -71,6 +73,47 @@ const Motor = (() => {
   }
   const corta = (s, n) => (s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s);
 
+  // aparência do original (v.estilo): cada parte só muda o que o arquivo ou o tema disse
+  const est = (v, g) => (v.estilo && v.estilo[g]) || {};
+  const letra = (e, s, fator = 1.35) => {
+    if (s.cor) e.style.color = s.cor;
+    if (s.tam) { e.style.fontSize = s.tam + 'px'; e.style.lineHeight = Math.round(s.tam * fator) + 'px'; }
+    if (s.fonte) e.style.fontFamily = s.fonte;
+    if (s.negrito !== undefined) e.style.fontWeight = s.negrito ? '700' : '400';
+    if (s.italico) e.style.fontStyle = 'italic';
+    if (s.alinha) e.style.textAlign = s.alinha;
+    if (s.fundo) e.style.background = s.fundo;
+    if (s.quebra) e.style.whiteSpace = 'normal';
+  };
+  const moldura = (e, c = {}) => {
+    if (c.fundo) e.style.background = c.fundo;
+    if (c.borda) e.style.border = c.borda;
+    if (c.raio !== undefined) e.style.borderRadius = c.raio + 'px';
+    if (c.sombra) e.style.boxShadow = c.sombra;
+    if (c.margem) e.style.padding = c.margem.map((x) => x + 'px').join(' ');
+  };
+  const posto = (e, g) => { Object.assign(e.style, { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px', zIndex: g.z || 0 }); };
+  function lugar(e, g) {
+    posto(e, g); moldura(e, est(g, 'caixa'));
+    const t = est(g, 'filtro_titulo'), i = est(g, 'filtro_itens');
+    for (const [n, x] of [['t', t], ['i', i]]) { if (x.cor) e.style.setProperty(`--pm-f${n}-cor`, x.cor); if (x.tam) e.style.setProperty(`--pm-f${n}-tam`, x.tam + 'px'); }
+  }
+  /** Fundo da página, formas e imagens: não têm dado, só desenho. */
+  function pagina(tela, p) {
+    if (p.fundo) tela.style.background = p.fundo;
+    if (p.imagem) { tela.style.backgroundImage = `url("${p.imagem}")`; tela.style.backgroundSize = 'cover'; }
+    for (const g of p.enfeites || []) {
+      const d = el('div', { class: 'pm-enfeite' }, tela); posto(d, g); moldura(d, g.caixa);
+      if (g.fundo) d.style.background = g.fundo;
+      if (g.borda) d.style.border = g.borda;
+      if (g.raio) d.style.borderRadius = g.raio;
+      if (g.giro) d.style.transform = `rotate(${g.giro}deg)`;
+      if (g.linha) el('i', { class: 'pm-linha' }, d).style.borderTop = g.linha;
+      if (g.imagem) { const m = el('img', { alt: '' }, d); m.src = g.imagem; }
+      if (g.texto) letra(el('span', {}, d, g.texto), g.letra || {});
+    }
+  }
+
   /** Linhas → categorias no eixo e uma série por medida, ou por valor da coluna de legenda. */
   function series(v, linhas, cores) {
     const eixos = v.colunas.filter((c) => c.papel === 'eixo'), leg = v.colunas.find((c) => c.papel === 'serie');
@@ -90,18 +133,28 @@ const Motor = (() => {
         ss[iS.get(id)].ys[k] = num(l[c.nome]);
       }
     }
-    ss.forEach((s, i) => { s.cor = cores[i % cores.length]; for (let k = 0; k < cats.length; k++) s.ys[k] ??= null; });
+    const proprias = est(v, 'cores');
+    ss.forEach((s, i) => { s.cor = proprias[s.nome] || (ss.length === 1 && proprias['*']) || cores[i % cores.length]; for (let k = 0; k < cats.length; k++) s.ys[k] ??= null; });
     return { cats, ss, eixo: eixos[0] };
   }
 
-  function legenda(pai, itens) {
-    const d = el('div', { class: 'pm-legenda' }, pai);
+  /** Desenha a legenda onde o original a põe e devolve o espaço que sobra: [largura, altura]. */
+  function legenda(pai, itens, v = {}, W = 0, H = 0) {
+    const s0 = est(v, 'legenda'), pos = String(s0.pos || 'Top'), alto = Math.max(20, Math.round((s0.tam || 11.5) * 1.4)), lado = /^(Left|Right)/.test(pos);
+    if (s0.mostra === false) return [W, H];
+    const d = el('div', { class: 'pm-legenda' + (lado ? ' pm-lado' : '') }, pai); letra(d, s0, 1.4); d.style.height = lado ? H + 'px' : alto + 'px';
+    if (/Center$/.test(pos)) d.style.justifyContent = 'center';
+    if (lado) { const w = Math.min(W * 0.35, Math.max(...itens.map((s) => s.nome.length)) * (s0.tam || 11.5) * 0.56 + 28); d.style.width = w + 'px'; pai.classList.add('pm-deitado'); if (/^Right/.test(pos)) d.style.order = 2; W -= w + 8; }
+    else { H -= alto + 2; if (/^Bottom/.test(pos)) { pai.classList.add('pm-em-pe'); d.style.order = 2; } }
     for (const s of itens) { const x = el('span', {}, d); el('i', { style: `background:${s.cor}` }, x); x.appendChild(document.createTextNode(s.nome)); }
+    return [W, H];
   }
 
   function cartesiano(corpo, v, linhas, cores, W, H) {
     const { cats, ss, eixo } = series(v, linhas, cores), hor = v.tipo === 'barra_h', empilha = v.empilhada, pct = v.pct100;
-    if (ss.length > 1) { legenda(corpo, ss); H -= 22; }
+    if (ss.length > 1) [W, H] = legenda(corpo, ss, v, W, H);
+    const ec = est(v, 'eixo_cat'), ev = est(v, 'eixo_val'), er = est(v, 'rotulos'), kc = (ec.tam || 11) / 11, kv = (ev.tam || 11) / 11, kr = (er.tam || 11) / 11, semC = ec.mostra === false, semV = ev.mostra === false;
+    const numero = (y, f) => fmt(y, { ...f, ...(er.unidade ? { unidade: er.unidade } : {}), ...(er.casas !== undefined ? { dec: er.casas } : {}) }, true);
     const linhaPura = v.tipo === 'linha' || v.tipo === 'area', barras = ss.filter((s) => !linhaPura && !s.linha), tracos = ss.filter((s) => linhaPura || s.linha);
     const pilha = (grupo) => cats.map((_, k) => { let p = 0, n = 0; const t = grupo.reduce((a, s) => a + Math.abs(s.ys[k] ?? 0), 0) || 1; return grupo.map((s) => { if (s.ys[k] === null) return null; const y = pct ? s.ys[k] / t : s.ys[k]; if (y >= 0) { p += y; return [p - y, p]; } n += y; return [n - y, n]; }); });
     const grupoPilha = linhaPura ? (v.tipo === 'area' && empilha ? tracos : null) : empilha ? barras : null, pz = grupoPilha && pilha(grupoPilha);
@@ -112,36 +165,41 @@ const Motor = (() => {
     if (!linhaPura) ma = Math.max(0, ma);
     const e1 = escala(mi, ma), e2 = sec && escala(...faixaDe(sec)), f1 = pct ? { t: 'percentual', casas: 0 } : (barras[0] || ss[0]).f;
     const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
-    const casasEixo = (f, e) => (f.t === 'percentual' ? { ...f, casas: Math.abs((e.marcas[1] - e.marcas[0]) * 100 % 1) > 1e-6 ? 1 : 0 } : f);
+    const casasEixo = (f, e) => (f.t === 'percentual' ? { ...f, casas: [0, 1, 2, 3, 4].find((c) => { const q = (e.marcas[1] - e.marcas[0]) * 100 * 10 ** c; return Math.abs(q - Math.round(q)) < 1e-6; }) ?? 4 } : f);
     const tx = (x, f, e) => fmt(x, casasEixo(f, e), true);
-    const larg = (xs) => Math.max(...xs.map((s) => s.length)) * 6.6 + 12;
-    const maxCat = hor ? Math.min(W * 0.35, larg(cats.map((c) => c.nome))) : 0;
-    const L = hor ? maxCat : larg(e1.marcas.map((m) => tx(m, f1, e1))), R = e2 ? larg(e2.marcas.map((m) => tx(m, sec[0].f, e2))) : 18, T = barras.length === 1 && !empilha && !sec && !hor ? 18 : 8, B = 22;
+    const larg = (xs, k = 1) => Math.max(...xs.map((s) => s.length)) * 6.6 * k + 12;
+    const maxCat = hor ? (semC ? 6 : Math.min(W * 0.35, larg(cats.map((c) => c.nome), kc))) : 0;
+    const L = hor ? maxCat : semV ? 6 : larg(e1.marcas.map((m) => tx(m, f1, e1)), kv), R = e2 ? larg(e2.marcas.map((m) => tx(m, sec[0].f, e2))) : 18, T = barras.length === 1 && !empilha && !sec && !hor || er.mostra ? 7 + 11 * kr : 8, B = (hor ? semV : semC) ? 6 : 11 + 11 * (hor ? kv : kc);
     const pw = W - L - R, ph = H - T - B, Y = (y, e = e1) => T + ph - ((y - e.a) / (e.b - e.a)) * ph, Xv = (x) => L + ((x - e1.a) / (e1.b - e1.a)) * pw;
     for (const m of e1.marcas) {
-      if (hor) { svg('line', { x1: Xv(m), x2: Xv(m), y1: T, y2: T + ph, class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: Xv(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, tx(m, f1, e1)); }
-      else { svg('line', { x1: L, x2: W - R, y1: Y(m), y2: Y(m), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, tx(m, f1, e1)); }
+      if (semV && m !== 0 && ev.grade !== true) continue;
+      if (ev.grade === false && m !== 0) { if (hor) svg('text', { x: Xv(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo pm-ev' }, g, tx(m, f1, e1)); else svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo pm-ev' }, g, tx(m, f1, e1)); continue; }
+      if (hor) { svg('line', { x1: Xv(m), x2: Xv(m), y1: T, y2: T + ph, class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); if (!semV) svg('text', { x: Xv(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo pm-ev' }, g, tx(m, f1, e1)); }
+      else { svg('line', { x1: L, x2: W - R, y1: Y(m), y2: Y(m), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); if (!semV) svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo pm-ev' }, g, tx(m, f1, e1)); }
     }
     if (e2) for (const m of e2.marcas) svg('text', { x: W - R + 6, y: Y(m, e2) + 4, class: 'pm-eixo' }, g, tx(m, sec[0].f, e2));
     const tempo = linhaPura && !sec && eixo && eixo.f.t === 'data' && cats.every((c) => c.v), t0 = tempo && Date.parse(cats[0].v), t1 = tempo && Date.parse(cats[cats.length - 1].v);
     const n = cats.length, passo = (hor ? ph : pw) / n;
     const C = (k) => (tempo && t1 > t0 ? L + 6 + ((Date.parse(cats[k].v) - t0) / (t1 - t0)) * (pw - 12) : (hor ? T : L) + passo * (k + 0.5));
-    const cada = hor ? Math.ceil(13 / passo) : Math.max(1, Math.ceil((Math.max(...cats.map((c) => Math.min(c.nome.length, 22))) * 6 + 10) / passo));
+    const cada = hor ? Math.ceil((13 * kc) / passo) : Math.max(1, Math.ceil((Math.max(...cats.map((c) => Math.min(c.nome.length, 22))) * 6 * kc + 10) / passo));
     cats.forEach((c, k) => {
-      if (k % cada) return;
-      if (hor) svg('text', { x: L - 6, y: C(k) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, corta(c.nome, Math.floor(maxCat / 6.2)));
-      else svg('text', { x: Math.min(Math.max(C(k), Math.min(c.nome.length, 22) * 3.1), W - R), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, corta(c.nome, 22));
+      if (k % cada || semC) return;
+      if (hor) svg('text', { x: L - 6, y: C(k) + 4, 'text-anchor': 'end', class: 'pm-eixo pm-ec' }, g, corta(c.nome, Math.floor(maxCat / (6.2 * kc))));
+      else svg('text', { x: Math.min(Math.max(C(k), Math.min(c.nome.length, 22) * 3.1 * kc), W - R), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo pm-ec' }, g, corta(c.nome, 22));
     });
     const nb = empilha ? 1 : barras.length, gr = Math.min(passo * 0.72, 64 * nb), bw = Math.max(1, gr / nb);
     barras.forEach((s, i) => s.ys.forEach((y, k) => {
       if (y === null) return;
       const [a, b] = empilha ? pz[k][i] : [0, y], ini = C(k) - gr / 2 + (empilha ? 0 : i * bw), esp = Math.max(1, bw - (nb > 1 ? 1 : 0));
       const r = hor ? { x: Math.min(Xv(a), Xv(b)), width: Math.max(0.5, Math.abs(Xv(b) - Xv(a))), y: ini, height: esp } : { x: ini, width: esp, y: Math.min(Y(a), Y(b)), height: Math.max(0.5, Math.abs(Y(b) - Y(a))) };
-      svg('rect', { ...r, fill: s.cor, rx: empilha ? 0 : Math.min(2, esp / 3) }, g);
-      if (!empilha && barras.length === 1 && !sec) {
-        const t = fmt(y, s.f, true);
-        if (hor) { if (Xv(b) + t.length * 6.2 + 6 < W) svg('text', { x: Xv(Math.max(0, b)) + 4, y: C(k) + 4, class: 'pm-valor' }, g, t); }
-        else if (passo > t.length * 6.4 && Y(Math.max(b, 0)) - 4 > 8) svg('text', { x: C(k), y: Y(Math.max(b, 0)) - 4, 'text-anchor': 'middle', class: 'pm-valor' }, g, t);
+      svg('rect', { ...r, fill: (barras.length === 1 && est(v, 'cores')[cats[k].nome]) || s.cor, rx: empilha || v.estilo ? 0 : Math.min(2, esp / 3) }, g);
+      if (er.mostra && (empilha && barras.length > 1)) {      // empilhada: o número fica dentro da fatia, quando cabe
+        const t = pct ? fmt(b - a, f1) : numero(y, s.f), lt = t.length * 6.4 * kr;
+        if (hor ? r.width > lt + 4 && r.height > 11 * kr : r.height > 14 * kr && r.width > lt) svg('text', { x: r.x + r.width / 2, y: r.y + r.height / 2 + 4 * kr, 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, t);
+      } else if (er.mostra !== false && (barras.length === 1 && !sec || er.mostra)) {
+        const t = numero(y, s.f), meio = ini + esp / 2;
+        if (hor) { if (esp > 10 * kr && Xv(b) + t.length * 6.2 * kr + 6 < W) svg('text', { x: Xv(Math.max(0, b)) + 4, y: meio + 4 * kr, class: 'pm-valor pm-er' }, g, t); }
+        else if (gr / nb * (nb > 1 ? 1 : passo / gr) > t.length * 6.4 * kr && Y(Math.max(b, 0)) - 4 > 8) svg('text', { x: meio, y: Y(Math.max(b, 0)) - 4, 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, t);
       }
     }));
     tracos.forEach((s, i) => {
@@ -153,6 +211,7 @@ const Motor = (() => {
         if (v.tipo === 'area') svg('path', { d: d + [...t].reverse().map((k) => `L${C(k).toFixed(1)},${Y(pz ? pz[k][i][0] : Math.max(0, e.a), e).toFixed(1)}`).join('') + 'Z', fill: s.cor, 'fill-opacity': pz ? 0.75 : 0.18 }, g);
         svg('path', { d, fill: 'none', stroke: s.cor, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
         if (t.length === 1 || cats.length <= 14) for (const k of t) svg('circle', { cx: C(k), cy: Y(topo(k), e), r: 3, fill: s.cor }, g);
+        if (er.mostra) { let fim = -1e9; for (const k of t) { const r = numero(s.ys[k], s.f), meia = r.length * 3.2 * kr; if (C(k) - meia > fim) { svg('text', { x: Math.min(Math.max(C(k), meia), W - meia), y: Math.max(10 * kr, Y(topo(k), e) - 6), 'text-anchor': 'middle', class: 'pm-valor pm-er' }, g, r); fim = C(k) + meia + 4; } } }
       }
     });
     const mira = svg('line', { class: 'pm-mira', y1: T, y2: T + ph, x1: -9, x2: -9 }, g), alvo = svg('rect', { x: hor ? 0 : L, y: T, width: hor ? W : pw, height: ph, fill: 'transparent' }, g);
@@ -167,8 +226,8 @@ const Motor = (() => {
 
   function pizza(corpo, v, linhas, cores, W, H) {
     const { cats, ss } = series(v, linhas, cores), um = ss.length === 1;
-    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k] })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0] }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: cores[i % cores.length] }));
-    legenda(corpo, fat); H -= 24;
+    const fat = (um ? cats.map((c, k) => ({ nome: c.nome, y: ss[0].ys[k] })) : ss.map((s) => ({ nome: s.nome, y: s.ys[0] }))).filter((x) => x.y > 0).map((x, i) => ({ ...x, cor: est(v, 'cores')[x.nome] || cores[i % cores.length] }));
+    [W, H] = legenda(corpo, fat, v, W, H);
     const t = fat.reduce((a, x) => a + x.y, 0), g = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', 'aria-label': v.titulo || 'gráfico' }, corpo);
     const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 8, ri = v.rosca ? r * 0.6 : 0; let a = -Math.PI / 2;
     for (const x of fat) {
@@ -185,7 +244,7 @@ const Motor = (() => {
     const de = (p) => v.colunas.find((c) => c.papel === p), cx = de('x'), cy = de('valor'), ct = de('tamanho'), cs = de('serie'), ce = v.colunas.filter((c) => c.papel === 'eixo');
     const ps = linhas.map((l) => ({ l, x: num(l[cx.nome]), y: num(l[cy.nome]), t: ct ? num(l[ct.nome]) : null })).filter((p) => p.x !== null && p.y !== null);
     const nomes = cs ? [...new Set(ps.map((p) => rot(p.l[cs.nome], cs.f)))] : [], cor = (p) => cores[cs ? nomes.indexOf(rot(p.l[cs.nome], cs.f)) % cores.length : 0];
-    if (nomes.length) { legenda(corpo, nomes.map((n, i) => ({ nome: n, cor: cores[i % cores.length] }))); H -= 22; }
+    if (nomes.length) { [W, H] = legenda(corpo, nomes.map((n, i) => ({ nome: n, cor: cores[i % cores.length] })), v, W, H); }
     if (!ps.length) return;
     const lim = (k) => [Math.min(...ps.map((p) => p[k])), Math.max(...ps.map((p) => p[k]))], ex = escala(...lim('x')), ey = escala(...lim('y')), L = 60, B = 36, T = 8, R = 12, mt = Math.max(...ps.map((p) => p.t || 0)) || 1;
     const X = (x) => L + ((x - ex.a) / (ex.b - ex.a)) * (W - L - R), Y = (y) => H - B - ((y - ey.a) / (ey.b - ey.a)) * (H - B - T);
@@ -211,7 +270,7 @@ const Motor = (() => {
     cats.forEach((c, k) => { const y = ss[0].ys[k]; if (y === null) return; itens.push({ nome: c.nome, de: ac, ate: ac + y, y, cor: cores[y < 0 ? 1 : 0] }); ac += y; });
     if (!itens.length) return;
     if (f.t !== 'percentual') itens.push({ nome: 'Total', de: 0, ate: ac, y: ac, cor: TOTAL });
-    legenda(corpo, [{ nome: 'Aumenta', cor: cores[0] }, { nome: 'Reduz', cor: cores[1] }, ...(f.t === 'percentual' ? [] : [{ nome: 'Total', cor: TOTAL }])]); H -= 22;
+    [W, H] = legenda(corpo, [{ nome: 'Aumenta', cor: cores[0] }, { nome: 'Reduz', cor: cores[1] }, ...(f.t === 'percentual' ? [] : [{ nome: 'Total', cor: TOTAL }])], v, W, H);
     const xs = itens.flatMap((i) => [i.de, i.ate]), e = escala(Math.min(0, ...xs), Math.max(0, ...xs)), tx = e.marcas.map((m) => fmt(m, f, true));
     const L = larguraTexto(tx), T = 16, B = 22, pw = W - L - 12, ph = H - T - B, Y = (y) => T + ph - ((y - e.a) / (e.b - e.a)) * ph, g = quadro(corpo, v, W, H), passo = pw / itens.length, bw = Math.min(passo * 0.72, 64);
     e.marcas.forEach((m, i) => { svg('line', { x1: L, x2: W - 12, y1: Y(m), y2: Y(m), class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: L - 6, y: Y(m) + 4, 'text-anchor': 'end', class: 'pm-eixo' }, g, tx[i]); });
@@ -252,7 +311,7 @@ const Motor = (() => {
     const de = (p) => v.colunas.find((c) => c.papel === p), cv = de('valor'), cm = de('meta'), eixos = v.colunas.filter((c) => c.papel === 'eixo');
     const ps = linhas.map((l) => ({ nome: eixos.map((c) => rot(l[c.nome], c.f)).join(' · '), y: num(l[cv.nome]), m: num(l[cm.nome]) })), xs = ps.flatMap((p) => [p.y, p.m]).filter((x) => x !== null);
     if (!xs.length) return;
-    legenda(corpo, [{ nome: cv.rotulo, cor: cores[0] }, { nome: cm.rotulo + ' (traço)', cor: 'var(--pm-texto)' }]); H -= 22;
+    [W, H] = legenda(corpo, [{ nome: cv.rotulo, cor: cores[0] }, { nome: cm.rotulo + ' (traço)', cor: 'var(--pm-texto)' }], v, W, H);
     const e = escala(Math.min(0, ...xs), Math.max(0, ...xs)), L = Math.min(W * 0.35, larguraTexto(ps.map((p) => p.nome))), R = 64, B = 22, ph = H - B - 4, passo = ph / ps.length, h = Math.min(passo * 0.6, 26), X = (x) => L + ((x - e.a) / (e.b - e.a)) * (W - L - R), g = quadro(corpo, v, W, H);
     for (const m of e.marcas) { svg('line', { x1: X(m), x2: X(m), y1: 4, y2: 4 + ph, class: m === 0 ? 'pm-zero' : 'pm-grade' }, g); svg('text', { x: X(m), y: H - 6, 'text-anchor': 'middle', class: 'pm-eixo' }, g, fmt(m, cv.f, true)); }
     const cada = Math.ceil(13 / passo);
@@ -335,24 +394,39 @@ const Motor = (() => {
     if (total && total.length) { const tt = {}; total.forEach((l) => { tt[ch(l, cc)] = l; }); const r = el('tr', {}, el('tfoot', {}, t)); lin.forEach((_, i) => el('td', {}, r, i ? '' : 'Total')); ks.forEach((k) => val.forEach((q) => el('td', { class: 'n' }, r, tt[k] ? fmt(tt[k][q.nome], q.f) : ''))); }
   }
 
+  /** Cores e letras da tabela do original. A linha alternada entra por CSS, para seguir valendo ao reordenar. */
+  function vestir(corpo, v) {
+    const t = corpo.querySelector('table'); if (!t || !v.estilo) return;
+    for (const [g, n] of [['cabecalho', 'th'], ['celulas', 'td'], ['total', 'tt']]) { const s = est(v, g); for (const [k, q] of [['cor', 'cor'], ['fundo', 'fundo'], ['fundo2', 'fundo2'], ['fonte', 'fonte']]) if (s[k]) t.style.setProperty(`--pm-${n}-${q}`, s[k]); if (s.tam) t.style.setProperty(`--pm-${n}-tam`, s.tam + 'px'); if (s.negrito !== undefined) t.style.setProperty(`--pm-${n}-peso`, s.negrito ? '700' : '400'); }
+    t.classList.add('pm-vestida');
+    const f = t.querySelector('tfoot'); if (f && est(v, 'total').mostra === false) f.remove();
+  }
+
   const FORMAS = { cascata, calor, meta: barraMeta, multiplos, tendencia };
 
   function visual(alvo, v, linhas, total, cores) {
     alvo.textContent = '';
-    if (v.tipo === 'texto') { v.texto.forEach((t, i) => el(i === 0 && v.texto.length > 1 ? 'h2' : 'p', { class: 'pm-texto' }, alvo, t)); return; }
+    const E = (g) => est(v, g), cx = E('caixa');
+    moldura((alvo.closest && alvo.closest('.pm-v')) || alvo, cx);      // no React, a caixa é o elemento de fora
+    for (const [n, g] of [['ec', 'eixo_cat'], ['ev', 'eixo_val'], ['er', 'rotulos']]) { const s = E(g); if (s.cor) alvo.style.setProperty(`--pm-${n}-cor`, s.cor); if (s.tam) alvo.style.setProperty(`--pm-${n}-tam`, s.tam + 'px'); if (s.fonte) alvo.style.setProperty(`--pm-${n}-fonte`, s.fonte); }
+    if (E('eixo_val').cor_grade) alvo.style.setProperty('--pm-linha', E('eixo_val').cor_grade);
+    if (v.tipo === 'texto') { const ps = v.estilo && v.estilo.paragrafos; v.texto.forEach((t, i) => letra(el(!ps && i === 0 && v.texto.length > 1 ? 'h2' : 'p', { class: 'pm-texto' }, alvo, t), (ps && ps[i]) || {})); return; }
     const sub = v.sub_coluna && linhas && linhas[0] ? linhas[0][v.sub_coluna] : v.subtitulo;
     const topo = el('div', { class: 'pm-topo' }, alvo);
-    if (v.titulo) el('h3', {}, topo, v.titulo);
-    if (sub && v.tipo !== 'kpi') el('p', { class: 'pm-sub' }, topo, sub);
+    const tit = v.titulo && E('titulo').mostra !== false ? v.titulo : null;
+    if (tit) letra(el('h3', {}, topo, tit), E('titulo'));
+    if (sub && v.tipo !== 'kpi') letra(el('p', { class: 'pm-sub' }, topo, sub), E('sub'));
     if (v.pendente) { el('p', { class: 'pm-pendente' }, alvo, 'Não convertido: ' + v.pendente); return; }
     const corpo = el('div', { class: 'pm-corpo' }, alvo);
     if (!linhas || !linhas.length) { el('p', { class: 'pm-sub' }, corpo, linhas ? 'Sem dado para este filtro.' : 'Ainda sem números: falta consultar o Databricks.'); return; }
     if (v.tipo === 'kpi') {
-      const vs = v.colunas.filter((c) => c.papel === 'valor'), d = el('div', { class: 'pm-kpis' }, corpo);
+      const vs = v.colunas.filter((c) => c.papel === 'valor'), d = el('div', { class: 'pm-kpis' }, corpo), ev = E('valor'), en = E('nome');
+      if (v.estilo) { alvo.classList.add('pm-cartao'); if (ev.alinha) d.style.justifyContent = { left: 'flex-start', center: 'center', right: 'flex-end' }[ev.alinha]; }
+      if (v.estilo && v.estilo.colunas > 1 && vs.length > 1) Object.assign(d.style, { display: 'grid', gridTemplateColumns: `repeat(${Math.min(v.estilo.colunas, vs.length)}, 1fr)` });
       for (const c of vs) {
-        const x = el('div', {}, d), y = linhas[0][c.nome], b = el('div', { class: 'pm-kpi' }, x, y === null || y === undefined ? VAZIO : fmt(y, c.f, true));
-        b.title = fmt(y, c.f) + (c.descricao ? ' · ' + c.descricao : '');
-        if (vs.length > 1 || !v.titulo) el('div', { class: 'pm-sub' }, x, c.rotulo);
+        const x = el('div', {}, d), y = linhas[0][c.nome], b = el('div', { class: 'pm-kpi' }, x, y === null || y === undefined ? VAZIO : fmt(y, { ...c.f, ...(ev.unidade ? { unidade: ev.unidade } : {}), ...(ev.casas !== undefined ? { dec: ev.casas } : {}) }, true));
+        letra(b, ev, 1.25); b.title = fmt(y, c.f) + (c.descricao ? ' · ' + c.descricao : '');
+        if (en.mostra !== false && (vs.length > 1 || !tit || en.mostra)) { const q = el('div', { class: 'pm-sub' }, x, c.rotulo); letra(q, { ...(ev.alinha ? { alinha: ev.alinha } : {}), ...en }); if (en.pos && !/below/i.test(en.pos)) x.insertBefore(q, b); }
       }
       const ms = v.colunas.filter((q) => q.papel === 'meta'), y = num(linhas[0][vs[0].nome]), m = ms.length === 1 && vs.length === 1 ? num(linhas[0][ms[0].nome]) : null;
       if (y !== null && m > 0 && y >= 0) {
@@ -360,16 +434,17 @@ const Motor = (() => {
         svg('rect', { x: 0, y: 3, width: 100, height: 6, class: 'pm-trilho' }, g); svg('rect', { x: 0, y: 3, width: (y / t) * 100, height: 6, fill: cores[0], class: 'pm-barra' }, g); svg('rect', { x: (m / t) * 100 - 0.4, y: 0, width: 0.8, height: 12, class: 'pm-meta' }, g);
       }
       for (const c of v.colunas.filter((q) => q.papel === 'meta' || q.papel === 'apoio')) el('p', { class: 'pm-sub' }, corpo, `${c.rotulo}: ${fmt(linhas[0][c.nome], c.f, true)}`);
-      if (sub) el('p', { class: 'pm-sub' }, corpo, sub);
+      if (sub) letra(el('p', { class: 'pm-sub' }, corpo, sub), E('sub'));
       return;
     }
     // no celular a página vira uma coluna: o gráfico usa a largura que tem, e não a do original encolhida
     const largo = typeof innerWidth === 'number' && innerWidth <= 800 && alvo.clientWidth ? alvo.clientWidth : v.w;
-    const W = Math.max(160, largo - 28), H = Math.max(90, (largo === v.w ? v.h : Math.max(220, Math.min(v.h, 320))) - 24 - (v.titulo ? 20 : 0) - (sub ? 18 : 0));
-    if (v.tipo === 'tabela' || v.tipo === 'matriz') { corpo.style.height = H + 'px'; tabela(corpo, v, linhas, total); }
+    const m = cx.margem || [12, 14, 12, 14], b2 = 2 * (cx.larg || 0), alto = (s, pad) => (s.tam ? Math.round(s.tam * 1.35) + 2 : pad);
+    const W = Math.max(160, largo - m[1] - m[3] - b2), H = Math.max(v.estilo ? 40 : 90, (largo === v.w ? v.h : Math.max(220, Math.min(v.h, 320))) - m[0] - m[2] - b2 - (tit ? alto(E('titulo'), 20) : 0) - (sub ? alto(E('sub'), 18) : 0));
+    if (v.tipo === 'tabela' || v.tipo === 'matriz') { corpo.style.height = H + 'px'; tabela(corpo, v, linhas, total); vestir(corpo, v); }
     else if (v.tipo === 'pizza') pizza(corpo, v, linhas, cores, W, H);
     else if (v.tipo === 'dispersao') dispersao(corpo, v, linhas, cores, W, H);
     else (FORMAS[v.tipo] || cartesiano)(corpo, v, linhas, cores, W, H);
   }
-  return { visual, fmt, num, rot, escala };
+  return { visual, pagina, lugar, fmt, num, rot, escala };
 })();

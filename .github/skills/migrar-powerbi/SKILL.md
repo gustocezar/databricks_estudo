@@ -139,6 +139,10 @@ powerbi_migracao/migrar.py recortes <apelido> --perfil <perfil> --warehouse <war
 e mais uma por filtro de datas; peça o sim do dono.** O `refazer` já inclui esses recortes. Pelo arquivo, a pessoa anota alguns em `RECORTES.csv`.
 Recorte diferente reprova. Diga sempre quantos recortes foram conferidos e o que ficou de fora.
 
+**Layout.** Rode `python3 powerbi_migracao/migrar.py layout <apelido>`: não usa o warehouse. Para comparar também a imagem, peça à
+pessoa a exportação do Power BI para PowerPoint, como imagem, com os mesmos filtros, e passe `--original <arquivo.pptx>` (ou uma pasta
+com um `.png` por página). Mostre o `LAYOUT.html` e diga o que ficou em "olhar". Sem a foto, diga que a imagem não foi conferida.
+
 **Não opere o Power BI pela tela.** Não abra o editor de DAX nem clique ou digite no Power BI para buscar número. Pelo link,
 o comando pergunta sozinho; pelo arquivo, peça à pessoa que leia e anote. Se nenhum dos dois der, pare em NÃO CONCLUSIVO.
 

@@ -304,7 +304,28 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `eventos.jsonl` | o diário: cada leitura, consulta e homologação |
 | `DESEMPENHO.md`, `desempenho.json` e `tempos.json` | tempo de cada indicador e de abertura de cada página, Power BI × Databricks, por rodada |
 | `HOMOLOGACAO.md`, `.csv` e `.json` | a matriz de validação (valores, indicadores, descrições e estrutura), o diagnóstico do que não bate e o parecer |
+| `LAYOUT.md`, `LAYOUT.html` e `layout/` | a conferência da aparência, com as fotos das páginas |
 | `rodadas.json` | cada rodada do `refazer`: parecer, reprovados e causas |
+
+## Layout: o painel com a aparência do original
+
+O HTML e o React usam a fonte, o tamanho, as cores, a borda, a sombra e o fundo que estão no arquivo e no tema do Power BI, põem cada filtro no lugar em
+que ele estava e desenham as imagens e as formas simples (retângulo, círculo e linha). O número segue a unidade e as casas do original. O painel AI/BI
+não tem esses recursos: nele valem as cores das séries e a posição.
+
+`migrar.py layout <apelido>` confere de dois jeitos independentes e grava o `LAYOUT.md`, sem usar o warehouse:
+
+| Conferência | O que olha | Do que precisa |
+|---|---|---|
+| pelo arquivo | cada visual está no painel, no mesmo lugar e tamanho; o que o arquivo pede e o painel não desenha sai escrito | nada |
+| pela imagem | a foto da página original contra a da nossa, visual por visual: cor do fundo, cor do desenho e onde há desenho | `--original` com o `.pptx` de Exportar > PowerPoint (como imagem), ou uma pasta com um `.png` por página |
+
+Com a foto, sai também o `LAYOUT.html`, com as duas páginas lado a lado e uma por cima da outra. A nossa foto é tirada pelo Chrome ou pelo Edge da máquina,
+sem janela; outro navegador entra por `PBI_NAVEGADOR`. Deixe os dois lados com o mesmo dado e os mesmos filtros, senão as barras mudam de tamanho.
+O layout não muda o parecer dos números.
+
+Não são desenhados: cor por regra, seta e outras formas, imagem acima de 400 KB, espaçamento fino e título de eixo. O relatório lido pelo link vem sem as imagens.
+Página reorganizada por `escopo.yml` usa a nossa grade, sem as formas e letras do original.
 
 ## Homologação: o agente confere, explica e refaz
 
