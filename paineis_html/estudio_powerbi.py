@@ -299,7 +299,7 @@ def _tudo(pasta, nome=None) -> dict:
             "assessment": {"numeros": [list(x) for x in A.big_numbers(a)], "riscos": a["riscos"], "melhorias": a["melhorias"], "se_ficar": a.get("se_ficar"), "mudou": a["deriva"],
                            "baseline": _json(pasta, "baseline.json", {}).get("criada_em"), "databricks": databricks, "tabelas": a["tabelas"]["total"]},
             "escopo": _escopo(pasta), "ficticio": _ficticio(pasta), "origem": origem, "homologacao": hom, "tempo": tempos and tempos[-1],
-            "pelo_link": bool((_json(pasta, "inventario.json", {}).get("api") or {}).get("modelo")), "planilha": [[r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"]] for r in pl],
+            "pelo_link": bool((_json(pasta, "inventario.json", {}).get("api") or {}).get("modelo")), "planilha": [[r["pagina"], r["visual"], r["valor"], r["databricks"], r["power_bi"], r.get("filtros") or ""] for r in pl],
             "melhorias": mel, "aceite": ac, "passo": passo, "feitos": feitos, "proximo": frase}
 
 
@@ -341,22 +341,29 @@ def analisar(origem: str, nome: str) -> dict:
         return _tudo(M.tudo(origem, nome, titulo=nome)[0], nome)
 
 
-def arquivo(fluxo, tamanho: int, ext: str, nome: str) -> dict:
+@contextlib.contextmanager
+def recebido(fluxo, tamanho: int, ext: str):
     """O arquivo enviado pela tela: fica num temporário só enquanto é lido."""
     if ext not in (".pbix", ".pbit"):
         raise Recusado("Envie um .pbix ou um .pbit. Para um .zip ou um projeto .pbip, escreva o caminho no campo de cima.")
     if not 0 < tamanho <= MAX_ARQUIVO:
         raise Recusado("O arquivo está vazio ou passa de 300 MB. Escreva o caminho dele no campo de cima, ou salve como .pbit, que é bem menor.")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:      # o Windows não abre de novo um arquivo que ainda está aberto
+        p = pathlib.Path(t) / f"recebido{ext}"
+        with p.open("wb") as f:
+            while tamanho > 0:
+                b = fluxo.read(min(1 << 20, tamanho))
+                if not b:
+                    raise Recusado("O envio do arquivo foi interrompido. Tente de novo.")
+                f.write(b)
+                tamanho -= len(b)
+        yield str(p)
+
+
+def arquivo(fluxo, tamanho: int, ext: str, nome: str) -> dict:
     nome = _nome({"nome": nome})
-    with tempfile.NamedTemporaryFile(suffix=ext) as f:
-        while tamanho > 0:
-            b = fluxo.read(min(1 << 20, tamanho))
-            if not b:
-                raise Recusado("O envio do arquivo foi interrompido. Tente de novo.")
-            f.write(b)
-            tamanho -= len(b)
-        f.flush()
-        r = analisar(f.name, nome)
+    with recebido(fluxo, tamanho, ext) as f:
+        r = analisar(f, nome)
     M.grava(M.SAIDA / r["apelido"] / "origem.json", json.dumps({"origem": None, "titulo": nome}, ensure_ascii=False) + "\n")     # o temporário já não existe
     return r
 

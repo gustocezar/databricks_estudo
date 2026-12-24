@@ -114,7 +114,7 @@ def carregar(pasta: pathlib.Path) -> dict[str, bytes]:
     if pasta.suffix == ".pbip":
         pasta = pasta.parent
     if pasta.suffix.lower() in (".pbix", ".pbit"):
-        raise Erro("Este arquivo é binário e não dá para mudar por código. No Power BI Desktop, use Arquivo > Salvar como > Projeto do Power BI (.pbip) e aponte a pasta.")
+        raise Erro(f"Este arquivo precisa virar projeto antes. Rode: python3 powerbi_migracao/converter.py \"{pasta}\" e aponte a pasta que ele mostrar.")
     if not pasta.is_dir():
         raise Erro(f"não achei a pasta do projeto: {pasta}")
     arq = {}
@@ -156,6 +156,11 @@ def modelos(arq):
 
 def relatorios(arq):
     return sorted({k.split(".Report/")[0] + ".Report" for k in arq if ".Report/definition/pages/" in k})
+
+
+def antigos(arq):
+    """Relatórios com as páginas no formato antigo (report.json), que este código lê e não escreve."""
+    return sorted(k.removesuffix("/report.json") for k in arq if k.endswith(".Report/report.json") and k.removesuffix("/report.json") not in relatorios(arq))
 
 
 def _um(lista, pedido, rotulo):
@@ -566,6 +571,9 @@ def trocar_no_dax(texto, tabela, velho, novo):
 
 def renomear(arq, mod, tab, velho, novo):
     """Muda arq. Devolve (medidas que citavam o nome, avisos)."""
+    velhos = [r for r in antigos(arq) if usa_o_modelo(arq, r, mod)]
+    if velhos:
+        raise Barrado([achado("M21", velho, f"as páginas de {velhos[0]} estão no formato antigo, em que não sei trocar o nome: abra e salve o projeto uma vez no Power BI Desktop, aceitando o formato novo")])
     m, usam, avisos = ler_modelo(arq, mod), [], []
     homonima = [t for t, tb in m["tabelas"].items() if any(igual(c, velho) for c in tb["colunas"])]
     if homonima:
@@ -830,6 +838,7 @@ def montar(antes: dict[str, bytes], ped: dict) -> tuple[dict[str, bytes], list[d
                     n = sum(any(f'"Property": {json.dumps(a, ensure_ascii=False)}'.casefold() in json.dumps(v, ensure_ascii=False).casefold() for a in alvo) for v in p["visuais"].values())
                     if n:
                         visuais.append(f"{rr.split('/')[-1].rsplit('.', 1)[0]} › {p['titulo']}: {n}")
+            visuais += [f"{rr.split('/')[-1].rsplit('.', 1)[0]}: páginas no formato antigo, veja o efeito na regressão" for rr in antigos(antes)]
         resumo.append({"acao": x["acao"], "tabela": tab, "nome": nome, "pedido": x, "antes": atual[2] if atual else None, "usam": usam, "visuais": visuais, "novos": novos, "paginas": onde_entra})
     fora = alem_do_pedido(antes, arq, ped, resumo, mod, rel)
     if fora:
@@ -1158,9 +1167,10 @@ def main(a) -> int:
         return a[a.index(nome) + 1] if nome in a and a.index(nome) + 1 < len(a) else None
     try:
         if a[:1] == ["testar"]:
+            import testes_converter
             import testes_mudar
             import testes_regressao
-            return 0 if testes_mudar.testar() & testes_regressao.testar() else 1
+            return 0 if testes_mudar.testar() & testes_regressao.testar() & testes_converter.testar() else 1
         if a[:1] == ["exemplo"]:
             exemplo()
             print(f"exemplo gerado em {EXEMPLO.relative_to(RAIZ)}")

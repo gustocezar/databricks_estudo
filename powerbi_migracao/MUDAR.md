@@ -40,8 +40,30 @@ Depois da aprovação, `mudar.py aplicar <nome> --aprovado-por <quem>`; para vol
 
 ## O que precisa
 
-Um projeto do Power BI (`.pbip`), com o modelo em TMDL e o relatório em PBIR. O `.pbix` vira projeto no Power BI Desktop, em *Salvar como*, uma vez só.
+Um projeto do Power BI (`.pbip`), com o modelo em TMDL e o relatório em PBIR. Quem só tem o `.pbix` ou o `.pbit` usa a [conversão](#do-pbix-ou-pbit-ao-projeto).
 Relatório ligado a um modelo publicado precisa da pasta do modelo ao lado, e o modelo tem de ser publicado antes do relatório.
+
+## Do .pbix ou .pbit ao projeto
+
+```bash
+python3 powerbi_migracao/converter.py "<arquivo>" [--nome <nome>] [--modelo "<arquivo com o modelo>"]
+```
+
+Ele tira do arquivo as páginas, as imagens e o modelo, e monta um projeto novo em `specs/.local/powerbi/projetos/<nome>/`, fora do Git. O original não é
+tocado, e um projeto que já existe nunca é sobrescrito. O modelo escrito é lido de volta: se tabela, coluna, fórmula, relação, origem ou papel de acesso sair
+diferente, nada é gravado. O `CONVERSAO.md`, ao lado, diz o que veio e o que ficou de fora. Pela tela, é o envio em **Mudar um indicador do Power BI**.
+
+| Situação | O que acontece |
+|---|---|
+| `.pbit` | o caminho mais seguro: o modelo já vem inteiro em texto |
+| `.pbix` com dados | precisa da biblioteca `pbixray`; sem ela, a mensagem pede o `.pbit` |
+| relatório de um modelo publicado | as fórmulas não estão no arquivo: peça o do modelo e use `--modelo` |
+| páginas no formato antigo | dá para criar e mudar medida; pôr na página e renomear só depois de abrir e salvar o projeto uma vez no Power BI Desktop |
+| regra de acesso por coluna ou por tabela, pessoas num papel, fonte de dados antiga | a conversão para, porque perder isso muda quem vê o quê ou de onde vem o dado |
+| KPI, agregação, perspectiva, tradução e calendário do modelo | ficam de fora, e a lista diz quais |
+
+O resultado é um `.pbip`, não um `.pbix`, e não leva dados: ele abre vazio, e a pessoa clica em Atualizar. Para voltar a `.pbix`, use *Salvar como* no Power BI
+Desktop.
 
 ## O que dá para pedir
 

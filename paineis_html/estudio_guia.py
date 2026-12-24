@@ -23,6 +23,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import apresentacao as A  # noqa: E402
 import estudio_marca as EM  # noqa: E402
 import estudio_powerbi as B  # noqa: E402
+import converter as C  # noqa: E402
 import mudar as M  # noqa: E402
 import regressao as R  # noqa: E402
 
@@ -43,7 +44,7 @@ def _claro():
     except M.Barrado as e:
         raise Recusado("Não dá para fazer esta mudança. Nada foi escrito. " + " ".join(f"{a['onde']}: {M.REGRAS[a['codigo']][1]}{' (' + a['detalhe'] + ')' if a['detalhe'] else ''}."
                        for a in e.achados if a["nivel"] == "erro")) from None
-    except M.Erro as e:
+    except (M.Erro, C.Erro) as e:
         raise Recusado(str(e)[:400]) from None
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError) as e:
         raise Recusado(f"Não consegui ler este projeto do Power BI ({type(e).__name__}).") from None
@@ -76,6 +77,8 @@ def _projeto(corpo) -> pathlib.Path:
 def ver(corpo) -> dict:
     """O que dá para escolher no projeto: medidas, tabelas, colunas e páginas."""
     p = _projeto(corpo)
+    if p.suffix.lower() in (".pbix", ".pbit"):
+        return _converter(p, p.name)
     with _claro():
         arq = M.carregar(p)
         if len(M.modelos(arq)) != 1:
@@ -86,6 +89,18 @@ def ver(corpo) -> dict:
             "colunas": sorted(f"{t}[{c}]" for t, x in ts.items() for c, d in x["colunas"].items() if not d.get("oculta")),
             "medidas": sorted(({"tabela": t, "nome": n, "formula": d["dax"] or "", "formato": d["formato"] or "", "descricao": d["descricao"] or ""} for t, x in ts.items() for n, d in x["medidas"].items()),
                               key=lambda m: m["nome"].casefold())}
+
+
+def _converter(caminho, original: str) -> dict:
+    """O .pbix ou .pbit vira projeto numa pasta nova, e a tela segue com ele. O original não é tocado."""
+    with TRAVA, _claro():
+        r = C.converter(caminho, pathlib.Path(original).stem, origem=pathlib.Path(original).name)
+    return {**ver({"projeto": r["projeto"]}), "conversao": {k: r[k] for k in ("paginas", "tabelas", "medidas", "relacoes", "fora", "antigo")}}
+
+
+def enviar(fluxo, tamanho: int, ext: str, nome: str) -> dict:
+    with B.recebido(fluxo, tamanho, ext) as f:
+        return _converter(f, pathlib.PurePath(nome).name or "relatorio")
 
 
 def _pedido(corpo) -> dict:
@@ -249,7 +264,7 @@ def apresentar(caminho: str, corpo: dict, spec: dict, dados: dict) -> dict:
 def testar(caso):
     import importlib.util
     global ENSAIO
-    antes = ENSAIO, M.PROPOSTAS
+    antes = ENSAIO, M.PROPOSTAS, C.PROJETOS
 
     def recusa(f, *a):
         try:
@@ -259,7 +274,7 @@ def testar(caso):
         return ""
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
-        ENSAIO, M.PROPOSTAS = t / "ensaio", t / "mudancas"
+        ENSAIO, M.PROPOSTAS, C.PROJETOS = t / "ensaio", t / "mudancas", t / "projetos"
         try:
             v = responder("/api/mudar/ver", {"ensaio": True})
             caso("mudar: o treino usa uma cópia do projeto fictício, com medidas, tabelas e páginas para escolher", v["ensaio"] and ENSAIO.exists() and v["medidas"] and v["colunas"] and all(r["paginas"] for r in v["relatorios"]))
@@ -298,9 +313,21 @@ def testar(caso):
             c = propor({**novo, "onde": {"relatorio": "pos_venda_negocio", "pagina": "Safras", "tipo": "cartao"}})
             g = propor({**novo, "onde": {"relatorio": "pos_venda_negocio", "pagina": "Safras", "tipo": "barras", "por": "Produto[Produto]"}})
             caso("mudar: criar põe o indicador na página, em cartão ou gráfico, e cada proposta tem o seu nome", "cartao" in c["mudancas"][0] and g["mudancas"][0]["grafico"]["por"] == "Produto[Produto]" and c["nome"] != g["nome"] and "visual.json" in c["diferenca"] and M.carregar(ENSAIO) == base)
+            import testes_converter as TC
+            pbit = TC.pacote(t / "Vendas de teste.pbit")
+            bruto = pbit.read_bytes()
+            e = enviar(io.BytesIO(bruto), len(bruto), ".pbit", "../Vendas de teste.pbit")
+            caso("mudar: o .pbit enviado vira projeto, com a lista do que veio e do que ficou de fora", e["conversao"]["medidas"] == 2 and e["conversao"].get("fora") == [] and e["relatorios"][0]["paginas"] == ["Resumo"] and pathlib.Path(e["projeto"]) == C.PROJETOS / "vendas_de_teste" / "projeto")
+            y = propor({"projeto": e["projeto"], "acao": "alterar", "nome": "Total vendido", "formula": "SUM ( Vendas[valor] ) * 2", "motivo": "teste"})
+            caso("mudar: o projeto convertido segue o mesmo caminho até o fim", aplicar({"nome": y["nome"], "por": "Maria", "ciente": True})["aprovacao"]["por"] == "Maria" and (not tem or y["regressao"]["visuais"] == 1))
+            v2 = ver({"projeto": str(pbit)})
+            caso("mudar: o caminho de um .pbit também converte, sem escrever por cima do que já existe", v2["projeto"].endswith("vendas_de_teste_2/projeto") and pbit.read_bytes() == bruto)
+            magro = TC.pacote(t / "magro.pbix", modelo=None).read_bytes()
+            caso("mudar: relatório sem modelo, arquivo cortado e tipo errado são recusados com o que fazer", "Peça ao dono" in recusa(enviar, io.BytesIO(magro), len(magro), ".pbix", "magro.pbix") and "interrompido" in recusa(enviar, io.BytesIO(b"x"), 9, ".pbix", "a")
+                 and "Envie" in recusa(enviar, io.BytesIO(b"x"), 1, ".zip", "a") and not (C.PROJETOS / "magro").exists())
             caso("mudar: criar sem a justificativa de ficar fora das fichas é barrado", "ficha" in recusa(propor, {**novo, "fora_das_fichas": ""}))
         finally:
-            ENSAIO, M.PROPOSTAS = antes
+            ENSAIO, M.PROPOSTAS, C.PROJETOS = antes
     spec, dados = A.P.ler(A.P.EXEMPLO)
     o = apresentar("/api/apresentacao/opcoes", {}, spec, dados)
     caso("apresentação: a tela recebe os modelos, os indicadores e a sugestão", len(o["modelos"]) == len(A.MODELOS) and o["indicadores"] and all(s in [i["id"] for i in o["indicadores"]] for s in o["sugestao"].values() if s))

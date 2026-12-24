@@ -313,7 +313,7 @@ def testar() -> bool:
         caso("desfazer duas vezes é recusado", roda("desfazer", "boa")[0] == 1)
         (t / "x.pbix").write_bytes(b"x")
         c, s = roda("ver", t / "x.pbix")
-        caso(".pbix explica como salvar em projeto", c == 1 and ".pbip" in s)
+        caso(".pbix diz como virar projeto", c == 1 and "converter.py" in s)
         caso("ver lista medidas e páginas", "Taxa de recuperação" in roda("ver", proj)[1] and "Safras (p03_safras)" in roda("ver", proj)[1] and "Safras por produto (v08_tableex" in roda("ver", proj)[1])
         caso("comando errado sai com código 2", roda("nada")[0] == 2)
     M.PROPOSTAS = guarda

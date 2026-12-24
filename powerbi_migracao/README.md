@@ -299,7 +299,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `react/` | camada para um app do AppKit; cada consulta roda como a pessoa que abriu |
 | `aibi/painel.lvdash.json` | painel AI/BI pronto para criar |
 | `sql/` | uma consulta por visual |
-| `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI: o total de cada cartão e tabela e, da medida que só aparece em gráfico ou como texto, até 3 pontos |
+| `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI: o total de cada cartão e tabela e, da medida que só aparece em gráfico ou como texto, até 3 pontos. A coluna `filtros` diz com que período e filtros ler o Power BI |
 | `ASSESSMENT.md`, `assessment.json` e `baseline.json` | big numbers da origem, riscos, cobertura da migração e a baseline |
 | `eventos.jsonl` | o diário: cada leitura, consulta e homologação |
 | `DESEMPENHO.md`, `desempenho.json` e `tempos.json` | tempo de cada indicador e de abertura de cada página, Power BI × Databricks, por rodada |
@@ -342,7 +342,9 @@ ele não escreve nenhuma). As mesmas classes valem no `linhagem_base.py comparar
   de fabricantes. A segurança por linha precisa ser recriada no Unity Catalog **antes** de abrir o relatório novo.
 - Não refaz passos complexos do Power Query nem traz para o Databricks o dado que vem de fora: ele aponta a tabela e o
   passo. Até lá, o `ficticio` mostra o relatório com dado inventado.
-- O HTML aplica um filtro por vez e não tem filtro de período. Nele, coluna com nome de dado pessoal fica de fora. A
+- O HTML aplica um filtro por vez. O período salvo no filtro de datas do original entra fixo e aparece na tela; no React e no
+  AI/BI, o painel abre nele e dá para mudar. Período relativo a hoje fica pendente até alguém escrever as datas em
+  `decisoes.yml` (`filtros`, com `de` e `ate`). No HTML, coluna com nome de dado pessoal fica de fora. A
   trava usa o nome da coluna, então confira antes de enviar o arquivo a alguém.
 - Nada é publicado: `publicar` só mostra o comando.
 

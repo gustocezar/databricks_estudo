@@ -123,7 +123,10 @@ def _prop(no: dict, chave: str):
     for f in no["filhos"]:
         m = re.match(rf"{chave}\b\s*(?::\s*(.*)|$)", f["s"])
         if m:
-            return True if m.group(1) is None else m.group(1).strip().strip('"')
+            if m.group(1) is None:
+                return True
+            v = m.group(1).strip()             # "R$" #,0 começa com aspas e não está entre aspas; "" dentro das aspas é uma só
+            return v[1:-1].replace('""', '"') if re.fullmatch(r'"(?:[^"]|"")*"', v) else v
     return None
 
 
@@ -211,7 +214,7 @@ def ler_tmsl(doc: dict) -> dict:
                 continue
             x["colunas"][c["name"]] = {"tipo": c.get("dataType"), "formato": c.get("formatString"), "fonte": c.get("sourceColumn"),
                                        "dax": _junta(c.get("expression")), "chave": bool(c.get("isKey")),
-                                       "ordenar_por": c.get("sortByColumn"), "oculta": bool(c.get("isHidden"))}
+                                       "ordenar_por": c.get("sortByColumn"), "oculta": bool(c.get("isHidden")), "descricao": _junta(c.get("description", "")) or ""}
         for c in t.get("measures", []):
             x["medidas"][c["name"]] = {"dax": _junta(c.get("expression", "")), "formato": c.get("formatString"),
                                        "descricao": _junta(c.get("description", "")) or "", "oculta": bool(c.get("isHidden"))}
@@ -312,7 +315,8 @@ def _literal(v: str):
     """'texto' · 10L · 1.5D · datetime'2026-01-01T00:00:00' · true · null"""
     v = str(v)
     if v.startswith("datetime'"):
-        return {"data": v[9:19]}
+        hora = v[20:28]
+        return {"data": v[9:19], **({"hora": hora} if re.fullmatch(r"\d\d:\d\d:\d\d", hora) and hora != "00:00:00" else {})}
     if v.startswith("'"):
         return v[1:-1].replace("''", "'")
     if v in ("true", "false"):
@@ -416,6 +420,7 @@ def visual(id_, pos, cfg, filtros, alias=None, papeis=None, ordem=None, oculto=F
     return {"id": id_, "tipo": cfg.get("visualType", "?"), "x": pos.get("x", 0), "y": pos.get("y", 0), "w": pos.get("width", 0), "h": pos.get("height", 0),
             "z": pos.get("z", 0), "papeis": papeis or {}, "titulo": tit, "subtitulo": sub, "texto": _texto(objs), "ordem": ordem or [],
             "filtros": [x for x in (filtro(f) for f in filtros) if x], "oculto": oculto, "selecao": _selecao(objs),
+            "selecao_nao_lida": _tem_selecao(objs) and not _selecao(objs),
             "acao": _valor_obj(caixa, "visualLink", "type") or _valor_obj(objs, "icon", "shapeType") if cfg.get("visualType") == "actionButton" else None,
             "apoio": _apoio({k: x for k, x in objs.items() if k != "general"}), "caixa": _apoio(caixa), "rotulos": _rotulos(objs)}
 
@@ -452,6 +457,10 @@ def _apoio(x) -> list[dict]:
         for v in x:
             out += _apoio(v)
     return [c for i, c in enumerate(out) if c not in out[:i]]
+
+
+def _tem_selecao(objs) -> bool:
+    return any(((o.get("properties") or {}).get("filter") or {}).get("filter") for o in (objs or {}).get("general", []))
 
 
 def _selecao(objs):
@@ -499,6 +508,7 @@ def ler_pbir(arq: dict[str, str]) -> dict:
                                                    for q in ((v["visual"].get("query") or {}).get("queryState") or {}).values() for x in q.get("fieldParameters") or []))
         paginas += visoes.montar({"id": pid, "titulo": p.get("displayName", pid), "largura": p.get("width", 1280), "altura": p.get("height", 720),
                         "oculta": p.get("visibility") == "HiddenInViewMode", "visuais": vs, "dica": p.get("type") == "Tooltip",
+                        "sem_filtro": [[x.get("source"), x.get("target")] for x in p.get("visualInteractions") or [] if x.get("type") == "NoFilter"],
                         "filtros": [x for x in (filtro(f) for f in (p.get("filterConfig") or {}).get("filters", [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in (rel.get("filterConfig") or {}).get("filters", [])) if x], "aplica_filtros": _aplica_filtros(rel)}
 
@@ -539,6 +549,7 @@ def ler_layout(doc: dict) -> dict:
                              sv, _js(vc.get("filters"), []), alias, papeis, od, (sv.get("display") or {}).get("mode") == "hidden"))
         paginas += visoes.montar({"id": s.get("name"), "titulo": s.get("displayName"), "largura": s.get("width", 1280), "altura": s.get("height", 720),
                         "oculta": cfgp.get("visibility") == 1, "dica": cfgp.get("type") == 1, "visuais": vs,
+                        "sem_filtro": [[x.get("source"), x.get("target")] for x in cfgp.get("relationships") or [] if x.get("type") == 3],
                         "filtros": [x for x in (filtro(f) for f in _js(s.get("filters"), [])) if x]}, pais, grupos, marcas)
     return {"paginas": paginas, "filtros": [x for x in (filtro(f) for f in _js(doc.get("filters"), [])) if x], "aplica_filtros": _aplica_filtros(_js(doc.get("config"), {}))}
 
@@ -618,7 +629,7 @@ def _gb(n: int) -> str:
     return f"{n / 1024 ** 3:.1f} GB".replace(".", ",")
 
 
-def _abrir_grande(PBIXRay, caminho: pathlib.Path, tamanho: int) -> dict:
+def _abrir_grande(PBIXRay, caminho: pathlib.Path, tamanho: int, ler=None) -> dict:
     """Modelo grande: descompacta numa pasta temporária, que some no fim mesmo se der erro."""
     livre, preciso = shutil.disk_usage(tempfile.gettempdir()).free, tamanho * FOLGA
     if livre < preciso:
@@ -626,14 +637,15 @@ def _abrir_grande(PBIXRay, caminho: pathlib.Path, tamanho: int) -> dict:
     with tempfile.TemporaryDirectory(prefix="pbix_", ignore_cleanup_errors=True) as pasta:
         try:
             with PBIXRay(str(caminho), on_disk=True, temp_dir=pasta) as px:
-                return ler_pbixray(px)
+                return (ler or ler_pbixray)(px)
         except Exception as e:                 # noqa: BLE001
             motivo = _motivo(e)
         gc.collect()                           # solta o arquivo que a biblioteca deixou aberto: no Windows, aberto não se apaga
     raise ModeloNaoLido(motivo)
 
 
-def _abrir_pbixray(origem) -> dict:
+def _abrir_pbixray(origem, ler=None) -> dict:
+    """ler: o que fazer com o modelo aberto; o normal é o inventário, e o converter.py passa o dele."""
     try:
         from pbixray import PBIXRay
     except ImportError:
@@ -643,10 +655,10 @@ def _abrir_pbixray(origem) -> dict:
         with tempfile.NamedTemporaryFile(suffix=".pbix") as f:
             f.write(origem)
             f.flush()
-            return ler_pbixray(PBIXRay(f.name))
+            return (ler or ler_pbixray)(PBIXRay(f.name))
     with zipfile.ZipFile(origem) as z:
         tamanho = z.getinfo("DataModel").compress_size
-    return _abrir_grande(PBIXRay, origem, tamanho) if tamanho > GRANDE else ler_pbixray(PBIXRay(str(origem)))
+    return _abrir_grande(PBIXRay, origem, tamanho, ler) if tamanho > GRANDE else (ler or ler_pbixray)(PBIXRay(str(origem)))
 
 
 COR = re.compile(r"#[0-9a-fA-F]{6}")

@@ -108,7 +108,7 @@ Abra `html/relatorio.html` ao lado do original.
 
 - **Pelo link:** o comando pergunta cada número ao próprio Power BI e compara. O administrador precisa ter liberado a API
   de consultas (Execute Queries).
-- **Pelo arquivo:** preencha a coluna `power_bi` de `CONFERENCIA.csv` com o que o original mostra, sem filtro, e rode.
+- **Pelo arquivo:** preencha a coluna `power_bi` de `CONFERENCIA.csv` com o que o original mostra, com os filtros como na coluna `filtros`, e rode.
 
 ```bash
 python3 powerbi_migracao/migrar.py conferir relatorio_teste

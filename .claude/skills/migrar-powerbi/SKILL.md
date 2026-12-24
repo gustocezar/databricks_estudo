@@ -99,6 +99,7 @@ de novo. Repita até acabar ou até três voltas.
   não houver outro jeito.
 - Filtro Top N: `limite`, com o número e a medida que estão no original. Se a leitura não mostra o número, pergunte.
 - Toda resposta leva o `motivo`. Ela sai marcada como "traduzido pelo agente", e a marca não pode ser tirada.
+- Período pendente (relativo a hoje ou datas soltas): pergunte à pessoa as datas e escreva `filtros` com `de` e `ate`.
 - Não sabe a regra? Deixe pendente e diga. Pendência é resposta honesta; número aproximado não é.
 
 ## 4. Mostrar o que saiu
@@ -126,6 +127,14 @@ conferidos); **descrições** (a do Power BI chegou ao HTML e ao AI/BI, e bate c
 **estrutura** (páginas e visuais pendentes). Pelo link, pergunta ao próprio Power BI em DAX; pelo arquivo, usa a coluna
 `power_bi` do `CONFERENCIA.csv`. O parecer é um de quatro: HOMOLOGADO, HOMOLOGADO COM RESSALVAS, NÃO CONCLUSIVO ou
 REPROVADO. Valor não conferido nunca conta como aprovado, e o comando só sai com 0 quando homologa.
+
+**Mesmo período dos dois lados.** O painel abre no período salvo no filtro de datas do original, e a comparação usa esse
+período. Pelo arquivo, a coluna `filtros` do `CONFERENCIA.csv` diz como deixar o Power BI antes de ler cada número.
+Se a pessoa usa outro período, escreva-o em `decisoes.yml` (`filtros`, com `de` e `ate`) e refaça. Nunca compare um total
+com período com um total sem filtro.
+
+**Não opere o Power BI pela tela.** Não abra o editor de DAX nem clique ou digite no Power BI para buscar número. Pelo link,
+o comando pergunta sozinho; pelo arquivo, peça à pessoa que leia e anote. Se nenhum dos dois der, pare em NÃO CONCLUSIVO.
 
 Quando um valor não bate, a seção "Por que não bate" diz a causa provável, a evidência, de quem é a vez e o que fazer:
 

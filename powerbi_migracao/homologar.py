@@ -378,6 +378,7 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
               "aprovados": cont(APROVADO), "reprovados": cont(REPROVADO), "nao_conferidos": cont(NAO_CONFERIDO), "aceitos": cont(ACEITO),
               "causas": sorted({i["diagnostico"]["causa"] for i in itens if i.get("diagnostico") and i["resultado"] == REPROVADO}),
               "classes": {c: n for c in (*K.BLOQUEIAM, *K.EXPLICADAS) if (n := sum(i.get("classe") == c for i in itens))}}
+    resumo["contexto"] = list(dict.fromkeys(f"{pg['titulo']}: {c}" for pg in plano["paginas"] for v in pg["visuais"] if (c := Q.contexto(plano, v.get("dataset")))))
     if rodada:
         rodadas = [r for r in rodadas if r["rodada"] != rodada] + [resumo]
         M.grava(pasta / "rodadas.json", json.dumps(rodadas, ensure_ascii=False, indent=1) + "\n")
@@ -397,6 +398,8 @@ def documento(nome, p, itens, resumo, rodadas) -> str:
     o = [f"# Homologação · {nome}", "", f"**Parecer: {p}** · rodada {resumo['rodada']} · {resumo['quando']}", "",
          f"{resumo['aprovados']} aprovados, {resumo['reprovados']} reprovados, {resumo['nao_conferidos']} não conferidos e {resumo['aceitos']} aceitos pelo dono.", "",
          "Item que **bloqueia** precisa estar aprovado para homologar; não conferido nunca conta como aprovado. A matriz inteira está em `HOMOLOGACAO.csv`.", ""]
+    if resumo.get("contexto"):
+        o += ["Filtros da comparação, iguais dos dois lados:", "", *(f"- {M.limpa(c)}" for c in resumo["contexto"]), ""]
     if resumo.get("classes"):
         o += ["## De quem é cada diferença", "", "| Classe | Itens | O que fazer |", "|---|---|---|"]
         faz = {K.NOSSO: "corrigir em `decisoes.yml` e rodar `refazer`", K.AMBIGUO: "o dono diz qual regra ou qual dia vale", K.SEM: "investigar antes de aceitar: ninguém sabe ainda qual lado está certo"}

@@ -67,6 +67,7 @@ DECISOES = """# Respostas às pendências (PENDENCIAS.md). Só entra o que você
 # medidas:   {"Nome da medida": {dax: "a mesma conta com funções que o tradutor conhece", motivo: "..."}}
 # fontes:    {"Tabela do modelo": {sql: "SELECT ... com as colunas com o nome do modelo", motivo: "..."}}
 # filtros:   {"Tabela[Coluna]": {dax: "'Tabela'[Coluna] >= TODAY() - 30", motivo: "..."}}   ou {ignorar: true, motivo: "..."}
+#            filtro de datas da tela: {"Tabela[Coluna]": {de: 2026-01-01, ate: 2026-03-31, motivo: "..."}}, para abrir em outro período ou quando a leitura não entendeu o do original
 # visuais:   {"Página/Título": {limite: 10, motivo: "Top 10 pela medida"}}   ou {sql: "SELECT ...", motivo: "..."}   ou {ignorar: true, motivo: "..."}
 # aceites:   {"<id da HOMOLOGACAO.csv>": {motivo: "...", aprovado_por: "nome do dono", classe: "defeito no antigo"}}   só o dono escreve; o agente propõe e não aceita
 """
@@ -372,21 +373,29 @@ def linhas_da_planilha(plano, dados) -> list[dict]:
                 out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"] + (f" em {onde}" if onde else ""), "x": ls[k][j], "dataset": v["dataset"], "coluna": c["nome"], "chave": chave})
             if ls:
                 cobertas.add(m)
-    return out
+    return [{**r, "filtros": limpa(Q.contexto(plano, r["dataset"]))} for r in out]
 
 
 def modelo_csv(pasta, plano, dados):
-    f = pasta / "CONFERENCIA.csv"
-    antes = {}
+    """O valor já anotado só continua se foi lido com os mesmos filtros: com outro período, ele compararia coisas diferentes."""
+    f, novas = pasta / "CONFERENCIA.csv", linhas_da_planilha(plano, dados)
+    antes, agora = {}, {(r["pagina"], r["visual"], r["valor"]): r["filtros"] for r in novas}
+    com_periodo = {k for k, r in zip(agora, novas) if any(plano["escolhas"][p].get("conds") for p in plano["datasets"][r["dataset"]].get("periodos", []) if p in plano["escolhas"])}
     if f.exists():
         with f.open(encoding="utf-8-sig", newline="") as a:
-            antes = {(r["pagina"], r["visual"], r["valor"]): r["power_bi"] for r in csv.DictReader(a, delimiter=";")}
+            velhas = list(csv.DictReader(a, delimiter=";"))
+        for r in velhas:
+            k = (r["pagina"], r["visual"], r["valor"])
+            if r["power_bi"] and k in agora and (r["filtros"] != agora[k] if r.get("filtros") is not None else k in com_periodo):
+                (pasta / "CONFERENCIA.anterior.csv").write_bytes(f.read_bytes())
+                continue
+            antes[k] = r["power_bi"]
     with f.open("w", encoding="utf-8-sig", newline="") as a:
         w = csv.writer(a, delimiter=";")
-        w.writerow(["pagina", "visual", "valor", "databricks", "power_bi"])
-        for r in linhas_da_planilha(plano, dados):
+        w.writerow(["pagina", "visual", "valor", "databricks", "power_bi", "filtros"])
+        for r in novas:
             k = (r["pagina"], r["visual"], r["valor"])
-            w.writerow([*k, f"{r['x']:.6f}".rstrip("0").rstrip(".").replace(".", ",") if isinstance(r["x"], (int, float)) else limpa(r["x"]), antes.get(k, "")])
+            w.writerow([*k, f"{r['x']:.6f}".rstrip("0").rstrip(".").replace(".", ",") if isinstance(r["x"], (int, float)) else limpa(r["x"]), antes.get(k, ""), r["filtros"]])
 
 
 def numero(s: str):

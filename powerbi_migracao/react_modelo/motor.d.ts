@@ -7,7 +7,7 @@ export type Visual = {
 export type Pagina = { id: string; titulo: string; largura: number; altura: number; oculta: boolean; filtros: string[]; visuais: Visual[] };
 export type Plano = {
   nome: string; cores: string[]; tema: { origem: string; fundo: string; cartao: string; texto: string; selecao: string };
-  paginas: Pagina[]; escolhas: Record<string, { rotulo: string; periodo: boolean; padrao: string }>;
+  paginas: Pagina[]; escolhas: Record<string, { rotulo: string; periodo: boolean; padrao: string; de?: string; ate?: string }>;
   datasets: Record<string, { filtros: string[]; periodos: string[] }>;
 };
 export type Linha = Record<string, unknown>;

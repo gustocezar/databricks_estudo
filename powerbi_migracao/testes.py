@@ -334,6 +334,9 @@ def testar(exigir_contas=False) -> int:
     visoes.testes(ok)
     import testes_relacoes
     testes_relacoes.testes(ok)
+    import testes_periodo
+    for x in testes_periodo.testar():
+        ok(x, False)
     import testes_formas
     testes_formas.testes(ok)
     ok("tema só aceita cor de verdade", L.tema({"x/RegisteredResources/t.json": json.dumps({"dataColors": ["red;}</style>", "#112233"], "background": "url(x)"})}) == {"cores": ["#112233"]})
