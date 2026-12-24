@@ -972,7 +972,7 @@ def traduzir_visual(modelo: dict, grupos: list[dict], medidas: list[dict], filtr
         t, c, _ = _coluna_de(tr, e["campo"])
         if e.get("periodo"):                                   # de/até: só quando a consulta roda na hora (React e AI/BI)
             if modo == "param":
-                sql = f"({ficha(t, c)} >= CAST(:{e['parametro']}_de AS DATE) AND {ficha(t, c)} <= CAST(:{e['parametro']}_ate AS DATE))"
+                sql = f"({ficha(t, c)} >= CAST(:{e['parametro']}_de AS DATE) AND {ficha(t, c)} < CAST(:{e['parametro']}_ate AS DATE) + INTERVAL 1 DAY)"
                 ctx.append(F(t, frozenset({c}), sql, "escolha"))
                 onde_tab.setdefault(t, []).append(sql)
             continue

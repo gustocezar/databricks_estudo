@@ -143,6 +143,12 @@ período. Pelo arquivo, a coluna `filtros` do `CONFERENCIA.csv` diz como deixar 
 Se a pessoa usa outro período, escreva-o em `decisoes.yml` (`filtros`, com `de` e `ate`) e refaça. Nunca compare um total
 com período com um total sem filtro.
 
+**Vários recortes, e não só a tela inicial.** Pelo link, o `homologar` também compara cada opção de cada filtro, sem consulta
+nova no Databricks. Para comparar ainda um mês por vez e uma combinação de filtros, rode antes `python3
+powerbi_migracao/migrar.py recortes <apelido> --perfil <perfil> --warehouse <warehouse>`: **usa o warehouse, até 40 consultas
+e mais uma por filtro de datas; peça o sim do dono.** O `refazer` já inclui esses recortes. Pelo arquivo, a pessoa anota alguns em `RECORTES.csv`.
+Recorte diferente reprova. Diga sempre quantos recortes foram conferidos e o que ficou de fora.
+
 **Não opere o Power BI pela tela.** Não abra o editor de DAX nem clique ou digite no Power BI para buscar número. Pelo link,
 o comando pergunta sozinho; pelo arquivo, ele também pergunta sozinho ao relatório que a pessoa deixou aberto no Power BI Desktop, e só
 se isso falhar peça a ela que leia e anote. Se nenhum dos dois der, pare em NÃO CONCLUSIVO.

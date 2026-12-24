@@ -257,7 +257,10 @@ def casos_layout(ok):
         ok("imagem: a foto de outra página reprova quase tudo", len(r) >= 5 and "página" in r)
         velho = html.read_text(encoding="utf-8")
         html.write_text(velho.replace("</style>", "*{font-family:serif!important}</style>"), encoding="utf-8")
+        com = Y.LIMITES["semelhanca"]
+        Y.LIMITES["semelhanca"] = 0.5                   # a fonte muda de máquina para máquina: a mesma troca deu 26% aqui e 19% no GitHub
         r, _, _ = imagem("", "")
+        Y.LIMITES["semelhanca"] = com
         html.write_text(velho, encoding="utf-8")
         ok(f"imagem: outra letra não vira diferença de layout {r or ''}", not r)
         its = Y.provar(pasta, inv, plano, dados)

@@ -17,6 +17,8 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
   consultar  <apelido>       roda as consultas (só leitura) e põe os números no HTML; usa o warehouse
   conferir   <apelido>       compara com o Power BI de origem: pelo link, sozinho; pelo arquivo, com o CONFERENCIA.csv
                              com --ficticio, compara os dois relatórios lendo o mesmo dado fictício: prova só as fórmulas
+  recortes   <apelido>       consulta (warehouse) um mês por vez e uma combinação de filtros, para o `homologar` comparar também
+                             nesses recortes; cada opção de filtro já entra sozinha, sem consulta nova
   homologar  <apelido>       matriz de validação contra o Power BI (valores, indicadores, descrições e estrutura), o
                              diagnóstico de cada valor que não bate e o parecer; o catálogo é lido só pela API
                              os números saem do link, do Power BI Desktop aberto ou do CONFERENCIA.csv; com o .pbix, a mesma
@@ -328,6 +330,8 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
         A.evento(pasta, "consulta", "ok" if not dados["bloqueados"] else "com bloqueios", consultas=len(dados["datasets"]), bloqueadas=len(dados["bloqueados"]))
     html(pasta, plano, dados)
     modelo_csv(pasta, plano, dados)
+    import recortes as R
+    R.planilha(pasta)
     return dados
 
 
@@ -425,6 +429,24 @@ def _bate(a, b, tol=None) -> bool:
         return str(a)[:10] == str(b)[:10] if re.match(r"\d{4}-\d\d-\d\d", str(a)) else str(a) == str(b)
 
 
+def lado_a_lado(n: str, d: dict, nossas: list[list], certo: list[dict]) -> list[dict]:
+    """Junta, pela chave, as linhas do Databricks e as que o Power BI respondeu."""
+    nk, nosso, deles, out = d["chaves"], {}, {}, []
+    norma = lambda x: str(x)[:10] if re.match(r"\d{4}-\d\d-\d\dT", str(x)) else str(x)      # noqa: E731
+    for ln in nossas:
+        nosso[tuple(norma(x) for x in ln[:nk])] = ln[nk:]
+    for ln in certo:
+        vs = list(ln.values())
+        if any(x is not None for x in vs[nk:]):
+            deles[tuple(norma(x) for x in vs[:nk])] = vs[nk:]
+    for k in sorted(set(nosso) | set(deles), key=lambda k: tuple(map(str, k))):
+        a, b = nosso.get(k), deles.get(k)
+        for j, r in enumerate(d["rotulos"][nk:]):
+            x, y = a[j] if a else None, b[j] if b else None
+            out.append({"dataset": n, "coluna": d["colunas"][nk + j], "chave": [str(c) for c in k], "rotulo": r, "databricks": x, "power_bi": y, "igual": _bate(x, y)})
+    return out
+
+
 def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) -> tuple[list[dict], list[str]]:
     """Cada valor do Databricks ao lado do Power BI: [{dataset, coluna, chave, rotulo, databricks, power_bi, igual}] e o que não
     foi conferido. Pelo link, pergunta ao modelo de origem em DAX; pelo arquivo, lê o CONFERENCIA.csv."""
@@ -447,20 +469,7 @@ def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) ->
             except leitor.Erro as e:
                 fora.append(f"{n}: {e}")
                 continue
-            nk, nosso = d["chaves"], {}
-            norma = lambda x: str(x)[:10] if re.match(r"\d{4}-\d\d-\d\dT", str(x)) else str(x)      # noqa: E731
-            for ln in _todos(dados["datasets"][n]):
-                nosso[tuple(norma(x) for x in ln[:nk])] = ln[nk:]
-            deles = {}
-            for ln in certo:
-                vs = list(ln.values())
-                if any(x is not None for x in vs[nk:]):
-                    deles[tuple(norma(x) for x in vs[:nk])] = vs[nk:]
-            for k in sorted(set(nosso) | set(deles), key=lambda k: tuple(map(str, k))):
-                a, b = nosso.get(k), deles.get(k)
-                for j, r in enumerate(d["rotulos"][nk:]):
-                    x, y = a[j] if a else None, b[j] if b else None
-                    comps.append({"dataset": n, "coluna": d["colunas"][nk + j], "chave": [str(c) for c in k], "rotulo": r, "databricks": x, "power_bi": y, "igual": _bate(x, y)})
+            comps += lado_a_lado(n, d, _todos(dados["datasets"][n]), certo)
     else:
         linha = {(r["pagina"], r["visual"], r["valor"]): r for r in linhas_da_planilha(plano, dados)}
         with (pasta / "CONFERENCIA.csv").open(encoding="utf-8-sig", newline="") as a:
@@ -571,7 +580,8 @@ def homologar_pasta(pasta, perguntar=None, catalogo=None, executar=None, rodada=
     import assessment as A
     dz = A.desempenho(pasta, tempos, rodada)
     dec = yaml.safe_load((pasta / "decisoes.yml").read_text(encoding="utf-8")) if (pasta / "decisoes.yml").exists() else {}
-    p, itens = H.homologar(pasta, comps, fora, catalogo, (dec or {}).get("aceites"), sondas(pasta, perguntar, executar) if (perguntar or executar) else {}, rodada, H.itens_desempenho(dz) + extras, fonte)
+    import recortes as R
+    p, itens = H.homologar(pasta, comps, fora, catalogo, (dec or {}).get("aceites"), sondas(pasta, perguntar, executar) if (perguntar or executar) else {}, rodada, H.itens_desempenho(dz) + extras, fonte, R.comparar(pasta, perguntar))
     A.evento(pasta, "homologacao", p, rodada=rodada, reprovados=sum(i["resultado"] == H.REPROVADO for i in itens), nao_conferidos=sum(i["resultado"] == H.NAO_CONFERIDO for i in itens))
     return p, itens
 
@@ -628,7 +638,7 @@ def reescopo(pasta: pathlib.Path, pagina=None) -> dict:
 def limpar_leitura(pasta: pathlib.Path):
     """Números e conferência de uma leitura ou escolha anterior não valem para esta."""
     esquecer_parecer(pasta)
-    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json"):
+    for f in ("dados.json", "tempos.json", "CONFERENCIA.md", "catalogo_uc.json", "recortes.json"):
         (pasta / f).unlink(missing_ok=True)
     for d in ("react", "sql", "ficticio"):
         shutil.rmtree(pasta / d, ignore_errors=True)
@@ -849,7 +859,9 @@ def main(args=None) -> int:
                     sys.exit("o arquivo foi enviado pela tela, que não guarda cópia: rode `tudo <arquivo> --nome " + alvo + "` uma vez e depois `refazer`")
                 tudo(o["origem"], alvo, o.get("modelo"), o.get("titulo"))
                 d = consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
-                print(f"releitura e consulta: {len(d['datasets'])} consultas, {len(d['bloqueados'])} fora")
+                import recortes as R
+                x = R.consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
+                print(f"releitura e consulta: {len(d['datasets'])} consultas, {len(d['bloqueados'])} fora · {x['consultas']} de recortes")
             elif not (pasta / "dados.json").exists():
                 sys.exit("rode `consultar` antes (usa o warehouse: peça o sim do dono)")
             p, itens = validar(pasta, op.get("perfil"), executor(op.get("perfil"), op.get("warehouse")) if cmd == "refazer" else None, op.get("dados"))
@@ -862,7 +874,7 @@ def main(args=None) -> int:
                              H.NAO_CONCLUSIVO: "faltam valores do Power BI: dê acesso ao modelo (link) ou preencha a coluna power_bi do CONFERENCIA.csv",
                              H.REPROVADO_P: "corrija em decisoes.yml o que o diagnóstico aponta ao agente e rode `refazer`; o que aponta ao dono vai para ele"}[p])
             return H.codigo(p)
-        if cmd in ("consultar", "conferir", "publicar") and alvo:
+        if cmd in ("consultar", "conferir", "publicar", "recortes") and alvo:
             pasta = SAIDA / Q.apelido(alvo)
             if not (pasta / "plano.json").exists():
                 sys.exit(f"não achei {alvo}: rode `tudo` antes")
@@ -870,6 +882,13 @@ def main(args=None) -> int:
                 d = consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
                 print(f"{len(d['datasets'])} consultas no HTML, {len(d['bloqueados'])} fora" + "".join(f"\n- {k}: {v}" for k, v in d["bloqueados"].items()))
                 return 1 if d["bloqueados"] else 0
+            if cmd == "recortes":
+                import recortes as R
+                if not (pasta / "dados.json").exists():
+                    sys.exit("rode `consultar` antes (usa o warehouse: peça o sim do dono)")
+                x = R.consultar(pasta, executor(op.get("perfil"), op.get("warehouse")))
+                print(f"{len(x['recortes'])} recortes em {x['consultas']} consultas, {len(x['fora'])} fora" + "".join(f"\n- {z}" for z in x["fora"]) + "\nNEXT=rode `homologar`")
+                return 1 if x["fora"] else 0
             if cmd == "conferir":
                 fict = "--ficticio" in args
                 pasta = pasta / "ficticio" if fict else pasta

@@ -528,7 +528,8 @@ function comparar(a, b, pagina, letra) {
   if (f1.length) m.push(`cor do original que não aparece no novo: ${f1.join(', ')}`);
   if (f2.length) m.push(`cor do novo que não existe no original: ${f2.join(', ')}`);
   if (a.area && b.area && !m.length) { const n = ['esquerda', 'topo', 'direita', 'base'], d = a.area.map((x, i) => b.area[i] - x), lim = [a.nx, a.ny, a.nx, a.ny].map((k, i) => Math.max(L.desloca, k * C * (letra && i % 2 === 0 ? 0.25 : 0.08))); d.forEach((x, i) => { if (Math.abs(x) > lim[i]) m.push(`o desenho começa ou termina ${Math.abs(Math.round(x))} px fora do lugar (${n[i]})`); }); }
-  if (s < L.semelhanca) m.push(`o desenho se parece ${Math.round(s * 100)}% com o original (limite ${Math.round(L.semelhanca * 100)}%)`);
+  // só texto: outra fonte muda o traço inteiro, e o que está escrito é conferido na prova da tela
+  if (!letra && s < L.semelhanca) m.push(`o desenho se parece ${Math.round(s * 100)}% com o original (limite ${Math.round(L.semelhanca * 100)}%)`);
   return { m, s };
 }
 (async () => {

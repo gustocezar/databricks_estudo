@@ -53,6 +53,7 @@
 | Fluxograma: o caminho geral, do pedido à entrega; o caminho do dado; os 7 passos para uma base nova | [README](../README.md#como-funciona) e [docs/12_FLUXOS.md](12_FLUXOS.md) |
 | Melhorias do Power BI: o que o assessment propôs, quem aprovou, o que foi feito e o que a releitura confirma | `migrar.py melhorias <apelido>`, em [powerbi_migracao/README.md](../powerbi_migracao/README.md) |
 | Converter um `.pbix` ou `.pbit` em projeto editável (`.pbip`, TMDL), sem abrir o Power BI | `converter.py`, em [powerbi_migracao/MUDAR.md](../powerbi_migracao/MUDAR.md#do-pbix-ou-pbit-ao-projeto) |
+| Conferir o relatório migrado com cada filtro, por mês e em combinação | `python3 powerbi_migracao/migrar.py recortes <apelido>` e depois `homologar` ([powerbi_migracao/README.md](../powerbi_migracao/README.md)) |
 | Regressão do Power BI: o que mais mudou nos números depois de alterar um indicador, em todos os relatórios da pasta | `mudar.py regressao`, em [powerbi_migracao/MUDAR.md](../powerbi_migracao/MUDAR.md) |
 | Criar, alterar ou renomear uma medida, ou criar cartão, gráfico ou tabela no próprio Power BI, por código, com regras, aprovação e volta atrás | [powerbi_migracao/MUDAR.md](../powerbi_migracao/MUDAR.md) ou a skill `/mudar-powerbi` |
 | Apresentação com os números de um painel (executiva, mista, técnica, defender ou alertar um indicador), e o que está fora do padrão | [paineis_html/README.md](../paineis_html/README.md), "Apresentações": `apresentacao.py sugerir`, `gerar` e `conferir` |

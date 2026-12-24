@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 24/12/2026 11:56. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 24/12/2026 12:26. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -151,6 +151,7 @@
 | `powerbi_migracao` | `pedido.py` | Relatório que chega sem o modelo semântico: em vez de só dizer "não migrado", diz o que pedir, a quem e por quê. |
 | `powerbi_migracao` | `prova.py` | Prova da tradução sem Databricks: dados fictícios do modelo Power BI do projeto, o SQL traduzido rodando no DuckDB e as |
 | `powerbi_migracao` | `provas.py` | Mais caminhos para o mesmo número, para um erro não passar por ter uma prova só. |
+| `powerbi_migracao` | `recortes.py` | Confere o relatório migrado contra o Power BI em vários recortes, e não só na tela como ela abre. |
 | `powerbi_migracao` | `regressao.py` | Regressão de um projeto do Power BI (.pbip): os números de antes e de depois de uma mudança, com o mesmo dado fictício. |
 | `powerbi_migracao` | `testes.py` | Testes sem rede: leitura de cada tipo de arquivo, o link simulado, a tradução contra contas à parte, as três saídas, |
 | `powerbi_migracao` | `testes_converter.py` | Casos sem rede do converter.py, com um relatório fictício: python3 powerbi_migracao/testes_converter.py testar |
@@ -159,6 +160,7 @@
 | `powerbi_migracao` | `testes_melhorias.py` | Casos sem rede das melhorias do assessment: python3 powerbi_migracao/testes_melhorias.py testar |
 | `powerbi_migracao` | `testes_mudar.py` | Casos sem rede do mudar.py: python3 powerbi_migracao/testes_mudar.py testar |
 | `powerbi_migracao` | `testes_periodo.py` | Período salvo no filtro de datas do original: a réplica abre nele e a homologação compara nele. Tudo fictício, sem rede. |
+| `powerbi_migracao` | `testes_recortes.py` | Casos fictícios do recortes.py, sem rede: python3 powerbi_migracao/recortes.py testar |
 | `powerbi_migracao` | `testes_regressao.py` | Casos sem rede da regressão do Power BI: python3 powerbi_migracao/testes_regressao.py testar |
 | `powerbi_migracao` | `testes_relacoes.py` | Testes do que um modelo real trouxe: relação muitos para muitos, mês por extenso no FORMAT e seletor que troca o campo. |
 | `powerbi_migracao` | `visoes.py` | Grupos e indicadores (bookmarks) do Power BI: onde cada visual fica de verdade, o que abre escondido e o que só um botão mostra. |
