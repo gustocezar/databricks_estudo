@@ -127,6 +127,16 @@ conferidos); **descrições** (a do Power BI chegou ao HTML e ao AI/BI, e bate c
 `power_bi` do `CONFERENCIA.csv`. O parecer é um de quatro: HOMOLOGADO, HOMOLOGADO COM RESSALVAS, NÃO CONCLUSIVO ou
 REPROVADO. Valor não conferido nunca conta como aprovado, e o comando só sai com 0 quando homologa.
 
+**Use todas as provas que a máquina permite.** O comando roda cinco sozinho (números pelo Power BI, números pelos dados do `.pbix`,
+layout pelo arquivo, pela tela e pela foto), e a tabela "Provas independentes" diz o que faltou. Antes da primeira rodada, peça à pessoa, de uma vez só,
+o que falta: a exportação do relatório em `.pptx` ou `.pdf` (`migrar.py original <apelido> <arquivo>`), o relatório aberto no Power BI Desktop e o `.pbix` com
+dados (`--dados <arquivo.pbix>`). O que ela não tiver fica como não conferido: siga sem ele e diga isso no fim.
+
+**Layout.** Leia o `LAYOUT.md`. Diferença de cor, letra, título, borda, legenda ou eixo se corrige em `decisoes.yml` → `estilos`
+(`"Página/Título": {titulo: {cor: "#1A2B3C"}, motivo: "..."}`); depois, `refazer`. Posição e tamanho vêm do arquivo e não se
+ajustam: se estão errados, diga que é defeito da ferramenta. Se você consegue ver imagens, abra as fotos de `original/` e de `captura/` lado a lado:
+a prova da foto aponta onde olhar, e não conclui sozinha. Nunca use uma foto do relatório novo como original, nem mude os limites para passar.
+
 Quando um valor não bate, a seção "Por que não bate" diz a causa provável, a evidência, de quem é a vez e o que fazer:
 
 | Causa | De quem é a vez | O que você faz |
@@ -135,6 +145,8 @@ Quando um valor não bate, a seção "Por que não bate" diz a causa provável, 
 | arredondamento | ninguém | nada: a tela mostra o mesmo número |
 | linhas duplicadas na junção, fator constante | agente | confira a chave em `LINHAGEM.md` e corrija a fonte em `decisoes.yml` |
 | sinal invertido, escala de percentual, tradução da medida, total que não é a soma | agente | reescreva a medida em `decisoes.yml`, com `motivo` |
+| dado diferente na origem (os dados do `.pbix` dão o número do Power BI) | dono | não mexa na fórmula; mostre a diferença e a data da carga |
+| fórmula traduzida (os dados do `.pbix` dão o número do Databricks) | agente | reescreva a medida em `decisoes.yml` |
 | membro em branco, linhas a mais ou a menos | agente | alinhe o filtro em `decisoes.yml` |
 
 Depois de corrigir, refaça: relê a origem, aplica `decisoes.yml`, consulta e homologa de novo. **Usa o warehouse: o

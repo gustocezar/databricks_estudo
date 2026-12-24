@@ -87,7 +87,9 @@ python powerbi_migracao/migrar.py consultar relatorio_a --perfil <perfil> --ware
 O `--modelo` só é preciso quando o relatório veio separado do modelo. O `consultar` gasta o warehouse: uma consulta por visual e uma por filtro.
 
 1. Abra `specs\.local\powerbi\relatorio_a\html\relatorio.html` ao lado do Power BI, **sem filtro** nos dois, e compare o desenho.
-2. No `CONFERENCIA.csv` da mesma pasta, preencha a coluna `power_bi` com o que o original mostra. Comece pelos cartões.
+2. Exporte o relatório do Power BI para `.pptx` ou `.pdf` e guarde a foto das páginas: `python powerbi_migracao/migrar.py original relatorio_a "<exportado>.pptx"`.
+   Deixe o relatório **aberto no Power BI Desktop**: a homologação pergunta os números a ele. Só se ela disser que não conseguiu, preencha a coluna
+   `power_bi` do `CONFERENCIA.csv`, da mesma pasta, começando pelos cartões.
 3. Anote a data da última atualização do Power BI: ela explica a maioria das diferenças.
 4. Rode a comparação e a homologação:
 
@@ -97,6 +99,8 @@ python powerbi_migracao/migrar.py homologar relatorio_a --perfil <perfil>
 ```
 
 5. Escolha um valor num filtro, nos dois lados, e compare 3 cartões. O `CONFERENCIA.csv` só cobre a tela sem filtro.
+
+6. No `HOMOLOGACAO.md`, anote quais das cinco **provas independentes** rodaram. Abra o `LAYOUT.html` e anote onde ele errou, para mais e para menos.
 
 **Passa se:** os cartões batem, ou o `HOMOLOGACAO.md` explica cada diferença com uma causa que você confirma. Mais detalhes no
 [guia do Power BI](../../powerbi_migracao/TESTE_NO_TRABALHO.md).

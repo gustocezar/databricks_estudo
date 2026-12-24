@@ -200,7 +200,48 @@ PORTOES = {
         ("sla-sem-job", 'return n.get("jobs_com_sla", 0) >= 1 and', "return", "nenhum job com SLA passa"),
         ("sla-desvio", ' and n.get("desvios_invalidos", 1) == 0, \\', ", \\", "desvio inválido no SLA passa"),
     ]),
+    "estilo_powerbi": ("powerbi_migracao/estilo.py", [
+        ("tema-antes-do-visual", """        for t in (self.tipo, "*"):
+            for x in""", """        for t in ():
+            for x in""", "o tema do relatório é ignorado"),
+        ("sobra-calada", 'e["ficou"] = [x for x in ficou if', 'e["ficou"] = [x for x in [] if', "formatação que o motor não desenha some sem aviso"),
+        ("cor-livre", " and not (isinstance(v, str) and HEX.fullmatch(v)):", " and False:", "texto qualquer entra como cor na página"),
+        ("posicao-ajustavel", "    if fora := set(a) - set(AJUSTAVEL):", "    if False:", "o ajuste muda a posição e a prova do arquivo passa a comparar com ele"),
+        ("fundo-que-nao-aparece", "_alfa(c, 100 if t is None else t)", "_alfa(c, 0 if t is None else t)", "a página ganha um fundo que o Power BI não mostra"),
+    ]),
+    "layout_powerbi": ("powerbi_migracao/layout.py", [
+        ("sem-foto-aprova", 'H.NAO_CONFERIDO, False, porque))', 'H.APROVADO, False, porque))', "prova que não rodou sai como aprovada (L41)"),
+        ("imagem-calada", 'H.APROVADO if a["ok"] else H.REPROVADO, a["prova"] != "imagem"', 'H.APROVADO, a["prova"] != "imagem"', "diferença de layout sai como igual"),
+        ("posicao-solta", "FOLGA_PX = 1.5", "FOLGA_PX = 150", "visual fora do lugar passa"),
+        ("sumiu-passa", "[f.get(\"nota\") or \"está no original e não foi desenhado\"]))\n                continue", "[]) if False else _achado(\"arquivo\", o[\"titulo\"], _nome(v), True))\n                continue", "visual que não foi migrado conta como igual"),
+        ("numero-da-tela", "                m += _numeros(v, s, dados, medida.get(\"filtro\"))", "                pass", "a tela mostra um número e o dado diz outro"),
+        ("foto-sem-dono", "        if len(set(ids)) != 1:", "        if not ids:\n            ids = [pgs[0][\"id\"]]\n        if False:", "a foto de uma página é comparada com outra"),
+        ("propria-foto", "hashlib.sha256(cap.read_bytes()).hexdigest() == sha:", "False:", "a foto do relatório novo serve de original e tudo bate"),
+        ("proporcao", "> 0.02:", "> 9:", "foto com o menu junto desloca todos os visuais"),
+        ("cor-da-foto", "if (f1.length) m.push", "if (false) m.push", "barra de outra cor passa na foto"),
+        ("lugar-na-foto", "if (Math.abs(x) > lim[i]) m.push", "if (false) m.push", "gráfico deslocado passa na foto"),
+    ]),
+    "foto_da_pagina": ("powerbi_migracao/desenho.py", [
+        ("foto-da-pagina-errada", "if (!modo && innerWidth !== larg)", "if (innerWidth !== larg)", "o navegador muda de tamanho e a foto de toda página sai com a primeira"),
+        ("mede-antes-da-imagem", "    await Promise.all([...tela", "    Promise.all([...tela", "a medida sai antes de a imagem carregar"),
+        ("camada-perdida", 'return {"estilo": e, "z": v.get("z") or 0}', 'return {"estilo": e, "z": 0}', "o visual de baixo cobre o de cima"),
+    ], "powerbi_migracao/layout.py"),
+    "ajuste_de_estilo": ("powerbi_migracao/desenho.py", [
+        ("ajuste-calado", 'if sobra := set(self.dec.get("estilos") or {}) - self.ajustados:', "if False:", "ajuste com o nome errado não faz nada e ninguém sabe"),
+    ], "powerbi_migracao/estilo.py"),
+    "provas_powerbi": ("powerbi_migracao/provas.py", [
+        ("vazio-vale", '        if falta := [t for t in f["tabelas"] if t in vazias]:', "        if falta := []:", "tabela que o arquivo não guarda vira número"),
+        ("directquery-aprova", "    if vazias and len(vazias) == ", "    if False and len(vazias) == ", "arquivo sem dado conta como prova"),
+        ("diferenca-do-arquivo", "H.REPROVADO if ruins else H.APROVADO if ks", "H.APROVADO if ruins else H.APROVADO if ks", "número diferente dos dados do arquivo sai como igual"),
+        ("dois-abertos", "    if len(bons) != 1:", "    if not bons:", "com dois relatórios abertos, pergunta a um qualquer"),
+        ("tabelas-de-outro", "        except L.Erro:\n            continue", "        except L.Erro:\n            bons.append(p)", "pergunta a um relatório que não tem as tabelas"),
+    ]),
+    "triangulo_powerbi": ("powerbi_migracao/homologar.py", [
+        ("culpa-trocada", 'if all(M._bate(c["arquivo"], c["power_bi"]) for c in dif):', 'if all(M._bate(c["arquivo"], c["databricks"]) for c in dif):', "manda corrigir a fórmula quando o dado é que é outro"),
+        ("parte-vale-tudo", 'if all(M._bate(c["arquivo"], c["power_bi"]) for c in dif):', 'if any(M._bate(c["arquivo"], c["power_bi"]) for c in dif):', "um valor igual por acaso isenta a fórmula"),
+    ], "powerbi_migracao/provas.py"),
     "homologacao": ("powerbi_migracao/homologar.py", [
+        ("layout-sem-prova", 'if any(i["categoria"] == "layout" and i["resultado"] == NAO_CONFERIDO for i in itens):', "if False:", "homologa limpo sem ninguém comparar a página"),
         ("ficticio-homologa", 'raise SystemExit("estes números são fictícios', 'print("estes números são fictícios', "dado inventado homologa relatório"),
         ("codigo-sempre-zero", "    return 0 if p == HOMOLOGADO else 1", "    return 0", "o comando sai com 0 sem homologar"),
         ("nao-conferido-aprova", 'if any(i["bloqueia"] and i["resultado"] == NAO_CONFERIDO for i in itens) or', "if False or",
@@ -490,7 +531,8 @@ PORTOES = {
         ("escolha-sem-conferir", "            S.aplicar(inv, novo)\n", "", "nome que não existe some calado, e a pessoa acha que tirou o visual"),
         ("escolha-quebrada-fica", "            if antes is not None:\n", "            if False:\n", "a falha no meio troca a escolha que valia"),
         ("volume-livre", "not 1000 <= v <= MAX_LINHAS", "False", "a tela aceita um volume que trava a máquina"),
-        ("ficticio-no-pacote", '"ficticio" not in f.relative_to(pasta).parts and ', "", "o pacote da entrega leva número inventado"),
+        ("ficticio-no-pacote", '{"ficticio", "original", "captura"}', '{"original", "captura"}', "o pacote da entrega leva número inventado"),
+        ("foto-no-pacote", '{"ficticio", "original", "captura"}', '{"ficticio"}', "o pacote da entrega leva a foto do relatório, com os dados"),
         ("nao-achado-calado", "\"tipo\": u[\"tipo\"] if u[\"achado\"] else f\"não achado: {u['erro']}\"", "\"tipo\": u.get(\"tipo\") or \"TABLE\"", "tabela não achada aparece como achada"),
         ("guardado-de-outra-conta", "chave = time.monotonic(), (pasta.name, login.perfil, getattr(login, \"vez\", 0))", "chave = time.monotonic(), (pasta.name, login.perfil, 0)",
          "o que uma conta consultou aparece para a conta seguinte"),
@@ -705,7 +747,7 @@ PORTOES = {
 
 
 # portão cujos casos só rodam com uma biblioteca ou com o Node: sem ela, o mutante sairia VIVO sem ter sido avaliado
-PRECISA = dict.fromkeys(("regressao_powerbi", "melhorias_powerbi", "dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova"), "duckdb") | {"formas": "node"}
+PRECISA = dict.fromkeys(("regressao_powerbi", "melhorias_powerbi", "dados_ficticios", "muitos_para_muitos", "chave_de_tipo_diferente", "juncao_no_sql", "ficticio_com_chaves", "datediff_na_prova", "provas_powerbi", "triangulo_powerbi"), "duckdb") | {"formas": "node", "layout_powerbi": "navegador", "foto_da_pagina": "navegador"}
 
 
 def copiar(destino):
@@ -753,6 +795,12 @@ def avaliar(raiz, script, mutantes, teste=None):
     return out
 
 
+def tem_navegador() -> bool:
+    """O mesmo navegador que a prova do layout usa; sem ele, o mutante ficaria vivo sem culpa."""
+    r = subprocess.run([sys.executable, "-c", "import sys, layout; sys.exit(not layout.navegador())"], cwd=RAIZ / "powerbi_migracao", capture_output=True)
+    return r.returncode == 0
+
+
 def cmd_checar(argv):
     nomes = list(PORTOES)
     if argv:
@@ -764,7 +812,7 @@ def cmd_checar(argv):
         copiar(pathlib.Path(tmp))
         for nome in nomes:
             script, mutantes, *teste = PORTOES[nome]
-            if (b := PRECISA.get(nome)) and not (shutil.which(b) if b == "node" else importlib.util.find_spec(b)):
+            if (b := PRECISA.get(nome)) and not (shutil.which(b) if b == "node" else tem_navegador() if b == "navegador" else importlib.util.find_spec(b)):
                 print(f"AVISO    {nome}: NÃO AVALIADO, falta {b} ({len(mutantes)} mutantes)")
                 pulados.append(nome)
                 continue

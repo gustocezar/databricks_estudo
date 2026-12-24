@@ -19,6 +19,10 @@ o relatório refeito em HTML, React (AppKit) e AI/BI, a fidelidade de cada visua
                              com --ficticio, compara os dois relatórios lendo o mesmo dado fictício: prova só as fórmulas
   homologar  <apelido>       matriz de validação contra o Power BI (valores, indicadores, descrições e estrutura), o
                              diagnóstico de cada valor que não bate e o parecer; o catálogo é lido só pela API
+                             os números saem do link, do Power BI Desktop aberto ou do CONFERENCIA.csv; com o .pbix, a mesma
+                             consulta roda nos dados do arquivo (--dados aponta outro .pbix); o layout passa pelas três provas
+  original   <apelido> <.pptx|.pdf|.png...>   guarda a foto de cada página do Power BI, para a prova da imagem
+  layout     <apelido>       confere só o layout: arquivo × plano, tela no navegador e imagem × imagem (LAYOUT.md e LAYOUT.html)
   refazer    <apelido>       relê a origem com as correções de decisoes.yml, consulta (warehouse) e homologa de novo;
                              no máximo 3 rodadas sem o sim do dono (--mais)
   publicar   <apelido>       só mostra o comando que cria o painel AI/BI; quem decide rodar é a pessoa
@@ -68,6 +72,7 @@ DECISOES = """# Respostas às pendências (PENDENCIAS.md). Só entra o que você
 # fontes:    {"Tabela do modelo": {sql: "SELECT ... com as colunas com o nome do modelo", motivo: "..."}}
 # filtros:   {"Tabela[Coluna]": {dax: "'Tabela'[Coluna] >= TODAY() - 30", motivo: "..."}}   ou {ignorar: true, motivo: "..."}
 # visuais:   {"Página/Título": {limite: 10, motivo: "Top 10 pela medida"}}   ou {sql: "SELECT ...", motivo: "..."}   ou {ignorar: true, motivo: "..."}
+# estilos:   {"Página/Título": {titulo: {cor: "#1A2B3C", tam: 16}, legenda: {pos: Bottom}, motivo: "..."}}   ajuste fino depois do LAYOUT.html; posição e tamanho vêm do Power BI
 # aceites:   {"<id da HOMOLOGACAO.csv>": {motivo: "...", aprovado_por: "nome do dono", classe: "defeito no antigo"}}   só o dono escreve; o agente propõe e não aceita
 """
 
@@ -534,31 +539,64 @@ def sondas(pasta, perguntar=None, executar=None) -> dict:
     return out
 
 
-def homologar_pasta(pasta, perguntar=None, catalogo=None, executar=None, rodada=None):
+def homologar_pasta(pasta, perguntar=None, catalogo=None, executar=None, rodada=None, dado=None, fonte="", buscar_fotos=None):
+    """Compara os números e o layout por todos os caminhos que esta máquina tem. O que não rodou aparece com o que falta."""
     import homologar as H
-    tempos = {}
+    import layout
+    import provas
+    tempos, extras = {}, []
     comps, fora = comparar(pasta, perguntar, tempos)
+    inv, plano, dados = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json", "dados.json"))
+    if dados.get("ficticio"):
+        raise SystemExit("estes números são fictícios: dado inventado não homologa relatório. Rode `consultar` com a origem de verdade.")
+    escolhas = ler_decisoes(pasta)
+    try:
+        arq, sem = provas.recontar(pasta, inv, escolhas, provas._ler_pbix(provas.arquivo_pbix(pasta, dado)))
+        provas.triangular(comps, arq)
+        extras += provas.itens_pbix(pasta, arq, sem, H.mapa_colunas(S.so_migrado(plano)))
+    except provas.SemProva as e:
+        extras.append(H._item("P:pbix", "dados do .pbix", "dados de dentro do .pbix", None, None, H.NAO_CONFERIDO, False, str(e)))
+    except Exception as e:                 # noqa: BLE001  prova extra que falha não derruba a homologação, e também não conta
+        extras.append(H._item("P:pbix", "dados do .pbix", "dados de dentro do .pbix", None, None, H.NAO_CONFERIDO, False, f"a prova parou: {type(e).__name__}"))
+    extras += layout.provar(pasta, S.aplicar(inv, S.ler(pasta)), plano, dados, (escolhas.get("estilos") or {}), buscar_fotos)
     import assessment as A
     dz = A.desempenho(pasta, tempos, rodada)
     dec = yaml.safe_load((pasta / "decisoes.yml").read_text(encoding="utf-8")) if (pasta / "decisoes.yml").exists() else {}
-    p, itens = H.homologar(pasta, comps, fora, catalogo, (dec or {}).get("aceites"), sondas(pasta, perguntar, executar) if (perguntar or executar) else {}, rodada, H.itens_desempenho(dz))
+    p, itens = H.homologar(pasta, comps, fora, catalogo, (dec or {}).get("aceites"), sondas(pasta, perguntar, executar) if (perguntar or executar) else {}, rodada, H.itens_desempenho(dz) + extras, fonte)
     A.evento(pasta, "homologacao", p, rodada=rodada, reprovados=sum(i["resultado"] == H.REPROVADO for i in itens), nao_conferidos=sum(i["resultado"] == H.NAO_CONFERIDO for i in itens))
     return p, itens
 
 
-def validar(pasta: pathlib.Path, perfil=None, executar=None):
+def quem_responde(pasta, inv, dado=None):
+    """(perguntar, de onde): o Power BI pelo link; sem link, o Power BI Desktop aberto; sem ele, a planilha preenchida à mão."""
+    import provas
+    api = inv.get("api")
+    if api and api.get("modelo"):
+        return perguntador(api), "link"
+    try:
+        return provas.do_desktop(inv["modelo"]), "Power BI Desktop aberto"
+    except provas.SemProva as e:
+        return None, f"planilha CONFERENCIA.csv; {e}"
+
+
+def validar(pasta: pathlib.Path, perfil=None, executar=None, dado=None):
     """Uma rodada de homologação: religa a origem ao Unity Catalog e compara com o Power BI. É a mesma na linha de comando e na tela."""
+    import layout
+    import time
     rod = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
-    api = json.loads((pasta / "inventario.json").read_text(encoding="utf-8")).get("api")
+    inv = json.loads((pasta / "inventario.json").read_text(encoding="utf-8"))
     import catalogo_uc as C
     C.ligar_pasta(pasta, perfil)
-    return homologar_pasta(pasta, perguntador(api) if api and api.get("modelo") else None, catalogo_cli(perfil), executar, len(rod) + 1)
+    perguntar, fonte = quem_responde(pasta, inv)
+    fotos = (lambda: layout.do_link(pasta, inv["api"], leitor.entrar, leitor.pedir_http, time.sleep)) if (inv.get("api") or {}).get("relatorio") else None
+    return homologar_pasta(pasta, perguntar, catalogo_cli(perfil), executar, len(rod) + 1, dado, fonte, fotos)
 
 
 def esquecer_parecer(pasta: pathlib.Path):
     """O parecer vale só para os números que ele comparou: com leitura ou consulta nova, sai. O histórico fica em rodadas.json."""
-    for f in ("homologacao.json", "HOMOLOGACAO.md", "HOMOLOGACAO.csv"):
+    for f in ("homologacao.json", "HOMOLOGACAO.md", "HOMOLOGACAO.csv", "LAYOUT.md", "LAYOUT.html"):
         (pasta / f).unlink(missing_ok=True)
+    shutil.rmtree(pasta / "captura", ignore_errors=True)          # a foto do original fica: ela é do Power BI, não desta leitura
 
 
 def reescopo(pasta: pathlib.Path, pagina=None) -> dict:
@@ -594,7 +632,7 @@ def ler_decisoes(pasta: pathlib.Path) -> dict:
         for grupo, itens in dec.items():
             if grupo == "aceites":
                 continue
-            if grupo not in ("medidas", "fontes", "filtros", "visuais"):
+            if grupo not in ("medidas", "fontes", "filtros", "visuais", "estilos"):
                 raise SystemExit(f"decisoes.yml: não conheço '{grupo}'")
             for k, x in (itens or {}).items():
                 if not isinstance(x, dict) or not x.get("motivo"):
@@ -656,7 +694,7 @@ def exemplo():
 def main(args=None) -> int:
     args = list(sys.argv[1:] if args is None else args)
     op = {}
-    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador", "--pagina", "--linhas", "--volumes", "--destino", "--por", "--itens", "--motivo", "--evidencia"):
+    for k in ("--nome", "--modelo", "--perfil", "--warehouse", "--analisador", "--pagina", "--linhas", "--volumes", "--destino", "--por", "--itens", "--motivo", "--evidencia", "--dados"):
         if k in args:
             i = args.index(k)
             op[k[2:]] = args[i + 1] if i + 1 < len(args) else sys.exit(f"falta o valor de {k}")
@@ -762,7 +800,32 @@ def main(args=None) -> int:
         if cmd == "testar":
             import testes
             import testes_melhorias
-            return testes.testar("--exigir-contas" in args or os.environ.get("GITHUB_ACTIONS") == "true") or (0 if testes_melhorias.testar() else 1)
+            import testes_layout
+            exigir = "--exigir-contas" in args or os.environ.get("GITHUB_ACTIONS") == "true"
+            return max(testes.testar(exigir), testes_layout.testar(exigir=exigir), 0 if testes_melhorias.testar() else 1)
+        if cmd in ("original", "layout") and alvo:
+            import homologar as H
+            import layout
+            pasta = SAIDA / Q.apelido(alvo)
+            if not (pasta / "plano.json").exists():
+                sys.exit(f"não achei {alvo}: rode `tudo` antes")
+            if cmd == "original":
+                if not args[2:]:
+                    sys.exit("aponte a exportação do Power BI: .pptx, .pdf, ou um .png por página com o nome dela")
+                try:
+                    r = layout.importar(pasta, args[2:])
+                except layout.SemProva as e:
+                    sys.exit(str(e))
+                print(f"{r['guardadas']} foto(s) guardada(s), de {r['paginas']} página(s)" + (f"; faltam: {', '.join(r['faltam'])}" if r["faltam"] else "") + f"\nNEXT=layout {pasta.name}")
+                return 1 if r["faltam"] else 0
+            inv, plano = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json"))
+            dados = json.loads((pasta / "dados.json").read_text(encoding="utf-8")) if (pasta / "dados.json").exists() else {}
+            its = layout.provar(pasta, S.aplicar(inv, S.ler(pasta)), plano, dados, ler_decisoes(pasta).get("estilos") or {})
+            ruins, sem = ([i for i in its if i["resultado"] == x] for x in (H.REPROVADO, H.NAO_CONFERIDO))
+            print(f"layout: {sum(i['resultado'] == H.APROVADO for i in its)} iguais, {len(ruins)} diferentes, {len(sem)} provas sem rodar · LAYOUT.md" + (" e LAYOUT.html" if (pasta / "LAYOUT.html").exists() else ""))
+            for i in ruins[:12] + sem:
+                print(f"- {i['item']}: {i['evidencia']}")
+            return 1 if ruins or sem else 0
         if cmd in ("homologar", "refazer") and alvo:
             import homologar as H
             pasta = SAIDA / Q.apelido(alvo)
@@ -780,7 +843,7 @@ def main(args=None) -> int:
                 print(f"releitura e consulta: {len(d['datasets'])} consultas, {len(d['bloqueados'])} fora")
             elif not (pasta / "dados.json").exists():
                 sys.exit("rode `consultar` antes (usa o warehouse: peça o sim do dono)")
-            p, itens = validar(pasta, op.get("perfil"), executor(op.get("perfil"), op.get("warehouse")) if cmd == "refazer" else None)
+            p, itens = validar(pasta, op.get("perfil"), executor(op.get("perfil"), op.get("warehouse")) if cmd == "refazer" else None, op.get("dados"))
             r = [i for i in itens if i["resultado"] == H.REPROVADO]
             print(f"parecer: {p} · {sum(i['resultado'] == H.APROVADO for i in itens)} aprovados, {len(r)} reprovados, {sum(i['resultado'] == H.NAO_CONFERIDO for i in itens)} não conferidos · HOMOLOGACAO.md")
             for i in r[:10]:

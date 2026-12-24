@@ -16,6 +16,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 24/12/2026
+
+### Migração do Power BI: layout do original e cinco provas independentes na homologação
+- **O que mudou:** o HTML e o React passaram a sair com a página do original: posição, camadas, cores, letras, bordas, fundo, legenda, eixos, imagens, formas, botões e filtros no lugar. O `homologar` passou a rodar sozinho cinco provas: os números pelo Power BI (link ou relatório aberto no Desktop) e pelos dados de dentro do `.pbix`; o layout pelo arquivo, pela tela medida no navegador e pela foto do original. As duas contas dos números dizem se a diferença é do dado ou da fórmula. Comandos novos: `original` e `layout`; opção `--dados`; grupo `estilos` no `decisoes.yml`.
+- **Por quê:** o dono pediu a homologação mais autônoma, com verificação redundante, e o layout idêntico. Antes, nada conferia o layout, a formatação de cada visual se perdia, e o relatório em arquivo dependia de alguém digitar os números.
+- **Regra nova do parecer:** com uma prova do layout sem rodar, o melhor parecer é HOMOLOGADO COM RESSALVAS. Diferença no arquivo ou na tela reprova; na foto, dá ressalva.
+- **Onde:** `powerbi_migracao/estilo.py`, `layout.py`, `provas.py` e `testes_layout.py` (novos); `leitor.py`, `desenho.py`, `motor.js`, `motor.css`, `react_modelo/`, `homologar.py`, `migrar.py`; `paineis_html/estudio_powerbi.py` (o pacote não leva as fotos); `governanca/mutantes.py`; skill `/migrar-powerbi`.
+- **Conferência:** `migrar.py testar` 327/327, 63/63 das provas novas e 37/37 das melhorias; `estudio.py testar` sem falhas; `mudar.py testar` sem falhas; mutantes 26 de 26 nos seis portões novos e 24 de 24 em `homologacao`. Com um relatório inventado de duas páginas no Chrome, a página certa passa em outro tamanho, em JPEG e com outra letra, e os defeitos plantados aparecem. O componente React foi compilado sem erro de tipo e aberto no navegador com consultas simuladas. O percurso achou a foto de toda página saindo com a primeira, já corrigida (L167).
+- **Não verificado:** um relatório real do Power BI; o Power BI Desktop aberto (o PowerShell e a biblioteca de consulta nunca rodaram, só o caminho simulado); a exportação pelo link; um `.pbix` real com dados; o Edge no Windows; o React num app do AppKit. Os limites da foto foram calibrados com defeitos plantados.
+- **Docs atualizadas:** lições (L167) · powerbi_migracao · TESTE_NO_TRABALHO · roteiro do trabalho · framework (contagem) · 09 · docs/README · ONDE_ESTA · GERADOS · inventário
+
 ## 23/12/2026
 
 ### Sugestão de apresentação passa pela mesma checagem dos slides

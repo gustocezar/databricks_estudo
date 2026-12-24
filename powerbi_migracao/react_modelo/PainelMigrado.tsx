@@ -69,6 +69,29 @@ function Lista({ p, estado, mudar }: { p: string; estado: Estado; mudar: (k: str
   );
 }
 
+/** O filtro na posição e com a aparência do original. */
+function FiltroNoLugar({ v, estado, mudar }: { v: Visual; estado: Estado; mudar: (k: string, v: string) => void }) {
+  const alvo = useRef<HTMLDivElement>(null), p = v.parametro!, valor = estado[p];
+  const { data } = useAnalyticsQuery(`opcoes_${p}` as Chave, null);
+  useEffect(() => {
+    if (!alvo.current) return;
+    const opcoes = ((data ?? []) as unknown as { valor: string }[]).map((l) => l.valor);
+    if (!opcoes.includes(valor)) opcoes.unshift(valor);
+    alvo.current.textContent = '';
+    Motor.filtro(alvo.current, v, PLANO.escolhas[p], opcoes, valor, (x) => mudar(p, x));
+  });
+  return <div ref={alvo} />;
+}
+
+/** Imagem, forma e botão: na mesma posição do original. */
+function Enfeite({ v, ir }: { v: Visual; ir: (pagina: string) => void }) {
+  const alvo = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (alvo.current) Motor.enfeite(alvo.current, v, PLANO.recursos, ir);
+  });
+  return <div ref={alvo} style={{ position: 'absolute', inset: 0 }} />;
+}
+
 export function PainelMigrado() {
   const [aba, setAba] = useState(0);
   const [estado, setEstado] = useState<Estado>(() => Object.fromEntries(Object.entries(PLANO.escolhas).flatMap(([k, e]) => (e.periodo ? [[`${k}_de`, '1900-01-01'], [`${k}_ate`, '2999-12-31']] : [[k, e.padrao]]))));
@@ -81,6 +104,14 @@ export function PainelMigrado() {
     addEventListener('resize', medir);
     return () => removeEventListener('resize', medir);
   }, [pg.largura]);
+  const noLugar = new Set((pg.enfeites ?? []).filter((v) => v.tipo === 'filtro').map((v) => v.parametro));
+  const mudar = (k: string, v: string) => setEstado((s) => ({ ...s, [k]: v }));
+  const irPara = (origem: string) => {
+    const i = PLANO.paginas.findIndex((p) => p.origem === origem);
+    if (i >= 0) setAba(i);
+  };
+  const fundoImagem = pg.estilo?.imagem ? PLANO.recursos[pg.estilo.imagem] : undefined;
+  const lugar = (v: Visual): CSSProperties => ({ left: v.x, top: v.y, width: v.w, height: v.h, ...(v.estilo ? { zIndex: Math.max(0, Math.round(v.z ?? 0)) } : {}) });
   const cores = { '--pm-cartao': t.cartao, '--pm-texto': t.texto, '--pm-fundo': t.fundo, background: t.fundo, padding: 16 } as CSSProperties;
   return (
     <div className="pm" style={cores}>
@@ -91,11 +122,20 @@ export function PainelMigrado() {
             style={{ padding: '8px 12px', borderBottom: `2px solid ${i === aba ? t.selecao : 'transparent'}`, fontWeight: i === aba ? 600 : 400 }}>{p.titulo}</button>
         ))}
       </nav>
-      <div className="pm-filtros">{pg.filtros.map((p) => <Filtro key={p} p={p} estado={estado} mudar={(k, v) => setEstado((s) => ({ ...s, [k]: v }))} />)}</div>
+      <div className="pm-filtros">{pg.filtros.filter((p) => !noLugar.has(p)).map((p) => <Filtro key={p} p={p} estado={estado} mudar={mudar} />)}</div>
       <div ref={area} style={{ overflowX: 'auto' }}>
-        <div className="pm-tela" style={{ width: pg.largura, height: pg.altura, zoom } as CSSProperties}>
+        <div className="pm-tela" style={{ width: pg.largura, height: pg.altura, zoom, ...(pg.estilo?.fundo ? { backgroundColor: pg.estilo.fundo } : {}) } as CSSProperties}>
+          {fundoImagem && <img src={fundoImagem} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+          {(pg.enfeites ?? []).map((v) => {
+            const periodo = v.tipo === 'filtro' && PLANO.escolhas[v.parametro!].periodo;
+            return (
+              <section key={v.id} className={`pm-v ${periodo ? 'pm-f pm-filtros' : v.tipo === 'filtro' ? 'pm-f' : 'pm-e'}`} style={{ ...lugar(v), margin: 0, ...(periodo ? { backgroundColor: v.estilo?.caixa?.fundo } : {}) }}>
+                {periodo ? <Filtro p={v.parametro!} estado={estado} mudar={mudar} /> : v.tipo === 'filtro' ? <FiltroNoLugar v={v} estado={estado} mudar={mudar} /> : <Enfeite v={v} ir={irPara} />}
+              </section>
+            );
+          })}
           {pg.visuais.map((v) => (
-            <section key={v.id} className={`pm-v${v.tipo === 'texto' ? ' pm-t' : ''}`} style={{ left: v.x, top: v.y, width: v.w, height: v.h }}>
+            <section key={v.id} className={`pm-v${v.tipo === 'texto' ? ' pm-t' : ''}`} style={lugar(v)}>
               {v.dataset ? <ComDados v={v} estado={estado} /> : <Desenho v={v} linhas={null} total={null} />}
             </section>
           ))}
