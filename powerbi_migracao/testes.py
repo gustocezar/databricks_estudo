@@ -337,6 +337,9 @@ def testar(exigir_contas=False) -> int:
     import testes_periodo
     for x in testes_periodo.testar():
         ok(x, False)
+    import testes_recortes
+    for x in testes_recortes.testar():
+        ok(x, False)
     import testes_formas
     testes_formas.testes(ok)
     ok("tema só aceita cor de verdade", L.tema({"x/RegisteredResources/t.json": json.dumps({"dataColors": ["red;}</style>", "#112233"], "background": "url(x)"})}) == {"cores": ["#112233"]})
@@ -454,9 +457,13 @@ def testar(exigir_contas=False) -> int:
             ok("HTML com o filtro de UF: valor por valor", por == {"SP": 420.0, "RJ": 130.0, None: 10.0} and ["SP", "SP", 420.0] in dd["datasets"]["p1_por_uf"]["linhas"])
             rot = {q["dax"]: n for n, q in pl["datasets"].items() if q["dax"]}
 
+            import recortes as R
+            so, _, rs, _ = R.todos(pasta)
+            dos_recortes = {R.pergunta(so, so["datasets"][n], r): ls for r in rs for n, ls in r["datasets"].items()}
+
             def origem(q, muda=0):
-                n = rot[q]
-                return [{f"c{i}": x + (muda if i == len(ln) - 1 and isinstance(x, float) else 0) if isinstance(x, float) else x for i, x in enumerate(ln)} for ln in M._todos(dd["datasets"][n])]
+                ls = M._todos(dd["datasets"][rot[q]]) if q in rot else dos_recortes[q]
+                return [{f"c{i}": x + (muda if i == len(ln) - 1 and isinstance(x, float) else 0) if isinstance(x, float) else x for i, x in enumerate(ln)} for ln in ls]
             o, n, _, fora = M.conferir(pasta, origem)
             ok("conferência pelo link: tudo igual, o Top N e os totais das tabelas também", o > 20 and n == 0 and not fora)
             ok("conferência pelo link: diferença de R$ 1 aparece", M.conferir(pasta, lambda q: origem(q, 1))[1] > 5)
@@ -466,7 +473,7 @@ def testar(exigir_contas=False) -> int:
             uc = lambda o: {"comentario": "", "colunas": {}}          # noqa: E731
             ok("homologação pelo link: tudo igual dá HOMOLOGADO", M.homologar_pasta(pasta, origem, uc)[0] == H.HOMOLOGADO)
             p, it = M.homologar_pasta(pasta, lambda q: [{k: x / 2 if isinstance(x, float) else x for k, x in ln.items()} for ln in origem(q)], uc)
-            ok("homologação pelo link: o dobro reprova e diz que a junção duplica linhas", p == H.REPROVADO_P and {i["diagnostico"]["causa"] for i in it if i.get("diagnostico")} == {"linhas duplicadas na junção"})
+            ok("homologação pelo link: o dobro reprova e diz que a junção duplica linhas", p == H.REPROVADO_P and {i["diagnostico"]["causa"] for i in it if i.get("diagnostico") and i["categoria"] == "valor"} == {"linhas duplicadas na junção"})
 
             def recusa(_):
                 raise L.Erro("recusado")

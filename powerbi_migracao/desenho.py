@@ -101,14 +101,22 @@ def periodo_texto(e: dict) -> str:
     return f"{br(de)} a {br(ate)}" if de and ate else f"a partir de {br(de)}" if de else f"até {br(ate)}" if ate else "período inteiro"
 
 
-def contexto(plano: dict, dataset: str) -> str:
+def contexto(plano: dict, dataset: str, recorte: dict | None = None) -> str:
     """Com que filtros o número de uma consulta foi calculado: é assim que se lê o Power BI para comparar."""
+    fs, ps = (recorte or {}).get("filtros") or {}, (recorte or {}).get("periodos") or {}
     d = plano["datasets"].get(dataset) or {}
-    return "; ".join(f"{e['rotulo']}: {periodo_texto(e) if e['periodo'] else X.TODOS}" for p in [*d.get("periodos", []), *d.get("filtros", [])] if (e := plano["escolhas"].get(p)))
+    return "; ".join(f"{e['rotulo']}: {(periodo_texto(dict(zip(('de', 'ate'), ps[p]))) if p in ps else periodo_texto(e)) if e['periodo'] else fs.get(p, X.TODOS)}" for p in [*d.get("periodos", []), *d.get("filtros", [])] if (e := plano["escolhas"].get(p)))
 
 
 def _escolha_magra(e: dict) -> dict:
     return {x: e[x] for x in ("rotulo", "periodo", "padrao", "de", "ate") if e.get(x) is not None}
+
+
+MARCA_RECORTE = "/*recorte*/"
+
+
+def _ref(c: dict) -> str:
+    return "'" + c["tabela"].replace("'", "''") + "'[" + c["nome"].replace("]", "]]") + "]"
 
 
 def _agg(c: dict) -> dict:
@@ -158,6 +166,8 @@ class Plano:
         col = X.Tradutor(self.m, self.fontes)
         t, c, tipo = X._coluna_de(col, campo)
         e = {"chave": k, "rotulo": rotulo or campo.get("rotulo") or campo.get("nivel") or campo["nome"], "campo": campo, "periodo": tipo == "data", "padrao": padrao or X.TODOS, **(periodo or {})}
+        if campo["t"] == "col":
+            e["dax"] = {"ref": _ref(campo), "tipo": tipo}
         if tipo != "data":
             r = X.traduzir_visual(self.m, [campo], [], fontes=self.fontes)
             v = r["colunas"][0]["nome"]
@@ -299,6 +309,7 @@ class Plano:
                 self._anota(pg, v, base["tipo"], PENDENTE, str(e), base["titulo"])
         if kpis:
             self._indicadores(i, kpis, comuns, ps)
+        self._meses(ps, pg, comuns)
         self.paginas.append({"id": f"p{i}", "titulo": pg["titulo"], "largura": pg["largura"], "altura": pg["altura"], "oculta": pg["oculta"], "filtros": ps, "visuais": vis, **({"novo": True} if pg.get("novo") else {})})
 
     def _titulo_padrao(self, v) -> str:
@@ -435,9 +446,23 @@ class Plano:
             self._papeis(base, r["colunas"][k:k + len(ms)], ms)
             k += len(ms)
 
-    def _dax(self, a) -> str | None:
+    def _meses(self, ps, pg, comuns):
+        """Consulta dos meses com dado, para os recortes da homologação: usa a primeira medida da página que traduz."""
+        ms = [c for v in pg["visuais"] for cs in v["papeis"].values() for c in cs if c["t"] == "med"]
+        for p in ps:
+            e = self.escolhas[p]
+            for m in ms if e["periodo"] and not e.get("sql_meses") else []:
+                try:
+                    r = X.traduzir_visual(self.m, [e["campo"]], [m], comuns + ([{"campo": e["campo"], "cond": e["conds"]}] if e.get("conds") else []), fontes=self.fontes, modo="html")
+                except X.NaoTraduz:
+                    continue
+                g, v = (c["nome"] for c in r["colunas"])
+                e["sql_meses"] = f"SELECT CAST(date_trunc('MONTH', {g}) AS DATE) AS mes FROM ({r['sql']}) WHERE {v} IS NOT NULL AND {g} IS NOT NULL GROUP BY 1 ORDER BY 1"
+                break
+
+    def _dax(self, a, recorte=False) -> str | None:
         """A mesma pergunta em DAX, para conferir contra o modelo de origem. None quando o visual tem algo além de campo e lista."""
-        ref = lambda c: "'" + c["tabela"].replace("'", "''") + "'[" + c["nome"].replace("]", "]]") + "]"     # noqa: E731
+        ref = _ref
         if (a.get("limite") and not a["medidas"]) or any(g["t"] != "col" for g in a["grupos"]) or any(m.get("func") == "DISTINCT" for m in a["medidas"]):
             return None
         fs = []
@@ -460,6 +485,7 @@ class Plano:
                     return None
                 fs.append("TREATAS({" + ", ".join('"' + v.replace('"', '""') + '"' if isinstance(v, str) else str(v) for v in c[2]) + "}, " + ref(c[1]) + ")")
         ms = [f'"v{k}", ' + (f"{m['func']}({ref(m)})" if m["t"] == "agg" else "[" + m["nome"].replace("]", "]]") + "]") for k, m in enumerate(a["medidas"])]
+        fs += [MARCA_RECORTE] if recorte else []
         q = f"SUMMARIZECOLUMNS({', '.join([ref(g) for g in a['grupos']] + fs + ms)})" if a["grupos"] or fs else f"ROW({', '.join(ms)})"
         return f"EVALUATE TOPN({int(a['limite'])}, {q}, [v0], DESC)" if a.get("limite") else f"EVALUATE {q}"
 
@@ -470,7 +496,7 @@ class Plano:
 
     def _dataset(self, i, base, r, sql_html, a=None) -> str:
         novo = {"sql": r["sql"], "sql_html": sql_html or r["sql"], "filtros": r["filtros"], "periodos": r["periodos"], "colunas": [c["nome"] for c in r["colunas"]], "tabelas": r["tabelas"],
-                "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), "campos": self._campos(a) if a else [], "dax": self._dax(a) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
+                "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), "campos": self._campos(a) if a else [], "dax": self._dax(a) if a else None, "dax_recorte": self._dax(a, True) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
         if self.visao:                                                       # a página criada por um bookmark repete visuais: a mesma pergunta roda uma vez só
             igual = next((n for n, d in self.datasets.items() if d == novo), None)
             if igual:

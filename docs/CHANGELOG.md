@@ -18,6 +18,16 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 24/12/2026
 
+### A homologação do Power BI compara vários recortes, e não só a tela inicial
+- **O que mudou:** pelo link, o `homologar` compara também cada opção de cada filtro (até 12 por filtro, as que mais pesam e a menor). O comando novo `migrar.py recortes` consulta o primeiro, o do meio e o último mês com dado e uma combinação de filtros, e o `homologar` compara esses também. O `refazer` já faz tudo. Pelo arquivo, `RECORTES.csv` traz alguns recortes para anotar.
+- **Por quê:** o dono pediu mais verificação. Uma medida pode bater no total e errar quando a pessoa escolhe um filtro.
+- **Travas:** recorte diferente reprova, mesmo com a tela inicial igual, e o diagnóstico diz que é o filtro; recorte sem número dos dois lados não conta como prova; recorte de outra consulta não vale; o que passou do limite (100 perguntas ao Power BI, 40 consultas no warehouse) ou não foi conferido fica escrito. Filtro com cara de dado pessoal não entra.
+- **Junto:** no React e no AI/BI, o último dia do período agora entra inteiro quando a coluna tem hora.
+- **Onde:** `powerbi_migracao/recortes.py` e `testes_recortes.py` (novos), `desenho.py`, `dax.py`, `migrar.py`, `homologar.py`; skill `migrar-powerbi`; portões `recortes` e `recortes_parecer`.
+- **Conferência:** `recortes.py testar` 24/24; `migrar.py testar` 325/325 e melhorias 37/37; `homologar.py testar` 35/35; `estudio.py testar` 319/319; mutantes 8 de 8 (`recortes`) e 2 de 2 (`recortes_parecer`).
+- **Não verificado:** as perguntas feitas a um Power BI de verdade (nos testes, a resposta é simulada); o tempo e a cota num relatório real; anotar os recortes pela tela do estúdio, que ainda não mostra o `RECORTES.csv`.
+- **Docs atualizadas:** README da migração · skill migrar-powerbi · ONDE_ESTA · 09 · funcionalidades · inventário
+
 ### A migração do Power BI abre e compara no período do original
 - **O que mudou:** o período salvo no filtro de datas do original passa a valer no HTML (fixo e escrito na tela), no React e no AI/BI (abre nele e dá para mudar) e na pergunta em DAX da homologação. O `CONFERENCIA.csv` ganhou a coluna `filtros`, que diz como deixar o Power BI antes de ler cada número; o estúdio mostra a mesma coluna.
 - **Por quê:** num teste do dono, o original abria com um período escolhido e a réplica somava tudo. A fórmula podia estar certa e a comparação dava diferente. A tela e os roteiros ainda mandavam ler o Power BI sem filtro.

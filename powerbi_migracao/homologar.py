@@ -32,7 +32,7 @@ APROVADO, REPROVADO, NAO_CONFERIDO, ACEITO, INFO = "aprovado", "reprovado", "nã
 HOMOLOGADO, RESSALVAS, NAO_CONCLUSIVO, REPROVADO_P = "HOMOLOGADO", "HOMOLOGADO COM RESSALVAS", "NÃO CONCLUSIVO", "REPROVADO"
 MAX_RODADAS = 3
 # o que a causa já permite dizer; as outras causas são hipótese e ficam sem explicação
-CLASSE_DA_CAUSA = {**dict.fromkeys(("sinal invertido", "escala de percentual", "linhas duplicadas na junção", "membro em branco", "total que não é a soma"), K.NOSSO),
+CLASSE_DA_CAUSA = {**dict.fromkeys(("sinal invertido", "escala de percentual", "linhas duplicadas na junção", "membro em branco", "total que não é a soma", "filtro aplicado diferente"), K.NOSSO),
                    "dados de dias diferentes": K.AMBIGUO}
 CLASSE_DA_CATEGORIA = {"estrutura": K.NOSSO, "descrição": K.NOSSO, "descrição no catálogo": K.AMBIGUO}
 VAZIO = (None, "", "(Blank)", "(Em branco)", "(blank)")
@@ -353,7 +353,23 @@ def itens_desempenho(d: dict | None) -> list[dict]:
     return out
 
 
-def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, sondas=None, rodada=None, extras=()) -> tuple[str, list[dict]]:
+def itens_recortes(feitos: list[dict], fora: list[str], itens_valor: list[dict]) -> list[dict]:
+    """Um item por recorte. Diferença reprova; o que não foi conferido aparece, sem virar aprovado."""
+    inteiro = all(i["resultado"] in (APROVADO, INFO) for i in itens_valor)
+    out = []
+    for r in feitos:
+        n, ex = r["iguais"] + r["diferentes"], r["exemplo"]
+        d = None
+        if ex:
+            d = {"causa": "filtro aplicado diferente" if inteiro else "já difere sem o recorte", "confianca": "média", "quem": "agente",
+                 "evidencia": f"{r['diferentes']} de {n} diferentes" + (", com a tela inicial igual" if inteiro else ""),
+                 "acao": "veja na LINHAGEM como a medida trata este filtro (relação, REMOVEFILTERS, ALL) e corrija em decisoes.yml" if inteiro else "resolva antes a diferença da tela inicial"}
+        out.append(_item(f"R:{r['id']}", "recorte", r["nome"], ex["power_bi"] if ex else f"{n} valores", ex["databricks"] if ex else f"{n} valores", REPROVADO if ex else APROVADO, True,
+                         f"{r['iguais']} de {n} iguais" + (f"; ex.: {ex['rotulo']} {' · '.join(ex['chave'])}".rstrip() if ex else ""), d))
+    return out + [_item(f"R:fora:{k + 1}", "recorte", x, None, None, NAO_CONFERIDO, False, x) for k, x in enumerate(fora)]
+
+
+def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, sondas=None, rodada=None, extras=(), recortes=((), ())) -> tuple[str, list[dict]]:
     import migrar as M
     inv, plano = (json.loads((pasta / f).read_text(encoding="utf-8")) for f in ("inventario.json", "plano.json"))
     import escopo as S
@@ -369,7 +385,8 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
     iv = valores(plano, comps, fora, mapa)
     aplicar_aceites(iv, aceites)              # antes dos indicadores: a medida do valor aceito fica aceita, não reprovada
     itens = baseline(pasta) + ligacao(pasta, inv) + estrutura(inv, plano) + iv + indicadores(inv, plano, mapa, iv) + descricoes(inv, plano, mapa, html, painel, catalogo)
-    itens += list(extras)
+    ir = itens_recortes(*recortes, iv)
+    itens += ir + list(extras)
     p = parecer(itens, aceites)
     classificar(itens, aceites)
     rodadas = json.loads((pasta / "rodadas.json").read_text(encoding="utf-8")) if (pasta / "rodadas.json").exists() else []
@@ -378,6 +395,7 @@ def homologar(pasta: pathlib.Path, comps, fora, catalogo=None, aceites=None, son
               "aprovados": cont(APROVADO), "reprovados": cont(REPROVADO), "nao_conferidos": cont(NAO_CONFERIDO), "aceitos": cont(ACEITO),
               "causas": sorted({i["diagnostico"]["causa"] for i in itens if i.get("diagnostico") and i["resultado"] == REPROVADO}),
               "classes": {c: n for c in (*K.BLOQUEIAM, *K.EXPLICADAS) if (n := sum(i.get("classe") == c for i in itens))}}
+    resumo["recortes"] = {"iguais": sum(i["resultado"] == APROVADO for i in ir), "conferidos": sum(i["bloqueia"] for i in ir), "fora": [i["item"] for i in ir if not i["bloqueia"]]}
     resumo["contexto"] = list(dict.fromkeys(f"{pg['titulo']}: {c}" for pg in plano["paginas"] for v in pg["visuais"] if (c := Q.contexto(plano, v.get("dataset")))))
     if rodada:
         rodadas = [r for r in rodadas if r["rodada"] != rodada] + [resumo]
@@ -400,6 +418,9 @@ def documento(nome, p, itens, resumo, rodadas) -> str:
          "Item que **bloqueia** precisa estar aprovado para homologar; não conferido nunca conta como aprovado. A matriz inteira está em `HOMOLOGACAO.csv`.", ""]
     if resumo.get("contexto"):
         o += ["Filtros da comparação, iguais dos dois lados:", "", *(f"- {M.limpa(c)}" for c in resumo["contexto"]), ""]
+    if (rc := resumo.get("recortes")) and (rc["conferidos"] or rc["fora"]):
+        o += ["## Recortes", "", f"{rc['iguais']} de {rc['conferidos']} recortes conferidos deram iguais." if rc["conferidos"] else "Nenhum recorte foi conferido: o parecer vale só para a tela como ela abre.", ""]
+        o += [f"- não conferido: {M.limpa(x)}" for x in rc["fora"]] + ([""] if rc["fora"] else [])
     if resumo.get("classes"):
         o += ["## De quem é cada diferença", "", "| Classe | Itens | O que fazer |", "|---|---|---|"]
         faz = {K.NOSSO: "corrigir em `decisoes.yml` e rodar `refazer`", K.AMBIGUO: "o dono diz qual regra ou qual dia vale", K.SEM: "investigar antes de aceitar: ninguém sabe ainda qual lado está certo"}

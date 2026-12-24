@@ -312,6 +312,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 
 | Grupo | O que confere | Bloqueia? |
 |---|---|---|
+| recortes | os mesmos visuais com cada opção de cada filtro, um mês por vez e uma combinação de filtros (`migrar.py recortes`); o que ficou de fora aparece | sim, quando dá diferente |
 | valores | cada valor de cada visual, chave a chave, pelo link (DAX no próprio Power BI) ou pelo `CONFERENCIA.csv` | sim |
 | indicadores | cada medida usada no Power BI está no relatório novo, com valores conferidos; formato e nome ao lado | valor e presença, sim; formato, não |
 | descrições | a descrição de cada medida e coluna do Power BI chegou ao HTML (ao passar o mouse) e ao AI/BI (descrição do visual); e bate com o comentário do Unity Catalog, lido só pela API | não |

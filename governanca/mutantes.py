@@ -478,6 +478,20 @@ PORTOES = {
     "periodo_planilha": ("powerbi_migracao/migrar.py", [
         ("valor-de-outro-periodo", 'if r["power_bi"] and k in agora and (', "if False and (", "compara o número anotado em outro período"),
     ], "powerbi_migracao/testes_periodo.py"),
+    "recortes": ("powerbi_migracao/recortes.py", [
+        ("vazio-prova", "        if cs:\n            out.append(_resumo(r[\"id\"], rot", "        if n_ds:\n            out.append(_resumo(r[\"id\"], rot", "recorte sem número nenhum conta como igual"),
+        ("limite-calado", "                estourou += 1", "                pass", "o que passou do limite some do relatório"),
+        ("opcoes-caladas", "            fora.append(f\"{plano['escolhas'][p]['rotulo']}", "            str(f\"{plano['escolhas'][p]['rotulo']}", "não diz quantas opções do filtro ficaram sem conferir"),
+        ("recorte-velho", 'if x["assinatura"] == assinatura(plano, dados):', "if True:", "compara recorte de outra consulta"),
+        ("sem-filtro-no-dax", 'return d["dax_recorte"].replace(Q.MARCA_RECORTE, ", ".join(fs))', 'return d["dax"]', "pergunta ao Power BI sem o filtro do recorte"),
+        ("mes-sem-ultimo-dia", "dt.date.fromisoformat(ate) + dt.timedelta(1)", "dt.date.fromisoformat(ate)", "o mês perde o último dia na pergunta"),
+        ("parametro-em-aspas", "lambda m: Q.X.lit(str(vs[m.group(1)])) if m.group(1) in vs else m.group(0), d[\"sql\"]", "lambda m: Q.X.lit(str(vs[m.group(1)])) if m.group(1) in vs else m.group(0), d[\"sql\"].replace(\"'\", \"\")", "troca texto entre aspas como se fosse parâmetro"),
+        ("recusa-calada", '                fora.append(f"{nome(so, n, r)} · {n}: {e}")', "                pass", "Power BI que recusa some do relatório"),
+    ], "powerbi_migracao/recortes.py"),
+    "recortes_parecer": ("powerbi_migracao/homologar.py", [
+        ("recorte-diferente-passa", "REPROVADO if ex else APROVADO, True,", "INFO if ex else APROVADO, True,", "erro que só aparece com filtro homologa"),
+        ("fora-vira-aprovado", "NAO_CONFERIDO, False, x) for k, x", "APROVADO, False, x) for k, x", "recorte não conferido aparece como aprovado"),
+    ], "powerbi_migracao/recortes.py"),
     "converter": ("powerbi_migracao/converter.py", [
         ("sem-conferir", "    if ruins:\n", "    if False:\n", "grava um projeto com fórmula diferente da original"),
         ("confere-nada", "return diferencas(a, b)", "return []", "a conferência aprova qualquer modelo"),
