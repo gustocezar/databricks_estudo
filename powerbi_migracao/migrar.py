@@ -66,6 +66,8 @@ import leitor  # noqa: E402
 SAIDA = RAIZ / "specs" / ".local" / "powerbi"
 EXEMPLO = AQUI / "exemplo"
 MAX_LINHAS = 50_000
+VAZIOS = ("vazio", "em branco")            # o que a pessoa escreve quando o Power BI não mostra número
+DOCUMENTO = 10_000_000                     # inteiro a partir daqui, numa coluna de dado pessoal, é o documento e não uma contagem
 PESSOAL = re.compile(r"(^|_)(cliente_id|cpf|cnpj|rg|nome_cliente|nome_do_cliente|segurado|e_?mail|telefone|celular|data_nascimento|nascimento|endereco)(_|$)", re.I)
 SO_LEITURA = re.compile(r"^\s*(SELECT|WITH)\b", re.I)
 ESCRITA = re.compile(r"\b(INSERT|UPDATE|DELETE|MERGE|CREATE|DROP|ALTER|TRUNCATE|GRANT|REVOKE|COPY|OPTIMIZE|VACUUM|CALL|REFRESH|SET|USE)\b", re.I)
@@ -307,9 +309,9 @@ def consultar(pasta: pathlib.Path, executar, agora=None, ficticio=False, guardad
         if len(linhas) > MAX_LINHAS:
             bloq[n] = f"{len(linhas)} linhas, acima do limite de {MAX_LINHAS} do HTML: use o React ou o AI/BI"
             continue
-        pess = [c for c in d["colunas"][d["chaves"]:] if pessoal(c) and any(isinstance(valor(ln[c]), str) for ln in linhas)]
-        if pess:                           # contagem de CPF inválido é número e passa; texto, não
-            bloq[n] = f"tem dado pessoal em texto ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
+        pess = [c for c in d["colunas"][d["chaves"]:] if (pessoal(c) or c in d.get("de_pessoal", {})) and any(_mostra_pessoa(valor(ln[c]), pessoal(c) or d["de_pessoal"][c]) for ln in linhas)]
+        if pess:                           # contagem de CPF inválido é número pequeno e passa; texto ou o próprio documento, não
+            bloq[n] = f"mostra dado pessoal ({', '.join(pess)}): veja no React ou no AI/BI, com a permissão de cada um"
             continue
         k, nums = [f"filtro_{i + 1}" for i in range(len(d["filtros"]))], d["chaves"]
         ds[n] = {"filtros": d["filtros"], "colunas": d["colunas"], "linhas": [[ln[c] for c in k] + [valor(ln[c], j < nums) for j, c in enumerate(d["colunas"])] for ln in linhas]}
@@ -338,6 +340,11 @@ def pessoal(nome: str) -> bool:
     return bool(PESSOAL.search(Q.apelido(nome)))
 
 
+def _mostra_pessoa(v, direto: bool) -> bool:
+    """direto: a coluna, ou a medida, devolve o próprio campo pessoal. Uma receita filtrada por CPF é número grande e não é documento."""
+    return isinstance(v, str) or direto and isinstance(v, (int, float)) and v == int(v) and abs(v) >= DOCUMENTO
+
+
 def valor(v, chave=False):
     """A API devolve tudo como texto; medida numérica vira número, categoria fica como veio."""
     if v is None or chave or not isinstance(v, str):
@@ -352,35 +359,46 @@ def _todos(d):
 
 
 def linhas_da_planilha(plano, dados) -> list[dict]:
-    """O que a pessoa confere à mão: o total de cada cartão e tabela e, da medida que só aparece em gráfico ou como texto,
-    até 3 pontos (o último, o do meio e o primeiro). Sem esses pontos, a medida nunca teria valor conferido."""
-    out, cobertas, plano = [], set(), S.so_migrado(plano)
+    """O que a pessoa confere à mão: o total de cada cartão, tabela e matriz; de cada valor de cada visual, o maior ponto; e, da medida que
+    só aparece em gráfico ou como texto, 3 pontos (o último, o do meio e o primeiro). Nenhum visual fica sem valor para conferir."""
+    out, cobertas, vistos, plano = [], set(), set(), S.so_migrado(plano)
     med = lambda c: (c.get("origem") or {}).get("nome") if (c.get("origem") or {}).get("t") == "med" else None      # noqa: E731
     vs = [(pg["titulo"], v) for pg in plano["paginas"] for v in pg["visuais"]]
     for pg, v in vs:
         n = v.get("total") or v.get("dataset")
         d = dados["datasets"].get(n)
-        if not d or v["tipo"] not in ("kpi", "tabela") or not _todos(d):
+        if not d or not _todos(d) or plano["datasets"][n]["chaves"]:
             continue
         for c in v["colunas"]:
-            y = _todos(d)[0][d["colunas"].index(c["nome"])] if c["papel"] in ("valor", "meta", "apoio") and c["nome"] in d["colunas"] else None
+            y = _todos(d)[0][d["colunas"].index(c["nome"])] if c["nome"] in d["colunas"] else None
             if isinstance(y, (int, float)):
                 out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"], "x": y, "dataset": n, "coluna": c["nome"], "chave": []})
                 cobertas.add(med(c))
-    for pg, v in vs:
-        d = dados["datasets"].get(v.get("dataset"))
+                vistos.add((n, c["nome"]))
+    for pg, v, n in [(pg, v, n) for pg, v in vs for n in (v.get("dataset"), v.get("total")) if n]:      # o total da matriz tem uma linha por coluna
+        d, tot = dados["datasets"].get(n), " (total)" if n == v.get("total") else ""
         for c in v.get("colunas", []) if d else []:
-            m, nk = med(c), plano["datasets"][v["dataset"]]["chaves"]
-            if not m or m in cobertas or c["nome"] not in d["colunas"]:
+            m, nk = med(c), plano["datasets"][n]["chaves"]
+            j = d["colunas"].index(c["nome"]) if c["nome"] in d["colunas"] else -1
+            if j < nk or (n, c["nome"]) in vistos:
                 continue
-            j = d["colunas"].index(c["nome"])
+            vistos.add((n, c["nome"]))
             ls = [ln for ln in _todos(d) if ln[j] is not None]
-            for k in sorted({len(ls) - 1, len(ls) // 2, 0}, reverse=True) if ls else []:
+            if not ls:
+                out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"] + tot, "x": None, "dataset": n, "coluna": c["nome"], "chave": []})
+                continue
+            peso = lambda k: abs(ls[k][j]) if isinstance(ls[k][j], (int, float)) else 0      # noqa: E731
+            for k in sorted({len(ls) - 1, len(ls) // 2, 0}, reverse=True) if m and m not in cobertas else [max(range(len(ls)), key=peso)]:
                 chave = [str(z) for z in ls[k][:nk]]
                 onde = " · ".join(re.sub(r"^(\d{4})-(\d\d)-(\d\d).*$", r"\3/\2/\1", z) for z in chave)
-                out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"] + (f" em {onde}" if onde else ""), "x": ls[k][j], "dataset": v["dataset"], "coluna": c["nome"], "chave": chave})
-            if ls:
-                cobertas.add(m)
+                out.append({"pagina": pg, "visual": v["titulo"] or "", "valor": c["rotulo"] + tot + (f" em {onde}" if onde else ""), "x": ls[k][j], "dataset": n, "coluna": c["nome"], "chave": chave})
+            cobertas.add(m)
+    donos = {}
+    for r in out:                          # dois visuais com o mesmo título: sem o número, um esconderia o outro
+        ds = donos.setdefault((r["pagina"], r["visual"], r["valor"]), [])
+        ds.append(r)
+        if len(ds) > 1:
+            r["visual"] = f"{r['visual']} ({len(ds)})".strip()
     return [{**r, "filtros": limpa(Q.contexto(plano, r["dataset"]))} for r in out]
 
 
@@ -403,14 +421,20 @@ def modelo_csv(pasta, plano, dados):
         w.writerow(["pagina", "visual", "valor", "databricks", "power_bi", "filtros"])
         for r in novas:
             k = (r["pagina"], r["visual"], r["valor"])
-            w.writerow([*k, f"{r['x']:.6f}".rstrip("0").rstrip(".").replace(".", ",") if isinstance(r["x"], (int, float)) else limpa(r["x"]), antes.get(k, ""), r["filtros"]])
+            w.writerow([*k, f"{r['x']:.6f}".rstrip("0").rstrip(".").replace(".", ",") if isinstance(r["x"], (int, float)) else limpa(r["x"] or ""), antes.get(k, ""), r["filtros"]])
 
 
 def numero(s: str):
-    """Número digitado em pt-BR, com R$, % e milhar."""
-    p, s = "%" in s, re.sub(r"[^\d,.\-]", "", s)
-    if not re.search(r"\d", s):
+    """Número digitado em pt-BR, com R$, % e milhar. O que não dá para ler com certeza é recusado, nunca adivinhado: 34,30 Mi não é 34,3."""
+    dito, s = s.strip(), re.sub(r"R\$|US\$|[$€\s]", "", s).replace("\u2212", "-")
+    if not s:
         return None, 0
+    s = "-" + s[1:-1] if re.fullmatch(r"\([^()-]+\)", s) else s                # negativo entre parênteses
+    if re.search(r"\d(mil|mi|bi|tri|k|m|b|t)\.?$", s, re.I):
+        raise leitor.Erro(f"“{dito}” está abreviado, e o número inteiro não dá para saber. No Power BI, passe o mouse sobre o visual e escreva o valor completo, por exemplo 34.300.000")
+    if not re.fullmatch(r"-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?|-?\d+\.\d+%?", s):
+        raise leitor.Erro(f"não entendi “{dito}”. Escreva só o número, por exemplo 1.234,56 ou 12,3%")
+    p, s = "%" in s, s.rstrip("%")
     if "," in s:
         s = s.replace(".", "").replace(",", ".")
     elif re.fullmatch(r"-?\d{1,3}(\.\d{3})+", s):
@@ -428,18 +452,41 @@ def _bate(a, b, tol=None) -> bool:
         return str(a)[:10] == str(b)[:10] if re.match(r"\d{4}-\d\d-\d\d", str(a)) else str(a) == str(b)
 
 
+def _norma(x) -> str:
+    """Chave como texto. O dia sem hora é o mesmo nos dois lados; com hora, continua sendo outro ponto."""
+    m = re.fullmatch(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d(?::\d\d)?)(?:\.(\d+))?(?:Z|[+-]\d\d:?\d\d)?", str(x))
+    if not m:
+        return str(x)
+    hora, fr = m[2].ljust(8, "0") if len(m[2]) == 8 else m[2] + ":00", (m[3] or "").rstrip("0")
+    return m[1] if hora == "00:00:00" and not fr else f"{m[1]}T{hora}" + (f".{fr}" if fr else "")
+
+
+def repetidas(d: dict, linhas: list[list]) -> dict:
+    """{chave: quantas linhas} das chaves que se repetem. Um cartão só pode ter uma linha."""
+    c = collections.Counter(tuple(_norma(x) for x in ln[:d["chaves"]]) for ln in linhas)
+    return {k: q for k, q in c.items() if q > 1}
+
+
+def _repetida(n, d, j, k, a, b) -> dict:
+    v = lambda q: f"{q} linha" + ("s" if q != 1 else "")      # noqa: E731
+    return {"dataset": n, "coluna": d["colunas"][j], "chave": [str(c) for c in k], "rotulo": d["rotulos"][j], "databricks": v(a), "power_bi": v(b), "igual": False, "repetida": True}
+
+
 def lado_a_lado(n: str, d: dict, nossas: list[list], certo: list[dict]) -> list[dict]:
     """Junta, pela chave, as linhas do Databricks e as que o Power BI respondeu."""
-    nk, nosso, deles, out = d["chaves"], {}, {}, []
-    norma = lambda x: str(x)[:10] if re.match(r"\d{4}-\d\d-\d\dT", str(x)) else str(x)      # noqa: E731
+    nk, nosso, deles, out, norma = d["chaves"], {}, {}, [], _norma
+    certo = [ln for ln in certo if any(x is not None for x in list(ln.values())[nk:])]
+    ra, rb = repetidas(d, nossas), repetidas(d, [list(ln.values()) for ln in certo])
     for ln in nossas:
         nosso[tuple(norma(x) for x in ln[:nk])] = ln[nk:]
     for ln in certo:
         vs = list(ln.values())
-        if any(x is not None for x in vs[nk:]):
-            deles[tuple(norma(x) for x in vs[:nk])] = vs[nk:]
+        deles[tuple(norma(x) for x in vs[:nk])] = vs[nk:]
     for k in sorted(set(nosso) | set(deles), key=lambda k: tuple(map(str, k))):
         a, b = nosso.get(k), deles.get(k)
+        if k in ra or k in rb:             # comparar só a última linha aprovaria a outra sem olhar
+            out += [_repetida(n, d, j, k, ra.get(k, int(a is not None)), rb.get(k, int(b is not None))) for j in range(nk, len(d["colunas"]))]
+            continue
         for j, r in enumerate(d["rotulos"][nk:]):
             x, y = a[j] if a else None, b[j] if b else None
             out.append({"dataset": n, "coluna": d["colunas"][nk + j], "chave": [str(c) for c in k], "rotulo": r, "databricks": x, "power_bi": y, "igual": _bate(x, y)})
@@ -471,14 +518,29 @@ def comparar(pasta: pathlib.Path, perguntar=None, tempos: dict | None = None) ->
             comps += lado_a_lado(n, d, _todos(dados["datasets"][n]), certo)
     else:
         linha = {(r["pagina"], r["visual"], r["valor"]): r for r in linhas_da_planilha(plano, dados)}
+        for n, d in plano["datasets"].items():
+            for k, q in repetidas(d, _todos(dados["datasets"][n])).items() if n in dados["datasets"] else ():
+                comps += [_repetida(n, d, j, k, q, 1) for j in range(d["chaves"], len(d["colunas"]))]
         with (pasta / "CONFERENCIA.csv").open(encoding="utf-8-sig", newline="") as a:
             for r in csv.DictReader(a, delimiter=";"):
                 onde = linha.get((r["pagina"], r["visual"], r["valor"]), {"dataset": f"{r['pagina']}/{r['visual']}", "coluna": r["valor"], "chave": [], "x": 0})
                 base, dig = {"dataset": onde["dataset"], "coluna": onde["coluna"], "chave": onde["chave"], "rotulo": r["valor"]}, (r["power_bi"] or "").strip()
+                if dig.casefold() in VAZIOS:
+                    comps.append({**base, "databricks": onde["x"], "power_bi": None, "igual": onde["x"] is None})
+                    continue
+                if onde["x"] is None:
+                    if dig:
+                        comps.append({**base, "databricks": None, "power_bi": dig, "igual": False})
+                    else:
+                        fora.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: sem número no Databricks; se no Power BI também está vazio, escreva vazio")
+                    continue
                 if not isinstance(onde["x"], (int, float)) and dig:             # medida de texto, como "Sim" e "Não"
                     comps.append({**base, "databricks": r["databricks"], "power_bi": dig, "igual": dig.casefold() == r["databricks"].strip().casefold()})
                     continue
-                y, casas = numero(dig)
+                try:
+                    y, casas = numero(dig)
+                except leitor.Erro as e:
+                    raise leitor.Erro(f"CONFERENCIA.csv, {r['pagina']}/{r['visual']} · {r['valor']}: {e}") from None
                 if y is None:
                     fora.append(f"{r['pagina']}/{r['visual']} · {r['valor']}: sem valor anotado")
                 else:              # até o arredondamento do que foi digitado
@@ -515,6 +577,13 @@ def perguntador(api: dict, token=leitor.entrar, http=leitor.pedir_http):
     return perguntar
 
 
+def _pedido_do_painel(pasta) -> str:
+    """O painel num arquivo que o CLI lê sozinho: `$(cat ...)` perde as aspas do JSON no PowerShell."""
+    f = pasta / "aibi" / "publicar.json"
+    grava(f, json.dumps({"serialized_dashboard": (pasta / "aibi" / "painel.lvdash.json").read_text(encoding="utf-8")}, ensure_ascii=False) + "\n")
+    return f.relative_to(RAIZ).as_posix() if f.is_relative_to(RAIZ) else f.as_posix()
+
+
 def executor(perfil=None, warehouse=None):
     import sql_util
     sql_util.PERFIL, sql_util.WAREHOUSE = perfil or sql_util.PERFIL, warehouse or sql_util.WAREHOUSE
@@ -526,7 +595,7 @@ def catalogo_cli(perfil=None):
     import subprocess
 
     def ler(objeto):
-        r = subprocess.run(["databricks", "tables", "get", objeto, "-o", "json"] + (["--profile", perfil] if perfil else []), capture_output=True, text=True, timeout=60)
+        r = subprocess.run(["databricks", "tables", "get", objeto, "-o", "json"] + (["--profile", perfil] if perfil else []), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if r.returncode:
             raise leitor.Erro((r.stderr or r.stdout).strip()[:200] or "o catálogo não respondeu")
         t = json.loads(r.stdout)
@@ -859,7 +928,7 @@ def main(args=None) -> int:
             l = json.loads((pasta / "plano.json").read_text(encoding="utf-8"))["lugar"]
             print("Isto cria um painel no workspace. Rode só com o sim do dono:\n")
             print(f"databricks lakeview create --display-name {alvo} --warehouse-id {op.get('warehouse') or '<warehouse>'}" + (f" --dataset-catalog {l['catalogo']}" if l["catalogo"] else "") + (f" --dataset-schema {l['schema']}" if l["schema"] else "")
-                  + f" --serialized-dashboard \"$(cat {(pasta / 'aibi' / 'painel.lvdash.json').relative_to(RAIZ)})\" --profile {op.get('perfil') or '<perfil>'}")
+                  + f" --json \"@{_pedido_do_painel(pasta)}\" --profile {op.get('perfil') or '<perfil>'}")
             return 0
     except (leitor.Erro, dax.NaoTraduz) as e:
         sys.exit(str(e))

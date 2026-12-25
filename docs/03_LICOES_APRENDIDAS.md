@@ -942,3 +942,6 @@ Formato: **o que aconteceu → regra que fica**. Entre parênteses, onde a regra
   Windows reprovou a conferência das skills (as cópias não batiam com a fonte), e os scripts que analisam uma base real só conheciam o perfil e o warehouse do projeto. Na
   máquina do autor, os dois passavam. → `.gitattributes` com `eol=lf`; perfil e warehouse por variável, e recusa quando falta o warehouse. Antes de entregar um roteiro,
   clone com `git clone -c core.autocrlf=true` e rode as conferências lá. (`bootstrap.py testar`)
+- **L167** O que não entrou na comparação precisa aparecer, senão o silêncio vira aprovação. Em 25/12, uma revisão independente mostrou relatório homologado com
+  gráfico errado: a planilha só pedia cartões e alguns pontos, e ninguém dizia o que ficou de fora. O mesmo valia para a segunda linha de uma chave repetida e para a
+  fórmula que deixou de calcular. **Faça assim:** o teste compara a lista do que foi conferido com a lista do que existe, e quem escreve o caso errado não é só quem escreveu o código.

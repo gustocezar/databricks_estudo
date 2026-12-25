@@ -608,7 +608,14 @@ class Tradutor:
             s, f = arg(1), arg(2) if len(a) > 2 else None
             return V(f"(CASE WHEN {arg(0).sql} THEN {s.sql}" + (f" ELSE {f.sql}" if f else "") + " END)", s.tipo if s.sql != "NULL" else f.tipo if f else "?")
         if n == "IFERROR":
-            return V(f"COALESCE({arg(0).sql}, {arg(1).sql})", arg(0).tipo)
+            e = a[0]                        # vazio não é erro: IFERROR(BLANK(), 0) continua vazio
+            if e[0] == "op" and e[1] == "/":
+                x, y, z = self._sem_erro(rec(e[2])), self._sem_erro(rec(e[3])), arg(1)
+                if "NULLIF" not in x.sql + y.sql:
+                    return V(f"(CASE WHEN {x.sql} IS NULL AND {y.sql} IS NULL THEN NULL WHEN COALESCE({y.sql}, 0) = 0 THEN {z.sql} ELSE CAST({x.sql} AS DOUBLE) / {y.sql} END)", "num")
+            elif e[0] == "fn" and (e[1] == "DIVIDE" or e[1] in AGREGA or e[1] == "COUNTROWS"):
+                return arg(0)               # nenhuma destas dá erro com número
+            raise NaoTraduz("IFERROR em volta de uma conta em que não dá para separar erro de vazio: use DIVIDE em decisoes.yml/medidas")
         if n == "SWITCH":
             pares, resto = a[1:], None
             if len(pares) % 2:
@@ -636,10 +643,10 @@ class Tradutor:
         if n in ("SELECTEDVALUE", "HASONEVALUE", "VALUES") and a and a[0][0] == "col" and not linha:
             t, c = self._certo(*a[0][1:])
             tp = self._tipo(t, c)
-            mi, ma = self.agrega("MIN", t, ficha(t, c), ctx, tp), self.agrega("MAX", t, ficha(t, c), ctx, tp)
+            um, ma = self.agrega("DISTINCT", t, ficha(t, c), ctx), self.agrega("MAX", t, ficha(t, c), ctx, tp)      # DISTINCT conta o vazio como mais um valor
             if n == "HASONEVALUE":
-                return V(f"COALESCE({mi.sql} = {ma.sql}, FALSE)", "bool")
-            return V(f"(CASE WHEN {mi.sql} = {ma.sql} THEN {ma.sql}" + (f" ELSE {arg(1).sql}" if len(a) > 1 else "") + " END)", tp)
+                return V(f"COALESCE({um.sql} = 1, FALSE)", "bool")
+            return V(f"(CASE WHEN {um.sql} = 1 THEN {ma.sql}" + (f" ELSE {arg(1).sql}" if len(a) > 1 else "") + " END)", tp)
         if n in ("ISFILTERED", "ISINSCOPE"):
             t, c = self._certo(*a[0][1:])
             fs = [f for f in ctx if f.tabela == t and c in f.colunas and (f.de == "grupo" or n == "ISFILTERED")]

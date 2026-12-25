@@ -324,6 +324,10 @@ PORTOES = {
         ("travessao-no-lugar", '{"Incompleto" if v is None else ', '{"" if v is None else ', "o cartão sai sem dizer que está incompleto"),
     ]),
     "regressao_powerbi": ("powerbi_migracao/regressao.py", [
+        ("quebrou-calado", '"difs": quebrou + difs}', '"difs": difs}', "fórmula trocada sem pedido, que não dá para calcular, sai como parcial"),
+        ("linha-com-numero-alheio", "            solto = SOLTA                   #", "            pass                            #", "linha que levava o número de quem não mudou some como consequência"),
+        ("corte-pela-medida", 'and not (x.get("corta") or y.get("corta")) and', "and", "filtro pela medida mudada reprova sem motivo"),
+        ("rename-e-intrusa", "renomeada(a[n]) != _limpa(d[n])", "_limpa(a[n]) != _limpa(d[n])", "renomear vira fórmula trocada"),
         ("um-relatorio-so", "for x in rb if x in ra]\n    vazio", "for x in rb[:1] if x in ra]\n    vazio", "a mudança que só aparece no outro relatório da pasta não é vista"),
         ("sem-explicacao-calada", "grupo.get(m[0], SOLTA)", "grupo.get(m[0], LIGADA)", "o que ninguém pediu sai como consequência"),
         ("tudo-e-pedido", "mexidas = set(pedidas) if pedidas is not None else", "mexidas = set(pedidas) if False else", "fórmula mudada por engano vira mudança pedida"),
@@ -484,6 +488,36 @@ PORTOES = {
     "periodo_planilha": ("powerbi_migracao/migrar.py", [
         ("valor-de-outro-periodo", 'if r["power_bi"] and k in agora and (', "if False and (", "compara o número anotado em outro período"),
     ], "powerbi_migracao/testes_periodo.py"),
+    # as travas da revisão independente de 25/12/2026
+    "revisao_conferencia": ("powerbi_migracao/migrar.py", [
+        ("grafico-sem-ponto", "            j = d[\"colunas\"].index(c[\"nome\"]) if c[\"nome\"] in d[\"colunas\"] else -1\n            if j < nk or", "            j = d[\"colunas\"].index(c[\"nome\"]) if c[\"nome\"] in d[\"colunas\"] else -1\n            if not m or m in cobertas or j < nk or", "gráfico que ninguém conferiu homologa"),
+        ("titulo-repetido", "        if len(ds) > 1:\n            r[\"visual\"]", "        if False:\n            r[\"visual\"]", "dois visuais com o mesmo título viram um"),
+        ("vazio-calado", "            if not ls:\n                out.append", "            if not ls:\n                str", "visual sem número some da planilha"),
+        ("linha-repetida", "return {k: q for k, q in c.items() if q > 1}", "return {}", "a última linha repetida aprova as outras"),
+        ("hora-perdida", "return m[1] if hora == \"00:00:00\" and not fr else", "return m[1] if True else", "dois horários do mesmo dia viram um ponto"),
+        ("repetida-no-arquivo", "comps += [_repetida(n, d, j, k, q, 1)", "[_repetida(n, d, j, k, q, 1)", "pelo arquivo, a linha repetida passa"),
+        ("abreviado", "    if re.search(r\"\\d(mil|mi|", "    if False and re.search(r\"\\d(mil|mi|", "34,30 Mi não ensina o que fazer"),
+        ("pessoal-na-medida", "(pessoal(c) or c in d.get(\"de_pessoal\", {}))", "pessoal(c)", "CPF dentro de medida vai ao HTML"),
+        ("documento-numero", "return isinstance(v, str) or direto and", "return isinstance(v, str) or False and", "CPF guardado como número vai ao HTML"),
+    ], "powerbi_migracao/testes_revisao.py"),
+    "revisao_recortes": ("powerbi_migracao/recortes.py", [
+        ("recorte-repetido", "for k, q in M.repetidas(d, ls).items():", "for k, q in ():", "recorte com o cartão em duas linhas passa"),
+        ("digitado-ruim", "raise M.leitor.Erro(f\"RECORTES.csv, {x['recorte']} · {x['valor']}: {e}\") from None", "y, casas = None, 0", "recorte mal digitado conta como não preenchido"),
+    ], "powerbi_migracao/testes_revisao.py"),
+    "revisao_desenho": ("powerbi_migracao/desenho.py", [
+        ("so-direto", "alvo = [y for t, _, y in", "alvo = [] and [y for t, _, y in", "medida que lê CPF não é marcada"),
+        ("apelido-no-sql", "for a in _apelidado(sql, n))) if x]", "for a in ())) if x]", "CPF renomeado no SQL próprio passa"),
+        ("visual-com-sql", "any(map(M.pessoal, de(c)))}", "False}", "visual com SQL próprio mostra CPF"),
+    ], "powerbi_migracao/testes_revisao.py"),
+    "revisao_layout": ("powerbi_migracao/conferir_layout.py", [
+        ("pendente-no-arquivo", "OLHAR if not perto or sem else DETALHE", "OLHAR if not perto else IGUAL if sem else DETALHE", "visual não convertido sai como parecido"),
+        ("em-branco", "if max(qa, qb) >= TINTA_MINIMA and", "if False and", "visual em branco sai como parecido"),
+    ], "powerbi_migracao/testes_revisao.py"),
+    "revisao_dax": ("powerbi_migracao/dax.py", [
+        ("vazio-nao-conta", 'um, ma = self.agrega("DISTINCT", t,', 'um, ma = self.agrega("DISTINCTNB", t,', "o vazio deixa de ser um valor em HASONEVALUE"),
+        ("erro-escondido", 'if "NULLIF" not in x.sql + y.sql:', "if True:", "IFERROR não vê a divisão que está dentro da conta"),
+        ("vazio-vira-alternativa", "WHEN {x.sql} IS NULL AND {y.sql} IS NULL THEN NULL WHEN", "WHEN {x.sql} IS NULL THEN {z.sql} WHEN", "IFERROR troca o vazio pela alternativa"),
+    ], "powerbi_migracao/testes_revisao.py"),
     "recortes": ("powerbi_migracao/recortes.py", [
         ("vazio-prova", "        if cs:\n            out.append(_resumo(r[\"id\"], rot", "        if n_ds:\n            out.append(_resumo(r[\"id\"], rot", "recorte sem número nenhum conta como igual"),
         ("limite-calado", "                estourou += 1", "                pass", "o que passou do limite some do relatório"),
@@ -538,6 +572,7 @@ PORTOES = {
         ("codigo-de-saida", 'print(f"ERRO: {e}")\n        return 1', 'print(f"ERRO: {e}")\n        return 0', "o comando falha e diz que deu certo"),
     ]),
     "tela_guiada": ("paineis_html/estudio_guia.py", [
+        ("extensao-maiuscula", 'p.suffix.lower() == ".pbip"', 'p.suffix == ".pbip"', "MEU.PBIP não leva à pasta do projeto"),
         ("conversao-calada", '"fora", "antigo")', '"antigo")', "a tela não diz o que ficou de fora do arquivo enviado"),
         ("aplica-reprovada", "if r[\"parecer\"] == R.REPROVADA:", "if False:", "leva ao projeto um número que mudou sem ninguém pedir"),
         ("parcial-sem-ciencia", 'if r["parecer"] != R.OK and corpo.get("ciente") is not True:', "if False:", "aplica sem a pessoa saber o que não foi comparado"),
@@ -551,6 +586,7 @@ PORTOES = {
         ("aplica-duas-vezes", 'if B._json(saida, "aprovacao.json"):\n        raise Recusado("Esta mudança já', 'if False:\n        raise Recusado("Esta mudança já', "a tela tenta de novo e confunde"),
     ]),
     "tela_powerbi": ("paineis_html/estudio_powerbi.py", [
+        ("zip-com-recortes", '"eventos.jsonl", "recortes.json",', '"eventos.jsonl",', "as linhas dos recortes vão no pacote"),
         ("origem-sem-conta", 'if caminho == "/api/powerbi/origem":\n        login.exigir()', 'if caminho == "/api/powerbi/origem":', "a tela lê o catálogo sem a pessoa ter entrado"),
         ("comparar-sem-conta", 'corpo.get("recortes"))        # antes do login: o que a pessoa digitou não se perde\n        login.exigir()',
          'corpo.get("recortes"))', "a tela compara com a conta de outro perfil"),
@@ -561,7 +597,7 @@ PORTOES = {
         ("aprovacao-de-outra-rodada", ' and a["rodada"] == h["resumo"]["rodada"]', "", "a aprovação antiga vale para outra comparação"),
         ("aprovacao-de-outro-relatorio", ' and a["selo"] == _selo(pasta)', "", "o relatório muda e continua aprovado"),
         ("recusa-sem-motivo", 'if corpo["verbo"] == "recusar" and "motivo" not in texto:', "if False:", "a tela não diz o que falta"),
-        ("formula-na-planilha", "not NUMERO.fullmatch(v) or ", "", "fórmula digitada na tela vai para a planilha"),
+        ("formula-na-planilha", "not NUMERO.fullmatch(v) or not _entende(v)", "False", "fórmula digitada na tela vai para a planilha"),
         ("valores-deslocados", "len(valores) != len(ls) or ", "", "valor digitado cai na linha de outro visual"),
         ("recorte-nao-gravado", '("CONFERENCIA.csv", valores), ("RECORTES.csv", recortes))', '("CONFERENCIA.csv", valores),)', "o número com filtro digitado na tela se perde calado"),
         ("grava-pela-metade", 'prontas = [(f, _lidos(_planilha(pasta, f), v)) for f, v in (("CONFERENCIA.csv", valores), ("RECORTES.csv", recortes)) if v is not None]',

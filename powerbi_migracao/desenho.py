@@ -513,11 +513,39 @@ class Plano:
     def _campos(self, a) -> list[str]:
         """Nomes, no modelo e na tabela, das colunas que aparecem com o próprio valor: é por eles que se acha dado pessoal."""
         cs = [g for g in a["grupos"] if g["t"] == "col"] + [m for m in a["medidas"] if m.get("func") in ("MIN", "MAX")]
-        return sorted({x for c in cs for x in (c["nome"], (self.m["tabelas"].get(c["tabela"], {}).get("colunas", {}).get(c["nome"]) or {}).get("fonte")) if x})
+        return sorted({x for c in cs for x in (c["nome"], *self._na_fonte(c["tabela"], c["nome"]))})
+
+    def _de_pessoal(self, a, colunas) -> dict:
+        """{coluna: mostra o próprio campo?} das medidas que leem dado pessoal, também por outra medida: o nome da medida não avisa."""
+        import migrar as M
+        out = {}
+        for m, c in zip(a["medidas"], [c for c in colunas if c["papel"] != "grupo"]):
+            if m["t"] != "med":
+                continue
+            d = dependencias(self.m, m["nome"])
+            alvo = [y for t, _, y in (x[:-1].partition("[") for x in d["colunas"]) if any(M.pessoal(x) for x in (y, *self._na_fonte(t, y)))]
+            if alvo:
+                nomes = "|".join(re.escape(y) for y in alvo)
+                textos = [x["medidas"][n]["dax"] or "" for x in self.m["tabelas"].values() for n in x["medidas"] if n in {m["nome"], *d["medidas"]}]
+                out[c["nome"]] = any(re.search(rf"\b(?:SELECTEDVALUE|VALUES|DISTINCT|MINX?|MAXX?|SUMX?|LOOKUPVALUE|FIRSTNONBLANK|LASTNONBLANK)\s*\([^()]*\[(?:{nomes})\]", t, re.I) for t in textos)
+        return out
+
+    def _na_fonte(self, tabela, coluna) -> list[str]:
+        """Como a coluna do modelo se chama na tabela de origem e no SQL próprio (`cpf AS codigo`)."""
+        t = self.m["tabelas"].get(tabela, {})
+        f = (t.get("colunas", {}).get(coluna) or {}).get("fonte")
+        sql = self.fontes.get(tabela) or (t.get("origem") or {}).get("sql") or ""
+        return [x for x in (f, *(a for n in {coluna, f} - {None} for a in _apelidado(sql, n))) if x]
+
+    def _do_sql(self, r) -> dict:
+        """O visual com SQL próprio não passa pelo modelo: o que ele mostra se lê no próprio SQL."""
+        de = lambda c: [c["nome"], *_apelidado(r["sql"], c["nome"])]      # noqa: E731
+        import migrar as M
+        return {"campos": sorted({x for c in r["colunas"] if c["papel"] == "grupo" for x in de(c)}), "de_pessoal": {c["nome"]: True for c in r["colunas"] if c["papel"] != "grupo" and any(map(M.pessoal, de(c)))}}
 
     def _dataset(self, i, base, r, sql_html, a=None) -> str:
         novo = {"sql": r["sql"], "sql_html": sql_html or r["sql"], "filtros": r["filtros"], "periodos": r["periodos"], "colunas": [c["nome"] for c in r["colunas"]], "tabelas": r["tabelas"],
-                "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), "campos": self._campos(a) if a else [], "dax": self._dax(a) if a else None, "dax_recorte": self._dax(a, True) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
+                "chaves": sum(c["papel"] == "grupo" for c in r["colunas"]), **({"campos": self._campos(a), "de_pessoal": self._de_pessoal(a, r["colunas"])} if a else self._do_sql(r)), "dax": self._dax(a) if a else None, "dax_recorte": self._dax(a, True) if a else None, "rotulos": [c["rotulo"] for c in r["colunas"]]}
         if self.visao:                                                       # a página criada por um bookmark repete visuais: a mesma pergunta roda uma vez só
             igual = next((n for n, d in self.datasets.items() if d == novo), None)
             if igual:
@@ -548,6 +576,11 @@ class Plano:
 
 
 # ---------- linhagem ----------
+
+def _apelidado(sql, nome) -> list[str]:
+    """O que vira `nome` num SQL: em `c.cpf AS codigo`, codigo vem de cpf."""
+    return [x.strip("`").split(".")[-1].strip("`") for x in re.findall(rf"([\w.`]+)\W{{0,3}}\s+AS\s+`?{re.escape(nome)}`?(?!\w)", sql or "", re.I)]
+
 
 def dependencias(modelo: dict, medida: str, visto=None) -> dict:
     """Medidas, tabelas e colunas de que uma medida depende, seguindo as medidas que ela chama."""

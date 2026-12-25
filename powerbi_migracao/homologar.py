@@ -85,6 +85,10 @@ def diagnosticar(dif: list[dict], f: dict, extra: dict | None = None) -> dict:
 
     def causa(c, ev, conf, quem, acao):
         return {"causa": c, "evidencia": ev, "confianca": conf, "quem": quem, "acao": acao}
+    if any(d.get("repetida") for d in dif):
+        d = next(d for d in dif if d.get("repetida"))
+        return causa("linhas duplicadas na junção", f"{' · '.join(d['chave']) or 'o cartão'} tem {d['databricks']} no Databricks e {d['power_bi']} no Power BI", "alta", "agente",
+                     "cada chave só pode ter uma linha: confira a chave na LINHAGEM (junção que repete, ou data com hora) e corrija a fonte em decisoes.yml/fontes")
     if extra.get("pbi_ultima_data") and extra.get("db_ultima_data") and str(extra["pbi_ultima_data"])[:10] != str(extra["db_ultima_data"])[:10]:
         return causa("dados de dias diferentes", f"último dia no Power BI {str(extra['pbi_ultima_data'])[:10]}, no Databricks {str(extra['db_ultima_data'])[:10]}", "alta", "dono",
                      "atualize o modelo do Power BI (ou espere a carga) e rode `refazer`; não mude a tradução por isso")

@@ -92,6 +92,10 @@ def testar() -> bool:
     dificil = pedido({**TICKET, "formula": "RANKX ( ALLSELECTED ( 'Produto' ), [Saldo em aberto] )"}, relatorio="pos_venda_negocio")
     dif = feito(dificil)
     caso("fórmula que o tradutor não faz sai como não comparada, e parcial", lambda: dif["parecer"] == R.PARCIAL and any(f["toca"] for x in dif["relatorios"] for f in x["fora"]) and "Usa a medida que mudou" in R.documento(dif))
+    quebra = troca(M.montar(neg, pedido(TICKET, relatorio="pos_venda_negocio"))[0], CARTEIRA, base, "RANKX ( ALLSELECTED ( 'Produto' ), [Saldo em aberto] ) + 0 * " + base)
+    qb = roda(quebra, pedido(TICKET, relatorio="pos_venda_negocio"), neg)
+    caso("fórmula trocada sem pedido, que não dá mais para calcular, reprova", lambda: qb["parecer"] == R.REPROVADA and R.codigo(qb) == 1 and any(d["antes"] == "calculava" for x in qb["relatorios"] for d in x["difs"]))
+    caso("renomear junto com outra mudança não vira fórmula trocada", lambda: not R._intrusas({"tabelas": {"T": {"medidas": {"A": {"dax": "1"}, "B": {"dax": "[A] * 2"}}}}}, {"tabelas": {"T": {"medidas": {"Z": {"dax": "1"}, "B": {"dax": "[Z] * 2"}}}}}, set(), {"A": "Z"}))
     some = feito(pedido({"acao": "alterar", "nome": "Eventos duplicados", "formula": "2 * SUM ( 'Qualidade'[eventos_duplicados] )"}, relatorio="pos_venda_negocio"))
     na_tela = any(b"Eventos duplicados" in v for k, v in antes.items() if ".Report/" in k)
     caso("medida mudada que nenhum visual mostra é avisada", lambda: not na_tela and any("não aparece em nenhum visual" in a for a in some["avisos"]))
@@ -108,7 +112,10 @@ def testar() -> bool:
     caso("vazio que vira zero é mudança", lambda: comp(lado(("x", None, 2.0)), lado(("x", 0, 2.0)))[0])
     caso("ruído de arredondamento não é mudança; um centavo é", lambda: R.iguais(0.1 + 0.2, 0.3) and not R.iguais(1_000_000.00, 1_000_000.01))
     caso("linha que some sem motivo não tem explicação", lambda: [d["grupo"] for d in comp(um, lado(("x", 1.0, 2.0)))[0]] == [R.SOLTA])
-    caso("linha que some num visual com a medida mudada é consequência", lambda: [d["grupo"] for d in comp(um, lado(("x", 1.0, 2.0)), {"A": R.PEDIDA})[0]] == [R.LIGADA])
+    so_a, corta = lado(("x", 1.0, 2.0), ("y", 3.0, None)), lambda v: {k: {**x, "corta": True} for k, x in v.items()}      # noqa: E731
+    caso("linha que some num visual com a medida mudada é consequência", lambda: [d["grupo"] for d in comp(so_a, lado(("x", 1.0, 2.0)), {"A": R.PEDIDA})[0]] == [R.LIGADA])
+    caso("linha que some levando o número de quem não mudou não tem explicação", lambda: [d["grupo"] for d in comp(um, lado(("x", 1.0, 2.0)), {"A": R.PEDIDA})[0]] == [R.SOLTA])
+    caso("visual que filtra pela medida mudada pode perder a linha inteira", lambda: [d["grupo"] for d in comp(corta(um), corta(lado(("x", 1.0, 2.0))), {"A": R.PEDIDA})[0]] == [R.LIGADA])
     caso("medida que some do visual não tem explicação", lambda: [d["depois"] for d in comp(um, lado(("x", 1.0), ("y", 3.0), medidas=("A",)))[0]] == ["sumiu do visual"])
     caso("eixo trocado não tem explicação", lambda: [d["medida"] for d in comp(um, lado(("x", 1.0, 2.0), ("y", 3.0, 4.0), chaves=("Q",)))[0]] == ["os campos ou os filtros"])
     nada = comp(lado(("x", None, None)), lado(("x", None, None)))[1]

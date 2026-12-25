@@ -26,6 +26,7 @@ import desenho as Q
 
 IGUAL, DETALHE, OLHAR, SEM = "parecido", "detalhe", "olhar", "não conferido"
 COR_LIMITE, TINTA_LIMITE, FOLGA = 28, 0.16, 1.0        # diferença por canal (0 a 255); parte da área com desenho diferente; pixels
+TINTA_MINIMA, VAZIO = 0.005, 0.05                      # parte da área que já é conteúdo; quanto do outro lado ainda conta como vazio
 MAX_PNG = 60_000_000                                   # pontos: acima disso não é foto de tela
 
 
@@ -54,9 +55,10 @@ def pelo_arquivo(inv: dict, plano: dict) -> list[dict]:
             nome = v["titulo"] if isinstance(v.get("titulo"), str) and v["titulo"] else (v.get("texto") or [v["tipo"]])[0][:60]
             tipo = "enfeite" if v["tipo"] in Q.ENFEITE else "filtro" if Q.TIPOS.get(v["tipo"], ("",))[0] == "filtro" else "visual"
             perto = [b for b, k in caixas if k == tipo and all(abs(b[c] - v[c]) <= FOLGA for c in "xywh")]
-            notas = [] if perto else ["não está no mesmo lugar e tamanho" if tipo != "enfeite" else "a imagem ou a forma não foi desenhada"]
+            sem = tipo == "visual" and any(b.get("pendente") for b in perto)
+            notas = ["o visual não foi convertido"] if sem else [] if perto else ["não está no mesmo lugar e tamanho" if tipo != "enfeite" else "a imagem ou a forma não foi desenhada"]
             notas += [f"não desenhado: {', '.join(f)}"] if (f := (v.get("estilo") or {}).get("fora")) and perto else []
-            out.append({"pagina": pg["titulo"], "visual": nome, "situacao": OLHAR if not perto else DETALHE if notas else IGUAL, "nota": "; ".join(notas)})
+            out.append({"pagina": pg["titulo"], "visual": nome, "situacao": OLHAR if not perto or sem else DETALHE if notas else IGUAL, "nota": "; ".join(notas)})
     return out
 
 
@@ -167,6 +169,9 @@ def comparar_area(original, nossa, caixa, lado) -> list[str]:
             soma, pesa = soma + abs(qa - qb), pesa + 1
     if soma / pesa > TINTA_LIMITE:
         out.append(f"o desenho ocupa outro lugar ou outro tamanho ({soma / pesa:.0%} da área)")
+    qa, qb = (sum(map(sum, t)) / (nx * ny) for t in tinta)
+    if max(qa, qb) >= TINTA_MINIMA and min(qa, qb) <= VAZIO * max(qa, qb):       # texto fino ocupa pouco, mas sumir não é detalhe
+        out.append("tem conteúdo no original e está vazio aqui" if qa > qb else "está vazio no original e tem conteúdo aqui")
     ca, cb = (_moda([p for l, tl in zip(m, t) for p, q in zip(l, tl) if q and max(p) - min(p) > 40]) for m, t in zip((a, b), tinta))
     if ca and cb and _longe(ca, cb) > COR_LIMITE * 2:
         out.append(f"cor do desenho {_hex(ca)} no original e {_hex(cb)} aqui")

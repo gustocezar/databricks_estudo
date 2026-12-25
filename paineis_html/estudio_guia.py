@@ -68,7 +68,7 @@ def _projeto(corpo) -> pathlib.Path:
     if not p:
         raise Recusado("Escreva a pasta do projeto (.pbip), ou use o projeto de exemplo.")
     p = pathlib.Path(p).expanduser()
-    p = p.parent if p.suffix == ".pbip" else p
+    p = p.parent if p.suffix.lower() == ".pbip" else p
     if p.is_dir() and pathlib.Path.home().is_relative_to(p.resolve()):
         raise Recusado("Essa pasta é grande demais. Aponte a pasta onde está só o projeto do Power BI.")
     return p
@@ -279,6 +279,8 @@ def testar(caso):
             v = responder("/api/mudar/ver", {"ensaio": True})
             caso("mudar: o treino usa uma cópia do projeto fictício, com medidas, tabelas e páginas para escolher", v["ensaio"] and ENSAIO.exists() and v["medidas"] and v["colunas"] and all(r["paginas"] for r in v["relatorios"]))
             caso("mudar: sem projeto, pasta que não existe e pasta pessoal inteira são recusadas", "pasta" in recusa(ver, {}) and "não achei" in recusa(ver, {"projeto": str(t / "nada")}) and "grande demais" in recusa(ver, {"projeto": "~"}))
+            (t / "MEU.PBIP").write_text("{}", encoding="utf-8")
+            caso("mudar: o arquivo com a extensão em maiúsculas também leva à pasta do projeto", _projeto({"projeto": str(t / "MEU.PBIP")}) == t)
             ped = {"ensaio": True, "acao": "alterar", "nome": "Taxa de recuperação", "descricao": "Pagas divididas pelas que entraram.", "motivo": "Texto mais claro"}
             caso("mudar: sem motivo ou com ação desconhecida, não há proposta", "por que" in recusa(propor, {**ped, "motivo": " "}) and "Escolha" in recusa(propor, {**ped, "acao": "apagar"}) and not M.PROPOSTAS.exists())
             r = recusa(propor, {**ped, "formula": "[Não existe] / 2"})

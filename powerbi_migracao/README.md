@@ -299,7 +299,7 @@ Tudo em `specs/.local/powerbi/<apelido>/`, **fora do Git**:
 | `react/` | camada para um app do AppKit; cada consulta roda como a pessoa que abriu |
 | `aibi/painel.lvdash.json` | painel AI/BI pronto para criar |
 | `sql/` | uma consulta por visual |
-| `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI: o total de cada cartão e tabela e, da medida que só aparece em gráfico ou como texto, até 3 pontos. A coluna `filtros` diz com que período e filtros ler o Power BI |
+| `CONFERENCIA.csv` e `.md` | os números do Databricks ao lado dos do Power BI: o total de cada cartão, tabela e matriz, o maior ponto de cada valor de cada gráfico e tabela e, da medida que só aparece em gráfico ou como texto, 3 pontos. Linha em branco impede a homologação; se os dois lados estão sem número, escreva `vazio`. Número abreviado (`34,30 Mi`) é recusado. A coluna `filtros` diz com que período e filtros ler o Power BI |
 | `ASSESSMENT.md`, `assessment.json` e `baseline.json` | big numbers da origem, riscos, cobertura da migração e a baseline |
 | `eventos.jsonl` | o diário: cada leitura, consulta e homologação |
 | `DESEMPENHO.md`, `desempenho.json` e `tempos.json` | tempo de cada indicador e de abertura de cada página, Power BI × Databricks, por rodada |

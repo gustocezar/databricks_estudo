@@ -35,6 +35,7 @@ MAX_TEXTO = 20_000_000          # exportação do Analisador de desempenho
 MAX_ESCOPO = 400_000             # a escolha do que migrar, num relatório grande
 MAX_LINHAS = 1_000_000          # volume da simulação pela tela; mais que isso, pelo comando
 MAX_ITENS = 300                  # linhas da matriz de validação na tela; a inteira está no HOMOLOGACAO.csv
+ABREVIADO = re.compile(r"\d\s*(?:mil|mi|bi|tri|k|m|b)\.?$", re.I)
 NUMERO = re.compile(r"-?\s*(?:R\$)?\s*-?[\d.,]{1,30}\s*%?")
 
 
@@ -380,6 +381,13 @@ def anotar(pasta, valores, recortes=None):
                 w.writerows(ls)
 
 
+def _entende(v) -> bool:
+    try:
+        return M.numero(v)[0] is not None
+    except M.leitor.Erro:
+        return False
+
+
 def _lidos(ls, valores) -> list[dict]:
     """As linhas com o que a pessoa digitou. Só a coluna power_bi muda, e só aceita número."""
     if not isinstance(valores, list) or len(valores) != len(ls) or not all(isinstance(v, str) for v in valores):
@@ -387,8 +395,9 @@ def _lidos(ls, valores) -> list[dict]:
     for r, v in zip(ls, valores):
         v = v.strip()
         texto = not NUMERO.fullmatch(r["databricks"])           # medida que mostra palavra, como "Sim"
-        if v and ((texto and not re.fullmatch(r"[^=+\-@;\s][^;\r\n]{0,59}", v)) or (not texto and (not NUMERO.fullmatch(v) or M.numero(v)[0] is None))):
-            raise Recusado(f"Não entendi o valor de {r['visual'] or r['pagina']} · {r['valor']}{' (' + r['recorte'] + ')' if r.get('recorte') else ''}. Escreva como aparece no Power BI, por exemplo 1.234,56 ou 12,3%.")
+        if v and ((texto and not re.fullmatch(r"[^=+\-@;\s][^;\r\n]{0,59}", v)) or (not texto and (not NUMERO.fullmatch(v) or not _entende(v)))):
+            raise Recusado(f"Não entendi o valor de {r['visual'] or r['pagina']} · {r['valor']}{' (' + r['recorte'] + ')' if r.get('recorte') else ''}. " + (
+                "O número está abreviado: no Power BI, passe o mouse sobre o visual e escreva o valor completo." if ABREVIADO.search(v) else "Escreva como aparece no Power BI, por exemplo 1.234,56 ou 12,3%."))
         r["power_bi"] = v
     return ls
 
@@ -472,7 +481,7 @@ def responder(caminho: str, corpo: dict, login, executar=None) -> dict | bytes:
         b = io.BytesIO()
         with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(pasta.rglob("*")):
-                if f.is_file() and "ficticio" not in f.relative_to(pasta).parts and f.name not in ("dados.json", "inventario.json", "plano.json", "origem.json", "eventos.jsonl"):
+                if f.is_file() and "ficticio" not in f.relative_to(pasta).parts and f.name not in ("dados.json", "inventario.json", "plano.json", "origem.json", "eventos.jsonl", "recortes.json", "publicar.json"):
                     z.write(f, f.relative_to(pasta).as_posix())
         return b.getvalue()
     raise KeyError(caminho)
@@ -512,9 +521,11 @@ def testar(caso):
             n = responder("/api/powerbi/numeros", {"nome": "Vendas teste"}, lg, lambda s: ("FAILED", "sem tabela", []))
             caso("power bi: consulta que falha aparece na tela, e não some", n["numeros"]["consultas"] == 0 and n["numeros"]["fora"] and "a consulta falhou" in n["html"])
             M.grava(_pasta("Vendas teste") / "ficticio" / "html" / "relatorio.html", "inventado")
+            M.grava(_pasta("Vendas teste") / "recortes.json", "{}")
             z = zipfile.ZipFile(io.BytesIO(responder("/api/powerbi/zip", {"nome": "Vendas teste"}, lg))).namelist()
+            (_pasta("Vendas teste") / "recortes.json").unlink()
             caso("power bi: o pacote não leva os dados fictícios", not [x for x in z if x.startswith("ficticio")])
-            caso("power bi: o pacote traz as três entregas e os documentos, sem os dados soltos", {"html/relatorio.html", "aibi/painel.lvdash.json", "react/LEIA.md", "MATRIZ.md", "LINHAGEM.md"} <= set(z) and not {"dados.json", "inventario.json", "origem.json"} & set(z))
+            caso("power bi: o pacote traz as três entregas e os documentos, sem os dados soltos", {"html/relatorio.html", "aibi/painel.lvdash.json", "react/LEIA.md", "MATRIZ.md", "LINHAGEM.md"} <= set(z) and not {"dados.json", "inventario.json", "origem.json", "recortes.json"} & set(z))
             casos_da_migracao(caso, T, b, r, lg, recusa, pathlib.Path(tmp))
             caso("power bi: apelido que não foi analisado é recusado", "antes" in recusa(responder, "/api/powerbi/zip", {"nome": "outro"}, lg))
         finally:
@@ -692,6 +703,8 @@ def casos_dos_recortes(caso, pasta, pedir, recusa, banco):
     antes = plan.read_bytes()
     dito = recusa(pedir, "homologar", valores=["5"] * len(tela), recortes=["abc"] + [""] * (len(rs) - 1))
     caso("power bi: recorte fora do formato é recusado, diz qual, e nada é gravado", "Não entendi" in dito and ": SP" in dito and plan.read_bytes() == antes)
+    caso("power bi: número com vírgulas demais é recusado com frase, e não com erro", "Não entendi" in recusa(pedir, "homologar", valores=["1,2,3"] + [""] * (len(tela) - 1)))
+    caso("power bi: número abreviado na tela diz o que fazer", "passe o mouse" in recusa(pedir, "homologar", valores=["34,30 Mi"] + [""] * (len(tela) - 1)))
     caso("power bi: lista de recortes de outro tamanho é recusada", "mudaram" in recusa(pedir, "homologar", valores=tela, recortes=["77"] * (len(rs) + 1)))
     e = pedir("numeros", banco)
     caso("power bi: leitura sem recorte não mostra os de antes, e guarda o que foi digitado", all(x[4] != "77" for x in e["recortes"]) and (e["recortes"] or (pasta / "RECORTES.anterior.csv").exists()))

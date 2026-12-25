@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import json
 import pathlib
 import re
 import tempfile
@@ -56,6 +57,22 @@ def alcance(antes, depois, pedidas=None) -> dict:
     chaves = {n.casefold() for n in mexidas}
     r = {n: LIGADA for n in d if chaves & M.depende(depois, n)}
     return {**r, **{n: PEDIDA for n in d if n.casefold() in chaves}}
+
+
+def _intrusas(antes, depois, pedidas, nomes) -> set:
+    """Medidas com fórmula diferente que o pedido não cita, e quem depende delas. Sem pedido, não há como saber."""
+    if pedidas is None:
+        return set()
+    import mudar as M
+
+    def renomeada(d):
+        for a, b in nomes.items():
+            d = re.sub(rf"\[{re.escape(a)}\]", lambda _: f"[{b}]", d or "", flags=re.I)
+        return _limpa(d)
+    a, d, ok = {nomes.get(n, n): x for n, x in _medidas(antes).items()}, _medidas(depois), {nomes.get(p, p).casefold() for p in pedidas}
+    r = {n for n in d if n in a and n.casefold() not in ok and renomeada(a[n]) != _limpa(d[n])}
+    chaves = {n.casefold() for n in r}
+    return r | {n for n in d if chaves & M.depende(depois, n)}
 
 
 def _uniao(antes, depois) -> dict:
@@ -107,6 +124,7 @@ def _visuais(inv, rodar, nomes) -> tuple[dict, list]:
                     usadas[n] += 1
                     medidas[n, usadas[n]] = (c, o["t"] == "med")
                 out[pg["id"], origem["id"], parte] = {
+                    "corta": bool('"t": "med"' in json.dumps(origem.get("filtros") or [], default=str)),
                     "titulo": nome + (" (total)" if parte == "total" else ""), "filtros": d["filtros"], "chaves": [(o["tabela"], o["nome"]) for c, o in tem if c in grupos], "medidas": medidas,
                     "linhas": [(tuple(str(ln[c]) for c in filtros + grupos), {k: _num(ln[c]) for k, (c, _) in medidas.items()}) for ln in linhas]}
     return out, fora
@@ -138,6 +156,9 @@ def comparar(a: dict, b: dict, grupo: dict, novas: set) -> tuple[list[dict], dic
         medidas = {m for m, _ in y["medidas"]}
         solto = SOLTA if not (medidas & (set(grupo) | novas)) else LIGADA
         so = [c for c in {*lx, *ly} if len(lx[c]) != len(ly[c])]
+        alheias = [m for m in x["medidas"] if m in y["medidas"] and m[0] not in grupo and m[0] not in novas]
+        if so and solto == LIGADA and not (x.get("corta") or y.get("corta")) and any(v[m] is not None for c in so for v in lx[c] + ly[c] for m in alheias):
+            solto = SOLTA                   # a linha tinha número de quem não mudou: ela não podia sumir nem aparecer
         if so:
             dif(y["titulo"], "as linhas do visual", solto, len(so), len({*lx, *ly}), f"{len(x['linhas'])} linhas", f"{len(y['linhas'])} linhas")
         algum = False
@@ -198,9 +219,14 @@ def um_relatorio(antes: pathlib.Path, depois: pathlib.Path, pedidas=None, nomes=
     for i, nome, motivo, meds in {i: (i, *x) for i, *x in pa + pb}.values():
         r["fora"].append({"visual": nome, "motivo": motivo, "toca": bool({nomes.get(m, m) for m in meds} & set(grupo))})
         r["vistas"] |= {nomes.get(m, m) for m in meds}
+    intrusas = _intrusas(ia["modelo"], ib["modelo"], pedidas, nomes)
+    quebrou = []
+    for i, nome, motivo, meds in pb:        # calculava antes e agora não: só o pedido explica
+        if set(meds) & intrusas or i not in {k for k, *_ in pa} and any(k[:2] == i for k in va) and not set(meds) & set(grupo):
+            quebrou.append({"visual": nome, "medida": ", ".join(sorted(set(meds) & intrusas)) or "o visual", "grupo": SOLTA, "linhas": 0, "total": 0, "antes": "calculava", "depois": motivo})
     difs, n = comparar(*({k: v for k, v in x.items() if k[:2] not in ids} for x in (va, vb)), grupo, novas)
     r["vistas"] |= n.pop("vistas")
-    return {**r, **n, "difs": difs}
+    return {**r, **n, "difs": quebrou + difs}
 
 
 def parecer(rs: list[dict]) -> str:

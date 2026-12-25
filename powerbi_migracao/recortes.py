@@ -263,8 +263,16 @@ def comparar(pasta: pathlib.Path, perguntar=None) -> tuple[list[dict], list[str]
     out, feitas, estourou, sem = [], 0, 0, set()
     if not perguntar:
         dito, por = _anotado(pasta), {}
+        for r in rs:
+            for n, ls in r["datasets"].items():
+                d = so["datasets"][n]
+                for k, q in M.repetidas(d, ls).items():
+                    por.setdefault(r["id"], (M.limpa(nome(so, n, r)), []))[1].extend(M._repetida(n, d, j, k, q, 1) for j in range(d["chaves"], len(d["colunas"])))
         for x in _pontos(so, dados, rs):
-            y, casas = M.numero(dito.get(tuple(M.limpa(z) for z in _chave(x)), ""))
+            try:
+                y, casas = M.numero(dito.get(tuple(M.limpa(z) for z in _chave(x)), ""))
+            except M.leitor.Erro as e:
+                raise M.leitor.Erro(f"RECORTES.csv, {x['recorte']} · {x['valor']}: {e}") from None
             if y is not None:
                 por.setdefault(x["id"], (x["recorte"], []))[1].append({"rotulo": x["valor"], "chave": [], "databricks": x["x"], "power_bi": y, "igual": M._bate(x["x"], y, 0.5000001 * 10 ** -casas)})
         for i, (n, cs) in por.items():

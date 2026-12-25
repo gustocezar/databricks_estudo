@@ -1,6 +1,6 @@
 # Inventário · pos_venda
 
-> Gerado por `docs/gerar_inventario.py` em 25/12/2026 18:50. Não edite à mão: rode o script de novo.
+> Gerado por `docs/gerar_inventario.py` em 25/12/2026 19:57. Não edite à mão: rode o script de novo.
 
 ## Projeto local
 
@@ -162,6 +162,7 @@
 | `powerbi_migracao` | `testes_recortes.py` | Casos fictícios do recortes.py, sem rede: python3 powerbi_migracao/recortes.py testar |
 | `powerbi_migracao` | `testes_regressao.py` | Casos sem rede da regressão do Power BI: python3 powerbi_migracao/testes_regressao.py testar |
 | `powerbi_migracao` | `testes_relacoes.py` | Testes do que um modelo real trouxe: relação muitos para muitos, mês por extenso no FORMAT e seletor que troca o campo. |
+| `powerbi_migracao` | `testes_revisao.py` | Casos da revisão independente de 25/12/2026, com dado fictício e sem rede: python3 powerbi_migracao/testes_revisao.py |
 | `powerbi_migracao` | `visoes.py` | Grupos e indicadores (bookmarks) do Power BI: onde cada visual fica de verdade, o que abre escondido e o que só um botão mostra. |
 | `regras/catalogo` | `eval_vigencia.py` | Eval da vigência das regras (P41): cada linha é julgada pela versão da regra que vale na data do dado. |
 | `regras/catalogo/features` | `environment.py` | Ganchos do behave do catálogo: reaproveita o cliente `uc` de regras/ e confere que o catálogo existe. |

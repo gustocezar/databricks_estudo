@@ -18,6 +18,15 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 25/12/2026
 
+### A migração do Power BI deixa de aprovar o que ninguém conferiu
+- **O que mudou:** corrigidos os achados 1 a 7 e parte do 8 da revisão independente. Pelo arquivo, cada valor de cada visual tem ao menos um ponto na planilha, e linha em branco impede o `HOMOLOGADO`; linha repetida e dois horários do mesmo dia reprovam; número abreviado ou mal digitado é recusado com a explicação; a regressão reprova a fórmula trocada sem pedido que deixou de calcular e a linha que some levando número de outra medida; medida que mostra CPF não vai ao HTML, e `recortes.json` sai do pacote; visual em branco não passa no layout; `HASONEVALUE`, `SELECTEDVALUE` e `IFERROR` tratam o vazio como o DAX; `.PBIP` em maiúsculas funciona; a publicação usa um arquivo, e não `$(cat ...)`.
+- **Por quê:** outra LLM reproduziu 7 aprovações ou resultados errados. As contraprovas se repetiram aqui.
+- **Onde:** `powerbi_migracao/` (com `testes_revisao.py` novo), `paineis_html/estudio_powerbi.py`, `paineis_html/estudio_guia.py`, `governanca/mutantes.py` e `analise_independente/rodada_2026-12-25/`.
+- **Alcance:** `IFERROR` em volta de conta que esconde uma divisão agora fica pendente, em vez de sair errado. Planilha já preenchida ganha linhas novas ao rodar `consultar` de novo.
+- **Conferência:** 68 de 68 testes sem rede; `testes_revisao.py` 31/31; regressão 31/31; mutantes `revisao_*` 19 de 19, `regressao_powerbi` 22 de 22, `tela_guiada` 12 de 12 e `tela_powerbi` 23 de 23; contraprovas do revisor sem reproduzir.
+- **Não verificado:** relatório real, Power BI de verdade e Windows. O `python3` das skills e da guarda e a codificação das chamadas ao CLI continuam como estavam.
+- **Docs atualizadas:** lições (L167) · 09 · README da migração · roteiro do trabalho · situação · inventário
+
 ### Outra LLM ganha uma orientação para analisar o projeto
 - **O que mudou:** novo `analise_independente/ORIENTACAO.md`, com os limites do revisor, a ordem de leitura, 7 perguntas por prioridade, como provar um achado, o formato do relatório e o texto pronto para o dono colar.
 - **Por quê:** o dono pediu a análise de uma LLM que roda na máquina dele. Ela trabalha num clone, que não leva o material fora do Git.

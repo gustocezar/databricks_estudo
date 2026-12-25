@@ -1,0 +1,16 @@
+# Triagem da rodada de 25/12/2026
+
+As 7 contraprovas do revisor foram repetidas aqui, no mesmo commit (`4a2cb80`), e todas deram o resultado que ele descreve. O dono autorizou a correção
+em 25/12. Os casos estão em `powerbi_migracao/testes_revisao.py`, com dado fictício, e cada trava tem mutante (`revisao_*`, `regressao_powerbi`, `tela_powerbi` e `tela_guiada`).
+
+| # | Achado | Conclusão | Situação |
+|---|---|---|---|
+| 1 | Pelo arquivo, gráfico não conferido homologa | procede, prioridade 1. Pelo link, os visuais que têm tradução já eram todos comparados | corrigido: cada valor de cada visual tem ao menos um ponto na planilha; em branco, não homologa. O total por coluna da matriz também ficava de fora, e entrou |
+| 2 | Linha repetida e dois horários do mesmo dia passam | procede, prioridade 1 | corrigido na homologação pelo link, pelo arquivo e nos recortes |
+| 3 | Regressão sai com 0 quando uma medida que ninguém pediu deixa de calcular, e quando some linha com número de outra medida | procede, prioridade 1. "Não consegui calcular" não prova que a fórmula quebrou no Power BI, mas ninguém pediu a troca | corrigido. A medida **pedida** que o tradutor não calcula continua `parcial`, e o visual que filtra pela medida mudada pode perder a linha |
+| 4 | CPF chega ao HTML por medida ou como número; `recortes.json` no pacote | procede, prioridade 1; o `recortes.json` é menor, porque o HTML do pacote já leva os números | corrigido. As consultas no rodapé do HTML ficam: são a origem de cada número, e o arquivo é para dentro da empresa |
+| 5 | Layout aprova visual em branco e visual pendente | o visual em branco procede. O pendente já reprovava a homologação em outra etapa | os dois corrigidos. As caixas de filtro continuam fora da comparação por imagem: o controle é outro, de propósito |
+| 6 | `HASONEVALUE`, `SELECTEDVALUE` e `IFERROR` erram com vazio | procede, prioridade 1 | corrigido. `IFERROR` em volta de conta que esconde uma divisão fica pendente, com a orientação de usar `DIVIDE` |
+| 7 | `34,30 Mi` vira 34,3; número mal digitado derruba o comando | procede, prioridade 2: quase sempre reprovava sem explicar | corrigido: recusa com a explicação, nas duas planilhas |
+| 8 | Travas no Windows | `.PBIP` e a publicação com `$(cat ...)` procedem | os dois corrigidos. **Em aberto:** `python3` nas skills e na guarda, e a codificação das chamadas ao CLI. O roteiro do trabalho já contorna os dois (`python` e `PYTHONUTF8`) |
+| 9 | Texto do conversor, listas de dado pessoal diferentes, documentação grande | melhoria, prioridade 3 | depois da v2.0.0; a parte do conversor não foi conferida a fundo |
