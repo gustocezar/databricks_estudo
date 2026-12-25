@@ -9,14 +9,10 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (29)
+## Em aberto (25)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
-| FT-539099c1 | A | 2 | aberto | Fonte mudou: repo:technical-services-solutions (2026-12-21T14:46:21Z → 2026-12-23T21:37:14Z) | noturno/fontes/mudancas.json |
-| FT-7ff96420 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification (200:ce426c1378276c27 → 200:b433a72fa36211aa) | noturno/fontes/mudancas.json |
-| FT-e53a2c0c | A | 2 | em_andamento | Fonte mudou: plugin:databricks (86117a0860b33187de82c7d7029bc525499ada88 → 04951404eb9b1cc94f7717ca178576817af65f90) | noturno/fontes/mudancas.json |
-| N-CASCATA-V3 | A | 2 | em_andamento | Cascata do AI/BI na versão 3, como a skill oficial 0.2.77 | achado durante a noite |
 | CF-OTM01 | B | 4 | aguardando_dono | Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -43,7 +39,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | D03 | D | 4 | aguardando_gatilho | Ver os decks renderizados (o navegador embutido não abre arquivo local) | CHANGELOG de 29/11 |
 | D04 | D | 4 | aguardando_gatilho | Mostrar o loop noturno nos 2 decks e no documento do framework | achado durante a noite |
 
-## Fechados (203)
+## Fechados (207)
 
 | Id | Estado | Item | Última nota |
 |---|---|---|---|
@@ -71,12 +67,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | FT-347c98f3 | feito | Fonte mudou: repo:automated-uc-metric-views (None → fonte nova na lista) | 2026-12-23: veredito registrar: o projeto passou a viver na databrickslabs; os dois já estão no catálogo como candidatos |
 | FT-39a0c0ca | feito | Fonte mudou: labs:ontos (v1.1.0.1 → v1.1.1) | 2026-12-23: veredito registrar: ontos v1.1.1 só corrige erros; o papel segue sendo ideia, sem instalar |
 | FT-4f932979 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/billing (200:dc2a053c340b8b49 → 200:88105f117d990768) | 2026-12-23: veredito registrar: seção de acesso com a visão billing_by_principal (só para admin do workspace) |
+| FT-539099c1 | feito | Fonte mudou: repo:technical-services-solutions (2026-12-21T14:46:21Z → 2026-12-23T21:37:14Z) | 2026-12-25: registrar: skill uc-semantics-migration-map, em beta, publicada em 23/12; nada a aplicar |
 | FT-5531c68c | descartado | Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 1f9e5ae4624be47ec621521f9f041cb810df8371) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-eb6eaf29 |
 | FT-61c90b8e | feito | Fonte mudou: labs:ontobricks (v0.9.4 → v0.9.5) | 2026-12-23: veredito registrar: ontobricks v0.9.5 corrige app e Lakebase; sem instalar |
 | FT-699c1e84 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/admin/system-tables/jobs (200:4ec042160e40a956 → 200:5681c9a185c48a38) | 2026-12-23: veredito registrar: seção de acesso com as visões lakeflow_by_principal |
 | FT-6be26ac8 | descartado | Fonte mudou: cli:databricks (v1.31.0 → v1.32.0) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-a2f4dad1 |
 | FT-6cf0d6c4 | feito | Fonte mudou: org:databricks-solutions (e3b0c44298fc1c14 → ec81f3dae00237c2) | 2026-12-23: veredito descartar: unity-gateway-budgets governa gasto de modelos no Unity Gateway, que o projeto não usa |
 | FT-78fd82fc | descartado | Fonte mudou: plugin:databricks (f17757a709f51d4b6e12aaf80ee3d0db7ca6799c → 73ad0386e00f26085f44b8b9ff1d621a04a267bf) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
+| FT-7ff96420 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification (200:ce426c1378276c27 → 200:b433a72fa36211aa) | 2026-12-25: descartar: seção sobre o e-mail da primeira varredura; o projeto não usa a Data Classification |
 | FT-84d74510 | feito | Fonte mudou: plugin:databricks (c1964266c7aa6063d89036691d0594420ffa0129 → f17757a709f51d4b6e12aaf80ee3d0db7ca6799c) | 2026-11-29: registrar: 0.2.28 → 0.2.56; nada muda no código (Genie v2 e um item de instrução; metric views já em 1.1; 116 widgets na tabela); nota em docs/05; a |
 | FT-8b568b71 | descartado | Fonte mudou: repo:genie-ontology-readiness (2026-12-11T15:57:08Z → 2026-12-17T16:29:04Z) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-9ab40678 |
 | FT-8def17e0 | feito | Fonte mudou: repo:technical-services-solutions (2026-12-10T17:32:22Z → 2026-12-21T14:46:21Z) | 2026-12-23: veredito registrar: migração (BigQuery, Tableau, Genie Migrate) e gateway; o scanner da Genie que usamos (P26) não mudou |
@@ -91,10 +89,12 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | FT-d1466285 | descartado | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.178.0) | 2026-12-23: a fonte andou de novo antes da triagem; vale o FT-f61fb53d |
 | FT-e43a904d | descartado | Fonte mudou: link:https://focus.finops.org/what-is-focus/ (200:3f28af025c725cc4 → erro:403) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-e43ffd06 | feito | Fonte mudou: link:https://docs.databricks.com/aws/en/optimizations/predictive-optimization (200:cf360a47952d6eb1 → 200:636e74b4f537def9) | 2026-12-23: veredito registrar: explica o conflito de transação do Predictive Optimization, que é refeito sozinho |
+| FT-e53a2c0c | feito | Fonte mudou: plugin:databricks (86117a0860b33187de82c7d7029bc525499ada88 → 04951404eb9b1cc94f7717ca178576817af65f90) | 2026-12-25: aplicar: funil, box e cascata na versão 3 (N-CASCATA-V3); o resto da 0.2.77 é registrar |
 | FT-eb6eaf29 | feito | Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 86117a0860b33187de82c7d7029bc525499ada88) | 2026-12-23: veredito registrar: 0.2.75; reorganiza a skill de jobs, acrescenta o Database plugin de apps e testes de pipeline (beta); nada pede mudança no códig |
 | FT-ede05f35 | feito | Fonte mudou: link:https://github.com/databricks-solutions/genie-ontology-readiness (200:a8e6a6cc7d3b7ec4 → 200:014309206a890a6f) | 2026-12-23: veredito registrar: é o README do mesmo painel Admin |
 | FT-f164a067 | descartado | Fonte mudou: repo:genie-ontology-readiness (2026-11-28T18:34:38Z → 2026-12-01T07:57:42Z) | 2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado a |
 | FT-f61fb53d | feito | Fonte mudou: pypi:databricks-sdk (0.175.0 → 0.180.0) | 2026-12-23: veredito registrar: databricks-sdk 0.180.0; as quebras são em serviços que o projeto não usa (sharing, lakewatch, sandbox, zeroops, ai functions em  |
+| N-CASCATA-V3 | feito | Cascata do AI/BI na versão 3, como a skill oficial 0.2.77 | 2026-12-25: CI success no 0182f1e; paineis.py 60/60, migrar.py 326/326, 4 mutantes novos pegos |
 | N17 | feito | Avisar quando uma noite não roda (app fechado ou Mac dormindo) | 2026-11-29: feito pelo dono em sessão, 29/11: preflight.noites_sem_relatorio; testado com noite normal, 1 e 2 noites perdidas, rodada no mesmo dia e pasta vazia |
 | N29 | feito | Avaliador da Genie compara linhas inteiras, não números soltos (reavaliação de 02/12, achado 3) | 2026-12-02: Aplicado com o sim do dono: comparar_linhas (linhas inteiras, colunas a mais permitidas, repetição conta, linha toda nula ignorada e contada); avali |
 | N30 | feito | sql_util.executar lê todas as páginas do resultado (reavaliação de 02/12, achado 4) | 2026-12-02: Aplicado com o sim do dono: sql_util segue next_chunk_internal_link, confere total_row_count e recusa truncated; o exportador grava em pasta temporá |

@@ -1,10 +1,10 @@
 {
  "aceito_em": {
-  "plugin:databricks": "2026-12-23",
+  "plugin:databricks": "2026-12-25",
   "cli:databricks": "2026-12-23",
   "repo:genie-ontology-readiness": "2026-12-23",
   "repo:regulatory_data_governance": "2026-11-29",
-  "repo:technical-services-solutions": "2026-12-23",
+  "repo:technical-services-solutions": "2026-12-25",
   "repo:ai-dev-kit": "2026-12-05",
   "repo:uc-semantics-patterns": "2026-12-01",
   "repo:power-bi-on-databricks-quickstarts": "2026-11-29",
@@ -38,7 +38,7 @@
   "link:https://docs.databricks.com/aws/en/compute/sql-warehouse/create": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/dashboards/": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices": "2026-11-29",
-  "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification": "2026-12-23",
+  "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification": "2026-12-25",
   "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage": "2026-11-29",
   "link:https://docs.databricks.com/aws/en/delta/clustering": "2026-12-05",
   "link:https://docs.databricks.com/aws/en/dev-tools/bundles/": "2026-11-29",
@@ -103,9 +103,9 @@
   "plugin:databricks": {
    "tipo": "plugin",
    "nome": "Skills do plugin Databricks (databricks/databricks-agent-skills)",
-   "marcador": "86117a0860b33187de82c7d7029bc525499ada88",
-   "data": "2026-12-22T08:22:36Z",
-   "mensagem": "chore(release): v0.2.75",
+   "marcador": "04951404eb9b1cc94f7717ca178576817af65f90",
+   "data": "2026-12-24T08:23:34Z",
+   "mensagem": "chore(release): v0.2.77",
    "instalado": {
     "versao": "0.2.28",
     "sha": "c1964266c7aa6063d89036691d0594420ffa0129",
@@ -142,7 +142,7 @@
   "repo:technical-services-solutions": {
    "tipo": "acelerador",
    "nome": "technical-services-solutions",
-   "marcador": "2026-12-21T14:46:21Z",
+   "marcador": "2026-12-23T21:37:14Z",
    "arquivado": false,
    "situacao": "aplicado",
    "praticas": "P26",
@@ -711,6 +711,7 @@
     "Enable automatic tagging​",
     "Exclude detections​",
     "The results system table​",
+    "Results notification email​",
     "Set up governance controls based on data classification results​",
     "Mask sensitive data using an ABAC policy​",
     "GDPR discovery and deletion​",
@@ -723,7 +724,7 @@
     "Limitations​"
    ],
    "url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification",
-   "marcador": "200:ce426c1378276c27"
+   "marcador": "200:b433a72fa36211aa"
   },
   "link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage": {
    "tipo": "pagina",

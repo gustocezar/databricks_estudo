@@ -1,62 +1,6 @@
 {
  "itens": [
   {
-   "id": "FT-539099c1",
-   "titulo": "Fonte mudou: repo:technical-services-solutions (2026-12-21T14:46:21Z → 2026-12-23T21:37:14Z)",
-   "origem": "noturno/fontes/mudancas.json",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
-   "conferir": "veredito no relatório da noite e a fonte aceita",
-   "tentativas": 0,
-   "criado": "2026-12-25",
-   "atualizado": "2026-12-25",
-   "notas": []
-  },
-  {
-   "id": "FT-7ff96420",
-   "titulo": "Fonte mudou: link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification (200:ce426c1378276c27 → 200:b433a72fa36211aa)",
-   "origem": "noturno/fontes/mudancas.json",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "aberto",
-   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
-   "conferir": "veredito no relatório da noite e a fonte aceita",
-   "tentativas": 0,
-   "criado": "2026-12-25",
-   "atualizado": "2026-12-25",
-   "notas": []
-  },
-  {
-   "id": "FT-e53a2c0c",
-   "titulo": "Fonte mudou: plugin:databricks (86117a0860b33187de82c7d7029bc525499ada88 → 04951404eb9b1cc94f7717ca178576817af65f90)",
-   "origem": "noturno/fontes/mudancas.json",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
-   "conferir": "veredito no relatório da noite e a fonte aceita",
-   "tentativas": 1,
-   "criado": "2026-12-25",
-   "atualizado": "2026-12-25",
-   "notas": []
-  },
-  {
-   "id": "N-CASCATA-V3",
-   "titulo": "Cascata do AI/BI na versão 3, como a skill oficial 0.2.77",
-   "origem": "achado durante a noite",
-   "classe": "A",
-   "prioridade": 2,
-   "estado": "em_andamento",
-   "como": "Em powerbi_migracao/desenho.py e no VERSOES de governanca/paineis.py, passar waterfall, funnel e box de 1 para 3; mutante antes, caso de teste depois.",
-   "conferir": "mutantes formas_plano e paineis_versoes pegos; migrar.py testar e paineis.py testar e checar sem falha",
-   "tentativas": 1,
-   "criado": "2026-12-25",
-   "atualizado": "2026-12-25",
-   "notas": []
-  },
-  {
    "id": "CF-OTM01",
    "titulo": "Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias",
    "origem": "pos_venda.conformidade.pendencias",
@@ -850,6 +794,22 @@
    ]
   },
   {
+   "id": "FT-539099c1",
+   "titulo": "Fonte mudou: repo:technical-services-solutions (2026-12-21T14:46:21Z → 2026-12-23T21:37:14Z)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-25",
+   "atualizado": "2026-12-25",
+   "notas": [
+    "2026-12-25: registrar: skill uc-semantics-migration-map, em beta, publicada em 23/12; nada a aplicar"
+   ]
+  },
+  {
    "id": "FT-5531c68c",
    "titulo": "Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 1f9e5ae4624be47ec621521f9f041cb810df8371)",
    "origem": "noturno/fontes/mudancas.json",
@@ -943,6 +903,22 @@
    "atualizado": "2026-12-02",
    "notas": [
     "2026-12-02: fonte já triada e aceita em 01/12 (relatório de 01/12, seção Fontes); o item nasceu de novo na coleta de 02/12 porque a coleta não olhava o estado aceito (corrigido em coletar_fontes)."
+   ]
+  },
+  {
+   "id": "FT-7ff96420",
+   "titulo": "Fonte mudou: link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification (200:ce426c1378276c27 → 200:b433a72fa36211aa)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 0,
+   "criado": "2026-12-25",
+   "atualizado": "2026-12-25",
+   "notas": [
+    "2026-12-25: descartar: seção sobre o e-mail da primeira varredura; o projeto não usa a Data Classification"
    ]
   },
   {
@@ -1170,6 +1146,22 @@
    ]
   },
   {
+   "id": "FT-e53a2c0c",
+   "titulo": "Fonte mudou: plugin:databricks (86117a0860b33187de82c7d7029bc525499ada88 → 04951404eb9b1cc94f7717ca178576817af65f90)",
+   "origem": "noturno/fontes/mudancas.json",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Leia o que mudou (release, compare, página) e decida se faz sentido nos cenários N0, N1 e N2 e no pos_venda: aplicar (vira item), registrar, descartar ou decisão do dono. Depois, fontes aceitar.",
+   "conferir": "veredito no relatório da noite e a fonte aceita",
+   "tentativas": 1,
+   "criado": "2026-12-25",
+   "atualizado": "2026-12-25",
+   "notas": [
+    "2026-12-25: aplicar: funil, box e cascata na versão 3 (N-CASCATA-V3); o resto da 0.2.77 é registrar"
+   ]
+  },
+  {
    "id": "FT-eb6eaf29",
    "titulo": "Fonte mudou: plugin:databricks (fb18bf510485b5f7b9d0b8c9956c33da3fc397df → 86117a0860b33187de82c7d7029bc525499ada88)",
    "origem": "noturno/fontes/mudancas.json",
@@ -1231,6 +1223,22 @@
    "atualizado": "2026-12-23",
    "notas": [
     "2026-12-23: veredito registrar: databricks-sdk 0.180.0; as quebras são em serviços que o projeto não usa (sharing, lakewatch, sandbox, zeroops, ai functions em lote); usamos >=0.30.0"
+   ]
+  },
+  {
+   "id": "N-CASCATA-V3",
+   "titulo": "Cascata do AI/BI na versão 3, como a skill oficial 0.2.77",
+   "origem": "achado durante a noite",
+   "classe": "A",
+   "prioridade": 2,
+   "estado": "feito",
+   "como": "Em powerbi_migracao/desenho.py e no VERSOES de governanca/paineis.py, passar waterfall, funnel e box de 1 para 3; mutante antes, caso de teste depois.",
+   "conferir": "mutantes formas_plano e paineis_versoes pegos; migrar.py testar e paineis.py testar e checar sem falha",
+   "tentativas": 1,
+   "criado": "2026-12-25",
+   "atualizado": "2026-12-25",
+   "notas": [
+    "2026-12-25: CI success no 0182f1e; paineis.py 60/60, migrar.py 326/326, 4 mutantes novos pegos"
    ]
   },
   {
