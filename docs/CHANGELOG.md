@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 25/12/2026
 
+### Outra LLM ganha uma orientação para analisar o projeto
+- **O que mudou:** novo `analise_independente/ORIENTACAO.md`, com os limites do revisor, a ordem de leitura, 7 perguntas por prioridade, como provar um achado, o formato do relatório e o texto pronto para o dono colar.
+- **Por quê:** o dono pediu a análise de uma LLM que roda na máquina dele. Ela trabalha num clone, que não leva o material fora do Git.
+- **Onde:** `analise_independente/`, `docs/ONDE_ESTA.md`.
+- **Conferência:** os 7 comandos da orientação rodaram num clone limpo, com saída 0; `validar_docs.py` ok.
+- **Não verificado:** a orientação seguida por uma LLM de verdade.
+- **Docs atualizadas:** onde está · inventário
+
 ### A cascata do AI/BI sai na versão 3, como a skill oficial passou a pedir
 - **O que mudou:** a cascata que a migração do Power BI gera para o AI/BI usa a versão 3 do widget, e não mais a 1. O portão dos painéis (E03) passa a cobrar a versão 3 em funil, box e cascata. O `paineis.py testar` escreve `FALHA`, e não `ERRO`, no caso que reprova: sem isso os mutantes não o leem.
 - **Por quê:** o loop noturno leu a versão 0.2.77 das skills do plugin Databricks, de 24/12, que corrigiu os três tipos. O projeto tinha copiado a versão 1 da 0.2.28, a instalada.
