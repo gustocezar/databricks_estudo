@@ -889,7 +889,7 @@ def _widget(v, plano, notas, pg):
         notas.append(f"{onde}: gráfico sem categoria ou sem valor vira tabela")
     elif t == "cascata":
         c, (y,) = de("eixo")[0], de("valor")
-        spec, usa = {"version": 1, "widgetType": "waterfall", "encodings": {"x": eixo(c), "y": medidas([y])}}, [c, y]
+        spec, usa = {"version": 3, "widgetType": "waterfall", "encodings": {"x": eixo(c), "y": medidas([y])}}, [c, y]
     elif t == "calor":
         ramo = {"mode": "custom-sequential", "start": marca.SEQ_INICIO, "end": marca.SEQ_FIM}
         usa = [de("serie")[0], de("eixo")[0], de("valor")[0]]

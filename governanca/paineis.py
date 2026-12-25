@@ -49,10 +49,11 @@ SAIDA = RAIZ / "governanca" / "paineis"
 # .local: specs/.local/ guarda as provas locais da migração do Power BI, fora do Git (em 20/12 barraram o push do loop)
 IGNORAR = {".git", ".databricks", ".claude", ".local", ".venv", "node_modules", "referencias", "__pycache__"}
 
-# versão de cada tipo de widget (skill databricks-aibi-dashboards 0.2.28, índice de widgets): versão errada quebra o widget
+# versão de cada tipo de widget (skill databricks-aibi-dashboards, índice de widgets): versão errada quebra o widget.
+# funnel, box e waterfall passaram de 1 para 3 no plugin 0.2.77 (24/12/2026); no 0.2.28, o instalado, ainda diziam 1
 VERSOES = {"counter": 2, "table": 2, "bar": 3, "line": 3, "pie": 3, "area": 3, "scatter": 3, "heatmap": 3, "histogram": 3,
-           "pivot": 3, "symbol-map": 2, "combo": 1, "choropleth-map": 1, "forecast-line": 1, "sankey": 1, "funnel": 1,
-           "box": 1, "waterfall": 1, "gantt": 1, "path-map": 1, "custom-vega-viz": 1, "filter-single-select": 2,
+           "pivot": 3, "symbol-map": 2, "combo": 1, "choropleth-map": 1, "forecast-line": 1, "sankey": 1, "funnel": 3,
+           "box": 3, "waterfall": 3, "gantt": 1, "path-map": 1, "custom-vega-viz": 1, "filter-single-select": 2,
            "filter-multi-select": 2, "filter-date-range-picker": 2, "filter-date-picker": 2, "filter-text-entry": 2,
            "range-slider": 2}
 GRAFICOS = {"bar", "line", "pie", "area", "scatter", "heatmap", "histogram", "pivot", "combo", "symbol-map",
@@ -828,6 +829,8 @@ def testar():
     caso("página sem pageType", lambda p: pg(p).pop("pageType"), "E01")
     caso("linhas que se juntam", lambda p: p["datasets"][0].update(queryLines=["SELECT dia, valor, taxa", "FROM v_kpi"]), "E02")
     caso("versão errada", lambda p: kp(p)["spec"].update(version=3), "E03")
+    e03 = lambda t, n: "E03" in codigos({**bom, "pages": [{**pg(bom), "layout": [{"widget": {**kp(bom), "spec": {**kp(bom)["spec"], "widgetType": t, "version": n}}, "position": pg(bom)["layout"][1]["position"]}]}]})  # noqa: E731
+    casos.append(("E03: funil, box e cascata são da versão 3, e a 1 não passa", all(e03(t, 1) and not e03(t, 3) for t in ("funnel", "box", "waterfall"))))
     caso("dataset inexistente", lambda p: kp(p)["queries"][0]["query"].update(datasetName="ds_x"), "E04")
     caso("encoding sem campo", lambda p: kp(p)["spec"]["encodings"]["value"].update(fieldName="avg(x)"), "E05")
     caso("filtro sem consulta", lambda p: p["pages"][1]["layout"][0]["widget"]["spec"]["encodings"]["fields"][0].update(queryName="q"), "E06")
@@ -998,7 +1001,7 @@ def testar():
         casos.append(("checar ignora o painel de specs/.local/, fora do Git, e mantém o do projeto",
                       [p.relative_to(t).as_posix() for p in paineis_soltos(t)] == ["exemplo/painel.lvdash.json"]))
     for n, ok in casos:
-        print(f"{'ok  ' if ok else 'ERRO'}  {n}")
+        print(f"{'ok   ' if ok else 'FALHA'} {n}")
     falhas = sum(not ok for _, ok in casos)
     print(f"{len(casos) - falhas}/{len(casos)} " + ("testes passaram" if not falhas else "— há falhas"))
     return 1 if falhas else 0

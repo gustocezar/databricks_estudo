@@ -9,10 +9,14 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C | decisão ou ação do dono: o loop só lembra no relatório |
 | D | espera um gatilho externo |
 
-## Em aberto (25)
+## Em aberto (29)
 
 | Id | Classe | Prioridade | Estado | Item | Origem |
 |---|---|---|---|---|---|
+| FT-539099c1 | A | 2 | aberto | Fonte mudou: repo:technical-services-solutions (2026-12-21T14:46:21Z → 2026-12-23T21:37:14Z) | noturno/fontes/mudancas.json |
+| FT-7ff96420 | A | 2 | aberto | Fonte mudou: link:https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification (200:ce426c1378276c27 → 200:b433a72fa36211aa) | noturno/fontes/mudancas.json |
+| FT-e53a2c0c | A | 2 | em_andamento | Fonte mudou: plugin:databricks (86117a0860b33187de82c7d7029bc525499ada88 → 04951404eb9b1cc94f7717ca178576817af65f90) | noturno/fontes/mudancas.json |
+| N-CASCATA-V3 | A | 2 | em_andamento | Cascata do AI/BI na versão 3, como a skill oficial 0.2.77 | achado durante a noite |
 | CF-OTM01 | B | 4 | aguardando_dono | Conformidade OTM01 (baixa): 25 pendência(s): Tabela gerenciada com Predictive Optimization nos últimos 30 dias | pos_venda.conformidade.pendencias |
 | C02 | C | 2 | em_andamento | Tags project e team obrigatórias e budget policies, para zerar o custo sem dono | deck: decisões |
 | C06 | C | 2 | aguardando_dono | Cadastrar DATABRICKS_HOST e DATABRICKS_TOKEN nos segredos do GitHub | pendências do framework |
@@ -24,7 +28,7 @@ Gerado por `python3 noturno/noturno.py backlog gerar` a partir de [itens.json](i
 | C36 | C | 3 | aberto | Ligar o sinal de UC Pages (ASSESS_UC_PAGES) no genie-ontology-readiness | revisão da databricks-solutions pedida pelo dono em 09/12/2026 (catálogo de 23/11 × org) |
 | C43 | C | 3 | aberto | Atualizar a Databricks CLI da v1.31.0 para a v1.33.0 (Mac, nuvem e CI) | achado durante a noite |
 | CF-EST02-fora | C | 3 | aberto | Conformidade EST02 (média): 14 pendência(s) fora do pos_venda: Ativo da gold e da ontologia certificado | pos_venda.conformidade.pendencias |
-| CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 6 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
+| CF-PLT03-fora | C | 3 | aberto | Conformidade PLT03 (média): 8 pendência(s) fora do pos_venda: Job com timeout definido | pos_venda.conformidade.pendencias |
 | C07 | C | 4 | aguardando_dono | Abrir o projeto PBIP no Power BI Desktop (Windows) | pendências do framework |
 | C14 | C | 4 | aguardando_dono | Decidir se o loop noturno vira uma prática nova do framework (a 44ª) | achado durante a noite |
 | C24 | C | 4 | aguardando_dono | Painéis [Observabilidade]: 214 widgets com a consulta sem fields, em 22 dos 28 painéis | pendências de 03/12 (CHANGELOG), registradas a pedido do dono |

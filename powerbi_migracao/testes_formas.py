@@ -109,6 +109,8 @@ def testes(ok):
     painel, _, notas = Q.aibi(pl)
     w = {x["widget"]["spec"]["frame"]["title"]: x["widget"] for x in painel["pages"][0]["layout"] if "spec" in x["widget"]}
     ok("formas novas no AI/BI: cascata e mapa de calor têm o gráfico próprio; as outras viram linha ou colunas", {t: w[t]["spec"]["widgetType"] for t in campos} == {"tendencia": "line", "cascata": "waterfall", "calor": "heatmap", "meta": "bar", "multiplos": "line"})
+    casc = w["cascata"]["spec"]
+    ok("cascata no AI/BI na versão 3, com escala nos dois eixos, como pede a skill oficial", casc["version"] == 3 and all(casc["encodings"][e].get("scale", {}).get("type") for e in "xy"))
     ok("formas novas no AI/BI: quem muda de forma avisa, e quem não muda não avisa", all(any(f" / {t}:" in n for n in notas) == (t in Q.EM_OUTRA_FORMA) for t in campos))
     ok("barra com meta no AI/BI: a meta continua no painel", {f["name"] for f in w["meta"]["queries"][0]["query"]["fields"]} == {x["nome"] for x in v["meta"]["colunas"]})
 

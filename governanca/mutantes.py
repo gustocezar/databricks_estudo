@@ -408,7 +408,13 @@ PORTOES = {
         ("troca-sem-aviso", "        if t in EM_OUTRA_FORMA:\n            notas.append(", "        if t in EM_OUTRA_FORMA:\n            (lambda x: x)(", "a forma muda no AI/BI e ninguém avisa"),
         ("tendencia-sem-ordem", 'if base["tipo"] == "tendencia":\n            ordem', 'if False:\n            ordem', "o número grande deixa de ser o do último período"),
         ("detalhe-some", 'if base["tipo"] == "cascata" and (any(p == "serie"', 'if base["tipo"] == "cascata" and (any(p == "nada"', "a cascata com detalhamento sai como igual e mistura os itens"),
+        ("cascata-versao-antiga", '{"version": 3, "widgetType": "waterfall"', '{"version": 1, "widgetType": "waterfall"', "a cascata sai no AI/BI na versão que a skill oficial deixou de usar (25/12)"),
     ], "powerbi_migracao/testes_formas.py"),
+    "paineis_versoes": ("governanca/paineis.py", [
+        ("versao-antiga", '"box": 3, "waterfall": 3,', '"box": 1, "waterfall": 1,', "o portão cobra a versão antiga da cascata e do box (25/12)"),
+        ("funil-antigo", '"sankey": 1, "funnel": 3,', '"sankey": 1, "funnel": 1,', "o portão cobra a versão antiga do funil (25/12)"),
+        ("versao-livre", '            if tipo not in VERSOES or VERSOES[tipo] != spec.get("version"):', '            if tipo not in VERSOES:', "widget na versão errada passa (25/12)"),
+    ]),
     "assessment": ("powerbi_migracao/assessment.py", [
         ("baseline-reescrita", "    if nova_baseline or vazia or not fb.exists():", "    if True:", "cada leitura vira a baseline e a deriva some"),
         ("baseline-sem-modelo", "if nova_baseline or vazia or", "if nova_baseline or", "a leitura sem modelo vira baseline, e o modelo que chega depois parece mudança"),

@@ -84,7 +84,7 @@ FUNCIONALIDADES = [
     dict(id="consumo", nome="Ontologia, Genie, painéis e Power BI", pilares=["ontologia", "paineis", "genie_apps"],
          blocos=["Ontologia, metric views e Genie", "Painéis AI/BI", "Power BI", "Painel HTML a partir de um pedido",
                  "Apresentações com os números do painel", "Migrar um relatório do Power BI", "Classe de cada diferença", "Mudar o Power BI por código",
-                 "Período do original na migração", "Recortes na homologação", "Layout do original na migração", "Converter `.pbix` e `.pbit` em projeto"],
+                 "Período do original na migração", "Recortes na homologação", "Layout do original na migração", "Cascata no AI/BI na versão 3", "Converter `.pbix` e `.pbit` em projeto"],
          oque="Camada semântica com metric views e ontologia sem identificador pessoal, espaços Genie com avaliação, "
               "painéis AI/BI publicados com as boas práticas conferidas, o projeto Power BI com paridade e o painel "
               "HTML autocontido gerado de um pedido em texto livre, com quatro modelos para escolher, versão em app React e os "

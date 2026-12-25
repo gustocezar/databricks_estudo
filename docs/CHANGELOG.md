@@ -16,6 +16,17 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ---
 
+## 25/12/2026
+
+### A cascata do AI/BI sai na versão 3, como a skill oficial passou a pedir
+- **O que mudou:** a cascata que a migração do Power BI gera para o AI/BI usa a versão 3 do widget, e não mais a 1. O portão dos painéis (E03) passa a cobrar a versão 3 em funil, box e cascata. O `paineis.py testar` escreve `FALHA`, e não `ERRO`, no caso que reprova: sem isso os mutantes não o leem.
+- **Por quê:** o loop noturno leu a versão 0.2.77 das skills do plugin Databricks, de 24/12, que corrigiu os três tipos. O projeto tinha copiado a versão 1 da 0.2.28, a instalada.
+- **Alcance:** nenhum dos 10 painéis do repositório usa esses três tipos. Só muda painel novo, ou refeito pela migração, que tenha cascata.
+- **Onde:** `powerbi_migracao/desenho.py`, `governanca/paineis.py`, `powerbi_migracao/testes_formas.py` e `governanca/mutantes.py` (portão novo `paineis_versoes`).
+- **Conferência:** `paineis.py testar` 60/60 e `checar` com 0 erros nos 10 painéis; `migrar.py testar` 326/326 e melhorias 37/37; mutantes `paineis_versoes` 3 de 3 e `formas_plano` 4 de 4, com 3 dos 4 novos vivos antes dos casos de teste.
+- **Não verificado:** a cascata aberta no AI/BI, na versão 1 ou na 3. A troca segue a documentação da skill; não provamos que a versão 1 quebrava.
+- **Docs atualizadas:** 05 · 09 · funcionalidades · inventário
+
 ## 24/12/2026
 
 ### Os recortes se conferem na tela do estúdio

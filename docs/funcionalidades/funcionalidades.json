@@ -271,6 +271,7 @@
     "Classe de cada diferença (23/12)",
     "Período do original na migração (24/12)",
     "Layout do original na migração (24/12)",
+    "Cascata no AI/BI na versão 3 (25/12)",
     "Recortes na homologação (24/12)",
     "Converter `.pbix` e `.pbit` em projeto (23/12)",
     "Mudar o Power BI por código (22/12)"
@@ -344,7 +345,7 @@
      "segundos": 1.2
     }
    ],
-   "lacunas": 13
+   "lacunas": 14
   },
   {
    "id": "catalogo",
@@ -1022,6 +1023,16 @@
    "nome": "Ontologia, Genie, painéis e Power BI",
    "origem": "09 · Layout do original na migração (24/12)",
    "falta": "a foto exportada de um Power BI de verdade contra a nossa; o app React aberto com o layout novo; Edge e Windows",
+   "evidencia": "o 09 não diz o que espera",
+   "quem": "não anotado",
+   "impacto": "não anotado",
+   "fonte": "docs/09_TESTADO_E_PENDENTE.md"
+  },
+  {
+   "funcionalidade": "consumo",
+   "nome": "Ontologia, Genie, painéis e Power BI",
+   "origem": "09 · Cascata no AI/BI na versão 3 (25/12)",
+   "falta": "um painel com cascata aberto no AI/BI; se a versão 1, usada até 24/12, desenhava ou quebrava",
    "evidencia": "o 09 não diz o que espera",
    "quem": "não anotado",
    "impacto": "não anotado",
