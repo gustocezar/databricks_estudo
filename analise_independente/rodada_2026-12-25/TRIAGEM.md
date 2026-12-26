@@ -22,7 +22,7 @@ O revisor confirmou as 8 correções no `b105151` e achou 5 brechas novas ([REAV
 | # | Brecha | Conclusão | Situação |
 |---|---|---|---|
 | R1 | Apagar linhas do `CONFERENCIA.csv` ainda homologa | procede, prioridade 1 | corrigido: linha que falta, ou que é de outra consulta, conta como não conferida. Também passou a valer o número consultado, e não o escrito na planilha |
-| R2 | Dado pessoal no HTML por filtro renomeado, coluna calculada e código pequeno | procede, prioridade 1 | corrigido. Ao corrigir, mais três caminhos foram fechados: coluna renomeada na carga, valor salvo no filtro e soma ou média de um código |
+| R2 | Dado pessoal no HTML por filtro renomeado, coluna calculada e código pequeno | procede, prioridade 1 | corrigido. Ao corrigir, mais três caminhos foram fechados: coluna renomeada na carga, valor salvo no filtro e soma ou média de um código. No ensaio do roteiro, a trava nova barrou a soma de avisos de "CPF inválido", que é só contagem; ajustado |
 | R3 | `IFERROR(DIVIDE(1 / 0, 1), 99)` dá vazio | procede, mas é fórmula rara: prioridade 2 | corrigido: fica pendente, também quando a divisão está numa medida ou variável |
 | R4 | Cartão com título e sem o número sai como parecido | procede, prioridade 2: os valores se conferem à parte | corrigido: uma faixa ou coluna de desenho que some, sem reaparecer em outro lugar, vira "olhar" |
 | R5 | A tela recusa `vazio` quando o Databricks tem número | procede, prioridade 2 | corrigido, também no `RECORTES.csv` |

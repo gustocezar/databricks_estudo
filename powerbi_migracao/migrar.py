@@ -340,10 +340,10 @@ def pessoal(nome: str) -> bool:
     return bool(PESSOAL.search(Q.apelido(nome)))
 
 
-def _mostra_pessoa(v, direto: bool) -> bool:
+def _mostra_pessoa(v, direto) -> bool:
     """direto: a medida devolve o próprio campo pessoal, e aí qualquer número conta, também o código pequeno. Se só o nome da coluna avisa,
     pode ser contagem: conta o número do tamanho de um documento. Uma receita filtrada por CPF não é nem um nem outro."""
-    return isinstance(v, str) or isinstance(v, (int, float)) and (direto or v == int(v) and abs(v) >= DOCUMENTO)
+    return isinstance(v, str) or isinstance(v, (int, float)) and (direto is True or v == int(v) and abs(v) >= DOCUMENTO)
 
 
 def valor(v, chave=False):

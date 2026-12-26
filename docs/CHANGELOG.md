@@ -18,6 +18,14 @@ Registro incremental de mudanças, do mais recente para o mais antigo. Toda muda
 
 ## 25/12/2026
 
+### Contagem de CPF inválido volta a aparecer no HTML da migração
+- **O que mudou:** somar uma marca ou quantidade, como `cpf_invalido` ou `qtd_email`, não conta mais como mostrar dado pessoal. Texto e número do tamanho de um documento continuam barrados.
+- **Por quê:** a trava fechada mais cedo neste dia ficou larga demais. O ensaio do roteiro do trabalho num clone limpo mostrou um gráfico de avisos de qualidade fora do HTML.
+- **Onde:** `powerbi_migracao/desenho.py`, `powerbi_migracao/migrar.py`, `powerbi_migracao/testes_revisao.py` e `governanca/mutantes.py`.
+- **Conferência:** no clone, com o relatório do próprio projeto e dado fictício: `tudo`, `ficticio` (25 consultas, 0 fora) e `layout`; `propor`, `regressao` (80 visuais, 0 sem explicação), `aplicar` e `desfazer`, que devolveu os arquivos idênticos. 68 de 68 testes sem rede; `testes_revisao.py` 47/47; mutantes `revisao_*` 36 de 36.
+- **Não verificado:** os passos que usam o Databricks (`linhagem`, `consultar`, `recortes`, `homologar`), a instalação no Windows e o Power BI de verdade.
+- **Docs atualizadas:** 09 · triagem da rodada · roteiro do trabalho · inventário
+
 ### Cinco brechas da reavaliação fechadas na migração do Power BI
 - **O que mudou:** linha apagada ou de outra consulta no `CONFERENCIA.csv` impede o `HOMOLOGADO`, e vale o número consultado, não o escrito na planilha; dado pessoal não vai ao HTML por filtro renomeado, valor salvo no filtro, coluna calculada, renome na carga nem código de cliente pequeno; `IFERROR` em volta de `DIVIDE` que esconde outra divisão fica pendente; cartão que perdeu só o número aparece como "olhar"; a tela e o `RECORTES.csv` aceitam `vazio`.
 - **Por quê:** o revisor confirmou as correções anteriores e reproduziu 5 brechas novas, que se repetiram aqui.

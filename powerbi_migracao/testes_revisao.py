@@ -179,6 +179,12 @@ def testar() -> list[str]:
     ok("código de cliente pequeno não vai, também aninhado ou numa variável", not any(leva(n, "48291") for n in ("Codigo", "Aninhada", "Variavel")))
     ok("contar clientes e somar por cliente continuam indo", leva("Quantos", "48291") and not Q._mostra(inv["modelo"], ("col", None, "Por pessoa"), {("Lojas", "cliente_id")}) and leva("Tem um", "34300000"))
 
+    cols["cpf_invalido"] = novo("int64", fonte="cpf_invalido")
+    meds["Avisos"] = {"dax": "SUM(Lojas[cpf_invalido])", "formato": None, "descricao": "", "oculta": False}
+    ok("somar a marca de CPF inválido continua indo, mas o número de um documento ou um texto não", leva("Avisos", "37") and not leva("Avisos", "12345678901") and not leva("Avisos", "123.456.789-00"))
+    pq = Q.Plano(inv, {})
+    ok("soma direta: a marca passa, o código de cliente não", [bool([x for x in pq._campos({"grupos": [], "medidas": [{"t": "agg", "tabela": "Lojas", "nome": n, "func": "SUM"}]}) if M.pessoal(x)]) for n in ("cpf_invalido", "cliente_id")] == [False, True])
+
     def lista(coluna):
         """O valor do filtro chega ao HTML, na lista ou como filtro salvo?"""
         i = copy.deepcopy(inv)

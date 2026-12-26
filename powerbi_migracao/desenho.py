@@ -515,8 +515,13 @@ class Plano:
 
     def _campos(self, a) -> list[str]:
         """Nomes, no modelo e na tabela, das colunas que aparecem com o próprio valor: é por eles que se acha dado pessoal."""
-        cs = [g for g in a["grupos"] if g["t"] == "col"] + [m for m in a["medidas"] if m.get("func") in ("MIN", "MAX", "SUM", "AVERAGE")]
+        cs = [g for g in a["grupos"] if g["t"] == "col"] + [m for m in a["medidas"] if m.get("func") in ("MIN", "MAX") or m.get("func") in ("SUM", "AVERAGE") and not self._so_conta(m["tabela"], m["nome"])]
         return sorted({x for c in cs for x in (c["nome"], *self._na_fonte(c["tabela"], c["nome"]))})
+
+    def _so_conta(self, tabela, coluna) -> bool:
+        """`cpf_invalido` e `qtd_email` são marca ou quantidade: somar não mostra ninguém. Número do tamanho de um documento continua barrado."""
+        import migrar as M
+        return all(CONTA.search(apelido(x)) for x in (coluna, *self._na_fonte(tabela, coluna)) if M.pessoal(x))
 
     def _de_pessoal(self, a, colunas) -> dict:
         """{coluna: mostra o próprio campo?} das medidas que leem dado pessoal, também por outra medida: o nome da medida não avisa."""
@@ -528,7 +533,9 @@ class Plano:
             d = dependencias(self.m, m["nome"], trocado=True)
             alvo = {(t, y) for t, _, y in (x[:-1].partition("[") for x in d["colunas"]) if any(M.pessoal(x) for x in (y, *self._na_fonte(t, y)))}
             if alvo:
-                out[c["nome"]] = _mostra(self.m, ("col", None, m["nome"]), alvo)
+                contas = {x for x in alvo if self._so_conta(*x)}
+                eu = ("col", None, m["nome"])
+                out[c["nome"]] = _mostra(self.m, eu, alvo - contas) or ("documento" if _mostra(self.m, eu, contas) else False)
         return out
 
     def _na_fonte(self, tabela, coluna, visto=None) -> list[str]:
@@ -593,6 +600,7 @@ def _apelidado(sql, nome) -> list[str]:
     return [x.strip("`").split(".")[-1].strip("`") for x in re.findall(rf"([\w.`]+)\W{{0,3}}\s+AS\s+`?{re.escape(nome)}`?(?!\w)", sql or "", re.I)]
 
 
+CONTA = re.compile(r"^(qtde?|quantidade|total|contagem|num|numero)_(de_)?|_(in)?valid[oa]s?$|_ausentes?$|_faltantes?$|_duplicad[oa]s?$|_vazi[oa]s?$|_preenchid[oa]s?$", re.I)
 NAO_MOSTRA = {"COUNT", "COUNTA", "COUNTX", "COUNTAX", "COUNTROWS", "COUNTBLANK", "DISTINCTCOUNT", "DISTINCTCOUNTNOBLANK", "HASONEVALUE", "HASONEFILTER", "ISBLANK", "ISEMPTY", "ISFILTERED", "ISCROSSFILTERED",
               "ISINSCOPE", "CONTAINS", "CONTAINSSTRING", "LEN", "RANKX"}
 
